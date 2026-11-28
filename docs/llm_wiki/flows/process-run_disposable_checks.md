@@ -187,45 +187,45 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main | parse_args | 149 | `parse_args(data not statically known)` |
-| parse_args | argparse.ArgumentParser | 114 | `argparse.ArgumentParser(description=__doc__)` |
-| parse_args | parser.add_argument | 115 | `parser.add_argument('--output', type=Path)` |
-| parse_args | parser.add_mutually_exclusive_group | 116 | `parser.add_mutually_exclusive_group(data not statically known)` |
-| parse_args | mode.add_argument | 117 | `mode.add_argument('--scope', choices=[...])` |
-| parse_args | mode.add_argument | 118 | `mode.add_argument('--browser-only', action='store_true')` |
-| parse_args | mode.add_argument | 119 | `mode.add_argument('--backend-only', action='store_true')` |
-| parse_args | parser.add_argument | 120 | `parser.add_argument('--full-backend', action='store_true')` |
-| parse_args | parser.add_argument | 121 | `parser.add_argument('--managed-browser', action='store_true')` |
-| parse_args | parser.add_argument | 122 | `parser.add_argument('--planning-browser', action='store_true')` |
-| parse_args | parser.add_argument | 123 | `parser.add_argument('--performance-browser', action='store_true')` |
+| main | parse_args | 150 | `parse_args(data not statically known)` |
+| parse_args | argparse.ArgumentParser | 115 | `argparse.ArgumentParser(description=__doc__)` |
+| parse_args | parser.add_argument | 116 | `parser.add_argument('--output', type=Path)` |
+| parse_args | parser.add_mutually_exclusive_group | 117 | `parser.add_mutually_exclusive_group(data not statically known)` |
+| parse_args | mode.add_argument | 118 | `mode.add_argument('--scope', choices=[...])` |
+| parse_args | mode.add_argument | 119 | `mode.add_argument('--browser-only', action='store_true')` |
+| parse_args | mode.add_argument | 120 | `mode.add_argument('--backend-only', action='store_true')` |
+| parse_args | parser.add_argument | 121 | `parser.add_argument('--full-backend', action='store_true')` |
+| parse_args | parser.add_argument | 122 | `parser.add_argument('--managed-browser', action='store_true')` |
+| parse_args | parser.add_argument | 123 | `parser.add_argument('--planning-browser', action='store_true')` |
+| parse_args | parser.add_argument | 124 | `parser.add_argument('--performance-browser', action='store_true')` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `run.cleanups.append` | `main` | 160 |
-| mutation | `run.validators.append` | `main` | 161 |
-| mutation | `run.validators.append` | `main` | 188 |
-| filesystem_write | `shutil.copytree` | `main` | 191 |
-| filesystem_write | `shutil.copyfile` | `main` | 195 |
-| filesystem_write | `shutil.copyfile` | `main` | 211 |
-| filesystem_write | `shutil.copyfile` | `main` | 213 |
-| mutation | `app_env.update` | `main` | 219 |
+| mutation | `run.cleanups.append` | `main` | 161 |
+| mutation | `run.validators.append` | `main` | 162 |
+| mutation | `run.validators.append` | `main` | 189 |
+| filesystem_write | `shutil.copytree` | `main` | 192 |
+| filesystem_write | `shutil.copyfile` | `main` | 196 |
+| filesystem_write | `shutil.copyfile` | `main` | 212 |
+| filesystem_write | `shutil.copyfile` | `main` | 214 |
+| mutation | `app_env.update` | `main` | 220 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `parse_args` | `argparse.ArgumentParser` | 114 |
-| unresolved_call | `parse_args` | `parser.add_argument` | 115 |
-| unresolved_call | `parse_args` | `parser.add_mutually_exclusive_group` | 116 |
-| unresolved_call | `parse_args` | `mode.add_argument` | 117 |
+| external_call | `parse_args` | `argparse.ArgumentParser` | 115 |
+| unresolved_call | `parse_args` | `parser.add_argument` | 116 |
+| unresolved_call | `parse_args` | `parser.add_mutually_exclusive_group` | 117 |
 | unresolved_call | `parse_args` | `mode.add_argument` | 118 |
 | unresolved_call | `parse_args` | `mode.add_argument` | 119 |
-| unresolved_call | `parse_args` | `parser.add_argument` | 120 |
+| unresolved_call | `parse_args` | `mode.add_argument` | 120 |
 | unresolved_call | `parse_args` | `parser.add_argument` | 121 |
 | unresolved_call | `parse_args` | `parser.add_argument` | 122 |
 | unresolved_call | `parse_args` | `parser.add_argument` | 123 |
+| unresolved_call | `parse_args` | `parser.add_argument` | 124 |
 | step_limit | `main` | `first 12 steps` | 0 |
 
 ## Behavior

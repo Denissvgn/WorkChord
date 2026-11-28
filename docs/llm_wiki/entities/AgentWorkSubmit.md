@@ -64,17 +64,18 @@ Atomically submit an active assignment for verification.
 flowchart LR
     n0["AgentWorkSubmit (backend/app/schemas/agent.py)"]
     n1["BaseModel"]
-    n2["submit_my_work (backend/app/mcp_agent_tools.py)"]
-    n3["submit_my_agent_work (backend/app/routers/agent.py)"]
-    n4["AgentWorkService._submitted_github_links (backend/app/services/agent_work_service.py)"]
-    n5["AgentWorkService._terminal_work (backend/app/services/agent_work_service.py)"]
-    n6["AgentWorkService.submit (backend/app/services/agent_work_service.py)"]
-    n7["backend/tests/support/runtime_peer.py"]
-    n8["backend/tests/test_agent_skill_routing_guidance.py"]
-    n9["test_supervised_execution_and_exact_independent_review (backend/tests/test_review_provenance.py)"]
-    n10["test_scoped_source_packet_from_submission_through_verdict (backend/tests/test_scoped_review_evidence.py)"]
-    n11["test_managed_assigned_submission_and_independent_rework (backend/tests/test_task_domain.py)"]
-    n12["test_submit_commit_urls_must_be_commits_and_repeat_once (backend/tests/test_work_delivery_links.py)"]
+    n2["backend/app/cli/iteration_publish.py"]
+    n3["submit_my_work (backend/app/mcp_agent_tools.py)"]
+    n4["submit_my_agent_work (backend/app/routers/agent.py)"]
+    n5["AgentWorkService._submitted_github_links (backend/app/services/agent_work_service.py)"]
+    n6["AgentWorkService._terminal_work (backend/app/services/agent_work_service.py)"]
+    n7["AgentWorkService.submit (backend/app/services/agent_work_service.py)"]
+    n8["backend/tests/support/runtime_peer.py"]
+    n9["backend/tests/test_agent_skill_routing_guidance.py"]
+    n10["backend/tests/test_iteration_publish.py"]
+    n11["test_supervised_execution_and_exact_independent_review (backend/tests/test_review_provenance.py)"]
+    n12["test_scoped_source_packet_from_submission_through_verdict (backend/tests/test_scoped_review_evidence.py)"]
+    n13["test_managed_assigned_submission_and_independent_rework (backend/tests/test_task_domain.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -87,18 +88,20 @@ flowchart LR
     n10 --> n0
     n11 --> n0
     n12 --> n0
+    n13 --> n0
     click n0 "../modules/schemas_agent.md"
-    click n2 "../modules/mcp_agent_tools.md"
-    click n3 "../modules/routers_agent.md"
-    click n4 "../modules/agent_work_service.md"
+    click n2 "../modules/iteration_publish.md"
+    click n3 "../modules/mcp_agent_tools.md"
+    click n4 "../modules/routers_agent.md"
     click n5 "../modules/agent_work_service.md"
     click n6 "../modules/agent_work_service.md"
-    click n7 "../modules/runtime_peer.md"
-    click n8 "../modules/test_agent_skill_routing_guidance.md"
-    click n9 "../modules/test_review_provenance.md"
-    click n10 "../modules/test_scoped_review_evidence.md"
-    click n11 "../modules/test_task_domain.md"
-    click n12 "../modules/test_work_delivery_links.md"
+    click n7 "../modules/agent_work_service.md"
+    click n8 "../modules/runtime_peer.md"
+    click n9 "../modules/test_agent_skill_routing_guidance.md"
+    click n10 "../modules/test_iteration_publish.md"
+    click n11 "../modules/test_review_provenance.md"
+    click n12 "../modules/test_scoped_review_evidence.md"
+    click n13 "../modules/test_task_domain.md"
 ```
 
 ### Summary
@@ -117,6 +120,7 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `iteration_publish` | import | [iteration_publish](../modules/iteration_publish.md) | — |
 | `submit_my_work` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `submit_my_agent_work` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
 | `AgentWorkService._submitted_github_links` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |
@@ -124,7 +128,9 @@ flowchart LR
 | `AgentWorkService.submit` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |
 | `runtime_peer` | import | [runtime_peer](../modules/runtime_peer.md) | — |
 | `test_agent_skill_routing_guidance` | import | [test_agent_skill_routing_guidance](../modules/test_agent_skill_routing_guidance.md) | — |
+| `test_iteration_publish` | import | [test_iteration_publish](../modules/test_iteration_publish.md) | — |
 | `test_supervised_execution_and_exact_independent_review` | call | [test_review_provenance](../modules/test_review_provenance.md) | 1 |
 | `test_scoped_source_packet_from_submission_through_verdict` | call | [test_scoped_review_evidence](../modules/test_scoped_review_evidence.md) | 1 |
 | `test_managed_assigned_submission_and_independent_rework` | call | [test_task_domain](../modules/test_task_domain.md) | 1 |
-| `test_submit_commit_urls_must_be_commits_and_repeat_once` | call | [test_work_delivery_links](../modules/test_work_delivery_links.md) | 2 |
+
+> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.

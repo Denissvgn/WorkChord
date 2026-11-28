@@ -17,71 +17,47 @@ Usage in GitHub Actions: write the printed ``docs_only=...`` line to
 
 from __future__ import annotations
 
-import json
 import os
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 import subprocess
 import sys
 
-from check_postgresql_documentation import DOCUMENTS
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))
+from app.ci_scope import INVENTORY_PATH, POSTGRESQL_DOCUMENTS, documentation_path, inventory_documents
+from app.ci_scope import changed_paths as diff_paths, docs_only as classify_paths
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
-CLOSEOUT_INVENTORY = REPOSITORY_ROOT / "config" / "model-aware-routing-closeout.json"
+CLOSEOUT_INVENTORY = REPOSITORY_ROOT / INVENTORY_PATH
 
 
 def _inventory_documents(inventory: Path) -> frozenset[str]:
-    """Return every documentation path the routing closeout check requires."""
-
-    def strings(value):
-        if isinstance(value, str):
-            yield value
-        elif isinstance(value, dict):
-            for item in value.values():
-                yield from strings(item)
-        elif isinstance(value, list):
-            for item in value:
-                yield from strings(item)
-
-    data = json.loads(inventory.read_text(encoding="utf-8"))
-    return frozenset(value for value in strings(data) if _is_documentation_path(value))
+    return inventory_documents(inventory.read_bytes())
 
 
-def _is_documentation_path(path: str) -> bool:
-    parts = PurePosixPath(path).parts
-    if len(parts) > 1 and parts[0] == "docs":
-        return True
-    return len(parts) == 1 and parts[0].lower().endswith(".md")
-
-
-CHECKED_DOCUMENTS = frozenset(path.as_posix() for path in DOCUMENTS) | _inventory_documents(CLOSEOUT_INVENTORY)
+CHECKED_DOCUMENTS = frozenset(POSTGRESQL_DOCUMENTS) | _inventory_documents(CLOSEOUT_INVENTORY)
 CLASSIFIED_EVENTS = frozenset({"pull_request", "push"})
 ZERO_SHA = "0" * 40
 
 
 def is_documentation(path: str) -> bool:
     """Return True when a changed path is documentation that no check reads."""
-    return path not in CHECKED_DOCUMENTS and _is_documentation_path(path)
+    return path not in CHECKED_DOCUMENTS and documentation_path(path)
 
 
 def docs_only(paths: list[str]) -> bool:
     """Return True only for a non-empty change made entirely of documentation."""
-    return bool(paths) and all(is_documentation(path) for path in paths)
+    return classify_paths(paths, CHECKED_DOCUMENTS)
 
 
 def changed_paths(base_sha: str, head_sha: str) -> list[str] | None:
     """Return the paths changed between the merge base and the head, or None."""
     if not base_sha or not head_sha or base_sha == ZERO_SHA:
         return None
-    result = subprocess.run(
-        ["git", "diff", "--name-only", "--no-renames", f"{base_sha}...{head_sha}"],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if result.returncode != 0:
-        print(result.stderr.strip(), file=sys.stderr)
+    try:
+        return diff_paths(base_sha, head_sha, Path.cwd())
+    except (OSError, subprocess.SubprocessError) as exc:
+        print(f"Change scope unavailable: {exc}", file=sys.stderr)
         return None
-    return [line for line in result.stdout.splitlines() if line.strip()]
 
 
 def classify(event_name: str, base_sha: str, head_sha: str) -> bool:

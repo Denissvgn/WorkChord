@@ -11,6 +11,7 @@ Fail closed when the PostgreSQL pre-cutover documentation drifts.
 | Source | Symbols |
 |--------|---------|
 | `__future__` | `annotations` |
+| `app.ci_scope` | `POSTGRESQL_DOCUMENTS` |
 | `pathlib` | `Path` |
 | `re` | `re` |
 | `sys` | `sys` |
@@ -18,13 +19,32 @@ Fail closed when the PostgreSQL pre-cutover documentation drifts.
 ## Local dependency map
 
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
-*No internal module dependencies detected.*
+```mermaid
+flowchart LR
+    n0["backend/app/ci_scope.py"]
+    n1["scripts/ci/check_postgresql_documentation.py"]
+    n1 --> n0
+    click n0 "../modules/ci_scope.md"
+    click n1 "../modules/check_postgresql_documentation.md"
+```
+
+### Internal neighbors
+
+| Direction | Module |
+|---|---|
+| Outbound | [ci_scope](../modules/ci_scope.md) |
+
+### External packages
+
+| Language | Used packages | Undeclared packages |
+|---|---:|---:|
+| python | 1 | 1 |
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [DocumentationContractError](../entities/DocumentationContractError.md) | 39 | `RuntimeError` | Raised when an operator-facing contract is incomplete or unsafe. |
+| [DocumentationContractError](../entities/DocumentationContractError.md) | 26 | `RuntimeError` | Raised when an operator-facing contract is incomplete or unsafe. |
 
 ## Functions
 
