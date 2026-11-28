@@ -535,6 +535,13 @@ export interface TaskProgress {
     artifact_revision: number;
 }
 
+export interface TaskProgressHistoryEntry {
+    id: number; task_version: number; brief_revision: number; artifact_revision: number; principal_id: number | null;
+    criterion_texts?: { criterion_id: string; criterion_revision: number; text: string }[];
+    payload: TaskProgress & { candidate?: { assignment_id: number; run_id: number; commit_url: string | null;
+        commit_urls: string[]; pr_url: string | null; base_commit_url: string | null } }; created_at: string;
+}
+
 export interface TaskReference {
     acceptance_current?: boolean;
     project_name?: string | null; iteration_name?: string | null; blocked_reason?: string | null; canceled_at?: string | null;

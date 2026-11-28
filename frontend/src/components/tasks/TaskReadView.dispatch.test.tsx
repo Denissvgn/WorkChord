@@ -7,7 +7,7 @@ import { TaskReadView } from './TaskReadView';
 // The Work & review panel is the real one: only the services under it are replaced.
 const services = vi.hoisted(() => ({ team: vi.fn(), actions: vi.fn(), detail: vi.fn(), task: vi.fn(), reviews: vi.fn().mockResolvedValue([]) }));
 vi.mock('../../services/teamService', () => ({ teamService: { getByIteration: services.team } }));
-vi.mock('../../services/taskService', () => ({ taskService: { actions: services.actions, getDetail: services.detail, getById: services.task, reviews: services.reviews } }));
+vi.mock('../../services/taskService', () => ({ taskService: { actions: services.actions, getDetail: services.detail, getById: services.task, reviews: services.reviews, briefHistory: vi.fn().mockResolvedValue({ items: [], has_more: false, next_after_id: null }), progressHistory: vi.fn().mockResolvedValue({ items: [], has_more: false, next_after_id: null }) } }));
 vi.mock('../../services/iterationService', () => ({ iterationService: { getAll: vi.fn().mockResolvedValue([]) } }));
 vi.mock('./DeliveryDependencies', () => ({ DeliveryDependencies: () => null }));
 vi.mock('./GitHubReconciliationPanel', () => ({ GitHubReconciliationPanel: () => null }));

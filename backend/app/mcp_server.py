@@ -1111,6 +1111,11 @@ def create_mcp_server() -> FastMCP:
         """Read bounded UI context; use complete context for execution."""
         return await _tool_call("tasks:read", lambda db, actor: mcp_agent_tools.get_task_detail(db, actor, task_id, limit))
 
+    @mcp.tool(annotations=READ_ONLY_TOOL)
+    async def agent_get_task_progress_history(task_id: int, limit: int = 10, after_id: int = 0) -> dict[str, Any]:
+        """Read progress history with the REST cursor and page shape."""
+        return await _tool_call("tasks:read", lambda db, actor: mcp_agent_tools.get_task_progress_history(db, actor, task_id, limit, after_id))
+
     @mcp.tool(annotations=WRITE_TOOL)
     async def agent_apply_task_command(task_id: int, payload: dict[str, Any]) -> dict[str, Any]:
         """Apply an explicit domain command with version and reason."""

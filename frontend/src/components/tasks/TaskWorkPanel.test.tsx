@@ -6,7 +6,7 @@ import { emptyTaskBrief } from './taskEditorContract';
 import i18n, { ensureLanguageResources } from '../../i18n/i18n';
 import { TaskWorkPanel } from './TaskWorkPanel';
 
-const service = vi.hoisted(() => ({ actions: vi.fn(), progress: vi.fn(), command: vi.fn(), review: vi.fn(), getDetail: vi.fn(), reviews: vi.fn().mockResolvedValue([]) }));
+const service = vi.hoisted(() => ({ actions: vi.fn(), progress: vi.fn(), command: vi.fn(), review: vi.fn(), getDetail: vi.fn(), reviews: vi.fn().mockResolvedValue([]), briefHistory: vi.fn().mockResolvedValue({ items: [], has_more: false, next_after_id: null }), progressHistory: vi.fn().mockResolvedValue({ items: [], has_more: false, next_after_id: null }) }));
 vi.mock('../../services/taskService', () => ({ taskService: service }));
 vi.mock('../../services/iterationService', () => ({ iterationService: { getAll: vi.fn().mockResolvedValue([]) } }));
 
@@ -303,4 +303,18 @@ describe('acceptance requirements and who decides', () => {
         expect(await screen.findByText(/A separate reviewer decides acceptance\./)).toBeInTheDocument();
         expect(screen.queryByText(/Anyone, including the assignee/)).not.toBeInTheDocument();
     });
+});
+
+it('shows shared submitted evidence and verifier in the Work panel', async () => {
+    const fixture = (await import('../../test/fixtures/criterion-evidence-v1.json')).default;
+    service.actions.mockResolvedValue({ task_id: 42, version: fixture.task.version, actions: [], claim_generation: 0, running_run_ids: [], live_assignment_ids: [] });
+    service.progressHistory.mockResolvedValue({ items: fixture.progress, has_more: false, next_after_id: null });
+    service.reviews.mockResolvedValue(fixture.reviews);
+    const displayed = { ...task, ...fixture.task, brief: { ...emptyTaskBrief(), acceptance_criteria: fixture.task.brief.acceptance_criteria.map(item => ({ ...item, text: item.id, verification: '' })) } } as Task;
+    renderWithProviders(<TaskWorkPanel task={displayed} disabled={false} draftKey="workchord-draft:person:42"
+        onDirty={vi.fn()} onPending={vi.fn()} onUpdated={vi.fn()} onReload={vi.fn()} />);
+    expect(await screen.findByText('Corrected result inspected')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: fixture.progress[1].payload.candidate.commit_url })).toBeInTheDocument();
+    expect(await screen.findByText(/Review principal: 102/)).toBeInTheDocument();
+    expect(screen.getByText('Changes requested')).toBeInTheDocument();
 });

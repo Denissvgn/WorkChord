@@ -27,7 +27,7 @@ import type {
     TaskBatchUpdateResponse,
 } from '../types/task';
 import type { RoutingCheck } from '../types/task';
-import type { TaskActions, TaskCommand, TaskDetail, TaskBrief, CriterionProgress, TaskReferencePage, TaskReviewRecord, ManualProvenanceWrite, TaskPostponementResponse, ReactivationRequirementInput } from '../types/task';
+import type { TaskActions, TaskCommand, TaskDetail, TaskBrief, CriterionProgress, TaskProgressHistoryEntry, TaskReferencePage, TaskReviewRecord, ManualProvenanceWrite, TaskPostponementResponse, ReactivationRequirementInput } from '../types/task';
 import type { AssigneeRecommendation } from '../types/team';
 
 export const taskService = {
@@ -59,6 +59,8 @@ export const taskService = {
     ownerAccept: async (taskId: number, data: { expected_version: number; brief_revision: number; artifact_revision: number; reason: string; evidence?: string }) => (await api.post<Task>(`/tasks/${taskId}/owner-acceptance`, data)).data,
     recordProvenance: async (taskId: number, data: ManualProvenanceWrite) => (await api.post<{ event_id: number; task_version: number }>(`/tasks/${taskId}/manual-provenance`, data)).data,
     reviews: async (taskId: number, params: { limit?: number; after_id?: number } = {}) => (await api.get<TaskReviewRecord[]>(`/tasks/${taskId}/reviews`, { params })).data,
+    briefHistory: async (taskId: number, after_id = 0) => (await api.get<{ items: { id: number; revision: number; payload: TaskBrief }[]; has_more: boolean; next_after_id: number | null }>(`/tasks/${taskId}/brief/history`, { params: { limit: 20, after_id } })).data,
+    progressHistory: async (taskId: number, after_id = 0) => (await api.get<{ items: TaskProgressHistoryEntry[]; has_more: boolean; next_after_id: number | null }>(`/tasks/${taskId}/progress/history`, { params: { limit: 20, after_id } })).data,
 
     getByIteration: async (iterationId: number) => {
         const response = await api.get<Task[]>(`/iterations/${iterationId}/tasks`);

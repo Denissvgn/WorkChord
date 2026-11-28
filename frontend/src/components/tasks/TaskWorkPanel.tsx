@@ -17,6 +17,7 @@ import { Input } from '../common/Input';
 import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
 import { TaskReviewer } from './TaskReviewer';
 import { TaskReviewHistory } from './TaskReviewHistory';
+import { TaskEvidenceHistory } from './TaskEvidenceHistory';
 import { TaskOwnerAcceptance, VERIFIED_PUBLISHER_CODE } from './TaskOwnerAcceptance';
 import { TaskPostponeForm } from './TaskPostponeForm';
 import { TaskPostponementPanel } from './TaskPostponementPanel';
@@ -241,6 +242,7 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
         {task.blocked_reason && <p className="text-sm text-feedback-warning-foreground">{t('domain.blocked')}: {task.blocked_reason}</p>}
         <TaskReviewer task={task} />
         <TaskReviewHistory task={task} />
+        <TaskEvidenceHistory task={task} />
         {submitBlocked && <div role="alert" className="space-y-2 text-sm text-feedback-warning-foreground">
             <p>{t('domain.submitNeedsCriterion')}</p>
             {onEditBrief && <Button type="button" size="sm" variant="secondary" disabled={disabled} onClick={onEditBrief}>{t('taskView.editBrief')}</Button>}

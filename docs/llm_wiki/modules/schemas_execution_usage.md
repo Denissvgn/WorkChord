@@ -31,6 +31,7 @@ flowchart LR
     n6["backend/tests/test_agent_skill_routing_guidance.py"]
     n7["backend/tests/test_analytics_scopes.py"]
     n8["backend/tests/test_execution_usage.py"]
+    n0 --> n2
     n0 --> n4
     n0 --> n5
     n1 --> n3
