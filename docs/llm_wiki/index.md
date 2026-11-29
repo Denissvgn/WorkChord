@@ -6,7 +6,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 1972 | [Open section](#entities) |
+| Entities | 1974 | [Open section](#entities) |
 | Modules | 1252 | [Open section](#modules) |
 | Workflows | 258 | [Open section](#workflows) |
 | Guides | 0 | No pages |
@@ -74,7 +74,9 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [AgentPaginationMetadata](entities/AgentPaginationMetadata.md)
 - [AgentPermissionError](entities/AgentPermissionError.md)
 - [AgentPipeline](entities/AgentPipeline.md)
+- [AgentPipelineRecoveryTask](entities/AgentPipelineRecoveryTask.md)
 - [AgentPipelineResponse](entities/AgentPipelineResponse.md)
+- [AgentPipelineTask](entities/AgentPipelineTask.md)
 - [AgentPlanningCommandContext](entities/AgentPlanningCommandContext.md)
 - [AgentPlanningReceipt](entities/AgentPlanningReceipt.md)
 - [AgentPlanningService](entities/AgentPlanningService.md)

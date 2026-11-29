@@ -107,6 +107,23 @@ describe('Tasks pipeline view', () => {
         expect(within(screen.getByTestId('column-active_outside_run')).queryByText(i18n.t('agentPipeline.needsDecision'))).not.toBeInTheDocument();
     });
 
+    it('shows the accountable PM and the reason for a held rejection', async () => {
+        const held = {
+            ...task(62, { status: 'active', assignee: { id: 9, name: 'Capacity Agent', kind: 'agent' } }),
+            rework_handoff: {
+                state: 'held', owner_role: 'pm', owner_actor_id: 4, worker_actor_id: 8,
+                effective_mode: 'shadow', reason_codes: ['rework_worker_project_execution_denied'],
+                rejected_candidates: 1, failed_run_limit: 2,
+            },
+        } satisfies AgentPipeline['recovery_required'][number];
+        api.pipeline.mockResolvedValue({ ...pipeline(), recovery_required: [held] });
+        renderTasks('/tasks?layout=pipeline&project=all&iteration=1&stage=recovery_required');
+        const row = (await screen.findByTestId('task-card-62')).closest('li')!;
+        expect(within(row).getByText('Next accountable: PM actor #4')).toBeInTheDocument();
+        expect(within(row).getByText('Why it is here: The submitting worker lacks permission to execute work in this project.')).toBeInTheDocument();
+        expect(within(row).getByRole('button', { name: 'Recover' })).toBeInTheDocument();
+    });
+
     it('filters pipeline work by project and iteration scope, Agent chip and text in the shared toolbar', async () => {
         api.pipeline.mockResolvedValue(pipeline(backlogTasks));
         const { user } = renderTasks('/tasks?layout=pipeline&project=all&iteration=backlog');

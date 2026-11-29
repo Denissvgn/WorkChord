@@ -1,6 +1,6 @@
 # AgentReworkHandoff
 
-**Location:** `backend/app/schemas/agent.py:1255`
+**Location:** `backend/app/schemas/agent.py:534`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)
@@ -34,10 +34,13 @@ flowchart LR
     n0["AgentReworkHandoff (backend/app/schemas/agent.py)"]
     n1["BaseModel"]
     n2["AgentWorkService._rework_disposition (backend/app/services/agent_work_service.py)"]
+    n3["AgentWorkService.recovery_signal (backend/app/services/agent_work_service.py)"]
     n0 --> n1
     n2 --> n0
+    n3 --> n0
     click n0 "../modules/schemas_agent.md"
     click n2 "../modules/agent_work_service.md"
+    click n3 "../modules/agent_work_service.md"
 ```
 
 ### Summary
@@ -57,3 +60,4 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `AgentWorkService._rework_disposition` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
+| `AgentWorkService.recovery_signal` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |

@@ -59,6 +59,8 @@ Coordinate PM dispatch and low-freedom worker lifecycle commands.
 | `_lock_task_assignments` | *(async)* `(task_id: int, *, states: Optional[Iterable[str]] = None) -> list[AgentTaskAssignment]` | — | Lock a task's selected assignment rows in primary-key order. |
 | `_lock_task_runs` | *(async)* `(task_id: int, *, run_ids: Optional[Iterable[int]] = None, status: Optional[str] = None) -> list[AgentRun]` | — | Lock selected run rows last and in primary-key order. |
 | `_latest_recovery_event` | *(async)* `(task_id: int) -> TaskEvent \| None` | — | Return the latest event that can establish recovery ownership. |
+| `latest_recovery_events` | *(async)* `(task_ids: list[int]) -> dict[int, TaskEvent]` | — | Load the latest recovery lifecycle event for each selected task. |
+| `recovery_signal` | *(async)* `(task: Task, event: TaskEvent \| None, *, queued: list[AgentTaskAssignment], now: datetime, read: ReworkReadCache) -> tuple[bool, AgentReworkHandoff \| None]` | — | Interpret the latest lifecycle event after execution has released ownership. |
 | `_validate_assignment_actor` | `(actor: AgentActor, purpose: str) -> None` | `@staticmethod` | Require authority before separate profile/model compatibility evidence. |
 | `_rework_worker_blocker` | *(async)* `(worker: AgentActor \| None, project_id: int \| None) -> str \| None` | — | — |
 | `_validate_assignment_context` | *(async)* `(task: Task, *, team_member_id: Optional[int], reviewer_profile_id: Optional[int]) -> None` | — | Validate optional capacity and reviewer references against live records. |
@@ -168,7 +170,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_work_service](../modules/agent_work_service.md) | 101 | — |
+| [agent_work_service](../modules/agent_work_service.md) | 103 | — |
 
 ### References
 

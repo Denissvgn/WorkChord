@@ -72,7 +72,7 @@ flowchart LR
 | `listTasks` | `(roots: Task[], list: OverviewTaskList)` | — | The tasks the Tasks list shows for this list: the leaves of the filtered tree. |
 | `taskListHref` | `(list: OverviewTaskList, extra: Record<string, string> = {})` | — | The Tasks link that shows `list`; `extra` adds parameters such as a selection mode. |
 | `pipelineStageHref` | `(stage: PipelineStage)` | — | The Tasks link that opens the pipeline view on one stage. |
-| `pipelineTasksInScope` | `(tasks: Task[], project: ScopeProject \| undefined, iteration: ScopeIteration \| undefined)` | — | The pipeline tasks that belong to one scope, by the rule the pipeline view applies. |
+| `pipelineTasksInScope` | `<T extends Task>(tasks: T[], project: ScopeProject \| undefined, iteration: ScopeIteration \| undefined)` | — | The pipeline tasks that belong to one scope, by the rule the pipeline view applies. |
 | `parseOverviewCountList` | `(value: string \| null) -> OverviewCountList \| null` | — | — |
 | `overviewCountListHref` | `(list: OverviewCountList)` | — | The Overview link that opens one of its own lists; the scope is added by the caller. |
 | `backlogRoots` | `(references: TaskReference[]) -> Task[]` | — | Backlog work as Overview reads it. The backlog lookup returns task references, which carry |

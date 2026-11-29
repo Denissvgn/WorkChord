@@ -338,6 +338,12 @@ async def test_authenticated_shadow_handback(db_session, db_session_factory, tas
             assert [row["id"] for row in recovery["live_assignments"]] == ([] if rework is None else [rework["id"]])
             if revoke_before_verdict:
                 assert rejected["rework_handoff"] == hold
+                pipeline = await call("agent_get_pipeline", "/api/agent/pipeline", pm_key)
+                [(stage, item)] = [(stage, item) for stage, items in pipeline.items()
+                                   for item in items if item["id"] == task.id]
+                assert stage == "recovery_required" and item["rework_handoff"] == hold
+                assert item["assignee"]["id"] == task.assignee_id
+                assert item["status"] == "active" and item["version"] == recovery["task"]["version"]
             queue = await call(*work, worker_key)
             assert queue["current"] is None and queue["queue"] == []
             if case == "project_only_read_only_after_verdict":

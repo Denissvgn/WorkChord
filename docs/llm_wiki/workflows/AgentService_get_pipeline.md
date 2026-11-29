@@ -1,7 +1,7 @@
 # AgentService_get_pipeline
 
 **Entry point:** `agent_service.AgentService.get_pipeline`
-**Modules involved:** [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [authority](../modules/authority.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), [query_limits](../modules/query_limits.md), [time](../modules/time.md)
+**Modules involved:** [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [authority](../modules/authority.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), [query_limits](../modules/query_limits.md), [review_provenance](../modules/review_provenance.md), [schemas_agent](../modules/schemas_agent.md), [time](../modules/time.md)
 
 > Fetch and segment all tasks in the agent pipeline columns.
 
@@ -11,11 +11,16 @@
 1. `time.utc_now`
 2. `query_limits.CollectionLimitExceededError`
 3. `agent_work_service.AgentWorkService`
-4. `authority.internal_authority`
-5. `delivery_dependency_service.DeliveryDependencyService.holds`
-6. `delivery_dependency_service.DeliveryDependencyService`
-7. `agent_work_service.AgentWorkService._start_blockers`
-8. `time.as_utc`
+4. `review_provenance.ReworkReadCache`
+5. `agent_work_service.AgentWorkService.latest_recovery_events`
+6. `authority.internal_authority`
+7. `delivery_dependency_service.DeliveryDependencyService.holds`
+8. `delivery_dependency_service.DeliveryDependencyService`
+9. `schemas_agent.AgentPipelineRecoveryTask`
+10. `agent_work_service.AgentWorkService._start_blockers`
+11. `time.as_utc`
+12. `agent_work_service.AgentWorkService.recovery_signal`
+13. `schemas_agent.AgentPipelineRecoveryTask`
 
 ## Touches
 
@@ -24,8 +29,12 @@
 - [authority](../modules/authority.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
 - [query_limits](../modules/query_limits.md)
+- [review_provenance](../modules/review_provenance.md)
+- [schemas_agent](../modules/schemas_agent.md)
 - [time](../modules/time.md)
 
 ## Behavior
 
 This workflow starts at `agent_service.AgentService.get_pipeline`. The generated sequence is a bounded static projection; runtime ordering, branching, and side effects require source-level confirmation.
+
+For an active task with no claim, running run, or queued or accepted execution assignment, the pipeline checks the latest recovery lifecycle event. When that event is a rejection with an outstanding rework hold, the task appears in `recovery_required` with a `rework_handoff` that identifies the PM as accountable and carries the hold reasons.

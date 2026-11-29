@@ -84,6 +84,10 @@ NEXT_STEPS: dict[str, dict[str, Any]] = {
         "refresh_review_assignment", AUTHORITY_VERIFIER,
         "Refresh the review assignment so it names the task's current candidate, then review that exact candidate.",
         _REVIEW_QUEUE_COMMANDS),
+    "verification_criterion_stale": _step(
+        "refresh_review_criteria", AUTHORITY_VERIFIER,
+        "Read the submitted brief for your current review assignment and submit the verdict again with each finding's"
+        " exact criterion ID and submitted revision.", _REVIEW_QUEUE_COMMANDS),
     "verification_evidence_unavailable": _step(
         "acknowledge_review_evidence", AUTHORITY_VERIFIER,
         "Read the review's current evidence packet and submit the verdict acknowledging that exact packet; scoped evidence"
@@ -146,6 +150,10 @@ NEXT_STEPS: dict[str, dict[str, Any]] = {
         "Choose an actor that is a runtime-ready member of the caller's current team. Read the team setup status: its"
         " non_ready_actors say which members are not ready and its readiness_rule says why, and the project's PM can add or"
         " ready the actor you need.", _TEAM_STATUS_COMMANDS),
+    "rework_worker_outside_topology": _step(
+        "restore_rework_worker_to_team", AUTHORITY_TEAM_MANAGER,
+        "Check team setup status and restore the submitting worker as a runtime-ready member of the task's team before"
+        " requeuing the handoff. Ask a workspace operator if you need help restoring membership.", _TEAM_STATUS_COMMANDS),
     "verifier_outside_topology": _step(
         "choose_team_verifier", AUTHORITY_TEAM_MANAGER,
         "Choose a verifier that is a runtime-ready member of the caller's current team, or have the project's PM add the"

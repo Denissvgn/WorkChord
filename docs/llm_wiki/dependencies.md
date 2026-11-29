@@ -235,6 +235,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [PipelineTaskEvidence](modules/PipelineTaskEvidence.md) | [types_task](modules/types_task.md) |
 | [PipelineView](modules/PipelineView.md) | [TaskFiltersBar](modules/TaskFiltersBar.md) |
 | [PipelineView](modules/PipelineView.md) | [workScope](modules/workScope.md) |
+| [PipelineView](modules/PipelineView.md) | [types_agent](modules/types_agent.md) |
 | [PipelineView](modules/PipelineView.md) | [types_label](modules/types_label.md) |
 | [PipelineView](modules/PipelineView.md) | [types_task](modules/types_task.md) |
 | [QuickCapture](modules/QuickCapture.md) | [mutationFeedback](modules/mutationFeedback.md) |
@@ -708,7 +709,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [i18n](modules/i18n.md) | 74 | 1 |
 | [app_main](modules/app_main.md) | 71 | 49 |
 | [test_delivery_scenarios](modules/test_delivery_scenarios.md) | 69 | 9 |
-| [agent_service](modules/agent_service.md) | 62 | 20 |
+| [agent_service](modules/agent_service.md) | 62 | 21 |
 | [formatDate](modules/formatDate.md) | 56 | 1 |
 | [Select](modules/Select.md) | 52 | 1 |
 | [taskService](modules/taskService.md) | 51 | 3 |
@@ -719,9 +720,9 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [upgrade_service](modules/upgrade_service.md) | 44 | 13 |
 | [Input](modules/Input.md) | 44 | 0 |
 | [identityContext](modules/identityContext.md) | 44 | 1 |
+| [types_agent](modules/types_agent.md) | 44 | 1 |
 | [schemas_agent](modules/schemas_agent.md) | 43 | 10 |
 | [schemas_task](modules/schemas_task.md) | 43 | 6 |
-| [types_agent](modules/types_agent.md) | 43 | 1 |
 | [index](modules/index.md) | 42 | 0 |
 | [useScopeLink](modules/useScopeLink.md) | 41 | 3 |
 | [query_limits](modules/query_limits.md) | 39 | 0 |
@@ -762,10 +763,10 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [useWorkScope](modules/useWorkScope.md) | 22 | 5 |
 | [adminAccess](modules/adminAccess.md) | 22 | 1 |
 | [autonomy_canonical](modules/autonomy_canonical.md) | 21 | 0 |
+| [review_provenance](modules/review_provenance.md) | 21 | 23 |
 | [tone](modules/tone.md) | 21 | 1 |
 | [useAdminAccess](modules/useAdminAccess.md) | 21 | 2 |
 | [types_gantt](modules/types_gantt.md) | 21 | 2 |
-| [review_provenance](modules/review_provenance.md) | 20 | 23 |
 | [taskState](modules/taskState.md) | 20 | 1 |
 | [useDraftDismissal](modules/useDraftDismissal.md) | 19 | 0 |
 | [models_capacity](modules/models_capacity.md) | 18 | 2 |
@@ -1243,7 +1244,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [KanbanColumn](modules/KanbanColumn.md) | 2 | 4 |
 | [claimTime](modules/claimTime.md) | 2 | 0 |
 | [PipelineTaskEvidence](modules/PipelineTaskEvidence.md) | 2 | 10 |
-| [PipelineView](modules/PipelineView.md) | 2 | 16 |
+| [PipelineView](modules/PipelineView.md) | 2 | 17 |
 | [StatusChangeControl](modules/StatusChangeControl.md) | 2 | 10 |
 | [TaskCreateSections](modules/TaskCreateSections.md) | 2 | 1 |
 | [TaskDependencySelector](modules/TaskDependencySelector.md) | 2 | 5 |

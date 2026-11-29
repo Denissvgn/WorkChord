@@ -213,9 +213,9 @@ flowchart LR
 | require_operator | AuthorityError | 94 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
 | reconcile_execution_request | is_admin_key_principal | 470 | `is_admin_key_principal(actor)` |
 | reconcile_execution_request | actor_has_scope | 474 | `actor_has_scope(actor, 'admin')` |
-| actor_has_scope | actor_scopes | 95 | `actor_scopes(actor)` |
-| actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 87 | `json.loads(actor.scopes)` |
-| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 90 | `isinstance(scopes, list)` |
+| actor_has_scope | actor_scopes | 96 | `actor_scopes(actor)` |
+| actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 88 | `json.loads(actor.scopes)` |
+| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 91 | `isinstance(scopes, list)` |
 | reconcile_execution_request | AuthorityError | 476 | `AuthorityError('operator_required', 'The credential must identify the authenticated workspace operator.')` |
 | reconcile_execution_request | any (backend/app/services/exec…concile_execution_request) | 480 | `any(...)` |
 
@@ -228,8 +228,8 @@ flowchart LR
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | unresolved_call | `require_operator` | `db.info.get` | 92 |
-| external_call | `actor_scopes` | `json.loads` | 87 |
-| external_call | `actor_scopes` | `isinstance` | 90 |
+| external_call | `actor_scopes` | `json.loads` | 88 |
+| external_call | `actor_scopes` | `isinstance` | 91 |
 | external_call | `reconcile_execution_request` | `any` | 480 |
 | step_limit | `reconcile_run_provenance` | `first 12 steps` | 0 |
 | truncated_flow | `reconcile_run_provenance` | `depth limit` | 0 |

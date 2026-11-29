@@ -7,7 +7,7 @@ from sqlalchemy import select
 
 from app import mcp_agent_tools
 from app.config import get_settings
-from app.models.agent import AgentActor, AgentRun, AgentTaskAssignment
+from app.models.agent import AgentActor, AgentRun, AgentTaskAssignment, TaskEvent
 from app.models.calendar import Calendar
 from app.models.identity import Principal, WorkspaceAuthorityState
 from app.models.iteration import Iteration
@@ -113,3 +113,36 @@ async def test_outside_run_task_is_not_offered_for_recovery(delivery_store):
         ) is None
         pipeline = await mcp_agent_tools.get_agent_pipeline(db, None)
     assert ids["outside"] not in {item["id"] for item in pipeline["recovery_required"]}
+
+
+async def test_pipeline_classifies_unowned_active_work_by_its_latest_lifecycle_event(delivery_store):
+    factory, _, _ = delivery_store
+    ids, _ = await seed(factory)
+    task_id = ids["outside"]
+    started_at = utc_now()
+
+    async def record_event(event_type, created_at, payload=None):
+        async with factory() as db:
+            db.add(TaskEvent(task_id=task_id, actor_type="agent", event_type=event_type,
+                             payload=json.dumps(payload or {}), created_at=created_at))
+            await db.commit()
+
+    async def current_stage():
+        async with factory() as db:
+            return stage_of(await mcp_agent_tools.get_agent_pipeline(db, None), task_id)
+
+    # Older records can have work history without a run, assignment, or claim.
+    await record_event("agent.work_began", started_at)
+    await record_event("agent.progress", started_at + timedelta(seconds=1))
+    assert await current_stage() == "recovery_required"
+
+    # A terminal event cancels the earlier signal, even when timestamps tie.
+    await record_event("agent.work_submitted", started_at)
+    assert await current_stage() == "active_outside_run"
+
+    await record_event("agent.work_recovery_required", started_at + timedelta(seconds=2))
+    assert await current_stage() == "recovery_required"
+    await record_event("agent.verification_verdict", started_at + timedelta(seconds=3))
+    assert await current_stage() == "active_outside_run"
+    await record_event("agent.verification_verdict", started_at + timedelta(seconds=4), {"verdict": "reject"})
+    assert await current_stage() == "active_outside_run"

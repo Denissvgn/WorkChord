@@ -1248,6 +1248,50 @@ class AgentWorkService:
         )
         return result.scalar_one_or_none()
 
+    async def latest_recovery_events(self, task_ids: list[int]) -> dict[int, TaskEvent]:
+        """Load the latest recovery lifecycle event for each selected task."""
+        if not task_ids:
+            return {}
+        ranked = (
+            select(
+                TaskEvent.id.label("event_id"),
+                func.row_number().over(
+                    partition_by=TaskEvent.task_id,
+                    order_by=(TaskEvent.created_at.desc(), TaskEvent.id.desc()),
+                ).label("event_rank"),
+            )
+            .where(
+                TaskEvent.task_id.in_(task_ids),
+                TaskEvent.event_type.in_(RECOVERY_LIFECYCLE_EVENT_TYPES),
+            )
+            .subquery()
+        )
+        events = await self.db.scalars(
+            select(TaskEvent).join(ranked, TaskEvent.id == ranked.c.event_id)
+            .where(ranked.c.event_rank == 1)
+        )
+        return {event.task_id: event for event in events}
+
+    async def recovery_signal(
+        self,
+        task: Task,
+        event: TaskEvent | None,
+        *,
+        queued: list[AgentTaskAssignment],
+        now: datetime,
+        read: ReworkReadCache,
+    ) -> tuple[bool, AgentReworkHandoff | None]:
+        """Interpret the latest lifecycle event after execution has released ownership."""
+        if event is None:
+            return False, None
+        if event.event_type in PENDING_RECOVERY_SIGNAL_TYPES:
+            return True, None
+        if event.event_type == "agent.verification_verdict" and task.status == TaskStatus.ACTIVE.value:
+            verdict = _json_loads(event.payload, {})
+            if isinstance(verdict, dict) and verdict.get("verdict") == "reject":
+                return False, await self._rework_recovery(task, queued, verdict, now, read)
+        return False, None
+
     @staticmethod
     def _validate_assignment_actor(actor: AgentActor, purpose: str) -> None:
         """Require authority before separate profile/model compatibility evidence."""
@@ -3723,8 +3767,6 @@ class AgentWorkService:
         running_by_task: dict[int, list[AgentRun]] = {}
         recent_runs_by_task: dict[int, list[AgentRun]] = {}
         actors_by_id: dict[int, AgentActor] = {}
-        latest_events_by_task: dict[int, str] = {}
-        latest_verdicts: dict[int, dict[str, Any]] = {}
         if task_ids:
             assignment_result = await self.db.execute(
                 select(AgentTaskAssignment)
@@ -3795,39 +3837,7 @@ class AgentWorkService:
             for run in recent_result.scalars().all():
                 recent_runs_by_task.setdefault(run.task_id, []).append(run)
 
-            ranked_events = (
-                select(
-                    TaskEvent.task_id.label("task_id"),
-                    TaskEvent.event_type.label("event_type"),
-                    TaskEvent.payload.label("payload"),
-                    func.row_number()
-                    .over(
-                        partition_by=TaskEvent.task_id,
-                        order_by=[
-                            TaskEvent.created_at.desc(),
-                            TaskEvent.id.desc(),
-                        ],
-                    )
-                    .label("event_rank"),
-                )
-                .where(
-                    TaskEvent.task_id.in_(task_ids),
-                    TaskEvent.event_type.in_(RECOVERY_LIFECYCLE_EVENT_TYPES),
-                )
-                .subquery()
-            )
-            latest_event_result = await self.db.execute(
-                select(ranked_events.c.task_id, ranked_events.c.event_type, ranked_events.c.payload).where(
-                    ranked_events.c.event_rank == 1
-                )
-            )
-            for row in latest_event_result:
-                latest_events_by_task[row.task_id] = row.event_type
-                if row.event_type == "agent.verification_verdict":
-                    verdict = _json_loads(row.payload, {})
-                    if isinstance(verdict, dict) and verdict.get("verdict") == "reject":
-                        latest_verdicts[row.task_id] = verdict
-
+        latest_events = await self.latest_recovery_events(task_ids)
         recovery: list[AgentRecoveryItem] = []
         rework_read = ReworkReadCache()
         for task in tasks:
@@ -3863,15 +3873,11 @@ class AgentWorkService:
             )
             running = running_by_task.get(task.id, [])
             recent_runs = recent_runs_by_task.get(task.id, [])
-            pending_recovery_signal = (
-                latest_events_by_task.get(task.id)
-                in PENDING_RECOVERY_SIGNAL_TYPES
-            )
-            handoff = None
-            verdict = latest_verdicts.get(task.id)
-            if (verdict and task.status == TaskStatus.ACTIVE.value and not accepted
-                    and not running and task.claimed_by is None):
-                handoff = await self._rework_recovery(task, queued, verdict, now, rework_read)
+            pending_recovery_signal, handoff = False, None
+            if not accepted and not running and task.claimed_by is None:
+                pending_recovery_signal, handoff = await self.recovery_signal(
+                    task, latest_events.get(task.id), queued=queued, now=now, read=rework_read,
+                )
             if (
                 not execution_assignments
                 and not running
@@ -3975,6 +3981,8 @@ class AgentWorkService:
         issued_id = verdict.get("rework_assignment_id")
         issued = next((item for item in queued if item.id == issued_id), None)
         stopped = verdict.get("rework_stop_codes") or []
+        if issued_id is None and not stopped:
+            return None
         # A replacement is an explicit PM intervention. Regular execution recovery owns it.
         if issued is None and queued:
             return None
