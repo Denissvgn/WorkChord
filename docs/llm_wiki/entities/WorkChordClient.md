@@ -1,6 +1,6 @@
 # WorkChordClient
 
-**Location:** `backend/app/cli/iteration_publish.py:119`
+**Location:** `backend/app/cli/iteration_publish.py:120`
 **Kind:** Class
 **Bases:** —
 **Module:** [iteration_publish](../modules/iteration_publish.md)
