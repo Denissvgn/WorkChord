@@ -8387,7 +8387,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 117,
+              "line": 133,
               "step": "discover_agent_skill_bundles",
               "target": "get_settings().api_prefix.rstrip"
             },
@@ -8405,21 +8405,15 @@
             },
             {
               "kind": "external_call",
-              "line": 74,
+              "line": 82,
               "step": "_resolve_payload",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 119,
+              "line": 135,
               "step": "discover_agent_skill_bundles",
               "target": "service.discovery_payload"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 93,
-              "step": "_response",
-              "target": "cache_control.replace"
             },
             {
               "kind": "step_limit",
@@ -8438,7 +8432,7 @@
             "backend/app/routers/agent_skill_bundles.py",
             "backend/app/config.py"
           ],
-          "step_count": 19,
+          "step_count": 21,
           "truncated": false
         }
       },
@@ -8478,27 +8472,21 @@
             },
             {
               "kind": "external_call",
-              "line": 74,
+              "line": 82,
               "step": "_resolve_payload",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 170,
+              "line": 186,
               "step": "download_agent_skill_bundle",
               "target": "service.archive_payload"
             },
             {
               "kind": "unresolved_call",
-              "line": 93,
+              "line": 109,
               "step": "_response",
               "target": "cache_control.replace"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 83,
-              "step": "_etag_matches",
-              "target": "if_none_match.split"
             },
             {
               "kind": "step_limit",
@@ -8517,7 +8505,7 @@
             "backend/app/routers/agent_skill_bundles.py",
             "backend/app/config.py"
           ],
-          "step_count": 17,
+          "step_count": 19,
           "truncated": false
         }
       },
@@ -10128,27 +10116,21 @@
             },
             {
               "kind": "external_call",
-              "line": 74,
+              "line": 82,
               "step": "_resolve_payload",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 146,
+              "line": 162,
               "step": "get_agent_skill_bundle_manifest",
               "target": "service.manifest_payload"
             },
             {
               "kind": "unresolved_call",
-              "line": 93,
+              "line": 109,
               "step": "_response",
               "target": "cache_control.replace"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 83,
-              "step": "_etag_matches",
-              "target": "if_none_match.split"
             },
             {
               "kind": "step_limit",
@@ -10167,7 +10149,7 @@
             "backend/app/routers/agent_skill_bundles.py",
             "backend/app/config.py"
           ],
-          "step_count": 17,
+          "step_count": 19,
           "truncated": false
         }
       },
@@ -15609,27 +15591,21 @@
             },
             {
               "kind": "external_call",
-              "line": 74,
+              "line": 82,
               "step": "_resolve_payload",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 197,
+              "line": 213,
               "step": "inspect_agent_skill_bundle_file",
               "target": "service.file_payload"
             },
             {
               "kind": "unresolved_call",
-              "line": 93,
+              "line": 109,
               "step": "_response",
               "target": "cache_control.replace"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 83,
-              "step": "_etag_matches",
-              "target": "if_none_match.split"
             },
             {
               "kind": "step_limit",
@@ -15648,7 +15624,7 @@
             "backend/app/routers/agent_skill_bundles.py",
             "backend/app/config.py"
           ],
-          "step_count": 17,
+          "step_count": 19,
           "truncated": false
         }
       },
@@ -16352,43 +16328,43 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 93,
+              "line": 109,
               "step": "_response",
               "target": "cache_control.replace"
             },
             {
               "kind": "unresolved_call",
-              "line": 83,
+              "line": 99,
               "step": "_etag_matches",
               "target": "if_none_match.split"
             },
             {
               "kind": "unresolved_call",
-              "line": 84,
+              "line": 100,
               "step": "_etag_matches",
               "target": "candidate.strip"
             },
             {
               "kind": "unresolved_call",
-              "line": 85,
+              "line": 101,
               "step": "_etag_matches",
               "target": "value.removeprefix"
             },
             {
               "kind": "unresolved_call",
-              "line": 102,
+              "line": 118,
               "step": "_response",
               "target": "request.headers.get"
             },
             {
               "kind": "external_call",
-              "line": 103,
+              "line": 119,
               "step": "_response",
               "target": "Response"
             },
             {
               "kind": "external_call",
-              "line": 104,
+              "line": 120,
               "step": "_response",
               "target": "Response"
             },
@@ -16409,7 +16385,7 @@
             "backend/app/routers/agent_skill_bundles.py",
             "backend/app/config.py"
           ],
-          "step_count": 16,
+          "step_count": 18,
           "truncated": false
         }
       },
@@ -46390,7 +46366,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 3590,
+              "line": 3783,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -46398,7 +46374,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 3595,
+              "line": 3788,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -46406,7 +46382,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 3598,
+              "line": 3791,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -46414,7 +46390,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 3601,
+              "line": 3794,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -46422,7 +46398,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 3604,
+              "line": 3797,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -46430,7 +46406,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 3610,
+              "line": 3803,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -46438,7 +46414,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 3613,
+              "line": 3806,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -46446,7 +46422,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 3616,
+              "line": 3809,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -46455,61 +46431,61 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 3581,
+              "line": 3774,
               "step": "main",
               "target": "_parser().parse_args"
             },
             {
               "kind": "external_call",
-              "line": 3507,
+              "line": 3693,
               "step": "_parser",
               "target": "argparse.ArgumentParser"
             },
             {
               "kind": "unresolved_call",
-              "line": 3508,
+              "line": 3694,
               "step": "_parser",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 3514,
+              "line": 3700,
               "step": "_parser",
               "target": "parser.add_subparsers"
             },
             {
               "kind": "unresolved_call",
-              "line": 3515,
+              "line": 3701,
               "step": "_parser",
               "target": "subparsers.add_parser"
             },
             {
               "kind": "unresolved_call",
-              "line": 3519,
+              "line": 3705,
               "step": "_parser",
               "target": "subparsers.add_parser"
             },
             {
               "kind": "unresolved_call",
-              "line": 3523,
+              "line": 3709,
               "step": "_parser",
               "target": "subparsers.add_parser"
             },
             {
               "kind": "unresolved_call",
-              "line": 3524,
+              "line": 3710,
               "step": "_parser",
               "target": "subparsers.add_parser"
             },
             {
               "kind": "unresolved_call",
-              "line": 3528,
+              "line": 3714,
               "step": "_parser",
               "target": "subparsers.add_parser"
             },
             {
               "kind": "unresolved_call",
-              "line": 3529,
+              "line": 3715,
               "step": "_parser",
               "target": "subparsers.add_parser"
             },
@@ -46535,7 +46511,7 @@
           "modules_touched": [
             "scripts/build_agent_skills.py"
           ],
-          "step_count": 1315,
+          "step_count": 1424,
           "truncated": true
         }
       },
@@ -75928,7 +75904,8 @@
         "modules/agent_skill_bundle_service.md",
         "modules/agent_skill_bundles.md",
         "modules/mcp_agent_tools.md",
-        "modules/routers_agent_connect.md"
+        "modules/routers_agent_connect.md",
+        "modules/test_agent_team_catalog.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/services/agent_skill_bundle_service.py",
@@ -99772,10 +99749,13 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/test_agent_team_catalog",
       "outgoing_internal_links": [
+        "modules/agent_service.md",
         "modules/agent_skill_bundle.md",
         "modules/agent_skill_bundle_service.md",
         "modules/agent_team_setup.md",
         "modules/agent_team_setup_service.md",
+        "modules/app_database.md",
+        "modules/app_main.md",
         "modules/config.md",
         "modules/models_agent.md",
         "modules/test_agent_team_catalog.md",
@@ -124425,5 +124405,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:f4a96d20b6c45c4ebd3a3ed1c0261a88bf06f87af7b5c3e7ed78ff081d2bc962"
+  "source_hash": "sha256:19e13e0301764cee401200c970e2d0fc2cf90fc9d30eff2ebf03ab019527b7af"
 }

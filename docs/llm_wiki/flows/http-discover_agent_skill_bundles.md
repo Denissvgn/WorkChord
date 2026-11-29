@@ -21,12 +21,13 @@ sequenceDiagram
     participant p7 as action
     participant p8 as HTTPException
     participant p9 as cache_control.replace
-    participant p10 as _etag_matches
-    participant p11 as request.headers.get
-    participant p12 as Response
-    participant p13 as if_none_match.split
-    participant p14 as candidate.strip
-    participant p15 as value.removeprefix
+    participant p10 as str
+    participant p11 as _etag_matches
+    participant p12 as request.headers.get
+    participant p13 as Response
+    participant p14 as if_none_match.split
+    participant p15 as candidate.strip
+    participant p16 as value.removeprefix
     p0-->>p1: get_settings().api_prefix.rstrip('/')
     p0->>p2: get_settings
     p0->>p3: _resolve_payload
@@ -35,21 +36,23 @@ sequenceDiagram
     p2->>p6: Settings
     p3-->>p7: action
     p5->>p2: get_settings
-    p3-->>p8: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='Skill bundle resource not found.')
+    p3-->>p8: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})
     p5-->>p9: cache_control.replace('public,', 'private,', 1)
-    p3-->>p8: HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail='Skill bundle artifacts are unavailable.')
-    p5->>p10: _etag_matches
-    p5-->>p11: request.headers.get('if-none-match')
-    p5-->>p12: Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=headers)
-    p5-->>p12: Response(content=payload.content, media_type=payload.media_type, headers=headers)
-    p10-->>p13: if_none_match.split(',')
-    p10-->>p14: candidate.strip
-    p10-->>p15: value.removeprefix('W/')
+    p3-->>p10: str(exc)
+    p5->>p11: _etag_matches
+    p3-->>p8: HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail={...})
+    p5-->>p12: request.headers.get('if-none-match')
+    p3-->>p10: str(exc)
+    p5-->>p13: Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=headers)
+    p5-->>p13: Response(content=payload.content, media_type=payload.media_type, headers=headers)
+    p11-->>p14: if_none_match.split(',')
+    p11-->>p15: candidate.strip
+    p11-->>p16: value.removeprefix('W/')
 ```
 
-> Call sequence diagram shows 18 of 18 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 20 of 20 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 4 of 4 (0 omitted); unresolved 8 of 8 (0 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 6 of 6 (0 omitted); unresolved 8 of 8 (0 omitted). These counts cover the captured static trace.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -76,11 +79,11 @@ Collector observations for 6 source steps with known totals: observed: 23, emitt
 | `_resolve_payload` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 | `action` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `service.discovery_payload` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `_response` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
-| `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
-| `cache_control.replace` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -91,28 +94,27 @@ flowchart LR
     s5["5. _resolve_payload"]
     s6["6. action"]
     s7["7. HTTPException"]
-    s8["8. HTTPException"]
-    s9["9. service.discovery_payload"]
-    s10["10. _response"]
-    s11["11. get_settings"]
-    s12["12. cache_control.replace"]
+    s8["8. str"]
+    s9["9. HTTPException"]
+    s10["10. str"]
+    s11["11. service.discovery_payload"]
+    s12["12. _response"]
     s1 -. "get_settings().api_prefix.rstrip('/')" .-> s2
     s1 -->|"get_settings(data not statically known)"| s3
     s3 -->|"Settings(data not statically known)"| s4
     s1 -->|"_resolve_payload(...)"| s5
     s5 -. "action(data not statically known)" .-> s6
-    s5 -. "HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='Skill bundle resource not found.')" .-> s7
-    s5 -. "HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail='Skill bundle artifacts are unavailable.')" .-> s8
-    s1 -. "service.discovery_payload(...)" .-> s9
-    s1 -->|"_response(payload, request)"| s10
-    s10 -->|"get_settings(data not statically known)"| s11
-    s10 -. "cache_control.replace('public,', 'private,', 1)" .-> s12
+    s5 -. "HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})" .-> s7
+    s5 -. "str(exc)" .-> s8
+    s5 -. "HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail={...})" .-> s9
+    s5 -. "str(exc)" .-> s10
+    s1 -. "service.discovery_payload(...)" .-> s11
+    s1 -->|"_response(payload, request)"| s12
     click s1 "../modules/agent_skill_bundles.md"
     click s3 "../modules/config.md"
     click s4 "../modules/config.md"
     click s5 "../modules/agent_skill_bundles.md"
-    click s10 "../modules/agent_skill_bundles.md"
-    click s11 "../modules/config.md"
+    click s12 "../modules/agent_skill_bundles.md"
 ```
 
 ### Step data
@@ -126,27 +128,27 @@ flowchart LR
 | `_resolve_payload` | `action: Callable[[], SkillBundlePayload]` | `SkillBundleNotFoundError`, `status`, `SkillBundleArtifactError`, `status` | - | `action(...)` |
 | `action` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
+| `str` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
+| `str` | - | - | - | - |
 | `service.discovery_payload` | - | - | - | - |
 | `_response` | `payload: SkillBundlePayload`, `request: Request` | `status` | `headers[...]` | `Response(...)`, `Response(...)` |
-| `get_settings` | - | - | - | `Settings(...)` |
-| `cache_control.replace` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| discover_agent_skill_bundles | get_settings().api_prefix.rstrip | 117 | `get_settings().api_prefix.rstrip('/')` |
-| discover_agent_skill_bundles | get_settings | 117 | `get_settings(data not statically known)` |
+| discover_agent_skill_bundles | get_settings().api_prefix.rstrip | 133 | `get_settings().api_prefix.rstrip('/')` |
+| discover_agent_skill_bundles | get_settings | 133 | `get_settings(data not statically known)` |
 | get_settings | Settings | 528 | `Settings(data not statically known)` |
-| discover_agent_skill_bundles | _resolve_payload | 118 | `_resolve_payload(...)` |
+| discover_agent_skill_bundles | _resolve_payload | 134 | `_resolve_payload(...)` |
 | _resolve_payload | action | 67 | `action(data not statically known)` |
-| _resolve_payload | HTTPException | 69 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='Skill bundle resource not found.')` |
-| _resolve_payload | HTTPException | 74 | `HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail='Skill bundle artifacts are unavailable.')` |
-| discover_agent_skill_bundles | service.discovery_payload | 119 | `service.discovery_payload(...)` |
-| discover_agent_skill_bundles | _response | 121 | `_response(payload, request)` |
-| _response | get_settings | 92 | `get_settings(data not statically known)` |
-| _response | cache_control.replace | 93 | `cache_control.replace('public,', 'private,', 1)` |
+| _resolve_payload | HTTPException | 69 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
+| _resolve_payload | str | 73 | `str(exc)` |
+| _resolve_payload | HTTPException | 82 | `HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail={...})` |
+| _resolve_payload | str | 86 | `str(exc)` |
+| discover_agent_skill_bundles | service.discovery_payload | 135 | `service.discovery_payload(...)` |
+| discover_agent_skill_bundles | _response | 137 | `_response(payload, request)` |
 
 ### Boundary effects
 
@@ -156,12 +158,11 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `discover_agent_skill_bundles` | `get_settings().api_prefix.rstrip` | 117 |
+| unresolved_call | `discover_agent_skill_bundles` | `get_settings().api_prefix.rstrip` | 133 |
 | unresolved_call | `_resolve_payload` | `action` | 67 |
 | external_call | `_resolve_payload` | `HTTPException` | 69 |
-| external_call | `_resolve_payload` | `HTTPException` | 74 |
-| unresolved_call | `discover_agent_skill_bundles` | `service.discovery_payload` | 119 |
-| unresolved_call | `_response` | `cache_control.replace` | 93 |
+| external_call | `_resolve_payload` | `HTTPException` | 82 |
+| unresolved_call | `discover_agent_skill_bundles` | `service.discovery_payload` | 135 |
 | step_limit | `discover_agent_skill_bundles` | `first 12 steps` | 0 |
 
 ## Behavior

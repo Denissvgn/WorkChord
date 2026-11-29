@@ -1,6 +1,6 @@
 # AgentSkillBundleService
 
-**Location:** `backend/app/services/agent_skill_bundle_service.py:114`
+**Location:** `backend/app/services/agent_skill_bundle_service.py:121`
 **Kind:** Class
 **Bases:** —
 **Module:** [agent_skill_bundle_service](../modules/agent_skill_bundle_service.md)
@@ -32,13 +32,15 @@ Validate and serve only files emitted by the deterministic skill build.
 | `_validate_skill_file_path` | `(path: str) -> str` | `@staticmethod` | — |
 | `_read_artifact` | `(filename: str, *, max_bytes: int) -> bytes` | — | — |
 | `_release_identity` | `() -> tuple[Any, ...]` | — | Fingerprint release metadata and bounded root entry identities. |
+| `_archive_store_identity` | `() -> tuple[Any, ...] \| None` | — | Include retained immutable release entries in validated-cache identity. |
 | `_index_unique_records` | `(records: list[Any], *, label: str) -> dict[str, Any]` | `@staticmethod` | — |
 | `_validate_skill_entry` | `(skill: SkillBundleCatalogEntry) -> None` | — | — |
-| `_validate_release` | `() -> _LoadedRelease` | — | — |
+| `_validate_release` | `(*, require_trusted_pin: bool = True) -> _LoadedRelease` | — | — |
+| `_with_retained_releases` | `(current: _LoadedRelease) -> _LoadedRelease` | — | Add exact historical packages from complete, independently verified releases. |
 | `_load_release` | `() -> _LoadedRelease` | — | Return one atomically validated snapshot shared by REST and MCP callers. |
 | `_find_skill` | `(release: _LoadedRelease, skill_name: str, version: str) -> SkillBundleCatalogEntry` | `@staticmethod` | — |
 | `_find_archive` | `(skill: SkillBundleCatalogEntry, archive_format: Literal['zip', 'tar.gz']) -> SkillBundleArchiveRecord` | `@staticmethod` | — |
-| `catalog` | `() -> SkillBundleCatalogResponse` | — | Return a defensive copy of the integrity-validated release catalog. |
+| `catalog` | `() -> SkillBundleCatalogResponse` | — | Return current and retained entries for exact-pin setup validation. |
 | `catalog_payload` | `() -> SkillBundlePayload` | — | Return the byte-exact mutable catalog build artifact. |
 | `discovery_payload` | `(catalog_url: str) -> SkillBundlePayload` | — | Return the well-known pointer plus current catalog identity. |
 | `manifest_payload` | `(skill_name: str, version: str) -> SkillBundlePayload` | — | Return a role-local manifest whose bytes cannot drift with other roles. |
@@ -85,7 +87,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_skill_bundle_service](../modules/agent_skill_bundle_service.md) | 22 | `_cache_metrics`, `_release_cache` |
+| [agent_skill_bundle_service](../modules/agent_skill_bundle_service.md) | 24 | `_cache_metrics`, `_release_cache` |
 
 ### References
 
@@ -104,4 +106,4 @@ flowchart LR
 | `get_agent_skill_bundle_service` | call | [agent_skill_bundles](../modules/agent_skill_bundles.md) | 1 |
 | `get_agent_skill_bundle_service` | type_reference | [agent_skill_bundles](../modules/agent_skill_bundles.md) | — |
 
-> References: showing 12 of 23 logical references; 11 omitted by the 12-row generated summary limit.
+> References: showing 12 of 34 logical references; 22 omitted by the 12-row generated summary limit.

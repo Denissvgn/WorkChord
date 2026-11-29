@@ -1,6 +1,6 @@
 # SkillPackError
 
-**Location:** `scripts/build_agent_skills.py:910`
+**Location:** `scripts/build_agent_skills.py:913`
 **Kind:** Class
 **Bases:** `ValueError`
 **Module:** [build_agent_skills](../modules/build_agent_skills.md)
@@ -93,4 +93,4 @@ flowchart LR
 | `_parse_frontmatter` | call | [build_agent_skills](../modules/build_agent_skills.md) | 10 |
 | `_read_install_lock` | call | [build_agent_skills](../modules/build_agent_skills.md) | 9 |
 
-> References: showing 12 of 55 logical references; 43 omitted by the 12-row generated summary limit.
+> References: showing 12 of 57 logical references; 45 omitted by the 12-row generated summary limit.

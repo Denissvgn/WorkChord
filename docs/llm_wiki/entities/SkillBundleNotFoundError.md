@@ -31,6 +31,7 @@ flowchart LR
     n6["AgentSkillBundleService._find_skill (backend/app/services/agent_skill_bundle_service.py)"]
     n7["AgentSkillBundleService._validate_skill_file_path (backend/app/services/agent_skill_bundle_service.py)"]
     n8["AgentSkillBundleService.file_payload (backend/app/services/agent_skill_bundle_service.py)"]
+    n9["backend/tests/test_agent_team_catalog.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -39,6 +40,7 @@ flowchart LR
     n6 --> n0
     n7 --> n0
     n8 --> n0
+    n9 --> n0
     click n0 "../modules/agent_skill_bundle_service.md"
     click n2 "../modules/mcp_agent_tools.md"
     click n3 "../modules/routers_agent_connect.md"
@@ -47,6 +49,7 @@ flowchart LR
     click n6 "../modules/agent_skill_bundle_service.md"
     click n7 "../modules/agent_skill_bundle_service.md"
     click n8 "../modules/agent_skill_bundle_service.md"
+    click n9 "../modules/test_agent_team_catalog.md"
 ```
 
 ### Summary
@@ -72,3 +75,4 @@ flowchart LR
 | `AgentSkillBundleService._find_skill` | call | [agent_skill_bundle_service](../modules/agent_skill_bundle_service.md) | 1 |
 | `AgentSkillBundleService._validate_skill_file_path` | call | [agent_skill_bundle_service](../modules/agent_skill_bundle_service.md) | 1 |
 | `AgentSkillBundleService.file_payload` | call | [agent_skill_bundle_service](../modules/agent_skill_bundle_service.md) | 1 |
+| `test_agent_team_catalog` | import | [test_agent_team_catalog](../modules/test_agent_team_catalog.md) | — |
