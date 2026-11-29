@@ -1,6 +1,6 @@
 # ReworkReadCache
 
-**Location:** `backend/app/services/review_provenance.py:60`
+**Location:** `backend/app/services/review_provenance.py:63`
 **Kind:** Class
 **Bases:** —
 **Module:** [review_provenance](../modules/review_provenance.md)
@@ -38,18 +38,24 @@ flowchart LR
     n2["AgentWorkService._work_item (backend/app/services/agent_work_service.py)"]
     n3["AgentWorkService.begin (backend/app/services/agent_work_service.py)"]
     n4["AgentWorkService.get_work (backend/app/services/agent_work_service.py)"]
-    n5["supervised_rework_evidence (backend/app/services/review_provenance.py)"]
+    n5["AgentWorkService.list_recovery_tasks (backend/app/services/agent_work_service.py)"]
+    n6["AgentWorkService.review (backend/app/services/agent_work_service.py)"]
+    n7["supervised_rework_evidence (backend/app/services/review_provenance.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
     n4 --> n0
     n5 --> n0
+    n6 --> n0
+    n7 --> n0
     click n0 "../modules/review_provenance.md"
     click n1 "../modules/agent_work_service.md"
     click n2 "../modules/agent_work_service.md"
     click n3 "../modules/agent_work_service.md"
     click n4 "../modules/agent_work_service.md"
-    click n5 "../modules/review_provenance.md"
+    click n5 "../modules/agent_work_service.md"
+    click n6 "../modules/agent_work_service.md"
+    click n7 "../modules/review_provenance.md"
 ```
 
 ### Summary
@@ -68,4 +74,6 @@ flowchart LR
 | `AgentWorkService.begin` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 | `AgentWorkService.get_work` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 | `AgentWorkService.get_work` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |
+| `AgentWorkService.list_recovery_tasks` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
+| `AgentWorkService.review` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 | `supervised_rework_evidence` | call | [review_provenance](../modules/review_provenance.md) | 1 |

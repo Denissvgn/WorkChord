@@ -1,6 +1,6 @@
 # AgentReviewVerdictResponse
 
-**Location:** `backend/app/schemas/agent.py:1255`
+**Location:** `backend/app/schemas/agent.py:1268`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)
@@ -16,6 +16,7 @@ Verification result plus optional rework assignment.
 | `review_assignment` | `AgentTaskAssignmentResponse` | `review_assignment` | Yes | No | — | — | — | — |
 | `task` | `TaskResponse` | `task` | Yes | No | — | — | — | — |
 | `rework_assignment` | `Optional[AgentTaskAssignmentResponse]` | `rework_assignment` | No | Yes | `None` | — | — | — |
+| `rework_handoff` | `AgentReworkHandoff \| None` | `rework_handoff` | No | Yes | `None` | — | — | — |
 
 ## Methods
 
@@ -45,7 +46,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_agent](../modules/schemas_agent.md) | 0 | `review_assignment`, `rework_assignment`, `task` |
+| [schemas_agent](../modules/schemas_agent.md) | 0 | `review_assignment`, `rework_assignment`, `rework_handoff`, `task` |
 
 ### Structure
 

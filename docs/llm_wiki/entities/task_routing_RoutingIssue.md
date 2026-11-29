@@ -1,6 +1,6 @@
 # RoutingIssue
 
-**Location:** `backend/app/schemas/task_routing.py:71`
+**Location:** `backend/app/schemas/task_routing.py:72`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [task_routing](../modules/task_routing.md)

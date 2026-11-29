@@ -1,6 +1,6 @@
 # RoutingReviewer
 
-**Location:** `backend/app/schemas/task_routing.py:35`
+**Location:** `backend/app/schemas/task_routing.py:36`
 **Kind:** Pydantic model
 **Bases:** `RoutingRung`
 **Module:** [task_routing](../modules/task_routing.md)

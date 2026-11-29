@@ -76,7 +76,7 @@ flowchart LR
 | `AgentWorkService.__init__` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |
 | `AgentWorkService._require_enforced_rollout` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |
 | `AgentWorkService._require_supervised_rollout` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |
-| `AgentWorkService._resolve_rollout` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
+| `AgentWorkService._resolve_rollout` | call | [agent_work_service](../modules/agent_work_service.md) | 2 |
 | `AgentWorkService._resolve_rollout` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |
 | `AgentWorkService._verification_rollout` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 | `AgentWorkService._verification_rollout` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |

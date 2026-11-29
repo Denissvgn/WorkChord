@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 RoutingConflictMode = Literal["refuse", "warn"]
 RoutingResolution = Literal["check", "apply_suggestion"]
+DEFAULT_FAILED_RUN_LIMIT = 2
 
 
 class RoutingRung(BaseModel):
@@ -46,7 +47,7 @@ class TaskRouting(BaseModel):
     schema_version: Literal[1] = 1
     first_rung: RoutingRung | None = None
     escalation: list[RoutingRung] = Field(default_factory=list, max_length=8)
-    escalate_after_failed_runs: int = Field(default=2, ge=1, le=10)
+    escalate_after_failed_runs: int = Field(default=DEFAULT_FAILED_RUN_LIMIT, ge=1, le=10)
     after_last_rung: str = Field(default="", max_length=2000, description="What happens when the ladder is exhausted.")
     reviewer: RoutingReviewer | None = None
     notes: str = Field(default="", max_length=4000, description="Further routing rules, rendered after the ladder.")

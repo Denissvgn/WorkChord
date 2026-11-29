@@ -17,7 +17,7 @@ An evidence-backed verdict rechecks the packet against the current submission an
 | Source | Symbols |
 |--------|---------|
 | `__future__` | `annotations` |
-| `app.authority` | `internal_authority` |
+| `app.authority` | `internal_authority`, `internal_authority` |
 | `app.commands` | `current_command`, `current_command` |
 | `app.models.agent` | `AgentActor`, `AgentIdempotencyRecord`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRun`, `AgentRunEvent`, `AgentTaskAssignment`, `AgentTeamTopology`, `AgentTeamTopologyMember`, `TaskEvent`, `AgentTaskAssignment` |
 | `app.models.external_link` | `ExternalLink` |
@@ -38,8 +38,10 @@ An evidence-backed verdict rechecks the packet against the current submission an
 | `app.services.review_evidence` | `resolve` |
 | `app.services.task_replacement_service` | `attributed`, `replacing`, `carried_contributors`, `attributed` |
 | `app.utils.github_links` | `GitHubLinkError`, `parse_github_url` |
+| `app.utils.time` | `as_utc` |
 | `app.utils.url_policy` | `normalize_stored_display_url` |
 | `dataclasses` | `dataclass`, `field` |
+| `datetime` | `datetime` |
 | `hashlib` | `hashlib` |
 | `httpx` | `httpx` |
 | `json` | `json` |
@@ -67,7 +69,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (20) |
-| Outbound | `backend` (22) |
+| Outbound | `backend` (23) |
 
 ### External packages
 
@@ -75,14 +77,14 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 36 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 37 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [ReworkReadCache](../entities/ReworkReadCache.md) | 60 | — | Ephemeral evidence for one queue/context request or one locked begin transaction. |
-| [ReviewHistory](../entities/ReviewHistory.md) | 677 | — | — |
+| [ReworkReadCache](../entities/ReworkReadCache.md) | 63 | — | Ephemeral evidence for one queue/context request or one locked begin transaction. |
+| [ReviewHistory](../entities/ReviewHistory.md) | 703 | — | — |
 
 ## Functions
 
@@ -96,7 +98,7 @@ flowchart LR
 | `_rejected_execution` | *(async)* `(db, task, worker, sources, candidate)` | — | Cross-bind the selected candidate to its original worker's normal submit receipt. |
 | `_supervised_recovery_origin` | *(async)* `(db, source, submit_receipt_id, manager_id, reviewer_profile_id)` | — | Authenticate the already selected PM recovery that produced the rejected submission. |
 | `_lock_handback_team` | *(async)* `(db, worker_id, actor_ids)` | — | Fence the roster and its contributing members until an exact begin commits. |
-| `supervised_rework_evidence` | *(async)* `(db, task, assignment, worker, lineage, *, lock = False, cache = None)` | — | Identify a strict shadow handback to the original actor, including previously issued rows. |
+| `supervised_rework_evidence` | *(async)* `(db, task, assignment, worker, lineage, *, lock = False, cache = None, issuing_verdict = None)` | — | Identify a strict supervised handback to the original actor, including previously issued rows. |
 | `different_publisher_required` | *(async)* `(db, project_id, *, lock = False)` | — | — |
 | `historical_profile` | `(assignment)` | — | Only an exact server-owned selection can supply a legacy assignment's profile. |
 | `_begin_profile` | `(run)` | — | The authenticated begin receipt, or its audited reconciliation, names the run's own profile. |
@@ -121,7 +123,9 @@ flowchart LR
 | `review_history` | *(async)* `(db, task, assignments, *, strict, include_carried = True)` | — | A failed or recovered run can have produced retained work. Include every actual attempt. |
 | `_attempt_history` | *(async)* `(db, task, assignments, *, strict)` | — | Run history plus every manual provenance record; a current record supplies the candidate without runs. |
 | `_run_history` | *(async)* `(db, task, assignments, executions, runs, *, strict)` | — | — |
-| `_submission_candidate` | *(async)* `(db, task, submitted_run, source)` | — | Use identical repository and revision checks for authenticated worker or human artifact records. |
+| `worker_submission_receipt` | *(async)* `(db, task, run)` | — | Read the immutable work.submit receipt for the current evidence revision. |
+| `compatibility_submission_candidate` | *(async)* `(db, task, receipt, submission)` | — | Bind a compatibility verdict to submission bytes without reading mutable task links. |
+| `_submission_candidate` | *(async)* `(db, task, submitted_run, source, *, receipt_only = False)` | — | Use identical repository and revision checks for authenticated worker or human artifact records. |
 | `select_reviewer` | *(async)* `(db, task, assignments, reviewer, *, binding_id = None, reviewer_profile_id = None, review_evidence_id = None)` | — | — |
 | `_publisher_step` | `(code, receipt, history)` | — | The next step for a missing publisher: the verifier's own, a hold an owner cannot lift, or an owner decision. |
 | `require_verifiable_candidate` | `(task, selection)` | — | Refuse a new verification assignment that is already known never to be able to pass. |

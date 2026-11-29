@@ -161,22 +161,6 @@ async def review_assignment(factory, task_id, actor_id):
         return review.id, task.version
 
 
-async def supervised_refresh(factory, scenario, task_id):
-    """A worker pauses; an explicit PM replaces provisional lineage in off mode."""
-    decision = await peer(factory, scenario.actor_keys[0], "work")
-    assert decision["ok"] and decision["response"]["state"] == "wait", decision
-    item = decision["response"]["next"]
-    assert "routing_selection_pending" in item["blocker_codes"]
-    updated = await peer(factory, "disposable-protocol-pm-key", "assignment_update",
-        assignment_id=item["assignment"]["id"], body=dict(state="cancelled",
-        expected_queue_revision=decision["response"]["queue_revision"], reason="Accountable PM reviewed supervised recovery"), idempotency_key=f"cancel-provisional-{item['assignment']['id']}")
-    assert updated["ok"], updated
-    created = await peer(factory, "disposable-protocol-pm-key", "assignment_create", body=dict(task_id=task_id,
-        actor_id=scenario.actors[0], expected_task_version=item["task"]["version"], purpose="execution",
-        queue_class=item["assignment"]["queue_class"], reason="Explicit supervised exact assignment"), idempotency_key=f"supervised-refresh-{item['assignment']['id']}")
-    assert created["ok"], created
-
-
 async def test_process_restart_ambiguous_replay_and_independent_rework(delivery_store):
     factory, scenario, _ = delivery_store
     task_id, _ = await seed_work(factory, scenario)
@@ -206,8 +190,9 @@ async def test_process_restart_ambiguous_replay_and_independent_rework(delivery_
     assert not wrong_actor["ok"] and wrong_actor["error_type"] == "AgentPermissionError", wrong_actor
     rejected = await peer(factory, reviewer_key, "review", body=verdict, idempotency_key="reject-result")
     assert rejected["ok"] and rejected["response"]["task"]["status"] == "active", rejected
-    await supervised_refresh(factory, scenario, task_id)
+    assert rejected["response"]["rework_handoff"]["state"] == "ready"
     corrected, _ = await begin_next(factory, worker_key, "begin-correction")
+    assert corrected["response"]["assignment"]["id"] == rejected["response"]["rework_assignment"]["id"]
     submission.update(fence(corrected["response"]))
     submission["summary"] = "Corrected result"
     submitted = await peer(factory, worker_key, "submit", body=submission, idempotency_key="submit-correction")

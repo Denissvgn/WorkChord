@@ -1,6 +1,6 @@
 # AgentWorkService
 
-**Location:** `backend/app/services/agent_work_service.py:207`
+**Location:** `backend/app/services/agent_work_service.py:208`
 **Kind:** Class
 **Bases:** —
 **Module:** [agent_work_service](../modules/agent_work_service.md)
@@ -19,6 +19,7 @@ Coordinate PM dispatch and low-freedom worker lifecycle commands.
 |--------|-----------|------------|-------------|
 | `__init__` | `(db: AsyncSession, *, rollout_service: AgentRoutingRolloutService \| None = None)` | — | — |
 | `_resolve_rollout` | *(async)* `(actor: AgentActor, *, observed_boundaries: dict \| None = None) -> AgentRoutingRolloutService` | — | — |
+| `_resolve_rework_mode` | *(async)* `(worker, *, observed_boundaries = None)` | — | Evaluate handback policy from the worker's topology for each caller. |
 | `_require_enforced_rollout` | `(rollout_service: AgentRoutingRolloutService)` | `@staticmethod` | Require effective enforcement and return its bounded status. |
 | `_require_enforced_routing` | `()` | — | Preserve the explicit/static rollout guard for compatibility. |
 | `_verification_rollout` | *(async)* `(actor: AgentActor, verifier_actor_id: int, project_id: int \| None) -> tuple[AgentRoutingRolloutService, dict]` | — | Rollout for verification work, judged by the verifier's presence (not cached) with refusal detail. |
@@ -39,11 +40,12 @@ Coordinate PM dispatch and low-freedom worker lifecycle commands.
 | `_record_routing_stale_conflict` | *(async)* `(*, task: Task, principal: AgentActor, data: Any, conflict: Any, assignment_id: int \| None = None, correlation_id: str \| None = None) -> None` | — | Durably record a failed selection attempt without mutating work state. |
 | `_selection_pending` | `(assignment: AgentTaskAssignment) -> bool` | `@classmethod` | — |
 | `_supervised_recovery` | `(assignment: AgentTaskAssignment) -> bool` | `@classmethod` | — |
-| `_supervised_rework_ids` | *(async)* `(task_id, task_assignments) -> set[int]` | — | Rework assignments whose own run began as an authenticated supervised handback. |
+| `_supervised_rework_ids` | *(async)* `(task_id, task_assignments) -> set[int]` | — | Find server-issued legacy handbacks and runs with strict handback provenance. |
+| `_legacy_rework_issued` | `(assignment)` | `@classmethod` | — |
 | `_shadow_recovery_refusal` | `(principal, boundary, target, task_assignments, reviewer_ids, supervised_reworks)` | `@classmethod` | Name the first condition that keeps a shadow recovery from being supervised. |
 | `_show_rework` | `(assignment_view, actor_id, evidence)` | `@staticmethod` | Project the effective handback without rewriting the issued assignment. |
 | `_execution_assignment_view` | `(assignment, run, **binding_options)` | `@classmethod` | — |
-| `_shadow_handoff` | *(async)* `(task, assignment, worker, mode, cache, *, lock = False)` | — | Decide whether pending lineage may begin as supervised legacy work. |
+| `_supervised_handoff` | *(async)* `(task, assignment, worker, mode, cache, *, lock = False)` | — | Decide whether pending lineage may begin as supervised legacy work. |
 | `_is_model_aware_assignment` | `(assignment: AgentTaskAssignment) -> bool` | `@classmethod` | — |
 | `_failure_category` | `(evidence: Any) -> str` | `@staticmethod` | Recognize only explicit governed model-failure evidence. |
 | `_routing_lineage_snapshot` | `(*, task: Task, source_assignments: Iterable[AgentTaskAssignment], transition: str, provisional_actor_id: int, reason: str, evidence: Any = None) -> dict[str, Any]` | `@classmethod` | Build bounded pending-selection evidence without copying opaque payloads. |
@@ -56,8 +58,9 @@ Coordinate PM dispatch and low-freedom worker lifecycle commands.
 | `_lock_actors` | *(async)* `(actor_ids: Iterable[int]) -> dict[int, AgentActor]` | — | Lock actor rows in primary-key order, refreshing identity-map state. |
 | `_lock_task_assignments` | *(async)* `(task_id: int, *, states: Optional[Iterable[str]] = None) -> list[AgentTaskAssignment]` | — | Lock a task's selected assignment rows in primary-key order. |
 | `_lock_task_runs` | *(async)* `(task_id: int, *, run_ids: Optional[Iterable[int]] = None, status: Optional[str] = None) -> list[AgentRun]` | — | Lock selected run rows last and in primary-key order. |
-| `_pending_recovery_signal` | *(async)* `(task_id: int) -> TaskEvent \| None` | — | Return the latest lifecycle event if it still requires ownership. |
+| `_latest_recovery_event` | *(async)* `(task_id: int) -> TaskEvent \| None` | — | Return the latest event that can establish recovery ownership. |
 | `_validate_assignment_actor` | `(actor: AgentActor, purpose: str) -> None` | `@staticmethod` | Require authority before separate profile/model compatibility evidence. |
+| `_rework_worker_blocker` | *(async)* `(worker: AgentActor \| None, project_id: int \| None) -> str \| None` | — | — |
 | `_validate_assignment_context` | *(async)* `(task: Task, *, team_member_id: Optional[int], reviewer_profile_id: Optional[int]) -> None` | — | Validate optional capacity and reviewer references against live records. |
 | `list_assignments` | *(async)* `(principal: AgentActor, *, task_id: Optional[int] = None, actor_id: Optional[int] = None, purpose: Optional[str] = None, state: Optional[str] = None, limit: int = 200, after_id: Optional[int] = None) -> list[AgentTaskAssignmentResponse]` | — | Return a secret-free durable assignment projection for restart-safe reads. |
 | `list_assignments_page` | *(async)* `(principal: AgentActor, *, task_id: Optional[int] = None, actor_id: Optional[int] = None, purpose: Optional[str] = None, state: Optional[str] = None, limit: int = 200, cursor: Optional[str] = None) -> dict[str, Any]` | — | One page ordered by assignment id; every row present throughout is returned once. |
@@ -73,10 +76,16 @@ Coordinate PM dispatch and low-freedom worker lifecycle commands.
 | `renew_work` | *(async)* `(actor: AgentActor, data: AgentWorkRenew, *, idempotency_key: str) -> AgentWorkBeginResponse` | `@atomic_command` | Atomically renew an accepted assignment's live claim and heartbeat. |
 | `fail` | *(async)* `(actor: AgentActor, data: AgentWorkTerminal, *, idempotency_key: str) -> AgentWorkTerminalResponse` | `@atomic_command` | Atomically finish failure, release the fence, and signal recovery. |
 | `_terminal_work` | *(async)* `(actor: AgentActor, data: AgentWorkSubmit \| AgentWorkTerminal, *, idempotency_key: str, success: bool) -> AgentWorkTerminalResponse` | — | — |
+| `_latest_submitted_run` | *(async)* `(task)` | — | Find the source worker under the task lock, before locking actor rows. |
+| `_reviewed_submission` | `(task, run, submission, candidate, submission_sha256)` | `@staticmethod` | — |
+| `_review_findings` | `(evidence)` | `@staticmethod` | — |
+| `_validate_review_findings` | `(findings, reviewed_submission)` | `@staticmethod` | — |
+| `_rework_disposition` | `(worker_id, pm_id, mode, reasons, budget)` | `@staticmethod` | — |
 | `review` | *(async)* `(actor: AgentActor, data: AgentReviewVerdict, *, idempotency_key: str, rationale: str, correlation_id: str) -> AgentReviewVerdictResponse` | `@atomic_command` | Apply an independent verification verdict and optional rework handback. |
 | `list_my_claims` | *(async)* `(actor: AgentActor) -> list[dict[str, Any]]` | — | Return current claims owned by an actor. |
 | `list_my_runs` | *(async)* `(actor: AgentActor, *, limit: int = 50) -> list[AgentRunResponse]` | — | Return recent runs owned by an actor. |
 | `list_recovery_tasks` | *(async)* `(actor: AgentActor, *, limit: int = 50, cursor: Optional[str] = None) -> AgentRecoveryListResponse` | — | Return typed active/resolved recovery diagnoses and ownership tuples. |
+| `_rework_recovery` | *(async)* `(task, queued, verdict, now, read)` | — | Diagnose both blocked handbacks and rejected work whose queue entry was released. |
 | `requeue_recovery` | *(async)* `(principal: AgentActor, task_id: int, data: AgentRecoveryRequeue, *, idempotency_key: str, rationale: str, correlation_id: str) -> AgentRecoveryRequeueResponse` | `@atomic_command` | Cancel stale ownership and create one ordered recovery assignment. |
 | `create_project_update` | *(async)* `(actor: AgentActor, project_id: int, data: AgentProjectUpdateCreate, *, idempotency_key: str, rationale: str, correlation_id: str) -> AgentProjectUpdateResponse` | `@atomic_command` | Append one evidence-backed project update with agent attribution. |
 | `report_discovery` | *(async)* `(actor: AgentActor, data: AgentDiscoveryTriageCreate, *, idempotency_key: str) -> AgentDiscoveryTriageResponse` | `@atomic_command` | Create one claim-bound discovery Triage item without expanding scope. |
@@ -159,7 +168,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_work_service](../modules/agent_work_service.md) | 92 | — |
+| [agent_work_service](../modules/agent_work_service.md) | 101 | — |
 
 ### References
 

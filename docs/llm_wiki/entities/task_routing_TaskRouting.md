@@ -1,6 +1,6 @@
 # TaskRouting
 
-**Location:** `backend/app/schemas/task_routing.py:42`
+**Location:** `backend/app/schemas/task_routing.py:43`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [task_routing](../modules/task_routing.md)
@@ -29,7 +29,7 @@ First rung, escalation ladder and reviewer of one task.
 | `schema_version` | `Literal[1]` | `schema_version` | No | No | `1` | — | — | — |
 | `first_rung` | `RoutingRung \| None` | `first_rung` | No | Yes | `None` | — | — | — |
 | `escalation` | `list[RoutingRung]` | `escalation` | No | No | factory: `list` | max_length=8 | — | — |
-| `escalate_after_failed_runs` | `int` | `escalate_after_failed_runs` | No | No | `2` | ge=1; le=10 | — | — |
+| `escalate_after_failed_runs` | `int` | `escalate_after_failed_runs` | No | No | `DEFAULT_FAILED_RUN_LIMIT` | ge=1; le=10 | — | — |
 | `after_last_rung` | `str` | `after_last_rung` | No | No | `''` | max_length=2000 | — | What happens when the ladder is exhausted. |
 | `reviewer` | `RoutingReviewer \| None` | `reviewer` | No | Yes | `None` | — | — | — |
 | `notes` | `str` | `notes` | No | No | `''` | max_length=4000 | — | Further routing rules, rendered after the ladder. |
@@ -58,6 +58,8 @@ flowchart LR
     n8["convert_text_routing (backend/app/services/task_routing_service.py)"]
     n9["resolve_routing (backend/app/services/task_routing_service.py)"]
     n10["suggest_routing (backend/app/services/task_routing_service.py)"]
+    n11["test_open_pr_rework_follows_effective_policy (backend/tests/test_review_provenance_transports.py)"]
+    n12["test_authenticated_shadow_handback (backend/tests/test_supervised_shadow_rework.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -68,6 +70,8 @@ flowchart LR
     n8 --> n0
     n9 --> n0
     n10 --> n0
+    n11 --> n0
+    n12 --> n0
     click n0 "../modules/task_routing.md"
     click n2 "../modules/schemas_task_brief.md"
     click n3 "../modules/task_brief_service.md"
@@ -78,6 +82,8 @@ flowchart LR
     click n8 "../modules/task_routing_service.md"
     click n9 "../modules/task_routing_service.md"
     click n10 "../modules/task_routing_service.md"
+    click n11 "../modules/test_review_provenance_transports.md"
+    click n12 "../modules/test_supervised_shadow_rework.md"
 ```
 
 ### Summary
@@ -105,3 +111,5 @@ flowchart LR
 | `convert_text_routing` | type_reference | [task_routing_service](../modules/task_routing_service.md) | — |
 | `resolve_routing` | type_reference | [task_routing_service](../modules/task_routing_service.md) | — |
 | `suggest_routing` | type_reference | [task_routing_service](../modules/task_routing_service.md) | — |
+| `test_open_pr_rework_follows_effective_policy` | call | [test_review_provenance_transports](../modules/test_review_provenance_transports.md) | 1 |
+| `test_authenticated_shadow_handback` | call | [test_supervised_shadow_rework](../modules/test_supervised_shadow_rework.md) | 1 |

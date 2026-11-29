@@ -44,9 +44,10 @@ flowchart LR
     n7["backend/app/services/task_recovery_service.py"]
     n8["backend/tests/test_criterion_evidence_contract.py"]
     n9["backend/tests/test_manual_review_provenance.py"]
-    n10["test_progress_history_rest_and_mcp_pages_and_missing_proof (backend/tests/test_task_domain.py)"]
-    n11["backend/tests/test_task_domain_integrity.py"]
-    n12["backend/tests/test_task_postponement.py"]
+    n10["backend/tests/test_review_provenance_transports.py"]
+    n11["test_progress_history_rest_and_mcp_pages_and_missing_proof (backend/tests/test_task_domain.py)"]
+    n12["backend/tests/test_task_domain_integrity.py"]
+    n13["backend/tests/test_task_postponement.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -59,6 +60,7 @@ flowchart LR
     n10 --> n0
     n11 --> n0
     n12 --> n0
+    n13 --> n0
     click n0 "../modules/models_task_brief.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/mcp_agent_tools.md"
@@ -69,9 +71,10 @@ flowchart LR
     click n7 "../modules/task_recovery_service.md"
     click n8 "../modules/test_criterion_evidence_contract.md"
     click n9 "../modules/test_manual_review_provenance.md"
-    click n10 "../modules/test_task_domain.md"
-    click n11 "../modules/test_task_domain_integrity.md"
-    click n12 "../modules/test_task_postponement.md"
+    click n10 "../modules/test_review_provenance_transports.md"
+    click n11 "../modules/test_task_domain.md"
+    click n12 "../modules/test_task_domain_integrity.md"
+    click n13 "../modules/test_task_postponement.md"
 ```
 
 ### Summary
@@ -98,6 +101,7 @@ flowchart LR
 | `task_recovery_service` | import | [task_recovery_service](../modules/task_recovery_service.md) | — |
 | `test_criterion_evidence_contract` | import | [test_criterion_evidence_contract](../modules/test_criterion_evidence_contract.md) | — |
 | `test_manual_review_provenance` | import | [test_manual_review_provenance](../modules/test_manual_review_provenance.md) | — |
+| `test_review_provenance_transports` | import | [test_review_provenance_transports](../modules/test_review_provenance_transports.md) | — |
 | `test_progress_history_rest_and_mcp_pages_and_missing_proof` | call | [test_task_domain](../modules/test_task_domain.md) | 1 |
 | `test_task_domain_integrity` | import | [test_task_domain_integrity](../modules/test_task_domain_integrity.md) | — |
 | `test_task_postponement` | import | [test_task_postponement](../modules/test_task_postponement.md) | — |

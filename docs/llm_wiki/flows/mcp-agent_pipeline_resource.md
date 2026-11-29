@@ -2,13 +2,14 @@
 
 **Entry point:** `agent_pipeline_resource` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), [agent_service](../modules/agent_service.md), and 27 more
+**Modules touched:** [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), [agent_service](../modules/agent_service.md), and 28 more
 
 **Complete modules touched:**
 
 - [agent_routing_policy](../modules/agent_routing_policy.md)
 - [agent_routing_rollout](../modules/agent_routing_rollout.md)
 - [agent_service](../modules/agent_service.md)
+- [agent_team_setup](../modules/agent_team_setup.md)
 - [agent_team_setup_service](../modules/agent_team_setup_service.md)
 - [agent_work_service](../modules/agent_work_service.md)
 - [app_maintenance](../modules/app_maintenance.md)
@@ -61,18 +62,18 @@ sequenceDiagram
     participant p14 as recovery_attestation_hint
     participant p15 as _require_scope_requirement
     participant p16 as IdentityService.actor_context
-    participant p17 as AgentWorkService._resolve_rollout
-    participant p18 as AgentWorkService._shadow_handoff
+    participant p17 as AgentWorkService._resolve_rework_mode
+    participant p18 as AgentWorkService._supervised_handoff
     participant p19 as AgentWorkService._selection_pending
     participant p20 as AgentWorkService._is_model_aware_assignment
-    participant p21 as AgentWorkService._validate_assignment_actor
+    participant p21 as AgentWorkService._rework_worker_blocker
     participant p22 as AgentWorkService._working_today
     participant p23 as assignment_matches
     participant p24 as AgentWorkService._supervised_recovery
-    participant p25 as require_scope
-    participant p26 as AgentTeamSetupService.routing_readiness
-    participant p27 as supervised_rework_evidence
-    participant p28 as evaluate_actor_authorization
+    participant p25 as AgentWorkService._validate_assignment_actor
+    participant p26 as require_scope
+    participant p27 as AgentWorkService._resolve_rollout
+    participant p28 as working_today
     participant p29 as json.dumps (backend/app/mcp_server.py:_json_resource)
     participant p30 as task.model_dump
     p0->>p1: _json_resource
@@ -91,25 +92,25 @@ sequenceDiagram
     p8->>p14: recovery_attestation_hint
     p6->>p15: _require_scope_requirement
     p6->>p16: IdentityService.actor_context
-    p8->>p17: AgentWorkService._resolve_rollout
-    p8->>p18: AgentWorkService._shadow_handoff
+    p8->>p17: AgentWorkService._resolve_rework_mode
+    p8->>p18: AgentWorkService._supervised_handoff
     p8->>p19: AgentWorkService._selection_pending
     p8->>p20: AgentWorkService._is_model_aware_assignment
-    p8->>p21: AgentWorkService._validate_assignment_actor
+    p8->>p21: AgentWorkService._rework_worker_blocker
     p8->>p22: AgentWorkService._working_today
     p11->>p23: assignment_matches
     p18->>p24: AgentWorkService._supervised_recovery
-    p15->>p25: require_scope
-    p17->>p26: AgentTeamSetupService.routing_readiness
-    p18->>p27: supervised_rework_evidence
-    p21->>p28: evaluate_actor_authorization
+    p21->>p25: AgentWorkService._validate_assignment_actor
+    p15->>p26: require_scope
+    p17->>p27: AgentWorkService._resolve_rollout
+    p22->>p28: working_today
     p1-->>p29: json.dumps (backend/app/mcp_server.py:_json_resource)(value, ensure_ascii=False, default=str)
     p2-->>p30: task.model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 793 interactions; 763 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 823 interactions; 793 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 212 (211 omitted); unresolved 1 of 388 (387 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 216 (215 omitted); unresolved 1 of 393 (392 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -123,7 +124,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 21 | - | unresolved | 1 |
-> Omission summary shows 8 of 164 groups; 156 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 177 groups; 169 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -136,9 +137,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 194; effect analysis evaluated: 140, partial: 8, unavailable: 46. Counts include steps omitted from the displayed trace.
+Source steps: 215; effect analysis evaluated: 158, partial: 9, unavailable: 48. Counts include steps omitted from the displayed trace.
 
-Collector observations for 148 source steps with known totals: observed: 892, emitted: 833, omitted: 59. Unavailable totals are excluded.
+Collector observations for 167 source steps with known totals: observed: 1006, emitted: 931, omitted: 75. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

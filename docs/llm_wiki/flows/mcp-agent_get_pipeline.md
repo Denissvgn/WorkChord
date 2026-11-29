@@ -2,13 +2,14 @@
 
 **Entry point:** `agent_get_pipeline` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), [agent_service](../modules/agent_service.md), and 27 more
+**Modules touched:** [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), [agent_service](../modules/agent_service.md), and 28 more
 
 **Complete modules touched:**
 
 - [agent_routing_policy](../modules/agent_routing_policy.md)
 - [agent_routing_rollout](../modules/agent_routing_rollout.md)
 - [agent_service](../modules/agent_service.md)
+- [agent_team_setup](../modules/agent_team_setup.md)
 - [agent_team_setup_service](../modules/agent_team_setup_service.md)
 - [agent_work_service](../modules/agent_work_service.md)
 - [app_maintenance](../modules/app_maintenance.md)
@@ -64,13 +65,13 @@ sequenceDiagram
     participant p17 as require_identity_writes
     participant p18 as recovery_attestation_hint
     participant p19 as process_reactivation_checks
-    participant p20 as AgentWorkService._resolve_rollout
-    participant p21 as AgentWorkService._shadow_handoff
-    participant p22 as DeliveryDependencyService.reconcile
+    participant p20 as AgentWorkService._resolve_rework_mode
+    participant p21 as DeliveryDependencyService.reconcile
+    participant p22 as AgentWorkService._supervised_handoff
     participant p23 as AgentWorkService._selection_pending
     participant p24 as AgentWorkService._is_model_aware_assignment
     participant p25 as DiscussionService.enqueue
-    participant p26 as AgentWorkService._validate_assignment_actor
+    participant p26 as AgentWorkService._rework_worker_blocker
     participant p27 as AgentWorkService._working_today
     participant p28 as actor_has_scope
     participant p29 as ToolError
@@ -94,22 +95,22 @@ sequenceDiagram
     p10->>p17: require_identity_writes
     p12->>p18: recovery_attestation_hint
     p7->>p19: process_reactivation_checks
-    p12->>p20: AgentWorkService._resolve_rollout
-    p12->>p21: AgentWorkService._shadow_handoff
-    p7->>p22: DeliveryDependencyService.reconcile
+    p12->>p20: AgentWorkService._resolve_rework_mode
+    p7->>p21: DeliveryDependencyService.reconcile
+    p12->>p22: AgentWorkService._supervised_handoff
     p12->>p23: AgentWorkService._selection_pending
     p12->>p24: AgentWorkService._is_model_aware_assignment
     p7->>p25: DiscussionService.enqueue
-    p12->>p26: AgentWorkService._validate_assignment_actor
+    p12->>p26: AgentWorkService._rework_worker_blocker
     p12->>p27: AgentWorkService._working_today
     p15->>p28: actor_has_scope
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 848 interactions; 818 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 880 interactions; 850 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 217 (216 omitted); unresolved 1 of 425 (424 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 223 (222 omitted); unresolved 1 of 430 (429 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -123,7 +124,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 183 groups; 175 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 198 groups; 190 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -136,9 +137,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 207; effect analysis evaluated: 150, partial: 8, unavailable: 49. Counts include steps omitted from the displayed trace.
+Source steps: 228; effect analysis evaluated: 168, partial: 9, unavailable: 51. Counts include steps omitted from the displayed trace.
 
-Collector observations for 158 source steps with known totals: observed: 935, emitted: 876, omitted: 59. Unavailable totals are excluded.
+Collector observations for 177 source steps with known totals: observed: 1049, emitted: 974, omitted: 75. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

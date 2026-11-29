@@ -16,7 +16,6 @@
 6. `delivery_dependency_service.DeliveryDependencyService`
 7. `agent_work_service.AgentWorkService._start_blockers`
 8. `time.as_utc`
-9. `agent_work_service.AgentWorkService._pending_recovery_signal`
 
 ## Touches
 

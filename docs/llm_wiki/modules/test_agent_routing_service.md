@@ -18,7 +18,7 @@ End-to-end service coverage for authoritative Wave 3 routing.
 | `app.models.routing_calibration` | `RoutingCalibrationContract` |
 | `app.models.routing_qualification` | `RoutingQualificationKey` |
 | `app.models.team_member` | `TeamMember`, `TeamMemberProfile`, `TeamMemberProfileSkill` |
-| `app.schemas.agent` | `AgentTaskAssignmentCreate`, `AgentReviewVerdict`, `ModelAwareAgentTaskAssignmentCreate`, `ModelAwareAgentTaskAssignmentUpdate`, `ModelAwareAgentWorkBegin` |
+| `app.schemas.agent` | `AgentTaskAssignmentCreate`, `AgentReviewVerdict`, `AgentWorkSubmit`, `ModelAwareAgentTaskAssignmentCreate`, `ModelAwareAgentTaskAssignmentUpdate`, `ModelAwareAgentWorkBegin` |
 | `app.schemas.agent_planning` | `AgentPlanningCommandContext` |
 | `app.schemas.agent_routing` | `AgentRoutingPreviewCreate`, `TaskRoutingAssessmentCommand` |
 | `app.schemas.routing_calibration` | `CALIBRATION_CONTRACT_SCHEMA_VERSION`, `RoutingCalibrationContractTerms` |
@@ -30,7 +30,7 @@ End-to-end service coverage for authoritative Wave 3 routing.
 | `app.services.agent_work_service` | `AgentWorkService` |
 | `app.services.routing_qualification_key_service` | `RoutingQualificationKeyService` |
 | `asyncio` | `asyncio` |
-| `datetime` | `UTC`, `date`, `datetime` |
+| `datetime` | `UTC`, `date`, `datetime`, `timedelta` |
 | `json` | `json` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `select`, `update` |
