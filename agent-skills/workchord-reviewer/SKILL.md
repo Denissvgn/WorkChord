@@ -94,6 +94,8 @@ other secret in evidence, reasons, or rationale.
   trusted, the delivery trace is missing or does not match, or the work went
   outside its scope. Name each failed criterion, what
   you expected, what you observed, and the minimum change required.
+  When a finding recurs, group the reachable cases under the shared rule in
+  [Request Changes](references/review-packet-and-verdict.md#request-changes).
 - Send rework to the worker the PM named, or else to the worker whose submission
   you reviewed. Stop and ask the PM when that worker is unknown or disabled.
   Rework stays on the task's assignee; moving it to another capacity row is the

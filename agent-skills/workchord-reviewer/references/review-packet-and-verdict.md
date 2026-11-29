@@ -112,6 +112,13 @@ must come from the worker's submission.
 
 ## Check Model Evidence
 
+On the first review, read the effective project policy and the verification
+assignment actually issued. Match the submitted repository, base, head and
+PR (or versioned deliverable) to the criterion revisions, results and
+artifact links. Check contributor runs, preserved credit and model trust
+under the applicable policy. Ask the PM for a policy or provenance fact
+outside your read scope.
+
 When your queue assignment contains `review_selection`, inspect its
 `candidate`, `contributors` and `reviewer` fields. Open the submitted
 candidate and review that revision. For a PR, check its repository and full
@@ -124,10 +131,11 @@ and the `reviewed_candidate_digest` from the candidate you inspected, along
 with the assignment ID, current expected task version, verdict and evidence.
 The server rechecks contributor independence, the selected reviewer and the
 exact candidate. A changed head needs a fresh submission and review.
-Indeterminate model identity or a co-author trailer keeps acceptance pending.
+On the strict attribution path, indeterminate model identity or a co-author
+trailer keeps acceptance pending.
 Report the returned blocker to the PM.
 
-Every PR commit, or every commit after the submitted immutable base in a
+For strict attribution, every PR commit, or every commit after the submitted immutable base in a
 commit-only delivery, must be attributed to authenticated artifact records.
 Any `Co-authored-by:` trailer currently holds strict acceptance. The
 conflict identifies the affected SHA. Preserve the credit and report the
@@ -199,6 +207,15 @@ Write the `reason` and `evidence` with:
 - severity and impact;
 - whether the original scope is still valid;
 - the minimum change required.
+
+On the second finding about the same behavior, consolidate the reachable
+cases into one rework handoff. For each affected criterion and revision,
+record the state or input, expected action and owner, observed result, and
+evidence. For an interrupted operation, include the cases that its contract
+supports, such as a saved response, unknown outcome, or exhausted retry.
+Record which cases already pass. Ask the assigned worker to correct the
+shared decision and return a result for each affected case. Recheck the
+changed behavior and give the formal verdict on the exact submitted candidate.
 
 Set `rework_actor_id` to the worker the PM named in the review assignment, or
 else to the worker whose submission you reviewed. Stop and ask the PM when that

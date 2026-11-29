@@ -283,6 +283,28 @@ one PM action for each are in the generated "Agent pipeline stages" table in
 Tasks, Pipeline view. Agents never pick work from a stage: a task moves past
 Ready to assign only through an exact agent assignment.
 
+Give each job one watcher for its lifetime. Record the instance, job or run ID,
+candidate revision where applicable, watcher handle and last observed state.
+Reuse the existing queue, process or provider watcher after a restart. If its
+owner has stopped, reconcile the job once and transfer observation to a
+single replacement. Keep this record outside prompts and public task prose.
+
+Use completion or change notifications when available. Otherwise let that
+watcher poll with bounded backoff, respecting server retry times, lease
+deadlines and job timeouts. Wake the coordinator on a transition, failure,
+deadline or decision. Report the changed evidence, next action and owner.
+Collect completed receipts immediately, even while all execution slots are
+busy. When a prerequisite clears, re-read the queue and dispatch eligible work
+as soon as its assigned worker has capacity.
+
+Before routing a submitted candidate for review, check that the reviewer can
+open its criterion evidence and delivery links. Supply the applicable project
+review policy, verification assignment type and authenticated contributor
+run-to-artifact links from authorized reads if the worker could not see them.
+Identify any missing evidence and who can supply it.
+If a review returns to the same decision a second time, route one consolidated
+set of cases to the assigned worker and keep the independent reviewer.
+
 For executing work:
 
 1. Read the task and merged timeline.
