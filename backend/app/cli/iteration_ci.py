@@ -5,6 +5,7 @@ from __future__ import annotations
 from functools import cache
 import hashlib
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -14,6 +15,30 @@ import yaml
 
 from app import ci_scope
 from app.cli.iteration_ci_jobs import Hold, WorkflowJob, aggregate_components, digest, execution_plan
+
+
+def write_json_atomic(path: Path, value: dict, *, create_only: bool = False) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    descriptor, name = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
+            json.dump(value, stream, indent=2, sort_keys=True)
+            stream.write("\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+        if create_only:
+            os.link(name, path)
+        else:
+            os.replace(name, path)
+        if hasattr(os, "O_DIRECTORY"):
+            directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                os.fsync(directory)
+            finally:
+                os.close(directory)
+    finally:
+        if os.path.exists(name):
+            os.unlink(name)
 
 
 def load_json(path: Path) -> dict:
@@ -89,6 +114,9 @@ def project_ci_jobs(repository_root: Path, head: str, base: str):
     try:
         head = _git_bytes(repository_root, "rev-parse", "--verify", "--end-of-options", f"{head}^{{commit}}").decode().strip()
         base = _git_bytes(repository_root, "rev-parse", "--verify", "--end-of-options", f"{base}^{{commit}}").decode().strip()
+        if subprocess.run(["git", "merge-base", "--is-ancestor", base, head], cwd=repository_root,
+                          capture_output=True, timeout=15).returncode != 0:
+            raise Hold("The qualification base is not an ancestor of the candidate; refresh the target and candidate")
         def read_blob(path):
             return _git_bytes(repository_root, "show", f"{head}:{path}")
         def documentation_only():

@@ -6,11 +6,11 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 1974 | [Open section](#entities) |
-| Modules | 1252 | [Open section](#modules) |
-| Workflows | 258 | [Open section](#workflows) |
+| Entities | 1976 | [Open section](#entities) |
+| Modules | 1255 | [Open section](#modules) |
+| Workflows | 259 | [Open section](#workflows) |
 | Guides | 0 | No pages |
-| Entry-point flows | 658 | [Open section](#entry-point-flows) |
+| Entry-point flows | 659 | [Open section](#entry-point-flows) |
 | Infrastructure | 13 | [Open section](#infrastructure) |
 | HTTP API contracts | 0 | No pages |
 | Dependency architecture | 2 | [Open section](#dependency-architecture) |
@@ -486,6 +486,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [FirstRunProgress](entities/FirstRunProgress.md)
 - [FirstRunStep](entities/FirstRunStep.md)
 - [FirstRunStepId](entities/FirstRunStepId.md)
+- [Fixture](entities/Fixture.md)
 - [FocusTarget](entities/FocusTarget.md)
 - [FormBase](entities/FormBase.md)
 - [FormErrors](entities/FormErrors.md)
@@ -548,6 +549,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [HierarchyScopeError](entities/HierarchyScopeError.md)
 - [Hold](entities/Hold.md)
 - [HolidayImportRequest](entities/HolidayImportRequest.md)
+- [HookRun](entities/HookRun.md)
 - [HumanWorkReference](entities/HumanWorkReference.md)
 - [HumanWorkResponse](entities/HumanWorkResponse.md)
 - [IdentityContextValue](entities/IdentityContextValue.md)
@@ -2617,6 +2619,8 @@ Retained history; these declarations are absent from the selected source invento
 - [iteration_ci](modules/iteration_ci.md) - Read the candidate's PR policy and a project-issued CI qualification export.
 - [iteration_ci_jobs](modules/iteration_ci_jobs.md) - Local equivalents of supported GitHub Actions steps, derived from committed jobs.
 - [iteration_date_move](modules/iteration_date_move.md) - Preview a proposed iteration period against each person's shared capacity.
+- [iteration_hook_process](modules/iteration_hook_process.md) - Supervise one local process group while the scheduling CLI holds its stdin open.
+- [iteration_hooks](modules/iteration_hooks.md) - Run repeatable repository hooks on a credential-free POSIX qualification host.
 - [iteration_profiles](modules/iteration_profiles.md) - Discover portable repository, host, and authenticated WorkChord profiles.
 - [iteration_publish](modules/iteration_publish.md) - Publish one authorized GitHub candidate and submit it to WorkChord.
 - [iteration_service](modules/iteration_service.md) - Iteration service with business logic.
@@ -3036,6 +3040,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_initial_schema](modules/test_initial_schema.md) - The packaged initial schema and fail-closed development reset boundary.
 - [test_intake_source_link](modules/test_intake_source_link.md) - Source links on intakes and tasks follow one policy.
 - [test_iteration_date_move](modules/test_iteration_date_move.md) - A proposed iteration period is checked against each person's bookings elsewhere and saves nothing.
+- [test_iteration_hooks](modules/test_iteration_hooks.md) - Drive committed repository hooks through the installed CLI and local Git provider.
 - [test_iteration_profiles](modules/test_iteration_profiles.md) - `backend/tests/test_iteration_profiles.py`
 - [test_iteration_publish](modules/test_iteration_publish.md) - Crash recovery and exact-candidate guards for local publication.
 - [test_load_seed_postgresql](modules/test_load_seed_postgresql.md) - Real-PostgreSQL small seed and resumability qualification.
@@ -3499,6 +3504,7 @@ Retained history; these declarations are absent from the selected source invento
 - [retained_witness](workflows/retained_witness.md) - entry: `retained_planning_output._retained_witness`
 - [revoke_owned_session](workflows/revoke_owned_session.md) - entry: `identity.revoke_owned_session`
 - [rotate_session](workflows/rotate_session.md) - entry: `session_service.rotate_session`
+- [run_hooks](workflows/run_hooks.md) - entry: `iteration_hooks.run_hooks`
 - [run_post_migration_repairs](workflows/run_post_migration_repairs.md) - entry: `upgrade_service.run_post_migration_repairs`
 - [run_server_acceptance](workflows/run_server_acceptance.md) - entry: `server_acceptance.run_server_acceptance`
 - [select_reviewer](workflows/select_reviewer.md) - entry: `review_provenance.select_reviewer`
@@ -4153,6 +4159,7 @@ Retained history; these declarations are absent from the selected source invento
 - [process-generate_workchord_keys](flows/process-generate_workchord_keys.md) - entry: `main`
 - [process-installed_wheel_postgresql_qualification](flows/process-installed_wheel_postgresql_qualification.md) - entry: `main`
 - [process-isolated_rehearsal](flows/process-isolated_rehearsal.md) - entry: `main`
+- [process-iteration_hook_process](flows/process-iteration_hook_process.md) - entry: `__main__`
 - [process-iteration_profiles](flows/process-iteration_profiles.md) - entry: `main`
 - [process-iteration_publish](flows/process-iteration_publish.md) - entry: `main`
 - [process-local_baseline](flows/process-local_baseline.md) - entry: `main`

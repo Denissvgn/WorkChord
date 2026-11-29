@@ -2,7 +2,9 @@
 
 **Entry point:** `main` (`process`)
 **Source:** [iteration_profiles](../modules/iteration_profiles.md)
-**Modules touched:** [iteration_profiles](../modules/iteration_profiles.md)
+**Modules touched:** [iteration_ci_jobs](../modules/iteration_ci_jobs.md), [iteration_hooks](../modules/iteration_hooks.md), [iteration_profiles](../modules/iteration_profiles.md)
+
+**Related modules:** [iteration_hooks](../modules/iteration_hooks.md)
 
 ## Call sequence
 
@@ -18,76 +20,76 @@ sequenceDiagram
     participant p4 as _read
     participant p5 as _git
     participant p6 as _same_service_origin
-    participant p7 as add_doctor_arguments
-    participant p8 as _safe_origin
-    participant p9 as _check
-    participant p10 as _path
-    participant p11 as _service_origin
-    participant p12 as _capability_object
-    participant p13 as ProfileError
-    participant p14 as _diagnostic
-    participant p15 as _binding
-    participant p16 as print
-    participant p17 as build_parser().parse_args
-    participant p18 as str (backend/app/cli/iteration_profiles.py:main)
-    participant p19 as json.dumps
-    participant p20 as item[…].upper
-    participant p21 as argparse.ArgumentParser
-    participant p22 as instance.get
-    participant p23 as repository.resolve
-    participant p24 as parser.add_subparsers
-    participant p25 as isinstance (backend/app/cli/iteration_profiles.py:doctor)
-    participant p26 as repo_file.is_file
-    participant p27 as commands.add_parser
+    participant p7 as hook_dependencies
+    participant p8 as _name
+    participant p9 as _strings
+    participant p10 as _relative
+    participant p11 as _bounded
+    participant p12 as add_doctor_arguments
+    participant p13 as _safe_origin
+    participant p14 as _check
+    participant p15 as _path
+    participant p16 as _service_origin
+    participant p17 as _capability_object
+    participant p18 as ProfileError
+    participant p19 as _diagnostic
+    participant p20 as _binding
+    participant p21 as Hold
+    participant p22 as print
+    participant p23 as build_parser().parse_args
+    participant p24 as str (backend/app/cli/iteration_profiles.py:main)
+    participant p25 as json.dumps
+    participant p26 as item[…].upper
+    participant p27 as argparse.ArgumentParser
     p0->>p1: build_parser
     p0->>p2: doctor
     p0->>p3: load_profiles
     p3->>p4: _read
     p2->>p5: _git
     p2->>p6: _same_service_origin
-    p1->>p7: add_doctor_arguments
-    p2->>p8: _safe_origin
-    p2->>p9: _check
-    p2->>p10: _path
-    p2->>p11: _service_origin
-    p2->>p12: _capability_object
-    p2->>p13: ProfileError
-    p2->>p14: _diagnostic
-    p2->>p15: _binding
-    p0-->>p16: print(str(...), file=sys.stderr)
-    p0-->>p17: build_parser().parse_args(argv)
-    p0-->>p18: str (backend/app/cli/iteration_profiles.py:main)(exc)
-    p0-->>p16: print(json.dumps(...))
-    p0-->>p19: json.dumps(result, indent=2)
-    p0-->>p16: print(...)
-    p0-->>p16: print(...)
-    p0-->>p20: item[…].upper
-    p1-->>p21: argparse.ArgumentParser(description=__doc__)
-    p2-->>p22: instance.get('requested_stages', [...])
-    p3-->>p23: repository.resolve
-    p1-->>p24: parser.add_subparsers(dest='command', required=True)
-    p2-->>p25: isinstance (backend/app/cli/iteration_profiles.py:doctor)(requested_raw, list)
-    p3-->>p26: repo_file.is_file
-    p1-->>p27: commands.add_parser('doctor', help='inspect repository, live WorkChord and host profiles')
+    p2->>p7: hook_dependencies
+    p7->>p8: _name
+    p7->>p9: _strings
+    p7->>p10: _relative
+    p7->>p11: _bounded
+    p1->>p12: add_doctor_arguments
+    p2->>p13: _safe_origin
+    p2->>p14: _check
+    p2->>p15: _path
+    p2->>p16: _service_origin
+    p2->>p17: _capability_object
+    p2->>p18: ProfileError
+    p2->>p19: _diagnostic
+    p2->>p20: _binding
+    p7->>p21: Hold
+    p0-->>p22: print(str(...), file=sys.stderr)
+    p0-->>p23: build_parser().parse_args(argv)
+    p0-->>p24: str (backend/app/cli/iteration_profiles.py:main)(exc)
+    p0-->>p22: print(json.dumps(...))
+    p0-->>p25: json.dumps(result, indent=2)
+    p0-->>p22: print(...)
+    p0-->>p22: print(...)
+    p0-->>p26: item[…].upper
+    p1-->>p27: argparse.ArgumentParser(description=__doc__)
 ```
 
-> Call sequence diagram shows 30 of 432 interactions; 402 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 473 interactions; 443 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 8 of 196 (188 omitted); unresolved 7 of 191 (184 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 7 of 208 (201 omitted); unresolved 2 of 197 (195 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
+| `backend/app/cli/iteration_profiles.py:build_parser` | 3 | - | unresolved | 2 |
 | `backend/app/cli/iteration_profiles.py:add_doctor_arguments` | 7 | - | unresolved | 5 |
 | `backend/app/cli/iteration_profiles.py:add_doctor_arguments` | 7 | - | external | 1 |
-| `backend/app/cli/iteration_profiles.py:doctor` | 14 | - | external | 156 |
-| `backend/app/cli/iteration_profiles.py:doctor` | 14 | - | unresolved | 154 |
+| `backend/app/cli/iteration_profiles.py:doctor` | 14 | - | unresolved | 152 |
+| `backend/app/cli/iteration_profiles.py:doctor` | 14 | - | external | 154 |
 | `backend/app/cli/iteration_profiles.py:_git` | 27 | - | external | 2 |
 | `backend/app/cli/iteration_profiles.py:_git` | 27 | [backend/app/cli/iteration_profiles.py](../modules/iteration_profiles.md) | internal | 1 |
 | `backend/app/cli/iteration_profiles.py:_git` | 27 | - | unresolved | 1 |
-| `backend/app/cli/iteration_profiles.py:_safe_origin` | 34 | - | external | 4 |
-> Omission summary shows 8 of 29 groups; 21 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 43 groups; 35 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -98,9 +100,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 46; effect analysis evaluated: 41, partial: 1, unavailable: 4. Counts include steps omitted from the displayed trace.
+Source steps: 69; effect analysis evaluated: 55, partial: 1, unavailable: 13. Counts include steps omitted from the displayed trace.
 
-Collector observations for 42 source steps with known totals: observed: 264, emitted: 243, omitted: 21. Unavailable totals are excluded.
+Collector observations for 56 source steps with known totals: observed: 299, emitted: 278, omitted: 21. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -185,40 +187,40 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main | build_parser().parse_args | 603 | `build_parser().parse_args(argv)` |
-| main | build_parser | 603 | `build_parser(data not statically known)` |
-| build_parser | argparse.ArgumentParser | 586 | `argparse.ArgumentParser(description=__doc__)` |
-| build_parser | parser.add_subparsers | 587 | `parser.add_subparsers(dest='command', required=True)` |
-| build_parser | commands.add_parser | 588 | `commands.add_parser('doctor', help='inspect repository, live WorkChord and host profiles')` |
-| build_parser | add_doctor_arguments | 589 | `add_doctor_arguments(check)` |
-| add_doctor_arguments | parser.add_argument | 595 | `parser.add_argument('--repository', type=Path, default=Path.cwd(...))` |
-| add_doctor_arguments | Path.cwd | 595 | `Path.cwd(data not statically known)` |
-| add_doctor_arguments | parser.add_argument | 596 | `parser.add_argument('--instance-profile', type=Path)` |
-| add_doctor_arguments | parser.add_argument | 597 | `parser.add_argument('--host-profile', type=Path)` |
-| add_doctor_arguments | parser.add_argument | 598 | `parser.add_argument('--probe-models', action='store_true', help='invoke configured role-bound harness probes')` |
+| main | build_parser().parse_args | 605 | `build_parser().parse_args(argv)` |
+| main | build_parser | 605 | `build_parser(data not statically known)` |
+| build_parser | argparse.ArgumentParser | 588 | `argparse.ArgumentParser(description=__doc__)` |
+| build_parser | parser.add_subparsers | 589 | `parser.add_subparsers(dest='command', required=True)` |
+| build_parser | commands.add_parser | 590 | `commands.add_parser('doctor', help='inspect repository, live WorkChord and host profiles')` |
+| build_parser | add_doctor_arguments | 591 | `add_doctor_arguments(check)` |
+| add_doctor_arguments | parser.add_argument | 597 | `parser.add_argument('--repository', type=Path, default=Path.cwd(...))` |
+| add_doctor_arguments | Path.cwd | 597 | `Path.cwd(data not statically known)` |
+| add_doctor_arguments | parser.add_argument | 598 | `parser.add_argument('--instance-profile', type=Path)` |
+| add_doctor_arguments | parser.add_argument | 599 | `parser.add_argument('--host-profile', type=Path)` |
+| add_doctor_arguments | parser.add_argument | 600 | `parser.add_argument('--probe-models', action='store_true', help='invoke configured role-bound harness probes')` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| output | `print` | `main` | 608 |
-| output | `print` | `main` | 611 |
+| output | `print` | `main` | 610 |
 | output | `print` | `main` | 613 |
 | output | `print` | `main` | 615 |
+| output | `print` | `main` | 617 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `main` | `build_parser().parse_args` | 603 |
-| external_call | `build_parser` | `argparse.ArgumentParser` | 586 |
-| unresolved_call | `build_parser` | `parser.add_subparsers` | 587 |
-| unresolved_call | `build_parser` | `commands.add_parser` | 588 |
-| unresolved_call | `add_doctor_arguments` | `parser.add_argument` | 595 |
-| external_call | `add_doctor_arguments` | `Path.cwd` | 595 |
-| unresolved_call | `add_doctor_arguments` | `parser.add_argument` | 596 |
+| unresolved_call | `main` | `build_parser().parse_args` | 605 |
+| external_call | `build_parser` | `argparse.ArgumentParser` | 588 |
+| unresolved_call | `build_parser` | `parser.add_subparsers` | 589 |
+| unresolved_call | `build_parser` | `commands.add_parser` | 590 |
 | unresolved_call | `add_doctor_arguments` | `parser.add_argument` | 597 |
+| external_call | `add_doctor_arguments` | `Path.cwd` | 597 |
 | unresolved_call | `add_doctor_arguments` | `parser.add_argument` | 598 |
+| unresolved_call | `add_doctor_arguments` | `parser.add_argument` | 599 |
+| unresolved_call | `add_doctor_arguments` | `parser.add_argument` | 600 |
 | step_limit | `main` | `first 12 steps` | 0 |
 
 ## Behavior

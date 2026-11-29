@@ -16,6 +16,7 @@ Read the candidate's PR policy and a project-issued CI qualification export.
 | `functools` | `cache` |
 | `hashlib` | `hashlib` |
 | `json` | `json` |
+| `os` | `os` |
 | `pathlib` | `Path` |
 | `re` | `re` |
 | `subprocess` | `subprocess` |
@@ -30,29 +31,34 @@ flowchart LR
     n0["backend/app/ci_scope.py"]
     n1["backend/app/cli/iteration_ci.py"]
     n2["backend/app/cli/iteration_ci_jobs.py"]
-    n3["backend/app/cli/iteration_publish.py"]
-    n4["backend/tests/test_iteration_publish.py"]
-    n5["scripts/ci/qualify_iteration_job.py"]
+    n3["backend/app/cli/iteration_hooks.py"]
+    n4["backend/app/cli/iteration_publish.py"]
+    n5["backend/tests/test_iteration_publish.py"]
+    n6["scripts/ci/qualify_iteration_job.py"]
     n1 --> n0
     n1 --> n2
     n3 --> n1
     n4 --> n1
-    n4 --> n2
     n4 --> n3
     n5 --> n1
     n5 --> n2
+    n5 --> n4
+    n6 --> n1
+    n6 --> n2
     click n0 "../modules/ci_scope.md"
     click n1 "../modules/iteration_ci.md"
     click n2 "../modules/iteration_ci_jobs.md"
-    click n3 "../modules/iteration_publish.md"
-    click n4 "../modules/test_iteration_publish.md"
-    click n5 "../modules/qualify_iteration_job.md"
+    click n3 "../modules/iteration_hooks.md"
+    click n4 "../modules/iteration_publish.md"
+    click n5 "../modules/test_iteration_publish.md"
+    click n6 "../modules/qualify_iteration_job.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Inbound | [iteration_hooks](../modules/iteration_hooks.md) |
 | Inbound | [iteration_publish](../modules/iteration_publish.md) |
 | Inbound | [test_iteration_publish](../modules/test_iteration_publish.md) |
 | Inbound | [qualify_iteration_job](../modules/qualify_iteration_job.md) |
@@ -69,6 +75,7 @@ flowchart LR
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
+| `write_json_atomic` | `(path: Path, value: dict, *, create_only: bool = False) -> None` | — | — |
 | `load_json` | `(path: Path) -> dict` | — | — |
 | `_git_bytes` | `(root: Path, *args: str) -> bytes` | — | — |
 | `_workflow_checks` | `(read_blob, path, classify, parents = (), top_level = None)` | — | — |

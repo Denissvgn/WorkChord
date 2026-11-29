@@ -87,10 +87,10 @@ flowchart LR
 | `_workflow_checks` | call | [iteration_ci](../modules/iteration_ci.md) | 8 |
 | `committed_source_digest` | call | [iteration_ci](../modules/iteration_ci.md) | 4 |
 | `load_json` | call | [iteration_ci](../modules/iteration_ci.md) | 2 |
-| `project_ci_jobs` | call | [iteration_ci](../modules/iteration_ci.md) | 1 |
+| `project_ci_jobs` | call | [iteration_ci](../modules/iteration_ci.md) | 2 |
 | `validate_ci_receipt` | call | [iteration_ci](../modules/iteration_ci.md) | 4 |
 | `verify_job_evidence` | call | [iteration_ci](../modules/iteration_ci.md) | 10 |
 | `verify_qualification` | call | [iteration_ci](../modules/iteration_ci.md) | 5 |
 | `_disposable_output` | call | [iteration_ci_jobs](../modules/iteration_ci_jobs.md) | 2 |
 
-> References: showing 12 of 42 logical references; 30 omitted by the 12-row generated summary limit.
+> References: showing 12 of 60 logical references; 48 omitted by the 12-row generated summary limit.

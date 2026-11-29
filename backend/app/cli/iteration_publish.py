@@ -12,14 +12,13 @@ import re
 import sqlite3
 import subprocess
 import sys
-import tempfile
 from typing import Any, Protocol
 from urllib.parse import quote
 
 import httpx
 
 from app.cli.iteration_ci import (
-    Hold, aggregate_components, collect_qualification, digest, load_json as _load, project_ci_contract, project_ci_jobs, validate_ci_receipt, verify_qualification,
+    write_json_atomic as _write_atomic, Hold, aggregate_components, collect_qualification, digest, load_json as _load, project_ci_contract, project_ci_jobs, validate_ci_receipt, verify_qualification,
 )
 from app.cli.iteration_profiles import add_doctor_arguments, main as profiles_main
 from app.schemas.agent import AgentWorkSubmit
@@ -355,30 +354,6 @@ def _verified_observation(record):
     raise Hold("Verified journal lacks a matching coordinator observation; run coordinator readback for this submission")
 
 
-def _write_atomic(path: Path, value: dict[str, Any], *, create_only: bool = False) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    descriptor, name = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
-    try:
-        with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
-            json.dump(value, stream, indent=2, sort_keys=True)
-            stream.write("\n")
-            stream.flush()
-            os.fsync(stream.fileno())
-        if create_only:
-            os.link(name, path)
-        else:
-            os.replace(name, path)
-        if hasattr(os, "O_DIRECTORY"):
-            directory = os.open(path.parent, os.O_RDONLY | os.O_DIRECTORY)
-            try:
-                os.fsync(directory)
-            finally:
-                os.close(directory)
-    finally:
-        if os.path.exists(name):
-            os.unlink(name)
-
-
 def validate_provider_candidate(pr: dict[str, Any], record: dict[str, Any]) -> None:
     expected = (record["branch"], record["base"], record["head"])
     actual = (pr.get("headRefName"), pr.get("baseRefName"), pr.get("headRefOid"))
@@ -666,10 +641,15 @@ def build_parser() -> argparse.ArgumentParser:
         command.add_argument("--title", required=True)
         command.add_argument("--body", required=True)
         command.add_argument("--authorize-publication", action="store_true", help="Explicitly authorize the scoped Git push and PR creation")
+    from app.cli.iteration_hooks import add_hook_arguments
+    add_hook_arguments(commands)
     contract = commands.add_parser("ci-contract", help="Print the candidate PR policy digest and required jobs")
     contract.add_argument("--repository-root", type=Path, default=Path.cwd())
     contract.add_argument("--base", required=True)
     contract.add_argument("--head", default="HEAD")
+    contract.add_argument("--target-repository", help="Check the authorized GitHub target before allocating runners")
+    contract.add_argument("--target-branch", help="Authorized branch in --target-repository")
+    contract.add_argument("--remote", help="Configured remote for the authorized target")
     export = commands.add_parser("ci-export", help="Verify local job runs and write the retained qualification")
     export.add_argument("--repository-root", type=Path, default=Path.cwd())
     export.add_argument("--bundle", type=Path, required=True)
@@ -686,7 +666,21 @@ def build_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None, *, doctor_http_get=None) -> int:
     args = build_parser().parse_args(argv)
     try:
+        if args.command == "run-hooks":
+            from app.cli.iteration_hooks import run_hooks
+            return run_hooks(args)
         if args.command == "ci-contract":
+            target = (args.target_repository, args.target_branch, args.remote)
+            if any(target):
+                if not all(target) or not re.fullmatch(r"[\w.-]+/[\w.-]+", args.target_repository):
+                    raise Hold("Supply the authorized target repository, branch and remote together")
+                _check_remote(args.repository_root, args.remote, args.target_repository)
+                _git(args.repository_root, "check-ref-format", "refs/heads/" + args.target_branch)
+                if (_git(args.repository_root, "rev-parse", "HEAD") != args.head
+                        or _git(args.repository_root, "status", "--porcelain", "--untracked-files=all")):
+                    raise Hold("Freeze the clean exact candidate before qualification")
+                if GitHubCli(repository_root=args.repository_root).current_base(*target[:2]) != args.base:
+                    raise Hold("Authorized target moved; refresh the base before qualification")
             contract, jobs = project_ci_jobs(args.repository_root, args.head, args.base)
             aggregates = aggregate_components(jobs)
             print(json.dumps({"ci_contract_sha256": contract, "required_ci_checks": list(jobs),
