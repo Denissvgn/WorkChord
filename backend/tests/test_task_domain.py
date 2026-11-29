@@ -21,6 +21,73 @@ from app.services.work_metrics import aggregate_metrics
 from tests.test_delivery_scenarios import delivery_store
 
 
+async def test_progress_history_rest_and_mcp_pages_and_missing_proof(delivery_store):
+    import httpx
+    from app import mcp_server
+    from app.main import app
+
+    factory, scenario, _ = delivery_store
+    async with factory() as db:
+        task = await TaskService(db).create(None, TaskCreate(title="Evidence history", project_id=scenario.projects[0]))
+        task_id, legacy_id = task.id, scenario.tasks["closed_urgent"]
+        for revision in (1, 2):
+            db.add(TaskProgressRecord(task_id=task_id, original_task_id=task_id, task_version=revision + 1,
+                brief_revision=revision, artifact_revision=revision, principal_id=None,
+                payload={"criteria": [{"criterion_id": "first", "criterion_revision": revision, "state": "completed", "evidence": f"proof {revision}"},
+                    {"criterion_id": "second", "criterion_revision": 1, "state": "completed", "evidence": "other proof"}],
+                    "artifacts": [f"https://example.com/check/{revision}", f"https://example.com/report/{revision}"]}))
+        db.add(TaskBriefRevision(task_id=task_id, original_task_id=task_id, revision=1, task_version=1,
+            principal_id=None, provenance='manual', payload={'acceptance_criteria': [
+                {'id': 'first', 'revision': 1, 'text': 'Original wording'}]}))
+        await db.commit()
+
+    server = mcp_server.create_mcp_server()
+    mcp_server.set_mcp_session_factory(factory)
+    transport = mcp_server.MCPAgentKeyMiddleware(server.streamable_http_app())
+    try:
+      async with server.session_manager.run(), httpx.AsyncClient(transport=httpx.ASGITransport(app=transport), base_url="http://localhost:8001", headers={"X-Agent-API-Key": scenario.actor_keys[0], "Accept": "application/json, text/event-stream"}) as mcp_client, httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+        cursor = 0
+        for revision in (1, 2):
+            response = await client.get(f"/api/tasks/{task_id}/progress/history", params={"limit": 1, "after_id": cursor}, headers={"X-Agent-API-Key": scenario.actor_keys[0]})
+            assert response.status_code == 200, response.text
+            result = await mcp_client.post("/", json={"jsonrpc": "2.0", "id": revision, "method": "tools/call", "params": {
+                "name": "agent_get_task_progress_history", "arguments": {"task_id": task_id, "limit": 1, "after_id": cursor}}})
+            assert result.status_code == 200, result.text
+            assert not result.json()["result"].get("isError", False), result.text
+            mcp = result.json()["result"]["structuredContent"]
+            page = response.json()
+            assert page == mcp
+            assert page['items'][0]['criterion_texts'] == ([{'criterion_id': 'first', 'criterion_revision': 1, 'text': 'Original wording'}] if revision == 1 else [])
+            assert page["items"][0]["payload"]["criteria"] == [
+                {"criterion_id": "first", "criterion_revision": revision, "state": "completed", "evidence": f"proof {revision}"},
+                {"criterion_id": "second", "criterion_revision": 1, "state": "completed", "evidence": "other proof"},
+            ]
+            assert page["items"][0]["payload"]["artifacts"] == [f"https://example.com/check/{revision}", f"https://example.com/report/{revision}"]
+            assert page["items"][0]["task_version"] == revision + 1
+            assert page["has_more"] == (revision == 1)
+            cursor = page["next_after_id"] or 0
+        empty = await client.get(f"/api/tasks/{legacy_id}/progress/history")
+        assert empty.json() == {"items": [], "has_more": False, "next_after_id": None}
+    finally:
+        mcp_server.reset_mcp_session_factory()
+
+
+async def test_history_requires_project_access_for_both_entry_points(delivery_store):
+    from app.mcp_agent_tools import get_task_progress_history
+    from app.routers.task_domain import task_brief_history, task_progress_history
+
+    factory, scenario, _ = delivery_store
+    async with factory() as db:
+        task = await TaskService(db).create(None, TaskCreate(title='Restricted evidence', project_id=scenario.projects[0]))
+        task_id = task.id
+        db.info['authority'] = Authority(None, 'agent', projects={scenario.projects[1]: 'viewer'}, scopes=frozenset({'tasks:read'}))
+        for read in (task_brief_history, task_progress_history):
+            with pytest.raises(AuthorityError):
+                await read(task_id, db, limit=10, after_id=0)
+        with pytest.raises(AuthorityError):
+            await get_task_progress_history(db, None, task_id)
+
+
 @pytest.mark.parametrize("boundary", ["actions", "commands"])
 async def test_deferred_ancestor_prevents_manual_start_over_http(delivery_store, boundary):
     import httpx
@@ -359,8 +426,13 @@ async def test_managed_assigned_submission_and_independent_rework(delivery_store
         async with command_transaction(db):
             response = await AgentWorkService(db).submit(worker, AgentWorkSubmit(assignment_id=assignment.id, run_id=run.id,
                 claim_id="a" * 32, claim_generation=4, expected_task_version=task.version, summary="Implemented the bounded result",
+                commit_url="https://github.com/example/repo/commit/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
                 evidence={"inspection": "Result is available"}, criterion_progress=[CriterionProgress(criterion_id="result", criterion_revision=1, state="completed", evidence="Result inspected")]), idempotency_key="canonical-submit")
         assert response.task.status == "resolved"
+        progress_record = await db.scalar(select(TaskProgressRecord).where(TaskProgressRecord.original_task_id == task_id))
+        assert progress_record.payload["candidate"] == {"assignment_id": assignment.id, "run_id": run.id,
+            "commit_url": "https://github.com/example/repo/commit/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "commit_urls": [], "pr_url": None, "base_commit_url": None}
         db.info.pop("authority")
         review = AgentTaskAssignment(task_id=task_id, actor_id=verifier.id, purpose="verification", state="queued", task_version=response.task.version)
         db.add(review)

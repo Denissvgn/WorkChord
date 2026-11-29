@@ -29,6 +29,7 @@ flowchart LR
     n4["backend/app/schemas/task_routing.py"]
     n5["backend/app/services/task_brief_service.py"]
     n6["backend/app/services/task_routing_service.py"]
+    n0 --> n1
     n0 --> n2
     n0 --> n3
     n0 --> n4

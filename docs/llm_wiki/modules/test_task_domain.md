@@ -10,15 +10,17 @@ Domain commands preserve identity, evidence independence and bounded read contra
 
 | Source | Symbols |
 |--------|---------|
-| `app` | `mcp_agent_tools` |
+| `app` | `mcp_server`, `mcp_agent_tools` |
 | `app.authority` | `Authority`, `AuthorityError` |
 | `app.commands` | `command_transaction` |
-| `app.main` | `app`, `app`, `app`, `app` |
+| `app.main` | `app`, `app`, `app`, `app`, `app` |
+| `app.mcp_agent_tools` | `get_task_progress_history` |
 | `app.models.agent` | `AgentRun`, `AgentTaskAssignment`, `AgentActor`, `AgentActor`, `AgentActor`, `AgentRun`, `AgentTaskAssignment` |
 | `app.models.identity` | `Principal`, `PrincipalProfileLink`, `ProjectMembership` |
 | `app.models.task` | `Task` |
 | `app.models.task_brief` | `TaskBriefRevision`, `TaskProgressRecord`, `TaskReviewRecord` |
 | `app.models.team_member` | `TeamMemberProfile` |
+| `app.routers.task_domain` | `task_brief_history`, `task_progress_history` |
 | `app.schemas.agent` | `AgentWorkSubmit`, `AgentReviewVerdict` |
 | `app.schemas.task` | `TaskCreate`, `TaskUpdate` |
 | `app.schemas.task_brief` | `BriefConvert`, `BriefWrite`, `TaskBrief`, `BriefCriterion`, `ProgressWrite`, `CriterionProgress`, `TaskReviewWrite` |
@@ -37,7 +39,7 @@ Domain commands preserve identity, evidence independence and bounded read contra
 | `app.utils.time` | `utc_now`, `utc_now`, `utc_now` |
 | `dataclasses` | `replace` |
 | `datetime` | `timedelta`, `timedelta` |
-| `httpx` | `httpx`, `httpx`, `httpx`, `httpx` |
+| `httpx` | `httpx`, `httpx`, `httpx`, `httpx`, `httpx` |
 | `json` | `json` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `func`, `select` |
@@ -62,7 +64,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (7) |
-| Outbound | `backend` (25) |
+| Outbound | `backend` (27) |
 
 ### External packages
 
@@ -70,12 +72,14 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 32 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 34 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
+| `test_progress_history_rest_and_mcp_pages_and_missing_proof` | *(async)* `(delivery_store)` | — | — |
+| `test_history_requires_project_access_for_both_entry_points` | *(async)* `(delivery_store)` | — | — |
 | `test_deferred_ancestor_prevents_manual_start_over_http` | *(async)* `(delivery_store, boundary)` | `@pytest.mark.parametrize('boundary', ['actions', 'commands'])` | — |
 | `test_legacy_status_route_cannot_start_deferred_work` | *(async)* `(delivery_store)` | — | — |
 | `human_context` | *(async)* `(db, project_id)` | — | — |

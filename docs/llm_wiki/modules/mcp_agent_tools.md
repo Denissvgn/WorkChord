@@ -17,8 +17,10 @@ the same audited command and read-model paths.
 | `app.commands` | `commit_or_flush` |
 | `app.config` | `get_settings` |
 | `app.models.agent` | `AgentActor`, `AgentIdempotencyRecord` |
+| `app.models.task_brief` | `TaskProgressRecord` |
 | `app.mutation_versions` | `require_mutation_revision` |
 | `app.routers.gantt` | `get_gantt_data` |
+| `app.routers.task_domain` | `brief_history_page` |
 | `app.schemas.agent` | `AgentCapabilitiesResponse`, `AgentDiscoveryTriageCreate`, `AgentProjectUpdateCreate`, `AgentRecoveryRequeue`, `AgentReviewVerdict`, `AgentRunDetailResponse`, `AgentRunCreate`, `AgentRunEventResponse`, `AgentRunEventCreate`, `AgentRunFinish`, `AgentTaskAssignmentCreate`, `AgentTaskAssignmentUpdate`, `AgentTaskCreate`, `AgentTaskPatch`, `AgentWorkBegin`, `AgentWorkRenew`, `AgentWorkSubmit`, `AgentWorkTerminal`, `ModelAwareAgentTaskAssignmentCreate`, `ModelAwareAgentTaskAssignmentUpdate`, `ModelAwareAgentWorkBegin`, `TaskClaimRequest`, `TaskEventCreate` |
 | `app.schemas.agent_planning` | `AgentPlanningCommandContext`, `AgentScheduleCommand` |
 | `app.schemas.agent_routing` | `AgentModelBindingCreate`, `AgentModelBindingDisable`, `AgentModelBindingUpdate`, `AgentModelCatalogCreate`, `AgentModelCatalogDisable`, `AgentModelCatalogUpdate`, `AgentRoutingPreviewCreate`, `TaskRoutingAssessmentCommand` |
@@ -82,6 +84,8 @@ the same audited command and read-model paths.
 | `app.services.triage_service` | `TriageConflictError`, `TriageService` |
 | `asyncio` | `asyncio` |
 | `decimal` | `Decimal` |
+| `fastapi` | `HTTPException` |
+| `fastapi.encoders` | `jsonable_encoder` |
 | `hashlib` | `hashlib` |
 | `importlib.metadata` | `PackageNotFoundError`, `version` |
 | `json` | `json` |
@@ -114,15 +118,15 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (22) |
-| Outbound | `backend` (67) |
+| Outbound | `backend` (69) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
-| python | 2 | 0 |
+| python | 3 | 0 |
 
-> All 89 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 91 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -294,6 +298,7 @@ flowchart LR
 | `system_runtime_config_status` | *(async)* `(db: AsyncSession) -> dict[str, Any]` | — | MCP handler: return redacted runtime config status. |
 | `get_task_actions` | *(async)* `(db, actor, task_id)` | — | Return the shared principal-specific command availability. |
 | `get_task_detail` | *(async)* `(db, actor, task_id, limit = 50)` | — | Return bounded UI context, explicitly separate from execution context. |
+| `get_task_progress_history` | *(async)* `(db, actor, task_id, limit = 10, after_id = 0)` | — | Read the same bounded, oldest-first progress history as REST. |
 | `apply_task_command` | *(async)* `(db, actor, task_id, payload)` | — | Apply the same guarded domain command exposed over REST. |
 | `create_project_backlog_task` | *(async)* `(db, actor, project_id, payload)` | — | Capture durable project work without scheduling or capacity fabrication. |
 | `write_task_brief` | *(async)* `(db, actor, task_id, payload)` | — | Write canonical fields using the shared task context version. |

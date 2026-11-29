@@ -6,11 +6,11 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 1967 | [Open section](#entities) |
-| Modules | 1246 | [Open section](#modules) |
+| Entities | 1968 | [Open section](#entities) |
+| Modules | 1250 | [Open section](#modules) |
 | Workflows | 254 | [Open section](#workflows) |
 | Guides | 0 | No pages |
-| Entry-point flows | 656 | [Open section](#entry-point-flows) |
+| Entry-point flows | 657 | [Open section](#entry-point-flows) |
 | Infrastructure | 13 | [Open section](#infrastructure) |
 | HTTP API contracts | 0 | No pages |
 | Dependency architecture | 2 | [Open section](#dependency-architecture) |
@@ -1188,6 +1188,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [TaskPostponement](entities/TaskPostponement.md)
 - [TaskPostponementService](entities/TaskPostponementService.md)
 - [TaskProgress](entities/TaskProgress.md)
+- [TaskProgressHistoryEntry](entities/TaskProgressHistoryEntry.md)
 - [TaskProgressRecord](entities/TaskProgressRecord.md)
 - [TaskReactivateRequest](entities/TaskReactivateRequest.md)
 - [TaskReactivationRequirement](entities/TaskReactivationRequirement.md)
@@ -2314,6 +2315,8 @@ Retained history; these declarations are absent from the selected source invento
 - [TaskEditorDrawer](modules/TaskEditorDrawer.md) - `frontend/src/components/tasks/TaskEditorDrawer.tsx`
 - [TaskEditorDrawer.flow.test](modules/TaskEditorDrawer.flow.test.md) - `frontend/src/components/tasks/TaskEditorDrawer.flow.test.tsx`
 - [TaskEditorDrawer.test](modules/TaskEditorDrawer.test.md) - `frontend/src/components/tasks/TaskEditorDrawer.test.tsx`
+- [TaskEvidenceHistory](modules/TaskEvidenceHistory.md) - `frontend/src/components/tasks/TaskEvidenceHistory.tsx`
+- [TaskEvidenceHistory.test](modules/TaskEvidenceHistory.test.md) - `frontend/src/components/tasks/TaskEvidenceHistory.test.tsx`
 - [TaskFiltersBar](modules/TaskFiltersBar.md) - `frontend/src/components/tasks/TaskFiltersBar.tsx`
 - [TaskFiltersBar.test](modules/TaskFiltersBar.test.md) - `frontend/src/components/tasks/TaskFiltersBar.test.tsx`
 - [TaskForm](modules/TaskForm.md) - `frontend/src/components/tasks/TaskForm.tsx`
@@ -2337,6 +2340,7 @@ Retained history; these declarations are absent from the selected source invento
 - [TaskRecordProvenance](modules/TaskRecordProvenance.md) - `frontend/src/components/tasks/TaskRecordProvenance.tsx`
 - [TaskRefusalNextSteps.test](modules/TaskRefusalNextSteps.test.md) - `frontend/src/components/tasks/TaskRefusalNextSteps.test.tsx`
 - [TaskReviewHistory](modules/TaskReviewHistory.md) - `frontend/src/components/tasks/TaskReviewHistory.tsx`
+- [TaskReviewHistory.test](modules/TaskReviewHistory.test.md) - `frontend/src/components/tasks/TaskReviewHistory.test.tsx`
 - [TaskReviewer](modules/TaskReviewer.md) - `frontend/src/components/tasks/TaskReviewer.tsx`
 - [TaskRoutingPanel](modules/TaskRoutingPanel.md) - `frontend/src/components/agent/TaskRoutingPanel.tsx`
 - [TaskRoutingPanel.test](modules/TaskRoutingPanel.test.md) - `frontend/src/components/agent/TaskRoutingPanel.test.tsx`
@@ -2996,6 +3000,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_ci_runtime](modules/test_ci_runtime.md) - Exercise cancellation, deadlines and durable command results with real processes.
 - [test_classify_change_scope](modules/test_classify_change_scope.md) - Documentation-only classification skips CI only for unchecked documentation.
 - [test_client_contract](modules/test_client_contract.md) - Schema-derived compatibility, legacy payloads, and additive client behavior.
+- [test_criterion_evidence_contract](modules/test_criterion_evidence_contract.md) - Submission and authenticated history contracts share the UI's versioned fixture.
 - [test_cutover_evidence](modules/test_cutover_evidence.md) - Fail-closed contracts for rehearsal and production cutover evidence.
 - [test_database_configuration](modules/test_database_configuration.md) - DBM-DEP-001 and DBM-CFG-001 configuration contract tests.
 - [test_database_harness](modules/test_database_harness.md) - Fast unit coverage for the Wave 0 database test infrastructure.
@@ -3980,6 +3985,7 @@ Retained history; these declarations are absent from the selected source invento
 - [mcp-agent_get_task_context](flows/mcp-agent_get_task_context.md) - entry: `agent_get_task_context`
 - [mcp-agent_get_task_detail](flows/mcp-agent_get_task_detail.md) - entry: `agent_get_task_detail`
 - [mcp-agent_get_task_postponement](flows/mcp-agent_get_task_postponement.md) - entry: `agent_get_task_postponement`
+- [mcp-agent_get_task_progress_history](flows/mcp-agent_get_task_progress_history.md) - entry: `agent_get_task_progress_history`
 - [mcp-agent_get_task_replacement](flows/mcp-agent_get_task_replacement.md) - entry: `agent_get_task_replacement`
 - [mcp-agent_get_task_routing_assessment](flows/mcp-agent_get_task_routing_assessment.md) - entry: `agent_get_task_routing_assessment`
 - [mcp-agent_get_task_routing_check](flows/mcp-agent_get_task_routing_check.md) - entry: `agent_get_task_routing_check`

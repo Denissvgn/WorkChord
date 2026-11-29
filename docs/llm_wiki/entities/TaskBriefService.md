@@ -26,7 +26,7 @@ _Auto-generated from `TaskBriefService` in `backend/app/services/task_brief_serv
 | `routing_check` | *(async)* `(task_id, assignee_id = None, *, use_current_assignee = True)` | — | Check the task's routing for its current or a proposed assignee without changing anything. |
 | `routing_conversion` | *(async)* `(task_id, data)` | — | Preview or apply moving routing that a brief carries as text into its structured routing. |
 | `_locked` | *(async)* `(task_id, version)` | — | — |
-| `write_progress` | *(async)* `(task_id: int, data: ProgressWrite, *, fenced_submission = False)` | `@atomic_command` | — |
+| `write_progress` | *(async)* `(task_id: int, data: ProgressWrite, *, fenced_submission = False, candidate = None)` | `@atomic_command` | — |
 | `require_review` | *(async)* `(task: Task, *, accepting: bool)` | — | One independence and evidence boundary for human and assigned-agent review. |
 | `record_review` | *(async)* `(task, *, verdict, reason, evidence = '')` | — | — |
 | `owner_accept` | *(async)* `(task_id: int, data: OwnerAcceptanceWrite)` | — | Accept one resolved task as an owner override of publisher independence. |
@@ -101,4 +101,4 @@ flowchart LR
 | `AgentWorkService._terminal_work` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 | `AgentWorkService.review` | call | [agent_work_service](../modules/agent_work_service.md) | 2 |
 
-> References: showing 12 of 40 logical references; 28 omitted by the 12-row generated summary limit.
+> References: showing 12 of 41 logical references; 29 omitted by the 12-row generated summary limit.

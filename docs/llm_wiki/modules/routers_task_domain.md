@@ -10,7 +10,7 @@ Compatible domain commands, canonical briefs and bounded task reads.
 
 | Source | Symbols |
 |--------|---------|
-| `app.authority` | `require_project`, `internal_authority`, `require_project`, `require_operator`, `require_project` |
+| `app.authority` | `require_project`, `internal_authority`, `require_project`, `require_operator`, `require_project`, `require_project` |
 | `app.database` | `get_db` |
 | `app.models.identity` | `Principal`, `PrincipalProfileLink`, `ProjectMembership`, `WorkspaceMembership` |
 | `app.models.project` | `Project` |
@@ -69,7 +69,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (6) |
+| Inbound | `backend` (8) |
 | Outbound | `backend` (34) |
 
 ### External packages
@@ -78,7 +78,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 0 |
 
-> All 40 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 42 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

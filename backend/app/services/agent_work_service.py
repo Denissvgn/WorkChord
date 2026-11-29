@@ -3077,7 +3077,9 @@ class AgentWorkService:
                 from app.schemas.task_brief import ProgressWrite
                 from app.services.task_brief_service import TaskBriefService
                 await TaskBriefService(self.db).write_progress(task.id, ProgressWrite(expected_version=task.version,
-                    criteria=data.criterion_progress, artifacts=data.artifact_links), fenced_submission=True)
+                    criteria=data.criterion_progress, artifacts=data.artifact_links), fenced_submission=True,
+                    candidate={"assignment_id": assignment.id, "run_id": run.id, "commit_url": data.commit_url,
+                        "commit_urls": data.commit_urls, "pr_url": data.pr_url, "base_commit_url": data.base_commit_url})
             run.artifact_links = json.dumps(data.artifact_links, ensure_ascii=False)
             if data.commit_urls and run.execution_provenance:
                 run.execution_provenance = {**run.execution_provenance, "submitted_commit_urls": data.commit_urls}

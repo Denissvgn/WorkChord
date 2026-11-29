@@ -26,6 +26,7 @@ flowchart LR
     n4["backend/app/schemas/github.py"]
     n5["backend/app/services/github_status_automation_service.py"]
     n6["backend/app/services/github_webhook_service.py"]
+    n0 --> n2
     n0 --> n4
     n1 --> n4
     n1 --> n5

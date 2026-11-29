@@ -365,7 +365,7 @@ class TaskBriefService:
         return task
 
     @atomic_command
-    async def write_progress(self, task_id: int, data: ProgressWrite, *, fenced_submission=False):
+    async def write_progress(self, task_id: int, data: ProgressWrite, *, fenced_submission=False, candidate=None):
         task = await self._locked(task_id, data.expected_version)
         require_project(self.db, task.project_id, "execute")
         authority = self.db.info.get("authority")
@@ -384,8 +384,13 @@ class TaskBriefService:
         task.progress = {"criteria": [item.model_dump() for item in data.criteria], "artifacts": data.artifacts,
                          "brief_revision": task.brief_revision, "artifact_revision": task.artifact_revision}
         clear_acceptance(task)
+        history_payload = task.progress
+        if fenced_submission:
+            history_payload = {**task.progress, "criterion_texts": [criteria[item.criterion_id] for item in data.criteria],
+                               **({"candidate": candidate} if candidate is not None else {})}
         self.db.add(TaskProgressRecord(task_id=task.id, original_task_id=task.id, task_version=task.version, brief_revision=task.brief_revision,
-            artifact_revision=task.artifact_revision, principal_id=getattr(self.db.info.get("authority"), "principal_id", None), payload=task.progress))
+            artifact_revision=task.artifact_revision, principal_id=getattr(self.db.info.get("authority"), "principal_id", None),
+            payload=history_payload))
         await self.tasks.record_task_event(task.id, "criterion_progress_recorded", {"artifact_revision": task.artifact_revision, "version": task.version})
         await self.db.flush()
         return task

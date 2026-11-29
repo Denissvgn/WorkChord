@@ -25,6 +25,7 @@ flowchart LR
     n3["backend/app/schemas/manual_provenance.py"]
     n4["backend/app/services/agent_planning_service.py"]
     n5["backend/tests/test_manual_provenance_record.py"]
+    n0 --> n2
     n0 --> n3
     n0 --> n4
     n1 --> n0

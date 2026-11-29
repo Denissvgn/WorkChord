@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 1967,
-      "flows": 656,
+      "entities": 1968,
+      "flows": 657,
       "guides": 0,
       "index": 1,
       "infrastructure": 13,
       "load-order": 1,
       "log": 1,
-      "modules": 1246,
+      "modules": 1250,
       "workflows": 254
     },
     "dependency_architecture": 2,
-    "total": 4140
+    "total": 4146
   },
   "dependency_pages": {
     "count": 2,
@@ -20434,7 +20434,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 427,
+              "line": 440,
               "step": "postpone_task",
               "target": "TaskPostponementService(db).postpone"
             }
@@ -21094,7 +21094,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 434,
+              "line": 447,
               "step": "reactivate_task",
               "target": "TaskPostponementService(db).reactivate"
             }
@@ -22148,7 +22148,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 445,
+              "line": 458,
               "step": "record_owner_decision",
               "target": "ReactivationService(db).record_owner_decision"
             }
@@ -22471,7 +22471,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 391,
+              "line": 404,
               "step": "record_task_replacement",
               "target": "TaskReplacementService(db).record"
             }
@@ -22537,7 +22537,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 406,
+              "line": 419,
               "step": "record_task_supersession",
               "target": "TaskReplacementService(db).supersede"
             }
@@ -23572,7 +23572,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 341,
+              "line": 354,
               "step": "restore_backlog",
               "target": "BacklogSnapshotService(db).restore"
             }
@@ -25789,57 +25789,27 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 315,
-              "step": "brief_history_page",
-              "target": "db.scalar"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 315,
-              "step": "brief_history_page",
-              "target": "select(Task.id).where"
-            },
-            {
-              "kind": "external_call",
-              "line": 315,
-              "step": "brief_history_page",
-              "target": "select"
-            },
-            {
-              "kind": "external_call",
               "line": 316,
+              "step": "brief_history_page",
+              "target": "db.get"
+            },
+            {
+              "kind": "external_call",
+              "line": 318,
               "step": "brief_history_page",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 317,
-              "step": "brief_history_page",
-              "target": "(await db.scalars(select(model).where(model.original_task_id == task_id, model.id > after_id).order_by(model.id).limit(limit + 1))).all"
+              "line": 82,
+              "step": "require_project",
+              "target": "db.info.get"
             },
             {
               "kind": "unresolved_call",
-              "line": 317,
-              "step": "brief_history_page",
-              "target": "db.scalars"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 317,
-              "step": "brief_history_page",
-              "target": "select(model).where(model.original_task_id == task_id, model.id > after_id).order_by(model.id).limit"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 317,
-              "step": "brief_history_page",
-              "target": "select(model).where(model.original_task_id == task_id, model.id > after_id).order_by"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 317,
-              "step": "brief_history_page",
-              "target": "select(model).where"
+              "line": 87,
+              "step": "require_project",
+              "target": "authority.allows"
             },
             {
               "kind": "step_limit",
@@ -25855,9 +25825,11 @@
         },
         "flow": {
           "modules_touched": [
-            "backend/app/routers/task_domain.py"
+            "backend/app/routers/task_domain.py",
+            "backend/app/authority.py",
+            "backend/app/config.py"
           ],
-          "step_count": 16,
+          "step_count": 30,
           "truncated": false
         }
       },
@@ -26695,57 +26667,27 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 315,
-              "step": "brief_history_page",
-              "target": "db.scalar"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 315,
-              "step": "brief_history_page",
-              "target": "select(Task.id).where"
-            },
-            {
-              "kind": "external_call",
-              "line": 315,
-              "step": "brief_history_page",
-              "target": "select"
-            },
-            {
-              "kind": "external_call",
               "line": 316,
+              "step": "brief_history_page",
+              "target": "db.get"
+            },
+            {
+              "kind": "external_call",
+              "line": 318,
               "step": "brief_history_page",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 317,
-              "step": "brief_history_page",
-              "target": "(await db.scalars(select(model).where(model.original_task_id == task_id, model.id > after_id).order_by(model.id).limit(limit + 1))).all"
+              "line": 82,
+              "step": "require_project",
+              "target": "db.info.get"
             },
             {
               "kind": "unresolved_call",
-              "line": 317,
-              "step": "brief_history_page",
-              "target": "db.scalars"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 317,
-              "step": "brief_history_page",
-              "target": "select(model).where(model.original_task_id == task_id, model.id > after_id).order_by(model.id).limit"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 317,
-              "step": "brief_history_page",
-              "target": "select(model).where(model.original_task_id == task_id, model.id > after_id).order_by"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 317,
-              "step": "brief_history_page",
-              "target": "select(model).where"
+              "line": 87,
+              "step": "require_project",
+              "target": "authority.allows"
             },
             {
               "kind": "step_limit",
@@ -26761,9 +26703,11 @@
         },
         "flow": {
           "modules_touched": [
-            "backend/app/routers/task_domain.py"
+            "backend/app/routers/task_domain.py",
+            "backend/app/authority.py",
+            "backend/app/config.py"
           ],
-          "step_count": 16,
+          "step_count": 30,
           "truncated": false
         }
       },
@@ -34886,6 +34830,93 @@
         }
       },
       "id": "mcp-agent_get_task_postponement",
+      "language": "python"
+    },
+    {
+      "category": "mcp",
+      "detector": "builtin",
+      "entry_point": {
+        "label": "agent_get_task_progress_history",
+        "source_path": "backend/app/mcp_server.py",
+        "symbol": "agent_get_task_progress_history"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "external_call",
+              "line": 100,
+              "step": "scope_requirement_is_mutating",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 101,
+              "step": "scope_requirement_is_mutating",
+              "target": "any"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 101,
+              "step": "scope_requirement_is_mutating",
+              "target": "scope.endswith"
+            },
+            {
+              "kind": "external_call",
+              "line": 102,
+              "step": "scope_requirement_is_mutating",
+              "target": "any"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 103,
+              "step": "scope_requirement_is_mutating",
+              "target": "scope.endswith"
+            },
+            {
+              "kind": "step_limit",
+              "line": 0,
+              "step": "agent_get_task_progress_history",
+              "target": "first 12 steps"
+            },
+            {
+              "kind": "truncated_flow",
+              "line": 0,
+              "step": "agent_get_task_progress_history",
+              "target": "depth limit"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": true
+        },
+        "flow": {
+          "modules_touched": [
+            "backend/app/mcp_server.py",
+            "backend/app/maintenance.py",
+            "backend/app/config.py",
+            "backend/app/commands.py",
+            "backend/app/services/task_reactivation_service.py",
+            "backend/app/authority.py",
+            "backend/app/services/delivery_dependency_service.py",
+            "backend/app/services/task_service.py",
+            "backend/app/services/task_brief_service.py",
+            "backend/app/services/discussion_service.py",
+            "backend/app/models/outbound_webhook.py",
+            "backend/app/services/identity_service.py",
+            "backend/app/services/agent_service.py",
+            "backend/app/utils/time.py",
+            "backend/app/models/identity.py",
+            "backend/app/mcp_agent_tools.py",
+            "backend/app/routers/task_domain.py"
+          ],
+          "step_count": 313,
+          "truncated": true
+        }
+      },
+      "id": "mcp-agent_get_task_progress_history",
       "language": "python"
     },
     {
@@ -49147,7 +49178,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 2917,
+              "line": 2922,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -49155,7 +49186,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 2920,
+              "line": 2925,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -49188,19 +49219,19 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 2904,
+              "line": 2909,
               "step": "main",
               "target": "argparse.ArgumentParser"
             },
             {
               "kind": "unresolved_call",
-              "line": 2905,
+              "line": 2910,
               "step": "main",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 2911,
+              "line": 2916,
               "step": "main",
               "target": "parser.parse_args"
             },
@@ -53617,6 +53648,7 @@
         "entities/TaskPostponementService.md",
         "entities/TaskPostponeRequest.md",
         "entities/TaskProgress.md",
+        "entities/TaskProgressHistoryEntry.md",
         "entities/TaskProgressRecord.md",
         "entities/TaskReactivateRequest.md",
         "entities/TaskReactivationRequirement.md",
@@ -54522,6 +54554,7 @@
         "flows/mcp-agent_get_task_context.md",
         "flows/mcp-agent_get_task_detail.md",
         "flows/mcp-agent_get_task_postponement.md",
+        "flows/mcp-agent_get_task_progress_history.md",
         "flows/mcp-agent_get_task_replacement.md",
         "flows/mcp-agent_get_task_routing_assessment.md",
         "flows/mcp-agent_get_task_routing_check.md",
@@ -55557,6 +55590,8 @@
         "modules/TaskEditorDrawer.md",
         "modules/TaskEditorDrawer.test.md",
         "modules/taskEditorSnapshot.md",
+        "modules/TaskEvidenceHistory.md",
+        "modules/TaskEvidenceHistory.test.md",
         "modules/taskFilterDefaults.md",
         "modules/taskFilters.md",
         "modules/taskFilters.test.md",
@@ -55584,6 +55619,7 @@
         "modules/TaskRefusalNextSteps.test.md",
         "modules/TaskReviewer.md",
         "modules/TaskReviewHistory.md",
+        "modules/TaskReviewHistory.test.md",
         "modules/TaskRoutingPanel.md",
         "modules/TaskRoutingPanel.test.md",
         "modules/TaskRoutingSummary.md",
@@ -55688,6 +55724,7 @@
         "modules/test_ci_runtime.md",
         "modules/test_classify_change_scope.md",
         "modules/test_client_contract.md",
+        "modules/test_criterion_evidence_contract.md",
         "modules/test_cutover_evidence.md",
         "modules/test_database_configuration.md",
         "modules/test_database_harness.md",
@@ -60047,6 +60084,7 @@
         "modules/routers_task_domain.md",
         "modules/schemas_task_brief.md",
         "modules/test_agent_runtime_recovery.md",
+        "modules/test_criterion_evidence_contract.md",
         "modules/test_delivery_merge_prerequisites.md",
         "modules/test_task_domain.md"
       ],
@@ -65591,12 +65629,12 @@
         "modules/test_annual_calendar_work_control.md",
         "modules/test_capacity_adjustments.md",
         "modules/test_capacity_transfers.md",
+        "modules/test_criterion_evidence_contract.md",
         "modules/test_delivery_prerequisite_tools.md",
         "modules/test_execution_planning_window.md",
         "modules/test_execution_reconciliation.md",
         "modules/test_identity_lifecycle.md",
-        "modules/test_iteration_date_move.md",
-        "modules/test_manual_provenance_record.md"
+        "modules/test_iteration_date_move.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/mcp_server.py",
@@ -77408,18 +77446,34 @@
       "title": "TaskProgress"
     },
     {
+      "canonical_path": "entities/TaskProgressHistoryEntry.md",
+      "id": "TaskProgressHistoryEntry",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/TaskProgressHistoryEntry",
+      "outgoing_internal_links": [
+        "modules/TaskEvidenceHistory.md",
+        "modules/taskService.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/task.ts",
+      "title": "TaskProgressHistoryEntry"
+    },
+    {
       "canonical_path": "entities/TaskProgressRecord.md",
       "id": "TaskProgressRecord",
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/TaskProgressRecord",
       "outgoing_internal_links": [
         "modules/app_database.md",
+        "modules/mcp_agent_tools.md",
         "modules/models___init__.md",
         "modules/models_task_brief.md",
         "modules/review_provenance.md",
         "modules/routers_task_domain.md",
         "modules/task_brief_service.md",
         "modules/task_recovery_service.md",
+        "modules/test_criterion_evidence_contract.md",
         "modules/test_manual_review_provenance.md",
         "modules/test_task_domain.md",
         "modules/test_task_domain_integrity.md",
@@ -81566,6 +81620,7 @@
         "modules/sampleProject.fixture.md",
         "modules/TaskBriefEditor.md",
         "modules/taskEditorContract.md",
+        "modules/TaskEvidenceHistory.md",
         "modules/TaskReadView.md",
         "modules/taskService.md",
         "modules/TriageDraftPreview.md",
@@ -94128,6 +94183,7 @@
       "outgoing_internal_links": [
         "modules/RequestSourceLinksPanel.md",
         "modules/safeUrl.md",
+        "modules/TaskEvidenceHistory.md",
         "modules/TaskTimelinePanel.md",
         "modules/TriageConvertSource.md",
         "modules/TriageDetailPanel.md",
@@ -97693,6 +97749,43 @@
       "title": "taskEditorSnapshot Module"
     },
     {
+      "canonical_path": "modules/TaskEvidenceHistory.md",
+      "id": "TaskEvidenceHistory",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/TaskEvidenceHistory",
+      "outgoing_internal_links": [
+        "modules/formatDate.md",
+        "modules/QueryState.md",
+        "modules/safeUrl.md",
+        "modules/TaskEvidenceHistory.md",
+        "modules/TaskEvidenceHistory.test.md",
+        "modules/taskService.md",
+        "modules/TaskWorkPanel.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/TaskEvidenceHistory.tsx",
+      "title": "TaskEvidenceHistory Module"
+    },
+    {
+      "canonical_path": "modules/TaskEvidenceHistory.test.md",
+      "id": "TaskEvidenceHistory.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/TaskEvidenceHistory.test",
+      "outgoing_internal_links": [
+        "modules/i18n.md",
+        "modules/renderWithProviders.md",
+        "modules/TaskEvidenceHistory.md",
+        "modules/TaskEvidenceHistory.test.md",
+        "modules/TaskReviewHistory.md",
+        "modules/taskService.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/TaskEvidenceHistory.test.tsx",
+      "title": "TaskEvidenceHistory.test Module"
+    },
+    {
       "canonical_path": "modules/taskFilterDefaults.md",
       "id": "taskFilterDefaults",
       "kind": "modules",
@@ -98149,7 +98242,9 @@
       "outgoing_internal_links": [
         "modules/formatDate.md",
         "modules/QueryState.md",
+        "modules/TaskEvidenceHistory.test.md",
         "modules/TaskReviewHistory.md",
+        "modules/TaskReviewHistory.test.md",
         "modules/taskService.md",
         "modules/TaskWorkPanel.md",
         "modules/types_task.md"
@@ -98157,6 +98252,21 @@
       "role": "semantic",
       "source_path": "frontend/src/components/tasks/TaskReviewHistory.tsx",
       "title": "TaskReviewHistory Module"
+    },
+    {
+      "canonical_path": "modules/TaskReviewHistory.test.md",
+      "id": "TaskReviewHistory.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/TaskReviewHistory.test",
+      "outgoing_internal_links": [
+        "modules/renderWithProviders.md",
+        "modules/TaskReviewHistory.md",
+        "modules/TaskReviewHistory.test.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/TaskReviewHistory.test.tsx",
+      "title": "TaskReviewHistory.test Module"
     },
     {
       "canonical_path": "modules/TaskRoutingPanel.md",
@@ -99802,6 +99912,27 @@
       "role": "semantic",
       "source_path": "backend/tests/test_client_contract.py",
       "title": "test_client_contract Module"
+    },
+    {
+      "canonical_path": "modules/test_criterion_evidence_contract.md",
+      "id": "test_criterion_evidence_contract",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_criterion_evidence_contract",
+      "outgoing_internal_links": [
+        "modules/app_main.md",
+        "modules/mcp_server.md",
+        "modules/models_agent.md",
+        "modules/models_task.md",
+        "modules/models_task_brief.md",
+        "modules/schemas_task_brief.md",
+        "modules/task_brief_service.md",
+        "modules/test_agent_discovery_report.md",
+        "modules/test_criterion_evidence_contract.md",
+        "modules/test_delivery_scenarios.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_criterion_evidence_contract.py",
+      "title": "test_criterion_evidence_contract Module"
     },
     {
       "canonical_path": "modules/test_cutover_evidence.md",
@@ -102943,6 +103074,7 @@
         "entities/TaskImproveDescriptionResponse.md",
         "entities/TaskMergeRequest.md",
         "entities/TaskProgress.md",
+        "entities/TaskProgressHistoryEntry.md",
         "entities/TaskRoutingConflictMode.md",
         "entities/TaskRoutingResolution.md",
         "entities/TaskTerminalState.md",
@@ -113924,6 +114056,8 @@
       "kind": "flows",
       "mcp_uri": "llm-wiki://flows/http-task_brief_history",
       "outgoing_internal_links": [
+        "modules/authority.md",
+        "modules/config.md",
         "modules/routers_task_domain.md"
       ],
       "role": "mixed",
@@ -114113,6 +114247,8 @@
       "kind": "flows",
       "mcp_uri": "llm-wiki://flows/http-task_progress_history",
       "outgoing_internal_links": [
+        "modules/authority.md",
+        "modules/config.md",
         "modules/routers_task_domain.md"
       ],
       "role": "mixed",
@@ -116458,6 +116594,34 @@
       "role": "mixed",
       "source_path": "backend/app/mcp_server.py",
       "title": "agent_get_task_postponement"
+    },
+    {
+      "canonical_path": "flows/mcp-agent_get_task_progress_history.md",
+      "id": "mcp-agent_get_task_progress_history",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/mcp-agent_get_task_progress_history",
+      "outgoing_internal_links": [
+        "modules/agent_service.md",
+        "modules/app_maintenance.md",
+        "modules/authority.md",
+        "modules/commands.md",
+        "modules/config.md",
+        "modules/delivery_dependency_service.md",
+        "modules/discussion_service.md",
+        "modules/identity_service.md",
+        "modules/mcp_agent_tools.md",
+        "modules/mcp_server.md",
+        "modules/models_identity.md",
+        "modules/models_outbound_webhook.md",
+        "modules/routers_task_domain.md",
+        "modules/task_brief_service.md",
+        "modules/task_reactivation_service.md",
+        "modules/task_service.md",
+        "modules/time.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/mcp_server.py",
+      "title": "agent_get_task_progress_history"
     },
     {
       "canonical_path": "flows/mcp-agent_get_task_replacement.md",
@@ -122184,6 +122348,8 @@
         "modules/TaskEditorDrawer.md",
         "modules/TaskEditorDrawer.test.md",
         "modules/taskEditorSnapshot.md",
+        "modules/TaskEvidenceHistory.md",
+        "modules/TaskEvidenceHistory.test.md",
         "modules/taskFilterDefaults.md",
         "modules/taskFilters.md",
         "modules/taskFilters.test.md",
@@ -122211,6 +122377,7 @@
         "modules/TaskRefusalNextSteps.test.md",
         "modules/TaskReviewer.md",
         "modules/TaskReviewHistory.md",
+        "modules/TaskReviewHistory.test.md",
         "modules/TaskRoutingPanel.md",
         "modules/TaskRoutingPanel.test.md",
         "modules/TaskRoutingSummary.md",
@@ -122315,6 +122482,7 @@
         "modules/test_ci_runtime.md",
         "modules/test_classify_change_scope.md",
         "modules/test_client_contract.md",
+        "modules/test_criterion_evidence_contract.md",
         "modules/test_cutover_evidence.md",
         "modules/test_database_configuration.md",
         "modules/test_database_harness.md",
@@ -123441,6 +123609,8 @@
         "modules/TaskEditorDrawer.md",
         "modules/TaskEditorDrawer.test.md",
         "modules/taskEditorSnapshot.md",
+        "modules/TaskEvidenceHistory.md",
+        "modules/TaskEvidenceHistory.test.md",
         "modules/taskFilterDefaults.md",
         "modules/taskFilters.md",
         "modules/taskFilters.test.md",
@@ -123468,6 +123638,7 @@
         "modules/TaskRefusalNextSteps.test.md",
         "modules/TaskReviewer.md",
         "modules/TaskReviewHistory.md",
+        "modules/TaskReviewHistory.test.md",
         "modules/TaskRoutingPanel.md",
         "modules/TaskRoutingPanel.test.md",
         "modules/TaskRoutingSummary.md",
@@ -123572,6 +123743,7 @@
         "modules/test_ci_runtime.md",
         "modules/test_classify_change_scope.md",
         "modules/test_client_contract.md",
+        "modules/test_criterion_evidence_contract.md",
         "modules/test_cutover_evidence.md",
         "modules/test_database_configuration.md",
         "modules/test_database_harness.md",
@@ -123856,5 +124028,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:18dcb3f83875b67bc3b93540b1f80c8c35d686b256cd9813973b2eea2e6d0c28"
+  "source_hash": "sha256:d0e1383ba62c41f648e04f490dc85bd9aacab3f81151dabf73cd677a7cd2030a"
 }

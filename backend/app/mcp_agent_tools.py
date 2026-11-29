@@ -3666,6 +3666,22 @@ async def get_task_detail(db, actor, task_id, limit=50):
     return detail.model_dump(mode="json") if detail else None
 
 
+async def get_task_progress_history(db, actor, task_id, limit=10, after_id=0):
+    """Read the same bounded, oldest-first progress history as REST."""
+    from fastapi.encoders import jsonable_encoder
+    from fastapi import HTTPException
+    from app.models.task_brief import TaskProgressRecord
+    from app.routers.task_domain import brief_history_page
+    if not 1 <= limit <= 20 or after_id < 0:
+        raise ValueError("limit must be 1..20 and after_id must be nonnegative")
+    try:
+        return jsonable_encoder(await brief_history_page(db, task_id, TaskProgressRecord, after_id, limit))
+    except HTTPException as exc:
+        if exc.status_code == 404:
+            raise LookupError(exc.detail) from exc
+        raise
+
+
 async def apply_task_command(db, actor, task_id, payload):
     """Apply the same guarded domain command exposed over REST."""
     from app.schemas.task_domain import TaskActionRequest

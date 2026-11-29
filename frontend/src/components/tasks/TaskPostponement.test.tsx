@@ -9,7 +9,7 @@ import type { Task, TaskPostponementRecord } from '../../types/task';
 import { TaskWorkPanel } from './TaskWorkPanel';
 
 const service = vi.hoisted(() => ({
-    actions: vi.fn(), progress: vi.fn(), command: vi.fn(), review: vi.fn(), getDetail: vi.fn(), ownerAccept: vi.fn(), reviews: vi.fn(),
+    actions: vi.fn(), progress: vi.fn(), command: vi.fn(), review: vi.fn(), getDetail: vi.fn(), ownerAccept: vi.fn(), briefHistory: vi.fn().mockResolvedValue({ items: [], has_more: false, next_after_id: null }), progressHistory: vi.fn().mockResolvedValue({ items: [], has_more: false, next_after_id: null }), reviews: vi.fn(),
     lookup: vi.fn(), postpone: vi.fn(), reactivate: vi.fn(), recordOwnerDecision: vi.fn(),
 }));
 vi.mock('../../services/taskService', () => ({ taskService: service }));

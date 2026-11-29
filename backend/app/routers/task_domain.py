@@ -312,10 +312,23 @@ async def current_task_review(task_id: int, db: DB):
 
 
 async def brief_history_page(db, task_id, model, after_id, limit):
-    if await db.scalar(select(Task.id).where(Task.id == task_id)) is None:
+    from app.authority import require_project
+    task = await db.get(Task, task_id)
+    if task is None:
         raise HTTPException(404, detail="Task not found or inaccessible")
+    require_project(db, task.project_id)
     rows = list((await db.scalars(select(model).where(model.original_task_id == task_id, model.id > after_id).order_by(model.id).limit(limit + 1))).all())
-    return {"items": [{column.name: getattr(row, column.name) for column in model.__table__.columns} for row in rows[:limit]],
+    items = [{column.name: getattr(row, column.name) for column in model.__table__.columns} for row in rows[:limit]]
+    if model is TaskProgressRecord and items:
+        revisions = {row.revision: row.payload for row in (await db.scalars(select(TaskBriefRevision).where(
+            TaskBriefRevision.original_task_id == task_id, TaskBriefRevision.revision.in_([item['brief_revision'] for item in items])))).all()}
+        for item in items:
+            snapshots = item['payload'].get('criterion_texts')
+            if snapshots is None:
+                snapshots = revisions.get(item['brief_revision'], {}).get('acceptance_criteria', [])
+            item['criterion_texts'] = [{"criterion_id": criterion['id'], "criterion_revision": criterion['revision'], "text": criterion['text']}
+                for criterion in snapshots if all(key in criterion for key in ('id', 'revision', 'text'))]
+    return {"items": items,
         "has_more": len(rows) > limit, "next_after_id": rows[limit - 1].id if len(rows) > limit else None}
 
 
