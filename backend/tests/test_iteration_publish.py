@@ -137,6 +137,25 @@ def qualification_store(tmp_path, monkeypatch):
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "scripts/ci"))
 
 
+def test_qualification_rejects_equal_trees_with_different_ancestry(tmp_path):
+    from app.cli.iteration_ci import project_ci_jobs
+
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    subprocess.run(["git", "-C", str(tmp_path), "config", "user.email", "fixture@example.invalid"], check=True)
+    subprocess.run(["git", "-C", str(tmp_path), "config", "user.name", "Fixture"], check=True)
+    (tmp_path / "input").write_text("same tree\n")
+    subprocess.run(["git", "-C", str(tmp_path), "add", "input"], check=True)
+    subprocess.run(["git", "-C", str(tmp_path), "commit", "-qm", "base"], check=True)
+    def git(*args):
+        return subprocess.check_output(["git", "-C", str(tmp_path), *args], text=True).strip()
+    root = git("rev-parse", "HEAD")
+    tree = git("rev-parse", "HEAD^{tree}")
+    candidate = git("commit-tree", tree, "-p", root, "-m", "candidate")
+    target = git("commit-tree", tree, "-p", root, "-m", "target")
+    with pytest.raises(Hold, match="not an ancestor"):
+        project_ci_jobs(tmp_path, candidate, target)
+
+
 def setup(tmp_path: Path, *, instance: str = "https://workchord.example/api", project_id=7):
     from qualify_iteration_job import issue_job
     from app.cli.iteration_ci import collect_qualification
@@ -1146,10 +1165,9 @@ def test_invalid_github_lookup_cannot_be_treated_as_no_pr():
             cli.find_pull_request("acme/demo", "feature")
 
 
-def test_cli_exports_a_real_disposable_database_job(tmp_path, capsys):
+def test_cli_exports_a_real_disposable_database_job(tmp_path):
     from app.cli.iteration_ci import digest
     from app.cli.iteration_ci_jobs import CHECKOUT, PYTHON, UPLOAD
-    from app.cli.iteration_publish import main
     from qualify_iteration_job import issue_job
     import tempfile
 
@@ -1176,6 +1194,24 @@ def test_cli_exports_a_real_disposable_database_job(tmp_path, capsys):
         return subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
 
     base = commit("database check")
+    remote = tmp_path / "provider.git"
+    subprocess.run(["git", "clone", "-q", "--bare", str(repo), str(remote)], check=True)
+    subprocess.run(["git", "-C", str(remote), "update-ref", "refs/heads/base", base], check=True)
+    subprocess.run(["git", "remote", "add", "origin", str(remote)], cwd=repo, check=True)
+    (repo / ".workchord").mkdir()
+    (repo / ".workchord/repository.toml").write_text(
+        f'remote = "origin"\nremote_url = "{remote}"\nbase_branch = "base"\nauthorized_stages = ["verify"]\n'
+        'require_ci_export = true\n[hooks.verify]\nargv = ["runtime", "--version"]\nworkdir = "backend"\n'
+        'inputs = ["backend/tests/test_database.py"]\nlockfiles = ["test.lock"]\ntimeout_seconds = 5\nreceipt = "checks"\n')
+    host = tmp_path / "host.toml"
+    host.write_text(
+        f'target_url = "{remote}"\ntarget_branch = "base"\nauthorized_stages = ["verify"]\n'
+        f'state_root = "{tmp_path / "state"}"\nevidence_root = "{tmp_path / "evidence"}"\n'
+        f'max_jobs = 1\nqueue_timeout_seconds = 10\n[tools]\nruntime = "{sys.executable}"\n'
+        '[toolchain_probes]\nruntime = ["--version"]\n'
+        f'[qualification]\nroot = "{tmp_path / "ci-store"}"\nrepository = "acme/demo"\n'
+        'project = "demo"\nproject_id = 7\ninstance = "http://test/api"\n')
+    cli = str(Path(sys.executable).with_name("workchord-iteration"))
     with tempfile.TemporaryDirectory(dir="/tmp") as temp:
         dest = temp + "/results"
         job = {"name": "Backend (${{ matrix.scope }})", "runs-on": "self-hosted",
@@ -1196,13 +1232,35 @@ def test_cli_exports_a_real_disposable_database_job(tmp_path, capsys):
         args = ["ci-export", "--repository-root", str(repo), "--bundle", str(bundle), "--instance", "http://test/api",
                 "--repository", "acme/demo", "--project", "demo", "--project-id", "7", "--branch", "trunk",
                 "--base", "base", "--base-head", base, "--head", head]
-        assert main(args) == main(args) == 0
+        exported = subprocess.check_output([cli, *args], text=True)
+        assert subprocess.check_output([cli, *args], text=True) == exported
         manifest = json.loads((bundle / "receipt.json").read_bytes())
-        assert digest(manifest) in capsys.readouterr().out
+        assert json.loads(exported)["ci_receipt_sha256"] == digest(manifest)
         entry = manifest["jobs"]["Backend (sqlite)"]
         child = json.loads((bundle / entry["path"]).with_name("upload-1").joinpath("native-receipt.json").read_bytes())
         assert child["checks"] == ["sqlite"] and child["junit"]["sqlite.xml"]["tests"] == 1
         assert child["revision"] == head
+        hooks = [cli, "run-hooks", "--repository", str(repo), "--host-profile", str(host),
+                 "--base-head", base, "--head", head, "--ci-receipt", str(bundle / "receipt.json")]
+        row = json.loads(subprocess.check_output(hooks, text=True))["hooks"]["verify"]
+        assert json.loads(Path(row["receipt"]).read_bytes())["identity"]["ci_export"] == digest(manifest)
+        # Keep the exported head but replace its underlying component with a parent receipt.
+        altered = tmp_path / "altered-store"
+        shutil.copytree(tmp_path / "ci-store", altered)
+        altered_bundle = altered / "acme/demo/database-run"
+        component = altered_bundle / entry["path"]
+        old = json.loads(component.read_bytes())
+        old["revision"] = base
+        component.write_text(json.dumps(old))
+        entry["sha256"] = hashlib.sha256(component.read_bytes()).hexdigest()
+        altered_manifest = altered_bundle / "receipt.json"
+        altered_manifest.write_text(json.dumps(manifest))
+        altered_host = tmp_path / "altered-host.toml"
+        altered_host.write_text(host.read_text().replace(str(tmp_path / "ci-store"), str(altered)))
+        hooks[hooks.index(str(host))] = str(altered_host)
+        hooks[-1] = str(altered_manifest)
+        rejected = subprocess.run(hooks, capture_output=True, text=True)
+        assert rejected.returncode == 2 and "unsuccessful project run evidence" in rejected.stderr
 
 
 def test_completed_qualification_still_requires_side_effect_authorization(tmp_path):
@@ -1215,3 +1273,24 @@ def test_completed_qualification_still_requires_side_effect_authorization(tmp_pa
     with pytest.raises(Hold, match="authorization lacks a scoped"):
         publish(args, provider=provider, workchord=worker)
     assert provider.creates == 0 and not worker.submitted and not args.journal.exists()
+
+
+def test_ci_contract_checks_authorized_target_before_planning_jobs(tmp_path, monkeypatch, capsys):
+    from app.cli.iteration_publish import GitHubCli, main
+
+    candidate = setup(tmp_path)
+    auth = json.loads(candidate.authorization.read_bytes())
+    observed = []
+    def current_base(_client, repository, branch):
+        observed.append((repository, branch))
+        return target_head
+    monkeypatch.setattr(GitHubCli, "current_base", current_base)
+    args = ["ci-contract", "--repository-root", str(candidate.repository_root), "--base",
+            auth["base_head"], "--head", candidate.head, "--target-repository", "acme/demo",
+            "--target-branch", "trunk", "--remote", "origin"]
+    target_head = candidate.head
+    assert main(args) == 2 and "Authorized target moved" in capsys.readouterr().err
+    target_head = auth["base_head"]
+    assert main(args) == 0
+    assert json.loads(capsys.readouterr().out)["ci_contract_sha256"] == auth["ci_contract_sha256"]
+    assert observed == [("acme/demo", "trunk")] * 2

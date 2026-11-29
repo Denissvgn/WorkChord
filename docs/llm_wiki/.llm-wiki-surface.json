@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 1974,
-      "flows": 658,
+      "entities": 1976,
+      "flows": 659,
       "guides": 0,
       "index": 1,
       "infrastructure": 13,
       "load-order": 1,
       "log": 1,
-      "modules": 1252,
-      "workflows": 258
+      "modules": 1255,
+      "workflows": 259
     },
     "dependency_architecture": 2,
-    "total": 4159
+    "total": 4166
   },
   "dependency_pages": {
     "count": 2,
@@ -48889,6 +48889,108 @@
       "category": "process",
       "detector": "builtin",
       "entry_point": {
+        "label": "iteration_hook_process",
+        "source_path": "backend/app/cli/iteration_hook_process.py",
+        "symbol": "__main__"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [
+            {
+              "confidence": "unknown",
+              "kind": "filesystem_write",
+              "line": 26,
+              "step": "supervise",
+              "step_index": 2,
+              "target": "open"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "process",
+              "line": 27,
+              "step": "supervise",
+              "step_index": 2,
+              "target": "subprocess.Popen"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "process",
+              "line": 14,
+              "step": "remove_container",
+              "step_index": 12,
+              "target": "subprocess.run"
+            }
+          ],
+          "gaps": [
+            {
+              "kind": "external_call",
+              "line": 25,
+              "step": "supervise",
+              "target": "time.monotonic"
+            },
+            {
+              "kind": "external_call",
+              "line": 32,
+              "step": "supervise",
+              "target": "select.select"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 35,
+              "step": "supervise",
+              "target": "process.poll"
+            },
+            {
+              "kind": "external_call",
+              "line": 39,
+              "step": "supervise",
+              "target": "time.monotonic"
+            },
+            {
+              "kind": "external_call",
+              "line": 44,
+              "step": "supervise",
+              "target": "os.killpg"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 47,
+              "step": "supervise",
+              "target": "process.wait"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 48,
+              "step": "supervise",
+              "target": "spec.get"
+            },
+            {
+              "kind": "step_limit",
+              "line": 0,
+              "step": "__main__",
+              "target": "first 12 steps"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": false
+        },
+        "flow": {
+          "modules_touched": [
+            "backend/app/cli/iteration_hook_process.py"
+          ],
+          "step_count": 22,
+          "truncated": false
+        }
+      },
+      "id": "process-iteration_hook_process",
+      "language": "python"
+    },
+    {
+      "category": "process",
+      "detector": "builtin",
+      "entry_point": {
         "label": "iteration_profiles",
         "source_path": "backend/app/cli/iteration_profiles.py",
         "symbol": "main"
@@ -48899,15 +49001,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 608,
-              "step": "main",
-              "step_index": 1,
-              "target": "print"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "output",
-              "line": 611,
+              "line": 610,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -48927,50 +49021,40 @@
               "step": "main",
               "step_index": 1,
               "target": "print"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "output",
+              "line": 617,
+              "step": "main",
+              "step_index": 1,
+              "target": "print"
             }
           ],
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 603,
+              "line": 605,
               "step": "main",
               "target": "build_parser().parse_args"
             },
             {
               "kind": "external_call",
-              "line": 586,
+              "line": 588,
               "step": "build_parser",
               "target": "argparse.ArgumentParser"
             },
             {
               "kind": "unresolved_call",
-              "line": 587,
+              "line": 589,
               "step": "build_parser",
               "target": "parser.add_subparsers"
             },
             {
               "kind": "unresolved_call",
-              "line": 588,
+              "line": 590,
               "step": "build_parser",
               "target": "commands.add_parser"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 595,
-              "step": "add_doctor_arguments",
-              "target": "parser.add_argument"
-            },
-            {
-              "kind": "external_call",
-              "line": 595,
-              "step": "add_doctor_arguments",
-              "target": "Path.cwd"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 596,
-              "step": "add_doctor_arguments",
-              "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
@@ -48979,8 +49063,26 @@
               "target": "parser.add_argument"
             },
             {
+              "kind": "external_call",
+              "line": 597,
+              "step": "add_doctor_arguments",
+              "target": "Path.cwd"
+            },
+            {
               "kind": "unresolved_call",
               "line": 598,
+              "step": "add_doctor_arguments",
+              "target": "parser.add_argument"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 599,
+              "step": "add_doctor_arguments",
+              "target": "parser.add_argument"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 600,
               "step": "add_doctor_arguments",
               "target": "parser.add_argument"
             },
@@ -48998,9 +49100,11 @@
         },
         "flow": {
           "modules_touched": [
-            "backend/app/cli/iteration_profiles.py"
+            "backend/app/cli/iteration_profiles.py",
+            "backend/app/cli/iteration_hooks.py",
+            "backend/app/cli/iteration_ci_jobs.py"
           ],
-          "step_count": 433,
+          "step_count": 474,
           "truncated": false
         }
       },
@@ -49021,7 +49125,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 692,
+              "line": 686,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -49029,7 +49133,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 707,
+              "line": 701,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -49037,7 +49141,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 714,
+              "line": 708,
               "step": "main",
               "step_index": 1,
               "target": "doctor_args.extend"
@@ -49045,7 +49149,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 716,
+              "line": 710,
               "step": "main",
               "step_index": 1,
               "target": "doctor_args.extend"
@@ -49053,10 +49157,26 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 718,
+              "line": 712,
               "step": "main",
               "step_index": 1,
               "target": "doctor_args.append"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "output",
+              "line": 716,
+              "step": "main",
+              "step_index": 1,
+              "target": "print"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "output",
+              "line": 719,
+              "step": "main",
+              "step_index": 1,
+              "target": "print"
             },
             {
               "confidence": "unknown",
@@ -49065,82 +49185,66 @@
               "step": "main",
               "step_index": 1,
               "target": "print"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "output",
-              "line": 725,
-              "step": "main",
-              "step_index": 1,
-              "target": "print"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "output",
-              "line": 728,
-              "step": "main",
-              "step_index": 1,
-              "target": "print"
             }
           ],
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 687,
+              "line": 667,
               "step": "main",
               "target": "build_parser().parse_args"
             },
             {
               "kind": "external_call",
-              "line": 657,
+              "line": 632,
               "step": "build_parser",
               "target": "argparse.ArgumentParser"
             },
             {
               "kind": "unresolved_call",
-              "line": 658,
+              "line": 633,
               "step": "build_parser",
               "target": "parser.add_subparsers"
             },
             {
               "kind": "unresolved_call",
-              "line": 660,
+              "line": 635,
               "step": "build_parser",
               "target": "commands.add_parser"
             },
             {
               "kind": "unresolved_call",
-              "line": 661,
+              "line": 636,
               "step": "build_parser",
               "target": "command.add_argument"
             },
             {
               "kind": "external_call",
-              "line": 661,
+              "line": 636,
               "step": "build_parser",
               "target": "Path.cwd"
             },
             {
               "kind": "unresolved_call",
-              "line": 662,
+              "line": 637,
               "step": "build_parser",
               "target": "command.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 663,
+              "line": 638,
               "step": "build_parser",
               "target": "command.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 664,
+              "line": 639,
               "step": "build_parser",
               "target": "command.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 665,
+              "line": 640,
               "step": "build_parser",
               "target": "command.add_argument"
             },
@@ -49159,11 +49263,12 @@
         "flow": {
           "modules_touched": [
             "backend/app/cli/iteration_publish.py",
+            "backend/app/cli/iteration_hooks.py",
             "backend/app/cli/iteration_profiles.py",
-            "backend/app/cli/iteration_ci.py",
-            "backend/app/cli/iteration_ci_jobs.py"
+            "backend/app/cli/iteration_ci_jobs.py",
+            "backend/app/cli/iteration_ci.py"
           ],
-          "step_count": 1015,
+          "step_count": 1204,
           "truncated": false
         }
       },
@@ -49787,7 +49892,7 @@
             "backend/app/cli/iteration_ci_jobs.py",
             "backend/app/cli/iteration_ci.py"
           ],
-          "step_count": 156,
+          "step_count": 158,
           "truncated": false
         }
       },
@@ -52766,6 +52871,7 @@
         "entities/FirstRunProgress.md",
         "entities/FirstRunStep.md",
         "entities/FirstRunStepId.md",
+        "entities/Fixture.md",
         "entities/FocusTarget.md",
         "entities/FormalizeDraftRequest.md",
         "entities/FormalizeRequest.md",
@@ -52831,6 +52937,7 @@
         "entities/HistoryGroup.md",
         "entities/Hold.md",
         "entities/HolidayImportRequest.md",
+        "entities/HookRun.md",
         "entities/HumanWorkReference.md",
         "entities/HumanWorkResponse.md",
         "entities/IdentityContextValue.md",
@@ -54849,6 +54956,7 @@
         "flows/process-generate_workchord_keys.md",
         "flows/process-installed_wheel_postgresql_qualification.md",
         "flows/process-isolated_rehearsal.md",
+        "flows/process-iteration_hook_process.md",
         "flows/process-iteration_profiles.md",
         "flows/process-iteration_publish.md",
         "flows/process-local_baseline.md",
@@ -55241,6 +55349,8 @@
         "modules/iteration_ci.md",
         "modules/iteration_ci_jobs.md",
         "modules/iteration_date_move.md",
+        "modules/iteration_hook_process.md",
+        "modules/iteration_hooks.md",
         "modules/iteration_profiles.md",
         "modules/iteration_publish.md",
         "modules/iteration_service.md",
@@ -55897,6 +56007,7 @@
         "modules/test_initial_schema.md",
         "modules/test_intake_source_link.md",
         "modules/test_iteration_date_move.md",
+        "modules/test_iteration_hooks.md",
         "modules/test_iteration_profiles.md",
         "modules/test_iteration_publish.md",
         "modules/test_load_seed_postgresql.md",
@@ -56340,6 +56451,7 @@
         "workflows/revoke_owned_session.md",
         "workflows/rotate_session.md",
         "workflows/RoutingCalibrationContractService__validated_terms.md",
+        "workflows/run_hooks.md",
         "workflows/run_post_migration_repairs.md",
         "workflows/run_server_acceptance.md",
         "workflows/RuntimeObservationService_cleanup.md",
@@ -63530,6 +63642,18 @@
       "title": "FirstRunStepId"
     },
     {
+      "canonical_path": "entities/Fixture.md",
+      "id": "Fixture",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Fixture",
+      "outgoing_internal_links": [
+        "modules/test_iteration_hooks.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_iteration_hooks.py",
+      "title": "Fixture"
+    },
+    {
       "canonical_path": "entities/FocusTarget.md",
       "id": "FocusTarget",
       "kind": "entities",
@@ -64377,6 +64501,18 @@
       "role": "semantic",
       "source_path": "backend/app/schemas/calendar.py",
       "title": "HolidayImportRequest"
+    },
+    {
+      "canonical_path": "entities/HookRun.md",
+      "id": "HookRun",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/HookRun",
+      "outgoing_internal_links": [
+        "modules/iteration_hooks.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/cli/iteration_hooks.py",
+      "title": "HookRun"
     },
     {
       "canonical_path": "entities/HumanWorkReference.md",
@@ -89275,6 +89411,7 @@
         "modules/ci_scope.md",
         "modules/iteration_ci.md",
         "modules/iteration_ci_jobs.md",
+        "modules/iteration_hooks.md",
         "modules/iteration_publish.md",
         "modules/qualify_iteration_job.md",
         "modules/test_iteration_publish.md"
@@ -89316,6 +89453,36 @@
       "title": "iteration_date_move Module"
     },
     {
+      "canonical_path": "modules/iteration_hook_process.md",
+      "id": "iteration_hook_process",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/iteration_hook_process",
+      "outgoing_internal_links": [
+        "modules/iteration_hook_process.md",
+        "modules/iteration_hooks.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/cli/iteration_hook_process.py",
+      "title": "iteration_hook_process Module"
+    },
+    {
+      "canonical_path": "modules/iteration_hooks.md",
+      "id": "iteration_hooks",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/iteration_hooks",
+      "outgoing_internal_links": [
+        "entities/HookRun.md",
+        "modules/iteration_ci.md",
+        "modules/iteration_hook_process.md",
+        "modules/iteration_hooks.md",
+        "modules/iteration_profiles.md",
+        "modules/iteration_publish.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/cli/iteration_hooks.py",
+      "title": "iteration_hooks Module"
+    },
+    {
       "canonical_path": "modules/iteration_profiles.md",
       "id": "iteration_profiles",
       "kind": "modules",
@@ -89323,6 +89490,7 @@
       "outgoing_internal_links": [
         "entities/IterationProfileRedirectHandler.md",
         "entities/ProfileError.md",
+        "modules/iteration_hooks.md",
         "modules/iteration_profiles.md",
         "modules/iteration_publish.md",
         "modules/test_iteration_profiles.md"
@@ -89342,6 +89510,7 @@
         "entities/Provider.md",
         "entities/WorkChordClient.md",
         "modules/iteration_ci.md",
+        "modules/iteration_hooks.md",
         "modules/iteration_profiles.md",
         "modules/iteration_publish.md",
         "modules/schemas_agent.md",
@@ -100584,6 +100753,18 @@
       "title": "test_iteration_date_move Module"
     },
     {
+      "canonical_path": "modules/test_iteration_hooks.md",
+      "id": "test_iteration_hooks",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_iteration_hooks",
+      "outgoing_internal_links": [
+        "entities/Fixture.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_iteration_hooks.py",
+      "title": "test_iteration_hooks Module"
+    },
+    {
       "canonical_path": "modules/test_iteration_profiles.md",
       "id": "test_iteration_profiles",
       "kind": "modules",
@@ -107826,6 +108007,21 @@
       "role": "mixed",
       "source_path": "backend/app/services/routing_calibration_contract_service.py",
       "title": "RoutingCalibrationContractService__validated_terms"
+    },
+    {
+      "canonical_path": "workflows/run_hooks.md",
+      "id": "run_hooks",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/run_hooks",
+      "outgoing_internal_links": [
+        "modules/iteration_ci.md",
+        "modules/iteration_ci_jobs.md",
+        "modules/iteration_hooks.md",
+        "modules/iteration_profiles.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/cli/iteration_hooks.py",
+      "title": "run_hooks"
     },
     {
       "canonical_path": "workflows/run_post_migration_repairs.md",
@@ -121205,11 +121401,25 @@
       "title": "isolated_rehearsal"
     },
     {
+      "canonical_path": "flows/process-iteration_hook_process.md",
+      "id": "process-iteration_hook_process",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/process-iteration_hook_process",
+      "outgoing_internal_links": [
+        "modules/iteration_hook_process.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/cli/iteration_hook_process.py",
+      "title": "iteration_hook_process"
+    },
+    {
       "canonical_path": "flows/process-iteration_profiles.md",
       "id": "process-iteration_profiles",
       "kind": "flows",
       "mcp_uri": "llm-wiki://flows/process-iteration_profiles",
       "outgoing_internal_links": [
+        "modules/iteration_ci_jobs.md",
+        "modules/iteration_hooks.md",
         "modules/iteration_profiles.md"
       ],
       "role": "mixed",
@@ -121224,6 +121434,7 @@
       "outgoing_internal_links": [
         "modules/iteration_ci.md",
         "modules/iteration_ci_jobs.md",
+        "modules/iteration_hooks.md",
         "modules/iteration_profiles.md",
         "modules/iteration_publish.md",
         "modules/schemas_agent.md"
@@ -122229,6 +122440,8 @@
         "modules/iteration_ci.md",
         "modules/iteration_ci_jobs.md",
         "modules/iteration_date_move.md",
+        "modules/iteration_hook_process.md",
+        "modules/iteration_hooks.md",
         "modules/iteration_profiles.md",
         "modules/iteration_publish.md",
         "modules/iteration_service.md",
@@ -122885,6 +123098,7 @@
         "modules/test_initial_schema.md",
         "modules/test_intake_source_link.md",
         "modules/test_iteration_date_move.md",
+        "modules/test_iteration_hooks.md",
         "modules/test_iteration_profiles.md",
         "modules/test_iteration_publish.md",
         "modules/test_load_seed_postgresql.md",
@@ -123492,6 +123706,8 @@
         "modules/iteration_ci.md",
         "modules/iteration_ci_jobs.md",
         "modules/iteration_date_move.md",
+        "modules/iteration_hook_process.md",
+        "modules/iteration_hooks.md",
         "modules/iteration_profiles.md",
         "modules/iteration_publish.md",
         "modules/iteration_service.md",
@@ -124148,6 +124364,7 @@
         "modules/test_initial_schema.md",
         "modules/test_intake_source_link.md",
         "modules/test_iteration_date_move.md",
+        "modules/test_iteration_hooks.md",
         "modules/test_iteration_profiles.md",
         "modules/test_iteration_publish.md",
         "modules/test_load_seed_postgresql.md",
@@ -124405,5 +124622,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:19e13e0301764cee401200c970e2d0fc2cf90fc9d30eff2ebf03ab019527b7af"
+  "source_hash": "sha256:195d528eb4a44e2a6168830bd1a7a62650744b9d0e69cb43a52d2f178e9781e3"
 }

@@ -561,11 +561,13 @@ def doctor(profiles: dict[str, Any], *, probe_models: bool = False, http_get=_ge
                     reason if probe_models or not binding_ok else "not invoked; live binding is configuration evidence only", checks)
 
     for hook, config in (repo.get("hooks", {}) if isinstance(repo.get("hooks", {}), dict) else {}).items():
-        valid = (isinstance(config, dict) and isinstance(config.get("argv"), list) and bool(config["argv"])
-                 and isinstance(config.get("timeout_seconds", 60), int)
-                 and 1 <= config.get("timeout_seconds", 60) <= 3600)
-        _check(f"hook:{hook}", "repository owner", valid,
-               "configured argv and bounded timeout" if valid else "hook needs argv and timeout_seconds from 1 to 3600", checks)
+        from app.cli.iteration_hooks import Hold, hook_dependencies
+        try:
+            hook_dependencies(hook, config)
+        except (Hold, TypeError, ValueError) as exc:
+            _check(f"hook:{hook}", "repository owner", False, str(exc), checks)
+        else:
+            _check(f"hook:{hook}", "repository owner", True, "declared local hook contract", checks)
     return {"repository": str(root), "interfaces": {"workchord": (
                 "live HTTP GET attempted" if workchord_called and http_get is _get_json else
                 "injected test transport; not live" if workchord_called else "not called"),

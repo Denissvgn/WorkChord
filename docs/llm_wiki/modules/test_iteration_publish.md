@@ -12,9 +12,9 @@ Crash recovery and exact-candidate guards for local publication.
 |--------|---------|
 | `__future__` | `annotations` |
 | `app.cli` | `iteration_publish` |
-| `app.cli.iteration_ci` | `collect_qualification`, `digest`, `project_ci_contract`, `digest`, `digest` |
+| `app.cli.iteration_ci` | `project_ci_jobs`, `collect_qualification`, `digest`, `project_ci_contract`, `digest`, `digest` |
 | `app.cli.iteration_ci_jobs` | `PYTHON`, `CHECKOUT`, `PYTHON`, `UPLOAD` |
-| `app.cli.iteration_publish` | `Hold`, `WorkChordClient`, `publish`, `validate_ci_receipt`, `project_ci_contract`, `validate_provider_candidate`, `validate_provider_candidate`, `GitHubCli`, `GitHubCli`, `GitHubCli`, `project_ci_contract`, `WorkChordClient`, `WorkChordClient`, `WorkChordClient`, `CoordinatorReadbackClient`, `coordinator_readback`, `coordinator_readback`, `coordinator_readback`, `coordinator_readback`, `GitHubCli`, `GitHubCli`, `main` |
+| `app.cli.iteration_publish` | `Hold`, `WorkChordClient`, `publish`, `validate_ci_receipt`, `project_ci_contract`, `validate_provider_candidate`, `validate_provider_candidate`, `GitHubCli`, `GitHubCli`, `GitHubCli`, `project_ci_contract`, `WorkChordClient`, `WorkChordClient`, `WorkChordClient`, `CoordinatorReadbackClient`, `coordinator_readback`, `coordinator_readback`, `coordinator_readback`, `coordinator_readback`, `GitHubCli`, `GitHubCli`, `GitHubCli`, `main` |
 | `app.config` | `get_settings` |
 | `app.main` | `app` |
 | `app.models.identity` | `Principal`, `WorkspaceAuthorityState`, `ProjectMembership` |
@@ -116,6 +116,7 @@ flowchart LR
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `qualification_store` | `(tmp_path, monkeypatch)` | `@pytest.fixture(autouse=True)` | — |
+| `test_qualification_rejects_equal_trees_with_different_ancestry` | `(tmp_path)` | — | — |
 | `setup` | `(tmp_path: Path, *, instance: str = 'https://workchord.example/api', project_id = 7)` | — | — |
 | `test_resume_after_provider_created_pr_does_not_duplicate` | `(tmp_path)` | — | — |
 | `test_resume_after_workchord_submit_replays_same_key` | `(tmp_path)` | — | — |
@@ -153,5 +154,6 @@ flowchart LR
 | `test_incomplete_or_misbound_project_qualification_holds` | `(tmp_path, fault, reason)` | `@pytest.mark.parametrize('fault,reason', [('wrong_source', 'tested candidate source'), ('failed_command', 'failed CI command'), ('wrong_job', 'distinct result'), ('substituted_command', 'committed execution contract'), ('wrong_runtime', 'runtime, dependency or checkout'), ('wrong_scope', 'Executed change scope disagrees'), ('wrong_job_id', 'committed execution contract'), ('wrong_dependency', 'runtime, dependency or checkout'), ('aggregate_command', 'derive from every selected component'), ('missing_job', 'each selected job')])` | — |
 | `test_ambiguous_create_with_no_discoverable_pr_never_creates_again` | `(tmp_path)` | — | — |
 | `test_invalid_github_lookup_cannot_be_treated_as_no_pr` | `()` | — | — |
-| `test_cli_exports_a_real_disposable_database_job` | `(tmp_path, capsys)` | — | — |
+| `test_cli_exports_a_real_disposable_database_job` | `(tmp_path)` | — | — |
 | `test_completed_qualification_still_requires_side_effect_authorization` | `(tmp_path)` | — | — |
+| `test_ci_contract_checks_authorized_target_before_planning_jobs` | `(tmp_path, monkeypatch, capsys)` | — | — |

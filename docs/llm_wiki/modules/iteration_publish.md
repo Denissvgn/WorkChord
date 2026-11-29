@@ -11,7 +11,8 @@ Publish one authorized GitHub candidate and submit it to WorkChord.
 | Source | Symbols |
 |--------|---------|
 | `__future__` | `annotations` |
-| `app.cli.iteration_ci` | `Hold`, `aggregate_components`, `collect_qualification`, `digest`, `load_json`, `project_ci_contract`, `project_ci_jobs`, `validate_ci_receipt`, `verify_qualification` |
+| `app.cli.iteration_ci` | `write_json_atomic`, `Hold`, `aggregate_components`, `collect_qualification`, `digest`, `load_json`, `project_ci_contract`, `project_ci_jobs`, `validate_ci_receipt`, `verify_qualification` |
+| `app.cli.iteration_hooks` | `add_hook_arguments`, `run_hooks` |
 | `app.cli.iteration_profiles` | `add_doctor_arguments`, `main` |
 | `app.schemas.agent` | `AgentWorkSubmit` |
 | `argparse` | `argparse` |
@@ -25,7 +26,6 @@ Publish one authorized GitHub candidate and submit it to WorkChord.
 | `sqlite3` | `sqlite3` |
 | `subprocess` | `subprocess` |
 | `sys` | `sys` |
-| `tempfile` | `tempfile` |
 | `typing` | `Any`, `Protocol` |
 | `urllib.parse` | `quote` |
 
@@ -35,25 +35,31 @@ Publish one authorized GitHub candidate and submit it to WorkChord.
 ```mermaid
 flowchart LR
     n0["backend/app/cli/iteration_ci.py"]
-    n1["backend/app/cli/iteration_profiles.py"]
-    n2["backend/app/cli/iteration_publish.py"]
-    n3["backend/app/schemas/agent.py"]
-    n4["backend/tests/test_iteration_profiles.py"]
-    n5["backend/tests/test_iteration_publish.py"]
-    n2 --> n0
+    n1["backend/app/cli/iteration_hooks.py"]
+    n2["backend/app/cli/iteration_profiles.py"]
+    n3["backend/app/cli/iteration_publish.py"]
+    n4["backend/app/schemas/agent.py"]
+    n5["backend/tests/test_iteration_profiles.py"]
+    n6["backend/tests/test_iteration_publish.py"]
+    n1 --> n0
+    n1 --> n2
     n2 --> n1
-    n2 --> n3
-    n4 --> n1
-    n4 --> n2
-    n5 --> n0
+    n3 --> n0
+    n3 --> n1
+    n3 --> n2
+    n3 --> n4
     n5 --> n2
     n5 --> n3
+    n6 --> n0
+    n6 --> n3
+    n6 --> n4
     click n0 "../modules/iteration_ci.md"
-    click n1 "../modules/iteration_profiles.md"
-    click n2 "../modules/iteration_publish.md"
-    click n3 "../modules/schemas_agent.md"
-    click n4 "../modules/test_iteration_profiles.md"
-    click n5 "../modules/test_iteration_publish.md"
+    click n1 "../modules/iteration_hooks.md"
+    click n2 "../modules/iteration_profiles.md"
+    click n3 "../modules/iteration_publish.md"
+    click n4 "../modules/schemas_agent.md"
+    click n5 "../modules/test_iteration_profiles.md"
+    click n6 "../modules/test_iteration_publish.md"
 ```
 
 ### Internal neighbors
@@ -63,6 +69,7 @@ flowchart LR
 | Inbound | [test_iteration_profiles](../modules/test_iteration_profiles.md) |
 | Inbound | [test_iteration_publish](../modules/test_iteration_publish.md) |
 | Outbound | [iteration_ci](../modules/iteration_ci.md) |
+| Outbound | [iteration_hooks](../modules/iteration_hooks.md) |
 | Outbound | [iteration_profiles](../modules/iteration_profiles.md) |
 | Outbound | [schemas_agent](../modules/schemas_agent.md) |
 
@@ -76,10 +83,10 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [Provider](../entities/Provider.md) | 34 | `Protocol` | — |
-| [GitHubCli](../entities/GitHubCli.md) | 42 | — | Small GitHub adapter using the host's authenticated gh installation. |
-| [WorkChordClient](../entities/WorkChordClient.md) | 120 | — | REST client pinned to the live 1.11-compatible worker contract. |
-| [CoordinatorReadbackClient](../entities/CoordinatorReadbackClient.md) | 270 | — | Separate admin-scoped canonical task read; never constructed by worker flow. |
+| [Provider](../entities/Provider.md) | 33 | `Protocol` | — |
+| [GitHubCli](../entities/GitHubCli.md) | 41 | — | Small GitHub adapter using the host's authenticated gh installation. |
+| [WorkChordClient](../entities/WorkChordClient.md) | 119 | — | REST client pinned to the live 1.11-compatible worker contract. |
+| [CoordinatorReadbackClient](../entities/CoordinatorReadbackClient.md) | 269 | — | Separate admin-scoped canonical task read; never constructed by worker flow. |
 
 ## Functions
 
@@ -89,7 +96,6 @@ flowchart LR
 | `_coordinator_readback` | `(journal, client, resources)` | — | — |
 | `_matches_submitted_task` | `(record, task)` | — | Compare a canonical task observation with this journal's submission. |
 | `_verified_observation` | `(record)` | — | — |
-| `_write_atomic` | `(path: Path, value: dict[str, Any], *, create_only: bool = False) -> None` | — | — |
 | `validate_provider_candidate` | `(pr: dict[str, Any], record: dict[str, Any]) -> None` | — | — |
 | `_git` | `(repo: Path, *args: str) -> str` | — | — |
 | `_check_remote` | `(root: Path, remote: str, repository: str) -> None` | — | — |

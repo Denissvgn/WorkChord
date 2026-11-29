@@ -14,6 +14,7 @@ configured runtime adapter and require structured, alias-bound output.
 | Source | Symbols |
 |--------|---------|
 | `__future__` | `annotations` |
+| `app.cli.iteration_hooks` | `Hold`, `hook_dependencies` |
 | `argparse` | `argparse` |
 | `ipaddress` | `ipaddress` |
 | `json` | `json` |
@@ -34,23 +35,30 @@ configured runtime adapter and require structured, alias-bound output.
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["backend/app/cli/iteration_profiles.py"]
-    n1["backend/app/cli/iteration_publish.py"]
-    n2["backend/tests/test_iteration_profiles.py"]
+    n0["backend/app/cli/iteration_hooks.py"]
+    n1["backend/app/cli/iteration_profiles.py"]
+    n2["backend/app/cli/iteration_publish.py"]
+    n3["backend/tests/test_iteration_profiles.py"]
+    n0 --> n1
     n1 --> n0
     n2 --> n0
     n2 --> n1
-    click n0 "../modules/iteration_profiles.md"
-    click n1 "../modules/iteration_publish.md"
-    click n2 "../modules/test_iteration_profiles.md"
+    n3 --> n1
+    n3 --> n2
+    click n0 "../modules/iteration_hooks.md"
+    click n1 "../modules/iteration_profiles.md"
+    click n2 "../modules/iteration_publish.md"
+    click n3 "../modules/test_iteration_profiles.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Inbound | [iteration_hooks](../modules/iteration_hooks.md) |
 | Inbound | [iteration_publish](../modules/iteration_publish.md) |
 | Inbound | [test_iteration_profiles](../modules/test_iteration_profiles.md) |
+| Outbound | [iteration_hooks](../modules/iteration_hooks.md) |
 
 ## Classes
 
