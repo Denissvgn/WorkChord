@@ -6,6 +6,8 @@
 
 Publish one authorized GitHub candidate and submit it to WorkChord.
 
+For supervised publication, coordinator readback requires the resolved task to match the submission receipt and be at least as recent as the highest observed version of that task. An older response puts publication in the stale state for coordinator reconciliation even if it matches the receipt.
+
 ## Imports
 
 | Source | Symbols |
@@ -18,6 +20,7 @@ Publish one authorized GitHub candidate and submit it to WorkChord.
 | `app.schemas.agent` | `AgentWorkSubmit` |
 | `app.services.agent_service` | `validate_idempotency_key` |
 | `argparse` | `argparse` |
+| `collections.abc` | `Callable` |
 | `contextlib` | `ExitStack`, `contextmanager` |
 | `datetime` | `datetime`, `timezone` |
 | `httpx` | `httpx` |
@@ -105,17 +108,18 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [WorkChordReadUnavailable](../entities/WorkChordReadUnavailable.md) | 35 | `Hold` | A worker read failed without spending an operation attempt. |
-| [Provider](../entities/Provider.md) | 44 | `Protocol` | — |
-| [GitHubCli](../entities/GitHubCli.md) | 52 | — | Small GitHub adapter using the host's authenticated gh installation. |
-| [WorkChordClient](../entities/WorkChordClient.md) | 186 | — | REST client pinned to the live 1.11-compatible worker contract. |
-| [CoordinatorReadbackClient](../entities/CoordinatorReadbackClient.md) | 356 | — | Separate admin-scoped canonical task read; never constructed by worker flow. |
+| [WorkChordReadUnavailable](../entities/WorkChordReadUnavailable.md) | 36 | `Hold` | A worker read failed without spending an operation attempt. |
+| [Provider](../entities/Provider.md) | 52 | `Protocol` | — |
+| [GitHubCli](../entities/GitHubCli.md) | 60 | — | Small GitHub adapter using the host's authenticated gh installation. |
+| [WorkChordClient](../entities/WorkChordClient.md) | 194 | — | REST client pinned to the live 1.11-compatible worker contract. |
+| [CoordinatorReadbackClient](../entities/CoordinatorReadbackClient.md) | 383 | — | Separate admin-scoped canonical task read; never constructed by worker flow. |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `_claim_may_cover_generation` | `(claim: dict[str, Any], submitted_generation: int \| None) -> bool` | — | — |
+| `_observe_task_version` | `(record, task_id, version)` | — | — |
 | `coordinator_readback` | `(journal: Path, *, client: CoordinatorReadbackClient \| None = None) -> int` | — | Verify present canonical task state using a distinct coordinator credential. |
 | `_coordinator_readback` | `(journal, client, resources, *, record = None, read_only = False)` | — | — |
 | `_matches_submitted_task` | `(record, task)` | — | Compare a canonical task observation with this journal's submission. |

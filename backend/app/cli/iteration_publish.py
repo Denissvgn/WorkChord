@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from collections.abc import Callable
 from contextlib import ExitStack, contextmanager
 from datetime import datetime, timezone
 import json
@@ -39,6 +40,13 @@ class WorkChordReadUnavailable(Hold):
 def _claim_may_cover_generation(claim: dict[str, Any], submitted_generation: int | None) -> bool:
     generation = claim.get("claim_generation")
     return type(generation) is not int or type(submitted_generation) is not int or generation <= submitted_generation
+
+
+def _observe_task_version(record, task_id, version):
+    supervisor = record.get("supervisor")
+    if supervisor is not None and str(task_id) == str(record["task_id"]) and type(version) is int:
+        fence = supervisor["fence"]
+        fence["observed_task_version"] = max(version, fence.get("observed_task_version") or version)
 
 
 class Provider(Protocol):
@@ -238,7 +246,23 @@ class WorkChordClient:
             raise Hold(f"WorkChord renewal refused ({response.status_code}); reconcile current worker ownership")
         return response.json()
 
-    def readback(self, record: dict[str, Any], expected: dict[str, Any], receipt: dict[str, Any]) -> dict[str, Any]:
+    def worker_assignments(self, task_id, *, observe_task_version=None):
+        assignments = self.get(f"/agent/assignments?task_id={task_id}")
+        if observe_task_version is not None:
+            for row in assignments:
+                observe_task_version(row.get("task_id"), row.get("task_version"))
+        return assignments
+
+    def worker_claims(self, *, observe_task_version=None):
+        value = self.get("/agent/me/claims")
+        claims = value if isinstance(value, list) else value.get("claims", [])
+        if observe_task_version is not None:
+            for claim in claims:
+                observe_task_version(claim.get("task_id"), claim.get("version"))
+        return claims
+
+    def readback(self, record: dict[str, Any], expected: dict[str, Any], receipt: dict[str, Any], *,
+                 observe_task_version: Callable[[int | str | None, int | None], None] | None = None) -> dict[str, Any]:
         task_id = record["task_id"]
         assignment_id = record["assignment_id"]
         run_id = record["run_id"]
@@ -256,12 +280,11 @@ class WorkChordClient:
             raise Hold("WorkChord submission receipt does not confirm the assignment as fulfilled")
         if receipt_run.get("id") != run_id or receipt_run.get("task_id") != task_id or receipt_run.get("assignment_id") != assignment_id or receipt_run.get("status") not in {"succeeded", "completed"}:
             raise Hold("WorkChord submission receipt does not confirm the worker run as complete")
-        assignments = self.get(f"/agent/assignments?task_id={task_id}")
+        assignments = self.worker_assignments(task_id, observe_task_version=observe_task_version)
         assignment = next((item for item in assignments if item.get("id") == assignment_id), None)
         if assignment is None:
             raise Hold("Worker-visible assignment readback did not return the submitted assignment")
-        claims_value = self.get("/agent/me/claims")
-        claims = claims_value if isinstance(claims_value, list) else claims_value.get("claims", [])
+        claims = self.worker_claims(observe_task_version=observe_task_version)
         runs = self.get(_WORKER_RUNS_PATH)
         run = next((item for item in runs if item.get("id") == run_id), None)
         task_record = task
@@ -310,8 +333,7 @@ class WorkChordClient:
         context = self.get(f"/agent/tasks/{fence['task_id']}/context?assignment_id={fence['assignment_id']}")
         task = context.get("task", {})
         assignment = context.get("assignment") or {}
-        claims_value = self.get("/agent/me/claims")
-        claims = claims_value if isinstance(claims_value, list) else claims_value.get("claims", [])
+        claims = self.worker_claims()
         matching = next((item for item in claims if str(item.get("task_id")) == str(fence["task_id"])), None)
         if task.get("id") != fence["task_id"] or task.get("version") != fence["expected_task_version"] or task.get("status") != "active":
             raise Hold("Task version or state moved; refresh assigned context before publication submission")
@@ -335,9 +357,14 @@ class WorkChordClient:
                    and row.get("claim_generation") == fence["claim_generation"] for row in runs):
             raise Hold("Worker run differs from the active fenced assignment")
 
-    def validate_live_brief(self, task_id: int, assignment_id: int, progress: list[dict[str, Any]]) -> None:
+    def validate_live_brief(self, task_id: int, assignment_id: int, progress: list[dict[str, Any]], *,
+                            observe_task_version: Callable[[int | str | None, int | None], None] | None = None) -> None:
         context = self.get(f"/agent/tasks/{task_id}/context?assignment_id={assignment_id}")
-        task = context.get("task", {})
+        task = context.get("task") or {}
+        if observe_task_version is not None:
+            observe_task_version(task.get("id"), task.get("version"))
+            assignment = context.get("assignment") or {}
+            observe_task_version(assignment.get("task_id"), assignment.get("task_version"))
         if task.get("id") != task_id or not isinstance(task.get("brief"), dict):
             raise Hold("WorkChord did not return the authoritative typed task brief")
         live = {item.get("id"): item.get("revision") for item in task["brief"].get("acceptance_criteria", [])}
@@ -390,10 +417,15 @@ def _coordinator_readback(journal, client, resources, *, record=None, read_only=
         raise Hold("Coordinator endpoint differs from the journaled WorkChord instance")
     task = client.task(record["task_id"])
     supervisor = record.get("supervisor")
+    previous = record.get("coordinator_readback")
+    if isinstance(previous, dict):
+        _observe_task_version(record, record["task_id"], previous.get("version"))
+    _observe_task_version(record, task.get("id"), task.get("version"))
     if not _matches_submitted_task(record, task):
         reason = "Current WorkChord task or evidence differs from the submission; coordinator must reconcile rework or stale state"
         record["stage"] = STALE
-        record["coordinator_readback"] = {"required": True, "status": task.get("status"), "version": task.get("version")}
+        version = task.get("version") if task.get("id") == record["task_id"] else None
+        record["coordinator_readback"] = {"required": True, "status": task.get("status"), "version": version}
         if supervisor is not None:
             supervisor.update(next_owner={"role": "coordinator", "actor_id": None}, blocked=reason)
         if not read_only:
@@ -424,12 +456,15 @@ def _matches_submitted_task(record, task):
     criterion_versions = {item["criterion_id"]: item["criterion_revision"] for item in submitted_criteria}
     live_criteria = (task.get("brief") or {}).get("acceptance_criteria", [])
     progress = task.get("progress") or {}
+    observed_version = record.get("supervisor", {}).get("fence", {}).get("observed_task_version")
+    version = task.get("version")
     return (
         all(task.get(key) == submitted_task.get(key) == value for key, value in identities.items())
         and task.get("status") == "resolved" and task.get("displayed_state") in (None, "resolved")
         and task.get("claimed_by") is None and task.get("claim_expires_at") is None
         and all(key in submitted_task and task.get(key) == submitted_task[key]
                 for key in ("version", "brief", "brief_revision", "artifact_revision", "progress"))
+        and (observed_version is None or type(version) is int and version >= observed_version)
         and bool(submitted_criteria) and len(live_criteria) == len(submitted_criteria) == len(criterion_versions)
         and criterion_versions == {item["id"]: item["revision"] for item in live_criteria}
         and progress.get("criteria") == submitted_criteria

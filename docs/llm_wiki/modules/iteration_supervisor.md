@@ -6,6 +6,8 @@
 
 Resume an authorized candidate using host-independent operation receipts.
 
+The supervisor tracks the highest observed version of the journaled task. If the work decision or task brief read reveals a version newer than the worker claim, the supervisor treats the fence as stale and holds before the next publication write.
+
 ## Imports
 
 | Source | Symbols |
@@ -74,11 +76,11 @@ flowchart LR
 | [CheckoutAttachmentFailed](../entities/CheckoutAttachmentFailed.md) | 62 | `Hold` | The checkout still needs its authorized upstream attached. |
 | [NextStep](../entities/NextStep.md) | 79 | — | — |
 | [Intervention](../entities/Intervention.md) | 89 | `Hold` | — |
-| [LeaseDeadline](../entities/LeaseDeadline.md) | 120 | — | — |
-| [ServerSample](../entities/ServerSample.md) | 132 | — | — |
-| [LiveOwnership](../entities/LiveOwnership.md) | 143 | — | — |
-| [Journal](../entities/Journal.md) | 151 | — | — |
-| [LiveStatus](../entities/LiveStatus.md) | 1145 | — | — |
+| [LeaseDeadline](../entities/LeaseDeadline.md) | 119 | — | — |
+| [ServerSample](../entities/ServerSample.md) | 131 | — | — |
+| [LiveOwnership](../entities/LiveOwnership.md) | 142 | — | — |
+| [Journal](../entities/Journal.md) | 150 | — | — |
+| [LiveStatus](../entities/LiveStatus.md) | 1150 | — | — |
 
 ## Functions
 
@@ -89,8 +91,8 @@ flowchart LR
 | `_owner` | `(role: str, actor_id: int \| None = None) -> dict` | — | — |
 | `_retry_read_step` | `(record, blocker)` | — | — |
 | `_hold_step` | `(record, exc)` | — | — |
-| `_claim` | `(workchord, record)` | — | — |
-| `_worker_rows` | `(workchord, record)` | — | — |
+| `_claim` | `(workchord, journal)` | — | — |
+| `_worker_rows` | `(workchord, journal)` | — | — |
 | `_task_basis` | `(task)` | — | — |
 | `_live_fence` | `(workchord, journal, *, pending_renewal = False)` | — | — |
 | `_work_decision` | `(workchord, journal)` | — | — |

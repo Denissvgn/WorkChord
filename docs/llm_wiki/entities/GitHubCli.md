@@ -1,6 +1,6 @@
 # GitHubCli
 
-**Location:** `backend/app/cli/iteration_publish.py:52`
+**Location:** `backend/app/cli/iteration_publish.py:60`
 **Kind:** Class
 **Bases:** —
 **Module:** [iteration_publish](../modules/iteration_publish.md)

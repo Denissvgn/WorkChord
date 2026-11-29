@@ -95,9 +95,9 @@ sequenceDiagram
     p0-->>p30: build_parser().parse_args (backend/app/cli/iteration_publish.py:main)(argv)
 ```
 
-> Call sequence diagram shows 30 of 1673 interactions; 1643 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1691 interactions; 1661 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 444 (443 omitted); unresolved 1 of 674 (673 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 450 (449 omitted); unresolved 1 of 684 (683 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -111,7 +111,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/cli/iteration_publish.py:_add_publication_arguments` | 8 | - | external | 1 |
 | `backend/app/cli/iteration_supervisor.py:add_arguments` | 6 | - | external | 1 |
 | `backend/app/cli/iteration_publish.py:build_parser` | 3 | [backend/app/cli/iteration_publish.py](../modules/iteration_publish.md) | internal | 1 |
-> Omission summary shows 8 of 309 groups; 301 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 311 groups; 303 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -124,9 +124,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 556; effect analysis evaluated: 309, partial: 8, unavailable: 239. Counts include steps omitted from the displayed trace.
+Source steps: 558; effect analysis evaluated: 311, partial: 8, unavailable: 239. Counts include steps omitted from the displayed trace.
 
-Collector observations for 317 source steps with known totals: observed: 1668, emitted: 1628, omitted: 40. Unavailable totals are excluded.
+Collector observations for 319 source steps with known totals: observed: 1676, emitted: 1636, omitted: 40. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -224,43 +224,43 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main (backend/app/cli/iteration_publish.py) | build_parser().parse_args (backend/app/cli/iteration_publish.py:main) | 824 | `build_parser().parse_args(argv)` |
-| main (backend/app/cli/iteration_publish.py) | build_parser (backend/app/cli/iteration_publish.py) | 824 | `build_parser(data not statically known)` |
-| build_parser (backend/app/cli/iteration_publish.py) | argparse.ArgumentParser (backend/app/cli/iteration_publish.py:build_parser) | 790 | `argparse.ArgumentParser(description=__doc__)` |
-| build_parser (backend/app/cli/iteration_publish.py) | parser.add_subparsers (backend/app/cli/iteration_publish.py:build_parser) | 791 | `parser.add_subparsers(dest='command', required=True)` |
-| build_parser (backend/app/cli/iteration_publish.py) | add_arguments | 792 | `iteration_supervisor.add_arguments(commands)` |
-| add_arguments | commands.add_parser (backend/app/cli/iteration…pervisor.py:add_arguments) | 1248 | `commands.add_parser('run', help='Journal and run one qualified, scoped candidate')` |
-| add_arguments | _add_publication_arguments | 1249 | `publication._add_publication_arguments(run)` |
-| _add_publication_arguments | command.add_argument (backend/app/cli/iteration…add_publication_arguments) | 778 | `command.add_argument('--repository-root', type=Path, default=Path.cwd(...))` |
-| _add_publication_arguments | Path.cwd (backend/app/cli/iteration…add_publication_arguments) | 778 | `Path.cwd(data not statically known)` |
-| _add_publication_arguments | command.add_argument (backend/app/cli/iteration…add_publication_arguments) | 779 | `command.add_argument('--authorization', type=Path, required=required)` |
-| _add_publication_arguments | command.add_argument (backend/app/cli/iteration…add_publication_arguments) | 780 | `command.add_argument('--ci-receipt', type=Path, required=required)` |
+| main (backend/app/cli/iteration_publish.py) | build_parser().parse_args (backend/app/cli/iteration_publish.py:main) | 859 | `build_parser().parse_args(argv)` |
+| main (backend/app/cli/iteration_publish.py) | build_parser (backend/app/cli/iteration_publish.py) | 859 | `build_parser(data not statically known)` |
+| build_parser (backend/app/cli/iteration_publish.py) | argparse.ArgumentParser (backend/app/cli/iteration_publish.py:build_parser) | 825 | `argparse.ArgumentParser(description=__doc__)` |
+| build_parser (backend/app/cli/iteration_publish.py) | parser.add_subparsers (backend/app/cli/iteration_publish.py:build_parser) | 826 | `parser.add_subparsers(dest='command', required=True)` |
+| build_parser (backend/app/cli/iteration_publish.py) | add_arguments | 827 | `iteration_supervisor.add_arguments(commands)` |
+| add_arguments | commands.add_parser (backend/app/cli/iteration…pervisor.py:add_arguments) | 1253 | `commands.add_parser('run', help='Journal and run one qualified, scoped candidate')` |
+| add_arguments | _add_publication_arguments | 1254 | `publication._add_publication_arguments(run)` |
+| _add_publication_arguments | command.add_argument (backend/app/cli/iteration…add_publication_arguments) | 813 | `command.add_argument('--repository-root', type=Path, default=Path.cwd(...))` |
+| _add_publication_arguments | Path.cwd (backend/app/cli/iteration…add_publication_arguments) | 813 | `Path.cwd(data not statically known)` |
+| _add_publication_arguments | command.add_argument (backend/app/cli/iteration…add_publication_arguments) | 814 | `command.add_argument('--authorization', type=Path, required=required)` |
+| _add_publication_arguments | command.add_argument (backend/app/cli/iteration…add_publication_arguments) | 815 | `command.add_argument('--ci-receipt', type=Path, required=required)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| output | `print` | `main` | 843 |
-| output | `print` | `main` | 858 |
-| mutation | `doctor_args.extend` | `main` | 865 |
-| mutation | `doctor_args.extend` | `main` | 867 |
-| mutation | `doctor_args.append` | `main` | 869 |
-| output | `print` | `main` | 884 |
-| output | `print` | `main` | 887 |
-| output | `print` | `main` | 890 |
+| output | `print` | `main` | 878 |
+| output | `print` | `main` | 893 |
+| mutation | `doctor_args.extend` | `main` | 900 |
+| mutation | `doctor_args.extend` | `main` | 902 |
+| mutation | `doctor_args.append` | `main` | 904 |
+| output | `print` | `main` | 919 |
+| output | `print` | `main` | 922 |
+| output | `print` | `main` | 925 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `main` | `build_parser().parse_args` | 824 |
-| external_call | `build_parser` | `argparse.ArgumentParser` | 790 |
-| unresolved_call | `build_parser` | `parser.add_subparsers` | 791 |
-| unresolved_call | `add_arguments` | `commands.add_parser` | 1248 |
-| unresolved_call | `_add_publication_arguments` | `command.add_argument` | 778 |
-| external_call | `_add_publication_arguments` | `Path.cwd` | 778 |
-| unresolved_call | `_add_publication_arguments` | `command.add_argument` | 779 |
-| unresolved_call | `_add_publication_arguments` | `command.add_argument` | 780 |
+| unresolved_call | `main` | `build_parser().parse_args` | 859 |
+| external_call | `build_parser` | `argparse.ArgumentParser` | 825 |
+| unresolved_call | `build_parser` | `parser.add_subparsers` | 826 |
+| unresolved_call | `add_arguments` | `commands.add_parser` | 1253 |
+| unresolved_call | `_add_publication_arguments` | `command.add_argument` | 813 |
+| external_call | `_add_publication_arguments` | `Path.cwd` | 813 |
+| unresolved_call | `_add_publication_arguments` | `command.add_argument` | 814 |
+| unresolved_call | `_add_publication_arguments` | `command.add_argument` | 815 |
 | step_limit | `main` | `first 12 steps` | 0 |
 | truncated_flow | `main` | `depth limit` | 0 |
 
@@ -273,3 +273,5 @@ The local publish command binds an authorized repository, target branch, candida
 When `ci-contract` receives any target option, it requires the repository, branch, and remote together. Before selecting jobs, it checks that the remote matches the repository, the checkout is clean at the supplied head, and GitHub reports the supplied base as the current tip of the target branch. A moved target puts qualification on hold.
 
 `workchord-iteration run` creates a supervisor journal. Supervisor `resume` uses the saved journal, while legacy publication resume uses the original publication inputs. `status` reports the next owner, action, and any blocker. Live status adds read-only GitHub and WorkChord checks according to the recorded stage.
+
+Supervisor `status` reports the highest task version available from the worker fence, submission and renewal evidence, and coordinator readback. Live status can include a newer observation without writing it to the journal.

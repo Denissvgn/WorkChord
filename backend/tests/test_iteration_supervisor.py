@@ -355,6 +355,24 @@ def _run_arguments(args):
             "--authorize-publication"]
 
 
+@pytest.fixture
+async def version_five_runner(runner):
+    from app.models.agent import AgentTaskAssignment
+    from app.models.task import Task
+
+    _, args, begun, factory = runner
+    async with factory() as db:
+        task = await db.get(Task, begun["task"]["id"])
+        assignment = await db.get(AgentTaskAssignment, begun["assignment"]["id"])
+        task.version = assignment.task_version = 5
+        task.claim_expires_at = NOW + timedelta(seconds=600)
+        await db.commit()
+    packet = json.loads(args.submission.read_text())
+    packet["fence"]["expected_task_version"] = 5
+    args.submission.write_text(json.dumps(packet))
+    return runner
+
+
 def _relocate(args, tmp_path, *, retain_packet=False):
     replacement = tmp_path / "replacement-checkout"
     shutil.move(args.repository_root, replacement)
@@ -675,6 +693,67 @@ async def test_newer_work_decision_version_survives_fence_drift(runner, tmp_path
         assert status["next_owner"]["role"] == "pm" and status["next_action"] == "recover_fence"
     assert driver.provider.counts == Counter(push=1)
     assert [name for name, _, _ in driver.writes] == ["renew"]
+
+
+async def test_newer_task_context_holds_before_first_push(version_five_runner, monkeypatch):
+    driver, args, begun, _ = version_five_runner
+    command = [*_run_arguments(args)[:-1], "--lease-seconds", "180"]
+    code, _, error = await driver.cli(command)
+    assert code == 2 and "authorize the scoped publication" in error
+    resume = ["resume", *_arguments(args), "--authorize-publication"]
+    code, _, error = await driver.cli(resume, fail_before="/api/agent/me/claims")
+    assert code == 2 and "WorkChord read failed (503)" in error
+
+    task_id = begun["task"]["id"]
+    context_path = f"/api/agent/tasks/{task_id}/context"
+    request = driver.client.request
+    observed_reads = []
+    before_context = True
+
+    async def newer_context(method, url, **kwargs):
+        nonlocal before_context
+        response = await request(method, url, **kwargs)
+        path = response.request.url.path
+        if before_context and method == "GET" and path in {"/api/agent/me/claims", "/api/agent/me/work", context_path}:
+            payload = response.json()
+            if path == "/api/agent/me/claims":
+                task = next(claim for claim in payload if claim["task_id"] == task_id)
+            else:
+                task = (payload["current"] if path == "/api/agent/me/work" else payload)["task"]
+            observed_reads.append((path, task["version"]))
+            if path == context_path:
+                before_context = False
+                assert task["brief"]["acceptance_criteria"] == begun["task"]["brief"]["acceptance_criteria"]
+                task["version"] = 8
+                return httpx.Response(200, json=payload, request=response.request)
+        return response
+
+    monkeypatch.setattr(driver.client, "request", newer_context)
+    original = args.journal.read_bytes()
+    code, output, error = await driver.cli([*_status_arguments(args), "--live"])
+    assert code == 0, error
+    live = json.loads(output)
+    assert args.journal.read_bytes() == original
+    before_context = True
+    code, _, error = await driver.cli(resume)
+    assert driver.provider.push_attempts == 0 and driver.provider.counts == Counter()
+    assert code == 2 and "Task version moved" in error
+    assert observed_reads == [("/api/agent/me/claims", 5), ("/api/agent/me/work", 5), (context_path, 5)] * 2
+    monkeypatch.setattr(driver.client, "request", request)
+
+    # Subsequent older reads cannot authorize the original fence again.
+    for status in (live, *(await _statuses(driver, args))):
+        assert status["task_version"] == status["fence"]["observed_task_version"] == 8
+        assert status["fence"]["task_version"] == 5 and status["fence"]["state"] == "stale"
+        assert status["next_owner"]["role"] == "pm" and status["next_action"] == "recover_fence"
+        assert status["operations"]["push"]["attempts"] == []
+    code, output, error = await driver.cli([*_status_arguments(args), "--live"], fail_before="/api/agent/me/claims")
+    assert code == 2, error
+    unavailable = json.loads(output)
+    assert unavailable["live_check"] == "unavailable" and unavailable["task_version"] == 8
+    assert unavailable["fence"]["task_version"] == 5
+    assert driver.provider.push_attempts == 0 and driver.provider.counts == Counter()
+    assert driver.writes == []
 
 
 @pytest.mark.parametrize("second_commits", [False, True], ids=["absent", "fulfilled"])
@@ -1680,6 +1759,77 @@ async def test_fulfillment_readback_does_not_claim_current_canonical_state(runne
     assert status["last_receipt"]["source"] == "atomic_submission_receipt"
     assert status["last_receipt"]["task_version"] < status["canonical_readback"]["version"]
     assert [name for name, _, _ in driver.writes] == ["renew", "submit", "submit"]
+
+
+async def test_second_claim_read_preserves_newer_version_during_submit_confirmation(version_five_runner, monkeypatch):
+    driver, args, begun, _ = version_five_runner
+    code, _, error = await driver.cli([*_run_arguments(args), "--lease-seconds", "180"],
+                                      kill_before="/api/agent/assignments")
+    assert code == -signal.SIGKILL, error
+    original = args.journal.read_bytes()
+    saved = json.loads(original)
+    assert saved["submission_readback"]["task"]["version"] == 6
+    assert saved["supervisor"]["operations"]["submit"]["receipt"] is None
+    writes = driver.writes.copy()
+    assert writes == [("submit", saved["submission_key"], 5)]
+
+    request = driver.client.request
+    claims_reads = 0
+
+    async def rework_on_second_claim_read(method, url, **kwargs):
+        nonlocal claims_reads
+        response = await request(method, url, **kwargs)
+        if method == "GET" and response.request.url.path == "/api/agent/me/claims":
+            assert response.json() == []
+            claims_reads += 1
+            if claims_reads == 2:
+                claim = {"task_id": saved["task_id"], "claim_generation": begun["claim_generation"] + 1, "version": 8}
+                return httpx.Response(200, json=[claim, {**claim, "task_id": saved["task_id"] + 1, "version": 99}],
+                                      request=response.request)
+        return response
+
+    monkeypatch.setattr(driver.client, "request", rework_on_second_claim_read)
+    code, output, error = await driver.cli([*_status_arguments(args), "--live"])
+    assert code == 0 and claims_reads == 2, error
+    live = json.loads(output)
+    assert args.journal.read_bytes() == original
+
+    claims_reads = 0
+    code, _, error = await driver.cli(["resume", *_arguments(args)])
+    assert code == 2 and "separate coordinator readback" in error
+    assert claims_reads == 2
+    confirmed = json.loads(args.journal.read_text())
+    assert confirmed["submission_readback"] == saved["submission_readback"]
+    assert confirmed["stage"] == iteration_publish.PENDING
+    statuses = await _statuses(driver, args)
+    for status in (live, *statuses):
+        assert status["task_version"] == status["fence"]["observed_task_version"] == 8
+        assert status["fence"]["task_version"] == 5 and status["fence"]["state"] == "released"
+        assert status["observed_fulfillment"]["task_version"] == 6
+    for status in statuses:
+        assert status["last_receipt"]["task_version"] == 6
+        assert status["next_owner"]["role"] == "coordinator" and status["next_action"] == "coordinator_readback"
+    command = ["coordinator-readback", "--journal", str(args.journal)]
+    code, _, error = await driver.cli(command)
+    assert code == 2 and "rework or stale" in error
+    stale, _ = await _statuses(driver, args)
+    assert stale["canonical_readback"]["version"] == 6 and stale["task_version"] == 8
+
+    async def unversioned_canonical_read(method, url, **kwargs):
+        response = await request(method, url, **kwargs)
+        if response.request.url.path == f"/api/tasks/{saved['task_id']}":
+            task = response.json()
+            del task["version"]
+            return httpx.Response(200, json=task, request=response.request)
+        return response
+
+    monkeypatch.setattr(driver.client, "request", unversioned_canonical_read)
+    code, _, error = await driver.cli(command)
+    assert code == 2 and "rework or stale" in error
+    for status in await _statuses(driver, args):
+        assert status["canonical_readback"]["version"] is None and status["task_version"] == 8
+    assert driver.writes == writes
+    assert driver.provider.push_attempts == 1 and driver.provider.counts == Counter(push=1, create_pull_request=1)
 
 
 @pytest.mark.parametrize("change", ["new_claim", "new_claim_after_lost_response", "older_run"])

@@ -87,10 +87,9 @@ class NextStep:
 
 
 class Intervention(Hold):
-    def __init__(self, message: str, fence_state: str, *, observed_version: int | None = None):
+    def __init__(self, message: str, fence_state: str):
         super().__init__(message)
         self.fence_state = fence_state
-        self.observed_version = observed_version
 
 
 def _retry_read_step(record, blocker):
@@ -183,7 +182,7 @@ class Journal:
 
     def observe_fulfillment(self, operation, observation):
         operation["observation"] = observation
-        self.observe_version(observation.get("task_version"))
+        self.observe_task_version(self.record["task_id"], observation.get("task_version"))
         self.record.update(stage=FULFILLMENT_OBSERVED, coordinator_readback="required")
         self.state.update(next_owner=_owner("worker", self.record["actor_id"]), blocked=SUBMIT_CONFIRMATION)
         self.state["fence"]["state"] = "released"
@@ -217,14 +216,16 @@ class Journal:
                 server_time = max(last_server_time, server_time)
         return LeaseDeadline(expiry, server_time)
 
-    def observe_version(self, version):
-        if version is not None:
-            fence = self.state["fence"]
-            fence["observed_task_version"] = max(version, fence.get("observed_task_version") or version)
+    def observe_task_version(self, task_id, version):
+        publication._observe_task_version(self.record, task_id, version)
+
+    def require_live_version(self, version):
+        observed = self.state["fence"].get("observed_task_version")
+        if observed is not None and observed > version:
+            raise Intervention("Task version moved; WorkChord must reconcile the issued assignment", "stale")
 
     def observe_intervention(self, exc):
         self.state["fence"].update(state=exc.fence_state, blocker=str(exc))
-        self.observe_version(exc.observed_version)
 
     def save(self):
         if not self.read_only:
@@ -314,15 +315,14 @@ class Journal:
         self.save()
 
 
-def _claim(workchord, record):
-    values = workchord.get("/agent/me/claims")
-    if isinstance(values, dict):
-        values = values["claims"]
-    return next((item for item in values if item["task_id"] == record["task_id"]), None)
+def _claim(workchord, journal):
+    claims = workchord.worker_claims(observe_task_version=journal.observe_task_version)
+    return next((claim for claim in claims if claim["task_id"] == journal.record["task_id"]), None)
 
 
-def _worker_rows(workchord, record):
-    assignments = workchord.get(f"/agent/assignments?task_id={record['task_id']}")
+def _worker_rows(workchord, journal):
+    record = journal.record
+    assignments = workchord.worker_assignments(record["task_id"], observe_task_version=journal.observe_task_version)
     runs = workchord.get(publication._WORKER_RUNS_PATH)
     match = {"task_id": record["task_id"], "actor_id": record["actor_id"]}
     assignment = next((row for row in assignments if row["id"] == record["assignment_id"]), {})
@@ -341,7 +341,7 @@ def _task_basis(task):
 
 def _live_fence(workchord, journal, *, pending_renewal=False):
     record, state = journal.record, journal.state
-    claim = _claim(workchord, record)
+    claim = _claim(workchord, journal)
     saved = state["fence"]
     if claim is None:
         if journal.lease_deadline() is not None:
@@ -349,42 +349,40 @@ def _live_fence(workchord, journal, *, pending_renewal=False):
         deadline = journal.lease_deadline()
         fence_state = "expired" if deadline and deadline.remaining <= timedelta() else "lost"
         raise Intervention("The worker claim is absent; WorkChord must recover the assignment", fence_state)
-    journal.observe_version(claim["version"])
     if claim["claim_generation"] != saved["generation"] or digest(claim["claim_id"]) != saved["claim_sha256"]:
         raise Intervention("The worker fence changed; WorkChord must recover the assignment", "lost")
+    claim_version = claim.get("version")
     expiry = claim["claim_expires_at"]
     expires_at = _date(expiry)
     version = saved["task_version"]
     # Only an already journaled renewal can explain an advanced version.
     # Its exact idempotency receipt is still required before adopting it.
-    recovering = (pending_renewal and claim["version"] == version + 1
+    recovering = (pending_renewal and claim_version == version + 1
                   and expires_at > _date(saved["expires_at"]))
     decision = _work_decision(workchord, journal)
     sample = journal.server_clock
     deadline = sample.deadline(expiry)
     if deadline.remaining <= timedelta():
-        raise Intervention("The worker fence expired; WorkChord must recover the assignment", "expired",
-                           observed_version=claim["version"])
+        raise Intervention("The worker fence expired; WorkChord must recover the assignment", "expired")
     item = decision.get("current") or {}
     task, assignment, run = (item.get(key) or {} for key in ("task", "assignment", "run"))
     if decision.get("state") != "resume":
         codes = [code for code in decision.get("recovery_codes", []) if re.fullmatch("[a-z0-9_]+", code)]
         detail = ", ".join(codes) or decision.get("state", "unknown")
-        raise Intervention(f"WorkChord requires assignment reconciliation ({detail})", "stale",
-                           observed_version=claim["version"])
-    if claim["version"] != version and not recovering:
-        raise Intervention("Task version moved; WorkChord must reconcile the issued assignment", "stale",
-                           observed_version=claim["version"])
-    identities = {"id": record["task_id"], "version": claim["version"], "status": "active",
+        raise Intervention(f"WorkChord requires assignment reconciliation ({detail})", "stale")
+    if type(claim_version) is not int or (claim_version != version and not recovering):
+        raise Intervention("Task version moved; WorkChord must reconcile the issued assignment", "stale")
+    identities = {"id": record["task_id"], "version": claim_version, "status": "active",
                   "project_id": record["project_id"], "iteration_id": record["iteration_id"]}
     if (any(task.get(key) != value for key, value in identities.items())
             or assignment.get("id") != record["assignment_id"] or assignment.get("state") != "accepted"
             or assignment.get("actor_id") != record["actor_id"] or assignment.get("task_id") != record["task_id"]
-            or assignment.get("task_version") != claim["version"]
+            or assignment.get("task_version") != claim_version
             or run.get("id") != record["run_id"] or run.get("status") != "running"
             or run.get("assignment_id") != record["assignment_id"] or run.get("actor_id") != record["actor_id"]
             or run.get("task_id") != record["task_id"] or run.get("claim_generation") != saved["generation"]):
         raise Intervention("Current WorkChord assignment, task or run differs from the journal", "stale")
+    journal.require_live_version(claim_version)
 
     basis = _task_basis(task)
     if state["task_basis"] is not None and state["task_basis"] != basis:
@@ -392,12 +390,12 @@ def _live_fence(workchord, journal, *, pending_renewal=False):
     fence = {"assignment_id": record["assignment_id"], "run_id": record["run_id"],
              "claim_id": claim["claim_id"], "claim_generation": saved["generation"]}
     saved["lease_observation"] = {
-        "task_version": claim["version"], "expires_at": expiry, "server_time": sample.time.isoformat(),
+        "task_version": claim_version, "expires_at": expiry, "server_time": sample.time.isoformat(),
     }
     if sample.host_time is not None:
         saved["lease_observation"]["host_time"] = sample.host_time.isoformat()
     saved.update(state="live", blocker=None)
-    return LiveOwnership(fence, claim["version"], deadline, basis, assignment.get("reviewer_profile_id"))
+    return LiveOwnership(fence, claim_version, deadline, basis, assignment.get("reviewer_profile_id"))
 
 
 def _work_decision(workchord, journal):
@@ -417,9 +415,12 @@ def _work_decision(workchord, journal):
                 <= timedelta(seconds=received_at - previous.sent_at)):
             host_time = None
     journal.server_clock = ServerSample(server_time, sent_at, received_at, host_time)
-    task = ((decision.get("current") or {}).get("task") or {})
-    if task.get("id") == journal.record["task_id"]:
-        journal.observe_version(task.get("version"))
+    items = (decision.get("current"), decision.get("next"), *decision.get("queue", []),
+             *decision.get("blocked_assigned", []))
+    for item in filter(None, items):
+        task, assignment = (item.get(key) or {} for key in ("task", "assignment"))
+        journal.observe_task_version(task.get("id"), task.get("version"))
+        journal.observe_task_version(assignment.get("task_id"), assignment.get("task_version"))
     return decision
 
 
@@ -505,8 +506,13 @@ def _live_worker(workchord, journal, *, renewal_allowed=True):
     pending_renewal = _pending_renewal(state) is not None
     ownership = _live_fence(workchord, journal, pending_renewal=pending_renewal)
     if state["task_basis"] is None:
-        workchord.validate_live_brief(record["task_id"], record["assignment_id"],
-                                      record["submission_payload"]["criterion_progress"])
+        try:
+            workchord.validate_live_brief(record["task_id"], record["assignment_id"],
+                                          record["submission_payload"]["criterion_progress"],
+                                          observe_task_version=journal.observe_task_version)
+        finally:
+            # The context read can move past the fence even if brief validation fails.
+            journal.require_live_version(ownership.version)
     state["task_basis"] = ownership.task_basis
     state["reviewer_profile_id"] = ownership.reviewer_profile
     # Retain the original expiry in an outstanding intent until its receipt
@@ -534,7 +540,7 @@ def _expected_submission(record):
 
 def _worker_observation(workchord, journal, operation):
     record = journal.record
-    assignment, run = _worker_rows(workchord, record)
+    assignment, run = _worker_rows(workchord, journal)
     if assignment["state"] != "fulfilled":
         if assignment["state"] == "accepted" and run["status"] == "running":
             fence = journal.state["fence"]
@@ -546,9 +552,7 @@ def _worker_observation(workchord, journal, operation):
         raise Intervention("Original assignment is neither live nor fulfilled; WorkChord must reconcile", "lost")
     expected = _expected_submission(record)
     version = assignment.get("task_version")
-    claim = _claim(workchord, record)
-    if claim is not None:
-        journal.observe_version(claim["version"])
+    claim = _claim(workchord, journal)
     if (run["status"] not in {"succeeded", "completed"}
             or run.get("claim_generation") != journal.state["fence"]["generation"]
             or any(run.get(key) != expected[key] for key in ("pr_url", "commit_url", "summary", "artifact_links"))
@@ -594,7 +598,8 @@ def _confirm_submission(workchord, journal, operation, result):
     if (version != operation["intent"]["task_version"] + 1
             or result["run"]["claim_generation"] != journal.state["fence"]["generation"]):
         raise Hold("Atomic submission receipt differs from the journaled fence")
-    readback = workchord.readback(record, _expected_submission(record), result)
+    readback = workchord.readback(record, _expected_submission(record), result,
+                                 observe_task_version=journal.observe_task_version)
     if journal.read_only:
         raise SupervisorNextAction("confirm_submit", "Resume to verify the saved atomic submission receipt")
     record["verified_readback"] = readback
@@ -1207,11 +1212,11 @@ def _status(journal, *, live=None):
                   for name, op in state["operations"].items()}
     submission = submit.get("receipt") or observed or {}
     renewal_response = (renewal or {}).get("response") or {}
-    task_version = canonical.get("version") if isinstance(canonical, dict) else None
-    task_version = task_version or max(version for version in (
+    task_version = max(version for version in (
+        canonical.get("version") if isinstance(canonical, dict) else None,
         fence["observed_task_version"], submission.get("task_version"), (atomic.get("task") or {}).get("version"),
         renewal_response.get("task_version"), fence["task_version"],
-    ) if version is not None)
+    ) if type(version) is int)
     result = {"revision": record["head"], "base_revision": record["base_head"], "repository": record["repository"],
               "branch": record["branch"], "task_id": record["task_id"], "assignment_id": record["assignment_id"],
               "task_version": task_version,

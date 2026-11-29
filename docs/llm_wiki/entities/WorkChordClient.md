@@ -1,6 +1,6 @@
 # WorkChordClient
 
-**Location:** `backend/app/cli/iteration_publish.py:186`
+**Location:** `backend/app/cli/iteration_publish.py:194`
 **Kind:** Class
 **Bases:** —
 **Module:** [iteration_publish](../modules/iteration_publish.md)
@@ -22,9 +22,11 @@ REST client pinned to the live 1.11-compatible worker contract.
 | `capabilities` | `() -> dict[str, Any]` | — | — |
 | `submit` | `(payload: dict[str, Any], key: str) -> dict[str, Any]` | — | — |
 | `renew` | `(payload: dict[str, Any], key: str) -> dict[str, Any]` | — | — |
-| `readback` | `(record: dict[str, Any], expected: dict[str, Any], receipt: dict[str, Any]) -> dict[str, Any]` | — | — |
+| `worker_assignments` | `(task_id, *, observe_task_version = None)` | — | — |
+| `worker_claims` | `(*, observe_task_version = None)` | — | — |
+| `readback` | `(record: dict[str, Any], expected: dict[str, Any], receipt: dict[str, Any], *, observe_task_version: Callable[[int \| str \| None, int \| None], None] \| None = None) -> dict[str, Any]` | — | — |
 | `confirm_current_fence` | `(fence: dict[str, Any]) -> None` | — | — |
-| `validate_live_brief` | `(task_id: int, assignment_id: int, progress: list[dict[str, Any]]) -> None` | — | — |
+| `validate_live_brief` | `(task_id: int, assignment_id: int, progress: list[dict[str, Any]], *, observe_task_version: Callable[[int \| str \| None, int \| None], None] \| None = None) -> None` | — | — |
 | `validate_live_destination` | `(task_id: int, assignment_id: int, project_id: int, iteration_id: int) -> None` | — | — |
 
 ## Relationships
@@ -64,7 +66,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [iteration_publish](../modules/iteration_publish.md) | 9 | — |
+| [iteration_publish](../modules/iteration_publish.md) | 11 | — |
 
 ### References
 

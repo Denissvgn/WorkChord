@@ -1,6 +1,6 @@
 # Journal
 
-**Location:** `backend/app/cli/iteration_supervisor.py:151`
+**Location:** `backend/app/cli/iteration_supervisor.py:150`
 **Kind:** Class
 **Bases:** —
 **Module:** [iteration_supervisor](../modules/iteration_supervisor.md)
@@ -20,7 +20,8 @@ _Auto-generated from `Journal` in `backend/app/cli/iteration_supervisor.py`._
 | `__init__` | `(path: Path, record: dict, *, read_only = False)` | — | — |
 | `observe_fulfillment` | `(operation, observation)` | — | — |
 | `lease_deadline` | `(*, confirmed = False)` | — | — |
-| `observe_version` | `(version)` | — | — |
+| `observe_task_version` | `(task_id, version)` | — | — |
+| `require_live_version` | `(version)` | — | — |
 | `observe_intervention` | `(exc)` | — | — |
 | `save` | `()` | — | — |
 | `operation` | `(name: str, intent: dict, *, key: str \| None = None) -> dict` | — | — |
@@ -51,7 +52,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [iteration_supervisor](../modules/iteration_supervisor.md) | 11 | — |
+| [iteration_supervisor](../modules/iteration_supervisor.md) | 12 | — |
 
 ### References
 

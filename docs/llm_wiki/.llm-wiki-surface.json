@@ -49125,7 +49125,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 843,
+              "line": 878,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -49133,7 +49133,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 858,
+              "line": 893,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -49141,7 +49141,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 865,
+              "line": 900,
               "step": "main",
               "step_index": 1,
               "target": "doctor_args.extend"
@@ -49149,7 +49149,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 867,
+              "line": 902,
               "step": "main",
               "step_index": 1,
               "target": "doctor_args.extend"
@@ -49157,7 +49157,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 869,
+              "line": 904,
               "step": "main",
               "step_index": 1,
               "target": "doctor_args.append"
@@ -49165,7 +49165,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 884,
+              "line": 919,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -49173,7 +49173,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 887,
+              "line": 922,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -49181,7 +49181,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 890,
+              "line": 925,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -49190,49 +49190,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 824,
+              "line": 859,
               "step": "main",
               "target": "build_parser().parse_args"
             },
             {
               "kind": "external_call",
-              "line": 790,
+              "line": 825,
               "step": "build_parser",
               "target": "argparse.ArgumentParser"
             },
             {
               "kind": "unresolved_call",
-              "line": 791,
+              "line": 826,
               "step": "build_parser",
               "target": "parser.add_subparsers"
             },
             {
               "kind": "unresolved_call",
-              "line": 1248,
+              "line": 1253,
               "step": "add_arguments",
               "target": "commands.add_parser"
             },
             {
               "kind": "unresolved_call",
-              "line": 778,
+              "line": 813,
               "step": "_add_publication_arguments",
               "target": "command.add_argument"
             },
             {
               "kind": "external_call",
-              "line": 778,
+              "line": 813,
               "step": "_add_publication_arguments",
               "target": "Path.cwd"
             },
             {
               "kind": "unresolved_call",
-              "line": 779,
+              "line": 814,
               "step": "_add_publication_arguments",
               "target": "command.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 780,
+              "line": 815,
               "step": "_add_publication_arguments",
               "target": "command.add_argument"
             },
@@ -49265,7 +49265,7 @@
             "backend/app/schemas/agent.py",
             "backend/app/services/agent_service.py"
           ],
-          "step_count": 1674,
+          "step_count": 1692,
           "truncated": true
         }
       },
@@ -124968,5 +124968,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:ac5d72ed39fd8befbc9614fc981673a416fbba7bac77aa20edf5e9739c8da010"
+  "source_hash": "sha256:8ca1813c9cbc419e5a5b41079fc42571abd39423eb37798e9c0fa43d4d5ef02c"
 }

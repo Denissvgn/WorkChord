@@ -17,7 +17,7 @@ _Auto-generated from `Intervention` in `backend/app/cli/iteration_supervisor.py`
 
 | Method | Signature | Decorators | Description |
 |--------|-----------|------------|-------------|
-| `__init__` | `(message: str, fence_state: str, *, observed_version: int \| None = None)` | — | — |
+| `__init__` | `(message: str, fence_state: str)` | — | — |
 
 ## Relationships
 
@@ -35,6 +35,7 @@ flowchart LR
     n8["_worker_observation (backend/app/cli/iteration_supervisor.py)"]
     n9["_worker_rows (backend/app/cli/iteration_supervisor.py)"]
     n10["execute (backend/app/cli/iteration_supervisor.py)"]
+    n11["Journal.require_live_version (backend/app/cli/iteration_supervisor.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -45,6 +46,7 @@ flowchart LR
     n8 --> n0
     n9 --> n0
     n10 --> n0
+    n11 --> n0
     click n0 "../modules/iteration_supervisor.md"
     click n2 "../modules/iteration_supervisor.md"
     click n3 "../modules/iteration_supervisor.md"
@@ -55,6 +57,7 @@ flowchart LR
     click n8 "../modules/iteration_supervisor.md"
     click n9 "../modules/iteration_supervisor.md"
     click n10 "../modules/iteration_supervisor.md"
+    click n11 "../modules/iteration_supervisor.md"
 ```
 
 ### Summary
@@ -82,3 +85,4 @@ flowchart LR
 | `_worker_observation` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 2 |
 | `_worker_rows` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 1 |
 | `execute` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 1 |
+| `Journal.require_live_version` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 1 |

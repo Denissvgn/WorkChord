@@ -15,9 +15,9 @@ Process-loss coverage against a disposable WorkChord and provider.
 | `app.cli.iteration_ci` | `Hold` |
 | `app.config` | `get_settings` |
 | `app.main` | `app` |
-| `app.models.agent` | `TaskEvent`, `TaskEvent`, `TaskEvent`, `TaskEvent`, `AgentActor`, `AgentActor`, `AgentRun`, `AgentActor`, `AgentRun`, `AgentTaskAssignment`, `TaskEvent`, `TaskEvent`, `AgentRun`, `AgentTaskAssignment`, `TaskEvent`, `TaskEvent` |
+| `app.models.agent` | `AgentTaskAssignment`, `TaskEvent`, `TaskEvent`, `TaskEvent`, `TaskEvent`, `AgentActor`, `AgentActor`, `AgentRun`, `AgentActor`, `AgentRun`, `AgentTaskAssignment`, `TaskEvent`, `TaskEvent`, `AgentRun`, `AgentTaskAssignment`, `TaskEvent`, `TaskEvent` |
 | `app.models.identity` | `Principal`, `ProjectMembership`, `WorkspaceAuthorityState` |
-| `app.models.task` | `Task`, `Task`, `Task`, `Task`, `Task`, `Task`, `Task`, `Task` |
+| `app.models.task` | `Task`, `Task`, `Task`, `Task`, `Task`, `Task`, `Task`, `Task`, `Task` |
 | `app.services` | `agent_work_service`, `agent_work_service`, `agent_work_service`, `agent_work_service`, `agent_work_service`, `agent_work_service`, `agent_work_service`, `agent_work_service`, `agent_work_service`, `agent_work_service`, `agent_work_service`, `agent_work_service`, `agent_work_service` |
 | `app.services.agent_service` | `hash_api_key`, `hash_api_key`, `hash_api_key` |
 | `asyncio` | `asyncio` |
@@ -82,6 +82,7 @@ flowchart LR
 | `_status_arguments` | `(args)` | — | — |
 | `_statuses` | *(async)* `(driver, args, *, now = NOW)` | — | — |
 | `_run_arguments` | `(args)` | — | — |
+| `version_five_runner` | *(async)* `(runner)` | `@pytest.fixture` | — |
 | `_relocate` | `(args, tmp_path, *, retain_packet = False)` | — | — |
 | `_authorize_merge` | `(driver, args, tmp_path)` | — | — |
 | `test_replacement_process_reconciles_committed_operations` | *(async)* `(runner, tmp_path, monkeypatch, boundary)` | `@pytest.mark.parametrize('boundary', ['renew', 'push', 'create_pull_request', 'submit', 'merge'])` | — |
@@ -89,6 +90,7 @@ flowchart LR
 | `test_resume_stops_for_changed_workchord_authority` | *(async)* `(runner, tmp_path, change)` | `@pytest.mark.parametrize('change', ['drift', 'expired', 'lost'])` | — |
 | `test_new_claim_generation_keeps_latest_version_without_rebinding` | *(async)* `(runner, tmp_path)` | — | — |
 | `test_newer_work_decision_version_survives_fence_drift` | *(async)* `(runner, tmp_path)` | — | — |
+| `test_newer_task_context_holds_before_first_push` | *(async)* `(version_five_runner, monkeypatch)` | — | — |
 | `test_retry_budget_survives_two_interrupted_submit_attempts` | *(async)* `(runner, tmp_path, second_commits)` | `@pytest.mark.parametrize('second_commits', [False, True], ids=['absent', 'fulfilled'])` | — |
 | `test_provider_recovery_routes_by_observation_and_budget` | *(async)* `(runner, tmp_path, boundary, effect_present)` | `@pytest.mark.parametrize(('boundary', 'effect_present'), [pytest.param('push', False, id='push-absent'), pytest.param('push', True, id='push-second-attempt-committed'), pytest.param('create_pull_request', False, id='pr-absent')])` | — |
 | `test_temporary_worker_read_failure_preserves_worker_recovery` | *(async)* `(runner, tmp_path, boundary)` | `@pytest.mark.parametrize('boundary', ['renew', 'submit', 'saved_submit'])` | — |
@@ -118,6 +120,7 @@ flowchart LR
 | `test_failed_receipt_is_retained_after_same_key_retry` | *(async)* `(runner, tmp_path)` | — | — |
 | `test_final_dispatch_timeout_persists_exhausted_owner` | *(async)* `(runner, tmp_path, action)` | `@pytest.mark.parametrize('action', ['renew', 'submit', 'confirm_submit'])` | — |
 | `test_fulfillment_readback_does_not_claim_current_canonical_state` | *(async)* `(runner, tmp_path)` | — | — |
+| `test_second_claim_read_preserves_newer_version_during_submit_confirmation` | *(async)* `(version_five_runner, monkeypatch)` | — | — |
 | `test_saved_submission_receipt_recovers_after_worker_state_advances` | *(async)* `(runner, tmp_path, change)` | `@pytest.mark.parametrize('change', ['new_claim', 'new_claim_after_lost_response', 'older_run'])` | — |
 | `test_legacy_status_restores_last_verified_receipt` | *(async)* `(runner)` | — | — |
 | `test_competing_fulfillment_cannot_confirm_journaled_submit` | *(async)* `(runner, tmp_path, same_key)` | `@pytest.mark.parametrize('same_key', [False, True])` | — |

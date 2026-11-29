@@ -1,6 +1,6 @@
 # LiveOwnership
 
-**Location:** `backend/app/cli/iteration_supervisor.py:143`
+**Location:** `backend/app/cli/iteration_supervisor.py:142`
 **Kind:** Class
 **Bases:** —
 **Module:** [iteration_supervisor](../modules/iteration_supervisor.md)
