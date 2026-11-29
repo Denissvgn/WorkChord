@@ -33,25 +33,36 @@ flowchart LR
     n2["backend/app/cli/iteration_ci_jobs.py"]
     n3["backend/app/cli/iteration_hooks.py"]
     n4["backend/app/cli/iteration_publish.py"]
-    n5["backend/tests/test_iteration_publish.py"]
-    n6["scripts/ci/qualify_iteration_job.py"]
+    n5["backend/app/cli/iteration_supervisor.py"]
+    n6["backend/tests/test_iteration_publish.py"]
+    n7["backend/tests/test_iteration_supervisor.py"]
+    n8["scripts/ci/qualify_iteration_job.py"]
     n1 --> n0
     n1 --> n2
     n3 --> n1
     n4 --> n1
     n4 --> n3
+    n4 --> n5
     n5 --> n1
-    n5 --> n2
     n5 --> n4
     n6 --> n1
     n6 --> n2
+    n6 --> n4
+    n7 --> n1
+    n7 --> n4
+    n7 --> n5
+    n7 --> n6
+    n8 --> n1
+    n8 --> n2
     click n0 "../modules/ci_scope.md"
     click n1 "../modules/iteration_ci.md"
     click n2 "../modules/iteration_ci_jobs.md"
     click n3 "../modules/iteration_hooks.md"
     click n4 "../modules/iteration_publish.md"
-    click n5 "../modules/test_iteration_publish.md"
-    click n6 "../modules/qualify_iteration_job.md"
+    click n5 "../modules/iteration_supervisor.md"
+    click n6 "../modules/test_iteration_publish.md"
+    click n7 "../modules/test_iteration_supervisor.md"
+    click n8 "../modules/qualify_iteration_job.md"
 ```
 
 ### Internal neighbors
@@ -60,7 +71,9 @@ flowchart LR
 |---|---|
 | Inbound | [iteration_hooks](../modules/iteration_hooks.md) |
 | Inbound | [iteration_publish](../modules/iteration_publish.md) |
+| Inbound | [iteration_supervisor](../modules/iteration_supervisor.md) |
 | Inbound | [test_iteration_publish](../modules/test_iteration_publish.md) |
+| Inbound | [test_iteration_supervisor](../modules/test_iteration_supervisor.md) |
 | Inbound | [qualify_iteration_job](../modules/qualify_iteration_job.md) |
 | Outbound | [ci_scope](../modules/ci_scope.md) |
 | Outbound | [iteration_ci_jobs](../modules/iteration_ci_jobs.md) |

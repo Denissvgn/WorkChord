@@ -1,6 +1,6 @@
 # WorkChordClient
 
-**Location:** `backend/app/cli/iteration_publish.py:119`
+**Location:** `backend/app/cli/iteration_publish.py:186`
 **Kind:** Class
 **Bases:** —
 **Module:** [iteration_publish](../modules/iteration_publish.md)
@@ -18,9 +18,10 @@ REST client pinned to the live 1.11-compatible worker contract.
 | Method | Signature | Decorators | Description |
 |--------|-----------|------------|-------------|
 | `__init__` | `(origin: str, key: str, *, client: httpx.Client \| None = None)` | — | — |
-| `get` | `(path: str) -> dict[str, Any]` | — | — |
+| `get` | `(path: str) -> Any` | — | — |
 | `capabilities` | `() -> dict[str, Any]` | — | — |
 | `submit` | `(payload: dict[str, Any], key: str) -> dict[str, Any]` | — | — |
+| `renew` | `(payload: dict[str, Any], key: str) -> dict[str, Any]` | — | — |
 | `readback` | `(record: dict[str, Any], expected: dict[str, Any], receipt: dict[str, Any]) -> dict[str, Any]` | — | — |
 | `confirm_current_fence` | `(fence: dict[str, Any]) -> None` | — | — |
 | `validate_live_brief` | `(task_id: int, assignment_id: int, progress: list[dict[str, Any]]) -> None` | — | — |
@@ -32,13 +33,13 @@ REST client pinned to the live 1.11-compatible worker contract.
 ```mermaid
 flowchart LR
     n0["WorkChordClient (backend/app/cli/iteration_publish.py)"]
-    n1["_publish (backend/app/cli/iteration_publish.py)"]
+    n1["_worker_client (backend/app/cli/iteration_publish.py)"]
     n2["publish (backend/app/cli/iteration_publish.py)"]
     n3["test_expired_claim_lease_holds_before_provider_mutation (backend/tests/test_iteration_publish.py)"]
     n4["test_live_task_project_and_iteration_must_match_authorized_destination (backend/tests/test_iteration_publish.py)"]
     n5["test_post_submit_readback_rejects_changed_live_task_and_run (backend/tests/test_iteration_publish.py)"]
-    n6["test_real_111_fulfilled_context_is_not_used_for_worker_readback (backend/tests/test_iteration_publish.py)"]
-    n7["test_rest_client_uses_workchord_111_paths_headers_and_submit_schema (backend/tests/test_iteration_publish.py)"]
+    n6["test_rest_client_uses_workchord_111_paths_headers_and_submit_schema (backend/tests/test_iteration_publish.py)"]
+    n7["test_worker_readback_requires_release_of_submitted_generation (backend/tests/test_iteration_publish.py)"]
     n8["test_worker_readback_uses_receipt_assignments_and_claims_not_forbidden_reads (backend/tests/test_iteration_publish.py)"]
     n1 --> n0
     n2 --> n0
@@ -63,17 +64,17 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [iteration_publish](../modules/iteration_publish.md) | 8 | — |
+| [iteration_publish](../modules/iteration_publish.md) | 9 | — |
 
 ### References
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
-| `_publish` | call | [iteration_publish](../modules/iteration_publish.md) | 1 |
+| `_worker_client` | call | [iteration_publish](../modules/iteration_publish.md) | 1 |
 | `publish` | type_reference | [iteration_publish](../modules/iteration_publish.md) | — |
 | `test_expired_claim_lease_holds_before_provider_mutation` | call | [test_iteration_publish](../modules/test_iteration_publish.md) | 1 |
 | `test_live_task_project_and_iteration_must_match_authorized_destination` | call | [test_iteration_publish](../modules/test_iteration_publish.md) | 1 |
 | `test_post_submit_readback_rejects_changed_live_task_and_run` | call | [test_iteration_publish](../modules/test_iteration_publish.md) | 1 |
-| `test_real_111_fulfilled_context_is_not_used_for_worker_readback` | call | [test_iteration_publish](../modules/test_iteration_publish.md) | 1 |
 | `test_rest_client_uses_workchord_111_paths_headers_and_submit_schema` | call | [test_iteration_publish](../modules/test_iteration_publish.md) | 1 |
+| `test_worker_readback_requires_release_of_submitted_generation` | call | [test_iteration_publish](../modules/test_iteration_publish.md) | 1 |
 | `test_worker_readback_uses_receipt_assignments_and_claims_not_forbidden_reads` | call | [test_iteration_publish](../modules/test_iteration_publish.md) | 1 |

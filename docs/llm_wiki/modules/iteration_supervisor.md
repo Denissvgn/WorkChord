@@ -1,0 +1,138 @@
+# iteration_supervisor Module
+
+**Path:** `backend/app/cli/iteration_supervisor.py`
+
+## Description
+
+Resume an authorized candidate using host-independent operation receipts.
+
+## Imports
+
+| Source | Symbols |
+|--------|---------|
+| `__future__` | `annotations` |
+| `app.cli` | `iteration_publish` |
+| `app.cli.iteration_ci` | `Hold`, `digest`, `load_json`, `verify_qualification` |
+| `contextlib` | `ExitStack` |
+| `copy` | `deepcopy` |
+| `dataclasses` | `dataclass` |
+| `datetime` | `datetime`, `timedelta`, `timezone` |
+| `httpx` | `httpx` |
+| `json` | `json` |
+| `os` | `os` |
+| `pathlib` | `Path` |
+| `re` | `re` |
+| `subprocess` | `subprocess` |
+| `time` | `monotonic` |
+
+## Local dependency map
+
+<!-- Auto-generated local dependency summary. Do not edit by hand. -->
+```mermaid
+flowchart LR
+    n0["backend/app/cli/iteration_ci.py"]
+    n1["backend/app/cli/iteration_publish.py"]
+    n2["backend/app/cli/iteration_supervisor.py"]
+    n3["backend/tests/test_iteration_supervisor.py"]
+    n1 --> n0
+    n1 --> n2
+    n2 --> n0
+    n2 --> n1
+    n3 --> n0
+    n3 --> n1
+    n3 --> n2
+    click n0 "../modules/iteration_ci.md"
+    click n1 "../modules/iteration_publish.md"
+    click n2 "../modules/iteration_supervisor.md"
+    click n3 "../modules/test_iteration_supervisor.md"
+```
+
+### Internal neighbors
+
+| Direction | Module |
+|---|---|
+| Inbound | [iteration_publish](../modules/iteration_publish.md) |
+| Inbound | [test_iteration_supervisor](../modules/test_iteration_supervisor.md) |
+| Outbound | [iteration_ci](../modules/iteration_ci.md) |
+| Outbound | [iteration_publish](../modules/iteration_publish.md) |
+
+### External packages
+
+| Language | Used packages | Undeclared packages |
+|---|---:|---:|
+| python | 1 | 0 |
+
+## Classes
+
+| Class | Line | Bases | Description |
+|-------|------|-------|-------------|
+| [SupervisorNextAction](../entities/SupervisorNextAction.md) | 33 | `Exception` | A read-only inspection reached an action that requires resume. |
+| [PublicationConflict](../entities/PublicationConflict.md) | 42 | `Hold` | An observed publication conflict requiring coordinator reconciliation. |
+| [PublicationAuthorizationRequired](../entities/PublicationAuthorizationRequired.md) | 46 | `Hold` | The prepared journal has no authority to publish yet. |
+| [SubmissionPacketRequired](../entities/SubmissionPacketRequired.md) | 50 | `Hold` | A worker can retry with the original protected packet. |
+| [DispatchUnavailable](../entities/DispatchUnavailable.md) | 54 | `Hold` | The operation has no remaining dispatch attempt. |
+| [CheckoutAttachmentFailed](../entities/CheckoutAttachmentFailed.md) | 62 | `Hold` | The checkout still needs its authorized upstream attached. |
+| [NextStep](../entities/NextStep.md) | 79 | — | — |
+| [Intervention](../entities/Intervention.md) | 89 | `Hold` | — |
+| [LeaseDeadline](../entities/LeaseDeadline.md) | 120 | — | — |
+| [ServerSample](../entities/ServerSample.md) | 132 | — | — |
+| [LiveOwnership](../entities/LiveOwnership.md) | 143 | — | — |
+| [Journal](../entities/Journal.md) | 151 | — | — |
+| [LiveStatus](../entities/LiveStatus.md) | 1145 | — | — |
+
+## Functions
+
+| Function | Signature | Decorators | Description |
+|----------|-----------|------------|-------------|
+| `_now` | `() -> datetime` | — | — |
+| `_date` | `(value: str) -> datetime` | — | — |
+| `_owner` | `(role: str, actor_id: int \| None = None) -> dict` | — | — |
+| `_retry_read_step` | `(record, blocker)` | — | — |
+| `_hold_step` | `(record, exc)` | — | — |
+| `_claim` | `(workchord, record)` | — | — |
+| `_worker_rows` | `(workchord, record)` | — | — |
+| `_task_basis` | `(task)` | — | — |
+| `_live_fence` | `(workchord, journal, *, pending_renewal = False)` | — | — |
+| `_work_decision` | `(workchord, journal)` | — | — |
+| `_renew` | `(workchord, journal, ownership)` | — | — |
+| `_pending_renewal` | `(state)` | — | — |
+| `_known_renewed_lease` | `(state, renewal)` | — | — |
+| `_can_renew` | `(state)` | — | — |
+| `_require_renewal_authority` | `(state)` | — | — |
+| `_renewal_due` | `(record, remaining, renewal_allowed)` | — | — |
+| `_require_dispatch_window` | `(state, remaining, renewal_allowed)` | — | — |
+| `_live_worker` | `(workchord, journal, *, renewal_allowed = True)` | — | — |
+| `_expected_submission` | `(record)` | — | — |
+| `_worker_observation` | `(workchord, journal, operation)` | — | — |
+| `_submit` | `(workchord, journal)` | — | — |
+| `_dispatch_submit` | `(workchord, journal, operation, fence, *, confirming = False, check_fence = None)` | — | — |
+| `_confirm_submission` | `(workchord, journal, operation, result)` | — | — |
+| `_recover_submission` | `(workchord, journal, operation, observed, packet)` | — | — |
+| `_attach_published_branch` | `(provider, journal, root)` | — | — |
+| `_publish_candidate` | `(workchord, provider, journal, root)` | — | — |
+| `_validate_publication_pr` | `(pr, record)` | — | — |
+| `_check_pr` | `(provider, record)` | — | — |
+| `_merge` | `(provider, journal, coordinator, resources, *, authorization = None, authorize = False)` | — | — |
+| `_record_merge` | `(provider, journal, pr)` | — | — |
+| `_prepare` | `(args)` | — | — |
+| `_worker` | `(journal, workchord, resources)` | — | — |
+| `_require_publication_authority` | `(state)` | — | — |
+| `_advance_worker` | `(journal, provider, root, workchord, resources, packet = None)` | — | — |
+| `_remember_hold` | `(journal, exc, root)` | — | — |
+| `execute` | `(args, *, provider = None, workchord = None, coordinator = None)` | — | — |
+| `_attachment_step` | `(journal, root = None)` | — | — |
+| `_recorded_step` | `(journal)` | — | — |
+| `_recorded_fence_step` | `(journal)` | — | — |
+| `_check_known_expiry` | `(deadline)` | — | — |
+| `_check_expiry` | `(remaining)` | — | — |
+| `_offline_dispatch_step` | `(journal, ready, operation, *, fenced = False, renewal_allowed = True)` | — | — |
+| `_offline_fenced_step` | `(journal, ready, *, renewal_allowed = True)` | — | — |
+| `_offline_renewal_step` | `(journal, worker, renewal)` | — | — |
+| `_offline_publication_step` | `(journal, worker, submit)` | — | — |
+| `_offline_step` | `(journal)` | — | — |
+| `_fence_status` | `(journal)` | — | — |
+| `_live_step` | `(journal, provider, root, resources)` | — | — |
+| `_status` | `(journal, *, live = None)` | — | — |
+| `status` | `(args)` | — | — |
+| `add_arguments` | `(commands)` | — | — |
+| `add_resume_arguments` | `(command)` | — | — |

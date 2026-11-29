@@ -37,9 +37,9 @@ flowchart LR
     n8["test_model_catalog_routes_accept_admin_key_agent_key_and_refuse_neither (backend/tests/test_agent_model_catalog_api.py)"]
     n9["backend/tests/test_allocation_recovery.py"]
     n10["test_normal_publish_path_uses_real_worker_scoped_workchord_app (backend/tests/test_iteration_publish.py)"]
-    n11["_store (backend/tests/test_maintenance_window.py)"]
-    n12["managed_store (backend/tests/test_managed_authority.py)"]
-    n13["seed (backend/tests/test_pipeline_active_outside_run.py)"]
+    n11["runner (backend/tests/test_iteration_supervisor.py)"]
+    n12["_store (backend/tests/test_maintenance_window.py)"]
+    n13["managed_store (backend/tests/test_managed_authority.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -64,9 +64,9 @@ flowchart LR
     click n8 "../modules/test_agent_model_catalog_api.md"
     click n9 "../modules/test_allocation_recovery.md"
     click n10 "../modules/test_iteration_publish.md"
-    click n11 "../modules/test_maintenance_window.md"
-    click n12 "../modules/test_managed_authority.md"
-    click n13 "../modules/test_pipeline_active_outside_run.md"
+    click n11 "../modules/test_iteration_supervisor.md"
+    click n12 "../modules/test_maintenance_window.md"
+    click n13 "../modules/test_managed_authority.md"
 ```
 
 ### Summary
@@ -94,8 +94,8 @@ flowchart LR
 | `test_model_catalog_routes_accept_admin_key_agent_key_and_refuse_neither` | call | [test_agent_model_catalog_api](../modules/test_agent_model_catalog_api.md) | 1 |
 | `test_allocation_recovery` | import | [test_allocation_recovery](../modules/test_allocation_recovery.md) | — |
 | `test_normal_publish_path_uses_real_worker_scoped_workchord_app` | call | [test_iteration_publish](../modules/test_iteration_publish.md) | 1 |
+| `runner` | call | [test_iteration_supervisor](../modules/test_iteration_supervisor.md) | 1 |
 | `_store` | call | [test_maintenance_window](../modules/test_maintenance_window.md) | 1 |
 | `managed_store` | call | [test_managed_authority](../modules/test_managed_authority.md) | 1 |
-| `seed` | call | [test_pipeline_active_outside_run](../modules/test_pipeline_active_outside_run.md) | 1 |
 
-> References: showing 12 of 16 logical references; 4 omitted by the 12-row generated summary limit.
+> References: showing 12 of 17 logical references; 5 omitted by the 12-row generated summary limit.
