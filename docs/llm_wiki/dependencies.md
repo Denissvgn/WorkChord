@@ -950,6 +950,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [taskFilters](modules/taskFilters.md) | 6 | 4 |
 | [result](modules/result.md) | 6 | 1 |
 | [charter](modules/charter.md) | 5 | 2 |
+| [iteration_publish](modules/iteration_publish.md) | 5 | 6 |
 | [database_migration_cutover](modules/database_migration_cutover.md) | 5 | 2 |
 | [transfer](modules/transfer.md) | 5 | 9 |
 | [models_execution_usage](modules/models_execution_usage.md) | 5 | 2 |
@@ -997,7 +998,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [teamMemberLabels](modules/teamMemberLabels.md) | 5 | 2 |
 | [autonomy_server_acceptance](modules/autonomy_server_acceptance.md) | 4 | 3 |
 | [build_identity](modules/build_identity.md) | 4 | 1 |
-| [iteration_publish](modules/iteration_publish.md) | 4 | 6 |
 | [database_runtime](modules/database_runtime.md) | 4 | 1 |
 | [http_authority](modules/http_authority.md) | 4 | 11 |
 | [models_label](modules/models_label.md) | 4 | 2 |
@@ -1063,6 +1063,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [ci_scope](modules/ci_scope.md) | 3 | 0 |
 | [iteration_ci_jobs](modules/iteration_ci_jobs.md) | 3 | 0 |
 | [iteration_profiles](modules/iteration_profiles.md) | 3 | 1 |
+| [iteration_supervisor](modules/iteration_supervisor.md) | 3 | 2 |
 | [database_migration_closeout](modules/database_migration_closeout.md) | 3 | 2 |
 | [models_discussion](modules/models_discussion.md) | 3 | 3 |
 | [models_maintenance](modules/models_maintenance.md) | 3 | 2 |
@@ -1151,7 +1152,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [leases](modules/leases.md) | 2 | 4 |
 | [preflight](modules/preflight.md) | 2 | 5 |
 | [iteration_hooks](modules/iteration_hooks.md) | 2 | 3 |
-| [iteration_supervisor](modules/iteration_supervisor.md) | 2 | 2 |
 | [cli_server_acceptance](modules/cli_server_acceptance.md) | 2 | 3 |
 | [allocation_identity](modules/allocation_identity.md) | 2 | 1 |
 | [database_migration_canonical](modules/database_migration_canonical.md) | 2 | 2 |
@@ -1550,6 +1550,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_load_tooling](modules/test_load_tooling.md) | 0 | 1 |
 | [test_local_baseline](modules/test_local_baseline.md) | 0 | 0 |
 | [test_routing_evidence](modules/test_routing_evidence.md) | 0 | 0 |
+| [iteration_cli_child](modules/iteration_cli_child.md) | 0 | 3 |
 | [runtime_peer](modules/runtime_peer.md) | 0 | 4 |
 | [test_acceptance_attribution](modules/test_acceptance_attribution.md) | 0 | 17 |
 | [test_agdash_link_provider](modules/test_agdash_link_provider.md) | 0 | 4 |
@@ -1595,7 +1596,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_intake_source_link](modules/test_intake_source_link.md) | 0 | 9 |
 | [test_iteration_hooks](modules/test_iteration_hooks.md) | 0 | 0 |
 | [test_iteration_profiles](modules/test_iteration_profiles.md) | 0 | 2 |
-| [test_iteration_supervisor](modules/test_iteration_supervisor.md) | 0 | 13 |
+| [test_iteration_supervisor](modules/test_iteration_supervisor.md) | 0 | 12 |
 | [test_maintenance_window](modules/test_maintenance_window.md) | 0 | 13 |
 | [test_managed_worker_discovery](modules/test_managed_worker_discovery.md) | 0 | 14 |
 | [test_manual_provenance_record](modules/test_manual_provenance_record.md) | 0 | 27 |

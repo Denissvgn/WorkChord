@@ -19,17 +19,17 @@
       "api-contracts": 0,
       "dependencies": 1,
       "entities": 1992,
-      "flows": 659,
+      "flows": 660,
       "guides": 0,
       "index": 1,
       "infrastructure": 13,
       "load-order": 1,
       "log": 1,
-      "modules": 1257,
+      "modules": 1258,
       "workflows": 264
     },
     "dependency_architecture": 2,
-    "total": 4189
+    "total": 4191
   },
   "dependency_pages": {
     "count": 2,
@@ -48889,6 +48889,83 @@
       "category": "process",
       "detector": "builtin",
       "entry_point": {
+        "label": "iteration_cli_child",
+        "source_path": "backend/tests/support/iteration_cli_child.py",
+        "symbol": "__main__"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "unresolved_call",
+              "line": 87,
+              "step": "run",
+              "target": "github"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 89,
+              "step": "run",
+              "target": "Provider"
+            },
+            {
+              "kind": "external_call",
+              "line": 90,
+              "step": "run",
+              "target": "datetime.fromisoformat"
+            },
+            {
+              "kind": "external_call",
+              "line": 90,
+              "step": "run",
+              "target": "timedelta"
+            },
+            {
+              "kind": "external_call",
+              "line": 93,
+              "step": "run",
+              "target": "runpy.run_path"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 93,
+              "step": "run",
+              "target": "Path(sys.executable).with_name"
+            },
+            {
+              "kind": "external_call",
+              "line": 97,
+              "step": "__main__",
+              "target": "json.loads"
+            },
+            {
+              "kind": "external_call",
+              "line": 97,
+              "step": "__main__",
+              "target": "sys.argv.pop"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": false
+        },
+        "flow": {
+          "modules_touched": [
+            "backend/tests/support/iteration_cli_child.py"
+          ],
+          "step_count": 12,
+          "truncated": false
+        }
+      },
+      "id": "process-iteration_cli_child",
+      "language": "python"
+    },
+    {
+      "category": "process",
+      "detector": "builtin",
+      "entry_point": {
         "label": "iteration_hook_process",
         "source_path": "backend/app/cli/iteration_hook_process.py",
         "symbol": "__main__"
@@ -54969,6 +55046,7 @@
         "flows/process-generate_workchord_keys.md",
         "flows/process-installed_wheel_postgresql_qualification.md",
         "flows/process-isolated_rehearsal.md",
+        "flows/process-iteration_cli_child.md",
         "flows/process-iteration_hook_process.md",
         "flows/process-iteration_profiles.md",
         "flows/process-iteration_publish.md",
@@ -55361,6 +55439,7 @@
         "modules/isolated_rehearsal.md",
         "modules/iteration_ci.md",
         "modules/iteration_ci_jobs.md",
+        "modules/iteration_cli_child.md",
         "modules/iteration_date_move.md",
         "modules/iteration_hook_process.md",
         "modules/iteration_hooks.md",
@@ -89627,12 +89706,12 @@
         "modules/ci_scope.md",
         "modules/iteration_ci.md",
         "modules/iteration_ci_jobs.md",
+        "modules/iteration_cli_child.md",
         "modules/iteration_hooks.md",
         "modules/iteration_publish.md",
         "modules/iteration_supervisor.md",
         "modules/qualify_iteration_job.md",
-        "modules/test_iteration_publish.md",
-        "modules/test_iteration_supervisor.md"
+        "modules/test_iteration_publish.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/cli/iteration_ci.py",
@@ -89656,6 +89735,21 @@
       "role": "semantic",
       "source_path": "backend/app/cli/iteration_ci_jobs.py",
       "title": "iteration_ci_jobs Module"
+    },
+    {
+      "canonical_path": "modules/iteration_cli_child.md",
+      "id": "iteration_cli_child",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/iteration_cli_child",
+      "outgoing_internal_links": [
+        "modules/iteration_ci.md",
+        "modules/iteration_cli_child.md",
+        "modules/iteration_publish.md",
+        "modules/iteration_supervisor.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/support/iteration_cli_child.py",
+      "title": "iteration_cli_child Module"
     },
     {
       "canonical_path": "modules/iteration_date_move.md",
@@ -89730,6 +89824,7 @@
         "entities/WorkChordReadUnavailable.md",
         "modules/agent_service.md",
         "modules/iteration_ci.md",
+        "modules/iteration_cli_child.md",
         "modules/iteration_hooks.md",
         "modules/iteration_profiles.md",
         "modules/iteration_publish.md",
@@ -89777,6 +89872,7 @@
         "entities/SubmissionPacketRequired.md",
         "entities/SupervisorNextAction.md",
         "modules/iteration_ci.md",
+        "modules/iteration_cli_child.md",
         "modules/iteration_publish.md",
         "modules/iteration_supervisor.md",
         "modules/test_iteration_supervisor.md"
@@ -121741,6 +121837,19 @@
       "title": "isolated_rehearsal"
     },
     {
+      "canonical_path": "flows/process-iteration_cli_child.md",
+      "id": "process-iteration_cli_child",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/process-iteration_cli_child",
+      "outgoing_internal_links": [
+        "modules/iteration_ci.md",
+        "modules/iteration_cli_child.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/tests/support/iteration_cli_child.py",
+      "title": "iteration_cli_child"
+    },
+    {
       "canonical_path": "flows/process-iteration_hook_process.md",
       "id": "process-iteration_hook_process",
       "kind": "flows",
@@ -122781,6 +122890,7 @@
         "modules/isolated_rehearsal.md",
         "modules/iteration_ci.md",
         "modules/iteration_ci_jobs.md",
+        "modules/iteration_cli_child.md",
         "modules/iteration_date_move.md",
         "modules/iteration_hook_process.md",
         "modules/iteration_hooks.md",
@@ -124049,6 +124159,7 @@
         "modules/isolated_rehearsal.md",
         "modules/iteration_ci.md",
         "modules/iteration_ci_jobs.md",
+        "modules/iteration_cli_child.md",
         "modules/iteration_date_move.md",
         "modules/iteration_hook_process.md",
         "modules/iteration_hooks.md",
@@ -124968,5 +125079,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:8ca1813c9cbc419e5a5b41079fc42571abd39423eb37798e9c0fa43d4d5ef02c"
+  "source_hash": "sha256:4860cf1de5ee6ea08e65164007b21a096548fcb59a69f11d778d2b9f0452f1a6"
 }

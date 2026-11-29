@@ -12,7 +12,6 @@ Process-loss coverage against a disposable WorkChord and provider.
 |--------|---------|
 | `__future__` | `annotations` |
 | `app.cli` | `iteration_publish`, `iteration_supervisor` |
-| `app.cli.iteration_ci` | `Hold` |
 | `app.config` | `get_settings` |
 | `app.main` | `app` |
 | `app.models.agent` | `AgentTaskAssignment`, `TaskEvent`, `TaskEvent`, `TaskEvent`, `TaskEvent`, `AgentActor`, `AgentActor`, `AgentRun`, `AgentActor`, `AgentRun`, `AgentTaskAssignment`, `TaskEvent`, `TaskEvent`, `AgentRun`, `AgentTaskAssignment`, `TaskEvent`, `TaskEvent` |
@@ -28,7 +27,6 @@ Process-loss coverage against a disposable WorkChord and provider.
 | `json` | `json` |
 | `pathlib` | `Path` |
 | `pytest` | `pytest` |
-| `runpy` | `runpy` |
 | `shutil` | `shutil` |
 | `signal` | `signal` |
 | `sqlalchemy` | `select`, `select`, `select`, `select`, `select`, `select`, `select`, `select`, `select`, `select` |
@@ -55,7 +53,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `backend` (13) |
+| Outbound | `backend` (12) |
 
 ### External packages
 
@@ -63,20 +61,19 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [DisposableProvider](../entities/DisposableProvider.md) | 107 | `FakeProvider` | — |
-| [FixtureDriver](../entities/FixtureDriver.md) | 183 | — | — |
+| [DisposableProvider](../entities/DisposableProvider.md) | 26 | `FakeProvider` | — |
+| [FixtureDriver](../entities/FixtureDriver.md) | 102 | — | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `_child` | `(now, github_adapter, read_delays, intent_delay)` | — | Execute the installed entry point with disposable-system I/O over pipes. |
 | `runner` | *(async)* `(tmp_path, delivery_store, frozen_working_day, monkeypatch)` | `@pytest.fixture` | — |
 | `_arguments` | `(args)` | — | — |
 | `_status_arguments` | `(args)` | — | — |

@@ -7,10 +7,10 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 | Surface | Count | Start here |
 |---|---:|---|
 | Entities | 1992 | [Open section](#entities) |
-| Modules | 1257 | [Open section](#modules) |
+| Modules | 1258 | [Open section](#modules) |
 | Workflows | 264 | [Open section](#workflows) |
 | Guides | 0 | No pages |
-| Entry-point flows | 659 | [Open section](#entry-point-flows) |
+| Entry-point flows | 660 | [Open section](#entry-point-flows) |
 | Infrastructure | 13 | [Open section](#infrastructure) |
 | HTTP API contracts | 0 | No pages |
 | Dependency architecture | 2 | [Open section](#dependency-architecture) |
@@ -2634,6 +2634,7 @@ Retained history; these declarations are absent from the selected source invento
 - [iterationStore.test](modules/iterationStore.test.md) - `frontend/src/store/iterationStore.test.ts`
 - [iteration_ci](modules/iteration_ci.md) - Read the candidate's PR policy and a project-issued CI qualification export.
 - [iteration_ci_jobs](modules/iteration_ci_jobs.md) - Local equivalents of supported GitHub Actions steps, derived from committed jobs.
+- [iteration_cli_child](modules/iteration_cli_child.md) - Disposable pipe adapters for the installed iteration CLI subprocess.
 - [iteration_date_move](modules/iteration_date_move.md) - Preview a proposed iteration period against each person's shared capacity.
 - [iteration_hook_process](modules/iteration_hook_process.md) - Supervise one local process group while the scheduling CLI holds its stdin open.
 - [iteration_hooks](modules/iteration_hooks.md) - Run repeatable repository hooks on a credential-free POSIX qualification host.
@@ -4182,6 +4183,7 @@ Retained history; these declarations are absent from the selected source invento
 - [process-generate_workchord_keys](flows/process-generate_workchord_keys.md) - entry: `main`
 - [process-installed_wheel_postgresql_qualification](flows/process-installed_wheel_postgresql_qualification.md) - entry: `main`
 - [process-isolated_rehearsal](flows/process-isolated_rehearsal.md) - entry: `main`
+- [process-iteration_cli_child](flows/process-iteration_cli_child.md) - entry: `__main__`
 - [process-iteration_hook_process](flows/process-iteration_hook_process.md) - entry: `__main__`
 - [process-iteration_profiles](flows/process-iteration_profiles.md) - entry: `main`
 - [process-iteration_publish](flows/process-iteration_publish.md) - entry: `main`

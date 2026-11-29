@@ -35,7 +35,8 @@ flowchart LR
     n0["backend/app/cli/iteration_ci.py"]
     n1["backend/app/cli/iteration_publish.py"]
     n2["backend/app/cli/iteration_supervisor.py"]
-    n3["backend/tests/test_iteration_supervisor.py"]
+    n3["backend/tests/support/iteration_cli_child.py"]
+    n4["backend/tests/test_iteration_supervisor.py"]
     n1 --> n0
     n1 --> n2
     n2 --> n0
@@ -43,10 +44,13 @@ flowchart LR
     n3 --> n0
     n3 --> n1
     n3 --> n2
+    n4 --> n1
+    n4 --> n2
     click n0 "../modules/iteration_ci.md"
     click n1 "../modules/iteration_publish.md"
     click n2 "../modules/iteration_supervisor.md"
-    click n3 "../modules/test_iteration_supervisor.md"
+    click n3 "../modules/iteration_cli_child.md"
+    click n4 "../modules/test_iteration_supervisor.md"
 ```
 
 ### Internal neighbors
@@ -54,6 +58,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | [iteration_publish](../modules/iteration_publish.md) |
+| Inbound | [iteration_cli_child](../modules/iteration_cli_child.md) |
 | Inbound | [test_iteration_supervisor](../modules/test_iteration_supervisor.md) |
 | Outbound | [iteration_ci](../modules/iteration_ci.md) |
 | Outbound | [iteration_publish](../modules/iteration_publish.md) |
