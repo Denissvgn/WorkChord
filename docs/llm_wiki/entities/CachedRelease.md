@@ -1,6 +1,6 @@
 # _CachedRelease
 
-**Location:** `backend/app/services/agent_skill_bundle_service.py:98`
+**Location:** `backend/app/services/agent_skill_bundle_service.py:99`
 **Kind:** Class
 **Bases:** —
 **Module:** [agent_skill_bundle_service](../modules/agent_skill_bundle_service.md)

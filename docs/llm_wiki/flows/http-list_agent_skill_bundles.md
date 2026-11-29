@@ -19,32 +19,35 @@ sequenceDiagram
     participant p5 as cache_control.replace
     participant p6 as HTTPException
     participant p7 as _etag_matches
-    participant p8 as request.headers.get
-    participant p9 as Response
-    participant p10 as Settings
-    participant p11 as if_none_match.split
-    participant p12 as candidate.strip
-    participant p13 as value.removeprefix
+    participant p8 as str
+    participant p9 as request.headers.get
+    participant p10 as Response
+    participant p11 as Settings
+    participant p12 as if_none_match.split
+    participant p13 as candidate.strip
+    participant p14 as value.removeprefix
     p0->>p1: _response
     p0->>p2: _resolve_payload
     p1->>p3: get_settings
     p2-->>p4: action
     p1-->>p5: cache_control.replace('public,', 'private,', 1)
-    p2-->>p6: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='Skill bundle resource not found.')
+    p2-->>p6: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})
     p1->>p7: _etag_matches
-    p2-->>p6: HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail='Skill bundle artifacts are unavailable.')
-    p1-->>p8: request.headers.get('if-none-match')
-    p1-->>p9: Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=headers)
-    p1-->>p9: Response(content=payload.content, media_type=payload.media_type, headers=headers)
-    p3->>p10: Settings
-    p7-->>p11: if_none_match.split(',')
-    p7-->>p12: candidate.strip
-    p7-->>p13: value.removeprefix('W/')
+    p2-->>p8: str(exc)
+    p1-->>p9: request.headers.get('if-none-match')
+    p2-->>p6: HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail={...})
+    p1-->>p10: Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=headers)
+    p2-->>p8: str(exc)
+    p1-->>p10: Response(content=payload.content, media_type=payload.media_type, headers=headers)
+    p3->>p11: Settings
+    p7-->>p12: if_none_match.split(',')
+    p7-->>p13: candidate.strip
+    p7-->>p14: value.removeprefix('W/')
 ```
 
-> Call sequence diagram shows 15 of 15 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 17 of 17 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 4 of 4 (0 omitted); unresolved 6 of 6 (0 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 6 of 6 (0 omitted); unresolved 6 of 6 (0 omitted). These counts cover the captured static trace.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -130,17 +133,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_agent_skill_bundles | _response | 131 | `_response(_resolve_payload(...), request)` |
-| _response | get_settings | 92 | `get_settings(data not statically known)` |
+| list_agent_skill_bundles | _response | 147 | `_response(_resolve_payload(...), request)` |
+| _response | get_settings | 108 | `get_settings(data not statically known)` |
 | get_settings | Settings | 528 | `Settings(data not statically known)` |
-| _response | cache_control.replace | 93 | `cache_control.replace('public,', 'private,', 1)` |
-| _response | _etag_matches | 102 | `_etag_matches(request.headers.get(...), payload.etag)` |
-| _etag_matches | if_none_match.split | 83 | `if_none_match.split(',')` |
-| _etag_matches | candidate.strip | 84 | `candidate.strip(data not statically known)` |
-| _etag_matches | value.removeprefix | 85 | `value.removeprefix('W/')` |
-| _response | request.headers.get | 102 | `request.headers.get('if-none-match')` |
-| _response | Response | 103 | `Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=headers)` |
-| _response | Response | 104 | `Response(content=payload.content, media_type=payload.media_type, headers=headers)` |
+| _response | cache_control.replace | 109 | `cache_control.replace('public,', 'private,', 1)` |
+| _response | _etag_matches | 118 | `_etag_matches(request.headers.get(...), payload.etag)` |
+| _etag_matches | if_none_match.split | 99 | `if_none_match.split(',')` |
+| _etag_matches | candidate.strip | 100 | `candidate.strip(data not statically known)` |
+| _etag_matches | value.removeprefix | 101 | `value.removeprefix('W/')` |
+| _response | request.headers.get | 118 | `request.headers.get('if-none-match')` |
+| _response | Response | 119 | `Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=headers)` |
+| _response | Response | 120 | `Response(content=payload.content, media_type=payload.media_type, headers=headers)` |
 
 ### Boundary effects
 
@@ -150,13 +153,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `_response` | `cache_control.replace` | 93 |
-| unresolved_call | `_etag_matches` | `if_none_match.split` | 83 |
-| unresolved_call | `_etag_matches` | `candidate.strip` | 84 |
-| unresolved_call | `_etag_matches` | `value.removeprefix` | 85 |
-| unresolved_call | `_response` | `request.headers.get` | 102 |
-| external_call | `_response` | `Response` | 103 |
-| external_call | `_response` | `Response` | 104 |
+| unresolved_call | `_response` | `cache_control.replace` | 109 |
+| unresolved_call | `_etag_matches` | `if_none_match.split` | 99 |
+| unresolved_call | `_etag_matches` | `candidate.strip` | 100 |
+| unresolved_call | `_etag_matches` | `value.removeprefix` | 101 |
+| unresolved_call | `_response` | `request.headers.get` | 118 |
+| external_call | `_response` | `Response` | 119 |
+| external_call | `_response` | `Response` | 120 |
 | step_limit | `list_agent_skill_bundles` | `first 12 steps` | 0 |
 
 ## Behavior

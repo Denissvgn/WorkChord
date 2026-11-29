@@ -8,6 +8,8 @@ Read-only delivery of deterministic agent role-skill build artifacts.
 
 The typed `catalog()` accessor gives team setup a defensive copy of the same validated release used by delivery payloads. Both interfaces retain deployment path resolution, release integrity checks, cache invalidation and configured trust-pin enforcement; caller mutations cannot alter the shared cached catalog.
 
+When `WORKCHORD_AGENT_SKILL_ARCHIVE_STORE_DIR` is configured, the service loads complete retained releases alongside the current release and serves historical packages only by exact name and version. Each retained release is validated independently; damaged or conflicting historical pins fail closed, while unrelated valid entries remain available. The cache identity includes the archive store so changes invalidate the validated snapshot.
+
 ## Imports
 
 | Source | Symbols |
@@ -124,12 +126,13 @@ flowchart LR
 | [SkillBundleArtifactError](../entities/SkillBundleArtifactError.md) | 44 | `RuntimeError` | Raised when deployed build artifacts fail their integrity contract. |
 | [SkillBundlePayload](../entities/SkillBundlePayload.md) | 49 | — | Exact response bytes and their transport integrity metadata. |
 | [_LoadedRelease](../entities/LoadedRelease.md) | 81 | — | — |
-| [_ReleaseLimits](../entities/ReleaseLimits.md) | 89 | — | — |
-| [_CachedRelease](../entities/CachedRelease.md) | 98 | — | — |
-| [AgentSkillBundleService](../entities/AgentSkillBundleService.md) | 114 | — | Validate and serve only files emitted by the deterministic skill build. |
+| [_ReleaseLimits](../entities/ReleaseLimits.md) | 90 | — | — |
+| [_CachedRelease](../entities/CachedRelease.md) | 99 | — | — |
+| [AgentSkillBundleService](../entities/AgentSkillBundleService.md) | 121 | — | Validate and serve only files emitted by the deterministic skill build. |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `default_skill_bundle_artifact_root` | `() -> Path` | — | Resolve the deployed artifact directory without reading application data. |
+| `default_skill_bundle_archive_store_root` | `() -> Path \| None` | — | Resolve the optional host-managed store of complete immutable releases. |

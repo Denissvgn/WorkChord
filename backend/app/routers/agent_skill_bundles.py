@@ -68,12 +68,28 @@ def _resolve_payload(action: Callable[[], SkillBundlePayload]) -> SkillBundlePay
     except SkillBundleNotFoundError as exc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail="Skill bundle resource not found.",
+            detail={
+                "code": "skill_bundle_pin_unavailable",
+                "message": str(exc),
+                "recovery_action": (
+                    "Restore the complete immutable release matching the requested "
+                    "role and version, then verify the pinned archive digest. Do not "
+                    "substitute the current catalog version."
+                ),
+            },
         ) from exc
     except SkillBundleArtifactError as exc:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Skill bundle artifacts are unavailable.",
+            detail={
+                "code": "skill_bundle_artifact_unavailable",
+                "message": str(exc),
+                "recovery_action": (
+                    "Restore the complete immutable release from its trusted artifact "
+                    "store and verify its catalog and archive digests. Do not rebuild "
+                    "or substitute another version."
+                ),
+            },
         ) from exc
 
 

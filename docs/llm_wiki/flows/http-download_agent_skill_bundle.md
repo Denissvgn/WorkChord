@@ -19,34 +19,37 @@ sequenceDiagram
     participant p5 as get_settings
     participant p6 as HTTPException
     participant p7 as cache_control.replace
-    participant p8 as _etag_matches
-    participant p9 as request.headers.get
-    participant p10 as Response
-    participant p11 as Settings
-    participant p12 as if_none_match.split
-    participant p13 as candidate.strip
-    participant p14 as value.removeprefix
+    participant p8 as str
+    participant p9 as _etag_matches
+    participant p10 as request.headers.get
+    participant p11 as Response
+    participant p12 as Settings
+    participant p13 as if_none_match.split
+    participant p14 as candidate.strip
+    participant p15 as value.removeprefix
     p0->>p1: _resolve_payload
     p0-->>p2: service.archive_payload(skill_name, version, archive_format)
     p0->>p3: _response
     p1-->>p4: action
     p3->>p5: get_settings
-    p1-->>p6: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='Skill bundle resource not found.')
+    p1-->>p6: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})
     p3-->>p7: cache_control.replace('public,', 'private,', 1)
-    p1-->>p6: HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail='Skill bundle artifacts are unavailable.')
-    p3->>p8: _etag_matches
-    p3-->>p9: request.headers.get('if-none-match')
-    p3-->>p10: Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=headers)
-    p3-->>p10: Response(content=payload.content, media_type=payload.media_type, headers=headers)
-    p5->>p11: Settings
-    p8-->>p12: if_none_match.split(',')
-    p8-->>p13: candidate.strip
-    p8-->>p14: value.removeprefix('W/')
+    p1-->>p8: str(exc)
+    p3->>p9: _etag_matches
+    p1-->>p6: HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail={...})
+    p3-->>p10: request.headers.get('if-none-match')
+    p1-->>p8: str(exc)
+    p3-->>p11: Response(status_code=status.HTTP_304_NOT_MODIFIED, headers=headers)
+    p3-->>p11: Response(content=payload.content, media_type=payload.media_type, headers=headers)
+    p5->>p12: Settings
+    p9-->>p13: if_none_match.split(',')
+    p9-->>p14: candidate.strip
+    p9-->>p15: value.removeprefix('W/')
 ```
 
-> Call sequence diagram shows 16 of 16 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 18 of 18 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 4 of 4 (0 omitted); unresolved 7 of 7 (0 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 6 of 6 (0 omitted); unresolved 7 of 7 (0 omitted). These counts cover the captured static trace.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -70,14 +73,14 @@ Collector observations for 5 source steps with known totals: observed: 25, emitt
 | `_resolve_payload` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 | `action` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `service.archive_payload` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `_response` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 | `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `Settings` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `cache_control.replace` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `_etag_matches` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
-| `if_none_match.split` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -85,31 +88,30 @@ flowchart LR
     s2["2. _resolve_payload"]
     s3["3. action"]
     s4["4. HTTPException"]
-    s5["5. HTTPException"]
-    s6["6. service.archive_payload"]
-    s7["7. _response"]
-    s8["8. get_settings"]
-    s9["9. Settings"]
-    s10["10. cache_control.replace"]
-    s11["11. _etag_matches"]
-    s12["12. if_none_match.split"]
+    s5["5. str"]
+    s6["6. HTTPException"]
+    s7["7. str"]
+    s8["8. service.archive_payload"]
+    s9["9. _response"]
+    s10["10. get_settings"]
+    s11["11. Settings"]
+    s12["12. cache_control.replace"]
     s1 -->|"_resolve_payload(...)"| s2
     s2 -. "action(data not statically known)" .-> s3
-    s2 -. "HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='Skill bundle resource not found.')" .-> s4
-    s2 -. "HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail='Skill bundle artifacts are unavailable.')" .-> s5
-    s1 -. "service.archive_payload(skill_name, version, archive_format)" .-> s6
-    s1 -->|"_response(payload, request)"| s7
-    s7 -->|"get_settings(data not statically known)"| s8
-    s8 -->|"Settings(data not statically known)"| s9
-    s7 -. "cache_control.replace('public,', 'private,', 1)" .-> s10
-    s7 -->|"_etag_matches(request.headers.get(...), payload.etag)"| s11
-    s11 -. "if_none_match.split(',')" .-> s12
+    s2 -. "HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})" .-> s4
+    s2 -. "str(exc)" .-> s5
+    s2 -. "HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail={...})" .-> s6
+    s2 -. "str(exc)" .-> s7
+    s1 -. "service.archive_payload(skill_name, version, archive_format)" .-> s8
+    s1 -->|"_response(payload, request)"| s9
+    s9 -->|"get_settings(data not statically known)"| s10
+    s10 -->|"Settings(data not statically known)"| s11
+    s9 -. "cache_control.replace('public,', 'private,', 1)" .-> s12
     click s1 "../modules/agent_skill_bundles.md"
     click s2 "../modules/agent_skill_bundles.md"
-    click s7 "../modules/agent_skill_bundles.md"
-    click s8 "../modules/config.md"
-    click s9 "../modules/config.md"
-    click s11 "../modules/agent_skill_bundles.md"
+    click s9 "../modules/agent_skill_bundles.md"
+    click s10 "../modules/config.md"
+    click s11 "../modules/config.md"
 ```
 
 ### Step data
@@ -120,30 +122,30 @@ flowchart LR
 | `_resolve_payload` | `action: Callable[[], SkillBundlePayload]` | `SkillBundleNotFoundError`, `status`, `SkillBundleArtifactError`, `status` | - | `action(...)` |
 | `action` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
+| `str` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
+| `str` | - | - | - | - |
 | `service.archive_payload` | - | - | - | - |
 | `_response` | `payload: SkillBundlePayload`, `request: Request` | `status` | `headers[...]` | `Response(...)`, `Response(...)` |
 | `get_settings` | - | - | - | `Settings(...)` |
 | `Settings` | - | - | - | - |
 | `cache_control.replace` | - | - | - | - |
-| `_etag_matches` | `if_none_match: str \| None`, `etag: str` | - | - | `False`, `True`, `False` |
-| `if_none_match.split` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| download_agent_skill_bundle | _resolve_payload | 169 | `_resolve_payload(...)` |
+| download_agent_skill_bundle | _resolve_payload | 185 | `_resolve_payload(...)` |
 | _resolve_payload | action | 67 | `action(data not statically known)` |
-| _resolve_payload | HTTPException | 69 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail='Skill bundle resource not found.')` |
-| _resolve_payload | HTTPException | 74 | `HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail='Skill bundle artifacts are unavailable.')` |
-| download_agent_skill_bundle | service.archive_payload | 170 | `service.archive_payload(skill_name, version, archive_format)` |
-| download_agent_skill_bundle | _response | 172 | `_response(payload, request)` |
-| _response | get_settings | 92 | `get_settings(data not statically known)` |
+| _resolve_payload | HTTPException | 69 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
+| _resolve_payload | str | 73 | `str(exc)` |
+| _resolve_payload | HTTPException | 82 | `HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail={...})` |
+| _resolve_payload | str | 86 | `str(exc)` |
+| download_agent_skill_bundle | service.archive_payload | 186 | `service.archive_payload(skill_name, version, archive_format)` |
+| download_agent_skill_bundle | _response | 188 | `_response(payload, request)` |
+| _response | get_settings | 108 | `get_settings(data not statically known)` |
 | get_settings | Settings | 528 | `Settings(data not statically known)` |
-| _response | cache_control.replace | 93 | `cache_control.replace('public,', 'private,', 1)` |
-| _response | _etag_matches | 102 | `_etag_matches(request.headers.get(...), payload.etag)` |
-| _etag_matches | if_none_match.split | 83 | `if_none_match.split(',')` |
+| _response | cache_control.replace | 109 | `cache_control.replace('public,', 'private,', 1)` |
 
 ### Boundary effects
 
@@ -155,12 +157,11 @@ flowchart LR
 |---|---|---|---:|
 | unresolved_call | `_resolve_payload` | `action` | 67 |
 | external_call | `_resolve_payload` | `HTTPException` | 69 |
-| external_call | `_resolve_payload` | `HTTPException` | 74 |
-| unresolved_call | `download_agent_skill_bundle` | `service.archive_payload` | 170 |
-| unresolved_call | `_response` | `cache_control.replace` | 93 |
-| unresolved_call | `_etag_matches` | `if_none_match.split` | 83 |
+| external_call | `_resolve_payload` | `HTTPException` | 82 |
+| unresolved_call | `download_agent_skill_bundle` | `service.archive_payload` | 186 |
+| unresolved_call | `_response` | `cache_control.replace` | 109 |
 | step_limit | `download_agent_skill_bundle` | `first 12 steps` | 0 |
 
 ## Behavior
 
-This flow starts at `download_agent_skill_bundle` and is classified as `http`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.
+When a requested bundle version or archive format is unavailable, the route returns HTTP 404 with code `skill_bundle_pin_unavailable` and recovery guidance to restore the matching immutable release and verify its archive digest. Artifact integrity or availability failures return HTTP 503 with code `skill_bundle_artifact_unavailable` and guidance to restore and verify the complete immutable release; neither response recommends substituting or rebuilding a version.
