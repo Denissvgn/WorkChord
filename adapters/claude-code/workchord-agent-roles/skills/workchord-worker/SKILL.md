@@ -157,6 +157,9 @@ Read [claim-run-and-task-state.md](references/claim-run-and-task-state.md).
   task-bound writes immediately after lease or fence loss.
 - Emit bounded progress/checkpoint events and durable artifact links. Keep raw
   logs and sensitive data elsewhere.
+- Give the coordinator the existing job handle for long-running work. Use the
+  [first submission checklist](references/claim-run-and-task-state.md#submit)
+  when handing the candidate to review.
 - Use the claim-bound discovery action to create linked Triage for genuine
   out-of-scope work. Do not absorb it into the current assignment.
 - Report a blocker as a claim-fenced `agent.blocker` task event whose
