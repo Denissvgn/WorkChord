@@ -48,7 +48,7 @@ An optional strict planning browser fixture uses a distinct synthetic workspace 
 | `runtime_environment` | `()` | — | Inherit toolchain settings without inheriting an operator's application secrets. |
 | `require_free_browser_ports` | `(ports = (8001, 8002, 4173))` | — | — |
 | `validate_admin_url` | `(value)` | — | Keep libpq connection overrides from escaping the loopback fixture boundary. |
-| `source_digest` | `(check_cancel = None)` | — | — |
+| `source_digest` | `(check_cancel = None, *, root = None)` | — | — |
 | `bind_source` | `(run, digest = source_digest)` | — | — |
 | `validate_results` | `(run, selected, managed)` | — | — |
 | `parse_args` | `()` | — | — |

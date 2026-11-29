@@ -24,17 +24,29 @@ Usage in GitHub Actions: write the printed ``docs_only=...`` line to
 | Source | Symbols |
 |--------|---------|
 | `__future__` | `annotations` |
-| `check_postgresql_documentation` | `DOCUMENTS` |
-| `json` | `json` |
+| `app.ci_scope` | `INVENTORY_PATH`, `POSTGRESQL_DOCUMENTS`, `documentation_path`, `inventory_documents`, `changed_paths`, `docs_only` |
 | `os` | `os` |
-| `pathlib` | `Path`, `PurePosixPath` |
+| `pathlib` | `Path` |
 | `subprocess` | `subprocess` |
 | `sys` | `sys` |
 
 ## Local dependency map
 
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
-*No internal module dependencies detected.*
+```mermaid
+flowchart LR
+    n0["backend/app/ci_scope.py"]
+    n1["scripts/ci/classify_change_scope.py"]
+    n1 --> n0
+    click n0 "../modules/ci_scope.md"
+    click n1 "../modules/classify_change_scope.md"
+```
+
+### Internal neighbors
+
+| Direction | Module |
+|---|---|
+| Outbound | [ci_scope](../modules/ci_scope.md) |
 
 ### External packages
 
@@ -46,8 +58,7 @@ Usage in GitHub Actions: write the printed ``docs_only=...`` line to
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `_inventory_documents` | `(inventory: Path) -> frozenset[str]` | — | Return every documentation path the routing closeout check requires. |
-| `_is_documentation_path` | `(path: str) -> bool` | — | — |
+| `_inventory_documents` | `(inventory: Path) -> frozenset[str]` | — | — |
 | `is_documentation` | `(path: str) -> bool` | — | Return True when a changed path is documentation that no check reads. |
 | `docs_only` | `(paths: list[str]) -> bool` | — | Return True only for a non-empty change made entirely of documentation. |
 | `changed_paths` | `(base_sha: str, head_sha: str) -> list[str] \| None` | — | Return the paths changed between the merge base and the head, or None. |
