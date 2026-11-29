@@ -1,6 +1,6 @@
 # DocumentationContractError
 
-**Location:** `scripts/ci/check_postgresql_documentation.py:39`
+**Location:** `scripts/ci/check_postgresql_documentation.py:26`
 **Kind:** Class
 **Bases:** `RuntimeError`
 **Module:** [check_postgresql_documentation](../modules/check_postgresql_documentation.md)

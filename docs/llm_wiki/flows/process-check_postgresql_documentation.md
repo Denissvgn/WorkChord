@@ -4,6 +4,8 @@
 **Source:** [check_postgresql_documentation](../modules/check_postgresql_documentation.md)
 **Modules touched:** [check_postgresql_documentation](../modules/check_postgresql_documentation.md)
 
+**Related modules:** [ci_scope](../modules/ci_scope.md)
+
 ## Call sequence
 
 > Static overview in presentation order, not runtime execution order. Arrows retain captured callers; representative internal continuations and boundary examples precede repeated helper detail.
@@ -172,36 +174,36 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main | check_documentation | 229 | `check_documentation(data not statically known)` |
-| check_documentation | _read | 84 | `_read(path)` |
-| _read | path.is_file | 45 | `path.is_file(data not statically known)` |
-| _read | DocumentationContractError | 46 | `DocumentationContractError(...)` |
-| _read | path.read_text | 47 | `path.read_text(encoding='utf-8')` |
-| check_documentation | '\n'.join | 85 | `'\n'.join(texts.values(...))` |
-| check_documentation | texts.values | 85 | `texts.values(data not statically known)` |
-| check_documentation | forbidden.items | 96 | `forbidden.items(data not statically known)` |
-| check_documentation | snippet.lower | 97 | `snippet.lower(data not statically known)` |
-| check_documentation | combined.lower | 97 | `snippet.lower(data not statically known)` |
-| check_documentation | DocumentationContractError | 98 | `DocumentationContractError(...)` |
+| main | check_documentation | 216 | `check_documentation(data not statically known)` |
+| check_documentation | _read | 71 | `_read(path)` |
+| _read | path.is_file | 32 | `path.is_file(data not statically known)` |
+| _read | DocumentationContractError | 33 | `DocumentationContractError(...)` |
+| _read | path.read_text | 34 | `path.read_text(encoding='utf-8')` |
+| check_documentation | '\n'.join | 72 | `'\n'.join(texts.values(...))` |
+| check_documentation | texts.values | 72 | `texts.values(data not statically known)` |
+| check_documentation | forbidden.items | 83 | `forbidden.items(data not statically known)` |
+| check_documentation | snippet.lower | 84 | `snippet.lower(data not statically known)` |
+| check_documentation | combined.lower | 84 | `snippet.lower(data not statically known)` |
+| check_documentation | DocumentationContractError | 85 | `DocumentationContractError(...)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| output | `print` | `main` | 231 |
-| output | `print` | `main` | 233 |
-| filesystem_read | `path.read_text` | `_read` | 47 |
+| output | `print` | `main` | 218 |
+| output | `print` | `main` | 220 |
+| filesystem_read | `path.read_text` | `_read` | 34 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `_read` | `path.is_file` | 45 |
-| unresolved_call | `check_documentation` | `'\n'.join` | 85 |
-| unresolved_call | `check_documentation` | `texts.values` | 85 |
-| unresolved_call | `check_documentation` | `forbidden.items` | 96 |
-| unresolved_call | `check_documentation` | `snippet.lower` | 97 |
-| unresolved_call | `check_documentation` | `combined.lower` | 97 |
+| unresolved_call | `_read` | `path.is_file` | 32 |
+| unresolved_call | `check_documentation` | `'\n'.join` | 72 |
+| unresolved_call | `check_documentation` | `texts.values` | 72 |
+| unresolved_call | `check_documentation` | `forbidden.items` | 83 |
+| unresolved_call | `check_documentation` | `snippet.lower` | 84 |
+| unresolved_call | `check_documentation` | `combined.lower` | 84 |
 | step_limit | `main` | `first 12 steps` | 0 |
 
 ## Behavior

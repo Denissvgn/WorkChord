@@ -1,0 +1,53 @@
+# CoordinatorReadbackClient
+
+**Location:** `backend/app/cli/iteration_publish.py:269`
+**Kind:** Class
+**Bases:** —
+**Module:** [iteration_publish](../modules/iteration_publish.md)
+
+## Description
+
+Separate admin-scoped canonical task read; never constructed by worker flow.
+
+## Attributes
+
+*No annotated attributes found.*
+
+## Methods
+
+| Method | Signature | Decorators | Description |
+|--------|-----------|------------|-------------|
+| `__init__` | `(origin: str, key: str)` | — | — |
+| `task` | `(task_id: int) -> dict[str, Any]` | — | — |
+
+## Relationships
+
+<!-- Auto-generated relationship summary. Do not edit by hand. -->
+```mermaid
+flowchart LR
+    n0["CoordinatorReadbackClient (backend/app/cli/iteration_publish.py)"]
+    n1["_coordinator_readback (backend/app/cli/iteration_publish.py)"]
+    n2["coordinator_readback (backend/app/cli/iteration_publish.py)"]
+    n3["test_coordinator_readback_holds_when_current_task_is_rework_and_uses_admin_header (backend/tests/test_iteration_publish.py)"]
+    n1 --> n0
+    n2 --> n0
+    n3 --> n0
+    click n0 "../modules/iteration_publish.md"
+    click n1 "../modules/iteration_publish.md"
+    click n2 "../modules/iteration_publish.md"
+    click n3 "../modules/test_iteration_publish.md"
+```
+
+### Summary
+
+| Module | Methods | Attributes |
+|---|---:|---|
+| [iteration_publish](../modules/iteration_publish.md) | 2 | — |
+
+### References
+
+| Reference | Kind | Source | Call sites |
+|---|---|---|---:|
+| `_coordinator_readback` | call | [iteration_publish](../modules/iteration_publish.md) | 1 |
+| `coordinator_readback` | type_reference | [iteration_publish](../modules/iteration_publish.md) | — |
+| `test_coordinator_readback_holds_when_current_task_is_rework_and_uses_admin_header` | call | [test_iteration_publish](../modules/test_iteration_publish.md) | 1 |

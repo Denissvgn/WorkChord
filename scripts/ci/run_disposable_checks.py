@@ -50,8 +50,9 @@ def validate_admin_url(value):
         raise ValueError("Use an unprivileged local PostgreSQL port")
 
 
-def source_digest(check_cancel=None):
-    paths = subprocess.check_output(["git", "ls-files", "-co", "--exclude-standard", "-z"], cwd=ROOT, timeout=15).split(b"\0")
+def source_digest(check_cancel=None, *, root=None):
+    root = ROOT if root is None else root
+    paths = subprocess.check_output(["git", "ls-files", "-co", "--exclude-standard", "-z"], cwd=root, timeout=15).split(b"\0")
     digest = hashlib.sha256()
     for raw in sorted(set(paths)):
         if not raw:
@@ -61,7 +62,7 @@ def source_digest(check_cancel=None):
             check_cancel()
         if name.startswith("docs/llm_wiki/"):
             continue
-        path = ROOT / name
+        path = root / name
         if not path.is_file():
             continue
         digest.update(raw + b"\0" + path.read_bytes())

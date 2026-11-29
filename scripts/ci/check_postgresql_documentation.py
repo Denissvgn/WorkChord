@@ -7,24 +7,11 @@ from pathlib import Path
 import re
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "backend"))
+from app.ci_scope import POSTGRESQL_DOCUMENTS
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
-DOCUMENTS = (
-    Path("README.md"),
-    Path("docs/database-portability-policy.md"),
-    Path("docs/database-runtime-policy.md"),
-    Path("docs/runbooks/postgresql-operations.md"),
-    Path("docs/runbooks/postgresql-deployment.md"),
-    Path("docs/runbooks/postgresql-security.md"),
-    Path("docs/runbooks/postgresql-backup-restore.md"),
-    Path("docs/runbooks/postgresql-qualification.md"),
-    Path("docs/runbooks/postgresql-rehearsal-cutover-evidence.md"),
-    Path("docs/runbooks/postgresql-postcutover-release-and-closeout.md"),
-    Path("docs/runbooks/postgresql-troubleshooting.md"),
-    Path("docs/runbooks/sqlite-to-postgresql-migration.md"),
-    Path("docs/runbooks/sqlite-to-postgresql-cutover.md"),
-    Path("docs/runbooks/postgresql-cutover-checklist.md"),
-)
+DOCUMENTS = tuple(Path(path) for path in POSTGRESQL_DOCUMENTS)
 LINK_PATTERN = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 SHELL_FENCE_PATTERN = re.compile(
     r"(?:```|~~~)(?:bash|sh)\s*\n(.*?)(?:```|~~~)",

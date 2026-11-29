@@ -1,0 +1,85 @@
+# iteration_ci Module
+
+**Path:** `backend/app/cli/iteration_ci.py`
+
+## Description
+
+Read the candidate's PR policy and a project-issued CI qualification export.
+
+## Imports
+
+| Source | Symbols |
+|--------|---------|
+| `__future__` | `annotations` |
+| `app` | `ci_scope` |
+| `app.cli.iteration_ci_jobs` | `Hold`, `WorkflowJob`, `aggregate_components`, `digest`, `execution_plan` |
+| `functools` | `cache` |
+| `hashlib` | `hashlib` |
+| `json` | `json` |
+| `pathlib` | `Path` |
+| `re` | `re` |
+| `subprocess` | `subprocess` |
+| `tempfile` | `tempfile` |
+| `yaml` | `yaml` |
+
+## Local dependency map
+
+<!-- Auto-generated local dependency summary. Do not edit by hand. -->
+```mermaid
+flowchart LR
+    n0["backend/app/ci_scope.py"]
+    n1["backend/app/cli/iteration_ci.py"]
+    n2["backend/app/cli/iteration_ci_jobs.py"]
+    n3["backend/app/cli/iteration_publish.py"]
+    n4["backend/tests/test_iteration_publish.py"]
+    n5["scripts/ci/qualify_iteration_job.py"]
+    n1 --> n0
+    n1 --> n2
+    n3 --> n1
+    n4 --> n1
+    n4 --> n2
+    n4 --> n3
+    n5 --> n1
+    n5 --> n2
+    click n0 "../modules/ci_scope.md"
+    click n1 "../modules/iteration_ci.md"
+    click n2 "../modules/iteration_ci_jobs.md"
+    click n3 "../modules/iteration_publish.md"
+    click n4 "../modules/test_iteration_publish.md"
+    click n5 "../modules/qualify_iteration_job.md"
+```
+
+### Internal neighbors
+
+| Direction | Module |
+|---|---|
+| Inbound | [iteration_publish](../modules/iteration_publish.md) |
+| Inbound | [test_iteration_publish](../modules/test_iteration_publish.md) |
+| Inbound | [qualify_iteration_job](../modules/qualify_iteration_job.md) |
+| Outbound | [ci_scope](../modules/ci_scope.md) |
+| Outbound | [iteration_ci_jobs](../modules/iteration_ci_jobs.md) |
+
+### External packages
+
+| Language | Used packages | Undeclared packages |
+|---|---:|---:|
+| python | 1 | 0 |
+
+## Functions
+
+| Function | Signature | Decorators | Description |
+|----------|-----------|------------|-------------|
+| `load_json` | `(path: Path) -> dict` | — | — |
+| `_git_bytes` | `(root: Path, *args: str) -> bytes` | — | — |
+| `_workflow_checks` | `(read_blob, path, classify, parents = (), top_level = None)` | — | — |
+| `project_ci_jobs` | `(repository_root: Path, head: str, base: str)` | — | Bind the complete committed policy tree, diff basis and selected PR jobs. |
+| `project_ci_contract` | `(repository_root: Path, head: str, base: str) -> tuple[str, list[str]]` | — | — |
+| `validate_ci_receipt` | `(receipt, head, project, required_checks, contract_sha256)` | — | — |
+| `committed_source_digest` | `(root: Path, head: str) -> str` | — | Match run_disposable_checks.source_digest using immutable Git blobs. |
+| `_member` | `(directory: Path, name: str) -> Path` | — | — |
+| `_verify_file` | `(directory, name, expected_hash)` | — | — |
+| `verify_qualification` | `(receipt: dict, authorization: dict, root: Path \| None, repository_root: Path) -> dict` | — | Verify a portable copy against the coordinator's independent, read-only store. |
+| `_completed_run` | `(path, head, source_hash, name)` | — | — |
+| `_verify_native_result` | `(path, head, source_hash, name, selection, plan)` | — | — |
+| `verify_job_evidence` | `(receipt, bundle, repository_root)` | — | — |
+| `collect_qualification` | `(repository_root, bundle, *, instance, repository, project, project_id, branch, base, base_head, head)` | — | Assemble only independently completed job directories, before side-effect authorization. |

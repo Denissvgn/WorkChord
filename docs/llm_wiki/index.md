@@ -6,11 +6,11 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 1958 | [Open section](#entities) |
-| Modules | 1244 | [Open section](#modules) |
+| Entities | 1968 | [Open section](#entities) |
+| Modules | 1250 | [Open section](#modules) |
 | Workflows | 254 | [Open section](#workflows) |
 | Guides | 0 | No pages |
-| Entry-point flows | 655 | [Open section](#entry-point-flows) |
+| Entry-point flows | 657 | [Open section](#entry-point-flows) |
 | Infrastructure | 13 | [Open section](#infrastructure) |
 | HTTP API contracts | 0 | No pages |
 | Dependency architecture | 2 | [Open section](#dependency-architecture) |
@@ -311,6 +311,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [CollectionLimitExceededError](entities/CollectionLimitExceededError.md)
 - [CollectorBinding](entities/CollectorBinding.md)
 - [ColumnId](entities/ColumnId.md)
+- [Command](entities/Command.md)
 - [CommandAction](entities/CommandAction.md)
 - [CommandAudit](entities/CommandAudit.md)
 - [CommandGroup](entities/CommandGroup.md)
@@ -341,6 +342,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ControlledFileReader](entities/ControlledFileReader.md)
 - [ConvertMutationInput](entities/ConvertMutationInput.md)
 - [ConvertTriageDrawerProps](entities/ConvertTriageDrawerProps.md)
+- [CoordinatorReadbackClient](entities/CoordinatorReadbackClient.md)
 - [CorrectionReason](entities/CorrectionReason.md)
 - [CorrelatedProviderAction](entities/CorrelatedProviderAction.md)
 - [CostTier](entities/CostTier.md)
@@ -461,10 +463,12 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [FailingSessionContext](entities/FailingSessionContext.md)
 - [FailureInjector](entities/FailureInjector.md)
 - [FakeGitHub](entities/FakeGitHub.md)
+- [FakeProvider](entities/FakeProvider.md)
 - [FakeRemoteSigner](entities/FakeRemoteSigner.md)
 - [FakeRevocationResolver](entities/FakeRevocationResolver.md)
 - [FakeTrustResolver](entities/FakeTrustResolver.md)
 - [FakeWiki](entities/FakeWiki.md)
+- [FakeWorkChord](entities/FakeWorkChord.md)
 - [FallbackRuleTests](entities/FallbackRuleTests.md)
 - [FeedbackAction](entities/FeedbackAction.md)
 - [FeedbackKind](entities/FeedbackKind.md)
@@ -507,6 +511,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [GetStartedVisibility](entities/GetStartedVisibility.md)
 - [GitClassification](entities/GitClassification.md)
 - [GitHubAutomationFromStatus](entities/GitHubAutomationFromStatus.md)
+- [GitHubCli](entities/GitHubCli.md)
 - [GitHubForm](entities/GitHubForm.md)
 - [GitHubLinkError](entities/GitHubLinkError.md)
 - [GitHubPullChecks](entities/GitHubPullChecks.md)
@@ -538,6 +543,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [HierarchyRepairRequest](entities/HierarchyRepairRequest.md)
 - [HierarchyRepairService](entities/HierarchyRepairService.md)
 - [HierarchyScopeError](entities/HierarchyScopeError.md)
+- [Hold](entities/Hold.md)
 - [HolidayImportRequest](entities/HolidayImportRequest.md)
 - [HumanWorkReference](entities/HumanWorkReference.md)
 - [HumanWorkResponse](entities/HumanWorkResponse.md)
@@ -588,6 +594,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [IterationService](entities/IterationService.md)
 - [IterationSnapshot](entities/IterationSnapshot.md)
 - [IterationStore](entities/IterationStore.md)
+- [JobPlan](entities/JobPlan.md)
 - [JsonObject](entities/JsonObject.md)
 - [JsonPrimitive](entities/JsonPrimitive.md)
 - [JsonValue](entities/JsonValue.md)
@@ -817,6 +824,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ProjectsPage_SortKey](entities/ProjectsPage_SortKey.md)
 - [ProposedDates](entities/ProposedDates.md)
 - [ProvenanceConflict](entities/ProvenanceConflict.md)
+- [Provider](entities/Provider.md)
 - [ProviderActionRequest](entities/ProviderActionRequest.md)
 - [ProviderAuditObservation](entities/ProviderAuditObservation.md)
 - [ProviderMutationAdapter](entities/ProviderMutationAdapter.md)
@@ -1348,6 +1356,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [WikiLockRootPreflight](entities/WikiLockRootPreflight.md)
 - [WikiSelectionTests](entities/WikiSelectionTests.md)
 - [WindowPreset](entities/WindowPreset.md)
+- [WorkChordClient](entities/WorkChordClient.md)
 - [WorkChordException](entities/WorkChordException.md)
 - [WorkMetricName](entities/WorkMetricName.md)
 - [WorkMetricSummary](entities/WorkMetricSummary.md)
@@ -1363,6 +1372,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [WorkflowFocusIntent](entities/WorkflowFocusIntent.md)
 - [WorkflowFocusTarget](entities/WorkflowFocusTarget.md)
 - [WorkflowGuideKey](entities/WorkflowGuideKey.md)
+- [WorkflowJob](entities/WorkflowJob.md)
 - [WorkflowStep](entities/WorkflowStep.md)
 - [WorkingDaysRequest](entities/WorkingDaysRequest.md)
 - [WorkingZone](entities/WorkingZone.md)
@@ -2486,6 +2496,7 @@ Retained history; these declarations are absent from the selected source invento
 - [check_model_aware_routing_closeout](modules/check_model_aware_routing_closeout.md) - Validate the tracked model-aware routing closure inventory.
 - [check_postgresql_documentation](modules/check_postgresql_documentation.md) - Fail closed when the PostgreSQL pre-cutover documentation drifts.
 - [ci_runtime](modules/ci_runtime.md) - Bounded native commands with streamed logs and atomic progress receipts.
+- [ci_scope](modules/ci_scope.md) - Documentation scope shared by the CI job and the installed publisher.
 - [claimTime](modules/claimTime.md) - /** * "18:42 GMT+3" for a claim that ends today, a short date and time otherwise: the reader's * local time, with its zone named so it reads unambiguously next to UTC times elsewhere. */
 - [classify_change_scope](modules/classify_change_scope.md) - Decide whether a CI run covers documentation-only changes.
 - [cli_closeout](modules/cli_closeout.md) - Command-line interface for PostgreSQL release publication and closeout.
@@ -2597,7 +2608,10 @@ Retained history; these declarations are absent from the selected source invento
 - [iterationService](modules/iterationService.md) - `frontend/src/services/iterationService.ts`
 - [iterationStore](modules/iterationStore.md) - `frontend/src/store/iterationStore.ts`
 - [iterationStore.test](modules/iterationStore.test.md) - `frontend/src/store/iterationStore.test.ts`
+- [iteration_ci](modules/iteration_ci.md) - Read the candidate's PR policy and a project-issued CI qualification export.
+- [iteration_ci_jobs](modules/iteration_ci_jobs.md) - Local equivalents of supported GitHub Actions steps, derived from committed jobs.
 - [iteration_date_move](modules/iteration_date_move.md) - Preview a proposed iteration period against each person's shared capacity.
+- [iteration_publish](modules/iteration_publish.md) - Publish one authorized GitHub candidate and submit it to WorkChord.
 - [iteration_service](modules/iteration_service.md) - Iteration service with business logic.
 - [iterations](modules/iterations.md) - Iteration API router.
 - [labelService](modules/labelService.md) - `frontend/src/services/labelService.ts`
@@ -2727,6 +2741,7 @@ Retained history; these declarations are absent from the selected source invento
 - [protectedQueryKeys](modules/protectedQueryKeys.md) - /** Query keys whose data needs the admin key: they are dropped on unlock and lock, and refetched after an unlock. */
 - [providers](modules/providers.md) - Provider mutation/source-collection boundaries and correlation rules.
 - [qualify](modules/qualify.md) - Freeze, assemble, sign, and verify PostgreSQL capacity qualification.
+- [qualify_iteration_job](modules/qualify_iteration_job.md) - Issue one selected workflow job receipt in a coordinator-owned disposable runner.
 - [query_limits](modules/query_limits.md) - Explicit response cardinality bounds for synchronous API surfaces.
 - [recovery](modules/recovery.md) - Transactional application recovery points and explicit schedule commitments.
 - [refusal_next_steps](modules/refusal_next_steps.md) - The legal next step for every verification and review refusal, kept in one place.
@@ -3014,6 +3029,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_initial_schema](modules/test_initial_schema.md) - The packaged initial schema and fail-closed development reset boundary.
 - [test_intake_source_link](modules/test_intake_source_link.md) - Source links on intakes and tasks follow one policy.
 - [test_iteration_date_move](modules/test_iteration_date_move.md) - A proposed iteration period is checked against each person's bookings elsewhere and saves nothing.
+- [test_iteration_publish](modules/test_iteration_publish.md) - Crash recovery and exact-candidate guards for local publication.
 - [test_load_seed_postgresql](modules/test_load_seed_postgresql.md) - Real-PostgreSQL small seed and resumability qualification.
 - [test_load_tooling](modules/test_load_tooling.md) - Unit contracts for deterministic, sealed, fail-closed load tooling.
 - [test_local_baseline](modules/test_local_baseline.md) - Local measurements retain limits and cannot become formal certification.
@@ -4125,10 +4141,12 @@ Retained history; these declarations are absent from the selected source invento
 - [process-generate_workchord_keys](flows/process-generate_workchord_keys.md) - entry: `main`
 - [process-installed_wheel_postgresql_qualification](flows/process-installed_wheel_postgresql_qualification.md) - entry: `main`
 - [process-isolated_rehearsal](flows/process-isolated_rehearsal.md) - entry: `main`
+- [process-iteration_publish](flows/process-iteration_publish.md) - entry: `main`
 - [process-local_baseline](flows/process-local_baseline.md) - entry: `main`
 - [process-mcp_server](flows/process-mcp_server.md) - entry: `main`
 - [process-postgres_runtime](flows/process-postgres_runtime.md) - entry: `main`
 - [process-qualify](flows/process-qualify.md) - entry: `main`
+- [process-qualify_iteration_job](flows/process-qualify_iteration_job.md) - entry: `main`
 - [process-resilience](flows/process-resilience.md) - entry: `main`
 - [process-run](flows/process-run.md) - entry: `main`
 - [process-run_android_checks](flows/process-run_android_checks.md) - entry: `main`
