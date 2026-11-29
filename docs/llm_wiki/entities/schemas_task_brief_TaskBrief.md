@@ -114,4 +114,4 @@ flowchart LR
 | `task_routing_service` | import | [task_routing_service](../modules/task_routing_service.md) | — |
 | `seed_work` | call | [test_agent_runtime_recovery](../modules/test_agent_runtime_recovery.md) | 1 |
 
-> References: showing 12 of 29 logical references; 17 omitted by the 12-row generated summary limit.
+> References: showing 12 of 32 logical references; 20 omitted by the 12-row generated summary limit.

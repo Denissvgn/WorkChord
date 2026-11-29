@@ -23,7 +23,7 @@ Formal review on a project with the different-publisher policy requires the assi
 | `app.models.task` | `Task` |
 | `app.models.task_brief` | `TaskBriefRevision`, `TaskProgressRecord`, `TaskReviewRecord` |
 | `app.schemas.task_brief` | `TaskBrief`, `OwnerAcceptanceWrite`, `ProgressWrite`, `TaskReviewWrite`, `BriefCriterion` |
-| `app.schemas.task_routing` | `TaskRouting` |
+| `app.schemas.task_routing` | `DEFAULT_FAILED_RUN_LIMIT`, `TaskRouting` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
 | `app.services.identity_service` | `acting_principal_id` |
 | `app.services.review_provenance` | `different_publisher_required`, `different_publisher_required` |
@@ -55,7 +55,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (29) |
+| Inbound | `backend` (31) |
 | Outbound | `backend` (15) |
 
 ### External packages
@@ -64,13 +64,13 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 39 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 41 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [TaskBriefService](../entities/TaskBriefService.md) | 203 | — | — |
+| [TaskBriefService](../entities/TaskBriefService.md) | 204 | — | — |
 
 ## Functions
 

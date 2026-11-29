@@ -30,6 +30,7 @@ from app.query_limits import CollectionLimitExceededError, MAX_BOUNDED_LIST_ITEM
 from app.schemas.agent import (
     declared_harness,
     AgentActorCreate,
+    AgentPipelineRecoveryTask,
     AgentRunCreate,
     AgentRunEventCreate,
     AgentRunFinish,
@@ -1569,8 +1570,15 @@ class AgentService:
             if assignment.state in ("queued", "accepted")
         }
         from app.services.agent_work_service import AgentWorkService
+        from app.services.review_provenance import ReworkReadCache
 
         work_service = AgentWorkService(self.db)
+        rework_read = ReworkReadCache()
+        recovery_events = await work_service.latest_recovery_events([
+            task.id for task in tasks
+            if task.status == TaskStatus.ACTIVE.value and task.claimed_by is None
+            and task.id not in running_run_task_ids and task.id not in assignments_by_task
+        ])
 
         from app.authority import internal_authority
         from app.models.delivery_dependency import DeliveryDependency
@@ -1595,7 +1603,7 @@ class AgentService:
             # 1. Resolved tasks must have clean execution ownership before review.
             if task.status == "resolved":
                 if has_live_execution:
-                    recovery_required.append(task_resp)
+                    recovery_required.append(AgentPipelineRecoveryTask(**task_resp.model_dump()))
                 else:
                     verification_required.append(task_resp)
                 continue
@@ -1624,11 +1632,13 @@ class AgentService:
                 continue
 
             if task.status == TaskStatus.ACTIVE.value:
-                # Positive evidence of an execution record that no longer
-                # holds (a recovery signal or an expired claim) is the only
-                # route into recovery; the recovery list uses the same rule.
-                if has_live_execution or await work_service._pending_recovery_signal(task.id):
-                    recovery_required.append(task_resp)
+                pending, handoff = await work_service.recovery_signal(
+                    task, recovery_events.get(task.id), queued=[], now=now, read=rework_read,
+                )
+                if has_live_execution or pending or handoff is not None:
+                    recovery_required.append(AgentPipelineRecoveryTask(
+                        **task_resp.model_dump(), rework_handoff=handoff,
+                    ))
                 else:
                     # Active with no assignment, claim, run or recovery
                     # signal: the work happens outside a WorkChord run. The

@@ -28,6 +28,7 @@ REQUIRED = {
     "verified_publisher_review_required", "accountable_review_required", "independent_review_required",
     "agent_team_actor_outside_topology", "model_aware_routing_preview_unavailable",
     "verifier_outside_topology", "caller_not_runtime_ready", "reviewer_profile_mismatch", "replacement_contribution_unattributed",
+    "rework_worker_outside_topology", "verification_criterion_stale",
     "owner_acceptance_required", "override_reason_required", "owner_override_not_required", "provenance_recorder_required",
     "manual_provenance_execution_recorded", "manual_provenance_requires_resolved_work", "manual_provenance_pr_not_task_evidence",
     "manual_provenance_executor_unknown", "manual_provenance_executor_outside_project", "manual_provenance_executor_conflict",
@@ -115,6 +116,18 @@ def test_the_task_id_fills_the_command_templates_without_changing_the_catalogue(
     assert step["commands"]["rest"] == "POST /api/tasks/42/manual-provenance"
     assert catalogue.VARIANTS["record_provenance"]["commands"]["rest"].endswith("{task_id}/manual-provenance")
     assert next_step_for("not_a_refusal") is None
+
+
+@pytest.mark.parametrize(("code", "authority", "commands"), [
+    ("rework_worker_outside_topology", "project_manager_or_pm_agent",
+     {"rest": "GET /api/agent/team-setup/status", "mcp": "agent_get_team_setup_status"}),
+    ("verification_criterion_stale", "assigned_agent_verifier",
+     {"rest": "GET /api/agent/me/reviews", "mcp": "agent_get_my_reviews"}),
+])
+def test_rework_guidance_names_the_responsible_role_and_readback(code, authority, commands):
+    step = next_step_for(code)
+    assert step["authority"] == authority
+    assert step["commands"] == commands
 
 
 @pytest.mark.parametrize("code", sorted(NEXT_STEPS))

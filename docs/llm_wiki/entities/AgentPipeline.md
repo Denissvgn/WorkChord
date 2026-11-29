@@ -1,6 +1,6 @@
 # AgentPipeline
 
-**Location:** `frontend/src/types/agent.ts:721`
+**Location:** `frontend/src/types/agent.ts:734`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)
@@ -20,7 +20,7 @@ _Auto-generated from `AgentPipeline` in `frontend/src/types/agent.ts`._
 | `executing` | `Task[]` | Yes | — | — |
 | `active_outside_run` | `Task[]` | No | — | — |
 | `verification_required` | `Task[]` | Yes | — | — |
-| `recovery_required` | `Task[]` | Yes | — | — |
+| `recovery_required` | `AgentPipelineTask[]` | Yes | — | — |
 
 ## Methods
 

@@ -1,6 +1,6 @@
 # AgentTeamPlan
 
-**Location:** `frontend/src/types/agent.ts:831`
+**Location:** `frontend/src/types/agent.ts:844`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

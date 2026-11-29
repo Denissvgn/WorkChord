@@ -101,18 +101,19 @@ Schema for task response.
 flowchart LR
     n0["TaskResponse (backend/app/schemas/task.py)"]
     n1["TaskMetricSignals (backend/app/schemas/work_metrics.py)"]
-    n2["create_agent_task (backend/app/routers/agent.py)"]
-    n3["list_ready_tasks (backend/app/routers/agent.py)"]
-    n4["patch_agent_task (backend/app/routers/agent.py)"]
-    n5["release_task_claim (backend/app/routers/agent.py)"]
-    n6["get_project_tasks (backend/app/routers/projects.py)"]
-    n7["create_backlog_task (backend/app/routers/task_domain.py)"]
-    n8["owner_accept_task (backend/app/routers/task_domain.py)"]
-    n9["record_task_progress (backend/app/routers/task_domain.py)"]
-    n10["restore_backlog (backend/app/routers/task_domain.py)"]
-    n11["review_task (backend/app/routers/task_domain.py)"]
-    n12["task_command (backend/app/routers/task_domain.py)"]
-    n13["write_task_brief (backend/app/routers/task_domain.py)"]
+    n2["AgentPipelineRecoveryTask (backend/app/schemas/agent.py)"]
+    n3["create_agent_task (backend/app/routers/agent.py)"]
+    n4["list_ready_tasks (backend/app/routers/agent.py)"]
+    n5["patch_agent_task (backend/app/routers/agent.py)"]
+    n6["release_task_claim (backend/app/routers/agent.py)"]
+    n7["get_project_tasks (backend/app/routers/projects.py)"]
+    n8["create_backlog_task (backend/app/routers/task_domain.py)"]
+    n9["owner_accept_task (backend/app/routers/task_domain.py)"]
+    n10["record_task_progress (backend/app/routers/task_domain.py)"]
+    n11["restore_backlog (backend/app/routers/task_domain.py)"]
+    n12["review_task (backend/app/routers/task_domain.py)"]
+    n13["task_command (backend/app/routers/task_domain.py)"]
+    n14["write_task_brief (backend/app/routers/task_domain.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -126,20 +127,22 @@ flowchart LR
     n11 --> n0
     n12 --> n0
     n13 --> n0
+    n14 --> n0
     click n0 "../modules/schemas_task.md"
     click n1 "../modules/schemas_work_metrics.md"
-    click n2 "../modules/routers_agent.md"
+    click n2 "../modules/schemas_agent.md"
     click n3 "../modules/routers_agent.md"
     click n4 "../modules/routers_agent.md"
     click n5 "../modules/routers_agent.md"
-    click n6 "../modules/projects.md"
-    click n7 "../modules/routers_task_domain.md"
+    click n6 "../modules/routers_agent.md"
+    click n7 "../modules/projects.md"
     click n8 "../modules/routers_task_domain.md"
     click n9 "../modules/routers_task_domain.md"
     click n10 "../modules/routers_task_domain.md"
     click n11 "../modules/routers_task_domain.md"
     click n12 "../modules/routers_task_domain.md"
     click n13 "../modules/routers_task_domain.md"
+    click n14 "../modules/routers_task_domain.md"
 ```
 
 ### Summary
@@ -153,6 +156,7 @@ flowchart LR
 | Kind | Entity | Module |
 |---|---|---|
 | Base | `TaskMetricSignals` | [schemas_work_metrics](../modules/schemas_work_metrics.md) |
+| Subclass | `AgentPipelineRecoveryTask` | [schemas_agent](../modules/schemas_agent.md) |
 
 ### References
 

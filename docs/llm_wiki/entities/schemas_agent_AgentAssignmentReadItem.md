@@ -1,6 +1,6 @@
 # AgentAssignmentReadItem
 
-**Location:** `backend/app/schemas/agent.py:763`
+**Location:** `backend/app/schemas/agent.py:782`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)

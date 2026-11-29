@@ -1,6 +1,6 @@
 # TaskBriefService
 
-**Location:** `backend/app/services/task_brief_service.py:203`
+**Location:** `backend/app/services/task_brief_service.py:204`
 **Kind:** Class
 **Bases:** —
 **Module:** [task_brief_service](../modules/task_brief_service.md)
@@ -99,6 +99,6 @@ flowchart LR
 | `review_task` | call | [routers_task_domain](../modules/routers_task_domain.md) | 1 |
 | `write_task_brief` | call | [routers_task_domain](../modules/routers_task_domain.md) | 1 |
 | `AgentWorkService._terminal_work` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
-| `AgentWorkService.review` | call | [agent_work_service](../modules/agent_work_service.md) | 2 |
+| `AgentWorkService.review` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 
-> References: showing 12 of 41 logical references; 29 omitted by the 12-row generated summary limit.
+> References: showing 12 of 44 logical references; 32 omitted by the 12-row generated summary limit.

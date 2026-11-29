@@ -6,12 +6,14 @@ import hashlib
 import json
 import re
 from dataclasses import dataclass, field
+from datetime import datetime
 from urllib.parse import urlsplit
 import httpx
 
 from sqlalchemy import select
 from sqlalchemy.orm import contains_eager, selectinload
 
+from app.authority import internal_authority
 from app.models.agent import (
     AgentActor, AgentIdempotencyRecord, AgentModelBinding, AgentModelCatalogEntry, AgentRun, AgentRunEvent,
     AgentTaskAssignment, AgentTeamTopology, AgentTeamTopologyMember, TaskEvent,
@@ -25,6 +27,7 @@ from app.query_limits import CollectionLimitExceededError, MAX_BOUNDED_LIST_ITEM
 from app.services.agent_routing_policy import ROUTING_DECISION_AUTHORITY, ROUTING_LINEAGE_AUTHORITY, canonical_routing_json_bytes
 from app.services.execution_planning_window import assignment_matches, candidate_version
 from app.utils.github_links import GitHubLinkError, parse_github_url
+from app.utils.time import as_utc
 from app.utils.url_policy import normalize_stored_display_url
 
 
@@ -71,7 +74,10 @@ async def _rework_verdict(db, task, assignment, sources, lineage):
     """Find the unique immutable verifier receipt that issued this exact queued assignment."""
     from app.schemas.agent import AgentReviewVerdictResponse
 
-    query = select(AgentIdempotencyRecord).join(
+    query = select(
+        AgentIdempotencyRecord.id, AgentIdempotencyRecord.actor_id, AgentIdempotencyRecord.target_id,
+        AgentIdempotencyRecord.idempotency_key, AgentIdempotencyRecord.response_payload,
+    ).join(
         AgentTaskAssignment, AgentTaskAssignment.id == AgentIdempotencyRecord.target_id,
     ).where(
         AgentIdempotencyRecord.operation == "verification.verdict",
@@ -85,7 +91,9 @@ async def _rework_verdict(db, task, assignment, sources, lineage):
         AgentTaskAssignment.task_version == assignment.task_version,
         ~select(AgentRun.id).where(AgentRun.assignment_id == assignment.id).exists(),
     )
-    receipts = (await db.scalars(query.limit(2))).all()
+    # Authenticate this task's handback without exposing the verifier's private receipt.
+    with internal_authority(db):
+        receipts = (await db.execute(query.limit(2))).all()
     if len(receipts) != 1:
         return None
     receipt = receipts[0]
@@ -123,14 +131,16 @@ async def _rework_verdict(db, task, assignment, sources, lineage):
             or event.get("observed_model") not in (reviewer.get("catalog_key"), reviewer.get("configured_model_alias"))
             or event.get("reviewed_candidate_digest") not in (None, candidate.get("digest"))):
         return None
-    return receipt, review, event_id
+    return receipt.id, review, event_id
 
 
 async def _rejected_execution(db, task, worker, sources, candidate):
     """Cross-bind the selected candidate to its original worker's normal submit receipt."""
     from app.schemas.agent import AgentWorkTerminalResponse
 
-    query = select(AgentRun, AgentTaskAssignment, AgentIdempotencyRecord).join(
+    query = select(
+        AgentRun, AgentTaskAssignment, AgentIdempotencyRecord.id, AgentIdempotencyRecord.response_payload,
+    ).join(
         AgentTaskAssignment, AgentTaskAssignment.id == AgentRun.assignment_id,
     ).join(
         AgentIdempotencyRecord, AgentIdempotencyRecord.target_id == AgentTaskAssignment.id,
@@ -144,12 +154,13 @@ async def _rejected_execution(db, task, worker, sources, candidate):
         AgentIdempotencyRecord.actor_id == worker.id, AgentIdempotencyRecord.operation == "work.submit",
         AgentIdempotencyRecord.target_type == "assignment", AgentIdempotencyRecord.request_hash == candidate["submission_sha256"],
     )
-    matches = (await db.execute(query.limit(2))).all()
+    with internal_authority(db):
+        matches = (await db.execute(query.limit(2))).all()
     if len(matches) != 1:
         return None
-    run, source, receipt = matches[0]
+    run, source, receipt_id, payload = matches[0]
     try:
-        submission = AgentWorkTerminalResponse.model_validate(json.loads(receipt.response_payload)["response"])
+        submission = AgentWorkTerminalResponse.model_validate(json.loads(payload)["response"])
     except (KeyError, TypeError, ValueError):
         return None
     trusted = submission.run.execution_provenance or {}
@@ -165,7 +176,7 @@ async def _rejected_execution(db, task, worker, sources, candidate):
     if (not isinstance(terminal, dict) or terminal.get("source") != "authenticated_terminal"
             or terminal.get("publisher_key") != trusted["publisher_key"]):
         return None
-    return run, source, trusted, receipt.id
+    return run, source, trusted, receipt_id
 
 
 async def _supervised_recovery_origin(db, source, submit_receipt_id, manager_id, reviewer_profile_id):
@@ -174,11 +185,14 @@ async def _supervised_recovery_origin(db, source, submit_receipt_id, manager_id,
 
     if source.assigned_by_actor_id != manager_id or source.reviewer_profile_id not in (None, reviewer_profile_id):
         return None
-    receipt = await db.scalar(select(AgentIdempotencyRecord).where(
-        AgentIdempotencyRecord.actor_id == manager_id, AgentIdempotencyRecord.operation == "recovery.requeue",
-        AgentIdempotencyRecord.target_type == "task", AgentIdempotencyRecord.target_id == source.task_id,
-        AgentIdempotencyRecord.id < submit_receipt_id,
-    ).order_by(AgentIdempotencyRecord.id.desc()).limit(1))
+    with internal_authority(db):
+        receipt = (await db.execute(select(
+            AgentIdempotencyRecord.id, AgentIdempotencyRecord.idempotency_key, AgentIdempotencyRecord.response_payload,
+        ).where(
+            AgentIdempotencyRecord.actor_id == manager_id, AgentIdempotencyRecord.operation == "recovery.requeue",
+            AgentIdempotencyRecord.target_type == "task", AgentIdempotencyRecord.target_id == source.task_id,
+            AgentIdempotencyRecord.id < submit_receipt_id,
+        ).order_by(AgentIdempotencyRecord.id.desc()).limit(1))).one_or_none()
     if receipt is None:
         return None
     try:
@@ -234,8 +248,8 @@ async def _lock_handback_team(db, worker_id, actor_ids):
     return (topology_id, version) if set(members) == actor_ids else None
 
 
-async def supervised_rework_evidence(db, task, assignment, worker, lineage, *, lock=False, cache=None):
-    """Identify a strict shadow handback to the original actor, including previously issued rows."""
+async def supervised_rework_evidence(db, task, assignment, worker, lineage, *, lock=False, cache=None, issuing_verdict=None):
+    """Identify a strict supervised handback to the original actor, including previously issued rows."""
     from app.services.agent_team_setup_service import AgentTeamSetupService
 
     sources = lineage.get("source_assignment_ids")
@@ -255,10 +269,18 @@ async def supervised_rework_evidence(db, task, assignment, worker, lineage, *, l
         scoped.projects[task.project_id] = await different_publisher_required(db, task.project_id, lock=lock)
     if not scoped.projects[task.project_id]:
         return None
-    rejection = await _rework_verdict(db, task, assignment, sources, lineage)
-    if rejection is None:
-        return None
-    verdict_receipt, review, verdict_event_id = rejection
+    # The verdict command already holds ownership and has validated the review.
+    # Reads and begin independently authenticate its persisted receipt and event.
+    if issuing_verdict is None:
+        rejection = await _rework_verdict(db, task, assignment, sources, lineage)
+        if rejection is None:
+            return None
+        verdict_receipt_id, review, verdict_event_id = rejection
+    else:
+        review, verdict_event_id = issuing_verdict
+        verdict_receipt_id = None
+        if review.actor_id != assignment.assigned_by_actor_id or review.model_binding_id is not None:
+            return None
     selection = review.review_selection or {}
     candidate, reviewer, contributors = (selection.get(field) for field in ("candidate", "reviewer", "contributors"))
     if (not isinstance(candidate, dict) or not isinstance(reviewer, dict) or not isinstance(contributors, list)
@@ -293,11 +315,14 @@ async def supervised_rework_evidence(db, task, assignment, worker, lineage, *, l
                 or prior_handoff.get("reviewer_profile_id") != reviewer["profile_id"]):
             return None
     members = {worker.id, review.actor_id, review.assigned_by_actor_id, *(c.get("actor_id") for c in contributors)}
-    locked_team = await _lock_handback_team(db, worker.id, members) if lock else None
-    if lock and locked_team is None:
-        return None
-    if worker.id not in scoped.teams:
-        scoped.teams[worker.id] = await AgentTeamSetupService(db).membership_boundary(worker.id)
+    # The roster and exact bindings are server-side eligibility checks for this
+    # submitted candidate. Project-only actors cannot list other actors' records.
+    with internal_authority(db):
+        locked_team = await _lock_handback_team(db, worker.id, members) if lock else None
+        if lock and locked_team is None:
+            return None
+        if worker.id not in scoped.teams:
+            scoped.teams[worker.id] = await AgentTeamSetupService(db).membership_boundary(worker.id)
     team = scoped.teams[worker.id]
     capacity = select(TeamMember.profile_id).where(TeamMember.id == task.assignee_id)
     capacity_profile = await db.scalar(capacity.with_for_update(read=True) if lock else capacity)
@@ -322,13 +347,14 @@ async def supervised_rework_evidence(db, task, assignment, worker, lineage, *, l
             return None
         key = (actor.id, recorded["binding_id"])
         if key not in scoped.bindings:
-            scoped.bindings[key] = await actor_provenance(db, actor, binding_id=recorded["binding_id"], lock=lock)
+            with internal_authority(db):
+                scoped.bindings[key] = await actor_provenance(db, actor, binding_id=recorded["binding_id"], lock=lock)
         if rework_binding_identity(scoped.bindings[key]) != rework_binding_identity(recorded):
             return None
     evidence = {"rework_assignment_id": assignment.id, "rework_task_version": assignment.task_version,
             "rejected_run_id": run.id, "execution_assignment_id": source.id,
             "review_assignment_id": review.id,
-            "verdict_receipt_id": verdict_receipt.id, "verdict_event_id": verdict_event_id,
+            "verdict_receipt_id": verdict_receipt_id, "verdict_event_id": verdict_event_id,
             "reviewed_candidate_digest": candidate["digest"],
             "reviewer_profile_id": reviewer["profile_id"], "reviewer_publisher_key": reviewer["publisher_key"],
             "worker_binding": rework_binding_identity(proof),
@@ -932,30 +958,62 @@ async def _run_history(db, task, assignments, executions, runs, *, strict):
     latest = max(submitted, key=lambda run: (run.ended_at, run.id))
     floor = _submitted_review_floor(latest.execution_provenance, latest.assignment_id, latest.actor_id)
     unavailable = ReviewHistory(contributors, None, required_reviewer_profiles=() if floor is not None else None)
-    receipts = (await db.scalars(select(AgentIdempotencyRecord).where(
-        AgentIdempotencyRecord.actor_id == latest.actor_id, AgentIdempotencyRecord.operation == "work.submit",
-        AgentIdempotencyRecord.target_type == "assignment", AgentIdempotencyRecord.target_id == latest.assignment_id,
-    ).limit(2))).all()
-    if len(receipts) != 1:
+    submission = await worker_submission_receipt(db, task, latest)
+    if submission is None:
         return unavailable
-    try:
-        response = json.loads(receipts[0].response_payload)["response"]
-        if (response["run"]["id"] != latest.id or response["task"]["id"] != task.id
-                or response["assignment"]["id"] != latest.assignment_id
-                or response["run"]["actor_id"] != latest.actor_id or response["run"]["status"] != "succeeded"
-                or response["task"].get("artifact_revision", 0) != task.artifact_revision
-                or response["task"].get("brief_revision", 0) != task.brief_revision):
-            return unavailable
-    except (KeyError, TypeError, ValueError):
-        return unavailable
+    receipt, response = submission
     captured = _submitted_review_floor(response["run"].get("execution_provenance"), latest.assignment_id, latest.actor_id)
     if captured != floor:
         floor = ()
-    candidate = await _submission_candidate(db, task, response["run"], {"run_id": latest.id, "submission_sha256": receipts[0].request_hash})
+    candidate = await _submission_candidate(db, task, response["run"], {"run_id": latest.id, "submission_sha256": receipt.request_hash})
     return ReviewHistory(contributors, candidate, required_reviewer_profiles=floor)
 
 
-async def _submission_candidate(db, task, submitted_run, source):
+async def worker_submission_receipt(db, task, run):
+    """Read the immutable work.submit receipt for the current evidence revision."""
+    if run.task_id != task.id:
+        return None
+    # This task-scoped proof joins a worker-owned receipt while handling a verifier's command.
+    with internal_authority(db):
+        receipts = (await db.scalars(select(AgentIdempotencyRecord).where(
+            AgentIdempotencyRecord.actor_id == run.actor_id, AgentIdempotencyRecord.operation == "work.submit",
+            AgentIdempotencyRecord.target_type == "assignment", AgentIdempotencyRecord.target_id == run.assignment_id,
+        ).limit(2))).all()
+    if len(receipts) != 1:
+        return None
+    receipt = receipts[0]
+    try:
+        response = json.loads(receipt.response_payload)["response"]
+        submitted_task = response["task"]
+        if (response["run"]["id"] != run.id or submitted_task["id"] != task.id
+                or response["assignment"]["id"] != run.assignment_id
+                or response["run"]["actor_id"] != run.actor_id or response["run"]["status"] != "succeeded"
+                or submitted_task["status"] != "resolved"
+                or type(submitted_task["version"]) is not int
+                or response["assignment"]["task_version"] != submitted_task["version"]
+                or submitted_task.get("artifact_revision", 0) != task.artifact_revision
+                or submitted_task.get("brief_revision", 0) != task.brief_revision):
+            return None
+        resolved_at = submitted_task.get("resolved_at")
+        if resolved_at and task.resolved_at is not None:
+            if as_utc(datetime.fromisoformat(resolved_at)) != as_utc(task.resolved_at):
+                return None
+        elif submitted_task["version"] != candidate_version(task):
+            return None
+    except (KeyError, TypeError, ValueError):
+        return None
+    return receipt, response
+
+
+async def compatibility_submission_candidate(db, task, receipt, submission):
+    """Bind a compatibility verdict to submission bytes without reading mutable task links."""
+    return await _submission_candidate(db, task, submission["run"], {
+        "run_id": submission["run"]["id"], "submission_sha256": receipt.request_hash,
+        "task_version": submission["task"]["version"],
+    }, receipt_only=True)
+
+
+async def _submission_candidate(db, task, submitted_run, source, *, receipt_only=False):
     """Use identical repository and revision checks for authenticated worker or human artifact records."""
     try:
         pr = parse_github_url(submitted_run["pr_url"]) if submitted_run.get("pr_url") else None
@@ -979,7 +1037,7 @@ async def _submission_candidate(db, task, submitted_run, source):
         if commit is None and len(artifact_commits) == 1:
             commit = parse_github_url(artifact_commits.pop())
         if pr is None:
-            if not artifact_prs:
+            if not artifact_prs and not receipt_only:
                 linked_urls = await db.scalars(select(ExternalLink.url).where(
                     ExternalLink.entity_type == "task", ExternalLink.entity_id == task.id, ExternalLink.provider == "github"))
                 for url in linked_urls:
@@ -997,7 +1055,7 @@ async def _submission_candidate(db, task, submitted_run, source):
             return None
         if ((commit and commit.github_type != "commit") or (pr and (pr.github_type != "pull_request" or not commit))
                 or (base and (not commit or base.github_type != "commit" or base.repo_full_name.casefold() != commit.repo_full_name.casefold()))
-                or (commit and not pr and not base)):
+                or (commit and not pr and not base and not receipt_only)):
             return None
     except (KeyError, TypeError, ValueError, GitHubLinkError):
         return None
@@ -1160,6 +1218,11 @@ async def verify_verdict(db, task, assignments, assignment, actor, data, observe
         _conflict("verification_candidate_unverifiable", "An exact submitted candidate is required for acceptance.")
     if data.verdict == "pass" and (current != stored or data.reviewed_candidate_digest != current["candidate"]["digest"]):
         _conflict("verification_candidate_stale", "Refresh the review assignment and review its exact candidate.")
+    if data.verdict == "reject" and (current["candidate"] != stored.get("candidate") or (
+        data.reviewed_candidate_digest is not None
+        and data.reviewed_candidate_digest != (current["candidate"] or {}).get("digest")
+    )):
+        _conflict("verification_candidate_stale", "Refresh the review assignment and review its exact candidate.")
     if data.observed_model not in {current["reviewer"]["catalog_key"], current["reviewer"]["configured_model_alias"]}:
         _conflict("verification_publisher_unverifiable", "The authenticated reviewer's observed model must match its selected binding.")
     if data.verdict == "pass" and current["candidate"]["commit_url"]:
@@ -1172,3 +1235,4 @@ async def verify_verdict(db, task, assignments, assignment, actor, data, observe
     command = current_command(db)
     assert command is not None
     command.verified_publishers.add((task.id, task.version, task.brief_revision, task.artifact_revision))
+    return current["candidate"]

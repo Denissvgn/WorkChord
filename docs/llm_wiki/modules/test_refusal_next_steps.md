@@ -110,6 +110,7 @@ flowchart LR
 | `test_the_provenance_record_is_offered_only_where_the_refusal_names_that_remedy` | `()` | — | — |
 | `test_a_disabled_deployment_switch_is_the_deployment_operators_step_not_team_readiness` | *(async)* `()` | — | — |
 | `test_the_task_id_fills_the_command_templates_without_changing_the_catalogue` | `()` | — | — |
+| `test_rework_guidance_names_the_responsible_role_and_readback` | `(code, authority, commands)` | `@pytest.mark.parametrize(('code', 'authority', 'commands'), [('rework_worker_outside_topology', 'project_manager_or_pm_agent', {'rest': 'GET /api/agent/team-setup/status', 'mcp': 'agent_get_team_setup_status'}), ('verification_criterion_stale', 'assigned_agent_verifier', {'rest': 'GET /api/agent/me/reviews', 'mcp': 'agent_get_my_reviews'})])` | — |
 | `test_each_envelope_carries_the_same_next_step_over_rest_and_mcp` | `(code)` | `@pytest.mark.parametrize('code', sorted(NEXT_STEPS))` | — |
 | `test_a_code_without_an_entry_and_an_explicit_next_step_are_left_alone` | `()` | — | — |
 | `test_the_rollout_refusal_keeps_its_readiness_detail_and_gains_the_next_step` | `()` | — | — |

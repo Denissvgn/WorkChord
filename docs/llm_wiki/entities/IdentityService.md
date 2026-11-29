@@ -42,11 +42,11 @@ flowchart LR
     n5["login (backend/app/routers/identity.py)"]
     n6["native_token (backend/app/routers/identity.py)"]
     n7["transfer_guest (backend/app/routers/identity.py)"]
-    n8["DiscussionService.recipient_authorized (backend/app/services/discussion_service.py)"]
-    n9["ExecutionUsageService.write (backend/app/services/execution_usage_service.py)"]
-    n10["NativeSessionService.exchange (backend/app/services/native_session_service.py)"]
-    n11["test_guard_admits_only_the_discovery_the_command_announced (backend/tests/test_agent_discovery_report.py)"]
-    n12["test_annual_selection_and_forecast_preserve_live_ownership (backend/tests/test_annual_calendar_work_control.py)"]
+    n8["AgentWorkService._rework_worker_blocker (backend/app/services/agent_work_service.py)"]
+    n9["DiscussionService.recipient_authorized (backend/app/services/discussion_service.py)"]
+    n10["ExecutionUsageService.write (backend/app/services/execution_usage_service.py)"]
+    n11["NativeSessionService.exchange (backend/app/services/native_session_service.py)"]
+    n12["test_guard_admits_only_the_discovery_the_command_announced (backend/tests/test_agent_discovery_report.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -67,11 +67,11 @@ flowchart LR
     click n5 "../modules/routers_identity.md"
     click n6 "../modules/routers_identity.md"
     click n7 "../modules/routers_identity.md"
-    click n8 "../modules/discussion_service.md"
-    click n9 "../modules/execution_usage_service.md"
-    click n10 "../modules/native_session_service.md"
-    click n11 "../modules/test_agent_discovery_report.md"
-    click n12 "../modules/test_annual_calendar_work_control.md"
+    click n8 "../modules/agent_work_service.md"
+    click n9 "../modules/discussion_service.md"
+    click n10 "../modules/execution_usage_service.md"
+    click n11 "../modules/native_session_service.md"
+    click n12 "../modules/test_agent_discovery_report.md"
 ```
 
 ### Summary
@@ -91,10 +91,10 @@ flowchart LR
 | `login` | call | [routers_identity](../modules/routers_identity.md) | 1 |
 | `native_token` | call | [routers_identity](../modules/routers_identity.md) | 1 |
 | `transfer_guest` | call | [routers_identity](../modules/routers_identity.md) | 1 |
+| `AgentWorkService._rework_worker_blocker` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 | `DiscussionService.recipient_authorized` | call | [discussion_service](../modules/discussion_service.md) | 1 |
 | `ExecutionUsageService.write` | call | [execution_usage_service](../modules/execution_usage_service.md) | 1 |
 | `NativeSessionService.exchange` | call | [native_session_service](../modules/native_session_service.md) | 1 |
 | `test_guard_admits_only_the_discovery_the_command_announced` | call | [test_agent_discovery_report](../modules/test_agent_discovery_report.md) | 1 |
-| `test_annual_selection_and_forecast_preserve_live_ownership` | call | [test_annual_calendar_work_control](../modules/test_annual_calendar_work_control.md) | 1 |
 
-> References: showing 12 of 38 logical references; 26 omitted by the 12-row generated summary limit.
+> References: showing 12 of 39 logical references; 27 omitted by the 12-row generated summary limit.

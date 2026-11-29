@@ -31,18 +31,20 @@ async def recovery_api(transport, factory, monkeypatch):
     async with server.session_manager.run() if server else nullcontext():
         async with httpx.AsyncClient(transport=httpx.ASGITransport(app=application),
                                      base_url="http://localhost:8001") as client:
-            async def call(tool, path, key, *, task_id=None, payload=None, receipt=None, error=None, assignment_id=None):
+            async def call(tool, path, key, *, task_id=None, payload=None, receipt=None, error=None, assignment_id=None,
+                           method="POST", error_status=409):
                 headers = {"X-Agent-API-Key": key}
                 args = {}
                 if assignment_id is not None:
                     args["assignment_id"] = assignment_id
-                    path = f"{path}?assignment_id={assignment_id}"
+                    if tool != "agent_update_assignment":
+                        path = f"{path}?assignment_id={assignment_id}"
                 if task_id is not None:
                     args["task_id"] = task_id
                 if payload is not None:
                     args.update(payload=payload, idempotency_key=receipt)
                     headers["Idempotency-Key"] = receipt
-                if tool in {"agent_requeue_recovery", "agent_create_assignment", "agent_submit_review_verdict"}:
+                if tool in {"agent_requeue_recovery", "agent_create_assignment", "agent_update_assignment", "agent_submit_review_verdict"}:
                     rationale = "Resume interrupted work with the selected worker"
                     args.update(rationale=rationale, correlation_id=receipt)
                     headers.update({"X-Agent-Rationale": rationale, "X-Correlation-ID": receipt})
@@ -59,9 +61,9 @@ async def recovery_api(transport, factory, monkeypatch):
                         return
                     assert not result["isError"], result
                     return json.loads(result["content"][0]["text"])
-                response = await client.request("GET" if payload is None else "POST", path, headers=headers, json=payload)
+                response = await client.request("GET" if payload is None else method, path, headers=headers, json=payload)
                 if error:
-                    assert response.status_code == 409 and error in response.text, response.text
+                    assert response.status_code == error_status and error in response.text, response.text
                     return
                 assert response.status_code in {200, 201}, response.text
                 return response.json()

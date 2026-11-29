@@ -6,6 +6,8 @@
 
 _Auto-generated from `frontend/src/components/tasks/PipelineView.tsx`._
 
+When the selected stage contains a visible held rework task, the stage explains that execution needs intervention. A held task identifies the PM as accountable and shows the actor ID when recorded. Handoff reasons take precedence over readiness blockers, with translations for known codes and the raw code shown otherwise.
+
 ## Imports
 
 | Source | Symbols | Type-only | Runtime emission |
@@ -15,6 +17,7 @@ _Auto-generated from `frontend/src/components/tasks/PipelineView.tsx`._
 | `../../features/overview/overviewSignals` | `pipelineTasksInScope` | — | compiler-dependent |
 | `../../features/scope/useScopeLink` | `useScopeLink` | — | compiler-dependent |
 | `../../features/scope/workScope` | `ScopeIteration`, `ScopeProject` | Declaration | erased |
+| `../../types/agent` | `AgentPipelineTask` | Declaration | erased |
 | `../../types/label` | `LabelGroup` | Declaration | erased |
 | `../../types/task` | `Task` | Declaration | erased |
 | `../../utils/taskFilters` | `taskMatchesFilters` | — | compiler-dependent |
@@ -60,7 +63,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (16) |
+| Outbound | `frontend` (17) |
 
 ### External packages
 
@@ -68,7 +71,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

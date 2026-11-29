@@ -11,15 +11,21 @@ Exercise strict review, interruption and return through the registered worker an
 | Source | Symbols |
 |--------|---------|
 | `app.config` | `get_settings` |
-| `app.models.agent` | `AgentModelCatalogEntry`, `AgentRun`, `AgentTaskAssignment`, `TaskEvent` |
+| `app.models.agent` | `AgentActor`, `AgentIdempotencyRecord`, `AgentModelCatalogEntry`, `AgentRun`, `AgentTaskAssignment`, `TaskEvent` |
 | `app.models.iteration` | `Iteration` |
 | `app.models.project` | `Project` |
 | `app.models.task` | `Task` |
+| `app.models.task_brief` | `TaskProgressRecord`, `TaskReviewRecord` |
+| `app.schemas.task_brief` | `BriefCriterion`, `TaskBrief` |
+| `app.schemas.task_routing` | `RoutingRung`, `TaskRouting` |
 | `app.services.github_status_service` | `GitHubStatusService` |
 | `app.services.review_provenance` | `recover_terminal_observation` |
+| `app.services.task_brief_service` | `TaskBriefService` |
 | `app.utils.time` | `utc_now` |
 | `datetime` | `timedelta` |
+| `hashlib` | `hashlib` |
 | `httpx` | `httpx` |
+| `json` | `json` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `select` |
 | `tests.test_agent_team_setup_qualification` | `provision_ready_topology`, `routing_base` |
@@ -45,7 +51,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (11) |
-| Outbound | `backend` (11) |
+| Outbound | `backend` (15) |
 
 ### External packages
 
@@ -53,7 +59,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 26 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -61,3 +67,5 @@ flowchart LR
 |----------|-----------|------------|-------------|
 | `fence` | `(receipt)` | — | — |
 | `test_strict_recovery_and_provider_review` | *(async)* `(db_session, db_session_factory, task_factory, team_member_factory, monkeypatch, transport, outcome)` | `@databases`, `@pytest.mark.parametrize('transport', ['rest', 'mcp'])`, `@pytest.mark.parametrize('outcome', ['sealed_pass', 'sealed_rework', 'unknown'])`, `@pytest.mark.usefixtures('deployed_agent_skill_release')` | — |
+| `test_open_pr_rework_follows_effective_policy` | *(async)* `(db_session, db_session_factory, task_factory, team_member_factory, monkeypatch, transport, mode)` | `@databases`, `@pytest.mark.parametrize('transport', ['rest', 'mcp'])`, `@pytest.mark.parametrize('mode', ['off', 'shadow', 'degraded_shadow', 'enforced'])`, `@pytest.mark.usefixtures('deployed_agent_skill_release')` | — |
+| `test_compatibility_review_uses_receipted_worker_and_evidence` | *(async)* `(db_session, db_session_factory, task_factory, team_member_factory, monkeypatch, transport, case)` | `@databases`, `@pytest.mark.parametrize('transport', ['rest', 'mcp'])`, `@pytest.mark.parametrize('case', ['fallback_budget', 'worker_mismatch', 'missing_receipt', 'passing_rework'])`, `@pytest.mark.usefixtures('deployed_agent_skill_release')` | — |

@@ -11,6 +11,7 @@ from app.commands import atomic_command
 from app.models.task import Task
 from app.models.task_brief import TaskBriefRevision, TaskProgressRecord, TaskReviewRecord
 from app.schemas.task_brief import TaskBrief, OwnerAcceptanceWrite, ProgressWrite, TaskReviewWrite
+from app.schemas.task_routing import DEFAULT_FAILED_RUN_LIMIT
 
 
 HEADINGS = {
@@ -47,7 +48,7 @@ def render_routing(routing: dict | None) -> str:
     if routing.get("first_rung"):
         lines.append(f"First rung: {_render_rung(routing['first_rung'])}.")
     after = (routing.get("after_last_rung") or "").strip().rstrip(".")
-    runs = routing.get("escalate_after_failed_runs", 2)
+    runs = routing.get("escalate_after_failed_runs", DEFAULT_FAILED_RUN_LIMIT)
     ladder = " -> ".join(_render_rung(rung) for rung in routing.get("escalation") or [])
     if ladder:
         lines.append(f"Escalation after {runs} failed acceptance runs: {ladder}" + (f"; then {after}." if after else "."))

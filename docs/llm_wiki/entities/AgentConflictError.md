@@ -1,6 +1,6 @@
 # AgentConflictError
 
-**Location:** `backend/app/services/agent_service.py:71`
+**Location:** `backend/app/services/agent_service.py:72`
 **Kind:** Class
 **Bases:** `Exception`
 **Module:** [agent_service](../modules/agent_service.md)

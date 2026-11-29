@@ -1,6 +1,6 @@
 # AgentPaginationMetadata
 
-**Location:** `backend/app/schemas/agent.py:954`
+**Location:** `backend/app/schemas/agent.py:973`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)

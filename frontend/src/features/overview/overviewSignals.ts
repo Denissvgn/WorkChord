@@ -61,8 +61,8 @@ export const pipelineStageHref = (stage: PipelineStage) => (
 );
 
 /** The pipeline tasks that belong to one scope, by the rule the pipeline view applies. */
-export const pipelineTasksInScope = (
-    tasks: Task[],
+export const pipelineTasksInScope = <T extends Task>(
+    tasks: T[],
     project: ScopeProject | undefined,
     iteration: ScopeIteration | undefined,
 ) => tasks.filter(task => (

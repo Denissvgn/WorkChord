@@ -1,7 +1,7 @@
 # AgentWorkService_list_recovery_tasks
 
 **Entry point:** `agent_work_service.AgentWorkService.list_recovery_tasks`
-**Modules involved:** [agent_work_service](../modules/agent_work_service.md), [execution_planning_window](../modules/execution_planning_window.md), [schemas_agent](../modules/schemas_agent.md), [time](../modules/time.md)
+**Modules involved:** [agent_work_service](../modules/agent_work_service.md), [execution_planning_window](../modules/execution_planning_window.md), [review_provenance](../modules/review_provenance.md), [schemas_agent](../modules/schemas_agent.md), [time](../modules/time.md)
 
 > Return typed active/resolved recovery diagnoses and ownership tuples.
 
@@ -9,17 +9,19 @@
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
 1. `time.utc_now`
-2. `time.as_utc`
+2. `review_provenance.ReworkReadCache`
 3. `time.as_utc`
-4. `execution_planning_window.window_authority_matches`
+4. `time.as_utc`
 5. `execution_planning_window.window_authority_matches`
-6. `schemas_agent.AgentRecoveryItem`
-7. `schemas_agent.AgentRecoveryListResponse`
+6. `execution_planning_window.window_authority_matches`
+7. `schemas_agent.AgentRecoveryItem`
+8. `schemas_agent.AgentRecoveryListResponse`
 
 ## Touches
 
 - [agent_work_service](../modules/agent_work_service.md)
 - [execution_planning_window](../modules/execution_planning_window.md)
+- [review_provenance](../modules/review_provenance.md)
 - [schemas_agent](../modules/schemas_agent.md)
 - [time](../modules/time.md)
 

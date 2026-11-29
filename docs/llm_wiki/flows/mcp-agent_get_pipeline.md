@@ -2,13 +2,14 @@
 
 **Entry point:** `agent_get_pipeline` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), [agent_service](../modules/agent_service.md), and 27 more
+**Modules touched:** [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), [agent_service](../modules/agent_service.md), and 29 more
 
 **Complete modules touched:**
 
 - [agent_routing_policy](../modules/agent_routing_policy.md)
 - [agent_routing_rollout](../modules/agent_routing_rollout.md)
 - [agent_service](../modules/agent_service.md)
+- [agent_team_setup](../modules/agent_team_setup.md)
 - [agent_team_setup_service](../modules/agent_team_setup_service.md)
 - [agent_work_service](../modules/agent_work_service.md)
 - [app_maintenance](../modules/app_maintenance.md)
@@ -30,6 +31,7 @@
 - [query_limits](../modules/query_limits.md)
 - [retained_planning_output](../modules/retained_planning_output.md)
 - [review_provenance](../modules/review_provenance.md)
+- [schemas_agent](../modules/schemas_agent.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
@@ -57,22 +59,22 @@ sequenceDiagram
     participant p10 as IdentityService.actor_context
     participant p11 as DeliveryDependencyService.holds
     participant p12 as AgentWorkService._start_blockers
-    participant p13 as DeliveryDependencyService.projection
-    participant p14 as window_authority_matches
-    participant p15 as require_scope
-    participant p16 as AgentService.authenticate
-    participant p17 as require_identity_writes
-    participant p18 as recovery_attestation_hint
-    participant p19 as process_reactivation_checks
-    participant p20 as AgentWorkService._resolve_rollout
-    participant p21 as AgentWorkService._shadow_handoff
-    participant p22 as DeliveryDependencyService.reconcile
-    participant p23 as AgentWorkService._selection_pending
-    participant p24 as AgentWorkService._is_model_aware_assignment
-    participant p25 as DiscussionService.enqueue
-    participant p26 as AgentWorkService._validate_assignment_actor
-    participant p27 as AgentWorkService._working_today
-    participant p28 as actor_has_scope
+    participant p13 as AgentWorkService.recovery_signal
+    participant p14 as DeliveryDependencyService.projection
+    participant p15 as window_authority_matches
+    participant p16 as require_scope
+    participant p17 as AgentService.authenticate
+    participant p18 as AgentWorkService._rework_recovery
+    participant p19 as require_identity_writes
+    participant p20 as recovery_attestation_hint
+    participant p21 as process_reactivation_checks
+    participant p22 as AgentWorkService._resolve_rework_mode
+    participant p23 as DeliveryDependencyService.reconcile
+    participant p24 as AgentWorkService._supervised_handoff
+    participant p25 as AgentWorkService._selection_pending
+    participant p26 as AgentWorkService._is_model_aware_assignment
+    participant p27 as DiscussionService.enqueue
+    participant p28 as AgentWorkService._rework_worker_blocker
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -87,29 +89,29 @@ sequenceDiagram
     p5->>p10: IdentityService.actor_context
     p4->>p11: DeliveryDependencyService.holds
     p4->>p12: AgentWorkService._start_blockers
-    p11->>p13: DeliveryDependencyService.projection
-    p12->>p14: window_authority_matches
-    p9->>p15: require_scope
-    p8->>p16: AgentService.authenticate
-    p10->>p17: require_identity_writes
-    p12->>p18: recovery_attestation_hint
-    p7->>p19: process_reactivation_checks
-    p12->>p20: AgentWorkService._resolve_rollout
-    p12->>p21: AgentWorkService._shadow_handoff
-    p7->>p22: DeliveryDependencyService.reconcile
-    p12->>p23: AgentWorkService._selection_pending
-    p12->>p24: AgentWorkService._is_model_aware_assignment
-    p7->>p25: DiscussionService.enqueue
-    p12->>p26: AgentWorkService._validate_assignment_actor
-    p12->>p27: AgentWorkService._working_today
-    p15->>p28: actor_has_scope
+    p4->>p13: AgentWorkService.recovery_signal
+    p11->>p14: DeliveryDependencyService.projection
+    p12->>p15: window_authority_matches
+    p9->>p16: require_scope
+    p8->>p17: AgentService.authenticate
+    p13->>p18: AgentWorkService._rework_recovery
+    p10->>p19: require_identity_writes
+    p12->>p20: recovery_attestation_hint
+    p7->>p21: process_reactivation_checks
+    p12->>p22: AgentWorkService._resolve_rework_mode
+    p7->>p23: DeliveryDependencyService.reconcile
+    p12->>p24: AgentWorkService._supervised_handoff
+    p12->>p25: AgentWorkService._selection_pending
+    p12->>p26: AgentWorkService._is_model_aware_assignment
+    p7->>p27: DiscussionService.enqueue
+    p12->>p28: AgentWorkService._rework_worker_blocker
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 848 interactions; 818 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 923 interactions; 893 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 217 (216 omitted); unresolved 1 of 425 (424 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 228 (227 omitted); unresolved 1 of 457 (456 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -123,7 +125,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 183 groups; 175 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 209 groups; 201 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -136,9 +138,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 207; effect analysis evaluated: 150, partial: 8, unavailable: 49. Counts include steps omitted from the displayed trace.
+Source steps: 239; effect analysis evaluated: 174, partial: 10, unavailable: 55. Counts include steps omitted from the displayed trace.
 
-Collector observations for 158 source steps with known totals: observed: 935, emitted: 876, omitted: 59. Unavailable totals are excluded.
+Collector observations for 184 source steps with known totals: observed: 1143, emitted: 1042, omitted: 101. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

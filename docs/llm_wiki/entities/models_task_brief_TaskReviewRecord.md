@@ -42,11 +42,14 @@ flowchart LR
     n2["backend/app/models/__init__.py"]
     n3["backend/app/models/delivery_observation.py"]
     n4["backend/app/routers/task_domain.py"]
-    n5["TaskBriefService.record_review (backend/app/services/task_brief_service.py)"]
-    n6["backend/app/services/task_recovery_service.py"]
-    n7["backend/tests/test_acceptance_attribution.py"]
-    n8["backend/tests/test_owner_override_acceptance.py"]
-    n9["test_current_review_does_not_depend_on_first_history_page (backend/tests/test_task_domain.py)"]
+    n5["backend/app/services/agent_work_service.py"]
+    n6["TaskBriefService.record_review (backend/app/services/task_brief_service.py)"]
+    n7["backend/app/services/task_recovery_service.py"]
+    n8["backend/tests/test_acceptance_attribution.py"]
+    n9["backend/tests/test_owner_override_acceptance.py"]
+    n10["backend/tests/test_review_provenance_transports.py"]
+    n11["backend/tests/test_supervised_shadow_rework.py"]
+    n12["test_current_review_does_not_depend_on_first_history_page (backend/tests/test_task_domain.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -56,16 +59,22 @@ flowchart LR
     n7 --> n0
     n8 --> n0
     n9 --> n0
+    n10 --> n0
+    n11 --> n0
+    n12 --> n0
     click n0 "../modules/models_task_brief.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
     click n3 "../modules/delivery_observation.md"
     click n4 "../modules/routers_task_domain.md"
-    click n5 "../modules/task_brief_service.md"
-    click n6 "../modules/task_recovery_service.md"
-    click n7 "../modules/test_acceptance_attribution.md"
-    click n8 "../modules/test_owner_override_acceptance.md"
-    click n9 "../modules/test_task_domain.md"
+    click n5 "../modules/agent_work_service.md"
+    click n6 "../modules/task_brief_service.md"
+    click n7 "../modules/task_recovery_service.md"
+    click n8 "../modules/test_acceptance_attribution.md"
+    click n9 "../modules/test_owner_override_acceptance.md"
+    click n10 "../modules/test_review_provenance_transports.md"
+    click n11 "../modules/test_supervised_shadow_rework.md"
+    click n12 "../modules/test_task_domain.md"
 ```
 
 ### Summary
@@ -87,8 +96,11 @@ flowchart LR
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `delivery_observation` | import | [delivery_observation](../modules/delivery_observation.md) | — |
 | `task_domain` | import | [routers_task_domain](../modules/routers_task_domain.md) | — |
+| `agent_work_service` | import | [agent_work_service](../modules/agent_work_service.md) | — |
 | `TaskBriefService.record_review` | call | [task_brief_service](../modules/task_brief_service.md) | 1 |
 | `task_recovery_service` | import | [task_recovery_service](../modules/task_recovery_service.md) | — |
 | `test_acceptance_attribution` | import | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | — |
 | `test_owner_override_acceptance` | import | [test_owner_override_acceptance](../modules/test_owner_override_acceptance.md) | — |
+| `test_review_provenance_transports` | import | [test_review_provenance_transports](../modules/test_review_provenance_transports.md) | — |
+| `test_supervised_shadow_rework` | import | [test_supervised_shadow_rework](../modules/test_supervised_shadow_rework.md) | — |
 | `test_current_review_does_not_depend_on_first_history_page` | call | [test_task_domain](../modules/test_task_domain.md) | 2 |

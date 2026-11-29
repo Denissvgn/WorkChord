@@ -136,7 +136,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 168; effect analysis evaluated: 109, partial: 4, unavailable: 55. Counts include steps omitted from the displayed trace.
 
-Collector observations for 113 source steps with known totals: observed: 664, emitted: 648, omitted: 16. Unavailable totals are excluded.
+Collector observations for 113 source steps with known totals: observed: 665, emitted: 649, omitted: 16. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -214,16 +214,16 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | convert_planning_triage_item_to_task | require_scope | 918 | `require_scope(actor, 'planning:write')` |
-| require_scope | actor_has_scope | 113 | `actor_has_scope(actor, scope)` |
-| actor_has_scope | actor_scopes | 95 | `actor_scopes(actor)` |
-| actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 87 | `json.loads(actor.scopes)` |
-| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 90 | `isinstance(scopes, list)` |
-| require_scope | AgentPermissionError | 114 | `AgentPermissionError(...)` |
+| require_scope | actor_has_scope | 114 | `actor_has_scope(actor, scope)` |
+| actor_has_scope | actor_scopes | 96 | `actor_scopes(actor)` |
+| actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 88 | `json.loads(actor.scopes)` |
+| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 91 | `isinstance(scopes, list)` |
+| require_scope | AgentPermissionError | 115 | `AgentPermissionError(...)` |
 | convert_planning_triage_item_to_task | convert_triage_to_task | 919 | `mcp_agent_tools.convert_triage_to_task(db, actor, triage_item_id, data.model_dump(...), idempotency_key=command.idempotency_key, rationale=command.rationale, correlation_id=command.correlation_id)` |
 | convert_triage_to_task | _triage_command_context | 2979 | `_triage_command_context(idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
 | _triage_command_context | validate_idempotency_key | 222 | `validate_idempotency_key(idempotency_key, required=True)` |
-| validate_idempotency_key | ValueError (backend/app/services/agen…:validate_idempotency_key) | 123 | `ValueError('Idempotency-Key is required')` |
-| validate_idempotency_key | value.strip | 127 | `value.strip(data not statically known)` |
+| validate_idempotency_key | ValueError (backend/app/services/agen…:validate_idempotency_key) | 124 | `ValueError('Idempotency-Key is required')` |
+| validate_idempotency_key | value.strip | 128 | `value.strip(data not statically known)` |
 
 ### Boundary effects
 
@@ -233,10 +233,10 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `actor_scopes` | `json.loads` | 87 |
-| external_call | `actor_scopes` | `isinstance` | 90 |
-| external_call | `validate_idempotency_key` | `ValueError` | 123 |
-| unresolved_call | `validate_idempotency_key` | `value.strip` | 127 |
+| external_call | `actor_scopes` | `json.loads` | 88 |
+| external_call | `actor_scopes` | `isinstance` | 91 |
+| external_call | `validate_idempotency_key` | `ValueError` | 124 |
+| unresolved_call | `validate_idempotency_key` | `value.strip` | 128 |
 | step_limit | `convert_planning_triage_item_to_task` | `first 12 steps` | 0 |
 | truncated_flow | `convert_planning_triage_item_to_task` | `depth limit` | 0 |
 

@@ -6,9 +6,9 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 1971 | [Open section](#entities) |
+| Entities | 1974 | [Open section](#entities) |
 | Modules | 1252 | [Open section](#modules) |
-| Workflows | 254 | [Open section](#workflows) |
+| Workflows | 258 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 658 | [Open section](#entry-point-flows) |
 | Infrastructure | 13 | [Open section](#infrastructure) |
@@ -74,7 +74,9 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [AgentPaginationMetadata](entities/AgentPaginationMetadata.md)
 - [AgentPermissionError](entities/AgentPermissionError.md)
 - [AgentPipeline](entities/AgentPipeline.md)
+- [AgentPipelineRecoveryTask](entities/AgentPipelineRecoveryTask.md)
 - [AgentPipelineResponse](entities/AgentPipelineResponse.md)
+- [AgentPipelineTask](entities/AgentPipelineTask.md)
 - [AgentPlanningCommandContext](entities/AgentPlanningCommandContext.md)
 - [AgentPlanningReceipt](entities/AgentPlanningReceipt.md)
 - [AgentPlanningService](entities/AgentPlanningService.md)
@@ -92,6 +94,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [AgentReviewQueueResponse](entities/AgentReviewQueueResponse.md)
 - [AgentReviewVerdict](entities/AgentReviewVerdict.md)
 - [AgentReviewVerdictResponse](entities/AgentReviewVerdictResponse.md)
+- [AgentReworkHandoff](entities/AgentReworkHandoff.md)
 - [AgentRoutingConflictError](entities/AgentRoutingConflictError.md)
 - [AgentRoutingRolloutError](entities/AgentRoutingRolloutError.md)
 - [AgentRoutingRolloutMode](entities/AgentRoutingRolloutMode.md)
@@ -3280,7 +3283,9 @@ Retained history; these declarations are absent from the selected source invento
 - [AgentTeamSetupService_acknowledge_runtime](workflows/AgentTeamSetupService_acknowledge_runtime.md) - entry: `agent_team_setup_service.AgentTeamSetupService.acknowledge_runtime`
 - [AgentTeamSetupService_apply](workflows/AgentTeamSetupService_apply.md) - entry: `agent_team_setup_service.AgentTeamSetupService.apply`
 - [AgentWorkService__replay_live_fence_receipt](workflows/AgentWorkService__replay_live_fence_receipt.md) - entry: `agent_work_service.AgentWorkService._replay_live_fence_receipt`
+- [AgentWorkService__rework_worker_blocker](workflows/AgentWorkService__rework_worker_blocker.md) - entry: `agent_work_service.AgentWorkService._rework_worker_blocker`
 - [AgentWorkService__start_blockers](workflows/AgentWorkService__start_blockers.md) - entry: `agent_work_service.AgentWorkService._start_blockers`
+- [AgentWorkService__supervised_handoff](workflows/AgentWorkService__supervised_handoff.md) - entry: `agent_work_service.AgentWorkService._supervised_handoff`
 - [AgentWorkService__terminal_work](workflows/AgentWorkService__terminal_work.md) - entry: `agent_work_service.AgentWorkService._terminal_work`
 - [AgentWorkService__work_item](workflows/AgentWorkService__work_item.md) - entry: `agent_work_service.AgentWorkService._work_item`
 - [AgentWorkService_begin](workflows/AgentWorkService_begin.md) - entry: `agent_work_service.AgentWorkService.begin`
@@ -3501,9 +3506,11 @@ Retained history; these declarations are absent from the selected source invento
 - [service_worksets_flow](workflows/service_worksets_flow.md) - entry: `service_worksets.run`
 - [source_phase](workflows/source_phase.md) - entry: `installed_wheel_postgresql_qualification._source_phase`
 - [summarize](workflows/summarize.md) - entry: `local_baseline.summarize`
+- [supervised_rework_evidence](workflows/supervised_rework_evidence.md) - entry: `review_provenance.supervised_rework_evidence`
 - [update_task](workflows/update_task.md) - entry: `mcp_agent_tools.update_task`
 - [verify_action_lease](workflows/verify_action_lease.md) - entry: `leases.verify_action_lease`
 - [worker_flow](workflows/worker_flow.md) - entry: `worker._run`
+- [worker_submission_receipt](workflows/worker_submission_receipt.md) - entry: `review_provenance.worker_submission_receipt`
 - [workspace_member](workflows/workspace_member.md) - entry: `identity.workspace_member`
 - [write_new_iteration_import](workflows/write_new_iteration_import.md) - entry: `export.write_new_iteration_import`
 
