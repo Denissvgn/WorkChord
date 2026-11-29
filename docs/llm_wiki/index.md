@@ -6,11 +6,11 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 1968 | [Open section](#entities) |
-| Modules | 1250 | [Open section](#modules) |
+| Entities | 1971 | [Open section](#entities) |
+| Modules | 1252 | [Open section](#modules) |
 | Workflows | 254 | [Open section](#workflows) |
 | Guides | 0 | No pages |
-| Entry-point flows | 657 | [Open section](#entry-point-flows) |
+| Entry-point flows | 658 | [Open section](#entry-point-flows) |
 | Infrastructure | 13 | [Open section](#infrastructure) |
 | HTTP API contracts | 0 | No pages |
 | Dependency architecture | 2 | [Open section](#dependency-architecture) |
@@ -587,6 +587,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [IterationListProps](entities/IterationListProps.md)
 - [IterationPage](entities/IterationPage.md)
 - [IterationPeriod](entities/IterationPeriod.md)
+- [IterationProfileRedirectHandler](entities/IterationProfileRedirectHandler.md)
 - [IterationProject](entities/IterationProject.md)
 - [IterationProjectSummary](entities/IterationProjectSummary.md)
 - [IterationResponse](entities/IterationResponse.md)
@@ -796,6 +797,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ProfileAvailability](entities/ProfileAvailability.md)
 - [ProfileContext](entities/ProfileContext.md)
 - [ProfileDrawerProps](entities/ProfileDrawerProps.md)
+- [ProfileError](entities/ProfileError.md)
 - [ProfileLinkRequest](entities/ProfileLinkRequest.md)
 - [ProgramDecision](entities/ProgramDecision.md)
 - [ProgressWrite](entities/ProgressWrite.md)
@@ -1043,6 +1045,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [SegmentedOption](entities/SegmentedOption.md)
 - [SelectProps](entities/SelectProps.md)
 - [SeriesDraft](entities/SeriesDraft.md)
+- [Server](entities/Server.md)
 - [ServerAcceptanceCandidate](entities/ServerAcceptanceCandidate.md)
 - [ServerAcceptanceConfig](entities/ServerAcceptanceConfig.md)
 - [ServerAcceptanceError](entities/ServerAcceptanceError.md)
@@ -2611,6 +2614,7 @@ Retained history; these declarations are absent from the selected source invento
 - [iteration_ci](modules/iteration_ci.md) - Read the candidate's PR policy and a project-issued CI qualification export.
 - [iteration_ci_jobs](modules/iteration_ci_jobs.md) - Local equivalents of supported GitHub Actions steps, derived from committed jobs.
 - [iteration_date_move](modules/iteration_date_move.md) - Preview a proposed iteration period against each person's shared capacity.
+- [iteration_profiles](modules/iteration_profiles.md) - Discover portable repository, host, and authenticated WorkChord profiles.
 - [iteration_publish](modules/iteration_publish.md) - Publish one authorized GitHub candidate and submit it to WorkChord.
 - [iteration_service](modules/iteration_service.md) - Iteration service with business logic.
 - [iterations](modules/iterations.md) - Iteration API router.
@@ -3029,6 +3033,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_initial_schema](modules/test_initial_schema.md) - The packaged initial schema and fail-closed development reset boundary.
 - [test_intake_source_link](modules/test_intake_source_link.md) - Source links on intakes and tasks follow one policy.
 - [test_iteration_date_move](modules/test_iteration_date_move.md) - A proposed iteration period is checked against each person's bookings elsewhere and saves nothing.
+- [test_iteration_profiles](modules/test_iteration_profiles.md) - `backend/tests/test_iteration_profiles.py`
 - [test_iteration_publish](modules/test_iteration_publish.md) - Crash recovery and exact-candidate guards for local publication.
 - [test_load_seed_postgresql](modules/test_load_seed_postgresql.md) - Real-PostgreSQL small seed and resumability qualification.
 - [test_load_tooling](modules/test_load_tooling.md) - Unit contracts for deterministic, sealed, fail-closed load tooling.
@@ -4141,6 +4146,7 @@ Retained history; these declarations are absent from the selected source invento
 - [process-generate_workchord_keys](flows/process-generate_workchord_keys.md) - entry: `main`
 - [process-installed_wheel_postgresql_qualification](flows/process-installed_wheel_postgresql_qualification.md) - entry: `main`
 - [process-isolated_rehearsal](flows/process-isolated_rehearsal.md) - entry: `main`
+- [process-iteration_profiles](flows/process-iteration_profiles.md) - entry: `main`
 - [process-iteration_publish](flows/process-iteration_publish.md) - entry: `main`
 - [process-local_baseline](flows/process-local_baseline.md) - entry: `main`
 - [process-mcp_server](flows/process-mcp_server.md) - entry: `main`

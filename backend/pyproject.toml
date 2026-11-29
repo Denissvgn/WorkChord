@@ -38,6 +38,7 @@ workchord-db-closeout = "app.cli.closeout:main"
 workchord-agent-preflight = "app.cli.agent_preflight:main"
 workchord-server-acceptance = "app.cli.server_acceptance:main"
 workchord-iteration = "app.cli.iteration_publish:main"
+workchord-iteration-profiles = "app.cli.iteration_profiles:main"
 workchord-iteration-coordinator-readback = "app.cli.iteration_publish:coordinator_readback_main"
 
 [dependency-groups]

@@ -1145,6 +1145,8 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [agent_key_file](modules/agent_key_file.md) | 2 | 0 |
 | [leases](modules/leases.md) | 2 | 4 |
 | [preflight](modules/preflight.md) | 2 | 5 |
+| [iteration_profiles](modules/iteration_profiles.md) | 2 | 0 |
+| [iteration_publish](modules/iteration_publish.md) | 2 | 3 |
 | [cli_server_acceptance](modules/cli_server_acceptance.md) | 2 | 3 |
 | [allocation_identity](modules/allocation_identity.md) | 2 | 1 |
 | [database_migration_canonical](modules/database_migration_canonical.md) | 2 | 2 |
@@ -1316,7 +1318,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [providers](modules/providers.md) | 1 | 2 |
 | [cli_closeout](modules/cli_closeout.md) | 1 | 3 |
 | [cli_cutover](modules/cli_cutover.md) | 1 | 2 |
-| [iteration_publish](modules/iteration_publish.md) | 1 | 2 |
 | [upgrade](modules/upgrade.md) | 1 | 2 |
 | [worker](modules/worker.md) | 1 | 4 |
 | [agent_catalog](modules/agent_catalog.md) | 1 | 21 |
@@ -1585,6 +1586,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_human_work_queries](modules/test_human_work_queries.md) | 0 | 10 |
 | [test_identity_lifecycle](modules/test_identity_lifecycle.md) | 0 | 14 |
 | [test_intake_source_link](modules/test_intake_source_link.md) | 0 | 9 |
+| [test_iteration_profiles](modules/test_iteration_profiles.md) | 0 | 2 |
 | [test_iteration_publish](modules/test_iteration_publish.md) | 0 | 9 |
 | [test_maintenance_window](modules/test_maintenance_window.md) | 0 | 13 |
 | [test_managed_worker_discovery](modules/test_managed_worker_discovery.md) | 0 | 14 |

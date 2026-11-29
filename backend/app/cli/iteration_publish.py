@@ -21,6 +21,7 @@ import httpx
 from app.cli.iteration_ci import (
     Hold, aggregate_components, collect_qualification, digest, load_json as _load, project_ci_contract, project_ci_jobs, validate_ci_receipt, verify_qualification,
 )
+from app.cli.iteration_profiles import add_doctor_arguments, main as profiles_main
 from app.schemas.agent import AgentWorkSubmit
 
 
@@ -677,10 +678,12 @@ def build_parser() -> argparse.ArgumentParser:
     export.add_argument("--project-id", type=int, required=True)
     readback = commands.add_parser("coordinator-readback", help="Verify current canonical task state with coordinator credentials")
     readback.add_argument("--journal", type=Path, required=True)
+    doctor = commands.add_parser("doctor", help="inspect repository, live WorkChord and host profiles")
+    add_doctor_arguments(doctor)
     return parser
 
 
-def main(argv: list[str] | None = None) -> int:
+def main(argv: list[str] | None = None, *, doctor_http_get=None) -> int:
     args = build_parser().parse_args(argv)
     try:
         if args.command == "ci-contract":
@@ -705,6 +708,15 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.command == "coordinator-readback":
             return coordinator_readback(args.journal)
+        if args.command == "doctor":
+            doctor_args = ["doctor", "--repository", str(args.repository), "--format", args.format]
+            if args.instance_profile is not None:
+                doctor_args.extend(("--instance-profile", str(args.instance_profile)))
+            if args.host_profile is not None:
+                doctor_args.extend(("--host-profile", str(args.host_profile)))
+            if args.probe_models:
+                doctor_args.append("--probe-models")
+            return profiles_main(doctor_args, **({"http_get": doctor_http_get} if doctor_http_get is not None else {}))
         return publish(args)
     except (httpx.HTTPError, OSError, sqlite3.Error, subprocess.SubprocessError):
         print("HOLD: I/O failed; check access and resume the same journal to reconcile", file=sys.stderr)

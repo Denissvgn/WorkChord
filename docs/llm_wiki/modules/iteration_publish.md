@@ -12,6 +12,7 @@ Publish one authorized GitHub candidate and submit it to WorkChord.
 |--------|---------|
 | `__future__` | `annotations` |
 | `app.cli.iteration_ci` | `Hold`, `aggregate_components`, `collect_qualification`, `digest`, `load_json`, `project_ci_contract`, `project_ci_jobs`, `validate_ci_receipt`, `verify_qualification` |
+| `app.cli.iteration_profiles` | `add_doctor_arguments`, `main` |
 | `app.schemas.agent` | `AgentWorkSubmit` |
 | `argparse` | `argparse` |
 | `contextlib` | `ExitStack`, `contextmanager` |
@@ -34,26 +35,35 @@ Publish one authorized GitHub candidate and submit it to WorkChord.
 ```mermaid
 flowchart LR
     n0["backend/app/cli/iteration_ci.py"]
-    n1["backend/app/cli/iteration_publish.py"]
-    n2["backend/app/schemas/agent.py"]
-    n3["backend/tests/test_iteration_publish.py"]
-    n1 --> n0
-    n1 --> n2
-    n3 --> n0
-    n3 --> n1
-    n3 --> n2
+    n1["backend/app/cli/iteration_profiles.py"]
+    n2["backend/app/cli/iteration_publish.py"]
+    n3["backend/app/schemas/agent.py"]
+    n4["backend/tests/test_iteration_profiles.py"]
+    n5["backend/tests/test_iteration_publish.py"]
+    n2 --> n0
+    n2 --> n1
+    n2 --> n3
+    n4 --> n1
+    n4 --> n2
+    n5 --> n0
+    n5 --> n2
+    n5 --> n3
     click n0 "../modules/iteration_ci.md"
-    click n1 "../modules/iteration_publish.md"
-    click n2 "../modules/schemas_agent.md"
-    click n3 "../modules/test_iteration_publish.md"
+    click n1 "../modules/iteration_profiles.md"
+    click n2 "../modules/iteration_publish.md"
+    click n3 "../modules/schemas_agent.md"
+    click n4 "../modules/test_iteration_profiles.md"
+    click n5 "../modules/test_iteration_publish.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Inbound | [test_iteration_profiles](../modules/test_iteration_profiles.md) |
 | Inbound | [test_iteration_publish](../modules/test_iteration_publish.md) |
 | Outbound | [iteration_ci](../modules/iteration_ci.md) |
+| Outbound | [iteration_profiles](../modules/iteration_profiles.md) |
 | Outbound | [schemas_agent](../modules/schemas_agent.md) |
 
 ### External packages
@@ -66,10 +76,10 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [Provider](../entities/Provider.md) | 33 | `Protocol` | — |
-| [GitHubCli](../entities/GitHubCli.md) | 41 | — | Small GitHub adapter using the host's authenticated gh installation. |
-| [WorkChordClient](../entities/WorkChordClient.md) | 119 | — | REST client pinned to the live 1.11-compatible worker contract. |
-| [CoordinatorReadbackClient](../entities/CoordinatorReadbackClient.md) | 269 | — | Separate admin-scoped canonical task read; never constructed by worker flow. |
+| [Provider](../entities/Provider.md) | 34 | `Protocol` | — |
+| [GitHubCli](../entities/GitHubCli.md) | 42 | — | Small GitHub adapter using the host's authenticated gh installation. |
+| [WorkChordClient](../entities/WorkChordClient.md) | 120 | — | REST client pinned to the live 1.11-compatible worker contract. |
+| [CoordinatorReadbackClient](../entities/CoordinatorReadbackClient.md) | 270 | — | Separate admin-scoped canonical task read; never constructed by worker flow. |
 
 ## Functions
 
@@ -90,5 +100,5 @@ flowchart LR
 | `publish` | `(args: argparse.Namespace, *, provider: Provider \| None = None, workchord: WorkChordClient \| None = None) -> int` | — | — |
 | `_publish` | `(args, provider, workchord, resources)` | — | — |
 | `build_parser` | `() -> argparse.ArgumentParser` | — | — |
-| `main` | `(argv: list[str] \| None = None) -> int` | — | — |
+| `main` | `(argv: list[str] \| None = None, *, doctor_http_get = None) -> int` | — | — |
 | `coordinator_readback_main` | `(argv: list[str] \| None = None) -> int` | — | — |
