@@ -69,7 +69,7 @@ sequenceDiagram
     p1-->>p23: inventory_path.resolve().relative_to(…).as_posix
 ```
 
-> Call sequence diagram shows 30 of 136 interactions; 106 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 135 interactions; 105 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
 > Captured boundary calls: external 6 of 43 (37 omitted); unresolved 13 of 48 (35 omitted). These counts cover the captured static trace.
 
@@ -96,9 +96,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 46; effect analysis evaluated: 16, partial: 0, unavailable: 30. Counts include steps omitted from the displayed trace.
+Source steps: 45; effect analysis evaluated: 16, partial: 0, unavailable: 29. Counts include steps omitted from the displayed trace.
 
-Collector observations for 16 source steps with known totals: observed: 86, emitted: 86, omitted: 0. Unavailable totals are excluded.
+Collector observations for 16 source steps with known totals: observed: 83, emitted: 83, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -227,3 +227,5 @@ flowchart LR
 ## Behavior
 
 The command validates the configured inventory, resolves every evidence file within the repository, and optionally requires all evidence paths to be present in the Git index. It then checks package/API versions, advertised capabilities, the representative setup payload and package catalog, and explicit external-validation declarations. Missing files or untracked evidence cause failure before a success receipt is emitted. Schema evidence refers to the consolidated initial migration.
+
+The inventory’s release declaration remains fixed to the historical 1.11.0 versions. Separately, the checker requires the backend and frontend package versions to match each other and the FastAPI application version; it does not require those current package versions to equal the historical declaration.
