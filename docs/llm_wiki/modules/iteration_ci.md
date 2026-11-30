@@ -4,7 +4,7 @@
 
 ## Description
 
-Read the candidate's PR policy and a project-issued CI qualification export.
+Read the candidate's PR policy and a project-issued CI qualification export. For a partitioned database, both receipts bind their executed cases to the same full collection. Their disjoint union must reproduce that collection before the summary qualifies.
 
 ## Imports
 

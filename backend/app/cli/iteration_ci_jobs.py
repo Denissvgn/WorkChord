@@ -21,6 +21,11 @@ def digest(value) -> str:
 # This specific workflow predicate checks the scope result, all applicable
 # dependencies' success, and that every out-of-scope dependency was skipped.
 WORKCHORD_AGGREGATE = "b4ff9291d50cc7027fbb731923d4f84dad24ae77bb77ce64e17730afb7be01be"
+SHARDED_AGGREGATE = "47f7915737b49f745fa2c5626bb170fc8748f87b986c4e543356c7e16e6ba660"
+DATABASE_AGGREGATES = {
+    "sqlite": "733f1c1dc944f2f3fe693eeb695d68dbff7da8b77c9870e4ba0f079f9db00aaf",
+    "postgresql": "f43d82e7237a2bf39d31e9ebc483dc9852a6820f8a25de26345d854af969a99c",
+}
 CHECKOUT = "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
 PYTHON = "actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0"
 NODE = "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1"
@@ -60,7 +65,8 @@ def aggregate_components(jobs):
     aggregate = jobs[name]
     if (aggregate.workflow, aggregate.job_id) != (".github/workflows/ci.yml", "build"):
         return {}
-    if digest(aggregate.definition) != WORKCHORD_AGGREGATE:
+    policy = digest(aggregate.definition)
+    if policy not in (WORKCHORD_AGGREGATE, SHARDED_AGGREGATE):
         raise Hold("WorkChord aggregate policy changed; review its component predicate")
     components = [other for other in jobs if other != name]
     # Mirror the reviewed predicate, including its complete needs inventory.
@@ -69,9 +75,30 @@ def aggregate_components(jobs):
     if (len(classifiers) != 1 or classifiers[0].workflow != aggregate.workflow
             or classifiers[0].definition.get("outputs") != {"docs_only": "${{ steps.scope.outputs.docs_only }}"}):
         raise Hold("Cannot establish the classifier output required by the aggregate")
-    if scope not in ({"changes", "docs"}, {"changes", "packaging", "backend", "frontend", "clients"}):
+    derived = {name: components}
+    if scope == {"changes", "docs"}:
+        return derived
+    if policy == WORKCHORD_AGGREGATE:
+        expected = {"changes", "packaging", "backend", "frontend", "clients"}
+    else:
+        expected = {"changes", "packaging", "frontend", "clients"}
+        for database, predicate in DATABASE_AGGREGATES.items():
+            summary = f"Backend ({database})"
+            group = f"{database}_shards"
+            expected.update((database, group))
+            gate = jobs.get(summary)
+            if not gate or gate.job_id != database or digest(gate.definition) != predicate:
+                raise Hold(f"Cannot derive the database aggregate for {database}")
+            shards = [f"Backend ({database}, {part})" for part in ("heavy", "rest")]
+            if {k for k, v in jobs.items() if v.top_level_id == group} != set(shards):
+                raise Hold(f"Missing or unexpected database shard for {database}")
+            for part, shard in zip(("heavy", "rest"), shards, strict=True):
+                if jobs[shard].matrix.get("scope") != database or jobs[shard].matrix.get("shard") != part:
+                    raise Hold(f"Incorrect database shard binding for {shard}")
+            derived[summary] = shards
+    if scope != expected:
         raise Hold("Cannot derive the workflow aggregate from the selected component jobs")
-    return {name: components}
+    return derived
 
 
 def _disposable_output(script, key):

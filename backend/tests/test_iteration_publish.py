@@ -654,7 +654,9 @@ def test_ci_contract_selects_conditional_docs_and_full_jobs(tmp_path):
     subprocess.run(["git", "-C", str(repo), "commit", "-qm", "code"], check=True)
     code_head = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
     _, full_checks = project_ci_contract(repo, code_head, args.head)
-    assert full_checks == ["Change scope", "Packaging and contracts", "Backend (sqlite)", "Backend (postgresql)",
+    assert full_checks == ["Change scope", "Packaging and contracts", "Backend (sqlite, heavy)",
+                           "Backend (sqlite, rest)", "Backend (postgresql, heavy)", "Backend (postgresql, rest)",
+                           "Backend (sqlite)", "Backend (postgresql)",
                            "Frontend checks", "Browser and Android checks / Browser (trusted-local)",
                            "Browser and Android checks / Browser (managed)", "Source and build checks"]
 

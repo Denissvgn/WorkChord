@@ -81,6 +81,9 @@ def _workflow_checks(read_blob, path, classify, parents=(), top_level=None):
         if condition in ("needs.changes.outputs.docs_only == 'true'", "needs.changes.outputs.docs_only != 'true'"):
             if classify() != (condition == "needs.changes.outputs.docs_only == 'true'"):
                 continue
+        elif condition == "always() && needs.changes.outputs.docs_only != 'true'" and job_id in ("sqlite", "postgresql"):
+            if classify():
+                continue
         elif isinstance(condition, str) and re.fullmatch(r"github\.event_name == 'workflow_dispatch' && inputs\.\w+", condition):
             continue
         elif condition not in (None, "always()"):
@@ -284,6 +287,7 @@ def verify_job_evidence(receipt, bundle, repository_root):
     if receipt.get("source_sha256") != source_hash:
         raise Hold("Project qualification must bind the tested candidate source digest")
     aggregates = aggregate_components(selected)
+    partitions = {}
     for name, spec in selected.items():
         entry = jobs[name]
         if name in aggregates:
@@ -325,6 +329,26 @@ def verify_job_evidence(receipt, bundle, repository_root):
                     raise Hold(f"Missing disposable runner receipt for {name}")
                 _verify_native_result(_member(path.parent, native), head, source_hash, name,
                                       plan.native_outputs[src], plan)
+                if spec.top_level_id in ("sqlite_shards", "postgresql_shards"):
+                    manifest = prefix + "shard.json"
+                    if manifest not in run["artifacts"]:
+                        raise Hold(f"Missing database partition for {name}")
+                    selection = load_json(_member(path.parent, manifest))
+                    scope, part = spec.matrix["scope"], spec.matrix["shard"]
+                    counts = load_json(_member(path.parent, native))["junit"][scope + ".xml"]
+                    ids = selection.get("nodeids")
+                    if (selection.get("shard") != part or not isinstance(ids, list)
+                            or not all(isinstance(x, str) for x in ids)
+                            or len(ids) != counts["tests"] or len(set(ids)) != len(ids)):
+                        raise Hold(f"Invalid executed database partition for {name}")
+                    partitions.setdefault(scope, {})[part] = selection
+    if any(f"Backend ({db})" in aggregates and db not in partitions for db in ("sqlite", "postgresql")):
+        raise Hold("Missing database partition evidence")
+    for scope, parts in partitions.items():
+        partition = {part: sorted(record["nodeids"]) for part, record in parts.items()}
+        if (set(parts) != {"heavy", "rest"} or set(partition["heavy"]).intersection(partition["rest"])
+                or any(record.get("inventory_sha256") != digest(partition) for record in parts.values())):
+            raise Hold(f"Database shard coverage differs from the collected lane for {scope}")
 
 
 def collect_qualification(repository_root, bundle, *, instance, repository, project, project_id, branch, base, base_head, head):

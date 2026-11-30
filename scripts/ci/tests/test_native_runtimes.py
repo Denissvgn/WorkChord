@@ -87,8 +87,18 @@ class WorkflowContracts(unittest.TestCase):
         gate = jobs['build']
         self.assertEqual(set(gate['needs']), set(jobs) - {'build'})
         self.assertEqual(gate['if'], 'always()')
-        self.assertEqual({item['scope'] for item in jobs['backend']['strategy']['matrix']['include']}, {'sqlite', 'postgresql'})
-        self.assertFalse(jobs['backend']['strategy']['fail-fast'])
+        for scope in ("sqlite", "postgresql"):
+            shards = jobs[scope + "_shards"]
+            self.assertEqual([(row["scope"], row["shard"]) for row in shards["strategy"]["matrix"]["include"]],
+                             [(scope, "heavy"), (scope, "rest")])
+            self.assertFalse(shards["strategy"]["fail-fast"])
+            self.assertEqual(jobs[scope]["needs"], ["changes", scope + "_shards"])
+            gate_script = jobs[scope]["steps"][0]["run"]
+            for result, heavy, rest, expected in (("success", "a"*64, "a"*64, 0),
+                                                  ("success", "a"*64, "b"*64, 1),
+                                                  ("success", "", "", 1), ("failure", "a"*64, "a"*64, 1)):
+                self.assertEqual(subprocess.run(["bash", "-c", gate_script],
+                                 env={**os.environ, "SHARDS": result, "HEAVY": heavy, "REST": rest}).returncode, expected)
         client = yaml.safe_load((REPO / '.github/workflows/client-baseline.yml').read_text())
         self.assertEqual(set(client.get('on', client.get(True))), {'workflow_call', 'workflow_dispatch'})
         delivery = client['jobs']['delivery']
@@ -104,10 +114,11 @@ class WorkflowContracts(unittest.TestCase):
         command = gate['steps'][0]['run']
         def evaluate(values):
             return subprocess.run(['bash', '-e', '-c', command], env={**os.environ, 'CHECK_RESULTS': json.dumps(values)}, capture_output=True).returncode
-        full_jobs = {'packaging', 'backend', 'frontend', 'clients'}
+        full_jobs = {'packaging', 'sqlite_shards', 'postgresql_shards', 'sqlite', 'postgresql', 'frontend', 'clients'}
         self.assertEqual(set(gate['needs']), full_jobs | {'changes', 'docs'})
         for job in full_jobs:
-            self.assertEqual(jobs[job]['if'], "needs.changes.outputs.docs_only != 'true'")
+            prefix = "always() && " if job in ("sqlite", "postgresql") else ""
+            self.assertEqual(jobs[job]['if'], prefix + "needs.changes.outputs.docs_only != 'true'")
         self.assertEqual(jobs['docs']['if'], "needs.changes.outputs.docs_only == 'true'")
         def scope(docs_only):
             return {'result': 'success', 'outputs': {'docs_only': 'true' if docs_only else 'false'}}
@@ -145,7 +156,7 @@ class WorkflowContracts(unittest.TestCase):
     def test_runners_reserve_time_before_toolchain_setup(self):
         ci = yaml.safe_load((REPO / '.github/workflows/ci.yml').read_text())['jobs']
         client = yaml.safe_load((REPO / '.github/workflows/client-baseline.yml').read_text())['jobs']
-        for job in [ci['backend'], ci['frontend'], client['delivery'], client['android']]:
+        for job in [ci['sqlite_shards'], ci['postgresql_shards'], ci['frontend'], client['delivery'], client['android']]:
             self.assertIn('WORKCHORD_CI_DEADLINE_EPOCH', job['steps'][0]['run'])
             self.assertIn('- 180', job['steps'][0]['run'])
             self.assertTrue(any(step.get('if') == 'always()' and 'upload-artifact' in step.get('uses', '') for step in job['steps']))
