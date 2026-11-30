@@ -19,7 +19,7 @@ REST client pinned to the live 1.11-compatible worker contract.
 |--------|-----------|------------|-------------|
 | `__init__` | `(origin: str, key: str, *, client: httpx.Client \| None = None)` | — | — |
 | `get` | `(path: str) -> Any` | — | — |
-| `capabilities` | `() -> dict[str, Any]` | — | — |
+| `capabilities` | `(*, required_features = None, required_scopes = None) -> dict[str, Any]` | — | — |
 | `submit` | `(payload: dict[str, Any], key: str) -> dict[str, Any]` | — | — |
 | `renew` | `(payload: dict[str, Any], key: str) -> dict[str, Any]` | — | — |
 | `worker_assignments` | `(task_id, *, observe_task_version = None)` | — | — |
@@ -35,14 +35,15 @@ REST client pinned to the live 1.11-compatible worker contract.
 ```mermaid
 flowchart LR
     n0["WorkChordClient (backend/app/cli/iteration_publish.py)"]
-    n1["_worker_client (backend/app/cli/iteration_publish.py)"]
-    n2["publish (backend/app/cli/iteration_publish.py)"]
-    n3["test_expired_claim_lease_holds_before_provider_mutation (backend/tests/test_iteration_publish.py)"]
-    n4["test_live_task_project_and_iteration_must_match_authorized_destination (backend/tests/test_iteration_publish.py)"]
-    n5["test_post_submit_readback_rejects_changed_live_task_and_run (backend/tests/test_iteration_publish.py)"]
-    n6["test_rest_client_uses_workchord_111_paths_headers_and_submit_schema (backend/tests/test_iteration_publish.py)"]
-    n7["test_worker_readback_requires_release_of_submitted_generation (backend/tests/test_iteration_publish.py)"]
-    n8["test_worker_readback_uses_receipt_assignments_and_claims_not_forbidden_reads (backend/tests/test_iteration_publish.py)"]
+    n1["dispatch (backend/app/cli/iteration_dispatch.py)"]
+    n2["_worker_client (backend/app/cli/iteration_publish.py)"]
+    n3["publish (backend/app/cli/iteration_publish.py)"]
+    n4["test_expired_claim_lease_holds_before_provider_mutation (backend/tests/test_iteration_publish.py)"]
+    n5["test_live_task_project_and_iteration_must_match_authorized_destination (backend/tests/test_iteration_publish.py)"]
+    n6["test_post_submit_readback_rejects_changed_live_task_and_run (backend/tests/test_iteration_publish.py)"]
+    n7["test_rest_client_uses_workchord_111_paths_headers_and_submit_schema (backend/tests/test_iteration_publish.py)"]
+    n8["test_worker_readback_requires_release_of_submitted_generation (backend/tests/test_iteration_publish.py)"]
+    n9["test_worker_readback_uses_receipt_assignments_and_claims_not_forbidden_reads (backend/tests/test_iteration_publish.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -51,15 +52,17 @@ flowchart LR
     n6 --> n0
     n7 --> n0
     n8 --> n0
+    n9 --> n0
     click n0 "../modules/iteration_publish.md"
-    click n1 "../modules/iteration_publish.md"
+    click n1 "../modules/iteration_dispatch.md"
     click n2 "../modules/iteration_publish.md"
-    click n3 "../modules/test_iteration_publish.md"
+    click n3 "../modules/iteration_publish.md"
     click n4 "../modules/test_iteration_publish.md"
     click n5 "../modules/test_iteration_publish.md"
     click n6 "../modules/test_iteration_publish.md"
     click n7 "../modules/test_iteration_publish.md"
     click n8 "../modules/test_iteration_publish.md"
+    click n9 "../modules/test_iteration_publish.md"
 ```
 
 ### Summary
@@ -72,6 +75,7 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `dispatch` | call | [iteration_dispatch](../modules/iteration_dispatch.md) | 1 |
 | `_worker_client` | call | [iteration_publish](../modules/iteration_publish.md) | 1 |
 | `publish` | type_reference | [iteration_publish](../modules/iteration_publish.md) | — |
 | `test_expired_claim_lease_holds_before_provider_mutation` | call | [test_iteration_publish](../modules/test_iteration_publish.md) | 1 |
