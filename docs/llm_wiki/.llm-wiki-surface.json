@@ -46834,7 +46834,7 @@
             "scripts/ci/check_model_aware_routing_closeout.py",
             "backend/app/agent_contract.py"
           ],
-          "step_count": 137,
+          "step_count": 136,
           "truncated": false
         }
       },
@@ -125125,5 +125125,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:db05e9aa92b29c521a6e50cf4d12fcb1199f58bc252aa17bc82ccda8d8a7bef9"
+  "source_hash": "sha256:1eb607f6ca8430d517f75a9f6f942ca0b58e925c4527f3fcca434c28b122ec8c"
 }

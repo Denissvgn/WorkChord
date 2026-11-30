@@ -74,5 +74,5 @@ flowchart LR
 | `_require_tracked` | call | [check_model_aware_routing_closeout](../modules/check_model_aware_routing_closeout.md) | 1 |
 | `_validate_external_truth` | call | [check_model_aware_routing_closeout](../modules/check_model_aware_routing_closeout.md) | 1 |
 | `_validate_master` | call | [check_model_aware_routing_closeout](../modules/check_model_aware_routing_closeout.md) | 5 |
-| `_validate_versions` | call | [check_model_aware_routing_closeout](../modules/check_model_aware_routing_closeout.md) | 9 |
+| `_validate_versions` | call | [check_model_aware_routing_closeout](../modules/check_model_aware_routing_closeout.md) | 8 |
 | `validate_closeout` | call | [check_model_aware_routing_closeout](../modules/check_model_aware_routing_closeout.md) | 2 |
