@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+from collections.abc import Callable
 from contextlib import ExitStack, contextmanager
 from datetime import datetime, timezone
 import json
@@ -22,12 +23,30 @@ from app.cli.iteration_ci import (
 )
 from app.cli.iteration_profiles import add_doctor_arguments, main as profiles_main
 from app.schemas.agent import AgentWorkSubmit
+from app.services.agent_service import validate_idempotency_key
 
 
 PENDING = "submitted_worker_readback_pending_coordinator"
 STALE = "coordinator_readback_rework_or_stale"
 VERIFIED = "coordinator_readback_verified"
 SUBMITTED = {PENDING, STALE, VERIFIED}
+_WORKER_RUNS_PATH = "/agent/me/runs?limit=200"
+
+
+class WorkChordReadUnavailable(Hold):
+    """A worker read failed without spending an operation attempt."""
+
+
+def _claim_may_cover_generation(claim: dict[str, Any], submitted_generation: int | None) -> bool:
+    generation = claim.get("claim_generation")
+    return type(generation) is not int or type(submitted_generation) is not int or generation <= submitted_generation
+
+
+def _observe_task_version(record, task_id, version):
+    supervisor = record.get("supervisor")
+    if supervisor is not None and str(task_id) == str(record["task_id"]) and type(version) is int:
+        fence = supervisor["fence"]
+        fence["observed_task_version"] = max(version, fence.get("observed_task_version") or version)
 
 
 class Provider(Protocol):
@@ -48,6 +67,8 @@ class GitHubCli:
     def _run(self, argv: list[str], *, cwd: Path | None = None, stdin: str | None = None) -> str:
         try:
             result = self.command_runner(argv, cwd=cwd or self.repository_root, input=stdin, check=True, capture_output=True, text=True, timeout=60)
+        except subprocess.TimeoutExpired:
+            raise
         except (OSError, subprocess.SubprocessError) as exc:
             raise Hold(f"{argv[0]} {argv[1]} failed; check host access and reconcile the journal before retrying") from exc
         return result.stdout.strip()
@@ -93,6 +114,13 @@ class GitHubCli:
             raise Hold("Local branch or candidate head moved; refresh the scoped authorization")
         if published and _git(root, "rev-parse", "--verify", "@{upstream}^{commit}") != record["head"]:
             raise Hold("Same-name upstream does not resolve to the authorized candidate")
+        remote_head = self.remote_head(root, record)
+        if remote_head != record["head"] and (published or remote_head is not None):
+            raise Hold("Remote branch is missing or points to a different candidate head")
+
+    def remote_head(self, root: Path, record: dict) -> str | None:
+        branch, remote = record["branch"], record["remote"]
+        _check_remote(root, remote, record["repository"])
         refs = self._run(["git", "ls-remote", "--symref", remote, "HEAD", f"refs/heads/{branch}"], cwd=root)
         refs_by_name = {}
         default = None
@@ -104,9 +132,56 @@ class GitHubCli:
                 refs_by_name[name] = value
         if not default or default == f"refs/heads/{branch}":
             raise Hold("Cannot publish to a default branch or a remote with unknown default branch")
-        remote_head = refs_by_name.get(f"refs/heads/{branch}")
-        if remote_head != record["head"] and (published or remote_head is not None):
-            raise Hold("Remote branch is missing or points to a different candidate head")
+        return refs_by_name.get(f"refs/heads/{branch}")
+
+    def published_branch_attached(self, root: Path, record: dict) -> bool:
+        branch, remote = record["branch"], record["remote"]
+        if not _check_upstream(root, remote, branch, required=False):
+            return False
+        tracking_ref = f"refs/remotes/{remote}/{branch}"
+        return _git(root, "for-each-ref", "--format=%(refname) %(objectname)", tracking_ref) == f"{tracking_ref} {record['head']}"
+
+    def attach_published_branch(self, root: Path, record: dict) -> None:
+        self.verify_branch(root, record, published=False)
+        branch, remote = record["branch"], record["remote"]
+        if self.remote_head(root, record) != record["head"]:
+            raise Hold("Cannot attach the local branch to a different remote revision")
+        tracking_ref = f"refs/remotes/{remote}/{branch}"
+        self._run(["git", "fetch", "--no-tags", "--no-recurse-submodules", "--refmap=", "--",
+                   remote, f"refs/heads/{branch}:{tracking_ref}"], cwd=root)
+        if _git(root, "rev-parse", tracking_ref) != record["head"]:
+            raise Hold("Remote branch moved while attaching the replacement checkout")
+        _git(root, "branch", f"--set-upstream-to={tracking_ref}", "--", branch)
+        self.verify_branch(root, record, published=True)
+
+    def pull_request_for_merge(self, repository: str, number: int) -> dict:
+        return json.loads(self._run([
+            "gh", "pr", "view", str(number), "--repo", f"github.com/{repository}", "--json",
+            "number,url,headRefName,headRefOid,headRepository,headRepositoryOwner,isCrossRepository,"
+            "isDraft,baseRefName,baseRefOid,state,mergeCommit,mergedAt",
+        ]))
+
+    def required_checks_passed(self, repository: str, number: int, required: list[str]) -> bool:
+        checks = json.loads(self._run(["gh", "pr", "checks", str(number), "--repo",
+                                      f"github.com/{repository}", "--json", "name,bucket"]))
+        selected = set(required)
+        return (bool(selected) and selected <= {check["name"] for check in checks}
+                and all(check["bucket"] == "pass" or
+                        (check["name"] not in selected and check["bucket"] == "skipping") for check in checks))
+
+    def merge_parents(self, repository: str, merge_head: str) -> list[str]:
+        result = json.loads(self._run(["gh", "api", "--hostname", "github.com",
+                                      f"repos/{repository}/git/commits/{merge_head}"]))
+        if result.get("sha") != merge_head:
+            raise Hold("GitHub commit readback differs from the reported merge commit")
+        return [parent["sha"] for parent in result["parents"]]
+
+    def target_contains(self, repository: str, revision: str, target: str) -> bool:
+        if revision == target:
+            return True
+        result = json.loads(self._run(["gh", "api", "--hostname", "github.com",
+                                      f"repos/{repository}/compare/{revision}...{target}"]))
+        return result.get("status") in {"ahead", "identical"} and result["merge_base_commit"]["sha"] == revision
 
     def current_base(self, repository: str, base: str) -> str:
         value = json.loads(self._run(["gh", "api", "--hostname", "github.com", f"repos/{repository}/git/ref/heads/{quote(base, safe='')}"]))
@@ -124,10 +199,17 @@ class WorkChordClient:
         self.client = client or httpx.Client(timeout=20)
         self.client.headers.update({"X-Agent-API-Key": key})
 
-    def get(self, path: str) -> dict[str, Any]:
-        response = self.client.get(self.origin + path)
+    def get(self, path: str) -> Any:
+        try:
+            response = self.client.get(self.origin + path)
+        except httpx.TransportError as exc:
+            reason = "timeout" if isinstance(exc, httpx.TimeoutException) else "transport error"
+            raise WorkChordReadUnavailable(f"WorkChord read failed ({reason}) at {path}") from exc
         if not response.is_success:
-            raise Hold(f"WorkChord read failed ({response.status_code}) at {path}")
+            message = f"WorkChord read failed ({response.status_code}) at {path}"
+            if response.is_server_error or response.status_code in {408, 429}:
+                raise WorkChordReadUnavailable(message)
+            raise Hold(message)
         return response.json()
 
     def capabilities(self) -> dict[str, Any]:
@@ -150,11 +232,37 @@ class WorkChordClient:
 
     def submit(self, payload: dict[str, Any], key: str) -> dict[str, Any]:
         response = self.client.post(self.origin + "/agent/me/work/submit", json=payload, headers={"Idempotency-Key": key})
+        if response.is_server_error:
+            response.raise_for_status()
         if not response.is_success:
             raise Hold(f"WorkChord submission refused ({response.status_code}); refresh the fence and reconcile before retrying")
         return response.json()
 
-    def readback(self, record: dict[str, Any], expected: dict[str, Any], receipt: dict[str, Any]) -> dict[str, Any]:
+    def renew(self, payload: dict[str, Any], key: str) -> dict[str, Any]:
+        response = self.client.post(self.origin + "/agent/me/work/renew", json=payload, headers={"Idempotency-Key": key})
+        if response.is_server_error:
+            response.raise_for_status()
+        if not response.is_success:
+            raise Hold(f"WorkChord renewal refused ({response.status_code}); reconcile current worker ownership")
+        return response.json()
+
+    def worker_assignments(self, task_id, *, observe_task_version=None):
+        assignments = self.get(f"/agent/assignments?task_id={task_id}")
+        if observe_task_version is not None:
+            for row in assignments:
+                observe_task_version(row.get("task_id"), row.get("task_version"))
+        return assignments
+
+    def worker_claims(self, *, observe_task_version=None):
+        value = self.get("/agent/me/claims")
+        claims = value if isinstance(value, list) else value.get("claims", [])
+        if observe_task_version is not None:
+            for claim in claims:
+                observe_task_version(claim.get("task_id"), claim.get("version"))
+        return claims
+
+    def readback(self, record: dict[str, Any], expected: dict[str, Any], receipt: dict[str, Any], *,
+                 observe_task_version: Callable[[int | str | None, int | None], None] | None = None) -> dict[str, Any]:
         task_id = record["task_id"]
         assignment_id = record["assignment_id"]
         run_id = record["run_id"]
@@ -172,13 +280,12 @@ class WorkChordClient:
             raise Hold("WorkChord submission receipt does not confirm the assignment as fulfilled")
         if receipt_run.get("id") != run_id or receipt_run.get("task_id") != task_id or receipt_run.get("assignment_id") != assignment_id or receipt_run.get("status") not in {"succeeded", "completed"}:
             raise Hold("WorkChord submission receipt does not confirm the worker run as complete")
-        assignments = self.get(f"/agent/assignments?task_id={task_id}")
+        assignments = self.worker_assignments(task_id, observe_task_version=observe_task_version)
         assignment = next((item for item in assignments if item.get("id") == assignment_id), None)
         if assignment is None:
             raise Hold("Worker-visible assignment readback did not return the submitted assignment")
-        claims_value = self.get("/agent/me/claims")
-        claims = claims_value if isinstance(claims_value, list) else claims_value.get("claims", [])
-        runs = self.get("/agent/me/runs?limit=100")
+        claims = self.worker_claims(observe_task_version=observe_task_version)
+        runs = self.get(_WORKER_RUNS_PATH)
         run = next((item for item in runs if item.get("id") == run_id), None)
         task_record = task
         persisted_links = {item.get("url") for item in task_record.get("external_links", []) if isinstance(item, dict)}
@@ -209,8 +316,11 @@ class WorkChordClient:
             raise Hold("WorkChord run readback summary differs from the exact submission")
         if expected.get("artifact_links") != run.get("artifact_links"):
             raise Hold("WorkChord run readback is missing visible artifact links")
-        if any(str(item.get("task_id")) == str(task_id) for item in claims):
-            raise Hold("WorkChord still reports a live worker claim after submission")
+        # A newer generation belongs to a separate assignment. The
+        # coordinator determines the current canonical state independently.
+        if any(str(item.get("task_id")) == str(task_id)
+               and _claim_may_cover_generation(item, receipt_run.get("claim_generation")) for item in claims):
+            raise Hold("WorkChord has not confirmed release of the submitted claim generation")
         for row in (receipt_assignment, receipt_run, assignment, run):
             if row.get("actor_id") != record["actor_id"]:
                 raise Hold("Worker readback actor differs from the authorized worker")
@@ -223,8 +333,7 @@ class WorkChordClient:
         context = self.get(f"/agent/tasks/{fence['task_id']}/context?assignment_id={fence['assignment_id']}")
         task = context.get("task", {})
         assignment = context.get("assignment") or {}
-        claims_value = self.get("/agent/me/claims")
-        claims = claims_value if isinstance(claims_value, list) else claims_value.get("claims", [])
+        claims = self.worker_claims()
         matching = next((item for item in claims if str(item.get("task_id")) == str(fence["task_id"])), None)
         if task.get("id") != fence["task_id"] or task.get("version") != fence["expected_task_version"] or task.get("status") != "active":
             raise Hold("Task version or state moved; refresh assigned context before publication submission")
@@ -248,9 +357,14 @@ class WorkChordClient:
                    and row.get("claim_generation") == fence["claim_generation"] for row in runs):
             raise Hold("Worker run differs from the active fenced assignment")
 
-    def validate_live_brief(self, task_id: int, assignment_id: int, progress: list[dict[str, Any]]) -> None:
+    def validate_live_brief(self, task_id: int, assignment_id: int, progress: list[dict[str, Any]], *,
+                            observe_task_version: Callable[[int | str | None, int | None], None] | None = None) -> None:
         context = self.get(f"/agent/tasks/{task_id}/context?assignment_id={assignment_id}")
-        task = context.get("task", {})
+        task = context.get("task") or {}
+        if observe_task_version is not None:
+            observe_task_version(task.get("id"), task.get("version"))
+            assignment = context.get("assignment") or {}
+            observe_task_version(assignment.get("task_id"), assignment.get("task_version"))
         if task.get("id") != task_id or not isinstance(task.get("brief"), dict):
             raise Hold("WorkChord did not return the authoritative typed task brief")
         live = {item.get("id"): item.get("revision") for item in task["brief"].get("acceptance_criteria", [])}
@@ -286,12 +400,12 @@ def coordinator_readback(journal: Path, *, client: CoordinatorReadbackClient | N
         return _coordinator_readback(journal, client, resources)
 
 
-def _coordinator_readback(journal, client, resources):
-    record = _load(journal)
+def _coordinator_readback(journal, client, resources, *, record=None, read_only=False):
+    record = _load(journal) if record is None else record
     receipt = record.get("submission_readback") or {}
     submitted_task = receipt.get("task") or {}
-    if record.get("schema_version") != 2 or not submitted_task or record.get("stage") not in SUBMITTED:
-        raise Hold("Journal has no durable worker submission receipt to reconcile")
+    if record.get("schema_version") != 2 or record.get("stage") not in SUBMITTED or not submitted_task:
+        raise Hold("Coordinator readback requires the confirmed worker submission receipt")
     if client is None:
         origin = os.environ.get("WORKCHORD_BASE_URL")
         key = os.environ.get("WORKCHORD_ADMIN_API_KEY")
@@ -302,23 +416,38 @@ def _coordinator_readback(journal, client, resources):
     if client.origin != _endpoint(record["instance"]):
         raise Hold("Coordinator endpoint differs from the journaled WorkChord instance")
     task = client.task(record["task_id"])
+    supervisor = record.get("supervisor")
+    previous = record.get("coordinator_readback")
+    if isinstance(previous, dict):
+        _observe_task_version(record, record["task_id"], previous.get("version"))
+    _observe_task_version(record, task.get("id"), task.get("version"))
     if not _matches_submitted_task(record, task):
+        reason = "Current WorkChord task or evidence differs from the submission; coordinator must reconcile rework or stale state"
         record["stage"] = STALE
-        record["coordinator_readback"] = {"required": True, "status": task.get("status"), "version": task.get("version")}
-        _write_atomic(journal, record)
-        raise Hold("Current WorkChord task or evidence differs from the submission; coordinator must reconcile rework or stale state")
+        version = task.get("version") if task.get("id") == record["task_id"] else None
+        record["coordinator_readback"] = {"required": True, "status": task.get("status"), "version": version}
+        if supervisor is not None:
+            supervisor.update(next_owner={"role": "coordinator", "actor_id": None}, blocked=reason)
+        if not read_only:
+            _write_atomic(journal, record)
+        raise Hold(reason)
     record["stage"] = VERIFIED
     record["coordinator_readback"] = {"required": False, "observed_at": datetime.now(timezone.utc).isoformat(),
                                       "status": "resolved", "version": task["version"],
                                       "task": task}
-    _write_atomic(journal, record)
+    if supervisor is not None:
+        supervisor["blocked"] = None
+    if not read_only:
+        _write_atomic(journal, record)
     return 0
 
 
 def _matches_submitted_task(record, task):
     """Compare a canonical task observation with this journal's submission."""
+    if not record.get("submission_readback"):
+        return False
     submitted_task = record["submission_readback"]["task"]
-    expected = record["submission_payload"]
+    expected = _submission_payload(record)
     required_urls = {record["pr"]["url"], f"https://github.com/{record['repository']}/tree/{record['branch']}",
                      f"https://github.com/{record['repository']}/commit/{record['head']}", *expected["commit_urls"]}
     actual_urls = {item["url"] for item in task.get("external_links", [])}
@@ -327,12 +456,15 @@ def _matches_submitted_task(record, task):
     criterion_versions = {item["criterion_id"]: item["criterion_revision"] for item in submitted_criteria}
     live_criteria = (task.get("brief") or {}).get("acceptance_criteria", [])
     progress = task.get("progress") or {}
+    observed_version = record.get("supervisor", {}).get("fence", {}).get("observed_task_version")
+    version = task.get("version")
     return (
         all(task.get(key) == submitted_task.get(key) == value for key, value in identities.items())
         and task.get("status") == "resolved" and task.get("displayed_state") in (None, "resolved")
         and task.get("claimed_by") is None and task.get("claim_expires_at") is None
         and all(key in submitted_task and task.get(key) == submitted_task[key]
                 for key in ("version", "brief", "brief_revision", "artifact_revision", "progress"))
+        and (observed_version is None or type(version) is int and version >= observed_version)
         and bool(submitted_criteria) and len(live_criteria) == len(submitted_criteria) == len(criterion_versions)
         and criterion_versions == {item["id"]: item["revision"] for item in live_criteria}
         and progress.get("criteria") == submitted_criteria
@@ -355,11 +487,15 @@ def _verified_observation(record):
 
 
 def validate_provider_candidate(pr: dict[str, Any], record: dict[str, Any]) -> None:
+    _validate_provider_candidate(pr, record, mode="draft")
+
+
+def _validate_provider_candidate(pr: dict[str, Any], record: dict[str, Any], *, mode: str) -> None:
     expected = (record["branch"], record["base"], record["head"])
     actual = (pr.get("headRefName"), pr.get("baseRefName"), pr.get("headRefOid"))
     if actual != expected:
         raise Hold(f"Existing PR does not match intended branch/base/head: expected {expected}, got {actual}")
-    if pr.get("state") != "OPEN":
+    if pr.get("state") != ("MERGED" if mode == "merged" else "OPEN"):
         raise Hold("The matching pull request is closed; manual recovery is required")
     head_repo = pr.get("headRepository") or {}
     repository = record["repository"].lower()
@@ -368,13 +504,13 @@ def validate_provider_candidate(pr: dict[str, Any], record: dict[str, Any]) -> N
         raise Hold("Existing PR head repository differs from the authorized repository")
     if pr.get("isCrossRepository") is not False:
         raise Hold("Existing PR is cross-repository; authorized same-repository candidate required")
-    if pr.get("isDraft") is not True:
-        raise Hold("Existing PR is not a draft; scoped publication authority requires draft state")
+    if mode != "either" and pr.get("isDraft") is not (mode == "draft"):
+        raise Hold(f"Pull request does not have the required {mode} state")
     number = pr.get("number")
     if (type(number) is not int or number < 1
             or pr.get("url", "").lower() != f"https://github.com/{repository}/pull/{number}"):
         raise Hold("Existing PR URL or number differs from the authorized repository")
-    if pr.get("baseRefOid") != record.get("base_head"):
+    if mode != "merged" and pr.get("baseRefOid") != record.get("base_head"):
         raise Hold("Existing PR base revision differs from the authorized base head")
 
 
@@ -404,7 +540,7 @@ def _config_values(root: Path, key: str) -> list[str]:
     return result.stdout.splitlines()
 
 
-def _check_upstream(root: Path, remote: str, branch: str, *, required: bool) -> None:
+def _check_upstream(root: Path, remote: str, branch: str, *, required: bool) -> bool:
     ref = f"refs/heads/{branch}"
     tracking = _git(root, "for-each-ref", "--format=%(upstream)", ref)
     configured = _config_values(root, f"branch.{branch}.remote"), _config_values(root, f"branch.{branch}.merge")
@@ -415,9 +551,10 @@ def _check_upstream(root: Path, remote: str, branch: str, *, required: bool) -> 
                         "for-each-ref", "--format=%(upstream)", ref)
         if tracking != f"refs/remotes/{remote}/{branch}":
             raise Hold("Selected remote cannot establish the required same-name upstream")
-        return
+        return False
     if tracking != f"refs/remotes/{remote}/{branch}" or configured != ([remote], [ref]):
         raise Hold("Expected the selected remote and exact same-name upstream; reconcile branch tracking")
+    return True
 
 
 def _endpoint(origin: str, prefix: str | None = None) -> str:
@@ -454,8 +591,32 @@ def publish(args: argparse.Namespace, *, provider: Provider | None = None, workc
 
 
 def _publish(args, provider, workchord, resources):
+    binding, fence, payload = _prepare_publication(args)
     root = args.repository_root.resolve()
     provider = provider or GitHubCli(repository_root=root)
+    workchord = _worker_client(binding, workchord, resources)
+    def check_actor():
+        if workchord.capabilities()["actor"]["id"] != binding["actor_id"]:
+            raise Hold("Authenticated WorkChord actor differs from the authorized worker")
+
+    check_actor()
+    return _publish_candidate(args, provider, workchord, root, binding, fence, payload, check_actor)
+
+
+def _worker_client(binding, workchord, resources):
+    if workchord is None:
+        origin, key = os.getenv("WORKCHORD_BASE_URL"), os.getenv("AGENT_API_KEY")
+        if not origin or not key:
+            raise Hold("Set WORKCHORD_BASE_URL and AGENT_API_KEY in the worker process")
+        workchord = WorkChordClient(origin, key)
+        resources.callback(workchord.client.close)
+    if binding["instance"] != workchord.origin:
+        raise Hold("Configured WorkChord endpoint differs from the authorized instance")
+    return workchord
+
+
+def _prepare_publication(args):
+    root = args.repository_root.resolve()
     authorization = _load(args.authorization)
     receipt = _load(args.ci_receipt)
     submission = _load(args.submission)
@@ -484,22 +645,7 @@ def _publish(args, provider, workchord, resources):
     qualification = verify_qualification(receipt, authorization, Path(trusted_dir) if trusted_dir else None, root)
 
     instance = _endpoint(authorization["instance"])
-    if workchord is None:
-        origin, key = os.getenv("WORKCHORD_BASE_URL"), os.getenv("AGENT_API_KEY")
-        if not origin or not key:
-            raise Hold("Set WORKCHORD_BASE_URL and AGENT_API_KEY in the worker process")
-        workchord = WorkChordClient(origin, key)
-        resources.callback(workchord.client.close)
-    if instance != workchord.origin:
-        raise Hold("Configured WorkChord endpoint differs from the authorized instance")
     actor_id = authorization["actor_id"]
-
-    def check_actor():
-        capabilities = workchord.capabilities()
-        if capabilities["actor"]["id"] != actor_id:
-            raise Hold("Authenticated WorkChord actor differs from the authorized worker")
-
-    check_actor()
     fence = submission["fence"]
     if set(fence) != {"task_id", "assignment_id", "run_id", "claim_id", "claim_generation", "expected_task_version"}:
         raise Hold("Supply the complete current worker fence separately from submission evidence")
@@ -520,34 +666,69 @@ def _publish(args, provider, workchord, resources):
     if (not ids or len(ids) != len(set(ids)) or sorted(ids) != sorted(submission["criterion_ids"])
             or any(item["state"] != "completed" or not item["evidence"].strip() for item in progress)):
         raise Hold("Every live criterion requires one completed result with durable evidence")
-    if not source_payload["artifact_links"] or not source_payload["summary"].strip():
-        raise Hold("Submission requires visible artifact links and a durable summary")
     commit_url = f"https://github.com/{repository}/commit/{candidate}"
-    if commit_url not in source_payload["commit_urls"]:
+    payload = _validated_submission({**source_payload, **{k: v for k, v in fence.items() if k != "task_id"},
+                                     "commit_url": commit_url, "branch_url": f"https://github.com/{repository}/tree/{branch}"})
+    if not payload.get("artifact_links") or not payload["summary"].strip():
+        raise Hold("Submission requires visible artifact links and a durable summary")
+    if commit_url not in payload["commit_urls"]:
         raise Hold("Submission must link the exact commit in the authorized repository")
-    payload = {**source_payload, **{k: v for k, v in fence.items() if k != "task_id"},
-               "commit_url": commit_url, "branch_url": f"https://github.com/{repository}/tree/{branch}"}
-    # Validate before pushing; redact validation inputs (which include the fence).
+    source_payload = {key: payload[key] for key in source_payload}
+    submission_key = submission.get("idempotency_key")
+    if submission_key is None:
+        scope = f"{fence['task_id']}-{fence['run_id']}" if getattr(args, "command", None) == "run" else fence["task_id"]
+        submission_key = f"iteration-submit-{scope}-{candidate}"
     try:
-        AgentWorkSubmit.model_validate(payload)
+        if not isinstance(submission_key, str) or not submission_key.isascii():
+            raise ValueError
+        validate_idempotency_key(submission_key, required=True)
     except ValueError:
-        raise Hold("The submission does not satisfy the WorkChord worker submit schema") from None
+        raise Hold("Supply a printable ASCII Idempotency-Key of 1–255 characters without outer whitespace") from None
     binding = {
         "instance": instance, "repository": repository, "project": project, "project_id": authorization["project_id"],
         "iteration_id": authorization["iteration_id"], "actor_id": actor_id, "task_id": fence["task_id"],
         "assignment_id": fence["assignment_id"], "run_id": fence["run_id"], "fence_sha256": digest(fence),
         "branch": branch, "remote": remote, "base": base, "base_head": base_revision, "head": candidate,
         "authorization_sha256": digest(authorization), "ci_receipt_sha256": ci_digest, "qualification": qualification,
-        "submission_key": submission.get("idempotency_key") or f"iteration-submit-{fence['task_id']}-{candidate}",
+        "submission_key": submission_key,
         "submission_payload": source_payload, "title": args.title, "body": args.body,
     }
-    if fence["claim_id"] in json.dumps(binding) or not binding["submission_key"].strip():
-        raise Hold("Keep claim secrets out of durable evidence and supply a stable idempotency key")
+    if fence["claim_id"] in json.dumps(binding):
+        raise Hold("Keep claim secrets out of durable evidence")
+    return binding, fence, payload
+
+
+def _validated_submission(payload):
+    try:
+        return AgentWorkSubmit.model_validate(payload).model_dump(mode="json", exclude_unset=True)
+    except ValueError:
+        # Validation inputs can contain the protected claim token.
+        raise Hold("The submission does not satisfy the WorkChord worker submit schema") from None
+
+
+def _submission_payload(record):
+    # Older journals can contain the pre-validation spellings of delivery links.
+    payload = record["submission_payload"]
+    return {**payload, "artifact_links": AgentWorkSubmit.validate_artifact_links(payload["artifact_links"]),
+            "commit_urls": AgentWorkSubmit.validate_commit_urls(payload["commit_urls"])}
+
+
+def _publish_candidate(args, provider, workchord, root, binding, fence, payload, check_actor):
+    candidate, repository, base, branch, remote, base_revision = (
+        binding[key] for key in ("head", "repository", "base", "branch", "remote", "base_head")
+    )
+    progress = binding["submission_payload"]["criterion_progress"]
     journal = args.journal
     if journal.exists():
         record = _load(journal)
-        if record.get("schema_version") != 2 or any(record.get(key) != value for key, value in binding.items()):
+        if (record.get("schema_version") != 2 or "supervisor" in record
+                or any(record.get(key) != value for key, value in binding.items() if key != "submission_payload")):
             raise Hold("Journal candidate mismatch; reconcile the existing journal and qualification before proceeding")
+        saved_payload = record["submission_payload"]
+        validated = _validated_submission({**payload, **saved_payload})
+        if {key: validated[key] for key in saved_payload} != binding["submission_payload"]:
+            raise Hold("Journal candidate mismatch; reconcile the existing journal and qualification before proceeding")
+        record["submission_payload"] = binding["submission_payload"]
     elif getattr(args, "command", "publish") == "resume":
         raise Hold("No prior publication journal exists; start with publish")
     else:
@@ -628,18 +809,27 @@ def _publish(args, provider, workchord, resources):
     raise Hold("Durable worker submission is verified; run coordinator readback to verify current canonical task state")
 
 
+def _add_publication_arguments(command, *, required=True):
+    command.add_argument("--repository-root", type=Path, default=Path.cwd())
+    command.add_argument("--authorization", type=Path, required=required)
+    command.add_argument("--ci-receipt", type=Path, required=required)
+    command.add_argument("--submission", type=Path, required=required)
+    command.add_argument("--journal", type=Path, required=True)
+    command.add_argument("--title", required=required)
+    command.add_argument("--body", required=required)
+
+
 def build_parser() -> argparse.ArgumentParser:
+    from app.cli import iteration_supervisor
+
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    iteration_supervisor.add_arguments(commands)
     for name in ("publish", "resume"):
         command = commands.add_parser(name, help="Prepare or reconcile one exact candidate")
-        command.add_argument("--repository-root", type=Path, default=Path.cwd())
-        command.add_argument("--authorization", type=Path, required=True)
-        command.add_argument("--ci-receipt", type=Path, required=True)
-        command.add_argument("--submission", type=Path, required=True)
-        command.add_argument("--journal", type=Path, required=True)
-        command.add_argument("--title", required=True)
-        command.add_argument("--body", required=True)
+        _add_publication_arguments(command, required=name == "publish")
+        if name == "resume":
+            iteration_supervisor.add_resume_arguments(command)
         command.add_argument("--authorize-publication", action="store_true", help="Explicitly authorize the scoped Git push and PR creation")
     from app.cli.iteration_hooks import add_hook_arguments
     add_hook_arguments(commands)
@@ -664,6 +854,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None, *, doctor_http_get=None) -> int:
+    from app.cli import iteration_supervisor
+
     args = build_parser().parse_args(argv)
     try:
         if args.command == "run-hooks":
@@ -711,6 +903,17 @@ def main(argv: list[str] | None = None, *, doctor_http_get=None) -> int:
             if args.probe_models:
                 doctor_args.append("--probe-models")
             return profiles_main(doctor_args, **({"http_get": doctor_http_get} if doctor_http_get is not None else {}))
+        if args.command == "status":
+            return iteration_supervisor.status(args)
+        if args.command == "run":
+            return iteration_supervisor.execute(args)
+        if args.command == "resume":
+            legacy_args = (args.authorization, args.ci_receipt, args.title, args.body)
+            if all(value is None for value in legacy_args):
+                return iteration_supervisor.execute(args)
+            if (any(value is None for value in legacy_args) or args.submission is None
+                    or args.authorize_merge or args.merge_authorization):
+                raise Hold("Supply all original publication inputs for a legacy journal, or only the supervisor journal")
         return publish(args)
     except (httpx.HTTPError, OSError, sqlite3.Error, subprocess.SubprocessError):
         print("HOLD: I/O failed; check access and resume the same journal to reconcile", file=sys.stderr)

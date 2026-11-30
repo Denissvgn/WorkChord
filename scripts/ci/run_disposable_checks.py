@@ -163,7 +163,7 @@ def main():
         scratch = Path(workspace.name)
         env = {**runtime_environment(), 'WORKCHORD_AUTH_MODE': 'trusted_local', 'DEPLOYMENT_ENVIRONMENT': 'test',
                'DATABASE_SSL_MODE': 'disable', 'PYTHONPATH': str(ROOT / 'backend'),
-               'PYTHONDONTWRITEBYTECODE': '1', 'PYTHONPYCACHEPREFIX': str(scratch / 'pycache'),
+               'PYTHONPYCACHEPREFIX': str(scratch / 'pycache'),
                'DATABASE_URL': f"sqlite+aiosqlite:///{scratch / 'workchord_test_import.db'}"}
         if 'postgresql' in selected:
             validate_admin_url(env.get('POSTGRES_ADMIN_URL', ''))

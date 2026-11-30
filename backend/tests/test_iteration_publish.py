@@ -677,7 +677,14 @@ def test_expired_claim_lease_holds_before_provider_mutation():
             "claim_generation": 4, "expected_task_version": 12})
 
 
-def test_real_111_fulfilled_context_is_not_used_for_worker_readback():
+@pytest.mark.parametrize(("claim", "released"), [
+    (None, True),
+    ({"task_id": 41, "claim_generation": 5}, True),
+    ({"task_id": 41, "claim_generation": 4}, False),
+    ({"task_id": 41, "claim_generation": 3}, False),
+    ({"task_id": 41}, False),
+])
+def test_worker_readback_requires_release_of_submitted_generation(claim, released):
     from app.cli.iteration_publish import WorkChordClient
     seen = []
     def handler(request):
@@ -685,9 +692,9 @@ def test_real_111_fulfilled_context_is_not_used_for_worker_readback():
         if request.url.path == "/api/agent/assignments":
             return httpx.Response(200, json=[{"id": 22, "actor_id": 5, "task_id": 41, "state": "fulfilled"}])
         if request.url.path == "/api/agent/me/claims":
-            return httpx.Response(200, json=[])
+            return httpx.Response(200, json=[claim] if claim is not None else [])
         if request.url.path == "/api/agent/me/runs":
-            return httpx.Response(200, json=[{"id": 33, "actor_id": 5, "task_id": 41, "assignment_id": 22, "status": "succeeded",
+            return httpx.Response(200, json=[{"id": 33, "actor_id": 5, "task_id": 41, "assignment_id": 22, "status": "succeeded", "claim_generation": 4,
                 "pr_url": "https://github.com/acme/demo/pull/8", "commit_url": "https://github.com/acme/demo/commit/" + "a" * 40,
                 "summary": "done", "artifact_links": ["https://example.invalid/a"]}])
         return httpx.Response(404)
@@ -704,12 +711,16 @@ def test_real_111_fulfilled_context_is_not_used_for_worker_readback():
             "brief": {"acceptance_criteria": [{"id": "a", "revision": 1}]},
             "progress": {"criteria": links["criterion_progress"], "artifacts": links["artifact_links"]}}
     receipt = {"task": task, "assignment": {"id": 22, "actor_id": 5, "task_id": 41, "state": "fulfilled"},
-               "run": {"id": 33, "actor_id": 5, "task_id": 41, "assignment_id": 22, "status": "succeeded", "pr_url": links["pr_url"],
+               "run": {"id": 33, "actor_id": 5, "task_id": 41, "assignment_id": 22, "status": "succeeded", "pr_url": links["pr_url"], "claim_generation": 4,
                        "commit_url": links["commit_url"], "summary": "done", "artifact_links": links["artifact_links"]}}
-    result = client.readback({"actor_id": 5, "task_id": 41, "assignment_id": 22, "run_id": 33, "project_id": 7, "iteration_id": 9}, links, receipt)
-    assert result["run"]["id"] == 33
-    assert ("/api/agent/tasks/41/context", b"") not in seen
-    assert ("/api/agent/me/runs", "limit=100") in seen
+    record = {"actor_id": 5, "task_id": 41, "assignment_id": 22, "run_id": 33, "project_id": 7, "iteration_id": 9}
+    if released:
+        assert client.readback(record, links, receipt)["run"]["id"] == 33
+    else:
+        with pytest.raises(Hold, match="release of the submitted claim generation"):
+            client.readback(record, links, receipt)
+    assert not any(path == "/api/agent/tasks/41/context" for path, _ in seen)
+    assert ("/api/agent/me/runs", "limit=200") in seen
 
 
 def test_post_submit_readback_rejects_changed_live_task_and_run():
@@ -824,7 +835,7 @@ def test_worker_readback_uses_receipt_assignments_and_claims_not_forbidden_reads
     result = client.readback({"actor_id": 5, "task_id": 41, "assignment_id": 22, "run_id": 33, "project_id": 7, "iteration_id": 9}, payload, receipt)
     assert result["assignment"]["state"] == "fulfilled"
     assert {path for path, _ in seen} == {"/api/agent/assignments", "/api/agent/me/claims", "/api/agent/me/runs"}
-    assert ("/api/agent/me/runs", "limit=100") in seen
+    assert ("/api/agent/me/runs", "limit=200") in seen
 
 
 def test_coordinator_readback_holds_when_current_task_is_rework_and_uses_admin_header(tmp_path):

@@ -56,6 +56,7 @@ flowchart LR
     n7["backend/tests/test_agent_discovery_report.py"]
     n8["backend/tests/test_delivery_scenarios.py"]
     n9["backend/tests/test_iteration_publish.py"]
+    n10["backend/tests/test_iteration_supervisor.py"]
     n0 --> n1
     n2 --> n0
     n2 --> n6
@@ -72,6 +73,13 @@ flowchart LR
     n9 --> n6
     n9 --> n7
     n9 --> n8
+    n10 --> n2
+    n10 --> n3
+    n10 --> n4
+    n10 --> n5
+    n10 --> n7
+    n10 --> n8
+    n10 --> n9
     click n0 "../modules/iteration_ci.md"
     click n1 "../modules/iteration_ci_jobs.md"
     click n2 "../modules/iteration_publish.md"
@@ -82,12 +90,14 @@ flowchart LR
     click n7 "../modules/test_agent_discovery_report.md"
     click n8 "../modules/test_delivery_scenarios.md"
     click n9 "../modules/test_iteration_publish.md"
+    click n10 "../modules/test_iteration_supervisor.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Inbound | [test_iteration_supervisor](../modules/test_iteration_supervisor.md) |
 | Outbound | [iteration_ci](../modules/iteration_ci.md) |
 | Outbound | [iteration_ci_jobs](../modules/iteration_ci_jobs.md) |
 | Outbound | [iteration_publish](../modules/iteration_publish.md) |
@@ -137,7 +147,7 @@ flowchart LR
 | `test_internally_consistent_but_obsolete_ci_contract_holds` | `(tmp_path)` | — | — |
 | `test_ci_contract_selects_conditional_docs_and_full_jobs` | `(tmp_path)` | — | — |
 | `test_expired_claim_lease_holds_before_provider_mutation` | `()` | — | — |
-| `test_real_111_fulfilled_context_is_not_used_for_worker_readback` | `()` | — | — |
+| `test_worker_readback_requires_release_of_submitted_generation` | `(claim, released)` | `@pytest.mark.parametrize(('claim', 'released'), [(None, True), ({'task_id': 41, 'claim_generation': 5}, True), ({'task_id': 41, 'claim_generation': 4}, False), ({'task_id': 41, 'claim_generation': 3}, False), ({'task_id': 41}, False)])` | — |
 | `test_post_submit_readback_rejects_changed_live_task_and_run` | `()` | — | — |
 | `test_wrong_instance_or_actor_holds_before_provider_mutation` | `(tmp_path, field, value, reason)` | `@pytest.mark.parametrize('field,value,reason', [('instance', 'https://wrong.example/api', 'endpoint'), ('actor_id', 99, 'actor')])` | — |
 | `test_rest_client_uses_workchord_111_paths_headers_and_submit_schema` | `()` | — | — |

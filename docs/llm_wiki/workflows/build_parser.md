@@ -1,0 +1,23 @@
+# build_parser
+
+**Entry point:** `iteration_publish.build_parser`
+**Modules involved:** [iteration_hooks](../modules/iteration_hooks.md), [iteration_profiles](../modules/iteration_profiles.md), [iteration_publish](../modules/iteration_publish.md), [iteration_supervisor](../modules/iteration_supervisor.md)
+
+## Sequence
+
+<!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
+1. `iteration_supervisor.add_arguments`
+2. `iteration_supervisor.add_resume_arguments`
+3. `iteration_hooks.add_hook_arguments`
+4. `iteration_profiles.add_doctor_arguments`
+
+## Touches
+
+- [iteration_hooks](../modules/iteration_hooks.md)
+- [iteration_profiles](../modules/iteration_profiles.md)
+- [iteration_publish](../modules/iteration_publish.md)
+- [iteration_supervisor](../modules/iteration_supervisor.md)
+
+## Behavior
+
+This workflow starts at `iteration_publish.build_parser`. The generated sequence is a bounded static projection; runtime ordering, branching, and side effects require source-level confirmation.
