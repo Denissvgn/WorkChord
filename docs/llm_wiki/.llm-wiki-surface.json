@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 1992,
+      "entities": 1994,
       "flows": 660,
       "guides": 0,
       "index": 1,
       "infrastructure": 13,
       "load-order": 1,
       "log": 1,
-      "modules": 1258,
-      "workflows": 264
+      "modules": 1260,
+      "workflows": 265
     },
     "dependency_architecture": 2,
-    "total": 4191
+    "total": 4196
   },
   "dependency_pages": {
     "count": 2,
@@ -49202,7 +49202,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 878,
+              "line": 883,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -49210,7 +49210,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 893,
+              "line": 898,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -49218,7 +49218,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 900,
+              "line": 905,
               "step": "main",
               "step_index": 1,
               "target": "doctor_args.extend"
@@ -49226,7 +49226,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 902,
+              "line": 907,
               "step": "main",
               "step_index": 1,
               "target": "doctor_args.extend"
@@ -49234,7 +49234,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 904,
+              "line": 909,
               "step": "main",
               "step_index": 1,
               "target": "doctor_args.append"
@@ -49242,7 +49242,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 919,
+              "line": 924,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -49250,7 +49250,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 922,
+              "line": 927,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -49258,7 +49258,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 925,
+              "line": 930,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -49267,50 +49267,56 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 859,
+              "line": 861,
               "step": "main",
               "target": "build_parser().parse_args"
             },
             {
               "kind": "external_call",
-              "line": 825,
+              "line": 826,
               "step": "build_parser",
               "target": "argparse.ArgumentParser"
             },
             {
               "kind": "unresolved_call",
-              "line": 826,
+              "line": 827,
               "step": "build_parser",
               "target": "parser.add_subparsers"
             },
             {
               "kind": "unresolved_call",
-              "line": 1253,
+              "line": 32,
               "step": "add_arguments",
               "target": "commands.add_parser"
             },
             {
               "kind": "unresolved_call",
-              "line": 813,
-              "step": "_add_publication_arguments",
+              "line": 33,
+              "step": "add_arguments",
               "target": "command.add_argument"
             },
             {
               "kind": "external_call",
-              "line": 813,
-              "step": "_add_publication_arguments",
+              "line": 33,
+              "step": "add_arguments",
               "target": "Path.cwd"
             },
             {
               "kind": "unresolved_call",
-              "line": 814,
-              "step": "_add_publication_arguments",
+              "line": 34,
+              "step": "add_arguments",
               "target": "command.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 815,
-              "step": "_add_publication_arguments",
+              "line": 35,
+              "step": "add_arguments",
+              "target": "command.add_argument"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 36,
+              "step": "add_arguments",
               "target": "command.add_argument"
             },
             {
@@ -49334,15 +49340,18 @@
         "flow": {
           "modules_touched": [
             "backend/app/cli/iteration_publish.py",
+            "backend/app/cli/iteration_dispatch.py",
             "backend/app/cli/iteration_supervisor.py",
             "backend/app/cli/iteration_hooks.py",
             "backend/app/cli/iteration_profiles.py",
             "backend/app/cli/iteration_ci_jobs.py",
             "backend/app/cli/iteration_ci.py",
+            "backend/app/services/work_metrics.py",
+            "backend/app/utils/time.py",
             "backend/app/schemas/agent.py",
             "backend/app/services/agent_service.py"
           ],
-          "step_count": 1692,
+          "step_count": 2033,
           "truncated": true
         }
       },
@@ -52867,6 +52876,7 @@
         "entities/DiscussionDatabase.md",
         "entities/DiscussionService.md",
         "entities/discussionService_TaskComment.md",
+        "entities/DispatchFixtureProvider.md",
         "entities/DispatchUnavailable.md",
         "entities/DisplayedTask.md",
         "entities/DisposableProvider.md",
@@ -53016,6 +53026,7 @@
         "entities/Hold.md",
         "entities/HolidayImportRequest.md",
         "entities/HookRun.md",
+        "entities/Host.md",
         "entities/HumanWorkReference.md",
         "entities/HumanWorkResponse.md",
         "entities/IdentityContextValue.md",
@@ -55441,6 +55452,7 @@
         "modules/iteration_ci_jobs.md",
         "modules/iteration_cli_child.md",
         "modules/iteration_date_move.md",
+        "modules/iteration_dispatch.md",
         "modules/iteration_hook_process.md",
         "modules/iteration_hooks.md",
         "modules/iteration_profiles.md",
@@ -56100,6 +56112,7 @@
         "modules/test_initial_schema.md",
         "modules/test_intake_source_link.md",
         "modules/test_iteration_date_move.md",
+        "modules/test_iteration_dispatch.md",
         "modules/test_iteration_hooks.md",
         "modules/test_iteration_profiles.md",
         "modules/test_iteration_publish.md",
@@ -56441,6 +56454,7 @@
         "workflows/DiscussionService_deliver.md",
         "workflows/DiscussionService_retry.md",
         "workflows/DiscussionService_save.md",
+        "workflows/dispatch.md",
         "workflows/dry_run_iteration_import.md",
         "workflows/enforce_http_authority.md",
         "workflows/evaluate_agent_readiness.md",
@@ -59362,6 +59376,7 @@
       "mcp_uri": "llm-wiki://entities/AgentWorkBeginResponse",
       "outgoing_internal_links": [
         "modules/agent_work_service.md",
+        "modules/iteration_dispatch.md",
         "modules/routers_agent.md",
         "modules/schemas_agent.md"
       ],
@@ -62733,6 +62748,18 @@
       "title": "TaskComment"
     },
     {
+      "canonical_path": "entities/DispatchFixtureProvider.md",
+      "id": "DispatchFixtureProvider",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/DispatchFixtureProvider",
+      "outgoing_internal_links": [
+        "modules/test_iteration_dispatch.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_iteration_dispatch.py",
+      "title": "DispatchFixtureProvider"
+    },
+    {
       "canonical_path": "entities/DispatchUnavailable.md",
       "id": "DispatchUnavailable",
       "kind": "entities",
@@ -64157,6 +64184,7 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/GitHubCli",
       "outgoing_internal_links": [
+        "modules/iteration_dispatch.md",
         "modules/iteration_publish.md",
         "modules/iteration_supervisor.md",
         "modules/test_iteration_publish.md",
@@ -64664,6 +64692,18 @@
       "role": "semantic",
       "source_path": "backend/app/cli/iteration_hooks.py",
       "title": "HookRun"
+    },
+    {
+      "canonical_path": "entities/Host.md",
+      "id": "Host",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Host",
+      "outgoing_internal_links": [
+        "modules/test_iteration_dispatch.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_iteration_dispatch.py",
+      "title": "Host"
     },
     {
       "canonical_path": "entities/HumanWorkReference.md",
@@ -83858,6 +83898,7 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/WorkChordClient",
       "outgoing_internal_links": [
+        "modules/iteration_dispatch.md",
         "modules/iteration_publish.md",
         "modules/test_iteration_publish.md"
       ],
@@ -84172,10 +84213,10 @@
         "modules/services_review_evidence.md",
         "modules/test_agent_model_catalog_api.md",
         "modules/test_allocation_recovery.md",
+        "modules/test_iteration_dispatch.md",
         "modules/test_iteration_publish.md",
         "modules/test_iteration_supervisor.md",
-        "modules/test_maintenance_window.md",
-        "modules/test_managed_authority.md"
+        "modules/test_maintenance_window.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/models/identity.py",
@@ -89696,10 +89737,12 @@
         "modules/iteration_ci.md",
         "modules/iteration_ci_jobs.md",
         "modules/iteration_cli_child.md",
+        "modules/iteration_dispatch.md",
         "modules/iteration_hooks.md",
         "modules/iteration_publish.md",
         "modules/iteration_supervisor.md",
         "modules/qualify_iteration_job.md",
+        "modules/test_iteration_dispatch.md",
         "modules/test_iteration_publish.md"
       ],
       "role": "semantic",
@@ -89754,6 +89797,23 @@
       "title": "iteration_date_move Module"
     },
     {
+      "canonical_path": "modules/iteration_dispatch.md",
+      "id": "iteration_dispatch",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/iteration_dispatch",
+      "outgoing_internal_links": [
+        "modules/iteration_ci.md",
+        "modules/iteration_dispatch.md",
+        "modules/iteration_profiles.md",
+        "modules/iteration_publish.md",
+        "modules/schemas_agent.md",
+        "modules/services_work_metrics.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/cli/iteration_dispatch.py",
+      "title": "iteration_dispatch Module"
+    },
+    {
       "canonical_path": "modules/iteration_hook_process.md",
       "id": "iteration_hook_process",
       "kind": "modules",
@@ -89791,6 +89851,7 @@
       "outgoing_internal_links": [
         "entities/IterationProfileRedirectHandler.md",
         "entities/ProfileError.md",
+        "modules/iteration_dispatch.md",
         "modules/iteration_hooks.md",
         "modules/iteration_profiles.md",
         "modules/iteration_publish.md",
@@ -89811,17 +89872,7 @@
         "entities/Provider.md",
         "entities/WorkChordClient.md",
         "entities/WorkChordReadUnavailable.md",
-        "modules/agent_service.md",
-        "modules/iteration_ci.md",
-        "modules/iteration_cli_child.md",
-        "modules/iteration_hooks.md",
-        "modules/iteration_profiles.md",
-        "modules/iteration_publish.md",
-        "modules/iteration_supervisor.md",
-        "modules/schemas_agent.md",
-        "modules/test_iteration_profiles.md",
-        "modules/test_iteration_publish.md",
-        "modules/test_iteration_supervisor.md"
+        "modules/iteration_publish.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/cli/iteration_publish.py",
@@ -101089,6 +101140,20 @@
       "title": "test_iteration_date_move Module"
     },
     {
+      "canonical_path": "modules/test_iteration_dispatch.md",
+      "id": "test_iteration_dispatch",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_iteration_dispatch",
+      "outgoing_internal_links": [
+        "entities/DispatchFixtureProvider.md",
+        "entities/Host.md",
+        "modules/test_iteration_dispatch.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_iteration_dispatch.py",
+      "title": "test_iteration_dispatch Module"
+    },
+    {
       "canonical_path": "modules/test_iteration_hooks.md",
       "id": "test_iteration_hooks",
       "kind": "modules",
@@ -106277,6 +106342,7 @@
       "kind": "workflows",
       "mcp_uri": "llm-wiki://workflows/build_parser",
       "outgoing_internal_links": [
+        "modules/iteration_dispatch.md",
         "modules/iteration_hooks.md",
         "modules/iteration_profiles.md",
         "modules/iteration_publish.md",
@@ -106709,6 +106775,23 @@
       "role": "mixed",
       "source_path": "backend/app/services/discussion_service.py",
       "title": "DiscussionService_save"
+    },
+    {
+      "canonical_path": "workflows/dispatch.md",
+      "id": "dispatch",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/dispatch",
+      "outgoing_internal_links": [
+        "modules/iteration_ci.md",
+        "modules/iteration_ci_jobs.md",
+        "modules/iteration_dispatch.md",
+        "modules/iteration_profiles.md",
+        "modules/iteration_publish.md",
+        "modules/services_work_metrics.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/cli/iteration_dispatch.py",
+      "title": "dispatch"
     },
     {
       "canonical_path": "workflows/dry_run_iteration_import.md",
@@ -121874,11 +121957,14 @@
         "modules/agent_service.md",
         "modules/iteration_ci.md",
         "modules/iteration_ci_jobs.md",
+        "modules/iteration_dispatch.md",
         "modules/iteration_hooks.md",
         "modules/iteration_profiles.md",
         "modules/iteration_publish.md",
         "modules/iteration_supervisor.md",
-        "modules/schemas_agent.md"
+        "modules/schemas_agent.md",
+        "modules/services_work_metrics.md",
+        "modules/time.md"
       ],
       "role": "mixed",
       "source_path": "backend/app/cli/iteration_publish.py",
@@ -122882,6 +122968,7 @@
         "modules/iteration_ci_jobs.md",
         "modules/iteration_cli_child.md",
         "modules/iteration_date_move.md",
+        "modules/iteration_dispatch.md",
         "modules/iteration_hook_process.md",
         "modules/iteration_hooks.md",
         "modules/iteration_profiles.md",
@@ -123541,6 +123628,7 @@
         "modules/test_initial_schema.md",
         "modules/test_intake_source_link.md",
         "modules/test_iteration_date_move.md",
+        "modules/test_iteration_dispatch.md",
         "modules/test_iteration_hooks.md",
         "modules/test_iteration_profiles.md",
         "modules/test_iteration_publish.md",
@@ -124151,6 +124239,7 @@
         "modules/iteration_ci_jobs.md",
         "modules/iteration_cli_child.md",
         "modules/iteration_date_move.md",
+        "modules/iteration_dispatch.md",
         "modules/iteration_hook_process.md",
         "modules/iteration_hooks.md",
         "modules/iteration_profiles.md",
@@ -124810,6 +124899,7 @@
         "modules/test_initial_schema.md",
         "modules/test_intake_source_link.md",
         "modules/test_iteration_date_move.md",
+        "modules/test_iteration_dispatch.md",
         "modules/test_iteration_hooks.md",
         "modules/test_iteration_profiles.md",
         "modules/test_iteration_publish.md",
@@ -125069,5 +125159,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:b376bb40c294421dbb91affcd3920c00d29e5bfdafdb0c672d80bf25203aeba1"
+  "source_hash": "sha256:38f3b17ad6ed5f5c809e5ebe66ba4a71e213487c162bf83483a4ee97c71a8dd3"
 }

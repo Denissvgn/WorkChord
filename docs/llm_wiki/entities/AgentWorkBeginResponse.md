@@ -32,12 +32,13 @@ Atomic begin result containing all new authoritative state.
 flowchart LR
     n0["AgentWorkBeginResponse (backend/app/schemas/agent.py)"]
     n1["BaseModel"]
-    n2["begin_my_agent_work (backend/app/routers/agent.py)"]
-    n3["renew_my_agent_work (backend/app/routers/agent.py)"]
-    n4["AgentWorkService._live_fence_receipt (backend/app/services/agent_work_service.py)"]
-    n5["AgentWorkService._replay_live_fence_receipt (backend/app/services/agent_work_service.py)"]
-    n6["AgentWorkService.begin (backend/app/services/agent_work_service.py)"]
-    n7["AgentWorkService.renew_work (backend/app/services/agent_work_service.py)"]
+    n2["backend/app/cli/iteration_dispatch.py"]
+    n3["begin_my_agent_work (backend/app/routers/agent.py)"]
+    n4["renew_my_agent_work (backend/app/routers/agent.py)"]
+    n5["AgentWorkService._live_fence_receipt (backend/app/services/agent_work_service.py)"]
+    n6["AgentWorkService._replay_live_fence_receipt (backend/app/services/agent_work_service.py)"]
+    n7["AgentWorkService.begin (backend/app/services/agent_work_service.py)"]
+    n8["AgentWorkService.renew_work (backend/app/services/agent_work_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -45,13 +46,15 @@ flowchart LR
     n5 --> n0
     n6 --> n0
     n7 --> n0
+    n8 --> n0
     click n0 "../modules/schemas_agent.md"
-    click n2 "../modules/routers_agent.md"
+    click n2 "../modules/iteration_dispatch.md"
     click n3 "../modules/routers_agent.md"
-    click n4 "../modules/agent_work_service.md"
+    click n4 "../modules/routers_agent.md"
     click n5 "../modules/agent_work_service.md"
     click n6 "../modules/agent_work_service.md"
     click n7 "../modules/agent_work_service.md"
+    click n8 "../modules/agent_work_service.md"
 ```
 
 ### Summary
@@ -70,6 +73,7 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `iteration_dispatch` | import | [iteration_dispatch](../modules/iteration_dispatch.md) | — |
 | `begin_my_agent_work` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
 | `renew_my_agent_work` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
 | `AgentWorkService._live_fence_receipt` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |
