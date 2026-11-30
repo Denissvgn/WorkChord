@@ -44,7 +44,7 @@ EXPECTED_TASK_IDS = {
     "MAR-CLOSE-001",
 }
 EXPECTED_GATE_IDS = {f"G{index}" for index in range(1, 14)}
-EXPECTED_VERSION = "1.11.0"
+HISTORICAL_CLOSEOUT_VERSION = "1.11.0"
 MAX_RECEIPT_BYTES = 16_384
 
 
@@ -161,8 +161,8 @@ def _validate_versions(inventory: dict[str, Any]) -> dict[str, str]:
         raise CloseoutContractError("release must be an object")
     expected_release = {
         "agent_team_report_schema": "agent-team-setup-report-v1",
-        "backend_version": EXPECTED_VERSION,
-        "frontend_version": EXPECTED_VERSION,
+        "backend_version": HISTORICAL_CLOSEOUT_VERSION,
+        "frontend_version": HISTORICAL_CLOSEOUT_VERSION,
         "model_aware_routing_feature": "model-aware-routing-v1",
         "setup_feature": "agent-team-master-v1",
     }
@@ -177,10 +177,10 @@ def _validate_versions(inventory: dict[str, Any]) -> dict[str, str]:
         )
     )
     frontend = _load_json(REPOSITORY_ROOT / "frontend" / "package.json")
-    if backend["project"]["version"] != EXPECTED_VERSION:
-        raise CloseoutContractError("Backend package version is stale")
-    if frontend.get("version") != EXPECTED_VERSION:
-        raise CloseoutContractError("Frontend package version is stale")
+    backend_version = backend["project"]["version"]
+    frontend_version = frontend.get("version")
+    if backend_version != frontend_version:
+        raise CloseoutContractError("Backend and frontend package versions differ")
 
     sys.path.insert(0, str(BACKEND_ROOT))
     from app.agent_contract import (
@@ -191,8 +191,8 @@ def _validate_versions(inventory: dict[str, Any]) -> dict[str, str]:
     from app.main import app
     from app.schemas.agent_team_setup import AGENT_TEAM_REPORT_SCHEMA_VERSION
 
-    if app.version != EXPECTED_VERSION:
-        raise CloseoutContractError("FastAPI version is stale")
+    if app.version != backend_version:
+        raise CloseoutContractError("FastAPI and package versions differ")
     if AGENT_TEAM_REPORT_SCHEMA_VERSION != release["agent_team_report_schema"]:
         raise CloseoutContractError("Setup-report schema declaration is stale")
     off_features = agent_contract_features(
