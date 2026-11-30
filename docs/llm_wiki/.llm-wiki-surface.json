@@ -49351,7 +49351,7 @@
             "backend/app/schemas/agent.py",
             "backend/app/services/agent_service.py"
           ],
-          "step_count": 2033,
+          "step_count": 1959,
           "truncated": true
         }
       },
@@ -106786,8 +106786,7 @@
         "modules/iteration_ci_jobs.md",
         "modules/iteration_dispatch.md",
         "modules/iteration_profiles.md",
-        "modules/iteration_publish.md",
-        "modules/services_work_metrics.md"
+        "modules/iteration_publish.md"
       ],
       "role": "mixed",
       "source_path": "backend/app/cli/iteration_dispatch.py",
@@ -125159,5 +125158,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:38f3b17ad6ed5f5c809e5ebe66ba4a71e213487c162bf83483a4ee97c71a8dd3"
+  "source_hash": "sha256:5c1f508b5854a37d8876ac717738a6350877c0bd517e3ac4447653f0a96df150"
 }

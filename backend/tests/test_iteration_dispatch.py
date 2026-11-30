@@ -125,6 +125,7 @@ async def create_lanes(db, scenario, day, submitted):
 class Host:
     def __init__(self, tmp, lanes, scenario, keys, monkeypatch):
         self.keys = keys
+        self.ranks = {lane[1]: rank for rank, lane in enumerate(lanes, start=1)}
         self.instance, self.host = tmp / "instance.toml", tmp / "host.toml"
         repo = tmp / "repo"
         (repo / ".workchord").mkdir()
@@ -159,8 +160,15 @@ class Host:
         rows = journal["lanes"]
         assert [r["reason"] for r in rows] == list(reasons), rows
         assert journal["reservation_count"] == reasons.count("start_assigned")
-        assert all(r["queue_rank"] == rank for rank, r in enumerate(rows, start=1) if "task_id" in r)
+        assert all(r["queue_rank"] == self.ranks[r["actor_id"]] for r in rows if "task_id" in r)
         return journal
+
+    def share_slot(self, *names):
+        policy, *workers = self.instance.read_text().split("[[dispatch.workers]]")
+        by_name = {slot["id"]: (worker, slot["actor_ids"][0]) for slot, worker in zip(self.slots, workers, strict=True)}
+        selected = [by_name[name][0].replace(f'slot="{name}"', 'slot="Consumer"') for name in names]
+        self.instance.write_text("[[dispatch.workers]]".join([policy, *selected]))
+        self.slots = [{**self.slots[0], "actor_ids": [by_name[name][1] for name in names]}]
 
 
 async def submit_predecessor(scenario, provider, key):
@@ -595,11 +603,8 @@ async def test_stack_consumption_rechecks_provider_and_review(dispatch_fixture):
                                                                sha256(artifact.read_bytes()).hexdigest()))
     await host.dispatch("stack_reviewer_changed", *expected[1:])
 
-async def test_predecessor_moves_during_provider_reconciliation(dispatch_fixture, monkeypatch):
-    host, factory, scenario, lanes, provider, pred, version, _ = dispatch_fixture
-    approve_stack(host, lanes[0][2], pred, version, provider, scenario)
-    initial = await host.dispatch("start_assigned", "delivery_prerequisite_unavailable", "start_assigned")
-    row = initial["lanes"][0]
+
+def move_predecessor_during_provider_read(factory, pred, provider, monkeypatch):
     loop = asyncio.get_running_loop()
     original = provider.target_contains
 
@@ -614,6 +619,14 @@ async def test_predecessor_moves_during_provider_reconciliation(dispatch_fixture
         return original(*args)
 
     monkeypatch.setattr(provider, "target_contains", move_during_read)
+
+
+async def test_predecessor_moves_during_provider_reconciliation(dispatch_fixture, monkeypatch):
+    host, factory, scenario, lanes, provider, pred, version, _ = dispatch_fixture
+    approve_stack(host, lanes[0][2], pred, version, provider, scenario)
+    initial = await host.dispatch("start_assigned", "delivery_prerequisite_unavailable", "start_assigned")
+    row = initial["lanes"][0]
+    move_predecessor_during_provider_read(factory, pred, provider, monkeypatch)
     held = await host.dispatch("stack_predecessor_changed", "delivery_prerequisite_unavailable", "start_assigned")
     assert held["lanes"][0]["queue_rank"] == row["queue_rank"] and "handoff_id" not in held["lanes"][0]
     assert git(Path(row["checkout"]["path"]), "rev-parse", "HEAD") == provider.head
@@ -682,3 +695,87 @@ async def test_provider_changes_while_atomic_begin_is_in_flight(dispatch_fixture
     async with _client() as server:
         runs = (await server.get("/api/agent/me/runs", headers={"X-Agent-API-Key": host.keys["Consumer"]})).json()
     assert [r["id"] for r in runs if r["status"] == "running"] == [held["run_id"]]
+
+
+async def test_shared_slot_passes_to_next_worker_after_stack_drift(dispatch_fixture, monkeypatch):
+    host, factory, scenario, lanes, provider, pred, version, _ = dispatch_fixture
+    consumer, _, independent = lanes
+    host.share_slot("Independent", "Consumer")
+    approve_stack(host, consumer[2], pred, version, provider, scenario)
+    move_predecessor_during_provider_read(factory, pred, provider, monkeypatch)
+    result = await host.dispatch("start_assigned", "stack_predecessor_changed")
+    owner, withdrawn = result["lanes"]
+    assert (owner["actor_id"], owner["assignment_id"], owner["queue_rank"]) == (independent[1], independent[3], 3)
+    assert owner["status"] == "reserved" and owner["slot"] == "Consumer"
+    assert withdrawn["status"] == "held" and not {"begin", "handoff_id"}.intersection(withdrawn)
+
+
+async def remove_delivery_prerequisite(factory, task_id):
+    async with factory() as db:
+        edge = await db.scalar(select(DeliveryDependency).where(DeliveryDependency.task_id == task_id))
+        await db.delete(edge)
+        await db.commit()
+
+
+@pytest.mark.parametrize("closed_reads", [1, 2, 3])
+async def test_shared_slot_rechecks_admission_in_queue_order(dispatch_fixture, monkeypatch, closed_reads):
+    from tests.test_maintenance_window import _window_body
+
+    host, factory, _, lanes, *_ = dispatch_fixture
+    host.share_slot("Independent", "Delivery", "Consumer")
+    await remove_delivery_prerequisite(factory, lanes[1][2])
+    headers = {"X-Admin-API-Key": "fixture-reader-key"}
+    loop = asyncio.get_running_loop()
+    reads = []
+    get = cli.WorkChordClient.get
+    async with _client() as server:
+        window = await server.post("/api/maintenance-windows", headers=headers, json=_window_body())
+        assert window.status_code == 201
+
+        def read(worker, path):
+            result = get(worker, path)
+            if path == "/agent/me/maintenance-windows/current":
+                reads.append(worker.client.headers["X-Agent-API-Key"])
+                assert len(reads) <= len(lanes)
+                if len(reads) == closed_reads:
+                    cancel = server.post(f"/api/maintenance-windows/{window.json()['id']}/cancel", headers=headers, json={})
+                    assert asyncio.run_coroutine_threadsafe(cancel, loop).result(10).status_code == 200
+            return result
+
+        monkeypatch.setattr(cli.WorkChordClient, "get", read)
+        reasons = ["maintenance_window_admission_closed"] * closed_reads
+        if closed_reads < len(lanes):
+            reasons += ["start_assigned"] + ["capacity_reserved"] * (len(lanes) - closed_reads - 1)
+        result = await host.dispatch(*reversed(reasons))
+
+    assert reads == [host.keys[name] for name, *_ in lanes[:closed_reads + 1]]
+    owners = [(r["actor_id"], r["assignment_id"], r["queue_rank"]) for r in result["lanes"] if r["status"] == "reserved"]
+    if closed_reads == len(lanes):
+        assert owners == []
+    else:
+        _, actor, _, assignment = lanes[closed_reads]
+        assert owners == [(actor, assignment, closed_reads + 1)]
+    assert all(not {"begin", "handoff_id"}.intersection(r) for r in result["lanes"] if r["status"] == "held")
+
+
+async def test_reassignment_rechecks_the_other_reserved_stack(dispatch_fixture, monkeypatch):
+    host, factory, scenario, lanes, provider, pred, version, _ = dispatch_fixture
+    consumer, delivery, independent = lanes
+    await remove_delivery_prerequisite(factory, delivery[2])
+    approve_stack(host, consumer[2], pred, version, provider, scenario)
+    host.instance.write_text(host.instance.read_text().replace('slot="Independent"', 'slot="Delivery"'))
+    host.slots[1]["actor_ids"].append(independent[1])
+    get = cli.WorkChordClient.get
+
+    def read(worker, path):
+        if (path == "/agent/me/maintenance-windows/current"
+                and worker.client.headers["X-Agent-API-Key"] == host.keys["Delivery"]):
+            provider.pr["headRefOid"] = "d" * 40
+            raise httpx.ReadTimeout("admission read interrupted")
+        return get(worker, path)
+
+    monkeypatch.setattr(cli.WorkChordClient, "get", read)
+    result = await host.dispatch("stack_provider_candidate_changed", "dispatch_input_unavailable", "start_assigned")
+    stale, _, owner = result["lanes"]
+    assert not {"begin", "handoff_id"}.intersection(stale)
+    assert (owner["actor_id"], owner["slot"], owner["queue_rank"]) == (independent[1], "Delivery", 3)
