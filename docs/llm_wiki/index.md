@@ -6,9 +6,9 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 1994 | [Open section](#entities) |
-| Modules | 1260 | [Open section](#modules) |
-| Workflows | 264 | [Open section](#workflows) |
+| Entities | 1996 | [Open section](#entities) |
+| Modules | 1262 | [Open section](#modules) |
+| Workflows | 265 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 660 | [Open section](#entry-point-flows) |
 | Infrastructure | 13 | [Open section](#infrastructure) |
@@ -416,6 +416,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [DirectoryRow](entities/DirectoryRow.md)
 - [DiscussionDatabase](entities/DiscussionDatabase.md)
 - [DiscussionService](entities/DiscussionService.md)
+- [DispatchFixtureProvider](entities/DispatchFixtureProvider.md)
 - [DispatchUnavailable](entities/DispatchUnavailable.md)
 - [DisplayedTask](entities/DisplayedTask.md)
 - [DisposableProvider](entities/DisposableProvider.md)
@@ -556,6 +557,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [Hold](entities/Hold.md)
 - [HolidayImportRequest](entities/HolidayImportRequest.md)
 - [HookRun](entities/HookRun.md)
+- [Host](entities/Host.md)
 - [HumanWorkReference](entities/HumanWorkReference.md)
 - [HumanWorkResponse](entities/HumanWorkResponse.md)
 - [IdentityContextValue](entities/IdentityContextValue.md)
@@ -2639,6 +2641,7 @@ Retained history; these declarations are absent from the selected source invento
 - [iteration_ci_jobs](modules/iteration_ci_jobs.md) - Local equivalents of supported GitHub Actions steps, derived from committed jobs.
 - [iteration_cli_child](modules/iteration_cli_child.md) - Disposable pipe adapters for the installed iteration CLI subprocess.
 - [iteration_date_move](modules/iteration_date_move.md) - Preview a proposed iteration period against each person's shared capacity.
+- [iteration_dispatch](modules/iteration_dispatch.md) - Reconcile assigned WorkChord queues into local, fenced host handoffs.
 - [iteration_hook_process](modules/iteration_hook_process.md) - Supervise one local process group while the scheduling CLI holds its stdin open.
 - [iteration_hooks](modules/iteration_hooks.md) - Run repeatable repository hooks on a credential-free POSIX qualification host.
 - [iteration_profiles](modules/iteration_profiles.md) - Discover portable repository, host, and authenticated WorkChord profiles.
@@ -3062,6 +3065,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_initial_schema](modules/test_initial_schema.md) - The packaged initial schema and fail-closed development reset boundary.
 - [test_intake_source_link](modules/test_intake_source_link.md) - Source links on intakes and tasks follow one policy.
 - [test_iteration_date_move](modules/test_iteration_date_move.md) - A proposed iteration period is checked against each person's bookings elsewhere and saves nothing.
+- [test_iteration_dispatch](modules/test_iteration_dispatch.md) - Dispatch reconciliation through disposable WorkChord queues, host slots and provider refs.
 - [test_iteration_hooks](modules/test_iteration_hooks.md) - Drive committed repository hooks through the installed CLI and local Git provider.
 - [test_iteration_profiles](modules/test_iteration_profiles.md) - `backend/tests/test_iteration_profiles.py`
 - [test_iteration_publish](modules/test_iteration_publish.md) - Crash recovery and exact-candidate guards for local publication.
@@ -3477,6 +3481,7 @@ Retained history; these declarations are absent from the selected source invento
 - [create_request_source_link](workflows/create_request_source_link.md) - entry: `mcp_agent_tools.create_request_source_link`
 - [create_session](workflows/create_session.md) - entry: `session_service._create_session`
 - [create_task_github_link](workflows/create_task_github_link.md) - entry: `mcp_agent_tools.create_task_github_link`
+- [dispatch](workflows/dispatch.md) - entry: `iteration_dispatch.dispatch`
 - [dry_run_iteration_import](workflows/dry_run_iteration_import.md) - entry: `agent_planning.dry_run_iteration_import`
 - [enforce_http_authority](workflows/enforce_http_authority.md) - entry: `http_authority.enforce_http_authority`
 - [evaluate_agent_readiness](workflows/evaluate_agent_readiness.md) - entry: `agent_readiness.evaluate_agent_readiness`
