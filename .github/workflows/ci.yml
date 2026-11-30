@@ -278,23 +278,22 @@ jobs:
           --bin-dir /usr/lib/postgresql/18/bin
           --data-dir "$RUNNER_TEMP/workchord-postgresql"
 
-  backend:
-    name: Backend (${{ matrix.scope }})
+  sqlite_shards:
+    name: Backend (sqlite, ${{ matrix.shard }})
     needs: changes
     if: needs.changes.outputs.docs_only != 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: ${{ matrix.job_minutes }}
+    outputs: &partition_outputs
+      heavy: ${{ steps.inventory.outputs.heavy }}
+      rest: ${{ steps.inventory.outputs.rest }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - scope: sqlite
-            job_minutes: 75
-            work_seconds: 4200
-          - scope: postgresql
-            job_minutes: 75
-            work_seconds: 4200
-    steps:
+          - {scope: sqlite, shard: heavy, job_minutes: 75, work_seconds: 4200}
+          - {scope: sqlite, shard: rest, job_minutes: 75, work_seconds: 4200}
+    steps: &database_steps
       - name: Reserve cleanup and artifact time
         env:
           JOB_BUDGET_MINUTES: "${{ matrix.job_minutes }}"
@@ -330,14 +329,19 @@ jobs:
       - name: Run the selected database suite
         run: >-
           .venv/bin/python scripts/ci/run_disposable_checks.py
-          --scope ${{ matrix.scope }} --timeout-seconds ${{ matrix.work_seconds }}
+          --scope ${{ matrix.scope }} --shard ${{ matrix.shard }} --timeout-seconds ${{ matrix.work_seconds }}
           --output /tmp/workchord-backend-results
+      - name: Record the verified partition
+        id: inventory
+        run: |
+          fingerprint=$(.venv/bin/python -c 'import json; print(json.load(open("/tmp/workchord-backend-results/shard.json"))["inventory_sha256"])')
+          echo "${{ matrix.shard }}=$fingerprint" >> "$GITHUB_OUTPUT"
       - name: Upload database results and durations
         if: always()
         timeout-minutes: 2
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: backend-${{ matrix.scope }}-${{ github.sha }}
+          name: backend-${{ matrix.scope }}-${{ matrix.shard }}-${{ github.sha }}
           path: /tmp/workchord-backend-results
           if-no-files-found: error
           retention-days: 14
@@ -348,6 +352,51 @@ jobs:
           python3 scripts/ci/postgres_runtime.py stop
           --bin-dir /usr/lib/postgresql/18/bin
           --data-dir "$RUNNER_TEMP/workchord-postgresql"
+
+  postgresql_shards:
+    name: Backend (postgresql, ${{ matrix.shard }})
+    needs: changes
+    if: needs.changes.outputs.docs_only != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ matrix.job_minutes }}
+    outputs: *partition_outputs
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {scope: postgresql, shard: heavy, job_minutes: 75, work_seconds: 4200}
+          - {scope: postgresql, shard: rest, job_minutes: 75, work_seconds: 4200}
+    steps: *database_steps
+
+  sqlite:
+    name: Backend (sqlite)
+    needs: [changes, sqlite_shards]
+    if: always() && needs.changes.outputs.docs_only != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require two successful shards of the same test collection
+        env:
+          SHARDS: ${{ needs.sqlite_shards.result }}
+          HEAVY: ${{ needs.sqlite_shards.outputs.heavy }}
+          REST: ${{ needs.sqlite_shards.outputs.rest }}
+        run: |
+          [[ "$SHARDS" == success && "$HEAVY" =~ ^[0-9a-f]{64}$ && "$HEAVY" == "$REST" ]]
+
+  postgresql:
+    name: Backend (postgresql)
+    needs: [changes, postgresql_shards]
+    if: always() && needs.changes.outputs.docs_only != 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require two successful shards of the same test collection
+        env:
+          SHARDS: ${{ needs.postgresql_shards.result }}
+          HEAVY: ${{ needs.postgresql_shards.outputs.heavy }}
+          REST: ${{ needs.postgresql_shards.outputs.rest }}
+        run: |
+          [[ "$SHARDS" == success && "$HEAVY" =~ ^[0-9a-f]{64}$ && "$HEAVY" == "$REST" ]]
 
   frontend:
     name: Frontend checks
@@ -399,7 +448,7 @@ jobs:
   build:
     name: Source and build checks
     if: always()
-    needs: [changes, docs, packaging, backend, frontend, clients]
+    needs: [changes, docs, packaging, sqlite_shards, postgresql_shards, sqlite, postgresql, frontend, clients]
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:
@@ -411,13 +460,13 @@ jobs:
           import json
           import os
           results = json.loads(os.environ["CHECK_RESULTS"])
-          inventory = {"changes", "docs", "packaging", "backend", "frontend", "clients"}
+          inventory = {"changes", "docs", "packaging", "sqlite_shards", "postgresql_shards", "sqlite", "postgresql", "frontend", "clients"}
           if set(results) != inventory:
               raise SystemExit("Required check inventory differs")
           if results["changes"]["result"] != "success":
               raise SystemExit("The change scope could not be determined")
           docs_only = results["changes"]["outputs"].get("docs_only") == "true"
-          required = {"docs"} if docs_only else {"packaging", "backend", "frontend", "clients"}
+          required = {"docs"} if docs_only else {"packaging", "sqlite_shards", "postgresql_shards", "sqlite", "postgresql", "frontend", "clients"}
           skipped = inventory - {"changes"} - required
           failed = {name: results[name]["result"] for name in required if results[name]["result"] != "success"}
           if failed:

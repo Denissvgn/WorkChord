@@ -6,8 +6,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 1992 | [Open section](#entities) |
-| Modules | 1258 | [Open section](#modules) |
+| Entities | 1994 | [Open section](#entities) |
+| Modules | 1260 | [Open section](#modules) |
 | Workflows | 264 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 660 | [Open section](#entry-point-flows) |
@@ -368,6 +368,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [DatabaseFailureKind](entities/DatabaseFailureKind.md)
 - [DatabaseMigrationGate](entities/DatabaseMigrationGate.md)
 - [DatabaseRetryPolicy](entities/DatabaseRetryPolicy.md)
+- [DatabaseShard](entities/DatabaseShard.md)
+- [DatabaseShards](entities/DatabaseShards.md)
 - [DatabaseState](entities/DatabaseState.md)
 - [DatabaseStatus](entities/DatabaseStatus.md)
 - [DatabaseUnavailableError](entities/DatabaseUnavailableError.md)
@@ -2546,6 +2548,7 @@ Retained history; these declarations are absent from the selected source invento
 - [database_migration_cutover](modules/database_migration_cutover.md) - Signed, fail-closed evidence for PostgreSQL rehearsals and cutover.
 - [database_migration_manifest](modules/database_migration_manifest.md) - Deterministic, checksummed, secret-free operational documents.
 - [database_runtime](modules/database_runtime.md) - PostgreSQL error classification and bounded transaction retry policy.
+- [database_shards](modules/database_shards.md) - Partition a fully collected, marker-selected database lane by whole file.
 - [dateLocale](modules/dateLocale.md) - `frontend/src/i18n/dateLocale.ts`
 - [delivery](modules/delivery.md) - Deterministic shared delivery graph for database and HTTP scenarios.
 - [deliveryMetrics](modules/deliveryMetrics.md) - `frontend/src/types/deliveryMetrics.ts`
@@ -3033,6 +3036,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_cutover_evidence](modules/test_cutover_evidence.md) - Fail-closed contracts for rehearsal and production cutover evidence.
 - [test_database_configuration](modules/test_database_configuration.md) - DBM-DEP-001 and DBM-CFG-001 configuration contract tests.
 - [test_database_harness](modules/test_database_harness.md) - Fast unit coverage for the Wave 0 database test infrastructure.
+- [test_database_shards](modules/test_database_shards.md) - Exercise the database partition with pytest's real collector and marker selection.
 - [test_delivery_dependencies](modules/test_delivery_dependencies.md) - Cross-project readiness, cycle prevention and retained acceptance history.
 - [test_delivery_merge_prerequisites](modules/test_delivery_merge_prerequisites.md) - A delivery prerequisite can require accepted code merged on a named branch; the hold names who acts next.
 - [test_delivery_metrics](modules/test_delivery_metrics.md) - Recorded workflow instants, durable scope and missing history stay distinct.

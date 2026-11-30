@@ -1551,6 +1551,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_load_tooling](modules/test_load_tooling.md) | 0 | 1 |
 | [test_local_baseline](modules/test_local_baseline.md) | 0 | 0 |
 | [test_routing_evidence](modules/test_routing_evidence.md) | 0 | 0 |
+| [database_shards](modules/database_shards.md) | 0 | 0 |
 | [iteration_cli_child](modules/iteration_cli_child.md) | 0 | 3 |
 | [runtime_peer](modules/runtime_peer.md) | 0 | 4 |
 | [test_acceptance_attribution](modules/test_acceptance_attribution.md) | 0 | 17 |
@@ -1929,6 +1930,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_check_markdown_links](modules/test_check_markdown_links.md) | 0 | 0 |
 | [test_ci_runtime](modules/test_ci_runtime.md) | 0 | 0 |
 | [test_classify_change_scope](modules/test_classify_change_scope.md) | 0 | 0 |
+| [test_database_shards](modules/test_database_shards.md) | 0 | 0 |
 | [test_native_runtimes](modules/test_native_runtimes.md) | 0 | 0 |
 | [test_select_backend_tests](modules/test_select_backend_tests.md) | 0 | 0 |
 | [test_wiki_lock_root_preflight](modules/test_wiki_lock_root_preflight.md) | 0 | 0 |

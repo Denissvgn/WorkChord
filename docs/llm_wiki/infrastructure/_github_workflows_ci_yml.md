@@ -16,10 +16,13 @@
 | `changes` | `Change scope` | `ubuntu-24.04` | — | 2 |
 | `docs` | `Documentation checks` | `ubuntu-24.04` | `changes` | 3 |
 | `packaging` | `Packaging and contracts` | `ubuntu-24.04` | `changes` | 15 |
-| `backend` | `Backend (${{ matrix.scope }})` | `ubuntu-24.04` | `changes` | 8 |
+| `sqlite_shards` | `Backend (sqlite, ${{ matrix.shard }})` | `ubuntu-24.04` | `changes` | 9 |
+| `postgresql_shards` | `Backend (postgresql, ${{ matrix.shard }})` | `ubuntu-24.04` | `changes` | 9 |
+| `sqlite` | `Backend (sqlite)` | `ubuntu-24.04` | `changes`, `sqlite_shards` | 1 |
+| `postgresql` | `Backend (postgresql)` | `ubuntu-24.04` | `changes`, `postgresql_shards` | 1 |
 | `frontend` | `Frontend checks` | `ubuntu-24.04` | `changes` | 6 |
 | `clients` | `Browser and Android checks` | — | `changes` | 0 |
-| `build` | `Source and build checks` | `ubuntu-24.04` | `changes`, `docs`, `packaging`, `backend`, `frontend`, `clients` | 1 |
+| `build` | `Source and build checks` | `ubuntu-24.04` | `changes`, `docs`, `packaging`, `sqlite_shards`, `postgresql_shards`, `sqlite`, `postgresql`, `frontend`, `clients` | 1 |
 
 ### changes
 
@@ -50,16 +53,37 @@
 - `Validate the local Compose profile` - runs `docker compose config --quiet docker compose \ -f docker-compose.yml \ -f docker-compose.server.yml \ --profile autonomy \ config --quiet`
 - `Stop the job-owned PostgreSQL cluster` - runs `python3 scripts/ci/postgres_runtime.py stop --bin-dir /usr/lib/postgresql/18/bin --data-dir "$RUNNER_TEMP/workchord-postgresql"`
 
-### backend
+### sqlite_shards
 
 - `Reserve cleanup and artifact time` - runs `python3 - <<'PYTHON' import os import time deadline = time.time() + int(os.environ["JOB_BUDGET_MINUTES"]) * 60 - 180 with open(os.environ["GITHUB_ENV"], "a") as output: output.write(f"WORKCHORD_CI_DEADLINE_EPOCH={deadline}\n") PYTHON`
 - `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1` - uses `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1`
 - `actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0` - uses `actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0`
 - `Set up native PostgreSQL` - uses `./.github/actions/native-postgres`
 - `Install the backend` - runs `python -m venv .venv .venv/bin/pip install --require-hashes -r backend/build-requirements.lock .venv/bin/pip install --require-hashes -r backend/requirements.lock .venv/bin/pip install --require-hashes -r backend/test-requirements.lock .venv/bin/pip install --no-build-isolation --no-deps -e ./backend`
-- `Run the selected database suite` - runs `.venv/bin/python scripts/ci/run_disposable_checks.py --scope ${{ matrix.scope }} --timeout-seconds ${{ matrix.work_seconds }} --output /tmp/workchord-backend-results`
+- `Run the selected database suite` - runs `.venv/bin/python scripts/ci/run_disposable_checks.py --scope ${{ matrix.scope }} --shard ${{ matrix.shard }} --timeout-seconds ${{ matrix.work_seconds }} --output /tmp/workchord-backend-results`
+- `Record the verified partition` - runs `fingerprint=$(.venv/bin/python -c 'import json; print(json.load(open("/tmp/workchord-backend-results/shard.json"))["inventory_sha256"])') echo "${{ matrix.shard }}=$fingerprint" >> "$GITHUB_OUTPUT"`
 - `Upload database results and durations` - uses `actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9`
 - `Stop the job-owned PostgreSQL cluster` - runs `python3 scripts/ci/postgres_runtime.py stop --bin-dir /usr/lib/postgresql/18/bin --data-dir "$RUNNER_TEMP/workchord-postgresql"`
+
+### postgresql_shards
+
+- `Reserve cleanup and artifact time` - runs `python3 - <<'PYTHON' import os import time deadline = time.time() + int(os.environ["JOB_BUDGET_MINUTES"]) * 60 - 180 with open(os.environ["GITHUB_ENV"], "a") as output: output.write(f"WORKCHORD_CI_DEADLINE_EPOCH={deadline}\n") PYTHON`
+- `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1` - uses `actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1`
+- `actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0` - uses `actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0`
+- `Set up native PostgreSQL` - uses `./.github/actions/native-postgres`
+- `Install the backend` - runs `python -m venv .venv .venv/bin/pip install --require-hashes -r backend/build-requirements.lock .venv/bin/pip install --require-hashes -r backend/requirements.lock .venv/bin/pip install --require-hashes -r backend/test-requirements.lock .venv/bin/pip install --no-build-isolation --no-deps -e ./backend`
+- `Run the selected database suite` - runs `.venv/bin/python scripts/ci/run_disposable_checks.py --scope ${{ matrix.scope }} --shard ${{ matrix.shard }} --timeout-seconds ${{ matrix.work_seconds }} --output /tmp/workchord-backend-results`
+- `Record the verified partition` - runs `fingerprint=$(.venv/bin/python -c 'import json; print(json.load(open("/tmp/workchord-backend-results/shard.json"))["inventory_sha256"])') echo "${{ matrix.shard }}=$fingerprint" >> "$GITHUB_OUTPUT"`
+- `Upload database results and durations` - uses `actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9`
+- `Stop the job-owned PostgreSQL cluster` - runs `python3 scripts/ci/postgres_runtime.py stop --bin-dir /usr/lib/postgresql/18/bin --data-dir "$RUNNER_TEMP/workchord-postgresql"`
+
+### sqlite
+
+- `Require two successful shards of the same test collection` - runs `[[ "$SHARDS" == success && "$HEAVY" =~ ^[0-9a-f]{64}$ && "$HEAVY" == "$REST" ]]`
+
+### postgresql
+
+- `Require two successful shards of the same test collection` - runs `[[ "$SHARDS" == success && "$HEAVY" =~ ^[0-9a-f]{64}$ && "$HEAVY" == "$REST" ]]`
 
 ### frontend
 
@@ -75,7 +99,7 @@
 
 ### build
 
-- `Require every check to finish successfully` - runs `python3 - <<'PYTHON' import json import os results = json.loads(os.environ["CHECK_RESULTS"]) inventory = {"changes", "docs", "packaging", "backend", "frontend", "clients"} if set(results) != inventory: raise SystemExit("Required check inventory differs") if results["changes"]["result"] != "success": raise SystemExit("The change scope could not be determined") docs_only = results["changes"]["outputs"].get("docs_only") == "true" required = {"docs"} if docs_only else {"packaging", "backend", "frontend", "clients"} skipped = inventory - {"changes"} - required failed = {name: results[name]["result"] for name in required if results[name]["result"] != "success"} if failed: raise SystemExit(f"Required checks did not succeed: {failed}") ran = {name: results[name]["result"] for name in skipped if results[name]["result"] != "skipped"} if ran: raise SystemExit(f"Checks outside this change scope did not skip: {ran}") scope = "documentation-only" if docs_only else "full" print(f"All required checks for a {scope} change completed successfully") PYTHON`
+- `Require every check to finish successfully` - runs `python3 - <<'PYTHON' import json import os results = json.loads(os.environ["CHECK_RESULTS"]) inventory = {"changes", "docs", "packaging", "sqlite_shards", "postgresql_shards", "sqlite", "postgresql", "frontend", "clients"} if set(results) != inventory: raise SystemExit("Required check inventory differs") if results["changes"]["result"] != "success": raise SystemExit("The change scope could not be determined") docs_only = results["changes"]["outputs"].get("docs_only") == "true" required = {"docs"} if docs_only else {"packaging", "sqlite_shards", "postgresql_shards", "sqlite", "postgresql", "frontend", "clients"} skipped = inventory - {"changes"} - required failed = {name: results[name]["result"] for name in required if results[name]["result"] != "success"} if failed: raise SystemExit(f"Required checks did not succeed: {failed}") ran = {name: results[name]["result"] for name in skipped if results[name]["result"] != "skipped"} if ran: raise SystemExit(f"Checks outside this change scope did not skip: {ran}") scope = "documentation-only" if docs_only else "full" print(f"All required checks for a {scope} change completed successfully") PYTHON`
 
 ## Notes
 
