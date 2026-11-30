@@ -26,19 +26,22 @@ Hook that mirrors the server's edit rule for a project (operator or owner, trust
 flowchart LR
     n0["frontend/src/components/tasks/DeliveryDependencies.tsx"]
     n1["frontend/src/components/tasks/GitHubReconciliationPanel.tsx"]
-    n2["frontend/src/components/tasks/TaskWorkPanel.tsx"]
-    n3["frontend/src/features/identity/identityContext.ts"]
-    n4["frontend/src/features/identity/useProjectEditAccess.ts"]
-    n0 --> n4
-    n1 --> n4
-    n2 --> n3
-    n2 --> n4
-    n4 --> n3
+    n2["frontend/src/components/tasks/TaskTimelinePanel.tsx"]
+    n3["frontend/src/components/tasks/TaskWorkPanel.tsx"]
+    n4["frontend/src/features/identity/identityContext.ts"]
+    n5["frontend/src/features/identity/useProjectEditAccess.ts"]
+    n0 --> n5
+    n1 --> n5
+    n2 --> n5
+    n3 --> n4
+    n3 --> n5
+    n5 --> n4
     click n0 "../modules/DeliveryDependencies.md"
     click n1 "../modules/GitHubReconciliationPanel.md"
-    click n2 "../modules/TaskWorkPanel.md"
-    click n3 "../modules/identityContext.md"
-    click n4 "../modules/useProjectEditAccess.md"
+    click n2 "../modules/TaskTimelinePanel.md"
+    click n3 "../modules/TaskWorkPanel.md"
+    click n4 "../modules/identityContext.md"
+    click n5 "../modules/useProjectEditAccess.md"
 ```
 
 ### Internal neighbors
@@ -47,6 +50,7 @@ flowchart LR
 |---|---|
 | Inbound | [DeliveryDependencies](../modules/DeliveryDependencies.md) |
 | Inbound | [GitHubReconciliationPanel](../modules/GitHubReconciliationPanel.md) |
+| Inbound | [TaskTimelinePanel](../modules/TaskTimelinePanel.md) |
 | Inbound | [TaskWorkPanel](../modules/TaskWorkPanel.md) |
 | Outbound | [identityContext](../modules/identityContext.md) |
 

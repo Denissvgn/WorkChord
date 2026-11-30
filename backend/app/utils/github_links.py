@@ -169,3 +169,20 @@ def require_github_link(raw_url: str, github_type: str) -> str:
             f"Expected a GitHub {github_type.replace('_', ' ')} URL, got a {parsed.github_type.replace('_', ' ')} URL"
         )
     return parsed.url
+
+
+def pull_request_key(url: Optional[str]) -> Optional[str]:
+    """Return the case-insensitive identity of a GitHub pull request URL."""
+    try:
+        parsed = parse_github_url(url) if url else None
+    except ValueError:
+        return None
+    return parsed.external_key.casefold() if parsed and parsed.github_type == "pull_request" else None
+
+
+def normalize_target_branch(value: str) -> str:
+    """Normalize a configured branch to the short ref GitHub reports."""
+    branch = value.strip().removeprefix("refs/heads/")
+    if not branch or len(branch) > 255 or any(char.isspace() for char in branch):
+        raise ValueError("Use a branch name without spaces")
+    return branch

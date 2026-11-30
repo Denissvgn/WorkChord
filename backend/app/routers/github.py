@@ -2,7 +2,6 @@
 from typing import Annotated, Optional
 
 from fastapi import APIRouter, Body, Depends, Header, HTTPException, Request, status
-from pydantic import ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
@@ -73,12 +72,12 @@ async def create_github_status_automation_rule(
     """Create a GitHub status automation rule."""
     try:
         data = GitHubStatusAutomationRuleCreate.model_validate(raw_data)
-    except ValidationError as exc:
+        return await service.create_rule(data)
+    except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(exc),
         ) from exc
-    return await service.create_rule(data)
 
 
 @router.put(
@@ -96,13 +95,13 @@ async def update_github_status_automation_rule(
     """Update a GitHub status automation rule."""
     try:
         data = GitHubStatusAutomationRuleUpdate.model_validate(raw_data)
-    except ValidationError as exc:
+        rule = await service.update_rule(rule_id, data)
+    except ValueError as exc:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(exc),
         ) from exc
 
-    rule = await service.update_rule(rule_id, data)
     if not rule:
         ui_language = await resolve_runtime_ui_language(service.db)
         raise HTTPException(

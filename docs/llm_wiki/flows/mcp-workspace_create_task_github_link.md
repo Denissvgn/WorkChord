@@ -2,7 +2,7 @@
 
 **Entry point:** `workspace_create_task_github_link` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [backlog_snapshot_service](../modules/backlog_snapshot_service.md), and 22 more
+**Modules touched:** [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [backlog_snapshot_service](../modules/backlog_snapshot_service.md), and 18 more
 
 **Complete modules touched:**
 
@@ -15,18 +15,14 @@
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
 - [discussion_service](../modules/discussion_service.md)
 - [external_link_service](../modules/external_link_service.md)
-- [github_links](../modules/github_links.md)
 - [identity_service](../modules/identity_service.md)
 - [mcp_agent_tools](../modules/mcp_agent_tools.md)
 - [mcp_server](../modules/mcp_server.md)
 - [models_agent](../modules/models_agent.md)
-- [models_external_link](../modules/models_external_link.md)
 - [models_identity](../modules/models_identity.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
-- [outbound_webhook_service](../modules/outbound_webhook_service.md)
 - [schemas_agent_planning](../modules/schemas_agent_planning.md)
 - [schemas_external_link](../modules/schemas_external_link.md)
-- [snapshot_service](../modules/snapshot_service.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_context_revision_service](../modules/task_context_revision_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
@@ -48,27 +44,27 @@ sequenceDiagram
     participant p5 as _agent_context
     participant p6 as _triage_command_replay
     participant p7 as lock_task_context
-    participant p8 as ExternalLinkService.create_task_github_link
-    participant p9 as ExternalLinkService.link_to_response
-    participant p10 as _stage_context_command_audit_event
-    participant p11 as _stage_triage_command_receipt
-    participant p12 as _commit_triage_command
-    participant p13 as get_settings
-    participant p14 as TaskService.record_task_event
-    participant p15 as TaskService._lock_task_scope
-    participant p16 as ExternalLinkService.parse_github_url
-    participant p17 as command_transaction
-    participant p18 as _authenticate_agent_key
-    participant p19 as ExternalLinkService.create_task_link
-    participant p20 as _require_scope_requirement
-    participant p21 as IdentityService.actor_context
-    participant p22 as ExternalLinkService._emit_github_created
-    participant p23 as lock_planning
-    participant p24 as parse_github_url
-    participant p25 as require_scope
-    participant p26 as ExternalLinkService.create
-    participant p27 as AgentService.authenticate
-    participant p28 as require_identity_writes
+    participant p8 as ExternalLinkService.link_to_response
+    participant p9 as _stage_context_command_audit_event
+    participant p10 as _stage_triage_command_receipt
+    participant p11 as _commit_triage_command
+    participant p12 as get_settings
+    participant p13 as TaskService.record_task_event
+    participant p14 as TaskService._lock_task_scope
+    participant p15 as command_transaction
+    participant p16 as _authenticate_agent_key
+    participant p17 as _require_scope_requirement
+    participant p18 as IdentityService.actor_context
+    participant p19 as lock_planning
+    participant p20 as require_scope
+    participant p21 as AgentService.authenticate
+    participant p22 as require_identity_writes
+    participant p23 as require_project
+    participant p24 as process_reactivation_checks
+    participant p25 as lock_backlog_project
+    participant p26 as DeliveryDependencyService.reconcile
+    participant p27 as DiscussionService.enqueue
+    participant p28 as actor_has_scope
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -78,34 +74,34 @@ sequenceDiagram
     p1->>p5: _agent_context
     p2->>p6: _triage_command_replay
     p2->>p7: lock_task_context
-    p2->>p8: ExternalLinkService.create_task_github_link
-    p2->>p9: ExternalLinkService.link_to_response
-    p2->>p10: _stage_context_command_audit_event
-    p2->>p11: _stage_triage_command_receipt
-    p2->>p12: _commit_triage_command
-    p3->>p13: get_settings
-    p10->>p14: TaskService.record_task_event
-    p7->>p15: TaskService._lock_task_scope
-    p8->>p16: ExternalLinkService.parse_github_url
-    p5->>p17: command_transaction
-    p5->>p18: _authenticate_agent_key
-    p8->>p19: ExternalLinkService.create_task_link
-    p5->>p20: _require_scope_requirement
-    p5->>p21: IdentityService.actor_context
-    p8->>p22: ExternalLinkService._emit_github_created
-    p15->>p23: lock_planning
-    p16->>p24: parse_github_url
-    p20->>p25: require_scope
-    p19->>p26: ExternalLinkService.create
-    p18->>p27: AgentService.authenticate
-    p21->>p28: require_identity_writes
+    p2->>p8: ExternalLinkService.link_to_response
+    p2->>p9: _stage_context_command_audit_event
+    p2->>p10: _stage_triage_command_receipt
+    p2->>p11: _commit_triage_command
+    p3->>p12: get_settings
+    p9->>p13: TaskService.record_task_event
+    p7->>p14: TaskService._lock_task_scope
+    p5->>p15: command_transaction
+    p5->>p16: _authenticate_agent_key
+    p5->>p17: _require_scope_requirement
+    p5->>p18: IdentityService.actor_context
+    p14->>p19: lock_planning
+    p17->>p20: require_scope
+    p16->>p21: AgentService.authenticate
+    p18->>p22: require_identity_writes
+    p14->>p23: require_project
+    p15->>p24: process_reactivation_checks
+    p14->>p25: lock_backlog_project
+    p15->>p26: DeliveryDependencyService.reconcile
+    p15->>p27: DiscussionService.enqueue
+    p20->>p28: actor_has_scope
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 493 interactions; 463 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 397 interactions; 367 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 118 (117 omitted); unresolved 1 of 205 (204 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 103 (102 omitted); unresolved 1 of 169 (168 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -119,7 +115,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 165 groups; 157 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 130 groups; 122 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -132,9 +128,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 171; effect analysis evaluated: 105, partial: 4, unavailable: 62. Counts include steps omitted from the displayed trace.
+Source steps: 126; effect analysis evaluated: 81, partial: 4, unavailable: 41. Counts include steps omitted from the displayed trace.
 
-Collector observations for 109 source steps with known totals: observed: 560, emitted: 545, omitted: 15. Unavailable totals are excluded.
+Collector observations for 85 source steps with known totals: observed: 435, emitted: 420, omitted: 15. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

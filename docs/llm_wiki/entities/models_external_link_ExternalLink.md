@@ -22,6 +22,7 @@ Generic link from an internal entity to an external delivery artifact.
 | `title` | `Mapped[Optional[str]]` | `mapped_column(String(500), nullable=True)` | — |
 | `status` | `Mapped[Optional[str]]` | `mapped_column(String(100), nullable=True)` | — |
 | `metadata_json` | `Mapped[dict[str, Any]]` | `mapped_column(JSON, default=dict, nullable=False)` | — |
+| `github_merge_observation` | `Mapped[dict[str, Any] \| None]` | `mapped_column(JSON, nullable=True)` | — |
 | `created_at` | `Mapped[datetime]` | `mapped_column(UTCDateTime(), default=utc_now, nullable=False)` | — |
 | `updated_at` | `Mapped[datetime]` | `mapped_column(UTCDateTime(), default=utc_now, onupdate=utc_now, nullable=False, index=True)` | — |
 
@@ -78,7 +79,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [models_external_link](../modules/models_external_link.md) | 0 | `created_at`, `entity_id`, `entity_type`, `external_key`, `id`, `metadata_json`, `provider`, `status`, `title`, `updated_at`, `url` |
+| [models_external_link](../modules/models_external_link.md) | 0 | `created_at`, `entity_id`, `entity_type`, `external_key`, `github_merge_observation`, `id`, `metadata_json`, `provider`, `status`, `title`, `updated_at`, `url` |
 
 ### Structure
 
@@ -103,4 +104,4 @@ flowchart LR
 | `ExternalLinkService.get_by_id` | type_reference | [external_link_service](../modules/external_link_service.md) | — |
 | `ExternalLinkService.legacy_task_link_response` | type_reference | [external_link_service](../modules/external_link_service.md) | — |
 
-> References: showing 12 of 40 logical references; 28 omitted by the 12-row generated summary limit.
+> References: showing 12 of 43 logical references; 31 omitted by the 12-row generated summary limit.

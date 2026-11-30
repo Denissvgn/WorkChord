@@ -23,8 +23,8 @@ task: acceptance stays with the independent reviewer's verdict.
 | `app.query_limits` | `MAX_BOUNDED_LIST_ITEMS` |
 | `app.services.github_status_service` | `GitHubStatusService`, `parse_github_time` |
 | `app.services.task_replacement_service` | `relation_for` |
-| `app.utils.github_links` | `GitHubLinkError`, `parse_github_url` |
-| `sqlalchemy` | `select` |
+| `app.utils.github_links` | `GitHubLinkError`, `parse_github_url`, `pull_request_key` |
+| `sqlalchemy` | `func`, `or_`, `select` |
 | `typing` | `Any`, `Optional` |
 
 ## Local dependency map
@@ -45,7 +45,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (7) |
+| Inbound | `backend` (9) |
 | Outbound | `backend` (8) |
 
 ### External packages
@@ -54,19 +54,19 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [GitHubReconciliationService](../entities/GitHubReconciliationService.md) | 71 | — | Read and catch up the GitHub reconciliation of one task. |
+| [GitHubReconciliationService](../entities/GitHubReconciliationService.md) | 68 | — | Read and catch up the GitHub reconciliation of one task. |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `_sha` | `(url: Optional[str]) -> Optional[str]` | — | — |
-| `_pull_key` | `(url: Optional[str]) -> Optional[str]` | — | — |
 | `pull_state` | `(link: ExternalLink) -> str` | — | open, draft, merged, closed_unmerged, or unobserved. |
+| `pull_merge_matches` | `(state: str, base_ref: Optional[str], merge_sha: Optional[str], branch: str) -> bool` | — | A merge needs a recorded merge commit and the exact intended base ref. |
 | `observed_head_keeps_acceptance` | *(async)* `(db, link: ExternalLink, head_sha: Optional[str]) -> bool` | — | Whether recording an observed pull request head may carry the task's acceptance. |

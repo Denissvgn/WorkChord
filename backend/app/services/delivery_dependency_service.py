@@ -93,13 +93,14 @@ class DeliveryDependencyService:
 
     async def _merge_evidence(self, target, branch):
         """Read stored pull request observations only; this never calls GitHub."""
-        from app.services.github_reconciliation_service import GitHubReconciliationService, pull_state
+        from app.services.github_reconciliation_service import GitHubReconciliationService, pull_merge_matches, pull_state
         pulls = []
         for link in await GitHubReconciliationService(self.db)._pull_links(target.id):
             meta = link.metadata_json or {}
             pulls.append({"link_id": link.id, "url": link.url, "state": pull_state(link), "target_branch": meta.get("base_ref"),
                 "merge_commit_sha": meta.get("merge_commit_sha"), "observed_at": meta.get("observed_at") or meta.get("status_refreshed_at")})
-        verified = [pull for pull in pulls if pull["state"] == "merged" and pull["target_branch"] == branch and pull["merge_commit_sha"]]
+        verified = [pull for pull in pulls if pull_merge_matches(
+            pull["state"], pull["target_branch"], pull["merge_commit_sha"], branch)]
         if verified:
             state = "merged_on_target"
         elif not pulls or all(pull["state"] == "unobserved" for pull in pulls):
@@ -265,10 +266,8 @@ class DeliveryDependencyService:
             return None
         if kind != "task":
             raise ValueError("A target branch applies only to a task prerequisite")
-        branch = value.strip().removeprefix("refs/heads/")
-        if not branch or len(branch) > 255 or any(char.isspace() for char in branch):
-            raise ValueError("Use a branch name without spaces")
-        return branch
+        from app.utils.github_links import normalize_target_branch
+        return normalize_target_branch(value)
 
     @atomic_command
     async def remove(self, task_id, edge_id, expected_version):

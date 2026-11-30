@@ -19,6 +19,8 @@ export interface GitHubStatusAutomationRule {
     github_event_type: GitHubAutomationEventType;
     from_status?: TaskStatus | null;
     target_status: GitHubAutomationTargetStatus;
+    project_id?: number | null;
+    target_branch?: string | null;
     reason_template?: string | null;
     sort_order: number;
     created_at: string;
@@ -32,6 +34,8 @@ export interface GitHubStatusAutomationRuleCreate {
     github_event_type: GitHubAutomationEventType;
     from_status?: TaskStatus | null;
     target_status: GitHubAutomationTargetStatus;
+    project_id?: number | null;
+    target_branch?: string | null;
     reason_template?: string | null;
     sort_order: number;
 }

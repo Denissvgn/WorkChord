@@ -1,6 +1,6 @@
 {
   "api_contract": "workchord-agent/v1",
-  "catalog_version": "1.23.8",
+  "catalog_version": "1.23.9",
   "schema_version": "workchord-agent-skills/v1",
   "skills": [
     {
@@ -8,15 +8,15 @@
       "archives": [
         {
           "format": "tar.gz",
-          "path": "workchord-pm-1.21.8.tar.gz",
-          "sha256": "ed4792f2f760a78c68afc6d3495045b64d41e615cc7445328ca08482d6d7c109",
-          "size": 245798
+          "path": "workchord-pm-1.21.9.tar.gz",
+          "sha256": "f5b110c9111eee27766ccfb22be0a73648f5c00537d95c54e676c20106142253",
+          "size": 256038
         },
         {
           "format": "zip",
-          "path": "workchord-pm-1.21.8.zip",
-          "sha256": "3f57488487e51ea331923f8db3026bc5a23d8cd5d5cca763811d88a6ad67fac1",
-          "size": 237959
+          "path": "workchord-pm-1.21.9.zip",
+          "sha256": "89b49d96d1cf3ede8cc246792d5861ee471eec16d6d4038032d53097527b09b6",
+          "size": 239195
         }
       ],
       "entrypoint": "SKILL.md",
@@ -63,8 +63,8 @@
         },
         {
           "path": "references/verification-rework-and-recovery.md",
-          "sha256": "acd8e6bdcc445c11e9f75c5ac0441db2aa759f6537fe124f21d20fd52ae8c9f7",
-          "size": 39407
+          "sha256": "07ff23fadcabbbab72f3e604124ae8d739b39092e4aa14510b02ed993ebd0007",
+          "size": 40643
         },
         {
           "path": "references/workflow-and-names.md",
@@ -114,7 +114,7 @@
       ],
       "role": "pm",
       "server_compatibility": ">=1.8.0,<2.0.0",
-      "version": "1.21.8"
+      "version": "1.21.9"
     },
     {
       "api_contract": "workchord-agent/v1",
@@ -280,5 +280,5 @@
       "version": "1.20.5"
     }
   ],
-  "source_revision": "sha256:cbafc4d9a281af4c833de9a3ea5dd4199b46bb828cdc4e3a08a855bd96427a43"
+  "source_revision": "sha256:db797924185a485fb802a982bd9d822efa153799d5d9db7f52a0f00c12aa9564"
 }

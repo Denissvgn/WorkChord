@@ -11,6 +11,7 @@ import { useConfirmDialog } from '../common/useConfirmDialog';
 import { QueryErrorState } from '../feedback/QueryState';
 import { useToast } from '../feedback/toast';
 import { githubService } from '../../services/githubService';
+import { projectService } from '../../services/projectService';
 import { getApiErrorMessage, getApiErrorStatus } from '../../utils/apiError';
 import { AdminAccessGate } from './AdminAccessGate';
 import { useSettingsReadOnly } from './sharedUnlock';
@@ -47,7 +48,7 @@ const emptyForm = (reasonTemplate: string): GitHubStatusAutomationRuleCreate => 
     sort_order: 100,
 });
 
-type FormErrors = Partial<Record<'name' | 'sort_order', string>>;
+type FormErrors = Partial<Record<'name' | 'sort_order' | 'project_id' | 'target_branch', string>>;
 
 const formsMatch = (
     left: GitHubStatusAutomationRuleCreate,
@@ -70,6 +71,7 @@ export const GitHubSettingsPanel = () => {
     const [drawerOpen, setDrawerOpen] = useState(false);
     const { requestConfirmation, confirmationDialog } = useConfirmDialog();
     const eventSelectId = useId();
+    const projectSelectId = useId();
     const fromStatusSelectId = useId();
     const targetStatusSelectId = useId();
     const saveStatusId = useId();
@@ -90,6 +92,13 @@ export const GitHubSettingsPanel = () => {
     const { data: rules = [], isLoading, error, refetch } = useQuery({
         queryKey: ['github-status-automation-rules'],
         queryFn: githubService.getStatusAutomationRules,
+    });
+    const isMergeRule = form.github_event_type === 'github_pr_merged';
+    // feedback-policy: query loading,error,retry,empty - the project selector shows its own state.
+    const { data: projects = [], isPending: projectsPending, error: projectsError, refetch: refetchProjects } = useQuery({
+        queryKey: ['projects'],
+        queryFn: projectService.getAll,
+        enabled: (drawerOpen && isMergeRule) || rules.some(rule => rule.project_id != null),
     });
 
     const hasUnsavedChanges = !formsMatch(form, baselineForm);
@@ -178,7 +187,7 @@ export const GitHubSettingsPanel = () => {
     ) => {
         if (createMutation.isPending || updateMutation.isPending || rowMutationPending) return;
         setForm(prev => ({ ...prev, [field]: value }));
-        if (field === 'name' || field === 'sort_order') {
+        if (field === 'name' || field === 'sort_order' || field === 'project_id' || field === 'target_branch') {
             setFormErrors(prev => ({ ...prev, [field]: undefined }));
         }
     };
@@ -187,7 +196,12 @@ export const GitHubSettingsPanel = () => {
         ...form,
         name: form.name.trim(),
         description: form.description?.trim() || null,
-        from_status: form.from_status || null,
+        from_status: isMergeRule ? 'active' : form.from_status || null,
+        target_status: isMergeRule ? 'resolved' : form.target_status,
+        ...((isMergeRule || form.project_id || form.target_branch) && {
+            project_id: isMergeRule ? form.project_id ?? null : null,
+            target_branch: isMergeRule ? form.target_branch?.trim() || null : null,
+        }),
         reason_template: form.reason_template?.trim() || null,
         sort_order: Number(form.sort_order) || 0,
     });
@@ -204,6 +218,10 @@ export const GitHubSettingsPanel = () => {
         }
         if (!Number.isSafeInteger(payload.sort_order)) {
             nextErrors.sort_order = t('settingsGithubAutomation.orderMustBeInteger');
+        }
+        if (isMergeRule && payload.enabled) {
+            if (!payload.project_id) nextErrors.project_id = t('settingsGithubAutomation.chooseProject');
+            if (!payload.target_branch) nextErrors.target_branch = t('settingsGithubAutomation.branchRequired');
         }
         if (Object.keys(nextErrors).length > 0) {
             setFormErrors(nextErrors);
@@ -229,6 +247,10 @@ export const GitHubSettingsPanel = () => {
             target_status: rule.target_status,
             reason_template: rule.reason_template || '',
             sort_order: rule.sort_order,
+            ...(rule.github_event_type === 'github_pr_merged' && {
+                project_id: rule.project_id,
+                target_branch: rule.target_branch,
+            }),
         };
         setEditingRuleId(rule.id);
         setForm(nextForm);
@@ -413,12 +435,42 @@ export const GitHubSettingsPanel = () => {
                                 ))}
                             </Select>
                         </div>
+                        {isMergeRule && <>
+                            <div>
+                                <label htmlFor={projectSelectId} className="mb-1 block text-sm font-medium text-content-primary">{t('settingsGithubAutomation.project')}</label>
+                                <Select
+                                    id={projectSelectId}
+                                    value={form.project_id ?? ''}
+                                    disabled={projectsPending || !!projectsError || projects.length === 0}
+                                    aria-invalid={!!formErrors.project_id}
+                                    aria-describedby={formErrors.project_id ? `${projectSelectId}-error` : undefined}
+                                    onChange={event => updateField('project_id', Number(event.target.value) || null)}
+                                    className="w-full"
+                                >
+                                    <option value="">{t(projectsPending ? 'settingsGithubAutomation.loadingProjects'
+                                        : projects.length === 0 && !projectsError ? 'settingsGithubAutomation.noProjects'
+                                            : 'settingsGithubAutomation.chooseProject')}</option>
+                                    {projects.map(project => <option key={project.id} value={project.id}>{project.name}</option>)}
+                                </Select>
+                                {formErrors.project_id && <p id={`${projectSelectId}-error`} className="mt-1 text-sm text-feedback-danger-foreground">{formErrors.project_id}</p>}
+                                {projectsError && <QueryErrorState error={projectsError} fallback={t('settingsGithubAutomation.loadProjectsFailed')} onRetry={() => void refetchProjects()} />}
+                            </div>
+                            <Input
+                                label={t('settingsGithubAutomation.targetBranch')}
+                                value={form.target_branch ?? ''}
+                                maxLength={255}
+                                onChange={event => updateField('target_branch', event.target.value)}
+                                error={formErrors.target_branch}
+                            />
+                            <p className="text-sm text-content-secondary">{t('settingsGithubAutomation.mergeCondition')}</p>
+                        </>}
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                             <div>
                                 <label htmlFor={fromStatusSelectId} className="mb-1 block text-sm font-medium text-content-primary">{t('settingsGithubAutomation.fromStatus')}</label>
                                 <Select
                                     id={fromStatusSelectId}
-                                    value={form.from_status || ''}
+                                    value={isMergeRule ? 'active' : form.from_status || ''}
+                                    disabled={isMergeRule}
                                     onChange={event => updateField('from_status', (event.target.value || null) as TaskStatus | null)}
                                     className="w-full rounded-md border border-border-strong px-3 py-2 text-sm shadow-xs focus:border-action focus:outline-hidden focus:ring-1 focus:ring-focus"
                                 >
@@ -432,7 +484,8 @@ export const GitHubSettingsPanel = () => {
                                 <label htmlFor={targetStatusSelectId} className="mb-1 block text-sm font-medium text-content-primary">{t('settingsGithubAutomation.targetStatus')}</label>
                                 <Select
                                     id={targetStatusSelectId}
-                                    value={form.target_status}
+                                    value={isMergeRule ? 'resolved' : form.target_status}
+                                    disabled={isMergeRule}
                                     onChange={event => updateField('target_status', event.target.value as GitHubAutomationTargetStatus)}
                                     className="w-full rounded-md border border-border-strong px-3 py-2 text-sm shadow-xs focus:border-action focus:outline-hidden focus:ring-1 focus:ring-focus"
                                 >
@@ -489,11 +542,13 @@ export const GitHubSettingsPanel = () => {
                                 const isDeleting = deleteMutation.isPending
                                     && deleteMutation.variables === rule.id;
                                 const isRowBusy = isToggling || isDeleting;
+                                const needsMergeScope = rule.github_event_type === 'github_pr_merged' && !rule.enabled
+                                    && (!rule.project_id || !rule.target_branch || rule.from_status !== 'active' || rule.target_status !== 'resolved');
                                 const rowDisabledReason = isSaving
                                     ? t('common.saving')
                                     : rowMutationPending
                                         ? t('settingsGithubAutomation.rowUpdateInProgress')
-                                        : undefined;
+                                        : needsMergeScope ? t('settingsGithubAutomation.configureMergeRule') : undefined;
 
                                 return (
                                     <tr key={rule.id} className="align-top" aria-busy={isRowBusy}>
@@ -502,7 +557,7 @@ export const GitHubSettingsPanel = () => {
                                                 <Checkbox
                                                     checked={rule.enabled}
                                                     onChange={checked => toggleMutation.mutate({ ruleId: rule.id, enabled: checked })}
-                                                    disabled={readOnly || isSaving || rowMutationPending}
+                                                    disabled={readOnly || isSaving || rowMutationPending || needsMergeScope}
                                                     aria-label={t(
                                                         rule.enabled
                                                             ? 'settingsGithubAutomation.disableRule'
@@ -524,12 +579,17 @@ export const GitHubSettingsPanel = () => {
                                             {display.description && (
                                                 <div className="mt-1 max-w-xs wrap-break-word text-xs text-content-secondary">{display.description}</div>
                                             )}
+                                            {needsMergeScope && <div className="mt-1 text-xs text-content-secondary">{t('settingsGithubAutomation.configureMergeRule')}</div>}
                                         </td>
                                         <td className="px-3 py-3 text-content-primary">{eventLabel(rule.github_event_type)}</td>
                                         <td className="px-3 py-3">
                                             <span className="inline-block max-w-xs wrap-break-word rounded bg-surface-subtle px-2 py-1 text-xs text-content-primary">
                                                 {statusLabel(rule.from_status)} {t('settingsGithubAutomation.transitionTo')} {statusLabel(rule.target_status)}
                                             </span>
+                                            {rule.target_branch && <div className="mt-1 wrap-break-word text-xs text-content-secondary">
+                                                {projects.find(project => project.id === rule.project_id)?.name}
+                                                {' '}<code>{rule.target_branch}</code>
+                                            </div>}
                                         </td>
                                         <td className="px-3 py-3 text-content-secondary">{rule.sort_order}</td>
                                         <td className="px-3 py-3">

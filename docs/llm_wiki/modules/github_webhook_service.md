@@ -10,12 +10,12 @@ GitHub webhook intake service.
 
 | Source | Symbols |
 |--------|---------|
-| `app.commands` | `commit_or_flush` |
+| `app.commands` | `atomic_command`, `commit_or_flush`, `lock_planning` |
 | `app.config` | `get_settings` |
 | `app.models.agent` | `TaskEvent` |
 | `app.models.external_link` | `ExternalLink`, `ExternalLinkEntityType` |
 | `app.models.triage` | `TriageItem` |
-| `app.schemas.github` | `GitHubWebhookResponse` |
+| `app.schemas.github` | `GitHubStatusAutomationResult`, `GitHubWebhookResponse` |
 | `app.schemas.triage` | `TriageItemCreate` |
 | `app.services.github_reconciliation_service` | `observed_head_keeps_acceptance` |
 | `app.services.github_status_automation_service` | `GitHubStatusAutomationService` |
@@ -23,14 +23,15 @@ GitHub webhook intake service.
 | `app.services.language_service` | `LanguageCode`, `localized`, `resolve_runtime_ui_language` |
 | `app.services.outbound_webhook_service` | `emit_outbound_webhook_event` |
 | `app.services.system_settings_service` | `RuntimeSettingsService` |
-| `app.services.task_context_revision_service` | `reserve_task_context_revision` |
+| `app.services.task_context_revision_service` | `lock_task_context`, `reserve_task_context_revision` |
 | `app.services.task_service` | `TaskService` |
 | `app.services.triage_service` | `TriageService` |
+| `app.utils.github_links` | `pull_request_key` |
 | `datetime` | `datetime`, `timezone` |
 | `hashlib` | `hashlib` |
 | `hmac` | `hmac` |
 | `json` | `json` |
-| `sqlalchemy` | `select` |
+| `sqlalchemy` | `func`, `or_`, `select` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
 | `typing` | `Any`, `Optional` |
 
@@ -52,8 +53,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (4) |
-| Outbound | `backend` (16) |
+| Inbound | `backend` (3) |
+| Outbound | `backend` (17) |
 
 ### External packages
 
@@ -67,7 +68,7 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [GitHubWebhookConfigurationError](../entities/GitHubWebhookConfigurationError.md) | 39 | `RuntimeError` | Raised when webhook processing is not configured. |
-| [GitHubWebhookSignatureError](../entities/GitHubWebhookSignatureError.md) | 43 | `ValueError` | Raised when a webhook signature is missing or invalid. |
-| [GitHubWebhookPayloadError](../entities/GitHubWebhookPayloadError.md) | 47 | `ValueError` | Raised when a webhook payload cannot be processed. |
-| [GitHubWebhookService](../entities/GitHubWebhookService.md) | 51 | — | Verify and process GitHub webhook deliveries. |
+| [GitHubWebhookConfigurationError](../entities/GitHubWebhookConfigurationError.md) | 41 | `RuntimeError` | Raised when webhook processing is not configured. |
+| [GitHubWebhookSignatureError](../entities/GitHubWebhookSignatureError.md) | 45 | `ValueError` | Raised when a webhook signature is missing or invalid. |
+| [GitHubWebhookPayloadError](../entities/GitHubWebhookPayloadError.md) | 49 | `ValueError` | Raised when a webhook payload cannot be processed. |
+| [GitHubWebhookService](../entities/GitHubWebhookService.md) | 53 | — | Verify and process GitHub webhook deliveries. |

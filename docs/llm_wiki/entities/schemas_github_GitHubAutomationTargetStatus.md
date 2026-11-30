@@ -1,6 +1,6 @@
 # GitHubAutomationTargetStatus
 
-**Location:** `backend/app/schemas/github.py:16`
+**Location:** `backend/app/schemas/github.py:18`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [schemas_github](../modules/schemas_github.md)

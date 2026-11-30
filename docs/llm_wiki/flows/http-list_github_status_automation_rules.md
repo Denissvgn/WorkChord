@@ -52,7 +52,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_github_status_automation_rules | service.list_rules | 58 | `service.list_rules(data not statically known)` |
+| list_github_status_automation_rules | service.list_rules | 57 | `service.list_rules(data not statically known)` |
 
 ### Boundary effects
 
@@ -62,7 +62,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `list_github_status_automation_rules` | `service.list_rules` | 58 |
+| unresolved_call | `list_github_status_automation_rules` | `service.list_rules` | 57 |
 
 ## Behavior
 
