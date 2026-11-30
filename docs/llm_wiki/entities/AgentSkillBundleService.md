@@ -106,4 +106,4 @@ flowchart LR
 | `get_agent_skill_bundle_service` | call | [agent_skill_bundles](../modules/agent_skill_bundles.md) | 1 |
 | `get_agent_skill_bundle_service` | type_reference | [agent_skill_bundles](../modules/agent_skill_bundles.md) | — |
 
-> References: showing 12 of 34 logical references; 22 omitted by the 12-row generated summary limit.
+> References: showing 12 of 38 logical references; 26 omitted by the 12-row generated summary limit.

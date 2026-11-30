@@ -15,8 +15,9 @@
 7. `agent_team_setup.AgentTeamActionReceipt`
 8. `models_agent.new_runtime_instance_id`
 9. `models_agent.AgentTeamTopologyMember`
-10. `commands.commit_or_flush`
-11. `agent_team_setup.AgentTeamActionReceipt`
+10. `agent_team_setup.load_stored_agent_team_member`
+11. `commands.commit_or_flush`
+12. `agent_team_setup.AgentTeamActionReceipt`
 
 ## Touches
 
@@ -30,3 +31,5 @@
 ## Behavior
 
 This workflow starts at `agent_team_setup_service.AgentTeamSetupService._apply_create_or_update`. The generated sequence is a bounded static projection; runtime ordering, branching, and side effects require source-level confirmation.
+
+Changing a member’s role-package pin is blocked while that runtime has queued, accepted, or running work. The plan reports `member_has_live_work`; apply checks again and returns a conflict if live work remains.

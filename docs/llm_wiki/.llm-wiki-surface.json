@@ -9611,13 +9611,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 3857,
+              "line": 4101,
               "step": "AgentTeamSetupService.membership_boundary",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 3858,
+              "line": 4102,
               "step": "AgentTeamSetupService.membership_boundary",
               "target": "select(AgentTeamTopology.topology_key).join(AgentTeamTopologyMember, AgentTeamTopologyMember.topology_id == AgentTeamTopology.id).where"
             },
@@ -9653,7 +9653,7 @@
             "backend/app/authority.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 265,
+          "step_count": 264,
           "truncated": true
         }
       },
@@ -25747,7 +25747,7 @@
             "backend/app/refusal_next_steps.py",
             "backend/app/schemas/task_domain.py"
           ],
-          "step_count": 1424,
+          "step_count": 1423,
           "truncated": true
         }
       },
@@ -30354,7 +30354,7 @@
             "backend/app/schemas/agent.py",
             "backend/app/schemas/agent_routing.py"
           ],
-          "step_count": 501,
+          "step_count": 500,
           "truncated": true
         }
       },
@@ -31323,7 +31323,7 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 469,
+          "step_count": 468,
           "truncated": true
         }
       },
@@ -33403,7 +33403,7 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 526,
+          "step_count": 525,
           "truncated": true
         }
       },
@@ -35251,7 +35251,7 @@
             "backend/app/schemas/agent_team_setup.py",
             "backend/app/autonomy/canonical.py"
           ],
-          "step_count": 514,
+          "step_count": 513,
           "truncated": true
         }
       },
@@ -35340,7 +35340,7 @@
             "backend/app/schemas/agent_team_setup.py",
             "backend/app/autonomy/canonical.py"
           ],
-          "step_count": 519,
+          "step_count": 518,
           "truncated": true
         }
       },
@@ -35433,7 +35433,7 @@
             "backend/app/schemas/agent.py",
             "backend/app/schemas/agent_routing.py"
           ],
-          "step_count": 556,
+          "step_count": 555,
           "truncated": true
         }
       },
@@ -85239,18 +85239,7 @@
         "entities/SkillBundleArtifactError.md",
         "entities/SkillBundleNotFoundError.md",
         "entities/SkillBundlePayload.md",
-        "modules/agent_skill_bundle.md",
-        "modules/agent_skill_bundle_service.md",
-        "modules/agent_skill_bundles.md",
-        "modules/agent_team_setup_service.md",
-        "modules/config.md",
-        "modules/conftest.md",
-        "modules/mcp_agent_tools.md",
-        "modules/routers_agent.md",
-        "modules/routers_agent_connect.md",
-        "modules/test_agent_key_delivery.md",
-        "modules/test_agent_routing_rollout.md",
-        "modules/test_agent_team_catalog.md"
+        "modules/agent_skill_bundle_service.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/services/agent_skill_bundle_service.py",
@@ -100274,6 +100263,7 @@
         "modules/config.md",
         "modules/models_agent.md",
         "modules/test_agent_team_catalog.md",
+        "modules/test_agent_team_setup_qualification.md",
         "modules/time.md"
       ],
       "role": "semantic",
@@ -125079,5 +125069,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:4860cf1de5ee6ea08e65164007b21a096548fcb59a69f11d778d2b9f0452f1a6"
+  "source_hash": "sha256:b376bb40c294421dbb91affcd3920c00d29e5bfdafdb0c672d80bf25203aeba1"
 }

@@ -699,7 +699,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [types_task](modules/types_task.md) | 134 | 2 |
 | [config](modules/config.md) | 122 | 1 |
 | [commands](modules/commands.md) | 118 | 19 |
-| [app_database](modules/app_database.md) | 114 | 5 |
+| [app_database](modules/app_database.md) | 115 | 5 |
 | [authority](modules/authority.md) | 112 | 7 |
 | [models_iteration](modules/models_iteration.md) | 105 | 6 |
 | [models_project](modules/models_project.md) | 92 | 9 |
@@ -708,15 +708,15 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [team_member](modules/team_member.md) | 83 | 6 |
 | [task_service](modules/task_service.md) | 78 | 31 |
 | [apiError](modules/apiError.md) | 78 | 2 |
+| [app_main](modules/app_main.md) | 74 | 49 |
 | [i18n](modules/i18n.md) | 74 | 1 |
-| [app_main](modules/app_main.md) | 73 | 49 |
 | [test_delivery_scenarios](modules/test_delivery_scenarios.md) | 70 | 9 |
 | [agent_service](modules/agent_service.md) | 65 | 21 |
 | [formatDate](modules/formatDate.md) | 56 | 1 |
 | [Select](modules/Select.md) | 52 | 1 |
+| [identity_service](modules/identity_service.md) | 51 | 10 |
 | [taskService](modules/taskService.md) | 51 | 3 |
 | [types_iteration](modules/types_iteration.md) | 51 | 2 |
-| [identity_service](modules/identity_service.md) | 50 | 10 |
 | [api](modules/api.md) | 46 | 2 |
 | [models_calendar](modules/models_calendar.md) | 44 | 2 |
 | [upgrade_service](modules/upgrade_service.md) | 44 | 13 |
@@ -760,7 +760,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [agent_team_setup_service](modules/agent_team_setup_service.md) | 22 | 18 |
 | [delivery_dependency_service](modules/delivery_dependency_service.md) | 22 | 10 |
 | [team_service](modules/team_service.md) | 22 | 16 |
-| [test_agent_team_setup_qualification](modules/test_agent_team_setup_qualification.md) | 22 | 12 |
+| [test_agent_team_setup_qualification](modules/test_agent_team_setup_qualification.md) | 22 | 18 |
 | [Modal](modules/Modal.md) | 22 | 1 |
 | [useWorkScope](modules/useWorkScope.md) | 22 | 5 |
 | [adminAccess](modules/adminAccess.md) | 22 | 1 |
@@ -819,6 +819,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [seedDisplay](modules/seedDisplay.md) | 12 | 5 |
 | [types_label](modules/types_label.md) | 12 | 0 |
 | [savedView](modules/savedView.md) | 12 | 0 |
+| [routers_agent](modules/routers_agent.md) | 11 | 32 |
 | [planning_input_context](modules/planning_input_context.md) | 11 | 11 |
 | [system_settings_service](modules/system_settings_service.md) | 11 | 5 |
 | [triage_service](modules/triage_service.md) | 11 | 20 |
@@ -833,9 +834,9 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [models_release](modules/models_release.md) | 10 | 5 |
 | [models_task_replacement](modules/models_task_replacement.md) | 10 | 3 |
 | [task_status_log](modules/task_status_log.md) | 10 | 3 |
-| [routers_agent](modules/routers_agent.md) | 10 | 32 |
 | [schemas_project](modules/schemas_project.md) | 10 | 3 |
 | [agent_planning_service](modules/agent_planning_service.md) | 10 | 31 |
+| [agent_skill_bundle_service](modules/agent_skill_bundle_service.md) | 10 | 2 |
 | [github_links](modules/github_links.md) | 10 | 0 |
 | [test_team_pm_recovery](modules/test_team_pm_recovery.md) | 10 | 16 |
 | [CollapsibleSection](modules/CollapsibleSection.md) | 10 | 0 |
@@ -850,7 +851,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [models_time_entry](modules/models_time_entry.md) | 9 | 2 |
 | [task_routing](modules/task_routing.md) | 9 | 0 |
 | [agent_routing_rollout](modules/agent_routing_rollout.md) | 9 | 1 |
-| [agent_skill_bundle_service](modules/agent_skill_bundle_service.md) | 9 | 2 |
 | [delivery_metrics_service](modules/delivery_metrics_service.md) | 9 | 9 |
 | [external_link_service](modules/external_link_service.md) | 9 | 9 |
 | [session_service](modules/session_service.md) | 9 | 9 |
@@ -1355,6 +1355,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [faults](modules/faults.md) | 1 | 0 |
 | [schema](modules/schema.md) | 1 | 0 |
 | [test_agent_model_catalog_api](modules/test_agent_model_catalog_api.md) | 1 | 19 |
+| [test_agent_team_catalog](modules/test_agent_team_catalog.md) | 1 | 10 |
 | [test_agent_team_setup_stored_contract](modules/test_agent_team_setup_stored_contract.md) | 1 | 9 |
 | [test_annual_calendar_work_control](modules/test_annual_calendar_work_control.md) | 1 | 26 |
 | [test_authority_migrations](modules/test_authority_migrations.md) | 1 | 2 |
@@ -1566,7 +1567,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_agent_routing_wave3_contract](modules/test_agent_routing_wave3_contract.md) | 0 | 2 |
 | [test_agent_run_trust_compatibility](modules/test_agent_run_trust_compatibility.md) | 0 | 4 |
 | [test_agent_skill_routing_guidance](modules/test_agent_skill_routing_guidance.md) | 0 | 9 |
-| [test_agent_team_catalog](modules/test_agent_team_catalog.md) | 0 | 10 |
 | [test_agent_team_runtime_identity](modules/test_agent_team_runtime_identity.md) | 0 | 11 |
 | [test_agent_team_setup_cli](modules/test_agent_team_setup_cli.md) | 0 | 0 |
 | [test_agent_work_routing_lineage](modules/test_agent_work_routing_lineage.md) | 0 | 8 |

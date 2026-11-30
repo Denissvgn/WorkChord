@@ -24,6 +24,7 @@ Uses the bundle service's deployed, integrity-validated catalog for role-package
 | `_principal_key` | `(actor: AgentActor) -> str` | `@staticmethod` | — |
 | `_supported_features` | `() -> frozenset[str]` | `@staticmethod` | — |
 | `_skill_catalog` | `() -> SkillBundleCatalogResponse` | — | — |
+| `_role_package_blocker` | `(member: AgentTeamMemberSpec) -> str \| None` | — | Check one pin against the integrity-checked current and retained catalog. |
 | `_compatibility_blockers` | *(async)* `(manifest: AgentTeamMaster) -> tuple[str, ...]` | — | — |
 | `validate` | *(async)* `(actor: AgentActor, request: AgentTeamManifestRequest) -> AgentTeamValidateResponse` | — | Validate canonical bytes plus current server/package compatibility. |
 | `_topology` | *(async)* `(topology_key: str, *, for_update: bool = False, load_members: bool = False) -> AgentTeamTopology \| None` | — | — |
@@ -43,6 +44,7 @@ Uses the bundle service's deployed, integrity-validated catalog for role-package
 | `_upsert_managed_object` | *(async)* `(*, topology: AgentTeamTopology, object_type: str, logical_key: str, object_id: int, object_revision: int, desired_digest: str, allow_object_replacement: bool = False) -> None` | — | — |
 | `_set_member_contract` | `(record: AgentTeamTopologyMember, member: AgentTeamMemberSpec) -> None` | `@staticmethod` | — |
 | `_member_record` | *(async)* `(topology_id: int, actor_key: str, *, for_update: bool = False) -> AgentTeamTopologyMember \| None` | — | — |
+| `_member_has_live_work` | *(async)* `(actor_id: int, *, lock_actor: bool = True) -> bool` | — | — |
 | `_stage_event` | *(async)* `(*, event_type: str, actor_id: int \| None, correlation_id: str, idempotency_key: str \| None, payload: dict[str, Any]) -> None` | — | — |
 | `_apply_create_or_update` | *(async)* `(*, topology: AgentTeamTopology, member: AgentTeamMemberSpec, action: AgentTeamPlanAction, run: AgentTeamApplyRun) -> tuple[AgentTeamActionReceipt, bool]` | — | — |
 | `_apply_identity_replacement` | *(async)* `(*, topology: AgentTeamTopology, member: AgentTeamMemberSpec, action: AgentTeamPlanAction, run: AgentTeamApplyRun) -> tuple[AgentTeamActionReceipt, bool]` | — | — |
@@ -122,7 +124,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_team_setup_service](../modules/agent_team_setup_service.md) | 56 | — |
+| [agent_team_setup_service](../modules/agent_team_setup_service.md) | 58 | — |
 
 ### References
 
@@ -141,4 +143,4 @@ flowchart LR
 | `get_agent_team_starting_points` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
 | `get_agent_team_topology` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
 
-> References: showing 12 of 61 logical references; 49 omitted by the 12-row generated summary limit.
+> References: showing 12 of 66 logical references; 54 omitted by the 12-row generated summary limit.
