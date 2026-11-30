@@ -4,7 +4,7 @@
 
 ## Description
 
-A GitHub merge or closure observed by racing catch-ups and webhooks is recorded once on PostgreSQL.
+Concurrent webhook and catch-up observations record each closure and resolution once.
 
 ## Imports
 
@@ -20,7 +20,11 @@ A GitHub merge or closure observed by racing catch-ups and webhooks is recorded 
 | `app.models.iteration` | `Iteration` |
 | `app.models.project` | `Project` |
 | `app.models.task` | `Task` |
+| `app.models.task_status_log` | `TaskStatusLog` |
+| `app.schemas.github` | `GitHubStatusAutomationRuleCreate` |
 | `app.services.external_link_service` | `ExternalLinkService` |
+| `app.services.github_reconciliation_service` | `GitHubReconciliationService` |
+| `app.services.github_status_automation_service` | `GitHubStatusAutomationService` |
 | `app.services.github_status_service` | `GitHubStatusService` |
 | `app.services.github_webhook_service` | `GitHubWebhookService` |
 | `app.services.upgrade_service` | `bootstrap_database_schema` |
@@ -50,7 +54,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `backend` (14) |
+| Outbound | `backend` (18) |
 
 ### External packages
 
@@ -58,13 +62,13 @@ flowchart LR
 |---|---:|---:|
 | python | 4 | 2 |
 
-> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `factory` | *(async)* `(postgres_database, configure_database) -> async_sessionmaker[AsyncSession]` | `@pytest_asyncio.fixture` | — |
+| `factory` | *(async)* `(request, configure_database, db_session_factory) -> async_sessionmaker[AsyncSession]` | `@pytest_asyncio.fixture(params=[pytest.param('sqlite', marks=pytest.mark.sqlite), pytest.param('postgresql', marks=[pytest.mark.postgresql, pytest.mark.integration, pytest.mark.allow_network])])` | — |
 | `_pull` | `(number: int, *, merged: bool) -> dict` | — | — |
 | `_session` | `(factory, project_id: int) -> AsyncSession` | — | — |
 | `_seed` | *(async)* `(factory, number: int) -> tuple[int, int, int]` | — | An open pull request linked to a task, as the last observation left it. |
@@ -72,5 +76,7 @@ flowchart LR
 | `_catch_up` | *(async)* `(factory, project_id: int, link_id: int, pull: dict, barrier: AsyncBarrier) -> None` | — | — |
 | `_webhook` | *(async)* `(factory, project_id: int, pull: dict, barrier: AsyncBarrier, delivery_id: str) -> None` | — | — |
 | `_closure_events` | *(async)* `(factory, task_id: int) -> list[str]` | — | — |
+| `_assert_resolution` | *(async)* `(factory, task_id: int, merged: bool) -> None` | — | — |
 | `test_two_racing_catch_ups_record_the_closure_once` | *(async)* `(factory, merged) -> None` | `@pytest.mark.parametrize('merged', [True, False], ids=['merge', 'unmerged-closure'])` | — |
 | `test_a_catch_up_racing_the_closure_webhook_records_the_closure_once` | *(async)* `(factory, merged) -> None` | `@pytest.mark.parametrize('merged', [True, False], ids=['merge', 'unmerged-closure'])` | — |
+| `test_batch_catch_up_racing_second_link_webhook_resolves_once` | *(async)* `(factory, monkeypatch) -> None` | — | — |

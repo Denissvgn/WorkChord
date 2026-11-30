@@ -30,7 +30,7 @@ Service for generic external links and task-scoped link operations. An `agdash` 
 | `_emit_github_created` | *(async)* `(link: ExternalLink, parsed: ParsedGitHubLink) -> None` | — | — |
 | `create_release_github_link` | *(async)* `(release_id: int, url: str, *, commit: bool = True) -> Optional[ExternalLink]` | — | Parse and link a GitHub pull request, commit, branch, or tag to a release. |
 | `record_work_github_links` | *(async)* `(task_id: int, urls: Sequence[str]) -> list[ExternalLink]` | — | Link a worker's GitHub branch, commits, and pull request to its task. |
-| `create_task_github_link` | *(async)* `(task_id: int, url: str, *, commit: bool = True) -> Optional[ExternalLink]` | — | Parse and create a manual GitHub link for a task. |
+| `create_task_github_link` | *(async)* `(task_id: int, url: str, *, commit: bool = True) -> Optional[ExternalLink]` | `@atomic_command` | Parse and create a manual GitHub link for a task. |
 | `update` | *(async)* `(link_id: int, data: ExternalLinkUpdate) -> Optional[ExternalLink]` | — | Apply a partial external link update. |
 | `delete_link` | *(async)* `(link_id: int, *, commit: bool = True) -> bool` | — | Delete an external link by ID. |
 | `delete_for_entity` | *(async)* `(entity_type: str, entity_id: int) -> None` | — | Delete all links for an entity. |
@@ -103,4 +103,4 @@ flowchart LR
 | `refresh_github_external_link` | type_reference | [tasks](../modules/tasks.md) | — |
 | `update_external_link` | type_reference | [tasks](../modules/tasks.md) | — |
 
-> References: showing 12 of 24 logical references; 12 omitted by the 12-row generated summary limit.
+> References: showing 12 of 26 logical references; 14 omitted by the 12-row generated summary limit.

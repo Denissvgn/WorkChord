@@ -10,9 +10,8 @@
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
 1. `task_context_revision_service.lock_task_context`
 2. `external_link_service.ExternalLinkService`
-3. `external_link_service.ExternalLinkService.create_task_github_link`
-4. `agent_service.AgentConflictError`
-5. `external_link_service.ExternalLinkService.link_to_response`
+3. `agent_service.AgentConflictError`
+4. `external_link_service.ExternalLinkService.link_to_response`
 
 ## Touches
 

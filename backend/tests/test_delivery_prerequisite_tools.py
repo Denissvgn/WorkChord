@@ -1,6 +1,8 @@
 """Agents read GitHub reconciliation, run catch-up and retarget delivery prerequisites with the REST authority."""
 
 import json
+import hashlib
+import hmac
 from contextlib import asynccontextmanager
 from datetime import timedelta
 
@@ -9,7 +11,8 @@ import pytest
 from sqlalchemy import select
 
 from app import mcp_server
-from app.authority import internal_authority
+from app.authority import Authority, AuthorityError, internal_authority
+from app.config import get_settings
 from app.models.agent import AgentActor, TaskEvent
 from app.models.delivery_dependency import DeliveryDependency
 from app.models.identity import Principal, ProjectMembership
@@ -20,9 +23,10 @@ from app.models.user_session import UserSession
 from app.services.agent_service import hash_api_key
 from app.services.external_link_service import ExternalLinkService
 from app.services.identity_service import digest
+from app.services.task_brief_service import TaskBriefService
 from app.utils.time import utc_now
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401
-from tests.test_github_reconciliation import MERGE, REPO, github  # noqa: F401
+from tests.test_github_reconciliation import FakeGitHub, MERGE, REPO, SHA_A, _delivery_payload, github  # noqa: F401
 from tests.test_managed_authority import client, managed_store  # noqa: F401
 
 PM_KEY = "delivery-tools-pm-key"
@@ -141,6 +145,104 @@ async def transport_api(transport, factory, monkeypatch):
 @asynccontextmanager
 async def _nothing():
     yield
+
+
+async def test_opened_pull_links_share_rest_mcp_permissions_and_reconciliation(managed_store, monkeypatch, github):
+    factory, scenario, tokens, principal_ids = managed_store
+    project_id = scenario.projects[0]
+    task_id = scenario.tasks["active"]
+    secret = "fixture-webhook-key"
+    monkeypatch.setenv("GITHUB_WEBHOOK_SECRET", secret)
+    get_settings.cache_clear()
+    async with factory() as db:
+        db.add(ProjectMembership(principal_id=principal_ids[1], project_id=project_id, role="viewer"))
+        task = await db.get(Task, task_id)
+        task.executed_by_principal_id = principal_ids[0]
+        task.brief = {"goal": "Deliver export", "acceptance_criteria": [{"id": "delivery", "revision": 1}]}
+        task.brief_revision = 1
+        task.progress = None
+        await _agent(db, PM_KEY, "Linking PM", scopes=["planning:write", "tasks:read"], memberships={project_id: "manager"})
+        await _agent(db, VIEWER_KEY, "Viewing PM", scopes=["planning:write", "tasks:read"], memberships={project_id: "viewer"})
+        await db.commit()
+
+    links_path = f"/api/tasks/{task_id}/external-links"
+    async with client(tokens[0], **{"X-CSRF-Token": "csrf-0"}) as editor:
+        rest = await editor.post(f"{links_path}/github", json={"url": f"{REPO}/pull/039/files"})
+        assert rest.status_code == 201, rest.text
+        duplicate = await editor.post(f"{links_path}/github", json={"url": "https://github.com/Example/Project/pull/39"})
+        assert duplicate.status_code == 409, duplicate.text
+    async with transport_api("mcp", factory, monkeypatch) as mcp:
+        create_args = {"task_id": task_id, "url": f"{REPO}/pull/040?diff=split", "idempotency_key": "pr-link",
+                       "rationale": "Record the opened pull request", "correlation_id": "pr-link"}
+        ok, created = await mcp(PM_KEY, "workspace_create_task_github_link", "POST", "", arguments=create_args)
+        assert ok, created
+        ok, refused = await mcp(VIEWER_KEY, "workspace_create_task_github_link", "POST", "", arguments=create_args)
+        assert not ok and "permission" in refused.lower()
+        ok, mcp_links = await mcp(VIEWER_KEY, "workspace_list_external_links", "GET", "",
+                                  arguments={"entity_type": "task", "entity_id": task_id})
+        assert ok, mcp_links
+        assert [row["url"] for row in mcp_links] == [f"{REPO}/pull/39", f"{REPO}/pull/40"]
+        ok, view = await mcp(PM_KEY, "agent_get_github_reconciliation", "GET", "", arguments={"task_id": task_id})
+        assert ok and all(pull["state"] == "unobserved" for pull in view["pull_requests"])
+        github.pulls[40] = FakeGitHub.payload(SHA_A, "2026-07-01T11:00:00Z", number=40)
+        ok, view = await mcp(PM_KEY, "agent_run_github_catch_up", "POST", "", arguments={"task_id": task_id})
+        assert ok, view
+        assert [(pull["state"], pull["target_branch"], bool(pull["observed_at"]))
+                for pull in view["pull_requests"]] == [("open", "main", True)] * 2
+    async with client(tokens[1], **{"X-CSRF-Token": "csrf-1"}) as viewer:
+        rest_links = await viewer.get(links_path)
+        assert rest_links.status_code == 200, rest_links.text
+        assert [(row["id"], row["external_key"], row["url"]) for row in rest_links.json()] == [
+            (row["id"], row["external_key"], row["url"]) for row in mcp_links
+        ]
+        assert (await viewer.post(f"{links_path}/github", json={"url": f"{REPO}/pull/41"})).status_code == 403
+
+    rule = {"name": "Resolve on merge", "enabled": True, "github_event_type": "github_pr_merged",
+            "from_status": "active", "target_status": "resolved", "project_id": project_id, "target_branch": "refs/heads/main"}
+    async with client(**{"X-Admin-API-Key": "managed-operator-fixture"}) as operator:
+        bad = await operator.post("/api/github/status-automation-rules", json={**rule, "target_branch": None})
+        assert bad.status_code == 400, bad.text
+        created = await operator.post("/api/github/status-automation-rules", json=rule)
+        assert created.status_code == 201, created.text
+        assert created.json()["target_branch"] == "main"
+
+    now = "2026-07-01T12:00:00Z"
+    first = FakeGitHub.payload(SHA_A, now, state="closed", merged_at=now)
+    body = json.dumps(_delivery_payload("closed", first)).encode()
+    signature = "sha256=" + hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
+    async with client() as github_client:
+        headers = {"X-GitHub-Event": "pull_request", "X-GitHub-Delivery": "fixture-merge"}
+        rejected = await github_client.post("/api/github/webhooks", content=body, headers=headers)
+        assert rejected.status_code == 401, rejected.text
+        observed = await github_client.post("/api/github/webhooks", content=body,
+                                            headers={**headers, "X-Hub-Signature-256": signature})
+        assert observed.status_code == 200, observed.text
+        assert observed.json()["automation_results"][0]["outcome"] == "skipped"
+
+    github.pulls[39] = first
+    github.pulls[40] = FakeGitHub.payload(SHA_A, now, number=40, state="closed", merged_at=now)
+    async with transport_api("mcp", factory, monkeypatch) as mcp:
+        ok, view = await mcp(PM_KEY, "agent_run_github_catch_up", "POST", "", arguments={"task_id": task_id})
+        assert ok, view
+        assert all(pull["state"] == "merged" and pull["target_branch"] == "main" for pull in view["pull_requests"])
+    async with factory() as db:
+        task = await db.get(Task, task_id)
+        assert (task.status, task.accepted_at) == ("resolved", None)
+        assert task.executed_by_principal_id == principal_ids[0]
+        db.info["authority"] = Authority(principal_ids[0], "human", projects={project_id: "manager"})
+        with pytest.raises(AuthorityError, match="Another reviewer"):
+            await TaskBriefService(db).require_review(task, accepting=True)
+        db.info["authority"] = Authority(principal_ids[1], "human", projects={project_id: "manager"})
+        with pytest.raises(ValueError, match="Current brief evidence is required"):
+            await TaskBriefService(db).require_review(task, accepting=True)
+
+    async with client(tokens[1]) as viewer:
+        observed = await viewer.get(f"/api/tasks/{task_id}/github-reconciliation")
+        assert observed.status_code == 200, observed.text
+        assert not observed.json()["accepted"]
+        assert {(pull["state"], pull["target_branch"], pull["merge_commit_sha"]) for pull in observed.json()["pull_requests"]} == {
+            ("merged", "main", MERGE),
+        }
 
 
 def _retarget(call, key, task_id, edge_id, version, branch, receipt):

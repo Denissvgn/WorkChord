@@ -95,14 +95,14 @@ flowchart LR
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
 | [GitHubStatusAutomationRule](../entities/types_github_GitHubStatusAutomationRule.md) | Interface | 14 | — | — |
-| [GitHubStatusAutomationRuleCreate](../entities/types_github_GitHubStatusAutomationRuleCreate.md) | Interface | 28 | — | — |
-| [GitHubStatusAutomationResult](../entities/types_github_GitHubStatusAutomationResult.md) | Interface | 41 | — | — |
-| [GitHubPullSubmission](../entities/types_github_GitHubPullSubmission.md) | Interface | 50 | — | — |
-| [GitHubPullReconciliation](../entities/types_github_GitHubPullReconciliation.md) | Interface | 59 | — | — |
-| [GitHubReconciliation](../entities/GitHubReconciliation.md) | Interface | 83 | — | — |
-| [DeliveryPrerequisiteHold](../entities/DeliveryPrerequisiteHold.md) | Interface | 92 | — | — |
-| [DeliveryPrerequisite](../entities/DeliveryPrerequisite.md) | Interface | 99 | — | — |
+| [GitHubStatusAutomationRuleCreate](../entities/types_github_GitHubStatusAutomationRuleCreate.md) | Interface | 30 | — | — |
+| [GitHubStatusAutomationResult](../entities/types_github_GitHubStatusAutomationResult.md) | Interface | 45 | — | — |
+| [GitHubPullSubmission](../entities/types_github_GitHubPullSubmission.md) | Interface | 54 | — | — |
+| [GitHubPullReconciliation](../entities/types_github_GitHubPullReconciliation.md) | Interface | 63 | — | — |
+| [GitHubReconciliation](../entities/GitHubReconciliation.md) | Interface | 87 | — | — |
+| [DeliveryPrerequisiteHold](../entities/DeliveryPrerequisiteHold.md) | Interface | 96 | — | — |
+| [DeliveryPrerequisite](../entities/DeliveryPrerequisite.md) | Interface | 103 | — | — |
 | [GitHubAutomationEventType](../entities/types_github_GitHubAutomationEventType.md) | Type alias | 3 | <pre><code>&#124; &#39;github&#95;pr&#95;opened&#39;&#10;    &#124; &#39;github&#95;pr&#95;reopened&#39;&#10;    &#124; &#39;github&#95;pr&#95;ready&#95;for&#95;review&#39;&#10;    &#124; &#39;github&#95;pr&#95;synchronize&#39;&#10;    &#124; &#39;github&#95;pr&#95;closed&#39;&#10;    &#124; &#39;github&#95;pr&#95;merged&#39;</code></pre> | — |
 | [GitHubAutomationTargetStatus](../entities/types_github_GitHubAutomationTargetStatus.md) | Type alias | 11 | `Exclude<TaskStatus, 'planned'>` | — |
 | [GitHubAutomationOutcome](../entities/types_github_GitHubAutomationOutcome.md) | Type alias | 12 | `'applied' \| 'skipped' \| 'failed'` | — |
-| [GitHubStatusAutomationRuleUpdate](../entities/types_github_GitHubStatusAutomationRuleUpdate.md) | Type alias | 39 | `Partial<GitHubStatusAutomationRuleCreate>` | — |
+| [GitHubStatusAutomationRuleUpdate](../entities/types_github_GitHubStatusAutomationRuleUpdate.md) | Type alias | 43 | `Partial<GitHubStatusAutomationRuleCreate>` | — |

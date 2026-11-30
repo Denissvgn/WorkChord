@@ -264,7 +264,9 @@ class TaskStatusService:
             if task.execution_mode != "manual" and task.start_date and task.end_date and task.end_date != today:
                 # The forecast ends when the work was really submitted, so its assignee is free from then.
                 task.end_date = max(task.start_date, today)
-            task.executed_by_principal_id = getattr(authority, "principal_id", None) or task.executed_by_principal_id
+            # A provider confirms delivery and has no role in executing the work.
+            if actor_type != "github":
+                task.executed_by_principal_id = getattr(authority, "principal_id", None) or task.executed_by_principal_id
             task.accepted_at = task.accepted_by_principal_id = task.accepted_version = None
         elif new_status == TaskStatus.CLOSED.value:
             from app.services.identity_service import acting_principal_id

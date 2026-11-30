@@ -1,6 +1,6 @@
 # GitHubStatusAutomationRuleBase
 
-**Location:** `backend/app/schemas/github.py:20`
+**Location:** `backend/app/schemas/github.py:23`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_github](../modules/schemas_github.md)
@@ -19,6 +19,8 @@ Shared GitHub status automation rule fields.
 | `github_event_type` | `GitHubAutomationEventType` | `github_event_type` | Yes | No | — | — | — | — |
 | `from_status` | `Optional[GitHubAutomationFromStatus]` | `from_status` | No | Yes | `None` | — | — | — |
 | `target_status` | `GitHubAutomationTargetStatus` | `target_status` | Yes | No | — | — | — | — |
+| `project_id` | `Optional[int]` | `project_id` | No | Yes | `None` | gt=0 | — | — |
+| `target_branch` | `Optional[TargetBranch]` | `target_branch` | No | Yes | `None` | — | — | — |
 | `reason_template` | `Optional[str]` | `reason_template` | No | Yes | `None` | — | — | — |
 | `sort_order` | `int` | `sort_order` | No | No | `0` | — | — | — |
 
@@ -47,7 +49,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_github](../modules/schemas_github.md) | 0 | `description`, `enabled`, `from_status`, `github_event_type`, `name`, `reason_template`, `sort_order`, `target_status` |
+| [schemas_github](../modules/schemas_github.md) | 0 | `description`, `enabled`, `from_status`, `github_event_type`, `name`, `project_id`, `reason_template`, `sort_order`, `target_branch`, `target_status` |
 
 ### Structure
 

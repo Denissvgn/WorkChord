@@ -10,13 +10,17 @@ from app.authority import Authority, AuthorityError
 from app.config import get_settings
 from app.models.agent import AgentRun, AgentTaskAssignment, TaskEvent
 from app.models.external_link import ExternalLink
+from app.models.task import Task
 from app.models.iteration import Iteration
 from app.models.project import Project
 from app.models.task_replacement import TaskReplacement
 from app.services.external_link_service import ExternalLinkService
 from app.services.github_reconciliation_service import GitHubReconciliationService
+from app.services.github_status_automation_service import GitHubStatusAutomationService
 from app.services.github_status_service import GitHubStatusService
 from app.services.github_webhook_service import GitHubWebhookService
+from app.services.task_service import TaskService
+from app.schemas.github import GitHubStatusAutomationRuleCreate
 
 REPO = "https://github.com/example/project"
 SHA_A = "a" * 40
@@ -97,6 +101,108 @@ def _as(db, project, role="manager"):
 async def _events(db, task_id, event_type):
     return (await db.scalars(select(TaskEvent).where(TaskEvent.task_id == task_id,
                                                      TaskEvent.event_type == event_type))).all()
+
+
+async def _merge_rule(db, project_id, *, enabled=True):
+    return await GitHubStatusAutomationService(db).create_rule(GitHubStatusAutomationRuleCreate(
+        name="Implement on merge", github_event_type="github_pr_merged", enabled=enabled,
+        from_status="active", target_status="resolved", target_branch="main", project_id=project_id,
+    ))
+
+
+@pytest.mark.parametrize(("case", "expected"), [
+    ("matching_merge", "resolved"),
+    ("legacy_link", "resolved"),
+    ("unmerged_close", "active"),
+    ("other_branch", "active"),
+    ("missing_merge_commit", "active"),
+    ("other_repository", "active"),
+    ("other_project", "active"),
+    ("disabled_rule", "active"),
+    ("live_execution", "active"),
+])
+async def test_webhook_resolves_only_a_matching_project_merge(db_session, task_factory, actor_factory, case, expected):
+    project = await _project(db_session)
+    rule_project = await _project(db_session) if case == "other_project" else project
+    task, link = await _delivery(db_session, task_factory, actor_factory, project)
+    task.status = "active"
+    if case == "legacy_link":
+        link.metadata_json, link.external_key = {}, None
+        db_session.add(ExternalLink(entity_type="task", entity_id=task.id, provider="github",
+                                    url=f"{REPO}/pull/39/commits/{SHA_A}"))
+    if case == "live_execution":
+        actor = await actor_factory()
+        db_session.add(AgentRun(task_id=task.id, actor_id=actor.id, status="running"))
+    await _merge_rule(db_session, rule_project.id, enabled=case != "disabled_rule")
+    now = "2026-07-01T12:00:00Z"
+    pull = FakeGitHub.payload(SHA_A, now, state="closed", merged_at=None if case == "unmerged_close" else now)
+    if case == "other_branch":
+        pull["base"]["ref"] = "release"
+    if case == "missing_merge_commit":
+        pull["merge_commit_sha"] = None
+    payload = _delivery_payload("closed", pull)
+    if case == "other_repository":
+        payload["repository"]["full_name"] = "example/unrelated"
+    _as(db_session, project)
+    receipt = await _webhook(db_session).process("pull_request", "merge-delivery", payload)
+    assert receipt.matched == (case != "other_repository")
+    if case in {"matching_merge", "legacy_link"}:
+        assert [result.outcome for result in receipt.automation_results] == ["applied"]
+        assert link.github_merge_observation["merge_commit_sha"] == MERGE
+    await db_session.refresh(task)
+    assert (task.status, task.accepted_at, task.accepted_version) == (expected, None, None)
+    assert len(await _events(db_session, task.id, "status_changed")) == int(expected == "resolved")
+
+
+async def test_final_pull_merge_from_catch_up_resolves_once(db_session, task_factory, actor_factory, github):
+    project = await _project(db_session)
+    task, _ = await _delivery(db_session, task_factory, actor_factory, project)
+    second = await ExternalLinkService(db_session).create_task_github_link(task.id, f"{REPO}/pull/40")
+    task.status = "active"
+    await _merge_rule(db_session, project.id)
+    _as(db_session, project)
+    now = "2026-07-01T12:00:00Z"
+    first = github.payload(SHA_A, now, state="closed", merged_at=now)
+    github.pulls[39] = first
+    github.pulls[40] = github.payload(SHA_B, now, number=40)
+    task_id, second_id = task.id, second.id
+    service = GitHubReconciliationService(db_session)
+    hook = _webhook(db_session)
+    await service.catch_up(task_id)
+    receipt = await hook.process("pull_request", "first-merge", _delivery_payload("closed", first))
+    assert [result.outcome for result in receipt.automation_results] == ["skipped"]
+    assert await _events(db_session, task_id, "status_changed") == []
+
+    # The provider must confirm the requested PR, even when another PR merged.
+    github.pulls[40] = first
+    view = await service.catch_up(task_id)
+    assert view["pull_requests"][1]["state"] == "open"
+    assert "observation_failed" in view["pull_requests"][1]["differences"]
+    assert await _events(db_session, task_id, "status_changed") == []
+
+    # Display metadata can be edited. Rule eligibility requires provider evidence.
+    second = await db_session.get(ExternalLink, second_id)
+    second.status = "merged"
+    second.metadata_json = {**second.metadata_json, "base_ref": "main", "merge_commit_sha": MERGE}
+    await db_session.commit()
+    await hook.process("pull_request", "first-merge-replay", _delivery_payload("closed", first))
+    assert await _events(db_session, task_id, "status_changed") == []
+
+    later = "2026-07-01T13:00:00Z"
+    github.pulls[40] = github.payload(SHA_B, later, number=40, state="closed", merged_at=later)
+    view = await service.catch_up(task_id)
+    assert {pull["state"] for pull in view["pull_requests"]} == {"merged"}
+    assert all(pull["target_branch"] == "main" and not pull["review"]["accepted"] for pull in view["pull_requests"])
+    for delivery, pull in (("first-merge", first), ("second-merge", github.pulls[40])):
+        await hook.process("pull_request", delivery, _delivery_payload("closed", pull))
+    task = await db_session.get(Task, task_id, populate_existing=True)
+    events = await _events(db_session, task_id, "status_changed")
+    assert (task.status, task.accepted_at, task.accepted_version, len(events)) == ("resolved", None, None, 1)
+    await TaskService(db_session).change_status(task_id, "active", reason="Rework requested")
+    await service.catch_up(task_id)
+    task = await db_session.get(Task, task_id, populate_existing=True)
+    assert task.status == "active"
+    assert len(await _events(db_session, task_id, "status_changed")) == 2
 
 
 async def test_a_never_observed_link_shows_its_submission_and_asks_for_catch_up(db_session, task_factory, actor_factory):
@@ -335,3 +441,56 @@ async def test_checks_read_for_an_older_head_are_not_reported_for_the_new_head(
     assert (restored["checks"]["state"], restored["checks"]["sha"]) == ("success", SHA_B)
     assert "checks_not_observed_for_head" not in restored["differences"]
     assert restored["next_owner"] == "pm" and "reviewer" in restored["next_action"]
+
+
+@pytest.mark.parametrize("observer", ["catch_up", "refresh", "webhook"])
+async def test_merge_evidence_and_status_roll_back_together(
+    db_session, db_session_factory, task_factory, actor_factory, github, monkeypatch, observer,
+):
+    project = await _project(db_session)
+    task, link = await _delivery(db_session, task_factory, actor_factory, project)
+    task.status = "active"
+    await _merge_rule(db_session, project.id)
+    task_id, link_id, version, project_id = task.id, link.id, task.version, project.id
+
+    now = "2026-07-01T12:00:00Z"
+    github.pull = github.payload(SHA_A, now, state="closed", merged_at=now)
+
+    async def observe():
+        async with db_session_factory() as db:
+            _as(db, SimpleNamespace(id=project_id))
+            if observer == "catch_up":
+                await GitHubReconciliationService(db).catch_up(task_id)
+            elif observer == "refresh":
+                status = await GitHubStatusService.from_runtime(db)
+                await status.refresh_pull_request_status(link_id)
+            else:
+                await _webhook(db).process("pull_request", "merge-retry", _delivery_payload("closed", github.pull))
+
+    original = GitHubStatusAutomationService.apply_merge_rules
+
+    async def fail_after_transition(service, *args, **kwargs):
+        matches = await original(service, *args, **kwargs)
+        assert [match.outcome for match in matches] == ["applied"]
+        raise RuntimeError("injected after merge resolution")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(GitHubStatusAutomationService, "apply_merge_rules", fail_after_transition)
+        with pytest.raises(RuntimeError, match="injected after merge resolution"):
+            await observe()
+
+    async with db_session_factory() as db:
+        task, link = await db.get(Task, task_id), await db.get(ExternalLink, link_id)
+        assert (task.status, task.version, task.accepted_at) == ("active", version, None)
+        assert link.status is None and link.github_merge_observation is None
+        for event in ("github_pr_merged", "status_changed", "acceptance_preserved_after_observation"):
+            assert await _events(db, task_id, event) == []
+
+    await observe()
+    await observe()
+    async with db_session_factory() as db:
+        task, link = await db.get(Task, task_id), await db.get(ExternalLink, link_id)
+        assert (task.status, task.accepted_at, task.accepted_version) == ("resolved", None, None)
+        assert link.github_merge_observation["merge_commit_sha"] == MERGE
+        for event in ("github_pr_merged", "status_changed"):
+            assert len(await _events(db, task_id, event)) == 1

@@ -1,13 +1,13 @@
 # FormErrors
 
-**Location:** `frontend/src/components/settings/GitHubSettingsPanel.tsx:50`
+**Location:** `frontend/src/components/settings/GitHubSettingsPanel.tsx:51`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [GitHubSettingsPanel](../modules/GitHubSettingsPanel.md)
 **Target:**
 
 ```typescript
-Partial<Record<'name' | 'sort_order', string>>
+Partial<Record<'name' | 'sort_order' | 'project_id' | 'target_branch', string>>
 ```
 
 ## Description

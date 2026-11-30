@@ -1,6 +1,6 @@
 # GitHubStatusService
 
-**Location:** `backend/app/services/github_status_service.py:61`
+**Location:** `backend/app/services/github_status_service.py:64`
 **Kind:** Class
 **Bases:** —
 **Module:** [github_status_service](../modules/github_status_service.md)
@@ -21,10 +21,13 @@ Refresh cached GitHub pull request metadata for external links.
 | `from_runtime` | *(async)* `(db: AsyncSession, transport: Optional[httpx.AsyncBaseTransport] = None) -> 'GitHubStatusService'` | `@classmethod` | Construct the service from DB-backed runtime GitHub settings. |
 | `_now_iso` | `() -> str` | — | Return an API-friendly UTC timestamp. |
 | `_headers` | `() -> dict[str, str]` | — | Build GitHub request headers. |
-| `_pr_metadata` | `(link: ExternalLink) -> tuple[str, str, int]` | — | Extract GitHub PR identity from external link metadata. |
+| `_pr_metadata` | `(link: ExternalLink) -> tuple[str, str, int]` | — | Extract GitHub PR identity from the linked URL. |
 | `status_from_payload` | `(payload: dict[str, Any]) -> str` | — | Normalize GitHub PR state into the external link status field. |
 | `observation_from_payload` | `(payload: dict[str, Any]) -> dict[str, Any]` | `@staticmethod` | The head, target and closure facts a pull request payload states. |
 | `is_stale_observation` | `(metadata: dict[str, Any], payload: dict[str, Any]) -> bool` | `@staticmethod` | Whether a payload is older than what the link already records. |
+| `matches_pull_request` | `(payload: dict[str, Any], repository: str, number: int) -> bool` | `@staticmethod` | Reject provider identity fields that contradict the requested pull request. |
+| `record_merge_observation` | `(link: ExternalLink, status: str, observation: dict[str, Any]) -> None` | — | Record a provider-confirmed merge for this PR identity. |
+| `_apply_refreshed_merge_rule` | *(async)* `(link: ExternalLink) -> None` | — | — |
 | `checks_from_runs` | `(runs_payload: Any) -> dict[str, Any]` | `@staticmethod` | Summarize the check runs GitHub reports for one commit. |
 | `observe_checks` | *(async)* `(owner: str, repo: str, head_sha: Any) -> dict[str, Any]` | — | Read the checks of the observed head; a read failure is recorded, not raised. |
 | `observed_closure_key` | `(link_id: int, status: str, observation: dict[str, Any]) -> str` | `@staticmethod` | The identity of one merge or unmerged closure of a linked pull request. |
@@ -41,8 +44,9 @@ Refresh cached GitHub pull request metadata for external links.
 | `_reserve_task_context_revision` | *(async)* `(link: ExternalLink, *, outcome: str, head_sha: Optional[str] = None) -> None` | — | Fence a task assignment before provider data dirties its linked context. |
 | `fetch_pull_request` | *(async)* `(link_id: int) -> Optional[FetchedPullRequest]` | — | Read one linked pull request from GitHub while holding no lock. |
 | `refresh_pull_request_status` | *(async)* `(link_id: int) -> Optional[ExternalLink]` | — | Refresh a GitHub PR link and cache status metadata. |
+| `_record_refreshed_pull_request` | *(async)* `(fetched: FetchedPullRequest) -> Optional[ExternalLink]` | `@atomic_command` | — |
 | `record_fetched_pull_requests` | *(async)* `(task_id: int, fetched: list[FetchedPullRequest]) -> None` | — | Record several already fetched links of one task under one task revision. |
-| `apply_fetched_pull_request` | *(async)* `(fetched: FetchedPullRequest, *, reserved: bool = False) -> Optional[ExternalLink]` | — | Save a fetched observation: reserve the task context, lock the link, then write. |
+| `_apply_fetched_pull_request` | *(async)* `(fetched: FetchedPullRequest, *, reserved_task_id: Optional[int] = None) -> tuple[Optional[ExternalLink], bool]` | — | Save a fetched observation: reserve the task context, lock the link, then write. |
 
 ## Relationships
 
@@ -90,7 +94,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [github_status_service](../modules/github_status_service.md) | 26 | — |
+| [github_status_service](../modules/github_status_service.md) | 30 | — |
 
 ### References
 

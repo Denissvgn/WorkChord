@@ -1,6 +1,6 @@
 # GitHubWebhookService
 
-**Location:** `backend/app/services/github_webhook_service.py:51`
+**Location:** `backend/app/services/github_webhook_service.py:52`
 **Kind:** Class
 **Bases:** —
 **Module:** [github_webhook_service](../modules/github_webhook_service.md)
@@ -32,12 +32,12 @@ Verify and process GitHub webhook deliveries.
 | `_matching_link` | *(async)* `(repo_full_name: str, number: int) -> Optional[ExternalLink]` | — | — |
 | `_event_exists` | *(async)* `(delivery_id: Optional[str]) -> bool` | — | — |
 | `_event_payload` | `(*, action: str, delivery_id: Optional[str], repo_full_name: str, number: int, url: str, title: str, status: str, sender: Optional[str], link_id: int, pr: dict[str, Any], ui_language: LanguageCode) -> dict[str, Any]` | — | — |
-| `_lock_link_for_update` | *(async)* `(link: ExternalLink, *, action: str, delivery_id: Optional[str], head_sha: Optional[str] = None) -> Optional[ExternalLink]` | — | Reserve the task context, then re-read the link under its lock. |
+| `_reserve_observation` | *(async)* `(link: ExternalLink, *, action: str, delivery_id: Optional[str], head_sha: Optional[str] = None) -> None` | — | Reserve a new task revision for the locked observation. |
 | `_closure_already_recorded` | *(async)* `(link: ExternalLink, event_type: str, status: str, pr: dict[str, Any]) -> bool` | — | Whether a catch-up already recorded the merge or closure this delivery reports. |
 | `_update_link_from_pr` | *(async)* `(link: ExternalLink, *, action: str, delivery_id: Optional[str], repo_full_name: str, pr: dict[str, Any], sender: Optional[str]) -> str` | — | — |
 | `_existing_triage_item` | *(async)* `(external_key: str) -> Optional[TriageItem]` | — | — |
 | `_create_or_get_triage_item` | *(async)* `(*, external_key: str, repo_full_name: str, number: int, title: str, url: str, action: str, status: str, sender: Optional[str]) -> TriageItem` | — | — |
-| `process` | *(async)* `(event: str, delivery_id: Optional[str], payload: dict[str, Any]) -> GitHubWebhookResponse` | — | Process one verified GitHub webhook payload. |
+| `process` | *(async)* `(event: str, delivery_id: Optional[str], payload: dict[str, Any]) -> GitHubWebhookResponse` | `@atomic_command` | Process one verified GitHub webhook payload. |
 
 ## Relationships
 

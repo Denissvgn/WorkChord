@@ -18,7 +18,6 @@ GitHub webhook API router.
 | `app.services.identity_service` | `bind_verified_system` |
 | `app.services.language_service` | `backend_error_message`, `entity_deleted_message`, `entity_not_found_message`, `resolve_runtime_ui_language` |
 | `fastapi` | `APIRouter`, `Body`, `Depends`, `Header`, `HTTPException`, `Request`, `status` |
-| `pydantic` | `ValidationError` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
 | `typing` | `Annotated`, `Optional` |
 
@@ -48,6 +47,7 @@ flowchart LR
     n3 --> n8
     n3 --> n9
     n6 --> n5
+    n6 --> n8
     n6 --> n9
     n7 --> n5
     n7 --> n6
@@ -82,7 +82,7 @@ flowchart LR
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
-| python | 3 | 0 |
+| python | 2 | 0 |
 
 ## Functions
 

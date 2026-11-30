@@ -1,6 +1,6 @@
 # GitHubStatusAutomationResult
 
-**Location:** `backend/app/schemas/github.py:61`
+**Location:** `backend/app/schemas/github.py:68`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_github](../modules/schemas_github.md)
@@ -32,13 +32,16 @@ flowchart LR
     n0["GitHubStatusAutomationResult (backend/app/schemas/github.py)"]
     n1["BaseModel"]
     n2["backend/app/schemas/__init__.py"]
-    n3["GitHubStatusAutomationService.apply_rules (backend/app/services/github_status_automation_service.py)"]
+    n3["GitHubStatusAutomationService.apply_merge_rules (backend/app/services/github_status_automation_service.py)"]
+    n4["GitHubStatusAutomationService.apply_rules (backend/app/services/github_status_automation_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
+    n4 --> n0
     click n0 "../modules/schemas_github.md"
     click n2 "../modules/schemas___init__.md"
     click n3 "../modules/github_status_automation_service.md"
+    click n4 "../modules/github_status_automation_service.md"
 ```
 
 ### Summary
@@ -58,5 +61,7 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `__init__` | import | [schemas___init__](../modules/schemas___init__.md) | — |
+| `GitHubStatusAutomationService.apply_merge_rules` | call | [github_status_automation_service](../modules/github_status_automation_service.md) | 2 |
+| `GitHubStatusAutomationService.apply_merge_rules` | type_reference | [github_status_automation_service](../modules/github_status_automation_service.md) | — |
 | `GitHubStatusAutomationService.apply_rules` | call | [github_status_automation_service](../modules/github_status_automation_service.md) | 7 |
 | `GitHubStatusAutomationService.apply_rules` | type_reference | [github_status_automation_service](../modules/github_status_automation_service.md) | — |

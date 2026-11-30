@@ -12,15 +12,19 @@ Candidate verification reads a pull request’s current head or compares an immu
 
 | Source | Symbols |
 |--------|---------|
-| `app.commands` | `commit_or_flush`, `command_transaction` |
+| `app.authority` | `require_project` |
+| `app.commands` | `atomic_command`, `commit_or_flush`, `command_transaction` |
 | `app.config` | `get_settings` |
 | `app.models.agent` | `TaskEvent` |
 | `app.models.external_link` | `ExternalLink`, `ExternalLinkEntityType` |
+| `app.models.task` | `Task` |
 | `app.services.external_link_service` | `ExternalLinkService`, `ExternalLinkValidationError` |
 | `app.services.github_reconciliation_service` | `observed_head_keeps_acceptance`, `observed_head_keeps_acceptance` |
+| `app.services.github_status_automation_service` | `GitHubStatusAutomationService` |
 | `app.services.system_settings_service` | `RuntimeSettingsService` |
-| `app.services.task_context_revision_service` | `reserve_task_context_revision` |
+| `app.services.task_context_revision_service` | `lock_task_context`, `reserve_task_context_revision` |
 | `app.services.task_service` | `TaskService` |
+| `app.utils.github_links` | `pull_request_key` |
 | `app.utils.url_policy` | `normalize_provider_api_url` |
 | `dataclasses` | `dataclass` |
 | `datetime` | `datetime`, `timezone` |
@@ -50,7 +54,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (14) |
-| Outbound | `backend` (10) |
+| Outbound | `backend` (14) |
 
 ### External packages
 
@@ -58,14 +62,14 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 27 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [FetchedPullRequest](../entities/FetchedPullRequest.md) | 29 | — | One pull request link as read from GitHub, before anything is locked or saved. |
-| [GitHubStatusService](../entities/GitHubStatusService.md) | 61 | — | Refresh cached GitHub pull request metadata for external links. |
+| [FetchedPullRequest](../entities/FetchedPullRequest.md) | 32 | — | One pull request link as read from GitHub, before anything is locked or saved. |
+| [GitHubStatusService](../entities/GitHubStatusService.md) | 64 | — | Refresh cached GitHub pull request metadata for external links. |
 
 ## Functions
 

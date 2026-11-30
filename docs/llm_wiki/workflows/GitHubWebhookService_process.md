@@ -1,7 +1,7 @@
 # GitHubWebhookService_process
 
 **Entry point:** `github_webhook_service.GitHubWebhookService.process`
-**Modules involved:** [commands](../modules/commands.md), [github_webhook_service](../modules/github_webhook_service.md), [language_service](../modules/language_service.md), [outbound_webhook_service](../modules/outbound_webhook_service.md), [schemas_github](../modules/schemas_github.md)
+**Modules involved:** [commands](../modules/commands.md), [github_links](../modules/github_links.md), [github_webhook_service](../modules/github_webhook_service.md), [language_service](../modules/language_service.md), [outbound_webhook_service](../modules/outbound_webhook_service.md), [schemas_github](../modules/schemas_github.md), [task_context_revision_service](../modules/task_context_revision_service.md)
 
 > Process one verified GitHub webhook payload.
 
@@ -16,20 +16,26 @@
 6. `outbound_webhook_service.emit_outbound_webhook_event`
 7. `commands.commit_or_flush`
 8. `schemas_github.GitHubWebhookResponse`
-9. `schemas_github.GitHubWebhookResponse`
-10. `commands.commit_or_flush`
+9. `task_context_revision_service.lock_task_context`
+10. `github_links.pull_request_key`
 11. `schemas_github.GitHubWebhookResponse`
-12. `outbound_webhook_service.emit_outbound_webhook_event`
-13. `commands.commit_or_flush`
-14. `schemas_github.GitHubWebhookResponse`
+12. `commands.commit_or_flush`
+13. `schemas_github.GitHubWebhookResponse`
+14. `commands.commit_or_flush`
+15. `schemas_github.GitHubWebhookResponse`
+16. `outbound_webhook_service.emit_outbound_webhook_event`
+17. `commands.commit_or_flush`
+18. `schemas_github.GitHubWebhookResponse`
 
 ## Touches
 
 - [commands](../modules/commands.md)
+- [github_links](../modules/github_links.md)
 - [github_webhook_service](../modules/github_webhook_service.md)
 - [language_service](../modules/language_service.md)
 - [outbound_webhook_service](../modules/outbound_webhook_service.md)
 - [schemas_github](../modules/schemas_github.md)
+- [task_context_revision_service](../modules/task_context_revision_service.md)
 
 ## Behavior
 

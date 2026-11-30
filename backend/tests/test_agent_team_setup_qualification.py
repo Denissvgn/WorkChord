@@ -936,7 +936,11 @@ async def test_mixed_verified_package_upgrade_preserves_unrelated_acknowledgemen
     delivery = AgentSkillBundleService(
         artifact_root=Path(current_source) if current_source else agent_skill_artifact_root
     )
-    assert delivery.catalog().catalog_version == "1.23.8"
+    expected_version = (
+        "1.23.8" if current_source
+        else json.loads((agent_skill_artifact_root / "catalog.json").read_text())["catalog_version"]
+    )
+    assert delivery.catalog().catalog_version == expected_version
     old_worker = next(
         item for item in delivery.catalog().skills
         if item.name == "workchord-worker" and item.version != "1.20.5"

@@ -12,7 +12,8 @@ Agents read GitHub reconciliation, run catch-up and retarget delivery prerequisi
 |--------|---------|
 | `app` | `mcp_server` |
 | `app.agent_contract` | `agent_contract_features` |
-| `app.authority` | `internal_authority` |
+| `app.authority` | `Authority`, `AuthorityError`, `internal_authority` |
+| `app.config` | `get_settings` |
 | `app.models.agent` | `AgentActor`, `TaskEvent`, `AgentActor`, `AgentRun` |
 | `app.models.delivery_dependency` | `DeliveryDependency` |
 | `app.models.external_link` | `ExternalLink`, `ExternalLink` |
@@ -26,16 +27,19 @@ Agents read GitHub reconciliation, run catch-up and retarget delivery prerequisi
 | `app.services.agent_service` | `hash_api_key` |
 | `app.services.external_link_service` | `ExternalLinkService` |
 | `app.services.identity_service` | `digest` |
+| `app.services.task_brief_service` | `TaskBriefService` |
 | `app.utils.time` | `utc_now` |
 | `contextlib` | `asynccontextmanager` |
 | `datetime` | `timedelta` |
+| `hashlib` | `hashlib` |
+| `hmac` | `hmac` |
 | `httpx` | `httpx` |
 | `json` | `json` |
 | `pydantic` | `ValidationError` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `select` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
-| `tests.test_github_reconciliation` | `MERGE`, `REPO`, `github` |
+| `tests.test_github_reconciliation` | `FakeGitHub`, `MERGE`, `REPO`, `SHA_A`, `_delivery_payload`, `github` |
 | `tests.test_managed_authority` | `client`, `managed_store` |
 
 ## Local dependency map
@@ -55,7 +59,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `backend` (20) |
+| Outbound | `backend` (22) |
 
 ### External packages
 
@@ -63,7 +67,7 @@ flowchart LR
 |---|---:|---:|
 | python | 4 | 1 |
 
-> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -75,6 +79,7 @@ flowchart LR
 | `_version` | *(async)* `(factory, task_id)` | — | — |
 | `transport_api` | *(async)* `(transport, factory, monkeypatch)` | `@asynccontextmanager` | Call one command through REST or MCP; a refusal returns the error text instead of the result. |
 | `_nothing` | *(async)* `()` | `@asynccontextmanager` | — |
+| `test_opened_pull_links_share_rest_mcp_permissions_and_reconciliation` | *(async)* `(managed_store, monkeypatch, github)` | — | — |
 | `_retarget` | `(call, key, task_id, edge_id, version, branch, receipt)` | — | — |
 | `_add` | `(call, key, task_id, target_id, version, branch, receipt)` | — | — |
 | `_list` | `(call, key, task_id)` | — | — |

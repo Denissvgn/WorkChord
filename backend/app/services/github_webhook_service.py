@@ -1,13 +1,13 @@
 """GitHub webhook intake service."""
 
-from app.commands import commit_or_flush
+from app.commands import atomic_command, commit_or_flush
 import hashlib
 import hmac
 import json
 from datetime import datetime, timezone
 from typing import Any, Optional
 
-from sqlalchemy import select
+from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
@@ -20,9 +20,10 @@ from app.schemas.triage import TriageItemCreate
 from app.services.github_status_service import GitHubStatusService
 from app.services.language_service import LanguageCode, localized, resolve_runtime_ui_language
 from app.services.outbound_webhook_service import emit_outbound_webhook_event
-from app.services.task_context_revision_service import reserve_task_context_revision
+from app.services.task_context_revision_service import lock_task_context, reserve_task_context_revision
 from app.services.task_service import TaskService
 from app.services.triage_service import TriageService
+from app.utils.github_links import pull_request_key
 
 
 SUPPORTED_PULL_REQUEST_ACTIONS = {
@@ -145,34 +146,18 @@ class GitHubWebhookService:
         return f"github_pr_{action}"
 
     async def _matching_link(self, repo_full_name: str, number: int) -> Optional[ExternalLink]:
-        external_key = self._external_key(repo_full_name, number)
+        external_key = self._external_key(repo_full_name, number).casefold()
         result = await self.db.execute(
             select(ExternalLink).where(
                 ExternalLink.entity_type == ExternalLinkEntityType.TASK.value,
                 ExternalLink.provider == "github",
-                ExternalLink.external_key == external_key,
+                or_(
+                    func.lower(ExternalLink.external_key) == external_key,
+                    func.lower(ExternalLink.url) == f"https://github.com/{repo_full_name}/pull/{number}".casefold(),
+                ),
             ).order_by(ExternalLink.id)
         )
-        for link in result.scalars().all():
-            metadata = link.metadata_json or {}
-            if metadata.get("github_type") == "pull_request":
-                return link
-
-        fallback_result = await self.db.execute(
-            select(ExternalLink).where(
-                ExternalLink.entity_type == ExternalLinkEntityType.TASK.value,
-                ExternalLink.provider == "github",
-            ).order_by(ExternalLink.id)
-        )
-        for link in fallback_result.scalars().all():
-            metadata = link.metadata_json or {}
-            if (
-                metadata.get("github_type") == "pull_request"
-                and metadata.get("repo_full_name") == repo_full_name
-                and metadata.get("number") == number
-            ):
-                return link
-        return None
+        return next((link for link in result.scalars() if pull_request_key(link.url) == external_key), None)
 
     async def _event_exists(self, delivery_id: Optional[str]) -> bool:
         if not delivery_id:
@@ -220,15 +205,15 @@ class GitHubWebhookService:
             "artifact_label": f"PR #{number}",
         }
 
-    async def _lock_link_for_update(
+    async def _reserve_observation(
         self,
         link: ExternalLink,
         *,
         action: str,
         delivery_id: Optional[str],
         head_sha: Optional[str] = None,
-    ) -> Optional[ExternalLink]:
-        """Reserve the task context, then re-read the link under its lock.
+    ) -> None:
+        """Reserve a new task revision for the locked observation.
 
         The delivery is an observation: a current acceptance stays current only
         when the delivered head is the commit the acceptance covers.
@@ -247,7 +232,6 @@ class GitHubWebhookService:
             },
             preserve_acceptance=await observed_head_keeps_acceptance(self.db, link, head_sha),
         )
-        return await self.status_service.lock_link_after_task(link.id)
 
     async def _closure_already_recorded(self, link: ExternalLink, event_type: str, status: str, pr: dict[str, Any]) -> bool:
         """Whether a catch-up already recorded the merge or closure this delivery reports."""
@@ -274,6 +258,7 @@ class GitHubWebhookService:
             link.title = title
         link.status = status
 
+        observation = self.status_service.observation_from_payload(pr)
         metadata = dict(link.metadata_json or {})
         metadata.update({
             "github_type": "pull_request",
@@ -285,7 +270,7 @@ class GitHubWebhookService:
             "draft": pr.get("draft"),
             "mergeable": pr.get("mergeable"),
             "mergeable_state": pr.get("mergeable_state"),
-            **self.status_service.observation_from_payload(pr),
+            **observation,
             "observed_at": self._now_iso(),
             "observation_source": "webhook",
             "webhook_delivery_id": delivery_id,
@@ -299,6 +284,7 @@ class GitHubWebhookService:
             for key in ("checks_state", "checks_total", "checks_sha", "checks_error"):
                 metadata.pop(key, None)
         link.metadata_json = metadata
+        self.status_service.record_merge_observation(link, status, observation)
         return status
 
     async def _existing_triage_item(self, external_key: str) -> Optional[TriageItem]:
@@ -356,6 +342,7 @@ class GitHubWebhookService:
             commit=False,
         )
 
+    @atomic_command
     async def process(
         self,
         event: str,
@@ -408,6 +395,8 @@ class GitHubWebhookService:
         ui_language = await resolve_runtime_ui_language(self.db)
 
         link = await self._matching_link(repo_full_name, number)
+        if link is not None and not self.status_service.matches_pull_request(pr, repo_full_name, number):
+            raise GitHubWebhookPayloadError("GitHub payload identifies a different pull request")
         if not link:
             if not self.create_triage_for_unmatched:
                 return GitHubWebhookResponse(
@@ -459,29 +448,31 @@ class GitHubWebhookService:
                 triage_item_id=item.id,
             )
 
-        # A repeated or out-of-order delivery is kept on the timeline but must
-        # not move the link or run rules a second time.
-        stale = self.status_service.is_stale_observation(link.metadata_json or {}, pr)
+        task_id = link.entity_id
         try:
+            locked = await self.status_service.lock_link_after_task(link.id) if await lock_task_context(self.db, task_id) else None
+            if (locked is None or locked.provider != "github" or locked.entity_type != ExternalLinkEntityType.TASK.value
+                    or locked.entity_id != task_id or pull_request_key(locked.url) != external_key.casefold()):
+                await self.db.rollback()
+                return GitHubWebhookResponse(
+                    accepted=True, event=event, action=action, matched=False,
+                    ignored_reason="no_matching_external_link",
+                )
+            link = locked
+            if delivery_id and ((link.metadata_json or {}).get("webhook_delivery_id") == delivery_id
+                                or await self._event_exists(delivery_id)):
+                await commit_or_flush(self.db)
+                return GitHubWebhookResponse(
+                    accepted=True, event=event, action=action, matched=True,
+                    external_link_id=link.id, task_id=task_id, ignored_reason="duplicate_delivery",
+                )
+            # Decide against what a concurrent observation committed before the lock.
+            stale = self.status_service.is_stale_observation(link.metadata_json or {}, pr)
             if not stale:
-                # A concurrent catch-up or delivery for this link commits first;
-                # judge staleness and the closure against what it recorded.
-                locked = await self._lock_link_for_update(
+                await self._reserve_observation(
                     link, action=action, delivery_id=delivery_id,
                     head_sha=self.status_service.observation_from_payload(pr)["head_sha"],
                 )
-                if locked is None:
-                    await self.db.rollback()
-                    return GitHubWebhookResponse(
-                        accepted=True,
-                        event=event,
-                        action=action,
-                        matched=False,
-                        ignored_reason="no_matching_external_link",
-                    )
-                link = locked
-                stale = self.status_service.is_stale_observation(link.metadata_json or {}, pr)
-            if not stale:
                 status = await self._update_link_from_pr(
                     link,
                     action=action,
@@ -493,9 +484,7 @@ class GitHubWebhookService:
 
             event_type = self._event_type(action, status)
             # A merge or closure a catch-up already recorded stays one timeline entry.
-            event_already_recorded = await self._event_exists(delivery_id) or await self._closure_already_recorded(
-                link, event_type, status, pr
-            )
+            event_already_recorded = await self._closure_already_recorded(link, event_type, status, pr)
             if not event_already_recorded:
                 await self.task_service.record_task_event(
                     link.entity_id,
