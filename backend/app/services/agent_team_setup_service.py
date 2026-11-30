@@ -281,6 +281,27 @@ class AgentTeamSetupService:
                 "The immutable agent role-package catalog is unavailable",
             ) from exc
 
+    def _role_package_blocker(
+        self, member: AgentTeamMemberSpec
+    ) -> str | None:
+        """Check one pin against the integrity-checked current and retained catalog."""
+        entry = next(
+            (
+                item
+                for item in self._skill_catalog().skills
+                if (item.name, item.version)
+                == (member.skill_package.name, member.skill_package.version)
+            ),
+            None,
+        )
+        if entry is None:
+            return "role_package_missing"
+        if member.skill_package.sha256 not in {
+            archive.sha256 for archive in entry.archives
+        }:
+            return "role_package_checksum_mismatch"
+        return None
+
     async def _compatibility_blockers(
         self,
         manifest: AgentTeamMaster,
@@ -296,6 +317,8 @@ class AgentTeamSetupService:
         packages = {
             (entry.name, entry.version): entry for entry in catalog.skills
         }
+        snapshot = await self._current_snapshot(manifest)
+        current_members = {item.actor_key: item for item in snapshot.members}
         profile_keys = {item["key"] for item in ALL_PROFILE_PRESETS}
         existing_profile_rows = (
             await self.db.execute(
@@ -327,15 +350,21 @@ class AgentTeamSetupService:
         for member in manifest.all_members:
             if member.profile_key not in profile_keys:
                 blockers.add("profile_reference_missing")
-            package = packages.get(
-                (member.skill_package.name, member.skill_package.version)
+            current = current_members.get(member.actor_key)
+            package_pin_requires_verification = (
+                current is None
+                or member.skill_package != current.desired_spec.skill_package
             )
-            if package is None:
-                blockers.add("role_package_missing")
-            elif member.skill_package.sha256 not in {
-                archive.sha256 for archive in package.archives
-            }:
-                blockers.add("role_package_checksum_mismatch")
+            if package_pin_requires_verification:
+                package = packages.get(
+                    (member.skill_package.name, member.skill_package.version)
+                )
+                if package is None:
+                    blockers.add("role_package_missing")
+                elif member.skill_package.sha256 not in {
+                    archive.sha256 for archive in package.archives
+                }:
+                    blockers.add("role_package_checksum_mismatch")
             for key in member.model_binding_keys:
                 entry = model_entries.get(key)
                 if entry is None:
@@ -653,10 +682,32 @@ class AgentTeamSetupService:
                     )
                     actions.append(adjusted)
                     continue
-            if desired is not None and compatibility.intersection(
-                member_specific_blockers
+            # Existing, unchanged pins are already trusted by the persisted
+            # member record.  The catalog may have retired their release; only
+            # a changed/new pin needs fresh retained-byte verification.
+            package_pin_requires_verification = bool(
+                desired is not None
+                and (
+                    current is None
+                    or desired.skill_package
+                    != current.desired_spec.skill_package
+                )
+            )
+            member_package_blocker = (
+                self._role_package_blocker(desired)
+                if package_pin_requires_verification and desired is not None
+                else None
+            )
+            relevant_compatibility = compatibility.difference(
+                {"role_package_missing", "role_package_checksum_mismatch"}
+            )
+            if desired is not None and (
+                relevant_compatibility.intersection(member_specific_blockers)
+                or member_package_blocker is not None
             ):
-                code = sorted(compatibility.intersection(member_specific_blockers))[0]
+                code = member_package_blocker or sorted(
+                    relevant_compatibility.intersection(member_specific_blockers)
+                )[0]
                 adjusted = self._action_with(
                     action,
                     reconciliation_class=(
@@ -784,6 +835,23 @@ class AgentTeamSetupService:
                             requires_explicit_confirmation=True,
                             authority_change=True,
                             expected_actor_revision=mapped_actor.queue_revision,
+                        )
+                    elif (
+                        member_record is not None
+                        and desired is not None
+                        and desired.skill_package.model_dump(mode="json")
+                        != current.desired_spec.skill_package.model_dump(mode="json")
+                        and await self._member_has_live_work(
+                            mapped_actor.id, lock_actor=False
+                        )
+                    ):
+                        adjusted = self._action_with(
+                            action,
+                            reconciliation_class=(
+                                AgentTeamReconciliationClass.BLOCKED_CONFLICT.value
+                            ),
+                            operation="blocked",
+                            blocker_code="member_has_live_work",
                         )
                     else:
                         drift, authority_change = self._actual_member_drift(
@@ -1230,6 +1298,31 @@ class AgentTeamSetupService:
         result = await self.db.execute(query)
         return result.scalar_one_or_none()
 
+    async def _member_has_live_work(
+        self, actor_id: int, *, lock_actor: bool = True
+    ) -> bool:
+        # Claim acquisition locks the same actor row before creating a live run.
+        # Taking that lock here closes the preview/apply race for package moves.
+        if lock_actor:
+            await self.db.execute(
+                select(AgentActor.id)
+                .where(AgentActor.id == actor_id)
+                .with_for_update()
+            )
+        assignment_count = await self.db.scalar(
+            select(func.count(AgentTaskAssignment.id)).where(
+                AgentTaskAssignment.actor_id == actor_id,
+                AgentTaskAssignment.state.in_(("queued", "accepted")),
+            )
+        )
+        running_count = await self.db.scalar(
+            select(func.count(AgentRun.id)).where(
+                AgentRun.actor_id == actor_id,
+                AgentRun.status == "running",
+            )
+        )
+        return bool(assignment_count or running_count)
+
     async def _stage_event(
         self,
         *,
@@ -1501,6 +1594,18 @@ class AgentTeamSetupService:
                     raise AgentTeamSetupConflictError(
                         "agent_team_member_revision_conflict",
                         "Managed member revision changed; request a fresh plan",
+                        actor_key=member.actor_key,
+                    )
+                previous_member = load_stored_agent_team_member(
+                    record.desired_member_payload
+                )
+                if (
+                    previous_member.skill_package != member.skill_package
+                    and await self._member_has_live_work(actor.id)
+                ):
+                    raise AgentTeamSetupConflictError(
+                        "agent_team_member_has_live_work",
+                        "A role-package pin can change only after this runtime has no queued, accepted, or running work",
                         actor_key=member.actor_key,
                     )
                 record.object_revision += 1
@@ -2525,6 +2630,18 @@ class AgentTeamSetupService:
                     "Approved action IDs are not in the current plan",
                     unknown_action_ids=unknown,
                 )
+            if request.expected_topology_revision == 0:
+                controller_action = next(
+                    action
+                    for action in plan.actions
+                    if action.actor_key == manifest.controller.actor_key
+                )
+                if controller_action.action_id not in request.approved_action_ids:
+                    raise AgentTeamSetupConflictError(
+                        "agent_team_initial_controller_required",
+                        "The controller must be included when creating a topology",
+                        actor_key=manifest.controller.actor_key,
+                    )
             run = AgentTeamApplyRun(
                 apply_id=secrets.token_hex(16),
                 topology_key=manifest.topology_key,
@@ -2574,6 +2691,20 @@ class AgentTeamSetupService:
         approved = set(_json_loads(run.approved_action_ids, []))
         confirmed = set(_json_loads(run.confirmed_action_ids, []))
         completed_ids = {receipt.action_id for receipt in run.action_receipts}
+        prior_topology = await self._topology(
+            manifest.topology_key,
+            load_members=True,
+        )
+        legacy_role_contracts_present = bool(
+            prior_topology
+            and any(
+                load_stored_agent_team_member(
+                    member.desired_member_payload
+                ).role_rule_violation()
+                is not None
+                for member in prior_topology.members
+            )
+        )
         mutated = False
         blocked = False
         receipts = [
@@ -2640,12 +2771,123 @@ class AgentTeamSetupService:
                 and topology.revision == request.expected_topology_revision
             ):
                 topology.revision += 1
-            topology.manifest_digest = manifest.digest()
+            # A partial apply must publish the effective state, not the full
+            # proposal. Keep old member specs for unapproved/blocked actions;
+            # otherwise status and handoffs would advertise pins that were
+            # never installed by their runtimes.
+            effective_payload = manifest.model_dump(mode="json")
+            applied_action_ids = {
+                receipt.action_id
+                for receipt in receipts
+                if receipt.status
+                in {AgentTeamActionStatus.APPLIED, AgentTeamActionStatus.NO_CHANGE}
+            }
+            effective_members = {
+                member.actor_key: member.model_dump(mode="json")
+                for member in manifest.all_members
+            }
+            persisted_members = {
+                record.actor_key: load_stored_agent_team_member(
+                    record.desired_member_payload
+                )
+                for record in (
+                    await self.db.execute(
+                        select(AgentTeamTopologyMember).where(
+                            AgentTeamTopologyMember.topology_id == topology.id
+                        )
+                    )
+                ).scalars()
+            }
+            for action in plan.actions:
+                if action.action_id in applied_action_ids:
+                    continue
+                previous = persisted_members.get(action.actor_key)
+                if previous is not None:
+                    effective_members[action.actor_key] = previous.model_dump(
+                        mode="json"
+                    )
+                else:
+                    effective_members.pop(action.actor_key, None)
+            # A proposed removal is represented by disable_member. Retain it
+            # in the effective manifest until that action actually applies.
+            proposed_keys = {member.actor_key for member in manifest.all_members}
+            for actor_key, previous in persisted_members.items():
+                if actor_key not in proposed_keys:
+                    disable_action = next(
+                        (item for item in plan.actions if item.actor_key == actor_key),
+                        None,
+                    )
+                    if disable_action is None or disable_action.action_id not in applied_action_ids:
+                        effective_members[actor_key] = previous.model_dump(mode="json")
+            for role in ("controller", "workers", "verifiers"):
+                if role == "controller":
+                    actor_key = effective_payload[role]["actor_key"]
+                    effective_payload[role] = effective_members[actor_key]
+                else:
+                    proposed_role_keys = {
+                        item["actor_key"] for item in effective_payload[role]
+                    }
+                    retained_prior = [
+                        actor_key for actor_key, item in persisted_members.items()
+                        if actor_key in effective_members
+                        and actor_key not in proposed_role_keys
+                        and item.role == ("worker" if role == "workers" else "verifier")
+                    ]
+                    role_keys = proposed_role_keys | set(retained_prior)
+                    effective_payload[role] = [
+                        effective_members[key]
+                        for key in sorted(role_keys)
+                        if key in effective_members
+                        and effective_members[key]["role"]
+                        == ("worker" if role == "workers" else "verifier")
+                    ]
+            # This projection can intentionally retain a stored member for a
+            # blocked or unapproved action. The submitted manifest was already
+            # validated with today's strict rules; validate the effective
+            # readback with the stored-contract loader so legacy members remain
+            # readable until their own approved action replaces them.
+            effective_manifest = load_stored_agent_team_master(
+                _canonical_json(effective_payload)
+            )
+            # A complete repair of a topology written under incompatible role
+            # rules is a runtime handoff boundary. Once every legacy role pair
+            # is repaired, clear old acknowledgements only when the full team
+            # is idle. Ordinary mixed-pin updates keep unrelated acknowledgements,
+            # and live work is never made unready by this recovery.
+            if legacy_role_contracts_present and all(
+                member.role_rule_violation() is None
+                for member in effective_manifest.all_members
+            ):
+                effective_records = list(
+                    (
+                        await self.db.execute(
+                            select(AgentTeamTopologyMember).where(
+                                AgentTeamTopologyMember.topology_id
+                                == topology.id
+                            )
+                        )
+                    ).scalars()
+                )
+                team_is_idle = True
+                for record in sorted(
+                    effective_records,
+                    key=lambda item: item.actor_id or 0,
+                ):
+                    if record.actor_id is not None and await self._member_has_live_work(
+                        record.actor_id,
+                    ):
+                        team_is_idle = False
+                        break
+                if team_is_idle:
+                    for record in effective_records:
+                        record.runtime_acknowledgement_digest = None
+                        record.runtime_acknowledgement_payload = None
+            topology.manifest_digest = effective_manifest.digest()
             topology.manifest_payload = _canonical_json(
-                manifest.model_dump(mode="json")
+                effective_manifest.model_dump(mode="json")
             )
             resulting_revision = topology.revision
-            await self._refresh_handoffs(topology, manifest)
+            await self._refresh_handoffs(topology, effective_manifest)
             status = await self._status_for_topology(
                 topology,
                 can_mutate=True,
@@ -3199,7 +3441,6 @@ class AgentTeamSetupService:
                         valid_ack is not None
                         and package_acknowledged
                         and ack_payload.get("topology_key") == topology.topology_key
-                        and ack_payload.get("topology_revision") == topology.revision
                         and ack_payload.get("actor_key") == desired.actor_key
                         and ack_payload.get("role") == desired.role
                         and ack_payload.get("profile_revision") == profile_revision
@@ -3711,6 +3952,20 @@ class AgentTeamSetupService:
             )
         ack_content = acknowledgement.stored_content()
         ack_digest = _digest(ack_content)
+        # Idempotent replay is valid only while the acknowledged authority is
+        # still current. Otherwise an old, byte-identical receipt could be
+        # replayed after profile or model-binding changes and look accepted
+        # even though it no longer describes this runtime.
+        profile_revision = await self._profile_revision(actor)
+        binding_revisions = await self._binding_revisions(actor)
+        if (
+            acknowledgement.profile_revision != profile_revision
+            or acknowledgement.model_binding_revisions != binding_revisions
+        ):
+            raise AgentTeamSetupConflictError(
+                "agent_team_ack_revision_mismatch",
+                "Runtime acknowledgement uses stale profile or binding revisions",
+            )
         if member.runtime_acknowledgement_digest is not None:
             if secrets.compare_digest(
                 member.runtime_acknowledgement_digest,
@@ -3778,17 +4033,6 @@ class AgentTeamSetupService:
             raise AgentTeamSetupConflictError(
                 "agent_team_ack_feature_mismatch",
                 "Runtime did not acknowledge required server features",
-            )
-        profile_revision = await self._profile_revision(actor)
-        binding_revisions = await self._binding_revisions(actor)
-        if (
-            acknowledgement.profile_revision != profile_revision
-            or acknowledgement.model_binding_revisions
-            != binding_revisions
-        ):
-            raise AgentTeamSetupConflictError(
-                "agent_team_ack_revision_mismatch",
-                "Runtime acknowledgement uses stale profile or binding revisions",
             )
         if member.credential_delivery_state not in {
             "delivered",

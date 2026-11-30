@@ -55,6 +55,7 @@ flowchart LR
     n8["backend/app/services/agent_team_setup_service.py"]
     n9["backend/app/utils/time.py"]
     n10["backend/tests/test_agent_team_catalog.py"]
+    n11["backend/tests/test_agent_team_setup_qualification.py"]
     n1 --> n0
     n2 --> n0
     n2 --> n1
@@ -82,6 +83,15 @@ flowchart LR
     n10 --> n7
     n10 --> n8
     n10 --> n9
+    n11 --> n0
+    n11 --> n1
+    n11 --> n2
+    n11 --> n3
+    n11 --> n5
+    n11 --> n6
+    n11 --> n7
+    n11 --> n8
+    n11 --> n10
     click n0 "../modules/config.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/app_main.md"
@@ -93,12 +103,14 @@ flowchart LR
     click n8 "../modules/agent_team_setup_service.md"
     click n9 "../modules/time.md"
     click n10 "../modules/test_agent_team_catalog.md"
+    click n11 "../modules/test_agent_team_setup_qualification.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Inbound | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) |
 | Outbound | [config](../modules/config.md) |
 | Outbound | [app_database](../modules/app_database.md) |
 | Outbound | [app_main](../modules/app_main.md) |

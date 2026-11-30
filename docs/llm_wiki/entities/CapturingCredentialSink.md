@@ -36,11 +36,11 @@ flowchart LR
     n8["test_starting_points_offer_a_valid_catalog_filled_template_and_the_applied_manifest (backend/tests/test_agent_team_setup.py)"]
     n9["test_topologies_share_catalog_and_profile_references_not_identities (backend/tests/test_agent_team_setup.py)"]
     n10["provision_ready_topology (backend/tests/test_agent_team_setup_qualification.py)"]
-    n11["test_setup_scenario_03_runtime_handoff_failure_resumes_in_place (backend/tests/test_agent_team_setup_qualification.py)"]
-    n12["test_setup_scenario_04_adopts_without_credential_rotation (backend/tests/test_agent_team_setup_qualification.py)"]
-    n13["test_setup_scenario_06_add_binding_change_and_explicit_disable (backend/tests/test_agent_team_setup_qualification.py)"]
-    n14["test_setup_scenario_11_compatibility_preflight_is_non_mutating (backend/tests/test_agent_team_setup_qualification.py)"]
-    n15["test_setup_scenarios_01_02_fresh_multi_worker_and_noop_reapply (backend/tests/test_agent_team_setup_qualification.py)"]
+    n11["test_mixed_pin_plan_apply_and_runtime_ack_use_authenticated_rest_contract (backend/tests/test_agent_team_setup_qualification.py)"]
+    n12["test_mixed_verified_package_upgrade_preserves_unrelated_acknowledgements (backend/tests/test_agent_team_setup_qualification.py)"]
+    n13["test_package_pin_blocker_is_scoped_to_its_member (backend/tests/test_agent_team_setup_qualification.py)"]
+    n14["test_partial_apply_keeps_unapproved_pin_and_handoff_effective (backend/tests/test_agent_team_setup_qualification.py)"]
+    n15["test_setup_scenario_03_runtime_handoff_failure_resumes_in_place (backend/tests/test_agent_team_setup_qualification.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -99,10 +99,10 @@ flowchart LR
 | `test_starting_points_offer_a_valid_catalog_filled_template_and_the_applied_manifest` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 | `test_topologies_share_catalog_and_profile_references_not_identities` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 | `provision_ready_topology` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
+| `test_mixed_pin_plan_apply_and_runtime_ack_use_authenticated_rest_contract` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
+| `test_mixed_verified_package_upgrade_preserves_unrelated_acknowledgements` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
+| `test_package_pin_blocker_is_scoped_to_its_member` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
+| `test_partial_apply_keeps_unapproved_pin_and_handoff_effective` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
 | `test_setup_scenario_03_runtime_handoff_failure_resumes_in_place` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
-| `test_setup_scenario_04_adopts_without_credential_rotation` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
-| `test_setup_scenario_06_add_binding_change_and_explicit_disable` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
-| `test_setup_scenario_11_compatibility_preflight_is_non_mutating` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
-| `test_setup_scenarios_01_02_fresh_multi_worker_and_noop_reapply` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
 
-> References: showing 12 of 18 logical references; 6 omitted by the 12-row generated summary limit.
+> References: showing 12 of 23 logical references; 11 omitted by the 12-row generated summary limit.
