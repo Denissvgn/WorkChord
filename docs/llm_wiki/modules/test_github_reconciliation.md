@@ -18,6 +18,7 @@ A task's submitted commit is reconciled with its linked pull request as GitHub s
 | `app.models.project` | `Project` |
 | `app.models.task` | `Task` |
 | `app.models.task_replacement` | `TaskReplacement` |
+| `app.routers.github` | `receive_github_webhook` |
 | `app.schemas.github` | `GitHubStatusAutomationRuleCreate` |
 | `app.services.external_link_service` | `ExternalLinkService` |
 | `app.services.github_reconciliation_service` | `GitHubReconciliationService` |
@@ -25,9 +26,13 @@ A task's submitted commit is reconciled with its linked pull request as GitHub s
 | `app.services.github_status_service` | `GitHubStatusService` |
 | `app.services.github_webhook_service` | `GitHubWebhookService` |
 | `app.services.task_service` | `TaskService` |
+| `hashlib` | `hashlib` |
+| `hmac` | `hmac` |
 | `httpx` | `httpx` |
+| `json` | `json` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `select` |
+| `starlette.requests` | `Request` |
 | `types` | `SimpleNamespace` |
 
 ## Local dependency map
@@ -48,22 +53,22 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (2) |
-| Outbound | `backend` (15) |
+| Inbound | `backend` (3) |
+| Outbound | `backend` (16) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
-| python | 3 | 1 |
+| python | 4 | 2 |
 
-> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [FakeGitHub](../entities/FakeGitHub.md) | 32 | — | A mutable pull request behind a mock transport; records every request. |
+| [FakeGitHub](../entities/FakeGitHub.md) | 37 | — | A mutable pull request behind a mock transport; records every request. |
 
 ## Functions
 
@@ -82,7 +87,7 @@ flowchart LR
 | `test_failing_and_pending_checks_name_the_worker_or_reviewer` | *(async)* `(db_session, task_factory, actor_factory, github)` | — | — |
 | `test_an_external_merge_is_recorded_once_and_never_accepts_the_task` | *(async)* `(db_session, task_factory, actor_factory, github)` | — | — |
 | `test_an_unmerged_closure_is_a_pm_decision` | *(async)* `(db_session, task_factory, actor_factory, github)` | — | — |
-| `_webhook` | `(db, secret = 's')` | — | — |
+| `_deliver_webhook` | *(async)* `(db, delivery_id, payload)` | — | — |
 | `_delivery_payload` | `(action, pull)` | — | — |
 | `test_duplicate_and_out_of_order_deliveries_leave_the_newest_state` | *(async)* `(db_session, task_factory, actor_factory, github)` | — | — |
 | `test_catch_up_recovers_a_merge_whose_event_was_missed_and_keeps_older_review_on_its_commit` | *(async)* `(db_session, task_factory, actor_factory, github)` | — | — |

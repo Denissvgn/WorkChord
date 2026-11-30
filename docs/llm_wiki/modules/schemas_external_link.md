@@ -27,8 +27,9 @@ flowchart LR
     n3["backend/app/schemas/task.py"]
     n4["backend/app/services/external_link_service.py"]
     n5["backend/app/utils/url_policy.py"]
-    n6["backend/tests/test_agdash_link_provider.py"]
-    n7["backend/tests/test_server_features.py"]
+    n6["backend/tests/database/test_github_closure_concurrency.py"]
+    n7["backend/tests/test_agdash_link_provider.py"]
+    n8["backend/tests/test_server_features.py"]
     n0 --> n2
     n0 --> n3
     n0 --> n4
@@ -38,15 +39,18 @@ flowchart LR
     n3 --> n2
     n4 --> n2
     n6 --> n2
+    n6 --> n4
     n7 --> n2
+    n8 --> n2
     click n0 "../modules/tasks.md"
     click n1 "../modules/schemas___init__.md"
     click n2 "../modules/schemas_external_link.md"
     click n3 "../modules/schemas_task.md"
     click n4 "../modules/external_link_service.md"
     click n5 "../modules/url_policy.md"
-    click n6 "../modules/test_agdash_link_provider.md"
-    click n7 "../modules/test_server_features.md"
+    click n6 "../modules/test_github_closure_concurrency.md"
+    click n7 "../modules/test_agdash_link_provider.md"
+    click n8 "../modules/test_server_features.md"
 ```
 
 ### Internal neighbors
@@ -57,6 +61,7 @@ flowchart LR
 | Inbound | [schemas___init__](../modules/schemas___init__.md) |
 | Inbound | [schemas_task](../modules/schemas_task.md) |
 | Inbound | [external_link_service](../modules/external_link_service.md) |
+| Inbound | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) |
 | Inbound | [test_agdash_link_provider](../modules/test_agdash_link_provider.md) |
 | Inbound | [test_server_features](../modules/test_server_features.md) |
 | Outbound | [url_policy](../modules/url_policy.md) |

@@ -16,16 +16,10 @@
 6. `outbound_webhook_service.emit_outbound_webhook_event`
 7. `commands.commit_or_flush`
 8. `schemas_github.GitHubWebhookResponse`
-9. `task_context_revision_service.lock_task_context`
-10. `github_links.pull_request_key`
-11. `schemas_github.GitHubWebhookResponse`
-12. `commands.commit_or_flush`
-13. `schemas_github.GitHubWebhookResponse`
-14. `commands.commit_or_flush`
-15. `schemas_github.GitHubWebhookResponse`
-16. `outbound_webhook_service.emit_outbound_webhook_event`
-17. `commands.commit_or_flush`
-18. `schemas_github.GitHubWebhookResponse`
+9. `commands.lock_planning`
+10. `task_context_revision_service.lock_task_context`
+11. `github_links.pull_request_key`
+12. `schemas_github.GitHubWebhookResponse`
 
 ## Touches
 
@@ -40,3 +34,5 @@
 ## Behavior
 
 This workflow starts at `github_webhook_service.GitHubWebhookService.process`. The generated sequence is a bounded static projection; runtime ordering, branching, and side effects require source-level confirmation.
+
+A merged pull request delivery processes every matching GitHub task link in one transaction. The service matches links by the pull request identity parsed from their URLs, including links with a URL suffix and no stored external key. It records current merge evidence per link and evaluates each task against its own project's rules. Automatic resolution requires merge evidence for every pull request linked to that task on the rule's target branch.

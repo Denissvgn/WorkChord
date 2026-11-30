@@ -64452,7 +64452,6 @@
         "modules/github_webhook_service.md",
         "modules/routers_github.md",
         "modules/test_delivery_merge_prerequisites.md",
-        "modules/test_github_closure_concurrency.md",
         "modules/test_github_reconciliation.md"
       ],
       "role": "semantic",
@@ -73157,7 +73156,8 @@
         "modules/schemas___init__.md",
         "modules/schemas_external_link.md",
         "modules/tasks.md",
-        "modules/test_agdash_link_provider.md"
+        "modules/test_agdash_link_provider.md",
+        "modules/test_github_closure_concurrency.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/external_link.py",
@@ -73433,6 +73433,7 @@
       "mcp_uri": "llm-wiki://entities/schemas_github_GitHubStatusAutomationResult",
       "outgoing_internal_links": [
         "modules/github_status_automation_service.md",
+        "modules/github_webhook_service.md",
         "modules/schemas___init__.md",
         "modules/schemas_github.md"
       ],
@@ -77777,7 +77778,8 @@
         "modules/schemas___init__.md",
         "modules/schemas_external_link.md",
         "modules/tasks.md",
-        "modules/test_agdash_link_provider.md"
+        "modules/test_agdash_link_provider.md",
+        "modules/test_github_closure_concurrency.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/external_link.py",
@@ -84196,10 +84198,10 @@
         "modules/services_review_evidence.md",
         "modules/test_agent_model_catalog_api.md",
         "modules/test_allocation_recovery.md",
+        "modules/test_github_closure_concurrency.md",
         "modules/test_iteration_publish.md",
         "modules/test_iteration_supervisor.md",
-        "modules/test_maintenance_window.md",
-        "modules/test_managed_authority.md"
+        "modules/test_maintenance_window.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/models/identity.py",
@@ -94521,7 +94523,8 @@
         "modules/routers___init__.md",
         "modules/routers_github.md",
         "modules/schemas_common.md",
-        "modules/schemas_github.md"
+        "modules/schemas_github.md",
+        "modules/test_github_reconciliation.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/routers/github.py",
@@ -95669,6 +95672,7 @@
         "modules/schemas_task.md",
         "modules/tasks.md",
         "modules/test_agdash_link_provider.md",
+        "modules/test_github_closure_concurrency.md",
         "modules/test_server_features.md",
         "modules/url_policy.md"
       ],
@@ -125131,5 +125135,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:256bf059325a640a8dffe326514200d7092d26b9c080526afc5f11de778d3cd3"
+  "source_hash": "sha256:7932a8c055f02aac5e64d48e587a0d64b8df5d5e45c08e4fdaad3e91c6d9eca4"
 }

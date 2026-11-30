@@ -27,15 +27,15 @@ flowchart LR
     n1["GitHubStatusAutomationService._record_failure_event (backend/app/services/github_status_automation_service.py)"]
     n2["GitHubStatusAutomationService._render_reason (backend/app/services/github_status_automation_service.py)"]
     n3["GitHubWebhookService._event_payload (backend/app/services/github_webhook_service.py)"]
-    n4["automatic_child_status_reason (backend/app/services/language_service.py)"]
-    n5["backend_error_message (backend/app/services/language_service.py)"]
-    n6["detect_language_from_text (backend/app/services/language_service.py)"]
-    n7["entity_deleted_message (backend/app/services/language_service.py)"]
-    n8["entity_not_found_message (backend/app/services/language_service.py)"]
-    n9["incomplete_dependency_message (backend/app/services/language_service.py)"]
-    n10["invalid_status_transition_message (backend/app/services/language_service.py)"]
-    n11["language_instruction (backend/app/services/language_service.py)"]
-    n12["localized (backend/app/services/language_service.py)"]
+    n4["GitHubWebhookService._observe_link (backend/app/services/github_webhook_service.py)"]
+    n5["automatic_child_status_reason (backend/app/services/language_service.py)"]
+    n6["backend_error_message (backend/app/services/language_service.py)"]
+    n7["detect_language_from_text (backend/app/services/language_service.py)"]
+    n8["entity_deleted_message (backend/app/services/language_service.py)"]
+    n9["entity_not_found_message (backend/app/services/language_service.py)"]
+    n10["incomplete_dependency_message (backend/app/services/language_service.py)"]
+    n11["invalid_status_transition_message (backend/app/services/language_service.py)"]
+    n12["language_instruction (backend/app/services/language_service.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -52,7 +52,7 @@ flowchart LR
     click n1 "../modules/github_status_automation_service.md"
     click n2 "../modules/github_status_automation_service.md"
     click n3 "../modules/github_webhook_service.md"
-    click n4 "../modules/language_service.md"
+    click n4 "../modules/github_webhook_service.md"
     click n5 "../modules/language_service.md"
     click n6 "../modules/language_service.md"
     click n7 "../modules/language_service.md"
@@ -76,6 +76,7 @@ flowchart LR
 | `GitHubStatusAutomationService._record_failure_event` | type_reference | [github_status_automation_service](../modules/github_status_automation_service.md) | — |
 | `GitHubStatusAutomationService._render_reason` | type_reference | [github_status_automation_service](../modules/github_status_automation_service.md) | — |
 | `GitHubWebhookService._event_payload` | type_reference | [github_webhook_service](../modules/github_webhook_service.md) | — |
+| `GitHubWebhookService._observe_link` | type_reference | [github_webhook_service](../modules/github_webhook_service.md) | — |
 | `automatic_child_status_reason` | type_reference | [language_service](../modules/language_service.md) | — |
 | `backend_error_message` | type_reference | [language_service](../modules/language_service.md) | — |
 | `detect_language_from_text` | type_reference | [language_service](../modules/language_service.md) | — |
@@ -84,6 +85,5 @@ flowchart LR
 | `incomplete_dependency_message` | type_reference | [language_service](../modules/language_service.md) | — |
 | `invalid_status_transition_message` | type_reference | [language_service](../modules/language_service.md) | — |
 | `language_instruction` | type_reference | [language_service](../modules/language_service.md) | — |
-| `localized` | type_reference | [language_service](../modules/language_service.md) | — |
 
-> References: showing 12 of 41 logical references; 29 omitted by the 12-row generated summary limit.
+> References: showing 12 of 42 logical references; 30 omitted by the 12-row generated summary limit.

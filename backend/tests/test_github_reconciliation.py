@@ -1,10 +1,14 @@
 """A task's submitted commit is reconciled with its linked pull request as GitHub shows it now."""
 
+import hashlib
+import hmac
+import json
 from types import SimpleNamespace
 
 import httpx
 import pytest
 from sqlalchemy import select
+from starlette.requests import Request
 
 from app.authority import Authority, AuthorityError
 from app.config import get_settings
@@ -14,6 +18,7 @@ from app.models.task import Task
 from app.models.iteration import Iteration
 from app.models.project import Project
 from app.models.task_replacement import TaskReplacement
+from app.routers.github import receive_github_webhook
 from app.services.external_link_service import ExternalLinkService
 from app.services.github_reconciliation_service import GitHubReconciliationService
 from app.services.github_status_automation_service import GitHubStatusAutomationService
@@ -144,7 +149,7 @@ async def test_webhook_resolves_only_a_matching_project_merge(db_session, task_f
     if case == "other_repository":
         payload["repository"]["full_name"] = "example/unrelated"
     _as(db_session, project)
-    receipt = await _webhook(db_session).process("pull_request", "merge-delivery", payload)
+    receipt = await _deliver_webhook(db_session, "merge-delivery", payload)
     assert receipt.matched == (case != "other_repository")
     if case in {"matching_merge", "legacy_link"}:
         assert [result.outcome for result in receipt.automation_results] == ["applied"]
@@ -167,9 +172,8 @@ async def test_final_pull_merge_from_catch_up_resolves_once(db_session, task_fac
     github.pulls[40] = github.payload(SHA_B, now, number=40)
     task_id, second_id = task.id, second.id
     service = GitHubReconciliationService(db_session)
-    hook = _webhook(db_session)
     await service.catch_up(task_id)
-    receipt = await hook.process("pull_request", "first-merge", _delivery_payload("closed", first))
+    receipt = await _deliver_webhook(db_session, "first-merge", _delivery_payload("closed", first))
     assert [result.outcome for result in receipt.automation_results] == ["skipped"]
     assert await _events(db_session, task_id, "status_changed") == []
 
@@ -185,7 +189,7 @@ async def test_final_pull_merge_from_catch_up_resolves_once(db_session, task_fac
     second.status = "merged"
     second.metadata_json = {**second.metadata_json, "base_ref": "main", "merge_commit_sha": MERGE}
     await db_session.commit()
-    await hook.process("pull_request", "first-merge-replay", _delivery_payload("closed", first))
+    await _deliver_webhook(db_session, "first-merge-replay", _delivery_payload("closed", first))
     assert await _events(db_session, task_id, "status_changed") == []
 
     later = "2026-07-01T13:00:00Z"
@@ -194,7 +198,7 @@ async def test_final_pull_merge_from_catch_up_resolves_once(db_session, task_fac
     assert {pull["state"] for pull in view["pull_requests"]} == {"merged"}
     assert all(pull["target_branch"] == "main" and not pull["review"]["accepted"] for pull in view["pull_requests"])
     for delivery, pull in (("first-merge", first), ("second-merge", github.pulls[40])):
-        await hook.process("pull_request", delivery, _delivery_payload("closed", pull))
+        await _deliver_webhook(db_session, delivery, _delivery_payload("closed", pull))
     task = await db_session.get(Task, task_id, populate_existing=True)
     events = await _events(db_session, task_id, "status_changed")
     assert (task.status, task.accepted_at, task.accepted_version, len(events)) == ("resolved", None, None, 1)
@@ -275,9 +279,26 @@ async def test_an_unmerged_closure_is_a_pm_decision(db_session, task_factory, ac
     assert len(await _events(db_session, task.id, "github_pr_closed")) == 1
 
 
-def _webhook(db, secret="s"):
+async def _deliver_webhook(db, delivery_id, payload):
+    secret = "fixture-webhook-key"
     settings = get_settings().model_copy(update={"github_webhook_secret": secret})
-    return GitHubWebhookService(db, settings_override=settings)
+    service = GitHubWebhookService(db, settings_override=settings)
+    body = json.dumps(payload).encode()
+    signature = "sha256=" + hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
+
+    async def receive():
+        return {"type": "http.request", "body": body}
+
+    # Webhook requests have their own session authority, even in tests that
+    # reuse a session for a PM's setup, catch-up or readback.
+    previous = db.info.pop("authority", None)
+    try:
+        return await receive_github_webhook(Request({"type": "http"}, receive), service,
+                                            "pull_request", delivery_id, signature)
+    finally:
+        db.info.pop("authority", None)
+        if previous is not None:
+            db.info["authority"] = previous
 
 
 def _delivery_payload(action, pull):
@@ -289,22 +310,21 @@ async def test_duplicate_and_out_of_order_deliveries_leave_the_newest_state(db_s
     project = await _project(db_session)
     task, link = await _delivery(db_session, task_factory, actor_factory, project)
     _as(db_session, project)
-    hook = _webhook(db_session)
     newer = github.payload(SHA_B, "2026-07-01T11:00:00Z")
     older = github.payload(SHA_A, "2026-07-01T10:30:00Z")
-    first = await hook.process("pull_request", "d-2", _delivery_payload("synchronize", newer))
+    first = await _deliver_webhook(db_session, "d-2", _delivery_payload("synchronize", newer))
     assert first.matched and first.ignored_reason is None
-    late = await hook.process("pull_request", "d-1", _delivery_payload("synchronize", older))
+    late = await _deliver_webhook(db_session, "d-1", _delivery_payload("synchronize", older))
     assert late.ignored_reason == "stale_delivery" and late.automation_results == []
-    repeat = await hook.process("pull_request", "d-2", _delivery_payload("synchronize", newer))
+    repeat = await _deliver_webhook(db_session, "d-2", _delivery_payload("synchronize", newer))
     assert repeat.matched
     await db_session.refresh(link)
     assert link.metadata_json["head_sha"] == SHA_B and link.metadata_json["observation_source"] == "webhook"
     assert len(await _events(db_session, task.id, "github_pr_synchronize")) == 2  # d-2 once, d-1 once
 
     merged = github.payload(SHA_B, "2026-07-01T12:00:00Z", state="closed", merged_at="2026-07-01T12:00:00Z")
-    await hook.process("pull_request", "d-3", _delivery_payload("closed", merged))
-    reopened_late = await hook.process("pull_request", "d-4", _delivery_payload("synchronize", github.payload(SHA_B, "2026-07-01T11:30:00Z")))
+    await _deliver_webhook(db_session, "d-3", _delivery_payload("closed", merged))
+    reopened_late = await _deliver_webhook(db_session, "d-4", _delivery_payload("synchronize", github.payload(SHA_B, "2026-07-01T11:30:00Z")))
     assert reopened_late.ignored_reason == "stale_delivery"
     await db_session.refresh(link)
     assert (link.status, link.metadata_json["merge_commit_sha"]) == ("merged", MERGE)
@@ -324,8 +344,7 @@ async def test_catch_up_recovers_a_merge_whose_event_was_missed_and_keeps_older_
                             commit_url=f"{REPO}/commit/{SHA_B}", pr_url=PR_URL))
     await db_session.flush()
     _as(db_session, project)
-    hook = _webhook(db_session)
-    await hook.process("pull_request", "d-1", _delivery_payload("opened", github.payload(SHA_A, "2026-07-01T10:00:00Z")))
+    await _deliver_webhook(db_session, "d-1", _delivery_payload("opened", github.payload(SHA_A, "2026-07-01T10:00:00Z")))
     # The synchronize and merge deliveries never arrive.
     github.pull = github.payload(SHA_B, "2026-07-01T12:00:00Z", state="closed", merged_at="2026-07-01T12:00:00Z")
     view = await GitHubReconciliationService(db_session).catch_up(task.id)
@@ -349,15 +368,14 @@ async def test_a_closure_seen_by_catch_up_and_then_delivered_stays_one_entry(
     closed["closed_at"] = "2026-07-01T12:00:00Z"
     github.pull = closed
     await GitHubReconciliationService(db_session).catch_up(task.id)
-    hook = _webhook(db_session)
-    response = await hook.process("pull_request", "d-close", _delivery_payload("closed", closed))
+    response = await _deliver_webhook(db_session, "d-close", _delivery_payload("closed", closed))
     assert response.matched
     event_type = "github_pr_merged" if merged else "github_pr_closed"
     assert len(await _events(db_session, task.id, event_type)) == 1
     if not merged:
         # Closing again after a reopen is a different closure and is recorded.
         reclosed = {**closed, "closed_at": "2026-07-02T12:00:00Z", "updated_at": "2026-07-02T12:00:00Z"}
-        await hook.process("pull_request", "d-reclose", _delivery_payload("closed", reclosed))
+        await _deliver_webhook(db_session, "d-reclose", _delivery_payload("closed", reclosed))
         assert len(await _events(db_session, task.id, event_type)) == 2
 
 
@@ -427,7 +445,7 @@ async def test_checks_read_for_an_older_head_are_not_reported_for_the_new_head(
     assert (before["checks"]["state"], before["checks"]["sha"]) == (old_checks, SHA_A)
     assert before["next_owner"] == "pm" and "head_differs_from_submission" in before["differences"]
 
-    await _webhook(db_session).process("pull_request", "d-9", _delivery_payload(
+    await _deliver_webhook(db_session, "d-9", _delivery_payload(
         "synchronize", github.payload(SHA_B, "2026-07-01T11:00:00Z")))
     after = (await service.view(task_id))["pull_requests"][0]
     assert after["observed_head_sha"] == SHA_B
@@ -465,7 +483,7 @@ async def test_merge_evidence_and_status_roll_back_together(
                 status = await GitHubStatusService.from_runtime(db)
                 await status.refresh_pull_request_status(link_id)
             else:
-                await _webhook(db).process("pull_request", "merge-retry", _delivery_payload("closed", github.pull))
+                await _deliver_webhook(db, "merge-retry", _delivery_payload("closed", github.pull))
 
     original = GitHubStatusAutomationService.apply_merge_rules
 

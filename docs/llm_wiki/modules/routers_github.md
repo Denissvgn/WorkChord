@@ -36,6 +36,7 @@ flowchart LR
     n7["backend/app/services/github_webhook_service.py"]
     n8["backend/app/services/identity_service.py"]
     n9["backend/app/services/language_service.py"]
+    n10["backend/tests/test_github_reconciliation.py"]
     n1 --> n0
     n1 --> n3
     n2 --> n3
@@ -52,6 +53,10 @@ flowchart LR
     n7 --> n5
     n7 --> n6
     n7 --> n9
+    n10 --> n3
+    n10 --> n5
+    n10 --> n6
+    n10 --> n7
     click n0 "../modules/app_database.md"
     click n1 "../modules/app_main.md"
     click n2 "../modules/routers___init__.md"
@@ -62,6 +67,7 @@ flowchart LR
     click n7 "../modules/github_webhook_service.md"
     click n8 "../modules/identity_service.md"
     click n9 "../modules/language_service.md"
+    click n10 "../modules/test_github_reconciliation.md"
 ```
 
 ### Internal neighbors
@@ -70,6 +76,7 @@ flowchart LR
 |---|---|
 | Inbound | [app_main](../modules/app_main.md) |
 | Inbound | [routers___init__](../modules/routers___init__.md) |
+| Inbound | [test_github_reconciliation](../modules/test_github_reconciliation.md) |
 | Outbound | [app_database](../modules/app_database.md) |
 | Outbound | [schemas_common](../modules/schemas_common.md) |
 | Outbound | [schemas_github](../modules/schemas_github.md) |

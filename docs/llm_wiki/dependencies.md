@@ -704,7 +704,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [models_iteration](modules/models_iteration.md) | 105 | 6 |
 | [models_project](modules/models_project.md) | 93 | 9 |
 | [QueryState](modules/QueryState.md) | 87 | 2 |
-| [models_identity](modules/models_identity.md) | 84 | 2 |
+| [models_identity](modules/models_identity.md) | 85 | 2 |
 | [team_member](modules/team_member.md) | 83 | 6 |
 | [task_service](modules/task_service.md) | 79 | 31 |
 | [apiError](modules/apiError.md) | 78 | 2 |
@@ -887,6 +887,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [models_request_source](modules/models_request_source.md) | 7 | 5 |
 | [models_saved_view](modules/models_saved_view.md) | 7 | 3 |
 | [agent_skill_bundle](modules/agent_skill_bundle.md) | 7 | 0 |
+| [schemas_external_link](modules/schemas_external_link.md) | 7 | 1 |
 | [schemas_work_metrics](modules/schemas_work_metrics.md) | 7 | 0 |
 | [capacity_transfers](modules/capacity_transfers.md) | 7 | 12 |
 | [execution_usage_service](modules/execution_usage_service.md) | 7 | 14 |
@@ -917,7 +918,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [models_autonomy](modules/models_autonomy.md) | 6 | 2 |
 | [export](modules/export.md) | 6 | 15 |
 | [schemas_calendar](modules/schemas_calendar.md) | 6 | 1 |
-| [schemas_external_link](modules/schemas_external_link.md) | 6 | 1 |
 | [planning_inputs](modules/planning_inputs.md) | 6 | 0 |
 | [schemas_request_source](modules/schemas_request_source.md) | 6 | 1 |
 | [schemas_system_settings](modules/schemas_system_settings.md) | 6 | 0 |
@@ -1014,7 +1014,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [agent_routing_observability](modules/agent_routing_observability.md) | 4 | 5 |
 | [discussion_service](modules/discussion_service.md) | 4 | 11 |
 | [email_settings_service](modules/email_settings_service.md) | 4 | 6 |
-| [github_webhook_service](modules/github_webhook_service.md) | 4 | 17 |
 | [import_review_service](modules/import_review_service.md) | 4 | 11 |
 | [maintenance_window_service](modules/maintenance_window_service.md) | 4 | 8 |
 | [task_routing_service](modules/task_routing_service.md) | 4 | 10 |
@@ -1074,6 +1073,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [models_template](modules/models_template.md) | 3 | 2 |
 | [observability](modules/observability.md) | 3 | 8 |
 | [agent_skill_bundles](modules/agent_skill_bundles.md) | 3 | 5 |
+| [routers_github](modules/routers_github.md) | 3 | 7 |
 | [snapshots](modules/snapshots.md) | 3 | 13 |
 | [schemas_delivery_dependency](modules/schemas_delivery_dependency.md) | 3 | 0 |
 | [schemas_intake](modules/schemas_intake.md) | 3 | 0 |
@@ -1082,12 +1082,14 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [schemas_outbound_webhook](modules/schemas_outbound_webhook.md) | 3 | 1 |
 | [task_detail](modules/task_detail.md) | 3 | 3 |
 | [allocation_removal](modules/allocation_removal.md) | 3 | 10 |
+| [github_webhook_service](modules/github_webhook_service.md) | 3 | 17 |
 | [llm_service](modules/llm_service.md) | 3 | 7 |
 | [routing_calibration_contract_service](modules/routing_calibration_contract_service.md) | 3 | 12 |
 | [task_status_service](modules/task_status_service.md) | 3 | 20 |
 | [template_service](modules/template_service.md) | 3 | 3 |
 | [import_parser](modules/import_parser.md) | 3 | 1 |
 | [delivery](modules/delivery.md) | 3 | 8 |
+| [test_github_reconciliation](modules/test_github_reconciliation.md) | 3 | 16 |
 | [test_profile_capacity](modules/test_profile_capacity.md) | 3 | 17 |
 | [App](modules/App.md) | 3 | 5 |
 | [StatusDistribution](modules/StatusDistribution.md) | 3 | 5 |
@@ -1160,7 +1162,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [routers_agent_connect](modules/routers_agent_connect.md) | 2 | 4 |
 | [calendars](modules/calendars.md) | 2 | 5 |
 | [routers_email_settings](modules/routers_email_settings.md) | 2 | 5 |
-| [routers_github](modules/routers_github.md) | 2 | 7 |
 | [routers_identity](modules/routers_identity.md) | 2 | 15 |
 | [routers_intake](modules/routers_intake.md) | 2 | 7 |
 | [iterations](modules/iterations.md) | 2 | 6 |
@@ -1194,7 +1195,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [task_recovery_service](modules/task_recovery_service.md) | 2 | 5 |
 | [time_report_service](modules/time_report_service.md) | 2 | 5 |
 | [test_agent_runtime_recovery](modules/test_agent_runtime_recovery.md) | 2 | 12 |
-| [test_github_reconciliation](modules/test_github_reconciliation.md) | 2 | 15 |
 | [test_iteration_date_move](modules/test_iteration_date_move.md) | 2 | 18 |
 | [test_schedule_follows_actual_dates](modules/test_schedule_follows_actual_dates.md) | 2 | 15 |
 | [test_scheduler_dependencies](modules/test_scheduler_dependencies.md) | 2 | 8 |
@@ -1513,7 +1513,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [conftest](modules/conftest.md) | 0 | 11 |
 | [test_database_configuration](modules/test_database_configuration.md) | 0 | 3 |
 | [test_deployment_topology](modules/test_deployment_topology.md) | 0 | 0 |
-| [test_github_closure_concurrency](modules/test_github_closure_concurrency.md) | 0 | 18 |
+| [test_github_closure_concurrency](modules/test_github_closure_concurrency.md) | 0 | 20 |
 | [test_observability](modules/test_observability.md) | 0 | 3 |
 | [test_postgresql_concurrency](modules/test_postgresql_concurrency.md) | 0 | 15 |
 | [test_postgresql_documentation](modules/test_postgresql_documentation.md) | 0 | 0 |

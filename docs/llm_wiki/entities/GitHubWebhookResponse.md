@@ -9,6 +9,8 @@
 
 Response returned after receiving a GitHub webhook delivery.
 
+When a merge delivery matches multiple links, `matched` is `true`, `external_link_id` and `task_id` are `null`, and `automation_results` combines the results produced for the processed links. The two IDs are populated when exactly one link matches.
+
 ## Attributes
 
 | Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
@@ -65,5 +67,5 @@ flowchart LR
 |---|---|---|---:|
 | `receive_github_webhook` | type_reference | [routers_github](../modules/routers_github.md) | — |
 | `__init__` | import | [schemas___init__](../modules/schemas___init__.md) | — |
-| `GitHubWebhookService.process` | call | [github_webhook_service](../modules/github_webhook_service.md) | 9 |
+| `GitHubWebhookService.process` | call | [github_webhook_service](../modules/github_webhook_service.md) | 6 |
 | `GitHubWebhookService.process` | type_reference | [github_webhook_service](../modules/github_webhook_service.md) | — |
