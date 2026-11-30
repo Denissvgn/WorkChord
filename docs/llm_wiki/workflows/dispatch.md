@@ -1,7 +1,7 @@
 # dispatch
 
 **Entry point:** `iteration_dispatch.dispatch`
-**Modules involved:** [iteration_ci](../modules/iteration_ci.md), [iteration_ci_jobs](../modules/iteration_ci_jobs.md), [iteration_dispatch](../modules/iteration_dispatch.md), [iteration_profiles](../modules/iteration_profiles.md), [iteration_publish](../modules/iteration_publish.md), [services_work_metrics](../modules/services_work_metrics.md)
+**Modules involved:** [iteration_ci](../modules/iteration_ci.md), [iteration_ci_jobs](../modules/iteration_ci_jobs.md), [iteration_dispatch](../modules/iteration_dispatch.md), [iteration_profiles](../modules/iteration_profiles.md), [iteration_publish](../modules/iteration_publish.md)
 
 ## Sequence
 
@@ -27,12 +27,6 @@
 19. `iteration_ci_jobs.Hold`
 20. `iteration_ci_jobs.Hold`
 21. `iteration_ci_jobs.Hold`
-22. `iteration_ci_jobs.Hold`
-23. `services_work_metrics.working_today`
-24. `iteration_ci_jobs.Hold`
-25. `iteration_ci_jobs.digest`
-26. `iteration_ci_jobs.Hold`
-27. `iteration_ci_jobs.Hold`
 
 ## Touches
 
@@ -41,10 +35,11 @@
 - [iteration_dispatch](../modules/iteration_dispatch.md)
 - [iteration_profiles](../modules/iteration_profiles.md)
 - [iteration_publish](../modules/iteration_publish.md)
-- [services_work_metrics](../modules/services_work_metrics.md)
 
 ## Behavior
 
 This workflow starts at `iteration_dispatch.dispatch`. The generated sequence is a bounded static projection; runtime ordering, branching, and side effects require source-level confirmation.
 
 `dispatch --consume` rechecks the slot, saves the exact begin request, and uses the handoff ID as its idempotency key so a lost response can be retried. For work based on a reviewed predecessor, it checks that source both before and after the worker’s atomic begin. If the source changes during begin, the host records the run ID for worker reconciliation and withholds the launch receipt.
+
+After preparing reservations, dispatch rechecks each reserved worker’s approved predecessor source, when applicable, and maintenance window, then probes the physical slots again. If a check withdraws a reservation, dispatch releases its slot, profile and task and retries only the workers waiting for capacity, in their original selection order. Each retry round repeats these checks for all surviving reservations.

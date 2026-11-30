@@ -588,64 +588,92 @@ def dispatch(args):
                         if _canonical_origin(other["scope"]["instance"]) == origin:
                             profiles_used.add(reservation["profile_id"])
                             tasks.add(reservation["task_id"])
+
+        def prepare(row, worker, decision, context, approval):
+            latest = worker.get("/agent/me/work")
+            if (latest["state"] != "start_assigned" or latest["queue_revision"] != decision["queue_revision"]
+                    or latest["next"] != decision["next"] or latest.get("current")):
+                raise Hold("queue_changed_during_dispatch")
+            task = context["task"]
+            now = datetime.fromisoformat(latest["server_time"])
+            row["capacity"] = _capacity(read, task, row["profile_id"], now, working_today(project["timezone"], now))
+            updated = worker.get(f"/agent/tasks/{task['id']}/context?assignment_id={row['assignment_id']}")
+            if (updated["start_ready"] is not True or updated["task"]["version"] != task["version"]
+                    or updated["assignment"] != context["assignment"] or updated["dependencies"] != context["dependencies"]):
+                raise Hold("context_changed_during_dispatch")
+            dependencies = _dependencies(read, task, updated)
+            row["predecessor_versions"] = {str(k): d["version"] for k, d in dependencies.items()}
+            row["source"] = source(dependencies, approval)
+            prior = previous.get(row["actor_id"], {})
+            keep_checkout = prior.get("checkout") and prior.get("source") == row["source"]
+            if (args.prepare_stacks or keep_checkout) and "predecessor_id" in row["source"]:
+                row["checkout"] = _source_checkout(root, repo["remote"], state_root, row, provider, scope["repository"])
+            row["begin"] = {"assignment_id": row["assignment_id"], "queue_revision": row["queue_revision"]}
+            if "model_binding_id" in row:
+                row["begin"].update(model_binding_id=row["model_binding_id"], model_binding_revision=row["model_binding_revision"],
+                                    resolved_model_id=row["model_alias"])
+            else:
+                row["begin"]["model"] = row["model_alias"]
+            fields = ("begin", "actor_id", "slot", "profile_id", "reviewer_profile_id", "task_id", "task_version",
+                      "queue_class", "queue_rank", "catalog_key", "model_alias", "source", "predecessor_versions")
+            row["handoff_id"] = digest({"scope": scope, **{key: row[key] for key in fields}})
+            row.update(status="reserved", reason="start_assigned")
+
         candidates.sort(key=lambda c: (c[0]["selection_key"], c[0]["actor_id"]))
-        for row, worker, decision, context, approval in candidates:
-            try:
+        pending = candidates
+        while pending:
+            waiting = []
+            for candidate in pending:
+                row = candidate[0]
                 if reason := _slot_hold(row, slots):
-                    raise Hold(reason)
+                    row["reason"] = reason
+                    continue
                 if row["slot"] in occupied or row["profile_id"] in profiles_used or row["task_id"] in tasks:
-                    raise Hold("capacity_reserved")
-                latest = worker.get("/agent/me/work")
-                if (latest["state"] != "start_assigned" or latest["queue_revision"] != decision["queue_revision"]
-                        or latest["next"] != decision["next"] or latest.get("current")):
-                    raise Hold("queue_changed_during_dispatch")
-                task = context["task"]
-                now = datetime.fromisoformat(latest["server_time"])
-                row["capacity"] = _capacity(read, task, row["profile_id"], now, working_today(project["timezone"], now))
-                updated = worker.get(f"/agent/tasks/{task['id']}/context?assignment_id={row['assignment_id']}")
-                if (updated["start_ready"] is not True or updated["task"]["version"] != task["version"]
-                        or updated["assignment"] != context["assignment"] or updated["dependencies"] != context["dependencies"]):
-                    raise Hold("context_changed_during_dispatch")
-                dependencies = _dependencies(read, task, updated)
-                row["predecessor_versions"] = {str(k): d["version"] for k, d in dependencies.items()}
-                row["source"] = source(dependencies, approval)
-                prior = previous.get(row["actor_id"], {})
-                keep_checkout = prior.get("checkout") and prior.get("source") == row["source"]
-                if (args.prepare_stacks or keep_checkout) and "predecessor_id" in row["source"]:
-                    row["checkout"] = _source_checkout(root, repo["remote"], state_root, row, provider, scope["repository"])
-                row["begin"] = {"assignment_id": row["assignment_id"], "queue_revision": row["queue_revision"]}
-                if "model_binding_id" in row:
-                    row["begin"].update(model_binding_id=row["model_binding_id"], model_binding_revision=row["model_binding_revision"],
-                                        resolved_model_id=row["model_alias"])
-                else:
-                    row["begin"]["model"] = row["model_alias"]
-                fields = ("begin", "actor_id", "slot", "profile_id", "reviewer_profile_id", "task_id", "task_version",
-                          "queue_class", "queue_rank", "catalog_key", "model_alias", "source", "predecessor_versions")
-                row["handoff_id"] = digest({"scope": scope, **{key: row[key] for key in fields}})
-                row.update(status="reserved", reason="start_assigned")
+                    row["reason"] = "capacity_reserved"
+                    waiting.append(candidate)
+                    continue
+                try:
+                    prepare(*candidate)
+                except LANE_ERRORS as exc:
+                    _withdraw(row, exc)
+                    continue
                 occupied.add(row["slot"])
                 profiles_used.add(row["profile_id"])
                 tasks.add(row["task_id"])
-            except LANE_ERRORS as exc:
-                row["reason"] = str(exc) if isinstance(exc, Hold) else "dispatch_input_unavailable"
-        # Sample each approved stack after checkout preparation. The caller
-        # consuming a handoff also takes this path under the same ledger lock.
-        for row, worker, _, _, approval in candidates:
-            if row["status"] != "reserved":
-                continue
-            try:
-                if approval:
-                    _confirm_stack(worker, source, read, row, approval)
-                if worker.get("/agent/me/maintenance-windows/current")["window"] is not None:
-                    raise Hold("maintenance_window_admission_closed")
-            except LANE_ERRORS as exc:
-                _withdraw(row, exc)
-        if any(row["status"] == "reserved" for row in rows):
+
+            # Preparing another checkout can invalidate an earlier reservation.
+            # Confirm every surviving handoff before the final physical probe.
+            provisional = [c for c in candidates if c[0]["status"] == "reserved"]
+            if not provisional:
+                break
+            withdrawn = []
+            for row, worker, _, _, approval in provisional:
+                try:
+                    if approval:
+                        _confirm_stack(worker, source, read, row, approval)
+                    if worker.get("/agent/me/maintenance-windows/current")["window"] is not None:
+                        raise Hold("maintenance_window_admission_closed")
+                except LANE_ERRORS as exc:
+                    _withdraw(row, exc)
+                    withdrawn.append(row)
+
             slots = probe_slots()
             for row in rows:
                 row["runtime_state"] = slots.get(row["slot"], {}).get("state", "unavailable")
                 if row["status"] == "reserved" and (reason := _slot_hold(row, slots)):
                     _withdraw(row, Hold(reason))
+                    withdrawn.append(row)
+
+            if not withdrawn:
+                break
+            for row in withdrawn:
+                occupied.remove(row["slot"])
+                profiles_used.remove(row["profile_id"])
+                tasks.remove(row["task_id"])
+            # Only capacity waiters retry, in their original order. Each new
+            # round permanently excludes at least one withdrawn contender.
+            pending = waiting
+
         history = old["history"]
         if old["lanes"] and old["lanes"] != rows:
             history.append(old["lanes"])

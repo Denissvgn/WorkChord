@@ -37,7 +37,7 @@ Dispatch reconciliation through disposable WorkChord queues, host slots and prov
 | `tests.test_agent_team_setup_qualification` | `provision_ready_topology` |
 | `tests.test_delivery_merge_prerequisites` | `accept`, `observe` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
-| `tests.test_maintenance_window` | `_window_body` |
+| `tests.test_maintenance_window` | `_window_body`, `_window_body` |
 | `tests.test_schedule_follows_actual_dates` | `_begin_next`, `_client`, `_headers`, `_seed` |
 | `tomllib` | `tomllib` |
 
@@ -95,6 +95,11 @@ flowchart LR
 | `test_server_authorized_older_assignment_keeps_its_rank` | *(async)* `(dispatch_fixture)` | — | — |
 | `test_equivalent_origins_share_reservations_and_legacy_history` | *(async)* `(dispatch_fixture)` | — | — |
 | `test_stack_consumption_rechecks_provider_and_review` | *(async)* `(dispatch_fixture)` | — | — |
+| `move_predecessor_during_provider_read` | `(factory, pred, provider, monkeypatch)` | — | — |
 | `test_predecessor_moves_during_provider_reconciliation` | *(async)* `(dispatch_fixture, monkeypatch)` | — | — |
 | `test_lost_begin_response_recovers_same_live_run` | *(async)* `(dispatch_fixture, monkeypatch, capsys)` | — | — |
 | `test_provider_changes_while_atomic_begin_is_in_flight` | *(async)* `(dispatch_fixture, monkeypatch, capsys)` | — | — |
+| `test_shared_slot_passes_to_next_worker_after_stack_drift` | *(async)* `(dispatch_fixture, monkeypatch)` | — | — |
+| `remove_delivery_prerequisite` | *(async)* `(factory, task_id)` | — | — |
+| `test_shared_slot_rechecks_admission_in_queue_order` | *(async)* `(dispatch_fixture, monkeypatch, closed_reads)` | `@pytest.mark.parametrize('closed_reads', [1, 2, 3])` | — |
+| `test_reassignment_rechecks_the_other_reserved_stack` | *(async)* `(dispatch_fixture, monkeypatch)` | — | — |

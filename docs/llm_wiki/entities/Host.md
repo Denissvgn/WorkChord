@@ -19,6 +19,7 @@ _Auto-generated from `Host` in `backend/tests/test_iteration_dispatch.py`._
 |--------|-----------|------------|-------------|
 | `__init__` | `(tmp, lanes, scenario, keys, monkeypatch)` | — | — |
 | `dispatch` | *(async)* `(*reasons)` | — | — |
+| `share_slot` | `(*names)` | — | — |
 
 ## Relationships
 
@@ -36,7 +37,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [test_iteration_dispatch](../modules/test_iteration_dispatch.md) | 2 | — |
+| [test_iteration_dispatch](../modules/test_iteration_dispatch.md) | 3 | — |
 
 ### References
 
