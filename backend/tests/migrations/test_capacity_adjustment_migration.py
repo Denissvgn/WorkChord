@@ -10,6 +10,7 @@ from app.models.calendar import Calendar
 from app.models.iteration import Iteration
 from app.models.team_member import TeamMember, TeamMemberCapacityAdjustment
 from app.services.upgrade_service import alembic_config
+from tests.support.legacy_iteration import insert_legacy_iteration
 
 PREVIOUS, CURRENT = "20261124_0021", "20261124_0022"
 
@@ -40,9 +41,9 @@ def test_adjustment_migration_preserves_rows_and_refuses_losing_active_adjustmen
             config = alembic_config(connection=db)
             command.upgrade(config, PREVIOUS)
             calendar = db.execute(Calendar.__table__.insert().values(name="Annual 2027", year=2027)).inserted_primary_key[0]
-            iteration = db.execute(Iteration.__table__.insert().values(
+            iteration = insert_legacy_iteration(db,
                 name="Existing iteration", calendar_id=calendar, start_date=date(2027, 1, 4),
-                end_date=date(2027, 1, 15), revision=4)).inserted_primary_key[0]
+                end_date=date(2027, 1, 15), revision=4).inserted_primary_key[0]
             member = db.execute(TeamMember.__table__.insert().values(
                 name="Existing row", position="Engineer", iteration_id=iteration, availability_percent=60,
                 allocation_token="00000000-0000-4000-8000-000000000001")).inserted_primary_key[0]

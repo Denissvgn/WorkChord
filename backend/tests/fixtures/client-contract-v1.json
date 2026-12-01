@@ -2049,6 +2049,30 @@
             "title": "Name",
             "type": "string"
           },
+          "prerequisite_branch": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prerequisite Branch"
+          },
+          "prerequisite_repository": {
+            "anyOf": [
+              {
+                "maxLength": 255,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prerequisite Repository"
+          },
           "project_id": {
             "anyOf": [
               {
@@ -2059,6 +2083,11 @@
               }
             ],
             "title": "Project Id"
+          },
+          "require_merged_prerequisites": {
+            "default": false,
+            "title": "Require Merged Prerequisites",
+            "type": "boolean"
           },
           "start_date": {
             "format": "date",
@@ -2318,6 +2347,28 @@
             "title": "Nominal Day Hours",
             "type": "number"
           },
+          "prerequisite_branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prerequisite Branch"
+          },
+          "prerequisite_repository": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prerequisite Repository"
+          },
           "project": {
             "anyOf": [
               {
@@ -2338,6 +2389,11 @@
               }
             ],
             "title": "Project Id"
+          },
+          "require_merged_prerequisites": {
+            "default": false,
+            "title": "Require Merged Prerequisites",
+            "type": "boolean"
           },
           "revision": {
             "default": 1,

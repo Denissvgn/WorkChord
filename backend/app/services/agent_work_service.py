@@ -2508,6 +2508,8 @@ class AgentWorkService:
         """Atomically accept, fence, claim, run, and activate selected work."""
         self._require_any_scope(actor, "work:execute")
         idempotency_key = validate_idempotency_key(idempotency_key, required=True)
+        from app.commands import lock_planning
+        await lock_planning(self.db)
         hint = await self._assignment_lock_hint(data.assignment_id)
         if hint is None or hint[1] != actor.id:
             raise AgentPermissionError("Assignment does not belong to this actor")
@@ -2757,6 +2759,10 @@ class AgentWorkService:
             or decision.next is None
             or decision.next.assignment.id != assignment.id
         ):
+            from app.services.delivery_dependency_service import DeliveryDependencyService
+            holds = await DeliveryDependencyService(self.db).holds(task.id)
+            if holds:
+                raise AgentConflictError("Work is not start-ready: " + json.dumps(holds, sort_keys=True))
             raise AgentConflictError(
                 "Assignment is not the server-selected next work item"
             )
@@ -4867,9 +4873,12 @@ class AgentWorkService:
                 and task.claimed_by == assignment.actor_id
             ):
                 claim["claim_id"] = task.claim_id
+        task_view = self.task_service.task_to_response(task)
+        from app.services.delivery_dependency_service import DeliveryDependencyService
+        task_view.delivery_holds = await DeliveryDependencyService(self.db).holds(task.id)
         return AgentWorkItem(
             assignment=assignment_view,
-            task=self.task_service.task_to_response(task),
+            task=task_view,
             queue_position=position,
             selection_key=selection_key,
             selection_reason=(

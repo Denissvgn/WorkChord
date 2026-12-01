@@ -513,11 +513,9 @@ class GitHubStatusService:
         metadata = dict(link.metadata_json or {})
         status = self.status_from_payload(payload)
         if self.is_stale_observation(metadata, payload):
-            # A webhook already recorded something newer; keep it and note the check.
-            metadata["status_refreshed_at"] = refreshed_at
-            metadata["observed_at"] = refreshed_at
-            link.metadata_json = metadata
-            return await self._save_link(link)
+            # Do not write a cached metadata copy without the task reservation:
+            # another observation may be committing newer evidence concurrently.
+            return link
         if not reserved:
             await self._reserve_task_context_revision(link, outcome="refreshed", head_sha=observation["head_sha"])
         # Another catch-up or a webhook may have recorded this observation while
@@ -556,6 +554,27 @@ class GitHubStatusService:
         })
         metadata.pop("status_refresh_error", None)
         link.metadata_json = metadata
+        import json
+        from app.models.agent import TaskEvent
+        evidence = {
+            "url": link.url, "external_link_id": link.id, "status": status, "base_ref": observation.get("base_ref"),
+            "head_sha": observation.get("head_sha"), "merge_commit_sha": observation.get("merge_commit_sha"),
+        }
+        prior_events = (await self.db.scalars(select(TaskEvent).where(
+            TaskEvent.task_id == link.entity_id, TaskEvent.actor_type == "github",
+            TaskEvent.event_type == "github_merge_observed").order_by(TaskEvent.id.desc()))).all()
+        previous = None
+        for event in prior_events:
+            try:
+                candidate = json.loads(event.payload)
+            except (TypeError, ValueError):
+                continue
+            if isinstance(candidate, dict) and candidate.get("external_link_id") == link.id:
+                previous = candidate
+                break
+        if previous != evidence:
+            self.db.add(TaskEvent(task_id=link.entity_id, actor_type="github",
+                                  event_type="github_merge_observed", payload=json.dumps(evidence)))
         if previous_status != status:
             await self._record_observed_closure(link, status, observation)
 

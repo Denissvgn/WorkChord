@@ -9,6 +9,13 @@ from typing import Literal, Optional
 from pydantic import BaseModel, Field, model_validator
 
 
+class IterationCreatePolicy(BaseModel):
+    """Proposed delivery policy for a read-only preview."""
+    require_merged_prerequisites: bool
+    prerequisite_repository: Optional[str] = Field(default=None, max_length=255)
+    prerequisite_branch: Optional[str] = Field(default=None, max_length=255)
+
+
 class IterationCreate(BaseModel):
     """Schema for creating an iteration."""
     name: str = Field(..., min_length=1, max_length=255)
@@ -18,6 +25,9 @@ class IterationCreate(BaseModel):
     start_date: date
     end_date: date
     manager_email: Optional[str] = Field(default=None, max_length=255)
+    require_merged_prerequisites: bool = False
+    prerequisite_repository: Optional[str] = Field(default=None, max_length=255)
+    prerequisite_branch: Optional[str] = Field(default=None, max_length=255)
 
 
 class IterationUpdate(PlanningInputRevisions):
@@ -29,6 +39,19 @@ class IterationUpdate(PlanningInputRevisions):
     start_date: Optional[date] = None
     end_date: Optional[date] = None
     manager_email: Optional[str] = Field(default=None, max_length=255)
+    require_merged_prerequisites: Optional[bool] = None
+    prerequisite_repository: Optional[str] = Field(default=None, max_length=255)
+    prerequisite_branch: Optional[str] = Field(default=None, max_length=255)
+
+    @model_validator(mode="after")
+    def validate_merge_policy(self):
+        if "require_merged_prerequisites" in self.model_fields_set and self.require_merged_prerequisites is None:
+            raise ValueError("require_merged_prerequisites cannot be null")
+        policy = {"require_merged_prerequisites", "prerequisite_repository", "prerequisite_branch"}
+        fields = self.model_fields_set - {"expected_revisions"}
+        if fields & policy and fields - policy:
+            raise ValueError("Update prerequisite policy separately from scheduling fields")
+        return self
 
 
 class IterationSeriesStop(BaseModel):
@@ -85,6 +108,9 @@ class IterationResponse(BaseModel):
     start_date: date
     end_date: date
     manager_email: Optional[str] = None
+    require_merged_prerequisites: bool = False
+    prerequisite_repository: Optional[str] = None
+    prerequisite_branch: Optional[str] = None
     working_days: int = 0  # Computed field
 
     class Config:

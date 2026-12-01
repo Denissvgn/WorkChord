@@ -1582,11 +1582,17 @@ class AgentService:
 
         from app.authority import internal_authority
         from app.models.delivery_dependency import DeliveryDependency
+        from app.models.iteration import Iteration
+        from app.models.task import TaskDependency
         from app.services.delivery_dependency_service import DeliveryDependencyService
 
         with internal_authority(self.db):
             with_delivery = set((await self.db.scalars(
                 select(DeliveryDependency.task_id).where(DeliveryDependency.task_id.in_(task_ids)))).all())
+            with_delivery.update((await self.db.scalars(
+                select(TaskDependency.task_id).join(Task, Task.id == TaskDependency.task_id)
+                .join(Iteration, Iteration.id == Task.iteration_id)
+                .where(TaskDependency.task_id.in_(task_ids), Iteration.require_merged_prerequisites.is_(True)))).all())
 
         for task in tasks:
             task_resp = self.task_service.task_to_response(task)

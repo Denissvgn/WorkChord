@@ -311,6 +311,7 @@ async def test_an_observer_session_reads_but_cannot_retarget_or_catch_up(team, g
 @pytest.mark.parametrize("transport", ["rest", "mcp"])
 async def test_catch_up_records_the_missed_merge_and_releases_the_dependent(team, github, transport, monkeypatch):
     factory, prerequisite, dependent, _ = team
+    version_before = await _version(factory, prerequisite)
     github.pull = github.payload("a" * 40, "2026-11-24T12:00:00Z", state="closed", merged_at="2026-11-24T12:00:00Z")
     async with transport_api(transport, factory, monkeypatch) as call:
         ok, (edge,) = await _add(call, PM_KEY, dependent, prerequisite, await _version(factory, dependent), "main", "add")
@@ -323,10 +324,12 @@ async def test_catch_up_records_the_missed_merge_and_releases_the_dependent(team
                               arguments={"task_id": prerequisite})
         assert ok, view
         assert view["pull_requests"][0]["state"] == "merged" and github.requests
+        assert await _version(factory, prerequisite) == version_before + 1
         ok, again = await call(PM_KEY, "agent_run_github_catch_up", "POST",
                                f"/api/tasks/{prerequisite}/github-reconciliation/catch-up",
                                arguments={"task_id": prerequisite})
         assert ok and [pull["state"] for pull in again["pull_requests"]] == ["merged"]
+        assert await _version(factory, prerequisite) == version_before + 2
         ok, (after,) = await _list(call, PM_KEY, dependent)
     assert ok and after["merge"]["state"] == "merged_on_target" and after["merge"]["verified"], json.dumps(after)
     assert after["ready"] and after["hold"] is None, json.dumps(after)

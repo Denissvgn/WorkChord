@@ -41,7 +41,8 @@ MEMBER_FIELDS = (
     "name", "position", "email", "availability_percent", "professionalism_coefficient",
     "operational_utilization", "profile_id",
 )
-ITERATION_FIELDS = ("name", "start_date", "end_date", "calendar_id", "project_id")
+ITERATION_FIELDS = ("name", "start_date", "end_date", "calendar_id", "project_id",
+                    "require_merged_prerequisites", "prerequisite_repository", "prerequisite_branch")
 EXTERNAL_LINK_FIELDS = ("provider", "external_key", "url", "title")
 
 
@@ -130,6 +131,7 @@ async def capture_import_state(db, iteration_id) -> dict[str, Any]:
     from app.models.external_link import ExternalLink
     from app.models.iteration import Iteration
     from app.models.task import Task, TaskDependency
+    from app.models.delivery_dependency import DeliveryDependency
     from app.models.team_member import TeamMember, Vacation
 
     tasks_table = Task.__table__
@@ -142,6 +144,9 @@ async def capture_import_state(db, iteration_id) -> dict[str, Any]:
         tasks = (await db.execute(select(*task_columns).where(tasks_table.c.iteration_id == iteration_id))).mappings().all()
         dependencies = (await db.execute(select(TaskDependency.task_id, TaskDependency.depends_on_id).where(
             TaskDependency.task_id.in_(in_iteration) | TaskDependency.depends_on_id.in_(in_iteration)))).all()
+        delivery = (await db.execute(select(DeliveryDependency.task_id, DeliveryDependency.prerequisite_task_id,
+            DeliveryDependency.prerequisite_milestone_id, DeliveryDependency.target_branch).where(
+            DeliveryDependency.task_id.in_(in_iteration)))).all()
         links = (await db.execute(select(ExternalLink.entity_id, *[ExternalLink.__table__.c[name] for name in EXTERNAL_LINK_FIELDS])
             .where(ExternalLink.entity_type == "task", ExternalLink.entity_id.in_(in_iteration)))).mappings().all()
         members = (await db.execute(select(*[TeamMember.__table__.c[name] for name in ("id", *MEMBER_FIELDS)])
@@ -155,13 +160,14 @@ async def capture_import_state(db, iteration_id) -> dict[str, Any]:
         "iteration": {name: _iso(iteration[name]) for name in ITERATION_FIELDS} if iteration else None,
         "tasks": {row["id"]: {name: _iso(row[name]) for name in (*TASK_FIELDS, *DATE_FIELDS, *LINK_FIELDS)} for row in tasks},
         "dependencies": {(task_id, depends_on_id) for task_id, depends_on_id in dependencies},
+        "delivery_dependencies": set(map(tuple, delivery)),
         "external_links": [{"task_id": row["entity_id"], **{name: row[name] for name in EXTERNAL_LINK_FIELDS}} for row in links],
         "members": {row["id"]: {**{name: row[name] for name in MEMBER_FIELDS},
                                 "vacations": sorted(member_vacations.get(row["id"], []))} for row in members},
     }
 
 
-EMPTY_STATE = {"iteration": None, "tasks": {}, "dependencies": set(), "external_links": [], "members": {}}
+EMPTY_STATE = {"iteration": None, "tasks": {}, "dependencies": set(), "delivery_dependencies": set(), "external_links": [], "members": {}}
 
 
 def _sort_key(value) -> str:
@@ -231,6 +237,12 @@ def diff_import_state(before, after, *, created_profiles: dict[int, dict]) -> di
         "created": sorted((dependency(pair) for pair in after["dependencies"] - before["dependencies"]), key=_sort_key),
         "removed": sorted((dependency(pair) for pair in before["dependencies"] - after["dependencies"]), key=_sort_key),
     }
+    def delivery_dependency(edge):
+        return {"task": task_ref(edge[0]), "depends_on": task_ref(edge[1]) if edge[1] else None,
+                "milestone_id": edge[2], "target_branch": edge[3], "kind": "delivery"}
+    for name, left, right in (("created", after, before), ("removed", before, after)):
+        dependencies[name].extend(sorted((delivery_dependency(edge) for edge in
+            left["delivery_dependencies"] - right["delivery_dependencies"]), key=_sort_key))
 
     members = {"created": [], "changed": [], "removed": []}
     for member_id, ref in sorted(member_refs.items()):

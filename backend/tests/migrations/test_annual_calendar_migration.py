@@ -11,6 +11,7 @@ from app.models.iteration import Iteration
 from app.models.team_member import TeamMemberProfile
 from app.models.capacity import ProfileAvailability
 from app.services.upgrade_service import alembic_config
+from tests.support.legacy_iteration import insert_legacy_iteration
 
 
 @pytest.mark.parametrize(
@@ -43,14 +44,13 @@ def test_annual_migration_preserves_existing_owners_and_refuses_loss(
                 ).inserted_primary_key[0]
                 for year in (2026, 2027)
             ]
-            iteration = db.execute(
-                Iteration.__table__.insert().values(
-                    name="Existing winter iteration",
-                    calendar_id=primary,
-                    start_date=date(2026, 12, 23),
-                    end_date=date(2027, 1, 5),
-                    revision=9,
-                )
+            iteration = insert_legacy_iteration(
+                db,
+                name="Existing winter iteration",
+                calendar_id=primary,
+                start_date=date(2026, 12, 23),
+                end_date=date(2027, 1, 5),
+                revision=9,
             ).inserted_primary_key[0]
             owner = db.execute(
                 TeamMemberProfile.__table__.insert().values(display_name="Existing owner")

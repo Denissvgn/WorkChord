@@ -11,12 +11,12 @@ from sqlalchemy.engine import Engine
 
 from app.models.calendar import Calendar
 from app.models.identity import CommandAudit, Principal, ProjectMembership
-from app.models.iteration import Iteration
 from app.models.project import Project
 from app.models.task import Task
 from app.models.time_entry import TimeEntry, TimeEntryRevision
 from app.services.upgrade_service import alembic_config, run_alembic_upgrade
 from tests.support import schema_snapshot
+from tests.support.legacy_iteration import insert_legacy_iteration
 
 
 def legacy_store(tmp_path, configure_database):
@@ -53,8 +53,8 @@ def seed_dependents(db):
     db.execute(Principal.__table__.insert().values(id=1, kind="human", display_name="Owner"))
     insert_legacy_project(db, id=5, name="Current project")
     db.execute(Calendar.__table__.insert().values(id=1, name="Calendar", year=2026))
-    db.execute(Iteration.__table__.insert().values(id=1, name="Iteration", calendar_id=1, project_id=5,
-        start_date=datetime(2026, 1, 1).date(), end_date=datetime(2026, 1, 31).date()))
+    insert_legacy_iteration(db, id=1, name="Iteration", calendar_id=1, project_id=5,
+        start_date=datetime(2026, 1, 1).date(), end_date=datetime(2026, 1, 31).date())
     db.execute(Task.__table__.insert().values(id=1, title="Deliverable", project_id=5, iteration_id=1))
     db.execute(ProjectMembership.__table__.insert().values(principal_id=1, project_id=5, role="manager"))
     db.execute(CommandAudit.__table__.insert().values(principal_id=1, project_id=5, action="projects:edit",
@@ -72,6 +72,7 @@ def database_rows(engine):
 # Columns later revisions add, with the value every retained row receives.
 LATER_COLUMNS = {
     "projects": {"require_different_review_publisher": 0, "routing_conflict_mode": "refuse"},
+    "iterations": {"require_merged_prerequisites": 0, "prerequisite_repository": None, "prerequisite_branch": None},
     "agent_model_catalog_entries": {"local_first": 0, "effort": "unknown", "qualification_keys": "[]"},
     "tasks": {"execution_planning_window": None},
     "task_review_records": {"kind": "review"},
@@ -153,6 +154,10 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         assert after_catalog["projects"]["columns"].pop("routing_conflict_mode") == {"type": {"family": "text"}, "nullable": False}
         after_catalog["projects"]["checks"].remove("ck_projects_routing_conflict_mode")
         assert after_catalog["tasks"]["columns"].pop("execution_planning_window") == {"type": {"family": "json"}, "nullable": True}
+        iteration_columns = after_catalog["iterations"]["columns"]
+        assert iteration_columns.pop("require_merged_prerequisites") == {"type": {"family": "boolean"}, "nullable": False}
+        for column in ("prerequisite_repository", "prerequisite_branch"):
+            assert iteration_columns.pop(column) == {"type": {"family": "text"}, "nullable": True}
         # A later revision records which annual calendars an iteration or profile spans.
         for table in ("iteration_annual_calendars", "profile_annual_calendars"):
             assert after_catalog.pop(table)["columns"]["calendar_id"]["nullable"] is False
