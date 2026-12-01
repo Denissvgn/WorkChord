@@ -48,9 +48,9 @@ flowchart LR
     n6["list_project_releases (backend/app/routers/projects.py)"]
     n7["update_release (backend/app/routers/projects.py)"]
     n8["metric_matches (backend/app/routers/task_domain.py)"]
-    n9["test_iteration_and_release_progress_count_postponed_separately (backend/tests/test_postponed_out_of_scheduling.py)"]
-    n10["test_clean_replacement_is_accepted_once_and_carried_work_stays_held (backend/tests/test_task_replacement.py)"]
-    n11["test_supersession_moves_dependents_releases_and_requirements_and_counts_once (backend/tests/test_task_supersession.py)"]
+    n9["test_historical_progress_attribution_uses_the_matching_audit_event (backend/tests/test_acceptance_attribution.py)"]
+    n10["test_local_executor_identity_on_review_and_release (backend/tests/test_acceptance_attribution.py)"]
+    n11["test_first_observation_of_the_reviewed_candidate (backend/tests/test_delivery_merge_prerequisites.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -71,9 +71,9 @@ flowchart LR
     click n6 "../modules/projects.md"
     click n7 "../modules/projects.md"
     click n8 "../modules/routers_task_domain.md"
-    click n9 "../modules/test_postponed_out_of_scheduling.md"
-    click n10 "../modules/test_task_replacement.md"
-    click n11 "../modules/test_task_supersession.md"
+    click n9 "../modules/test_acceptance_attribution.md"
+    click n10 "../modules/test_acceptance_attribution.md"
+    click n11 "../modules/test_delivery_merge_prerequisites.md"
 ```
 
 ### Summary
@@ -95,8 +95,8 @@ flowchart LR
 | `list_project_releases` | type_reference | [projects](../modules/projects.md) | — |
 | `update_release` | type_reference | [projects](../modules/projects.md) | — |
 | `metric_matches` | call | [routers_task_domain](../modules/routers_task_domain.md) | 1 |
-| `test_iteration_and_release_progress_count_postponed_separately` | call | [test_postponed_out_of_scheduling](../modules/test_postponed_out_of_scheduling.md) | 1 |
-| `test_clean_replacement_is_accepted_once_and_carried_work_stays_held` | call | [test_task_replacement](../modules/test_task_replacement.md) | 1 |
-| `test_supersession_moves_dependents_releases_and_requirements_and_counts_once` | call | [test_task_supersession](../modules/test_task_supersession.md) | 1 |
+| `test_historical_progress_attribution_uses_the_matching_audit_event` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 2 |
+| `test_local_executor_identity_on_review_and_release` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 3 |
+| `test_first_observation_of_the_reviewed_candidate` | call | [test_delivery_merge_prerequisites](../modules/test_delivery_merge_prerequisites.md) | 2 |
 
-> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.
+> References: showing 12 of 19 logical references; 7 omitted by the 12-row generated summary limit.

@@ -3246,15 +3246,6 @@ class AgentWorkService:
         await commit_or_flush(self.db)
         return response
 
-    async def _latest_submitted_run(self, task):
-        """Find the source worker under the task lock, before locking actor rows."""
-        return await self.db.scalar(select(AgentRun).join(AgentTaskAssignment).where(
-            AgentRun.task_id == task.id, AgentRun.status == "succeeded",
-            AgentRun.ended_at.is_not(None), AgentTaskAssignment.task_id == task.id,
-            AgentTaskAssignment.actor_id == AgentRun.actor_id,
-            AgentTaskAssignment.purpose == "execution", AgentTaskAssignment.state == "fulfilled",
-        ).order_by(AgentRun.ended_at.desc(), AgentRun.id.desc()).limit(1))
-
     @staticmethod
     def _reviewed_submission(task, run, submission, candidate, submission_sha256):
         if submission is None and candidate is None:
@@ -3331,10 +3322,11 @@ class AgentWorkService:
         hint = await self._assignment_lock_hint(data.assignment_id)
         if hint is None:
             raise ValueError("Review assignment or task not found")
-        if hint[1] != actor.id and not actor_has_scope(actor, "admin"):
+        if hint[1] != actor.id:
             raise AgentPermissionError("Review belongs to another actor")
         from app.services.review_provenance import (
-            compatibility_submission_candidate, observe_review_candidate, verify_verdict, worker_submission_receipt,
+            compatibility_submission_candidate, latest_submitted_run, observe_review_candidate,
+            require_recorded_candidate_head, verify_verdict, worker_submission_receipt,
         )
         observed_candidate = await observe_review_candidate(self.db, data.assignment_id, actor.id) if data.verdict == "pass" else None
         task = await self._lock_task(hint[0])
@@ -3344,7 +3336,7 @@ class AgentWorkService:
         if current_hint is None or current_hint[0] != task.id:
             raise AgentConflictError("Review assignment changed while acquiring task ownership")
         actor_ids = {actor.id, current_hint[1]}
-        submitted_run = await self._latest_submitted_run(task) if data.verdict == "reject" else None
+        submitted_run = await latest_submitted_run(self.db, task) if data.verdict == "reject" else None
         if submitted_run is not None:
             actor_ids.add(submitted_run.actor_id)
         locked_actors = await self._lock_actors(actor_ids)
@@ -3399,7 +3391,7 @@ class AgentWorkService:
                 "while enforcement is inactive",
                 assignment_id=assignment.id,
             )
-        if assignment.actor_id != actor.id and not actor_has_scope(actor, "admin"):
+        if assignment.actor_id != actor.id:
             raise AgentPermissionError("Review belongs to another actor")
         assignment_actor = locked_actors.get(assignment.actor_id)
         if assignment_actor is None:
@@ -3437,9 +3429,12 @@ class AgentWorkService:
         candidate = None
         if verified_review:
             candidate = await verify_verdict(self.db, task, task_assignments, assignment, actor, data, observed_candidate)
+        else:
+            await require_independent_profile(self.db, task_assignments, actor, assignment.reviewer_profile_id,
+                                              task_id=task.id)
         findings = self._review_findings(data.evidence)
-        if data.verdict == "pass" and (findings or data.reviewed_candidate_digest is not None):
-            submitted_run = await self._latest_submitted_run(task)
+        if data.verdict == "pass" and (not verified_review or findings or data.reviewed_candidate_digest is not None):
+            submitted_run = await latest_submitted_run(self.db, task)
         submission = None
         submission_sha256 = None
         if submitted_run is not None and (candidate is None or candidate.get("run_id") == submitted_run.id):
@@ -3449,6 +3444,8 @@ class AgentWorkService:
                 submission_sha256 = record.request_hash
                 if not verified_review:
                     candidate = await compatibility_submission_candidate(self.db, task, record, submission)
+                    if data.verdict == "pass" and candidate and candidate["pr_url"]:
+                        await require_recorded_candidate_head(self.db, task, candidate)
         candidate_digest = (candidate or {}).get("digest")
         if not verified_review and data.reviewed_candidate_digest is not None and data.reviewed_candidate_digest != candidate_digest:
             from app.services.agent_routing_service import AgentRoutingConflictError
@@ -3460,7 +3457,7 @@ class AgentWorkService:
         brief_service = TaskBriefService(self.db)
         await brief_service.require_review(task, accepting=data.verdict == "pass")
         reviewed_submission = None
-        if findings or data.verdict == "reject":
+        if findings or data.verdict == "reject" or (not verified_review and candidate and candidate["pr_url"]):
             reviewed_submission = self._reviewed_submission(task, submitted_run, submission, candidate, submission_sha256)
             self._validate_review_findings(findings, reviewed_submission)
         source, budget = None, {}
@@ -3498,7 +3495,6 @@ class AgentWorkService:
             budget = {"rejected_candidates": count, "failed_run_limit": limit}
             if count >= limit:
                 rework_reasons.append("rework_retry_budget_exhausted")
-            await brief_service.record_review(task, verdict="reject", reason=data.reason, evidence=json.dumps(data.evidence, ensure_ascii=False))
         new_status = TaskStatus.CLOSED if data.verdict == "pass" else TaskStatus.ACTIVE
         task, _, _ = await self.task_service.change_status(
             task.id,
@@ -3577,6 +3573,10 @@ class AgentWorkService:
                 "review_selection": assignment.review_selection,
                 "observed_model": data.observed_model,
                 "reviewed_candidate_digest": candidate_digest,
+                "reviewed_packet_sha256": data.reviewed_packet_sha256,
+                "reviewed_task_version": data.expected_task_version,
+                "brief_revision": task.brief_revision,
+                "artifact_revision": task.artifact_revision,
                 "reviewed_submission": reviewed_submission,
                 "rework_assignment_id": rework.id if rework else None,
                 "routing_selection_pending": bool(rework_snapshot and rework_snapshot["selection_pending"]),

@@ -1,6 +1,6 @@
 # GitHubReconciliationService
 
-**Location:** `backend/app/services/github_reconciliation_service.py:70`
+**Location:** `backend/app/services/github_reconciliation_service.py:168`
 **Kind:** Class
 **Bases:** —
 **Module:** [github_reconciliation_service](../modules/github_reconciliation_service.md)
@@ -22,8 +22,8 @@ Read and catch up the GitHub reconciliation of one task.
 | `_pull_links` | *(async)* `(task_id: int, *, limit: int = MAX_BOUNDED_LIST_ITEMS) -> list[ExternalLink]` | — | — |
 | `catch_up` | *(async)* `(task_id: int) -> dict[str, Any]` | — | Refresh this task's pull request links from GitHub, then return the reconciliation. |
 | `view` | *(async)* `(task_id: int) -> dict[str, Any]` | — | — |
-| `_submissions` | `(link, runs, reviews, only_link)` | — | — |
-| `_pull` | `(task, link, runs, reviews, accepted, replaced, relation, link_count = 1)` | — | — |
+| `_submissions` | `(link, runs, reviews, only_link, candidate = None)` | — | — |
+| `_pull` | `(task, link, runs, reviews, accepted, replaced, relation, link_count = 1, candidate = None)` | — | — |
 | `_next` | `(state, meta, checks_state, submitted, head_differs, accepted, replaced, relation, reviews)` | `@staticmethod` | — |
 
 ## Relationships
@@ -37,13 +37,13 @@ flowchart LR
     n3["task_github_catch_up (backend/app/routers/task_domain.py)"]
     n4["task_github_reconciliation (backend/app/routers/task_domain.py)"]
     n5["DeliveryDependencyService._merge_evidence (backend/app/services/delivery_dependency_service.py)"]
-    n6["observed_head_keeps_acceptance (backend/app/services/github_reconciliation_service.py)"]
-    n7["GitHubStatusAutomationService.apply_merge_rules (backend/app/services/github_status_automation_service.py)"]
-    n8["test_batch_catch_up_racing_second_link_webhook_resolves_once (backend/tests/database/test_github_closure_concurrency.py)"]
-    n9["test_retargeted_pull_uses_its_own_observations (backend/tests/database/test_github_closure_concurrency.py)"]
-    n10["record_merge (backend/tests/test_delivery_merge_prerequisites.py)"]
-    n11["test_a_head_pushed_after_acceptance_makes_acceptance_stale (backend/tests/test_delivery_merge_prerequisites.py)"]
-    n12["test_a_recorded_provider_error_keeps_acceptance (backend/tests/test_delivery_merge_prerequisites.py)"]
+    n6["_matches_submission (backend/app/services/github_reconciliation_service.py)"]
+    n7["observations_keep_acceptance (backend/app/services/github_reconciliation_service.py)"]
+    n8["GitHubStatusAutomationService.apply_merge_rules (backend/app/services/github_status_automation_service.py)"]
+    n9["test_batch_catch_up_racing_second_link_webhook_resolves_once (backend/tests/database/test_github_closure_concurrency.py)"]
+    n10["test_retargeted_pull_uses_its_own_observations (backend/tests/database/test_github_closure_concurrency.py)"]
+    n11["record_merge (backend/tests/test_delivery_merge_prerequisites.py)"]
+    n12["test_a_head_pushed_after_acceptance_makes_acceptance_stale (backend/tests/test_delivery_merge_prerequisites.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -63,10 +63,10 @@ flowchart LR
     click n4 "../modules/routers_task_domain.md"
     click n5 "../modules/delivery_dependency_service.md"
     click n6 "../modules/github_reconciliation_service.md"
-    click n7 "../modules/github_status_automation_service.md"
-    click n8 "../modules/test_github_closure_concurrency.md"
+    click n7 "../modules/github_reconciliation_service.md"
+    click n8 "../modules/github_status_automation_service.md"
     click n9 "../modules/test_github_closure_concurrency.md"
-    click n10 "../modules/test_delivery_merge_prerequisites.md"
+    click n10 "../modules/test_github_closure_concurrency.md"
     click n11 "../modules/test_delivery_merge_prerequisites.md"
     click n12 "../modules/test_delivery_merge_prerequisites.md"
 ```
@@ -86,12 +86,12 @@ flowchart LR
 | `task_github_catch_up` | call | [routers_task_domain](../modules/routers_task_domain.md) | 1 |
 | `task_github_reconciliation` | call | [routers_task_domain](../modules/routers_task_domain.md) | 1 |
 | `DeliveryDependencyService._merge_evidence` | call | [delivery_dependency_service](../modules/delivery_dependency_service.md) | 1 |
-| `observed_head_keeps_acceptance` | call | [github_reconciliation_service](../modules/github_reconciliation_service.md) | 1 |
+| `_matches_submission` | call | [github_reconciliation_service](../modules/github_reconciliation_service.md) | 1 |
+| `observations_keep_acceptance` | call | [github_reconciliation_service](../modules/github_reconciliation_service.md) | 1 |
 | `GitHubStatusAutomationService.apply_merge_rules` | call | [github_status_automation_service](../modules/github_status_automation_service.md) | 1 |
 | `test_batch_catch_up_racing_second_link_webhook_resolves_once` | call | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) | 1 |
 | `test_retargeted_pull_uses_its_own_observations` | call | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) | 2 |
 | `record_merge` | call | [test_delivery_merge_prerequisites](../modules/test_delivery_merge_prerequisites.md) | 1 |
 | `test_a_head_pushed_after_acceptance_makes_acceptance_stale` | call | [test_delivery_merge_prerequisites](../modules/test_delivery_merge_prerequisites.md) | 1 |
-| `test_a_recorded_provider_error_keeps_acceptance` | call | [test_delivery_merge_prerequisites](../modules/test_delivery_merge_prerequisites.md) | 1 |
 
-> References: showing 12 of 31 logical references; 19 omitted by the 12-row generated summary limit.
+> References: showing 12 of 36 logical references; 24 omitted by the 12-row generated summary limit.

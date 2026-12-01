@@ -10,6 +10,8 @@ from app.authority import AuthorityError, require_owner_override, require_projec
 from app.commands import atomic_command
 from app.models.task import Task
 from app.models.task_brief import TaskBriefRevision, TaskProgressRecord, TaskReviewRecord
+from app.services.identity_service import acting_principal_id
+from app.services.task_review_projection import acting_reviewer_contributed
 from app.schemas.task_brief import TaskBrief, OwnerAcceptanceWrite, ProgressWrite, TaskReviewWrite
 from app.schemas.task_routing import DEFAULT_FAILED_RUN_LIMIT
 
@@ -201,6 +203,11 @@ def brief_from_draft(draft, *, title=None, context=None) -> TaskBrief:
         acceptance_criteria=[BriefCriterion(text=item) for item in value("acceptance_criteria", []) or []])
 
 
+def _accountable_review_override(authority):
+    return bool(authority and authority.kind in {"human", "system"} and authority.operator
+                and authority.review_override and authority.reason)
+
+
 class TaskBriefService:
     def __init__(self, db):
         self.db = db
@@ -381,6 +388,7 @@ class TaskBriefService:
             if item.state == "completed" and not item.evidence.strip():
                 raise ValueError("Completed criteria require evidence")
         await self.tasks.reserve_task_version(task, data.expected_version)
+        principal_id = await acting_principal_id(self.db)
         task.artifact_revision = max(task.artifact_revision or 0, await self.db.scalar(select(func.max(TaskProgressRecord.artifact_revision)).where(TaskProgressRecord.original_task_id == task.id)) or 0) + 1
         task.progress = {"criteria": [item.model_dump() for item in data.criteria], "artifacts": data.artifacts,
                          "brief_revision": task.brief_revision, "artifact_revision": task.artifact_revision}
@@ -390,7 +398,7 @@ class TaskBriefService:
             history_payload = {**task.progress, "criterion_texts": [criteria[item.criterion_id] for item in data.criteria],
                                **({"candidate": candidate} if candidate is not None else {})}
         self.db.add(TaskProgressRecord(task_id=task.id, original_task_id=task.id, task_version=task.version, brief_revision=task.brief_revision,
-            artifact_revision=task.artifact_revision, principal_id=getattr(self.db.info.get("authority"), "principal_id", None),
+            artifact_revision=task.artifact_revision, principal_id=principal_id,
             payload=history_payload))
         await self.tasks.record_task_event(task.id, "criterion_progress_recorded", {"artifact_revision": task.artifact_revision, "version": task.version})
         await self.db.flush()
@@ -412,8 +420,7 @@ class TaskBriefService:
             if command is None or key not in command.verified_publishers and not owner_override:
                 raise AuthorityError("verified_publisher_review_required", "Use an assigned agent verifier for formal review. Work requires attributable agent execution or an authenticated manual executor and current artifact evidence.")
         authority = self.db.info.get("authority")
-        principal = getattr(authority, "principal_id", None)
-        self_review_override = override = bool(authority and authority.operator and authority.review_override and authority.reason)
+        self_review_override = override = _accountable_review_override(authority)
         command = current_command(self.db)
         if command is not None and task.id in command.owner_acceptance_tasks:
             # On an owner override the header waives only self-review independence;
@@ -421,9 +428,9 @@ class TaskBriefService:
             override = False
         if authority and authority.kind == "agent" and authority.actor_role != "verifier":
             raise AuthorityError("independent_review_required", "Execution cannot accept its own work.")
-        progress_author = await self.db.scalar(select(TaskProgressRecord.principal_id).where(TaskProgressRecord.original_task_id == task.id,
-            TaskProgressRecord.artifact_revision == task.artifact_revision)) if task.artifact_revision else None
-        if principal is not None and principal in {task.executed_by_principal_id, progress_author} and not self_review_override:
+        if not self_review_override and await self.db.scalar(
+            select(await acting_reviewer_contributed(self.db)).where(Task.id == task.id)
+        ):
             raise AuthorityError("independent_review_required", "Another reviewer must review this work.")
         if task.canceled_at or task.is_summary or task.status != "resolved":
             raise ValueError("Review requires resolved, uncanceled leaf work")
@@ -451,14 +458,14 @@ class TaskBriefService:
                 if item.get("criterion_revision") != criterion["revision"] or item.get("state") != "completed" or not item.get("evidence", "").strip():
                     raise ValueError("Every current criterion requires completed progress and evidence")
 
-    async def record_review(self, task, *, verdict, reason, evidence=""):
+    async def record_review(self, task, *, reviewed_task_version, verdict, reason, evidence=""):
         from app.commands import current_command
-        from app.services.identity_service import acting_principal_id
         principal_id = await acting_principal_id(self.db)
         command = current_command(self.db)
-        overridden = command is not None and any(key[0] == task.id for key in command.owner_acceptance_overrides)
+        overridden = (_accountable_review_override(self.db.info.get("authority")) or
+                      command is not None and any(key[0] == task.id for key in command.owner_acceptance_overrides))
         record = TaskReviewRecord(task_id=task.id, original_task_id=task.id, task_version=task.version, brief_revision=task.brief_revision,
-            artifact_revision=task.artifact_revision, principal_id=principal_id,
+            artifact_revision=task.artifact_revision, principal_id=principal_id, reviewed_task_version=reviewed_task_version,
             verdict=verdict, kind="owner_override" if overridden and verdict == "accept" else "review", reason=reason, evidence=evidence)
         self.db.add(record)
         return record
@@ -516,6 +523,4 @@ class TaskBriefService:
         await self.require_review(task, accepting=data.verdict == "accept")
         task, _, _ = await self.tasks.change_status(task.id, "closed" if data.verdict == "accept" else "active",
             reason=data.reason, expected_version=task.version, review_evidence=data.evidence, review_rework=data.verdict == "reject", commit=False)
-        if data.verdict == "reject":
-            await self.record_review(task, verdict="reject", reason=data.reason, evidence=data.evidence)
         return task

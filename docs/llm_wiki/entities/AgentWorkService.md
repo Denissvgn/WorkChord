@@ -78,7 +78,6 @@ Coordinate PM dispatch and low-freedom worker lifecycle commands.
 | `renew_work` | *(async)* `(actor: AgentActor, data: AgentWorkRenew, *, idempotency_key: str) -> AgentWorkBeginResponse` | `@atomic_command` | Atomically renew an accepted assignment's live claim and heartbeat. |
 | `fail` | *(async)* `(actor: AgentActor, data: AgentWorkTerminal, *, idempotency_key: str) -> AgentWorkTerminalResponse` | `@atomic_command` | Atomically finish failure, release the fence, and signal recovery. |
 | `_terminal_work` | *(async)* `(actor: AgentActor, data: AgentWorkSubmit \| AgentWorkTerminal, *, idempotency_key: str, success: bool) -> AgentWorkTerminalResponse` | — | — |
-| `_latest_submitted_run` | *(async)* `(task)` | — | Find the source worker under the task lock, before locking actor rows. |
 | `_reviewed_submission` | `(task, run, submission, candidate, submission_sha256)` | `@staticmethod` | — |
 | `_review_findings` | `(evidence)` | `@staticmethod` | — |
 | `_validate_review_findings` | `(findings, reviewed_submission)` | `@staticmethod` | — |
@@ -170,7 +169,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_work_service](../modules/agent_work_service.md) | 103 | — |
+| [agent_work_service](../modules/agent_work_service.md) | 102 | — |
 
 ### References
 

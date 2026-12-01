@@ -80,9 +80,9 @@ sequenceDiagram
     p1-->>p26: len (backend/app/services/hier…erarchyRepairService.audit)(rows)
 ```
 
-> Call sequence diagram shows 30 of 74 interactions; 44 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 75 interactions; 45 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 8 of 37 (29 omitted); unresolved 10 of 24 (14 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 8 of 38 (30 omitted); unresolved 10 of 24 (14 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -205,11 +205,11 @@ flowchart LR
 | require_operator | AuthorityError | 94 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
 | HierarchyRepairService.audit | ValueError (backend/app/services/hier…erarchyRepairService.audit) | 21 | `ValueError('Repair limit must be between 1 and 500')` |
 | HierarchyRepairService.audit | scoped_metric_tasks | 22 | `scoped_metric_tasks(self.db, iteration_id=iteration_id)` |
-| scoped_metric_tasks | select | 187 | `select(Task)` |
-| scoped_metric_tasks | statement.where | 189 | `statement.where(...)` |
-| scoped_metric_tasks | statement.where | 191 | `statement.where(...)` |
-| scoped_metric_tasks | list (backend/app/services/work…ics.py:scoped_metric_tasks) | 192 | `list(...)` |
-| scoped_metric_tasks | (…).all | 192 | `(await db.scalars(statement.order_by(Task.id).limit(MAX_PROJECT_TREE_TASKS + 1))).all(data not statically known)` |
+| scoped_metric_tasks | select | 188 | `select(Task)` |
+| scoped_metric_tasks | statement.where | 190 | `statement.where(...)` |
+| scoped_metric_tasks | statement.where | 192 | `statement.where(...)` |
+| scoped_metric_tasks | list (backend/app/services/work…ics.py:scoped_metric_tasks) | 193 | `list(...)` |
+| scoped_metric_tasks | (…).all | 193 | `(await db.scalars(statement.order_by(Task.id).limit(MAX_PROJECT_TREE_TASKS + 1))).all(data not statically known)` |
 
 ### Boundary effects
 
@@ -227,10 +227,10 @@ flowchart LR
 |---|---|---|---:|
 | unresolved_call | `require_operator` | `db.info.get` | 92 |
 | external_call | `HierarchyRepairService.audit` | `ValueError` | 21 |
-| external_call | `scoped_metric_tasks` | `select` | 187 |
-| unresolved_call | `scoped_metric_tasks` | `statement.where` | 189 |
-| unresolved_call | `scoped_metric_tasks` | `statement.where` | 191 |
-| unresolved_call | `scoped_metric_tasks` | `(await db.scalars(statement.order_by(Task.id).limit(MAX_PROJECT_TREE_TASKS + 1))).all` | 192 |
+| external_call | `scoped_metric_tasks` | `select` | 188 |
+| unresolved_call | `scoped_metric_tasks` | `statement.where` | 190 |
+| unresolved_call | `scoped_metric_tasks` | `statement.where` | 192 |
+| unresolved_call | `scoped_metric_tasks` | `(await db.scalars(statement.order_by(Task.id).limit(MAX_PROJECT_TREE_TASKS + 1))).all` | 193 |
 | step_limit | `audit_hierarchy` | `first 12 steps` | 0 |
 
 ## Behavior

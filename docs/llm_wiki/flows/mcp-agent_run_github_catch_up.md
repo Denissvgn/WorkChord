@@ -2,7 +2,7 @@
 
 **Entry point:** `agent_run_github_catch_up` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [commands](../modules/commands.md), and 18 more
+**Modules touched:** [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [commands](../modules/commands.md), and 23 more
 
 **Complete modules touched:**
 
@@ -13,6 +13,7 @@
 - [config](../modules/config.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
 - [discussion_service](../modules/discussion_service.md)
+- [execution_planning_window](../modules/execution_planning_window.md)
 - [external_link_service](../modules/external_link_service.md)
 - [github_links](../modules/github_links.md)
 - [github_reconciliation_service](../modules/github_reconciliation_service.md)
@@ -22,10 +23,14 @@
 - [mcp_server](../modules/mcp_server.md)
 - [models_identity](../modules/models_identity.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
+- [review_provenance](../modules/review_provenance.md)
+- [sql_semantics](../modules/sql_semantics.md)
 - [system_settings_service](../modules/system_settings_service.md)
+- [task_acceptance](../modules/task_acceptance.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
 - [task_replacement_service](../modules/task_replacement_service.md)
+- [task_review_projection](../modules/task_review_projection.md)
 - [task_service](../modules/task_service.md)
 - [time](../modules/time.md)
 
@@ -54,17 +59,17 @@ sequenceDiagram
     participant p15 as RuntimeSettingsService.get_github_settings
     participant p16 as require_scope
     participant p17 as ExternalLinkService.iter_task_pull_links
-    participant p18 as AgentService.authenticate
-    participant p19 as require_identity_writes
-    participant p20 as require_project
-    participant p21 as process_reactivation_checks
-    participant p22 as DeliveryDependencyService.reconcile
-    participant p23 as relation_for
-    participant p24 as DiscussionService.enqueue
-    participant p25 as GitHubReconciliationService._pull
-    participant p26 as actor_has_scope
-    participant p27 as RuntimeSettingsService.resolve
-    participant p28 as replaced_by
+    participant p18 as has_current_acceptance
+    participant p19 as AgentService.authenticate
+    participant p20 as _accepted_selection
+    participant p21 as require_identity_writes
+    participant p22 as require_project
+    participant p23 as process_reactivation_checks
+    participant p24 as DeliveryDependencyService.reconcile
+    participant p25 as DiscussionService.enqueue
+    participant p26 as relation_for
+    participant p27 as GitHubReconciliationService._pull
+    participant p28 as actor_has_scope
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -84,24 +89,24 @@ sequenceDiagram
     p9->>p15: RuntimeSettingsService.get_github_settings
     p12->>p16: require_scope
     p8->>p17: ExternalLinkService.iter_task_pull_links
-    p11->>p18: AgentService.authenticate
-    p13->>p19: require_identity_writes
-    p7->>p20: require_project
-    p10->>p21: process_reactivation_checks
-    p10->>p22: DeliveryDependencyService.reconcile
-    p14->>p23: relation_for
-    p10->>p24: DiscussionService.enqueue
-    p14->>p25: GitHubReconciliationService._pull
-    p16->>p26: actor_has_scope
-    p15->>p27: RuntimeSettingsService.resolve
-    p23->>p28: replaced_by
+    p14->>p18: has_current_acceptance
+    p11->>p19: AgentService.authenticate
+    p14->>p20: _accepted_selection
+    p13->>p21: require_identity_writes
+    p7->>p22: require_project
+    p10->>p23: process_reactivation_checks
+    p10->>p24: DeliveryDependencyService.reconcile
+    p10->>p25: DiscussionService.enqueue
+    p14->>p26: relation_for
+    p14->>p27: GitHubReconciliationService._pull
+    p16->>p28: actor_has_scope
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 416 interactions; 386 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 485 interactions; 455 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 94 (93 omitted); unresolved 1 of 194 (193 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 108 (107 omitted); unresolved 1 of 233 (232 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -115,7 +120,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 127 groups; 119 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 148 groups; 140 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -128,9 +133,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 129; effect analysis evaluated: 95, partial: 3, unavailable: 31. Counts include steps omitted from the displayed trace.
+Source steps: 145; effect analysis evaluated: 108, partial: 5, unavailable: 32. Counts include steps omitted from the displayed trace.
 
-Collector observations for 98 source steps with known totals: observed: 472, emitted: 454, omitted: 18. Unavailable totals are excluded.
+Collector observations for 113 source steps with known totals: observed: 579, emitted: 559, omitted: 20. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

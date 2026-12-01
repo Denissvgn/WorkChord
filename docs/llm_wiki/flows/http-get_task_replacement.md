@@ -2,7 +2,7 @@
 
 **Entry point:** `get_task_replacement` (`http`)
 **Source:** [routers_agent_planning](../modules/routers_agent_planning.md)
-**Modules touched:** [agent_service](../modules/agent_service.md), [authority](../modules/authority.md), [config](../modules/config.md), [mcp_agent_tools](../modules/mcp_agent_tools.md), and 4 more
+**Modules touched:** [agent_service](../modules/agent_service.md), [authority](../modules/authority.md), [config](../modules/config.md), [mcp_agent_tools](../modules/mcp_agent_tools.md), and 6 more
 
 **Complete modules touched:**
 
@@ -13,7 +13,9 @@
 - [query_limits](../modules/query_limits.md)
 - [review_provenance](../modules/review_provenance.md)
 - [routers_agent_planning](../modules/routers_agent_planning.md)
+- [task_acceptance](../modules/task_acceptance.md)
 - [task_replacement_service](../modules/task_replacement_service.md)
+- [task_review_projection](../modules/task_review_projection.md)
 
 ## Call sequence
 
@@ -36,22 +38,23 @@ sequenceDiagram
     participant p11 as replacing
     participant p12 as attempt_history
     participant p13 as _contributor
-    participant p14 as review_history
-    participant p15 as _assignments
-    participant p16 as TaskReplacementService
-    participant p17 as AgentPermissionError
-    participant p18 as actor_scopes
-    participant p19 as internal_authority
-    participant p20 as AuthorityError
-    participant p21 as carried_contributors
-    participant p22 as Settings
-    participant p23 as attributed
-    participant p24 as _attempt_history
-    participant p25 as CollectionLimitExceededError
-    participant p26 as isinstance (backend/app/routers/agent…ng.py:_handle_agent_error)
-    participant p27 as TaskReplacementResponse.model_validate(…).model_dump
-    participant p28 as HTTPException
-    participant p29 as str
+    participant p14 as has_current_acceptance
+    participant p15 as review_history
+    participant p16 as _assignments
+    participant p17 as acceptance_exists
+    participant p18 as TaskReplacementService
+    participant p19 as AgentPermissionError
+    participant p20 as actor_scopes
+    participant p21 as internal_authority
+    participant p22 as AuthorityError
+    participant p23 as carried_contributors
+    participant p24 as Settings
+    participant p25 as attributed
+    participant p26 as _attempt_history
+    participant p27 as qualifying_acceptance
+    participant p28 as CollectionLimitExceededError
+    participant p29 as isinstance (backend/app/routers/agent…ng.py:_handle_agent_error)
+    participant p30 as TaskReplacementResponse.model_validate(…).model_dump
     p0->>p1: get_task_replacement (backend/app/mcp_agent_tools.py)
     p0->>p2: _handle_agent_error
     p1->>p3: require_scope
@@ -65,28 +68,28 @@ sequenceDiagram
     p7->>p11: replacing
     p8->>p12: attempt_history
     p8->>p13: _contributor
-    p12->>p14: review_history
-    p12->>p15: _assignments
-    p1->>p16: TaskReplacementService
-    p3->>p17: AgentPermissionError
-    p5->>p18: actor_scopes
-    p8->>p19: internal_authority
-    p6->>p20: AuthorityError
-    p8->>p21: carried_contributors
-    p10->>p22: Settings
-    p13->>p23: attributed
-    p14->>p24: _attempt_history
-    p15->>p25: CollectionLimitExceededError
-    p2-->>p26: isinstance (backend/app/routers/agent…ng.py:_handle_agent_error)(exc, AgentPermissionError)
-    p1-->>p27: TaskReplacementResponse.model_validate(…).model_dump(mode='json')
-    p2-->>p28: HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(...))
-    p2-->>p29: str(exc)
-    p2-->>p26: isinstance (backend/app/routers/agent…ng.py:_handle_agent_error)(exc, AgentRoutingConflictError)
+    p8->>p14: has_current_acceptance
+    p12->>p15: review_history
+    p12->>p16: _assignments
+    p14->>p17: acceptance_exists
+    p1->>p18: TaskReplacementService
+    p3->>p19: AgentPermissionError
+    p5->>p20: actor_scopes
+    p8->>p21: internal_authority
+    p6->>p22: AuthorityError
+    p8->>p23: carried_contributors
+    p10->>p24: Settings
+    p13->>p25: attributed
+    p15->>p26: _attempt_history
+    p17->>p27: qualifying_acceptance
+    p16->>p28: CollectionLimitExceededError
+    p2-->>p29: isinstance (backend/app/routers/agent…ng.py:_handle_agent_error)(exc, AgentPermissionError)
+    p1-->>p30: TaskReplacementResponse.model_validate(…).model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 117 interactions; 87 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 128 interactions; 98 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 4 of 44 (40 omitted); unresolved 1 of 39 (38 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 47 (46 omitted); unresolved 1 of 44 (43 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -100,7 +103,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_replacement_service.py:replaced_by` | 22 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
 | `backend/app/authority.py:internal_authority` | 23 | - | unresolved | 1 |
 | `backend/app/services/task_replacement_service.py:replaced_by` | 22 | - | unresolved | 2 |
-> Omission summary shows 8 of 28 groups; 20 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 32 groups; 24 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -113,9 +116,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 35; effect analysis evaluated: 27, partial: 2, unavailable: 6. Counts include steps omitted from the displayed trace.
+Source steps: 38; effect analysis evaluated: 30, partial: 2, unavailable: 6. Counts include steps omitted from the displayed trace.
 
-Collector observations for 29 source steps with known totals: observed: 137, emitted: 128, omitted: 9. Unavailable totals are excluded.
+Collector observations for 32 source steps with known totals: observed: 152, emitted: 142, omitted: 10. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -199,9 +202,9 @@ flowchart LR
 | actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 91 | `isinstance(scopes, list)` |
 | require_scope | AgentPermissionError | 115 | `AgentPermissionError(...)` |
 | get_task_replacement (backend/app/mcp_agent_tools.py) | TaskReplacementService.get | 1265 | `TaskReplacementService(db).get(task_id)` |
-| TaskReplacementService.get | self.db.scalar (backend/app/services/task…askReplacementService.get) | 239 | `self.db.scalar(...)` |
-| TaskReplacementService.get | select(…).where (backend/app/services/task…askReplacementService.get) | 239 | `select(Task).where(...)` |
-| TaskReplacementService.get | select (backend/app/services/task…askReplacementService.get) | 239 | `select(Task)` |
+| TaskReplacementService.get | self.db.scalar (backend/app/services/task…askReplacementService.get) | 240 | `self.db.scalar(...)` |
+| TaskReplacementService.get | select(…).where (backend/app/services/task…askReplacementService.get) | 240 | `select(Task).where(...)` |
+| TaskReplacementService.get | select (backend/app/services/task…askReplacementService.get) | 240 | `select(Task)` |
 
 ### Boundary effects
 
@@ -213,9 +216,9 @@ flowchart LR
 |---|---|---|---:|
 | external_call | `actor_scopes` | `json.loads` | 88 |
 | external_call | `actor_scopes` | `isinstance` | 91 |
-| unresolved_call | `TaskReplacementService.get` | `self.db.scalar` | 239 |
-| unresolved_call | `TaskReplacementService.get` | `select(Task).where` | 239 |
-| external_call | `TaskReplacementService.get` | `select` | 239 |
+| unresolved_call | `TaskReplacementService.get` | `self.db.scalar` | 240 |
+| unresolved_call | `TaskReplacementService.get` | `select(Task).where` | 240 |
+| external_call | `TaskReplacementService.get` | `select` | 240 |
 | step_limit | `get_task_replacement` | `first 12 steps` | 0 |
 | truncated_flow | `get_task_replacement` | `depth limit` | 0 |
 

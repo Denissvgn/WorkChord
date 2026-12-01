@@ -1,6 +1,6 @@
 # IdentitySubject
 
-**Location:** `backend/app/models/identity.py:23`
+**Location:** `backend/app/models/identity.py:26`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_identity](../modules/models_identity.md)
@@ -31,15 +31,16 @@ flowchart LR
     n0["IdentitySubject (backend/app/models/identity.py)"]
     n1["Base (backend/app/database.py)"]
     n2["backend/app/models/__init__.py"]
-    n3["acting_principal_id (backend/app/services/identity_service.py)"]
-    n4["IdentityService.finish_login (backend/app/services/identity_service.py)"]
-    n5["backend/tests/test_acceptance_attribution.py"]
-    n6["human (backend/tests/test_iteration_date_move.py)"]
-    n7["managed_store (backend/tests/test_managed_authority.py)"]
-    n8["test_issuer_subject_unique_without_name_or_ip_identity (backend/tests/test_managed_authority.py)"]
-    n9["test_recorded_provenance_allows_an_independent_review_of_work_merged_outside_runs (backend/tests/test_manual_provenance_record.py)"]
-    n10["test_authenticated_manual_submission_and_assigned_agent_verdict (backend/tests/test_manual_review_provenance.py)"]
-    n11["scripts/ci/serve_disposable_api.py"]
+    n3["backend/app/models/task_acceptance.py"]
+    n4["acting_principal_id (backend/app/services/identity_service.py)"]
+    n5["IdentityService.finish_login (backend/app/services/identity_service.py)"]
+    n6["backend/tests/test_acceptance_attribution.py"]
+    n7["human (backend/tests/test_iteration_date_move.py)"]
+    n8["managed_store (backend/tests/test_managed_authority.py)"]
+    n9["test_issuer_subject_unique_without_name_or_ip_identity (backend/tests/test_managed_authority.py)"]
+    n10["test_recorded_provenance_allows_an_independent_review_of_work_merged_outside_runs (backend/tests/test_manual_provenance_record.py)"]
+    n11["test_authenticated_manual_submission_and_assigned_agent_verdict (backend/tests/test_manual_review_provenance.py)"]
+    n12["scripts/ci/serve_disposable_api.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -51,18 +52,20 @@ flowchart LR
     n9 --> n0
     n10 --> n0
     n11 --> n0
+    n12 --> n0
     click n0 "../modules/models_identity.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
-    click n3 "../modules/identity_service.md"
+    click n3 "../modules/task_acceptance.md"
     click n4 "../modules/identity_service.md"
-    click n5 "../modules/test_acceptance_attribution.md"
-    click n6 "../modules/test_iteration_date_move.md"
-    click n7 "../modules/test_managed_authority.md"
+    click n5 "../modules/identity_service.md"
+    click n6 "../modules/test_acceptance_attribution.md"
+    click n7 "../modules/test_iteration_date_move.md"
     click n8 "../modules/test_managed_authority.md"
-    click n9 "../modules/test_manual_provenance_record.md"
-    click n10 "../modules/test_manual_review_provenance.md"
-    click n11 "../modules/serve_disposable_api.md"
+    click n9 "../modules/test_managed_authority.md"
+    click n10 "../modules/test_manual_provenance_record.md"
+    click n11 "../modules/test_manual_review_provenance.md"
+    click n12 "../modules/serve_disposable_api.md"
 ```
 
 ### Summary
@@ -82,6 +85,7 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
+| `task_acceptance` | import | [task_acceptance](../modules/task_acceptance.md) | — |
 | `acting_principal_id` | call | [identity_service](../modules/identity_service.md) | 1 |
 | `IdentityService.finish_login` | call | [identity_service](../modules/identity_service.md) | 1 |
 | `test_acceptance_attribution` | import | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | — |

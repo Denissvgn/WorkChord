@@ -1,6 +1,6 @@
 {
   "api_contract": "workchord-agent/v1",
-  "catalog_version": "1.23.9",
+  "catalog_version": "1.23.10",
   "schema_version": "workchord-agent-skills/v1",
   "skills": [
     {
@@ -8,15 +8,15 @@
       "archives": [
         {
           "format": "tar.gz",
-          "path": "workchord-pm-1.21.9.tar.gz",
-          "sha256": "f5b110c9111eee27766ccfb22be0a73648f5c00537d95c54e676c20106142253",
+          "path": "workchord-pm-1.21.10.tar.gz",
+          "sha256": "fc1696fa3518e537d12e3f08e32c92a5b78f7e85d816c61c7be5424f34d15f3a",
           "size": 256038
         },
         {
           "format": "zip",
-          "path": "workchord-pm-1.21.9.zip",
-          "sha256": "89b49d96d1cf3ede8cc246792d5861ee471eec16d6d4038032d53097527b09b6",
-          "size": 239195
+          "path": "workchord-pm-1.21.10.zip",
+          "sha256": "49cd6463c1892c014f54705133534c6cdd44cdcfb101146fee6921f7ade98ccf",
+          "size": 240464
         }
       ],
       "entrypoint": "SKILL.md",
@@ -38,8 +38,8 @@
         },
         {
           "path": "references/assignment-scheduling-and-delivery-control.md",
-          "sha256": "6978dcf7835c06e00783dd83469d4b018308f3328140a2981639644ff651d70b",
-          "size": 34097
+          "sha256": "c2c7515e2f59f69404691c2812bb0418f4b0d3f16cd48fe7e808f92479090974",
+          "size": 34112
         },
         {
           "path": "references/intake-planning-and-task-briefs.md",
@@ -63,13 +63,13 @@
         },
         {
           "path": "references/verification-rework-and-recovery.md",
-          "sha256": "07ff23fadcabbbab72f3e604124ae8d739b39092e4aa14510b02ed993ebd0007",
-          "size": 40643
+          "sha256": "c5f5accd92148087ea68fd4b88def8a0c3eef71a74c8f192d8f7f6f7cd423454",
+          "size": 41637
         },
         {
           "path": "references/workflow-and-names.md",
-          "sha256": "770dae94d0eb37cde497ddd3b1e90e613d5e2555f9458a086b3e451387834bcb",
-          "size": 11806
+          "sha256": "80d053167475c00bd20803ba9eb6a5bc7309b38faf6e7df27c7c4b096f6997a3",
+          "size": 12066
         }
       ],
       "license": "MIT",
@@ -114,30 +114,30 @@
       ],
       "role": "pm",
       "server_compatibility": ">=1.8.0,<2.0.0",
-      "version": "1.21.9"
+      "version": "1.21.10"
     },
     {
       "api_contract": "workchord-agent/v1",
       "archives": [
         {
           "format": "tar.gz",
-          "path": "workchord-reviewer-1.8.7.tar.gz",
-          "sha256": "6ddafc13f97b89cd3519c9b168b9bce4855ca13c0147c8ef0daa1909f4777c7c",
+          "path": "workchord-reviewer-1.8.8.tar.gz",
+          "sha256": "588f3bae89066a1b2b61638cdfe8fec109b2a46352eaa4d508ee0ae70ea846e6",
           "size": 61463
         },
         {
           "format": "zip",
-          "path": "workchord-reviewer-1.8.7.zip",
-          "sha256": "f90b0f1c704ffad5560e221e256eaa25331dd58fc48c58ec96f5a4b04a8c2e9e",
-          "size": 53811
+          "path": "workchord-reviewer-1.8.8.zip",
+          "sha256": "3e151119694dd98e295542a5b66b873351b67c1c79fa560567c9cdb32e71cf65",
+          "size": 55264
         }
       ],
       "entrypoint": "SKILL.md",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "c6d29ff619b76792b15aab493e6640604040b06a06f052e087308a8c6e42a433",
-          "size": 6557
+          "sha256": "2e9353fe6117dbea7e987e86d29e63bef86f14e6a67d4a7cd9dcb558e3c0fcfa",
+          "size": 6909
         },
         {
           "path": "agents/openai.yaml",
@@ -146,18 +146,18 @@
         },
         {
           "path": "references/api-and-mcp.md",
-          "sha256": "88bb30a2c599e91e9346d8b1cff5bd068d3c9aed1aab7a2a48382d15b8cffb01",
-          "size": 19334
+          "sha256": "cf58dfd0e78a04ae16eefd56c239d51228a58eba14bf3def3f6f663a955ca8e9",
+          "size": 20079
         },
         {
           "path": "references/review-packet-and-verdict.md",
-          "sha256": "002ba351cf318fcabbcfbb504faf6009de7897712762327ed6ac73cd090bd60c",
-          "size": 14961
+          "sha256": "e780e6059ff356666a55cd402a9066c6b3906b27760f94221f047c7ea7199488",
+          "size": 15057
         },
         {
           "path": "references/workflow-and-names.md",
-          "sha256": "45aaddb469899406d8ddaee0adfa96d7fecece4ad35f1f8a4868dbafea171b94",
-          "size": 11891
+          "sha256": "07dc3916ec704b07b29750207bac1130af20bc9bdf8676260e859d81926095d3",
+          "size": 12151
         }
       ],
       "license": "MIT",
@@ -184,7 +184,7 @@
       ],
       "role": "verifier",
       "server_compatibility": ">=1.8.0,<2.0.0",
-      "version": "1.8.7"
+      "version": "1.8.8"
     },
     {
       "api_contract": "workchord-agent/v1",
@@ -280,5 +280,5 @@
       "version": "1.20.5"
     }
   ],
-  "source_revision": "sha256:db797924185a485fb802a982bd9d822efa153799d5d9db7f52a0f00c12aa9564"
+  "source_revision": "sha256:5925f5a919f52d5dcb812d788b77ec7d5664c32eaa594df83ba0d6deaf818e6e"
 }

@@ -2,7 +2,7 @@
 
 **Entry point:** `human_my_work` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), [agent_service](../modules/agent_service.md), and 32 more
+**Modules touched:** [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), [agent_service](../modules/agent_service.md), and 36 more
 
 **Complete modules touched:**
 
@@ -24,6 +24,7 @@
 - [github_reconciliation_service](../modules/github_reconciliation_service.md)
 - [identity_service](../modules/identity_service.md)
 - [manual_provenance_service](../modules/manual_provenance_service.md)
+- [models_identity](../modules/models_identity.md)
 - [planning_window_reconciliation](../modules/planning_window_reconciliation.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [retained_planning_output](../modules/retained_planning_output.md)
@@ -31,6 +32,8 @@
 - [routers_task_domain](../modules/routers_task_domain.md)
 - [schemas_task_domain](../modules/schemas_task_domain.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
+- [sql_semantics](../modules/sql_semantics.md)
+- [task_acceptance](../modules/task_acceptance.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_detail](../modules/task_detail.md)
 - [task_detail_service](../modules/task_detail_service.md)
@@ -38,6 +41,7 @@
 - [task_domain_service](../modules/task_domain_service.md)
 - [task_postponement_service](../modules/task_postponement_service.md)
 - [task_replacement_service](../modules/task_replacement_service.md)
+- [task_review_projection](../modules/task_review_projection.md)
 - [task_service](../modules/task_service.md)
 - [time](../modules/time.md)
 - [url_policy](../modules/url_policy.md)
@@ -61,23 +65,23 @@ sequenceDiagram
     participant p9 as TaskDomainService._policy_task
     participant p10 as get_settings
     participant p11 as displayed_state_expression
-    participant p12 as DeliveryDependencyService.ready
-    participant p13 as action_projection
-    participant p14 as replaced_by
-    participant p15 as replacing
-    participant p16 as TaskBriefService.require_review
-    participant p17 as postponement_actions
-    participant p18 as AgentWorkService._start_blockers
-    participant p19 as provenance_blockers
-    participant p20 as next_step_for
-    participant p21 as window_authority_matches
-    participant p22 as require_provenance_recorder
-    participant p23 as DeliveryDependencyService.projection
-    participant p24 as require_acceptable
-    participant p25 as different_publisher_required
-    participant p26 as recovery_attestation_hint
-    participant p27 as ManualProvenanceService._require_no_recorded_execution
-    participant p28 as AgentWorkService._resolve_rework_mode
+    participant p12 as acceptance_exists
+    participant p13 as DeliveryDependencyService.ready
+    participant p14 as action_projection
+    participant p15 as replaced_by
+    participant p16 as replacing
+    participant p17 as TaskBriefService.require_review
+    participant p18 as postponement_actions
+    participant p19 as AgentWorkService._start_blockers
+    participant p20 as provenance_blockers
+    participant p21 as next_step_for
+    participant p22 as window_authority_matches
+    participant p23 as require_provenance_recorder
+    participant p24 as DeliveryDependencyService.projection
+    participant p25 as require_acceptable
+    participant p26 as different_publisher_required
+    participant p27 as qualifying_acceptance
+    participant p28 as recovery_attestation_hint
     participant p29 as HTTPException
     participant p30 as self.db.info.get (backend/app/services/task…TaskDetailService.my_work)
     p0->>p1: TaskDetailService.my_work
@@ -91,30 +95,30 @@ sequenceDiagram
     p8->>p9: TaskDomainService._policy_task
     p5->>p10: get_settings
     p4->>p11: displayed_state_expression
-    p8->>p12: DeliveryDependencyService.ready
-    p8->>p13: action_projection
-    p8->>p14: replaced_by
-    p8->>p15: replacing
-    p8->>p16: TaskBriefService.require_review
-    p8->>p17: postponement_actions
-    p8->>p18: AgentWorkService._start_blockers
-    p8->>p19: provenance_blockers
-    p8->>p20: next_step_for
-    p18->>p21: window_authority_matches
-    p19->>p22: require_provenance_recorder
-    p12->>p23: DeliveryDependencyService.projection
-    p16->>p24: require_acceptable
-    p16->>p25: different_publisher_required
-    p18->>p26: recovery_attestation_hint
-    p19->>p27: ManualProvenanceService._require_no_recorded_execution
-    p18->>p28: AgentWorkService._resolve_rework_mode
+    p4->>p12: acceptance_exists
+    p8->>p13: DeliveryDependencyService.ready
+    p8->>p14: action_projection
+    p8->>p15: replaced_by
+    p8->>p16: replacing
+    p8->>p17: TaskBriefService.require_review
+    p8->>p18: postponement_actions
+    p8->>p19: AgentWorkService._start_blockers
+    p8->>p20: provenance_blockers
+    p8->>p21: next_step_for
+    p19->>p22: window_authority_matches
+    p20->>p23: require_provenance_recorder
+    p13->>p24: DeliveryDependencyService.projection
+    p17->>p25: require_acceptable
+    p17->>p26: different_publisher_required
+    p12->>p27: qualifying_acceptance
+    p19->>p28: recovery_attestation_hint
     p0-->>p29: HTTPException(422, detail=[...])
     p1-->>p30: self.db.info.get (backend/app/services/task…TaskDetailService.my_work)('authority')
 ```
 
-> Call sequence diagram shows 30 of 948 interactions; 918 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 995 interactions; 965 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 226 (225 omitted); unresolved 1 of 480 (479 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 237 (236 omitted); unresolved 1 of 495 (494 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -123,12 +127,12 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/identity_service.py:local_work_profile` | 4 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
 | `backend/app/authority.py:internal_authority` | 5 | - | unresolved | 1 |
 | `backend/app/services/identity_service.py:local_work_profile` | 4 | - | unresolved | 1 |
-| `backend/app/services/task_detail_service.py:TaskDetailService.my_work` | 2 | - | unresolved | 31 |
-| `backend/app/services/task_detail_service.py:TaskDetailService.my_work` | 2 | - | external | 8 |
-| `backend/app/services/task_detail_service.py:TaskDetailService.references` | 13 | - | unresolved | 10 |
+| `backend/app/services/task_detail_service.py:TaskDetailService.my_work` | 2 | - | unresolved | 28 |
+| `backend/app/services/task_detail_service.py:TaskDetailService.my_work` | 2 | - | external | 7 |
+| `backend/app/services/task_detail_service.py:TaskDetailService.references` | 13 | - | unresolved | 7 |
 | `backend/app/services/task_detail_service.py:TaskDetailService.references` | 13 | - | external | 2 |
 | `backend/app/services/task_display_state.py:displayed_state_expression` | 18 | - | external | 1 |
-> Omission summary shows 8 of 206 groups; 198 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 228 groups; 220 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -141,9 +145,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 243; effect analysis evaluated: 175, partial: 9, unavailable: 59. Counts include steps omitted from the displayed trace.
+Source steps: 264; effect analysis evaluated: 194, partial: 9, unavailable: 61. Counts include steps omitted from the displayed trace.
 
-Collector observations for 184 source steps with known totals: observed: 1148, emitted: 1075, omitted: 73. Unavailable totals are excluded.
+Collector observations for 203 source steps with known totals: observed: 1246, emitted: 1173, omitted: 73. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -188,7 +192,7 @@ flowchart LR
     s2 -. "select (backend/app/services/task…TaskDetailService.my_work)(TeamMember.id)" .-> s9
     s2 -. "or_ (backend/app/services/task…TaskDetailService.my_work)(..., Task.assignee_id.in_(...))" .-> s10
     s2 -. "Task.assignee_id.in_(capacity_rows)" .-> s11
-    s2 -. "self.references().where(mine, or_(...), ..., Task.canceled_at.is_(...), Task.is_summary.is_(...))" .-> s12
+    s2 -. "self.references().where(mine, ..., ..., Task.canceled_at.is_(...), Task.is_summary.is_(...))" .-> s12
     b0["mutation stopped.append"]
     s2 -. "mutation stopped.append" .-> b0
     click s1 "../modules/routers_task_domain.md"
@@ -230,13 +234,13 @@ flowchart LR
 | TaskDetailService.my_work | select (backend/app/services/task…TaskDetailService.my_work) | 132 | `select(TeamMember.id)` |
 | TaskDetailService.my_work | or_ (backend/app/services/task…TaskDetailService.my_work) | 133 | `or_(..., Task.assignee_id.in_(...))` |
 | TaskDetailService.my_work | Task.assignee_id.in_ | 133 | `Task.assignee_id.in_(capacity_rows)` |
-| TaskDetailService.my_work | self.references().where | 135 | `self.references().where(mine, or_(...), ..., Task.canceled_at.is_(...), Task.is_summary.is_(...))` |
+| TaskDetailService.my_work | self.references().where | 135 | `self.references().where(mine, ..., ..., Task.canceled_at.is_(...), Task.is_summary.is_(...))` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `stopped.append` | `TaskDetailService.my_work` | 159 |
+| mutation | `stopped.append` | `TaskDetailService.my_work` | 158 |
 
 ### Static analysis gaps
 

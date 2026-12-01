@@ -184,6 +184,38 @@ makes the fresh rework/routing decision. In supervised routing, provisional
 lineage remains blocked until an explicit supervised exact reassignment.
 The worker resumes only from a fresh authoritative work decision.
 
+## Record and confirm a release review
+
+The assigned reviewer reads `agent_get_my_reviews`, then loads
+`agent_get_complete_task_context` with the task and verification assignment IDs.
+Check each criterion against the submitted task version, brief and artifact
+revisions, and the exact commit or other submitted artifact.
+
+Submit `pass` (accept) or `reject` (request changes) through
+`POST /api/agent/me/reviews/verdict` or MCP `agent_submit_review_verdict`.
+Use the assigned reviewer's identity, `assignment_id`, `expected_task_version`,
+criterion evidence and, for rejection, a reason. For a model-bound review,
+include the observed model and reviewed candidate digest. For a scoped evidence
+packet, also acknowledge its SHA-256. Retain the idempotency key, rationale and
+correlation ID so an interrupted request can be replayed exactly.
+
+Before reporting independent acceptance, the release coordinator checks that
+the receipt's `review_assignment` is fulfilled by the assigned actor for this
+task. Open `GET /api/tasks/{task_id}/reviews/current` and confirm the current
+projection contains a `review` with kind `review` and verdict `accept`. Match
+its `reviewed_task_version`, brief revision and artifact revision to the
+submission. The task timeline's `agent.verification_verdict` event identifies
+the assignment, reviewer and decision. A later observation of the same commit
+can advance the projection version while retaining the original verdict.
+Older review rows can have an empty `reviewed_task_version`. For these rows,
+WorkChord checks the fulfilled assignment, its matching verdict receipt and
+the task timeline before counting acceptance.
+
+Repository approvals and reviewer reports document the repository review.
+A direct status closure leaves independent acceptance unknown. An owner
+override remains visible in review history and contributes zero to the release's
+independent acceptance count.
+
 ## Handle interruptions and conflicts
 
 Preserve the logical request and idempotency key after an ambiguous response.

@@ -2,7 +2,7 @@
 
 **Entry point:** `task_replacement` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [authority](../modules/authority.md), [config](../modules/config.md), [manual_provenance_service](../modules/manual_provenance_service.md), [query_limits](../modules/query_limits.md), and 3 more
+**Modules touched:** [authority](../modules/authority.md), [config](../modules/config.md), [manual_provenance_service](../modules/manual_provenance_service.md), [query_limits](../modules/query_limits.md), and 5 more
 
 **Complete modules touched:**
 
@@ -12,7 +12,9 @@
 - [query_limits](../modules/query_limits.md)
 - [review_provenance](../modules/review_provenance.md)
 - [routers_task_domain](../modules/routers_task_domain.md)
+- [task_acceptance](../modules/task_acceptance.md)
 - [task_replacement_service](../modules/task_replacement_service.md)
+- [task_review_projection](../modules/task_review_projection.md)
 
 ## Call sequence
 
@@ -33,23 +35,23 @@ sequenceDiagram
     participant p9 as replacing
     participant p10 as attempt_history
     participant p11 as _contributor
-    participant p12 as review_history
-    participant p13 as _assignments
-    participant p14 as _attempt_history
-    participant p15 as carried_contributors
-    participant p16 as internal_authority
-    participant p17 as AuthorityError
-    participant p18 as Settings
-    participant p19 as attributed
-    participant p20 as CollectionLimitExceededError
-    participant p21 as _carried_bound_row
-    participant p22 as _run_history
-    participant p23 as _recorded_contributions
-    participant p24 as digest
-    participant p25 as _submission_candidate
-    participant p26 as submitted_candidate
-    participant p27 as ReviewHistory
-    participant p28 as _add_recorded
+    participant p12 as has_current_acceptance
+    participant p13 as review_history
+    participant p14 as _assignments
+    participant p15 as acceptance_exists
+    participant p16 as _attempt_history
+    participant p17 as carried_contributors
+    participant p18 as qualifying_acceptance
+    participant p19 as internal_authority
+    participant p20 as AuthorityError
+    participant p21 as Settings
+    participant p22 as attributed
+    participant p23 as CollectionLimitExceededError
+    participant p24 as _independent_verdict
+    participant p25 as _carried_bound_row
+    participant p26 as _accepted_episode
+    participant p27 as _run_history
+    participant p28 as _recorded_contributions
     participant p29 as HTTPException
     participant p30 as self.db.scalar (backend/app/services/task…askReplacementService.get)
     p0->>p1: TaskReplacementService.get
@@ -63,30 +65,30 @@ sequenceDiagram
     p5->>p9: replacing
     p6->>p10: attempt_history
     p6->>p11: _contributor
-    p10->>p12: review_history
-    p10->>p13: _assignments
-    p12->>p14: _attempt_history
-    p12->>p15: carried_contributors
-    p6->>p16: internal_authority
-    p4->>p17: AuthorityError
-    p8->>p18: Settings
-    p11->>p19: attributed
-    p13->>p20: CollectionLimitExceededError
-    p15->>p21: _carried_bound_row
-    p14->>p22: _run_history
-    p14->>p23: _recorded_contributions
-    p14->>p24: digest
-    p14->>p25: _submission_candidate
-    p14->>p26: submitted_candidate
-    p14->>p27: ReviewHistory
-    p14->>p28: _add_recorded
+    p6->>p12: has_current_acceptance
+    p10->>p13: review_history
+    p10->>p14: _assignments
+    p12->>p15: acceptance_exists
+    p13->>p16: _attempt_history
+    p13->>p17: carried_contributors
+    p15->>p18: qualifying_acceptance
+    p6->>p19: internal_authority
+    p4->>p20: AuthorityError
+    p8->>p21: Settings
+    p11->>p22: attributed
+    p14->>p23: CollectionLimitExceededError
+    p18->>p24: _independent_verdict
+    p17->>p25: _carried_bound_row
+    p18->>p26: _accepted_episode
+    p16->>p27: _run_history
+    p16->>p28: _recorded_contributions
     p2-->>p29: HTTPException(409, detail=exc.detail(...))
     p1-->>p30: self.db.scalar (backend/app/services/task…askReplacementService.get)(...)
 ```
 
-> Call sequence diagram shows 30 of 123 interactions; 93 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 138 interactions; 108 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 31 (30 omitted); unresolved 1 of 46 (45 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 36 (35 omitted); unresolved 1 of 51 (50 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -100,7 +102,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/authority.py:require_project` | 15 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
 | `backend/app/services/task_replacement_service.py:replaced_by` | 23 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
 | `backend/app/authority.py:internal_authority` | 24 | - | unresolved | 1 |
-> Omission summary shows 8 of 33 groups; 25 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 39 groups; 31 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -113,9 +115,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 47; effect analysis evaluated: 36, partial: 4, unavailable: 7. Counts include steps omitted from the displayed trace.
+Source steps: 52; effect analysis evaluated: 41, partial: 4, unavailable: 7. Counts include steps omitted from the displayed trace.
 
-Collector observations for 40 source steps with known totals: observed: 234, emitted: 226, omitted: 8. Unavailable totals are excluded.
+Collector observations for 45 source steps with known totals: observed: 259, emitted: 250, omitted: 9. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -187,7 +189,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| task_replacement | domain_result | 364 | `domain_result(...)` |
+| task_replacement | domain_result | 358 | `domain_result(...)` |
 | domain_result | HTTPException | 56 | `HTTPException(409, detail=exc.detail(...))` |
 | domain_result | exc.detail | 56 | `exc.detail(data not statically known)` |
 | domain_result | HTTPException | 58 | `HTTPException(404, detail=str(...))` |
@@ -195,9 +197,9 @@ flowchart LR
 | domain_result | HTTPException | 60 | `HTTPException(422, detail=[...])` |
 | domain_result | str | 60 | `str(exc)` |
 | domain_result | HTTPException | 62 | `HTTPException(404, detail='Task not found or inaccessible')` |
-| task_replacement | TaskReplacementService.get | 364 | `TaskReplacementService(db).get(task_id)` |
-| TaskReplacementService.get | self.db.scalar (backend/app/services/task…askReplacementService.get) | 239 | `self.db.scalar(...)` |
-| TaskReplacementService.get | select(…).where (backend/app/services/task…askReplacementService.get) | 239 | `select(Task).where(...)` |
+| task_replacement | TaskReplacementService.get | 358 | `TaskReplacementService(db).get(task_id)` |
+| TaskReplacementService.get | self.db.scalar (backend/app/services/task…askReplacementService.get) | 240 | `self.db.scalar(...)` |
+| TaskReplacementService.get | select(…).where (backend/app/services/task…askReplacementService.get) | 240 | `select(Task).where(...)` |
 
 ### Boundary effects
 
@@ -212,8 +214,8 @@ flowchart LR
 | external_call | `domain_result` | `HTTPException` | 58 |
 | external_call | `domain_result` | `HTTPException` | 60 |
 | external_call | `domain_result` | `HTTPException` | 62 |
-| unresolved_call | `TaskReplacementService.get` | `self.db.scalar` | 239 |
-| unresolved_call | `TaskReplacementService.get` | `select(Task).where` | 239 |
+| unresolved_call | `TaskReplacementService.get` | `self.db.scalar` | 240 |
+| unresolved_call | `TaskReplacementService.get` | `select(Task).where` | 240 |
 | step_limit | `task_replacement` | `first 12 steps` | 0 |
 | truncated_flow | `task_replacement` | `depth limit` | 0 |
 

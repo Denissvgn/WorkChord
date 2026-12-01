@@ -64,7 +64,7 @@ Work discovery, fencing and recovery read the same live assignment and run state
 | `app.services.project_service` | `ProjectService` |
 | `app.services.retained_planning_output` | `REQUIRED`, `REQUIRED`, `recovery_attestation_hint`, `REQUIRED`, `recovery_attestation_hint` |
 | `app.services.review_evidence` | `check_supervised_selection`, `check_supervised_selection` |
-| `app.services.review_provenance` | `ReworkReadCache`, `actor_provenance`, `different_publisher_required`, `require_independent_profile`, `require_verifiable_candidate`, `rework_binding_identity`, `select_reviewer`, `supervised_rework_evidence`, `record_terminal_observation`, `record_terminal_observation`, `compatibility_submission_candidate`, `observe_review_candidate`, `verify_verdict`, `worker_submission_receipt`, `mark_server_interruption`, `record_server_end_profile` |
+| `app.services.review_provenance` | `ReworkReadCache`, `actor_provenance`, `different_publisher_required`, `require_independent_profile`, `require_verifiable_candidate`, `rework_binding_identity`, `select_reviewer`, `supervised_rework_evidence`, `record_terminal_observation`, `record_terminal_observation`, `compatibility_submission_candidate`, `latest_submitted_run`, `observe_review_candidate`, `require_recorded_candidate_head`, `verify_verdict`, `worker_submission_receipt`, `mark_server_interruption`, `record_server_end_profile` |
 | `app.services.scheduler_service` | `SchedulerService` |
 | `app.services.task_brief_service` | `TaskBriefService`, `TaskBriefService`, `brief_definition_blockers`, `brief_definition_blockers` |
 | `app.services.task_service` | `TaskService`, `TaskVersionConflictError` |

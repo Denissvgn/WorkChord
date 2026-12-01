@@ -158,7 +158,8 @@ class DeliveryDependencyService:
 
     async def _accepted(self, kind, target):
         if kind == "task" and not target.is_summary:
-            return target.status == "closed" and target.canceled_at is None and target.accepted_at is not None and target.accepted_by_principal_id is not None and target.accepted_version == target.version
+            from app.services.task_review_projection import has_current_acceptance
+            return await has_current_acceptance(self.db, target)
         if kind == "milestone" and target.status != "completed":
             return False
         if kind == "task" and target.canceled_at:

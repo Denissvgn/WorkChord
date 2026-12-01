@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from contextlib import aclosing
 import hashlib
 import json
 import re
@@ -26,7 +27,7 @@ from app.models.team_member import TeamMember, TeamMemberProfile
 from app.query_limits import CollectionLimitExceededError, MAX_BOUNDED_LIST_ITEMS
 from app.services.agent_routing_policy import ROUTING_DECISION_AUTHORITY, ROUTING_LINEAGE_AUTHORITY, canonical_routing_json_bytes
 from app.services.execution_planning_window import assignment_matches, candidate_version
-from app.utils.github_links import GitHubLinkError, parse_github_url
+from app.utils.github_links import GitHubLinkError, parse_github_url, pull_request_key
 from app.utils.time import as_utc
 from app.utils.url_policy import normalize_stored_display_url
 
@@ -967,6 +968,31 @@ async def _run_history(db, task, assignments, executions, runs, *, strict):
         floor = ()
     candidate = await _submission_candidate(db, task, response["run"], {"run_id": latest.id, "submission_sha256": receipt.request_hash})
     return ReviewHistory(contributors, candidate, required_reviewer_profiles=floor)
+
+
+async def latest_submitted_run(db, task, *, through=None):
+    query = select(AgentRun).join(AgentTaskAssignment).where(
+        AgentRun.task_id == task.id, AgentRun.status == "succeeded",
+        AgentRun.ended_at.is_not(None), AgentTaskAssignment.task_id == task.id,
+        AgentTaskAssignment.actor_id == AgentRun.actor_id,
+        AgentTaskAssignment.purpose == "execution", AgentTaskAssignment.state == "fulfilled",
+    )
+    if through is not None:
+        query = query.where(AgentRun.ended_at <= through)
+    return await db.scalar(query.order_by(AgentRun.ended_at.desc(), AgentRun.id.desc()).limit(1))
+
+
+async def require_recorded_candidate_head(db, task, candidate):
+    """Compare the immutable submission to all observations of its PR under the task lock."""
+    from app.services.external_link_service import ExternalLinkService, current_link_observation
+    reviewed_pr = pull_request_key(candidate["pr_url"])
+    sha = parse_github_url(candidate["commit_url"]).sha
+    async with aclosing(ExternalLinkService(db).iter_task_pull_links(task_id=task.id)) as links:
+        async for link, key in links:
+            if key == reviewed_pr:
+                observed = current_link_observation(link)[1].get("head_sha")
+                if observed and observed != sha:
+                    _conflict("verification_candidate_stale", "The linked pull request has moved from the reviewed submission.")
 
 
 async def worker_submission_receipt(db, task, run):

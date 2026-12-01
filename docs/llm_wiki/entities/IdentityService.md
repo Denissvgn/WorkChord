@@ -97,4 +97,4 @@ flowchart LR
 | `NativeSessionService.exchange` | call | [native_session_service](../modules/native_session_service.md) | 1 |
 | `test_guard_admits_only_the_discovery_the_command_announced` | call | [test_agent_discovery_report](../modules/test_agent_discovery_report.md) | 1 |
 
-> References: showing 12 of 39 logical references; 27 omitted by the 12-row generated summary limit.
+> References: showing 12 of 40 logical references; 28 omitted by the 12-row generated summary limit.

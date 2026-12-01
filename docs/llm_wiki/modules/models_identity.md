@@ -38,7 +38,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (84) |
+| Inbound | `backend` (87) |
 | Inbound | `scripts` (2) |
 | Outbound | `backend` (2) |
 
@@ -48,21 +48,21 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 88 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 91 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [Principal](../entities/Principal.md) | 12 | `Base` | — |
-| [IdentitySubject](../entities/IdentitySubject.md) | 23 | `Base` | — |
-| [WorkspaceMembership](../entities/WorkspaceMembership.md) | 33 | `Base` | — |
-| [WorkspaceAuthorityState](../entities/WorkspaceAuthorityState.md) | 41 | `Base` | — |
-| [ProjectMembership](../entities/ProjectMembership.md) | 49 | `Base` | — |
-| [PrincipalProfileLink](../entities/PrincipalProfileLink.md) | 58 | `Base` | — |
-| [OIDCLoginAttempt](../entities/OIDCLoginAttempt.md) | 66 | `Base` | — |
-| [OwnershipTransfer](../entities/OwnershipTransfer.md) | 77 | `Base` | — |
-| [CommandAudit](../entities/CommandAudit.md) | 86 | `Base` | — |
+| [Principal](../entities/Principal.md) | 15 | `Base` | — |
+| [IdentitySubject](../entities/IdentitySubject.md) | 26 | `Base` | — |
+| [WorkspaceMembership](../entities/WorkspaceMembership.md) | 36 | `Base` | — |
+| [WorkspaceAuthorityState](../entities/WorkspaceAuthorityState.md) | 44 | `Base` | — |
+| [ProjectMembership](../entities/ProjectMembership.md) | 52 | `Base` | — |
+| [PrincipalProfileLink](../entities/PrincipalProfileLink.md) | 61 | `Base` | — |
+| [OIDCLoginAttempt](../entities/OIDCLoginAttempt.md) | 69 | `Base` | — |
+| [OwnershipTransfer](../entities/OwnershipTransfer.md) | 80 | `Base` | — |
+| [CommandAudit](../entities/CommandAudit.md) | 89 | `Base` | — |
 
 ## Functions
 

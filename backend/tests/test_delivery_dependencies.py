@@ -44,6 +44,9 @@ async def test_dependency_requires_current_acceptance_and_blocks_manual_start(de
         await db.flush()
         first.accepted_by_principal_id = reviewer.id
         await db.commit()
+        assert not await service.ready(second.id)
+        from tests.test_acceptance_attribution import historical_acceptance
+        await historical_acceptance(db, first, reviewer.id)
         assert await service.ready(second.id)
         second.progress = {"criteria": []}
         second.accepted_at, second.accepted_version = utc_now(), second.version
@@ -94,10 +97,9 @@ async def test_milestone_target_and_own_milestone_cycle(delivery_store):
         reviewer = Principal(kind="human", display_name="Independent reviewer")
         db.add(reviewer)
         await db.flush()
-        first.accepted_by_principal_id = reviewer.id
         first.milestone_id = milestone.id
-        first.status, first.accepted_at, first.accepted_version = "closed", utc_now(), first.version
-        await db.commit()
+        from tests.test_acceptance_attribution import historical_acceptance
+        await historical_acceptance(db, first, reviewer.id)
         projection = await DeliveryDependencyService(db).add(second.id, "milestone", milestone.id, second.version)
         assert projection[0]["ready"]
         with pytest.raises(PlanningConflict, match="cycle"):

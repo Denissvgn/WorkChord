@@ -7,19 +7,23 @@ events a deployment never received. Observing a merge never accepts or closes a
 task: acceptance stays with the independent reviewer's verdict.
 """
 
+import json
 from contextlib import aclosing
 from typing import Any, Optional
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.authority import require_project
-from app.models.agent import AgentRun, AgentTaskAssignment
+from app.models.agent import AgentRun, AgentTaskAssignment, TaskEvent
 from app.models.external_link import ExternalLink
+from app.models.identity import Principal
 from app.models.task import Task
+from app.models.task_brief import TaskProgressRecord, TaskReviewRecord
 from app.query_limits import MAX_BOUNDED_LIST_ITEMS
 from app.services.external_link_service import ExternalLinkService, ExternalLinkValidationError, current_link_observation
 from app.services.github_status_service import GitHubStatusService, parse_github_time
 from app.services.task_replacement_service import relation_for
+from app.sql_semantics import json_text_field
 from app.utils.github_links import GitHubLinkError, parse_github_url, pull_request_key
 
 MAX_CATCH_UP_LINKS = 25
@@ -27,7 +31,7 @@ MAX_CATCH_UP_LINKS = 25
 
 def _sha(url: Optional[str]) -> Optional[str]:
     try:
-        parsed = parse_github_url(url) if url else None
+        parsed = parse_github_url(url) if isinstance(url, str) else None
     except GitHubLinkError:
         return None
     return parsed.sha if parsed is not None and parsed.github_type == "commit" else None
@@ -45,26 +49,120 @@ def pull_merge_matches(state: str, base_ref: Optional[str], merge_sha: Optional[
     return state == "merged" and base_ref == branch and bool(merge_sha)
 
 
-async def observed_head_keeps_acceptance(db, link: ExternalLink, head_sha: Optional[str]) -> bool:
-    """Whether recording an observed pull request head may carry the task's acceptance.
+async def _accepted_selection(db, task):
+    """Find the fulfilled assignment for the reviewer and resulting verdict revision."""
+    assignment = AgentTaskAssignment.__table__
+    principal = Principal.__table__
+    review = TaskReviewRecord.__table__
+    matches = (await db.execute(select(assignment.c.id, assignment.c.actor_id, assignment.c.task_version,
+                                       assignment.c.review_selection).select_from(
+        review.join(principal, principal.c.id == review.c.principal_id).join(assignment,
+            (assignment.c.task_id == review.c.task_id) & (assignment.c.task_version == review.c.task_version) &
+            (assignment.c.actor_id == principal.c.agent_actor_id))
+    ).where(
+        review.c.task_id == task.id, review.c.principal_id == task.accepted_by_principal_id,
+        review.c.verdict == "accept", review.c.created_at >= task.accepted_at,
+        review.c.brief_revision == task.brief_revision, review.c.artifact_revision == task.artifact_revision,
+        review.c.task_version <= task.accepted_version, assignment.c.purpose == "verification",
+        assignment.c.state == "fulfilled",
+    ).limit(2))).all()
+    if len(matches) > 1:
+        return {}  # No unique assigned candidate can carry this acceptance.
+    if not matches:
+        return None
+    assigned = matches[0]
+    if assigned.review_selection is not None:
+        return assigned.review_selection
+    # Compatibility binds the candidate at verdict time. Read only the pass
+    # for the same assignment, reviewer and resulting task revision.
+    event = TaskEvent.__table__
+    payload = await db.scalar(select(event.c.payload).where(
+        event.c.task_id == task.id, event.c.actor_type == "agent", event.c.actor_id == assigned.actor_id,
+        event.c.event_type == "agent.verification_verdict",
+        json_text_field(event.c.payload, "assignment_id", integer=True) == assigned.id,
+        json_text_field(event.c.payload, "task_version", integer=True) == assigned.task_version,
+        json_text_field(event.c.payload, "verdict") == "pass",
+    ))
+    verdict = json.loads(payload) if payload else {}
+    digest = verdict.get("reviewed_candidate_digest")
+    submission = verdict.get("reviewed_submission")
+    if submission and submission.get("pr_url") and digest and digest == submission.get("candidate_digest"):
+        return {"candidate": {**submission, "task_id": task.id}}
+    if not digest:
+        return None
 
-    Acceptance covers the submitted commit. A head that differs from it, as the
-    reconciliation's ``head_differs_from_submission`` reports, is code no reviewer
-    accepted. Without a submission for the link, a head that moved from the one
-    recorded before is treated the same way. An observation that names no head
-    cannot show which code it covers, so it does not keep acceptance.
-    """
-    if not head_sha:
+    # Older passes may contain just the digest. Authenticate the reconstructed
+    # candidate against that digest before using its PR or commit.
+    from app.services.review_provenance import compatibility_submission_candidate, latest_submitted_run, worker_submission_receipt
+    run = await latest_submitted_run(db, task, through=task.accepted_at)
+    receipt = await worker_submission_receipt(db, task, run) if run is not None else None
+    if receipt is not None:
+        candidate = await compatibility_submission_candidate(db, task, *receipt)
+        if candidate and candidate["digest"] == digest:
+            return {"candidate": candidate} if candidate["pr_url"] else None
+    return {}  # A bound candidate whose identity cannot be recovered.
+
+
+async def observations_keep_acceptance(db, task: Task, observations: list[tuple[ExternalLink, dict]]) -> bool:
+    """Compare the verified, locked PR rows to the evidence for the locked task."""
+    selection = await _accepted_selection(db, task)
+    only_link = selection is None and len(await GitHubReconciliationService(db)._pull_links(task.id, limit=2)) == 1
+    for link, payload in observations:
+        head = GitHubStatusService.observation_from_payload(payload)["head_sha"]
+        if not isinstance(head, str) or not head:
+            return False
+        if selection is not None:
+            if not await _matches_reviewed_candidate(db, task, selection, link, head):
+                return False
+            continue
+        if not await _matches_submission(db, task, link, only_link, head):
+            return False
+    return True
+
+
+async def _matches_reviewed_candidate(db, task, selection, link, head):
+    candidate = selection.get("candidate") if isinstance(selection, dict) else None
+    if (not isinstance(candidate, dict) or candidate.get("task_id") != task.id
+            or candidate.get("brief_revision") != task.brief_revision
+            or candidate.get("artifact_revision") != task.artifact_revision):
         return False
-    service = GitHubReconciliationService(db)
-    links = await service._pull_links(link.entity_id)
-    runs = (await db.scalars(select(AgentRun).where(AgentRun.task_id == link.entity_id).order_by(AgentRun.id)
-                             .limit(MAX_BOUNDED_LIST_ITEMS))).all()
-    submissions = service._submissions(link, runs, [], len(links) == 1)
-    if submissions:
-        return submissions[-1]["commit_sha"] == head_sha
-    recorded = current_link_observation(link)[1].get("head_sha")
-    return not recorded or recorded == head_sha
+    reviewed_pr = pull_request_key(candidate.get("pr_url"))
+    if reviewed_pr is None:
+        return False
+    if reviewed_pr == pull_request_key(link.url):
+        return _sha(candidate.get("commit_url")) == head
+    return await _matches_submission(db, task, link, only_link=False, head=head, secondary=True)
+
+
+async def _matches_submission(db, task, link, only_link, head, *, secondary=False):
+    runs = (await db.scalars(select(AgentRun).where(
+        AgentRun.task_id == task.id, func.coalesce(AgentRun.ended_at, AgentRun.started_at) <= task.accepted_at,
+    ).order_by(AgentRun.id).limit(MAX_BOUNDED_LIST_ITEMS + 1))).all()
+    if len(runs) > MAX_BOUNDED_LIST_ITEMS:
+        return False
+    submissions = GitHubReconciliationService(db)._submissions(link, runs, [], only_link)
+    if submissions and submissions[-1]["commit_sha"] != head:
+        return False
+
+    # A secondary PR can use progress evidence only when the artifacts name that PR.
+    progress = await db.scalar(select(TaskProgressRecord.payload).where(
+        TaskProgressRecord.task_id == task.id, TaskProgressRecord.brief_revision == task.brief_revision,
+        TaskProgressRecord.artifact_revision == task.artifact_revision))
+    artifacts = (progress or {}).get("artifacts") or []
+    commits = {parse_github_url(url) for url in artifacts if _sha(url)}
+    pulls = {key for url in artifacts if (key := pull_request_key(url))}
+    link_key = pull_request_key(link.url)
+    if commits and (not secondary or link_key in pulls):
+        if secondary and len(pulls) > 1:
+            # Mixed artifacts do not pair a commit with a particular PR. Its explicit run does.
+            return bool(submissions)
+        if not (pulls == {link_key} or not pulls and only_link):
+            return False
+        repo = link_key.rsplit("#", 1)[0]
+        return (len(commits) == 1 or bool(submissions)) and any(
+            commit.repo_full_name.casefold() == repo and commit.sha == head for commit in commits
+        )
+    return bool(submissions) or current_link_observation(link)[1].get("head_sha") == head
 
 
 class GitHubReconciliationService:
@@ -112,7 +210,10 @@ class GitHubReconciliationService:
 
     async def view(self, task_id: int) -> dict[str, Any]:
         task = await self._task(task_id, "read")
-        accepted = task.accepted_at is not None and task.accepted_version == task.version
+        from app.services.task_review_projection import has_current_acceptance
+        accepted = await has_current_acceptance(self.db, task, independent_only=True)
+        selection = await _accepted_selection(self.db, task) if task.accepted_at else None
+        candidate = (selection or {}).get("candidate")
         runs = (await self.db.scalars(select(AgentRun).where(AgentRun.task_id == task.id).order_by(AgentRun.id)
                                       .limit(MAX_BOUNDED_LIST_ITEMS))).all()
         reviews = (await self.db.scalars(select(AgentTaskAssignment).where(
@@ -128,7 +229,7 @@ class GitHubReconciliationService:
                 successor = {"task_id": replacement.id, "status": replacement.status,
                              "pull_requests": [self._pull(replacement, link, [], [], False, False, None)
                                                for link in await self._pull_links(replacement.id)]}
-        pulls = [self._pull(task, link, runs, reviews, accepted, replaced, relation, len(links)) for link in links]
+        pulls = [self._pull(task, link, runs, reviews, accepted, replaced, relation, len(links), candidate) for link in links]
         return {"task_id": task.id, "task_status": task.status, "accepted": accepted,
                 "replacement": None if relation is None else {
                     "role": "original" if replaced else "replacement",
@@ -136,18 +237,21 @@ class GitHubReconciliationService:
                     "replacement_task_id": relation.replacement_task_id},
                 "successor": successor, "pull_requests": pulls}
 
-    def _submissions(self, link, runs, reviews, only_link):
+    def _submissions(self, link, runs, reviews, only_link, candidate=None):
         key = pull_request_key(link.url)
         rows = []
         for run in runs:
-            sha = _sha(run.commit_url)
+            commit_url, pr_url = run.commit_url, run.pr_url
+            if candidate and candidate.get("run_id") == run.id and candidate.get("pr_url"):
+                commit_url, pr_url = candidate["commit_url"], candidate["pr_url"]
+            sha = _sha(commit_url)
             if sha is None:
                 continue
-            pull = pull_request_key(run.pr_url)
+            pull = pull_request_key(pr_url)
             if pull != key and not (pull is None and only_link):
                 continue
             rows.append({
-                "run_id": run.id, "commit_sha": sha, "commit_url": run.commit_url, "pr_url": run.pr_url,
+                "run_id": run.id, "commit_sha": sha, "commit_url": commit_url, "pr_url": pr_url,
                 "submitted_at": run.ended_at or run.started_at,
                 "reviews": [{"assignment_id": review.id, "actor_id": review.actor_id, "state": review.state}
                             for review in reviews
@@ -155,10 +259,10 @@ class GitHubReconciliationService:
             })
         return rows
 
-    def _pull(self, task, link, runs, reviews, accepted, replaced, relation, link_count=1):
+    def _pull(self, task, link, runs, reviews, accepted, replaced, relation, link_count=1, candidate=None):
         status, meta = current_link_observation(link)
         state = pull_state(status)
-        submissions = self._submissions(link, runs, reviews, link_count == 1)
+        submissions = self._submissions(link, runs, reviews, link_count == 1, candidate)
         submitted = submissions[-1] if submissions else None
         head = meta.get("head_sha")
         head_differs = bool(submitted and head and head != submitted["commit_sha"])

@@ -12,30 +12,37 @@ A delivery prerequisite can require accepted code merged on a named branch; the 
 |--------|---------|
 | `app.authority` | `Authority`, `AuthorityError` |
 | `app.commands` | `command_transaction` |
-| `app.config` | `get_settings` |
-| `app.models.agent` | `AgentActor`, `AgentRun`, `TaskEvent` |
+| `app.models.agent` | `AgentActor`, `AgentRun`, `AgentTaskAssignment`, `TaskEvent` |
+| `app.models.external_link` | `ExternalLink` |
 | `app.models.identity` | `Principal` |
+| `app.models.release` | `Release` |
 | `app.models.task` | `Task` |
+| `app.models.task_brief` | `TaskProgressRecord`, `TaskReviewRecord` |
+| `app.schemas.external_link` | `ExternalLinkUpdate` |
 | `app.schemas.request_source` | `RequestSourceCreate`, `RequestSourceLinkCreateRequest` |
 | `app.schemas.task_brief` | `BriefWrite`, `TaskBrief` |
 | `app.services.agent_service` | `AgentService` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
-| `app.services.external_link_service` | `ExternalLinkService` |
+| `app.services.external_link_service` | `ExternalLinkService`, `ExternalLinkValidationError` |
 | `app.services.github_reconciliation_service` | `GitHubReconciliationService` |
 | `app.services.github_status_service` | `GitHubStatusService` |
-| `app.services.github_webhook_service` | `GitHubWebhookService` |
+| `app.services.release_service` | `ReleaseService` |
 | `app.services.request_source_service` | `RequestSourceService` |
 | `app.services.task_brief_service` | `TaskBriefService` |
 | `app.services.task_context_revision_service` | `reserve_task_context_revision` |
+| `app.services.task_review_projection` | `current_verdict` |
+| `app.services.task_service` | `TaskService` |
+| `app.utils.github_links` | `parse_github_url` |
 | `app.utils.time` | `utc_now` |
 | `httpx` | `httpx` |
 | `json` | `json` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `select` |
 | `sqlalchemy.orm.attributes` | `set_committed_value` |
+| `tests.test_acceptance_attribution` | `historical_acceptance` |
 | `tests.test_delivery_dependencies` | `pair` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
-| `tests.test_github_reconciliation` | `github` |
+| `tests.test_github_reconciliation` | `_deliver_webhook`, `github` |
 
 ## Local dependency map
 
@@ -56,7 +63,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (1) |
-| Outbound | `backend` (21) |
+| Outbound | `backend` (28) |
 
 ### External packages
 
@@ -64,7 +71,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 29 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -85,12 +92,18 @@ flowchart LR
 | `accepted_with_pull_request` | *(async)* `(db, scenario)` | — | An accepted, closed prerequisite whose run submitted a commit for its one pull request. |
 | `record_merge` | *(async)* `(db, observer, github, task_id, head)` | — | — |
 | `preserved_events` | *(async)* `(db, task_id)` | — | — |
+| `test_url_only_second_pull_request_makes_an_unscoped_submission_ambiguous` | *(async)* `(delivery_store, github)` | — | — |
 | `test_an_observed_merge_keeps_acceptance_and_releases_the_dependent` | *(async)* `(delivery_store, github, observer)` | `@pytest.mark.parametrize('observer', ['catch_up', 'webhook'])` | — |
 | `test_a_head_pushed_after_acceptance_makes_acceptance_stale` | *(async)* `(delivery_store, github, observer)` | `@pytest.mark.parametrize('observer', ['catch_up', 'webhook'])` | — |
+| `test_first_observation_of_the_reviewed_candidate` | *(async)* `(delivery_store, github, observer, assigned, observed)` | `@pytest.mark.parametrize(('observer', 'assigned'), [('catch_up', True), ('webhook', True), ('refresh', True), ('refresh', False)])`, `@pytest.mark.parametrize('observed', [SUBMITTED, PUSHED_AFTER_ACCEPTANCE, None])` | — |
+| `test_assigned_review_checks_secondary_merge_against_its_submission` | *(async)* `(delivery_store, github, matches, legacy_link, mixed_progress)` | `@pytest.mark.parametrize('matches', [True, False], ids=['submitted', 'cached'])`, `@pytest.mark.parametrize('legacy_link,mixed_progress', [(False, False), (True, False), (False, True), (True, True)])` | — |
 | `test_other_context_changes_still_make_acceptance_stale` | *(async)* `(delivery_store, change)` | `@pytest.mark.parametrize('change', ['github_link', 'request_source'])` | — |
 | `test_a_brief_change_still_makes_acceptance_stale` | *(async)* `(delivery_store)` | — | — |
 | `test_an_observation_without_a_head_makes_acceptance_stale` | *(async)* `(delivery_store, github, observer)` | `@pytest.mark.parametrize('observer', ['catch_up', 'webhook'])` | — |
 | `test_a_recorded_provider_error_keeps_acceptance` | *(async)* `(delivery_store, github, monkeypatch)` | — | — |
+| `before_task_lock` | `(monkeypatch, waiting_session, other_write)` | — | Commit a second session after target discovery and before the waiting command locks. |
+| `test_provider_observation_rechecks_retargeted_link` | *(async)* `(delivery_store, github, monkeypatch, observer)` | `@pytest.mark.parametrize('observer', ['webhook', 'stale_webhook', 'refresh', 'failed_refresh', 'catch_up'])` | — |
+| `test_failed_refresh_preserves_overlapping_webhook_metadata` | *(async)* `(delivery_store, github, monkeypatch, head)` | `@pytest.mark.parametrize('head', [SUBMITTED, PUSHED_AFTER_ACCEPTANCE])` | — |
 | `edit_only_agent` | `(db, project_id)` | — | A PM agent that may edit planning but holds no work:execute scope. |
 | `preserve` | *(async)* `(db, task_id)` | — | — |
 | `test_an_edit_only_agent_carries_acceptance_only_through_a_preserving_observation` | *(async)* `(delivery_store)` | — | — |
