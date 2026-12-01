@@ -318,6 +318,50 @@ async def test_older_acceptance_needs_an_assigned_verdict_receipt(
 
 
 @databases
+async def test_older_human_review_command_still_counts_but_a_status_close_does_not(
+    db_session, db_session_factory, task_factory,
+):
+    """Rows written before the reviewed revision existed keep their meaning after an upgrade."""
+    from app.routers.task_domain import current_task_review
+    from app.models.identity import Principal
+    from app.models.task_brief import TaskReviewRecord
+    from app.services.release_service import ReleaseService
+    from app.utils.time import utc_now
+
+    db = db_session
+    executor = Principal(kind="human", display_name="Executor")
+    reviewer = Principal(kind="human", display_name="Reviewer")
+    project = Project(name="Existing human reviews")
+    db.add_all([project, executor, reviewer])
+    await db.flush()
+
+    async def accepted_task(evidence, *, executed_by=executor):
+        task = await task_factory(project_id=project.id, status="closed", version=3, accepted_version=3,
+                                  accepted_at=utc_now(), accepted_by_principal_id=reviewer.id,
+                                  executed_by_principal_id=executed_by.id)
+        review = TaskReviewRecord(task_id=task.id, original_task_id=task.id, task_version=task.version,
+                                  brief_revision=task.brief_revision, artifact_revision=task.artifact_revision,
+                                  principal_id=reviewer.id, verdict="accept", reason="Checked delivery",
+                                  evidence=evidence)
+        db.add(review)
+        return task, review
+
+    # The review command stored the reviewer's criterion evidence; a status close stored none.
+    reviewed, review = await accepted_task('{"criteria": [{"criterion_id": "a", "met": true}]}')
+    status_closed, _ = await accepted_task("")
+    self_reviewed, _ = await accepted_task("Looked at my own change", executed_by=reviewer)
+    release = Release(name="Upgraded delivery", project_id=project.id, tasks=[reviewed, status_closed, self_reviewed])
+    db.add(release)
+    await db.commit()
+
+    assert all(row.reviewed_task_version is None for row in (await db.scalars(select(TaskReviewRecord))).all())
+    assert (await ReleaseService(db).get_by_id(release.id)).accepted_tasks == 1
+    assert (await current_task_review(reviewed.id, db))["review"] == review
+    assert (await current_task_review(status_closed.id, db))["review"] is None
+    assert (await current_task_review(self_reviewed.id, db))["review"] is None
+
+
+@databases
 @pytest.mark.usefixtures("deployed_agent_skill_release")
 @pytest.mark.parametrize("transport", ["rest", "mcp"])
 @pytest.mark.parametrize("initial_head", ["unobserved", "moves-on-first-refresh", "diverged"])

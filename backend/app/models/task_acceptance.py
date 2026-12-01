@@ -90,8 +90,8 @@ def _independent_verdict(task, review):
     receipt = AgentIdempotencyRecord.__table__
     principal = Principal.__table__
     event = TaskEvent.__table__
-    # Older status commands could also write "review" rows. Only an actual assigned
-    # verdict receipt can establish verification when the reviewed revision is absent.
+    # Older status commands could also write "review" rows. Without the reviewed revision,
+    # an agent's row needs its actual assigned verdict receipt.
     legacy_verdict = select(receipt.c.id).select_from(receipt.join(
         assignment, assignment.c.id == receipt.c.target_id
     ).join(event, (event.c.task_id == assignment.c.task_id) & (event.c.actor_id == receipt.c.actor_id)
@@ -105,10 +105,14 @@ def _independent_verdict(task, review):
         assignment.c.task_id == review.c.task_id, assignment.c.purpose == "verification",
         assignment.c.state == "fulfilled", assignment.c.task_version == review.c.task_version,
     ).correlate(review, principal).exists()
+    # Before the reviewed revision was recorded, a person's acceptance row could come from
+    # the review command or from a plain status change. Only the review command could store
+    # review evidence on it; a status change always left the evidence empty.
+    legacy_human_review = and_(principal.c.kind == "human", review.c.evidence.is_not(None), review.c.evidence != "")
     reviewer_profile = _principal_profile(review.c.principal_id, review)
     reviewer = select(principal.c.id).where(
         principal.c.id == review.c.principal_id, principal.c.kind.in_(("agent", "human")),
-        or_(review.c.reviewed_task_version.is_not(None), legacy_verdict),
+        or_(review.c.reviewed_task_version.is_not(None), legacy_verdict, legacy_human_review),
     ).correlate(review).exists()
     return and_(review.c.kind == "review", reviewer,
                 ~reviewer_contributed(task, review.c.principal_id, reviewer_profile))
