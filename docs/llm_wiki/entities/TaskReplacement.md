@@ -54,12 +54,11 @@ flowchart LR
     n5["TaskReplacementService.record (backend/app/services/task_replacement_service.py)"]
     n6["TaskReplacementService.supersede (backend/app/services/task_replacement_service.py)"]
     n7["backend/tests/migrations/test_task_supersession_migration.py"]
-    n8["test_authenticated_workload_reads (backend/tests/test_current_workload_transport.py)"]
-    n9["test_a_replaced_task_points_at_its_successor_and_its_own_pull_request (backend/tests/test_github_reconciliation.py)"]
-    n10["_linked_chain (backend/tests/test_replacement_carried_provenance.py)"]
-    n11["backend/tests/test_task_replacement.py"]
-    n12["test_a_supersession_chain_beyond_the_bound_reads_as_not_delivered_and_warns (backend/tests/test_task_supersession.py)"]
-    n13["_withdrawn_scenario (backend/tests/test_terminal_task_states.py)"]
+    n8["test_a_replaced_task_points_at_its_successor_and_its_own_pull_request (backend/tests/test_github_reconciliation.py)"]
+    n9["_linked_chain (backend/tests/test_replacement_carried_provenance.py)"]
+    n10["backend/tests/test_task_replacement.py"]
+    n11["test_a_supersession_chain_beyond_the_bound_reads_as_not_delivered_and_warns (backend/tests/test_task_supersession.py)"]
+    n12["_withdrawn_scenario (backend/tests/test_terminal_task_states.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -72,7 +71,6 @@ flowchart LR
     n10 --> n0
     n11 --> n0
     n12 --> n0
-    n13 --> n0
     click n0 "../modules/models_task_replacement.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
@@ -81,12 +79,11 @@ flowchart LR
     click n5 "../modules/task_replacement_service.md"
     click n6 "../modules/task_replacement_service.md"
     click n7 "../modules/test_task_supersession_migration.md"
-    click n8 "../modules/test_current_workload_transport.md"
-    click n9 "../modules/test_github_reconciliation.md"
-    click n10 "../modules/test_replacement_carried_provenance.md"
-    click n11 "../modules/test_task_replacement.md"
-    click n12 "../modules/test_task_supersession.md"
-    click n13 "../modules/test_terminal_task_states.md"
+    click n8 "../modules/test_github_reconciliation.md"
+    click n9 "../modules/test_replacement_carried_provenance.md"
+    click n10 "../modules/test_task_replacement.md"
+    click n11 "../modules/test_task_supersession.md"
+    click n12 "../modules/test_terminal_task_states.md"
 ```
 
 ### Summary
@@ -111,7 +108,6 @@ flowchart LR
 | `TaskReplacementService.record` | call | [task_replacement_service](../modules/task_replacement_service.md) | 1 |
 | `TaskReplacementService.supersede` | call | [task_replacement_service](../modules/task_replacement_service.md) | 1 |
 | `test_task_supersession_migration` | import | [test_task_supersession_migration](../modules/test_task_supersession_migration.md) | — |
-| `test_authenticated_workload_reads` | call | [test_current_workload_transport](../modules/test_current_workload_transport.md) | 1 |
 | `test_a_replaced_task_points_at_its_successor_and_its_own_pull_request` | call | [test_github_reconciliation](../modules/test_github_reconciliation.md) | 1 |
 | `_linked_chain` | call | [test_replacement_carried_provenance](../modules/test_replacement_carried_provenance.md) | 1 |
 | `test_task_replacement` | import | [test_task_replacement](../modules/test_task_replacement.md) | — |

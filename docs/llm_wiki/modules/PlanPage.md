@@ -6,8 +6,6 @@
 
 Plan opens the requested checkpoint for the selected iteration, or the first incomplete checkpoint when no step is selected. Returning from another workspace refreshes the readiness data before choosing which checkpoint to reopen. A stale iteration parameter is removed from the URL.
 
-Refresh rereads readiness and active member workloads. For the open blockers checkpoint it also refreshes assignment options when there is unassigned work; for schedule or review it refreshes schedule workloads.
-
 ## Imports
 
 | Source | Symbols | Type-only | Runtime emission |
@@ -27,21 +25,16 @@ Refresh rereads readiness and active member workloads. For the open blockers che
 | `../features/firstRun/SetupReturnBar` | `SetupReturnBar` | — | compiler-dependent |
 | `../features/firstRun/firstRunSteps` | `firstRunPlanHref` | — | compiler-dependent |
 | `../features/firstRun/useFirstRunProgress` | `useFirstRunProgress` | — | compiler-dependent |
-| `../features/planningMasters/assignmentOptions` | `assignmentOptions` | — | compiler-dependent |
 | `../features/planningMasters/planCheckpoints` | `PlanCheckpointSection`, `PlanCheckpointState` | Declaration | erased |
 | `../features/planningMasters/planCheckpoints` | `firstIncompleteCheckpoint`, `planCheckpointSections` | — | compiler-dependent |
 | `../features/planningMasters/planEvidence` | `checkpointEvidence`, `checkpointOwnerLink`, `readinessWithServerCounts` | — | compiler-dependent |
 | `../features/planningMasters/planningReturn` | `PlanningStepId` | Declaration | erased |
 | `../features/planningMasters/planningReturn` | `isPlanningStepId`, `PLAN_RETURNED_PARAM`, `PLANNING_STEP_IDS` | — | compiler-dependent |
-| `../features/planningMasters/planningTaskIssues` | `taskMatchesPlanningIssue` | — | compiler-dependent |
 | `../features/planningMasters/usePlanningNavigationSummary` | `planProgress` | — | compiler-dependent |
 | `../features/planningMasters/usePlanningReadiness` | `PlanningQueryFeedback` | Declaration | erased |
 | `../features/planningMasters/usePlanningReadiness` | `usePlanningReadiness` | — | compiler-dependent |
 | `../features/scope/useScopeLink` | `useScopeLink` | — | compiler-dependent |
-| `../services/teamService` | `teamService` | — | compiler-dependent |
 | `../types/iteration` | `IterationPlanningReadinessSummary` | Declaration | erased |
-| `../types/task` | `Task` | Declaration | erased |
-| `../types/team` | `TeamMember` | Declaration | erased |
 | `../utils/formatDate` | `formatDate` | — | compiler-dependent |
 | `../utils/workNumbers` | `formatDecimal` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQueryClient` | — | compiler-dependent |
@@ -81,7 +74,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (5) |
-| Outbound | `frontend` (29) |
+| Outbound | `frontend` (24) |
 
 ### External packages
 
@@ -89,10 +82,10 @@ flowchart LR
 |---|---:|---:|
 | typescript | 7 | 0 |
 
-> All 34 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 29 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Readiness](../entities/Readiness.md) | Type alias | 49 | `ReturnType<typeof usePlanningReadiness>` | — |
+| [Readiness](../entities/Readiness.md) | Type alias | 44 | `ReturnType<typeof usePlanningReadiness>` | — |

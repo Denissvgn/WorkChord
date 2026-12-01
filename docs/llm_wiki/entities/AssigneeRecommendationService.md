@@ -44,8 +44,6 @@ flowchart LR
     n6["get_triage_assignee_recommendations (backend/app/routers/triage.py)"]
     n7["TaskBulkOperationService.__init__ (backend/app/services/task_bulk_operation_service.py)"]
     n8["test_wave6_scenario_10_capacity_recommendations_remain_unchanged (backend/tests/test_agent_routing_wave6_qualification.py)"]
-    n9["test_current_workload_excludes_finished_work_and_preserves_delivery (backend/tests/test_planning_read_models.py)"]
-    n10["test_current_workload_tracks_eligible_leaves_and_recommendations (backend/tests/test_planning_read_models.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -54,8 +52,6 @@ flowchart LR
     n6 --> n0
     n7 --> n0
     n8 --> n0
-    n9 --> n0
-    n10 --> n0
     click n0 "../modules/assignee_recommendation_service.md"
     click n1 "../modules/mcp_agent_tools.md"
     click n2 "../modules/mcp_agent_tools.md"
@@ -65,8 +61,6 @@ flowchart LR
     click n6 "../modules/routers_triage.md"
     click n7 "../modules/task_bulk_operation_service.md"
     click n8 "../modules/test_agent_routing_wave6_qualification.md"
-    click n9 "../modules/test_planning_read_models.md"
-    click n10 "../modules/test_planning_read_models.md"
 ```
 
 ### Summary
@@ -89,5 +83,3 @@ flowchart LR
 | `get_triage_assignee_recommendations` | type_reference | [routers_triage](../modules/routers_triage.md) | — |
 | `TaskBulkOperationService.__init__` | call | [task_bulk_operation_service](../modules/task_bulk_operation_service.md) | 1 |
 | `test_wave6_scenario_10_capacity_recommendations_remain_unchanged` | call | [test_agent_routing_wave6_qualification](../modules/test_agent_routing_wave6_qualification.md) | 1 |
-| `test_current_workload_excludes_finished_work_and_preserves_delivery` | call | [test_planning_read_models](../modules/test_planning_read_models.md) | 1 |
-| `test_current_workload_tracks_eligible_leaves_and_recommendations` | call | [test_planning_read_models](../modules/test_planning_read_models.md) | 1 |

@@ -45,9 +45,9 @@ flowchart LR
     n8["backend/tests/migrations/test_task_postponement_migration.py"]
     n9["backend/tests/test_delivery_prerequisite_tools.py"]
     n10["backend/tests/test_effective_deferral.py"]
-    n11["test_current_workload_excludes_finished_work_and_preserves_delivery (backend/tests/test_planning_read_models.py)"]
-    n12["test_mixed_timeline_sources_have_stable_ties_and_actor_provenance (backend/tests/test_task_pagination.py)"]
-    n13["backend/tests/test_task_postponement.py"]
+    n11["test_mixed_timeline_sources_have_stable_ties_and_actor_provenance (backend/tests/test_task_pagination.py)"]
+    n12["backend/tests/test_task_postponement.py"]
+    n13["backend/tests/test_task_reactivation.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -72,9 +72,9 @@ flowchart LR
     click n8 "../modules/test_task_postponement_migration.md"
     click n9 "../modules/test_delivery_prerequisite_tools.md"
     click n10 "../modules/test_effective_deferral.md"
-    click n11 "../modules/test_planning_read_models.md"
-    click n12 "../modules/test_task_pagination.md"
-    click n13 "../modules/test_task_postponement.md"
+    click n11 "../modules/test_task_pagination.md"
+    click n12 "../modules/test_task_postponement.md"
+    click n13 "../modules/test_task_reactivation.md"
 ```
 
 ### Summary
@@ -102,8 +102,6 @@ flowchart LR
 | `test_task_postponement_migration` | import | [test_task_postponement_migration](../modules/test_task_postponement_migration.md) | — |
 | `test_delivery_prerequisite_tools` | import | [test_delivery_prerequisite_tools](../modules/test_delivery_prerequisite_tools.md) | — |
 | `test_effective_deferral` | import | [test_effective_deferral](../modules/test_effective_deferral.md) | — |
-| `test_current_workload_excludes_finished_work_and_preserves_delivery` | call | [test_planning_read_models](../modules/test_planning_read_models.md) | 1 |
 | `test_mixed_timeline_sources_have_stable_ties_and_actor_provenance` | call | [test_task_pagination](../modules/test_task_pagination.md) | 1 |
 | `test_task_postponement` | import | [test_task_postponement](../modules/test_task_postponement.md) | — |
-
-> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.
+| `test_task_reactivation` | import | [test_task_reactivation](../modules/test_task_reactivation.md) | — |

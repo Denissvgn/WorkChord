@@ -136,11 +136,12 @@ def _same_service_origin(left: Any, right: Any) -> bool:
         b.scheme.lower(), b.hostname.lower(), b.port or default_b)
 
 
-def _get_json(origin: str, path: str, key: str, *, timeout: float = 8) -> dict[str, Any] | list[Any]:
+def _get_json(origin: str, path: str, key: str, *, timeout: float = 8,
+              header: str = "X-Agent-API-Key") -> dict[str, Any] | list[Any]:
     if not _service_origin(origin):
         raise ProfileError("WorkChord origin must use HTTPS remotely or HTTP on loopback, without credentials, path, query, or fragment")
     request = Request(origin.rstrip("/") + "/api" + path,
-                      headers={"X-Agent-API-Key": key, "Accept": "application/json"}, method="GET")
+                      headers={header: key, "Accept": "application/json"}, method="GET")
     try:
         with build_opener(_IterationProfileRedirectHandler).open(request, timeout=timeout) as response:
             if response.status != 200 or "application/json" not in response.headers.get("Content-Type", ""):

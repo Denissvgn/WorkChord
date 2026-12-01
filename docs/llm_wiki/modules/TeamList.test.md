@@ -14,7 +14,7 @@ _Auto-generated from `frontend/src/components/capacity/TeamList.test.tsx`._
 | `../../types/team` | `TeamMember` | Declaration | erased |
 | `../iteration/IterationCapacityLine` | `IterationCapacityLine` | — | compiler-dependent |
 | `./TeamList` | `TeamList` | — | compiler-dependent |
-| `@testing-library/react` | `screen`, `within` | — | compiler-dependent |
+| `@testing-library/react` | `screen` | — | compiler-dependent |
 | `vitest` | `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
 
 ## Module Signals

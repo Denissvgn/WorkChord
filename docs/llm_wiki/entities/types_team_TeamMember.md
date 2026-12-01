@@ -97,4 +97,4 @@ flowchart LR
 | `VacationManager` | import | [VacationManager](../modules/VacationManager.md) | — |
 | `PlanBlockersSection` | import | [PlanBlockersSection](../modules/PlanBlockersSection.md) | — |
 
-> References: showing 12 of 27 logical references; 15 omitted by the 12-row generated summary limit.
+> References: showing 12 of 25 logical references; 13 omitted by the 12-row generated summary limit.

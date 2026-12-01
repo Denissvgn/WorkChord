@@ -29,7 +29,7 @@ Removing a proven unused allocation preserves unrelated task versions. The optio
 | `app.services.capacity_adjustments` | `load_dated_availability` |
 | `app.services.capacity_service` | `CapacityService`, `CapacityService`, `CapacityService`, `CapacityService`, `CapacityService` |
 | `app.services.capacity_transfers` | `refuse_removing_transfer_row` |
-| `app.services.work_metrics` | `CURRENT_EFFORT_EXCLUDED_STATUSES`, `included_work_ids` |
+| `app.services.work_metrics` | `included_work_ids` |
 | `app.sql_semantics` | `portable_case_insensitive_equal` |
 | `app.utils.import_parser` | `parse_team_members_text` |
 | `csv` | `csv` |

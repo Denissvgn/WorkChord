@@ -40,7 +40,6 @@ flowchart LR
     n8["backend/app/services/task_bulk_operation_service.py"]
     n9["backend/app/services/team_service.py"]
     n10["backend/tests/test_agent_routing_wave6_qualification.py"]
-    n11["backend/tests/test_planning_read_models.py"]
     n0 --> n6
     n0 --> n7
     n0 --> n9
@@ -69,11 +68,6 @@ flowchart LR
     n10 --> n1
     n10 --> n2
     n10 --> n7
-    n11 --> n0
-    n11 --> n1
-    n11 --> n2
-    n11 --> n7
-    n11 --> n9
     click n0 "../modules/mcp_agent_tools.md"
     click n1 "../modules/models_task.md"
     click n2 "../modules/team_member.md"
@@ -85,7 +79,6 @@ flowchart LR
     click n8 "../modules/task_bulk_operation_service.md"
     click n9 "../modules/team_service.md"
     click n10 "../modules/test_agent_routing_wave6_qualification.md"
-    click n11 "../modules/test_planning_read_models.md"
 ```
 
 ### Internal neighbors
@@ -97,7 +90,6 @@ flowchart LR
 | Inbound | [routers_triage](../modules/routers_triage.md) |
 | Inbound | [task_bulk_operation_service](../modules/task_bulk_operation_service.md) |
 | Inbound | [test_agent_routing_wave6_qualification](../modules/test_agent_routing_wave6_qualification.md) |
-| Inbound | [test_planning_read_models](../modules/test_planning_read_models.md) |
 | Outbound | [models_task](../modules/models_task.md) |
 | Outbound | [team_member](../modules/team_member.md) |
 | Outbound | [models_triage](../modules/models_triage.md) |

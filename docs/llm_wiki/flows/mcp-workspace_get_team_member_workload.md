@@ -100,9 +100,9 @@ sequenceDiagram
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 456 interactions; 426 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 455 interactions; 425 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 135 (134 omitted); unresolved 1 of 204 (203 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 135 (134 omitted); unresolved 1 of 203 (202 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -236,6 +236,4 @@ flowchart LR
 
 ## Behavior
 
-Allocated workload sums included task effort for the member, excluding closed and postponed tasks. Capacity and free workload are reported in hours and as day equivalents using the primary calendar's normal day length.
-
-Allocated workload sums the effort of included work assigned to the member, excluding closed and postponed tasks. Capacity and allocated hours are also expressed as day equivalents using the calendar's nominal day length.
+This flow starts at `workspace_get_team_member_workload` and is classified as `mcp`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.

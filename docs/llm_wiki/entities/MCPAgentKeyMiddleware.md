@@ -31,13 +31,13 @@ flowchart LR
     n3["test_mcp_planning_tools_preview_and_apply_one_receipt (backend/tests/test_capacity_adjustments.py)"]
     n4["test_mcp_tools_preview_apply_and_withdraw_a_transfer (backend/tests/test_capacity_transfers.py)"]
     n5["test_submitted_evidence_matches_rest_mcp_and_ui_fixture (backend/tests/test_criterion_evidence_contract.py)"]
-    n6["test_authenticated_workload_reads (backend/tests/test_current_workload_transport.py)"]
-    n7["transport_api (backend/tests/test_delivery_prerequisite_tools.py)"]
-    n8["cancel_unconfirmable (backend/tests/test_execution_planning_window.py)"]
-    n9["operator_call (backend/tests/test_execution_planning_window.py)"]
-    n10["worker_attest (backend/tests/test_execution_planning_window.py)"]
-    n11["test_reconciliation_uses_operator_and_archived_catalog (backend/tests/test_execution_reconciliation.py)"]
-    n12["test_mcp_http_uses_the_same_principal_and_project_boundary (backend/tests/test_identity_lifecycle.py)"]
+    n6["transport_api (backend/tests/test_delivery_prerequisite_tools.py)"]
+    n7["cancel_unconfirmable (backend/tests/test_execution_planning_window.py)"]
+    n8["operator_call (backend/tests/test_execution_planning_window.py)"]
+    n9["worker_attest (backend/tests/test_execution_planning_window.py)"]
+    n10["test_reconciliation_uses_operator_and_archived_catalog (backend/tests/test_execution_reconciliation.py)"]
+    n11["test_mcp_http_uses_the_same_principal_and_project_boundary (backend/tests/test_identity_lifecycle.py)"]
+    n12["test_mcp_preview_then_update_with_returned_revisions (backend/tests/test_iteration_date_move.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -56,13 +56,13 @@ flowchart LR
     click n3 "../modules/test_capacity_adjustments.md"
     click n4 "../modules/test_capacity_transfers.md"
     click n5 "../modules/test_criterion_evidence_contract.md"
-    click n6 "../modules/test_current_workload_transport.md"
-    click n7 "../modules/test_delivery_prerequisite_tools.md"
+    click n6 "../modules/test_delivery_prerequisite_tools.md"
+    click n7 "../modules/test_execution_planning_window.md"
     click n8 "../modules/test_execution_planning_window.md"
     click n9 "../modules/test_execution_planning_window.md"
-    click n10 "../modules/test_execution_planning_window.md"
-    click n11 "../modules/test_execution_reconciliation.md"
-    click n12 "../modules/test_identity_lifecycle.md"
+    click n10 "../modules/test_execution_reconciliation.md"
+    click n11 "../modules/test_identity_lifecycle.md"
+    click n12 "../modules/test_iteration_date_move.md"
 ```
 
 ### Summary
@@ -80,12 +80,12 @@ flowchart LR
 | `test_mcp_planning_tools_preview_and_apply_one_receipt` | call | [test_capacity_adjustments](../modules/test_capacity_adjustments.md) | 1 |
 | `test_mcp_tools_preview_apply_and_withdraw_a_transfer` | call | [test_capacity_transfers](../modules/test_capacity_transfers.md) | 1 |
 | `test_submitted_evidence_matches_rest_mcp_and_ui_fixture` | call | [test_criterion_evidence_contract](../modules/test_criterion_evidence_contract.md) | 1 |
-| `test_authenticated_workload_reads` | call | [test_current_workload_transport](../modules/test_current_workload_transport.md) | 1 |
 | `transport_api` | call | [test_delivery_prerequisite_tools](../modules/test_delivery_prerequisite_tools.md) | 1 |
 | `cancel_unconfirmable` | call | [test_execution_planning_window](../modules/test_execution_planning_window.md) | 1 |
 | `operator_call` | call | [test_execution_planning_window](../modules/test_execution_planning_window.md) | 1 |
 | `worker_attest` | call | [test_execution_planning_window](../modules/test_execution_planning_window.md) | 1 |
 | `test_reconciliation_uses_operator_and_archived_catalog` | call | [test_execution_reconciliation](../modules/test_execution_reconciliation.md) | 2 |
 | `test_mcp_http_uses_the_same_principal_and_project_boundary` | call | [test_identity_lifecycle](../modules/test_identity_lifecycle.md) | 1 |
+| `test_mcp_preview_then_update_with_returned_revisions` | call | [test_iteration_date_move](../modules/test_iteration_date_move.md) | 1 |
 
-> References: showing 12 of 23 logical references; 11 omitted by the 12-row generated summary limit.
+> References: showing 12 of 22 logical references; 10 omitted by the 12-row generated summary limit.

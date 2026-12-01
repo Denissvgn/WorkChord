@@ -22,7 +22,7 @@ _Auto-generated from `frontend/src/pages/PlanPage.test.tsx`._
 | `../types/team` | `TeamMember`, `TeamMemberCreate`, `TeamMemberProfile` | Declaration | erased |
 | `./PlanPage` | `PlanPage` | — | compiler-dependent |
 | `./PlanPage.tsx?raw` | `planPageSource` | — | compiler-dependent |
-| `@testing-library/react` | `act`, `screen`, `waitFor`, `within` | — | compiler-dependent |
+| `@testing-library/react` | `screen`, `waitFor`, `within` | — | compiler-dependent |
 | `react-router-dom` | `Route`, `Routes`, `useLocation`, `useNavigate` | — | compiler-dependent |
 | `vitest` | `afterEach`, `beforeEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
 
@@ -65,8 +65,6 @@ flowchart LR
     n4 --> n10
     n4 --> n11
     n5 --> n9
-    n5 --> n10
-    n5 --> n11
     n7 --> n2
     n8 --> n9
     n8 --> n10

@@ -36,7 +36,6 @@ flowchart LR
     n6["backend/app/services/capacity_adjustments.py"]
     n7["backend/app/services/capacity_transfers.py"]
     n8["backend/app/services/team_service.py"]
-    n9["backend/tests/test_planning_read_models.py"]
     n1 --> n0
     n1 --> n3
     n2 --> n3
@@ -52,8 +51,6 @@ flowchart LR
     n8 --> n5
     n8 --> n6
     n8 --> n7
-    n9 --> n3
-    n9 --> n8
     click n0 "../modules/app_database.md"
     click n1 "../modules/app_main.md"
     click n2 "../modules/routers___init__.md"
@@ -63,7 +60,6 @@ flowchart LR
     click n6 "../modules/capacity_adjustments.md"
     click n7 "../modules/capacity_transfers.md"
     click n8 "../modules/team_service.md"
-    click n9 "../modules/test_planning_read_models.md"
 ```
 
 ### Internal neighbors
@@ -72,7 +68,6 @@ flowchart LR
 |---|---|
 | Inbound | [app_main](../modules/app_main.md) |
 | Inbound | [routers___init__](../modules/routers___init__.md) |
-| Inbound | [test_planning_read_models](../modules/test_planning_read_models.md) |
 | Outbound | [app_database](../modules/app_database.md) |
 | Outbound | [schemas_common](../modules/schemas_common.md) |
 | Outbound | [schemas_team](../modules/schemas_team.md) |

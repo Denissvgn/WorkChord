@@ -30,7 +30,7 @@ An uncovered year in a saved commitment leaves its proportional daily effort unc
 | `app.services.execution_planning_window` | `live_assignments` |
 | `app.services.snapshot_service` | `SnapshotService` |
 | `app.services.task_service` | `TaskService` |
-| `app.services.work_metrics` | `CURRENT_EFFORT_EXCLUDED_STATUSES`, `included_work_ids` |
+| `app.services.work_metrics` | `included_work_ids` |
 | `collections` | `defaultdict` |
 | `dataclasses` | `dataclass` |
 | `datetime` | `date`, `timedelta` |
