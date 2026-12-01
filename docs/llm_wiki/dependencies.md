@@ -835,6 +835,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [pageChrome](modules/pageChrome.md) | 11 | 0 |
 | [protectedQueries](modules/protectedQueries.md) | 11 | 1 |
 | [load_common](modules/load_common.md) | 11 | 1 |
+| [iteration_ci](modules/iteration_ci.md) | 10 | 2 |
 | [models_task_replacement](modules/models_task_replacement.md) | 10 | 3 |
 | [schemas_project](modules/schemas_project.md) | 10 | 3 |
 | [agent_planning_service](modules/agent_planning_service.md) | 10 | 31 |
@@ -862,7 +863,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [TasksPage](modules/TasksPage.md) | 9 | 45 |
 | [types_template](modules/types_template.md) | 9 | 0 |
 | [postgresql___init__](modules/postgresql___init__.md) | 8 | 1 |
-| [iteration_ci](modules/iteration_ci.md) | 8 | 2 |
+| [iteration_publish](modules/iteration_publish.md) | 8 | 8 |
 | [source](modules/source.md) | 8 | 5 |
 | [delivery_observation](modules/delivery_observation.md) | 8 | 6 |
 | [models_task_postponement](modules/models_task_postponement.md) | 8 | 2 |
@@ -884,7 +885,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [resources.en](modules/resources.en.md) | 8 | 9 |
 | [triageService](modules/triageService.md) | 8 | 3 |
 | [systemSettings](modules/systemSettings.md) | 8 | 0 |
-| [iteration_publish](modules/iteration_publish.md) | 7 | 7 |
 | [catalog](modules/catalog.md) | 7 | 2 |
 | [project_identity](modules/project_identity.md) | 7 | 0 |
 | [models_request_source](modules/models_request_source.md) | 7 | 5 |
@@ -916,6 +916,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [labelService](modules/labelService.md) | 7 | 2 |
 | [evidence](modules/evidence.md) | 6 | 2 |
 | [signing](modules/signing.md) | 6 | 1 |
+| [iteration_profiles](modules/iteration_profiles.md) | 6 | 1 |
 | [models_autonomy](modules/models_autonomy.md) | 6 | 2 |
 | [export](modules/export.md) | 6 | 15 |
 | [schemas_calendar](modules/schemas_calendar.md) | 6 | 1 |
@@ -1001,7 +1002,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [teamMemberLabels](modules/teamMemberLabels.md) | 5 | 2 |
 | [autonomy_server_acceptance](modules/autonomy_server_acceptance.md) | 4 | 3 |
 | [build_identity](modules/build_identity.md) | 4 | 1 |
-| [iteration_profiles](modules/iteration_profiles.md) | 4 | 1 |
 | [database_runtime](modules/database_runtime.md) | 4 | 1 |
 | [http_authority](modules/http_authority.md) | 4 | 11 |
 | [models_label](modules/models_label.md) | 4 | 2 |
@@ -1156,6 +1156,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [preflight](modules/preflight.md) | 2 | 5 |
 | [iteration_dispatch](modules/iteration_dispatch.md) | 2 | 5 |
 | [iteration_hooks](modules/iteration_hooks.md) | 2 | 3 |
+| [iteration_watch](modules/iteration_watch.md) | 2 | 2 |
 | [cli_server_acceptance](modules/cli_server_acceptance.md) | 2 | 3 |
 | [allocation_identity](modules/allocation_identity.md) | 2 | 1 |
 | [database_migration_canonical](modules/database_migration_canonical.md) | 2 | 2 |
@@ -1602,6 +1603,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_iteration_hooks](modules/test_iteration_hooks.md) | 0 | 0 |
 | [test_iteration_profiles](modules/test_iteration_profiles.md) | 0 | 2 |
 | [test_iteration_supervisor](modules/test_iteration_supervisor.md) | 0 | 12 |
+| [test_iteration_watch](modules/test_iteration_watch.md) | 0 | 4 |
 | [test_managed_worker_discovery](modules/test_managed_worker_discovery.md) | 0 | 14 |
 | [test_manual_provenance_record](modules/test_manual_provenance_record.md) | 0 | 27 |
 | [test_manual_review_provenance](modules/test_manual_review_provenance.md) | 0 | 18 |

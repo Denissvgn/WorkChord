@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 1997,
+      "entities": 1998,
       "flows": 660,
       "guides": 0,
       "index": 1,
       "infrastructure": 13,
       "load-order": 1,
       "log": 1,
-      "modules": 1263,
+      "modules": 1265,
       "workflows": 268
     },
     "dependency_architecture": 2,
-    "total": 4205
+    "total": 4208
   },
   "dependency_pages": {
     "count": 2,
@@ -49300,7 +49300,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 883,
+              "line": 887,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -49308,26 +49308,10 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 898,
+              "line": 902,
               "step": "main",
               "step_index": 1,
               "target": "print"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 905,
-              "step": "main",
-              "step_index": 1,
-              "target": "doctor_args.extend"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 907,
-              "step": "main",
-              "step_index": 1,
-              "target": "doctor_args.extend"
             },
             {
               "confidence": "unknown",
@@ -49335,12 +49319,28 @@
               "line": 909,
               "step": "main",
               "step_index": 1,
+              "target": "doctor_args.extend"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
+              "line": 911,
+              "step": "main",
+              "step_index": 1,
+              "target": "doctor_args.extend"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
+              "line": 913,
+              "step": "main",
+              "step_index": 1,
               "target": "doctor_args.append"
             },
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 924,
+              "line": 928,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -49348,7 +49348,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 927,
+              "line": 931,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -49356,7 +49356,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 930,
+              "line": 934,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -49365,7 +49365,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 861,
+              "line": 862,
               "step": "main",
               "target": "build_parser().parse_args"
             },
@@ -49440,6 +49440,7 @@
             "backend/app/cli/iteration_publish.py",
             "backend/app/cli/iteration_dispatch.py",
             "backend/app/cli/iteration_supervisor.py",
+            "backend/app/cli/iteration_watch.py",
             "backend/app/cli/iteration_hooks.py",
             "backend/app/cli/iteration_profiles.py",
             "backend/app/cli/iteration_ci_jobs.py",
@@ -49449,7 +49450,7 @@
             "backend/app/schemas/agent.py",
             "backend/app/services/agent_service.py"
           ],
-          "step_count": 2050,
+          "step_count": 2072,
           "truncated": true
         }
       },
@@ -52858,6 +52859,7 @@
         "entities/CheckoutAttachmentFailed.md",
         "entities/CircularDependencyException.md",
         "entities/ClassificationPanelProps.md",
+        "entities/Clock.md",
         "entities/CloseoutContractError.md",
         "entities/CloseoutDecision.md",
         "entities/CloseoutEvidenceError.md",
@@ -55562,6 +55564,7 @@
         "modules/iteration_publish.md",
         "modules/iteration_service.md",
         "modules/iteration_supervisor.md",
+        "modules/iteration_watch.md",
         "modules/IterationCapacityLine.md",
         "modules/IterationEditorDrawer.md",
         "modules/IterationForm.md",
@@ -56221,6 +56224,7 @@
         "modules/test_iteration_profiles.md",
         "modules/test_iteration_publish.md",
         "modules/test_iteration_supervisor.md",
+        "modules/test_iteration_watch.md",
         "modules/test_load_seed_postgresql.md",
         "modules/test_load_tooling.md",
         "modules/test_local_baseline.md",
@@ -61325,6 +61329,18 @@
       "role": "semantic",
       "source_path": "frontend/src/components/triage/TriageSuggestions.tsx",
       "title": "ClassificationPanelProps"
+    },
+    {
+      "canonical_path": "entities/Clock.md",
+      "id": "Clock",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Clock",
+      "outgoing_internal_links": [
+        "modules/test_iteration_watch.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_iteration_watch.py",
+      "title": "_Clock"
     },
     {
       "canonical_path": "entities/CloseoutContractError.md",
@@ -69480,7 +69496,9 @@
       "mcp_uri": "llm-wiki://entities/ProfileError",
       "outgoing_internal_links": [
         "modules/iteration_profiles.md",
-        "modules/test_iteration_profiles.md"
+        "modules/iteration_watch.md",
+        "modules/test_iteration_profiles.md",
+        "modules/test_iteration_watch.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/cli/iteration_profiles.py",
@@ -89892,17 +89910,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/iteration_ci",
       "outgoing_internal_links": [
-        "modules/ci_scope.md",
-        "modules/iteration_ci.md",
-        "modules/iteration_ci_jobs.md",
-        "modules/iteration_cli_child.md",
-        "modules/iteration_dispatch.md",
-        "modules/iteration_hooks.md",
-        "modules/iteration_publish.md",
-        "modules/iteration_supervisor.md",
-        "modules/qualify_iteration_job.md",
-        "modules/test_iteration_dispatch.md",
-        "modules/test_iteration_publish.md"
+        "modules/iteration_ci.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/cli/iteration_ci.py",
@@ -90015,7 +90023,9 @@
         "modules/iteration_hooks.md",
         "modules/iteration_profiles.md",
         "modules/iteration_publish.md",
-        "modules/test_iteration_profiles.md"
+        "modules/iteration_watch.md",
+        "modules/test_iteration_profiles.md",
+        "modules/test_iteration_watch.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/cli/iteration_profiles.py",
@@ -90080,6 +90090,22 @@
       "role": "semantic",
       "source_path": "backend/app/cli/iteration_supervisor.py",
       "title": "iteration_supervisor Module"
+    },
+    {
+      "canonical_path": "modules/iteration_watch.md",
+      "id": "iteration_watch",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/iteration_watch",
+      "outgoing_internal_links": [
+        "modules/iteration_ci.md",
+        "modules/iteration_profiles.md",
+        "modules/iteration_publish.md",
+        "modules/iteration_watch.md",
+        "modules/test_iteration_watch.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/cli/iteration_watch.py",
+      "title": "iteration_watch Module"
     },
     {
       "canonical_path": "modules/IterationCapacityLine.md",
@@ -101387,6 +101413,23 @@
       "title": "test_iteration_supervisor Module"
     },
     {
+      "canonical_path": "modules/test_iteration_watch.md",
+      "id": "test_iteration_watch",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_iteration_watch",
+      "outgoing_internal_links": [
+        "entities/Clock.md",
+        "modules/iteration_ci.md",
+        "modules/iteration_profiles.md",
+        "modules/iteration_publish.md",
+        "modules/iteration_watch.md",
+        "modules/test_iteration_watch.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_iteration_watch.py",
+      "title": "test_iteration_watch Module"
+    },
+    {
       "canonical_path": "modules/test_load_seed_postgresql.md",
       "id": "test_load_seed_postgresql",
       "kind": "modules",
@@ -106515,7 +106558,8 @@
         "modules/iteration_hooks.md",
         "modules/iteration_profiles.md",
         "modules/iteration_publish.md",
-        "modules/iteration_supervisor.md"
+        "modules/iteration_supervisor.md",
+        "modules/iteration_watch.md"
       ],
       "role": "mixed",
       "source_path": "backend/app/cli/iteration_publish.py",
@@ -122213,6 +122257,7 @@
         "modules/iteration_profiles.md",
         "modules/iteration_publish.md",
         "modules/iteration_supervisor.md",
+        "modules/iteration_watch.md",
         "modules/schemas_agent.md",
         "modules/services_work_metrics.md",
         "modules/time.md"
@@ -123228,6 +123273,7 @@
         "modules/iteration_publish.md",
         "modules/iteration_service.md",
         "modules/iteration_supervisor.md",
+        "modules/iteration_watch.md",
         "modules/IterationCapacityLine.md",
         "modules/IterationEditorDrawer.md",
         "modules/IterationForm.md",
@@ -123887,6 +123933,7 @@
         "modules/test_iteration_profiles.md",
         "modules/test_iteration_publish.md",
         "modules/test_iteration_supervisor.md",
+        "modules/test_iteration_watch.md",
         "modules/test_load_seed_postgresql.md",
         "modules/test_load_tooling.md",
         "modules/test_local_baseline.md",
@@ -124502,6 +124549,7 @@
         "modules/iteration_publish.md",
         "modules/iteration_service.md",
         "modules/iteration_supervisor.md",
+        "modules/iteration_watch.md",
         "modules/IterationCapacityLine.md",
         "modules/IterationEditorDrawer.md",
         "modules/IterationForm.md",
@@ -125161,6 +125209,7 @@
         "modules/test_iteration_profiles.md",
         "modules/test_iteration_publish.md",
         "modules/test_iteration_supervisor.md",
+        "modules/test_iteration_watch.md",
         "modules/test_load_seed_postgresql.md",
         "modules/test_load_tooling.md",
         "modules/test_local_baseline.md",
@@ -125416,5 +125465,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:f0b521f97555019c7dd4bf4f6b8e0f285386fa7070ba7b67d8b2deb92bc9a623"
+  "source_hash": "sha256:f7b241147a9ef13866b5374ac6dbc0707c28da70c138d7aa538b8199faef1d60"
 }
