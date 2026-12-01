@@ -1,6 +1,6 @@
 {
   "api_contract": "workchord-agent/v1",
-  "catalog_version": "1.23.7",
+  "catalog_version": "1.23.10",
   "schema_version": "workchord-agent-skills/v1",
   "skills": [
     {
@@ -8,23 +8,23 @@
       "archives": [
         {
           "format": "tar.gz",
-          "path": "workchord-pm-1.21.7.tar.gz",
-          "sha256": "d05ff777971e34771be6f00ce9b4cd689e338cc41f091ae6277c83f9b56485b8",
-          "size": 245798
+          "path": "workchord-pm-1.21.10.tar.gz",
+          "sha256": "2dfd074bc9a80a1a462ccc3e90178ab51eede8beed80d6216e62aa36292a2901",
+          "size": 256038
         },
         {
           "format": "zip",
-          "path": "workchord-pm-1.21.7.zip",
-          "sha256": "ad2950fd8f72ad403ef6290df9e32a9521dcf33babda9e4cdbdad108d6b9ceb3",
-          "size": 236357
+          "path": "workchord-pm-1.21.10.zip",
+          "sha256": "b5fa669bfda1cd83721fd289cc7f1d4c036835a0c0b66b8467b90db55c847ee1",
+          "size": 240364
         }
       ],
       "entrypoint": "SKILL.md",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "8f5c7f4ad05218fff980343eea28810db8e3436bbc0ddf1b763bf1a6bee5996c",
-          "size": 20371
+          "sha256": "2fb86573144e4d6728b5b20064a42bedf3ae92616b2b361db314f92ea7938491",
+          "size": 20696
         },
         {
           "path": "agents/openai.yaml",
@@ -38,8 +38,8 @@
         },
         {
           "path": "references/assignment-scheduling-and-delivery-control.md",
-          "sha256": "8ed4572cd72012f8912a5468be30295ebf8d03a6455549c23baa97b0d5f4110d",
-          "size": 32707
+          "sha256": "5a24a219565775a26a1d209dc583e4aa922f112e9bd5d1551f62ae7446ef6f18",
+          "size": 35153
         },
         {
           "path": "references/intake-planning-and-task-briefs.md",
@@ -63,8 +63,8 @@
         },
         {
           "path": "references/verification-rework-and-recovery.md",
-          "sha256": "acd8e6bdcc445c11e9f75c5ac0441db2aa759f6537fe124f21d20fd52ae8c9f7",
-          "size": 39407
+          "sha256": "07ff23fadcabbbab72f3e604124ae8d739b39092e4aa14510b02ed993ebd0007",
+          "size": 40643
         },
         {
           "path": "references/workflow-and-names.md",
@@ -114,30 +114,30 @@
       ],
       "role": "pm",
       "server_compatibility": ">=1.8.0,<2.0.0",
-      "version": "1.21.7"
+      "version": "1.21.10"
     },
     {
       "api_contract": "workchord-agent/v1",
       "archives": [
         {
           "format": "tar.gz",
-          "path": "workchord-reviewer-1.8.6.tar.gz",
-          "sha256": "5e583ac2649f46f9148d139ebbe88dbe91025460f0684466be565e259cb2107e",
+          "path": "workchord-reviewer-1.8.7.tar.gz",
+          "sha256": "6ddafc13f97b89cd3519c9b168b9bce4855ca13c0147c8ef0daa1909f4777c7c",
           "size": 61463
         },
         {
           "format": "zip",
-          "path": "workchord-reviewer-1.8.6.zip",
-          "sha256": "458c49fdd09ed396a776e25226c30d25bc9b1cca29312b5e4b5131d7b130238b",
-          "size": 52615
+          "path": "workchord-reviewer-1.8.7.zip",
+          "sha256": "f90b0f1c704ffad5560e221e256eaa25331dd58fc48c58ec96f5a4b04a8c2e9e",
+          "size": 53811
         }
       ],
       "entrypoint": "SKILL.md",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "3907281b351bd9e9a092b21c02bdb3959c301ea07837eede2c09a5c165a134ad",
-          "size": 6403
+          "sha256": "c6d29ff619b76792b15aab493e6640604040b06a06f052e087308a8c6e42a433",
+          "size": 6557
         },
         {
           "path": "agents/openai.yaml",
@@ -151,8 +151,8 @@
         },
         {
           "path": "references/review-packet-and-verdict.md",
-          "sha256": "1c062bf6f0521be5109959a5199236efd352a2e35f6bf7827157224e9ee2a20b",
-          "size": 13919
+          "sha256": "002ba351cf318fcabbcfbb504faf6009de7897712762327ed6ac73cd090bd60c",
+          "size": 14961
         },
         {
           "path": "references/workflow-and-names.md",
@@ -184,30 +184,30 @@
       ],
       "role": "verifier",
       "server_compatibility": ">=1.8.0,<2.0.0",
-      "version": "1.8.6"
+      "version": "1.8.7"
     },
     {
       "api_contract": "workchord-agent/v1",
       "archives": [
         {
           "format": "tar.gz",
-          "path": "workchord-worker-1.20.4.tar.gz",
-          "sha256": "308a55341dfc451ec98a9a9598315545f0782935d73ecb27152bb8617155fabc",
+          "path": "workchord-worker-1.20.5.tar.gz",
+          "sha256": "4e715f99f3f9f8ef2deef1acc1b33a7920e56a60ab86730af99fddb539807d32",
           "size": 112668
         },
         {
           "format": "zip",
-          "path": "workchord-worker-1.20.4.zip",
-          "sha256": "d57f96f017aa27de352219667a6a564db45ad660a237f9ceaf1486c6386dea69",
-          "size": 98484
+          "path": "workchord-worker-1.20.5.zip",
+          "sha256": "ec41dfe6c40fcb55ecc90a7df08399525315eea6daaf5207897b3bfe6cf9bd6a",
+          "size": 99777
         }
       ],
       "entrypoint": "SKILL.md",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "c3f8ca90e0cb4f7c5ecacac091d0042fd76e8ff2b946040472077272bfdf9749",
-          "size": 11255
+          "sha256": "fbd85cc7f06d7b0c401e4ea9e9ea6468d58fe571bf342d721969d3c233c8fe39",
+          "size": 11451
         },
         {
           "path": "agents/openai.yaml",
@@ -221,8 +221,8 @@
         },
         {
           "path": "references/claim-run-and-task-state.md",
-          "sha256": "81471e2164bd9d79d2d5b2357f550cacfa1fe87ba3f340008a702a9417f3b06c",
-          "size": 16565
+          "sha256": "c14d4d93e1a091a0c9bf774c1ed550fc3c101163df297d5af980389cbbbc660f",
+          "size": 17662
         },
         {
           "path": "references/events-errors-and-recovery.md",
@@ -277,8 +277,8 @@
       ],
       "role": "worker",
       "server_compatibility": ">=1.8.0,<2.0.0",
-      "version": "1.20.4"
+      "version": "1.20.5"
     }
   ],
-  "source_revision": "sha256:4f0f09644e71f2a44cdcd638cb22c1293a7de1f2a061abf5067db664643b688c"
+  "source_revision": "sha256:9f15d855a48342a3d00d6c19ce8f87a0b84150f0f233e23586b21b300d48bb13"
 }

@@ -103,18 +103,19 @@ _Auto-generated from `Task` in `frontend/src/types/task.ts`._
 ```mermaid
 flowchart LR
     n0["Task (frontend/src/types/task.ts)"]
-    n1["frontend/src/components/agent/TaskRoutingPanel.test.tsx"]
-    n2["TaskRoutingPanel (frontend/src/components/agent/TaskRoutingPanel.tsx)"]
-    n3["TaskEditDrawer (frontend/src/components/gantt/TaskEditDrawer.tsx)"]
-    n4["frontend/src/components/planning/PlanBlockersSection.tsx"]
-    n5["PlanScheduleSection (frontend/src/components/planning/PlanScheduleSection.tsx)"]
-    n6["PlanWorkSection (frontend/src/components/planning/PlanWorkSection.tsx)"]
-    n7["ProjectTasksTab (frontend/src/components/projects/ProjectTasksTab.tsx)"]
-    n8["frontend/src/components/projects/ProjectTaskTree.test.tsx"]
-    n9["ProjectTaskTree (frontend/src/components/projects/ProjectTaskTree.tsx)"]
-    n10["frontend/src/components/releases/ReleaseForm.tsx"]
-    n11["frontend/src/components/tasks/assigneeDisplay.test.tsx"]
-    n12["frontend/src/components/tasks/AssigneePicker.test.tsx"]
+    n1["AgentPipelineTask (frontend/src/types/agent.ts)"]
+    n2["frontend/src/components/agent/TaskRoutingPanel.test.tsx"]
+    n3["TaskRoutingPanel (frontend/src/components/agent/TaskRoutingPanel.tsx)"]
+    n4["TaskEditDrawer (frontend/src/components/gantt/TaskEditDrawer.tsx)"]
+    n5["frontend/src/components/planning/PlanBlockersSection.tsx"]
+    n6["PlanScheduleSection (frontend/src/components/planning/PlanScheduleSection.tsx)"]
+    n7["PlanWorkSection (frontend/src/components/planning/PlanWorkSection.tsx)"]
+    n8["ProjectTasksTab (frontend/src/components/projects/ProjectTasksTab.tsx)"]
+    n9["frontend/src/components/projects/ProjectTaskTree.test.tsx"]
+    n10["ProjectTaskTree (frontend/src/components/projects/ProjectTaskTree.tsx)"]
+    n11["frontend/src/components/releases/ReleaseForm.tsx"]
+    n12["frontend/src/components/tasks/assigneeDisplay.test.tsx"]
+    n13["frontend/src/components/tasks/AssigneePicker.test.tsx"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -127,19 +128,21 @@ flowchart LR
     n10 --> n0
     n11 --> n0
     n12 --> n0
+    n13 --> n0
     click n0 "../modules/types_task.md"
-    click n1 "../modules/TaskRoutingPanel.test.md"
-    click n2 "../modules/TaskRoutingPanel.md"
-    click n3 "../modules/TaskEditDrawer.md"
-    click n4 "../modules/PlanBlockersSection.md"
-    click n5 "../modules/PlanScheduleSection.md"
-    click n6 "../modules/PlanWorkSection.md"
-    click n7 "../modules/ProjectTasksTab.md"
-    click n8 "../modules/ProjectTaskTree.test.md"
-    click n9 "../modules/ProjectTaskTree.md"
-    click n10 "../modules/ReleaseForm.md"
-    click n11 "../modules/assigneeDisplay.test.md"
-    click n12 "../modules/AssigneePicker.test.md"
+    click n1 "../modules/types_agent.md"
+    click n2 "../modules/TaskRoutingPanel.test.md"
+    click n3 "../modules/TaskRoutingPanel.md"
+    click n4 "../modules/TaskEditDrawer.md"
+    click n5 "../modules/PlanBlockersSection.md"
+    click n6 "../modules/PlanScheduleSection.md"
+    click n7 "../modules/PlanWorkSection.md"
+    click n8 "../modules/ProjectTasksTab.md"
+    click n9 "../modules/ProjectTaskTree.test.md"
+    click n10 "../modules/ProjectTaskTree.md"
+    click n11 "../modules/ReleaseForm.md"
+    click n12 "../modules/assigneeDisplay.test.md"
+    click n13 "../modules/AssigneePicker.test.md"
 ```
 
 ### Summary
@@ -147,6 +150,12 @@ flowchart LR
 | Module | Methods | Attributes |
 |---|---:|---|
 | [types_task](../modules/types_task.md) | 0 | `acceptance_unknown`, `accepted_at`, `actual_end_date`, `actual_start_date`, `agent_readiness`, `agent_working`, `artifact_revision`, `assignee`, `baseline_end_date`, `baseline_provenance`, `baseline_revision`, `baseline_start_date` |
+
+### Structure
+
+| Kind | Entity | Module |
+|---|---|---|
+| Subclass | `AgentPipelineTask` | [types_agent](../modules/types_agent.md) |
 
 ### References
 
@@ -165,4 +174,4 @@ flowchart LR
 | `assigneeDisplay.test` | import | [assigneeDisplay.test](../modules/assigneeDisplay.test.md) | — |
 | `AssigneePicker.test` | import | [AssigneePicker.test](../modules/AssigneePicker.test.md) | — |
 
-> References: showing 12 of 123 logical references; 111 omitted by the 12-row generated summary limit.
+> References: showing 12 of 125 logical references; 113 omitted by the 12-row generated summary limit.

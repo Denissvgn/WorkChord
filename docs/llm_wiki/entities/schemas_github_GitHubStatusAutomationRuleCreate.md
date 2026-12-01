@@ -1,6 +1,6 @@
 # GitHubStatusAutomationRuleCreate
 
-**Location:** `backend/app/schemas/github.py:33`
+**Location:** `backend/app/schemas/github.py:38`
 **Kind:** Pydantic model
 **Bases:** `GitHubStatusAutomationRuleBase`
 **Module:** [schemas_github](../modules/schemas_github.md)
@@ -27,15 +27,21 @@ flowchart LR
     n2["backend/app/routers/github.py"]
     n3["backend/app/schemas/__init__.py"]
     n4["GitHubStatusAutomationService.create_rule (backend/app/services/github_status_automation_service.py)"]
+    n5["_seed (backend/tests/database/test_github_closure_concurrency.py)"]
+    n6["_merge_rule (backend/tests/test_github_reconciliation.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
     n4 --> n0
+    n5 --> n0
+    n6 --> n0
     click n0 "../modules/schemas_github.md"
     click n1 "../modules/schemas_github.md"
     click n2 "../modules/routers_github.md"
     click n3 "../modules/schemas___init__.md"
     click n4 "../modules/github_status_automation_service.md"
+    click n5 "../modules/test_github_closure_concurrency.md"
+    click n6 "../modules/test_github_reconciliation.md"
 ```
 
 ### Summary
@@ -57,3 +63,5 @@ flowchart LR
 | `github` | import | [routers_github](../modules/routers_github.md) | — |
 | `__init__` | import | [schemas___init__](../modules/schemas___init__.md) | — |
 | `GitHubStatusAutomationService.create_rule` | type_reference | [github_status_automation_service](../modules/github_status_automation_service.md) | — |
+| `_seed` | call | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) | 1 |
+| `_merge_rule` | call | [test_github_reconciliation](../modules/test_github_reconciliation.md) | 1 |

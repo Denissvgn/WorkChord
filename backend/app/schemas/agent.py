@@ -531,6 +531,25 @@ class TaskTimelinePage(BaseModel):
     consistency: str = "live_timestamp_id_desc"
 
 
+class AgentReworkHandoff(BaseModel):
+    """Current disposition of work returned by a verifier."""
+
+    state: Literal["ready", "held"]
+    worker_actor_id: int | None
+    owner_role: Literal["worker", "pm"]
+    owner_actor_id: int | None = None
+    effective_mode: Literal["off", "shadow", "enforced"]
+    reason_codes: list[str] = Field(default_factory=list)
+    rejected_candidates: int | None = None
+    failed_run_limit: int | None = None
+
+
+class AgentPipelineRecoveryTask(TaskResponse):
+    """Recovery stage task with the outstanding rework hold, when present."""
+
+    rework_handoff: AgentReworkHandoff | None = Field(default=None, exclude_if=lambda value: value is None)
+
+
 class AgentPipelineResponse(BaseModel):
     """Agent supervision pipeline; every open, non-deferred task appears in exactly one stage.
 
@@ -546,7 +565,7 @@ class AgentPipelineResponse(BaseModel):
     executing: list[TaskResponse]
     active_outside_run: list[TaskResponse]
     verification_required: list[TaskResponse]
-    recovery_required: list[TaskResponse]
+    recovery_required: list[AgentPipelineRecoveryTask]
 
 
 class AgentRunDetailResponse(AgentRunResponse):
@@ -1258,6 +1277,7 @@ class AgentReviewVerdictResponse(BaseModel):
     review_assignment: AgentTaskAssignmentResponse
     task: TaskResponse
     rework_assignment: Optional[AgentTaskAssignmentResponse] = None
+    rework_handoff: AgentReworkHandoff | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class AgentRecoveryRequeue(BaseModel):
@@ -1288,6 +1308,7 @@ class AgentRecoveryItem(BaseModel):
     claim_generation: int = 0
     claim_expires_at: Optional[datetime] = None
     server_time: datetime
+    rework_handoff: AgentReworkHandoff | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class AgentRecoveryListResponse(BaseModel):

@@ -1,0 +1,103 @@
+# Dispatching an iteration
+
+Run `workchord-iteration dispatch` on the host that supervises the workers. Each invocation reads WorkChord and the host's slot inventory, then writes the current reservations to the host state directory. A reservation identifies the worker, assignment, queue revision, model, physical slot and source commit. The host uses the handoff ID with `dispatch --consume` to recheck the reservation and begin as the assigned worker. Keep the slot allocated in the host supervisor while starting the runtime. Reconcile on queue, capacity, review or runtime changes. Launch the worker after consumption returns its live begin receipt.
+
+Authorize the `execute` stage in the repository, instance and host profiles. In `.workchord/repository.toml`, set the configured GitHub remote, its exact URL and the intended base branch. Keep the instance and host profiles outside the checkout. All coordinators using the same physical slots must share one host state directory.
+
+The instance profile selects the iteration and its registered workers. Give each worker its own credential reference. The coordinator reader uses its separate admin credential for project, roster, capacity and dependency reads.
+
+```toml
+base_url = "https://workchord.example"
+authorized_stages = ["execute"]
+requested_stages = ["execute"]
+secret_refs = { reader = "WC_COORDINATOR_READ_KEY", worker_a = "WC_WORKER_A_KEY" }
+
+[dispatch]
+project_id = 1
+iteration_id = 2
+repository = "example/project"
+reader_secret_ref = "reader"
+allow_early_start = true
+
+[[dispatch.workers]]
+actor_id = 3
+secret_ref = "worker_a"
+slot = "build-a"
+catalog_key = "registered.gpt"
+model_alias = "gpt-example"
+```
+
+Use the actual catalog key and configured model alias from the worker's enabled binding. Set `allow_early_start` to authorize work before its forecast date. WorkChord selects the assignment in queue order. An explicit earliest start, assignment not-before time, delivery hold or occupied capacity row still holds that assignment.
+
+Configure an executable in the host profile that reads the supervisor's current physical slots across projects. The runner invokes its argument array from the host profile's directory. Map every worker sharing a physical slot to the same slot ID.
+
+```toml
+authorized_stages = ["execute"]
+state_root = "/srv/workchord/dispatch-state"
+
+[dispatch]
+slots_argv = ["/opt/host/bin/runtime-inventory", "--json"]
+```
+
+The inventory returns one record per physical slot. Its state is `free`, `busy`, `paused` or `unavailable`. Report the catalog key, model alias and actor IDs supported by that slot.
+
+```json
+{"slots":[{"id":"build-a","state":"free","actor_ids":[3],"catalog_key":"registered.gpt","model_alias":"gpt-example"}]}
+```
+
+```sh
+workchord-iteration dispatch --repository-root "$checkout" \
+  --instance-profile "$instance_profile" --host-profile "$host_profile"
+```
+
+Read `lanes` in the JSON result for each actor's server decision, host state and reason. `reservation_count` is the number of current handoffs for this iteration. `state_root/dispatch.json` retains previous mappings and reservations from other scopes. Refresh the owning scope when its reservation clears. If the server reports a stale queued assignment, the PM can use the `reissue` record to cancel the old assignment and reissue its worker, reviewer, queue rank and hold on the current task version. Model-bound work requires a fresh routing preview. An open maintenance window holds new reservations. For an enforced-model assignment, dispatch reads the selected binding and its catalog revision, then matches them to the assignment snapshot and the model reported by the host slot.
+
+Consume a reservation on the same host using the issued ID. Keep stdout private to the worker because the response includes its claim fence.
+
+```sh
+workchord-iteration dispatch --repository-root "$checkout" \
+  --instance-profile "$instance_profile" --host-profile "$host_profile" \
+  --consume "$handoff_id"
+```
+
+If the begin response is lost, retry with the same handoff ID and profiles. The journal keeps the original slot, worker and begin body through a restart, even when inventory reports `free` and `reservation_count` is zero. WorkChord checks the idempotency key and live claim on replay. The supervisor must treat repeat receipts for the same run as one handoff.
+
+If consumption returns a hold, inspect the lane and its recorded run ID. The original worker reconciles a stale fence or withheld launch. Refresh the owning scope after reconciliation. Dispatch can release the slot when it confirms a begin refusal, a terminal run or the terminal assignment of an unresolved attempt, and the host reports the original slot free.
+
+## Starting from a reviewed predecessor
+
+An ordinary dependency can proceed once its predecessor is Implemented or Accepted. A delivery dependency follows the server's acceptance rule and any verified merge requirement on its named target. To stack an ordinary dependent before merge, record the independent acceptance of the submitted commit in the operator-owned instance profile. Key the approval by the dependent task ID.
+
+```toml
+[dispatch.stacks."4"]
+predecessor_id = 5
+predecessor_version = 7
+repository = "example/project"
+pr_number = 11
+branch = "reviewed-change"
+head = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+base = "trunk"
+base_head = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+verdict = "accept"
+worker_actor_id = 8
+reviewer_actor_id = 9
+independent_review = "reviews/assessment.json"
+independent_review_sha256 = "<SHA-256 of the retained file bytes>"
+```
+
+Keep the assigned reviewer's pre-merge assessment under the operator-owned instance profile directory, outside the checkout. The operator pins its file digest after verifying its origin. The assessment JSON binds the decision to the WorkChord instance, exact run, verification assignment and provider refs.
+
+```json
+{
+  "instance": "https://workchord.example",
+  "task_id": 5, "task_version": 7, "brief_revision": 2, "artifact_revision": 1,
+  "run_id": 13, "worker_actor_id": 8, "reviewer_actor_id": 9, "review_assignment_id": 14,
+  "repository": "example/project", "branch": "reviewed-change", "base": "trunk",
+  "base_head": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "pr_url": "https://github.com/example/project/pull/11",
+  "commit_url": "https://github.com/example/project/commit/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "verdict": "accept"
+}
+```
+
+The dispatcher reads the candidate from the current brief and artifact revision in progress history, then checks the successful run, assigned verifier, open pull request, refs and ancestry. Add `--prepare-stacks` to create a task checkout at the reviewed commit. A changed basis withdraws the handoff and preserves the prior checkout and queue rank. Consumption checks the stack again on both sides of the worker's atomic begin. If the basis changes during that call, the host records the run for worker reconciliation and withholds the launch receipt.

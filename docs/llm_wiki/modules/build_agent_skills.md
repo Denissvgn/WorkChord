@@ -41,8 +41,11 @@ Validate and reproducibly package WorkChord role skills.
 | `sys` | `sys` |
 | `tarfile` | `tarfile` |
 | `tempfile` | `tempfile` |
+| `time` | `time` |
 | `typing` | `Any`, `Iterable`, `Iterator` |
+| `urllib.error` | `urllib.error` |
 | `urllib.parse` | `unquote`, `urlsplit` |
+| `urllib.request` | `Request`, `urlopen`, `build_opener`, `HTTPRedirectHandler` |
 | `zipfile` | `zipfile` |
 
 ## Local dependency map
@@ -54,7 +57,7 @@ Validate and reproducibly package WorkChord role skills.
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [SkillPackError](../entities/SkillPackError.md) | 910 | `ValueError` | Raised when skill source, catalog, or archive validation fails. |
+| [SkillPackError](../entities/SkillPackError.md) | 913 | `ValueError` | Raised when skill source, catalog, or archive validation fails. |
 
 ## Functions
 
@@ -109,6 +112,7 @@ Validate and reproducibly package WorkChord role skills.
 | `_validated_archive_members` | `(archive_name: str, archive_bytes: bytes, catalog: dict[str, Any], folder_name: str) -> dict[str, bytes]` | — | Return validated regular-file members read from one in-memory snapshot. |
 | `validate_archive` | `(archive_path: Path, catalog: dict[str, Any], folder_name: str) -> None` | — | Validate an exact role archive without extracting it. |
 | `build_release` | `(skills_dir: Path, output_dir: Path) -> dict[str, Any]` | — | Build and validate deterministic role archives plus their checksum index. |
+| `retain_release` | `(release_dir: Path, archive_store: Path) -> Path` | — | Atomically retain one complete verified generation before it is replaced. |
 | `build_codex_plugin` | `(skills_dir: Path, output_dir: Path) -> Path` | — | Generate a Codex plugin adapter from the canonical validated role folders. |
 | `_verified_role_files` | `(skills_dir: Path, catalog: dict[str, Any]) -> dict[str, dict[str, bytes]]` | — | Read every canonical role folder and prove it still matches the catalog. |
 | `_portable_role_files` | `(files: dict[str, bytes]) -> dict[str, bytes]` | — | Drop the Codex-only interface metadata from a role for other runtimes. |
@@ -150,6 +154,7 @@ Validate and reproducibly package WorkChord role skills.
 | `_recover_uninstall_transaction` | `(destination: Path, payload: dict[str, Any], skill_name: str) -> None` | — | — |
 | `_recover_interrupted_transaction` | `(destination: Path) -> None` | — | — |
 | `install_skill` | `(release_dir: Path, destination: Path, skill_name: str, version: str, archive_format: str) -> None` | — | Atomically install or upgrade one exact skill and retain one rollback copy. |
+| `install_handoff_skill` | `(handoff_path: Path, destination: Path, api_key: str, archive_format: str = 'tar.gz') -> None` | — | Fetch and install only the package acknowledged by a runtime handoff. |
 | `validate_installed_skill` | `(release_dir: Path, destination: Path, skill_name: str) -> None` | — | Validate an installed role against the exact version in its lock record. |
 | `rollback_skill` | `(destination: Path, skill_name: str) -> None` | — | Swap the current installation with its retained rollback copy. |
 | `uninstall_skill` | `(destination: Path, skill_name: str) -> None` | — | Remove one managed skill, its rollback copy, and its lock entry. |

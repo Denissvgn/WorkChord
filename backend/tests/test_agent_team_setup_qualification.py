@@ -6,7 +6,9 @@ from copy import deepcopy
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 import json
+import os
 from pathlib import Path
+import shutil
 from typing import Any
 
 import pytest
@@ -40,6 +42,7 @@ from app.schemas.agent_team_setup import (
     AgentTeamRuntimeAcknowledgement,
 )
 from app.services.agent_routing_service import AgentRoutingConflictError
+from app.services.agent_skill_bundle_service import AgentSkillBundleService
 from app.services.agent_service import AgentService, hash_api_key
 from app.services.agent_team_setup_service import (
     AgentTeamSetupConflictError,
@@ -775,6 +778,15 @@ async def test_setup_scenario_06_add_binding_change_and_explicit_disable(
         key="setup-qa-binding-change",
     )
     assert changed.resulting_topology_revision == 3
+    after_topology_edit = await service.status(
+        operator(), topology_key=changed_manifest.topology_key
+    )
+    unchanged_members = {
+        item.actor_key: item for item in after_topology_edit.members
+    }
+    assert unchanged_members[changed_manifest.controller.actor_key].acknowledgement_state == "current"
+    assert unchanged_members[changed_manifest.verifiers[0].actor_key].acknowledgement_state == "current"
+    assert unchanged_members[changed_manifest.workers[0].actor_key].acknowledgement_state == "missing"
     await acknowledge_member(
         service,
         topology_key=changed_manifest.topology_key,
@@ -824,6 +836,517 @@ async def test_setup_scenario_06_add_binding_change_and_explicit_disable(
         select(func.count(AgentTeamApplyRun.id))
     )
     assert apply_runs == 4
+
+
+@pytest.mark.asyncio
+async def test_package_pin_blocker_is_scoped_to_its_member(
+    db_session: AsyncSession,
+) -> None:
+    payload = topology_payload(two_workers=False)
+    payload["controller"]["skill_package"]["version"] = "9.9.9"
+    manifest = AgentTeamMaster.model_validate(payload)
+    await seed_model_catalog(db_session, manifest)
+    service = AgentTeamSetupService(
+        db_session, credential_sink=CapturingCredentialSink()
+    )
+
+    validation = await service.validate(
+        operator(), AgentTeamManifestRequest(manifest=manifest)
+    )
+    assert validation.valid is False
+    assert "role_package_missing" in validation.blocker_codes
+
+    plan = await service.plan(
+        operator(),
+        AgentTeamPlanRequest(manifest=manifest, expected_topology_revision=0),
+    )
+    actions = {item.actor_key: item for item in plan.actions}
+    assert actions[manifest.controller.actor_key].operation == "blocked"
+    assert actions[manifest.controller.actor_key].blocker_code == "role_package_missing"
+    assert actions[manifest.workers[0].actor_key].operation == "create_member"
+    assert actions[manifest.verifiers[0].actor_key].operation == "create_member"
+
+    substituted_payload = topology_payload(two_workers=False)
+    substituted_payload["workers"][0]["skill_package"]["sha256"] = "0" * 64
+    substituted = AgentTeamMaster.model_validate(substituted_payload)
+    substituted_plan = await service.plan(
+        operator(),
+        AgentTeamPlanRequest(manifest=substituted, expected_topology_revision=0),
+    )
+    substituted_actions = {item.actor_key: item for item in substituted_plan.actions}
+    assert substituted_actions[substituted.workers[0].actor_key].blocker_code == "role_package_checksum_mismatch"
+    assert substituted_actions[substituted.controller.actor_key].operation == "create_member"
+    assert substituted_actions[substituted.verifiers[0].actor_key].operation == "create_member"
+
+
+@pytest.mark.asyncio
+async def test_trusted_unchanged_historical_pin_survives_catalog_retirement(
+    db_session: AsyncSession,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    agent_skill_artifact_root: Path,
+) -> None:
+    from tests.test_agent_team_catalog import _historical_release
+
+    archive_store = tmp_path / "retained"
+    archive_store.mkdir()
+    _historical_release(agent_skill_artifact_root, archive_store / "generation", "1.19.0")
+    monkeypatch.setenv("WORKCHORD_AGENT_SKILL_ARCHIVE_STORE_DIR", str(archive_store))
+    AgentSkillBundleService.clear_cache()
+    delivery = AgentSkillBundleService(artifact_root=agent_skill_artifact_root)
+    old = next(item for item in delivery.catalog().skills if item.name == "workchord-worker" and item.version == "1.19.0")
+    digest = next(item.sha256 for item in old.archives if item.format == "tar.gz")
+    payload = topology_payload(two_workers=False)
+    payload["workers"][0]["skill_package"] = {"name": old.name, "version": old.version, "sha256": digest}
+    manifest = AgentTeamMaster.model_validate(payload)
+    await seed_model_catalog(db_session, manifest)
+    service = AgentTeamSetupService(db_session, credential_sink=CapturingCredentialSink(), skill_bundle_service=delivery)
+    _, _, _, result = await apply_manifest(service, manifest, expected_revision=0, key="trusted-historical-create")
+    assert result.status == "completed"
+    archive_store.rename(archive_store.with_name("retained-unavailable"))
+    AgentSkillBundleService.clear_cache()
+    validation = await service.validate(operator(), AgentTeamManifestRequest(manifest=manifest))
+    assert validation.valid is True
+    plan = await service.plan(operator(), AgentTeamPlanRequest(manifest=manifest, expected_topology_revision=1))
+    assert all(action.operation == "no_change" for action in plan.actions)
+
+
+@pytest.mark.asyncio
+async def test_mixed_verified_package_upgrade_preserves_unrelated_acknowledgements(
+    db_session: AsyncSession,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    agent_skill_artifact_root: Path,
+    task_factory,
+) -> None:
+    from tests.test_agent_team_catalog import _historical_release
+
+    archive_store = tmp_path / "verified-releases"
+    archive_store.mkdir()
+    historical_source = os.environ.get("WORKCHORD_QUALIFICATION_HISTORICAL_RELEASE_DIR")
+    if historical_source:
+        # Disposable evidence injection; without it this regression builds its
+        # own valid retained generation and remains runnable in a clean checkout.
+        shutil.copytree(historical_source, archive_store / "historical")
+    else:
+        _historical_release(agent_skill_artifact_root, archive_store / "historical", "1.19.0")
+    monkeypatch.setenv("WORKCHORD_AGENT_SKILL_ARCHIVE_STORE_DIR", str(archive_store))
+    AgentSkillBundleService.clear_cache()
+    current_source = os.environ.get("WORKCHORD_QUALIFICATION_CURRENT_RELEASE_DIR")
+    delivery = AgentSkillBundleService(
+        artifact_root=Path(current_source) if current_source else agent_skill_artifact_root
+    )
+    expected_version = (
+        "1.23.8" if current_source
+        else json.loads((agent_skill_artifact_root / "catalog.json").read_text())["catalog_version"]
+    )
+    assert delivery.catalog().catalog_version == expected_version
+    old_worker = next(
+        item for item in delivery.catalog().skills
+        if item.name == "workchord-worker" and item.version != "1.20.5"
+    )
+    old_digest = next(
+        archive.sha256 for archive in old_worker.archives
+        if archive.format == "tar.gz"
+    )
+    payload = topology_payload(two_workers=True)
+    if historical_source:
+        historical_catalog = json.loads((archive_store / "historical" / "catalog.json").read_text())
+        historical_roles = {item["name"]: item for item in historical_catalog["skills"]}
+        payload["controller"]["skill_package"] = {
+            "name": historical_roles["workchord-pm"]["name"],
+            "version": historical_roles["workchord-pm"]["version"],
+            "sha256": next(item["sha256"] for item in historical_roles["workchord-pm"]["archives"] if item["format"] == "tar.gz"),
+        }
+        payload["verifiers"][0]["skill_package"] = {
+            "name": historical_roles["workchord-reviewer"]["name"],
+            "version": historical_roles["workchord-reviewer"]["version"],
+            "sha256": next(item["sha256"] for item in historical_roles["workchord-reviewer"]["archives"] if item["format"] == "tar.gz"),
+        }
+    payload["workers"][1]["skill_package"] = {
+        "name": old_worker.name, "version": old_worker.version, "sha256": old_digest
+    }
+    mixed = AgentTeamMaster.model_validate(payload)
+    await seed_model_catalog(db_session, mixed)
+    sink = CapturingCredentialSink()
+    service = AgentTeamSetupService(
+        db_session, credential_sink=sink, skill_bundle_service=delivery
+    )
+    validation = await service.validate(operator(), AgentTeamManifestRequest(manifest=mixed))
+    assert validation.valid is True
+    initial_plan, _, _, initial = await apply_manifest(
+        service, mixed, expected_revision=0, key="mixed-pin-create"
+    )
+    assert not initial_plan.blocker_codes
+    assert initial.status == "completed"
+    await acknowledge_all(service, mixed, sink.keys)
+
+    latest_worker = next(
+        item for item in delivery.catalog().skills
+        if item.name == "workchord-worker" and item.version != "1.19.0"
+    )
+    latest_digest = next(
+        archive.sha256 for archive in latest_worker.archives
+        if archive.format == "tar.gz"
+    )
+    assert latest_worker.version == "1.20.5"
+    upgraded_payload = mixed.model_dump(mode="json")
+    upgraded_payload["workers"][1]["skill_package"] = {
+        "name": latest_worker.name, "version": latest_worker.version,
+        "sha256": latest_digest,
+    }
+    upgraded = AgentTeamMaster.model_validate(upgraded_payload)
+    actors = await topology_actors(db_session, mixed)
+    active_task = await task_factory(title="Independent runtime boundary")
+    active_worker = actors[mixed.workers[0].actor_key]
+    active_assignment = AgentTaskAssignment(
+        task_id=active_task.id,
+        actor_id=active_worker.id,
+        purpose="execution",
+        state="accepted",
+        task_version=active_task.version,
+    )
+    db_session.add(active_assignment)
+    await db_session.flush()
+    active_run = AgentRun(
+        task_id=active_task.id,
+        actor_id=active_worker.id,
+        assignment_id=active_assignment.id,
+        claim_generation=1,
+        status="running",
+        run_metadata="{}",
+        artifact_links="[]",
+    )
+    review_task = await task_factory(title="Pending independent review")
+    pending_review = AgentTaskAssignment(
+        task_id=review_task.id,
+        actor_id=actors[mixed.verifiers[0].actor_key].id,
+        purpose="verification",
+        state="accepted",
+        task_version=review_task.version,
+    )
+    db_session.add_all([active_run, pending_review])
+    target_task = await task_factory(title="Target runtime queued work")
+    pending_assignment = AgentTaskAssignment(
+        task_id=target_task.id,
+        actor_id=actors[mixed.workers[1].actor_key].id,
+        purpose="execution",
+        state="accepted",
+        task_version=target_task.version,
+    )
+    db_session.add(pending_assignment)
+    await db_session.commit()
+    credentials_before = dict(sink.keys)
+    held_plan = await service.plan(
+        operator(),
+        AgentTeamPlanRequest(manifest=upgraded, expected_topology_revision=1),
+    )
+    held_action = next(
+        item for item in held_plan.actions
+        if item.actor_key == upgraded.workers[1].actor_key
+    )
+    assert held_action.operation == "blocked"
+    assert held_action.blocker_code == "member_has_live_work"
+    await db_session.refresh(pending_assignment)
+    pending_assignment.state = "fulfilled"
+    await db_session.commit()
+
+    plan, _, _, result = await apply_manifest(
+        service, upgraded, expected_revision=1, key="mixed-pin-upgrade"
+    )
+    assert result.status == "completed"
+    assert all(
+        action.operation == "no_change"
+        for action in plan.actions
+        if action.actor_key != upgraded.workers[1].actor_key
+    )
+    await db_session.refresh(active_assignment)
+    await db_session.refresh(active_run)
+    await db_session.refresh(pending_review)
+    assert active_assignment.state == "accepted"
+    assert active_run.status == "running"
+    assert active_run.actor_id == active_worker.id
+    assert active_run.claim_generation == 1
+    assert pending_review.state == "accepted"
+    assert actors[mixed.workers[0].actor_key].id == active_worker.id
+    assert sink.keys == credentials_before
+    status = await service.status(operator(), topology_key=upgraded.topology_key)
+    members = {item.actor_key: item for item in status.members}
+    assert members[upgraded.workers[1].actor_key].acknowledgement_state == "missing"
+    assert members[upgraded.controller.actor_key].acknowledgement_state == "current"
+    assert members[upgraded.verifiers[0].actor_key].acknowledgement_state == "current"
+    await acknowledge_member(
+        service, topology_key=upgraded.topology_key,
+        actor_key=upgraded.workers[1].actor_key,
+        api_key=sink.keys[upgraded.workers[1].actor_key],
+    )
+
+    # Keep verified old bytes available for an explicit rollback, then rebuild
+    # the service object to prove readback is persisted rather than cache-only.
+    rollback_plan, _, _, rollback = await apply_manifest(
+        service, mixed, expected_revision=2, key="mixed-pin-verified-rollback"
+    )
+    assert rollback.status == "completed"
+    assert any(
+        item.actor_key == mixed.workers[1].actor_key
+        and item.operation == "update_member"
+        for item in rollback_plan.actions
+    )
+    AgentSkillBundleService.clear_cache()
+    restarted = AgentTeamSetupService(
+        db_session, credential_sink=sink,
+        skill_bundle_service=AgentSkillBundleService(artifact_root=delivery.artifact_root),
+    )
+    rolled_back_status = await restarted.status(
+        operator(), topology_key=mixed.topology_key
+    )
+    rolled_back_members = {
+        item.actor_key: item for item in rolled_back_status.members
+    }
+    assert rolled_back_members[mixed.workers[1].actor_key].skill_package.version == old_worker.version
+    assert rolled_back_members[mixed.workers[1].actor_key].acknowledgement_state == "missing"
+
+
+@pytest.mark.asyncio
+async def test_partial_apply_keeps_unapproved_pin_and_handoff_effective(
+    db_session: AsyncSession,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    agent_skill_artifact_root: Path,
+) -> None:
+    """Unselected updates remain at the prior pin and can be safely retried."""
+    from tests.test_agent_team_catalog import _historical_release
+
+    archive_store = tmp_path / "retained"
+    archive_store.mkdir()
+    _historical_release(agent_skill_artifact_root, archive_store / "old", "1.19.0")
+    monkeypatch.setenv("WORKCHORD_AGENT_SKILL_ARCHIVE_STORE_DIR", str(archive_store))
+    AgentSkillBundleService.clear_cache()
+    delivery = AgentSkillBundleService(artifact_root=agent_skill_artifact_root)
+    old_entry = next(
+        item for item in delivery.catalog().skills
+        if item.name == "workchord-worker" and item.version == "1.19.0"
+    )
+    old_digest = next(item.sha256 for item in old_entry.archives if item.format == "tar.gz")
+    payload = topology_payload(two_workers=True)
+    payload["workers"][0]["skill_package"] = {
+        "name": old_entry.name, "version": old_entry.version, "sha256": old_digest
+    }
+    payload["workers"][1]["skill_package"] = {
+        "name": old_entry.name, "version": old_entry.version, "sha256": old_digest
+    }
+    original = AgentTeamMaster.model_validate(payload)
+    await seed_model_catalog(db_session, original)
+    sink = CapturingCredentialSink()
+    service = AgentTeamSetupService(db_session, credential_sink=sink, skill_bundle_service=delivery)
+    await apply_manifest(service, original, expected_revision=0, key="partial-initial")
+    await acknowledge_all(service, original, sink.keys)
+
+    latest = next(
+        item for item in delivery.catalog().skills
+        if item.name == "workchord-worker" and item.version == "1.20.5"
+    )
+    latest_digest = next(item.sha256 for item in latest.archives if item.format == "tar.gz")
+    proposed_payload = original.model_dump(mode="json")
+    for member in proposed_payload["workers"]:
+        member["skill_package"] = {
+            "name": latest.name, "version": latest.version, "sha256": latest_digest
+        }
+    proposed = AgentTeamMaster.model_validate(proposed_payload)
+    plan = await service.plan(operator(), AgentTeamPlanRequest(
+        manifest=proposed, expected_topology_revision=1
+    ))
+    selected = next(a for a in plan.actions if a.actor_key == proposed.workers[0].actor_key)
+    response = await service.apply(
+        operator(),
+        AgentTeamApplyRequest(
+            manifest=proposed, expected_topology_revision=1,
+            plan_digest=plan.plan_digest, approved_action_ids=(selected.action_id,),
+        ),
+        command=AgentPlanningCommandContext(
+            idempotency_key="partial-one-member", rationale="bounded rollout",
+            correlation_id="partial-one-member",
+        ),
+    )
+    assert response.status == "partial"
+    stored = await db_session.scalar(select(AgentTeamTopology).where(
+        AgentTeamTopology.topology_key == proposed.topology_key
+    ))
+    effective = AgentTeamMaster.model_validate_json(stored.manifest_payload)
+    effective_by_key = {item.actor_key: item for item in effective.all_members}
+    assert effective_by_key[proposed.workers[0].actor_key].skill_package.version == "1.20.5"
+    assert effective_by_key[proposed.workers[1].actor_key].skill_package.version == "1.19.0"
+    status = await service.status(operator(), topology_key=proposed.topology_key)
+    members = {item.actor_key: item for item in status.members}
+    assert members[proposed.workers[1].actor_key].acknowledgement_state == "current"
+
+    retry_plan = await service.plan(operator(), AgentTeamPlanRequest(
+        manifest=proposed, expected_topology_revision=response.resulting_topology_revision
+    ))
+    retry_action = next(a for a in retry_plan.actions if a.actor_key == proposed.workers[1].actor_key)
+    assert retry_action.operation == "update_member"
+    assert retry_action.blocker_code is None
+
+
+@pytest.mark.asyncio
+async def test_mixed_pin_plan_apply_and_runtime_ack_use_authenticated_rest_contract(
+    db_session: AsyncSession,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    agent_skill_artifact_root: Path,
+) -> None:
+    """Exercise the WorkChord 1.11 operator and runtime REST boundaries."""
+    import httpx
+    from app.database import get_db
+    from app.main import app as main_app
+    from app.routers.agent import get_agent_team_setup_service
+    from app.services.identity_service import initialize_control_plane
+
+    monkeypatch.setenv("WORKCHORD_ADMIN_API_KEY", "disposable-setup-admin")
+    get_settings.cache_clear()
+    payload = topology_payload(two_workers=False)
+    historical_source = os.environ.get("WORKCHORD_QUALIFICATION_HISTORICAL_RELEASE_DIR")
+    current_source = os.environ.get("WORKCHORD_QUALIFICATION_CURRENT_RELEASE_DIR")
+    archive_store = tmp_path / "rest-retained-releases"
+    archive_store.mkdir()
+    if historical_source:
+        shutil.copytree(historical_source, archive_store / "historical")
+        old_catalog = json.loads((archive_store / "historical" / "catalog.json").read_text())
+        old_packages = {entry["name"]: entry for entry in old_catalog["skills"]}
+        for member, name in (
+            (payload["controller"], "workchord-pm"),
+            (payload["workers"][0], "workchord-worker"),
+            (payload["verifiers"][0], "workchord-reviewer"),
+        ):
+            package = old_packages[name]
+            member["skill_package"] = {
+                "name": package["name"], "version": package["version"],
+                "sha256": next(archive["sha256"] for archive in package["archives"] if archive["format"] == "tar.gz"),
+            }
+    monkeypatch.setenv("WORKCHORD_AGENT_SKILL_ARCHIVE_STORE_DIR", str(archive_store))
+    AgentSkillBundleService.clear_cache()
+    delivery = AgentSkillBundleService(
+        artifact_root=Path(current_source) if current_source else agent_skill_artifact_root
+    )
+    manifest = AgentTeamMaster.model_validate(payload)
+    await initialize_control_plane(db_session)
+    await db_session.commit()
+    await seed_model_catalog(db_session, manifest)
+    sink = CapturingCredentialSink()
+    setup = AgentTeamSetupService(
+        db_session, credential_sink=sink, skill_bundle_service=delivery
+    )
+
+    async def db_override():
+        yield db_session
+
+    async def setup_override():
+        return setup
+
+    previous = main_app.dependency_overrides.copy()
+    main_app.dependency_overrides[get_db] = db_override
+    main_app.dependency_overrides[get_agent_team_setup_service] = setup_override
+    try:
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=main_app),
+            base_url="http://workchord.test",
+        ) as client:
+            admin = {"X-Admin-API-Key": "disposable-setup-admin"}
+            body = {"manifest": manifest.model_dump(mode="json")}
+            validation = await client.post("/api/agent/team-setup/validate", headers=admin, json=body)
+            assert validation.status_code == 200, validation.text
+            assert validation.json()["valid"] is True
+            planned = await client.post(
+                "/api/agent/team-setup/plan", headers=admin,
+                json={**body, "expected_topology_revision": 0},
+            )
+            assert planned.status_code == 200, planned.text
+            plan = planned.json()
+            approved = [item["action_id"] for item in plan["actions"] if item["operation"] not in {"blocked", "unmanaged"}]
+            applied = await client.post(
+                "/api/agent/team-setup/apply",
+                headers={**admin, "Idempotency-Key": "rest-mixed-create", "X-Agent-Rationale": "disposable authenticated fixture", "X-Correlation-ID": "rest-mixed-create"},
+                json={**body, "expected_topology_revision": 0, "plan_digest": plan["plan_digest"], "approved_action_ids": approved},
+            )
+            assert applied.status_code == 200, applied.text
+            assert applied.json()["status"] == "completed"
+            assert applied.headers["cache-control"] == "no-store"
+
+            status = await client.get(
+                "/api/agent/team-setup/status",
+                headers={"X-Admin-API-Key": "disposable-setup-admin"},
+                params={"topology_key": manifest.topology_key},
+            )
+            assert status.status_code == 200, status.text
+            member = next(item for item in status.json()["members"] if item["actor_key"] == manifest.workers[0].actor_key)
+            handoff = member["handoff"]
+            acknowledgement = {
+                "topology_key": handoff["topology_key"],
+                "topology_revision": handoff["topology_revision"],
+                "actor_key": handoff["actor_key"], "role": handoff["role"],
+                "skill_package": handoff["skill_package"],
+                "profile_revision": handoff["profile_revision"],
+                "model_binding_revisions": handoff["model_binding_revisions"],
+                "server_features": handoff["required_server_features"],
+                "supported_assignment_modes": handoff["supported_assignment_modes"],
+                "expected_previous_acknowledgement_digest": handoff["previous_acknowledgement_digest"],
+            }
+            worker_key = sink.keys[manifest.workers[0].actor_key]
+            # The role runtime authenticates only with X-Agent-API-Key; admin
+            # credentials cannot substitute for that identity.
+            wrong_auth = await client.post(
+                "/api/agent/team-setup/onboarding/acknowledge",
+                headers=admin, json=acknowledgement,
+            )
+            assert wrong_auth.status_code == 401
+            ack = await client.post(
+                "/api/agent/team-setup/onboarding/acknowledge",
+                headers={"X-Agent-API-Key": worker_key}, json=acknowledgement,
+            )
+            assert ack.status_code == 200, ack.text
+            assert ack.json()["actor_key"] == manifest.workers[0].actor_key
+            stored_actor = await db_session.scalar(select(AgentActor).where(AgentActor.name == manifest.workers[0].actor_name))
+            assert stored_actor is not None
+            assert stored_actor.api_key_hash == hash_api_key(worker_key)
+            assert stored_actor.api_key_hash != worker_key
+            # A changed model authority makes the exact prior handoff stale.
+            bindings = await db_session.execute(
+                select(AgentModelBinding).where(AgentModelBinding.actor_id == stored_actor.id)
+            )
+            binding = bindings.scalars().first()
+            assert binding is not None
+            binding.revision += 1
+            await db_session.commit()
+            stale_ack = await client.post(
+                "/api/agent/team-setup/onboarding/acknowledge",
+                headers={"X-Agent-API-Key": worker_key}, json=acknowledgement,
+            )
+            assert stale_ack.status_code == 409, stale_ack.text
+            refreshed_status = await client.get(
+                "/api/agent/team-setup/status", headers=admin,
+                params={"topology_key": manifest.topology_key},
+            )
+            refreshed_member = next(item for item in refreshed_status.json()["members"] if item["actor_key"] == manifest.workers[0].actor_key)
+            refreshed = refreshed_member["handoff"]
+            acknowledgement["profile_revision"] = refreshed["profile_revision"]
+            acknowledgement["model_binding_revisions"] = refreshed["model_binding_revisions"]
+            acknowledgement["expected_previous_acknowledgement_digest"] = refreshed["previous_acknowledgement_digest"]
+            current_ack = await client.post(
+                "/api/agent/team-setup/onboarding/acknowledge",
+                headers={"X-Agent-API-Key": worker_key}, json=acknowledgement,
+            )
+            assert current_ack.status_code == 200, current_ack.text
+            stored_actor.enabled = False
+            await db_session.commit()
+            disabled_ack = await client.post(
+                "/api/agent/team-setup/onboarding/acknowledge",
+                headers={"X-Agent-API-Key": worker_key}, json=acknowledgement,
+            )
+            assert disabled_ack.status_code == 403
+    finally:
+        main_app.dependency_overrides.clear()
+        main_app.dependency_overrides.update(previous)
+        get_settings.cache_clear()
 
 
 @pytest.mark.asyncio

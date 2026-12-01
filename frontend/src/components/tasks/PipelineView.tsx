@@ -4,6 +4,7 @@ import { useSearchParams } from 'react-router-dom';
 import { Calendar, Folder } from 'lucide-react';
 import clsx from 'clsx';
 import type { Task } from '../../types/task';
+import type { AgentPipelineTask } from '../../types/agent';
 import { priorityChipClassName } from '../ui/tone';
 import { AdminAccessGate } from '../settings/AdminAccessGate';
 import { QueryErrorState, QueryLoadingState, QueryStaleState } from '../feedback/QueryState';
@@ -45,7 +46,7 @@ export function PipelineView({ query, project, iteration, search, agent, filters
     const { t } = useTranslation();
     const [params, setParams] = useSearchParams();
     const { pipeline, canRead, usableData, isPending, isError, error, refetch } = query;
-    const filterAndSegment = (tasks: Task[]) => pipelineTasksInScope(tasks, project, iteration).filter(task => (
+    const filterAndSegment = (tasks: AgentPipelineTask[]) => pipelineTasksInScope(tasks, project, iteration).filter(task => (
         (!agent || task.claimed_by?.display_name === agent || task.assignee?.name === agent)
         && (!search || `${task.title} ${task.description ?? ''}`.toLowerCase().includes(search.toLowerCase()))
         && taskMatchesFilters(task, filters, labelGroups)
@@ -171,7 +172,8 @@ export function PipelineView({ query, project, iteration, search, agent, filters
             <section aria-labelledby="pipeline-stage-title" className="card card-pad space-y-3">
                 <div>
                     <h2 id="pipeline-stage-title" className="text-base font-semibold">{t('agentPipeline.stageHeading', { stage: activeStage.title, count: activeStage.tasks.length })}</h2>
-                    <p className="text-sm text-content-secondary">{activeStage.description}</p>
+                    <p className="text-sm text-content-secondary">{activeStage.tasks.some(task => task.rework_handoff?.state === 'held')
+                        ? t('agentPipeline.reworkRecoveryDescription') : activeStage.description}</p>
                     {HUMAN_GATED_STAGES.has(activeStage.id) && <p className="mt-1 text-sm text-feedback-warning-foreground">{t(`agentPipeline.decisionHelp.${activeStage.id}`)}</p>}
                 </div>
                 {activeStage.tasks.length === 0 ? (
@@ -179,8 +181,10 @@ export function PipelineView({ query, project, iteration, search, agent, filters
                 ) : (
                     <ul className="divide-y divide-border-subtle">
                         {activeStage.tasks.map(task => {
-                            // Why the task is here, in full: its blockers, or what the stage means.
-                            const reasons = task.agent_readiness?.blockers?.length ? task.agent_readiness.blockers.join(' · ') : activeStage.description;
+                            const hold = task.rework_handoff;
+                            const reasons = hold?.reason_codes.length
+                                ? hold.reason_codes.map(code => t(`agentPipeline.reworkReasons.${code}`, { defaultValue: code })).join(' · ')
+                                : task.agent_readiness?.blockers?.join(' · ') || activeStage.description;
                             const effort = task.effort_days === null || task.effort_days === undefined
                                 ? t('agentPipeline.estimateUnknown')
                                 : t('agentPipeline.effort', { days: t('units.daysCompact', { count: task.effort_days }) });
@@ -193,6 +197,13 @@ export function PipelineView({ query, project, iteration, search, agent, filters
                                             {t('agentPipeline.taskNumber', { id: task.id })} · {task.title}
                                         </Button>
                                         <p className="text-sm text-content-primary">{t('agentPipeline.reason', { reason: reasons })}</p>
+                                        {hold?.state === 'held' && (
+                                            <p className="text-sm text-content-secondary">
+                                                {hold.owner_actor_id === null
+                                                    ? t('agentPipeline.reworkPm')
+                                                    : t('agentPipeline.reworkPmActor', { id: hold.owner_actor_id })}
+                                            </p>
+                                        )}
                                         {activeStage.id === 'active_outside_run' && (
                                             <p className="text-sm text-content-secondary">
                                                 {task.assignee ? t('agentPipeline.nextAccountable', { name: task.assignee.name }) : t('agentPipeline.noCapacityOwner')}

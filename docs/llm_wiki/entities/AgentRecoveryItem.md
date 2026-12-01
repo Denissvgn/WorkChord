@@ -1,6 +1,6 @@
 # AgentRecoveryItem
 
-**Location:** `backend/app/schemas/agent.py:1278`
+**Location:** `backend/app/schemas/agent.py:1298`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)
@@ -23,6 +23,7 @@ Typed PM recovery diagnosis and optimistic ownership tuple.
 | `claim_generation` | `int` | `claim_generation` | No | No | `0` | — | — | — |
 | `claim_expires_at` | `Optional[datetime]` | `claim_expires_at` | No | Yes | `None` | — | — | — |
 | `server_time` | `datetime` | `server_time` | Yes | No | — | — | — | — |
+| `rework_handoff` | `AgentReworkHandoff \| None` | `rework_handoff` | No | Yes | `None` | — | — | — |
 
 ## Methods
 
@@ -52,7 +53,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_agent](../modules/schemas_agent.md) | 0 | `claim_actor_id`, `claim_expires_at`, `claim_generation`, `claim_present`, `live_assignments`, `recent_runs`, `recovery_codes`, `running_run_ids`, `server_time`, `task` |
+| [schemas_agent](../modules/schemas_agent.md) | 0 | `claim_actor_id`, `claim_expires_at`, `claim_generation`, `claim_present`, `live_assignments`, `recent_runs`, `recovery_codes`, `rework_handoff`, `running_run_ids`, `server_time`, `task` |
 
 ### Structure
 

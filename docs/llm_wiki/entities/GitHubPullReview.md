@@ -1,6 +1,6 @@
 # GitHubPullReview
 
-**Location:** `backend/app/schemas/github.py:114`
+**Location:** `backend/app/schemas/github.py:121`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_github](../modules/schemas_github.md)

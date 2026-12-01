@@ -28,6 +28,7 @@ flowchart LR
     n5["backend/app/services/agent_planning_service.py"]
     n6["backend/tests/test_task_postponement.py"]
     n7["backend/tests/test_task_reactivation.py"]
+    n0 --> n1
     n0 --> n2
     n0 --> n4
     n0 --> n5

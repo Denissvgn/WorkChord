@@ -12,7 +12,7 @@ Active work with no WorkChord run is shown in its own pipeline stage.
 |--------|---------|
 | `app` | `mcp_agent_tools` |
 | `app.config` | `get_settings` |
-| `app.models.agent` | `AgentActor`, `AgentRun`, `AgentTaskAssignment` |
+| `app.models.agent` | `AgentActor`, `AgentRun`, `AgentTaskAssignment`, `TaskEvent` |
 | `app.models.calendar` | `Calendar` |
 | `app.models.identity` | `Principal`, `WorkspaceAuthorityState` |
 | `app.models.iteration` | `Iteration` |
@@ -124,3 +124,4 @@ flowchart LR
 | `test_active_task_without_a_run_is_its_own_stage_on_rest_and_mcp` | *(async)* `(delivery_store, monkeypatch)` | — | — |
 | `test_every_open_task_appears_in_exactly_one_stage` | *(async)* `(delivery_store)` | — | — |
 | `test_outside_run_task_is_not_offered_for_recovery` | *(async)* `(delivery_store)` | — | — |
+| `test_pipeline_classifies_unowned_active_work_by_its_latest_lifecycle_event` | *(async)* `(delivery_store)` | — | — |

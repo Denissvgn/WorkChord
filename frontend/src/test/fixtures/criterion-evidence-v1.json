@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "task": {
+    "id": 42,
+    "version": 8,
+    "brief_revision": 2,
+    "artifact_revision": 2,
+    "brief": {
+      "acceptance_criteria": [
+        {
+          "id": "result",
+          "revision": 2
+        },
+        {
+          "id": "checks",
+          "revision": 1
+        }
+      ]
+    }
+  },
+  "progress": [
+    {
+      "id": 1,
+      "task_version": 4,
+      "brief_revision": 1,
+      "artifact_revision": 1,
+      "principal_id": 101,
+      "created_at": "2026-01-01T00:00:00Z",
+      "criterion_texts": [
+        {"criterion_id": "result", "criterion_revision": 1, "text": "Correct result"},
+        {"criterion_id": "checks", "criterion_revision": 1, "text": "Checks pass"}
+      ],
+      "payload": {
+        "criteria": [
+          {
+            "criterion_id": "result",
+            "criterion_revision": 1,
+            "state": "completed",
+            "evidence": "First result inspected"
+          },
+          {
+            "criterion_id": "checks",
+            "criterion_revision": 1,
+            "state": "completed",
+            "evidence": "First checks passed"
+          }
+        ],
+        "artifacts": [
+          "https://example.com/check/first"
+        ],
+        "candidate": {
+          "assignment_id": 201,
+          "run_id": 301,
+          "commit_url": "https://github.com/example/repo/commit/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "commit_urls": [],
+          "pr_url": null,
+          "base_commit_url": null
+        }
+      }
+    },
+    {
+      "id": 2,
+      "task_version": 8,
+      "brief_revision": 2,
+      "artifact_revision": 2,
+      "principal_id": 101,
+      "created_at": "2026-01-02T00:00:00Z",
+      "criterion_texts": [
+        {"criterion_id": "result", "criterion_revision": 2, "text": "Corrected result"},
+        {"criterion_id": "checks", "criterion_revision": 1, "text": "Checks pass"}
+      ],
+      "payload": {
+        "criteria": [
+          {
+            "criterion_id": "result",
+            "criterion_revision": 2,
+            "state": "completed",
+            "evidence": "Corrected result inspected"
+          },
+          {
+            "criterion_id": "checks",
+            "criterion_revision": 1,
+            "state": "completed",
+            "evidence": "Corrected checks passed"
+          }
+        ],
+        "artifacts": [
+          "https://example.com/check/corrected"
+        ],
+        "candidate": {
+          "assignment_id": 202,
+          "run_id": 302,
+          "commit_url": "https://github.com/example/repo/commit/bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "commit_urls": [],
+          "pr_url": null,
+          "base_commit_url": null
+        }
+      }
+    }
+  ],
+  "reviews": [
+    {
+      "id": 1,
+      "task_version": 4,
+      "brief_revision": 1,
+      "artifact_revision": 1,
+      "principal_id": 102,
+      "created_at": "2026-01-01T01:00:00Z",
+      "verdict": "reject",
+      "kind": "review",
+      "reason": "Correct the result",
+      "evidence": "{\"inspection\": \"Needs correction\"}"
+    }
+  ],
+  "legacy_progress": []
+}

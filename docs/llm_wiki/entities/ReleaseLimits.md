@@ -1,6 +1,6 @@
 # _ReleaseLimits
 
-**Location:** `backend/app/services/agent_skill_bundle_service.py:89`
+**Location:** `backend/app/services/agent_skill_bundle_service.py:90`
 **Kind:** Class
 **Bases:** —
 **Module:** [agent_skill_bundle_service](../modules/agent_skill_bundle_service.md)

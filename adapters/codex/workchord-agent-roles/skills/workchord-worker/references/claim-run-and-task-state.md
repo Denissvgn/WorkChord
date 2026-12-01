@@ -222,6 +222,24 @@ Re-fetch context, then supply atomic submit with:
 - other artifact links when applicable;
 - disclosed residual risks.
 
+Include the review evidence on the **first submission**. In the existing
+criterion progress and evidence fields, match each criterion ID and revision
+to its observed result and an artifact the reviewer can open. For repository
+work, identify the repository, intended base and base SHA, exact head, and
+published PR when applicable. For other work, link the versioned deliverable.
+Include the check environment, result or receipt, prior findings and remaining
+gaps. Link detailed logs from the concise summary.
+
+Identify the assignment, submitting actor and run. Preserve contributor
+credit and link authenticated runs to the artifacts they produced. Include
+the applicable review policy, assignment type and model trust state visible
+in your role context. Label self-reported identity explicitly. Identify the
+PM or coordinator read needed for facts outside that context. Keep credentials
+and claim fences in their protected transport fields.
+
+When a repeated finding comes back as a set of cases, fix the shared rule
+and return the outcome and evidence for each affected case in one submission.
+
 Accept only a response that consistently finishes the run, changes
 `active -> resolved`, fulfills the assignment, and releases the claim. Leave
 `resolved -> closed` to the independent verifier or accountable PM.

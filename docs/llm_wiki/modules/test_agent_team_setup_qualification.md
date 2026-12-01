@@ -12,26 +12,35 @@ Live topology, recovery, redaction, and compatibility qualification.
 |--------|---------|
 | `__future__` | `annotations` |
 | `app.config` | `get_settings` |
+| `app.database` | `get_db` |
+| `app.main` | `app` |
 | `app.models.agent` | `AgentActor`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRun`, `AgentTeamApplyRun`, `AgentTeamTopology`, `AgentTaskAssignment` |
+| `app.routers.agent` | `get_agent_team_setup_service` |
 | `app.schemas.agent` | `AgentRecoveryRequeue`, `AgentTaskAssignmentCreate` |
 | `app.schemas.agent_planning` | `AgentPlanningCommandContext` |
 | `app.schemas.agent_team_setup` | `ROLE_SCOPE_PRESETS`, `AgentTeamApplyRequest`, `AgentTeamMaster`, `AgentTeamManifestRequest`, `AgentTeamPlanRequest`, `AgentTeamRuntimeAcknowledgement` |
 | `app.services.agent_routing_service` | `AgentRoutingConflictError` |
 | `app.services.agent_service` | `AgentService`, `hash_api_key` |
+| `app.services.agent_skill_bundle_service` | `AgentSkillBundleService` |
 | `app.services.agent_team_setup_service` | `AgentTeamSetupConflictError`, `AgentTeamSetupService` |
 | `app.services.agent_work_service` | `AgentWorkService` |
+| `app.services.identity_service` | `initialize_control_plane` |
 | `copy` | `deepcopy` |
 | `dataclasses` | `dataclass` |
 | `datetime` | `UTC`, `date`, `datetime` |
+| `httpx` | `httpx` |
 | `json` | `json` |
+| `os` | `os` |
 | `pathlib` | `Path` |
 | `pydantic` | `ValidationError` |
 | `pytest` | `pytest` |
+| `shutil` | `shutil` |
 | `sqlalchemy` | `func`, `select` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
 | `sqlalchemy.orm` | `selectinload` |
 | `tests.support.transactions` | `reload_session_fixture` |
 | `tests.test_agent_routing_wave6_qualification` | `Candidate`, `ScenarioBase`, `_TASK_BRIEF`, `_assessment_command`, `_create_assessment_with_parity`, `_dispatch`, `_exclusion`, `_preview_with_parity` |
+| `tests.test_agent_team_catalog` | `_historical_release`, `_historical_release`, `_historical_release` |
 | `tests.test_agent_team_setup` | `CapturingCredentialSink`, `example_payload`, `operator` |
 | `typing` | `Any` |
 
@@ -53,22 +62,22 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (22) |
-| Outbound | `backend` (12) |
+| Inbound | `backend` (23) |
+| Outbound | `backend` (18) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
-| python | 3 | 1 |
+| python | 4 | 1 |
 
-> All 34 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 41 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [ReadyTopology](../entities/ReadyTopology.md) | 331 | — | — |
+| [ReadyTopology](../entities/ReadyTopology.md) | 334 | — | — |
 
 ## Functions
 
@@ -90,6 +99,11 @@ flowchart LR
 | `test_setup_scenario_04_adopts_without_credential_rotation` | *(async)* `(db_session: AsyncSession) -> None` | `@pytest.mark.asyncio` | — |
 | `test_setup_scenarios_05_07_08_drift_readiness_and_redaction` | *(async)* `(db_session: AsyncSession) -> None` | `@pytest.mark.asyncio` | — |
 | `test_setup_scenario_06_add_binding_change_and_explicit_disable` | *(async)* `(db_session: AsyncSession) -> None` | `@pytest.mark.asyncio` | — |
+| `test_package_pin_blocker_is_scoped_to_its_member` | *(async)* `(db_session: AsyncSession) -> None` | `@pytest.mark.asyncio` | — |
+| `test_trusted_unchanged_historical_pin_survives_catalog_retirement` | *(async)* `(db_session: AsyncSession, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, agent_skill_artifact_root: Path) -> None` | `@pytest.mark.asyncio` | — |
+| `test_mixed_verified_package_upgrade_preserves_unrelated_acknowledgements` | *(async)* `(db_session: AsyncSession, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, agent_skill_artifact_root: Path, task_factory) -> None` | `@pytest.mark.asyncio` | — |
+| `test_partial_apply_keeps_unapproved_pin_and_handoff_effective` | *(async)* `(db_session: AsyncSession, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, agent_skill_artifact_root: Path) -> None` | `@pytest.mark.asyncio` | Unselected updates remain at the prior pin and can be safely retried. |
+| `test_mixed_pin_plan_apply_and_runtime_ack_use_authenticated_rest_contract` | *(async)* `(db_session: AsyncSession, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, agent_skill_artifact_root: Path) -> None` | `@pytest.mark.asyncio` | Exercise the WorkChord 1.11 operator and runtime REST boundaries. |
 | `test_setup_scenario_09_live_roster_and_routing_matrix_is_topology_bound` | *(async)* `(db_session: AsyncSession, actor_factory, team_member_factory, task_factory) -> None` | `@pytest.mark.asyncio` | — |
 | `test_setup_scenario_10_feature_off_preserves_setup_and_work_evidence` | *(async)* `(db_session: AsyncSession, team_member_factory, task_factory, monkeypatch: pytest.MonkeyPatch) -> None` | `@pytest.mark.asyncio` | — |
 | `test_setup_scenario_11_compatibility_preflight_is_non_mutating` | *(async)* `(db_session: AsyncSession, monkeypatch: pytest.MonkeyPatch) -> None` | `@pytest.mark.asyncio` | — |

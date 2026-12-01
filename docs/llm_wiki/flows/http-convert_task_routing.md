@@ -126,7 +126,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 153; effect analysis evaluated: 105, partial: 6, unavailable: 42. Counts include steps omitted from the displayed trace.
 
-Collector observations for 111 source steps with known totals: observed: 654, emitted: 641, omitted: 13. Unavailable totals are excluded.
+Collector observations for 111 source steps with known totals: observed: 655, emitted: 642, omitted: 13. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -207,8 +207,8 @@ flowchart LR
 | domain_result | str | 60 | `str(exc)` |
 | domain_result | HTTPException | 62 | `HTTPException(404, detail='Task not found or inaccessible')` |
 | convert_task_routing | TaskBriefService.routing_conversion | 273 | `TaskBriefService(db).routing_conversion(task_id, data)` |
-| TaskBriefService.routing_conversion | self.tasks.get_by_id (backend/app/services/task…ervice.routing_conversion) | 344 | `self.tasks.get_by_id(task_id)` |
-| TaskBriefService.routing_conversion | LookupError | 346 | `LookupError('Task not found or inaccessible')` |
+| TaskBriefService.routing_conversion | self.tasks.get_by_id (backend/app/services/task…ervice.routing_conversion) | 345 | `self.tasks.get_by_id(task_id)` |
+| TaskBriefService.routing_conversion | LookupError | 347 | `LookupError('Task not found or inaccessible')` |
 
 ### Boundary effects
 
@@ -223,8 +223,8 @@ flowchart LR
 | external_call | `domain_result` | `HTTPException` | 58 |
 | external_call | `domain_result` | `HTTPException` | 60 |
 | external_call | `domain_result` | `HTTPException` | 62 |
-| unresolved_call | `TaskBriefService.routing_conversion` | `self.tasks.get_by_id` | 344 |
-| external_call | `TaskBriefService.routing_conversion` | `LookupError` | 346 |
+| unresolved_call | `TaskBriefService.routing_conversion` | `self.tasks.get_by_id` | 345 |
+| external_call | `TaskBriefService.routing_conversion` | `LookupError` | 347 |
 | step_limit | `convert_task_routing` | `first 12 steps` | 0 |
 | truncated_flow | `convert_task_routing` | `depth limit` | 0 |
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 import json
 from types import SimpleNamespace
 
@@ -30,6 +30,7 @@ from app.models.team_member import TeamMember, TeamMemberProfile, TeamMemberProf
 from app.schemas.agent import (
     AgentTaskAssignmentCreate,
     AgentReviewVerdict,
+    AgentWorkSubmit,
     ModelAwareAgentTaskAssignmentCreate,
     ModelAwareAgentTaskAssignmentUpdate,
     ModelAwareAgentWorkBegin,
@@ -1492,7 +1493,20 @@ async def test_rejection_telemetry_normalizes_adversarial_legacy_lineage(
         scopes=json.dumps(["verification:write"]),
     )
     rework_worker = await actor_factory()
-    task = await task_factory(status="resolved")
+    task = await task_factory(status="active")
+    task.claimed_by, task.claim_id, task.claim_generation = rework_worker.id, "a" * 32, 1
+    task.claim_expires_at = datetime.now(UTC) + timedelta(hours=1)
+    execution = AgentTaskAssignment(task_id=task.id, actor_id=rework_worker.id, purpose="execution",
+                                    state="accepted", task_version=task.version)
+    db_session.add(execution)
+    await db_session.flush()
+    run = AgentRun(task_id=task.id, actor_id=rework_worker.id, assignment_id=execution.id, status="running", claim_generation=1)
+    db_session.add(run)
+    await db_session.commit()
+    await AgentWorkService(db_session).submit(rework_worker, AgentWorkSubmit(
+        assignment_id=execution.id, run_id=run.id, claim_id=task.claim_id, claim_generation=1,
+        expected_task_version=task.version, summary="Candidate for inspection", evidence={"result": "Delivered"},
+    ), idempotency_key="submit-legacy-candidate")
     review_assignment = AgentTaskAssignment(
         task_id=task.id,
         actor_id=verifier.id,

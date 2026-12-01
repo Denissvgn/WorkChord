@@ -121,6 +121,10 @@ async def test_authenticated_manual_submission_and_assigned_agent_verdict(db_ses
                 payload=verdict, receipt="accept-manual-configuration")
             assert accepted["task"]["status"] == "closed"
     async with db_session_factory() as recorded:
+        saved_task = await recorded.get(Task, task.id)
+        saved_progress = await recorded.scalar(select(TaskProgressRecord).where(TaskProgressRecord.task_id == task.id))
+        assert saved_progress.payload == saved_task.progress
+        assert set(saved_progress.payload) == {"criteria", "artifacts", "brief_revision", "artifact_revision"}
         assert not await recorded.scalar(select(AgentRun.id).where(AgentRun.task_id==task.id))
         assert not await recorded.scalar(select(AgentTaskAssignment.id).where(
             AgentTaskAssignment.task_id == task.id, AgentTaskAssignment.purpose == "execution"))

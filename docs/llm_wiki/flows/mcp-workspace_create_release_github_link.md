@@ -52,22 +52,22 @@ sequenceDiagram
     participant p10 as _stage_triage_command_receipt
     participant p11 as _commit_triage_command
     participant p12 as get_settings
-    participant p13 as TaskService.record_task_event
-    participant p14 as command_transaction
-    participant p15 as _authenticate_agent_key
-    participant p16 as require_project
-    participant p17 as _require_scope_requirement
-    participant p18 as ExternalLinkService.parse_github_url
-    participant p19 as IdentityService.actor_context
-    participant p20 as ExternalLinkService.create
-    participant p21 as ExternalLinkService._emit_github_created
-    participant p22 as parse_github_url
-    participant p23 as require_scope
-    participant p24 as AgentService.authenticate
-    participant p25 as require_identity_writes
-    participant p26 as process_reactivation_checks
-    participant p27 as reserve_task_context_revision
-    participant p28 as DeliveryDependencyService.reconcile
+    participant p13 as current_link_observation
+    participant p14 as TaskService.record_task_event
+    participant p15 as command_transaction
+    participant p16 as _authenticate_agent_key
+    participant p17 as require_project
+    participant p18 as _require_scope_requirement
+    participant p19 as ExternalLinkService.parse_github_url
+    participant p20 as IdentityService.actor_context
+    participant p21 as ExternalLinkService.github_link_exists
+    participant p22 as ExternalLinkService.create
+    participant p23 as ExternalLinkService._emit_github_created
+    participant p24 as parse_github_url
+    participant p25 as require_scope
+    participant p26 as AgentService.authenticate
+    participant p27 as ExternalLinkService.iter_task_pull_links
+    participant p28 as require_identity_writes
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -82,29 +82,29 @@ sequenceDiagram
     p2->>p10: _stage_triage_command_receipt
     p2->>p11: _commit_triage_command
     p3->>p12: get_settings
-    p9->>p13: TaskService.record_task_event
-    p5->>p14: command_transaction
-    p5->>p15: _authenticate_agent_key
-    p7->>p16: require_project
-    p5->>p17: _require_scope_requirement
-    p7->>p18: ExternalLinkService.parse_github_url
-    p5->>p19: IdentityService.actor_context
-    p7->>p20: ExternalLinkService.create
-    p7->>p21: ExternalLinkService._emit_github_created
-    p18->>p22: parse_github_url
-    p17->>p23: require_scope
-    p15->>p24: AgentService.authenticate
-    p19->>p25: require_identity_writes
-    p14->>p26: process_reactivation_checks
-    p20->>p27: reserve_task_context_revision
-    p14->>p28: DeliveryDependencyService.reconcile
+    p8->>p13: current_link_observation
+    p9->>p14: TaskService.record_task_event
+    p5->>p15: command_transaction
+    p5->>p16: _authenticate_agent_key
+    p7->>p17: require_project
+    p5->>p18: _require_scope_requirement
+    p7->>p19: ExternalLinkService.parse_github_url
+    p5->>p20: IdentityService.actor_context
+    p7->>p21: ExternalLinkService.github_link_exists
+    p7->>p22: ExternalLinkService.create
+    p7->>p23: ExternalLinkService._emit_github_created
+    p19->>p24: parse_github_url
+    p18->>p25: require_scope
+    p16->>p26: AgentService.authenticate
+    p21->>p27: ExternalLinkService.iter_task_pull_links
+    p20->>p28: require_identity_writes
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 440 interactions; 410 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 470 interactions; 440 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 108 (107 omitted); unresolved 1 of 180 (179 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 115 (114 omitted); unresolved 1 of 196 (195 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -118,7 +118,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 148 groups; 140 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 159 groups; 151 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -131,9 +131,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 153; effect analysis evaluated: 91, partial: 4, unavailable: 58. Counts include steps omitted from the displayed trace.
+Source steps: 160; effect analysis evaluated: 98, partial: 4, unavailable: 58. Counts include steps omitted from the displayed trace.
 
-Collector observations for 95 source steps with known totals: observed: 497, emitted: 482, omitted: 15. Unavailable totals are excluded.
+Collector observations for 102 source steps with known totals: observed: 545, emitted: 530, omitted: 15. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -208,7 +208,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| workspace_create_release_github_link | _tool_call | 2474 | `_tool_call('planning:write', ...)` |
+| workspace_create_release_github_link | _tool_call | 2479 | `_tool_call('planning:write', ...)` |
 | _tool_call | enforce_mcp_access | 337 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 528 | `Settings(data not statically known)` |

@@ -40,7 +40,7 @@ flowchart LR
     n3["backend/app/routers/task_domain.py"]
     n4["TaskBriefService.apply_brief (backend/app/services/task_brief_service.py)"]
     n5["backend/app/services/task_recovery_service.py"]
-    n6["backend/tests/test_task_domain.py"]
+    n6["test_progress_history_rest_and_mcp_pages_and_missing_proof (backend/tests/test_task_domain.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -76,4 +76,4 @@ flowchart LR
 | `task_domain` | import | [routers_task_domain](../modules/routers_task_domain.md) | — |
 | `TaskBriefService.apply_brief` | call | [task_brief_service](../modules/task_brief_service.md) | 1 |
 | `task_recovery_service` | import | [task_recovery_service](../modules/task_recovery_service.md) | — |
-| `test_task_domain` | import | [test_task_domain](../modules/test_task_domain.md) | — |
+| `test_progress_history_rest_and_mcp_pages_and_missing_proof` | call | [test_task_domain](../modules/test_task_domain.md) | 1 |

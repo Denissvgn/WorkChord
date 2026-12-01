@@ -12,30 +12,35 @@ Agents read GitHub reconciliation, run catch-up and retarget delivery prerequisi
 |--------|---------|
 | `app` | `mcp_server` |
 | `app.agent_contract` | `agent_contract_features` |
-| `app.authority` | `internal_authority` |
+| `app.authority` | `Authority`, `AuthorityError`, `internal_authority` |
+| `app.config` | `get_settings` |
 | `app.models.agent` | `AgentActor`, `TaskEvent`, `AgentActor`, `AgentRun` |
 | `app.models.delivery_dependency` | `DeliveryDependency` |
-| `app.models.external_link` | `ExternalLink`, `ExternalLink` |
+| `app.models.external_link` | `ExternalLink`, `ExternalLink`, `ExternalLink` |
 | `app.models.identity` | `Principal`, `ProjectMembership` |
 | `app.models.iteration` | `Iteration` |
 | `app.models.project` | `Project` |
 | `app.models.task` | `Task` |
+| `app.models.task_status_log` | `TaskStatusLog` |
 | `app.models.user_session` | `UserSession` |
 | `app.schemas.delivery_dependency` | `DeliveryDependencyRetarget` |
 | `app.server_features` | `SERVER_FEATURES` |
 | `app.services.agent_service` | `hash_api_key` |
 | `app.services.external_link_service` | `ExternalLinkService` |
 | `app.services.identity_service` | `digest` |
+| `app.services.task_brief_service` | `TaskBriefService` |
 | `app.utils.time` | `utc_now` |
 | `contextlib` | `asynccontextmanager` |
 | `datetime` | `timedelta` |
+| `hashlib` | `hashlib` |
+| `hmac` | `hmac` |
 | `httpx` | `httpx` |
 | `json` | `json` |
 | `pydantic` | `ValidationError` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `select` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
-| `tests.test_github_reconciliation` | `MERGE`, `REPO`, `github` |
+| `tests.test_github_reconciliation` | `FakeGitHub`, `MERGE`, `REPO`, `SHA_A`, `_delivery_payload`, `github` |
 | `tests.test_managed_authority` | `client`, `managed_store` |
 
 ## Local dependency map
@@ -55,7 +60,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `backend` (20) |
+| Outbound | `backend` (23) |
 
 ### External packages
 
@@ -63,7 +68,7 @@ flowchart LR
 |---|---:|---:|
 | python | 4 | 1 |
 
-> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -75,6 +80,12 @@ flowchart LR
 | `_version` | *(async)* `(factory, task_id)` | — | — |
 | `transport_api` | *(async)* `(transport, factory, monkeypatch)` | `@asynccontextmanager` | Call one command through REST or MCP; a refusal returns the error text instead of the result. |
 | `_nothing` | *(async)* `()` | `@asynccontextmanager` | — |
+| `test_opened_pull_links_share_rest_mcp_permissions_and_reconciliation` | *(async)* `(managed_store, monkeypatch, github)` | — | — |
+| `signed_pull_delivery` | `(monkeypatch)` | `@pytest.fixture` | — |
+| `test_pull_link_edits_preserve_current_observation` | *(async)* `(managed_store, github, signed_pull_delivery)` | — | — |
+| `test_retargeted_task_link_can_register_both_pull_requests` | *(async)* `(managed_store, monkeypatch, github, signed_pull_delivery, writer, key_edit, expected_key)` | `@pytest.mark.parametrize(('writer', 'key_edit', 'expected_key'), [pytest.param('rest', {}, 'example/project#52', id='url-only'), pytest.param('mcp', {'external_key': 'example/project#51'}, 'Example/Project#52', id='echoed-key'), pytest.param('rest', {'external_key': 'example/project#52'}, 'example/project#52', id='new-key'), pytest.param('rest', {'external_key': 'example/project#53'}, 'example/project#53', id='caller-key'), pytest.param('rest', {'external_key': None}, None, id='clear-key'), pytest.param('rest', {'external_key': ''}, '', id='empty-key'), pytest.param('generic', {}, 'example/project#53', id='inherited-caller-key'), pytest.param('keyless', {}, None, id='inherited-null-key')])` | — |
+| `test_task_link_edits_can_leave_pull_membership` | *(async)* `(managed_store, github, signed_pull_delivery, destination, url, expected_key, identity)` | `@pytest.mark.parametrize(('destination', 'url', 'expected_key', 'identity'), [pytest.param('clear', None, None, {}, id='null-url'), pytest.param('clear', ' ', None, {}, id='blank-url'), pytest.param('custom', None, None, {}, id='provider-only'), pytest.param('generic', 'https://example.com/handbook', 'handbook', {}, id='generic-url'), pytest.param('github', f'{REPO}/issues/51', 'example/project#51', {'github_type': 'issue', 'number': 51}, id='issue'), pytest.param('github', f'{REPO}/tree/Release', 'example/project@Release', {'github_type': 'branch', 'branch': 'Release'}, id='branch'), pytest.param('github', f'{REPO}/releases/tag/v2', 'example/project@refs/tags/v2', {'github_type': 'tag', 'tag': 'v2'}, id='tag'), pytest.param('github', f'{REPO}/pull/51/commits/{SHA_A}', f'example/project@{SHA_A}', {'github_type': 'commit', 'sha': SHA_A}, id='commit-under-pull')])` | — |
+| `test_task_link_edits_can_enter_pull_membership` | *(async)* `(managed_store, origin, expected_key)` | `@pytest.mark.parametrize(('origin', 'expected_key'), [pytest.param('issue', 'example/project#52', id='typed-issue'), pytest.param('branch', 'example/project#52', id='typed-branch'), pytest.param('custom', 'release-note', id='provider-only')])` | — |
 | `_retarget` | `(call, key, task_id, edge_id, version, branch, receipt)` | — | — |
 | `_add` | `(call, key, task_id, target_id, version, branch, receipt)` | — | — |
 | `_list` | `(call, key, task_id)` | — | — |

@@ -12,6 +12,8 @@ const taskServiceMock = vi.hoisted(() => ({
     deleteExternalLink: vi.fn(),
     refreshGitHubExternalLink: vi.fn(),
 }));
+const access = vi.hoisted(() => ({ canEdit: true, features: [] }));
+vi.mock('../../features/identity/useProjectEditAccess', () => ({ useProjectEditAccess: () => access }));
 
 vi.mock('../../services/taskService', () => ({
     taskService: taskServiceMock,
@@ -52,6 +54,7 @@ const task: Task = {
 
 describe('TaskTimelinePanel', () => {
     beforeEach(() => {
+        access.canEdit = true;
         taskServiceMock.getTimelinePage.mockReset();
         taskServiceMock.getTimelinePage.mockResolvedValue({ task_id: 42, items: [], has_more: false, next_cursor: null });
         taskServiceMock.getExternalLinks.mockReset();
@@ -87,6 +90,12 @@ describe('TaskTimelinePanel', () => {
     });
 
     it('links GitHub work by keyboard without nesting or submitting the task form', async () => {
+        const normalized = 'https://github.com/example/project/pull/3';
+        taskServiceMock.createGitHubExternalLink.mockImplementation(async () => {
+            taskServiceMock.getExternalLinks.mockResolvedValue([{ id: 2, entity_type: 'task', entity_id: task.id,
+                provider: 'github', external_key: 'example/project#3', url: normalized, title: 'Pull request',
+                metadata_json: { github_type: 'pull_request' }, is_legacy: false }]);
+        });
         const outerSubmit = vi.fn((event: FormEvent<HTMLFormElement>) => {
             event.preventDefault();
         });
@@ -100,15 +109,29 @@ describe('TaskTimelinePanel', () => {
 
         await user.type(
             screen.getByRole('textbox'),
-            'https://github.com/openai/workchord/pull/42{Enter}',
+            `${normalized}/files{Enter}`,
         );
 
         await waitFor(() => expect(
             taskServiceMock.createGitHubExternalLink,
         ).toHaveBeenCalledWith(
             42,
-            { url: 'https://github.com/openai/workchord/pull/42' },
+            { url: `${normalized}/files` },
         ));
+        expect(await screen.findByRole('link', { name: /Pull request/ })).toHaveAttribute('href', normalized);
         expect(outerSubmit).not.toHaveBeenCalled();
+    });
+
+    it('shows the pull request to a viewer without link mutation controls', async () => {
+        access.canEdit = false;
+        const url = 'https://github.com/example/project/pull/3';
+        taskServiceMock.getExternalLinks.mockResolvedValue([{ id: 2, entity_type: 'task', entity_id: task.id,
+            provider: 'github', url, title: 'Opened pull request', metadata_json: { github_type: 'pull_request' }, is_legacy: false }]);
+        renderWithProviders(<TaskTimelinePanel task={task} />);
+
+        expect(await screen.findByRole('link', { name: /Opened pull request/ })).toHaveAttribute('href', url);
+        expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /Refresh.*pull request/i })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /Delete.*pull request/i })).not.toBeInTheDocument();
     });
 });

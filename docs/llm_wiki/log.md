@@ -4787,3 +4787,341 @@ Refreshed against the 1.10.0 code. New and changed subjects: delivery prerequisi
 - Workflow pages created: 0
 - Dependency pages initialized: 0
 - Surface policy updated: no
+
+## 2026-11-29
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:7e5ec58f634ec9f0542c04d0df90afa2931ea0236360c45b85fe8f4961ec27d5`
+- Pages created: 6
+- Pages updated: 205
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 3892
+- Pages deprecated: 0
+- Semantic fields preserved: 4
+- Moved entities: none
+- Flow pages initialized: 1 (mcp=1)
+- Workflow pages created: 0
+- Dependency pages initialized: 0
+- Surface policy updated: no
+
+## 2026-11-29
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:480fd64fe98c13bef8f612e9fc53199ac8b893af52bbd2f380455afc3d73868d`
+- Pages created: 6
+- Pages updated: 9
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4094
+- Pages deprecated: 0
+- Semantic fields preserved: 0
+- Moved entities: none
+- Flow pages initialized: 1 (process=1)
+- Workflow pages created: 0
+- Dependency pages initialized: 0
+- Surface policy updated: no
+
+## 2026-11-29
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:96140c6964ed72a48b4d3a1802b5be4f22675429209083ff364d41bbffa6190e`
+- Pages created: 0
+- Pages updated: 0
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4109
+- Pages deprecated: 0
+- Semantic fields preserved: 0
+- Moved entities: none
+
+## 2026-11-29
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:5d2d826c9e3ee1fed2826f9296d4304743ef6892762f5571a49b102da339a787`
+- Pages created: 5
+- Pages updated: 83
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4026
+- Pages deprecated: 0
+- Semantic fields preserved: 12
+- Moved entities: none
+- Flow pages initialized: 0 (none)
+- Workflow pages created: 4
+- Dependency pages initialized: 0
+- Surface policy updated: no
+
+## 2026-11-29
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:45f791a1979d617de87ab70fcd6087f94567186d01c26ba221681e1ccf6593ff`
+- Pages created: 2
+- Pages updated: 118
+- Pages metadata-only: 1
+- Pages skipped (unchanged): 3995
+- Pages deprecated: 0
+- Semantic fields preserved: 6
+- Moved entities: none
+
+## 2026-11-29
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:bfc04a83ce32cda45293cff946acc297398f0dce284a928841196fd99cbe4dc0`
+- Pages created: 0
+- Pages updated: 24
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4092
+- Pages deprecated: 0
+- Semantic fields preserved: 3
+- Moved entities: none
+
+## 2026-11-29
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:51ebf0d61e18ad070b689755937b8e0483cab0c92064d850cc1053914d059453`
+- Pages created: 7
+- Pages updated: 15
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4101
+- Pages deprecated: 0
+- Semantic fields preserved: 0
+- Moved entities: none
+- Flow pages initialized: 1 (process=1)
+- Workflow pages created: 1
+- Dependency pages initialized: 0
+- Surface policy updated: no
+
+## 2026-11-29
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:08d7fca07a2a493653645a74b01ea8fb6faa6a7318c2b38b1e4873e4590bc381`
+- Pages created: 23
+- Pages updated: 30
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4093
+- Pages deprecated: 0
+- Semantic fields preserved: 1
+- Moved entities: none
+- Flow pages initialized: 0 (none)
+- Workflow pages created: 5
+- Dependency pages initialized: 0
+- Surface policy updated: no
+
+## 2026-11-29
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:d7802afba3d12f70318ee43f4440dc6173a63c746f492455ea08dbec9804d227`
+- Pages created: 0
+- Pages updated: 15
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4131
+- Pages deprecated: 0
+- Semantic fields preserved: 0
+- Moved entities: none
+
+## 2026-11-29
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:64b7cf85edbe4cab2165760d4d23ed5a9bb65d6ef968abddce6fe36cde33a4a2`
+- Pages created: 2
+- Pages updated: 10
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4136
+- Pages deprecated: 0
+- Semantic fields preserved: 1
+- Moved entities: none
+- Flow pages initialized: 1 (process=1)
+- Workflow pages created: 0
+- Dependency pages initialized: 0
+- Surface policy updated: no
+
+## 2026-11-30
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:c3889c883d40e353a348ee9699f77a8344853d6d76710da31713c3c575a262df`
+- Pages created: 0
+- Pages updated: 29
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4119
+- Pages deprecated: 0
+- Semantic fields preserved: 2
+- Moved entities: none
+
+## 2026-11-30
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:85689ed288ac8480198141b46ffd3115094bb0acb646e18de7d07f7f74c9fd41`
+- Pages created: 4
+- Pages updated: 18
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4131
+- Pages deprecated: 0
+- Semantic fields preserved: 1
+- Moved entities: none
+- Flow pages initialized: 0 (none)
+- Workflow pages created: 0
+- Dependency pages initialized: 0
+- Surface policy updated: no
+- Infrastructure added: 0
+- Infrastructure changed: 1
+- Infrastructure moved: 0
+- Infrastructure removed: 0
+- Unsupported infrastructure YAML: 9
+
+## 2026-11-30
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:7fca99e64e1e6a3987aa4dfb437bf61399f7475fc7885e7fc33f5f23d33ba59d`
+- Pages created: 0
+- Pages updated: 5
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4150
+- Pages deprecated: 0
+- Semantic fields preserved: 1
+- Moved entities: none
+- Flow pages initialized: 0 (none)
+- Workflow pages created: 0
+- Dependency pages initialized: 0
+- Surface policy updated: no
+- Infrastructure added: 0
+- Infrastructure changed: 3
+- Infrastructure moved: 0
+- Infrastructure removed: 0
+- Unsupported infrastructure YAML: 9
+
+## 2026-11-30
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:91943a933005db6c8a37635e92e2e2cd5cb8bdfff110fd08cf9399ed69d0455e`
+- Pages created: 5
+- Pages updated: 44
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4108
+- Pages deprecated: 0
+- Semantic fields preserved: 1
+- Moved entities: none
+- Flow pages initialized: 0 (none)
+- Workflow pages created: 1
+- Dependency pages initialized: 0
+- Surface policy updated: no
+
+## 2026-12-01
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:c0563a3293deb6e0578f76feccd80a917141cfc64fe7c9c6a553822a3679d10a`
+- Pages created: 5
+- Pages updated: 121
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4036
+- Pages deprecated: 0
+- Semantic fields preserved: 14
+- Moved entities: none
+- Flow pages initialized: 0 (none)
+- Workflow pages created: 3
+- Dependency pages initialized: 0
+- Surface policy updated: no
+
+## 2026-12-01
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:73d2536d0df2034dba9ec4f890f311acacf119f071d7d3e46cad5b04103a8568`
+- Pages created: 0
+- Pages updated: 64
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4098
+- Pages deprecated: 0
+- Semantic fields preserved: 5
+- Moved entities: none
+
+## 2026-12-01
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:83d615e9f6265e53926fcea531d2f2408442c5dd765264f23c0e15bab2db73dc`
+- Pages created: 3
+- Pages updated: 10
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4152
+- Pages deprecated: 0
+- Semantic fields preserved: 2
+- Moved entities: none
+
+## 2026-12-01
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:2089bc860fdcab6cebb582164a3a5fc0cf9279681004fff0b6ed14bbd33fcb6a`
+- Pages created: 0
+- Pages updated: 4
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4161
+- Pages deprecated: 0
+- Semantic fields preserved: 0
+- Moved entities: none

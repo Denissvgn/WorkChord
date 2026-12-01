@@ -30,6 +30,8 @@ export const TaskReviewHistory = ({ task }: { task: Task }) => {
         <h4 className="font-medium text-content-primary">{t('domain.reviewHistory')}</h4>
         <ul className="space-y-2 text-sm">{items.map(item => {
             const override = item.kind === 'owner_override';
+            const current = task.brief_revision == null || task.artifact_revision == null ? null
+                : item.brief_revision === task.brief_revision && item.artifact_revision === task.artifact_revision;
             return <li key={item.id} className="space-y-0.5">
                 <p className="flex flex-wrap items-center gap-2">
                     <span className="font-medium text-content-primary">{item.verdict === 'accept' ? t('domain.reviewAccepted') : t('domain.reviewRejected')}</span>
@@ -37,7 +39,9 @@ export const TaskReviewHistory = ({ task }: { task: Task }) => {
                     <span className="text-content-secondary">{formatDateTime(item.created_at)}</span>
                 </p>
                 {override && <p className="text-content-secondary">{t('domain.ownerOverrideNote')}</p>}
+                <p className="text-content-secondary">{t('domain.evidenceRevisions', { brief: item.brief_revision, artifact: item.artifact_revision })} · {t(current === null ? 'domain.reviewRevisionUnknown' : current ? 'domain.reviewCurrentRevision' : 'domain.reviewSuperseded')} · {t('domain.reviewVerifier', { verifier: item.principal_id ?? t('domain.evidenceUnknownValue') })}</p>
                 {item.reason && <p className="text-content-primary">{t('domain.reviewReason')}: {item.reason}</p>}
+                {item.evidence && <pre className="whitespace-pre-wrap break-words">{item.evidence}</pre>}
             </li>;
         })}</ul>
     </section>;

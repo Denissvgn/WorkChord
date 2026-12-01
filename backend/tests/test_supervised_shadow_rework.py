@@ -16,11 +16,15 @@ from app.models.identity import ProjectMembership, WorkspaceMembership
 from app.models.iteration import Iteration
 from app.models.project import Project
 from app.models.task import Task
+from app.models.task_brief import TaskReviewRecord
 from app.models.team_member import TeamMember
 from app.schemas.agent_team_setup import AgentTeamMaster
+from app.schemas.task_brief import BriefCriterion, TaskBrief
+from app.schemas.task_routing import RoutingRung, TaskRouting
 from app.services import agent_work_service, review_provenance
 from app.services.agent_team_setup_service import AgentTeamSetupService
 from app.services.identity_service import IdentityService, initialize_control_plane
+from app.services.task_brief_service import TaskBriefService
 from tests.test_agent_routing_service import _assessment_command
 from tests.test_agent_team_setup import CapturingCredentialSink
 from tests.test_agent_team_setup_qualification import (
@@ -132,7 +136,9 @@ def assert_lookup_indexes(session):
     "identity_revision_during_begin", "identity_publisher_during_begin", "failed_recovery", "canceled_recovery", "two_items",
     "recovered_submitter", "older_contributor", "missing_recovery_receipt", "wrong_recovery_event",
     "wrong_submitted_version", "wrong_issued_version", "legacy_verdict_selection", "legacy_verdict_wrong_candidate",
-    "policy_changed_before_begin",
+    "policy_changed_before_begin", "project_only_worker", "project_only_invalid_verdict",
+    "project_only_recovered_worker", "project_only_enforced", "project_only_revoked_before_verdict",
+    "project_only_revoked_after_verdict", "project_only_read_only_after_verdict",
 ])
 @pytest.mark.usefixtures("deployed_agent_skill_release")
 async def test_authenticated_shadow_handback(db_session, db_session_factory, task_factory,
@@ -143,7 +149,10 @@ async def test_authenticated_shadow_handback(db_session, db_session_factory, tas
     db = db_session
     await initialize_control_plane(db)
     await db.commit()
-    multi_reviewer = case in {"same_worker", "recovered_submitter"}
+    project_only = case.startswith("project_only_")
+    revoke_before_verdict = case == "project_only_revoked_before_verdict"
+    change_after_verdict = case in {"project_only_revoked_after_verdict", "project_only_read_only_after_verdict"}
+    multi_reviewer = case in {"same_worker", "recovered_submitter", "project_only_worker"}
     team = await topology_with_two_reviewers(db) if multi_reviewer else await provision_ready_topology(db)
     member, other_member = team.manifest.workers[:2]
     verifier = team.manifest.verifiers[0]
@@ -159,16 +168,24 @@ async def test_authenticated_shadow_handback(db_session, db_session_factory, tas
     await db.flush()
     task.project_id = (await db.get(Iteration, task.iteration_id)).project_id = project.id
     task.effort_hours = 8
+    brief = TaskBrief(
+        goal="Revise the instructions", scope="The instructions and one example", verification="Read the revised guide",
+        acceptance_criteria=[BriefCriterion(id="instructions", text="Readers can follow the example")],
+        routing=TaskRouting(first_rung=RoutingRung(catalog_key=member.default_model_binding_key), escalate_after_failed_runs=3),
+    )
+    briefs = TaskBriefService(db)
+    await briefs.apply_brief(task, brief, enforce=False)
     memberships = [(manager, "manager"), (worker, "executor"), (other, "executor"), (reviewer, "reviewer")]
     if multi_reviewer:
         alternate_verifier = team.actors[team.manifest.verifiers[1].actor_key]
         memberships.append((alternate_verifier, "reviewer"))
     for actor, role in memberships:
         principal = await IdentityService(db).actor_context(actor)
-        db.add_all([WorkspaceMembership(principal_id=principal.principal_id, role="member"),
-                    ProjectMembership(principal_id=principal.principal_id, project_id=project.id, role=role)])
+        db.add(ProjectMembership(principal_id=principal.principal_id, project_id=project.id, role=role))
+        if not (project_only and actor.id == worker.id):
+            db.add(WorkspaceMembership(principal_id=principal.principal_id, role="member"))
     recovered_origin = case in {"recovered_submitter", "older_contributor", "missing_recovery_receipt", "wrong_recovery_event",
-                                "wrong_submitted_version", "wrong_issued_version"}
+                                "wrong_submitted_version", "wrong_issued_version", "project_only_recovered_worker"}
     if recovered_origin:
         prior_capacity = await team_member_factory(profile=other.profile, iteration=await db.get(Iteration, task.iteration_id))
         task.assignee_id = prior_capacity.id
@@ -185,6 +202,12 @@ async def test_authenticated_shadow_handback(db_session, db_session_factory, tas
     submit = "agent_submit_my_work", "/api/agent/me/work/submit"
     verdict = "agent_submit_review_verdict", "/api/agent/me/reviews/verdict"
     async with recovery_api(transport, db_session_factory, monkeypatch) as call:
+        if project_only:
+            capabilities = await call("agent_get_capabilities", "/api/agent/capabilities", worker_key)
+            assert "typed-rework-recovery" in capabilities["features"]
+            assert capabilities["model_aware_routing"]["configured_mode"] == "shadow"
+            pm_capabilities = await call("agent_get_capabilities", "/api/agent/capabilities", pm_key)
+            assert pm_capabilities["model_aware_routing"]["effective_mode"] == "shadow"
         earlier_run = None
         if recovered_origin:
             earlier = await call(*dispatch, pm_key, payload={"actor_id": other.id, "task_id": task.id,
@@ -236,6 +259,7 @@ async def test_authenticated_shadow_handback(db_session, db_session_factory, tas
                 title="Revise the other guide", description=task.description, tags=task.tags, priority=2, effort_days=1, status="planned",
                 start_date=task.start_date, end_date=task.end_date)
             sibling.project_id, sibling.effort_hours = project.id, 8
+            await briefs.apply_brief(sibling, brief, enforce=False)
             await db.commit()
             extra = await call(*dispatch, pm_key, payload={"actor_id": worker.id, "task_id": sibling.id,
                 "reviewer_profile_id": reviewer.profile_id, "expected_task_version": sibling.version}, receipt="dispatch-other")
@@ -250,9 +274,18 @@ async def test_authenticated_shadow_handback(db_session, db_session_factory, tas
             await call(*verdict, reviewer_key, payload={**reject_request, "assignment_id": verification["id"],
                 "reviewed_candidate_digest": verification["review_selection"]["candidate"]["digest"],
                 "expected_task_version": delivered["task"]["version"]}, receipt="return-other")
-        if case == "cross_team":
-            await call(*verdict, reviewer_key, payload={**reject_request, "rework_actor_id": foreign.id},
-                       receipt="foreign-revision", error="agent_team_actor_outside_topology")
+        if case in {"alternate_worker", "older_contributor", "cross_team"}:
+            if case == "cross_team":
+                reject_request["rework_actor_id"] = foreign.id
+            rejected = await call(*verdict, reviewer_key, payload=reject_request, receipt="blocked-revision")
+            assert rejected["task"]["status"] == "active" and rejected["rework_assignment"] is None
+            hold = rejected["rework_handoff"]
+            assert (hold["state"], hold["worker_actor_id"], hold["owner_actor_id"]) == ("held", worker.id, manager.id)
+            assert hold["reason_codes"] == ["rework_worker_mismatch"]
+            recovery, = (await call("agent_list_recovery_tasks", "/api/agent/recovery", pm_key))["items"]
+            assert recovery["rework_handoff"] == hold and recovery["live_assignments"] == []
+            assert (await call(*work, worker_key))["state"] == "no_work"
+            assert (await call(*work, other_key))["state"] == "no_work"
             async with db_session_factory() as audit:
                 assert not await audit.scalar(select(AgentTaskAssignment.id).where(
                     AgentTaskAssignment.task_id == task.id, AgentTaskAssignment.queue_class == "rework"))
@@ -261,12 +294,91 @@ async def test_authenticated_shadow_handback(db_session, db_session_factory, tas
             reject_request["evidence"]["routing_failure_category"] = "tool_insufficiency"
         if case in {"legacy_verdict_selection", "legacy_verdict_wrong_candidate"}:
             reject_request.pop("reviewed_candidate_digest")
+        if revoke_before_verdict or change_after_verdict:
+            async with db_session_factory() as audit:
+                worker_authority = await IdentityService(audit).actor_context(worker)
+                reviewer_authority = await IdentityService(audit).actor_context(reviewer)
+                assert worker_authority.workspace_role is None and worker_authority.projects == {project.id: "executor"}
+                assert reviewer_authority.allows(project.id, "review") and not reviewer_authority.allows(project.id, "execute")
+                receipt_query = select(AgentIdempotencyRecord.request_hash, AgentIdempotencyRecord.response_payload).where(
+                    AgentIdempotencyRecord.actor_id == worker.id, AgentIdempotencyRecord.operation == "work.submit",
+                    AgentIdempotencyRecord.target_id == assigned["id"])
+                submission_receipt = (await audit.execute(receipt_query)).one()
+                if revoke_before_verdict:
+                    await audit.delete(await audit.get(ProjectMembership, (worker_authority.principal_id, project.id)))
+                    await audit.commit()
         rejected = await call(*verdict, reviewer_key, payload=reject_request, receipt="request-revision")
         assert await call(*verdict, reviewer_key, payload=reject_request, receipt="request-revision") == rejected
         rework = rejected["rework_assignment"]
+        if revoke_before_verdict or change_after_verdict:
+            assert rejected["task"]["status"] == "active" and rejected["task"]["version"] > submitted["task"]["version"]
+            assert rejected["review_assignment"]["state"] == "fulfilled"
+            assert rejected["review_assignment"]["actor_id"] == reviewer.id
+            reason = "rework_worker_project_execution_denied"
+            if revoke_before_verdict:
+                assert rework is None
+            else:
+                assert rejected["rework_handoff"]["state"] == "ready" and rework["actor_id"] == worker.id
+                async with db_session_factory() as audit:
+                    membership = await audit.get(ProjectMembership, (worker_authority.principal_id, project.id))
+                    if case == "project_only_read_only_after_verdict":
+                        membership.role = "viewer"
+                    else:
+                        await audit.delete(membership)
+                    await audit.commit()
+            recover = "agent_list_recovery_tasks", "/api/agent/recovery"
+            recovery, = (await call(*recover, pm_key))["items"]
+            hold = recovery["rework_handoff"]
+            assert hold == {"state": "held", "owner_role": "pm", "owner_actor_id": manager.id,
+                            "worker_actor_id": worker.id, "effective_mode": "shadow", "reason_codes": [reason],
+                            "rejected_candidates": 1, "failed_run_limit": 3}
+            assert recovery["task"]["id"] == task.id and recovery["task"]["version"] == rejected["task"]["version"]
+            assert recovery["recovery_codes"] == [reason]
+            assert not recovery["claim_present"] and recovery["running_run_ids"] == []
+            assert [row["id"] for row in recovery["live_assignments"]] == ([] if rework is None else [rework["id"]])
+            if revoke_before_verdict:
+                assert rejected["rework_handoff"] == hold
+                pipeline = await call("agent_get_pipeline", "/api/agent/pipeline", pm_key)
+                [(stage, item)] = [(stage, item) for stage, items in pipeline.items()
+                                   for item in items if item["id"] == task.id]
+                assert stage == "recovery_required" and item["rework_handoff"] == hold
+                assert item["assignee"]["id"] == task.assignee_id
+                assert item["status"] == "active" and item["version"] == recovery["task"]["version"]
+            queue = await call(*work, worker_key)
+            assert queue["current"] is None and queue["queue"] == []
+            if case == "project_only_read_only_after_verdict":
+                blocked, = queue["blocked_assigned"]
+                assert queue["state"] == "wait" and blocked["blocker_codes"] == [reason]
+                assert queue["next"] == blocked and blocked["assignment"]["id"] == rework["id"]
+                await call(*begin, worker_key, payload={"assignment_id": rework["id"],
+                           "queue_revision": queue["queue_revision"], "model": member.default_model_binding_key},
+                           receipt="begin-without-project-execution", error="permission_denied", error_status=403)
+            else:
+                assert queue["state"] == "no_work" and queue["next"] is None
+            assert (await call(*work, other_key))["state"] == "no_work"
+            assert await call(*verdict, reviewer_key, payload=reject_request, receipt="request-revision") == rejected
+            async with db_session_factory() as audit:
+                assert (await audit.execute(receipt_query)).one() == submission_receipt
+                authority = await IdentityService(audit).actor_context(worker)
+                expected_projects = {project.id: "viewer"} if case == "project_only_read_only_after_verdict" else {}
+                assert authority.workspace_role is None and authority.projects == expected_projects
+                assert authority.scopes == worker_authority.scopes and not authority.allows(project.id, "execute")
+                run, = (await audit.scalars(select(AgentRun).where(AgentRun.task_id == task.id))).all()
+                assert (run.id, run.actor_id, run.status) == (running["run"]["id"], worker.id, "succeeded")
+                history, = (await audit.scalars(select(TaskReviewRecord).where(TaskReviewRecord.task_id == task.id))).all()
+                assert history.verdict == "reject" and json.loads(history.evidence) == reject_request["evidence"]
+                verdict_event, = (await audit.scalars(select(TaskEvent).where(TaskEvent.task_id == task.id,
+                    TaskEvent.event_type == "agent.verification_verdict"))).all()
+                assert json.loads(verdict_event.payload)["reviewed_candidate_digest"] == origin["candidate"]["digest"]
+            return
         assert rework["queue_class"] == "rework" and rework["state"] == "queued" and rework["actor_id"] == target.id
         assert rejected["task"]["status"] == "active" and rework["routing_snapshot"]["selection_pending"]
         assert rework["reviewer_profile_id"] is None and "supervised_rework" not in rework["routing_snapshot"]
+        if project_only:
+            hold = rejected["rework_handoff"]
+            assert (hold["state"], hold["owner_role"], hold["owner_actor_id"]) == ("ready", "worker", worker.id)
+            assert hold["effective_mode"] == "shadow" and not hold["reason_codes"]
+            assert (await call("agent_list_recovery_tasks", "/api/agent/recovery", pm_key))["items"] == []
         async with db_session_factory() as audit:
             receipt = await audit.scalar(select(AgentIdempotencyRecord).where(
                 AgentIdempotencyRecord.actor_id == reviewer.id, AgentIdempotencyRecord.operation == "verification.verdict",
@@ -274,7 +386,7 @@ async def test_authenticated_shadow_handback(db_session, db_session_factory, tas
             original_verdict = receipt.response_payload
             previous = await audit.get(AgentRun, running["run"]["id"])
             original_execution = previous.execution_provenance
-            if case == "missing_verdict":
+            if case in {"missing_verdict", "project_only_invalid_verdict"}:
                 recorded = json.loads(original_verdict)
                 recorded["response"]["rework_assignment"]["id"] += 1
                 receipt.response_payload = json.dumps(recorded)
@@ -294,11 +406,11 @@ async def test_authenticated_shadow_handback(db_session, db_session_factory, tas
                 if case == "wrong_rework_event":
                     changed["rework_assignment_id"] += 1
                 else:
-                    assert changed.get("reviewed_candidate_digest") is None and changed["review_selection"] == origin
+                    assert changed.pop("reviewed_candidate_digest") == origin["candidate"]["digest"]
+                    assert changed["review_selection"] == origin
                     if case == "legacy_verdict_wrong_candidate":
                         changed["review_selection"]["candidate"]["digest"] = "0" * 64
-                if case != "legacy_verdict_selection":
-                    recorded_event.payload = json.dumps(changed)
+                recorded_event.payload = json.dumps(changed)
             if case == "verifier_disabled":
                 (await audit.get(AgentActor, reviewer.id)).enabled = False
             if case == "verifier_rebound":
@@ -332,11 +444,20 @@ async def test_authenticated_shadow_handback(db_session, db_session_factory, tas
                     row.payload = json.dumps(value)
             await audit.commit()
         previous_history = await stored_history(db_session_factory, rework["id"], review["id"], assigned["id"])
-        if case in {"off_after_rejection", "enforced_after_rejection"}:
-            monkeypatch.setenv("MODEL_AWARE_ROUTING_MODE", case.split("_")[0])
+        if project_only:
+            async with db_session_factory() as scoped:
+                authority = await IdentityService(scoped).actor_context(worker)
+                assert authority.workspace_role is None and authority.projects == {project.id: "executor"}
+                scoped.info["authority"] = authority
+                assert not await scoped.scalar(select(AgentIdempotencyRecord.id).where(
+                    AgentIdempotencyRecord.actor_id == reviewer.id, AgentIdempotencyRecord.operation == "verification.verdict",
+                    AgentIdempotencyRecord.target_id == review["id"]))
+        if case in {"off_after_rejection", "enforced_after_rejection", "project_only_enforced"}:
+            mode = "off" if case == "off_after_rejection" else "enforced"
+            monkeypatch.setenv("MODEL_AWARE_ROUTING_MODE", mode)
             get_settings.cache_clear()
-            caps = await call("agent_get_capabilities", "/api/agent/capabilities", worker_key)
-            assert caps["model_aware_routing"]["effective_mode"] == case.split("_")[0]
+            caps = await call("agent_get_capabilities", "/api/agent/capabilities", pm_key if project_only else worker_key)
+            assert caps["model_aware_routing"]["effective_mode"] == mode
         key = other_key if target.id == other.id else worker_key
         if case == "two_items":
             # Count the actual statements and authenticated identity reads for two
@@ -377,14 +498,22 @@ async def test_authenticated_shadow_handback(db_session, db_session_factory, tas
         queue = await call(*work, key)
         ready_cases = {"same_worker", "recovered_submitter", "legacy_verdict_selection", "binding_changed_before_begin",
                        "task_changed_before_begin", "policy_changed_before_begin", "identity_revision_during_begin",
-                       "identity_publisher_during_begin", "failed_recovery", "canceled_recovery"}
+                       "identity_publisher_during_begin", "failed_recovery", "canceled_recovery", "off_after_rejection",
+                       "project_only_worker", "project_only_recovered_worker"}
         if case not in ready_cases:
             blocked, = queue["blocked_assigned"]
             assert queue["state"] == "wait" and blocked["assignment"]["id"] == rework["id"]
             assert "routing_selection_pending" in blocked["blocker_codes"]
+            if project_only:
+                item, = (await call("agent_list_recovery_tasks", "/api/agent/recovery", pm_key))["items"]
+                hold = item["rework_handoff"]
+                assert (hold["state"], hold["owner_role"], hold["owner_actor_id"]) == ("held", "pm", manager.id)
+                assert hold["worker_actor_id"] == worker.id and hold["reason_codes"] == blocked["blocker_codes"]
+                assert hold["effective_mode"] == ("enforced" if case == "project_only_enforced" else "shadow")
             context = await call("agent_get_complete_task_context", f"/api/agent/tasks/{task.id}/context", key, task_id=task.id)
             assert context["started"] is False and not context["start_ready"] and "routing_selection_pending" in context["blocker_codes"]
-            assert ("model_aware_assignment_inactive" in context["blocker_codes"]) == (case != "enforced_after_rejection")
+            assert ("model_aware_assignment_inactive" in context["blocker_codes"]) == (
+                case not in {"enforced_after_rejection", "project_only_enforced"})
             denial = "agent_team_actor_outside_topology" if case == "worker_membership_lost" else "routing_selection_pending"
             await call(*begin, key, payload={"assignment_id": rework["id"], "queue_revision": queue["queue_revision"],
                        "model": member.default_model_binding_key}, receipt="unavailable-handback", error=denial)
@@ -404,6 +533,9 @@ async def test_authenticated_shadow_handback(db_session, db_session_factory, tas
             pending = await audit.get(AgentTaskAssignment, rework["id"])
             assert pending.reviewer_profile_id is None and json.loads(pending.routing_snapshot) == rework["routing_snapshot"]
         handback = {"assignment_id": rework["id"], "queue_revision": queue["queue_revision"]}
+        if project_only:
+            await call(*begin, worker_key, payload={**handback, "queue_revision": queue["queue_revision"] - 1,
+                       "model": member.default_model_binding_key}, receipt="stale-rework-queue", error="Queue revision conflict")
         if case in {"binding_changed_before_begin", "task_changed_before_begin", "policy_changed_before_begin"}:
             async with db_session_factory() as audit:
                 if case == "binding_changed_before_begin":

@@ -1,6 +1,6 @@
 # GitHubStatusAutomationRuleUpdate
 
-**Location:** `frontend/src/types/github.ts:39`
+**Location:** `frontend/src/types/github.ts:43`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [types_github](../modules/types_github.md)

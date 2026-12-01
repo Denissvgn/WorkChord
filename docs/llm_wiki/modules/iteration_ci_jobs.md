@@ -4,7 +4,7 @@
 
 ## Description
 
-Local equivalents of supported GitHub Actions steps, derived from committed jobs.
+Local equivalents of supported GitHub Actions steps, derived from committed jobs. Each database summary requires its two named partition jobs. Workflow qualification retains the earlier unpartitioned policy for historical candidates.
 
 ## Imports
 
@@ -57,9 +57,9 @@ flowchart LR
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
 | [Hold](../entities/Hold.md) | 13 | `RuntimeError` | The operation needs a corrected input or coordinator reconciliation. |
-| [WorkflowJob](../entities/WorkflowJob.md) | 31 | — | — |
-| [Command](../entities/Command.md) | 40 | — | — |
-| [JobPlan](../entities/JobPlan.md) | 48 | — | — |
+| [WorkflowJob](../entities/WorkflowJob.md) | 36 | — | — |
+| [Command](../entities/Command.md) | 45 | — | — |
+| [JobPlan](../entities/JobPlan.md) | 53 | — | — |
 
 ## Functions
 

@@ -37,8 +37,8 @@ flowchart LR
     n9["test_topologies_share_catalog_and_profile_references_not_identities (backend/tests/test_agent_team_setup.py)"]
     n10["test_uncertain_delivery_requires_explicit_new_reference_recovery (backend/tests/test_agent_team_setup.py)"]
     n11["apply_manifest (backend/tests/test_agent_team_setup_qualification.py)"]
-    n12["test_setup_scenario_04_adopts_without_credential_rotation (backend/tests/test_agent_team_setup_qualification.py)"]
-    n13["test_setup_scenario_06_add_binding_change_and_explicit_disable (backend/tests/test_agent_team_setup_qualification.py)"]
+    n12["test_mixed_verified_package_upgrade_preserves_unrelated_acknowledgements (backend/tests/test_agent_team_setup_qualification.py)"]
+    n13["test_package_pin_blocker_is_scoped_to_its_member (backend/tests/test_agent_team_setup_qualification.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -94,7 +94,7 @@ flowchart LR
 | `test_topologies_share_catalog_and_profile_references_not_identities` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 | `test_uncertain_delivery_requires_explicit_new_reference_recovery` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 2 |
 | `apply_manifest` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
-| `test_setup_scenario_04_adopts_without_credential_rotation` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
-| `test_setup_scenario_06_add_binding_change_and_explicit_disable` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
+| `test_mixed_verified_package_upgrade_preserves_unrelated_acknowledgements` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
+| `test_package_pin_blocker_is_scoped_to_its_member` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 2 |
 
-> References: showing 12 of 17 logical references; 5 omitted by the 12-row generated summary limit.
+> References: showing 12 of 21 logical references; 9 omitted by the 12-row generated summary limit.

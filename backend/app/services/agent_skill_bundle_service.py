@@ -83,6 +83,7 @@ class _LoadedRelease:
     catalog_bytes: bytes
     skills: dict[tuple[str, str], SkillBundleCatalogEntry]
     artifact_bytes: dict[str, bytes]
+    invalid_pins: dict[tuple[str, str], str] | None = None
 
 
 @dataclass(frozen=True)
@@ -111,6 +112,12 @@ def default_skill_bundle_artifact_root() -> Path:
     return REPOSITORY_ROOT / "dist" / "agent-skills"
 
 
+def default_skill_bundle_archive_store_root() -> Path | None:
+    """Resolve the optional host-managed store of complete immutable releases."""
+    configured = os.getenv("WORKCHORD_AGENT_SKILL_ARCHIVE_STORE_DIR")
+    return Path(configured) if configured else None
+
+
 class AgentSkillBundleService:
     """Validate and serve only files emitted by the deterministic skill build."""
 
@@ -125,6 +132,9 @@ class AgentSkillBundleService:
         self.artifact_root = (
             artifact_root or default_skill_bundle_artifact_root()
         ).resolve()
+        self.archive_store_root = default_skill_bundle_archive_store_root()
+        if self.archive_store_root is not None:
+            self.archive_store_root = self.archive_store_root.resolve()
         self.public_delivery = settings.agent_skill_bundles_public
         self.trusted_checksums_sha256 = (
             settings.agent_skill_bundle_trusted_checksums_sha256
@@ -208,6 +218,7 @@ class AgentSkillBundleService:
         path = self.artifact_root / safe_name
         flags = (
             os.O_RDONLY
+            | getattr(os, "O_NONBLOCK", 0)
             | getattr(os, "O_CLOEXEC", 0)
             | getattr(os, "O_NOFOLLOW", 0)
         )
@@ -316,6 +327,67 @@ class AgentSkillBundleService:
             self._sha256(checksum_bytes),
         )
 
+    def _archive_store_identity(self) -> tuple[Any, ...] | None:
+        """Include retained immutable release entries in validated-cache identity."""
+        store = self.archive_store_root
+        if store is None:
+            return None
+        try:
+            root_stat = store.stat()
+            if not stat.S_ISDIR(root_stat.st_mode):
+                return ("invalid-store-root", root_stat.st_dev, root_stat.st_ino,
+                        root_stat.st_mode, root_stat.st_size, root_stat.st_mtime_ns)
+            entries: list[tuple[Any, ...]] = []
+            with os.scandir(store) as scanned:
+                for entry in scanned:
+                    try:
+                        item_stat = entry.stat(follow_symlinks=False)
+                        if entry.is_symlink() or not stat.S_ISDIR(item_stat.st_mode):
+                            raise SkillBundleArtifactError("Skill archive store contains an unsafe entry")
+                    except (OSError, SkillBundleArtifactError) as exc:
+                        # A bad generation is isolated by _with_retained_releases;
+                        # it must not prevent validation of the current release.
+                        entries.append((entry.name, "invalid", type(exc).__name__))
+                        continue
+                    files: list[tuple[Any, ...]] = []
+                    release_bytes = 0
+                    invalid_reason: str | None = None
+                    with os.scandir(entry.path) as release_files:
+                        for release_file in release_files:
+                            try:
+                                file_stat = release_file.stat(follow_symlinks=False)
+                                if release_file.is_symlink() or not stat.S_ISREG(file_stat.st_mode):
+                                    raise SkillBundleArtifactError("Retained skill release contains an unsafe entry")
+                            except (OSError, SkillBundleArtifactError) as exc:
+                                files.append((release_file.name, "invalid", type(exc).__name__))
+                                invalid_reason = invalid_reason or type(exc).__name__
+                                continue
+                            files.append((release_file.name, file_stat.st_dev, file_stat.st_ino,
+                                          file_stat.st_size, file_stat.st_mtime_ns,
+                                          file_stat.st_ctime_ns))
+                            release_bytes += file_stat.st_size
+                            if len(files) > self.limits.max_artifacts + 2:
+                                invalid_reason = "artifact-limit"
+                                break
+                            if release_bytes > self.limits.max_total_bytes:
+                                invalid_reason = "size-limit"
+                                break
+                    entries.append((entry.name, "invalid", invalid_reason) if invalid_reason else (entry.name, item_stat.st_dev, item_stat.st_ino,
+                                    item_stat.st_mtime_ns, item_stat.st_ctime_ns,
+                                    tuple(sorted(files))))
+                    if len(entries) > self.limits.max_artifacts:
+                        # A store with too many generations is bounded by considering
+                        # only the first configured number; current release reads remain usable.
+                        entries.pop()
+                        break
+            return (root_stat.st_dev, root_stat.st_ino, tuple(sorted(entries)))
+        except SkillBundleArtifactError:
+            raise
+        except FileNotFoundError:
+            return ("missing", str(store))
+        except OSError as exc:
+            raise SkillBundleArtifactError("Unable to inspect skill archive store") from exc
+
     @staticmethod
     def _index_unique_records(
         records: list[Any], *, label: str
@@ -379,7 +451,7 @@ class AgentSkillBundleService:
         ):
             raise SkillBundleArtifactError("Skill archive exceeds its size limit")
 
-    def _validate_release(self) -> _LoadedRelease:
+    def _validate_release(self, *, require_trusted_pin: bool = True) -> _LoadedRelease:
         try:
             if not self.artifact_root.is_dir():
                 raise SkillBundleArtifactError("Skill artifact directory is unavailable")
@@ -390,12 +462,13 @@ class AgentSkillBundleService:
                 CHECKSUMS_FILENAME, max_bytes=self.limits.max_metadata_bytes
             )
             checksum_digest = self._sha256(checksum_bytes)
-            if self.public_delivery and not self.trusted_checksums_sha256:
+            if require_trusted_pin and self.public_delivery and not self.trusted_checksums_sha256:
                 raise SkillBundleArtifactError(
                     "Public skill bundle delivery requires a trusted release pin"
                 )
             if (
-                self.trusted_checksums_sha256
+                require_trusted_pin
+                and self.trusted_checksums_sha256
                 and checksum_digest != self.trusted_checksums_sha256
             ):
                 raise SkillBundleArtifactError("Skill release trust pin does not match")
@@ -482,17 +555,139 @@ class AgentSkillBundleService:
             artifact_bytes=artifact_bytes,
         )
 
+    def _with_retained_releases(self, current: _LoadedRelease) -> _LoadedRelease:
+        """Add exact historical packages from complete, independently verified releases."""
+        store = self.archive_store_root
+        if store is None:
+            return current
+        try:
+            store_stat = store.stat()
+            if not stat.S_ISDIR(store_stat.st_mode):
+                logger.error("Ignoring unsafe skill archive store root %s", store)
+                return current
+            roots: list[Path] = []
+            with os.scandir(store) as entries:
+                for entry in entries:
+                    if entry.is_symlink() or not entry.is_dir(follow_symlinks=False):
+                        logger.error("Ignoring unsafe skill archive store entry %s", entry.name)
+                        continue
+                    if len(roots) >= self.limits.max_artifacts:
+                        logger.error("Ignoring retained skill release beyond configured generation limit: %s", entry.name)
+                        continue
+                    roots.append(Path(entry.path))
+        except SkillBundleArtifactError:
+            raise
+        except FileNotFoundError:
+            return current
+        except OSError as exc:
+            raise SkillBundleArtifactError("Unable to inspect skill archive store") from exc
+
+        skills = dict(current.skills)
+        artifacts = dict(current.artifact_bytes)
+        current_keys = set(current.skills)
+        invalid_pins: dict[tuple[str, str], str] = {}
+        for root in sorted(roots):
+            try:
+                retained = AgentSkillBundleService(root)._validate_release(
+                    require_trusted_pin=False
+                )
+            except SkillBundleArtifactError as exc:
+                # A damaged historical directory must not make the current release
+                # or unrelated roles unavailable. Exact lookups remain fail-closed.
+                logger.error("Ignoring invalid retained skill release %s: %s", root.name, exc)
+                try:
+                    retained_reader = AgentSkillBundleService(root)
+                    catalog_bytes = retained_reader._read_artifact(
+                        CATALOG_FILENAME, max_bytes=self.limits.max_metadata_bytes
+                    )
+                    checksum_bytes = retained_reader._read_artifact(
+                        CHECKSUMS_FILENAME, max_bytes=self.limits.max_metadata_bytes
+                    )
+                    retained_catalog = SkillBundleCatalogResponse.model_validate_json(catalog_bytes)
+                    retained_index = SkillBundleReleaseIndex.model_validate_json(checksum_bytes)
+                    if (
+                        retained_index.catalog.size != len(catalog_bytes)
+                        or retained_index.catalog.sha256 != self._sha256(catalog_bytes)
+                    ):
+                        damaged = {(item.name, item.version) for item in retained_catalog.skills}
+                    else:
+                        indexed = {record.path: record for record in retained_index.artifacts}
+                        damaged = set()
+                        for item in retained_catalog.skills:
+                            for archive in item.archives:
+                                record = indexed.get(archive.path)
+                                try:
+                                    safe_path = self._validate_artifact_name(archive.path)
+                                    content = retained_reader._read_artifact(
+                                        safe_path, max_bytes=self.limits.max_artifact_bytes
+                                    )
+                                except (OSError, SkillBundleArtifactError):
+                                    content = b""
+                                if (
+                                    record is None
+                                    or record.sha256 != archive.sha256
+                                    or record.size != archive.size
+                                    or len(content) != archive.size
+                                    or self._sha256(content) != archive.sha256
+                                ):
+                                    damaged.add((item.name, item.version))
+                                    break
+                    for damaged_key in damaged:
+                        if damaged_key not in current_keys:
+                            invalid_pins[damaged_key] = "Retained skill release failed integrity verification"
+                except (OSError, SkillBundleArtifactError, json.JSONDecodeError, ValidationError, UnicodeDecodeError):
+                    try:
+                        damaged_catalog = SkillBundleCatalogResponse.model_validate_json(
+                            retained_reader._read_artifact(
+                                CATALOG_FILENAME,
+                                max_bytes=self.limits.max_metadata_bytes,
+                            )
+                        )
+                        for damaged_entry in damaged_catalog.skills:
+                            damaged_key = (damaged_entry.name, damaged_entry.version)
+                            if damaged_key not in current_keys:
+                                invalid_pins[damaged_key] = "Retained skill release failed integrity verification"
+                    except (OSError, SkillBundleArtifactError, ValidationError, UnicodeDecodeError):
+                        pass
+                continue
+            for key, entry in retained.skills.items():
+                existing = skills.get(key)
+                if existing is not None:
+                    old_digests = {item.path: item.sha256 for item in existing.archives}
+                    new_digests = {item.path: item.sha256 for item in entry.archives}
+                    if old_digests != new_digests or existing != entry:
+                        if key not in current_keys:
+                            invalid_pins[key] = "Conflicting immutable skill package identity in archive store"
+                    continue
+                skills[key] = entry
+                for archive in entry.archives:
+                    content = retained.artifact_bytes[archive.path]
+                    previous = artifacts.get(archive.path)
+                    if previous is not None and previous != content:
+                        if key not in current_keys:
+                            invalid_pins[key] = "Conflicting immutable skill archive path in archive store"
+                        continue
+                    artifacts[archive.path] = content
+        return _LoadedRelease(
+            catalog=current.catalog,
+            catalog_bytes=current.catalog_bytes,
+            skills=skills,
+            artifact_bytes=artifacts,
+            invalid_pins=invalid_pins,
+        )
+
     def _load_release(self) -> _LoadedRelease:
         """Return one atomically validated snapshot shared by REST and MCP callers."""
         cache_key = (
             self.artifact_root,
+            self.archive_store_root,
             self.public_delivery,
             self.trusted_checksums_sha256,
             self.limits,
         )
         with self._cache_lock:
             try:
-                identity = self._release_identity()
+                identity = (self._release_identity(), self._archive_store_identity())
                 cached = self._release_cache.get(cache_key)
                 if cached is not None and cached.identity == identity:
                     self._record_cache_event("hit")
@@ -503,8 +698,8 @@ class AgentSkillBundleService:
                 else:
                     self._record_cache_event("miss")
 
-                release = self._validate_release()
-                if self._release_identity() != identity:
+                release = self._with_retained_releases(self._validate_release())
+                if (self._release_identity(), self._archive_store_identity()) != identity:
                     raise SkillBundleArtifactError(
                         "Skill artifact release changed during validation"
                     )
@@ -522,7 +717,10 @@ class AgentSkillBundleService:
     def _find_skill(
         release: _LoadedRelease, skill_name: str, version: str
     ) -> SkillBundleCatalogEntry:
-        skill = release.skills.get((skill_name, version))
+        key = (skill_name, version)
+        if release.invalid_pins and key in release.invalid_pins:
+            raise SkillBundleArtifactError(release.invalid_pins[key])
+        skill = release.skills.get(key)
         if skill is None:
             raise SkillBundleNotFoundError("Unknown skill bundle or version")
         return skill
@@ -539,8 +737,12 @@ class AgentSkillBundleService:
         return matches[0]
 
     def catalog(self) -> SkillBundleCatalogResponse:
-        """Return a defensive copy of the integrity-validated release catalog."""
-        return self._load_release().catalog.model_copy(deep=True)
+        """Return current and retained entries for exact-pin setup validation."""
+        release = self._load_release()
+        entries = sorted(
+            release.skills.values(), key=lambda skill: (skill.role, skill.version)
+        )
+        return release.catalog.model_copy(update={"skills": entries}, deep=True)
 
     def catalog_payload(self) -> SkillBundlePayload:
         """Return the byte-exact mutable catalog build artifact."""

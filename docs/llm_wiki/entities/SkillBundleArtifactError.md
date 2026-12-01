@@ -28,14 +28,14 @@ flowchart LR
     n3["backend/app/routers/agent.py"]
     n4["backend/app/routers/agent_connect.py"]
     n5["backend/app/routers/agent_skill_bundles.py"]
-    n6["AgentSkillBundleService._index_unique_records (backend/app/services/agent_skill_bundle_service.py)"]
-    n7["AgentSkillBundleService._load_release (backend/app/services/agent_skill_bundle_service.py)"]
-    n8["AgentSkillBundleService._read_artifact (backend/app/services/agent_skill_bundle_service.py)"]
-    n9["AgentSkillBundleService._release_identity (backend/app/services/agent_skill_bundle_service.py)"]
-    n10["AgentSkillBundleService._validate_artifact_name (backend/app/services/agent_skill_bundle_service.py)"]
-    n11["AgentSkillBundleService._validate_release (backend/app/services/agent_skill_bundle_service.py)"]
-    n12["AgentSkillBundleService._validate_skill_entry (backend/app/services/agent_skill_bundle_service.py)"]
-    n13["AgentSkillBundleService.file_payload (backend/app/services/agent_skill_bundle_service.py)"]
+    n6["AgentSkillBundleService._archive_store_identity (backend/app/services/agent_skill_bundle_service.py)"]
+    n7["AgentSkillBundleService._find_skill (backend/app/services/agent_skill_bundle_service.py)"]
+    n8["AgentSkillBundleService._index_unique_records (backend/app/services/agent_skill_bundle_service.py)"]
+    n9["AgentSkillBundleService._load_release (backend/app/services/agent_skill_bundle_service.py)"]
+    n10["AgentSkillBundleService._read_artifact (backend/app/services/agent_skill_bundle_service.py)"]
+    n11["AgentSkillBundleService._release_identity (backend/app/services/agent_skill_bundle_service.py)"]
+    n12["AgentSkillBundleService._validate_artifact_name (backend/app/services/agent_skill_bundle_service.py)"]
+    n13["AgentSkillBundleService._validate_release (backend/app/services/agent_skill_bundle_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -84,13 +84,13 @@ flowchart LR
 | `agent` | import | [routers_agent](../modules/routers_agent.md) | — |
 | `agent_connect` | import | [routers_agent_connect](../modules/routers_agent_connect.md) | — |
 | `agent_skill_bundles` | import | [agent_skill_bundles](../modules/agent_skill_bundles.md) | — |
+| `AgentSkillBundleService._archive_store_identity` | call | [agent_skill_bundle_service](../modules/agent_skill_bundle_service.md) | 3 |
+| `AgentSkillBundleService._find_skill` | call | [agent_skill_bundle_service](../modules/agent_skill_bundle_service.md) | 1 |
 | `AgentSkillBundleService._index_unique_records` | call | [agent_skill_bundle_service](../modules/agent_skill_bundle_service.md) | 1 |
 | `AgentSkillBundleService._load_release` | call | [agent_skill_bundle_service](../modules/agent_skill_bundle_service.md) | 1 |
 | `AgentSkillBundleService._read_artifact` | call | [agent_skill_bundle_service](../modules/agent_skill_bundle_service.md) | 7 |
 | `AgentSkillBundleService._release_identity` | call | [agent_skill_bundle_service](../modules/agent_skill_bundle_service.md) | 6 |
 | `AgentSkillBundleService._validate_artifact_name` | call | [agent_skill_bundle_service](../modules/agent_skill_bundle_service.md) | 1 |
 | `AgentSkillBundleService._validate_release` | call | [agent_skill_bundle_service](../modules/agent_skill_bundle_service.md) | 16 |
-| `AgentSkillBundleService._validate_skill_entry` | call | [agent_skill_bundle_service](../modules/agent_skill_bundle_service.md) | 11 |
-| `AgentSkillBundleService.file_payload` | call | [agent_skill_bundle_service](../modules/agent_skill_bundle_service.md) | 5 |
 
-> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.
+> References: showing 12 of 17 logical references; 5 omitted by the 12-row generated summary limit.

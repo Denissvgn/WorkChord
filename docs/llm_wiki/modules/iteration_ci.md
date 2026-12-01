@@ -4,7 +4,7 @@
 
 ## Description
 
-Read the candidate's PR policy and a project-issued CI qualification export.
+Read the candidate's PR policy and a project-issued CI qualification export. For a partitioned database, both receipts bind their executed cases to the same full collection. Their disjoint union must reproduce that collection before the summary qualifies.
 
 ## Imports
 
@@ -16,6 +16,7 @@ Read the candidate's PR policy and a project-issued CI qualification export.
 | `functools` | `cache` |
 | `hashlib` | `hashlib` |
 | `json` | `json` |
+| `os` | `os` |
 | `pathlib` | `Path` |
 | `re` | `re` |
 | `subprocess` | `subprocess` |
@@ -27,37 +28,24 @@ Read the candidate's PR policy and a project-issued CI qualification export.
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["backend/app/ci_scope.py"]
+    n0["backend"]
     n1["backend/app/cli/iteration_ci.py"]
-    n2["backend/app/cli/iteration_ci_jobs.py"]
-    n3["backend/app/cli/iteration_publish.py"]
-    n4["backend/tests/test_iteration_publish.py"]
-    n5["scripts/ci/qualify_iteration_job.py"]
+    n2["scripts"]
+    n0 --> n1
     n1 --> n0
-    n1 --> n2
-    n3 --> n1
-    n4 --> n1
-    n4 --> n2
-    n4 --> n3
-    n5 --> n1
-    n5 --> n2
-    click n0 "../modules/ci_scope.md"
+    n2 --> n1
     click n1 "../modules/iteration_ci.md"
-    click n2 "../modules/iteration_ci_jobs.md"
-    click n3 "../modules/iteration_publish.md"
-    click n4 "../modules/test_iteration_publish.md"
-    click n5 "../modules/qualify_iteration_job.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [iteration_publish](../modules/iteration_publish.md) |
-| Inbound | [test_iteration_publish](../modules/test_iteration_publish.md) |
-| Inbound | [qualify_iteration_job](../modules/qualify_iteration_job.md) |
-| Outbound | [ci_scope](../modules/ci_scope.md) |
-| Outbound | [iteration_ci_jobs](../modules/iteration_ci_jobs.md) |
+| Inbound | `backend` (9) |
+| Inbound | `scripts` (1) |
+| Outbound | `backend` (2) |
 
 ### External packages
 
@@ -65,10 +53,13 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
+> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
+| `write_json_atomic` | `(path: Path, value: dict, *, create_only: bool = False) -> None` | — | — |
 | `load_json` | `(path: Path) -> dict` | — | — |
 | `_git_bytes` | `(root: Path, *args: str) -> bytes` | — | — |
 | `_workflow_checks` | `(read_blob, path, classify, parents = (), top_level = None)` | — | — |

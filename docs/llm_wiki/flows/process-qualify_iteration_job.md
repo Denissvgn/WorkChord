@@ -72,9 +72,9 @@ sequenceDiagram
     p1-->>p26: str (scripts/ci/qualify_iteration_job.py:issue_job)(env_file)
 ```
 
-> Call sequence diagram shows 30 of 155 interactions; 125 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 170 interactions; 140 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 6 of 40 (34 omitted); unresolved 12 of 68 (56 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 6 of 43 (37 omitted); unresolved 12 of 75 (63 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -83,11 +83,11 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/cli/iteration_ci.py:project_ci_jobs` | 14 | - | unresolved | 6 |
 | `backend/app/cli/iteration_ci.py:project_ci_jobs` | 14 | [backend/app/cli/iteration_ci.py](../modules/iteration_ci.md) | internal | 3 |
 | `backend/app/cli/iteration_ci.py:_git_bytes` | 17 | - | external | 1 |
-| `backend/app/cli/iteration_ci.py:_workflow_checks` | 22 | [backend/app/cli/iteration_ci_jobs.py](../modules/iteration_ci_jobs.md) | internal | 9 |
-| `backend/app/cli/iteration_ci.py:_workflow_checks` | 22 | - | external | 11 |
-| `backend/app/cli/iteration_ci.py:_workflow_checks` | 22 | - | unresolved | 11 |
-| `backend/app/cli/iteration_ci.py:_workflow_checks` | 22 | [backend/app/cli/iteration_ci.py](../modules/iteration_ci.md) | internal | 1 |
-| `backend/app/cli/iteration_ci.py:project_ci_jobs` | 14 | - | external | 2 |
+| `backend/app/cli/iteration_ci.py:project_ci_jobs` | 14 | - | external | 3 |
+| `backend/app/cli/iteration_ci.py:project_ci_jobs` | 14 | [backend/app/cli/iteration_ci_jobs.py](../modules/iteration_ci_jobs.md) | internal | 3 |
+| `backend/app/cli/iteration_ci.py:_workflow_checks` | 24 | [backend/app/cli/iteration_ci_jobs.py](../modules/iteration_ci_jobs.md) | internal | 9 |
+| `backend/app/cli/iteration_ci.py:_workflow_checks` | 24 | - | external | 11 |
+| `backend/app/cli/iteration_ci.py:_workflow_checks` | 24 | - | unresolved | 12 |
 > Omission summary shows 8 of 25 groups; 17 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
@@ -99,9 +99,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 48; effect analysis evaluated: 17, partial: 0, unavailable: 31. Counts include steps omitted from the displayed trace.
+Source steps: 53; effect analysis evaluated: 18, partial: 0, unavailable: 35. Counts include steps omitted from the displayed trace.
 
-Collector observations for 17 source steps with known totals: observed: 85, emitted: 85, omitted: 0. Unavailable totals are excluded.
+Collector observations for 18 source steps with known totals: observed: 93, emitted: 93, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.

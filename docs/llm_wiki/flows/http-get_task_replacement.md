@@ -193,11 +193,11 @@ flowchart LR
 |---|---|---:|---|
 | get_task_replacement (backend/app/routers/agent_planning.py) | get_task_replacement (backend/app/mcp_agent_tools.py) | 423 | `mcp_agent_tools.get_task_replacement(db, actor, task_id)` |
 | get_task_replacement (backend/app/mcp_agent_tools.py) | require_scope | 1264 | `require_scope(actor, 'planning:read')` |
-| require_scope | actor_has_scope | 113 | `actor_has_scope(actor, scope)` |
-| actor_has_scope | actor_scopes | 95 | `actor_scopes(actor)` |
-| actor_scopes | json.loads | 87 | `json.loads(actor.scopes)` |
-| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 90 | `isinstance(scopes, list)` |
-| require_scope | AgentPermissionError | 114 | `AgentPermissionError(...)` |
+| require_scope | actor_has_scope | 114 | `actor_has_scope(actor, scope)` |
+| actor_has_scope | actor_scopes | 96 | `actor_scopes(actor)` |
+| actor_scopes | json.loads | 88 | `json.loads(actor.scopes)` |
+| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 91 | `isinstance(scopes, list)` |
+| require_scope | AgentPermissionError | 115 | `AgentPermissionError(...)` |
 | get_task_replacement (backend/app/mcp_agent_tools.py) | TaskReplacementService.get | 1265 | `TaskReplacementService(db).get(task_id)` |
 | TaskReplacementService.get | self.db.scalar (backend/app/services/task…askReplacementService.get) | 239 | `self.db.scalar(...)` |
 | TaskReplacementService.get | select(…).where (backend/app/services/task…askReplacementService.get) | 239 | `select(Task).where(...)` |
@@ -211,8 +211,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `actor_scopes` | `json.loads` | 87 |
-| external_call | `actor_scopes` | `isinstance` | 90 |
+| external_call | `actor_scopes` | `json.loads` | 88 |
+| external_call | `actor_scopes` | `isinstance` | 91 |
 | unresolved_call | `TaskReplacementService.get` | `self.db.scalar` | 239 |
 | unresolved_call | `TaskReplacementService.get` | `select(Task).where` | 239 |
 | external_call | `TaskReplacementService.get` | `select` | 239 |

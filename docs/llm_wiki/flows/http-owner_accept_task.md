@@ -2,7 +2,7 @@
 
 **Entry point:** `owner_accept_task` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [agent_readiness](../modules/agent_readiness.md), [authority](../modules/authority.md), [commands](../modules/commands.md), [external_link_service](../modules/external_link_service.md), and 9 more
+**Modules touched:** [agent_readiness](../modules/agent_readiness.md), [authority](../modules/authority.md), [commands](../modules/commands.md), [external_link_service](../modules/external_link_service.md), and 10 more
 
 **Complete modules touched:**
 
@@ -10,6 +10,7 @@
 - [authority](../modules/authority.md)
 - [commands](../modules/commands.md)
 - [external_link_service](../modules/external_link_service.md)
+- [github_links](../modules/github_links.md)
 - [review_provenance](../modules/review_provenance.md)
 - [routers_task_domain](../modules/routers_task_domain.md)
 - [schemas_external_link](../modules/schemas_external_link.md)
@@ -44,18 +45,18 @@ sequenceDiagram
     participant p14 as TaskBriefService._locked
     participant p15 as different_publisher_required
     participant p16 as _add_criterion
-    participant p17 as current_command
-    participant p18 as AuthorityError
-    participant p19 as TaskAssignee
-    participant p20 as TaskProject
-    participant p21 as TaskMilestone
-    participant p22 as TaskClaimedBy
-    participant p23 as TaskResponse
-    participant p24 as ExternalLinkService
-    participant p25 as utc_now
-    participant p26 as effective_work_flags
-    participant p27 as PlanningConflict
-    participant p28 as _dependency_task
+    participant p17 as current_link_observation
+    participant p18 as pull_request_key
+    participant p19 as current_command
+    participant p20 as AuthorityError
+    participant p21 as TaskAssignee
+    participant p22 as TaskProject
+    participant p23 as TaskMilestone
+    participant p24 as TaskClaimedBy
+    participant p25 as TaskResponse
+    participant p26 as ExternalLinkService
+    participant p27 as utc_now
+    participant p28 as effective_work_flags
     participant p29 as HTTPException
     participant p30 as exc.detail
     p0->>p1: TaskBriefService.owner_accept
@@ -74,25 +75,25 @@ sequenceDiagram
     p7->>p14: TaskBriefService._locked
     p7->>p15: different_publisher_required
     p9->>p16: _add_criterion
-    p2->>p17: current_command
-    p1->>p18: AuthorityError
-    p2->>p19: TaskAssignee
-    p2->>p20: TaskProject
-    p2->>p21: TaskMilestone
-    p2->>p22: TaskClaimedBy
-    p2->>p23: TaskResponse
-    p2->>p24: ExternalLinkService
-    p9->>p25: utc_now
-    p8->>p26: effective_work_flags
-    p7->>p27: PlanningConflict
-    p9->>p28: _dependency_task
+    p12->>p17: current_link_observation
+    p17->>p18: pull_request_key
+    p2->>p19: current_command
+    p1->>p20: AuthorityError
+    p2->>p21: TaskAssignee
+    p2->>p22: TaskProject
+    p2->>p23: TaskMilestone
+    p2->>p24: TaskClaimedBy
+    p2->>p25: TaskResponse
+    p2->>p26: ExternalLinkService
+    p9->>p27: utc_now
+    p8->>p28: effective_work_flags
     p3-->>p29: HTTPException(409, detail=exc.detail(...))
     p3-->>p30: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 180 interactions; 150 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 191 interactions; 161 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 54 (53 omitted); unresolved 1 of 73 (72 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 56 (55 omitted); unresolved 1 of 78 (77 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -103,11 +104,13 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/authority.py:require_owner_override` | 11 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
 | `backend/app/services/task_brief_service.py:TaskBriefService.owner_accept` | 10 | - | unresolved | 1 |
 | `backend/app/services/task_brief_service.py:TaskBriefService.owner_accept` | 10 | - | external | 1 |
-| `backend/app/services/task_brief_service.py:TaskBriefService._owner_accept` | 17 | [backend/app/commands.py](../modules/commands.md) | internal | 1 |
+| `backend/app/services/task_brief_service.py:TaskBriefService._owner_accept` | 17 | [backend/app/commands.py](../modules/commands.md) | internal | 2 |
 | `backend/app/commands.py:current_command` | 18 | - | external | 2 |
 | `backend/app/commands.py:current_command` | 18 | - | unresolved | 1 |
-> Omission summary shows 8 of 48 groups; 40 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 53 groups; 45 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
+
+> Trace truncated at the depth limit; deeper calls are omitted.
 
 ## Data flow
 
@@ -117,9 +120,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 54; effect analysis evaluated: 37, partial: 0, unavailable: 17. Counts include steps omitted from the displayed trace.
+Source steps: 58; effect analysis evaluated: 41, partial: 0, unavailable: 17. Counts include steps omitted from the displayed trace.
 
-Collector observations for 37 source steps with known totals: observed: 198, emitted: 198, omitted: 0. Unavailable totals are excluded.
+Collector observations for 41 source steps with known totals: observed: 226, emitted: 226, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -200,7 +203,7 @@ flowchart LR
 | domain_result | str (backend/app/routers/task_domain.py:domain_result) | 60 | `str(exc)` |
 | domain_result | HTTPException | 62 | `HTTPException(404, detail='Task not found or inaccessible')` |
 | owner_accept_task | TaskBriefService.owner_accept | 294 | `TaskBriefService(db).owner_accept(task_id, data)` |
-| TaskBriefService.owner_accept | require_owner_override | 466 | `require_owner_override(self.db)` |
+| TaskBriefService.owner_accept | require_owner_override | 472 | `require_owner_override(self.db)` |
 | require_owner_override | db.info.get | 103 | `db.info.get('authority')` |
 
 ### Boundary effects
@@ -218,6 +221,7 @@ flowchart LR
 | external_call | `domain_result` | `HTTPException` | 62 |
 | unresolved_call | `require_owner_override` | `db.info.get` | 103 |
 | step_limit | `owner_accept_task` | `first 12 steps` | 0 |
+| truncated_flow | `owner_accept_task` | `depth limit` | 0 |
 
 ## Behavior
 

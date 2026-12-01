@@ -31,7 +31,10 @@ flowchart LR
     n4["test_deployed_catalog_supports_validation_and_bound_planning (backend/tests/test_agent_team_catalog.py)"]
     n5["test_fresh_apply_replay_onboarding_and_runtime_readiness (backend/tests/test_agent_team_setup.py)"]
     n6["test_starting_points_offer_a_valid_catalog_filled_template_and_the_applied_manifest (backend/tests/test_agent_team_setup.py)"]
-    n7["test_setup_scenario_11_compatibility_preflight_is_non_mutating (backend/tests/test_agent_team_setup_qualification.py)"]
+    n7["test_mixed_verified_package_upgrade_preserves_unrelated_acknowledgements (backend/tests/test_agent_team_setup_qualification.py)"]
+    n8["test_package_pin_blocker_is_scoped_to_its_member (backend/tests/test_agent_team_setup_qualification.py)"]
+    n9["test_setup_scenario_11_compatibility_preflight_is_non_mutating (backend/tests/test_agent_team_setup_qualification.py)"]
+    n10["test_trusted_unchanged_historical_pin_survives_catalog_retirement (backend/tests/test_agent_team_setup_qualification.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -39,6 +42,9 @@ flowchart LR
     n5 --> n0
     n6 --> n0
     n7 --> n0
+    n8 --> n0
+    n9 --> n0
+    n10 --> n0
     click n0 "../modules/agent_team_setup.md"
     click n1 "../modules/agent_team_setup.md"
     click n2 "../modules/routers_agent.md"
@@ -47,6 +53,9 @@ flowchart LR
     click n5 "../modules/test_agent_team_setup.md"
     click n6 "../modules/test_agent_team_setup.md"
     click n7 "../modules/test_agent_team_setup_qualification.md"
+    click n8 "../modules/test_agent_team_setup_qualification.md"
+    click n9 "../modules/test_agent_team_setup_qualification.md"
+    click n10 "../modules/test_agent_team_setup_qualification.md"
 ```
 
 ### Summary
@@ -70,4 +79,7 @@ flowchart LR
 | `test_deployed_catalog_supports_validation_and_bound_planning` | call | [test_agent_team_catalog](../modules/test_agent_team_catalog.md) | 1 |
 | `test_fresh_apply_replay_onboarding_and_runtime_readiness` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 | `test_starting_points_offer_a_valid_catalog_filled_template_and_the_applied_manifest` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
+| `test_mixed_verified_package_upgrade_preserves_unrelated_acknowledgements` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
+| `test_package_pin_blocker_is_scoped_to_its_member` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
 | `test_setup_scenario_11_compatibility_preflight_is_non_mutating` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
+| `test_trusted_unchanged_historical_pin_survives_catalog_retirement` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |

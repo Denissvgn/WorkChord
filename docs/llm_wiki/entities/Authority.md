@@ -54,9 +54,9 @@ flowchart LR
     n6["_operator_simulation (backend/app/services/import_review_service.py)"]
     n7["_seed (backend/tests/database/test_github_closure_concurrency.py)"]
     n8["_session (backend/tests/database/test_github_closure_concurrency.py)"]
-    n9["test_local_person_acceptance_records_the_acceptor_and_reads_accepted (backend/tests/test_acceptance_attribution.py)"]
-    n10["test_operator_acceptance_records_the_operator_only_with_an_accountable_override (backend/tests/test_acceptance_attribution.py)"]
-    n11["test_signed_in_acceptance_records_the_signed_in_person (backend/tests/test_acceptance_attribution.py)"]
+    n9["test_retargeted_pull_uses_its_own_observations (backend/tests/database/test_github_closure_concurrency.py)"]
+    n10["test_local_person_acceptance_records_the_acceptor_and_reads_accepted (backend/tests/test_acceptance_attribution.py)"]
+    n11["test_operator_acceptance_records_the_operator_only_with_an_accountable_override (backend/tests/test_acceptance_attribution.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -77,7 +77,7 @@ flowchart LR
     click n6 "../modules/import_review_service.md"
     click n7 "../modules/test_github_closure_concurrency.md"
     click n8 "../modules/test_github_closure_concurrency.md"
-    click n9 "../modules/test_acceptance_attribution.md"
+    click n9 "../modules/test_github_closure_concurrency.md"
     click n10 "../modules/test_acceptance_attribution.md"
     click n11 "../modules/test_acceptance_attribution.md"
 ```
@@ -101,8 +101,8 @@ flowchart LR
 | `_operator_simulation` | type_reference | [import_review_service](../modules/import_review_service.md) | — |
 | `_seed` | call | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) | 1 |
 | `_session` | call | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) | 1 |
+| `test_retargeted_pull_uses_its_own_observations` | call | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) | 1 |
 | `test_local_person_acceptance_records_the_acceptor_and_reads_accepted` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 1 |
 | `test_operator_acceptance_records_the_operator_only_with_an_accountable_override` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 1 |
-| `test_signed_in_acceptance_records_the_signed_in_person` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 1 |
 
-> References: showing 12 of 91 logical references; 79 omitted by the 12-row generated summary limit.
+> References: showing 12 of 94 logical references; 82 omitted by the 12-row generated summary limit.

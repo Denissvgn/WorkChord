@@ -6,14 +6,22 @@
 
 Publish one authorized GitHub candidate and submit it to WorkChord.
 
+For supervised publication, coordinator readback requires the resolved task to match the submission receipt and be at least as recent as the highest observed version of that task. An older response puts publication in the stale state for coordinator reconciliation even if it matches the receipt.
+
 ## Imports
 
 | Source | Symbols |
 |--------|---------|
 | `__future__` | `annotations` |
-| `app.cli.iteration_ci` | `Hold`, `aggregate_components`, `collect_qualification`, `digest`, `load_json`, `project_ci_contract`, `project_ci_jobs`, `validate_ci_receipt`, `verify_qualification` |
+| `app.cli` | `iteration_dispatch`, `iteration_supervisor`, `iteration_watch`, `iteration_supervisor`, `iteration_watch` |
+| `app.cli.iteration_ci` | `write_json_atomic`, `Hold`, `aggregate_components`, `collect_qualification`, `digest`, `load_json`, `project_ci_contract`, `project_ci_jobs`, `validate_ci_receipt`, `verify_qualification` |
+| `app.cli.iteration_dispatch` | `dispatch` |
+| `app.cli.iteration_hooks` | `add_hook_arguments`, `run_hooks` |
+| `app.cli.iteration_profiles` | `add_doctor_arguments`, `main` |
 | `app.schemas.agent` | `AgentWorkSubmit` |
+| `app.services.agent_service` | `validate_idempotency_key` |
 | `argparse` | `argparse` |
+| `collections.abc` | `Callable` |
 | `contextlib` | `ExitStack`, `contextmanager` |
 | `datetime` | `datetime`, `timezone` |
 | `httpx` | `httpx` |
@@ -24,7 +32,6 @@ Publish one authorized GitHub candidate and submit it to WorkChord.
 | `sqlite3` | `sqlite3` |
 | `subprocess` | `subprocess` |
 | `sys` | `sys` |
-| `tempfile` | `tempfile` |
 | `typing` | `Any`, `Protocol` |
 | `urllib.parse` | `quote` |
 
@@ -33,28 +40,21 @@ Publish one authorized GitHub candidate and submit it to WorkChord.
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["backend/app/cli/iteration_ci.py"]
+    n0["backend"]
     n1["backend/app/cli/iteration_publish.py"]
-    n2["backend/app/schemas/agent.py"]
-    n3["backend/tests/test_iteration_publish.py"]
+    n0 --> n1
     n1 --> n0
-    n1 --> n2
-    n3 --> n0
-    n3 --> n1
-    n3 --> n2
-    click n0 "../modules/iteration_ci.md"
     click n1 "../modules/iteration_publish.md"
-    click n2 "../modules/schemas_agent.md"
-    click n3 "../modules/test_iteration_publish.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [test_iteration_publish](../modules/test_iteration_publish.md) |
-| Outbound | [iteration_ci](../modules/iteration_ci.md) |
-| Outbound | [schemas_agent](../modules/schemas_agent.md) |
+| Inbound | `backend` (8) |
+| Outbound | `backend` (8) |
 
 ### External packages
 
@@ -62,33 +62,44 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
+> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [Provider](../entities/Provider.md) | 33 | `Protocol` | — |
-| [GitHubCli](../entities/GitHubCli.md) | 41 | — | Small GitHub adapter using the host's authenticated gh installation. |
-| [WorkChordClient](../entities/WorkChordClient.md) | 119 | — | REST client pinned to the live 1.11-compatible worker contract. |
-| [CoordinatorReadbackClient](../entities/CoordinatorReadbackClient.md) | 269 | — | Separate admin-scoped canonical task read; never constructed by worker flow. |
+| [WorkChordReadUnavailable](../entities/WorkChordReadUnavailable.md) | 36 | `Hold` | A worker read failed without spending an operation attempt. |
+| [Provider](../entities/Provider.md) | 52 | `Protocol` | — |
+| [GitHubCli](../entities/GitHubCli.md) | 60 | — | Small GitHub adapter using the host's authenticated gh installation. |
+| [WorkChordClient](../entities/WorkChordClient.md) | 194 | — | REST client pinned to the live 1.11-compatible worker contract. |
+| [CoordinatorReadbackClient](../entities/CoordinatorReadbackClient.md) | 384 | — | Separate admin-scoped canonical task read; never constructed by worker flow. |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
+| `_claim_may_cover_generation` | `(claim: dict[str, Any], submitted_generation: int \| None) -> bool` | — | — |
+| `_observe_task_version` | `(record, task_id, version)` | — | — |
 | `coordinator_readback` | `(journal: Path, *, client: CoordinatorReadbackClient \| None = None) -> int` | — | Verify present canonical task state using a distinct coordinator credential. |
-| `_coordinator_readback` | `(journal, client, resources)` | — | — |
+| `_coordinator_readback` | `(journal, client, resources, *, record = None, read_only = False)` | — | — |
 | `_matches_submitted_task` | `(record, task)` | — | Compare a canonical task observation with this journal's submission. |
 | `_verified_observation` | `(record)` | — | — |
-| `_write_atomic` | `(path: Path, value: dict[str, Any], *, create_only: bool = False) -> None` | — | — |
 | `validate_provider_candidate` | `(pr: dict[str, Any], record: dict[str, Any]) -> None` | — | — |
+| `_validate_provider_candidate` | `(pr: dict[str, Any], record: dict[str, Any], *, mode: str) -> None` | — | — |
 | `_git` | `(repo: Path, *args: str) -> str` | — | — |
 | `_check_remote` | `(root: Path, remote: str, repository: str) -> None` | — | — |
 | `_config_values` | `(root: Path, key: str) -> list[str]` | — | — |
-| `_check_upstream` | `(root: Path, remote: str, branch: str, *, required: bool) -> None` | — | — |
+| `_check_upstream` | `(root: Path, remote: str, branch: str, *, required: bool) -> bool` | — | — |
 | `_endpoint` | `(origin: str, prefix: str \| None = None) -> str` | — | — |
 | `_journal_lock` | `(journal: Path)` | `@contextmanager` | Serialize local worker/coordinator writers; a process exit releases the lock. |
 | `publish` | `(args: argparse.Namespace, *, provider: Provider \| None = None, workchord: WorkChordClient \| None = None) -> int` | — | — |
 | `_publish` | `(args, provider, workchord, resources)` | — | — |
+| `_worker_client` | `(binding, workchord, resources)` | — | — |
+| `_prepare_publication` | `(args)` | — | — |
+| `_validated_submission` | `(payload)` | — | — |
+| `_submission_payload` | `(record)` | — | — |
+| `_publish_candidate` | `(args, provider, workchord, root, binding, fence, payload, check_actor)` | — | — |
+| `_add_publication_arguments` | `(command, *, required = True)` | — | — |
 | `build_parser` | `() -> argparse.ArgumentParser` | — | — |
-| `main` | `(argv: list[str] \| None = None) -> int` | — | — |
+| `main` | `(argv: list[str] \| None = None, *, doctor_http_get = None) -> int` | — | — |
 | `coordinator_readback_main` | `(argv: list[str] \| None = None) -> int` | — | — |

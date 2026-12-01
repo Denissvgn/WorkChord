@@ -4,7 +4,7 @@
 
 ## Description
 
-Runs explicit SQLite, PostgreSQL, frontend or browser scopes through native executables. The browser-only mode starts an isolated SQLite-backed API and frontend without repeating database or frontend result suites. Legacy combined and backend-only invocations remain supported. Only the PostgreSQL scope requires a validated loopback admin endpoint; URL overrides cannot escape that boundary.
+Runs explicit SQLite, PostgreSQL, frontend or browser scopes through native executables. The browser-only mode starts an isolated SQLite-backed API and frontend without repeating database or frontend result suites. Legacy combined and backend-only invocations remain supported. Only the PostgreSQL scope requires a validated loopback admin endpoint; URL overrides cannot escape that boundary. Python processes in the same job share compiled bytecode under the disposable workspace. Cleanup removes the cache with the workspace. Each database can run in two whole-file partitions after marker selection. The remaining-files PostgreSQL partition also owns schema parity.
 
 The shared runner checkpoints receipts, streams logs and enforces deadlines. Selected scopes own their required evidence: nonempty successful JUnit records for database/frontend scopes, explicit browser write/read/reload evidence or completed managed assertions for browser scope, and schema parity for the full PostgreSQL scope. Source drift, failed commands, incomplete evidence and cleanup errors prevent success. Browser writes retain the invocation nonce fence. Frontend worker concurrency is bounded.
 

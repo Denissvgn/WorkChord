@@ -11,6 +11,7 @@ from app.commands import atomic_command
 from app.models.task import Task
 from app.models.task_brief import TaskBriefRevision, TaskProgressRecord, TaskReviewRecord
 from app.schemas.task_brief import TaskBrief, OwnerAcceptanceWrite, ProgressWrite, TaskReviewWrite
+from app.schemas.task_routing import DEFAULT_FAILED_RUN_LIMIT
 
 
 HEADINGS = {
@@ -47,7 +48,7 @@ def render_routing(routing: dict | None) -> str:
     if routing.get("first_rung"):
         lines.append(f"First rung: {_render_rung(routing['first_rung'])}.")
     after = (routing.get("after_last_rung") or "").strip().rstrip(".")
-    runs = routing.get("escalate_after_failed_runs", 2)
+    runs = routing.get("escalate_after_failed_runs", DEFAULT_FAILED_RUN_LIMIT)
     ladder = " -> ".join(_render_rung(rung) for rung in routing.get("escalation") or [])
     if ladder:
         lines.append(f"Escalation after {runs} failed acceptance runs: {ladder}" + (f"; then {after}." if after else "."))
@@ -365,7 +366,7 @@ class TaskBriefService:
         return task
 
     @atomic_command
-    async def write_progress(self, task_id: int, data: ProgressWrite, *, fenced_submission=False):
+    async def write_progress(self, task_id: int, data: ProgressWrite, *, fenced_submission=False, candidate=None):
         task = await self._locked(task_id, data.expected_version)
         require_project(self.db, task.project_id, "execute")
         authority = self.db.info.get("authority")
@@ -384,8 +385,13 @@ class TaskBriefService:
         task.progress = {"criteria": [item.model_dump() for item in data.criteria], "artifacts": data.artifacts,
                          "brief_revision": task.brief_revision, "artifact_revision": task.artifact_revision}
         clear_acceptance(task)
+        history_payload = task.progress
+        if fenced_submission:
+            history_payload = {**task.progress, "criterion_texts": [criteria[item.criterion_id] for item in data.criteria],
+                               **({"candidate": candidate} if candidate is not None else {})}
         self.db.add(TaskProgressRecord(task_id=task.id, original_task_id=task.id, task_version=task.version, brief_revision=task.brief_revision,
-            artifact_revision=task.artifact_revision, principal_id=getattr(self.db.info.get("authority"), "principal_id", None), payload=task.progress))
+            artifact_revision=task.artifact_revision, principal_id=getattr(self.db.info.get("authority"), "principal_id", None),
+            payload=history_payload))
         await self.tasks.record_task_event(task.id, "criterion_progress_recorded", {"artifact_revision": task.artifact_revision, "version": task.version})
         await self.db.flush()
         return task

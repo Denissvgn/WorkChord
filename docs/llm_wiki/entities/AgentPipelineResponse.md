@@ -1,6 +1,6 @@
 # AgentPipelineResponse
 
-**Location:** `backend/app/schemas/agent.py:534`
+**Location:** `backend/app/schemas/agent.py:553`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)
@@ -25,7 +25,7 @@ Stage names and meanings come from ``config/workflow-vocabulary.json``.
 | `executing` | `list[TaskResponse]` | `executing` | Yes | No | — | — | — | — |
 | `active_outside_run` | `list[TaskResponse]` | `active_outside_run` | Yes | No | — | — | — | — |
 | `verification_required` | `list[TaskResponse]` | `verification_required` | Yes | No | — | — | — | — |
-| `recovery_required` | `list[TaskResponse]` | `recovery_required` | Yes | No | — | — | — | — |
+| `recovery_required` | `list[AgentPipelineRecoveryTask]` | `recovery_required` | Yes | No | — | — | — | — |
 
 ## Methods
 

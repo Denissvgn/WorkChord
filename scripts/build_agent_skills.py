@@ -18,12 +18,15 @@ import struct
 import sys
 import tarfile
 import tempfile
+import time
 import zipfile
+import urllib.error
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path, PurePosixPath
 from typing import Any, Iterable, Iterator
 from urllib.parse import unquote, urlsplit
+from urllib.request import Request, urlopen, build_opener, HTTPRedirectHandler
 
 try:  # POSIX advisory locks are released automatically when a process exits.
     import fcntl
@@ -44,7 +47,7 @@ RELEASE_BASELINE_FILENAME = "release-baseline.json"
 CATALOG_SCHEMA = "workchord-agent-skills/v1"
 RELEASE_SCHEMA = "workchord-agent-skills-release/v1"
 RELEASE_BASELINE_SCHEMA = "workchord-agent-skills-baseline/v2"
-CATALOG_VERSION = "1.23.7"
+CATALOG_VERSION = "1.23.10"
 API_CONTRACT = "workchord-agent/v1"
 SERVER_COMPATIBILITY = ">=1.8.0,<2.0.0"
 MODEL_AWARE_ROUTING_FEATURE = "model-aware-routing-v1"
@@ -801,7 +804,7 @@ ASSIGNED_WORK_V1_CONTRACT: dict[str, Any] = {
 ROLE_METADATA: dict[str, dict[str, Any]] = {
     "workchord-pm": {
         "role": "pm",
-        "version": "1.21.7",
+        "version": "1.21.10",
         "required_features": [
             "agent-capabilities-v1",
             AGENT_TEAM_MASTER_FEATURE,
@@ -842,7 +845,7 @@ ROLE_METADATA: dict[str, dict[str, Any]] = {
     },
     "workchord-worker": {
         "role": "worker",
-        "version": "1.20.4",
+        "version": "1.20.5",
         "required_features": [
             "agent-capabilities-v1",
             AGENT_TEAM_MASTER_FEATURE,
@@ -870,7 +873,7 @@ ROLE_METADATA: dict[str, dict[str, Any]] = {
     },
     "workchord-reviewer": {
         "role": "verifier",
-        "version": "1.8.6",
+        "version": "1.8.7",
         "required_features": [
             "agent-capabilities-v1",
             AGENT_TEAM_MASTER_FEATURE,
@@ -2274,8 +2277,73 @@ def build_release(skills_dir: Path, output_dir: Path) -> dict[str, Any]:
             validate_archive(path, catalog, folder_name)
         (stage / CHECKSUMS_FILENAME).write_bytes(_canonical_json(checksum_index))
 
+    archive_store = os.getenv("WORKCHORD_AGENT_SKILL_ARCHIVE_STORE_DIR")
+    if archive_store and output_dir.exists():
+        retain_release(output_dir, Path(archive_store))
     _replace_built_tree(output_dir, expected_files, populate)
     return checksum_index
+
+
+def retain_release(release_dir: Path, archive_store: Path) -> Path:
+    """Atomically retain one complete verified generation before it is replaced.
+
+    The directory name binds the complete checksum index. Existing matching
+    generations are idempotent; partial or conflicting destinations fail closed.
+    """
+    release_dir = release_dir.resolve()
+    archive_store = archive_store.resolve()
+    catalog, checksums = _load_release(release_dir)
+    names = {CATALOG_FILENAME, CHECKSUMS_FILENAME, *(item["path"] for item in checksums["artifacts"])}
+    if _inspect_regular_tree(release_dir) != names:
+        raise SkillPackError("Release contains partial or unlisted files")
+    identity = _sha256((release_dir / CHECKSUMS_FILENAME).read_bytes())
+    archive_store.mkdir(parents=True, exist_ok=True)
+    if archive_store.is_symlink() or not archive_store.is_dir():
+        raise SkillPackError("Skill archive store is unsafe")
+    for existing_dir in archive_store.iterdir():
+        if existing_dir.is_symlink() or not existing_dir.is_dir():
+            raise SkillPackError("Skill archive store contains a partial or unsafe release")
+        existing_catalog, existing_checksums = _load_release(existing_dir)
+        expected_existing = {
+            CATALOG_FILENAME, CHECKSUMS_FILENAME,
+            *(item["path"] for item in existing_checksums["artifacts"]),
+        }
+        if _inspect_regular_tree(existing_dir) != expected_existing:
+            raise SkillPackError("Skill archive store contains a partial release")
+        for item in catalog.get("skills", []):
+            previous = next((entry for entry in existing_catalog.get("skills", [])
+                             if entry.get("name") == item.get("name")
+                             and entry.get("version") == item.get("version")), None)
+            if previous is not None and previous != item:
+                raise SkillPackError("Conflicting immutable skill version or digest")
+    destination = archive_store / identity
+    if destination.exists() or destination.is_symlink():
+        existing_catalog, existing_checksums = _load_release(destination)
+        del existing_catalog
+        if existing_checksums != checksums or _inspect_regular_tree(destination) != names:
+            raise SkillPackError("Conflicting retained release identity")
+        return destination
+    stage = Path(tempfile.mkdtemp(prefix=f".{identity}.stage-", dir=archive_store))
+    try:
+        for name in sorted(names):
+            shutil.copyfile(release_dir / name, stage / name)
+            (stage / name).chmod(0o644)
+        copied_catalog, copied_checksums = _load_release(stage)
+        del copied_catalog
+        if copied_checksums != checksums:
+            raise SkillPackError("Retained release verification failed")
+        _fsync_tree(stage)
+        stage.chmod(0o755)
+        os.replace(stage, destination)
+        descriptor = os.open(archive_store, os.O_RDONLY | getattr(os, "O_DIRECTORY", 0))
+        try:
+            os.fsync(descriptor)
+        finally:
+            os.close(descriptor)
+        return destination
+    finally:
+        if stage.exists():
+            shutil.rmtree(stage)
 
 
 def build_codex_plugin(skills_dir: Path, output_dir: Path) -> Path:
@@ -3411,6 +3479,124 @@ def install_skill(
             raise
 
 
+def install_handoff_skill(
+    handoff_path: Path, destination: Path, api_key: str, archive_format: str = "tar.gz"
+) -> None:
+    """Fetch and install only the package acknowledged by a runtime handoff."""
+    try:
+        handoff = json.loads(handoff_path.read_text(encoding="utf-8"))
+        origin = handoff["server_url"].rstrip("/")
+        pin = handoff["skill_package"]
+        name, version, digest = pin["name"], pin["version"], pin["sha256"]
+        role = handoff["role"]
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        raise SkillPackError("Invalid runtime handoff package pin") from exc
+    parsed = urlsplit(origin)
+    if (parsed.scheme != "https" and parsed.hostname not in {"localhost", "127.0.0.1", "::1"}) or parsed.username or parsed.password:
+        raise SkillPackError("Handoff server origin must use HTTPS (HTTP is allowed only on loopback)")
+    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", name) or not re.fullmatch(r"\d+\.\d+\.\d+", version) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+        raise SkillPackError("Handoff contains an invalid exact package pin")
+    expected_roles = {"pm": "workchord-pm", "worker": "workchord-worker", "verifier": "workchord-reviewer"}
+    if expected_roles.get(role) != name:
+        raise SkillPackError("Handoff package name does not match its role")
+    base = origin + "/api/agent/skill-bundles/" + name + "/" + version
+
+    class RejectRedirects(HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, headers, newurl):
+            raise SkillPackError("WorkChord package endpoint redirected; refusing to forward credentials")
+
+    opener = build_opener(RejectRedirects())
+
+    def fetch(url: str) -> bytes:
+        request = Request(url, headers={"X-Agent-API-Key": api_key, "Accept": "application/json, application/gzip"})
+        last_error: Exception | None = None
+        for attempt in range(3):
+            try:
+                with opener.open(request, timeout=20) as response:
+                    if response.status != 200:
+                        raise SkillPackError(f"WorkChord returned HTTP {response.status} for pinned package")
+                    return response.read()
+            except Exception as exc:
+                last_error = exc
+                if isinstance(exc, urllib.error.HTTPError):
+                    try:
+                        detail = json.loads(exc.read().decode("utf-8"))
+                        detail = detail.get("detail", detail)
+                        if isinstance(detail, dict):
+                            message = detail.get("message") or detail.get("code") or "request rejected"
+                            recovery = detail.get("recovery_action")
+                            if recovery:
+                                message = f"{message}. Recovery: {recovery}"
+                        else:
+                            message = str(detail)
+                    except Exception:
+                        message = exc.reason
+                    # Client errors cannot recover by retrying. Server errors
+                    # retain their actionable diagnostic while still allowing
+                    # the bounded retry policy to recover a transient outage.
+                    if exc.code < 500:
+                        raise SkillPackError(f"WorkChord package request failed (HTTP {exc.code}): {message}") from exc
+                    last_error = SkillPackError(
+                        f"WorkChord package request failed (HTTP {exc.code}): {message}"
+                    )
+                    if attempt < 2:
+                        time.sleep(0.25 * (2 ** attempt))
+                    continue
+                if isinstance(exc, SkillPackError) and "redirected" in str(exc):
+                    raise
+                if attempt < 2:
+                    time.sleep(0.25 * (2 ** attempt))
+        if isinstance(last_error, SkillPackError):
+            raise last_error from last_error.__cause__
+        raise SkillPackError("Unable to fetch acknowledged role package") from last_error
+
+    try:
+        manifest_response = json.loads(fetch(base + "/manifest").decode("utf-8"))
+        manifest = manifest_response["skill"]
+        if manifest["name"] != name or manifest["version"] != version:
+            raise SkillPackError("Served manifest identity differs from the handoff pin")
+        archives = manifest["archives"]
+        archive = next((item for item in archives if item["sha256"] == digest), None)
+        if archive is None:
+            raise SkillPackError("No served archive matches the acknowledged handoff digest")
+        archive_format = archive["format"]
+        contents: dict[str, bytes] = {}
+        for item in archives:
+            path = PurePosixPath(item["path"])
+            if (path.is_absolute() or len(path.parts) != 1 or path.name in {".", ".."}
+                    or "\\" in item["path"] or ":" in item["path"] or "\x00" in item["path"]):
+                raise SkillPackError("Served manifest contains an unsafe archive path")
+            payload = fetch(base + "/download?format=" + item["format"])
+            if hashlib.sha256(payload).hexdigest() != item["sha256"]:
+                raise SkillPackError("Served archive digest differs from its manifest")
+            contents[item["path"]] = payload
+        content = contents[archive["path"]]
+        if hashlib.sha256(content).hexdigest() != digest or archive["sha256"] != digest:
+            raise SkillPackError("Served archive digest differs from the acknowledged handoff pin")
+        catalog = {
+            "schema_version": CATALOG_SCHEMA, "catalog_version": version,
+            "source_revision": manifest_response["entry_revision"],
+            "api_contract": manifest["api_contract"], "skills": [manifest],
+        }
+        with tempfile.TemporaryDirectory(prefix="workchord-handoff-release-") as release_dir:
+            release = Path(release_dir)
+            catalog_bytes = _canonical_json(catalog)
+            (release / CATALOG_FILENAME).write_bytes(catalog_bytes)
+            for path, payload in contents.items():
+                (release / path).write_bytes(payload)
+            checksums = {
+                "schema_version": RELEASE_SCHEMA,
+                "catalog": {"path": CATALOG_FILENAME, "sha256": hashlib.sha256(catalog_bytes).hexdigest(), "size": len(catalog_bytes)},
+                "artifacts": [{"path": item["path"], "sha256": item["sha256"], "size": len(contents[item["path"]])} for item in archives],
+            }
+            (release / CHECKSUMS_FILENAME).write_bytes(_canonical_json(checksums))
+            install_skill(release, destination, name, version, archive_format)
+    except SkillPackError:
+        raise
+    except (KeyError, ValueError, StopIteration, UnicodeDecodeError) as exc:
+        raise SkillPackError("WorkChord returned an invalid pinned package response") from exc
+
+
 def validate_installed_skill(
     release_dir: Path, destination: Path, skill_name: str
 ) -> None:
@@ -3558,6 +3744,13 @@ def _parser() -> argparse.ArgumentParser:
     install_parser.add_argument("--skill", choices=sorted(ROLE_METADATA), required=True)
     install_parser.add_argument("--version", required=True)
     install_parser.add_argument("--format", choices=["zip", "tar.gz"], default="zip")
+    handoff_parser = subparsers.add_parser(
+        "install-handoff", help="Verify and install the exact package in a WorkChord runtime handoff"
+    )
+    handoff_parser.add_argument("--handoff", type=Path, required=True)
+    handoff_parser.add_argument("--dest", type=Path, required=True)
+    handoff_parser.add_argument("--api-key-env", default="WORKCHORD_AGENT_API_KEY")
+    handoff_parser.add_argument("--format", choices=["zip", "tar.gz"], default="tar.gz")
     installed_parser = subparsers.add_parser(
         "validate-installed", help="Validate an installed skill against its lock"
     )
@@ -3630,6 +3823,14 @@ def main(argv: list[str] | None = None) -> int:
                 args.format,
             )
             print(f"Installed {args.skill}@{args.version} in {args.dest.resolve()}")
+        elif args.command == "install-handoff":
+            api_key = os.environ.get(args.api_key_env, "")
+            if not api_key:
+                raise SkillPackError(f"Required API key environment variable is empty: {args.api_key_env}")
+            install_handoff_skill(args.handoff.resolve(), args.dest.resolve(), api_key, args.format)
+            handoff = json.loads(args.handoff.read_text(encoding="utf-8"))
+            package = handoff["skill_package"]
+            print(f"Verified and installed {package['name']}@{package['version']} from {handoff['server_url']}")
         elif args.command == "validate-installed":
             validate_installed_skill(
                 args.release_dir.resolve(), args.dest.resolve(), args.skill

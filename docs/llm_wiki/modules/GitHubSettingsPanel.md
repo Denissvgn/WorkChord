@@ -13,6 +13,7 @@ _Auto-generated from `frontend/src/components/settings/GitHubSettingsPanel.tsx`.
 | `../../components/common/Select` | `Select` | — | compiler-dependent |
 | `../../i18n/seedDisplay` | `githubRuleDisplay` | — | compiler-dependent |
 | `../../services/githubService` | `githubService` | — | compiler-dependent |
+| `../../services/projectService` | `projectService` | — | compiler-dependent |
 | `../../types/github` | `GitHubAutomationEventType`, `GitHubAutomationTargetStatus`, `GitHubStatusAutomationRule`, `GitHubStatusAutomationRuleCreate` | Declaration | erased |
 | `../../types/task` | `TaskStatus` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorMessage`, `getApiErrorStatus` | — | compiler-dependent |
@@ -59,7 +60,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (16) |
+| Outbound | `frontend` (17) |
 
 ### External packages
 
@@ -67,13 +68,13 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [FormErrors](../entities/FormErrors.md) | Type alias | 50 | `Partial<Record<'name' \| 'sort_order', string>>` | — |
+| [FormErrors](../entities/FormErrors.md) | Type alias | 51 | `Partial<Record<'name' \| 'sort_order' \| 'project_id' \| 'target_branch', string>>` | — |
 
 ## Functions
 

@@ -2,7 +2,7 @@
 
 **Entry point:** `workspace_list_external_links` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [commands](../modules/commands.md), and 14 more
+**Modules touched:** [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [commands](../modules/commands.md), and 15 more
 
 **Complete modules touched:**
 
@@ -14,6 +14,7 @@
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
 - [discussion_service](../modules/discussion_service.md)
 - [external_link_service](../modules/external_link_service.md)
+- [github_links](../modules/github_links.md)
 - [identity_service](../modules/identity_service.md)
 - [mcp_agent_tools](../modules/mcp_agent_tools.md)
 - [mcp_server](../modules/mcp_server.md)
@@ -40,27 +41,27 @@ sequenceDiagram
     participant p5 as ExternalLinkService.list_task_links
     participant p6 as ExternalLinkService.link_to_response
     participant p7 as get_settings
-    participant p8 as command_transaction
-    participant p9 as _authenticate_agent_key
-    participant p10 as _require_scope_requirement
-    participant p11 as IdentityService.actor_context
-    participant p12 as require_scope
-    participant p13 as AgentService.authenticate
-    participant p14 as require_identity_writes
-    participant p15 as process_reactivation_checks
-    participant p16 as DeliveryDependencyService.reconcile
-    participant p17 as DiscussionService.enqueue
-    participant p18 as actor_has_scope
-    participant p19 as ReactivationService.evaluate_waiting
-    participant p20 as commit_or_flush
-    participant p21 as DeliveryDependencyService.validate_cycles
-    participant p22 as DiscussionService.recipient_authorized
-    participant p23 as TaskService.reserve_task_version
-    participant p24 as clear_execution_evidence
-    participant p25 as ExternalLinkService
-    participant p26 as ExternalLinkService.list_for_entity
-    participant p27 as _structured_tool_error
-    participant p28 as _current_agent_key
+    participant p8 as current_link_observation
+    participant p9 as command_transaction
+    participant p10 as _authenticate_agent_key
+    participant p11 as _require_scope_requirement
+    participant p12 as IdentityService.actor_context
+    participant p13 as require_scope
+    participant p14 as AgentService.authenticate
+    participant p15 as require_identity_writes
+    participant p16 as pull_request_key
+    participant p17 as process_reactivation_checks
+    participant p18 as DeliveryDependencyService.reconcile
+    participant p19 as DiscussionService.enqueue
+    participant p20 as actor_has_scope
+    participant p21 as parse_github_url
+    participant p22 as ReactivationService.evaluate_waiting
+    participant p23 as commit_or_flush
+    participant p24 as DeliveryDependencyService.validate_cycles
+    participant p25 as DiscussionService.recipient_authorized
+    participant p26 as TaskService.reserve_task_version
+    participant p27 as clear_execution_evidence
+    participant p28 as ExternalLinkService
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -70,34 +71,34 @@ sequenceDiagram
     p2->>p5: ExternalLinkService.list_task_links
     p2->>p6: ExternalLinkService.link_to_response
     p3->>p7: get_settings
-    p4->>p8: command_transaction
-    p4->>p9: _authenticate_agent_key
-    p4->>p10: _require_scope_requirement
-    p4->>p11: IdentityService.actor_context
-    p10->>p12: require_scope
-    p9->>p13: AgentService.authenticate
-    p11->>p14: require_identity_writes
-    p8->>p15: process_reactivation_checks
-    p8->>p16: DeliveryDependencyService.reconcile
-    p8->>p17: DiscussionService.enqueue
-    p12->>p18: actor_has_scope
-    p15->>p19: ReactivationService.evaluate_waiting
-    p13->>p20: commit_or_flush
-    p16->>p21: DeliveryDependencyService.validate_cycles
-    p17->>p22: DiscussionService.recipient_authorized
-    p16->>p23: TaskService.reserve_task_version
-    p16->>p24: clear_execution_evidence
-    p2->>p25: ExternalLinkService
-    p2->>p26: ExternalLinkService.list_for_entity
-    p1->>p27: _structured_tool_error
-    p4->>p28: _current_agent_key
+    p6->>p8: current_link_observation
+    p4->>p9: command_transaction
+    p4->>p10: _authenticate_agent_key
+    p4->>p11: _require_scope_requirement
+    p4->>p12: IdentityService.actor_context
+    p11->>p13: require_scope
+    p10->>p14: AgentService.authenticate
+    p12->>p15: require_identity_writes
+    p8->>p16: pull_request_key
+    p9->>p17: process_reactivation_checks
+    p9->>p18: DeliveryDependencyService.reconcile
+    p9->>p19: DiscussionService.enqueue
+    p13->>p20: actor_has_scope
+    p16->>p21: parse_github_url
+    p17->>p22: ReactivationService.evaluate_waiting
+    p14->>p23: commit_or_flush
+    p18->>p24: DeliveryDependencyService.validate_cycles
+    p19->>p25: DiscussionService.recipient_authorized
+    p18->>p26: TaskService.reserve_task_version
+    p18->>p27: clear_execution_evidence
+    p2->>p28: ExternalLinkService
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 299 interactions; 269 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 337 interactions; 307 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 78 (77 omitted); unresolved 1 of 135 (134 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 87 (86 omitted); unresolved 1 of 150 (149 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -107,11 +108,11 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/maintenance.py:enforce_mcp_access` | 3 | [backend/app/maintenance.py](../modules/app_maintenance.md) | internal | 2 |
 | `backend/app/maintenance.py:scope_requirement_is_mutating` | 6 | - | external | 4 |
 | `backend/app/maintenance.py:scope_requirement_is_mutating` | 6 | - | unresolved | 3 |
+| `backend/app/mcp_server.py:_agent_context` | 15 | [backend/app/mcp_server.py](../modules/mcp_server.md) | internal | 3 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
-| `backend/app/mcp_server.py:_agent_context` | 15 | [backend/app/mcp_server.py](../modules/mcp_server.md) | internal | 2 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 83 groups; 75 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 92 groups; 84 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -124,9 +125,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 87; effect analysis evaluated: 58, partial: 2, unavailable: 27. Counts include steps omitted from the displayed trace.
+Source steps: 101; effect analysis evaluated: 64, partial: 2, unavailable: 35. Counts include steps omitted from the displayed trace.
 
-Collector observations for 60 source steps with known totals: observed: 264, emitted: 251, omitted: 13. Unavailable totals are excluded.
+Collector observations for 66 source steps with known totals: observed: 300, emitted: 287, omitted: 13. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -201,7 +202,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| workspace_list_external_links | _tool_call | 2438 | `_tool_call('tasks:read', ...)` |
+| workspace_list_external_links | _tool_call | 2443 | `_tool_call('tasks:read', ...)` |
 | _tool_call | enforce_mcp_access | 337 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 528 | `Settings(data not statically known)` |

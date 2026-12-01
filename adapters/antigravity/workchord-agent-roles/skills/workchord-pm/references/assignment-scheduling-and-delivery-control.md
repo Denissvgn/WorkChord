@@ -283,6 +283,46 @@ one PM action for each are in the generated "Agent pipeline stages" table in
 Tasks, Pipeline view. Agents never pick work from a stage: a task moves past
 Ready to assign only through an exact agent assignment.
 
+Give each job one watcher for its lifetime. Record the instance, job or run ID,
+candidate revision where applicable, watcher handle and last observed state.
+Reuse the existing queue, process or provider watcher after a restart. If its
+owner has stopped, reconcile the job once and transfer observation to a
+single replacement. Keep this record outside prompts and public task prose.
+
+Use completion or change notifications when available. Otherwise let that
+watcher poll with bounded backoff, respecting server retry times, lease
+deadlines and job timeouts. Wake the coordinator on a transition, failure,
+deadline or decision. Report the changed evidence, next action and owner.
+Collect completed receipts immediately, even while all execution slots are
+busy. When a prerequisite clears, re-read the queue and dispatch eligible work
+as soon as its assigned worker has capacity.
+
+Where the iteration CLI is installed, use `workchord-iteration wait` as that
+watcher. Name every task, iteration, pull request, process and result file
+the next decision depends on in one call. Reuse one `--state` file for the
+same set of watches so a change between two calls is still reported. The
+result lists only the fields that changed. A timeout reports
+`"changed": false`; call the same command again without re-reading logs,
+queues or provider status in between. Do not sleep, print the time or poll a
+terminal to pass time.
+
+Read WorkChord state with `workchord-iteration api`, and select rows and
+fields with `--where` and `--fields` instead of loading a full list. The
+command only reads. Make every change through its authorized role endpoint.
+
+Keep the coordinator's working context small. Rely on recorded state, such
+as the journal, reservations and wait baseline, rather than on conversation
+history. Give a bounded job to a short-lived helper and keep only its
+summary. Start a separate question from a short brief of the current state.
+
+Before routing a submitted candidate for review, check that the reviewer can
+open its criterion evidence and delivery links. Supply the applicable project
+review policy, verification assignment type and authenticated contributor
+run-to-artifact links from authorized reads if the worker could not see them.
+Identify any missing evidence and who can supply it.
+If a review returns to the same decision a second time, route one consolidated
+set of cases to the assigned worker and keep the independent reviewer.
+
 For executing work:
 
 1. Read the task and merged timeline.

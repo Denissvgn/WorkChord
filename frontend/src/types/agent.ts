@@ -718,6 +718,19 @@ export interface AgentRun {
     events?: AgentRunEvent[];
 }
 
+export interface AgentPipelineTask extends Task {
+    rework_handoff?: {
+        state: 'held' | 'ready';
+        owner_role: 'pm' | 'worker';
+        owner_actor_id: number | null;
+        worker_actor_id: number | null;
+        effective_mode: 'off' | 'shadow' | 'enforced';
+        reason_codes: string[];
+        rejected_candidates: number | null;
+        failed_run_limit: number | null;
+    };
+}
+
 export interface AgentPipeline {
     needs_definition: Task[];
     ready_to_assign: Task[];
@@ -726,7 +739,7 @@ export interface AgentPipeline {
     executing: Task[];
     active_outside_run?: Task[];
     verification_required: Task[];
-    recovery_required: Task[];
+    recovery_required: AgentPipelineTask[];
 }
 
 export interface TaskTimelineItem {

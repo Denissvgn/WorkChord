@@ -118,7 +118,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 61; effect analysis evaluated: 42, partial: 4, unavailable: 15. Counts include steps omitted from the displayed trace.
 
-Collector observations for 46 source steps with known totals: observed: 294, emitted: 285, omitted: 9. Unavailable totals are excluded.
+Collector observations for 46 source steps with known totals: observed: 291, emitted: 282, omitted: 9. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -199,8 +199,8 @@ flowchart LR
 | domain_result | str | 60 | `str(exc)` |
 | domain_result | HTTPException | 62 | `HTTPException(404, detail='Task not found or inaccessible')` |
 | check_task_routing | TaskBriefService.routing_check | 267 | `TaskBriefService(db).routing_check(task_id, assignee_id)` |
-| TaskBriefService.routing_check | self.tasks.get_by_id | 332 | `self.tasks.get_by_id(task_id)` |
-| TaskBriefService.routing_check | LookupError | 334 | `LookupError('Task not found or inaccessible')` |
+| TaskBriefService.routing_check | self.tasks.get_by_id | 333 | `self.tasks.get_by_id(task_id)` |
+| TaskBriefService.routing_check | LookupError | 335 | `LookupError('Task not found or inaccessible')` |
 
 ### Boundary effects
 
@@ -215,8 +215,8 @@ flowchart LR
 | external_call | `domain_result` | `HTTPException` | 58 |
 | external_call | `domain_result` | `HTTPException` | 60 |
 | external_call | `domain_result` | `HTTPException` | 62 |
-| unresolved_call | `TaskBriefService.routing_check` | `self.tasks.get_by_id` | 332 |
-| external_call | `TaskBriefService.routing_check` | `LookupError` | 334 |
+| unresolved_call | `TaskBriefService.routing_check` | `self.tasks.get_by_id` | 333 |
+| external_call | `TaskBriefService.routing_check` | `LookupError` | 335 |
 | step_limit | `check_task_routing` | `first 12 steps` | 0 |
 | truncated_flow | `check_task_routing` | `depth limit` | 0 |
 

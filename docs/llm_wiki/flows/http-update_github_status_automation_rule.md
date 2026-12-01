@@ -40,8 +40,8 @@ sequenceDiagram
     participant p18 as normalize_external_http_url
     participant p19 as HTTPException
     participant p20 as GitHubStatusAutomationRuleUpdate.model_validate
-    participant p21 as str (backend/app/routers/githu…hub_status_automation_rule)
-    participant p22 as service.update_rule
+    participant p21 as service.update_rule
+    participant p22 as str (backend/app/routers/githu…hub_status_automation_rule)
     participant p23 as _RESOURCE_LABELS.get
     participant p24 as getattr (backend/app/services/lang…esolve_runtime_ui_language)
     participant p25 as logger.warning
@@ -67,8 +67,8 @@ sequenceDiagram
     p10->>p18: normalize_external_http_url
     p0-->>p19: HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))
     p0-->>p20: GitHubStatusAutomationRuleUpdate.model_validate(raw_data)
-    p0-->>p21: str (backend/app/routers/githu…hub_status_automation_rule)(exc)
-    p0-->>p22: service.update_rule(rule_id, data)
+    p0-->>p21: service.update_rule(rule_id, data)
+    p0-->>p22: str (backend/app/routers/githu…hub_status_automation_rule)(exc)
     p0-->>p19: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=entity_not_found_message(...))
     p2-->>p23: _RESOURCE_LABELS.get(entity, (...))
     p1-->>p24: getattr (backend/app/services/lang…esolve_runtime_ui_language)(settings, 'app_ui_language', None)
@@ -110,18 +110,18 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 42; effect analysis evaluated: 23, partial: 0, unavailable: 19. Counts include steps omitted from the displayed trace.
 
-Collector observations for 23 source steps with known totals: observed: 90, emitted: 90, omitted: 0. Unavailable totals are excluded.
+Collector observations for 23 source steps with known totals: observed: 89, emitted: 89, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
 
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
-| `update_github_status_automation_rule` | `available` | `evaluated` | `available` | `7` | `7` | `0` |
+| `update_github_status_automation_rule` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 | `GitHubStatusAutomationRuleUpdate.model_validate` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `service.update_rule` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `str (backend/app/routers/githu…hub_status_automation_rule)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `service.update_rule` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `resolve_runtime_ui_language` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
 | `normalize_language` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
 | `str(…).strip().lower` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -134,9 +134,9 @@ Collector observations for 23 source steps with known totals: observed: 90, emit
 flowchart LR
     s1["1. update_github_status_automation_rule"]
     s2["2. GitHubStatusAutomationRuleUpdate.model_validate"]
-    s3["3. HTTPException"]
-    s4["4. str (backend/app/routers/githu…hub_status_automation_rule)"]
-    s5["5. service.update_rule"]
+    s3["3. service.update_rule"]
+    s4["4. HTTPException"]
+    s5["5. str (backend/app/routers/githu…hub_status_automation_rule)"]
     s6["6. resolve_runtime_ui_language"]
     s7["7. normalize_language"]
     s8["8. str(…).strip().lower"]
@@ -145,9 +145,9 @@ flowchart LR
     s11["11. RuntimeSettingsService.get_app_settings"]
     s12["12. RuntimeSettingsService.resolve"]
     s1 -. "GitHubStatusAutomationRuleUpdate.model_validate(raw_data)" .-> s2
-    s1 -. "HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))" .-> s3
-    s1 -. "str (backend/app/routers/githu…hub_status_automation_rule)(exc)" .-> s4
-    s1 -. "service.update_rule(rule_id, data)" .-> s5
+    s1 -. "service.update_rule(rule_id, data)" .-> s3
+    s1 -. "HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))" .-> s4
+    s1 -. "str (backend/app/routers/githu…hub_status_automation_rule)(exc)" .-> s5
     s1 -->|"resolve_runtime_ui_language(service.db)"| s6
     s6 -->|"normalize_language(default)"| s7
     s7 -. "str(…).strip().lower(data not statically known)" .-> s8
@@ -166,11 +166,11 @@ flowchart LR
 
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
-| `update_github_status_automation_rule` | `rule_id: int`, `raw_data: Annotated[dict, Body(...)]`, `service: Annotated[GitHubStatusAutomationService, Depends(get_github_status_automation_service)]` | `ValidationError`, `status`, `status` | - | `rule` |
+| `update_github_status_automation_rule` | `rule_id: int`, `raw_data: Annotated[dict, Body(...)]`, `service: Annotated[GitHubStatusAutomationService, Depends(get_github_status_automation_service)]` | `status`, `status` | - | `rule` |
 | `GitHubStatusAutomationRuleUpdate.model_validate` | - | - | - | - |
+| `service.update_rule` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
 | `str (backend/app/routers/githu…hub_status_automation_rule)` | - | - | - | - |
-| `service.update_rule` | - | - | - | - |
 | `resolve_runtime_ui_language` | `db: Any`, `default: LanguageCode \| None` | - | - | `normalize_language(...)`, `normalize_language(...)`, `fallback` |
 | `normalize_language` | `value: Any`, `default: LanguageCode` | - | - | `normalized`, `default` |
 | `str(…).strip().lower` | - | - | - | - |
@@ -183,11 +183,11 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| update_github_status_automation_rule | GitHubStatusAutomationRuleUpdate.model_validate | 98 | `GitHubStatusAutomationRuleUpdate.model_validate(raw_data)` |
+| update_github_status_automation_rule | GitHubStatusAutomationRuleUpdate.model_validate | 97 | `GitHubStatusAutomationRuleUpdate.model_validate(raw_data)` |
+| update_github_status_automation_rule | service.update_rule | 98 | `service.update_rule(rule_id, data)` |
 | update_github_status_automation_rule | HTTPException | 100 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
 | update_github_status_automation_rule | str (backend/app/routers/githu…hub_status_automation_rule) | 102 | `str(exc)` |
-| update_github_status_automation_rule | service.update_rule | 105 | `service.update_rule(rule_id, data)` |
-| update_github_status_automation_rule | resolve_runtime_ui_language | 107 | `resolve_runtime_ui_language(service.db)` |
+| update_github_status_automation_rule | resolve_runtime_ui_language | 106 | `resolve_runtime_ui_language(service.db)` |
 | resolve_runtime_ui_language | normalize_language | 406 | `normalize_language(default)` |
 | normalize_language | str(…).strip().lower | 35 | `str(value or '').strip().lower(data not statically known)` |
 | normalize_language | str(…).strip (backend/app/services/lang…vice.py:normalize_language) | 35 | `str(value or '').strip(data not statically known)` |
@@ -203,9 +203,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `update_github_status_automation_rule` | `GitHubStatusAutomationRuleUpdate.model_validate` | 98 |
+| unresolved_call | `update_github_status_automation_rule` | `GitHubStatusAutomationRuleUpdate.model_validate` | 97 |
+| unresolved_call | `update_github_status_automation_rule` | `service.update_rule` | 98 |
 | external_call | `update_github_status_automation_rule` | `HTTPException` | 100 |
-| unresolved_call | `update_github_status_automation_rule` | `service.update_rule` | 105 |
 | unresolved_call | `normalize_language` | `str(value or '').strip().lower` | 35 |
 | unresolved_call | `normalize_language` | `str(value or '').strip` | 35 |
 | step_limit | `update_github_status_automation_rule` | `first 12 steps` | 0 |

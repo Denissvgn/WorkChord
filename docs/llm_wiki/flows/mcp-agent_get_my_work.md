@@ -104,9 +104,9 @@ sequenceDiagram
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 740 interactions; 710 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 757 interactions; 727 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 191 (190 omitted); unresolved 1 of 328 (327 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 192 (191 omitted); unresolved 1 of 334 (333 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -120,7 +120,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 190 groups; 182 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 199 groups; 191 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -133,9 +133,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 222; effect analysis evaluated: 160, partial: 8, unavailable: 54. Counts include steps omitted from the displayed trace.
+Source steps: 232; effect analysis evaluated: 170, partial: 8, unavailable: 54. Counts include steps omitted from the displayed trace.
 
-Collector observations for 168 source steps with known totals: observed: 988, emitted: 928, omitted: 60. Unavailable totals are excluded.
+Collector observations for 178 source steps with known totals: observed: 1053, emitted: 991, omitted: 62. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -240,4 +240,4 @@ flowchart LR
 
 ## Behavior
 
-This flow starts at `agent_get_my_work` and is classified as `mcp`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.
+The work queue evaluates queued rework under the worker’s effective routing mode. A qualifying supervised handoff can proceed with a pending selection in `off` or `shadow` mode. In `enforced` mode, a pending selection blocks start. In managed authentication mode, an otherwise eligible worker also needs an enabled principal with project execution permission.

@@ -1,6 +1,6 @@
 # Provider
 
-**Location:** `backend/app/cli/iteration_publish.py:33`
+**Location:** `backend/app/cli/iteration_publish.py:52`
 **Kind:** Class
 **Bases:** `Protocol`
 **Module:** [iteration_publish](../modules/iteration_publish.md)

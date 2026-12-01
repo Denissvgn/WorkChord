@@ -97,6 +97,11 @@ Keep capacity ownership separate from exact runtime routing. Compare capability 
 
 ### Phase 7: Supervise Delivery
 
+Give each running job one watcher. Reattach to its recorded handle on resume
+and act on changes as described in [Supervise Delivery](references/assignment-scheduling-and-delivery-control.md#supervise-delivery).
+Wait with one blocking call instead of a sleep-and-check loop, and read only
+the fields the next decision needs.
+
 Inspect assignment, task status, claim expiry, run state, recent progress, artifacts, blockers, and recovery signals. Do not silently edit worker-owned execution. Recover abandoned or inconsistent work explicitly. When work must stop but may resume, postpone it with `agent_postpone_task` instead of cancelling it; cancel only work that will never be done. Follow [assignment-scheduling-and-delivery-control.md](references/assignment-scheduling-and-delivery-control.md) and [verification-rework-and-recovery.md](references/verification-rework-and-recovery.md).
 
 ### Phase 8: Verify, Rework, Close, and Report

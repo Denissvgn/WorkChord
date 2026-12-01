@@ -1,9 +1,10 @@
 """GitHub webhook intake service."""
 
-from app.commands import commit_or_flush
+from app.commands import atomic_command, commit_or_flush, lock_planning
 import hashlib
 import hmac
 import json
+from contextlib import aclosing
 from datetime import datetime, timezone
 from typing import Any, Optional
 
@@ -14,15 +15,17 @@ from app.config import get_settings
 from app.models.agent import TaskEvent
 from app.models.external_link import ExternalLink, ExternalLinkEntityType
 from app.models.triage import TriageItem
-from app.schemas.github import GitHubWebhookResponse
-from app.services.github_status_automation_service import GitHubStatusAutomationService
+from app.schemas.github import GitHubStatusAutomationResult, GitHubWebhookResponse
 from app.schemas.triage import TriageItemCreate
+from app.services.external_link_service import ExternalLinkService, current_link_observation
+from app.services.github_status_automation_service import GitHubStatusAutomationService
 from app.services.github_status_service import GitHubStatusService
 from app.services.language_service import LanguageCode, localized, resolve_runtime_ui_language
 from app.services.outbound_webhook_service import emit_outbound_webhook_event
-from app.services.task_context_revision_service import reserve_task_context_revision
+from app.services.task_context_revision_service import lock_task_context, reserve_task_context_revision
 from app.services.task_service import TaskService
 from app.services.triage_service import TriageService
+from app.utils.github_links import pull_request_key
 
 
 SUPPORTED_PULL_REQUEST_ACTIONS = {
@@ -34,6 +37,7 @@ SUPPORTED_PULL_REQUEST_ACTIONS = {
     "converted_to_draft",
     "closed",
 }
+MERGE_DELIVERY_EVENT = "github_merge_delivery"
 
 
 class GitHubWebhookConfigurationError(RuntimeError):
@@ -144,35 +148,18 @@ class GitHubWebhookService:
             return "github_pr_merged"
         return f"github_pr_{action}"
 
-    async def _matching_link(self, repo_full_name: str, number: int) -> Optional[ExternalLink]:
-        external_key = self._external_key(repo_full_name, number)
-        result = await self.db.execute(
-            select(ExternalLink).where(
-                ExternalLink.entity_type == ExternalLinkEntityType.TASK.value,
-                ExternalLink.provider == "github",
-                ExternalLink.external_key == external_key,
-            ).order_by(ExternalLink.id)
-        )
-        for link in result.scalars().all():
-            metadata = link.metadata_json or {}
-            if metadata.get("github_type") == "pull_request":
-                return link
-
-        fallback_result = await self.db.execute(
-            select(ExternalLink).where(
-                ExternalLink.entity_type == ExternalLinkEntityType.TASK.value,
-                ExternalLink.provider == "github",
-            ).order_by(ExternalLink.id)
-        )
-        for link in fallback_result.scalars().all():
-            metadata = link.metadata_json or {}
-            if (
-                metadata.get("github_type") == "pull_request"
-                and metadata.get("repo_full_name") == repo_full_name
-                and metadata.get("number") == number
-            ):
-                return link
-        return None
+    async def _matching_links(self, repo_full_name: str, number: int, *, merged: bool) -> list[ExternalLink]:
+        external_key = self._external_key(repo_full_name, number).casefold()
+        matches = []
+        async with aclosing(ExternalLinkService(self.db).iter_task_pull_links()) as pulls:
+            async for link, key in pulls:
+                if key == external_key:
+                    matches.append(link)
+                    if not merged:
+                        break
+        if merged:
+            matches.sort(key=lambda link: (link.entity_id, link.id))
+        return matches
 
     async def _event_exists(self, delivery_id: Optional[str]) -> bool:
         if not delivery_id:
@@ -220,15 +207,15 @@ class GitHubWebhookService:
             "artifact_label": f"PR #{number}",
         }
 
-    async def _lock_link_for_update(
+    async def _reserve_observation(
         self,
         link: ExternalLink,
         *,
         action: str,
         delivery_id: Optional[str],
         head_sha: Optional[str] = None,
-    ) -> Optional[ExternalLink]:
-        """Reserve the task context, then re-read the link under its lock.
+    ) -> None:
+        """Reserve a new task revision for the locked observation.
 
         The delivery is an observation: a current acceptance stays current only
         when the delivered head is the commit the acceptance covers.
@@ -247,34 +234,25 @@ class GitHubWebhookService:
             },
             preserve_acceptance=await observed_head_keeps_acceptance(self.db, link, head_sha),
         )
-        return await self.status_service.lock_link_after_task(link.id)
-
-    async def _closure_already_recorded(self, link: ExternalLink, event_type: str, status: str, pr: dict[str, Any]) -> bool:
-        """Whether a catch-up already recorded the merge or closure this delivery reports."""
-        if event_type not in {"github_pr_merged", "github_pr_closed"} or status not in {"merged", "closed"}:
-            return False
-        key = self.status_service.observed_closure_key(
-            link.id, status, self.status_service.observation_from_payload(pr)
-        )
-        return await self._event_exists(key)
 
     async def _update_link_from_pr(
         self,
         link: ExternalLink,
         *,
         action: str,
+        status: str,
         delivery_id: Optional[str],
         repo_full_name: str,
         pr: dict[str, Any],
         sender: Optional[str],
-    ) -> str:
-        status = self.status_service.status_from_payload(pr)
+        observation: dict[str, Any],
+    ) -> None:
         title = pr.get("title")
         if isinstance(title, str) and title:
             link.title = title
         link.status = status
 
-        metadata = dict(link.metadata_json or {})
+        metadata = dict(current_link_observation(link)[1])
         metadata.update({
             "github_type": "pull_request",
             "repo_full_name": repo_full_name,
@@ -285,7 +263,7 @@ class GitHubWebhookService:
             "draft": pr.get("draft"),
             "mergeable": pr.get("mergeable"),
             "mergeable_state": pr.get("mergeable_state"),
-            **self.status_service.observation_from_payload(pr),
+            **observation,
             "observed_at": self._now_iso(),
             "observation_source": "webhook",
             "webhook_delivery_id": delivery_id,
@@ -299,7 +277,7 @@ class GitHubWebhookService:
             for key in ("checks_state", "checks_total", "checks_sha", "checks_error"):
                 metadata.pop(key, None)
         link.metadata_json = metadata
-        return status
+        self.status_service.record_merge_observation(link, status, observation)
 
     async def _existing_triage_item(self, external_key: str) -> Optional[TriageItem]:
         result = await self.db.execute(
@@ -356,6 +334,7 @@ class GitHubWebhookService:
             commit=False,
         )
 
+    @atomic_command
     async def process(
         self,
         event: str,
@@ -407,8 +386,14 @@ class GitHubWebhookService:
         status = self.status_service.status_from_payload(pr)
         ui_language = await resolve_runtime_ui_language(self.db)
 
-        link = await self._matching_link(repo_full_name, number)
-        if not link:
+        event_type = self._event_type(action, status)
+        merged = event_type == "github_pr_merged"
+        # Serialize discovery and writes with task link edits and catch-up.
+        await lock_planning(self.db)
+        links = await self._matching_links(repo_full_name, number, merged=merged)
+        if links and not self.status_service.matches_pull_request(pr, repo_full_name, number):
+            raise GitHubWebhookPayloadError("GitHub payload identifies a different pull request")
+        if not links:
             if not self.create_triage_for_unmatched:
                 return GitHubWebhookResponse(
                     accepted=True,
@@ -459,93 +444,57 @@ class GitHubWebhookService:
                 triage_item_id=item.id,
             )
 
-        # A repeated or out-of-order delivery is kept on the timeline but must
-        # not move the link or run rules a second time.
-        stale = self.status_service.is_stale_observation(link.metadata_json or {}, pr)
-        try:
-            if not stale:
-                # A concurrent catch-up or delivery for this link commits first;
-                # judge staleness and the closure against what it recorded.
-                locked = await self._lock_link_for_update(
-                    link, action=action, delivery_id=delivery_id,
-                    head_sha=self.status_service.observation_from_payload(pr)["head_sha"],
-                )
-                if locked is None:
-                    await self.db.rollback()
-                    return GitHubWebhookResponse(
-                        accepted=True,
-                        event=event,
-                        action=action,
-                        matched=False,
-                        ignored_reason="no_matching_external_link",
-                    )
-                link = locked
-                stale = self.status_service.is_stale_observation(link.metadata_json or {}, pr)
-            if not stale:
-                status = await self._update_link_from_pr(
-                    link,
-                    action=action,
-                    delivery_id=delivery_id,
-                    repo_full_name=repo_full_name,
-                    pr=pr,
-                    sender=sender,
-                )
-
-            event_type = self._event_type(action, status)
-            # A merge or closure a catch-up already recorded stays one timeline entry.
-            event_already_recorded = await self._event_exists(delivery_id) or await self._closure_already_recorded(
-                link, event_type, status, pr
+        delivery = None
+        if delivery_id:
+            delivery = await self.db.scalar(select(TaskEvent).where(TaskEvent.idempotency_key == delivery_id))
+        audited_links = set()
+        if merged and delivery is not None:
+            if delivery.event_type == MERGE_DELIVERY_EVENT:
+                audited_links.update(json.loads(delivery.payload)["external_link_ids"])
+            elif delivery.event_type == "github_pr_merged":
+                # Old receipts were one link's timeline entry. A retry can
+                # still deliver the merge to links that handler never reached.
+                audited_links.add(json.loads(delivery.payload).get("external_link_id"))
+        matched_links = []
+        observed_links = []
+        ignored_reasons = set()
+        automation_results = []
+        for candidate in links:
+            task_id = candidate.entity_id
+            if not await lock_task_context(self.db, task_id):
+                continue
+            link = await self.status_service.lock_link_after_task(candidate.id)
+            if (link is None or link.provider != "github" or link.entity_type != ExternalLinkEntityType.TASK.value
+                    or link.entity_id != task_id or pull_request_key(link.url) != external_key.casefold()):
+                continue
+            matched_links.append(link)
+            latest_delivery = current_link_observation(link)[1].get("webhook_delivery_id")
+            duplicate = link.id in audited_links if merged else delivery is not None
+            seen_on_link = latest_delivery == delivery_id and (not merged or link.github_merge_observation is not None)
+            if delivery_id and (duplicate or seen_on_link):
+                ignored_reasons.add("duplicate_delivery")
+                continue
+            stale = await self._observe_link(
+                link, action=action, status=status, delivery_id=delivery_id, repo_full_name=repo_full_name,
+                number=number, url=url, title=title, sender=sender, pr=pr, ui_language=ui_language,
             )
-            if not event_already_recorded:
-                await self.task_service.record_task_event(
-                    link.entity_id,
-                    event_type,
-                    self._event_payload(
-                        action=action,
-                        delivery_id=delivery_id,
-                        repo_full_name=repo_full_name,
-                        number=number,
-                        url=url,
-                        title=title,
-                        status=status,
-                        sender=sender,
-                        link_id=link.id,
-                        pr=pr,
-                        ui_language=ui_language,
-                    ),
-                    actor_type="github",
-                    idempotency_key=delivery_id,
+            ignored_reasons.add("stale_delivery" if stale else None)
+            if not stale:
+                observed_links.append(link)
+
+        # Each task evaluates the full set after all recipients have recorded the observation.
+        evaluated_tasks = set()
+        for link in observed_links:
+            context = {"action": action, "repo": repo_full_name, "pr_number": number,
+                       "url": url, "status": status, "sender": sender, "external_link_id": link.id}
+            results = []
+            if link.entity_id not in evaluated_tasks:
+                results = await self.automation_service.apply_rules(
+                    task_id=link.entity_id, github_event_type=event_type, delivery_id=delivery_id,
+                    context={**context, "pr_title": title}, commit=False,
                 )
-
-            if stale:
-                await commit_or_flush(self.db)
-                return GitHubWebhookResponse(
-                    accepted=True,
-                    event=event,
-                    action=action,
-                    matched=True,
-                    external_link_id=link.id,
-                    task_id=link.entity_id,
-                    ignored_reason="stale_delivery",
-                )
-
-            automation_results = await self.automation_service.apply_rules(
-                task_id=link.entity_id,
-                github_event_type=event_type,
-                delivery_id=delivery_id,
-                context={
-                    "action": action,
-                    "repo": repo_full_name,
-                    "pr_number": number,
-                    "pr_title": title,
-                    "url": url,
-                    "status": status,
-                    "sender": sender,
-                    "external_link_id": link.id,
-                },
-                commit=False,
-            )
-
+                evaluated_tasks.add(link.entity_id)
+                automation_results.extend(results)
             await emit_outbound_webhook_event(
                 self.db,
                 commit=False,
@@ -553,34 +502,74 @@ class GitHubWebhookService:
                 entity_type="task",
                 entity_id=link.entity_id,
                 data={
+                    **context,
                     "task_id": link.entity_id,
-                    "external_link_id": link.id,
-                    "repo": repo_full_name,
-                    "pr_number": number,
-                    "url": url,
-                    "action": action,
-                    "status": status,
-                    "sender": sender,
                     "matched": True,
-                    "automation_results": [
-                        result.model_dump(mode="json")
-                        if hasattr(result, "model_dump")
-                        else dict(result)
-                        for result in automation_results
-                    ],
+                    "automation_results": [result.model_dump(mode="json") for result in results],
                 },
             )
-            await commit_or_flush(self.db)
-            await self.db.refresh(link)
-        except Exception:
-            await self.db.rollback()
-            raise
+
+        if merged and delivery_id and delivery is None and matched_links:
+            await self.task_service.record_task_event(
+                None, MERGE_DELIVERY_EVENT,
+                {"provider": "github", "delivery_id": delivery_id, "repo": repo_full_name,
+                 "pr_number": number, "url": url, "external_link_ids": [link.id for link in matched_links]},
+                actor_type="github", idempotency_key=delivery_id,
+            )
+
+        single_link = matched_links[0] if len(matched_links) == 1 else None
+        ignored_reason = next(iter(ignored_reasons)) if len(ignored_reasons) == 1 else None
         return GitHubWebhookResponse(
             accepted=True,
             event=event,
             action=action,
-            matched=True,
-            external_link_id=link.id,
-            task_id=link.entity_id,
+            matched=bool(matched_links),
+            external_link_id=single_link.id if single_link else None,
+            task_id=single_link.entity_id if single_link else None,
+            ignored_reason=ignored_reason if matched_links else "no_matching_external_link",
             automation_results=automation_results,
         )
+
+    async def _observe_link(
+        self,
+        link: ExternalLink,
+        *,
+        action: str,
+        status: str,
+        delivery_id: Optional[str],
+        repo_full_name: str,
+        number: int,
+        url: str,
+        title: str,
+        sender: Optional[str],
+        pr: dict[str, Any],
+        ui_language: LanguageCode,
+    ) -> bool:
+        """Record a locked link and report whether the delivery was stale."""
+        observation = self.status_service.observation_from_payload(pr)
+        stale = self.status_service.is_stale_observation(current_link_observation(link)[1], pr)
+        if not stale:
+            await self._reserve_observation(link, action=action, delivery_id=delivery_id, head_sha=observation["head_sha"])
+            await self._update_link_from_pr(
+                link, action=action, status=status, delivery_id=delivery_id, repo_full_name=repo_full_name,
+                pr=pr, sender=sender, observation=observation,
+            )
+
+        event_type = self._event_type(action, status)
+        closure_key = (
+            await self.status_service.observed_closure_key(link, status, observation)
+            if event_type in {"github_pr_merged", "github_pr_closed"} and status in {"merged", "closed"}
+            else None
+        )
+        if not await self._event_exists(closure_key):
+            await self.task_service.record_task_event(
+                link.entity_id,
+                event_type,
+                self._event_payload(
+                    action=action, delivery_id=delivery_id, repo_full_name=repo_full_name, number=number,
+                    url=url, title=title, status=status, sender=sender, link_id=link.id, pr=pr, ui_language=ui_language,
+                ),
+                actor_type="github",
+                idempotency_key=closure_key if event_type == "github_pr_merged" else delivery_id,
+            )
+        return stale
