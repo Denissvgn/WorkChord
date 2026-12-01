@@ -1,6 +1,6 @@
 # TaskTimelinePanelProps
 
-**Location:** `frontend/src/components/tasks/TaskTimelinePanel.tsx:18`
+**Location:** `frontend/src/components/tasks/TaskTimelinePanel.tsx:19`
 **Kind:** Interface
 **Bases:** —
 **Module:** [TaskTimelinePanel](../modules/TaskTimelinePanel.md)

@@ -11,6 +11,7 @@ import { safeExternalHref } from '../../utils/safeUrl';
 import clsx from 'clsx';
 import { RequestSourceLinksPanel } from '../requestSources/RequestSourceLinksPanel';
 import { formatDateTime } from '../../utils/formatDate';
+import { useProjectEditAccess } from '../../features/identity/useProjectEditAccess';
 
 import { Button } from '../../components/common/Button';
 const t = i18n.t.bind(i18n);
@@ -137,6 +138,7 @@ export const TaskTimelinePanel = ({ task }: TaskTimelinePanelProps) => {
     const [deletingLinkId, setDeletingLinkId] = useState<number | null>(null);
     const [refreshingLinkId, setRefreshingLinkId] = useState<number | null>(null);
     const queryClient = useQueryClient();
+    const { canEdit } = useProjectEditAccess(task.project_id);
 
     // feedback-policy: query loading,error,retry,empty - explicit history loading and retry.
     const timelineQuery = useInfiniteQuery({
@@ -156,12 +158,19 @@ export const TaskTimelinePanel = ({ task }: TaskTimelinePanelProps) => {
     const externalLinks = linksQuery.isError ? [] : linksQuery.data ?? task.external_links;
     const linksAreFetching = linksQuery.isFetching;
 
+    const invalidateLinks = () => {
+        queryClient.invalidateQueries({ queryKey: ['task-external-links', task.id] });
+        queryClient.invalidateQueries({ queryKey: ['task-timeline', task.id] });
+        queryClient.invalidateQueries({ queryKey: ['github-reconciliation', task.id] });
+        handleRequestLinksChanged();
+    };
+
     const createGitHubLinkMutation = useMutation({
         mutationFn: (url: string) => taskService.createGitHubExternalLink(task.id, { url }),
         onSuccess: () => {
             setGithubUrl('');
             setLinkError(null);
-            queryClient.invalidateQueries({ queryKey: ['task-external-links', task.id] });
+            invalidateLinks();
         },
         onError: (error: unknown) => {
             setLinkError(getApiErrorMessage(error, t('surfaces.taskTimeline.failedToLinkGitHub')));
@@ -172,7 +181,7 @@ export const TaskTimelinePanel = ({ task }: TaskTimelinePanelProps) => {
         mutationFn: (linkId: number) => taskService.deleteExternalLink(linkId),
         onSuccess: () => {
             setLinkError(null);
-            queryClient.invalidateQueries({ queryKey: ['task-external-links', task.id] });
+            invalidateLinks();
         },
         onError: (error: unknown) => {
             setLinkError(getApiErrorMessage(error, t('surfaces.taskTimeline.failedToDeleteLink')));
@@ -183,7 +192,7 @@ export const TaskTimelinePanel = ({ task }: TaskTimelinePanelProps) => {
         mutationFn: (linkId: number) => taskService.refreshGitHubExternalLink(linkId),
         onSuccess: () => {
             setLinkError(null);
-            queryClient.invalidateQueries({ queryKey: ['task-external-links', task.id] });
+            invalidateLinks();
         },
         onError: (error: unknown) => {
             setLinkError(getApiErrorMessage(error, t('surfaces.taskTimeline.failedToRefreshGitHub')));
@@ -295,7 +304,7 @@ export const TaskTimelinePanel = ({ task }: TaskTimelinePanelProps) => {
                         )}
                     </div>
 
-                    <div className="mb-3 flex flex-col gap-2 sm:flex-row">
+                    {canEdit && <div className="mb-3 flex flex-col gap-2 sm:flex-row">
                         <input
                             type="text"
                             aria-label={t('surfaces.taskTimeline.pasteGitHubPRIssueOrBranchURL')}
@@ -311,16 +320,17 @@ export const TaskTimelinePanel = ({ task }: TaskTimelinePanelProps) => {
                         <Button
                             type="button"
                             onClick={handleGitHubLink}
+                            isLoading={createGitHubLinkMutation.isPending}
                             disabled={createGitHubLinkMutation.isPending || !githubUrl.trim()}
                             className="inline-flex items-center justify-center gap-1 rounded-md bg-action px-3 py-1.5 text-xs font-medium text-content-emphasis transition hover:bg-action-hover disabled:cursor-not-allowed disabled:opacity-50"
                          variant="secondary">
                             <Plus className="h-3.5 w-3.5" />
                             {t('surfaces.taskTimeline.link')}
                         </Button>
-                    </div>
+                    </div>}
 
                     {linkError && (
-                        <div className="mb-3 flex items-start justify-between gap-2 rounded-md border border-feedback-danger-border bg-feedback-danger-muted px-3 py-2 text-xs text-feedback-danger-foreground">
+                        <div role="alert" className="mb-3 flex items-start justify-between gap-2 rounded-md border border-feedback-danger-border bg-feedback-danger-muted px-3 py-2 text-xs text-feedback-danger-foreground">
                             <span>{linkError}</span>
                             <Button
                                 type="button"
@@ -389,7 +399,7 @@ export const TaskTimelinePanel = ({ task }: TaskTimelinePanelProps) => {
                                                 {content}
                                             </span>
                                         )}
-                                        {isRefreshableGitHubPr(link) && (
+                                        {canEdit && isRefreshableGitHubPr(link) && (
                                             <Button
                                                 type="button"
                                                 onClick={() => handleRefreshLink(link.id!)}
@@ -404,7 +414,7 @@ export const TaskTimelinePanel = ({ task }: TaskTimelinePanelProps) => {
                                                 )} />
                                             </Button>
                                         )}
-                                        {!link.is_legacy && link.id && (
+                                        {canEdit && !link.is_legacy && link.id && (
                                             <Button
                                                 type="button"
                                                 onClick={() => handleDeleteLink(link.id!)}

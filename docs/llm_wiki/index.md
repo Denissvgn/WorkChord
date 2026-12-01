@@ -6,9 +6,9 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 1996 | [Open section](#entities) |
-| Modules | 1262 | [Open section](#modules) |
-| Workflows | 265 | [Open section](#workflows) |
+| Entities | 1998 | [Open section](#entities) |
+| Modules | 1265 | [Open section](#modules) |
+| Workflows | 268 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 660 | [Open section](#entry-point-flows) |
 | Infrastructure | 13 | [Open section](#infrastructure) |
@@ -308,6 +308,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [CheckoutAttachmentFailed](entities/CheckoutAttachmentFailed.md)
 - [CircularDependencyException](entities/CircularDependencyException.md)
 - [ClassificationPanelProps](entities/ClassificationPanelProps.md)
+- [Clock](entities/Clock.md)
 - [CloseoutContractError](entities/CloseoutContractError.md)
 - [CloseoutDecision](entities/CloseoutDecision.md)
 - [CloseoutEvidenceError](entities/CloseoutEvidenceError.md)
@@ -1147,6 +1148,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [SystemSettings](entities/SystemSettings.md)
 - [SystemSettingsResponse](entities/SystemSettingsResponse.md)
 - [Tab](entities/Tab.md)
+- [TargetBranch](entities/TargetBranch.md)
 - [TargetFormErrors](entities/TargetFormErrors.md)
 - [TargetFormState](entities/TargetFormState.md)
 - [TaskAction](entities/TaskAction.md)
@@ -2056,6 +2058,7 @@ Retained history; these declarations are absent from the selected source invento
 - [20261127_0031_routing_qualification_keys](modules/20261127_0031_routing_qualification_keys.md) - Keep a deployment's declared qualification keys and let catalog entries hold them.
 - [20261127_0032_routing_calibration_contracts](modules/20261127_0032_routing_calibration_contracts.md) - Keep the deployment's calibration contracts and their append-only revisions.
 - [20261127_0033_project_routing_conflict_mode](modules/20261127_0033_project_routing_conflict_mode.md) - Let a project refuse or only warn about task routing that conflicts with its review policy.
+- [20261128_0035_github_merge_rule_scope](modules/20261128_0035_github_merge_rule_scope.md) - Require a project and target branch for GitHub merge automation.
 - [AccessKeysSummary](modules/AccessKeysSummary.md) - `frontend/src/components/settings/AccessKeysSummary.tsx`
 - [AccountMenu](modules/AccountMenu.md) - `frontend/src/features/identity/AccountMenu.tsx`
 - [AccountMenu.test](modules/AccountMenu.test.md) - `frontend/src/features/identity/AccountMenu.test.tsx`
@@ -2648,6 +2651,7 @@ Retained history; these declarations are absent from the selected source invento
 - [iteration_publish](modules/iteration_publish.md) - Publish one authorized GitHub candidate and submit it to WorkChord.
 - [iteration_service](modules/iteration_service.md) - Iteration service with business logic.
 - [iteration_supervisor](modules/iteration_supervisor.md) - Resume an authorized candidate using host-independent operation receipts.
+- [iteration_watch](modules/iteration_watch.md) - Read WorkChord state and wait for it to change.
 - [iterations](modules/iterations.md) - Iteration API router.
 - [labelService](modules/labelService.md) - `frontend/src/services/labelService.ts`
 - [label_service](modules/label_service.md) - Service for governed label taxonomy and built-in defaults.
@@ -3057,7 +3061,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_execution_usage](modules/test_execution_usage.md) - Usage provenance, corrections, immutable pricing and permission isolation.
 - [test_execution_working_dates](modules/test_execution_working_dates.md) - Agent start decisions use the same declared working day as human work.
 - [test_gantt_iteration_project](modules/test_gantt_iteration_project.md) - The Gantt projection names the project that owns its iteration, over REST and MCP.
-- [test_github_closure_concurrency](modules/test_github_closure_concurrency.md) - A GitHub merge or closure observed by racing catch-ups and webhooks is recorded once on PostgreSQL.
+- [test_github_closure_concurrency](modules/test_github_closure_concurrency.md) - Concurrent webhook and catch-up observations record each closure and resolution once.
 - [test_github_reconciliation](modules/test_github_reconciliation.md) - A task's submitted commit is reconciled with its linked pull request as GitHub shows it now.
 - [test_harness_session_metadata](modules/test_harness_session_metadata.md) - A worker may declare the harness session that ran it; the shape is checked, the value is not verified.
 - [test_human_work_queries](modules/test_human_work_queries.md) - Human ownership queries and exact-ID lookup respect project visibility.
@@ -3070,6 +3074,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_iteration_profiles](modules/test_iteration_profiles.md) - `backend/tests/test_iteration_profiles.py`
 - [test_iteration_publish](modules/test_iteration_publish.md) - Crash recovery and exact-candidate guards for local publication.
 - [test_iteration_supervisor](modules/test_iteration_supervisor.md) - Process-loss coverage against a disposable WorkChord and provider.
+- [test_iteration_watch](modules/test_iteration_watch.md) - Compact WorkChord reads and blocking waits through scripted server, provider and host state.
 - [test_load_seed_postgresql](modules/test_load_seed_postgresql.md) - Real-PostgreSQL small seed and resumability qualification.
 - [test_load_tooling](modules/test_load_tooling.md) - Unit contracts for deterministic, sealed, fail-closed load tooling.
 - [test_local_baseline](modules/test_local_baseline.md) - Local measurements retain limits and cannot become formal certification.
@@ -3361,10 +3366,13 @@ Retained history; these declarations are absent from the selected source invento
 - [ExecutionUsageService_write](workflows/ExecutionUsageService_write.md) - entry: `execution_usage_service.ExecutionUsageService.write`
 - [ExternalLinkService_create](workflows/ExternalLinkService_create.md) - entry: `external_link_service.ExternalLinkService.create`
 - [ExternalLinkService_create_release_github_link](workflows/ExternalLinkService_create_release_github_link.md) - entry: `external_link_service.ExternalLinkService.create_release_github_link`
+- [ExternalLinkService_create_task_github_link](workflows/ExternalLinkService_create_task_github_link.md) - entry: `external_link_service.ExternalLinkService.create_task_github_link`
 - [ExternalLinkService_delete_link](workflows/ExternalLinkService_delete_link.md) - entry: `external_link_service.ExternalLinkService.delete_link`
 - [ExternalLinkService_update](workflows/ExternalLinkService_update.md) - entry: `external_link_service.ExternalLinkService.update`
+- [GitHubStatusAutomationService_apply_merge_rules](workflows/GitHubStatusAutomationService_apply_merge_rules.md) - entry: `github_status_automation_service.GitHubStatusAutomationService.apply_merge_rules`
 - [GitHubStatusAutomationService_apply_rules](workflows/GitHubStatusAutomationService_apply_rules.md) - entry: `github_status_automation_service.GitHubStatusAutomationService.apply_rules`
 - [GitHubStatusService___init__](workflows/GitHubStatusService___init__.md) - entry: `github_status_service.GitHubStatusService.__init__`
+- [GitHubStatusService__apply_fetched_pull_request](workflows/GitHubStatusService__apply_fetched_pull_request.md) - entry: `github_status_service.GitHubStatusService._apply_fetched_pull_request`
 - [GitHubStatusService_record_fetched_pull_requests](workflows/GitHubStatusService_record_fetched_pull_requests.md) - entry: `github_status_service.GitHubStatusService.record_fetched_pull_requests`
 - [GitHubWebhookService___init__](workflows/GitHubWebhookService___init__.md) - entry: `github_webhook_service.GitHubWebhookService.__init__`
 - [GitHubWebhookService_process](workflows/GitHubWebhookService_process.md) - entry: `github_webhook_service.GitHubWebhookService.process`

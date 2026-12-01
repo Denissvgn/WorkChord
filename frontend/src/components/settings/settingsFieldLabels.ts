@@ -154,6 +154,8 @@ export const SETTINGS_FIELD_LABEL_KEYS: Readonly<Record<SettingsSectionId, reado
         'settingsGithubAutomation.name',
         'settingsGithubAutomation.event',
         'settingsGithubAutomation.fromStatus',
+        'settingsGithubAutomation.project',
+        'settingsGithubAutomation.targetBranch',
         'settingsGithubAutomation.targetStatus',
         'settingsGithubAutomation.order',
         'settingsGithubAutomation.enabled',

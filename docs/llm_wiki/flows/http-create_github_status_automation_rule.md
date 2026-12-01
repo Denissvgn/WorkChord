@@ -13,13 +13,13 @@
 sequenceDiagram
     participant p0 as create_github_status_automation_rule
     participant p1 as GitHubStatusAutomationRuleCreate.model_validate
-    participant p2 as HTTPException
-    participant p3 as str
-    participant p4 as service.create_rule
+    participant p2 as service.create_rule
+    participant p3 as HTTPException
+    participant p4 as str
     p0-->>p1: GitHubStatusAutomationRuleCreate.model_validate(raw_data)
-    p0-->>p2: HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))
-    p0-->>p3: str(exc)
-    p0-->>p4: service.create_rule(data)
+    p0-->>p2: service.create_rule(data)
+    p0-->>p3: HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))
+    p0-->>p4: str(exc)
 ```
 
 > Call sequence diagram shows 4 of 4 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
@@ -37,19 +37,19 @@ sequenceDiagram
 
 Source steps: 1; effect analysis evaluated: 1, partial: 0, unavailable: 0. Counts include steps omitted from the displayed trace.
 
-Collector observations for 1 source steps with known totals: observed: 5, emitted: 5, omitted: 0. Unavailable totals are excluded.
+Collector observations for 1 source steps with known totals: observed: 4, emitted: 4, omitted: 0. Unavailable totals are excluded.
 
 ```mermaid
 flowchart LR
     s1["1. create_github_status_automation_rule"]
     s2["2. GitHubStatusAutomationRuleCreate.model_validate"]
-    s3["3. HTTPException"]
-    s4["4. str"]
-    s5["5. service.create_rule"]
+    s3["3. service.create_rule"]
+    s4["4. HTTPException"]
+    s5["5. str"]
     s1 -. "GitHubStatusAutomationRuleCreate.model_validate(raw_data)" .-> s2
-    s1 -. "HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))" .-> s3
-    s1 -. "str(exc)" .-> s4
-    s1 -. "service.create_rule(data)" .-> s5
+    s1 -. "service.create_rule(data)" .-> s3
+    s1 -. "HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))" .-> s4
+    s1 -. "str(exc)" .-> s5
     click s1 "../modules/routers_github.md"
 ```
 
@@ -57,20 +57,20 @@ flowchart LR
 
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
-| `create_github_status_automation_rule` | `raw_data: Annotated[dict, Body(...)]`, `service: Annotated[GitHubStatusAutomationService, Depends(get_github_status_automation_service)]` | `ValidationError`, `status` | - | `...` |
+| `create_github_status_automation_rule` | `raw_data: Annotated[dict, Body(...)]`, `service: Annotated[GitHubStatusAutomationService, Depends(get_github_status_automation_service)]` | `status` | - | `...` |
 | `GitHubStatusAutomationRuleCreate.model_validate` | - | - | - | - |
+| `service.create_rule` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
 | `str` | - | - | - | - |
-| `service.create_rule` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| create_github_status_automation_rule | GitHubStatusAutomationRuleCreate.model_validate | 75 | `GitHubStatusAutomationRuleCreate.model_validate(raw_data)` |
+| create_github_status_automation_rule | GitHubStatusAutomationRuleCreate.model_validate | 74 | `GitHubStatusAutomationRuleCreate.model_validate(raw_data)` |
+| create_github_status_automation_rule | service.create_rule | 75 | `service.create_rule(data)` |
 | create_github_status_automation_rule | HTTPException | 77 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
 | create_github_status_automation_rule | str | 79 | `str(exc)` |
-| create_github_status_automation_rule | service.create_rule | 81 | `service.create_rule(data)` |
 
 ### Boundary effects
 
@@ -80,9 +80,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `create_github_status_automation_rule` | `GitHubStatusAutomationRuleCreate.model_validate` | 75 |
+| unresolved_call | `create_github_status_automation_rule` | `GitHubStatusAutomationRuleCreate.model_validate` | 74 |
+| unresolved_call | `create_github_status_automation_rule` | `service.create_rule` | 75 |
 | external_call | `create_github_status_automation_rule` | `HTTPException` | 77 |
-| unresolved_call | `create_github_status_automation_rule` | `service.create_rule` | 81 |
 
 ## Behavior
 

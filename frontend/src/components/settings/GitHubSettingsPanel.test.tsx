@@ -14,6 +14,9 @@ const githubServiceMock = vi.hoisted(() => ({
 vi.mock('../../services/githubService', () => ({
     githubService: githubServiceMock,
 }));
+vi.mock('../../services/projectService', () => ({
+    projectService: { getAll: async () => [{ id: 7, name: 'Kernel' }] },
+}));
 
 const ruleFixture = (
     id: number,
@@ -80,6 +83,27 @@ describe('GitHubSettingsPanel', () => {
         expect(name).toHaveAttribute('maxlength', '255');
         expect(name).toHaveAttribute('aria-invalid', 'true');
         expect(order).toHaveAttribute('aria-invalid', 'true');
+    });
+
+    it('sets the project and target branch before enabling merge resolution', async () => {
+        const { user } = renderPanel();
+        await user.click(await screen.findByRole('button', { name: 'New rule' }));
+        const drawer = within(editor('New rule'));
+        await user.type(drawer.getByLabelText('Name'), 'Implement on merge');
+        await user.selectOptions(drawer.getByLabelText('Event'), 'github_pr_merged');
+        await user.click(drawer.getByRole('checkbox', { name: 'Enabled' }));
+        await user.click(drawer.getByRole('button', { name: 'Create rule' }));
+        expect(githubServiceMock.createStatusAutomationRule).not.toHaveBeenCalled();
+        expect(drawer.getByText('Enter a target branch.')).toBeVisible();
+        await drawer.findByRole('option', { name: 'Kernel' });
+        await user.selectOptions(drawer.getByLabelText('Project'), '7');
+        await user.type(drawer.getByLabelText('Target branch'), 'release/stable');
+        await user.click(drawer.getByRole('button', { name: 'Create rule' }));
+
+        await waitFor(() => expect(githubServiceMock.createStatusAutomationRule.mock.calls[0]?.[0]).toEqual(
+            expect.objectContaining({ enabled: true, github_event_type: 'github_pr_merged', project_id: 7,
+                target_branch: 'release/stable', from_status: 'active', target_status: 'resolved' }),
+        ));
     });
 
     it('freezes the submitted snapshot and all draft-switching controls while saving', async () => {

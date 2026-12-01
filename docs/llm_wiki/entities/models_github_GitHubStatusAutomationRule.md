@@ -14,6 +14,8 @@ Opt-in rule that maps GitHub PR activity to task status changes.
 | Name | Type | Default | Description |
 |------|------|---------|-------------|
 | `id` | `Mapped[int]` | `mapped_column(Integer, primary_key=True, autoincrement=True)` | — |
+| `project_id` | `Mapped[int \| None]` | `mapped_column(ForeignKey('projects.id', name='fk_github_status_rules_project', ondelete='CASCADE'))` | — |
+| `target_branch` | `Mapped[str \| None]` | `mapped_column(String(255))` | — |
 | `name` | `Mapped[str]` | `mapped_column(String(255), nullable=False)` | — |
 | `description` | `Mapped[str \| None]` | `mapped_column(Text, nullable=True)` | — |
 | `enabled` | `Mapped[bool]` | `mapped_column(Boolean, default=False, nullable=False)` | — |
@@ -72,7 +74,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [models_github](../modules/models_github.md) | 0 | `created_at`, `description`, `enabled`, `from_status`, `github_event_type`, `id`, `name`, `reason_template`, `sort_order`, `target_status`, `updated_at` |
+| [models_github](../modules/models_github.md) | 0 | `created_at`, `description`, `enabled`, `from_status`, `github_event_type`, `id`, `name`, `project_id`, `reason_template`, `sort_order`, `target_branch`, `target_status` |
 
 ### Structure
 

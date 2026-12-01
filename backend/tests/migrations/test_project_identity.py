@@ -59,6 +59,14 @@ def seed_dependents(db):
     db.execute(ProjectMembership.__table__.insert().values(principal_id=1, project_id=5, role="manager"))
     db.execute(CommandAudit.__table__.insert().values(principal_id=1, project_id=5, action="projects:edit",
         source="rest", correlation_id="creation", details={"entity_id": 5}))
+    db.execute(text(
+        "INSERT INTO external_links (entity_type, entity_id, provider, url) "
+        "VALUES ('task', 1, 'github', 'https://github.com/example/repo/pull/1')"
+    ))
+    db.execute(text(
+        "INSERT INTO github_status_automation_rules (name, enabled, github_event_type, from_status, target_status) "
+        "VALUES ('Activate on open', true, 'github_pr_opened', 'planned', 'active')"
+    ))
     retained_entry(db, 90)
 
 
@@ -76,6 +84,8 @@ LATER_COLUMNS = {
     "tasks": {"execution_planning_window": None},
     "iterations": {"closed_on": None, "released_hours": None},
     "task_review_records": {"kind": "review"},
+    "github_status_automation_rules": {"project_id": None, "target_branch": None},
+    "external_links": {"github_merge_observation": None},
 }
 
 
@@ -192,6 +202,13 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         iterations = after_catalog["iterations"]["columns"]
         assert iterations.pop("closed_on") == {"type": {"family": "date"}, "nullable": True}
         assert iterations.pop("released_hours") == {"type": {"family": "float"}, "nullable": True}
+        rules = after_catalog["github_status_automation_rules"]
+        assert rules["columns"].pop("project_id") == {"type": {"family": "integer"}, "nullable": True}
+        assert rules["columns"].pop("target_branch") == {"type": {"family": "text"}, "nullable": True}
+        rules["foreign_keys"].remove((("project_id",), "projects", ("id",), "CASCADE"))
+        assert after_catalog["external_links"]["columns"].pop("github_merge_observation") == {
+            "type": {"family": "json"}, "nullable": True,
+        }
         assert after_catalog == before_catalog
         with engine.begin() as db:
             assert "AUTOINCREMENT" in db.scalar(text("SELECT sql FROM sqlite_master WHERE name='projects'"))

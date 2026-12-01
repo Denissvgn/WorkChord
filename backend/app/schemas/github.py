@@ -1,8 +1,10 @@
 """GitHub integration schemas."""
 from datetime import datetime
-from typing import Literal, Optional
+from typing import Annotated, Literal, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import AfterValidator, BaseModel, Field
+
+from app.utils.github_links import normalize_target_branch
 
 GitHubAutomationEventType = Literal[
     "github_pr_opened",
@@ -15,6 +17,7 @@ GitHubAutomationEventType = Literal[
 GitHubAutomationFromStatus = Literal["planned", "active", "resolved", "closed"]
 GitHubAutomationTargetStatus = Literal["active", "resolved", "closed"]
 GitHubAutomationOutcome = Literal["applied", "skipped", "failed"]
+TargetBranch = Annotated[str, AfterValidator(normalize_target_branch), Field(min_length=1, max_length=255)]
 
 
 class GitHubStatusAutomationRuleBase(BaseModel):
@@ -26,6 +29,8 @@ class GitHubStatusAutomationRuleBase(BaseModel):
     github_event_type: GitHubAutomationEventType
     from_status: Optional[GitHubAutomationFromStatus] = None
     target_status: GitHubAutomationTargetStatus
+    project_id: Optional[int] = Field(default=None, gt=0)
+    target_branch: Optional[TargetBranch] = None
     reason_template: Optional[str] = None
     sort_order: int = 0
 
@@ -43,6 +48,8 @@ class GitHubStatusAutomationRuleUpdate(BaseModel):
     github_event_type: Optional[GitHubAutomationEventType] = None
     from_status: Optional[GitHubAutomationFromStatus] = None
     target_status: Optional[GitHubAutomationTargetStatus] = None
+    project_id: Optional[int] = Field(default=None, gt=0)
+    target_branch: Optional[TargetBranch] = None
     reason_template: Optional[str] = None
     sort_order: Optional[int] = None
 

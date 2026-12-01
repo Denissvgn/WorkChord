@@ -1,15 +1,19 @@
 """GitHub status automation rule service."""
 
-from app.commands import commit_or_flush
 from collections import defaultdict
+from hashlib import sha256
+import json
 from typing import Any, Optional
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.models.agent import TaskEvent
+from app.commands import atomic_command, commit_or_flush
+from app.models.agent import AgentRun, TaskEvent
 from app.models.github import GitHubStatusAutomationRule
+from app.models.project import Project
 from app.models.task import TaskStatus
+from app.query_limits import MAX_BOUNDED_LIST_ITEMS
 from app.schemas.github import (
     GitHubStatusAutomationResult,
     GitHubStatusAutomationRuleCreate,
@@ -24,6 +28,9 @@ from app.services.language_service import (
     resolve_runtime_ui_language,
 )
 from app.services.task_service import TaskService
+from app.services.task_context_revision_service import lock_task_context
+from app.services.work_metrics import effective_work_flags
+from app.utils.github_links import pull_request_key
 
 
 DEFAULT_REASON_TEMPLATE = (
@@ -89,13 +96,16 @@ class GitHubStatusAutomationService:
         )
         return list(result.scalars().all())
 
-    async def list_enabled_for_event(self, github_event_type: str) -> list[GitHubStatusAutomationRule]:
+    async def list_enabled_for_event(
+        self, github_event_type: str, project_id: Optional[int] = None,
+    ) -> list[GitHubStatusAutomationRule]:
         """List enabled rules for one GitHub task event type."""
         result = await self.db.execute(
             select(GitHubStatusAutomationRule)
             .where(
                 GitHubStatusAutomationRule.enabled.is_(True),
                 GitHubStatusAutomationRule.github_event_type == github_event_type,
+                GitHubStatusAutomationRule.project_id == project_id,
             )
             .order_by(GitHubStatusAutomationRule.sort_order, GitHubStatusAutomationRule.id)
         )
@@ -113,7 +123,9 @@ class GitHubStatusAutomationService:
         data: GitHubStatusAutomationRuleCreate,
     ) -> GitHubStatusAutomationRule:
         """Create an automation rule."""
-        rule = GitHubStatusAutomationRule(**data.model_dump())
+        values = data.model_dump()
+        await self._validate_scope(values)
+        rule = GitHubStatusAutomationRule(**values)
         self.db.add(rule)
         await commit_or_flush(self.db)
         await self.db.refresh(rule)
@@ -129,12 +141,33 @@ class GitHubStatusAutomationService:
         if not rule:
             return None
 
-        for field, value in data.model_dump(exclude_unset=True).items():
+        changes = data.model_dump(exclude_unset=True)
+        values = {
+            field: changes.get(field, getattr(rule, field))
+            for field in GitHubStatusAutomationRuleCreate.model_fields
+        }
+        await self._validate_scope(values)
+        for field, value in changes.items():
             setattr(rule, field, value)
 
         await commit_or_flush(self.db)
         await self.db.refresh(rule)
         return rule
+
+    async def _validate_scope(self, values: dict[str, Any]) -> None:
+        project_id = values["project_id"]
+        branch = values["target_branch"]
+        if values["github_event_type"] != "github_pr_merged":
+            if project_id is not None or branch is not None:
+                raise ValueError("Project and target branch are only supported for PR merge rules")
+            return
+        if values["enabled"] and (
+            project_id is None or not branch
+            or values["from_status"] != "active" or values["target_status"] != "resolved"
+        ):
+            raise ValueError("An enabled PR merge rule needs a project, target branch, and Active → Implemented transition")
+        if project_id is not None and await self.db.get(Project, project_id) is None:
+            raise ValueError("Project not found or inaccessible")
 
     async def delete_rule(self, rule_id: int) -> bool:
         """Delete an automation rule."""
@@ -258,6 +291,11 @@ class GitHubStatusAutomationService:
         commit: bool = True,
     ) -> list[GitHubStatusAutomationResult]:
         """Apply enabled rules for a matched GitHub webhook event."""
+        if github_event_type == "github_pr_merged":
+            return await self.apply_merge_rules(
+                task_id=task_id, link_id=context["external_link_id"],
+                context={**context, "delivery_id": delivery_id}, commit=commit,
+            )
         rules = await self.list_enabled_for_event(github_event_type)
         if not rules:
             return []
@@ -386,4 +424,84 @@ class GitHubStatusAutomationService:
         elif needs_commit:
             await self.db.flush()
 
+        return results
+
+    @atomic_command
+    async def apply_merge_rules(
+        self, *, task_id: int, link_id: int, context: dict[str, Any], commit: bool = True,
+    ) -> list[GitHubStatusAutomationResult]:
+        """Apply a matching project rule to the task's complete set of recorded PR merges."""
+        from app.services.external_link_service import current_link_observation
+        from app.services.github_reconciliation_service import GitHubReconciliationService, pull_merge_matches, pull_state
+        from app.services.identity_service import bind_verified_system
+
+        if not await lock_task_context(self.db, task_id):
+            return []
+        task = await self.task_service.get_by_id(task_id)
+        if task is None or task.project_id is None or task.status != TaskStatus.ACTIVE.value:
+            return []
+        rules = await self.list_enabled_for_event("github_pr_merged", task.project_id)
+        if not rules:
+            return []
+
+        links = await GitHubReconciliationService(self.db)._pull_links(task_id, limit=MAX_BOUNDED_LIST_ITEMS + 1)
+        if len(links) > MAX_BOUNDED_LIST_ITEMS or not any(link.id == link_id for link in links):
+            return []
+        evidence = [(pull_request_key(link.url), pull_state(current_link_observation(link)[0]), link.github_merge_observation)
+                    for link in links]
+        pull_count = len({key for key, _, _ in evidence})
+        context = {**context, "github_event_type": "github_pr_merged"}
+        ui_language = await resolve_runtime_ui_language(self.db)
+        results = []
+        for rule in rules:
+            if rule.from_status != "active" or rule.target_status != "resolved" or not rule.target_branch:
+                continue
+            merge_set = set()
+            if all(
+                isinstance(proof, dict)
+                and proof.get("external_key") == key
+                and isinstance(proof.get("merge_commit_sha"), str)
+                and pull_merge_matches(state, proof.get("base_ref"), proof["merge_commit_sha"], rule.target_branch)
+                for key, state, proof in evidence
+            ):
+                merge_set = {(key, proof["base_ref"], proof["merge_commit_sha"]) for key, _, proof in evidence}
+            # Multiple rows for one PR must agree about its merge commit.
+            if len(merge_set) != pull_count:
+                results.append(GitHubStatusAutomationResult(
+                    rule_id=rule.id, outcome="skipped", from_status="active", target_status="resolved",
+                    reason="Waiting for every linked pull request to merge into the target branch",
+                ))
+                continue
+            # A replay of the same set of merges must not resolve reopened work.
+            digest = sha256(json.dumps(sorted(merge_set)).encode()).hexdigest()
+            key = f"github-merge-resolution:{task_id}:{digest}"
+            if await self._event_exists(key):
+                continue
+            if (task.canceled_at or task.blocked_reason or task.is_summary or task.children or task.claim_id or task.claimed_by
+                    or effective_work_flags(task)["effective_is_deferred"]
+                    or await self.db.scalar(select(AgentRun.id).where(
+                        AgentRun.task_id == task_id, AgentRun.status == "running").limit(1))):
+                return results
+
+            reason = self._render_reason(rule, context, ui_language)
+            # A permitted catch-up may discover the merge on behalf of the same
+            # integration as the webhook. Attribute only the rule's transition to it.
+            authority = self.db.info.get("authority")
+            try:
+                if authority is not None and authority.kind != "system":
+                    self.db.info.pop("authority")
+                    await bind_verified_system(self.db, source="github_merge_rule", reason=reason)
+                changed, _, _ = await self.task_service.change_status(
+                    task_id, TaskStatus.RESOLVED, reason=reason, actor_type="github",
+                    idempotency_key=key, commit=False,
+                )
+            finally:
+                if authority is not None:
+                    self.db.info["authority"] = authority
+            if changed is None:
+                return results
+            results.append(GitHubStatusAutomationResult(
+                rule_id=rule.id, outcome="applied", from_status="active", target_status="resolved", reason=reason,
+            ))
+            break
         return results

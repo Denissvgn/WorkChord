@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 import sqlite3
 
 import pytest
+from alembic import command
 from sqlalchemy import create_engine, inspect, text
 
 from app import models  # noqa: F401 - register mapped metadata
@@ -27,7 +29,42 @@ def sqlite_url(path: Path) -> str:
 
 
 def test_single_head_invariant() -> None:
-    assert head_revision() == "20261201_0034"
+    assert head_revision() == "20261202_0036"
+
+
+@pytest.mark.sqlite
+def test_merge_rule_upgrade_requires_an_explicit_scoped_opt_in(tmp_path, configure_database) -> None:
+    path = tmp_path / "github_rules.db"
+    configure_database(sqlite_url(path))
+    engine = create_engine(f"sqlite:///{path}")
+    legacy_url = "https://github.com/example/repo/pull/1"
+    legacy_metadata = json.dumps({"github_type": "pull_request", "base_ref": "main", "merge_commit_sha": "a" * 40})
+    try:
+        with engine.connect() as db:
+            command.upgrade(alembic_config(connection=db), "20261127_0033")
+            db.execute(text(
+                "INSERT INTO github_status_automation_rules "
+                "(name, enabled, github_event_type, from_status, target_status, sort_order, created_at, updated_at) "
+                "VALUES ('Open', true, 'github_pr_opened', 'planned', 'active', 10, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP), "
+                "('Merge', true, 'github_pr_merged', 'active', 'resolved', 20, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)"
+            ))
+            db.execute(text(
+                "INSERT INTO external_links (entity_type, entity_id, provider, url, status, metadata_json) "
+                "VALUES ('task', 1, 'github', :url, 'merged', :metadata)"
+            ), {"url": legacy_url, "metadata": legacy_metadata})
+            db.commit()
+        before, _, after = run_alembic_upgrade(backup=False, run_repairs=False)
+        assert before.current_revision == "20261127_0033"
+        assert after.current_revision == "20261202_0036"
+        with engine.connect() as db:
+            assert db.execute(text(
+                "SELECT name, enabled, project_id, target_branch FROM github_status_automation_rules ORDER BY sort_order"
+            )).all() == [("Open", True, None, None), ("Merge", False, None, None)]
+            assert db.execute(text(
+                "SELECT url, status, metadata_json, github_merge_observation FROM external_links"
+            )).one() == (legacy_url, "merged", legacy_metadata, None)
+    finally:
+        engine.dispose()
 
 
 @pytest.mark.sqlite
@@ -146,7 +183,7 @@ def test_iteration_closure_preserves_existing_reservations_and_fences_downgrade(
     path = tmp_path / "iterations.db"
     configure_database(sqlite_url(path))
     engine = create_engine(f"sqlite:///{path}")
-    previous, current = "20261127_0033", "20261201_0034"
+    previous, current = "20261128_0035", "20261202_0036"
     try:
         with engine.connect() as db:
             config = alembic_config(connection=db)

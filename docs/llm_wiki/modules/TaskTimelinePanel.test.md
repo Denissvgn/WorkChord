@@ -21,8 +21,8 @@ _Auto-generated from `frontend/src/components/tasks/TaskTimelinePanel.test.tsx`.
 
 | Signal | Values |
 |--------|--------|
-| Constants | `taskServiceMock`, `task` |
-| Module calls | `taskServiceMock = hoisted`, `mock`, `mock`, `describe` |
+| Constants | `taskServiceMock`, `access`, `task` |
+| Module calls | `taskServiceMock = hoisted`, `access = hoisted`, `mock`, `mock`, `mock`, `describe` |
 
 ## Local dependency map
 
