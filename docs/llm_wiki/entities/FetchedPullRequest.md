@@ -1,6 +1,6 @@
 # FetchedPullRequest
 
-**Location:** `backend/app/services/github_status_service.py:32`
+**Location:** `backend/app/services/github_status_service.py:35`
 **Kind:** Class
 **Bases:** —
 **Module:** [github_status_service](../modules/github_status_service.md)

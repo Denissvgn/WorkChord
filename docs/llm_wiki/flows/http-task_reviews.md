@@ -2,7 +2,7 @@
 
 **Entry point:** `task_reviews` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [agent_readiness](../modules/agent_readiness.md), [authority](../modules/authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 12 more
+**Modules touched:** [agent_readiness](../modules/agent_readiness.md), [authority](../modules/authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 13 more
 
 **Complete modules touched:**
 
@@ -11,6 +11,7 @@
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
 - [external_link_service](../modules/external_link_service.md)
+- [github_links](../modules/github_links.md)
 - [routers_task_domain](../modules/routers_task_domain.md)
 - [schemas_external_link](../modules/schemas_external_link.md)
 - [schemas_task](../modules/schemas_task.md)
@@ -50,15 +51,15 @@ sequenceDiagram
     participant p17 as ExternalLinkService.link_to_response
     participant p18 as ExternalLinkService.legacy_task_link_response
     participant p19 as _add_criterion
-    participant p20 as TaskService
-    participant p21 as TaskAgentReadiness
-    participant p22 as PlanningConflict
-    participant p23 as TaskDetailService.reviewer_names
-    participant p24 as open_postponement
-    participant p25 as TaskDetailResponse
-    participant p26 as internal_authority
-    participant p27 as current_command
-    participant p28 as AuthorityError
+    participant p20 as current_link_observation
+    participant p21 as TaskService
+    participant p22 as TaskAgentReadiness
+    participant p23 as PlanningConflict
+    participant p24 as TaskDetailService.reviewer_names
+    participant p25 as open_postponement
+    participant p26 as TaskDetailResponse
+    participant p27 as internal_authority
+    participant p28 as current_command
     participant p29 as list (backend/app/routers/task_domain.py:task_reviews)
     participant p30 as (…).all (backend/app/routers/task_domain.py:task_reviews)
     p0->>p1: TaskDetailService.detail
@@ -80,22 +81,22 @@ sequenceDiagram
     p15->>p17: ExternalLinkService.link_to_response
     p15->>p18: ExternalLinkService.legacy_task_link_response
     p14->>p19: _add_criterion
-    p1->>p20: TaskService
-    p1->>p21: TaskAgentReadiness
-    p1->>p22: PlanningConflict
-    p1->>p23: TaskDetailService.reviewer_names
-    p1->>p24: open_postponement
-    p1->>p25: TaskDetailResponse
-    p5->>p26: internal_authority
-    p6->>p27: current_command
-    p4->>p28: AuthorityError
+    p17->>p20: current_link_observation
+    p1->>p21: TaskService
+    p1->>p22: TaskAgentReadiness
+    p1->>p23: PlanningConflict
+    p1->>p24: TaskDetailService.reviewer_names
+    p1->>p25: open_postponement
+    p1->>p26: TaskDetailResponse
+    p5->>p27: internal_authority
+    p6->>p28: current_command
     p0-->>p29: list (backend/app/routers/task_domain.py:task_reviews)(...)
     p0-->>p30: (…).all (backend/app/routers/task_domain.py:task_reviews)
 ```
 
-> Call sequence diagram shows 30 of 294 interactions; 264 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 303 interactions; 273 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 88 (87 omitted); unresolved 1 of 135 (134 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 90 (89 omitted); unresolved 1 of 139 (138 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -107,10 +108,12 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_detail_service.py:TaskDetailService.detail` | 10 | - | external | 14 |
 | `backend/app/authority.py:require_project` | 22 | - | unresolved | 2 |
 | `backend/app/config.py:get_settings` | 24 | [backend/app/config.py](../modules/config.md) | internal | 1 |
-| `backend/app/authority.py:require_project` | 22 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
+| `backend/app/authority.py:require_project` | 22 | [backend/app/authority.py](../modules/authority.md) | internal | 2 |
 | `backend/app/authority.py:internal_authority` | 30 | - | unresolved | 1 |
-> Omission summary shows 8 of 71 groups; 63 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 74 groups; 66 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
+
+> Trace truncated at the depth limit; deeper calls are omitted.
 
 ## Data flow
 
@@ -120,9 +123,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 72; effect analysis evaluated: 51, partial: 0, unavailable: 21. Counts include steps omitted from the displayed trace.
+Source steps: 75; effect analysis evaluated: 54, partial: 0, unavailable: 21. Counts include steps omitted from the displayed trace.
 
-Collector observations for 51 source steps with known totals: observed: 260, emitted: 260, omitted: 0. Unavailable totals are excluded.
+Collector observations for 54 source steps with known totals: observed: 278, emitted: 278, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -231,6 +234,7 @@ flowchart LR
 | unresolved_call | `TaskDetailService.detail` | `self.db.scalar` | 178 |
 | unresolved_call | `TaskDetailService.detail` | `select(Task).where(Task.id == task_id).options` | 178 |
 | step_limit | `task_reviews` | `first 12 steps` | 0 |
+| truncated_flow | `task_reviews` | `depth limit` | 0 |
 
 ## Behavior
 

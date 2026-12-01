@@ -18,7 +18,7 @@ Candidate verification reads a pull request’s current head or compares an immu
 | `app.models.agent` | `TaskEvent` |
 | `app.models.external_link` | `ExternalLink`, `ExternalLinkEntityType` |
 | `app.models.task` | `Task` |
-| `app.services.external_link_service` | `ExternalLinkService`, `ExternalLinkValidationError` |
+| `app.services.external_link_service` | `ExternalLinkService`, `ExternalLinkValidationError`, `current_link_observation` |
 | `app.services.github_reconciliation_service` | `observed_head_keeps_acceptance`, `observed_head_keeps_acceptance` |
 | `app.services.github_status_automation_service` | `GitHubStatusAutomationService` |
 | `app.services.system_settings_service` | `RuntimeSettingsService` |
@@ -28,7 +28,9 @@ Candidate verification reads a pull request’s current head or compares an immu
 | `app.utils.url_policy` | `normalize_provider_api_url` |
 | `dataclasses` | `dataclass` |
 | `datetime` | `datetime`, `timezone` |
+| `hashlib` | `hashlib` |
 | `httpx` | `httpx` |
+| `json` | `json` |
 | `logging` | `logging` |
 | `re` | `re` |
 | `sqlalchemy` | `select` |
@@ -68,8 +70,8 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [FetchedPullRequest](../entities/FetchedPullRequest.md) | 32 | — | One pull request link as read from GitHub, before anything is locked or saved. |
-| [GitHubStatusService](../entities/GitHubStatusService.md) | 68 | — | Refresh cached GitHub pull request metadata for external links. |
+| [FetchedPullRequest](../entities/FetchedPullRequest.md) | 35 | — | One pull request link as read from GitHub, before anything is locked or saved. |
+| [GitHubStatusService](../entities/GitHubStatusService.md) | 71 | — | Refresh cached GitHub pull request metadata for external links. |
 
 ## Functions
 

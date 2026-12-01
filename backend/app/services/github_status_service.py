@@ -4,6 +4,8 @@ from app.authority import require_project
 from app.commands import atomic_command, commit_or_flush
 from dataclasses import dataclass
 from datetime import datetime, timezone
+import hashlib
+import json
 import logging
 import re
 from typing import Any, Optional
@@ -18,6 +20,7 @@ from app.models.task import Task
 from app.services.external_link_service import (
     ExternalLinkService,
     ExternalLinkValidationError,
+    current_link_observation,
 )
 from app.models.agent import TaskEvent
 from app.services.task_context_revision_service import lock_task_context, reserve_task_context_revision
@@ -240,11 +243,19 @@ class GitHubStatusService:
             }
         return {**self.checks_from_runs(runs), "checks_sha": head_sha, "checks_error": None}
 
-    @staticmethod
-    def observed_closure_key(link_id: int, status: str, observation: dict[str, Any]) -> str:
+    async def observed_closure_key(self, link: ExternalLink, status: str, observation: dict[str, Any]) -> str:
         """The identity of one merge or unmerged closure of a linked pull request."""
         marker = observation.get("merge_commit_sha") or observation.get("closed_at") or status
-        return f"github-observed:{link_id}:{status}:{marker}"
+        key = f"github-observed:{link.id}:{status}:{marker}"
+        existing = await self.db.scalar(select(TaskEvent.payload).where(TaskEvent.idempotency_key == key))
+        if existing is not None:
+            original = pull_request_key(json.loads(existing).get("url"))
+            current = pull_request_key(link.url)
+            if original and current and original != current:
+                # The same commit can be merged by more than one PR, even through one edited link.
+                identity = hashlib.sha256(current.encode()).hexdigest()
+                return f"{key}:{identity}"
+        return key
 
     async def lock_link_after_task(self, link_id: int) -> Optional[ExternalLink]:
         """Re-read a link under a row lock, discarding any cached copy.
@@ -253,18 +264,13 @@ class GitHubStatusService:
         the order link edits use), so concurrent catch-ups and webhooks for one
         link see each other's committed status and closure events.
         """
-        return await self.db.scalar(
-            select(ExternalLink)
-            .where(ExternalLink.id == link_id)
-            .with_for_update()
-            .execution_options(populate_existing=True)
-        )
+        return await self.link_service.get_by_id(link_id, for_update=True)
 
     async def _record_observed_closure(self, link: ExternalLink, status: str, observation: dict[str, Any]) -> None:
         """Record a merge or unmerged closure seen by catch-up as a GitHub task event, once."""
         if link.entity_type != ExternalLinkEntityType.TASK.value or status not in {"merged", "closed"}:
             return
-        key = self.observed_closure_key(link.id, status, observation)
+        key = await self.observed_closure_key(link, status, observation)
         if await self.db.scalar(select(TaskEvent.id).where(TaskEvent.idempotency_key == key)):
             return
         from app.services.task_service import TaskService
@@ -516,7 +522,7 @@ class GitHubStatusService:
                         or link.entity_id != task_id or not item.matches_link(link)):
                     continue
                 current.append(item)
-                if item.error is None and self.is_stale_observation(link.metadata_json or {}, item.payload):
+                if item.error is None and self.is_stale_observation(current_link_observation(link)[1], item.payload):
                     continue
                 needs_revision = True
                 only_errors = only_errors and item.error is not None
@@ -576,12 +582,14 @@ class GitHubStatusService:
             raise ExternalLinkValidationError(
                 "GitHub pull request link changed during refresh"
             )
-        metadata = dict(link.metadata_json or {})
+        previous_status, cached = current_link_observation(link)
+        metadata = dict(cached)
         if fetched.error is not None:
             if reserved_task_id is None:
                 await self._reserve_task_context_revision(link, outcome="provider_error")
             metadata["status_refreshed_at"] = refreshed_at
             metadata["status_refresh_error"] = self._provider_error_message(fetched.error)
+            link.status = previous_status
             link.metadata_json = metadata
             return await self._save_link(link), False
         if self.is_stale_observation(metadata, payload):
@@ -591,7 +599,6 @@ class GitHubStatusService:
         if reserved_task_id is None:
             await self._reserve_task_context_revision(link, outcome="refreshed", head_sha=observation["head_sha"])
         status = self.status_from_payload(payload)
-        previous_status = link.status
         title = payload.get("title")
         if isinstance(title, str) and title:
             link.title = title

@@ -12,7 +12,7 @@ import pytest_asyncio
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 
-from app.authority import Authority
+from app.authority import Authority, AuthorityError
 from app.config import get_settings
 from app.database_config import parse_database_configuration
 from app.models.agent import TaskEvent
@@ -23,6 +23,7 @@ from app.models.iteration import Iteration
 from app.models.project import Project
 from app.models.task import Task
 from app.models.task_status_log import TaskStatusLog
+from app.routers.tasks import refresh_github_external_link, update_external_link
 from app.schemas.external_link import ExternalLinkUpdate, TaskExternalLinkCreate
 from app.schemas.github import GitHubStatusAutomationRuleCreate
 from app.services.external_link_service import ExternalLinkService
@@ -31,7 +32,7 @@ from app.services.github_status_automation_service import GitHubStatusAutomation
 from app.services.github_status_service import GitHubStatusService
 from app.services.upgrade_service import bootstrap_database_schema
 from tests.support import AsyncBarrier
-from tests.test_github_reconciliation import _deliver_webhook, _delivery_payload
+from tests.test_github_reconciliation import FakeGitHub, _deliver_webhook, _delivery_payload
 
 REPO = "https://github.com/example/project"
 HEAD = "a" * 40
@@ -141,6 +142,149 @@ async def _assert_resolution(factory, task_id: int, merged: bool) -> None:
         assert task.status == ("resolved" if merged else "active")
         assert (task.accepted_at, task.accepted_version, task.accepted_by_principal_id) == (None, None, None)
         assert [(log.from_status, log.to_status) for log in status_logs] == ([("active", "resolved")] if merged else [])
+
+
+@pytest.mark.parametrize(("replacement_time", "source", "historical"), [
+    pytest.param("11:00", "webhook", False, id="earlier-webhook"),
+    pytest.param("11:00", "refresh", False, id="earlier-refresh"),
+    pytest.param("11:00", "catch-up", False, id="earlier-catch-up"),
+    pytest.param("12:00", "webhook", False, id="equal-webhook"),
+    pytest.param("13:00", "webhook", False, id="later-webhook"),
+    pytest.param("11:00", "webhook", True, id="historical-webhook"),
+    pytest.param("11:00", "catch-up", True, id="historical-catch-up"),
+])
+async def test_retargeted_pull_uses_its_own_observations(factory, monkeypatch, replacement_time, source, historical):
+    project_id, task_id, link_id = await _seed(factory, 51)
+    fake = FakeGitHub()
+
+    async def from_runtime(cls, db):
+        return cls(db, transport=fake.transport())
+
+    monkeypatch.setattr(GitHubStatusService, "from_runtime", classmethod(from_runtime))
+    former = _pull(51, merged=True)
+    sibling = _pull(53, merged=True)
+    fake.pulls[53] = FakeGitHub.payload(HEAD, "2026-07-01T10:00:00Z", number=53)
+    former_delivery = _delivery_payload("closed", former)
+    async with _session(factory, project_id) as db:
+        links = ExternalLinkService(db)
+        sibling_id = (await links.create_task_github_link(task_id, f"{REPO}/pull/53")).id
+        await update_external_link(link_id, {"metadata_json": {"note": "Release checklist"}}, links)
+        observed = await _deliver_webhook(db, "former-merge", former_delivery)
+        assert [result.outcome for result in observed.automation_results] == ["skipped"]
+        original = links.link_to_response(await links.get_by_id(link_id))
+        assert original.status == "merged"
+
+    equivalent_url = "https://github.com:443/Example/Project/pull/051/files?view=split"
+    async with factory() as db:
+        db.info["authority"] = Authority(None, "human", projects={project_id: "viewer"})
+        with pytest.raises(AuthorityError):
+            await update_external_link(link_id, {"url": f"{REPO}/pull/52"}, ExternalLinkService(db))
+
+    async with _session(factory, project_id) as db:
+        links = ExternalLinkService(db)
+        equivalent = await update_external_link(link_id, {
+            "url": equivalent_url, "status": original.status, "metadata_json": {"note": "Release checklist"},
+        }, links)
+        assert equivalent.status == original.status and equivalent.metadata_json == original.metadata_json
+        assert (await links.get_by_id(link_id)).github_merge_observation["external_key"] == "example/project#51"
+        duplicate = await _deliver_webhook(db, "former-merge", former_delivery)
+        assert duplicate.ignored_reason == "duplicate_delivery"
+        assert await _closure_events(factory, task_id) == ["github_pr_merged"]
+
+        replacement_url = f"{REPO}/pull/52"
+        if historical:
+            # A row edited before the current binding reset still has the former provider cache.
+            link = await links.get_by_id(link_id)
+            link.url = "github.com/Example/Project/pull/052"
+            link.github_merge_observation = None
+            await db.commit()
+            edited = links.link_to_response(link)
+        else:
+            edit = {"url": replacement_url}
+            if source == "refresh":
+                edit.update(status=equivalent.status, metadata_json=equivalent.metadata_json)
+            edited = await update_external_link(link_id, edit, links)
+            assert edited.external_key == "example/project#52"
+        assert edited.status is None
+        assert edited.metadata_json["note"] == "Release checklist"
+        assert edited.metadata_json["number"] == 52
+        assert set(edited.metadata_json).isdisjoint({
+            "merged", "base_ref", "merge_commit_sha", "github_updated_at", "observed_at", "webhook_delivery_id",
+        })
+
+    async with _session(factory, project_id) as db:
+        reconciliation = GitHubReconciliationService(db)
+        view = await reconciliation.view(task_id)
+        replacement_view, sibling_view = view["pull_requests"]
+        assert [replacement_view["link_id"], sibling_view["link_id"]] == [link_id, sibling_id]
+        assert (replacement_view["state"], replacement_view["target_branch"], replacement_view["merge_commit_sha"],
+                replacement_view["observed_at"]) == ("unobserved", None, None, None)
+        assert not (await _deliver_webhook(db, "former-merge", former_delivery)).matched
+        assert (await db.get(ExternalLink, link_id)).github_merge_observation is None
+
+        updated_at = f"2026-07-01T{replacement_time}:00Z"
+        replacement = _pull(52, merged=True)
+        replacement["updated_at"] = replacement["merged_at"] = replacement["closed_at"] = updated_at
+        replacement["head"]["sha"] = "d" * 40
+        if replacement_time != "13:00":
+            replacement["merge_commit_sha"] = "e" * 40
+
+        if not historical:
+            # An open GitHub pull may report a provisional test-merge SHA.
+            fake.pulls[52] = FakeGitHub.payload("d" * 40, "2026-07-01T10:30:00Z", number=52)
+            fake.pulls[52]["base"]["ref"] = "release"
+            opened = await reconciliation.catch_up(task_id)
+            pull = opened["pull_requests"][0]
+            assert (pull["state"], pull["target_branch"], pull["merge_commit_sha"]) == ("open", "release", None)
+            assert pull["observed_at"] is not None and pull["observation_source"] == "refresh"
+            link = await db.get(ExternalLink, link_id, populate_existing=True)
+            assert link.metadata_json["github_updated_at"] == "2026-07-01T10:30:00Z"
+            assert link.github_merge_observation is None
+
+        fake.pulls[52] = replacement
+        if source == "webhook":
+            received = await _deliver_webhook(db, "replacement-merge", _delivery_payload("closed", replacement))
+            assert received.ignored_reason is None
+            assert [result.outcome for result in received.automation_results] == ["skipped"]
+        elif source == "refresh":
+            refreshed = await refresh_github_external_link(
+                link_id, await GitHubStatusService.from_runtime(db), ExternalLinkService(db),
+            )
+            assert refreshed.status == "merged"
+        else:
+            assert (await reconciliation.catch_up(task_id))["task_status"] == "active"
+    await _assert_resolution(factory, task_id, False)
+
+    async with _session(factory, project_id) as db:
+        reconciliation = GitHubReconciliationService(db)
+        view = await reconciliation.view(task_id)
+        pull = view["pull_requests"][0]
+        assert (pull["state"], pull["target_branch"], pull["merge_commit_sha"], pull["observed_head_sha"]) == (
+            "merged", "main", replacement["merge_commit_sha"], replacement["head"]["sha"],
+        )
+        assert pull["observed_at"] is not None and pull["merged_at"] == updated_at
+        link = await db.get(ExternalLink, link_id)
+        if not historical:
+            assert link.external_key == "example/project#52"
+        assert link.metadata_json["github_updated_at"] == updated_at
+        assert link.metadata_json["note"] == "Release checklist"
+        assert link.github_merge_observation == {
+            "external_key": "example/project#52", "base_ref": "main", "merge_commit_sha": replacement["merge_commit_sha"],
+        }
+
+        fake.pulls[53] = sibling
+        sibling_delivery = _delivery_payload("closed", sibling)
+        resolved = await _deliver_webhook(db, "sibling-merge", sibling_delivery)
+        assert [result.outcome for result in resolved.automation_results] == ["applied"]
+        await _deliver_webhook(db, "sibling-merge", sibling_delivery)
+        await _deliver_webhook(db, "replacement-merge", _delivery_payload("closed", replacement))
+        await refresh_github_external_link(link_id, await GitHubStatusService.from_runtime(db), ExternalLinkService(db))
+        for _ in range(2):
+            view = await reconciliation.catch_up(task_id)
+            assert (view["task_status"], view["accepted"]) == ("resolved", False)
+
+    await _assert_resolution(factory, task_id, True)
+    assert await _closure_events(factory, task_id) == ["github_pr_merged"] * 3
 
 
 @pytest.mark.parametrize("merged", [True, False], ids=["merge", "unmerged-closure"])

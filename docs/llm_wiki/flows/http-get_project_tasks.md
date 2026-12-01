@@ -2,7 +2,7 @@
 
 **Entry point:** `get_project_tasks` (`http`)
 **Source:** [projects](../modules/projects.md)
-**Modules touched:** [agent_readiness](../modules/agent_readiness.md), [commands](../modules/commands.md), [config](../modules/config.md), [external_link_service](../modules/external_link_service.md), and 11 more
+**Modules touched:** [agent_readiness](../modules/agent_readiness.md), [commands](../modules/commands.md), [config](../modules/config.md), [external_link_service](../modules/external_link_service.md), and 12 more
 
 **Complete modules touched:**
 
@@ -10,6 +10,7 @@
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
 - [external_link_service](../modules/external_link_service.md)
+- [github_links](../modules/github_links.md)
 - [language_service](../modules/language_service.md)
 - [projects](../modules/projects.md)
 - [schemas_external_link](../modules/schemas_external_link.md)
@@ -47,17 +48,17 @@ sequenceDiagram
     participant p15 as _add_criterion
     participant p16 as get_settings
     participant p17 as RuntimeSettingsService.resolve
-    participant p18 as RuntimeSettingsService._definition
-    participant p19 as RuntimeSettingsService._decrypt_secret
-    participant p20 as RuntimeSettingsService._coerce
-    participant p21 as current_command
-    participant p22 as TaskAssignee
-    participant p23 as TaskProject
-    participant p24 as TaskMilestone
-    participant p25 as TaskClaimedBy
-    participant p26 as TaskResponse
-    participant p27 as ExternalLinkService
-    participant p28 as normalize_language
+    participant p18 as current_link_observation
+    participant p19 as RuntimeSettingsService._definition
+    participant p20 as RuntimeSettingsService._decrypt_secret
+    participant p21 as RuntimeSettingsService._coerce
+    participant p22 as pull_request_key
+    participant p23 as current_command
+    participant p24 as TaskAssignee
+    participant p25 as TaskProject
+    participant p26 as TaskMilestone
+    participant p27 as TaskClaimedBy
+    participant p28 as TaskResponse
     participant p29 as HTTPException
     participant p30 as service.get_tasks
     p0->>p1: _not_found_detail
@@ -77,24 +78,24 @@ sequenceDiagram
     p8->>p15: _add_criterion
     p5->>p16: get_settings
     p12->>p17: RuntimeSettingsService.resolve
-    p17->>p18: RuntimeSettingsService._definition
-    p17->>p19: RuntimeSettingsService._decrypt_secret
-    p17->>p20: RuntimeSettingsService._coerce
-    p2->>p21: current_command
-    p2->>p22: TaskAssignee
-    p2->>p23: TaskProject
-    p2->>p24: TaskMilestone
-    p2->>p25: TaskClaimedBy
-    p2->>p26: TaskResponse
-    p2->>p27: ExternalLinkService
-    p5->>p28: normalize_language
+    p11->>p18: current_link_observation
+    p17->>p19: RuntimeSettingsService._definition
+    p17->>p20: RuntimeSettingsService._decrypt_secret
+    p17->>p21: RuntimeSettingsService._coerce
+    p18->>p22: pull_request_key
+    p2->>p23: current_command
+    p2->>p24: TaskAssignee
+    p2->>p25: TaskProject
+    p2->>p26: TaskMilestone
+    p2->>p27: TaskClaimedBy
+    p2->>p28: TaskResponse
     p0-->>p29: HTTPException(status_code=422, detail=[...])
     p0-->>p30: service.get_tasks(project_id, status_filter)
 ```
 
-> Call sequence diagram shows 30 of 212 interactions; 182 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 223 interactions; 193 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 60 (59 omitted); unresolved 1 of 72 (71 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 62 (61 omitted); unresolved 1 of 77 (76 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -103,12 +104,12 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_display_state.py:validate_state_filter` | 2 | - | external | 1 |
 | `backend/app/services/task_display_state.py:validate_state_filter` | 2 | - | unresolved | 1 |
 | `backend/app/routers/projects.py:get_project_tasks` | 1 | - | external | 2 |
+| `backend/app/services/language_service.py:resolve_runtime_ui_language` | 10 | [backend/app/services/language_service.py](../modules/language_service.md) | internal | 3 |
 | `backend/app/services/language_service.py:normalize_language` | 11 | - | unresolved | 2 |
 | `backend/app/services/language_service.py:normalize_language` | 11 | - | external | 1 |
 | `backend/app/services/system_settings_service.py:RuntimeSettingsService._definition` | 17 | - | unresolved | 1 |
 | `backend/app/services/system_settings_service.py:RuntimeSettingsService._definition` | 17 | [backend/app/services/system_settings_service.py](../modules/system_settings_service.md) | internal | 1 |
-| `backend/app/services/system_settings_service.py:RuntimeSettingsService.resolve` | 16 | [backend/app/services/system_settings_service.py](../modules/system_settings_service.md) | internal | 3 |
-> Omission summary shows 8 of 61 groups; 53 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 67 groups; 59 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -121,9 +122,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 81; effect analysis evaluated: 51, partial: 0, unavailable: 30. Counts include steps omitted from the displayed trace.
+Source steps: 85; effect analysis evaluated: 55, partial: 0, unavailable: 30. Counts include steps omitted from the displayed trace.
 
-Collector observations for 51 source steps with known totals: observed: 251, emitted: 251, omitted: 0. Unavailable totals are excluded.
+Collector observations for 55 source steps with known totals: observed: 279, emitted: 279, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.

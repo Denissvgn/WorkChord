@@ -1,7 +1,7 @@
 # GitHubWebhookService_process
 
 **Entry point:** `github_webhook_service.GitHubWebhookService.process`
-**Modules involved:** [commands](../modules/commands.md), [github_links](../modules/github_links.md), [github_webhook_service](../modules/github_webhook_service.md), [language_service](../modules/language_service.md), [outbound_webhook_service](../modules/outbound_webhook_service.md), [schemas_github](../modules/schemas_github.md), [task_context_revision_service](../modules/task_context_revision_service.md)
+**Modules involved:** [commands](../modules/commands.md), [external_link_service](../modules/external_link_service.md), [github_links](../modules/github_links.md), [github_webhook_service](../modules/github_webhook_service.md), [language_service](../modules/language_service.md), [outbound_webhook_service](../modules/outbound_webhook_service.md), [schemas_github](../modules/schemas_github.md), [task_context_revision_service](../modules/task_context_revision_service.md)
 
 > Process one verified GitHub webhook payload.
 
@@ -19,12 +19,14 @@
 9. `schemas_github.GitHubWebhookResponse`
 10. `task_context_revision_service.lock_task_context`
 11. `github_links.pull_request_key`
-12. `outbound_webhook_service.emit_outbound_webhook_event`
-13. `schemas_github.GitHubWebhookResponse`
+12. `external_link_service.current_link_observation`
+13. `outbound_webhook_service.emit_outbound_webhook_event`
+14. `schemas_github.GitHubWebhookResponse`
 
 ## Touches
 
 - [commands](../modules/commands.md)
+- [external_link_service](../modules/external_link_service.md)
 - [github_links](../modules/github_links.md)
 - [github_webhook_service](../modules/github_webhook_service.md)
 - [language_service](../modules/language_service.md)

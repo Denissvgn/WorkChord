@@ -39,22 +39,28 @@ Normalized GitHub link details ready for persistence.
 ```mermaid
 flowchart LR
     n0["ParsedGitHubLink (backend/app/utils/github_links.py)"]
-    n1["ExternalLinkService._emit_github_created (backend/app/services/external_link_service.py)"]
-    n2["ExternalLinkService.github_link_exists (backend/app/services/external_link_service.py)"]
-    n3["ExternalLinkService.parse_github_url (backend/app/services/external_link_service.py)"]
-    n4["_commit (backend/app/utils/github_links.py)"]
-    n5["parse_github_url (backend/app/utils/github_links.py)"]
+    n1["_github_artifact (backend/app/services/external_link_service.py)"]
+    n2["_matches_artifact_key (backend/app/services/external_link_service.py)"]
+    n3["ExternalLinkService._emit_github_created (backend/app/services/external_link_service.py)"]
+    n4["ExternalLinkService.github_link_exists (backend/app/services/external_link_service.py)"]
+    n5["ExternalLinkService.parse_github_url (backend/app/services/external_link_service.py)"]
+    n6["_commit (backend/app/utils/github_links.py)"]
+    n7["parse_github_url (backend/app/utils/github_links.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
     n4 --> n0
     n5 --> n0
+    n6 --> n0
+    n7 --> n0
     click n0 "../modules/github_links.md"
     click n1 "../modules/external_link_service.md"
     click n2 "../modules/external_link_service.md"
     click n3 "../modules/external_link_service.md"
-    click n4 "../modules/github_links.md"
-    click n5 "../modules/github_links.md"
+    click n4 "../modules/external_link_service.md"
+    click n5 "../modules/external_link_service.md"
+    click n6 "../modules/github_links.md"
+    click n7 "../modules/github_links.md"
 ```
 
 ### Summary
@@ -67,6 +73,8 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `_github_artifact` | type_reference | [external_link_service](../modules/external_link_service.md) | — |
+| `_matches_artifact_key` | type_reference | [external_link_service](../modules/external_link_service.md) | — |
 | `ExternalLinkService._emit_github_created` | type_reference | [external_link_service](../modules/external_link_service.md) | — |
 | `ExternalLinkService.github_link_exists` | type_reference | [external_link_service](../modules/external_link_service.md) | — |
 | `ExternalLinkService.parse_github_url` | type_reference | [external_link_service](../modules/external_link_service.md) | — |

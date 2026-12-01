@@ -11,7 +11,7 @@ Concurrent webhook and catch-up observations record each closure and resolution 
 | Source | Symbols |
 |--------|---------|
 | `__future__` | `annotations` |
-| `app.authority` | `Authority` |
+| `app.authority` | `Authority`, `AuthorityError` |
 | `app.config` | `get_settings` |
 | `app.database_config` | `parse_database_configuration` |
 | `app.models.agent` | `TaskEvent` |
@@ -22,6 +22,7 @@ Concurrent webhook and catch-up observations record each closure and resolution 
 | `app.models.project` | `Project` |
 | `app.models.task` | `Task` |
 | `app.models.task_status_log` | `TaskStatusLog` |
+| `app.routers.tasks` | `refresh_github_external_link`, `update_external_link` |
 | `app.schemas.external_link` | `ExternalLinkUpdate`, `TaskExternalLinkCreate` |
 | `app.schemas.github` | `GitHubStatusAutomationRuleCreate` |
 | `app.services.external_link_service` | `ExternalLinkService` |
@@ -38,7 +39,7 @@ Concurrent webhook and catch-up observations record each closure and resolution 
 | `sqlalchemy` | `select` |
 | `sqlalchemy.ext.asyncio` | `AsyncEngine`, `AsyncSession`, `async_sessionmaker`, `create_async_engine` |
 | `tests.support` | `AsyncBarrier` |
-| `tests.test_github_reconciliation` | `_deliver_webhook`, `_delivery_payload` |
+| `tests.test_github_reconciliation` | `FakeGitHub`, `_deliver_webhook`, `_delivery_payload` |
 
 ## Local dependency map
 
@@ -57,7 +58,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `backend` (20) |
+| Outbound | `backend` (21) |
 
 ### External packages
 
@@ -65,7 +66,7 @@ flowchart LR
 |---|---:|---:|
 | python | 4 | 2 |
 
-> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -80,6 +81,7 @@ flowchart LR
 | `_webhook` | *(async)* `(factory, pull: dict, barrier: AsyncBarrier, delivery_id: str)` | — | — |
 | `_closure_events` | *(async)* `(factory, task_id: int) -> list[str]` | — | — |
 | `_assert_resolution` | *(async)* `(factory, task_id: int, merged: bool) -> None` | — | — |
+| `test_retargeted_pull_uses_its_own_observations` | *(async)* `(factory, monkeypatch, replacement_time, source, historical)` | `@pytest.mark.parametrize(('replacement_time', 'source', 'historical'), [pytest.param('11:00', 'webhook', False, id='earlier-webhook'), pytest.param('11:00', 'refresh', False, id='earlier-refresh'), pytest.param('11:00', 'catch-up', False, id='earlier-catch-up'), pytest.param('12:00', 'webhook', False, id='equal-webhook'), pytest.param('13:00', 'webhook', False, id='later-webhook'), pytest.param('11:00', 'webhook', True, id='historical-webhook'), pytest.param('11:00', 'catch-up', True, id='historical-catch-up')])` | — |
 | `test_two_racing_catch_ups_record_the_closure_once` | *(async)* `(factory, merged) -> None` | `@pytest.mark.parametrize('merged', [True, False], ids=['merge', 'unmerged-closure'])` | — |
 | `test_a_catch_up_racing_the_closure_webhook_records_the_closure_once` | *(async)* `(factory, merged) -> None` | `@pytest.mark.parametrize('merged', [True, False], ids=['merge', 'unmerged-closure'])` | — |
 | `test_batch_catch_up_racing_second_link_webhook_resolves_once` | *(async)* `(factory, monkeypatch) -> None` | — | — |

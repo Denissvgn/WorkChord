@@ -16,6 +16,7 @@ Owns typed task/milestone delivery prerequisites, distinct from local schedule d
 | `app.models.project` | `ProjectMilestone` |
 | `app.models.task` | `Task`, `TaskDependency` |
 | `app.models.task_replacement` | `TaskReplacement` |
+| `app.services.external_link_service` | `current_link_observation` |
 | `app.services.github_reconciliation_service` | `GitHubReconciliationService`, `pull_merge_matches`, `pull_state` |
 | `app.services.task_brief_service` | `clear_execution_evidence`, `clear_execution_evidence`, `clear_execution_evidence`, `clear_execution_evidence` |
 | `app.services.task_replacement_service` | `delivering_leaves` |
@@ -43,7 +44,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (22) |
-| Outbound | `backend` (11) |
+| Outbound | `backend` (12) |
 
 ### External packages
 
@@ -51,7 +52,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 29 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 30 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

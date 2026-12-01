@@ -1,6 +1,6 @@
 # GitHubStatusService
 
-**Location:** `backend/app/services/github_status_service.py:68`
+**Location:** `backend/app/services/github_status_service.py:71`
 **Kind:** Class
 **Bases:** —
 **Module:** [github_status_service](../modules/github_status_service.md)
@@ -30,7 +30,7 @@ Refresh cached GitHub pull request metadata for external links.
 | `_apply_refreshed_merge_rule` | *(async)* `(link: ExternalLink) -> None` | — | — |
 | `checks_from_runs` | `(runs_payload: Any) -> dict[str, Any]` | `@staticmethod` | Summarize the check runs GitHub reports for one commit. |
 | `observe_checks` | *(async)* `(owner: str, repo: str, head_sha: Any) -> dict[str, Any]` | — | Read the checks of the observed head; a read failure is recorded, not raised. |
-| `observed_closure_key` | `(link_id: int, status: str, observation: dict[str, Any]) -> str` | `@staticmethod` | The identity of one merge or unmerged closure of a linked pull request. |
+| `observed_closure_key` | *(async)* `(link: ExternalLink, status: str, observation: dict[str, Any]) -> str` | — | The identity of one merge or unmerged closure of a linked pull request. |
 | `lock_link_after_task` | *(async)* `(link_id: int) -> Optional[ExternalLink]` | — | Re-read a link under a row lock, discarding any cached copy. |
 | `_record_observed_closure` | *(async)* `(link: ExternalLink, status: str, observation: dict[str, Any]) -> None` | — | Record a merge or unmerged closure seen by catch-up as a GitHub task event, once. |
 | `_fetch_pull_request` | *(async)* `(owner: str, repo: str, number: int) -> dict[str, Any]` | — | Fetch one pull request payload from GitHub. |

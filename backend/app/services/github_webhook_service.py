@@ -17,7 +17,7 @@ from app.models.external_link import ExternalLink, ExternalLinkEntityType
 from app.models.triage import TriageItem
 from app.schemas.github import GitHubStatusAutomationResult, GitHubWebhookResponse
 from app.schemas.triage import TriageItemCreate
-from app.services.external_link_service import ExternalLinkService
+from app.services.external_link_service import ExternalLinkService, current_link_observation
 from app.services.github_status_automation_service import GitHubStatusAutomationService
 from app.services.github_status_service import GitHubStatusService
 from app.services.language_service import LanguageCode, localized, resolve_runtime_ui_language
@@ -252,7 +252,7 @@ class GitHubWebhookService:
             link.title = title
         link.status = status
 
-        metadata = dict(link.metadata_json or {})
+        metadata = dict(current_link_observation(link)[1])
         metadata.update({
             "github_type": "pull_request",
             "repo_full_name": repo_full_name,
@@ -468,7 +468,7 @@ class GitHubWebhookService:
                     or link.entity_id != task_id or pull_request_key(link.url) != external_key.casefold()):
                 continue
             matched_links.append(link)
-            latest_delivery = (link.metadata_json or {}).get("webhook_delivery_id")
+            latest_delivery = current_link_observation(link)[1].get("webhook_delivery_id")
             duplicate = link.id in audited_links if merged else delivery is not None
             seen_on_link = latest_delivery == delivery_id and (not merged or link.github_merge_observation is not None)
             if delivery_id and (duplicate or seen_on_link):
@@ -547,7 +547,7 @@ class GitHubWebhookService:
     ) -> bool:
         """Record a locked link and report whether the delivery was stale."""
         observation = self.status_service.observation_from_payload(pr)
-        stale = self.status_service.is_stale_observation(link.metadata_json or {}, pr)
+        stale = self.status_service.is_stale_observation(current_link_observation(link)[1], pr)
         if not stale:
             await self._reserve_observation(link, action=action, delivery_id=delivery_id, head_sha=observation["head_sha"])
             await self._update_link_from_pr(
@@ -557,7 +557,7 @@ class GitHubWebhookService:
 
         event_type = self._event_type(action, status)
         closure_key = (
-            self.status_service.observed_closure_key(link.id, status, observation)
+            await self.status_service.observed_closure_key(link, status, observation)
             if event_type in {"github_pr_merged", "github_pr_closed"} and status in {"merged", "closed"}
             else None
         )

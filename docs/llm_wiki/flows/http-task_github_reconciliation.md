@@ -31,27 +31,28 @@ sequenceDiagram
     participant p6 as relation_for
     participant p7 as GitHubReconciliationService._pull
     participant p8 as replaced_by
-    participant p9 as ExternalLinkService.iter_task_pull_links
-    participant p10 as replacing
-    participant p11 as GitHubReconciliationService._submissions
-    participant p12 as require_project
-    participant p13 as get_settings
-    participant p14 as _sha
-    participant p15 as pull_request_key
-    participant p16 as parse_github_url
-    participant p17 as pull_state
-    participant p18 as ExternalLinkService
-    participant p19 as GitHubReconciliationService._next
-    participant p20 as parse_github_time
-    participant p21 as internal_authority
-    participant p22 as AuthorityError
-    participant p23 as Settings
-    participant p24 as GitHubLinkError
-    participant p25 as _commit
-    participant p26 as ParsedGitHubLink
-    participant p27 as HTTPException
-    participant p28 as exc.detail
-    participant p29 as (…).all (backend/app/services/gith…econciliationService.view)
+    participant p9 as current_link_observation
+    participant p10 as ExternalLinkService.iter_task_pull_links
+    participant p11 as replacing
+    participant p12 as GitHubReconciliationService._submissions
+    participant p13 as require_project
+    participant p14 as get_settings
+    participant p15 as _sha
+    participant p16 as pull_request_key
+    participant p17 as parse_github_url
+    participant p18 as pull_state
+    participant p19 as ExternalLinkService
+    participant p20 as GitHubReconciliationService._next
+    participant p21 as parse_github_time
+    participant p22 as internal_authority
+    participant p23 as AuthorityError
+    participant p24 as Settings
+    participant p25 as GitHubLinkError
+    participant p26 as _commit
+    participant p27 as ParsedGitHubLink
+    participant p28 as HTTPException
+    participant p29 as exc.detail
+    participant p30 as (…).all (backend/app/services/gith…econciliationService.view)
     p0->>p1: GitHubReconciliationService.view
     p0->>p2: domain_result
     p0->>p3: GitHubReconciliationService
@@ -60,39 +61,39 @@ sequenceDiagram
     p1->>p6: relation_for
     p1->>p7: GitHubReconciliationService._pull
     p6->>p8: replaced_by
-    p5->>p9: ExternalLinkService.iter_task_pull_links
-    p6->>p10: replacing
-    p7->>p11: GitHubReconciliationService._submissions
-    p4->>p12: require_project
-    p12->>p13: get_settings
-    p11->>p14: _sha
-    p9->>p15: pull_request_key
-    p15->>p16: parse_github_url
-    p7->>p17: pull_state
-    p5->>p18: ExternalLinkService
-    p7->>p19: GitHubReconciliationService._next
-    p7->>p20: parse_github_time
-    p8->>p21: internal_authority
-    p12->>p22: AuthorityError
-    p13->>p23: Settings
-    p16->>p24: GitHubLinkError
-    p16->>p25: _commit
-    p16->>p26: ParsedGitHubLink
-    p2-->>p27: HTTPException(409, detail=exc.detail(...))
-    p2-->>p28: exc.detail
-    p1-->>p29: (…).all (backend/app/services/gith…econciliationService.view)
-    p2-->>p27: HTTPException(404, detail=str(...))
+    p7->>p9: current_link_observation
+    p5->>p10: ExternalLinkService.iter_task_pull_links
+    p6->>p11: replacing
+    p7->>p12: GitHubReconciliationService._submissions
+    p4->>p13: require_project
+    p13->>p14: get_settings
+    p12->>p15: _sha
+    p10->>p16: pull_request_key
+    p16->>p17: parse_github_url
+    p7->>p18: pull_state
+    p5->>p19: ExternalLinkService
+    p7->>p20: GitHubReconciliationService._next
+    p7->>p21: parse_github_time
+    p8->>p22: internal_authority
+    p13->>p23: AuthorityError
+    p14->>p24: Settings
+    p17->>p25: GitHubLinkError
+    p17->>p26: _commit
+    p17->>p27: ParsedGitHubLink
+    p2-->>p28: HTTPException(409, detail=exc.detail(...))
+    p2-->>p29: exc.detail
+    p1-->>p30: (…).all (backend/app/services/gith…econciliationService.view)
 ```
 
-> Call sequence diagram shows 30 of 140 interactions; 110 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 149 interactions; 119 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 2 of 28 (26 omitted); unresolved 2 of 71 (69 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 30 (29 omitted); unresolved 2 of 75 (73 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 4 |
+| `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 5 |
 | `backend/app/services/github_reconciliation_service.py:GitHubReconciliationService._task` | 11 | - | unresolved | 2 |
 | `backend/app/services/github_reconciliation_service.py:GitHubReconciliationService._task` | 11 | - | external | 2 |
 | `backend/app/authority.py:require_project` | 16 | - | unresolved | 2 |
@@ -100,7 +101,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/github_reconciliation_service.py:GitHubReconciliationService.view` | 10 | - | unresolved | 10 |
 | `backend/app/services/github_reconciliation_service.py:GitHubReconciliationService.view` | 10 | - | external | 3 |
 | `backend/app/services/github_reconciliation_service.py:GitHubReconciliationService._pull_links` | 35 | - | external | 2 |
-> Omission summary shows 8 of 33 groups; 25 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 36 groups; 28 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -113,9 +114,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 42; effect analysis evaluated: 28, partial: 1, unavailable: 13. Counts include steps omitted from the displayed trace.
+Source steps: 45; effect analysis evaluated: 31, partial: 1, unavailable: 13. Counts include steps omitted from the displayed trace.
 
-Collector observations for 29 source steps with known totals: observed: 162, emitted: 157, omitted: 5. Unavailable totals are excluded.
+Collector observations for 32 source steps with known totals: observed: 180, emitted: 175, omitted: 5. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -220,3 +221,5 @@ flowchart LR
 ## Behavior
 
 Compares, for each pull request linked to the task, the commit each run submitted with the observed head, checks, merge or unmerged closure and review state, and names who acts next. A replaced original or a replacement shows its relation and successor pull requests. Observing a merge never accepts or closes a task: acceptance stays with the independent reviewer's verdict.
+
+When a stored observation includes both a repository and a pull request number, reconciliation compares that identity with the current task link. A mismatch is shown as unobserved until a fresh observation supplies the selected pull request’s status and merge details.

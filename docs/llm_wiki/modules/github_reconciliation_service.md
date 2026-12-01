@@ -21,7 +21,7 @@ task: acceptance stays with the independent reviewer's verdict.
 | `app.models.external_link` | `ExternalLink` |
 | `app.models.task` | `Task` |
 | `app.query_limits` | `MAX_BOUNDED_LIST_ITEMS` |
-| `app.services.external_link_service` | `ExternalLinkService`, `ExternalLinkValidationError` |
+| `app.services.external_link_service` | `ExternalLinkService`, `ExternalLinkValidationError`, `current_link_observation` |
 | `app.services.github_status_service` | `GitHubStatusService`, `parse_github_time` |
 | `app.services.task_replacement_service` | `relation_for` |
 | `app.utils.github_links` | `GitHubLinkError`, `parse_github_url`, `pull_request_key` |
@@ -69,6 +69,6 @@ flowchart LR
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `_sha` | `(url: Optional[str]) -> Optional[str]` | — | — |
-| `pull_state` | `(link: ExternalLink) -> str` | — | open, draft, merged, closed_unmerged, or unobserved. |
+| `pull_state` | `(status: Optional[str]) -> str` | — | open, draft, merged, closed_unmerged, or unobserved. |
 | `pull_merge_matches` | `(state: str, base_ref: Optional[str], merge_sha: Optional[str], branch: str) -> bool` | — | A merge needs a recorded merge commit and the exact intended base ref. |
 | `observed_head_keeps_acceptance` | *(async)* `(db, link: ExternalLink, head_sha: Optional[str]) -> bool` | — | Whether recording an observed pull request head may carry the task's acceptance. |

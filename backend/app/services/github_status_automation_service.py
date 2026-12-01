@@ -431,6 +431,7 @@ class GitHubStatusAutomationService:
         self, *, task_id: int, link_id: int, context: dict[str, Any], commit: bool = True,
     ) -> list[GitHubStatusAutomationResult]:
         """Apply a matching project rule to the task's complete set of recorded PR merges."""
+        from app.services.external_link_service import current_link_observation
         from app.services.github_reconciliation_service import GitHubReconciliationService, pull_merge_matches, pull_state
         from app.services.identity_service import bind_verified_system
 
@@ -446,7 +447,8 @@ class GitHubStatusAutomationService:
         links = await GitHubReconciliationService(self.db)._pull_links(task_id, limit=MAX_BOUNDED_LIST_ITEMS + 1)
         if len(links) > MAX_BOUNDED_LIST_ITEMS or not any(link.id == link_id for link in links):
             return []
-        evidence = [(pull_request_key(link.url), pull_state(link), link.github_merge_observation) for link in links]
+        evidence = [(pull_request_key(link.url), pull_state(current_link_observation(link)[0]), link.github_merge_observation)
+                    for link in links]
         pull_count = len({key for key, _, _ in evidence})
         context = {**context, "github_event_type": "github_pr_merged"}
         ui_language = await resolve_runtime_ui_language(self.db)

@@ -17,6 +17,7 @@ GitHub status automation rule service.
 | `app.models.task` | `TaskStatus` |
 | `app.query_limits` | `MAX_BOUNDED_LIST_ITEMS` |
 | `app.schemas.github` | `GitHubStatusAutomationResult`, `GitHubStatusAutomationRuleCreate`, `GitHubStatusAutomationRuleUpdate` |
+| `app.services.external_link_service` | `current_link_observation` |
 | `app.services.github_reconciliation_service` | `GitHubReconciliationService`, `pull_merge_matches`, `pull_state` |
 | `app.services.identity_service` | `bind_verified_system` |
 | `app.services.language_service` | `LanguageCode`, `backend_error_message`, `entity_not_found_message`, `invalid_status_transition_message`, `localized`, `resolve_runtime_ui_language` |
@@ -50,7 +51,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (6) |
-| Outbound | `backend` (14) |
+| Outbound | `backend` (15) |
 
 ### External packages
 
@@ -58,7 +59,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

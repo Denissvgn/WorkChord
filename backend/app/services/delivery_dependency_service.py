@@ -93,11 +93,12 @@ class DeliveryDependencyService:
 
     async def _merge_evidence(self, target, branch):
         """Read stored pull request observations only; this never calls GitHub."""
+        from app.services.external_link_service import current_link_observation
         from app.services.github_reconciliation_service import GitHubReconciliationService, pull_merge_matches, pull_state
         pulls = []
         for link in await GitHubReconciliationService(self.db)._pull_links(target.id):
-            meta = link.metadata_json or {}
-            pulls.append({"link_id": link.id, "url": link.url, "state": pull_state(link), "target_branch": meta.get("base_ref"),
+            status, meta = current_link_observation(link)
+            pulls.append({"link_id": link.id, "url": link.url, "state": pull_state(status), "target_branch": meta.get("base_ref"),
                 "merge_commit_sha": meta.get("merge_commit_sha"), "observed_at": meta.get("observed_at") or meta.get("status_refreshed_at")})
         verified = [pull for pull in pulls if pull_merge_matches(
             pull["state"], pull["target_branch"], pull["merge_commit_sha"], branch)]

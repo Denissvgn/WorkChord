@@ -1,8 +1,10 @@
 """External link service."""
 
+from contextlib import aclosing
+
 from app.authority import require_project
 from app.commands import atomic_command, commit_or_flush
-from typing import AsyncIterator, Optional, Sequence
+from typing import Any, AsyncIterator, Optional, Sequence
 
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -22,6 +24,47 @@ from app.schemas.external_link import (
 from app.services.outbound_webhook_service import emit_outbound_webhook_event
 from app.services.task_context_revision_service import lock_task_context, reserve_task_context_revision
 from app.utils.github_links import GitHubLinkError, ParsedGitHubLink, parse_github_url, pull_request_key
+
+
+_PULL_OBSERVATION_FIELDS = {
+    "github_state", "draft", "mergeable", "mergeable_state", "head_sha", "head_ref", "base_ref",
+    "merged", "merge_commit_sha", "merged_at", "closed_at", "github_updated_at", "observed_at",
+    "observation_source", "status_refreshed_at", "status_refresh_error", "checks_state", "checks_total",
+    "checks_sha", "checks_error", "webhook_delivery_id", "webhook_action", "webhook_sender", "webhook_received_at",
+}
+_PULL_IDENTITY_FIELDS = {"github_type", "owner", "repo", "repo_full_name", "number"}
+
+
+def _github_artifact(provider: Optional[str], url: Optional[str]) -> Optional[ParsedGitHubLink]:
+    if provider == "github" and url:
+        try:
+            return parse_github_url(url)
+        except ValueError:
+            pass  # Generic links may point to GitHub pages outside the typed parser.
+    return None
+
+
+def _matches_artifact_key(key: Optional[str], artifact: ParsedGitHubLink) -> bool:
+    if key is None:
+        return False
+    if artifact.github_type in {"pull_request", "issue"}:
+        return key.casefold() == artifact.external_key.casefold()
+    repo, separator, ref = key.partition("@")
+    expected_repo, expected_separator, expected_ref = artifact.external_key.partition("@")
+    return (repo.casefold(), separator, ref) == (expected_repo.casefold(), expected_separator, expected_ref)
+
+
+def current_link_observation(link: ExternalLink) -> tuple[Optional[str], dict[str, Any]]:
+    """Discard legacy observations whose recorded PR contradicts the task link URL."""
+    metadata = link.metadata_json or {}
+    repo, number = metadata.get("repo_full_name"), metadata.get("number")
+    if (link.entity_type == ModelExternalLinkEntityType.TASK.value and link.provider == "github"
+            and isinstance(repo, str) and type(number) is int):
+        key = pull_request_key(link.url)
+        if key and key != f"{repo}#{number}".casefold():
+            metadata = {k: v for k, v in metadata.items() if k not in _PULL_OBSERVATION_FIELDS}
+            return None, {**metadata, **parse_github_url(link.url).metadata_json}
+    return link.status, metadata
 
 
 class ExternalLinkValidationError(ValueError):
@@ -100,12 +143,12 @@ class ExternalLinkService:
         finally:
             await candidates.close()
 
-    async def get_by_id(self, link_id: int) -> Optional[ExternalLink]:
+    async def get_by_id(self, link_id: int, *, for_update: bool = False) -> Optional[ExternalLink]:
         """Get an external link by ID."""
-        result = await self.db.execute(
-            select(ExternalLink).where(ExternalLink.id == link_id)
-        )
-        return result.scalar_one_or_none()
+        query = select(ExternalLink).where(ExternalLink.id == link_id)
+        if for_update:
+            query = query.with_for_update().execution_options(populate_existing=True)
+        return await self.db.scalar(query)
 
     async def create(
         self,
@@ -207,24 +250,32 @@ class ExternalLinkService:
         entity_type: str = ModelExternalLinkEntityType.TASK.value,
     ) -> bool:
         """Return whether the normalized GitHub link already exists for an entity."""
+        task_link = entity_type == ModelExternalLinkEntityType.TASK.value
+        if task_link and parsed.github_type == "pull_request":
+            parsed_key = parsed.external_key.casefold()
+            async with aclosing(self.iter_task_pull_links(task_id=task_id)) as pulls:
+                async for _, key in pulls:
+                    if key == parsed_key:
+                        return True
+            return False
+
         url, key = ExternalLink.url, ExternalLink.external_key
         if parsed.github_type == "pull_request":
             url, key = func.lower(url), func.lower(key)
             parsed_url, parsed_key = parsed.url.casefold(), parsed.external_key.casefold()
         else:
             parsed_url, parsed_key = parsed.url, parsed.external_key
-        result = await self.db.execute(
-            select(ExternalLink.id).where(
-                ExternalLink.entity_type == entity_type,
-                ExternalLink.entity_id == task_id,
-                ExternalLink.provider == ExternalLinkProvider.GITHUB.value,
-                (
-                    (url == parsed_url)
-                    | (key == parsed_key)
-                ),
-            ).limit(1)
+        query = select(ExternalLink.url).where(
+            ExternalLink.entity_type == entity_type,
+            ExternalLink.entity_id == task_id,
+            ExternalLink.provider == ExternalLinkProvider.GITHUB.value,
+            (url == parsed_url) | (key == parsed_key),
         )
-        return result.scalar_one_or_none() is not None
+        if task_link and parsed.github_type == "issue":
+            # Issues and pull requests can have identical display keys.
+            candidates = await self.db.scalars(query)
+            return any(pull_request_key(candidate) is None for candidate in candidates)
+        return await self.db.scalar(query.with_only_columns(ExternalLink.id).limit(1)) is not None
 
     async def _emit_github_created(
         self,
@@ -387,6 +438,7 @@ class ExternalLinkService:
             raise
         return link
 
+    @atomic_command
     async def update(
         self,
         link_id: int,
@@ -398,14 +450,23 @@ class ExternalLinkService:
             return None
 
         update_data = data.model_dump(exclude_unset=True)
+        task_link = link.entity_type == ModelExternalLinkEntityType.TASK.value
+        if update_data and task_link:
+            if not await lock_task_context(self.db, link.entity_id):
+                return None
+            link = await self.get_by_id(link_id, for_update=True)
+            if link is None:
+                return None
+
+        provider = self._enum_value(update_data.get("provider", link.provider))
+        url = update_data.get("url", link.url)
         if "provider" in update_data or "url" in update_data:
             # The URL rule depends on the provider, so check the resulting pair.
-            provider = self._enum_value(update_data.get("provider", link.provider))
             try:
-                normalize_link_url(update_data.get("url", link.url), provider)
+                normalize_link_url(url, provider)
             except ValueError as exc:
                 raise ExternalLinkValidationError(str(exc)) from exc
-        if update_data and link.entity_type == ModelExternalLinkEntityType.TASK.value:
+        if update_data and task_link:
             await reserve_task_context_revision(
                 self.db,
                 link.entity_id,
@@ -413,37 +474,69 @@ class ExternalLinkService:
                 action="update",
                 details={"external_link_id": link.id},
             )
-            if ("provider" in update_data and self._enum_value(update_data["provider"]) != link.provider
-                    or "url" in update_data and pull_request_key(update_data["url"]) != pull_request_key(link.url)):
-                link.github_merge_observation = None
+            self._apply_pull_binding_edit(link, update_data, provider, url)
         for field, value in update_data.items():
             setattr(link, field, self._enum_value(value))
 
-        try:
-            if update_data:
-                await emit_outbound_webhook_event(
-                    self.db,
-                    commit=False,
-                    event_type="external_link.updated",
-                    entity_type=link.entity_type,
-                    entity_id=link.entity_id,
-                    data={
-                        "external_link_id": link.id,
-                        "entity_type": link.entity_type,
-                        "entity_id": link.entity_id,
-                        "provider": link.provider,
-                        "changes": {
-                            field: self._enum_value(value)
-                            for field, value in update_data.items()
-                        },
+        if update_data:
+            await emit_outbound_webhook_event(
+                self.db,
+                commit=False,
+                event_type="external_link.updated",
+                entity_type=link.entity_type,
+                entity_id=link.entity_id,
+                data={
+                    "external_link_id": link.id,
+                    "entity_type": link.entity_type,
+                    "entity_id": link.entity_id,
+                    "provider": link.provider,
+                    "changes": {
+                        field: self._enum_value(value)
+                        for field, value in update_data.items()
                     },
-                )
-            await commit_or_flush(self.db)
-            await self.db.refresh(link)
-        except Exception:
-            await self.db.rollback()
-            raise
+                },
+            )
+        await self.db.flush()
+        await self.db.refresh(link)
         return link
+
+    @staticmethod
+    def _apply_pull_binding_edit(
+        link: ExternalLink, changes: dict[str, Any], provider: Optional[str], url: Optional[str],
+    ) -> None:
+        """Keep cached PR facts only while the link identifies the same pull request."""
+        before = pull_request_key(link.url) if link.provider == "github" else None
+        after = pull_request_key(url) if provider == "github" else None
+        if before == after:
+            if after and ("status" in changes or "metadata_json" in changes):
+                status, metadata = current_link_observation(link)
+                changes["status"] = status
+                if "metadata_json" in changes:
+                    provider_fields = _PULL_OBSERVATION_FIELDS | _PULL_IDENTITY_FIELDS
+                    changes["metadata_json"] = {
+                        **{k: v for k, v in changes["metadata_json"].items() if k not in provider_fields},
+                        **{k: v for k, v in metadata.items() if k in provider_fields},
+                    }
+            return
+
+        # Clear inherited PR status even if a full edit form sends the old status and metadata back.
+        link.github_merge_observation = None
+        changes["status"] = None
+        previous = _github_artifact(link.provider, link.url)
+        destination = _github_artifact(provider, url)
+        if previous and _matches_artifact_key(link.external_key, previous) and _matches_artifact_key(
+            changes.get("external_key", link.external_key), previous,
+        ):
+            changes["external_key"] = destination.external_key if destination else None
+
+        provider_fields = _PULL_OBSERVATION_FIELDS | _PULL_IDENTITY_FIELDS
+        if previous:
+            provider_fields |= previous.metadata_json.keys()
+        metadata = changes.get("metadata_json", link.metadata_json) or {}
+        metadata = {k: v for k, v in metadata.items() if k not in provider_fields}
+        if destination:
+            metadata.update(destination.metadata_json)
+        changes["metadata_json"] = metadata
 
     async def delete_link(self, link_id: int, *, commit: bool = True) -> bool:
         """Delete an external link by ID."""
@@ -497,6 +590,7 @@ class ExternalLinkService:
 
     def link_to_response(self, link: ExternalLink) -> ExternalLinkResponse:
         """Convert a persisted link into a response schema."""
+        status, metadata = current_link_observation(link)
         return ExternalLinkResponse(
             id=link.id,
             entity_type=link.entity_type,
@@ -505,8 +599,8 @@ class ExternalLinkService:
             external_key=link.external_key,
             url=link.url,
             title=link.title,
-            status=link.status,
-            metadata_json=link.metadata_json or {},
+            status=status,
+            metadata_json=metadata,
             is_legacy=False,
             created_at=link.created_at,
             updated_at=link.updated_at,

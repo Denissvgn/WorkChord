@@ -27,13 +27,16 @@ A mutable pull request behind a mock transport; records every request.
 ```mermaid
 flowchart LR
     n0["FakeGitHub (backend/tests/test_github_reconciliation.py)"]
-    n1["backend/tests/test_delivery_prerequisite_tools.py"]
-    n2["github (backend/tests/test_github_reconciliation.py)"]
+    n1["test_retargeted_pull_uses_its_own_observations (backend/tests/database/test_github_closure_concurrency.py)"]
+    n2["backend/tests/test_delivery_prerequisite_tools.py"]
+    n3["github (backend/tests/test_github_reconciliation.py)"]
     n1 --> n0
     n2 --> n0
+    n3 --> n0
     click n0 "../modules/test_github_reconciliation.md"
-    click n1 "../modules/test_delivery_prerequisite_tools.md"
-    click n2 "../modules/test_github_reconciliation.md"
+    click n1 "../modules/test_github_closure_concurrency.md"
+    click n2 "../modules/test_delivery_prerequisite_tools.md"
+    click n3 "../modules/test_github_reconciliation.md"
 ```
 
 ### Summary
@@ -46,5 +49,6 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `test_retargeted_pull_uses_its_own_observations` | call | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) | 1 |
 | `test_delivery_prerequisite_tools` | import | [test_delivery_prerequisite_tools](../modules/test_delivery_prerequisite_tools.md) | — |
 | `github` | call | [test_github_reconciliation](../modules/test_github_reconciliation.md) | 1 |

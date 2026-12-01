@@ -1,7 +1,7 @@
 # GitHubStatusService_record_fetched_pull_requests
 
 **Entry point:** `github_status_service.GitHubStatusService.record_fetched_pull_requests`
-**Modules involved:** [commands](../modules/commands.md), [github_reconciliation_service](../modules/github_reconciliation_service.md), [github_status_service](../modules/github_status_service.md), [task_context_revision_service](../modules/task_context_revision_service.md)
+**Modules involved:** [commands](../modules/commands.md), [external_link_service](../modules/external_link_service.md), [github_reconciliation_service](../modules/github_reconciliation_service.md), [github_status_service](../modules/github_status_service.md), [task_context_revision_service](../modules/task_context_revision_service.md)
 
 > Record several already fetched links of one task under one task revision.
 
@@ -15,12 +15,14 @@ link like any other observation.
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
 1. `commands.command_transaction`
 2. `task_context_revision_service.lock_task_context`
-3. `github_reconciliation_service.observed_head_keeps_acceptance`
-4. `task_context_revision_service.reserve_task_context_revision`
+3. `external_link_service.current_link_observation`
+4. `github_reconciliation_service.observed_head_keeps_acceptance`
+5. `task_context_revision_service.reserve_task_context_revision`
 
 ## Touches
 
 - [commands](../modules/commands.md)
+- [external_link_service](../modules/external_link_service.md)
 - [github_reconciliation_service](../modules/github_reconciliation_service.md)
 - [github_status_service](../modules/github_status_service.md)
 - [task_context_revision_service](../modules/task_context_revision_service.md)

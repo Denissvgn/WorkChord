@@ -17,7 +17,7 @@ GitHub webhook intake service.
 | `app.models.triage` | `TriageItem` |
 | `app.schemas.github` | `GitHubStatusAutomationResult`, `GitHubWebhookResponse` |
 | `app.schemas.triage` | `TriageItemCreate` |
-| `app.services.external_link_service` | `ExternalLinkService` |
+| `app.services.external_link_service` | `ExternalLinkService`, `current_link_observation` |
 | `app.services.github_reconciliation_service` | `observed_head_keeps_acceptance` |
 | `app.services.github_status_automation_service` | `GitHubStatusAutomationService` |
 | `app.services.github_status_service` | `GitHubStatusService` |

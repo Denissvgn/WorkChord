@@ -17,7 +17,7 @@ from app.models.agent import AgentRun, AgentTaskAssignment
 from app.models.external_link import ExternalLink
 from app.models.task import Task
 from app.query_limits import MAX_BOUNDED_LIST_ITEMS
-from app.services.external_link_service import ExternalLinkService, ExternalLinkValidationError
+from app.services.external_link_service import ExternalLinkService, ExternalLinkValidationError, current_link_observation
 from app.services.github_status_service import GitHubStatusService, parse_github_time
 from app.services.task_replacement_service import relation_for
 from app.utils.github_links import GitHubLinkError, parse_github_url, pull_request_key
@@ -33,11 +33,11 @@ def _sha(url: Optional[str]) -> Optional[str]:
     return parsed.sha if parsed is not None and parsed.github_type == "commit" else None
 
 
-def pull_state(link: ExternalLink) -> str:
+def pull_state(status: Optional[str]) -> str:
     """open, draft, merged, closed_unmerged, or unobserved."""
-    if link.status is None:
+    if status is None:
         return "unobserved"
-    return {"closed": "closed_unmerged"}.get(link.status, link.status)
+    return {"closed": "closed_unmerged"}.get(status, status)
 
 
 def pull_merge_matches(state: str, base_ref: Optional[str], merge_sha: Optional[str], branch: str) -> bool:
@@ -63,7 +63,7 @@ async def observed_head_keeps_acceptance(db, link: ExternalLink, head_sha: Optio
     submissions = service._submissions(link, runs, [], len(links) == 1)
     if submissions:
         return submissions[-1]["commit_sha"] == head_sha
-    recorded = (link.metadata_json or {}).get("head_sha")
+    recorded = current_link_observation(link)[1].get("head_sha")
     return not recorded or recorded == head_sha
 
 
@@ -156,8 +156,8 @@ class GitHubReconciliationService:
         return rows
 
     def _pull(self, task, link, runs, reviews, accepted, replaced, relation, link_count=1):
-        meta = link.metadata_json or {}
-        state = pull_state(link)
+        status, meta = current_link_observation(link)
+        state = pull_state(status)
         submissions = self._submissions(link, runs, reviews, link_count == 1)
         submitted = submissions[-1] if submissions else None
         head = meta.get("head_sha")

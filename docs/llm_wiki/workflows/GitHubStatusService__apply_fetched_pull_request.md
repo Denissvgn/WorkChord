@@ -13,6 +13,7 @@ A batch supplies the task whose context it already reserved.
 1. `task_context_revision_service.lock_task_context`
 2. `authority.require_project`
 3. `external_link_service.ExternalLinkValidationError`
+4. `external_link_service.current_link_observation`
 
 ## Touches
 

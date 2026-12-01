@@ -33,27 +33,27 @@ sequenceDiagram
     participant p6 as DeliveryDependencyService._merge_evidence
     participant p7 as GitHubReconciliationService._pull_links
     participant p8 as get_settings
-    participant p9 as delivering_leaves
-    participant p10 as ExternalLinkService.iter_task_pull_links
-    participant p11 as pull_request_key
-    participant p12 as DeliveryDependencyService._hold
-    participant p13 as TaskService._task_subtree_ids
-    participant p14 as TaskService
-    participant p15 as GitHubReconciliationService
-    participant p16 as AuthorityError
-    participant p17 as pull_state
-    participant p18 as pull_merge_matches
-    participant p19 as Settings
-    participant p20 as ExternalLinkService
-    participant p21 as internal_authority
-    participant p22 as parse_github_url
-    participant p23 as HTTPException
-    participant p24 as self.db.scalar
-    participant p25 as exc.detail
-    participant p26 as select(…).where (backend/app/services/deli…encyService.projection, 1)
-    participant p27 as select (backend/app/services/deli…endencyService.projection)
-    participant p28 as str
-    participant p29 as ValueError
+    participant p9 as current_link_observation
+    participant p10 as delivering_leaves
+    participant p11 as ExternalLinkService.iter_task_pull_links
+    participant p12 as pull_request_key
+    participant p13 as DeliveryDependencyService._hold
+    participant p14 as TaskService._task_subtree_ids
+    participant p15 as TaskService
+    participant p16 as GitHubReconciliationService
+    participant p17 as AuthorityError
+    participant p18 as pull_state
+    participant p19 as pull_merge_matches
+    participant p20 as Settings
+    participant p21 as ExternalLinkService
+    participant p22 as internal_authority
+    participant p23 as parse_github_url
+    participant p24 as HTTPException
+    participant p25 as self.db.scalar
+    participant p26 as exc.detail
+    participant p27 as select(…).where (backend/app/services/deli…encyService.projection, 1)
+    participant p28 as select (backend/app/services/deli…endencyService.projection)
+    participant p29 as str
     p0->>p1: DeliveryDependencyService.projection
     p0->>p2: domain_result
     p0->>p3: DeliveryDependencyService
@@ -62,47 +62,47 @@ sequenceDiagram
     p1->>p6: DeliveryDependencyService._merge_evidence
     p6->>p7: GitHubReconciliationService._pull_links
     p4->>p8: get_settings
-    p5->>p9: delivering_leaves
-    p7->>p10: ExternalLinkService.iter_task_pull_links
-    p10->>p11: pull_request_key
-    p1->>p12: DeliveryDependencyService._hold
-    p5->>p13: TaskService._task_subtree_ids
-    p5->>p14: TaskService
-    p6->>p15: GitHubReconciliationService
-    p4->>p16: AuthorityError
-    p6->>p17: pull_state
-    p6->>p18: pull_merge_matches
-    p8->>p19: Settings
-    p7->>p20: ExternalLinkService
-    p9->>p21: internal_authority
-    p11->>p22: parse_github_url
-    p2-->>p23: HTTPException(409, detail=exc.detail(...))
-    p1-->>p24: self.db.scalar(...)
-    p2-->>p25: exc.detail
-    p1-->>p26: select(…).where (backend/app/services/deli…encyService.projection, 1)(...)
-    p2-->>p23: HTTPException(404, detail=str(...))
-    p1-->>p27: select (backend/app/services/deli…endencyService.projection)(Task)
-    p2-->>p28: str(exc)
-    p1-->>p29: ValueError('Task not found or inaccessible')
+    p6->>p9: current_link_observation
+    p5->>p10: delivering_leaves
+    p7->>p11: ExternalLinkService.iter_task_pull_links
+    p11->>p12: pull_request_key
+    p1->>p13: DeliveryDependencyService._hold
+    p5->>p14: TaskService._task_subtree_ids
+    p5->>p15: TaskService
+    p6->>p16: GitHubReconciliationService
+    p4->>p17: AuthorityError
+    p6->>p18: pull_state
+    p6->>p19: pull_merge_matches
+    p8->>p20: Settings
+    p7->>p21: ExternalLinkService
+    p10->>p22: internal_authority
+    p9->>p23: parse_github_url
+    p2-->>p24: HTTPException(409, detail=exc.detail(...))
+    p1-->>p25: self.db.scalar(...)
+    p2-->>p26: exc.detail
+    p1-->>p27: select(…).where (backend/app/services/deli…encyService.projection, 1)(...)
+    p2-->>p24: HTTPException(404, detail=str(...))
+    p1-->>p28: select (backend/app/services/deli…endencyService.projection)(Task)
+    p2-->>p29: str(exc)
 ```
 
-> Call sequence diagram shows 30 of 120 interactions; 90 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 129 interactions; 99 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 5 of 34 (29 omitted); unresolved 3 of 61 (58 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 4 of 36 (32 omitted); unresolved 3 of 65 (62 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
 | `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 3 |
+| `backend/app/services/delivery_dependency_service.py:DeliveryDependencyService.projection` | 10 | - | external | 3 |
 | `backend/app/authority.py:require_project` | 15 | - | unresolved | 2 |
 | `backend/app/authority.py:require_project` | 15 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
 | `backend/app/services/delivery_dependency_service.py:DeliveryDependencyService.projection` | 10 | - | unresolved | 12 |
-| `backend/app/services/delivery_dependency_service.py:DeliveryDependencyService.projection` | 10 | - | external | 2 |
 | `backend/app/services/task_service.py:TaskService._task_subtree_ids` | 34 | - | unresolved | 5 |
 | `backend/app/services/task_service.py:TaskService._task_subtree_ids` | 34 | - | external | 1 |
 | `backend/app/services/delivery_dependency_service.py:DeliveryDependencyService._accepted` | 33 | - | unresolved | 7 |
-> Omission summary shows 8 of 25 groups; 17 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 29 groups; 21 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -115,9 +115,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 26; effect analysis evaluated: 19, partial: 0, unavailable: 7. Counts include steps omitted from the displayed trace.
+Source steps: 29; effect analysis evaluated: 22, partial: 0, unavailable: 7. Counts include steps omitted from the displayed trace.
 
-Collector observations for 19 source steps with known totals: observed: 99, emitted: 99, omitted: 0. Unavailable totals are excluded.
+Collector observations for 22 source steps with known totals: observed: 117, emitted: 117, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.

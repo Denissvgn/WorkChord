@@ -1,7 +1,7 @@
 # GitHubStatusAutomationService_apply_merge_rules
 
 **Entry point:** `github_status_automation_service.GitHubStatusAutomationService.apply_merge_rules`
-**Modules involved:** [github_links](../modules/github_links.md), [github_reconciliation_service](../modules/github_reconciliation_service.md), [github_status_automation_service](../modules/github_status_automation_service.md), [identity_service](../modules/identity_service.md), [language_service](../modules/language_service.md), [schemas_github](../modules/schemas_github.md), [services_work_metrics](../modules/services_work_metrics.md), [task_context_revision_service](../modules/task_context_revision_service.md)
+**Modules involved:** [external_link_service](../modules/external_link_service.md), [github_links](../modules/github_links.md), [github_reconciliation_service](../modules/github_reconciliation_service.md), [github_status_automation_service](../modules/github_status_automation_service.md), [identity_service](../modules/identity_service.md), [language_service](../modules/language_service.md), [schemas_github](../modules/schemas_github.md), [services_work_metrics](../modules/services_work_metrics.md), [task_context_revision_service](../modules/task_context_revision_service.md)
 
 > Apply a matching project rule to the task's complete set of recorded PR merges.
 
@@ -13,15 +13,17 @@
 3. `github_reconciliation_service.GitHubReconciliationService`
 4. `github_links.pull_request_key`
 5. `github_reconciliation_service.pull_state`
-6. `language_service.resolve_runtime_ui_language`
-7. `github_reconciliation_service.pull_merge_matches`
-8. `schemas_github.GitHubStatusAutomationResult`
-9. `services_work_metrics.effective_work_flags`
-10. `identity_service.bind_verified_system`
-11. `schemas_github.GitHubStatusAutomationResult`
+6. `external_link_service.current_link_observation`
+7. `language_service.resolve_runtime_ui_language`
+8. `github_reconciliation_service.pull_merge_matches`
+9. `schemas_github.GitHubStatusAutomationResult`
+10. `services_work_metrics.effective_work_flags`
+11. `identity_service.bind_verified_system`
+12. `schemas_github.GitHubStatusAutomationResult`
 
 ## Touches
 
+- [external_link_service](../modules/external_link_service.md)
 - [github_links](../modules/github_links.md)
 - [github_reconciliation_service](../modules/github_reconciliation_service.md)
 - [github_status_automation_service](../modules/github_status_automation_service.md)

@@ -39,20 +39,20 @@ sequenceDiagram
     participant p12 as GitHubReconciliationService._pull
     participant p13 as RuntimeSettingsService.resolve
     participant p14 as replaced_by
-    participant p15 as get_settings
-    participant p16 as replacing
-    participant p17 as GitHubReconciliationService._submissions
-    participant p18 as pull_request_key
-    participant p19 as parse_github_url
-    participant p20 as RuntimeSettingsService._definition
-    participant p21 as _sha
-    participant p22 as RuntimeSettingsService._decrypt_secret
-    participant p23 as RuntimeSettingsService._coerce
-    participant p24 as RuntimeSettingsService
-    participant p25 as ExternalLinkService
-    participant p26 as GitHubStatusService
-    participant p27 as pull_state
-    participant p28 as AuthorityError
+    participant p15 as current_link_observation
+    participant p16 as get_settings
+    participant p17 as replacing
+    participant p18 as GitHubReconciliationService._submissions
+    participant p19 as pull_request_key
+    participant p20 as parse_github_url
+    participant p21 as RuntimeSettingsService._definition
+    participant p22 as _sha
+    participant p23 as RuntimeSettingsService._decrypt_secret
+    participant p24 as RuntimeSettingsService._coerce
+    participant p25 as RuntimeSettingsService
+    participant p26 as ExternalLinkService
+    participant p27 as GitHubStatusService
+    participant p28 as pull_state
     participant p29 as HTTPException
     participant p30 as exc.detail
     p0->>p1: GitHubReconciliationService.catch_up
@@ -69,27 +69,27 @@ sequenceDiagram
     p7->>p12: GitHubReconciliationService._pull
     p8->>p13: RuntimeSettingsService.resolve
     p11->>p14: replaced_by
-    p10->>p15: get_settings
-    p11->>p16: replacing
-    p12->>p17: GitHubReconciliationService._submissions
-    p9->>p18: pull_request_key
-    p18->>p19: parse_github_url
-    p13->>p20: RuntimeSettingsService._definition
-    p17->>p21: _sha
-    p13->>p22: RuntimeSettingsService._decrypt_secret
-    p13->>p23: RuntimeSettingsService._coerce
-    p6->>p24: RuntimeSettingsService
-    p5->>p25: ExternalLinkService
-    p6->>p26: GitHubStatusService
-    p12->>p27: pull_state
-    p10->>p28: AuthorityError
+    p12->>p15: current_link_observation
+    p10->>p16: get_settings
+    p11->>p17: replacing
+    p12->>p18: GitHubReconciliationService._submissions
+    p9->>p19: pull_request_key
+    p19->>p20: parse_github_url
+    p13->>p21: RuntimeSettingsService._definition
+    p18->>p22: _sha
+    p13->>p23: RuntimeSettingsService._decrypt_secret
+    p13->>p24: RuntimeSettingsService._coerce
+    p6->>p25: RuntimeSettingsService
+    p5->>p26: ExternalLinkService
+    p6->>p27: GitHubStatusService
+    p12->>p28: pull_state
     p2-->>p29: HTTPException(409, detail=exc.detail(...))
     p2-->>p30: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 199 interactions; 169 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 208 interactions; 178 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 39 (38 omitted); unresolved 1 of 82 (81 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 41 (40 omitted); unresolved 1 of 86 (85 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -100,10 +100,10 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/github_reconciliation_service.py:GitHubReconciliationService._task` | 11 | - | external | 2 |
 | `backend/app/authority.py:require_project` | 16 | - | unresolved | 2 |
 | `backend/app/config.py:get_settings` | 18 | [backend/app/config.py](../modules/config.md) | internal | 1 |
-| `backend/app/authority.py:require_project` | 16 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
+| `backend/app/authority.py:require_project` | 16 | [backend/app/authority.py](../modules/authority.md) | internal | 2 |
 | `backend/app/services/github_reconciliation_service.py:GitHubReconciliationService._pull_links` | 23 | - | external | 2 |
 | `backend/app/services/external_link_service.py:ExternalLinkService.iter_task_pull_links` | 25 | - | unresolved | 7 |
-> Omission summary shows 8 of 52 groups; 44 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 55 groups; 47 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -116,9 +116,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 79; effect analysis evaluated: 47, partial: 1, unavailable: 31. Counts include steps omitted from the displayed trace.
+Source steps: 82; effect analysis evaluated: 50, partial: 1, unavailable: 31. Counts include steps omitted from the displayed trace.
 
-Collector observations for 48 source steps with known totals: observed: 238, emitted: 233, omitted: 5. Unavailable totals are excluded.
+Collector observations for 51 source steps with known totals: observed: 256, emitted: 251, omitted: 5. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
