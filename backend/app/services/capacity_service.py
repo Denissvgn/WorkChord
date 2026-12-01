@@ -335,7 +335,7 @@ class CapacityService:
         await self.require_visible(profile_id)
         from sqlalchemy.orm import selectinload
         from app.models.task import Task
-        from app.services.work_metrics import included_work_ids
+        from app.services.work_metrics import CURRENT_EFFORT_EXCLUDED_STATUSES, included_work_ids
         authority = self.db.info.get("authority")
         with internal_authority(self.db):
             revision = await self.db.scalar(select(PlanningState.revision).where(PlanningState.id == 1)) or 0
@@ -355,8 +355,7 @@ class CapacityService:
                     ProfileAbsence.profile_id == profile_id, ProfileAbsence.deleted.is_(False)))).all())
             included = await included_work_ids(self.db, {member.iteration_id for member in members})
             tasks = list((await self.db.execute(select(Task.id, Task.assignee_id, Task.baseline_start_date, Task.baseline_end_date, Task.effort_hours).where(Task.assignee_id.in_([m.id for m in members]),
-                # Postponed work keeps its baseline as history but commits no capacity.
-                Task.id.in_(included), Task.status.notin_(("closed", "postponed"))))).all())
+                Task.id.in_(included), Task.status.notin_(CURRENT_EFFORT_EXCLUDED_STATUSES)))).all())
             from app.services.capacity_adjustments import load_dated_availability
             dated = await load_dated_availability(self.db, [m.id for m in members])
             commitments = PeriodCommitments(tasks, members, member_coverages, start, end, dated)

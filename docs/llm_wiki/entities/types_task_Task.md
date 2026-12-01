@@ -174,4 +174,4 @@ flowchart LR
 | `assigneeDisplay.test` | import | [assigneeDisplay.test](../modules/assigneeDisplay.test.md) | — |
 | `AssigneePicker.test` | import | [AssigneePicker.test](../modules/AssigneePicker.test.md) | — |
 
-> References: showing 12 of 125 logical references; 113 omitted by the 12-row generated summary limit.
+> References: showing 12 of 127 logical references; 115 omitted by the 12-row generated summary limit.
