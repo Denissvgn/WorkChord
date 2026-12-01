@@ -821,12 +821,13 @@ def _add_publication_arguments(command, *, required=True):
 
 
 def build_parser() -> argparse.ArgumentParser:
-    from app.cli import iteration_dispatch, iteration_supervisor
+    from app.cli import iteration_dispatch, iteration_supervisor, iteration_watch
 
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     iteration_dispatch.add_arguments(commands)
     iteration_supervisor.add_arguments(commands)
+    iteration_watch.add_arguments(commands)
     for name in ("publish", "resume"):
         command = commands.add_parser(name, help="Prepare or reconcile one exact candidate")
         _add_publication_arguments(command, required=name == "publish")
@@ -866,6 +867,9 @@ def main(argv: list[str] | None = None, *, doctor_http_get=None) -> int:
         if args.command == "run-hooks":
             from app.cli.iteration_hooks import run_hooks
             return run_hooks(args)
+        if args.command in ("api", "wait"):
+            from app.cli import iteration_watch
+            return getattr(iteration_watch, args.command)(args)
         if args.command == "ci-contract":
             target = (args.target_repository, args.target_branch, args.remote)
             if any(target):
