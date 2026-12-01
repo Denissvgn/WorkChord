@@ -17,8 +17,8 @@
     "scope_preset": "pm-v1",
     "skill_package": {
       "name": "workchord-pm",
-      "sha256": "ed4792f2f760a78c68afc6d3495045b64d41e615cc7445328ca08482d6d7c109",
-      "version": "1.21.8"
+      "sha256": "2dfd074bc9a80a1a462ccc3e90178ab51eede8beed80d6216e62aa36292a2901",
+      "version": "1.21.10"
     }
   },
   "credential_sink_ref": "agent-team-secure-sink",

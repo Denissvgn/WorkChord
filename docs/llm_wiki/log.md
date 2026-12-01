@@ -4987,3 +4987,141 @@ Refreshed against the 1.10.0 code. New and changed subjects: delivery prerequisi
 - Pages deprecated: 0
 - Semantic fields preserved: 2
 - Moved entities: none
+
+## 2026-11-30
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:85689ed288ac8480198141b46ffd3115094bb0acb646e18de7d07f7f74c9fd41`
+- Pages created: 4
+- Pages updated: 18
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4131
+- Pages deprecated: 0
+- Semantic fields preserved: 1
+- Moved entities: none
+- Flow pages initialized: 0 (none)
+- Workflow pages created: 0
+- Dependency pages initialized: 0
+- Surface policy updated: no
+- Infrastructure added: 0
+- Infrastructure changed: 1
+- Infrastructure moved: 0
+- Infrastructure removed: 0
+- Unsupported infrastructure YAML: 9
+
+## 2026-11-30
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:7fca99e64e1e6a3987aa4dfb437bf61399f7475fc7885e7fc33f5f23d33ba59d`
+- Pages created: 0
+- Pages updated: 5
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4150
+- Pages deprecated: 0
+- Semantic fields preserved: 1
+- Moved entities: none
+- Flow pages initialized: 0 (none)
+- Workflow pages created: 0
+- Dependency pages initialized: 0
+- Surface policy updated: no
+- Infrastructure added: 0
+- Infrastructure changed: 3
+- Infrastructure moved: 0
+- Infrastructure removed: 0
+- Unsupported infrastructure YAML: 9
+
+## 2026-11-30
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:91943a933005db6c8a37635e92e2e2cd5cb8bdfff110fd08cf9399ed69d0455e`
+- Pages created: 5
+- Pages updated: 44
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4108
+- Pages deprecated: 0
+- Semantic fields preserved: 1
+- Moved entities: none
+- Flow pages initialized: 0 (none)
+- Workflow pages created: 1
+- Dependency pages initialized: 0
+- Surface policy updated: no
+
+## 2026-12-01
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:c0563a3293deb6e0578f76feccd80a917141cfc64fe7c9c6a553822a3679d10a`
+- Pages created: 5
+- Pages updated: 121
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4036
+- Pages deprecated: 0
+- Semantic fields preserved: 14
+- Moved entities: none
+- Flow pages initialized: 0 (none)
+- Workflow pages created: 3
+- Dependency pages initialized: 0
+- Surface policy updated: no
+
+## 2026-12-01
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:73d2536d0df2034dba9ec4f890f311acacf119f071d7d3e46cad5b04103a8568`
+- Pages created: 0
+- Pages updated: 64
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4098
+- Pages deprecated: 0
+- Semantic fields preserved: 5
+- Moved entities: none
+
+## 2026-12-01
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:83d615e9f6265e53926fcea531d2f2408442c5dd765264f23c0e15bab2db73dc`
+- Pages created: 3
+- Pages updated: 10
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4152
+- Pages deprecated: 0
+- Semantic fields preserved: 2
+- Moved entities: none
+
+## 2026-12-01
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:2089bc860fdcab6cebb582164a3a5fc0cf9279681004fff0b6ed14bbd33fcb6a`
+- Pages created: 0
+- Pages updated: 4
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4161
+- Pages deprecated: 0
+- Semantic fields preserved: 0
+- Moved entities: none

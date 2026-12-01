@@ -222,38 +222,31 @@ class DeliveryDependencyService:
         if len(matches) != 1:
             return hold("submission_identity_mismatch")
         link = matches[0]
-        meta = link.metadata_json or {}
-        events = (await self.db.scalars(select(TaskEvent).where(
-            TaskEvent.task_id == target.id, TaskEvent.actor_type == "github",
-            TaskEvent.event_type == "github_merge_observed").order_by(TaskEvent.id.desc()))).all()
-        for event in events:
-            try:
-                observed = json.loads(event.payload)
-                identity = parse_github_url(observed.get("url"))
-            except (TypeError, ValueError, GitHubLinkError):
-                continue
-            if observed.get("external_link_id") != link.id:
-                continue
-            if (identity.github_type == "pull_request" and identity.external_key.casefold() == pr.external_key.casefold()
-                    and observed.get("status") == "merged" and observed.get("base_ref") == branch
-                    and observed.get("head_sha") == commit.sha and observed.get("merge_commit_sha")
-                    and link.status == "merged" and meta.get("base_ref") == branch
-                    and meta.get("head_sha") == commit.sha
-                    and meta.get("merge_commit_sha") == observed["merge_commit_sha"]
-                    and not meta.get("status_refresh_error")):
-                return {"ready": True, "reason": None, "hold": None, "evidence_kind": "provider_merge"}
-            break
+        from app.services.external_link_service import current_link_observation
+        status, meta = current_link_observation(link)
+        # Only a provider refresh or webhook writes this observation; editing or
+        # rebinding the link clears it, so caller-supplied metadata never qualifies.
+        observed = link.github_merge_observation if isinstance(link.github_merge_observation, dict) else {}
+        merge_sha = observed.get("merge_commit_sha")
+        if (observed.get("external_key") == pr.external_key.casefold() and observed.get("base_ref") == branch
+                and isinstance(merge_sha, str) and merge_sha
+                and status == "merged" and meta.get("base_ref") == branch
+                and meta.get("head_sha") == commit.sha and meta.get("merge_commit_sha") == merge_sha
+                and not meta.get("status_refresh_error")):
+            return {"ready": True, "reason": None, "hold": None, "evidence_kind": "provider_merge"}
         return hold("provider_merge_not_confirmed")
 
     async def _merge_evidence(self, target, branch):
         """Read stored pull request observations only; this never calls GitHub."""
-        from app.services.github_reconciliation_service import GitHubReconciliationService, pull_state
+        from app.services.external_link_service import current_link_observation
+        from app.services.github_reconciliation_service import GitHubReconciliationService, pull_merge_matches, pull_state
         pulls = []
         for link in await GitHubReconciliationService(self.db)._pull_links(target.id):
-            meta = link.metadata_json or {}
-            pulls.append({"link_id": link.id, "url": link.url, "state": pull_state(link), "target_branch": meta.get("base_ref"),
+            status, meta = current_link_observation(link)
+            pulls.append({"link_id": link.id, "url": link.url, "state": pull_state(status), "target_branch": meta.get("base_ref"),
                 "merge_commit_sha": meta.get("merge_commit_sha"), "observed_at": meta.get("observed_at") or meta.get("status_refreshed_at")})
-        verified = [pull for pull in pulls if pull["state"] == "merged" and pull["target_branch"] == branch and pull["merge_commit_sha"]]
+        verified = [pull for pull in pulls if pull_merge_matches(
+            pull["state"], pull["target_branch"], pull["merge_commit_sha"], branch)]
         if verified:
             state = "merged_on_target"
         elif not pulls or all(pull["state"] == "unobserved" for pull in pulls):
@@ -419,10 +412,8 @@ class DeliveryDependencyService:
             return None
         if kind != "task":
             raise ValueError("A target branch applies only to a task prerequisite")
-        branch = value.strip().removeprefix("refs/heads/")
-        if not branch or len(branch) > 255 or any(char.isspace() for char in branch):
-            raise ValueError("Use a branch name without spaces")
-        return branch
+        from app.utils.github_links import normalize_target_branch
+        return normalize_target_branch(value)
 
     @atomic_command
     async def remove(self, task_id, edge_id, expected_version):

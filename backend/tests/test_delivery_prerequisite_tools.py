@@ -1,6 +1,8 @@
 """Agents read GitHub reconciliation, run catch-up and retarget delivery prerequisites with the REST authority."""
 
 import json
+import hashlib
+import hmac
 from contextlib import asynccontextmanager
 from datetime import timedelta
 
@@ -9,20 +11,24 @@ import pytest
 from sqlalchemy import select
 
 from app import mcp_server
-from app.authority import internal_authority
+from app.authority import Authority, AuthorityError, internal_authority
+from app.config import get_settings
 from app.models.agent import AgentActor, TaskEvent
 from app.models.delivery_dependency import DeliveryDependency
+from app.models.external_link import ExternalLink
 from app.models.identity import Principal, ProjectMembership
 from app.models.iteration import Iteration
 from app.models.project import Project
 from app.models.task import Task
+from app.models.task_status_log import TaskStatusLog
 from app.models.user_session import UserSession
 from app.services.agent_service import hash_api_key
 from app.services.external_link_service import ExternalLinkService
 from app.services.identity_service import digest
+from app.services.task_brief_service import TaskBriefService
 from app.utils.time import utc_now
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401
-from tests.test_github_reconciliation import MERGE, REPO, github  # noqa: F401
+from tests.test_github_reconciliation import FakeGitHub, MERGE, REPO, SHA_A, _delivery_payload, github  # noqa: F401
 from tests.test_managed_authority import client, managed_store  # noqa: F401
 
 PM_KEY = "delivery-tools-pm-key"
@@ -141,6 +147,476 @@ async def transport_api(transport, factory, monkeypatch):
 @asynccontextmanager
 async def _nothing():
     yield
+
+
+async def test_opened_pull_links_share_rest_mcp_permissions_and_reconciliation(managed_store, monkeypatch, github):
+    factory, scenario, tokens, principal_ids = managed_store
+    project_id = scenario.projects[0]
+    task_id = scenario.tasks["active"]
+    secret = "fixture-webhook-key"
+    monkeypatch.setenv("GITHUB_WEBHOOK_SECRET", secret)
+    get_settings.cache_clear()
+    async with factory() as db:
+        db.add(ProjectMembership(principal_id=principal_ids[1], project_id=project_id, role="viewer"))
+        task = await db.get(Task, task_id)
+        task.executed_by_principal_id = principal_ids[0]
+        task.brief = {"goal": "Deliver export", "acceptance_criteria": [{"id": "delivery", "revision": 1}]}
+        task.brief_revision = 1
+        task.progress = None
+        await _agent(db, PM_KEY, "Linking PM", scopes=["planning:write", "tasks:read"], memberships={project_id: "manager"})
+        await _agent(db, VIEWER_KEY, "Viewing PM", scopes=["planning:write", "tasks:read"], memberships={project_id: "viewer"})
+        await db.commit()
+
+    links_path = f"/api/tasks/{task_id}/external-links"
+    shorthand = "github.com/example/project/pull/040?diff=split"
+    async with client(tokens[0], **{"X-CSRF-Token": "csrf-0"}) as editor:
+        rest = await editor.post(f"{links_path}/github", json={"url": f"{REPO}/pull/039/files"})
+        assert rest.status_code == 201, rest.text
+        assert (rest.json()["url"], rest.json()["external_key"]) == (f"{REPO}/pull/39", "example/project#39")
+        duplicate = await editor.post(f"{links_path}/github", json={"url": "https://github.com/Example/Project/pull/39"})
+        assert duplicate.status_code == 409, duplicate.text
+        assert (await editor.post(f"{links_path}/github", json={"url": shorthand})).status_code == 400
+        assert (await editor.post(links_path, json={"provider": "github", "url": shorthand})).status_code == 400
+    async with transport_api("mcp", factory, monkeypatch) as mcp:
+        create_args = {"task_id": task_id, "url": shorthand, "idempotency_key": "pr-link",
+                       "rationale": "Record the opened pull request", "correlation_id": "pr-link"}
+        ok, created = await mcp(PM_KEY, "workspace_create_task_github_link", "POST", "", arguments=create_args)
+        assert ok, created
+        ok, refused = await mcp(VIEWER_KEY, "workspace_create_task_github_link", "POST", "", arguments=create_args)
+        assert not ok and "permission" in refused.lower()
+        ok, mcp_links = await mcp(VIEWER_KEY, "workspace_list_external_links", "GET", "",
+                                  arguments={"entity_type": "task", "entity_id": task_id})
+        assert ok, mcp_links
+        assert [row["url"] for row in mcp_links] == [f"{REPO}/pull/39", f"{REPO}/pull/40"]
+        assert [row["external_key"] for row in mcp_links] == ["example/project#39", "example/project#40"]
+        ok, view = await mcp(PM_KEY, "agent_get_github_reconciliation", "GET", "", arguments={"task_id": task_id})
+        assert ok and all(pull["state"] == "unobserved" for pull in view["pull_requests"])
+        github.pulls[40] = FakeGitHub.payload(SHA_A, "2026-07-01T11:00:00Z", number=40)
+        ok, view = await mcp(PM_KEY, "agent_run_github_catch_up", "POST", "", arguments={"task_id": task_id})
+        assert ok, view
+        assert [(pull["state"], pull["target_branch"], bool(pull["observed_at"]))
+                for pull in view["pull_requests"]] == [("open", "main", True)] * 2
+    async with client(tokens[1], **{"X-CSRF-Token": "csrf-1"}) as viewer:
+        rest_links = await viewer.get(links_path)
+        assert rest_links.status_code == 200, rest_links.text
+        assert [(row["id"], row["external_key"], row["url"]) for row in rest_links.json()] == [
+            (row["id"], row["external_key"], row["url"]) for row in mcp_links
+        ]
+        assert (await viewer.post(f"{links_path}/github", json={"url": f"{REPO}/pull/41"})).status_code == 403
+
+    rule = {"name": "Resolve on merge", "enabled": True, "github_event_type": "github_pr_merged",
+            "from_status": "active", "target_status": "resolved", "project_id": project_id, "target_branch": "refs/heads/main"}
+    async with client(**{"X-Admin-API-Key": "managed-operator-fixture"}) as operator:
+        bad = await operator.post("/api/github/status-automation-rules", json={**rule, "target_branch": None})
+        assert bad.status_code == 400, bad.text
+        created = await operator.post("/api/github/status-automation-rules", json=rule)
+        assert created.status_code == 201, created.text
+        assert created.json()["target_branch"] == "main"
+
+    now = "2026-07-01T12:00:00Z"
+    first = FakeGitHub.payload(SHA_A, now, state="closed", merged_at=now)
+    body = json.dumps(_delivery_payload("closed", first)).encode()
+    signature = "sha256=" + hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
+    async with client() as github_client:
+        headers = {"X-GitHub-Event": "pull_request", "X-GitHub-Delivery": "fixture-merge"}
+        rejected = await github_client.post("/api/github/webhooks", content=body, headers=headers)
+        assert rejected.status_code == 401, rejected.text
+        observed = await github_client.post("/api/github/webhooks", content=body,
+                                            headers={**headers, "X-Hub-Signature-256": signature})
+        assert observed.status_code == 200, observed.text
+        assert observed.json()["automation_results"][0]["outcome"] == "skipped"
+
+    github.pulls[39] = first
+    github.pulls[40] = FakeGitHub.payload(SHA_A, now, number=40, state="closed", merged_at=now)
+    async with transport_api("mcp", factory, monkeypatch) as mcp:
+        ok, view = await mcp(PM_KEY, "agent_run_github_catch_up", "POST", "", arguments={"task_id": task_id})
+        assert ok, view
+        assert all(pull["state"] == "merged" and pull["target_branch"] == "main" for pull in view["pull_requests"])
+    async with factory() as db:
+        task = await db.get(Task, task_id)
+        assert (task.status, task.accepted_at) == ("resolved", None)
+        assert task.executed_by_principal_id == principal_ids[0]
+        db.info["authority"] = Authority(principal_ids[0], "human", projects={project_id: "manager"})
+        with pytest.raises(AuthorityError, match="Another reviewer"):
+            await TaskBriefService(db).require_review(task, accepting=True)
+        db.info["authority"] = Authority(principal_ids[1], "human", projects={project_id: "manager"})
+        with pytest.raises(ValueError, match="Current brief evidence is required"):
+            await TaskBriefService(db).require_review(task, accepting=True)
+
+    async with client(tokens[1]) as viewer:
+        observed = await viewer.get(f"/api/tasks/{task_id}/github-reconciliation")
+        assert observed.status_code == 200, observed.text
+        assert not observed.json()["accepted"]
+        assert {(pull["state"], pull["target_branch"], pull["merge_commit_sha"]) for pull in observed.json()["pull_requests"]} == {
+            ("merged", "main", MERGE),
+        }
+
+
+@pytest.fixture
+def signed_pull_delivery(monkeypatch):
+    secret = "fixture-link-edit-webhook"
+    monkeypatch.setenv("GITHUB_WEBHOOK_SECRET", secret)
+    get_settings.cache_clear()
+
+    async def deliver(delivery_id, action, pull):
+        body = json.dumps(_delivery_payload(action, pull)).encode()
+        signature = "sha256=" + hmac.new(secret.encode(), body, hashlib.sha256).hexdigest()
+        async with client() as http:
+            response = await http.post("/api/github/webhooks", content=body, headers={
+                "X-GitHub-Event": "pull_request",
+                "X-GitHub-Delivery": delivery_id,
+                "X-Hub-Signature-256": signature,
+            })
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    return deliver
+
+
+async def test_pull_link_edits_preserve_current_observation(managed_store, github, signed_pull_delivery):
+    factory, scenario, tokens, principal_ids = managed_store
+    project_id, task_id = scenario.projects[0], scenario.tasks["active"]
+    links_path = f"/api/tasks/{task_id}/external-links"
+    reconciliation_path = f"/api/tasks/{task_id}/github-reconciliation"
+    async with factory() as db:
+        db.add(ProjectMembership(principal_id=principal_ids[1], project_id=project_id, role="viewer"))
+        await db.commit()
+    async with client(**{"X-Admin-API-Key": "managed-operator-fixture"}) as operator:
+        rule = await operator.post("/api/github/status-automation-rules", json={
+            "name": "Resolve on merge", "enabled": True, "github_event_type": "github_pr_merged",
+            "from_status": "active", "target_status": "resolved", "target_branch": "main", "project_id": project_id,
+        })
+        assert rule.status_code == 201, rule.text
+
+    async with client(tokens[0], **{"X-CSRF-Token": "csrf-0"}) as editor:
+        first = await editor.post(f"{links_path}/github", json={"url": f"{REPO}/pull/39"})
+        sibling = await editor.post(links_path, json={"provider": "github", "url": f"{REPO}/pull/40"})
+        assert first.status_code == sibling.status_code == 201
+        link_id = first.json()["id"]
+        edit_path = f"/api/external-links/{link_id}"
+        initial = await editor.put(edit_path, json={"metadata_json": {"note": "Original", "obsolete": True}})
+        assert initial.status_code == 200, initial.text
+
+        updated_at = "2026-07-01T12:00:00Z"
+        merge = FakeGitHub.payload(SHA_A, updated_at, state="closed", merged_at=updated_at)
+        github.pulls[39] = merge
+        refresh = await editor.post(f"{edit_path}/refresh-github")
+        assert refresh.status_code == 200, refresh.text
+        assert refresh.json()["metadata_json"]["checks_state"] == "success"
+        observed = await signed_pull_delivery("link-merged", "closed", merge)
+        assert [outcome["outcome"] for outcome in observed["automation_results"]] == ["skipped"]
+        readback = await editor.get(links_path)
+        assert readback.status_code == 200, readback.text
+        confirmed = readback.json()[0]
+        assert confirmed["status"] == "merged"
+        assert confirmed["metadata_json"]["checks_state"] == "success"
+        protected = {key: value for key, value in confirmed["metadata_json"].items() if key not in {"note", "obsolete"}}
+        proof = {"external_key": "example/project#39", "base_ref": "main", "merge_commit_sha": MERGE}
+        async with factory() as db:
+            assert (await db.get(ExternalLink, link_id)).github_merge_observation == proof
+
+        async with client(tokens[1], **{"X-CSRF-Token": "csrf-1"}) as viewer:
+            assert (await viewer.put(edit_path, json={"title": "Restricted edit"})).status_code == 403
+        for invalid in (
+            {"provider": "unknown"}, {"entity_id": task_id}, {"github_merge_observation": {}},
+            {"metadata_json": None}, {"metadata_json": []}, {"metadata_json": "note"},
+            {"title": "x" * 501}, {"external_key": "x" * 256}, {"status": "x" * 101},
+            {"url": "github.com/example/project/pull/39"}, {"url": "http://localhost:3000"},
+        ):
+            rejected = await editor.put(edit_path, json=invalid)
+            assert rejected.status_code == 400, rejected.text
+        assert (await editor.get(links_path)).json()[0] == confirmed
+
+        equivalent = "https://GITHUB.COM:443/Example/Project/pull/039/files?diff=split"
+        posted = confirmed
+        for edit, user_fields in (
+            ({}, {"note": "Original", "obsolete": True}),
+            ({"title": None}, {"note": "Original", "obsolete": True}),
+            ({"provider": "github"}, {"note": "Original", "obsolete": True}),
+            ({"url": equivalent}, {"note": "Original", "obsolete": True}),
+            ({"metadata_json": {"note": "Updated"}}, {"note": "Updated"}),
+            ({"status": "open"}, {"note": "Updated"}),
+            ({"provider": "github", "status": None, "metadata_json": {}}, {}),
+            ({"url": equivalent, "status": "open", "metadata_json": {"note": "Reviewed", "number": 40}},
+             {"note": "Reviewed"}),
+            ({"external_key": "release checklist"}, {"note": "Reviewed"}),
+            ({"url": equivalent, "external_key": "", "metadata_json": {}}, {}),
+            ({"external_key": None, "metadata_json": {"note": "Final"}}, {"note": "Final"}),
+        ):
+            saved = await editor.put(edit_path, json=edit)
+            assert saved.status_code == 200, saved.text
+            row = saved.json()
+            assert row["id"] == link_id
+            assert row["url"] == edit.get("url", posted["url"])
+            assert row["title"] == edit.get("title", posted["title"])
+            assert row["external_key"] == edit.get("external_key", posted["external_key"])
+            assert row["status"] == "merged"
+            assert row["metadata_json"] == {**protected, **user_fields}
+            assert (await editor.get(links_path)).json()[0] == row
+            posted = row
+
+        assert (await signed_pull_delivery("link-merged", "closed", merge))["ignored_reason"] == "duplicate_delivery"
+        older_time = "2026-07-01T11:00:00Z"
+        older_merge = FakeGitHub.payload("d" * 40, older_time, state="closed", merged_at=older_time)
+        older_merge["base"]["ref"] = "release"
+        await signed_pull_delivery("older-merge", "closed", older_merge)
+        await signed_pull_delivery("older-open", "opened", FakeGitHub.payload("d" * 40, older_time))
+        assert (await editor.get(links_path)).json()[0] == posted
+        view = (await editor.get(reconciliation_path)).json()
+        assert view["task_status"] == "active"
+        pull = view["pull_requests"][0]
+        assert (pull["state"], pull["target_branch"], pull["merge_commit_sha"], pull["observed_at"]) == (
+            "merged", "main", MERGE, protected["observed_at"],
+        )
+        sibling_merge = FakeGitHub.payload(SHA_A, updated_at, number=40, state="closed", merged_at=updated_at)
+        resolved = await signed_pull_delivery("sibling-merged", "closed", sibling_merge)
+        assert [outcome["outcome"] for outcome in resolved["automation_results"]] == ["applied"]
+        await signed_pull_delivery("sibling-merged", "closed", sibling_merge)
+
+    async with factory() as db:
+        assert (await db.get(ExternalLink, link_id)).github_merge_observation == proof
+        task = await db.get(Task, task_id)
+        assert (task.status, task.accepted_at, task.accepted_version, task.accepted_by_principal_id) == (
+            "resolved", None, None, None,
+        )
+        transitions = (await db.scalars(select(TaskStatusLog).where(TaskStatusLog.task_id == task_id))).all()
+        assert [(log.from_status, log.to_status) for log in transitions] == [("active", "resolved")]
+        closures = (await db.scalars(select(TaskEvent.event_type).where(
+            TaskEvent.task_id == task_id, TaskEvent.event_type.in_(["github_pr_merged", "github_pr_closed"]),
+        ))).all()
+        assert closures == ["github_pr_merged", "github_pr_merged"]
+
+
+@pytest.mark.parametrize(("writer", "key_edit", "expected_key"), [
+    pytest.param("rest", {}, "example/project#52", id="url-only"),
+    pytest.param("mcp", {"external_key": "example/project#51"}, "Example/Project#52", id="echoed-key"),
+    pytest.param("rest", {"external_key": "example/project#52"}, "example/project#52", id="new-key"),
+    pytest.param("rest", {"external_key": "example/project#53"}, "example/project#53", id="caller-key"),
+    pytest.param("rest", {"external_key": None}, None, id="clear-key"),
+    pytest.param("rest", {"external_key": ""}, "", id="empty-key"),
+    pytest.param("generic", {}, "example/project#53", id="inherited-caller-key"),
+    pytest.param("keyless", {}, None, id="inherited-null-key"),
+])
+async def test_retargeted_task_link_can_register_both_pull_requests(
+    managed_store, monkeypatch, github, signed_pull_delivery, writer, key_edit, expected_key,
+):
+    factory, scenario, tokens, _ = managed_store
+    project_id, task_id = scenario.projects[0], scenario.tasks["planned"]
+    links_path = f"/api/tasks/{task_id}/external-links"
+    first_url = f"{REPO}/pull/51"
+    second_url = "https://github.com:443/example/project/pull/052/files"
+    create_args = {"task_id": task_id, "url": first_url, "idempotency_key": "opened-pull",
+                   "rationale": "Record opened pull request", "correlation_id": "opened-pull"}
+    async with factory() as db:
+        await _agent(db, PM_KEY, "Linking PM", scopes=["planning:write", "tasks:read"], memberships={project_id: "manager"})
+        await db.commit()
+
+    async with client(tokens[0], **{"X-CSRF-Token": "csrf-0"}) as editor:
+        if writer == "mcp":
+            async with transport_api("mcp", factory, monkeypatch) as mcp:
+                ok, original = await mcp(PM_KEY, "workspace_create_task_github_link", "POST", "", arguments=create_args)
+                assert ok, original
+            second_url = "https://github.com:443/Example/Project/pull/052/files"
+        else:
+            if writer == "rest":
+                created = await editor.post(f"{links_path}/github", json={"url": first_url})
+            else:
+                created = await editor.post(links_path, json={
+                    "provider": "github", "url": first_url,
+                    "external_key": "example/project#53" if writer == "generic" else None,
+                })
+            assert created.status_code == 201, created.text
+            original = created.json()
+
+        link_id = original["id"]
+        edit_path = f"/api/external-links/{link_id}"
+        assert (await editor.put(edit_path, json={"metadata_json": {"note": "Before", "optional": True}})).status_code == 200
+        updated = "2026-07-01T12:00:00Z"
+        merge = FakeGitHub.payload(SHA_A, updated, number=51, state="closed", merged_at=updated)
+        await signed_pull_delivery("former-merge", "closed", merge)
+        observed = (await editor.get(links_path)).json()[0]
+        assert observed["status"] == "merged"
+        edit = {"url": second_url, **key_edit}
+        notes = {"note": "Before", "optional": True}
+        if writer == "mcp":
+            notes = {"note": "After"}
+            edit.update(title="Replacement", status=observed["status"], metadata_json={
+                key: value for key, value in observed["metadata_json"].items() if key != "optional"
+            })
+            edit["metadata_json"].update(notes)
+        saved = await editor.put(edit_path, json=edit)
+        assert saved.status_code == 200, saved.text
+        row = saved.json()
+        assert (row["id"], row["url"], row["external_key"], row["status"]) == (link_id, second_url, expected_key, None)
+        assert row["title"] == edit.get("title", observed["title"])
+        owner, repo = ("Example", "Project") if writer == "mcp" else ("example", "project")
+        assert row["metadata_json"] == {
+            "github_type": "pull_request", "owner": owner, "repo": repo,
+            "repo_full_name": f"{owner}/{repo}", "number": 52, **notes,
+        }
+        assert (await editor.get(links_path)).json() == [row]
+        async with factory() as db:
+            assert (await db.get(ExternalLink, link_id)).github_merge_observation is None
+
+        async with transport_api("mcp", factory, monkeypatch) as mcp:
+            ok, listed = await mcp(PM_KEY, "workspace_list_external_links", "GET", "",
+                                   arguments={"entity_type": "task", "entity_id": task_id})
+            assert ok and listed == [row]
+            if writer == "mcp":
+                ok, replay = await mcp(PM_KEY, "workspace_create_task_github_link", "POST", "", arguments=create_args)
+                assert ok and replay == original
+                assert (await editor.get(links_path)).json() == [row]
+
+        fresh = await editor.post(f"{links_path}/github", json={"url": first_url})
+        assert fresh.status_code == 201, fresh.text
+        registered = fresh.json()
+        assert registered["id"] != link_id
+        assert (registered["url"], registered["external_key"], registered["status"]) == (
+            first_url, "example/project#51", None,
+        )
+        for number in (51, 52):
+            conflict = await editor.post(f"{links_path}/github", json={"url": f"{REPO}/pull/{number}"})
+            assert conflict.status_code == 409, conflict.text
+        if expected_key == "example/project#53":
+            distinct = await editor.post(f"{links_path}/github", json={"url": f"{REPO}/pull/53"})
+            assert distinct.status_code == 201, distinct.text
+            assert distinct.json()["id"] not in {link_id, registered["id"]}
+
+        await signed_pull_delivery("former-merge", "closed", merge)
+        duplicate = await signed_pull_delivery("former-merge", "closed", merge)
+        assert duplicate["ignored_reason"] == "duplicate_delivery"
+        links = (await editor.get(links_path)).json()
+        assert links[0] == row
+        assert links[1]["id"] == registered["id"] and links[1]["status"] == "merged"
+    async with factory() as db:
+        assert (await db.get(ExternalLink, link_id)).github_merge_observation is None
+        assert (await db.get(ExternalLink, registered["id"])).github_merge_observation == {
+            "external_key": "example/project#51", "base_ref": "main", "merge_commit_sha": MERGE,
+        }
+
+
+@pytest.mark.parametrize(("destination", "url", "expected_key", "identity"), [
+    pytest.param("clear", None, None, {}, id="null-url"),
+    pytest.param("clear", " ", None, {}, id="blank-url"),
+    pytest.param("custom", None, None, {}, id="provider-only"),
+    pytest.param("generic", "https://example.com/handbook", "handbook", {}, id="generic-url"),
+    pytest.param("github", f"{REPO}/issues/51", "example/project#51", {"github_type": "issue", "number": 51},
+                 id="issue"),
+    pytest.param("github", f"{REPO}/tree/Release", "example/project@Release", {"github_type": "branch", "branch": "Release"},
+                 id="branch"),
+    pytest.param("github", f"{REPO}/releases/tag/v2", "example/project@refs/tags/v2", {"github_type": "tag", "tag": "v2"},
+                 id="tag"),
+    pytest.param("github", f"{REPO}/pull/51/commits/{SHA_A}", f"example/project@{SHA_A}",
+                 {"github_type": "commit", "sha": SHA_A}, id="commit-under-pull"),
+])
+async def test_task_link_edits_can_leave_pull_membership(
+    managed_store, github, signed_pull_delivery, destination, url, expected_key, identity,
+):
+    factory, scenario, tokens, _ = managed_store
+    task_id = scenario.tasks["planned"]
+    links_path = f"/api/tasks/{task_id}/external-links"
+    original_url = f"{REPO}/pull/51"
+    async with client(tokens[0], **{"X-CSRF-Token": "csrf-0"}) as editor:
+        created = await editor.post(f"{links_path}/github", json={"url": original_url})
+        assert created.status_code == 201, created.text
+        link_id = created.json()["id"]
+        edit_path = f"/api/external-links/{link_id}"
+        assert (await editor.put(edit_path, json={"metadata_json": {"note": "Original"}})).status_code == 200
+        updated = "2026-07-01T12:00:00Z"
+        merge = FakeGitHub.payload(SHA_A, updated, number=51, state="closed", merged_at=updated)
+        await signed_pull_delivery("former-merge", "closed", merge)
+        before = (await editor.get(links_path)).json()[0]
+        assert before["status"] == "merged"
+
+        edit = {"provider": "custom"} if destination == "custom" else {"url": url}
+        note = "Original"
+        if destination != "clear":
+            note = "Edited"
+            edit.update(external_key=before["external_key"], status=before["status"],
+                        metadata_json={**before["metadata_json"], "note": note})
+        if destination == "generic":
+            edit["external_key"] = "handbook"
+        saved = await editor.put(edit_path, json=edit)
+        assert saved.status_code == 200, saved.text
+        row = saved.json()
+        assert row["provider"] == ("custom" if destination == "custom" else "github")
+        expected_url = original_url if destination == "custom" else (None if destination == "clear" else url)
+        assert (row["id"], row["url"], row["external_key"], row["status"]) == (link_id, expected_url, expected_key, None)
+        if identity:
+            identity = {**identity, "owner": "example", "repo": "project", "repo_full_name": "example/project"}
+        assert row["metadata_json"] == {**identity, "note": note}
+        view = (await editor.get(f"/api/tasks/{task_id}/github-reconciliation")).json()
+        assert view["pull_requests"] == []
+        await signed_pull_delivery("former-merge", "closed", merge)
+        assert (await editor.get(links_path)).json() == [row]
+
+        if destination == "custom":
+            ordinary = {"title": "Deploy guide", "status": "ready", "metadata_json": {"owner": "Documentation", "note": "New"}}
+            updated_link = await editor.put(edit_path, json=ordinary)
+            assert updated_link.status_code == 200, updated_link.text
+            assert all(updated_link.json()[field] == value for field, value in ordinary.items())
+            assert (await editor.get(links_path)).json() == [updated_link.json()]
+
+        fresh = await editor.post(f"{links_path}/github", json={"url": original_url})
+        assert fresh.status_code == 201, fresh.text
+        assert fresh.json()["id"] != link_id and fresh.json()["status"] is None
+
+    async with factory() as db:
+        assert (await db.get(ExternalLink, link_id)).github_merge_observation is None
+
+
+@pytest.mark.parametrize(("origin", "expected_key"), [
+    pytest.param("issue", "example/project#52", id="typed-issue"),
+    pytest.param("branch", "example/project#52", id="typed-branch"),
+    pytest.param("custom", "release-note", id="provider-only"),
+])
+async def test_task_link_edits_can_enter_pull_membership(managed_store, origin, expected_key):
+    factory, scenario, tokens, _ = managed_store
+    task_id = scenario.tasks["planned"]
+    links_path = f"/api/tasks/{task_id}/external-links"
+    pull_url = f"{REPO}/pull/52"
+    async with client(tokens[0], **{"X-CSRF-Token": "csrf-0"}) as editor:
+        if origin == "custom":
+            created = await editor.post(links_path, json={
+                "provider": "custom", "url": pull_url, "external_key": "release-note",
+            })
+            edit = {"provider": "github"}
+        else:
+            url = f"{REPO}/issues/51" if origin == "issue" else f"{REPO}/tree/Release"
+            created = await editor.post(f"{links_path}/github", json={"url": url})
+            edit = {"url": pull_url}
+        assert created.status_code == 201, created.text
+        if origin == "branch":
+            edit["external_key"] = created.json()["external_key"]
+        link_id = created.json()["id"]
+        edit_path = f"/api/external-links/{link_id}"
+        original = await editor.put(edit_path, json={
+            "status": "ready", "metadata_json": {**created.json()["metadata_json"], "note": "Release instructions"},
+        })
+        assert original.status_code == 200, original.text
+        assert original.json()["status"] == "ready"
+        updated = await editor.put(edit_path, json=edit)
+        assert updated.status_code == 200, updated.text
+        row = updated.json()
+        assert (row["id"], row["provider"], row["url"], row["external_key"], row["status"]) == (
+            link_id, "github", pull_url, expected_key, None,
+        )
+        assert row["metadata_json"] == {
+            "github_type": "pull_request", "owner": "example", "repo": "project", "repo_full_name": "example/project",
+            "number": 52, "note": "Release instructions",
+        }
+        assert (await editor.get(links_path)).json() == [row]
+        view = (await editor.get(f"/api/tasks/{task_id}/github-reconciliation")).json()
+        assert [(pull["link_id"], pull["state"], pull["target_branch"]) for pull in view["pull_requests"]] == [
+            (link_id, "unobserved", None),
+        ]
+        if origin == "issue":
+            issue = await editor.post(f"{links_path}/github", json={"url": f"{REPO}/issues/52"})
+            assert issue.status_code == 201, issue.text
+            assert issue.json()["external_key"] == row["external_key"] and issue.json()["id"] != link_id
+            assert (await editor.post(f"{links_path}/github", json={"url": f"{REPO}/issues/52"})).status_code == 409
+    async with factory() as db:
+        assert (await db.get(ExternalLink, link_id)).github_merge_observation is None
 
 
 def _retarget(call, key, task_id, edge_id, version, branch, receipt):

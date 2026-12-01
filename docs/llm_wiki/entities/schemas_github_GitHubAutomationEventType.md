@@ -1,6 +1,6 @@
 # GitHubAutomationEventType
 
-**Location:** `backend/app/schemas/github.py:7`
+**Location:** `backend/app/schemas/github.py:9`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [schemas_github](../modules/schemas_github.md)

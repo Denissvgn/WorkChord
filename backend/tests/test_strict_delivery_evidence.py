@@ -82,13 +82,15 @@ async def test_strict_evidence_uses_current_submission(delivery_store, github):
         await db.flush()
         assert (await service.strict_delivery_evidence(task, "main", "example/project"))["ready"]
         assert not (await service.strict_delivery_evidence(task, "main", "other/project"))["ready"]
-        from app.models.agent import TaskEvent
-        event = await db.scalar(select(TaskEvent).where(TaskEvent.task_id == task.id,
-            TaskEvent.event_type == "github_merge_observed").order_by(TaskEvent.id.desc()))
-        event.actor_type = "human"
+        # Merge metadata without the provider-written observation never qualifies.
+        proof = dict(current.github_merge_observation)
+        current.github_merge_observation = None
         await db.flush()
         assert (await service.strict_delivery_evidence(task, "main", "example/project"))["reason"] == "provider_merge_not_confirmed"
-        event.actor_type = "github"
+        current.github_merge_observation = {**proof, "external_key": "example/project#101"}
+        await db.flush()
+        assert (await service.strict_delivery_evidence(task, "main", "example/project"))["reason"] == "provider_merge_not_confirmed"
+        current.github_merge_observation = proof
         for kind in ("owner_override", "review"):
             db.add(TaskReviewRecord(task_id=task.id, original_task_id=task.id, task_version=response["task"]["version"],
                 brief_revision=task.brief_revision, artifact_revision=task.artifact_revision,

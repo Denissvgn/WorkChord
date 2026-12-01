@@ -1,0 +1,32 @@
+# 20261128_0035_github_merge_rule_scope Module
+
+**Path:** `backend/app/migrations/versions/20261128_0035_github_merge_rule_scope.py`
+
+## Description
+
+Require a project and target branch for GitHub merge automation.
+
+## Imports
+
+| Source | Symbols |
+|--------|---------|
+| `alembic` | `op` |
+| `sqlalchemy` | `sa` |
+
+## Local dependency map
+
+<!-- Auto-generated local dependency summary. Do not edit by hand. -->
+*No internal module dependencies detected.*
+
+### External packages
+
+| Language | Used packages | Undeclared packages |
+|---|---:|---:|
+| python | 2 | 0 |
+
+## Functions
+
+| Function | Signature | Decorators | Description |
+|----------|-----------|------------|-------------|
+| `upgrade` | `() -> None` | — | — |
+| `downgrade` | `() -> None` | — | — |

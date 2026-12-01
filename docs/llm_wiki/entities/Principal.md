@@ -101,4 +101,4 @@ flowchart LR
 | `acting_principal_id` | call | [identity_service](../modules/identity_service.md) | 1 |
 | `IdentityService.actor_context` | call | [identity_service](../modules/identity_service.md) | 1 |
 
-> References: showing 12 of 73 logical references; 61 omitted by the 12-row generated summary limit.
+> References: showing 12 of 75 logical references; 63 omitted by the 12-row generated summary limit.

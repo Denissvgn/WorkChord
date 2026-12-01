@@ -212,13 +212,14 @@ class WorkChordClient:
             raise Hold(message)
         return response.json()
 
-    def capabilities(self) -> dict[str, Any]:
+    def capabilities(self, *, required_features=None, required_scopes=None) -> dict[str, Any]:
         value = self.get("/agent/capabilities")
         scopes = set(value.get("scopes", []))
         features = set(value.get("features", []))
-        needed_scopes = {"work:execute", "assignments:read"}
-        needed_features = {"atomic-begin-submit", "fenced-claims", "complete-task-context",
-                           "canonical-task-brief-v1", "work-delivery-links-v1"}
+        needed_scopes = required_scopes or {"work:execute", "assignments:read"}
+        needed_features = required_features or {
+            "atomic-begin-submit", "fenced-claims", "complete-task-context", "canonical-task-brief-v1", "work-delivery-links-v1",
+        }
         actor = value.get("actor") or {}
         if value.get("api_contract") != "workchord-agent/v1" or not actor.get("id"):
             raise Hold("Live WorkChord API contract or authenticated actor identity is unsupported")
@@ -227,7 +228,7 @@ class WorkChordClient:
                 or actor.get("max_parallel_work") != 1):
             raise Hold("WorkChord identity must be an active assigned worker with one execution slot")
         if not needed_scopes.issubset(scopes) or not needed_features.issubset(features):
-            raise Hold("Live WorkChord capabilities do not grant assigned-work submission")
+            raise Hold("Live WorkChord capabilities do not grant the required assigned-work operations")
         return value
 
     def submit(self, payload: dict[str, Any], key: str) -> dict[str, Any]:
@@ -820,11 +821,13 @@ def _add_publication_arguments(command, *, required=True):
 
 
 def build_parser() -> argparse.ArgumentParser:
-    from app.cli import iteration_supervisor
+    from app.cli import iteration_dispatch, iteration_supervisor, iteration_watch
 
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    iteration_dispatch.add_arguments(commands)
     iteration_supervisor.add_arguments(commands)
+    iteration_watch.add_arguments(commands)
     for name in ("publish", "resume"):
         command = commands.add_parser(name, help="Prepare or reconcile one exact candidate")
         _add_publication_arguments(command, required=name == "publish")
@@ -858,9 +861,15 @@ def main(argv: list[str] | None = None, *, doctor_http_get=None) -> int:
 
     args = build_parser().parse_args(argv)
     try:
+        if args.command == "dispatch":
+            from app.cli.iteration_dispatch import dispatch
+            return dispatch(args)
         if args.command == "run-hooks":
             from app.cli.iteration_hooks import run_hooks
             return run_hooks(args)
+        if args.command in ("api", "wait"):
+            from app.cli import iteration_watch
+            return getattr(iteration_watch, args.command)(args)
         if args.command == "ci-contract":
             target = (args.target_repository, args.target_branch, args.remote)
             if any(target):

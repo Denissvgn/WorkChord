@@ -118,6 +118,7 @@ def parse_args():
     mode.add_argument('--scope', choices=['sqlite', 'postgresql', 'frontend', 'browser'])
     mode.add_argument('--browser-only', action='store_true')
     mode.add_argument('--backend-only', action='store_true')
+    parser.add_argument('--shard', choices=('heavy', 'rest'), help='Partition a full database scope')
     parser.add_argument('--full-backend', action='store_true')
     parser.add_argument('--managed-browser', action='store_true')
     parser.add_argument('--planning-browser', action='store_true')
@@ -127,6 +128,8 @@ def parse_args():
     parser.add_argument('--timeout-seconds', type=positive_seconds, default=1800,
                         help='Work budget; leave time outside this for cleanup and uploads')
     args = parser.parse_args()
+    if args.shard and args.scope not in ('sqlite', 'postgresql'):
+        parser.error('--shard requires an explicit database scope')
     if args.scope:
         selected = [args.scope]
     elif args.browser_only:
@@ -177,11 +180,13 @@ def main():
                 'test_identity_lifecycle.py', 'test_work_correctness.py', 'test_authority_migrations.py']]
             for scope, marker in (('sqlite', 'not postgresql'), ('postgresql', 'postgresql')):
                 if scope in selected:
-                    run.run(scope, [sys.executable, '-m', 'pytest', '-q', '--durations=25', '-o',
+                    shard_args = (['-p', 'tests.support.database_shards', '--database-shard', args.shard,
+                                   '--shard-manifest', str(run.output / 'shard.json')] if args.shard else [])
+                    run.run(scope, [sys.executable, '-m', 'pytest', *shard_args, '-q', '--durations=25', '-o',
                         f"cache_dir={scratch / 'pytest-cache'}", '-m', marker,
                         f"--junitxml={run.output / (scope + '.xml')}", *map(str, targets)],
                         cwd=scratch, env=env, timeout=args.timeout_seconds, check=False)
-            if args.scope == 'postgresql':
+            if args.scope == 'postgresql' and args.shard != 'heavy':
                 def require_schema_diff():
                     difference = json.loads((run.output / 'schema-diff.json').read_text())
                     if any(difference[key] for key in ('missing_from_sqlite', 'missing_from_postgresql', 'structural_differences')):

@@ -21,7 +21,7 @@ _Auto-generated from `frontend/src/components/settings/GitHubSettingsPanel.test.
 | Signal | Values |
 |--------|--------|
 | Constants | `githubServiceMock` |
-| Module calls | `githubServiceMock = hoisted`, `mock`, `describe` |
+| Module calls | `githubServiceMock = hoisted`, `mock`, `mock`, `describe` |
 
 ## Local dependency map
 

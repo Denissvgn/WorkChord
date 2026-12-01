@@ -13,17 +13,18 @@ Manual GitHub links for tasks and releases use normalized repository coordinates
 | Source | Symbols |
 |--------|---------|
 | `app.authority` | `require_project` |
-| `app.commands` | `commit_or_flush` |
+| `app.commands` | `atomic_command`, `commit_or_flush` |
 | `app.models.external_link` | `ExternalLink`, `ExternalLinkEntityType` |
 | `app.models.release` | `Release` |
 | `app.models.task` | `Task` |
 | `app.schemas.external_link` | `ExternalLinkCreate`, `ExternalLinkEntityType`, `ExternalLinkProvider`, `ExternalLinkResponse`, `ExternalLinkUpdate`, `TaskExternalLinkCreate`, `normalize_link_url` |
 | `app.services.outbound_webhook_service` | `emit_outbound_webhook_event` |
-| `app.services.task_context_revision_service` | `reserve_task_context_revision` |
-| `app.utils.github_links` | `GitHubLinkError`, `ParsedGitHubLink`, `parse_github_url` |
-| `sqlalchemy` | `delete`, `select` |
+| `app.services.task_context_revision_service` | `lock_task_context`, `reserve_task_context_revision` |
+| `app.utils.github_links` | `GitHubLinkError`, `ParsedGitHubLink`, `parse_github_url`, `pull_request_key` |
+| `contextlib` | `aclosing` |
+| `sqlalchemy` | `delete`, `func`, `select` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
-| `typing` | `Optional`, `Sequence` |
+| `typing` | `Any`, `AsyncIterator`, `Optional`, `Sequence` |
 
 ## Local dependency map
 
@@ -43,7 +44,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (9) |
+| Inbound | `backend` (13) |
 | Outbound | `backend` (9) |
 
 ### External packages
@@ -52,12 +53,20 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [ExternalLinkValidationError](../entities/ExternalLinkValidationError.md) | 27 | `ValueError` | Raised when a provider-specific link cannot be parsed. |
-| [ExternalLinkConflictError](../entities/ExternalLinkConflictError.md) | 31 | `Exception` | Raised when a provider-specific link already exists for an entity. |
-| [ExternalLinkService](../entities/ExternalLinkService.md) | 35 | — | Service for generic external links and task-scoped link operations. |
+| [ExternalLinkValidationError](../entities/ExternalLinkValidationError.md) | 70 | `ValueError` | Raised when a provider-specific link cannot be parsed. |
+| [ExternalLinkConflictError](../entities/ExternalLinkConflictError.md) | 74 | `Exception` | Raised when a provider-specific link already exists for an entity. |
+| [ExternalLinkService](../entities/ExternalLinkService.md) | 78 | — | Service for generic external links and task-scoped link operations. |
+
+## Functions
+
+| Function | Signature | Decorators | Description |
+|----------|-----------|------------|-------------|
+| `_github_artifact` | `(provider: Optional[str], url: Optional[str]) -> Optional[ParsedGitHubLink]` | — | — |
+| `_matches_artifact_key` | `(key: Optional[str], artifact: ParsedGitHubLink) -> bool` | — | — |
+| `current_link_observation` | `(link: ExternalLink) -> tuple[Optional[str], dict[str, Any]]` | — | Discard legacy observations whose recorded PR contradicts the task link URL. |

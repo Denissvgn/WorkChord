@@ -192,7 +192,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| receive_github_webhook | resolve_runtime_ui_language | 151 | `resolve_runtime_ui_language(service.db)` |
+| receive_github_webhook | resolve_runtime_ui_language | 150 | `resolve_runtime_ui_language(service.db)` |
 | resolve_runtime_ui_language | normalize_language | 406 | `normalize_language(default)` |
 | normalize_language | str(…).strip().lower | 35 | `str(value or '').strip().lower(data not statically known)` |
 | normalize_language | str(…).strip (backend/app/services/lang…ice.py:normalize_language) | 35 | `str(value or '').strip(data not statically known)` |
@@ -220,4 +220,6 @@ flowchart LR
 
 ## Behavior
 
-This flow starts at `receive_github_webhook` and is classified as `http`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.
+A verified merge delivery matches all task links with the same case-insensitive pull request identity parsed from their URLs. It records current observations before evaluating automation once per affected task. The response sets the task and link IDs only when exactly one link matches.
+
+A verified merge delivery matches the repository and pull request number against task link URLs and processes all matching links in one transaction. Each current, nonduplicate observation is evaluated against the rules for that task’s own project. The response includes a task ID and link ID only when exactly one link matches.

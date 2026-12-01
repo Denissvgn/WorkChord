@@ -13,8 +13,9 @@ For supervised publication, coordinator readback requires the resolved task to m
 | Source | Symbols |
 |--------|---------|
 | `__future__` | `annotations` |
-| `app.cli` | `iteration_supervisor`, `iteration_supervisor` |
+| `app.cli` | `iteration_dispatch`, `iteration_supervisor`, `iteration_watch`, `iteration_supervisor`, `iteration_watch` |
 | `app.cli.iteration_ci` | `write_json_atomic`, `Hold`, `aggregate_components`, `collect_qualification`, `digest`, `load_json`, `project_ci_contract`, `project_ci_jobs`, `validate_ci_receipt`, `verify_qualification` |
+| `app.cli.iteration_dispatch` | `dispatch` |
 | `app.cli.iteration_hooks` | `add_hook_arguments`, `run_hooks` |
 | `app.cli.iteration_profiles` | `add_doctor_arguments`, `main` |
 | `app.schemas.agent` | `AgentWorkSubmit` |
@@ -39,75 +40,29 @@ For supervised publication, coordinator readback requires the resolved task to m
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["backend/app/cli/iteration_ci.py"]
-    n1["backend/app/cli/iteration_hooks.py"]
-    n2["backend/app/cli/iteration_profiles.py"]
-    n3["backend/app/cli/iteration_publish.py"]
-    n4["backend/app/cli/iteration_supervisor.py"]
-    n5["backend/app/schemas/agent.py"]
-    n6["backend/app/services/agent_service.py"]
-    n7["backend/tests/support/iteration_cli_child.py"]
-    n8["backend/tests/test_iteration_profiles.py"]
-    n9["backend/tests/test_iteration_publish.py"]
-    n10["backend/tests/test_iteration_supervisor.py"]
+    n0["backend"]
+    n1["backend/app/cli/iteration_publish.py"]
+    n0 --> n1
     n1 --> n0
-    n1 --> n2
-    n2 --> n1
-    n3 --> n0
-    n3 --> n1
-    n3 --> n2
-    n3 --> n4
-    n3 --> n5
-    n3 --> n6
-    n4 --> n0
-    n4 --> n3
-    n6 --> n5
-    n7 --> n0
-    n7 --> n3
-    n7 --> n4
-    n8 --> n2
-    n8 --> n3
-    n9 --> n0
-    n9 --> n3
-    n9 --> n5
-    n10 --> n3
-    n10 --> n4
-    n10 --> n6
-    n10 --> n9
-    click n0 "../modules/iteration_ci.md"
-    click n1 "../modules/iteration_hooks.md"
-    click n2 "../modules/iteration_profiles.md"
-    click n3 "../modules/iteration_publish.md"
-    click n4 "../modules/iteration_supervisor.md"
-    click n5 "../modules/schemas_agent.md"
-    click n6 "../modules/agent_service.md"
-    click n7 "../modules/iteration_cli_child.md"
-    click n8 "../modules/test_iteration_profiles.md"
-    click n9 "../modules/test_iteration_publish.md"
-    click n10 "../modules/test_iteration_supervisor.md"
+    click n1 "../modules/iteration_publish.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [iteration_supervisor](../modules/iteration_supervisor.md) |
-| Inbound | [iteration_cli_child](../modules/iteration_cli_child.md) |
-| Inbound | [test_iteration_profiles](../modules/test_iteration_profiles.md) |
-| Inbound | [test_iteration_publish](../modules/test_iteration_publish.md) |
-| Inbound | [test_iteration_supervisor](../modules/test_iteration_supervisor.md) |
-| Outbound | [iteration_ci](../modules/iteration_ci.md) |
-| Outbound | [iteration_hooks](../modules/iteration_hooks.md) |
-| Outbound | [iteration_profiles](../modules/iteration_profiles.md) |
-| Outbound | [iteration_supervisor](../modules/iteration_supervisor.md) |
-| Outbound | [schemas_agent](../modules/schemas_agent.md) |
-| Outbound | [agent_service](../modules/agent_service.md) |
+| Inbound | `backend` (8) |
+| Outbound | `backend` (8) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
 | python | 1 | 0 |
+
+> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -117,7 +72,7 @@ flowchart LR
 | [Provider](../entities/Provider.md) | 52 | `Protocol` | — |
 | [GitHubCli](../entities/GitHubCli.md) | 60 | — | Small GitHub adapter using the host's authenticated gh installation. |
 | [WorkChordClient](../entities/WorkChordClient.md) | 194 | — | REST client pinned to the live 1.11-compatible worker contract. |
-| [CoordinatorReadbackClient](../entities/CoordinatorReadbackClient.md) | 383 | — | Separate admin-scoped canonical task read; never constructed by worker flow. |
+| [CoordinatorReadbackClient](../entities/CoordinatorReadbackClient.md) | 384 | — | Separate admin-scoped canonical task read; never constructed by worker flow. |
 
 ## Functions
 

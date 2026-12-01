@@ -1,6 +1,6 @@
 # GitHubWebhookResponse
 
-**Location:** `backend/app/schemas/github.py:72`
+**Location:** `backend/app/schemas/github.py:79`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_github](../modules/schemas_github.md)
@@ -65,5 +65,5 @@ flowchart LR
 |---|---|---|---:|
 | `receive_github_webhook` | type_reference | [routers_github](../modules/routers_github.md) | — |
 | `__init__` | import | [schemas___init__](../modules/schemas___init__.md) | — |
-| `GitHubWebhookService.process` | call | [github_webhook_service](../modules/github_webhook_service.md) | 8 |
+| `GitHubWebhookService.process` | call | [github_webhook_service](../modules/github_webhook_service.md) | 6 |
 | `GitHubWebhookService.process` | type_reference | [github_webhook_service](../modules/github_webhook_service.md) | — |

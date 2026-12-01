@@ -56,6 +56,8 @@ class ExternalLink(Base):
         default=dict,
         nullable=False,
     )
+    # Provider evidence is separate from the user-editable link metadata.
+    github_merge_observation: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         UTCDateTime(),
         default=utc_now,

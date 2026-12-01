@@ -31,7 +31,6 @@ sequenceDiagram
     participant p17 as set(…).intersection (scripts/ci/run_disposable_checks.py:main)
     participant p18 as set (scripts/ci/run_disposable_checks.py:main)
     participant p19 as map
-    participant p20 as shutil.copytree
     p0->>p1: parse_args
     p0->>p2: bind_source
     p0->>p3: validate_results
@@ -56,30 +55,30 @@ sequenceDiagram
     p0-->>p12: str(...)
     p0-->>p17: set(…).intersection (scripts/ci/run_disposable_checks.py:main)({...})
     p0-->>p18: set (scripts/ci/run_disposable_checks.py:main)(selected)
+    p0-->>p12: str(...)
     p0-->>p16: run.run(scope, [...], cwd=scratch, env=env, timeout=args.timeout_seconds, check=False)
     p0-->>p19: map(str, targets)
     p0-->>p14: run.validators.append (scripts/ci/run_disposable_checks.py:main)(require_schema_diff)
     p0-->>p17: set(…).intersection (scripts/ci/run_disposable_checks.py:main)({...})
     p0-->>p18: set (scripts/ci/run_disposable_checks.py:main)(selected)
-    p0-->>p20: shutil.copytree(..., frontend, ignore=shutil.ignore_patterns(...))
 ```
 
-> Call sequence diagram shows 30 of 107 interactions; 77 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 110 interactions; 80 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 15 of 39 (24 omitted); unresolved 9 of 62 (53 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 15 of 40 (25 omitted); unresolved 9 of 64 (55 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
 | `scripts/ci/run_disposable_checks.py:parse_args` | 2 | - | external | 2 |
-| `scripts/ci/run_disposable_checks.py:parse_args` | 2 | - | unresolved | 19 |
-| `scripts/ci/run_disposable_checks.py:bind_source` | 29 | - | unresolved | 5 |
-| `scripts/ci/run_disposable_checks.py:bind_source` | 29 | - | external | 1 |
-| `scripts/ci/run_disposable_checks.py:validate_results` | 39 | - | external | 6 |
-| `scripts/ci/run_disposable_checks.py:validate_results` | 39 | - | unresolved | 11 |
-| `scripts/ci/run_disposable_checks.py:runtime_environment` | 58 | - | external | 2 |
-| `scripts/ci/run_disposable_checks.py:runtime_environment` | 58 | - | unresolved | 2 |
+| `scripts/ci/run_disposable_checks.py:parse_args` | 2 | - | unresolved | 21 |
+| `scripts/ci/run_disposable_checks.py:bind_source` | 31 | - | unresolved | 5 |
+| `scripts/ci/run_disposable_checks.py:bind_source` | 31 | - | external | 1 |
+| `scripts/ci/run_disposable_checks.py:validate_results` | 41 | - | external | 6 |
+| `scripts/ci/run_disposable_checks.py:validate_results` | 41 | - | unresolved | 11 |
+| `scripts/ci/run_disposable_checks.py:runtime_environment` | 60 | - | external | 2 |
+| `scripts/ci/run_disposable_checks.py:runtime_environment` | 60 | - | unresolved | 2 |
 > Omission summary shows 8 of 13 groups; 5 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
@@ -133,10 +132,10 @@ flowchart LR
     s2 -. "mode.add_argument('--scope', choices=[...])" .-> s6
     s2 -. "mode.add_argument('--browser-only', action='store_true')" .-> s7
     s2 -. "mode.add_argument('--backend-only', action='store_true')" .-> s8
-    s2 -. "parser.add_argument('--full-backend', action='store_true')" .-> s9
-    s2 -. "parser.add_argument('--managed-browser', action='store_true')" .-> s10
-    s2 -. "parser.add_argument('--planning-browser', action='store_true')" .-> s11
-    s2 -. "parser.add_argument('--performance-browser', action='store_true')" .-> s12
+    s2 -. "parser.add_argument('--shard', choices=(...), help='Partition a full database scope')" .-> s9
+    s2 -. "parser.add_argument('--full-backend', action='store_true')" .-> s10
+    s2 -. "parser.add_argument('--managed-browser', action='store_true')" .-> s11
+    s2 -. "parser.add_argument('--planning-browser', action='store_true')" .-> s12
     b0["mutation run.cleanups.append"]
     s1 -. "mutation run.cleanups.append" .-> b0
     b1["mutation run.validators.append"]
@@ -187,30 +186,30 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main | parse_args | 150 | `parse_args(data not statically known)` |
+| main | parse_args | 153 | `parse_args(data not statically known)` |
 | parse_args | argparse.ArgumentParser | 115 | `argparse.ArgumentParser(description=__doc__)` |
 | parse_args | parser.add_argument | 116 | `parser.add_argument('--output', type=Path)` |
 | parse_args | parser.add_mutually_exclusive_group | 117 | `parser.add_mutually_exclusive_group(data not statically known)` |
 | parse_args | mode.add_argument | 118 | `mode.add_argument('--scope', choices=[...])` |
 | parse_args | mode.add_argument | 119 | `mode.add_argument('--browser-only', action='store_true')` |
 | parse_args | mode.add_argument | 120 | `mode.add_argument('--backend-only', action='store_true')` |
-| parse_args | parser.add_argument | 121 | `parser.add_argument('--full-backend', action='store_true')` |
-| parse_args | parser.add_argument | 122 | `parser.add_argument('--managed-browser', action='store_true')` |
-| parse_args | parser.add_argument | 123 | `parser.add_argument('--planning-browser', action='store_true')` |
-| parse_args | parser.add_argument | 124 | `parser.add_argument('--performance-browser', action='store_true')` |
+| parse_args | parser.add_argument | 121 | `parser.add_argument('--shard', choices=(...), help='Partition a full database scope')` |
+| parse_args | parser.add_argument | 122 | `parser.add_argument('--full-backend', action='store_true')` |
+| parse_args | parser.add_argument | 123 | `parser.add_argument('--managed-browser', action='store_true')` |
+| parse_args | parser.add_argument | 124 | `parser.add_argument('--planning-browser', action='store_true')` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `run.cleanups.append` | `main` | 161 |
-| mutation | `run.validators.append` | `main` | 162 |
-| mutation | `run.validators.append` | `main` | 189 |
-| filesystem_write | `shutil.copytree` | `main` | 192 |
-| filesystem_write | `shutil.copyfile` | `main` | 196 |
-| filesystem_write | `shutil.copyfile` | `main` | 212 |
-| filesystem_write | `shutil.copyfile` | `main` | 214 |
-| mutation | `app_env.update` | `main` | 220 |
+| mutation | `run.cleanups.append` | `main` | 164 |
+| mutation | `run.validators.append` | `main` | 165 |
+| mutation | `run.validators.append` | `main` | 194 |
+| filesystem_write | `shutil.copytree` | `main` | 197 |
+| filesystem_write | `shutil.copyfile` | `main` | 201 |
+| filesystem_write | `shutil.copyfile` | `main` | 217 |
+| filesystem_write | `shutil.copyfile` | `main` | 219 |
+| mutation | `app_env.update` | `main` | 225 |
 
 ### Static analysis gaps
 
