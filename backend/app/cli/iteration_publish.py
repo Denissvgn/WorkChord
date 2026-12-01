@@ -64,6 +64,9 @@ class GitHubCli:
             raise Hold("More than one pull request exists for this candidate branch")
         return rows[0] if rows else None
 
+    def read_pull_request(self, repository: str, number: int) -> dict:
+        return json.loads(self._run(["gh", "api", "--hostname", "github.com", f"repos/{repository}/pulls/{number}"]))
+
     def create_pull_request(self, repository: str, branch: str, base: str, title: str, body: str) -> dict[str, Any]:
         created_url = self._run(["gh", "pr", "create", "--repo", f"github.com/{repository}", "--head", branch, "--base", base, "--title", title, "--body-file", "-", "--draft"], stdin=body)
         pr = self.find_pull_request(repository, branch)
@@ -274,7 +277,16 @@ class CoordinatorReadbackClient:
         self.client = httpx.Client(headers={"X-Admin-API-Key": key}, timeout=20)
 
     def task(self, task_id: int) -> dict[str, Any]:
-        response = self.client.get(f"{self.origin}/tasks/{task_id}")
+        return self._read(f"tasks/{task_id}")
+
+    def timeline(self, task_id: int) -> list[dict[str, Any]]:
+        timeline = self._read(f"tasks/{task_id}/timeline")
+        if timeline["task_id"] != task_id:
+            raise Hold("Coordinator timeline identifies a different task")
+        return timeline["items"]
+
+    def _read(self, path):
+        response = self.client.get(f"{self.origin}/{path}")
         if not response.is_success:
             raise Hold(f"Coordinator canonical task read failed ({response.status_code}); verify with WorkChord PM")
         return response.json()
@@ -302,20 +314,137 @@ def _coordinator_readback(journal, client, resources):
     if client.origin != _endpoint(record["instance"]):
         raise Hold("Coordinator endpoint differs from the journaled WorkChord instance")
     task = client.task(record["task_id"])
-    if not _matches_submitted_task(record, task):
+    try:
+        events = _coordinator_revision_events(record, task, lambda: client.timeline(record["task_id"]))
+        if events and client.task(record["task_id"])["version"] != task["version"]:
+            raise Hold("Task advanced during coordinator timeline readback; retry readback")
+    except Hold as exc:
         record["stage"] = STALE
         record["coordinator_readback"] = {"required": True, "status": task.get("status"), "version": task.get("version")}
         _write_atomic(journal, record)
-        raise Hold("Current WorkChord task or evidence differs from the submission; coordinator must reconcile rework or stale state")
+        raise Hold(f"Coordinator must reconcile rework or stale state: {exc}") from exc
     record["stage"] = VERIFIED
     record["coordinator_readback"] = {"required": False, "observed_at": datetime.now(timezone.utc).isoformat(),
                                       "status": "resolved", "version": task["version"],
                                       "task": task}
+    if events:
+        record["coordinator_readback"]["provider_revision_events"] = events
     _write_atomic(journal, record)
     return 0
 
 
-def _matches_submitted_task(record, task):
+def _coordinator_revision_events(record, task, read_timeline):
+    original = record["submission_readback"]["task"]
+    if not _matches_submitted_evidence(record, task) or type(original.get("version")) is not int:
+        raise Hold("Current task or evidence differs from the submitted candidate")
+    if type(task.get("version")) is not int or task["version"] < original["version"]:
+        raise Hold("Canonical task version predates submission or is missing")
+    if task["version"] == original["version"]:
+        return []
+    links = [row for row in task["external_links"] if row["url"] == record["pr"]["url"]]
+    if len(links) != 1:
+        raise Hold("Canonical task does not identify the submitted PR")
+    facts = links[0].get("metadata_json") or {}
+    if (links[0].get("provider") != "github" or facts.get("github_type") != "pull_request"
+            or facts.get("observation_source") not in {"refresh", "webhook"} or facts.get("status_refresh_error")
+            or facts.get("head_sha") != record["head"] or facts.get("head_ref") != record["branch"]
+            or facts.get("base_ref") != record["base"] or facts.get("number") != record["pr"]["number"]
+            or (facts.get("repo_full_name") or "").casefold() != record["repository"].casefold()):
+        raise Hold("Canonical provider observation differs from the submitted repository, target or head")
+    return _provider_revision_events(record, task, read_timeline())
+
+
+# Fields written by the 1.11 GitHub refresh and webhook services. Other link
+# metadata can carry submission evidence and must survive a provider revision.
+_PR_OBSERVATION_FIELDS = {
+    "github_state", "draft", "mergeable", "mergeable_state", "head_sha", "head_ref", "base_ref",
+    "merged", "merge_commit_sha", "merged_at", "closed_at", "github_updated_at", "status_refreshed_at",
+    "observed_at", "observation_source", "status_refresh_error", "checks_state", "checks_total",
+    "checks_sha", "checks_error", "webhook_delivery_id", "webhook_action", "webhook_sender", "webhook_received_at",
+}
+
+
+def _links_by_id(rows):
+    links = {}
+    for row in rows:
+        link_id = row["id"]
+        # The 1.11 response can include one synthetic legacy link without a database ID.
+        legacy = link_id is None and row.get("is_legacy") is True
+        if type(link_id) is not int and not legacy:
+            raise Hold("WorkChord external link has an invalid ID")
+        if link_id in links:
+            raise Hold("WorkChord external link IDs are ambiguous")
+        links[link_id] = row
+    return links
+
+
+def _link_evidence(row, observed_ids):
+    if row["id"] not in observed_ids:
+        return row
+    evidence = {key: value for key, value in row.items() if key not in {"title", "status", "updated_at"}}
+    evidence["metadata_json"] = {key: value for key, value in row["metadata_json"].items()
+                                 if key not in _PR_OBSERVATION_FIELDS}
+    return evidence
+
+
+def _observed_link_ids(event):
+    change = event["payload"]
+    details = change["details"]
+    if (event["actor_type"] != "system" or change["context_kind"] != "external_link"
+            or change["action"] not in {"github_status_refresh", "github_webhook_update"}):
+        raise Hold("WorkChord attributes an intervening revision to a different change")
+    if "external_link_ids" in details:
+        if change["action"] != "github_status_refresh" or "external_link_id" in details:
+            raise Hold("Only a batch refresh can identify multiple PR links")
+        ids = details["external_link_ids"]
+    else:
+        ids = [details.get("external_link_id")]
+    if not isinstance(ids, list) or not ids or any(type(link_id) is not int for link_id in ids):
+        raise Hold("WorkChord provider revision lacks valid PR link IDs")
+    observed = set(ids)
+    if len(observed) != len(ids):
+        raise Hold("WorkChord provider revision repeats a PR link ID")
+    return observed
+
+
+def _provider_revision_events(record, task, timeline):
+    """Attribute each version to observations of submitted links that include the current PR."""
+    original = record["submission_readback"]["task"]
+    submitted = _links_by_id(original["external_links"])
+    current = _links_by_id(task["external_links"])
+    if current.keys() != submitted.keys():
+        raise Hold("WorkChord external link identities differ from submission")
+    pr_ids = {link_id for link_id, row in submitted.items() if link_id is not None and row["provider"] == "github"
+              and row["metadata_json"].get("github_type") == "pull_request"}
+    candidates = [link_id for link_id, row in submitted.items() if row["url"] == record["pr"]["url"]]
+    if len(candidates) != 1 or candidates[0] not in pr_ids:
+        raise Hold("WorkChord does not identify the submitted PR link")
+    candidate_id = candidates[0]
+    observed_ids = set()
+    events = []
+    for event in timeline:
+        if event["item_type"] != "task_event" or event["title"] != "task_context_changed":
+            continue
+        change = event["payload"]
+        version = change["version"]
+        if not original["version"] < version <= task["version"]:
+            continue
+        ids = _observed_link_ids(event)
+        if candidate_id not in ids or not ids <= pr_ids:
+            raise Hold("WorkChord attributes an intervening revision to a different PR")
+        observed_ids.update(ids)
+        events.append(event)
+    events.sort(key=lambda event: event["payload"]["version"])
+    if (len(events) != task["version"] - original["version"]
+            or any(event["payload"]["version"] != original["version"] + i for i, event in enumerate(events, 1))):
+        raise Hold("Task history does not attribute every version since submission to this PR")
+    for link_id, row in submitted.items():
+        if _link_evidence(row, observed_ids) != _link_evidence(current[link_id], observed_ids):
+            raise Hold("WorkChord link identity or evidence differs from submission")
+    return events
+
+
+def _matches_submitted_evidence(record, task):
     """Compare a canonical task observation with this journal's submission."""
     submitted_task = record["submission_readback"]["task"]
     expected = record["submission_payload"]
@@ -331,8 +460,10 @@ def _matches_submitted_task(record, task):
         all(task.get(key) == submitted_task.get(key) == value for key, value in identities.items())
         and task.get("status") == "resolved" and task.get("displayed_state") in (None, "resolved")
         and task.get("claimed_by") is None and task.get("claim_expires_at") is None
+        and all(task.get(key) == submitted_task.get(key) for key in (
+            "title", "description", "owner_profile_id", "parent_id", "milestone_id", "dependencies"))
         and all(key in submitted_task and task.get(key) == submitted_task[key]
-                for key in ("version", "brief", "brief_revision", "artifact_revision", "progress"))
+                for key in ("brief", "brief_revision", "artifact_revision", "progress"))
         and bool(submitted_criteria) and len(live_criteria) == len(submitted_criteria) == len(criterion_versions)
         and criterion_versions == {item["id"]: item["revision"] for item in live_criteria}
         and progress.get("criteria") == submitted_criteria
@@ -346,10 +477,10 @@ def _verified_observation(record):
         if (isinstance(observation, dict) and observation["required"] is False
                 and observation["status"] == "resolved"
                 and observation["version"] == observation["task"]["version"]
-                and datetime.fromisoformat(observation["observed_at"]).tzinfo is not None
-                and _matches_submitted_task(record, observation["task"])):
+                and datetime.fromisoformat(observation["observed_at"]).tzinfo is not None):
+            _coordinator_revision_events(record, observation["task"], lambda: observation["provider_revision_events"])
             return observation
-    except (KeyError, TypeError, ValueError, AttributeError):
+    except (Hold, KeyError, TypeError, ValueError, AttributeError):
         pass
     raise Hold("Verified journal lacks a matching coordinator observation; run coordinator readback for this submission")
 
@@ -677,6 +808,30 @@ def build_parser() -> argparse.ArgumentParser:
     export.add_argument("--project-id", type=int, required=True)
     readback = commands.add_parser("coordinator-readback", help="Verify current canonical task state with coordinator credentials")
     readback.add_argument("--journal", type=Path, required=True)
+    review = commands.add_parser(
+        "review", help="Record or resume independent review of a submitted PR",
+        description="Run in the assigned reviewer's process with WORKCHORD_BASE_URL, AGENT_API_KEY and authenticated gh.",
+        epilog="With no assessment, the reviewer journal records the candidate to inspect. "
+               "Supply that candidate, reviewer_id and a WorkChord verdict with criterion and delivery trace evidence. "
+               "On 1.11 the assessment stays local until the merge is observed in WorkChord. "
+               "After catch-up or webhook ingestion, use review-renew as PM if the queued fence is stale. "
+               "Resume review with the same journals, then use review-status as PM for current acceptance. "
+               "Exit 2 indicates pending review or reconciliation.",
+    )
+    review.add_argument("--journal", type=Path, required=True, help="Coordinator-verified publication journal")
+    review.add_argument("--review-journal", type=Path, required=True, help="Protected reviewer-owned receipt file")
+    review.add_argument("--assessment", type=Path, help="Exact candidate, reviewer_id and revisioned verdict packet")
+    review.add_argument("--require-server-approval", action="store_true",
+                        help="Hold if the installed client lacks a pinned non-closing approval contract")
+    review.add_argument("--authorize-verdict", action="store_true", help="Permit the scoped reviewer command for this assessment")
+    renew = commands.add_parser("review-renew", help="PM renewal of stale queued verification after a matching provider observation",
+                                description="Run with the PM agent credential after catch-up or webhook ingestion. "
+                                            "Reads the canonical candidate, then cancels and replaces only its stale verification assignment.")
+    renew.add_argument("--journal", type=Path, required=True)
+    renew.add_argument("--review-journal", type=Path, required=True)
+    status = commands.add_parser("review-status", help="Read current acceptance with a separate project PM credential")
+    status.add_argument("--journal", type=Path, required=True)
+    status.add_argument("--review-journal", type=Path, required=True)
     return parser
 
 
@@ -705,6 +860,15 @@ def main(argv: list[str] | None = None) -> int:
             return 0
         if args.command == "coordinator-readback":
             return coordinator_readback(args.journal)
+        if args.command == "review-renew":
+            from app.cli.iteration_review import renew_verification
+            return renew_verification(args)
+        if args.command == "review-status":
+            from app.cli.iteration_review import review_status
+            return review_status(args)
+        if args.command == "review":
+            from app.cli.iteration_review import review
+            return review(args)
         return publish(args)
     except (httpx.HTTPError, OSError, sqlite3.Error, subprocess.SubprocessError):
         print("HOLD: I/O failed; check access and resume the same journal to reconcile", file=sys.stderr)
