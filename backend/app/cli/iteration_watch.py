@@ -210,6 +210,8 @@ def wait(args, *, http_get=_get_json, run=subprocess.run, clock=time.monotonic, 
     watches = _watches(args, read, run, env, pid_alive)
 
     stored = load_json(args.state) if args.state.exists() else {}
+    if stored and set(stored) != {"sample", "watches"}:
+        raise Hold("--state names a file that is not a wait baseline")  # Never overwrite another file.
     baseline = stored.get("sample") if stored.get("watches") == sorted(watches) else None
     baseline = baseline if isinstance(baseline, dict) else {}
     started, delay = clock(), args.interval

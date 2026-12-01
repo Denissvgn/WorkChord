@@ -191,6 +191,16 @@ def test_wait_ends_when_a_process_exits_or_a_result_file_appears(tmp_path, capsy
     assert (event["watch"], event["before"], event["after"]["size"]) == (f"file:{target}", None, 2)
 
 
+@pytest.mark.parametrize("content", ['{"unrelated": true}', "not json"])
+def test_wait_never_overwrites_a_file_that_is_not_its_baseline(tmp_path, content):
+    other = tmp_path / "other.json"
+    other.write_text(content)
+    args = cli.build_parser().parse_args(["wait", "--state", str(other), "--pid", "4242"])
+    with pytest.raises(Hold):
+        iteration_watch.wait(args, pid_alive=lambda pid: False)
+    assert other.read_text() == content
+
+
 @pytest.mark.parametrize("argv", [
     [],
     ["--task", "1"],
