@@ -1,6 +1,6 @@
 {
   "api_contract": "workchord-agent/v1",
-  "catalog_version": "1.23.10",
+  "catalog_version": "1.23.11",
   "schema_version": "workchord-agent-skills/v1",
   "skills": [
     {
@@ -8,23 +8,23 @@
       "archives": [
         {
           "format": "tar.gz",
-          "path": "workchord-pm-1.21.10.tar.gz",
-          "sha256": "fc1696fa3518e537d12e3f08e32c92a5b78f7e85d816c61c7be5424f34d15f3a",
+          "path": "workchord-pm-1.21.11.tar.gz",
+          "sha256": "ca6fcbc4bebc8c1fb62065381f5f844fde70f26ed924da63394d30190f3f22bf",
           "size": 256038
         },
         {
           "format": "zip",
-          "path": "workchord-pm-1.21.10.zip",
-          "sha256": "49cd6463c1892c014f54705133534c6cdd44cdcfb101146fee6921f7ade98ccf",
-          "size": 240464
+          "path": "workchord-pm-1.21.11.zip",
+          "sha256": "535380861b1f6c2f14c0f5404adf291086ab6c9c952185a177039d5367b0eb92",
+          "size": 241633
         }
       ],
       "entrypoint": "SKILL.md",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "7a7c905d61c7187d0982e086b3065cab06ac0510bc418e59371cd725e08d0b8d",
-          "size": 20583
+          "sha256": "2fb86573144e4d6728b5b20064a42bedf3ae92616b2b361db314f92ea7938491",
+          "size": 20696
         },
         {
           "path": "agents/openai.yaml",
@@ -38,8 +38,8 @@
         },
         {
           "path": "references/assignment-scheduling-and-delivery-control.md",
-          "sha256": "c2c7515e2f59f69404691c2812bb0418f4b0d3f16cd48fe7e808f92479090974",
-          "size": 34112
+          "sha256": "1e7fdfe5cbe60746cd9bbdb41d7cc2a9ec6c79ac78d420533314062a57c2146a",
+          "size": 35168
         },
         {
           "path": "references/intake-planning-and-task-briefs.md",
@@ -114,7 +114,7 @@
       ],
       "role": "pm",
       "server_compatibility": ">=1.8.0,<2.0.0",
-      "version": "1.21.10"
+      "version": "1.21.11"
     },
     {
       "api_contract": "workchord-agent/v1",
@@ -280,5 +280,5 @@
       "version": "1.20.5"
     }
   ],
-  "source_revision": "sha256:5925f5a919f52d5dcb812d788b77ec7d5664c32eaa594df83ba0d6deaf818e6e"
+  "source_revision": "sha256:ef3936451060bb03d85382f6960b8867cb291f796eb17045f4f68643e087131a"
 }

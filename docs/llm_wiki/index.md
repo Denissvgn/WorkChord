@@ -7,8 +7,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 | Surface | Count | Start here |
 |---|---:|---|
 | Entities | 1998 | [Open section](#entities) |
-| Modules | 1267 | [Open section](#modules) |
-| Workflows | 270 | [Open section](#workflows) |
+| Modules | 1265 | [Open section](#modules) |
+| Workflows | 268 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 660 | [Open section](#entry-point-flows) |
 | Infrastructure | 13 | [Open section](#infrastructure) |
@@ -308,6 +308,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [CheckoutAttachmentFailed](entities/CheckoutAttachmentFailed.md)
 - [CircularDependencyException](entities/CircularDependencyException.md)
 - [ClassificationPanelProps](entities/ClassificationPanelProps.md)
+- [Clock](entities/Clock.md)
 - [CloseoutContractError](entities/CloseoutContractError.md)
 - [CloseoutDecision](entities/CloseoutDecision.md)
 - [CloseoutEvidenceError](entities/CloseoutEvidenceError.md)
@@ -609,7 +610,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [IterationService](entities/IterationService.md)
 - [IterationSnapshot](entities/IterationSnapshot.md)
 - [IterationStore](entities/IterationStore.md)
-- [JSONDocument](entities/JSONDocument.md)
 - [JobPlan](entities/JobPlan.md)
 - [Journal](entities/Journal.md)
 - [JsonObject](entities/JsonObject.md)
@@ -2059,7 +2059,6 @@ Retained history; these declarations are absent from the selected source invento
 - [20261127_0032_routing_calibration_contracts](modules/20261127_0032_routing_calibration_contracts.md) - Keep the deployment's calibration contracts and their append-only revisions.
 - [20261127_0033_project_routing_conflict_mode](modules/20261127_0033_project_routing_conflict_mode.md) - Let a project refuse or only warn about task routing that conflicts with its review policy.
 - [20261128_0035_github_merge_rule_scope](modules/20261128_0035_github_merge_rule_scope.md) - Require a project and target branch for GitHub merge automation.
-- [20261128_0036_reviewed_task_version](modules/20261128_0036_reviewed_task_version.md) - Keep the reviewed task revision alongside the revision produced by the verdict.
 - [AccessKeysSummary](modules/AccessKeysSummary.md) - `frontend/src/components/settings/AccessKeysSummary.tsx`
 - [AccountMenu](modules/AccountMenu.md) - `frontend/src/features/identity/AccountMenu.tsx`
 - [AccountMenu.test](modules/AccountMenu.test.md) - `frontend/src/features/identity/AccountMenu.test.tsx`
@@ -2652,6 +2651,7 @@ Retained history; these declarations are absent from the selected source invento
 - [iteration_publish](modules/iteration_publish.md) - Publish one authorized GitHub candidate and submit it to WorkChord.
 - [iteration_service](modules/iteration_service.md) - Iteration service with business logic.
 - [iteration_supervisor](modules/iteration_supervisor.md) - Resume an authorized candidate using host-independent operation receipts.
+- [iteration_watch](modules/iteration_watch.md) - Read WorkChord state and wait for it to change.
 - [iterations](modules/iterations.md) - Iteration API router.
 - [labelService](modules/labelService.md) - `frontend/src/services/labelService.ts`
 - [label_service](modules/label_service.md) - Service for governed label taxonomy and built-in defaults.
@@ -2928,7 +2928,7 @@ Retained history; these declarations are absent from the selected source invento
 - [source](modules/source.md) - Read-only SQLite snapshot creation and source preflight.
 - [source_binding](modules/source_binding.md) - Independently bind local measurements to the source that actually executes.
 - [source_link_policy](modules/source_link_policy.md) - One policy for the source link carried by intakes and tasks.
-- [sql_semantics](modules/sql_semantics.md) - Cross-dialect SQL expressions for the supported SQLite/PostgreSQL window.
+- [sql_semantics](modules/sql_semantics.md) - Cross-dialect text matching rules for the supported SQLite/PostgreSQL window.
 - [src_main](modules/src_main.md) - `frontend/src/main.tsx`
 - [status](modules/status.md) - Deterministic DBM task/gate status amendment evaluation.
 - [statusScopes](modules/statusScopes.md) - `frontend/src/features/agentTeamSetup/statusScopes.ts`
@@ -2960,7 +2960,6 @@ Retained history; these declarations are absent from the selected source invento
 - [taskViewParams.test](modules/taskViewParams.test.md) - `frontend/src/features/savedViews/taskViewParams.test.ts`
 - [taskViewSession](modules/taskViewSession.md) - `frontend/src/components/tasks/taskViewSession.ts`
 - [taskViewState](modules/taskViewState.md) - `frontend/src/features/savedViews/taskViewState.ts`
-- [task_acceptance](modules/task_acceptance.md) - Read the provenance of an independent verdict against the current task episode.
 - [task_brief_service](modules/task_brief_service.md) - Canonical brief rendering, conservative legacy conversion and evidence commands.
 - [task_bulk_operation_service](modules/task_bulk_operation_service.md) - Selected-task bulk operation orchestration.
 - [task_context_revision_service](modules/task_context_revision_service.md) - Atomic task-version fencing for relationship-backed execution context.
@@ -2974,7 +2973,6 @@ Retained history; these declarations are absent from the selected source invento
 - [task_reactivation_service](modules/task_reactivation_service.md) - Return postponed work to its lifecycle once every recorded requirement holds.
 - [task_recovery_service](modules/task_recovery_service.md) - Version allocation shared by scheduled and project-backlog recovery.
 - [task_replacement_service](modules/task_replacement_service.md) - Record and read an audited disposition that names the task delivering another task's work.
-- [task_review_projection](modules/task_review_projection.md) - Read the current review and check the acting reviewer's work on the task.
 - [task_routing](modules/task_routing.md) - Structured routing of one task: its first rung, escalation ladder and reviewer.
 - [task_routing_service](modules/task_routing_service.md) - Keep a task's structured routing consistent with its assignee and the project's review policy.
 - [task_service](modules/task_service.md) - Task service with business logic.
@@ -3076,6 +3074,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_iteration_profiles](modules/test_iteration_profiles.md) - `backend/tests/test_iteration_profiles.py`
 - [test_iteration_publish](modules/test_iteration_publish.md) - Crash recovery and exact-candidate guards for local publication.
 - [test_iteration_supervisor](modules/test_iteration_supervisor.md) - Process-loss coverage against a disposable WorkChord and provider.
+- [test_iteration_watch](modules/test_iteration_watch.md) - Compact WorkChord reads and blocking waits through scripted server, provider and host state.
 - [test_load_seed_postgresql](modules/test_load_seed_postgresql.md) - Real-PostgreSQL small seed and resumability qualification.
 - [test_load_tooling](modules/test_load_tooling.md) - Unit contracts for deterministic, sealed, fail-closed load tooling.
 - [test_local_baseline](modules/test_local_baseline.md) - Local measurements retain limits and cannot become formal certification.
@@ -3129,7 +3128,6 @@ Retained history; these declarations are absent from the selected source invento
 - [test_readiness_detail](modules/test_readiness_detail.md) - Managed readiness stays status-only unless the readiness-detail token matches.
 - [test_refusal_next_steps](modules/test_refusal_next_steps.md) - Every verification and review refusal names the legal next step, over REST, MCP and the task page.
 - [test_rehearsal_ownership](modules/test_rehearsal_ownership.md) - Isolation cannot adopt operator paths, names, architectures or unrelated resources.
-- [test_release_review_verdicts](modules/test_release_review_verdicts.md) - A release counts the current independent decisions on its linked work.
 - [test_replacement_carried_provenance](modules/test_replacement_carried_provenance.md) - A replacement's carried contributors stay out of independent review, and their history walk is bounded.
 - [test_review_provenance](modules/test_review_provenance.md) - Exercise independent publisher review through the atomic work commands.
 - [test_review_provenance_transports](modules/test_review_provenance_transports.md) - Exercise strict review, interruption and return through the registered worker and PM protocols.
@@ -3356,7 +3354,6 @@ Retained history; these declarations are absent from the selected source invento
 - [CapacityService_set_calendar](workflows/CapacityService_set_calendar.md) - entry: `capacity_service.CapacityService.set_calendar`
 - [CapacityTransferService__transfer](workflows/CapacityTransferService__transfer.md) - entry: `capacity_transfers.CapacityTransferService._transfer`
 - [CapacityTransferService__withdraw](workflows/CapacityTransferService__withdraw.md) - entry: `capacity_transfers.CapacityTransferService._withdraw`
-- [DeliveryDependencyService__accepted](workflows/DeliveryDependencyService__accepted.md) - entry: `delivery_dependency_service.DeliveryDependencyService._accepted`
 - [DeliveryDependencyService_add](workflows/DeliveryDependencyService_add.md) - entry: `delivery_dependency_service.DeliveryDependencyService.add`
 - [DeliveryDependencyService_reconcile](workflows/DeliveryDependencyService_reconcile.md) - entry: `delivery_dependency_service.DeliveryDependencyService.reconcile`
 - [DeliveryDependencyService_remove](workflows/DeliveryDependencyService_remove.md) - entry: `delivery_dependency_service.DeliveryDependencyService.remove`
@@ -3375,7 +3372,8 @@ Retained history; these declarations are absent from the selected source invento
 - [GitHubStatusAutomationService_apply_merge_rules](workflows/GitHubStatusAutomationService_apply_merge_rules.md) - entry: `github_status_automation_service.GitHubStatusAutomationService.apply_merge_rules`
 - [GitHubStatusAutomationService_apply_rules](workflows/GitHubStatusAutomationService_apply_rules.md) - entry: `github_status_automation_service.GitHubStatusAutomationService.apply_rules`
 - [GitHubStatusService___init__](workflows/GitHubStatusService___init__.md) - entry: `github_status_service.GitHubStatusService.__init__`
-- [GitHubStatusService__record_fetched](workflows/GitHubStatusService__record_fetched.md) - entry: `github_status_service.GitHubStatusService._record_fetched`
+- [GitHubStatusService__apply_fetched_pull_request](workflows/GitHubStatusService__apply_fetched_pull_request.md) - entry: `github_status_service.GitHubStatusService._apply_fetched_pull_request`
+- [GitHubStatusService_record_fetched_pull_requests](workflows/GitHubStatusService_record_fetched_pull_requests.md) - entry: `github_status_service.GitHubStatusService.record_fetched_pull_requests`
 - [GitHubWebhookService___init__](workflows/GitHubWebhookService___init__.md) - entry: `github_webhook_service.GitHubWebhookService.__init__`
 - [GitHubWebhookService_process](workflows/GitHubWebhookService_process.md) - entry: `github_webhook_service.GitHubWebhookService.process`
 - [HierarchyRepairService_audit](workflows/HierarchyRepairService_audit.md) - entry: `hierarchy_repair_service.HierarchyRepairService.audit`
@@ -3431,7 +3429,6 @@ Retained history; these declarations are absent from the selected source invento
 - [TaskBriefService_apply_brief](workflows/TaskBriefService_apply_brief.md) - entry: `task_brief_service.TaskBriefService.apply_brief`
 - [TaskBriefService_record_review](workflows/TaskBriefService_record_review.md) - entry: `task_brief_service.TaskBriefService.record_review`
 - [TaskBriefService_require_review](workflows/TaskBriefService_require_review.md) - entry: `task_brief_service.TaskBriefService.require_review`
-- [TaskBriefService_write_progress](workflows/TaskBriefService_write_progress.md) - entry: `task_brief_service.TaskBriefService.write_progress`
 - [TaskBulkOperationService__run_for_task](workflows/TaskBulkOperationService__run_for_task.md) - entry: `task_bulk_operation_service.TaskBulkOperationService._run_for_task`
 - [TaskBulkOperationService_run](workflows/TaskBulkOperationService_run.md) - entry: `task_bulk_operation_service.TaskBulkOperationService.run`
 - [TaskDetailService_detail](workflows/TaskDetailService_detail.md) - entry: `task_detail_service.TaskDetailService.detail`
@@ -3557,7 +3554,6 @@ Retained history; these declarations are absent from the selected source invento
 - [source_phase](workflows/source_phase.md) - entry: `installed_wheel_postgresql_qualification._source_phase`
 - [summarize](workflows/summarize.md) - entry: `local_baseline.summarize`
 - [supervised_rework_evidence](workflows/supervised_rework_evidence.md) - entry: `review_provenance.supervised_rework_evidence`
-- [task_review_queue](workflows/task_review_queue.md) - entry: `task_domain.task_review_queue`
 - [update_task](workflows/update_task.md) - entry: `mcp_agent_tools.update_task`
 - [verify_action_lease](workflows/verify_action_lease.md) - entry: `leases.verify_action_lease`
 - [worker_flow](workflows/worker_flow.md) - entry: `worker._run`
