@@ -13,7 +13,7 @@ For supervised publication, coordinator readback requires the resolved task to m
 | Source | Symbols |
 |--------|---------|
 | `__future__` | `annotations` |
-| `app.cli` | `iteration_dispatch`, `iteration_supervisor`, `iteration_supervisor` |
+| `app.cli` | `iteration_dispatch`, `iteration_supervisor`, `iteration_watch`, `iteration_supervisor`, `iteration_watch` |
 | `app.cli.iteration_ci` | `write_json_atomic`, `Hold`, `aggregate_components`, `collect_qualification`, `digest`, `load_json`, `project_ci_contract`, `project_ci_jobs`, `validate_ci_receipt`, `verify_qualification` |
 | `app.cli.iteration_dispatch` | `dispatch` |
 | `app.cli.iteration_hooks` | `add_hook_arguments`, `run_hooks` |
@@ -53,8 +53,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (7) |
-| Outbound | `backend` (7) |
+| Inbound | `backend` (8) |
+| Outbound | `backend` (8) |
 
 ### External packages
 
@@ -62,7 +62,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

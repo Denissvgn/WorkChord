@@ -6,8 +6,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 1997 | [Open section](#entities) |
-| Modules | 1263 | [Open section](#modules) |
+| Entities | 1998 | [Open section](#entities) |
+| Modules | 1265 | [Open section](#modules) |
 | Workflows | 268 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 660 | [Open section](#entry-point-flows) |
@@ -308,6 +308,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [CheckoutAttachmentFailed](entities/CheckoutAttachmentFailed.md)
 - [CircularDependencyException](entities/CircularDependencyException.md)
 - [ClassificationPanelProps](entities/ClassificationPanelProps.md)
+- [Clock](entities/Clock.md)
 - [CloseoutContractError](entities/CloseoutContractError.md)
 - [CloseoutDecision](entities/CloseoutDecision.md)
 - [CloseoutEvidenceError](entities/CloseoutEvidenceError.md)
@@ -2650,6 +2651,7 @@ Retained history; these declarations are absent from the selected source invento
 - [iteration_publish](modules/iteration_publish.md) - Publish one authorized GitHub candidate and submit it to WorkChord.
 - [iteration_service](modules/iteration_service.md) - Iteration service with business logic.
 - [iteration_supervisor](modules/iteration_supervisor.md) - Resume an authorized candidate using host-independent operation receipts.
+- [iteration_watch](modules/iteration_watch.md) - Read WorkChord state and wait for it to change.
 - [iterations](modules/iterations.md) - Iteration API router.
 - [labelService](modules/labelService.md) - `frontend/src/services/labelService.ts`
 - [label_service](modules/label_service.md) - Service for governed label taxonomy and built-in defaults.
@@ -3072,6 +3074,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_iteration_profiles](modules/test_iteration_profiles.md) - `backend/tests/test_iteration_profiles.py`
 - [test_iteration_publish](modules/test_iteration_publish.md) - Crash recovery and exact-candidate guards for local publication.
 - [test_iteration_supervisor](modules/test_iteration_supervisor.md) - Process-loss coverage against a disposable WorkChord and provider.
+- [test_iteration_watch](modules/test_iteration_watch.md) - Compact WorkChord reads and blocking waits through scripted server, provider and host state.
 - [test_load_seed_postgresql](modules/test_load_seed_postgresql.md) - Real-PostgreSQL small seed and resumability qualification.
 - [test_load_tooling](modules/test_load_tooling.md) - Unit contracts for deterministic, sealed, fail-closed load tooling.
 - [test_local_baseline](modules/test_local_baseline.md) - Local measurements retain limits and cannot become formal certification.

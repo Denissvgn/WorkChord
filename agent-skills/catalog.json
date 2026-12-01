@@ -1,6 +1,6 @@
 {
   "api_contract": "workchord-agent/v1",
-  "catalog_version": "1.23.9",
+  "catalog_version": "1.23.10",
   "schema_version": "workchord-agent-skills/v1",
   "skills": [
     {
@@ -8,23 +8,23 @@
       "archives": [
         {
           "format": "tar.gz",
-          "path": "workchord-pm-1.21.9.tar.gz",
-          "sha256": "f5b110c9111eee27766ccfb22be0a73648f5c00537d95c54e676c20106142253",
+          "path": "workchord-pm-1.21.10.tar.gz",
+          "sha256": "2dfd074bc9a80a1a462ccc3e90178ab51eede8beed80d6216e62aa36292a2901",
           "size": 256038
         },
         {
           "format": "zip",
-          "path": "workchord-pm-1.21.9.zip",
-          "sha256": "89b49d96d1cf3ede8cc246792d5861ee471eec16d6d4038032d53097527b09b6",
-          "size": 239195
+          "path": "workchord-pm-1.21.10.zip",
+          "sha256": "b5fa669bfda1cd83721fd289cc7f1d4c036835a0c0b66b8467b90db55c847ee1",
+          "size": 240364
         }
       ],
       "entrypoint": "SKILL.md",
       "files": [
         {
           "path": "SKILL.md",
-          "sha256": "7a7c905d61c7187d0982e086b3065cab06ac0510bc418e59371cd725e08d0b8d",
-          "size": 20583
+          "sha256": "2fb86573144e4d6728b5b20064a42bedf3ae92616b2b361db314f92ea7938491",
+          "size": 20696
         },
         {
           "path": "agents/openai.yaml",
@@ -38,8 +38,8 @@
         },
         {
           "path": "references/assignment-scheduling-and-delivery-control.md",
-          "sha256": "6978dcf7835c06e00783dd83469d4b018308f3328140a2981639644ff651d70b",
-          "size": 34097
+          "sha256": "5a24a219565775a26a1d209dc583e4aa922f112e9bd5d1551f62ae7446ef6f18",
+          "size": 35153
         },
         {
           "path": "references/intake-planning-and-task-briefs.md",
@@ -114,7 +114,7 @@
       ],
       "role": "pm",
       "server_compatibility": ">=1.8.0,<2.0.0",
-      "version": "1.21.9"
+      "version": "1.21.10"
     },
     {
       "api_contract": "workchord-agent/v1",
@@ -280,5 +280,5 @@
       "version": "1.20.5"
     }
   ],
-  "source_revision": "sha256:db797924185a485fb802a982bd9d822efa153799d5d9db7f52a0f00c12aa9564"
+  "source_revision": "sha256:9f15d855a48342a3d00d6c19ce8f87a0b84150f0f233e23586b21b300d48bb13"
 }
