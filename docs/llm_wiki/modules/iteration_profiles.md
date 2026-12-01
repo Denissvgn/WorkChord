@@ -97,7 +97,7 @@ flowchart LR
 | `_safe_origin` | `(value: Any) -> bool` | — | — |
 | `_service_origin` | `(value: Any) -> bool` | — | — |
 | `_same_service_origin` | `(left: Any, right: Any) -> bool` | — | — |
-| `_get_json` | `(origin: str, path: str, key: str, *, timeout: float = 8) -> dict[str, Any] \| list[Any]` | — | — |
+| `_get_json` | `(origin: str, path: str, key: str, *, timeout: float = 8, header: str = 'X-Agent-API-Key') -> dict[str, Any] \| list[Any]` | — | — |
 | `_binding` | `(actor: dict[str, Any] \| None, key: str, alias: str) -> bool` | — | — |
 | `_capability_object` | `(value: Any) -> dict[str, Any] \| None` | — | Return only capability payloads with the typed shapes consumed below. |
 | `doctor` | `(profiles: dict[str, Any], *, probe_models: bool = False, http_get = _get_json, run = subprocess.run) -> dict[str, Any]` | — | — |

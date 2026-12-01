@@ -67,12 +67,13 @@ flowchart LR
 |----------|-----------|------------|-------------|
 | `add_arguments` | `(commands) -> None` | — | — |
 | `_add_reader_arguments` | `(command, *, required: bool) -> None` | — | — |
-| `_reader` | `(args, http_get)` | — | Return a GET bound to the profile origin and credential, plus the credential variable names. |
+| `_reader` | `(args, http_get)` | — | Return a GET bound to the profile origin and credential, the origin, and the credential variable names. |
 | `_pick` | `(value: Any, field: str) -> Any` | — | — |
 | `_text` | `(value: Any) -> str` | — | — |
 | `_emit` | `(value: Any) -> None` | — | — |
 | `api` | `(args, *, http_get = _get_json) -> int` | — | — |
 | `_task` | `(row: dict) -> dict` | — | — |
+| `_task_tree` | `(rows: list) -> dict` | — | Flatten an iteration's root tasks and every nested child into one map by task ID. |
 | `_checks` | `(rollup: Any) -> str` | — | Reduce a check rollup to one state so a wait ends on an outcome, not on each finished job. |
 | `_pull_request` | `(number: int, repository: str, run, env: dict) -> dict` | — | — |
 | `_pid_alive` | `(pid: int) -> bool` | — | — |

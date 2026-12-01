@@ -49176,7 +49176,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 610,
+              "line": 611,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -49184,7 +49184,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 613,
+              "line": 614,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -49192,7 +49192,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 615,
+              "line": 616,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -49200,7 +49200,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 617,
+              "line": 618,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -49209,45 +49209,39 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 605,
+              "line": 606,
               "step": "main",
               "target": "build_parser().parse_args"
             },
             {
               "kind": "external_call",
-              "line": 588,
+              "line": 589,
               "step": "build_parser",
               "target": "argparse.ArgumentParser"
             },
             {
               "kind": "unresolved_call",
-              "line": 589,
+              "line": 590,
               "step": "build_parser",
               "target": "parser.add_subparsers"
             },
             {
               "kind": "unresolved_call",
-              "line": 590,
+              "line": 591,
               "step": "build_parser",
               "target": "commands.add_parser"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 597,
-              "step": "add_doctor_arguments",
-              "target": "parser.add_argument"
-            },
-            {
-              "kind": "external_call",
-              "line": 597,
-              "step": "add_doctor_arguments",
-              "target": "Path.cwd"
             },
             {
               "kind": "unresolved_call",
               "line": 598,
               "step": "add_doctor_arguments",
               "target": "parser.add_argument"
+            },
+            {
+              "kind": "external_call",
+              "line": 598,
+              "step": "add_doctor_arguments",
+              "target": "Path.cwd"
             },
             {
               "kind": "unresolved_call",
@@ -49258,6 +49252,12 @@
             {
               "kind": "unresolved_call",
               "line": 600,
+              "step": "add_doctor_arguments",
+              "target": "parser.add_argument"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 601,
               "step": "add_doctor_arguments",
               "target": "parser.add_argument"
             },
@@ -125465,5 +125465,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:f7b241147a9ef13866b5374ac6dbc0707c28da70c138d7aa538b8199faef1d60"
+  "source_hash": "sha256:920b5cb327ce0ba73e9571726c580940b855ed0a9683cf16897a1bbf14445e63"
 }

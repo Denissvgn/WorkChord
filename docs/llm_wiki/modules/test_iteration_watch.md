@@ -76,6 +76,9 @@ flowchart LR
 | `_wait` | `(argv, capsys, clock = None, **injected)` | — | — |
 | `test_api_prints_only_matching_rows_and_requested_fields` | `(profile, capsys)` | — | — |
 | `test_api_reads_one_object_and_a_paged_list` | `(profile, capsys)` | — | — |
+| `test_the_dispatch_reader_is_sent_as_an_operator_credential_and_other_references_as_agent` | `(profile, capsys, monkeypatch)` | — | — |
+| `test_wait_sees_a_change_in_a_nested_task` | `(profile, tmp_path, capsys)` | — | — |
+| `test_a_baseline_from_another_instance_or_repository_is_not_compared` | `(profile, tmp_path, capsys)` | — | — |
 | `test_api_refuses_a_path_outside_the_api` | `(profile, path)` | `@pytest.mark.parametrize('path', ['tasks/1', '/tasks/../admin', '//example.invalid/x', '/tasks/1 extra'])` | — |
 | `test_missing_credential_holds_through_the_command_entry_point` | `(profile, monkeypatch, capsys)` | — | — |
 | `test_wait_ends_on_a_task_change_and_reports_only_changed_fields` | `(profile, tmp_path, capsys)` | — | — |
@@ -86,5 +89,5 @@ flowchart LR
 | `_check` | `(status, conclusion = None)` | — | — |
 | `test_wait_ignores_each_finished_check_until_the_pull_request_has_an_outcome` | `(profile, tmp_path, capsys)` | — | — |
 | `test_wait_ends_when_a_process_exits_or_a_result_file_appears` | `(tmp_path, capsys)` | — | — |
-| `test_wait_never_overwrites_a_file_that_is_not_its_baseline` | `(tmp_path, content)` | `@pytest.mark.parametrize('content', ['{"unrelated": true}', 'not json'])` | — |
+| `test_wait_never_overwrites_a_file_that_is_not_its_baseline` | `(tmp_path, content)` | `@pytest.mark.parametrize('content', ['{"unrelated": true}', '{}', '{"identity": [], "sample": {}}', 'not json'])` | — |
 | `test_wait_refuses_an_incomplete_request` | `(tmp_path, argv)` | `@pytest.mark.parametrize('argv', [[], ['--task', '1'], ['--pr', '7'], ['--pid', '1', '--timeout', '0']])` | — |
