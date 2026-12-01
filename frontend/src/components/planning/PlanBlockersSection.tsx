@@ -78,8 +78,9 @@ export const PlanBlockersSection = ({ iterationId, iterationRevision, tasks, mem
         }
     }, [assignmentIdentity, iterationRevision]);
     useLayoutEffect(() => {
-        liveInputs.current.mounted = true;
-        return () => { liveInputs.current.mounted = false; };
+        const live = liveInputs.current;
+        live.mounted = true;
+        return () => { live.mounted = false; };
     }, []);
     const signatureFor = (workloads: MemberWorkload[]) => JSON.stringify([assignmentSignature,
         workloadSignature(workloads.filter(workload => assignments.some(group => group.row === workload.team_member_id)))]);
