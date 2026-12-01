@@ -1,10 +1,10 @@
 """External link service."""
 
 from app.authority import require_project
-from app.commands import commit_or_flush
-from typing import Optional, Sequence
+from app.commands import atomic_command, commit_or_flush
+from typing import AsyncIterator, Optional, Sequence
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.external_link import ExternalLink, ExternalLinkEntityType as ModelExternalLinkEntityType
@@ -20,8 +20,8 @@ from app.schemas.external_link import (
     normalize_link_url,
 )
 from app.services.outbound_webhook_service import emit_outbound_webhook_event
-from app.services.task_context_revision_service import reserve_task_context_revision
-from app.utils.github_links import GitHubLinkError, ParsedGitHubLink, parse_github_url
+from app.services.task_context_revision_service import lock_task_context, reserve_task_context_revision
+from app.utils.github_links import GitHubLinkError, ParsedGitHubLink, parse_github_url, pull_request_key
 
 
 class ExternalLinkValidationError(ValueError):
@@ -78,6 +78,27 @@ class ExternalLinkService:
         if not await self.task_exists(task_id):
             return None
         return await self.list_for_entity(ModelExternalLinkEntityType.TASK.value, task_id)
+
+    async def iter_task_pull_links(self, *, task_id: Optional[int] = None) -> AsyncIterator[tuple[ExternalLink, str]]:
+        """Stream persisted task PR links and their identities from the canonical URL parser."""
+        query = select(ExternalLink).where(
+            ExternalLink.entity_type == ModelExternalLinkEntityType.TASK.value,
+            ExternalLink.provider == "github",
+            ExternalLink.url.is_not(None),
+        )
+        if task_id is not None:
+            query = query.where(ExternalLink.entity_id == task_id)
+        # URL spellings and editable keys/type metadata cannot narrow this query.
+        candidates = await self.db.stream_scalars(
+            query.order_by(ExternalLink.id).execution_options(yield_per=100, populate_existing=True)
+        )
+        try:
+            async for link in candidates:
+                key = pull_request_key(link.url)
+                if key is not None:
+                    yield link, key
+        finally:
+            await candidates.close()
 
     async def get_by_id(self, link_id: int) -> Optional[ExternalLink]:
         """Get an external link by ID."""
@@ -186,14 +207,20 @@ class ExternalLinkService:
         entity_type: str = ModelExternalLinkEntityType.TASK.value,
     ) -> bool:
         """Return whether the normalized GitHub link already exists for an entity."""
+        url, key = ExternalLink.url, ExternalLink.external_key
+        if parsed.github_type == "pull_request":
+            url, key = func.lower(url), func.lower(key)
+            parsed_url, parsed_key = parsed.url.casefold(), parsed.external_key.casefold()
+        else:
+            parsed_url, parsed_key = parsed.url, parsed.external_key
         result = await self.db.execute(
             select(ExternalLink.id).where(
                 ExternalLink.entity_type == entity_type,
                 ExternalLink.entity_id == task_id,
                 ExternalLink.provider == ExternalLinkProvider.GITHUB.value,
                 (
-                    (ExternalLink.url == parsed.url)
-                    | (ExternalLink.external_key == parsed.external_key)
+                    (url == parsed_url)
+                    | (key == parsed_key)
                 ),
             ).limit(1)
         )
@@ -316,6 +343,7 @@ class ExternalLinkService:
             created.append(link)
         return created
 
+    @atomic_command
     async def create_task_github_link(
         self,
         task_id: int,
@@ -324,8 +352,11 @@ class ExternalLinkService:
         commit: bool = True,
     ) -> Optional[ExternalLink]:
         """Parse and create a manual GitHub link for a task."""
-        if not await self.task_exists(task_id):
+        if not await lock_task_context(self.db, task_id):
             return None
+        task = await self.db.get(Task, task_id, populate_existing=True)
+        if not self.db.info.get("authority_internal"):
+            require_project(self.db, task.project_id, "edit")
 
         parsed = self.parse_github_url(url)
         if await self.github_link_exists(task_id, parsed):
@@ -382,6 +413,9 @@ class ExternalLinkService:
                 action="update",
                 details={"external_link_id": link.id},
             )
+            if ("provider" in update_data and self._enum_value(update_data["provider"]) != link.provider
+                    or "url" in update_data and pull_request_key(update_data["url"]) != pull_request_key(link.url)):
+                link.github_merge_observation = None
         for field, value in update_data.items():
             setattr(link, field, self._enum_value(value))
 

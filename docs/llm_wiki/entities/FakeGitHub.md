@@ -1,6 +1,6 @@
 # FakeGitHub
 
-**Location:** `backend/tests/test_github_reconciliation.py:28`
+**Location:** `backend/tests/test_github_reconciliation.py:43`
 **Kind:** Class
 **Bases:** —
 **Module:** [test_github_reconciliation](../modules/test_github_reconciliation.md)
@@ -27,10 +27,13 @@ A mutable pull request behind a mock transport; records every request.
 ```mermaid
 flowchart LR
     n0["FakeGitHub (backend/tests/test_github_reconciliation.py)"]
-    n1["github (backend/tests/test_github_reconciliation.py)"]
+    n1["backend/tests/test_delivery_prerequisite_tools.py"]
+    n2["github (backend/tests/test_github_reconciliation.py)"]
     n1 --> n0
+    n2 --> n0
     click n0 "../modules/test_github_reconciliation.md"
-    click n1 "../modules/test_github_reconciliation.md"
+    click n1 "../modules/test_delivery_prerequisite_tools.md"
+    click n2 "../modules/test_github_reconciliation.md"
 ```
 
 ### Summary
@@ -43,4 +46,5 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `test_delivery_prerequisite_tools` | import | [test_delivery_prerequisite_tools](../modules/test_delivery_prerequisite_tools.md) | — |
 | `github` | call | [test_github_reconciliation](../modules/test_github_reconciliation.md) | 1 |

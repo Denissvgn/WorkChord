@@ -13,17 +13,17 @@ Manual GitHub links for tasks and releases use normalized repository coordinates
 | Source | Symbols |
 |--------|---------|
 | `app.authority` | `require_project` |
-| `app.commands` | `commit_or_flush` |
+| `app.commands` | `atomic_command`, `commit_or_flush` |
 | `app.models.external_link` | `ExternalLink`, `ExternalLinkEntityType` |
 | `app.models.release` | `Release` |
 | `app.models.task` | `Task` |
 | `app.schemas.external_link` | `ExternalLinkCreate`, `ExternalLinkEntityType`, `ExternalLinkProvider`, `ExternalLinkResponse`, `ExternalLinkUpdate`, `TaskExternalLinkCreate`, `normalize_link_url` |
 | `app.services.outbound_webhook_service` | `emit_outbound_webhook_event` |
-| `app.services.task_context_revision_service` | `reserve_task_context_revision` |
-| `app.utils.github_links` | `GitHubLinkError`, `ParsedGitHubLink`, `parse_github_url` |
-| `sqlalchemy` | `delete`, `select` |
+| `app.services.task_context_revision_service` | `lock_task_context`, `reserve_task_context_revision` |
+| `app.utils.github_links` | `GitHubLinkError`, `ParsedGitHubLink`, `parse_github_url`, `pull_request_key` |
+| `sqlalchemy` | `delete`, `func`, `select` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
-| `typing` | `Optional`, `Sequence` |
+| `typing` | `AsyncIterator`, `Optional`, `Sequence` |
 
 ## Local dependency map
 
@@ -43,7 +43,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (9) |
+| Inbound | `backend` (11) |
 | Outbound | `backend` (9) |
 
 ### External packages
@@ -52,7 +52,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

@@ -11,9 +11,11 @@ SQLite side of the fresh schema and inspection migration matrix.
 | Source | Symbols |
 |--------|---------|
 | `__future__` | `annotations` |
+| `alembic` | `command` |
 | `app` | `models` |
 | `app.database` | `Base` |
 | `app.services.upgrade_service` | `UpgradeError`, `alembic_config`, `assert_database_current`, `bootstrap_database_schema`, `head_revision`, `inspect_database`, `run_alembic_upgrade` |
+| `json` | `json` |
 | `pathlib` | `Path` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `create_engine`, `inspect`, `text` |
@@ -56,7 +58,7 @@ flowchart LR
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
-| python | 2 | 1 |
+| python | 3 | 1 |
 
 ## Functions
 
@@ -64,6 +66,7 @@ flowchart LR
 |----------|-----------|------------|-------------|
 | `sqlite_url` | `(path: Path) -> str` | — | — |
 | `test_single_head_invariant` | `() -> None` | — | — |
+| `test_merge_rule_upgrade_requires_an_explicit_scoped_opt_in` | `(tmp_path, configure_database) -> None` | `@pytest.mark.sqlite` | — |
 | `test_schema_only_bootstrap_is_current_and_data_empty` | `(tmp_path: Path, configure_database) -> None` | `@pytest.mark.sqlite` | — |
 | `test_live_schema_column_contract_matches_model_metadata` | `(tmp_path: Path, configure_database) -> None` | `@pytest.mark.sqlite` | — |
 | `test_unknown_nonempty_schema_is_refused` | `(tmp_path: Path, configure_database) -> None` | `@pytest.mark.sqlite` | — |

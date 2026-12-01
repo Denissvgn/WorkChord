@@ -7,18 +7,20 @@ events a deployment never received. Observing a merge never accepts or closes a
 task: acceptance stays with the independent reviewer's verdict.
 """
 
+from contextlib import aclosing
 from typing import Any, Optional
 
 from sqlalchemy import select
 
 from app.authority import require_project
 from app.models.agent import AgentRun, AgentTaskAssignment
-from app.models.external_link import ExternalLink, ExternalLinkEntityType
+from app.models.external_link import ExternalLink
 from app.models.task import Task
 from app.query_limits import MAX_BOUNDED_LIST_ITEMS
+from app.services.external_link_service import ExternalLinkService, ExternalLinkValidationError
 from app.services.github_status_service import GitHubStatusService, parse_github_time
 from app.services.task_replacement_service import relation_for
-from app.utils.github_links import GitHubLinkError, parse_github_url
+from app.utils.github_links import GitHubLinkError, parse_github_url, pull_request_key
 
 MAX_CATCH_UP_LINKS = 25
 
@@ -31,19 +33,16 @@ def _sha(url: Optional[str]) -> Optional[str]:
     return parsed.sha if parsed is not None and parsed.github_type == "commit" else None
 
 
-def _pull_key(url: Optional[str]) -> Optional[str]:
-    try:
-        parsed = parse_github_url(url) if url else None
-    except GitHubLinkError:
-        return None
-    return parsed.external_key.casefold() if parsed is not None and parsed.github_type == "pull_request" else None
-
-
 def pull_state(link: ExternalLink) -> str:
     """open, draft, merged, closed_unmerged, or unobserved."""
     if link.status is None:
         return "unobserved"
     return {"closed": "closed_unmerged"}.get(link.status, link.status)
+
+
+def pull_merge_matches(state: str, base_ref: Optional[str], merge_sha: Optional[str], branch: str) -> bool:
+    """A merge needs a recorded merge commit and the exact intended base ref."""
+    return state == "merged" and base_ref == branch and bool(merge_sha)
 
 
 async def observed_head_keeps_acceptance(db, link: ExternalLink, head_sha: Optional[str]) -> bool:
@@ -82,20 +81,31 @@ class GitHubReconciliationService:
         require_project(self.db, task.project_id, action)
         return task
 
-    async def _pull_links(self, task_id: int) -> list[ExternalLink]:
-        links = (await self.db.scalars(select(ExternalLink).where(
-            ExternalLink.entity_type == ExternalLinkEntityType.TASK.value, ExternalLink.entity_id == task_id,
-            ExternalLink.provider == "github").order_by(ExternalLink.id).limit(MAX_BOUNDED_LIST_ITEMS))).all()
-        return [link for link in links if (link.metadata_json or {}).get("github_type") == "pull_request"]
+    async def _pull_links(self, task_id: int, *, limit: int = MAX_BOUNDED_LIST_ITEMS) -> list[ExternalLink]:
+        links = []
+        async with aclosing(ExternalLinkService(self.db).iter_task_pull_links(task_id=task_id)) as pulls:
+            async for link, _ in pulls:
+                links.append(link)
+                if len(links) == limit:
+                    break
+        return links
 
     async def catch_up(self, task_id: int) -> dict[str, Any]:
         """Refresh this task's pull request links from GitHub, then return the reconciliation."""
-        task = await self._task(task_id, "edit")
-        ids = [link.id for link in (await self._pull_links(task.id))[:MAX_CATCH_UP_LINKS]]
+        await self._task(task_id, "edit")
+        ids = [link.id for link in await self._pull_links(task_id, limit=MAX_CATCH_UP_LINKS)]
         github = await GitHubStatusService.from_runtime(self.db)
         # Read every link from GitHub first, holding no lock and no reservation,
         # then record them all in one transaction under one task revision.
-        fetched = [item for item in [await github.fetch_pull_request(link_id) for link_id in ids] if item is not None]
+        fetched = []
+        for link_id in ids:
+            try:
+                item = await github.fetch_pull_request(link_id)
+            except ExternalLinkValidationError:
+                # The link may have changed provider or type since discovery.
+                continue
+            if item is not None:
+                fetched.append(item)
         if fetched:
             await github.record_fetched_pull_requests(task_id, fetched)
         return await self.view(task_id)
@@ -127,13 +137,13 @@ class GitHubReconciliationService:
                 "successor": successor, "pull_requests": pulls}
 
     def _submissions(self, link, runs, reviews, only_link):
-        key = (link.external_key or "").casefold()
+        key = pull_request_key(link.url)
         rows = []
         for run in runs:
             sha = _sha(run.commit_url)
             if sha is None:
                 continue
-            pull = _pull_key(run.pr_url)
+            pull = pull_request_key(run.pr_url)
             if pull != key and not (pull is None and only_link):
                 continue
             rows.append({

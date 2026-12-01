@@ -14,8 +14,9 @@ link like any other observation.
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
 1. `commands.command_transaction`
-2. `github_reconciliation_service.observed_head_keeps_acceptance`
-3. `task_context_revision_service.reserve_task_context_revision`
+2. `task_context_revision_service.lock_task_context`
+3. `github_reconciliation_service.observed_head_keeps_acceptance`
+4. `task_context_revision_service.reserve_task_context_revision`
 
 ## Touches
 
