@@ -66,6 +66,17 @@ async def test_strict_evidence_uses_current_submission(delivery_store, github):
         service = DeliveryDependencyService(db)
         held = await service.strict_delivery_evidence(task, "main", "example/project")
         assert not held["ready"] and held["hold"]["next_owner"] == "pm"
+        # Draft, closed without merging and merged into another branch all keep the hold.
+        elsewhere = github.payload(HEAD, "2026-07-01T13:00:00Z", number=102, state="closed", merged_at="2026-07-01T13:00:00Z")
+        for observation in (github.payload(HEAD, "2026-07-01T11:00:00Z", number=102, draft=True),
+                            {**github.payload(HEAD, "2026-07-01T12:00:00Z", number=102, state="closed"),
+                             "closed_at": "2026-07-01T12:00:00Z"},
+                            {**elsewhere, "base": {"ref": "release"}}):
+            github.pulls[102] = observation
+            await status.refresh_pull_request_status(current.id)
+            await db.refresh(task)
+            decision = await service.strict_delivery_evidence(task, "main", "example/project")
+            assert decision["reason"] == "provider_merge_not_confirmed", decision
         github.pulls[102] = github.payload(HEAD, "2026-07-02T10:00:00Z", number=102, state="closed", merged_at="2026-07-02T10:00:00Z")
         await status.refresh_pull_request_status(current.id)
         await db.refresh(task)
