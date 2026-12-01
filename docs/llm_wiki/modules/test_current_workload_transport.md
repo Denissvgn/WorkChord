@@ -20,7 +20,7 @@ Authenticated workload reads use current effort and respect project visibility.
 | `datetime` | `UTC`, `datetime` |
 | `httpx` | `httpx` |
 | `json` | `json` |
-| `tests.test_capacity_adjustments` | `client`, `managed`, `shared_person` |
+| `tests.test_capacity_adjustments` | `client`, `managed`, `restore_settings_cache`, `shared_person` |
 | `tests.test_review_provenance` | `database_engines` |
 | `tests.test_team_pm_dispatch` | `db_session_factory` |
 

@@ -10,7 +10,7 @@ from app.models.task import Task
 from app.models.task_replacement import TaskReplacement
 from app.services.agent_service import hash_api_key
 from app.services.identity_service import IdentityService
-from tests.test_capacity_adjustments import client, managed, shared_person
+from tests.test_capacity_adjustments import client, managed, restore_settings_cache, shared_person  # noqa: F401
 from tests.test_review_provenance import database_engines
 from tests.test_team_pm_dispatch import db_session_factory as db_session_factory  # noqa: F401
 
