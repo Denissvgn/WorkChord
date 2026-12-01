@@ -1,6 +1,6 @@
 # Waiting for a change and reading state
 
-A coordinator spends most of an iteration waiting: for a worker to finish, a review to arrive, a pull request's checks to settle. Use `workchord-iteration wait` to block until one of those changes, and `workchord-iteration api` to read WorkChord state as a small selection. Both commands only read. They use the instance profile described in [Dispatching an iteration](iteration-dispatch.md) and take the credential from the environment variable named by a `secret_refs` entry. Without `--secret-ref` they use the dispatch reader.
+A coordinator spends most of an iteration waiting: for a worker to finish, a review to arrive, a pull request's checks to settle. Use `workchord-iteration wait` to block until one of those changes, and `workchord-iteration api` to read WorkChord state as a small selection. Both commands only read. They use the instance profile described in [Dispatching an iteration](iteration-dispatch.md) and take the credential from the environment variable named by a `secret_refs` entry. Without `--secret-ref` they use the dispatch reader. The dispatch reader is sent as an operator credential; any other reference is sent as an agent credential.
 
 If the agent host reviews commands before running them, put the CLI's directory on `PATH` and call `workchord-iteration` by name. A host rule can then allow the `wait` and `api` subcommands by their exact prefix while every other subcommand stays under review.
 
@@ -18,7 +18,7 @@ workchord-iteration wait --instance-profile "$instance_profile" \
 | Watch | Ends the wait when |
 | --- | --- |
 | `--task ID` | The task's status, displayed state, implemented or accepted flag, agent activity or blocked reason changes. |
-| `--iteration ID` | The same, for any task in the iteration. A task joining or leaving also counts. |
+| `--iteration ID` | The same, for any task in the iteration, including nested tasks. A task joining or leaving also counts. |
 | `--pr NUMBER` | The pull request's state, draft flag, head commit or review decision changes, or its checks reach an outcome. |
 | `--pid PID` | The process exits. |
 | `--file PATH` | The file appears, is rewritten or is removed. Use it for result files, not for logs that grow. |
@@ -33,7 +33,7 @@ The result is one line of JSON. A change lists only the fields that differ:
 
 A timeout exits with status 0 and reports `"changed":false` with the list of watches. Call the same command again to keep waiting. The default timeout is 1500 seconds; polling starts at `--interval` seconds (30 by default) and backs off to two minutes.
 
-Keep `--state` in the host state directory and reuse the same path for the same set of watches. The file holds the last reported values, so a change that happens between two calls is returned by the next call at once. Changing the set of watches starts a new baseline. The command refuses a `--state` path that holds anything other than its own baseline.
+Keep `--state` in the host state directory and reuse the same path for the same set of watches. The file holds the last reported values, so a change that happens between two calls is returned by the next call at once. Changing the set of watches, the WorkChord instance or the `--pr` repository starts a new baseline. The command refuses a `--state` path that holds anything other than its own baseline.
 
 A watch that cannot be read is listed under `unavailable` and is not treated as a change. If nothing can be read on the first attempt the command stops with `HOLD` and status 2.
 

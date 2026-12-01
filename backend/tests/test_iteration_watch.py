@@ -45,16 +45,17 @@ class _Clock:
 
 def _serve(*samples):
     """Return each scripted response in turn, then repeat the last one."""
-    calls = []
+    calls, headers = [], []
 
-    def http_get(origin, path, key):
+    def http_get(origin, path, key, *, header):
         assert (origin, key) == (ORIGIN, KEY)
+        headers.append(header)
         calls.append(path)
         value = samples[min(len(calls), len(samples)) - 1]
         if isinstance(value, Exception):
             raise value
         return value
-    http_get.calls = calls
+    http_get.calls, http_get.headers = calls, headers
     return http_get
 
 
@@ -88,6 +89,49 @@ def test_api_reads_one_object_and_a_paged_list(profile, capsys):
     page = _run("api", [*argv, "/tasks/1/progress/history?limit=20", "--where", "is_accepted=false"], capsys,
                 http_get=_serve({"items": [_task(1)], "has_more": False}))
     assert page["count"] == 1
+
+
+def test_the_dispatch_reader_is_sent_as_an_operator_credential_and_other_references_as_agent(profile, capsys, monkeypatch):
+    monkeypatch.setenv("WC_FIXTURE_WORKER", KEY)
+    profile.write_text(profile.read_text().replace('reader = "WC_FIXTURE_READER"',
+                                                   'reader = "WC_FIXTURE_READER", worker = "WC_FIXTURE_WORKER"'))
+    argv = ["api", "--instance-profile", str(profile), "/tasks/1"]
+    reader, worker = _serve(_task(1)), _serve(_task(1))
+    _run("api", argv, capsys, http_get=reader)
+    _run("api", [*argv, "--secret-ref", "worker"], capsys, http_get=worker)
+    assert (reader.headers, worker.headers) == (["X-Admin-API-Key"], ["X-Agent-API-Key"])
+
+
+def test_wait_sees_a_change_in_a_nested_task(profile, tmp_path, capsys):
+    argv = ["--instance-profile", str(profile), "--state", str(tmp_path / "wait.json"), "--iteration", "5",
+            "--interval", "5"]
+    before = [_task(1, children=[_task(2, children=[_task(3)])])]
+    after = [_task(1, children=[_task(2, children=[_task(3, blocked_reason="waiting")])])]
+    result, _ = _wait(argv, capsys, http_get=_serve(before, after))
+    assert result["events"] == [{"watch": "iteration:5/task:3", "before": {"blocked_reason": None},
+                                 "after": {"blocked_reason": "waiting"}}]
+
+
+def test_a_baseline_from_another_instance_or_repository_is_not_compared(profile, tmp_path, capsys):
+    state = str(tmp_path / "wait.json")
+    argv = ["--instance-profile", str(profile), "--state", state, "--task", "1", "--timeout", "5", "--interval", "5"]
+    _wait(argv, capsys, http_get=_serve(_task(1)))
+    profile.write_text(profile.read_text().replace(ORIGIN, "http://127.0.0.1:8001"))
+
+    def other_instance(origin, path, key, *, header):
+        assert origin == "http://127.0.0.1:8001"
+        return _task(1, "closed")
+    result, _ = _wait(argv, capsys, http_get=other_instance)
+    assert result["changed"] is False
+
+    run = _pull_requests([_check("COMPLETED", "SUCCESS")])
+    pr = ["--instance-profile", str(profile), "--task", "1", "--state", str(tmp_path / "pr.json"), "--pr", "7", "--timeout", "5", "--interval", "5", "--repository"]
+    _wait([*pr, "example/project"], capsys, run=run, http_get=other_instance)
+    failing = lambda argv, **options: SimpleNamespace(stdout=json.dumps({  # noqa: E731
+        "state": "OPEN", "isDraft": False, "headRefOid": "b" * 40, "reviewDecision": "",
+        "statusCheckRollup": [_check("COMPLETED", "FAILURE")]}))
+    result, _ = _wait([*pr, "example/other"], capsys, run=failing, http_get=other_instance)
+    assert result["changed"] is False
 
 
 @pytest.mark.parametrize("path", ["tasks/1", "/tasks/../admin", "//example.invalid/x", "/tasks/1 extra"])
@@ -191,7 +235,7 @@ def test_wait_ends_when_a_process_exits_or_a_result_file_appears(tmp_path, capsy
     assert (event["watch"], event["before"], event["after"]["size"]) == (f"file:{target}", None, 2)
 
 
-@pytest.mark.parametrize("content", ['{"unrelated": true}', "not json"])
+@pytest.mark.parametrize("content", ['{"unrelated": true}', "{}", '{"identity": [], "sample": {}}', "not json"])
 def test_wait_never_overwrites_a_file_that_is_not_its_baseline(tmp_path, content):
     other = tmp_path / "other.json"
     other.write_text(content)

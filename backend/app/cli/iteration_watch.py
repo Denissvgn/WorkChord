@@ -24,6 +24,7 @@ TASK_FIELDS = ("status", "displayed_state", "is_implemented", "is_accepted", "ag
 PR_FIELDS = "state,isDraft,headRefOid,reviewDecision,statusCheckRollup"
 PASSING = {"SUCCESS", "NEUTRAL", "SKIPPED"}
 MAX_INTERVAL = 120.0
+AGENT_HEADER, ADMIN_HEADER = "X-Agent-API-Key", "X-Admin-API-Key"
 
 
 def add_arguments(commands) -> None:
@@ -56,17 +57,23 @@ def _add_reader_arguments(command, *, required: bool) -> None:
 
 
 def _reader(args, http_get):
-    """Return a GET bound to the profile origin and credential, plus the credential variable names."""
+    """Return a GET bound to the profile origin and credential, the origin, and the credential variable names.
+
+    The dispatch reader is an operator credential; every other reference is an agent credential.
+    """
     instance = _read(args.instance_profile.resolve())
     refs = instance.get("secret_refs")
     dispatch = instance.get("dispatch")
-    ref = args.secret_ref or (dispatch.get("reader_secret_ref") if isinstance(dispatch, dict) else None)
+    reader_ref = dispatch.get("reader_secret_ref") if isinstance(dispatch, dict) else None
+    ref = args.secret_ref or reader_ref
     name = refs.get(ref) if isinstance(refs, dict) and isinstance(ref, str) else None
     key = os.environ.get(name, "") if isinstance(name, str) else ""
     if not key:
         raise Hold("read_credential_unavailable")
     origin = instance.get("base_url")
-    return (lambda path: http_get(origin, path, key)), {value for value in refs.values() if isinstance(value, str)}
+    header = ADMIN_HEADER if ref == reader_ref else AGENT_HEADER
+    names = {value for value in refs.values() if isinstance(value, str)}
+    return (lambda path: http_get(origin, path, key, header=header)), origin, names
 
 
 def _pick(value: Any, field: str) -> Any:
@@ -90,7 +97,7 @@ def api(args, *, http_get=_get_json) -> int:
     if any(not field or not separator for field, separator, _ in conditions):
         raise Hold("Write each --where as FIELD=VALUE")
     fields = [field for field in (args.fields or "").split(",") if field]
-    read, _ = _reader(args, http_get)
+    read, _, _ = _reader(args, http_get)
     try:
         value = read(args.path)
     except ProfileError as exc:
@@ -110,6 +117,16 @@ def api(args, *, http_get=_get_json) -> int:
 
 def _task(row: dict) -> dict:
     return {field: row.get(field) for field in TASK_FIELDS}
+
+
+def _task_tree(rows: list) -> dict:
+    """Flatten an iteration's root tasks and every nested child into one map by task ID."""
+    tasks, pending = {}, list(rows)
+    while pending:
+        row = pending.pop()
+        tasks[str(row["id"])] = _task(row)
+        pending.extend(row.get("children") or [])
+    return tasks
 
 
 def _checks(rollup: Any) -> str:
@@ -158,8 +175,8 @@ def _watches(args, read, run, env, pid_alive) -> dict:
     for task_id in args.task:
         watches[f"task:{task_id}"] = lambda task_id=task_id: _task(read(f"/tasks/{task_id}"))
     for iteration_id in args.iteration:
-        watches[f"iteration:{iteration_id}"] = lambda iteration_id=iteration_id: {
-            str(row["id"]): _task(row) for row in read(f"/iterations/{iteration_id}/tasks")}
+        watches[f"iteration:{iteration_id}"] = lambda iteration_id=iteration_id: _task_tree(
+            read(f"/iterations/{iteration_id}/tasks"))
     for number in args.pr:
         watches[f"pr:{number}"] = lambda number=number: _pull_request(number, args.repository, run, env)
     for pid in args.pid:
@@ -201,19 +218,24 @@ def wait(args, *, http_get=_get_json, run=subprocess.run, clock=time.monotonic, 
         raise Hold("Supply --repository owner/name with --pr")
     if not 0 < args.timeout <= 86400 or args.interval < 1:
         raise Hold("Use a timeout of at most one day and an interval of at least one second")
-    read, secret_names = None, set()
+    read, origin, secret_names = None, None, set()
     if args.task or args.iteration:
         if args.instance_profile is None:
             raise Hold("Supply --instance-profile to watch a task or iteration")
-        read, secret_names = _reader(args, http_get)
+        read, origin, secret_names = _reader(args, http_get)
     env = {name: value for name, value in os.environ.items() if name not in secret_names}
     watches = _watches(args, read, run, env, pid_alive)
 
-    stored = load_json(args.state) if args.state.exists() else {}
-    if stored and set(stored) != {"sample", "watches"}:
-        raise Hold("--state names a file that is not a wait baseline")  # Never overwrite another file.
-    baseline = stored.get("sample") if stored.get("watches") == sorted(watches) else None
-    baseline = baseline if isinstance(baseline, dict) else {}
+    # The same watch names on another instance or repository are different resources.
+    identity = {"watches": sorted(watches), "instance": origin, "repository": args.repository if args.pr else None}
+    baseline = {}
+    if args.state.exists():
+        stored = load_json(args.state)
+        if (set(stored) != {"identity", "sample"} or not isinstance(stored["identity"], dict)
+                or not isinstance(stored["sample"], dict)):
+            raise Hold("--state names a file that is not a wait baseline")  # Never overwrite another file.
+        if stored["identity"] == identity:
+            baseline = stored["sample"]
     started, delay = clock(), args.interval
     while True:
         current, unavailable = {}, []
@@ -227,7 +249,7 @@ def wait(args, *, http_get=_get_json, run=subprocess.run, clock=time.monotonic, 
         events = _events(baseline, current)
         if events or any(name not in baseline for name in current):
             baseline = {**baseline, **current}
-            write_json_atomic(args.state, {"watches": sorted(watches), "sample": baseline})
+            write_json_atomic(args.state, {"identity": identity, "sample": baseline})
         waited = clock() - started
         if events or waited >= args.timeout:
             result = {"changed": bool(events), "waited_s": round(waited), "unavailable": unavailable}
