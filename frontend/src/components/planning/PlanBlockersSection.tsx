@@ -7,12 +7,12 @@ import { Button } from '../common/Button';
 import { QueryErrorState } from '../feedback/QueryState';
 import { taskService } from '../../services/taskService';
 import { teamService } from '../../services/teamService';
-import { labelService } from '../../services/labelService';
+import { assignmentOptions } from '../../features/planningMasters/assignmentOptions';
 import { iterationService } from '../../services/iterationService';
 import { planningIssueTasksHref, taskMatchesPlanningIssue } from '../../features/planningMasters/planningTaskIssues';
 import { useScopeLink } from '../../features/scope/useScopeLink';
 import type { Task, TaskBulkOperationRequest, TaskBulkOperationResponse } from '../../types/task';
-import type { TeamMember } from '../../types/team';
+import type { MemberWorkload, TeamMember } from '../../types/team';
 import { formatDecimal } from '../../utils/workNumbers';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { resultsNeedingRouting, routingChangeItems, routingNeedsResolution, type RoutingChangeItem } from '../../utils/routingCheck';
@@ -23,6 +23,8 @@ interface Props { iterationId: number; tasks: Task[]; members: TeamMember[]; una
 interface RowLoad { member: TeamMember; current: number; capacity: number; added: number; unknown: boolean }
 interface Batch { request: TaskBulkOperationRequest; response: TaskBulkOperationResponse; items: RoutingChangeItem[]; canKeep: boolean }
 const effortHours = (task: Task) => task.effort_hours ?? (task.effort_days ?? 0) * (task.nominal_day_hours ?? 8);
+const workloadSignature = (workloads: MemberWorkload[]) => workloads.map(workload => [workload.team_member_id, workload.allocated_hours, workload.allocated_days,
+    workload.capacity_hours, workload.capacity_days, workload.nominal_day_hours]);
 
 export const PlanBlockersSection = ({ iterationId, tasks, members, unassignedCount, effortCount }: Props) => {
     const { t, i18n } = useTranslation();
@@ -39,16 +41,9 @@ export const PlanBlockersSection = ({ iterationId, tasks, members, unassignedCou
         await Promise.all(['tasks', 'planning-navigation-summary', 'plan-assignment', 'workload', 'gantt', 'projectSummary'].map(key => client.invalidateQueries({ queryKey: [key] })));
     };
     // feedback-policy: query loading,error,retry,empty - assignment controls wait for complete recommendations and workloads; errors offer retry.
-    const options = useQuery({ queryKey: ['plan-assignment', iterationId, unassigned.map(task => [task.id, task.version]), members.map(member => member.id)],
+    const query = assignmentOptions(iterationId, unassigned, members);
+    const options = useQuery({ ...query,
         enabled: unassigned.length > 0,
-        queryFn: async () => {
-            const [labels, recommendations, workloads] = await Promise.all([
-                labelService.getLabels({ group_key: 'capability', include_inactive: true }),
-                Promise.all(unassigned.map(async task => ({ id: task.id, rows: await taskService.getAssigneeRecommendations(task.id) }))),
-                Promise.all(members.map(member => teamService.getWorkload(member.id))),
-            ]);
-            return { labels, recommendations, workloads };
-        },
     });
     const groups = useMemo(() => {
         const byLabel = new Map<string, { key: string; label: string; tasks: Task[]; recommended?: number }>();
@@ -71,7 +66,10 @@ export const PlanBlockersSection = ({ iterationId, tasks, members, unassignedCou
     }, [unassigned, options.data, members, t]);
     const selectedRow = (group: typeof groups[number]) => choices[group.key] ?? group.recommended;
     const assignments = groups.map(group => ({ row: selectedRow(group), tasks: group.tasks }));
-    const signature = JSON.stringify([assignments.map(group => [group.row, group.tasks.map(task => [task.id, task.version])]), options.dataUpdatedAt]);
+    const assignmentSignature = assignments.map(group => [group.row, group.tasks.map(task => [task.id, task.version, effortHours(task)])]);
+    const signatureFor = (workloads: MemberWorkload[]) => JSON.stringify([assignmentSignature,
+        workloadSignature(workloads.filter(workload => assignments.some(group => group.row === workload.team_member_id)))]);
+    const signature = options.data && signatureFor(options.data.workloads);
     const currentPreview = preview?.signature === signature ? preview : null;
     const rowLoads = members.flatMap(member => {
         const assigned = assignments.filter(group => group.row === member.id).flatMap(group => group.tasks);
@@ -115,7 +113,13 @@ export const PlanBlockersSection = ({ iterationId, tasks, members, unassignedCou
                 batches.push({ request, response, items: suggested ? routingChangeItems(needing, suggested.results) : [],
                     canKeep: needing.every(result => result.routing_check?.conflict_mode === 'warn') });
             }
-            setPreview({ signature, batches, loads });
+            const initialWorkloads = options.data!.workloads;
+            const previewWorkloads = initialWorkloads.map(row => workloads.find(fresh => fresh.team_member_id === row.team_member_id) ?? row);
+            client.setQueryData<Awaited<ReturnType<typeof query.queryFn>>>(query.queryKey, current => {
+                if (!current || JSON.stringify(workloadSignature(current.workloads)) !== JSON.stringify(workloadSignature(initialWorkloads))) return current;
+                return { ...current, workloads: previewWorkloads };
+            });
+            setPreview({ signature: signatureFor(previewWorkloads), batches, loads });
         } catch (err) { setError(getApiErrorMessage(err, t('planWork.refreshRequired'))); }
         finally { setPending(false); }
     };

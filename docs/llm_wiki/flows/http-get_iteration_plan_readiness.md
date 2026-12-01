@@ -95,9 +95,9 @@ sequenceDiagram
     p3-->>p30: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 492 interactions; 462 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 501 interactions; 471 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 192 (191 omitted); unresolved 1 of 210 (209 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 195 (194 omitted); unresolved 1 of 216 (215 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -229,4 +229,4 @@ flowchart LR
 
 ## Behavior
 
-This flow starts at `get_iteration_plan_readiness` and is classified as `http`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.
+The overload risk count compares each member's capacity with assigned current effort from included leaf tasks, excluding closed and postponed work. Planned hours retain closed work and exclude postponed work.

@@ -11,14 +11,14 @@ _Auto-generated from `frontend/src/components/planning/PlanBlockersSection.tsx`.
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../components/common/Select` | `Select` | — | compiler-dependent |
+| `../../features/planningMasters/assignmentOptions` | `assignmentOptions` | — | compiler-dependent |
 | `../../features/planningMasters/planningTaskIssues` | `planningIssueTasksHref`, `taskMatchesPlanningIssue` | — | compiler-dependent |
 | `../../features/scope/useScopeLink` | `useScopeLink` | — | compiler-dependent |
 | `../../services/iterationService` | `iterationService` | — | compiler-dependent |
-| `../../services/labelService` | `labelService` | — | compiler-dependent |
 | `../../services/taskService` | `taskService` | — | compiler-dependent |
 | `../../services/teamService` | `teamService` | — | compiler-dependent |
 | `../../types/task` | `Task`, `TaskBulkOperationRequest`, `TaskBulkOperationResponse` | Declaration | erased |
-| `../../types/team` | `TeamMember` | Declaration | erased |
+| `../../types/team` | `MemberWorkload`, `TeamMember` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
 | `../../utils/routingCheck` | `RoutingChangeItem` | Specifier | compiler-dependent |
 | `../../utils/routingCheck` | `resultsNeedingRouting`, `routingChangeItems`, `routingNeedsResolution` | — | compiler-dependent |

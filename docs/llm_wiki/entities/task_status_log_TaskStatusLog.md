@@ -43,9 +43,10 @@ flowchart LR
     n6["backend/app/services/task_timeline_service.py"]
     n7["backend/tests/migrations/test_task_postponement_migration.py"]
     n8["backend/tests/test_effective_deferral.py"]
-    n9["test_mixed_timeline_sources_have_stable_ties_and_actor_provenance (backend/tests/test_task_pagination.py)"]
-    n10["backend/tests/test_task_postponement.py"]
-    n11["backend/tests/test_task_reactivation.py"]
+    n9["test_current_workload_excludes_finished_work_and_preserves_delivery (backend/tests/test_planning_read_models.py)"]
+    n10["test_mixed_timeline_sources_have_stable_ties_and_actor_provenance (backend/tests/test_task_pagination.py)"]
+    n11["backend/tests/test_task_postponement.py"]
+    n12["backend/tests/test_task_reactivation.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -57,6 +58,7 @@ flowchart LR
     n9 --> n0
     n10 --> n0
     n11 --> n0
+    n12 --> n0
     click n0 "../modules/task_status_log.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
@@ -66,9 +68,10 @@ flowchart LR
     click n6 "../modules/task_timeline_service.md"
     click n7 "../modules/test_task_postponement_migration.md"
     click n8 "../modules/test_effective_deferral.md"
-    click n9 "../modules/test_task_pagination.md"
-    click n10 "../modules/test_task_postponement.md"
-    click n11 "../modules/test_task_reactivation.md"
+    click n9 "../modules/test_planning_read_models.md"
+    click n10 "../modules/test_task_pagination.md"
+    click n11 "../modules/test_task_postponement.md"
+    click n12 "../modules/test_task_reactivation.md"
 ```
 
 ### Summary
@@ -94,6 +97,7 @@ flowchart LR
 | `task_timeline_service` | import | [task_timeline_service](../modules/task_timeline_service.md) | — |
 | `test_task_postponement_migration` | import | [test_task_postponement_migration](../modules/test_task_postponement_migration.md) | — |
 | `test_effective_deferral` | import | [test_effective_deferral](../modules/test_effective_deferral.md) | — |
+| `test_current_workload_excludes_finished_work_and_preserves_delivery` | call | [test_planning_read_models](../modules/test_planning_read_models.md) | 1 |
 | `test_mixed_timeline_sources_have_stable_ties_and_actor_provenance` | call | [test_task_pagination](../modules/test_task_pagination.md) | 1 |
 | `test_task_postponement` | import | [test_task_postponement](../modules/test_task_postponement.md) | — |
 | `test_task_reactivation` | import | [test_task_reactivation](../modules/test_task_reactivation.md) | — |
