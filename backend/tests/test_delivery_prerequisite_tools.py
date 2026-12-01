@@ -166,13 +166,17 @@ async def test_opened_pull_links_share_rest_mcp_permissions_and_reconciliation(m
         await db.commit()
 
     links_path = f"/api/tasks/{task_id}/external-links"
+    shorthand = "github.com/example/project/pull/040?diff=split"
     async with client(tokens[0], **{"X-CSRF-Token": "csrf-0"}) as editor:
         rest = await editor.post(f"{links_path}/github", json={"url": f"{REPO}/pull/039/files"})
         assert rest.status_code == 201, rest.text
+        assert (rest.json()["url"], rest.json()["external_key"]) == (f"{REPO}/pull/39", "example/project#39")
         duplicate = await editor.post(f"{links_path}/github", json={"url": "https://github.com/Example/Project/pull/39"})
         assert duplicate.status_code == 409, duplicate.text
+        assert (await editor.post(f"{links_path}/github", json={"url": shorthand})).status_code == 400
+        assert (await editor.post(links_path, json={"provider": "github", "url": shorthand})).status_code == 400
     async with transport_api("mcp", factory, monkeypatch) as mcp:
-        create_args = {"task_id": task_id, "url": f"{REPO}/pull/040?diff=split", "idempotency_key": "pr-link",
+        create_args = {"task_id": task_id, "url": shorthand, "idempotency_key": "pr-link",
                        "rationale": "Record the opened pull request", "correlation_id": "pr-link"}
         ok, created = await mcp(PM_KEY, "workspace_create_task_github_link", "POST", "", arguments=create_args)
         assert ok, created
@@ -182,6 +186,7 @@ async def test_opened_pull_links_share_rest_mcp_permissions_and_reconciliation(m
                                   arguments={"entity_type": "task", "entity_id": task_id})
         assert ok, mcp_links
         assert [row["url"] for row in mcp_links] == [f"{REPO}/pull/39", f"{REPO}/pull/40"]
+        assert [row["external_key"] for row in mcp_links] == ["example/project#39", "example/project#40"]
         ok, view = await mcp(PM_KEY, "agent_get_github_reconciliation", "GET", "", arguments={"task_id": task_id})
         assert ok and all(pull["state"] == "unobserved" for pull in view["pull_requests"])
         github.pulls[40] = FakeGitHub.payload(SHA_A, "2026-07-01T11:00:00Z", number=40)

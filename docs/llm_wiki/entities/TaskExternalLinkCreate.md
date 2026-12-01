@@ -38,6 +38,9 @@ flowchart LR
     n7["test_an_agdash_link_may_open_on_the_observing_machine (backend/tests/test_agdash_link_provider.py)"]
     n8["test_an_agdash_link_still_refuses_private_networks_credentials_and_other_schemes (backend/tests/test_agdash_link_provider.py)"]
     n9["test_other_providers_keep_refusing_loopback_links (backend/tests/test_agdash_link_provider.py)"]
+    n10["test_conflicting_merge_commits_for_one_pull_hold_until_catch_up (backend/tests/test_github_reconciliation.py)"]
+    n11["test_current_pull_url_representations (backend/tests/test_github_reconciliation.py)"]
+    n12["test_merge_rule_requires_current_evidence_for_each_pull (backend/tests/test_github_reconciliation.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -47,6 +50,9 @@ flowchart LR
     n7 --> n0
     n8 --> n0
     n9 --> n0
+    n10 --> n0
+    n11 --> n0
+    n12 --> n0
     click n0 "../modules/schemas_external_link.md"
     click n1 "../modules/schemas_external_link.md"
     click n2 "../modules/tasks.md"
@@ -57,6 +63,9 @@ flowchart LR
     click n7 "../modules/test_agdash_link_provider.md"
     click n8 "../modules/test_agdash_link_provider.md"
     click n9 "../modules/test_agdash_link_provider.md"
+    click n10 "../modules/test_github_reconciliation.md"
+    click n11 "../modules/test_github_reconciliation.md"
+    click n12 "../modules/test_github_reconciliation.md"
 ```
 
 ### Summary
@@ -83,3 +92,6 @@ flowchart LR
 | `test_an_agdash_link_may_open_on_the_observing_machine` | call | [test_agdash_link_provider](../modules/test_agdash_link_provider.md) | 1 |
 | `test_an_agdash_link_still_refuses_private_networks_credentials_and_other_schemes` | call | [test_agdash_link_provider](../modules/test_agdash_link_provider.md) | 1 |
 | `test_other_providers_keep_refusing_loopback_links` | call | [test_agdash_link_provider](../modules/test_agdash_link_provider.md) | 1 |
+| `test_conflicting_merge_commits_for_one_pull_hold_until_catch_up` | call | [test_github_reconciliation](../modules/test_github_reconciliation.md) | 1 |
+| `test_current_pull_url_representations` | call | [test_github_reconciliation](../modules/test_github_reconciliation.md) | 2 |
+| `test_merge_rule_requires_current_evidence_for_each_pull` | call | [test_github_reconciliation](../modules/test_github_reconciliation.md) | 1 |

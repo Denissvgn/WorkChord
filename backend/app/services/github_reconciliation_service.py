@@ -7,15 +7,17 @@ events a deployment never received. Observing a merge never accepts or closes a
 task: acceptance stays with the independent reviewer's verdict.
 """
 
+from contextlib import aclosing
 from typing import Any, Optional
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import select
 
 from app.authority import require_project
 from app.models.agent import AgentRun, AgentTaskAssignment
-from app.models.external_link import ExternalLink, ExternalLinkEntityType
+from app.models.external_link import ExternalLink
 from app.models.task import Task
 from app.query_limits import MAX_BOUNDED_LIST_ITEMS
+from app.services.external_link_service import ExternalLinkService, ExternalLinkValidationError
 from app.services.github_status_service import GitHubStatusService, parse_github_time
 from app.services.task_replacement_service import relation_for
 from app.utils.github_links import GitHubLinkError, parse_github_url, pull_request_key
@@ -80,33 +82,30 @@ class GitHubReconciliationService:
         return task
 
     async def _pull_links(self, task_id: int, *, limit: int = MAX_BOUNDED_LIST_ITEMS) -> list[ExternalLink]:
-        candidates = await self.db.stream_scalars(select(ExternalLink).where(
-            ExternalLink.entity_type == ExternalLinkEntityType.TASK.value, ExternalLink.entity_id == task_id,
-            ExternalLink.provider == "github",
-            or_(
-                ExternalLink.metadata_json["github_type"].as_string() == "pull_request",
-                func.lower(ExternalLink.url).like("%github.com/%/pull/%"),
-            ),
-        ).order_by(ExternalLink.id).execution_options(yield_per=min(limit, 100), populate_existing=True))
         links = []
-        try:
-            async for link in candidates:
-                if pull_request_key(link.url) is not None:
-                    links.append(link)
-                    if len(links) == limit:
-                        break
-        finally:
-            await candidates.close()
+        async with aclosing(ExternalLinkService(self.db).iter_task_pull_links(task_id=task_id)) as pulls:
+            async for link, _ in pulls:
+                links.append(link)
+                if len(links) == limit:
+                    break
         return links
 
     async def catch_up(self, task_id: int) -> dict[str, Any]:
         """Refresh this task's pull request links from GitHub, then return the reconciliation."""
-        task = await self._task(task_id, "edit")
-        ids = [link.id for link in await self._pull_links(task.id, limit=MAX_CATCH_UP_LINKS)]
+        await self._task(task_id, "edit")
+        ids = [link.id for link in await self._pull_links(task_id, limit=MAX_CATCH_UP_LINKS)]
         github = await GitHubStatusService.from_runtime(self.db)
         # Read every link from GitHub first, holding no lock and no reservation,
         # then record them all in one transaction under one task revision.
-        fetched = [item for item in [await github.fetch_pull_request(link_id) for link_id in ids] if item is not None]
+        fetched = []
+        for link_id in ids:
+            try:
+                item = await github.fetch_pull_request(link_id)
+            except ExternalLinkValidationError:
+                # The link may have changed provider or type since discovery.
+                continue
+            if item is not None:
+                fetched.append(item)
         if fetched:
             await github.record_fetched_pull_requests(task_id, fetched)
         return await self.view(task_id)

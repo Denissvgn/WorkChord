@@ -34,7 +34,7 @@ flowchart LR
     n2["backend/app/schemas/__init__.py"]
     n3["GitHubStatusAutomationService.apply_merge_rules (backend/app/services/github_status_automation_service.py)"]
     n4["GitHubStatusAutomationService.apply_rules (backend/app/services/github_status_automation_service.py)"]
-    n5["GitHubWebhookService._observe_link (backend/app/services/github_webhook_service.py)"]
+    n5["backend/app/services/github_webhook_service.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -68,4 +68,4 @@ flowchart LR
 | `GitHubStatusAutomationService.apply_merge_rules` | type_reference | [github_status_automation_service](../modules/github_status_automation_service.md) | — |
 | `GitHubStatusAutomationService.apply_rules` | call | [github_status_automation_service](../modules/github_status_automation_service.md) | 7 |
 | `GitHubStatusAutomationService.apply_rules` | type_reference | [github_status_automation_service](../modules/github_status_automation_service.md) | — |
-| `GitHubWebhookService._observe_link` | type_reference | [github_webhook_service](../modules/github_webhook_service.md) | — |
+| `github_webhook_service` | import | [github_webhook_service](../modules/github_webhook_service.md) | — |

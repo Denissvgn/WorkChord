@@ -27,7 +27,9 @@ One pull request link as read from GitHub, before anything is locked or saved.
 
 ## Methods
 
-*No declared methods.*
+| Method | Signature | Decorators | Description |
+|--------|-----------|------------|-------------|
+| `matches_link` | `(link: ExternalLink) -> bool` | — | — |
 
 ## Relationships
 
@@ -54,7 +56,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [github_status_service](../modules/github_status_service.md) | 0 | `checks`, `error`, `link_id`, `number`, `observation`, `owner`, `payload`, `refreshed_at`, `repo` |
+| [github_status_service](../modules/github_status_service.md) | 1 | `checks`, `error`, `link_id`, `number`, `observation`, `owner`, `payload`, `refreshed_at`, `repo` |
 
 ### References
 

@@ -12,14 +12,15 @@
 2. `schemas_github.GitHubWebhookResponse`
 3. `schemas_github.GitHubWebhookResponse`
 4. `language_service.resolve_runtime_ui_language`
-5. `schemas_github.GitHubWebhookResponse`
-6. `outbound_webhook_service.emit_outbound_webhook_event`
-7. `commands.commit_or_flush`
-8. `schemas_github.GitHubWebhookResponse`
-9. `commands.lock_planning`
+5. `commands.lock_planning`
+6. `schemas_github.GitHubWebhookResponse`
+7. `outbound_webhook_service.emit_outbound_webhook_event`
+8. `commands.commit_or_flush`
+9. `schemas_github.GitHubWebhookResponse`
 10. `task_context_revision_service.lock_task_context`
 11. `github_links.pull_request_key`
-12. `schemas_github.GitHubWebhookResponse`
+12. `outbound_webhook_service.emit_outbound_webhook_event`
+13. `schemas_github.GitHubWebhookResponse`
 
 ## Touches
 
@@ -34,3 +35,5 @@
 ## Behavior
 
 This workflow starts at `github_webhook_service.GitHubWebhookService.process`. The generated sequence is a bounded static projection; runtime ordering, branching, and side effects require source-level confirmation.
+
+The webhook matches task links by the pull request identity parsed from their stored GitHub URLs. A merge delivery checks every matching link, then evaluates merge rules once per task that received a fresh observation, after recording all fresh observations for the delivery.

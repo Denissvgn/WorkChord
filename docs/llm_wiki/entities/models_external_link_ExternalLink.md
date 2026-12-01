@@ -47,7 +47,7 @@ flowchart LR
     n9["ExternalLinkService.create_task_github_link (backend/app/services/external_link_service.py)"]
     n10["ExternalLinkService.create_task_link (backend/app/services/external_link_service.py)"]
     n11["ExternalLinkService.get_by_id (backend/app/services/external_link_service.py)"]
-    n12["ExternalLinkService.legacy_task_link_response (backend/app/services/external_link_service.py)"]
+    n12["ExternalLinkService.iter_task_pull_links (backend/app/services/external_link_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -102,6 +102,6 @@ flowchart LR
 | `ExternalLinkService.create_task_github_link` | type_reference | [external_link_service](../modules/external_link_service.md) | — |
 | `ExternalLinkService.create_task_link` | type_reference | [external_link_service](../modules/external_link_service.md) | — |
 | `ExternalLinkService.get_by_id` | type_reference | [external_link_service](../modules/external_link_service.md) | — |
-| `ExternalLinkService.legacy_task_link_response` | type_reference | [external_link_service](../modules/external_link_service.md) | — |
+| `ExternalLinkService.iter_task_pull_links` | type_reference | [external_link_service](../modules/external_link_service.md) | — |
 
-> References: showing 12 of 43 logical references; 31 omitted by the 12-row generated summary limit.
+> References: showing 12 of 49 logical references; 37 omitted by the 12-row generated summary limit.

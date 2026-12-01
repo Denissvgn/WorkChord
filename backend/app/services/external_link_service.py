@@ -2,7 +2,7 @@
 
 from app.authority import require_project
 from app.commands import atomic_command, commit_or_flush
-from typing import Optional, Sequence
+from typing import AsyncIterator, Optional, Sequence
 
 from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -78,6 +78,27 @@ class ExternalLinkService:
         if not await self.task_exists(task_id):
             return None
         return await self.list_for_entity(ModelExternalLinkEntityType.TASK.value, task_id)
+
+    async def iter_task_pull_links(self, *, task_id: Optional[int] = None) -> AsyncIterator[tuple[ExternalLink, str]]:
+        """Stream persisted task PR links and their identities from the canonical URL parser."""
+        query = select(ExternalLink).where(
+            ExternalLink.entity_type == ModelExternalLinkEntityType.TASK.value,
+            ExternalLink.provider == "github",
+            ExternalLink.url.is_not(None),
+        )
+        if task_id is not None:
+            query = query.where(ExternalLink.entity_id == task_id)
+        # URL spellings and editable keys/type metadata cannot narrow this query.
+        candidates = await self.db.stream_scalars(
+            query.order_by(ExternalLink.id).execution_options(yield_per=100, populate_existing=True)
+        )
+        try:
+            async for link in candidates:
+                key = pull_request_key(link.url)
+                if key is not None:
+                    yield link, key
+        finally:
+            await candidates.close()
 
     async def get_by_id(self, link_id: int) -> Optional[ExternalLink]:
         """Get an external link by ID."""

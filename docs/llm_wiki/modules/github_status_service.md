@@ -69,7 +69,7 @@ flowchart LR
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
 | [FetchedPullRequest](../entities/FetchedPullRequest.md) | 32 | — | One pull request link as read from GitHub, before anything is locked or saved. |
-| [GitHubStatusService](../entities/GitHubStatusService.md) | 64 | — | Refresh cached GitHub pull request metadata for external links. |
+| [GitHubStatusService](../entities/GitHubStatusService.md) | 68 | — | Refresh cached GitHub pull request metadata for external links. |
 
 ## Functions
 

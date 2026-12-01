@@ -446,25 +446,31 @@ class GitHubStatusAutomationService:
         links = await GitHubReconciliationService(self.db)._pull_links(task_id, limit=MAX_BOUNDED_LIST_ITEMS + 1)
         if len(links) > MAX_BOUNDED_LIST_ITEMS or not any(link.id == link_id for link in links):
             return []
-        evidence = [(link, link.github_merge_observation or {}) for link in links]
+        evidence = [(pull_request_key(link.url), pull_state(link), link.github_merge_observation) for link in links]
+        pull_count = len({key for key, _, _ in evidence})
         context = {**context, "github_event_type": "github_pr_merged"}
         ui_language = await resolve_runtime_ui_language(self.db)
         results = []
         for rule in rules:
             if rule.from_status != "active" or rule.target_status != "resolved" or not rule.target_branch:
                 continue
-            if not all(
-                proof.get("external_key") == pull_request_key(link.url)
-                and pull_merge_matches(pull_state(link), proof.get("base_ref"), proof.get("merge_commit_sha"), rule.target_branch)
-                for link, proof in evidence
+            merge_set = set()
+            if all(
+                isinstance(proof, dict)
+                and proof.get("external_key") == key
+                and isinstance(proof.get("merge_commit_sha"), str)
+                and pull_merge_matches(state, proof.get("base_ref"), proof["merge_commit_sha"], rule.target_branch)
+                for key, state, proof in evidence
             ):
+                merge_set = {(key, proof["base_ref"], proof["merge_commit_sha"]) for key, _, proof in evidence}
+            # Multiple rows for one PR must agree about its merge commit.
+            if len(merge_set) != pull_count:
                 results.append(GitHubStatusAutomationResult(
                     rule_id=rule.id, outcome="skipped", from_status="active", target_status="resolved",
                     reason="Waiting for every linked pull request to merge into the target branch",
                 ))
                 continue
             # A replay of the same set of merges must not resolve reopened work.
-            merge_set = {(proof["external_key"], proof["base_ref"], proof["merge_commit_sha"]) for _, proof in evidence}
             digest = sha256(json.dumps(sorted(merge_set)).encode()).hexdigest()
             key = f"github-merge-resolution:{task_id}:{digest}"
             if await self._event_exists(key):

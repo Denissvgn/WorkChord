@@ -50,6 +50,7 @@ flowchart LR
     n9 --> n4
     n9 --> n5
     n9 --> n6
+    n9 --> n7
     click n0 "../modules/mcp_agent_tools.md"
     click n1 "../modules/routers_github.md"
     click n2 "../modules/routers_task_domain.md"

@@ -23,6 +23,7 @@ Service for generic external links and task-scoped link operations. An `agdash` 
 | `task_exists` | *(async)* `(task_id: int) -> bool` | — | Return whether a task exists. |
 | `list_for_entity` | *(async)* `(entity_type: str, entity_id: int) -> Sequence[ExternalLink]` | — | List links for a generic entity. |
 | `list_task_links` | *(async)* `(task_id: int) -> Optional[Sequence[ExternalLink]]` | — | List persisted external links for a task. |
+| `iter_task_pull_links` | *(async)* `(*, task_id: Optional[int] = None) -> AsyncIterator[tuple[ExternalLink, str]]` | — | Stream persisted task PR links and their identities from the canonical URL parser. |
 | `get_by_id` | *(async)* `(link_id: int) -> Optional[ExternalLink]` | — | Get an external link by ID. |
 | `create` | *(async)* `(data: ExternalLinkCreate, *, commit: bool = True) -> ExternalLink` | — | Create a generic external link. |
 | `create_task_link` | *(async)* `(task_id: int, data: TaskExternalLinkCreate, *, commit: bool = True) -> Optional[ExternalLink]` | — | Create an external link for a task. |
@@ -84,7 +85,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [external_link_service](../modules/external_link_service.md) | 20 | — |
+| [external_link_service](../modules/external_link_service.md) | 21 | — |
 
 ### References
 
@@ -103,4 +104,4 @@ flowchart LR
 | `refresh_github_external_link` | type_reference | [tasks](../modules/tasks.md) | — |
 | `update_external_link` | type_reference | [tasks](../modules/tasks.md) | — |
 
-> References: showing 12 of 28 logical references; 16 omitted by the 12-row generated summary limit.
+> References: showing 12 of 34 logical references; 22 omitted by the 12-row generated summary limit.

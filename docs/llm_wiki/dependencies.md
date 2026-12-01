@@ -695,7 +695,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [models_task](modules/models_task.md) | 166 | 9 |
 | [renderWithProviders](modules/renderWithProviders.md) | 147 | 2 |
 | [models_agent](modules/models_agent.md) | 146 | 5 |
-| [time](modules/time.md) | 134 | 0 |
+| [time](modules/time.md) | 135 | 0 |
 | [types_task](modules/types_task.md) | 134 | 2 |
 | [config](modules/config.md) | 123 | 1 |
 | [commands](modules/commands.md) | 118 | 19 |
@@ -726,8 +726,8 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [schemas_agent](modules/schemas_agent.md) | 43 | 10 |
 | [schemas_task](modules/schemas_task.md) | 43 | 6 |
 | [index](modules/index.md) | 42 | 0 |
+| [query_limits](modules/query_limits.md) | 41 | 0 |
 | [useScopeLink](modules/useScopeLink.md) | 41 | 3 |
-| [query_limits](modules/query_limits.md) | 40 | 0 |
 | [services_work_metrics](modules/services_work_metrics.md) | 39 | 9 |
 | [types_team](modules/types_team.md) | 38 | 0 |
 | [agent_work_service](modules/agent_work_service.md) | 36 | 41 |
@@ -785,12 +785,12 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [schemas_common](modules/schemas_common.md) | 16 | 0 |
 | [language_service](modules/language_service.md) | 16 | 2 |
 | [project_service](modules/project_service.md) | 16 | 21 |
+| [github_links](modules/github_links.md) | 16 | 0 |
 | [workScope](modules/workScope.md) | 16 | 2 |
 | [agentService](modules/agentService.md) | 16 | 2 |
 | [models_delivery_dependency](modules/models_delivery_dependency.md) | 15 | 3 |
 | [models_external_link](modules/models_external_link.md) | 15 | 2 |
 | [schemas_task_domain](modules/schemas_task_domain.md) | 15 | 0 |
-| [github_links](modules/github_links.md) | 15 | 0 |
 | [TaskFiltersBar](modules/TaskFiltersBar.md) | 15 | 9 |
 | [taskFilterDefaults](modules/taskFilterDefaults.md) | 15 | 1 |
 | [schemas_triage](modules/schemas_triage.md) | 14 | 4 |
@@ -820,8 +820,10 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [seedDisplay](modules/seedDisplay.md) | 12 | 5 |
 | [types_label](modules/types_label.md) | 12 | 0 |
 | [savedView](modules/savedView.md) | 12 | 0 |
+| [models_release](modules/models_release.md) | 11 | 5 |
 | [task_status_log](modules/task_status_log.md) | 11 | 3 |
 | [routers_agent](modules/routers_agent.md) | 11 | 32 |
+| [external_link_service](modules/external_link_service.md) | 11 | 9 |
 | [planning_input_context](modules/planning_input_context.md) | 11 | 11 |
 | [system_settings_service](modules/system_settings_service.md) | 11 | 5 |
 | [triage_service](modules/triage_service.md) | 11 | 20 |
@@ -833,7 +835,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [pageChrome](modules/pageChrome.md) | 11 | 0 |
 | [protectedQueries](modules/protectedQueries.md) | 11 | 1 |
 | [load_common](modules/load_common.md) | 11 | 1 |
-| [models_release](modules/models_release.md) | 10 | 5 |
 | [models_task_replacement](modules/models_task_replacement.md) | 10 | 3 |
 | [schemas_project](modules/schemas_project.md) | 10 | 3 |
 | [agent_planning_service](modules/agent_planning_service.md) | 10 | 31 |
@@ -852,8 +853,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [task_routing](modules/task_routing.md) | 9 | 0 |
 | [agent_routing_rollout](modules/agent_routing_rollout.md) | 9 | 1 |
 | [delivery_metrics_service](modules/delivery_metrics_service.md) | 9 | 9 |
-| [external_link_service](modules/external_link_service.md) | 9 | 9 |
-| [github_reconciliation_service](modules/github_reconciliation_service.md) | 9 | 8 |
+| [github_reconciliation_service](modules/github_reconciliation_service.md) | 9 | 9 |
 | [session_service](modules/session_service.md) | 9 | 9 |
 | [sql_semantics](modules/sql_semantics.md) | 9 | 0 |
 | [test_review_provenance](modules/test_review_provenance.md) | 9 | 18 |
@@ -869,6 +869,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [refusal_next_steps](modules/refusal_next_steps.md) | 8 | 0 |
 | [routers_task_domain](modules/routers_task_domain.md) | 8 | 34 |
 | [schemas_execution_usage](modules/schemas_execution_usage.md) | 8 | 0 |
+| [schemas_external_link](modules/schemas_external_link.md) | 8 | 1 |
 | [schemas_github](modules/schemas_github.md) | 8 | 1 |
 | [security](modules/security.md) | 8 | 1 |
 | [task_reactivation_service](modules/task_reactivation_service.md) | 8 | 13 |
@@ -887,7 +888,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [models_request_source](modules/models_request_source.md) | 7 | 5 |
 | [models_saved_view](modules/models_saved_view.md) | 7 | 3 |
 | [agent_skill_bundle](modules/agent_skill_bundle.md) | 7 | 0 |
-| [schemas_external_link](modules/schemas_external_link.md) | 7 | 1 |
 | [schemas_work_metrics](modules/schemas_work_metrics.md) | 7 | 0 |
 | [capacity_transfers](modules/capacity_transfers.md) | 7 | 12 |
 | [execution_usage_service](modules/execution_usage_service.md) | 7 | 14 |
@@ -1082,14 +1082,14 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [schemas_outbound_webhook](modules/schemas_outbound_webhook.md) | 3 | 1 |
 | [task_detail](modules/task_detail.md) | 3 | 3 |
 | [allocation_removal](modules/allocation_removal.md) | 3 | 10 |
-| [github_webhook_service](modules/github_webhook_service.md) | 3 | 17 |
+| [github_webhook_service](modules/github_webhook_service.md) | 3 | 18 |
 | [llm_service](modules/llm_service.md) | 3 | 7 |
 | [routing_calibration_contract_service](modules/routing_calibration_contract_service.md) | 3 | 12 |
 | [task_status_service](modules/task_status_service.md) | 3 | 20 |
 | [template_service](modules/template_service.md) | 3 | 3 |
 | [import_parser](modules/import_parser.md) | 3 | 1 |
 | [delivery](modules/delivery.md) | 3 | 8 |
-| [test_github_reconciliation](modules/test_github_reconciliation.md) | 3 | 16 |
+| [test_github_reconciliation](modules/test_github_reconciliation.md) | 3 | 21 |
 | [test_profile_capacity](modules/test_profile_capacity.md) | 3 | 17 |
 | [App](modules/App.md) | 3 | 5 |
 | [StatusDistribution](modules/StatusDistribution.md) | 3 | 5 |

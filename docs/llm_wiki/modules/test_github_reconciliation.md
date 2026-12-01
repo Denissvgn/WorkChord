@@ -16,16 +16,22 @@ A task's submitted commit is reconciled with its linked pull request as GitHub s
 | `app.models.external_link` | `ExternalLink` |
 | `app.models.iteration` | `Iteration` |
 | `app.models.project` | `Project` |
+| `app.models.release` | `Release` |
 | `app.models.task` | `Task` |
 | `app.models.task_replacement` | `TaskReplacement` |
+| `app.query_limits` | `MAX_BOUNDED_LIST_ITEMS` |
 | `app.routers.github` | `receive_github_webhook` |
+| `app.schemas.external_link` | `ExternalLinkUpdate`, `TaskExternalLinkCreate` |
 | `app.schemas.github` | `GitHubStatusAutomationRuleCreate` |
 | `app.services.external_link_service` | `ExternalLinkService` |
-| `app.services.github_reconciliation_service` | `GitHubReconciliationService` |
+| `app.services.github_reconciliation_service` | `GitHubReconciliationService`, `MAX_CATCH_UP_LINKS` |
 | `app.services.github_status_automation_service` | `GitHubStatusAutomationService` |
 | `app.services.github_status_service` | `GitHubStatusService` |
 | `app.services.github_webhook_service` | `GitHubWebhookService` |
 | `app.services.task_service` | `TaskService` |
+| `app.utils.github_links` | `pull_request_key` |
+| `app.utils.time` | `utc_now` |
+| `fastapi` | `HTTPException` |
 | `hashlib` | `hashlib` |
 | `hmac` | `hmac` |
 | `httpx` | `httpx` |
@@ -54,21 +60,21 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (3) |
-| Outbound | `backend` (16) |
+| Outbound | `backend` (21) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
-| python | 4 | 2 |
+| python | 5 | 2 |
 
-> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 24 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [FakeGitHub](../entities/FakeGitHub.md) | 37 | — | A mutable pull request behind a mock transport; records every request. |
+| [FakeGitHub](../entities/FakeGitHub.md) | 43 | — | A mutable pull request behind a mock transport; records every request. |
 
 ## Functions
 
@@ -80,7 +86,15 @@ flowchart LR
 | `_as` | `(db, project, role = 'manager')` | — | — |
 | `_events` | *(async)* `(db, task_id, event_type)` | — | — |
 | `_merge_rule` | *(async)* `(db, project_id, *, enabled = True)` | — | — |
-| `test_webhook_resolves_only_a_matching_project_merge` | *(async)* `(db_session, task_factory, actor_factory, case, expected)` | `@pytest.mark.parametrize(('case', 'expected'), [('matching_merge', 'resolved'), ('legacy_link', 'resolved'), ('unmerged_close', 'active'), ('other_branch', 'active'), ('missing_merge_commit', 'active'), ('other_repository', 'active'), ('other_project', 'active'), ('disabled_rule', 'active'), ('live_execution', 'active')])` | — |
+| `test_webhook_resolves_only_a_matching_project_merge` | *(async)* `(db_session, task_factory, actor_factory, case, expected)` | `@pytest.mark.parametrize(('case', 'expected'), [('matching_merge', 'resolved'), ('legacy_link', 'resolved'), ('unmerged_close', 'active'), ('other_branch', 'active'), ('missing_merge_commit', 'active'), ('other_repository', 'active'), ('other_project', 'active'), ('disabled_rule', 'active'), ('live_execution', 'active'), ('planned', 'planned'), ('blocked', 'active'), ('deferred', 'active'), ('summary', 'active'), ('child_work', 'active'), ('execution_claim', 'active'), ('canceled', 'active')])` | — |
+| `test_current_pull_url_representations` | *(async)* `(db_session, task_factory, actor_factory, github, url, historical, metadata, external_key)` | `@pytest.mark.parametrize(('url', 'historical', 'metadata', 'external_key'), [pytest.param(f'{REPO}/pull/40', False, {}, None, id='canonical-generic'), pytest.param('https://github.com:443/example/project/pull/40', False, {}, None, id='explicit-port'), pytest.param(f'{REPO}/pull/40/', False, {}, None, id='trailing-slash'), pytest.param('http://WWW.GitHub.com:80/Example/Project/pull/0040/files?view=1#diff', False, {'github_type': 'issue', 'number': 39}, 'example/project#39', id='http-www-files'), pytest.param('https://github.com/example//project/pull/40', False, {}, None, id='empty-path-segment'), pytest.param(f'{REPO}/pull/40/checks', False, {'github_type': 'commit'}, None, id='checks-tab'), pytest.param(f'{REPO}/pull/40/commits/', False, {}, None, id='commits-tab'), pytest.param(f'{REPO}/pull/040;view', False, {}, None, id='path-parameter'), pytest.param('  HTTPS://GitHub.com/Example/Project/pull/40  ', True, {}, None, id='historical-whitespace'), pytest.param('github.com/Example/Project/pull/40', True, {}, None, id='historical-schemeless')])` | — |
+| `test_non_pull_links_cannot_receive_or_block_a_merge` | *(async)* `(db_session, task_factory, actor_factory)` | — | — |
+| `test_pull_delivery_identity_uses_the_base_repository` | *(async)* `(db_session, task_factory, actor_factory, base_repo)` | `@pytest.mark.parametrize('base_repo', ['example/project', 'example/other'], ids=['fork-head', 'wrong-base'])` | — |
+| `test_merge_rule_requires_current_evidence_for_each_pull` | *(async)* `(db_session, task_factory, actor_factory, github, state, base, missing_sha, expected)` | `@pytest.mark.parametrize(('state', 'base', 'missing_sha', 'expected'), [pytest.param('open', 'main', False, 'active', id='open-with-provisional-sha'), pytest.param('draft', 'main', False, 'active', id='draft'), pytest.param('closed', 'main', False, 'active', id='closed-unmerged'), pytest.param('merged', 'Main', False, 'active', id='wrong-case'), pytest.param('merged', 'release', False, 'active', id='mixed-branches'), pytest.param('merged', None, False, 'active', id='missing-base'), pytest.param('merged', 'main', True, 'active', id='missing-sha'), pytest.param('merged', 'main', False, 'resolved', id='same-target')])` | — |
+| `test_conflicting_merge_commits_for_one_pull_hold_until_catch_up` | *(async)* `(db_session, task_factory, actor_factory, github)` | — | — |
+| `test_catch_up_records_only_the_current_pull_binding` | *(async)* `(db_session, task_factory, actor_factory, github, monkeypatch, change)` | `@pytest.mark.parametrize('change', ['equivalent', 'retarget', 'provider', 'delete', 'provider-before-fetch'])` | — |
+| `test_catch_up_batch_cannot_resolve_past_an_unobserved_pull` | *(async)* `(db_session, task_factory, github)` | — | — |
+| `test_merge_evaluation_counts_only_prs_toward_the_limit` | *(async)* `(db_session, task_factory, above_limit)` | `@pytest.mark.parametrize('above_limit', [False, True], ids=['full-set', 'overflow'])` | — |
 | `test_final_pull_merge_from_catch_up_resolves_once` | *(async)* `(db_session, task_factory, actor_factory, github)` | — | — |
 | `test_a_never_observed_link_shows_its_submission_and_asks_for_catch_up` | *(async)* `(db_session, task_factory, actor_factory)` | — | — |
 | `test_catch_up_shows_an_advanced_head_with_checks_on_that_head` | *(async)* `(db_session, task_factory, actor_factory, github)` | — | — |

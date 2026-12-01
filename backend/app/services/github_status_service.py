@@ -42,6 +42,10 @@ class FetchedPullRequest:
     checks: Optional[dict[str, Any]] = None
     error: Optional[Exception] = None
 
+    def matches_link(self, link: ExternalLink) -> bool:
+        return (link.provider == "github"
+                and pull_request_key(link.url) == f"{self.owner}/{self.repo}#{self.number}".casefold())
+
 _FAILED_CONCLUSIONS = {"failure", "timed_out", "cancelled", "action_required", "startup_failure", "stale"}
 
 
@@ -180,16 +184,18 @@ class GitHubStatusService:
 
     def record_merge_observation(self, link: ExternalLink, status: str, observation: dict[str, Any]) -> None:
         """Record a provider-confirmed merge for this PR identity."""
-        if link.entity_type != ExternalLinkEntityType.TASK.value or status != "merged":
+        if link.entity_type != ExternalLinkEntityType.TASK.value:
             return
-        owner, repo, number = self._pr_metadata(link)
+        key = pull_request_key(link.url)
         branch, sha = observation.get("base_ref"), observation.get("merge_commit_sha")
-        if isinstance(branch, str) and branch and isinstance(sha, str) and sha:
+        if status == "merged" and key and isinstance(branch, str) and branch and isinstance(sha, str) and sha:
             link.github_merge_observation = {
-                "external_key": f"{owner}/{repo}#{number}".casefold(),
+                "external_key": key,
                 "base_ref": branch,
                 "merge_commit_sha": sha,
             }
+        else:
+            link.github_merge_observation = None
 
     async def _apply_refreshed_merge_rule(self, link: ExternalLink) -> None:
         from app.services.github_status_automation_service import GitHubStatusAutomationService
@@ -500,13 +506,16 @@ class GitHubStatusService:
         async with command_transaction(self.db):
             if not await lock_task_context(self.db, task_id):
                 return
+            current = []
             needs_revision = False
             keeps_acceptance = True
             only_errors = True
             for item in fetched:
                 link = await self.lock_link_after_task(item.link_id)
-                if link is None or link.entity_type != ExternalLinkEntityType.TASK.value or link.entity_id != task_id:
+                if (link is None or link.entity_type != ExternalLinkEntityType.TASK.value
+                        or link.entity_id != task_id or not item.matches_link(link)):
                     continue
+                current.append(item)
                 if item.error is None and self.is_stale_observation(link.metadata_json or {}, item.payload):
                     continue
                 needs_revision = True
@@ -522,11 +531,11 @@ class GitHubStatusService:
                     task_id,
                     context_kind="external_link",
                     action="github_status_refresh",
-                    details={"external_link_ids": [item.link_id for item in fetched], "outcome": "provider_error" if only_errors else "refreshed"},
+                    details={"external_link_ids": [item.link_id for item in current], "outcome": "provider_error" if only_errors else "refreshed"},
                     preserve_acceptance=keeps_acceptance,
                 )
             merged_link = None
-            for item in fetched:
+            for item in current:
                 link, merged = await self._apply_fetched_pull_request(item, reserved_task_id=task_id)
                 if merged:
                     merged_link = link
@@ -563,7 +572,7 @@ class GitHubStatusService:
             require_project(self.db, task.project_id, "edit")
         # Revalidate the target after the external wait so a concurrent edit
         # cannot redirect the fetched payload onto a different link.
-        if self._pr_metadata(link) != (owner, repo, number):
+        if not fetched.matches_link(link):
             raise ExternalLinkValidationError(
                 "GitHub pull request link changed during refresh"
             )

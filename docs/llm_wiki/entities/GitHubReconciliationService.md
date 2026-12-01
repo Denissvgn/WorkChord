@@ -1,6 +1,6 @@
 # GitHubReconciliationService
 
-**Location:** `backend/app/services/github_reconciliation_service.py:68`
+**Location:** `backend/app/services/github_reconciliation_service.py:70`
 **Kind:** Class
 **Bases:** —
 **Module:** [github_reconciliation_service](../modules/github_reconciliation_service.md)
@@ -94,4 +94,4 @@ flowchart LR
 | `test_a_recorded_provider_error_keeps_acceptance` | call | [test_delivery_merge_prerequisites](../modules/test_delivery_merge_prerequisites.md) | 1 |
 | `test_an_observed_merge_keeps_acceptance_and_releases_the_dependent` | call | [test_delivery_merge_prerequisites](../modules/test_delivery_merge_prerequisites.md) | 1 |
 
-> References: showing 12 of 24 logical references; 12 omitted by the 12-row generated summary limit.
+> References: showing 12 of 30 logical references; 18 omitted by the 12-row generated summary limit.

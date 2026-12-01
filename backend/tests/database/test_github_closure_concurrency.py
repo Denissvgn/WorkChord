@@ -252,6 +252,12 @@ async def _assert_shared_merge(factory, tasks, resolutions):
 async def test_shared_pull_merge_evaluates_each_tasks_own_project(factory, branches, extra_pull, resolutions):
     tasks = await _shared_pull(factory, branches)
     project_id, task_id, first_link_id = tasks[0]
+    second_project_id, _, second_link_id = tasks[1]
+    async with _session(factory, second_project_id) as db:
+        await ExternalLinkService(db).update(second_link_id, ExternalLinkUpdate(
+            url=f"https://github.com:443/example//project/pull/0{SHARED_PR}/files",
+            external_key=None, metadata_json={},
+        ))
     async with _session(factory, project_id) as db:
         # A generic GitHub issue with the same key cannot receive PR evidence.
         links = ExternalLinkService(db)
@@ -305,7 +311,7 @@ async def test_shared_pull_merge_retry_recovers_link_missing_from_legacy_receipt
     async with _session(factory, project_id) as db:
         # Generic links may have an unnormalized PR URL and no external key.
         await ExternalLinkService(db).update(second_link_id, ExternalLinkUpdate(
-            url=f"{REPO}/pull/0{SHARED_PR}/files", external_key=None,
+            url=f"https://github.com/example//project/pull/0{SHARED_PR}/files", external_key=None, metadata_json={},
         ))
     recovered = await _webhook(factory, pull, AsyncBarrier(1), SHARED_DELIVERY)
     assert recovered.ignored_reason is None

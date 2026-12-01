@@ -1,6 +1,6 @@
 # GitHubWebhookService
 
-**Location:** `backend/app/services/github_webhook_service.py:53`
+**Location:** `backend/app/services/github_webhook_service.py:55`
 **Kind:** Class
 **Bases:** —
 **Module:** [github_webhook_service](../modules/github_webhook_service.md)
@@ -37,7 +37,7 @@ Verify and process GitHub webhook deliveries.
 | `_existing_triage_item` | *(async)* `(external_key: str) -> Optional[TriageItem]` | — | — |
 | `_create_or_get_triage_item` | *(async)* `(*, external_key: str, repo_full_name: str, number: int, title: str, url: str, action: str, status: str, sender: Optional[str]) -> TriageItem` | — | — |
 | `process` | *(async)* `(event: str, delivery_id: Optional[str], payload: dict[str, Any]) -> GitHubWebhookResponse` | `@atomic_command` | Process one verified GitHub webhook payload. |
-| `_observe_link` | *(async)* `(link: ExternalLink, *, action: str, status: str, delivery_id: Optional[str], repo_full_name: str, number: int, url: str, title: str, sender: Optional[str], pr: dict[str, Any], ui_language: LanguageCode) -> tuple[Optional[str], list[GitHubStatusAutomationResult]]` | — | Record a locked link and run automation against that task's evidence. |
+| `_observe_link` | *(async)* `(link: ExternalLink, *, action: str, status: str, delivery_id: Optional[str], repo_full_name: str, number: int, url: str, title: str, sender: Optional[str], pr: dict[str, Any], ui_language: LanguageCode) -> bool` | — | Record a locked link and report whether the delivery was stale. |
 
 ## Relationships
 

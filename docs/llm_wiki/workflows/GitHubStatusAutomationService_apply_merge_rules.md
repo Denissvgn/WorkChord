@@ -11,10 +11,10 @@
 1. `task_context_revision_service.lock_task_context`
 2. `github_reconciliation_service.GitHubReconciliationService._pull_links`
 3. `github_reconciliation_service.GitHubReconciliationService`
-4. `language_service.resolve_runtime_ui_language`
-5. `github_links.pull_request_key`
-6. `github_reconciliation_service.pull_merge_matches`
-7. `github_reconciliation_service.pull_state`
+4. `github_links.pull_request_key`
+5. `github_reconciliation_service.pull_state`
+6. `language_service.resolve_runtime_ui_language`
+7. `github_reconciliation_service.pull_merge_matches`
 8. `schemas_github.GitHubStatusAutomationResult`
 9. `services_work_metrics.effective_work_flags`
 10. `identity_service.bind_verified_system`
@@ -36,3 +36,5 @@
 This workflow starts at `github_status_automation_service.GitHubStatusAutomationService.apply_merge_rules`. The generated sequence is a bounded static projection; runtime ordering, branching, and side effects require source-level confirmation.
 
 An enabled rule for the task’s project can move an Active task to Implemented when every linked pull request has a recorded merge commit for that pull request into the rule’s exact target branch. The rule skips canceled, blocked, deferred, summary, and claimed tasks, as well as tasks with a running agent. Replaying the same set of merges cannot move a reopened task back to Implemented. Acceptance remains a separate review decision.
+
+When multiple links point to the same pull request, the rule skips the transition unless all of them record the same merge commit on the target branch.

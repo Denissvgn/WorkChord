@@ -17,6 +17,7 @@ GitHub webhook intake service.
 | `app.models.triage` | `TriageItem` |
 | `app.schemas.github` | `GitHubStatusAutomationResult`, `GitHubWebhookResponse` |
 | `app.schemas.triage` | `TriageItemCreate` |
+| `app.services.external_link_service` | `ExternalLinkService` |
 | `app.services.github_reconciliation_service` | `observed_head_keeps_acceptance` |
 | `app.services.github_status_automation_service` | `GitHubStatusAutomationService` |
 | `app.services.github_status_service` | `GitHubStatusService` |
@@ -27,11 +28,12 @@ GitHub webhook intake service.
 | `app.services.task_service` | `TaskService` |
 | `app.services.triage_service` | `TriageService` |
 | `app.utils.github_links` | `pull_request_key` |
+| `contextlib` | `aclosing` |
 | `datetime` | `datetime`, `timezone` |
 | `hashlib` | `hashlib` |
 | `hmac` | `hmac` |
 | `json` | `json` |
-| `sqlalchemy` | `func`, `or_`, `select` |
+| `sqlalchemy` | `select` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
 | `typing` | `Any`, `Optional` |
 
@@ -54,7 +56,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (3) |
-| Outbound | `backend` (17) |
+| Outbound | `backend` (18) |
 
 ### External packages
 
@@ -62,13 +64,13 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [GitHubWebhookConfigurationError](../entities/GitHubWebhookConfigurationError.md) | 41 | `RuntimeError` | Raised when webhook processing is not configured. |
-| [GitHubWebhookSignatureError](../entities/GitHubWebhookSignatureError.md) | 45 | `ValueError` | Raised when a webhook signature is missing or invalid. |
-| [GitHubWebhookPayloadError](../entities/GitHubWebhookPayloadError.md) | 49 | `ValueError` | Raised when a webhook payload cannot be processed. |
-| [GitHubWebhookService](../entities/GitHubWebhookService.md) | 53 | — | Verify and process GitHub webhook deliveries. |
+| [GitHubWebhookConfigurationError](../entities/GitHubWebhookConfigurationError.md) | 43 | `RuntimeError` | Raised when webhook processing is not configured. |
+| [GitHubWebhookSignatureError](../entities/GitHubWebhookSignatureError.md) | 47 | `ValueError` | Raised when a webhook signature is missing or invalid. |
+| [GitHubWebhookPayloadError](../entities/GitHubWebhookPayloadError.md) | 51 | `ValueError` | Raised when a webhook payload cannot be processed. |
+| [GitHubWebhookService](../entities/GitHubWebhookService.md) | 55 | — | Verify and process GitHub webhook deliveries. |
