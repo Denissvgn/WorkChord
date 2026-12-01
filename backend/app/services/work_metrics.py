@@ -154,6 +154,9 @@ def leaf_metrics(tasks, *, iteration_end=None, project_target=None, timezone="UT
     return result
 
 
+CURRENT_EFFORT_EXCLUDED_STATUSES = ("closed", "postponed")
+
+
 async def included_work_ids(db, iteration_ids):
     """Select leaves with complete reachable ancestry and inherited work policy."""
     from sqlalchemy import select, or_, exists, func

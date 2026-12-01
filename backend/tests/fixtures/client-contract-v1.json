@@ -2004,6 +2004,57 @@
         "title": "InvertedDependency",
         "type": "object"
       },
+      "IterationClosure": {
+        "properties": {
+          "blocking_tasks": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Blocking Tasks",
+            "type": "object"
+          },
+          "can_manage": {
+            "title": "Can Manage",
+            "type": "boolean"
+          },
+          "closed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed On"
+          },
+          "released_hours": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Released Hours"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "revision",
+          "can_manage",
+          "blocking_tasks",
+          "closed_on",
+          "released_hours"
+        ],
+        "title": "IterationClosure",
+        "type": "object"
+      },
       "IterationCreate": {
         "description": "Schema for creating an iteration.",
         "properties": {
@@ -2160,6 +2211,9 @@
             "title": "Checkpoints Total",
             "type": "integer"
           },
+          "closure": {
+            "$ref": "#/components/schemas/IterationClosure"
+          },
           "has_schedule": {
             "title": "Has Schedule",
             "type": "boolean"
@@ -2227,6 +2281,7 @@
           }
         },
         "required": [
+          "closure",
           "iteration_id",
           "team_member_count",
           "team_capacity_hours",
@@ -2281,6 +2336,18 @@
           "calendar_id": {
             "title": "Calendar Id",
             "type": "integer"
+          },
+          "closed_on": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closed On"
           },
           "end_date": {
             "format": "date",
@@ -12079,6 +12146,49 @@
           }
         },
         "summary": "Get Iteration Page",
+        "tags": [
+          "Iterations"
+        ]
+      }
+    },
+    "/api/iterations/{iteration_id}/close": {
+      "post": {
+        "description": "Release the remaining capacity of an iteration whose applicable work is terminal.",
+        "operationId": "close_iteration_api_iterations__iteration_id__close_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "iteration_id",
+            "required": true,
+            "schema": {
+              "title": "Iteration Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IterationClosure"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Close Iteration",
         "tags": [
           "Iterations"
         ]

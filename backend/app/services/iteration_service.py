@@ -22,6 +22,7 @@ from app.query_limits import (
     MAX_ITERATION_TREE_TASKS,
 )
 from app.schemas.iteration import (
+    IterationClosure,
     IterationCreate,
     IterationPlanningReadinessSummary,
     IterationProjectSummary,
@@ -76,6 +77,7 @@ class IterationService:
             project=self._response_project(iteration),
             start_date=iteration.start_date,
             end_date=iteration.end_date,
+            closed_on=iteration.closed_on,
             manager_email=iteration.manager_email,
             working_days=working_days_info.working_days,
         )
@@ -333,7 +335,7 @@ class IterationService:
         from app.services.bounded_scope_reads import scope_page
         return await scope_page(self.db, Iteration, select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)), limit=limit, after_id=after_id, upper_id=upper_id)
 
-    async def get_by_id(self, iteration_id: int) -> Iteration | None:
+    async def get_by_id(self, iteration_id: int, *, refresh: bool = False) -> Iteration | None:
         """Get iteration by ID with related data."""
         result = await self.db.execute(
             select(Iteration)
@@ -342,6 +344,7 @@ class IterationService:
                 selectinload(Iteration.project),
             )
             .where(Iteration.id == iteration_id)
+            .execution_options(populate_existing=refresh)
         )
         return result.scalar_one_or_none()
 
@@ -416,6 +419,77 @@ class IterationService:
                 raise RuntimeError("Created iteration could not be reloaded")
             created.append(reloaded)
         return created
+
+    async def closure_status(self, iteration: Iteration, included=None) -> IterationClosure:
+        from app.config import get_settings
+        from app.services.work_metrics import included_work_ids
+
+        authority = self.db.info.get("authority")
+        can_manage = (authority.allows(iteration.project_id, "manage") if authority
+                      else get_settings().workchord_auth_mode == "trusted_local")
+        blockers = {}
+        if iteration.closed_on is None:
+            if included is None:
+                included = await included_work_ids(self.db, {iteration.id})
+            blockers = dict((await self.db.execute(select(Task.status, func.count())
+                .where(Task.id.in_(included), Task.status != "closed").group_by(Task.status))).all())
+        return IterationClosure(revision=iteration.revision, can_manage=can_manage,
+            blocking_tasks=blockers, closed_on=iteration.closed_on, released_hours=iteration.released_hours)
+
+    async def _released_hours(self, iteration: Iteration, effective: date) -> float | None:
+        """Booked person-hours on released dates, after absences and dated adjustments."""
+        from app.services.capacity_adjustments import load_dated_availability
+        from app.services.capacity_service import CapacityService
+        from app.services.team_service import TeamService
+
+        start = max(effective, iteration.start_date)
+        if start > iteration.end_date:
+            return 0.0
+        capacity = CapacityService(self.db)
+        members = await TeamService(self.db).get_by_iteration(iteration.id)
+        dated = await load_dated_availability(self.db, [member.id for member in members])
+        total = 0.0
+        for member in members:
+            coverage = await capacity.coverage_for(member)
+            if coverage.missing_years(start, iteration.end_date):
+                return None
+            absences = await capacity.absence_ranges(member)
+            total += sum(rule.hours(day) * dated.percent(member, day) / 100
+                         for day, rule in coverage.dated_rules(start, iteration.end_date)
+                         if not any(first <= day <= last for first, last in absences))
+        return round(total, 4)
+
+    @atomic_command
+    async def close(self, iteration_id: int) -> IterationClosure:
+        from uuid import uuid4
+        from app.authority import require_project
+        from app.commands import PlanningConflict, lock_iterations
+        from app.models.identity import CommandAudit
+        from app.services.planning_input_context import PlanningInputUnavailable
+        from app.services.work_metrics import working_today
+
+        await lock_planning(self.db, observe_only=True)
+        iteration = await self.get_by_id(iteration_id, refresh=True)
+        if iteration is None:
+            raise PlanningInputUnavailable("Iteration not found or inaccessible")
+        require_project(self.db, iteration.project_id, "manage")
+        if iteration.closed_on is not None:
+            return await self.closure_status(iteration)
+        await lock_iterations(self.db, [iteration_id], require_expected=True)
+        status = await self.closure_status(iteration)
+        if status.blocking_tasks:
+            raise PlanningConflict("iteration_unfinished", "Close or cancel the remaining leaf tasks before closing this iteration.")
+        effective = working_today(iteration.working_timezone)
+        iteration.released_hours = await self._released_hours(iteration, effective)
+        iteration.closed_on = effective
+        authority = self.db.info.get("authority")
+        self.db.add(CommandAudit(action="iteration_closed", project_id=iteration.project_id,
+            principal_id=getattr(authority, "principal_id", None), source=getattr(authority, "source", "local"),
+            correlation_id=getattr(authority, "correlation_id", None) or uuid4().hex,
+            details={"iteration_id": iteration_id, "closed_on": effective.isoformat(),
+                     "planned_end_date": iteration.end_date.isoformat(), "released_hours": iteration.released_hours}))
+        await self.db.flush()
+        return await self.closure_status(iteration)
 
     @schedule_input_command("iteration")
     async def update(
@@ -525,9 +599,8 @@ class IterationService:
     def _remaining_working_days(iteration, calendar_service):
         """Working days left from today (in the iteration's zone) to its end: all of them before it starts, 0 after it ends."""
         from app.services.work_metrics import working_today
-        zone = iteration.project.timezone if iteration.project else iteration.calendar.timezone
-        today = working_today(zone)
-        if today > iteration.end_date:
+        today = working_today(iteration.working_timezone)
+        if iteration.closed_on is not None or today > iteration.end_date:
             return 0
         start = max(today, iteration.start_date)
         return calendar_service.calculate_working_days(AnnualCalendars.for_iteration(iteration), start, iteration.end_date).working_days
@@ -541,8 +614,8 @@ class IterationService:
         if not iteration:
             return None
 
-        from app.services.work_metrics import included_work_ids, working_today
-        today = working_today(iteration.project.timezone if iteration.project else iteration.calendar.timezone)
+        from app.services.work_metrics import CURRENT_EFFORT_EXCLUDED_STATUSES, included_work_ids, working_today
+        today = working_today(iteration.working_timezone)
 
         included = await included_work_ids(self.db, {iteration_id})
         child_task = aliased(Task)
@@ -631,11 +704,15 @@ class IterationService:
         from app.services.team_service import TeamService
         members = await TeamService(self.db).get_by_iteration(iteration_id)
         capacities = {member.id: await TeamService(self.db).calculate_capacity(member.id) for member in members}
-        planned_hours = dict((await self.db.execute(select(Task.assignee_id, func.sum(Task.effort_hours))
-            .where(is_planning_leaf, holds_schedule, Task.assignee_id.is_not(None)).group_by(Task.assignee_id))).all())
+        # Retain delivery totals while measuring overload against current commitments.
+        member_effort = (await self.db.execute(select(
+            Task.assignee_id, func.sum(Task.effort_hours),
+            func.sum(case((Task.status.notin_(CURRENT_EFFORT_EXCLUDED_STATUSES), Task.effort_hours), else_=0)),
+        ).where(is_planning_leaf, holds_schedule, Task.assignee_id.is_not(None)).group_by(Task.assignee_id))).all()
+        current_hours = {member_id: current or 0 for member_id, _, current in member_effort}
         total_hours = sum(value.hours for value in capacities.values() if value is not None)
         no_capacity = sum(value is None or value.hours <= 0 for value in capacities.values())
-        overloaded_count = sum(planned_hours.get(member.id, 0) > capacities[member.id].hours
+        overloaded_count = sum(current_hours.get(member.id, 0) > capacities[member.id].hours
             for member in members if capacities[member.id] is not None)
         from app.services.capacity_service import CapacityService
         shared_issues = await CapacityService(self.db).schedule_issues(iteration, members)
@@ -667,6 +744,7 @@ class IterationService:
             inverted_dependency_count=len(inverted),
         )
         return IterationPlanningReadinessSummary(
+            closure=await self.closure_status(iteration, included),
             iteration_id=iteration_id,
             calendar_name=iteration.calendar.name,
             missing_calendar_years=missing_years,
@@ -674,7 +752,7 @@ class IterationService:
             team_agent_count=agent_rows,
             team_capacity_hours=round(total_hours, 2),
             planned_hours=round(float(task_row[6] or 0), 2),
-            assigned_hours=round(float(sum(value or 0 for value in planned_hours.values())), 2),
+            assigned_hours=round(float(sum(planned or 0 for _, planned, _ in member_effort)), 2),
             inverted_dependencies=inverted,
             checkpoints=checkpoints,
             checkpoints_done=sum(item["state"] == "done" for item in checkpoints),

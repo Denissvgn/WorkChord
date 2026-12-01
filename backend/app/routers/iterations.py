@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
 from app.schemas.iteration import (
+    IterationClosure,
     IterationCreate,
     IterationDateMovePreview,
     IterationDateMoveRequest,
@@ -123,6 +124,12 @@ async def get_iteration(
             detail=f"Iteration with id {iteration_id} not found"
         )
     return service.to_response(iteration)
+
+
+@router.post("/iterations/{iteration_id}/close", response_model=IterationClosure)
+async def close_iteration(iteration_id: int, service: Annotated[IterationService, Depends(get_iteration_service)]):
+    """Release the remaining capacity of an iteration whose applicable work is terminal."""
+    return await service.close(iteration_id)
 
 
 @router.put("/iterations/{iteration_id}", response_model=IterationResponse)

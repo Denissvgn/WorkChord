@@ -168,7 +168,7 @@ const CheckpointBody = ({
     }
 
     if (section.id === 'iteration') {
-        return <PlanIterationCheckpoint iteration={readiness.currentIteration} done={section.state === 'done'}
+        return <PlanIterationCheckpoint key={iterationId} closure={readiness.planningSummary?.closure} iteration={readiness.currentIteration} done={section.state === 'done'}
             calendarOutsideYear={section.reasonCodes.includes('calendar_outside_year')}
             readinessCalendarName={readiness.planningSummary?.calendar_name} />;
     }
