@@ -5057,3 +5057,39 @@ Refreshed against the 1.10.0 code. New and changed subjects: delivery prerequisi
 - Workflow pages created: 1
 - Dependency pages initialized: 0
 - Surface policy updated: no
+
+## 2026-12-01
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:c0563a3293deb6e0578f76feccd80a917141cfc64fe7c9c6a553822a3679d10a`
+- Pages created: 5
+- Pages updated: 121
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4036
+- Pages deprecated: 0
+- Semantic fields preserved: 14
+- Moved entities: none
+- Flow pages initialized: 0 (none)
+- Workflow pages created: 3
+- Dependency pages initialized: 0
+- Surface policy updated: no
+
+## 2026-12-01
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:73d2536d0df2034dba9ec4f890f311acacf119f071d7d3e46cad5b04103a8568`
+- Pages created: 0
+- Pages updated: 64
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4098
+- Pages deprecated: 0
+- Semantic fields preserved: 5
+- Moved entities: none

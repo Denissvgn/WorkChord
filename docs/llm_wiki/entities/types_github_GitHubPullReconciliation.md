@@ -1,6 +1,6 @@
 # GitHubPullReconciliation
 
-**Location:** `frontend/src/types/github.ts:59`
+**Location:** `frontend/src/types/github.ts:63`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_github](../modules/types_github.md)

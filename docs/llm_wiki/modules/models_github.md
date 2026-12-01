@@ -13,7 +13,7 @@ GitHub integration models.
 | `app.database` | `Base` |
 | `app.utils.time` | `UTCDateTime`, `utc_now` |
 | `datetime` | `datetime` |
-| `sqlalchemy` | `Boolean`, `CheckConstraint`, `Index`, `Integer`, `String`, `Text` |
+| `sqlalchemy` | `Boolean`, `CheckConstraint`, `ForeignKey`, `Index`, `Integer`, `String`, `Text` |
 | `sqlalchemy.orm` | `Mapped`, `mapped_column` |
 
 ## Local dependency map

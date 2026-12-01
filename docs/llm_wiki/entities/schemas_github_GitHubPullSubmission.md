@@ -1,6 +1,6 @@
 # GitHubPullSubmission
 
-**Location:** `backend/app/schemas/github.py:94`
+**Location:** `backend/app/schemas/github.py:101`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_github](../modules/schemas_github.md)

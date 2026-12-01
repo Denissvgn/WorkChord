@@ -275,13 +275,33 @@ Never leave rejected active work without an explicit next owner. Never reset it 
 
 ## Reconcile the Pull Request and Replace Unattributable Work
 
+### Link the pull request when it opens
+
+As soon as a pull request opens, record its GitHub URL on the WorkChord task.
+Repeat for each pull request that delivers work for the task. On the task page,
+paste the URL under **External links** and select **Link**. The PM agent can use
+`workspace_create_task_github_link` with `task_id`, `url`, `idempotency_key`,
+`rationale` and `correlation_id`. REST uses
+`POST /api/tasks/{task_id}/external-links/github` with `{"url": "<GitHub PR URL>"}`.
+
+Read the task's GitHub reconciliation and find the entry for the normalized PR
+URL. If the PR is `unobserved`, the observation is stale or the entry reports
+`observation_failed`, run catch-up and check that the entry shows the current
+`state`, expected `target_branch` and a populated `observed_at`. If
+`observation_failed` persists, investigate the provider error before relying on
+the recorded state. After merge, check for `state` of `merged` and a populated
+`merge_commit_sha` for each linked PR. An enabled project merge rule moves
+eligible Active work to Implemented after every linked PR has merged into the
+rule's target branch. The independent reviewer still records acceptance against
+the current delivery evidence.
+
 ### Read the GitHub reconciliation
 
 `GET /api/tasks/{task_id}/github-reconciliation` compares what each run submitted with what GitHub last showed for the task's linked pull requests. It is a read-through view of stored observations. Each pull request entry carries `state` (`open`, `draft`, `merged`, `closed_unmerged`, `unobserved`), the submitted and observed head SHA, `target_branch`, `checks`, `merged`, `merge_commit_sha`, `observed_at`, `review`, `differences`, `next_owner` and `next_action`. Differences include `never_observed`, `observation_failed`, `head_differs_from_submission`, `checks_not_observed_for_head`, `merged_without_acceptance`, `closed_without_merge` and `task_replaced`. `next_owner` is `pm`, `worker`, `reviewer` or `none`.
 
-The PM agent reads this view with `agent_get_github_reconciliation` and runs `agent_run_github_catch_up` (`POST /api/tasks/{task_id}/github-reconciliation/catch-up`), which reads the task's own pull requests from GitHub for events a deployment never received, then returns the same view. A person can run the same from the task page (**Run catch-up**, with edit access). Use it when an entry is `unobserved` or its checks are not observed for the current head. One catch-up reads every linked pull request first and records all links in one version bump; a provider error is cached per link and the call still succeeds. Acceptance is kept across an observed merge when the observed head equals the latest submitted commit; a head pushed after acceptance, or a missing head, makes it stale.
+The PM agent reads this view with `agent_get_github_reconciliation` and runs `agent_run_github_catch_up` (`POST /api/tasks/{task_id}/github-reconciliation/catch-up`), which reads the task's own pull requests from GitHub for events a deployment never received, then returns the same view. A person can run the same from the task page (**Run catch-up**, with edit access). Use it when an entry is `unobserved` or its checks are not observed for the current head. A catch-up reads up to 25 linked pull requests first and records the observations in one task-context revision; a provider error is cached per link and the call still succeeds. Acceptance is kept across an observed merge when the observed head equals the latest submitted commit; a head pushed after acceptance, or a missing head, makes it stale.
 
-A merge never accepts or closes a task. A pull request merged outside WorkChord keeps its task unaccepted (`merged_without_acceptance`), and the independent verdict on the submitted commit is still required. If the head differs from the submitted commit, have the worker submit the current head before review.
+When a merge has been observed and the task is awaiting review, the reconciliation shows `merged_without_acceptance`. The independent verdict on the current delivery is required before the task can be Accepted. If the head differs from the submitted commit, have the worker submit the current head before review.
 
 ### Replace unattributable work
 

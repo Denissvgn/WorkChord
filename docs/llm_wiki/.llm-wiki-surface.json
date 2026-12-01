@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 1996,
+      "entities": 1997,
       "flows": 660,
       "guides": 0,
       "index": 1,
       "infrastructure": 13,
       "load-order": 1,
       "log": 1,
-      "modules": 1262,
-      "workflows": 265
+      "modules": 1263,
+      "workflows": 268
     },
     "dependency_architecture": 2,
-    "total": 4200
+    "total": 4205
   },
   "dependency_pages": {
     "count": 2,
@@ -3183,9 +3183,10 @@
             "backend/app/utils/time.py",
             "backend/app/services/agent_readiness.py",
             "backend/app/services/external_link_service.py",
+            "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 531,
+          "step_count": 540,
           "truncated": true
         }
       },
@@ -4272,12 +4273,18 @@
               "line": 0,
               "step": "create_backlog_task",
               "target": "first 12 steps"
+            },
+            {
+              "kind": "truncated_flow",
+              "line": 0,
+              "step": "create_backlog_task",
+              "target": "depth limit"
             }
           ],
           "generated": true,
           "step_count": 12,
           "transfer_count": 11,
-          "truncated": false
+          "truncated": true
         },
         "flow": {
           "modules_touched": [
@@ -4290,10 +4297,11 @@
             "backend/app/services/agent_readiness.py",
             "backend/app/services/task_brief_service.py",
             "backend/app/services/external_link_service.py",
+            "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 152,
-          "truncated": false
+          "step_count": 163,
+          "truncated": true
         }
       },
       "id": "http-create_backlog_task",
@@ -4415,21 +4423,21 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 75,
+              "line": 74,
               "step": "create_github_status_automation_rule",
               "target": "GitHubStatusAutomationRuleCreate.model_validate"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 75,
+              "step": "create_github_status_automation_rule",
+              "target": "service.create_rule"
             },
             {
               "kind": "external_call",
               "line": 77,
               "step": "create_github_status_automation_rule",
               "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 81,
-              "step": "create_github_status_automation_rule",
-              "target": "service.create_rule"
             }
           ],
           "generated": true,
@@ -6826,12 +6834,18 @@
               "line": 0,
               "step": "current_task_review",
               "target": "first 12 steps"
+            },
+            {
+              "kind": "truncated_flow",
+              "line": 0,
+              "step": "current_task_review",
+              "target": "depth limit"
             }
           ],
           "generated": true,
           "step_count": 12,
           "transfer_count": 11,
-          "truncated": false
+          "truncated": true
         },
         "flow": {
           "modules_touched": [
@@ -6847,13 +6861,14 @@
             "backend/app/services/agent_readiness.py",
             "backend/app/services/task_brief_service.py",
             "backend/app/services/external_link_service.py",
+            "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py",
             "backend/app/schemas/task_detail.py",
             "backend/app/services/task_display_state.py",
             "backend/app/services/task_postponement_service.py"
           ],
-          "step_count": 294,
-          "truncated": false
+          "step_count": 303,
+          "truncated": true
         }
       },
       "id": "http-current_task_review",
@@ -7223,7 +7238,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 127,
+              "line": 126,
               "step": "delete_github_status_automation_rule",
               "target": "service.delete_rule"
             },
@@ -12717,9 +12732,10 @@
             "backend/app/services/agent_readiness.py",
             "backend/app/services/task_brief_service.py",
             "backend/app/services/external_link_service.py",
+            "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 213,
+          "step_count": 224,
           "truncated": true
         }
       },
@@ -14908,6 +14924,7 @@
             "backend/app/services/task_service.py",
             "backend/app/services/task_replacement_service.py",
             "backend/app/services/github_reconciliation_service.py",
+            "backend/app/services/external_link_service.py",
             "backend/app/services/work_metrics.py",
             "backend/app/services/task_brief_service.py",
             "backend/app/services/review_provenance.py",
@@ -14930,7 +14947,7 @@
             "backend/app/refusal_next_steps.py",
             "backend/app/schemas/task_domain.py"
           ],
-          "step_count": 947,
+          "step_count": 949,
           "truncated": true
         }
       },
@@ -16570,12 +16587,18 @@
               "line": 0,
               "step": "list_delivery_dependencies",
               "target": "first 12 steps"
+            },
+            {
+              "kind": "truncated_flow",
+              "line": 0,
+              "step": "list_delivery_dependencies",
+              "target": "depth limit"
             }
           ],
           "generated": true,
           "step_count": 12,
           "transfer_count": 11,
-          "truncated": false
+          "truncated": true
         },
         "flow": {
           "modules_touched": [
@@ -16586,10 +16609,12 @@
             "backend/app/config.py",
             "backend/app/services/task_service.py",
             "backend/app/services/task_replacement_service.py",
-            "backend/app/services/github_reconciliation_service.py"
+            "backend/app/services/github_reconciliation_service.py",
+            "backend/app/services/external_link_service.py",
+            "backend/app/utils/github_links.py"
           ],
-          "step_count": 110,
-          "truncated": false
+          "step_count": 130,
+          "truncated": true
         }
       },
       "id": "http-list_delivery_dependencies",
@@ -16720,7 +16745,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 58,
+              "line": 57,
               "step": "list_github_status_automation_rules",
               "target": "service.list_rules"
             }
@@ -19855,12 +19880,18 @@
               "line": 0,
               "step": "owner_accept_task",
               "target": "first 12 steps"
+            },
+            {
+              "kind": "truncated_flow",
+              "line": 0,
+              "step": "owner_accept_task",
+              "target": "depth limit"
             }
           ],
           "generated": true,
           "step_count": 12,
           "transfer_count": 11,
-          "truncated": false
+          "truncated": true
         },
         "flow": {
           "modules_touched": [
@@ -19876,10 +19907,11 @@
             "backend/app/schemas/task.py",
             "backend/app/services/agent_readiness.py",
             "backend/app/services/external_link_service.py",
+            "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 181,
-          "truncated": false
+          "step_count": 192,
+          "truncated": true
         }
       },
       "id": "http-owner_accept_task",
@@ -22288,12 +22320,18 @@
               "line": 0,
               "step": "record_task_progress",
               "target": "first 12 steps"
+            },
+            {
+              "kind": "truncated_flow",
+              "line": 0,
+              "step": "record_task_progress",
+              "target": "depth limit"
             }
           ],
           "generated": true,
           "step_count": 12,
           "transfer_count": 11,
-          "truncated": false
+          "truncated": true
         },
         "flow": {
           "modules_touched": [
@@ -22306,10 +22344,11 @@
             "backend/app/schemas/task.py",
             "backend/app/services/agent_readiness.py",
             "backend/app/services/external_link_service.py",
+            "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 150,
-          "truncated": false
+          "step_count": 161,
+          "truncated": true
         }
       },
       "id": "http-record_task_progress",
@@ -24011,12 +24050,18 @@
               "line": 0,
               "step": "review_task",
               "target": "first 12 steps"
+            },
+            {
+              "kind": "truncated_flow",
+              "line": 0,
+              "step": "review_task",
+              "target": "depth limit"
             }
           ],
           "generated": true,
           "step_count": 12,
           "transfer_count": 11,
-          "truncated": false
+          "truncated": true
         },
         "flow": {
           "modules_touched": [
@@ -24029,10 +24074,11 @@
             "backend/app/schemas/task.py",
             "backend/app/services/agent_readiness.py",
             "backend/app/services/external_link_service.py",
+            "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 150,
-          "truncated": false
+          "step_count": 161,
+          "truncated": true
         }
       },
       "id": "http-review_task",
@@ -25721,6 +25767,8 @@
             "backend/app/services/task_service.py",
             "backend/app/services/task_replacement_service.py",
             "backend/app/services/github_reconciliation_service.py",
+            "backend/app/services/external_link_service.py",
+            "backend/app/utils/github_links.py",
             "backend/app/services/work_metrics.py",
             "backend/app/services/task_brief_service.py",
             "backend/app/services/review_provenance.py",
@@ -25730,7 +25778,6 @@
             "backend/app/services/execution_planning_window.py",
             "backend/app/services/retained_planning_output.py",
             "backend/app/services/execution_reconciliation.py",
-            "backend/app/utils/github_links.py",
             "backend/app/services/agent_service.py",
             "backend/app/services/planning_window_reconciliation.py",
             "backend/app/services/agent_planning_service.py",
@@ -25747,7 +25794,7 @@
             "backend/app/refusal_next_steps.py",
             "backend/app/schemas/task_domain.py"
           ],
-          "step_count": 1423,
+          "step_count": 1401,
           "truncated": true
         }
       },
@@ -25939,12 +25986,18 @@
               "line": 0,
               "step": "task_command",
               "target": "first 12 steps"
+            },
+            {
+              "kind": "truncated_flow",
+              "line": 0,
+              "step": "task_command",
+              "target": "depth limit"
             }
           ],
           "generated": true,
           "step_count": 12,
           "transfer_count": 11,
-          "truncated": false
+          "truncated": true
         },
         "flow": {
           "modules_touched": [
@@ -25958,10 +26011,11 @@
             "backend/app/services/agent_readiness.py",
             "backend/app/services/task_brief_service.py",
             "backend/app/services/external_link_service.py",
+            "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 150,
-          "truncated": false
+          "step_count": 161,
+          "truncated": true
         }
       },
       "id": "http-task_command",
@@ -26118,12 +26172,18 @@
               "line": 0,
               "step": "task_detail",
               "target": "first 12 steps"
+            },
+            {
+              "kind": "truncated_flow",
+              "line": 0,
+              "step": "task_detail",
+              "target": "depth limit"
             }
           ],
           "generated": true,
           "step_count": 12,
           "transfer_count": 11,
-          "truncated": false
+          "truncated": true
         },
         "flow": {
           "modules_touched": [
@@ -26139,13 +26199,14 @@
             "backend/app/services/agent_readiness.py",
             "backend/app/services/task_brief_service.py",
             "backend/app/services/external_link_service.py",
+            "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py",
             "backend/app/schemas/task_detail.py",
             "backend/app/services/task_display_state.py",
             "backend/app/services/task_postponement_service.py"
           ],
-          "step_count": 288,
-          "truncated": false
+          "step_count": 297,
+          "truncated": true
         }
       },
       "id": "http-task_detail",
@@ -26161,7 +26222,16 @@
       },
       "evidence": {
         "data_flow": {
-          "boundary_effects": [],
+          "boundary_effects": [
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
+              "line": 108,
+              "step": "GitHubReconciliationService.catch_up",
+              "step_index": 10,
+              "target": "fetched.append"
+            }
+          ],
           "gaps": [
             {
               "kind": "external_call",
@@ -26195,7 +26265,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 79,
+              "line": 78,
               "step": "GitHubReconciliationService._task",
               "target": "self.db.scalar"
             },
@@ -26223,13 +26293,14 @@
             "backend/app/services/github_reconciliation_service.py",
             "backend/app/authority.py",
             "backend/app/config.py",
+            "backend/app/services/external_link_service.py",
+            "backend/app/utils/github_links.py",
             "backend/app/services/github_status_service.py",
             "backend/app/services/system_settings_service.py",
             "backend/app/utils/url_policy.py",
-            "backend/app/services/task_replacement_service.py",
-            "backend/app/utils/github_links.py"
+            "backend/app/services/task_replacement_service.py"
           ],
-          "step_count": 165,
+          "step_count": 209,
           "truncated": true
         }
       },
@@ -26280,7 +26351,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 79,
+              "line": 78,
               "step": "GitHubReconciliationService._task",
               "target": "self.db.scalar"
             },
@@ -26308,11 +26379,12 @@
             "backend/app/services/github_reconciliation_service.py",
             "backend/app/authority.py",
             "backend/app/config.py",
-            "backend/app/services/task_replacement_service.py",
+            "backend/app/services/external_link_service.py",
             "backend/app/utils/github_links.py",
+            "backend/app/services/task_replacement_service.py",
             "backend/app/services/github_status_service.py"
           ],
-          "step_count": 134,
+          "step_count": 150,
           "truncated": true
         }
       },
@@ -26939,12 +27011,18 @@
               "line": 0,
               "step": "task_reviews",
               "target": "first 12 steps"
+            },
+            {
+              "kind": "truncated_flow",
+              "line": 0,
+              "step": "task_reviews",
+              "target": "depth limit"
             }
           ],
           "generated": true,
           "step_count": 12,
           "transfer_count": 11,
-          "truncated": false
+          "truncated": true
         },
         "flow": {
           "modules_touched": [
@@ -26960,13 +27038,14 @@
             "backend/app/services/agent_readiness.py",
             "backend/app/services/task_brief_service.py",
             "backend/app/services/external_link_service.py",
+            "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py",
             "backend/app/schemas/task_detail.py",
             "backend/app/services/task_display_state.py",
             "backend/app/services/task_postponement_service.py"
           ],
-          "step_count": 295,
-          "truncated": false
+          "step_count": 304,
+          "truncated": true
         }
       },
       "id": "http-task_reviews",
@@ -28053,21 +28132,21 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 98,
+              "line": 97,
               "step": "update_github_status_automation_rule",
               "target": "GitHubStatusAutomationRuleUpdate.model_validate"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 98,
+              "step": "update_github_status_automation_rule",
+              "target": "service.update_rule"
             },
             {
               "kind": "external_call",
               "line": 100,
               "step": "update_github_status_automation_rule",
               "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 105,
-              "step": "update_github_status_automation_rule",
-              "target": "service.update_rule"
             },
             {
               "kind": "unresolved_call",
@@ -30247,12 +30326,18 @@
               "line": 0,
               "step": "write_task_brief",
               "target": "first 12 steps"
+            },
+            {
+              "kind": "truncated_flow",
+              "line": 0,
+              "step": "write_task_brief",
+              "target": "depth limit"
             }
           ],
           "generated": true,
           "step_count": 12,
           "transfer_count": 11,
-          "truncated": false
+          "truncated": true
         },
         "flow": {
           "modules_touched": [
@@ -30265,10 +30350,11 @@
             "backend/app/schemas/task.py",
             "backend/app/services/agent_readiness.py",
             "backend/app/services/external_link_service.py",
+            "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 150,
-          "truncated": false
+          "step_count": 161,
+          "truncated": true
         }
       },
       "id": "http-write_task_brief",
@@ -30976,9 +31062,10 @@
             "backend/app/schemas/task.py",
             "backend/app/services/agent_readiness.py",
             "backend/app/services/external_link_service.py",
+            "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 419,
+          "step_count": 428,
           "truncated": true
         }
       },
@@ -31606,9 +31693,10 @@
             "backend/app/services/work_metrics.py",
             "backend/app/services/agent_readiness.py",
             "backend/app/services/external_link_service.py",
+            "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 667,
+          "step_count": 676,
           "truncated": true
         }
       },
@@ -31784,9 +31872,10 @@
             "backend/app/schemas/task.py",
             "backend/app/services/agent_readiness.py",
             "backend/app/services/external_link_service.py",
+            "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 421,
+          "step_count": 430,
           "truncated": true
         }
       },
@@ -33770,11 +33859,12 @@
             "backend/app/models/identity.py",
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/github_reconciliation_service.py",
-            "backend/app/services/task_replacement_service.py",
+            "backend/app/services/external_link_service.py",
             "backend/app/utils/github_links.py",
+            "backend/app/services/task_replacement_service.py",
             "backend/app/services/github_status_service.py"
           ],
-          "step_count": 380,
+          "step_count": 396,
           "truncated": true
         }
       },
@@ -34331,6 +34421,7 @@
             "backend/app/services/review_provenance.py",
             "backend/app/services/task_replacement_service.py",
             "backend/app/services/github_reconciliation_service.py",
+            "backend/app/services/external_link_service.py",
             "backend/app/schemas/agent.py",
             "backend/app/services/execution_planning_window.py",
             "backend/app/services/retained_planning_output.py",
@@ -34343,7 +34434,7 @@
             "backend/app/services/agent_routing_policy.py",
             "backend/app/services/work_metrics.py"
           ],
-          "step_count": 924,
+          "step_count": 926,
           "truncated": true
         }
       },
@@ -34519,6 +34610,7 @@
             "backend/app/services/task_domain_service.py",
             "backend/app/services/task_replacement_service.py",
             "backend/app/services/github_reconciliation_service.py",
+            "backend/app/services/external_link_service.py",
             "backend/app/services/work_metrics.py",
             "backend/app/services/review_provenance.py",
             "backend/app/autonomy/canonical.py",
@@ -34538,7 +34630,7 @@
             "backend/app/refusal_next_steps.py",
             "backend/app/schemas/task_domain.py"
           ],
-          "step_count": 1101,
+          "step_count": 1103,
           "truncated": true
         }
       },
@@ -34721,7 +34813,7 @@
             "backend/app/services/task_display_state.py",
             "backend/app/services/task_postponement_service.py"
           ],
-          "step_count": 554,
+          "step_count": 555,
           "truncated": true
         }
       },
@@ -35695,9 +35787,11 @@
             "backend/app/models/identity.py",
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/task_replacement_service.py",
-            "backend/app/services/github_reconciliation_service.py"
+            "backend/app/services/github_reconciliation_service.py",
+            "backend/app/services/external_link_service.py",
+            "backend/app/utils/github_links.py"
           ],
-          "step_count": 391,
+          "step_count": 436,
           "truncated": true
         }
       },
@@ -36665,6 +36759,7 @@
             "backend/app/services/review_provenance.py",
             "backend/app/services/task_replacement_service.py",
             "backend/app/services/github_reconciliation_service.py",
+            "backend/app/services/external_link_service.py",
             "backend/app/schemas/agent.py",
             "backend/app/services/execution_planning_window.py",
             "backend/app/services/retained_planning_output.py",
@@ -36677,7 +36772,7 @@
             "backend/app/services/agent_routing_policy.py",
             "backend/app/services/work_metrics.py"
           ],
-          "step_count": 867,
+          "step_count": 869,
           "truncated": true
         }
       },
@@ -38793,11 +38888,13 @@
             "backend/app/models/identity.py",
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/github_reconciliation_service.py",
+            "backend/app/services/external_link_service.py",
+            "backend/app/utils/github_links.py",
             "backend/app/services/github_status_service.py",
             "backend/app/services/system_settings_service.py",
             "backend/app/services/task_replacement_service.py"
           ],
-          "step_count": 398,
+          "step_count": 417,
           "truncated": true
         }
       },
@@ -40469,9 +40566,10 @@
             "backend/app/schemas/task.py",
             "backend/app/services/agent_readiness.py",
             "backend/app/services/external_link_service.py",
+            "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 419,
+          "step_count": 428,
           "truncated": true
         }
       },
@@ -42323,9 +42421,10 @@
             "backend/app/services/work_metrics.py",
             "backend/app/services/agent_readiness.py",
             "backend/app/services/external_link_service.py",
+            "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 721,
+          "step_count": 730,
           "truncated": true
         }
       },
@@ -42420,7 +42519,7 @@
             "backend/app/services/outbound_webhook_service.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 441,
+          "step_count": 471,
           "truncated": true
         }
       },
@@ -42605,13 +42704,10 @@
             "backend/app/services/backlog_snapshot_service.py",
             "backend/app/services/external_link_service.py",
             "backend/app/utils/github_links.py",
-            "backend/app/services/snapshot_service.py",
-            "backend/app/models/agent.py",
-            "backend/app/models/external_link.py",
-            "backend/app/services/outbound_webhook_service.py",
-            "backend/app/schemas/external_link.py"
+            "backend/app/schemas/external_link.py",
+            "backend/app/models/agent.py"
           ],
-          "step_count": 494,
+          "step_count": 436,
           "truncated": true
         }
       },
@@ -42888,7 +42984,7 @@
             "backend/app/models/agent.py",
             "backend/app/services/outbound_webhook_service.py"
           ],
-          "step_count": 391,
+          "step_count": 392,
           "truncated": true
         }
       },
@@ -44326,9 +44422,10 @@
             "backend/app/models/identity.py",
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/external_link_service.py",
+            "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 300,
+          "step_count": 338,
           "truncated": true
         }
       },
@@ -44860,9 +44957,10 @@
             "backend/app/schemas/task.py",
             "backend/app/services/agent_readiness.py",
             "backend/app/services/external_link_service.py",
+            "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 552,
+          "step_count": 561,
           "truncated": true
         }
       },
@@ -53923,6 +54021,7 @@
         "entities/systemSettings_WebIntakeRuntimeSettingsUpdate.md",
         "entities/SystemSettingsResponse.md",
         "entities/Tab.md",
+        "entities/TargetBranch.md",
         "entities/TargetFormErrors.md",
         "entities/TargetFormState.md",
         "entities/task_detail_TaskReference.md",
@@ -55141,6 +55240,7 @@
         "modules/20261127_0031_routing_qualification_keys.md",
         "modules/20261127_0032_routing_calibration_contracts.md",
         "modules/20261127_0033_project_routing_conflict_mode.md",
+        "modules/20261128_0035_github_merge_rule_scope.md",
         "modules/acceptance_artifacts.md",
         "modules/accessibilityInvariants.md",
         "modules/accessibilityInvariants.test.md",
@@ -56468,6 +56568,7 @@
         "workflows/export_iteration.md",
         "workflows/ExternalLinkService_create.md",
         "workflows/ExternalLinkService_create_release_github_link.md",
+        "workflows/ExternalLinkService_create_task_github_link.md",
         "workflows/ExternalLinkService_delete_link.md",
         "workflows/ExternalLinkService_update.md",
         "workflows/final_table_results.md",
@@ -56476,8 +56577,10 @@
         "workflows/get_gantt_data.md",
         "workflows/get_or_create_session.md",
         "workflows/get_task_timeline_page.md",
+        "workflows/GitHubStatusAutomationService_apply_merge_rules.md",
         "workflows/GitHubStatusAutomationService_apply_rules.md",
         "workflows/GitHubStatusService___init__.md",
+        "workflows/GitHubStatusService__apply_fetched_pull_request.md",
         "workflows/GitHubStatusService_record_fetched_pull_requests.md",
         "workflows/GitHubWebhookService___init__.md",
         "workflows/GitHubWebhookService_process.md",
@@ -63489,6 +63592,7 @@
       "mcp_uri": "llm-wiki://entities/ExternalLinkValidationError",
       "outgoing_internal_links": [
         "modules/external_link_service.md",
+        "modules/github_reconciliation_service.md",
         "modules/github_status_service.md",
         "modules/tasks.md"
       ],
@@ -63577,6 +63681,8 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/FakeGitHub",
       "outgoing_internal_links": [
+        "modules/test_delivery_prerequisite_tools.md",
+        "modules/test_github_closure_concurrency.md",
         "modules/test_github_reconciliation.md"
       ],
       "role": "semantic",
@@ -64314,10 +64420,11 @@
       "outgoing_internal_links": [
         "modules/delivery_dependency_service.md",
         "modules/github_reconciliation_service.md",
+        "modules/github_status_automation_service.md",
         "modules/mcp_agent_tools.md",
         "modules/routers_task_domain.md",
         "modules/test_delivery_merge_prerequisites.md",
-        "modules/test_github_reconciliation.md"
+        "modules/test_github_closure_concurrency.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/services/github_reconciliation_service.py",
@@ -64396,8 +64503,11 @@
       "mcp_uri": "llm-wiki://entities/GitHubStatusAutomationService",
       "outgoing_internal_links": [
         "modules/github_status_automation_service.md",
+        "modules/github_status_service.md",
         "modules/github_webhook_service.md",
         "modules/routers_github.md",
+        "modules/test_github_closure_concurrency.md",
+        "modules/test_github_reconciliation.md",
         "modules/upgrade_service.md"
       ],
       "role": "semantic",
@@ -64499,7 +64609,6 @@
         "modules/github_webhook_service.md",
         "modules/routers_github.md",
         "modules/test_delivery_merge_prerequisites.md",
-        "modules/test_github_closure_concurrency.md",
         "modules/test_github_reconciliation.md"
       ],
       "role": "semantic",
@@ -66933,7 +67042,6 @@
       "mcp_uri": "llm-wiki://entities/models_external_link_ExternalLinkEntityType",
       "outgoing_internal_links": [
         "modules/external_link_service.md",
-        "modules/github_reconciliation_service.md",
         "modules/github_status_service.md",
         "modules/github_webhook_service.md",
         "modules/models___init__.md",
@@ -73216,7 +73324,9 @@
         "modules/schemas___init__.md",
         "modules/schemas_external_link.md",
         "modules/tasks.md",
-        "modules/test_agdash_link_provider.md"
+        "modules/test_agdash_link_provider.md",
+        "modules/test_github_closure_concurrency.md",
+        "modules/test_github_reconciliation.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/external_link.py",
@@ -73492,6 +73602,7 @@
       "mcp_uri": "llm-wiki://entities/schemas_github_GitHubStatusAutomationResult",
       "outgoing_internal_links": [
         "modules/github_status_automation_service.md",
+        "modules/github_webhook_service.md",
         "modules/schemas___init__.md",
         "modules/schemas_github.md"
       ],
@@ -73508,7 +73619,9 @@
         "modules/github_status_automation_service.md",
         "modules/routers_github.md",
         "modules/schemas___init__.md",
-        "modules/schemas_github.md"
+        "modules/schemas_github.md",
+        "modules/test_github_closure_concurrency.md",
+        "modules/test_github_reconciliation.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/github.py",
@@ -77079,6 +77192,18 @@
       "title": "Tab"
     },
     {
+      "canonical_path": "entities/TargetBranch.md",
+      "id": "TargetBranch",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/TargetBranch",
+      "outgoing_internal_links": [
+        "modules/schemas_github.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/github.py",
+      "title": "TargetBranch"
+    },
+    {
       "canonical_path": "entities/TargetFormErrors.md",
       "id": "TargetFormErrors",
       "kind": "entities",
@@ -77217,7 +77342,9 @@
         "modules/task_status_log.md",
         "modules/task_status_service.md",
         "modules/task_timeline_service.md",
+        "modules/test_delivery_prerequisite_tools.md",
         "modules/test_effective_deferral.md",
+        "modules/test_github_closure_concurrency.md",
         "modules/test_task_pagination.md",
         "modules/test_task_postponement.md",
         "modules/test_task_postponement_migration.md",
@@ -77821,7 +77948,9 @@
         "modules/schemas___init__.md",
         "modules/schemas_external_link.md",
         "modules/tasks.md",
-        "modules/test_agdash_link_provider.md"
+        "modules/test_agdash_link_provider.md",
+        "modules/test_github_closure_concurrency.md",
+        "modules/test_github_reconciliation.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/external_link.py",
@@ -84241,10 +84370,10 @@
         "modules/services_review_evidence.md",
         "modules/test_agent_model_catalog_api.md",
         "modules/test_allocation_recovery.md",
+        "modules/test_github_closure_concurrency.md",
         "modules/test_iteration_dispatch.md",
         "modules/test_iteration_publish.md",
-        "modules/test_iteration_supervisor.md",
-        "modules/test_maintenance_window.md"
+        "modules/test_iteration_supervisor.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/models/identity.py",
@@ -84714,6 +84843,16 @@
       "role": "semantic",
       "source_path": "backend/app/migrations/versions/20261127_0033_project_routing_conflict_mode.py",
       "title": "20261127_0033_project_routing_conflict_mode Module"
+    },
+    {
+      "canonical_path": "modules/20261128_0035_github_merge_rule_scope.md",
+      "id": "20261128_0035_github_merge_rule_scope",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/20261128_0035_github_merge_rule_scope",
+      "outgoing_internal_links": [],
+      "role": "semantic",
+      "source_path": "backend/app/migrations/versions/20261128_0035_github_merge_rule_scope.py",
+      "title": "20261128_0035_github_merge_rule_scope Module"
     },
     {
       "canonical_path": "modules/acceptance_artifacts.md",
@@ -89041,17 +89180,7 @@
       "outgoing_internal_links": [
         "entities/GitHubLinkError.md",
         "entities/ParsedGitHubLink.md",
-        "modules/agent_work_service.md",
-        "modules/external_link_service.md",
-        "modules/github_links.md",
-        "modules/github_reconciliation_service.md",
-        "modules/manual_provenance_service.md",
-        "modules/retained_planning_output.md",
-        "modules/review_provenance.md",
-        "modules/schemas_agent.md",
-        "modules/task_replacement_service.md",
-        "modules/test_review_provenance.md",
-        "modules/test_work_delivery_links.md"
+        "modules/github_links.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/utils/github_links.py",
@@ -89078,17 +89207,7 @@
       "outgoing_internal_links": [
         "entities/GitHubStatusAutomationService.md",
         "entities/SafeFormatDict.md",
-        "modules/commands.md",
-        "modules/github_status_automation_service.md",
-        "modules/github_webhook_service.md",
-        "modules/language_service.md",
-        "modules/models_agent.md",
-        "modules/models_github.md",
-        "modules/models_task.md",
-        "modules/routers_github.md",
-        "modules/schemas_github.md",
-        "modules/task_service.md",
-        "modules/upgrade_service.md"
+        "modules/github_status_automation_service.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/services/github_status_automation_service.py",
@@ -94599,7 +94718,8 @@
         "modules/routers___init__.md",
         "modules/routers_github.md",
         "modules/schemas_common.md",
-        "modules/schemas_github.md"
+        "modules/schemas_github.md",
+        "modules/test_github_reconciliation.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/routers/github.py",
@@ -95747,6 +95867,8 @@
         "modules/schemas_task.md",
         "modules/tasks.md",
         "modules/test_agdash_link_provider.md",
+        "modules/test_github_closure_concurrency.md",
+        "modules/test_github_reconciliation.md",
         "modules/test_server_features.md",
         "modules/url_policy.md"
       ],
@@ -95817,13 +95939,17 @@
         "entities/schemas_github_GitHubStatusAutomationResult.md",
         "entities/schemas_github_GitHubStatusAutomationRuleCreate.md",
         "entities/schemas_github_GitHubStatusAutomationRuleUpdate.md",
+        "entities/TargetBranch.md",
+        "modules/github_links.md",
         "modules/github_status_automation_service.md",
         "modules/github_webhook_service.md",
         "modules/mcp_agent_tools.md",
         "modules/routers_github.md",
         "modules/routers_task_domain.md",
         "modules/schemas___init__.md",
-        "modules/schemas_github.md"
+        "modules/schemas_github.md",
+        "modules/test_github_closure_concurrency.md",
+        "modules/test_github_reconciliation.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/github.py",
@@ -97913,18 +98039,7 @@
       "mcp_uri": "llm-wiki://modules/task_context_revision_service",
       "outgoing_internal_links": [
         "entities/TaskContextVersionConflictError.md",
-        "modules/commands.md",
-        "modules/external_link_service.md",
-        "modules/github_status_service.md",
-        "modules/github_webhook_service.md",
-        "modules/mcp_agent_tools.md",
-        "modules/models_agent.md",
-        "modules/models_task.md",
-        "modules/request_source_service.md",
-        "modules/snapshot_service.md",
-        "modules/task_context_revision_service.md",
-        "modules/task_service.md",
-        "modules/test_delivery_merge_prerequisites.md"
+        "modules/task_context_revision_service.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/services/task_context_revision_service.py",
@@ -104617,6 +104732,7 @@
         "modules/DeliveryDependencies.md",
         "modules/GitHubReconciliationPanel.md",
         "modules/identityContext.md",
+        "modules/TaskTimelinePanel.md",
         "modules/TaskWorkPanel.md",
         "modules/useProjectEditAccess.md"
       ],
@@ -106988,6 +107104,22 @@
       "title": "ExternalLinkService_create_release_github_link"
     },
     {
+      "canonical_path": "workflows/ExternalLinkService_create_task_github_link.md",
+      "id": "ExternalLinkService_create_task_github_link",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/ExternalLinkService_create_task_github_link",
+      "outgoing_internal_links": [
+        "modules/authority.md",
+        "modules/commands.md",
+        "modules/external_link_service.md",
+        "modules/schemas_external_link.md",
+        "modules/task_context_revision_service.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/services/external_link_service.py",
+      "title": "ExternalLinkService_create_task_github_link"
+    },
+    {
       "canonical_path": "workflows/ExternalLinkService_delete_link.md",
       "id": "ExternalLinkService_delete_link",
       "kind": "workflows",
@@ -107008,7 +107140,6 @@
       "kind": "workflows",
       "mcp_uri": "llm-wiki://workflows/ExternalLinkService_update",
       "outgoing_internal_links": [
-        "modules/commands.md",
         "modules/external_link_service.md",
         "modules/outbound_webhook_service.md",
         "modules/schemas_external_link.md",
@@ -107119,6 +107250,26 @@
       "title": "get_task_timeline_page"
     },
     {
+      "canonical_path": "workflows/GitHubStatusAutomationService_apply_merge_rules.md",
+      "id": "GitHubStatusAutomationService_apply_merge_rules",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/GitHubStatusAutomationService_apply_merge_rules",
+      "outgoing_internal_links": [
+        "modules/external_link_service.md",
+        "modules/github_links.md",
+        "modules/github_reconciliation_service.md",
+        "modules/github_status_automation_service.md",
+        "modules/identity_service.md",
+        "modules/language_service.md",
+        "modules/schemas_github.md",
+        "modules/services_work_metrics.md",
+        "modules/task_context_revision_service.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/services/github_status_automation_service.py",
+      "title": "GitHubStatusAutomationService_apply_merge_rules"
+    },
+    {
       "canonical_path": "workflows/GitHubStatusAutomationService_apply_rules.md",
       "id": "GitHubStatusAutomationService_apply_rules",
       "kind": "workflows",
@@ -107150,12 +107301,28 @@
       "title": "GitHubStatusService___init__"
     },
     {
+      "canonical_path": "workflows/GitHubStatusService__apply_fetched_pull_request.md",
+      "id": "GitHubStatusService__apply_fetched_pull_request",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/GitHubStatusService__apply_fetched_pull_request",
+      "outgoing_internal_links": [
+        "modules/authority.md",
+        "modules/external_link_service.md",
+        "modules/github_status_service.md",
+        "modules/task_context_revision_service.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/services/github_status_service.py",
+      "title": "GitHubStatusService__apply_fetched_pull_request"
+    },
+    {
       "canonical_path": "workflows/GitHubStatusService_record_fetched_pull_requests.md",
       "id": "GitHubStatusService_record_fetched_pull_requests",
       "kind": "workflows",
       "mcp_uri": "llm-wiki://workflows/GitHubStatusService_record_fetched_pull_requests",
       "outgoing_internal_links": [
         "modules/commands.md",
+        "modules/external_link_service.md",
         "modules/github_reconciliation_service.md",
         "modules/github_status_service.md",
         "modules/task_context_revision_service.md"
@@ -107188,10 +107355,13 @@
       "mcp_uri": "llm-wiki://workflows/GitHubWebhookService_process",
       "outgoing_internal_links": [
         "modules/commands.md",
+        "modules/external_link_service.md",
+        "modules/github_links.md",
         "modules/github_webhook_service.md",
         "modules/language_service.md",
         "modules/outbound_webhook_service.md",
-        "modules/schemas_github.md"
+        "modules/schemas_github.md",
+        "modules/task_context_revision_service.md"
       ],
       "role": "mixed",
       "source_path": "backend/app/services/github_webhook_service.py",
@@ -110349,6 +110519,7 @@
         "modules/delivery_dependency_service.md",
         "modules/discussion_service.md",
         "modules/external_link_service.md",
+        "modules/github_links.md",
         "modules/mcp_agent_tools.md",
         "modules/models_agent.md",
         "modules/models_request_source.md",
@@ -110594,6 +110765,7 @@
         "modules/agent_readiness.md",
         "modules/commands.md",
         "modules/external_link_service.md",
+        "modules/github_links.md",
         "modules/routers_task_domain.md",
         "modules/schemas_external_link.md",
         "modules/schemas_task.md",
@@ -111121,6 +111293,7 @@
         "modules/commands.md",
         "modules/config.md",
         "modules/external_link_service.md",
+        "modules/github_links.md",
         "modules/routers_task_domain.md",
         "modules/schemas_external_link.md",
         "modules/schemas_task.md",
@@ -112387,6 +112560,7 @@
         "modules/commands.md",
         "modules/config.md",
         "modules/external_link_service.md",
+        "modules/github_links.md",
         "modules/language_service.md",
         "modules/projects.md",
         "modules/schemas_external_link.md",
@@ -112856,6 +113030,7 @@
         "modules/delivery_dependency_service.md",
         "modules/execution_planning_window.md",
         "modules/execution_reconciliation.md",
+        "modules/external_link_service.md",
         "modules/github_links.md",
         "modules/github_reconciliation_service.md",
         "modules/identity_service.md",
@@ -113229,6 +113404,8 @@
         "modules/config.md",
         "modules/delivery_dependencies.md",
         "modules/delivery_dependency_service.md",
+        "modules/external_link_service.md",
+        "modules/github_links.md",
         "modules/github_reconciliation_service.md",
         "modules/routers_task_domain.md",
         "modules/task_replacement_service.md",
@@ -113960,6 +114137,7 @@
         "modules/authority.md",
         "modules/commands.md",
         "modules/external_link_service.md",
+        "modules/github_links.md",
         "modules/review_provenance.md",
         "modules/routers_task_domain.md",
         "modules/schemas_external_link.md",
@@ -114484,6 +114662,7 @@
         "modules/agent_readiness.md",
         "modules/commands.md",
         "modules/external_link_service.md",
+        "modules/github_links.md",
         "modules/routers_task_domain.md",
         "modules/schemas_external_link.md",
         "modules/schemas_task.md",
@@ -114806,6 +114985,7 @@
         "modules/agent_readiness.md",
         "modules/commands.md",
         "modules/external_link_service.md",
+        "modules/github_links.md",
         "modules/routers_task_domain.md",
         "modules/schemas_external_link.md",
         "modules/schemas_task.md",
@@ -115133,6 +115313,7 @@
         "modules/delivery_dependency_service.md",
         "modules/execution_planning_window.md",
         "modules/execution_reconciliation.md",
+        "modules/external_link_service.md",
         "modules/github_links.md",
         "modules/github_reconciliation_service.md",
         "modules/identity_service.md",
@@ -115195,6 +115376,7 @@
         "modules/agent_readiness.md",
         "modules/commands.md",
         "modules/external_link_service.md",
+        "modules/github_links.md",
         "modules/routers_task_domain.md",
         "modules/schemas_external_link.md",
         "modules/schemas_task.md",
@@ -115235,6 +115417,7 @@
         "modules/commands.md",
         "modules/config.md",
         "modules/external_link_service.md",
+        "modules/github_links.md",
         "modules/routers_task_domain.md",
         "modules/schemas_external_link.md",
         "modules/schemas_task.md",
@@ -115259,6 +115442,7 @@
       "outgoing_internal_links": [
         "modules/authority.md",
         "modules/config.md",
+        "modules/external_link_service.md",
         "modules/github_links.md",
         "modules/github_reconciliation_service.md",
         "modules/github_status_service.md",
@@ -115279,6 +115463,7 @@
       "outgoing_internal_links": [
         "modules/authority.md",
         "modules/config.md",
+        "modules/external_link_service.md",
         "modules/github_links.md",
         "modules/github_reconciliation_service.md",
         "modules/github_status_service.md",
@@ -115407,6 +115592,7 @@
         "modules/commands.md",
         "modules/config.md",
         "modules/external_link_service.md",
+        "modules/github_links.md",
         "modules/routers_task_domain.md",
         "modules/schemas_external_link.md",
         "modules/schemas_task.md",
@@ -116091,6 +116277,7 @@
         "modules/agent_readiness.md",
         "modules/commands.md",
         "modules/external_link_service.md",
+        "modules/github_links.md",
         "modules/routers_task_domain.md",
         "modules/schemas_external_link.md",
         "modules/schemas_task.md",
@@ -116330,6 +116517,7 @@
         "modules/delivery_dependency_service.md",
         "modules/discussion_service.md",
         "modules/external_link_service.md",
+        "modules/github_links.md",
         "modules/identity_service.md",
         "modules/mcp_agent_tools.md",
         "modules/mcp_server.md",
@@ -116543,6 +116731,7 @@
         "modules/delivery_dependency_service.md",
         "modules/discussion_service.md",
         "modules/external_link_service.md",
+        "modules/github_links.md",
         "modules/identity_service.md",
         "modules/mcp_agent_tools.md",
         "modules/mcp_server.md",
@@ -116614,6 +116803,7 @@
         "modules/delivery_dependency_service.md",
         "modules/discussion_service.md",
         "modules/external_link_service.md",
+        "modules/github_links.md",
         "modules/identity_service.md",
         "modules/mcp_agent_tools.md",
         "modules/mcp_server.md",
@@ -117303,6 +117493,7 @@
         "modules/config.md",
         "modules/delivery_dependency_service.md",
         "modules/discussion_service.md",
+        "modules/external_link_service.md",
         "modules/github_links.md",
         "modules/github_reconciliation_service.md",
         "modules/github_status_service.md",
@@ -117513,6 +117704,7 @@
         "modules/discussion_service.md",
         "modules/execution_planning_window.md",
         "modules/execution_reconciliation.md",
+        "modules/external_link_service.md",
         "modules/github_links.md",
         "modules/github_reconciliation_service.md",
         "modules/identity_service.md",
@@ -117586,6 +117778,7 @@
         "modules/discussion_service.md",
         "modules/execution_planning_window.md",
         "modules/execution_reconciliation.md",
+        "modules/external_link_service.md",
         "modules/github_links.md",
         "modules/github_reconciliation_service.md",
         "modules/identity_service.md",
@@ -117989,6 +118182,8 @@
         "modules/config.md",
         "modules/delivery_dependency_service.md",
         "modules/discussion_service.md",
+        "modules/external_link_service.md",
+        "modules/github_links.md",
         "modules/github_reconciliation_service.md",
         "modules/identity_service.md",
         "modules/mcp_agent_tools.md",
@@ -118325,6 +118520,7 @@
         "modules/discussion_service.md",
         "modules/execution_planning_window.md",
         "modules/execution_reconciliation.md",
+        "modules/external_link_service.md",
         "modules/github_links.md",
         "modules/github_reconciliation_service.md",
         "modules/identity_service.md",
@@ -119052,6 +119248,8 @@
         "modules/config.md",
         "modules/delivery_dependency_service.md",
         "modules/discussion_service.md",
+        "modules/external_link_service.md",
+        "modules/github_links.md",
         "modules/github_reconciliation_service.md",
         "modules/github_status_service.md",
         "modules/identity_service.md",
@@ -119624,6 +119822,7 @@
         "modules/delivery_dependency_service.md",
         "modules/discussion_service.md",
         "modules/external_link_service.md",
+        "modules/github_links.md",
         "modules/identity_service.md",
         "modules/mcp_agent_tools.md",
         "modules/mcp_server.md",
@@ -120250,6 +120449,7 @@
         "modules/delivery_dependency_service.md",
         "modules/discussion_service.md",
         "modules/external_link_service.md",
+        "modules/github_links.md",
         "modules/identity_service.md",
         "modules/mcp_agent_tools.md",
         "modules/mcp_server.md",
@@ -120371,13 +120571,10 @@
         "modules/mcp_agent_tools.md",
         "modules/mcp_server.md",
         "modules/models_agent.md",
-        "modules/models_external_link.md",
         "modules/models_identity.md",
         "modules/models_outbound_webhook.md",
-        "modules/outbound_webhook_service.md",
         "modules/schemas_agent_planning.md",
         "modules/schemas_external_link.md",
-        "modules/snapshot_service.md",
         "modules/task_brief_service.md",
         "modules/task_context_revision_service.md",
         "modules/task_reactivation_service.md",
@@ -120969,6 +121166,7 @@
         "modules/delivery_dependency_service.md",
         "modules/discussion_service.md",
         "modules/external_link_service.md",
+        "modules/github_links.md",
         "modules/identity_service.md",
         "modules/mcp_agent_tools.md",
         "modules/mcp_server.md",
@@ -121144,6 +121342,7 @@
         "modules/delivery_dependency_service.md",
         "modules/discussion_service.md",
         "modules/external_link_service.md",
+        "modules/github_links.md",
         "modules/identity_service.md",
         "modules/mcp_agent_tools.md",
         "modules/mcp_server.md",
@@ -122707,6 +122906,7 @@
         "modules/20261127_0031_routing_qualification_keys.md",
         "modules/20261127_0032_routing_calibration_contracts.md",
         "modules/20261127_0033_project_routing_conflict_mode.md",
+        "modules/20261128_0035_github_merge_rule_scope.md",
         "modules/acceptance_artifacts.md",
         "modules/accessibilityInvariants.md",
         "modules/accessibilityInvariants.test.md",
@@ -123980,6 +124180,7 @@
         "modules/20261127_0031_routing_qualification_keys.md",
         "modules/20261127_0032_routing_calibration_contracts.md",
         "modules/20261127_0033_project_routing_conflict_mode.md",
+        "modules/20261128_0035_github_merge_rule_scope.md",
         "modules/acceptance_artifacts.md",
         "modules/accessibilityInvariants.md",
         "modules/accessibilityInvariants.test.md",
@@ -125215,5 +125416,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:ab45024856e0b20a4e375a2575bb8dbea4ba57eaf799b016fe03a7018d2602a3"
+  "source_hash": "sha256:f0b521f97555019c7dd4bf4f6b8e0f285386fa7070ba7b67d8b2deb92bc9a623"
 }

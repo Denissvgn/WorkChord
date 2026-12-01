@@ -13,6 +13,7 @@ _Auto-generated from `frontend/src/components/tasks/TaskTimelinePanel.tsx`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../components/common/Button` | `Button` | — | compiler-dependent |
+| `../../features/identity/useProjectEditAccess` | `useProjectEditAccess` | — | compiler-dependent |
 | `../../i18n/i18n` | `i18n` | — | compiler-dependent |
 | `../../services/taskService` | `taskService` | — | compiler-dependent |
 | `../../types/task` | `ExternalLink`, `Task` | Declaration | erased |
@@ -57,7 +58,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (3) |
-| Outbound | `frontend` (9) |
+| Outbound | `frontend` (10) |
 
 ### External packages
 
@@ -65,13 +66,13 @@ flowchart LR
 |---|---:|---:|
 | typescript | 5 | 0 |
 
-> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [TaskTimelinePanelProps](../entities/TaskTimelinePanelProps.md) | Interface | 18 | — | — |
+| [TaskTimelinePanelProps](../entities/TaskTimelinePanelProps.md) | Interface | 19 | — | — |
 
 ## Functions
 

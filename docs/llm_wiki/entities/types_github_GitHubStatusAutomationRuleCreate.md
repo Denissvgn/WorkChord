@@ -1,6 +1,6 @@
 # GitHubStatusAutomationRuleCreate
 
-**Location:** `frontend/src/types/github.ts:28`
+**Location:** `frontend/src/types/github.ts:30`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_github](../modules/types_github.md)
@@ -19,6 +19,8 @@ _Auto-generated from `GitHubStatusAutomationRuleCreate` in `frontend/src/types/g
 | `github_event_type` | `GitHubAutomationEventType` | Yes | — | — |
 | `from_status` | `TaskStatus \| null` | No | — | — |
 | `target_status` | `GitHubAutomationTargetStatus` | Yes | — | — |
+| `project_id` | `number \| null` | No | — | — |
+| `target_branch` | `string \| null` | No | — | — |
 | `reason_template` | `string \| null` | No | — | — |
 | `sort_order` | `number` | Yes | — | — |
 
@@ -45,7 +47,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_github](../modules/types_github.md) | 0 | `description`, `enabled`, `from_status`, `github_event_type`, `name`, `reason_template`, `sort_order`, `target_status` |
+| [types_github](../modules/types_github.md) | 0 | `description`, `enabled`, `from_status`, `github_event_type`, `name`, `project_id`, `reason_template`, `sort_order`, `target_branch`, `target_status` |
 
 ### References
 

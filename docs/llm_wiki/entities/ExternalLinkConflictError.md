@@ -1,6 +1,6 @@
 # ExternalLinkConflictError
 
-**Location:** `backend/app/services/external_link_service.py:31`
+**Location:** `backend/app/services/external_link_service.py:74`
 **Kind:** Class
 **Bases:** `Exception`
 **Module:** [external_link_service](../modules/external_link_service.md)

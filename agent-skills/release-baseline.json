@@ -105,6 +105,10 @@
       "version": "1.23.8"
     },
     {
+      "catalog_sha256": "2b012f78e20df6b73c2d3f73986e308d77df43d00382bf38816474668b8feb75",
+      "version": "1.23.9"
+    },
+    {
       "catalog_sha256": "ee8e1dcd76b7c75c7f503ddc4b10c5c1c6729ddfc26cb03cf154f9afbf36524f",
       "version": "1.3.0"
     },
@@ -258,6 +262,11 @@
       "catalog_entry_sha256": "2496e2bc3207addb95e51602c6b922f6148b5c039f19537b2633f565a66751ab",
       "name": "workchord-pm",
       "version": "1.21.8"
+    },
+    {
+      "catalog_entry_sha256": "b9d5e227fccb6c739975dbb6f8756c37c4a32ca09996757aa406c1b657807e1c",
+      "name": "workchord-pm",
+      "version": "1.21.9"
     },
     {
       "catalog_entry_sha256": "557c1f2f026da7d305dde4eb9e366ff3b4d584d6a86fc6c8567f65d324ec64c0",
