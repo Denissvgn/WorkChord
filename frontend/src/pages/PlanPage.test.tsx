@@ -1211,6 +1211,106 @@ describe('schedule and review inside Plan', () => {
 });
 
 describe('refresh inside Plan', () => {
+    it('preserves refreshed current workload when an accepted older dry run arrives', async () => {
+        const assigned = plannedTask(2, { assignee: capacityRow(1, 'human'), effort_hours: 40, effort_days: 5 });
+        const tasks = workWorkspace([plannedTask(1), assigned]);
+        let revision = 7;
+        let load = 40;
+        services.iterations.getAll.mockImplementation(async () => [{ ...ITERATION, revision }]);
+        services.iterations.getById.mockImplementation(async () => ({ ...ITERATION, revision }));
+        services.team.getWorkload.mockImplementation(async (id: number) => ({ team_member_id: id, allocated_hours: id === 1 ? load : 0, capacity_hours: 32 }));
+        let finish!: () => void;
+        services.tasks.runBulkOperation.mockImplementation(async (request: TaskBulkOperationRequest) => {
+            const captured = revision;
+            const response = { requested_count: 1, succeeded_count: 1, failed_count: 0, dry_run: request.dry_run,
+                task_versions: request.expected_versions, input_revisions: { 1: captured },
+                results: [{ task_id: 1, outcome: request.dry_run ? 'would_update' : 'updated', warnings: [], changes: {}, task: { ...tasks[0], iteration_revision: captured + 1 } }] };
+            if (request.dry_run && captured === 7) return new Promise(resolve => { finish = () => resolve(response); });
+            return response;
+        });
+        const { user, queryClient } = renderPlan(BLOCKERS_ENTRY);
+        expect(await screen.findByText('Current load: 40 h of 32 h')).toBeVisible();
+        tasks[1] = { ...assigned, status: 'closed' }; load = 0;
+        await user.click(screen.getByRole('button', { name: 'Preview assignments' }));
+        await waitFor(() => expect(finish).toBeDefined());
+        expect(services.tasks.runBulkOperation).toHaveBeenCalledWith(expect.objectContaining({ dry_run: true, expected_revisions: { 1: 7 }, expected_versions: { 1: 1 } }));
+        tasks[1] = { ...assigned, status: 'planned', version: 2 }; load = 40; revision = 8;
+        await user.click(screen.getByRole('button', { name: 'Refresh' }));
+        expect(await screen.findByText('Planning data updated.')).toBeVisible();
+        expect(queryClient.getQueryData<{ id: number; revision: number }[]>(['iterations'])?.find(item => item.id === 1)?.revision).toBe(8);
+        expect(screen.getByText('Current load: 40 h of 32 h')).toBeVisible();
+        await act(async () => { finish(); });
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Preview assignments' })).toBeEnabled());
+        expect(screen.getByText('Current load: 40 h of 32 h')).toBeVisible();
+        const cached = queryClient.getQueryData<{ workloads: { team_member_id: number; allocated_hours: number }[] }>(queryClient.getQueryCache().find({ queryKey: ['plan-assignment', 1], exact: false })!.queryKey);
+        expect(cached?.workloads.find(row => row.team_member_id === 1)?.allocated_hours).toBe(40);
+        expect(screen.queryByRole('button', { name: 'Assign 1 task' })).not.toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Preview assignments' }));
+        expect(await screen.findByText('Exceeds capacity')).toBeVisible();
+        await user.click(await screen.findByRole('button', { name: 'Assign 1 task' }));
+        expect(services.tasks.runBulkOperation).toHaveBeenLastCalledWith(expect.objectContaining({ dry_run: false, expected_revisions: { 1: 8 } }));
+    });
+
+    it.each(['task version', 'unmount'])('discards pending preview publications after %s changes', async (change) => {
+        const tasks = workWorkspace([plannedTask(1)]);
+        services.iterations.getAll.mockResolvedValue([{ ...ITERATION, revision: 7 }]);
+        services.team.getWorkload.mockResolvedValue({ team_member_id: 1, allocated_hours: 40, capacity_hours: 32 });
+        const { user, queryClient } = renderPlan(BLOCKERS_ENTRY);
+        expect(await screen.findByText('Current load: 40 h of 32 h')).toBeVisible();
+        let finish!: () => void;
+        const original = services.tasks.runBulkOperation.getMockImplementation()!;
+        services.team.getWorkload.mockResolvedValue({ team_member_id: 1, allocated_hours: 0, capacity_hours: 32 });
+        services.tasks.runBulkOperation.mockImplementationOnce((...args) => new Promise(resolve => {
+            void Promise.resolve(original(...args)).then(value => { finish = () => resolve(value); });
+        }));
+        await user.click(screen.getByRole('button', { name: 'Preview assignments' }));
+        await waitFor(() => expect(finish).toBeDefined());
+        if (change === 'task version') {
+            tasks[0] = { ...tasks[0], version: 2 };
+            services.team.getWorkload.mockResolvedValue({ team_member_id: 1, allocated_hours: 40, capacity_hours: 32 });
+            await user.click(screen.getByRole('button', { name: 'Refresh' }));
+            expect(await screen.findByText('Planning data updated.')).toBeVisible();
+        } else {
+            await user.click(toggle('Blockers'));
+        }
+        await act(async () => { finish(); });
+        const cached = queryClient.getQueryData<{ workloads: { team_member_id: number; allocated_hours: number }[] }>(queryClient.getQueryCache().find({ queryKey: ['plan-assignment', 1], exact: false })!.queryKey);
+        expect(cached?.workloads[0].allocated_hours).toBe(40);
+        if (change === 'task version') {
+            expect(screen.getByText('Current load: 40 h of 32 h')).toBeVisible();
+            expect(screen.queryByRole('button', { name: 'Assign 1 task' })).not.toBeInTheDocument();
+            await waitFor(() => expect(screen.getByRole('button', { name: 'Preview assignments' })).toBeEnabled());
+            await user.click(screen.getByRole('button', { name: 'Preview assignments' }));
+            expect(await screen.findByRole('button', { name: 'Assign 1 task' })).toBeEnabled();
+        }
+    });
+
+    it.each(['equal selected read', 'cache catches up'])('keeps a matching pending preview when %s and an unselected row refresh', async (scenario) => {
+        workWorkspace([plannedTask(1)]);
+        services.iterations.getAll.mockResolvedValue([{ ...ITERATION, revision: 7 }]);
+        services.team.getWorkload.mockImplementation(async (id: number) => ({ team_member_id: id, allocated_hours: id === 1 ? 40 : 0, capacity_hours: 60 }));
+        const { user, queryClient } = renderPlan(BLOCKERS_ENTRY);
+        expect(await screen.findByText('Current load: 40 h of 60 h')).toBeVisible();
+        const selected = scenario === 'equal selected read' ? 40 : 0;
+        services.team.getWorkload.mockImplementation(async (id: number) => ({ team_member_id: id, allocated_hours: id === 1 ? selected : 40, capacity_hours: 60 }));
+        let finish!: () => void;
+        const original = services.tasks.runBulkOperation.getMockImplementation()!;
+        services.tasks.runBulkOperation.mockImplementationOnce((...args) => new Promise(resolve => {
+            void Promise.resolve(original(...args)).then(value => { finish = () => resolve(value); });
+        }));
+        await user.click(screen.getByRole('button', { name: 'Preview assignments' }));
+        await waitFor(() => expect(finish).toBeDefined());
+        expect(screen.queryByRole('button', { name: 'Assign 1 task' })).not.toBeInTheDocument();
+        await act(async () => { await queryClient.refetchQueries({ queryKey: ['plan-assignment', 1], type: 'active' }); });
+        expect(await screen.findByText(`Current load: ${selected} h of 60 h`)).toBeVisible();
+        await act(async () => { finish(); });
+        expect(await screen.findByRole('button', { name: 'Assign 1 task' })).toBeEnabled();
+        const cached = queryClient.getQueryData<{ workloads: { team_member_id: number; allocated_hours: number }[] }>(queryClient.getQueryCache().find({ queryKey: ['plan-assignment', 1], exact: false })!.queryKey);
+        expect(cached?.workloads.find(row => row.team_member_id === 2)?.allocated_hours).toBe(40);
+        await user.click(screen.getByRole('button', { name: 'Assign 1 task' }));
+        expect(services.tasks.runBulkOperation).toHaveBeenLastCalledWith(expect.objectContaining({ dry_run: false, expected_versions: { 1: 1 }, expected_revisions: { 1: 7 } }));
+    });
+
     it.each(['selected read', 'dry run', 'selected conflict'])('reconciles an overlapping options read during %s', async (stage) => {
         workWorkspace([plannedTask(1)]);
         services.team.getWorkload.mockImplementation(async (id: number) => ({ team_member_id: id, allocated_hours: id === 1 ? 40 : 0, capacity_hours: 60 }));
@@ -1268,6 +1368,18 @@ describe('refresh inside Plan', () => {
         expect(screen.queryByRole('button', { name: 'Assign 1 task' })).not.toBeInTheDocument();
         await user.click(screen.getByRole('button', { name: 'Preview assignments' }));
         expect(await screen.findByRole('button', { name: 'Assign 1 task' })).toBeEnabled();
+    });
+
+    it('rejects a preview read older than the iteration revision already observed by Plan', async () => {
+        workWorkspace([plannedTask(1)]);
+        services.iterations.getAll.mockResolvedValue([{ ...ITERATION, revision: 8 }]);
+        const { user } = renderPlan(BLOCKERS_ENTRY);
+        const button = await screen.findByRole('button', { name: 'Preview assignments' });
+        await waitFor(() => expect(button).toBeEnabled());
+        await user.click(button);
+        expect(await screen.findByRole('alert')).toBeVisible();
+        expect(services.tasks.runBulkOperation).not.toHaveBeenCalled();
+        expect(screen.queryByRole('button', { name: 'Assign 1 task' })).not.toBeInTheDocument();
     });
 
     it('rejects a dry run with a changed iteration fence', async () => {
