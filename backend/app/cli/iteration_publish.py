@@ -400,8 +400,21 @@ class CoordinatorReadbackClient:
             raise Hold("Coordinator timeline identifies a different task")
         return timeline["items"]
 
-    def _read(self, path):
-        response = self.client.get(f"{self.origin}/{path}")
+    def verification_assignments(self, task_id: int) -> list[dict[str, Any]]:
+        """Every verification assignment the server recorded for this task."""
+        rows, params = [], {"task_id": task_id, "purpose": "verification"}
+        while True:
+            page = self._read("agent/assignments/page", params=params)
+            rows.extend(page["items"])
+            cursor = page["next_cursor"]
+            if not page["has_more"]:
+                return rows
+            if not cursor or cursor == params.get("cursor"):
+                raise Hold("Coordinator assignment read did not advance; verify with WorkChord PM")
+            params = {**params, "cursor": cursor}
+
+    def _read(self, path, params=None):
+        response = self.client.get(f"{self.origin}/{path}", params=params)
         if not response.is_success:
             raise Hold(f"Coordinator canonical task read failed ({response.status_code}); verify with WorkChord PM")
         return response.json()
@@ -413,12 +426,8 @@ def coordinator_readback(journal: Path, *, client: CoordinatorReadbackClient | N
         return _coordinator_readback(journal, client, resources)
 
 
-def _coordinator_readback(journal, client, resources, *, record=None, read_only=False):
-    record = _load(journal) if record is None else record
-    receipt = record.get("submission_readback") or {}
-    submitted_task = receipt.get("task") or {}
-    if record.get("schema_version") != 2 or record.get("stage") not in SUBMITTED or not submitted_task:
-        raise Hold("Coordinator readback requires the confirmed worker submission receipt")
+def coordinator_client(record, client, resources):
+    """The coordinator's separate admin-scoped reader for the journaled instance."""
     if client is None:
         origin = os.environ.get("WORKCHORD_BASE_URL")
         key = os.environ.get("WORKCHORD_ADMIN_API_KEY")
@@ -428,6 +437,16 @@ def _coordinator_readback(journal, client, resources, *, record=None, read_only=
         resources.callback(client.client.close)
     if client.origin != _endpoint(record["instance"]):
         raise Hold("Coordinator endpoint differs from the journaled WorkChord instance")
+    return client
+
+
+def _coordinator_readback(journal, client, resources, *, record=None, read_only=False):
+    record = _load(journal) if record is None else record
+    receipt = record.get("submission_readback") or {}
+    submitted_task = receipt.get("task") or {}
+    if record.get("schema_version") != 2 or record.get("stage") not in SUBMITTED or not submitted_task:
+        raise Hold("Coordinator readback requires the confirmed worker submission receipt")
+    client = coordinator_client(record, client, resources)
     task = client.task(record["task_id"])
     supervisor = record.get("supervisor")
     previous = record.get("coordinator_readback")

@@ -292,11 +292,14 @@ def _review_path(caps, *, require_server_approval):
     return VERDICT_AFTER_MERGE
 
 
-def pre_merge_review(submission, review_journal):
+def pre_merge_review(submission, review_journal, verification_assignments):
     """Return the reviewer's retained passing assessment of this exact open PR.
 
     The coordinator names the review journal in a merge authorization; the
     merge guard then binds the merge to this independent pre-merge approval.
+    The journal is reviewer-written, so the reviewer and the assessed
+    assignment are confirmed against the server's own verification
+    assignments, read with the coordinator's credential.
     """
     candidate = _candidate(submission)
     state = load_json(review_journal)
@@ -319,8 +322,27 @@ def pre_merge_review(submission, review_journal):
         matches = False
     if not matches:
         raise Hold("Review journal lacks a passing pre-merge assessment of this exact submission")
+    _confirm_assigned_reviewer(submission, state, verdict, verification_assignments(submission["task_id"]))
     return {"reviewer_id": state["reviewer_id"], "assessment_sha256": approval["assessment_sha256"],
             "assignment_id": verdict["assignment_id"]}
+
+
+def _confirm_assigned_reviewer(submission, state, verdict, rows):
+    """Hold unless WorkChord assigned this verification to the named, independent reviewer."""
+    # WorkChord only assigns verification to verifier actors, so the server row
+    # names the reviewer; the journal's own reviewer and profile fields are not trusted.
+    assessed = [row for row in rows if row.get("id") == verdict["assignment_id"]]
+    try:
+        row, = assessed
+        confirmed = (row["task_id"] == submission["task_id"] and row["purpose"] == "verification"
+                     and row["actor_id"] == state["reviewer_id"] != submission["actor_id"]
+                     and row["state"] in {"queued", "accepted"}
+                     and row["task_version"] == verdict["expected_task_version"]
+                     and row["task_version"] >= state["candidate"]["task_version"])
+    except (KeyError, TypeError, ValueError):
+        confirmed = False
+    if not confirmed:
+        raise Hold("WorkChord does not confirm the journal's reviewer as the live independent verifier of this task")
 
 
 def review(args):

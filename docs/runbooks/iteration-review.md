@@ -36,7 +36,17 @@ Name the reviewer journal in the coordinator's merge authorization instead of `i
  "review_journal": "review.json", "...": "the run's instance, task, assignment, run, repository and refs"}
 ```
 
-The merge holds unless the journal holds a passing pre-merge approval of this exact submission from a reviewer other than the worker, and every provider observation matched the submitted head and target.
+The merge holds unless the journal holds a passing pre-merge approval of this exact submission, and every provider observation matched the submitted head and target. The guard then reads the task's verification assignments from WorkChord with the coordinator's own `WORKCHORD_ADMIN_API_KEY`. The assignment the assessment names must exist on this task and be queued or accepted. It must belong to the journal's reviewer, who cannot be the submitting worker, and match the assessment's task version. WorkChord assigns verification only to verifier actors. The merge holds if any of this cannot be confirmed.
+
+### Trusted inputs
+
+| Input | Trust |
+| --- | --- |
+| Merge authorization file | Coordinator input. Keep it in a coordinator-owned directory. |
+| Run journal | Coordinator input. Its readback was verified with the coordinator's credential. |
+| Reviewer and verification assignment | Confirmed by the coordinator's WorkChord read. Never taken from the journal alone. |
+| Assessment content and recorded provider observations | Reviewer-written. A reviewer journal path names a file the assigned reviewer controls. Keep it outside any directory the worker can write. |
+| Merge target and head | Re-read from GitHub by the merge guard before it merges. |
 
 ## Accepting after the merge
 
