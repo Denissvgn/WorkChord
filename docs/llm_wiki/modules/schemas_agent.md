@@ -68,8 +68,8 @@ flowchart LR
 | [AgentActorUpdate](../entities/AgentActorUpdate.md) | Pydantic model | 225 | `BaseModel` | Administrative update for a provisioned actor. |
 | [AgentActorResponse](../entities/AgentActorResponse.md) | Pydantic model | 266 | `BaseModel` | Agent actor response. |
 | [AgentActorCreatedResponse](../entities/AgentActorCreatedResponse.md) | Pydantic model | 283 | `AgentActorResponse` | Agent actor creation response including the one-time API key. |
-| [AgentTaskCreate](../entities/AgentTaskCreate.md) | Class | 292 | `TaskCreate` | Agent task creation request. |
-| [AgentTaskPatch](../entities/AgentTaskPatch.md) | Class | 297 | `TaskUpdate` | Agent task patch request with optimistic concurrency. |
+| [AgentTaskCreate](../entities/AgentTaskCreate.md) | Pydantic model | 292 | `TaskCreate` | Agent task creation request. |
+| [AgentTaskPatch](../entities/AgentTaskPatch.md) | Pydantic model | 297 | `TaskUpdate` | Agent task patch request with optimistic concurrency. |
 | [TaskClaimRequest](../entities/TaskClaimRequest.md) | Pydantic model | 304 | `BaseModel` | Request to claim or renew a task lease. |
 | [TaskClaimResponse](../entities/TaskClaimResponse.md) | Pydantic model | 314 | `BaseModel` | Response for task lease operations. |
 | [TaskEventCreate](../entities/TaskEventCreate.md) | Pydantic model | 322 | `BaseModel` | Request to append a task event. |
@@ -84,7 +84,7 @@ flowchart LR
 | [TaskTimelinePageItem](../entities/TaskTimelinePageItem.md) | Pydantic model | 521 | `TaskTimelineItem` | — |
 | [TaskTimelinePage](../entities/TaskTimelinePage.md) | Pydantic model | 525 | `BaseModel` | — |
 | [AgentReworkHandoff](../entities/AgentReworkHandoff.md) | Pydantic model | 534 | `BaseModel` | Current disposition of work returned by a verifier. |
-| [AgentPipelineRecoveryTask](../entities/AgentPipelineRecoveryTask.md) | Class | 547 | `TaskResponse` | Recovery stage task with the outstanding rework hold, when present. |
+| [AgentPipelineRecoveryTask](../entities/AgentPipelineRecoveryTask.md) | Pydantic model | 547 | `TaskResponse` | Recovery stage task with the outstanding rework hold, when present. |
 | [AgentPipelineResponse](../entities/AgentPipelineResponse.md) | Pydantic model | 553 | `BaseModel` | Agent supervision pipeline; every open, non-deferred task appears in exactly one stage. |
 | [AgentRunDetailResponse](../entities/AgentRunDetailResponse.md) | Pydantic model | 571 | `AgentRunResponse` | Full detail of an agent run including its list of chronological trace events. |
 | [AgentAssignmentPurpose](../entities/schemas_agent_AgentAssignmentPurpose.md) | Type alias | 578 | `Literal['execution', 'verification']` | — |
@@ -136,9 +136,9 @@ flowchart LR
 | [AgentActorDrain](../entities/AgentActorDrain.md) | Pydantic model | 1416 | `BaseModel` | PM command to take every queued assignment and stale run away from one actor. |
 | [AgentActorDrainResponse](../entities/AgentActorDrainResponse.md) | Pydantic model | 1424 | `BaseModel` | Every ownership a drain ended, by kind. |
 | [AgentProjectUpdateCreate](../entities/AgentProjectUpdateCreate.md) | Pydantic model | 1435 | `BaseModel` | Agent-authored append-only project status report. |
-| [AgentProjectUpdateResponse](../entities/AgentProjectUpdateResponse.md) | Class | 1459 | `ProjectUpdateEntryResponse` | Agent project-update response with attribution and evidence. |
+| [AgentProjectUpdateResponse](../entities/AgentProjectUpdateResponse.md) | Pydantic model | 1459 | `ProjectUpdateEntryResponse` | Agent project-update response with attribution and evidence. |
 | [AgentDiscoveryTriageCreate](../entities/AgentDiscoveryTriageCreate.md) | Pydantic model | 1463 | `BaseModel` | Claim-bound report of work discovered outside the assigned scope. |
-| [AgentDiscoveryTriageResponse](../entities/AgentDiscoveryTriageResponse.md) | Class | 1488 | `TriageItemResponse` | Created discovery Triage item with source linkage metadata. |
+| [AgentDiscoveryTriageResponse](../entities/AgentDiscoveryTriageResponse.md) | Pydantic model | 1488 | `TriageItemResponse` | Created discovery Triage item with source linkage metadata. |
 
 ## Functions
 

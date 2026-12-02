@@ -1,6 +1,6 @@
 # LiveStatus
 
-**Location:** `backend/app/cli/iteration_supervisor.py:1248`
+**Location:** `backend/app/cli/iteration_supervisor.py:1280`
 **Kind:** Class
 **Bases:** —
 **Module:** [iteration_supervisor](../modules/iteration_supervisor.md)

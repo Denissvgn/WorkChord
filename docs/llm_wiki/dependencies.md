@@ -704,7 +704,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [time](modules/time.md) | 143 | 0 |
 | [types_task](modules/types_task.md) | 137 | 2 |
 | [config](modules/config.md) | 129 | 1 |
-| [commands](modules/commands.md) | 121 | 19 |
+| [commands](modules/commands.md) | 122 | 19 |
 | [app_database](modules/app_database.md) | 119 | 5 |
 | [authority](modules/authority.md) | 118 | 7 |
 | [models_iteration](modules/models_iteration.md) | 108 | 6 |
@@ -751,11 +751,11 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [scopeStore](modules/scopeStore.md) | 29 | 1 |
 | [types_project](modules/types_project.md) | 29 | 3 |
 | [schemas_agent_planning](modules/schemas_agent_planning.md) | 28 | 0 |
+| [iteration_service](modules/iteration_service.md) | 28 | 28 |
 | [iterationService](modules/iterationService.md) | 28 | 3 |
 | [planningInputService](modules/planningInputService.md) | 28 | 1 |
 | [recovery](modules/recovery.md) | 27 | 3 |
 | [models_task_brief](modules/models_task_brief.md) | 27 | 2 |
-| [iteration_service](modules/iteration_service.md) | 27 | 28 |
 | [snapshot_service](modules/snapshot_service.md) | 27 | 24 |
 | [test_agent_team_setup_qualification](modules/test_agent_team_setup_qualification.md) | 27 | 18 |
 | [projectService](modules/projectService.md) | 27 | 5 |
@@ -1625,7 +1625,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_human_work_queries](modules/test_human_work_queries.md) | 0 | 10 |
 | [test_identity_lifecycle](modules/test_identity_lifecycle.md) | 0 | 14 |
 | [test_intake_source_link](modules/test_intake_source_link.md) | 0 | 9 |
-| [test_iteration_closure](modules/test_iteration_closure.md) | 0 | 17 |
+| [test_iteration_closure](modules/test_iteration_closure.md) | 0 | 19 |
 | [test_iteration_dispatch_merge_prerequisites](modules/test_iteration_dispatch_merge_prerequisites.md) | 0 | 15 |
 | [test_iteration_hooks](modules/test_iteration_hooks.md) | 0 | 0 |
 | [test_iteration_profiles](modules/test_iteration_profiles.md) | 0 | 2 |

@@ -14,7 +14,7 @@ Crash recovery and exact-candidate guards for local publication.
 | `app.cli` | `iteration_publish` |
 | `app.cli.iteration_ci` | `project_ci_jobs`, `collect_qualification`, `digest`, `project_ci_contract`, `digest`, `digest` |
 | `app.cli.iteration_ci_jobs` | `PYTHON`, `CHECKOUT`, `PYTHON`, `UPLOAD` |
-| `app.cli.iteration_publish` | `Hold`, `WorkChordClient`, `publish`, `validate_ci_receipt`, `project_ci_contract`, `validate_provider_candidate`, `validate_provider_candidate`, `GitHubCli`, `GitHubCli`, `GitHubCli`, `project_ci_contract`, `WorkChordClient`, `WorkChordClient`, `WorkChordClient`, `CoordinatorReadbackClient`, `coordinator_readback`, `coordinator_readback`, `coordinator_readback`, `coordinator_readback`, `GitHubCli`, `GitHubCli`, `GitHubCli`, `main` |
+| `app.cli.iteration_publish` | `Hold`, `WorkChordClient`, `publish`, `validate_ci_receipt`, `project_ci_contract`, `validate_provider_candidate`, `validate_provider_candidate`, `GitHubCli`, `GitHubCli`, `GitHubCli`, `project_ci_contract`, `WorkChordClient`, `WorkChordClient`, `WorkChordClient`, `CoordinatorReadbackClient`, `coordinator_readback`, `CoordinatorReadbackClient`, `coordinator_readback`, `coordinator_readback`, `coordinator_readback`, `GitHubCli`, `GitHubCli`, `GitHubCli`, `main` |
 | `app.config` | `get_settings` |
 | `app.main` | `app` |
 | `app.models.identity` | `Principal`, `WorkspaceAuthorityState`, `ProjectMembership` |
@@ -160,6 +160,7 @@ flowchart LR
 | `test_rest_client_uses_workchord_111_paths_headers_and_submit_schema` | `()` | — | — |
 | `test_worker_readback_uses_receipt_assignments_and_claims_not_forbidden_reads` | `()` | — | — |
 | `test_coordinator_readback_holds_when_current_task_is_rework_and_uses_admin_header` | `(tmp_path)` | — | — |
+| `test_coordinator_reads_a_long_task_history_through_every_page` | `()` | — | — |
 | `test_live_task_project_and_iteration_must_match_authorized_destination` | `()` | — | — |
 | `test_missing_or_replaced_journaled_pr_holds_without_mutation` | `(tmp_path, changed, lost_submit)` | `@pytest.mark.parametrize('changed', ['absent', 'replaced'])`, `@pytest.mark.parametrize('lost_submit', [True, False])` | — |
 | `test_ci_export_requires_independent_retained_receipt_and_exact_artifacts` | `(tmp_path)` | — | — |

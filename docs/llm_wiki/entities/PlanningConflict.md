@@ -124,4 +124,4 @@ flowchart LR
 | `CapacityAdjustmentService._change` | call | [capacity_adjustments](../modules/capacity_adjustments.md) | 7 |
 | `CapacityAdjustmentService._refuse_reducing_issued_work` | call | [capacity_adjustments](../modules/capacity_adjustments.md) | 1 |
 
-> References: showing 12 of 104 logical references; 92 omitted by the 12-row generated summary limit.
+> References: showing 12 of 105 logical references; 93 omitted by the 12-row generated summary limit.

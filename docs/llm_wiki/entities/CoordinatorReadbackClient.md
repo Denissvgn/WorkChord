@@ -19,8 +19,9 @@ Separate admin-scoped canonical task read; never constructed by worker flow.
 |--------|-----------|------------|-------------|
 | `__init__` | `(origin: str, key: str)` | — | — |
 | `task` | `(task_id: int) -> dict[str, Any]` | — | — |
-| `timeline` | `(task_id: int) -> list[dict[str, Any]]` | — | — |
+| `timeline` | `(task_id: int) -> list[dict[str, Any]]` | — | The task's whole history, oldest first, however long it has grown. |
 | `verification_assignments` | `(task_id: int) -> list[dict[str, Any]]` | — | Every verification assignment the server recorded for this task. |
+| `_pages` | `(path, params, subject)` | — | — |
 | `_read` | `(path, params = None)` | — | — |
 
 ## Relationships
@@ -33,25 +34,28 @@ flowchart LR
     n2["coordinator_readback (backend/app/cli/iteration_publish.py)"]
     n3["_prerequisite_reader (backend/app/cli/iteration_supervisor.py)"]
     n4["test_coordinator_readback_holds_when_current_task_is_rework_and_uses_admin_header (backend/tests/test_iteration_publish.py)"]
-    n5["_guard (backend/tests/test_iteration_review.py)"]
+    n5["test_coordinator_reads_a_long_task_history_through_every_page (backend/tests/test_iteration_publish.py)"]
+    n6["_guard (backend/tests/test_iteration_review.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
     n4 --> n0
     n5 --> n0
+    n6 --> n0
     click n0 "../modules/iteration_publish.md"
     click n1 "../modules/iteration_publish.md"
     click n2 "../modules/iteration_publish.md"
     click n3 "../modules/iteration_supervisor.md"
     click n4 "../modules/test_iteration_publish.md"
-    click n5 "../modules/test_iteration_review.md"
+    click n5 "../modules/test_iteration_publish.md"
+    click n6 "../modules/test_iteration_review.md"
 ```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [iteration_publish](../modules/iteration_publish.md) | 5 | — |
+| [iteration_publish](../modules/iteration_publish.md) | 6 | — |
 
 ### References
 
@@ -61,4 +65,5 @@ flowchart LR
 | `coordinator_readback` | type_reference | [iteration_publish](../modules/iteration_publish.md) | — |
 | `_prerequisite_reader` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 1 |
 | `test_coordinator_readback_holds_when_current_task_is_rework_and_uses_admin_header` | call | [test_iteration_publish](../modules/test_iteration_publish.md) | 1 |
+| `test_coordinator_reads_a_long_task_history_through_every_page` | call | [test_iteration_publish](../modules/test_iteration_publish.md) | 1 |
 | `_guard` | call | [test_iteration_review](../modules/test_iteration_review.md) | 1 |
