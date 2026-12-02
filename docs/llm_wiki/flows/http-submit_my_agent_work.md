@@ -131,17 +131,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| submit_my_agent_work | service.submit | 1033 | `service.submit(actor, data, idempotency_key=idempotency_key)` |
-| submit_my_agent_work | _handle_agent_error | 1039 | `_handle_agent_error(exc, structured=True)` |
-| _handle_agent_error | isinstance | 333 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | str | 335 | `str(exc)` |
-| _handle_agent_error | str | 337 | `str(exc)` |
-| _handle_agent_error | HTTPException | 339 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
-| _handle_agent_error | isinstance | 340 | `isinstance(exc, AgentRoutingConflictError)` |
-| _handle_agent_error | HTTPException | 341 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_agent_error | exc.detail | 341 | `exc.detail(data not statically known)` |
-| _handle_agent_error | isinstance | 342 | `isinstance(exc, AgentTeamSetupConflictError)` |
-| _handle_agent_error | HTTPException | 343 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| submit_my_agent_work | service.submit | 1019 | `service.submit(actor, data, idempotency_key=idempotency_key)` |
+| submit_my_agent_work | _handle_agent_error | 1025 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance | 340 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | str | 342 | `str(exc)` |
+| _handle_agent_error | str | 344 | `str(exc)` |
+| _handle_agent_error | HTTPException | 346 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
+| _handle_agent_error | isinstance | 347 | `isinstance(exc, AgentRoutingConflictError)` |
+| _handle_agent_error | HTTPException | 348 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_agent_error | exc.detail | 348 | `exc.detail(data not statically known)` |
+| _handle_agent_error | isinstance | 349 | `isinstance(exc, AgentTeamSetupConflictError)` |
+| _handle_agent_error | HTTPException | 350 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
 
 ### Boundary effects
 
@@ -151,14 +151,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `submit_my_agent_work` | `service.submit` | 1033 |
-| external_call | `_handle_agent_error` | `isinstance` | 333 |
-| external_call | `_handle_agent_error` | `HTTPException` | 339 |
+| unresolved_call | `submit_my_agent_work` | `service.submit` | 1019 |
 | external_call | `_handle_agent_error` | `isinstance` | 340 |
-| external_call | `_handle_agent_error` | `HTTPException` | 341 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 341 |
-| external_call | `_handle_agent_error` | `isinstance` | 342 |
-| external_call | `_handle_agent_error` | `HTTPException` | 343 |
+| external_call | `_handle_agent_error` | `HTTPException` | 346 |
+| external_call | `_handle_agent_error` | `isinstance` | 347 |
+| external_call | `_handle_agent_error` | `HTTPException` | 348 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 348 |
+| external_call | `_handle_agent_error` | `isinstance` | 349 |
+| external_call | `_handle_agent_error` | `HTTPException` | 350 |
 | step_limit | `submit_my_agent_work` | `first 12 steps` | 0 |
 
 ## Behavior

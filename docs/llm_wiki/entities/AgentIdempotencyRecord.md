@@ -1,6 +1,6 @@
 # AgentIdempotencyRecord
 
-**Location:** `backend/app/models/agent.py:1019`
+**Location:** `backend/app/models/agent.py:1073`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_agent](../modules/models_agent.md)
@@ -104,4 +104,4 @@ flowchart LR
 | `planning_window_reconciliation` | import | [planning_window_reconciliation](../modules/planning_window_reconciliation.md) | — |
 | `retained_planning_output` | import | [retained_planning_output](../modules/retained_planning_output.md) | — |
 
-> References: showing 12 of 22 logical references; 10 omitted by the 12-row generated summary limit.
+> References: showing 12 of 25 logical references; 13 omitted by the 12-row generated summary limit.

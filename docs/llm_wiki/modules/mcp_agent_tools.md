@@ -21,7 +21,7 @@ the same audited command and read-model paths.
 | `app.mutation_versions` | `require_mutation_revision` |
 | `app.routers.gantt` | `get_gantt_data` |
 | `app.routers.task_domain` | `brief_history_page` |
-| `app.schemas.agent` | `AgentCapabilitiesResponse`, `AgentDiscoveryTriageCreate`, `AgentProjectUpdateCreate`, `AgentRecoveryRequeue`, `AgentReviewVerdict`, `AgentRunDetailResponse`, `AgentRunCreate`, `AgentRunEventResponse`, `AgentRunEventCreate`, `AgentRunFinish`, `AgentTaskAssignmentCreate`, `AgentTaskAssignmentUpdate`, `AgentTaskCreate`, `AgentTaskPatch`, `AgentWorkBegin`, `AgentWorkRenew`, `AgentWorkSubmit`, `AgentWorkTerminal`, `ModelAwareAgentTaskAssignmentCreate`, `ModelAwareAgentTaskAssignmentUpdate`, `ModelAwareAgentWorkBegin`, `TaskClaimRequest`, `TaskEventCreate`, `AgentMergeClose` |
+| `app.schemas.agent` | `AgentCapabilitiesResponse`, `AgentDiscoveryTriageCreate`, `AgentProjectUpdateCreate`, `AgentActorDrain`, `AgentRecoveryRelease`, `AgentRecoveryRequeue`, `AgentReviewVerdict`, `AgentRunDetailResponse`, `AgentRunCreate`, `AgentRunEventResponse`, `AgentRunEventCreate`, `AgentRunFinish`, `AgentTaskAssignmentCreate`, `AgentTaskAssignmentUpdate`, `AgentTaskCreate`, `AgentTaskPatch`, `AgentWorkBegin`, `AgentWorkRenew`, `AgentWorkSubmit`, `AgentWorkTerminal`, `ModelAwareAgentTaskAssignmentCreate`, `ModelAwareAgentTaskAssignmentUpdate`, `ModelAwareAgentWorkBegin`, `TaskClaimRequest`, `TaskEventCreate`, `AgentHarnessSession`, `AgentHarnessSession`, `AgentMergeClose` |
 | `app.schemas.agent_planning` | `AgentPlanningCommandContext`, `AgentScheduleCommand` |
 | `app.schemas.agent_routing` | `AgentModelBindingCreate`, `AgentModelBindingDisable`, `AgentModelBindingUpdate`, `AgentModelCatalogCreate`, `AgentModelCatalogDisable`, `AgentModelCatalogUpdate`, `AgentRoutingPreviewCreate`, `TaskRoutingAssessmentCommand` |
 | `app.schemas.agent_skill_bundle` | `SkillBundleCatalogResponse`, `SkillBundleManifestResponse` |
@@ -32,7 +32,7 @@ the same audited command and read-model paths.
 | `app.schemas.label` | `LabelGroupResponse`, `LabelResponse` |
 | `app.schemas.manual_provenance` | `ManualProvenanceWrite` |
 | `app.schemas.project` | `ProjectCreate`, `ProjectMilestoneCreateRequest`, `ProjectMilestoneResponse`, `ProjectMilestoneUpdate`, `ProjectResponse`, `ProjectUpdate`, `ProjectUpdateEntryResponse` |
-| `app.schemas.release` | `ReleaseResponse` |
+| `app.schemas.release` | `ReleaseArchiveRequest`, `ReleaseMoveCheckResponse`, `ReleaseMoveRequest`, `ReleaseResponse`, `ReleaseDeploymentResponse`, `ReleaseDeploymentCreate`, `ReleaseDeploymentRecordResult`, `ReleaseDeploymentResponse` |
 | `app.schemas.request_source` | `RequestSourceLinkCreateRequest`, `RequestSourceLinkWithSourceResponse`, `RequestSourceResponse` |
 | `app.schemas.saved_view` | `SavedViewType` |
 | `app.schemas.system_settings` | `SystemSettingsResponse` |
@@ -50,6 +50,7 @@ the same audited command and read-model paths.
 | `app.services.agent_profile_catalog_service` | `AgentProfileCatalogService` |
 | `app.services.agent_routing_rollout` | `AgentRoutingRolloutService`, `AgentRoutingTopologyReadinessStatus` |
 | `app.services.agent_routing_service` | `AgentRoutingService` |
+| `app.services.agent_run_read_service` | `run_harness_sessions` |
 | `app.services.agent_service` | `AgentConflictError`, `AgentService`, `actor_has_scope`, `actor_scopes`, `validate_idempotency_key`, `require_scope`, `require_scope`, `require_scope`, `require_scope`, `require_scope`, `require_scope`, `actor_has_scope`, `AgentPermissionError` |
 | `app.services.agent_skill_bundle_service` | `AgentSkillBundleService`, `SkillBundleArtifactError`, `SkillBundleNotFoundError` |
 | `app.services.agent_team_setup_service` | `AgentTeamSetupService` |
@@ -67,6 +68,7 @@ the same audited command and read-model paths.
 | `app.services.iteration_service` | `IterationService` |
 | `app.services.label_service` | `LabelService` |
 | `app.services.project_service` | `ProjectService` |
+| `app.services.release_deployment_service` | `ReleaseDeploymentService`, `ReleaseDeploymentConflictError`, `ReleaseDeploymentService` |
 | `app.services.release_service` | `ReleaseService` |
 | `app.services.request_source_service` | `RequestSourceConflictError`, `RequestSourceService` |
 | `app.services.saved_view_service` | `SavedViewService` |
@@ -97,7 +99,7 @@ the same audited command and read-model paths.
 | `sqlalchemy.exc` | `IntegrityError`, `OperationalError` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
 | `tomllib` | `tomllib` |
-| `typing` | `Any`, `Optional`, `Sequence` |
+| `typing` | `Any`, `Callable`, `Optional`, `Sequence` |
 
 ## Local dependency map
 
@@ -117,8 +119,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (23) |
-| Outbound | `backend` (69) |
+| Inbound | `backend` (27) |
+| Outbound | `backend` (71) |
 
 ### External packages
 
@@ -126,7 +128,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 0 |
 
-> All 92 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 98 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -241,11 +243,15 @@ flowchart LR
 | `submit_my_work` | *(async)* `(db: AsyncSession, actor: AgentActor, payload: dict[str, Any], *, idempotency_key: str) -> dict[str, Any]` | — | MCP handler: atomically submit, resolve, fulfill, and release work. |
 | `fail_my_work` | *(async)* `(db: AsyncSession, actor: AgentActor, payload: dict[str, Any], *, idempotency_key: str) -> dict[str, Any]` | — | MCP handler: atomically fail/cancel work and signal recovery. |
 | `get_my_reviews` | *(async)* `(db: AsyncSession, actor: AgentActor, *, limit: int = 50, cursor: Optional[str] = None) -> dict[str, Any]` | — | MCP handler: return this actor's verification-purpose assignments. |
+| `declare_review_harness_session` | *(async)* `(db: AsyncSession, actor: AgentActor, assignment_id: int, harness: dict[str, Any]) -> dict[str, Any]` | — | MCP handler: declare the runtime session a verifier reviews in. |
+| `declare_run_harness_session` | *(async)* `(db: AsyncSession, actor: AgentActor, run_id: int, harness: dict[str, Any]) -> dict[str, Any]` | — | MCP handler: declare a runtime session the owning actor works in while its run is running. |
 | `submit_review_verdict` | *(async)* `(db: AsyncSession, actor: AgentActor, payload: dict[str, Any], *, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any]` | — | MCP handler: record an independent pass/reject verdict. |
 | `get_merge_approval` | *(async)* `(db: AsyncSession, actor: AgentActor, assignment_id: int) -> dict[str, Any]` | — | MCP handler: read this reviewer's latest merge approval for one review assignment. |
 | `close_review_after_merge` | *(async)* `(db: AsyncSession, actor: AgentActor, payload: dict[str, Any], *, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any]` | — | MCP handler: close the task from a pending merge approval once the merge is verified. |
 | `list_agent_recovery_tasks` | *(async)* `(db: AsyncSession, actor: AgentActor, *, limit: int = 50, cursor: Optional[str] = None) -> dict[str, Any]` | — | MCP handler: list active tasks with no valid live execution owner. |
 | `requeue_agent_recovery` | *(async)* `(db: AsyncSession, actor: AgentActor, task_id: int, payload: dict[str, Any], *, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any]` | — | MCP handler: reconcile stale ownership and dispatch recovery work. |
+| `release_agent_recovery` | *(async)* `(db: AsyncSession, actor: AgentActor, task_id: int, payload: dict[str, Any], *, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any]` | — | MCP handler: end stale ownership and leave the task active and unowned. |
+| `drain_agent_actor` | *(async)* `(db: AsyncSession, actor: AgentActor, actor_id: int, payload: dict[str, Any], *, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any]` | — | MCP handler: cancel one actor's queued assignments and release its stale runs. |
 | `get_agent_pipeline` | *(async)* `(db: AsyncSession, actor: AgentActor) -> dict[str, list[dict[str, Any]]]` | — | MCP handler: return the full PM supervision pipeline. |
 | `get_execution_usage` | *(async)* `(db: AsyncSession, actor: AgentActor, run_id: int)` | — | — |
 | `record_execution_usage` | *(async)* `(db: AsyncSession, actor: AgentActor, run_id: int, payload: dict[str, Any])` | — | — |
@@ -283,6 +289,13 @@ flowchart LR
 | `convert_triage_to_task` | *(async)* `(db: AsyncSession, actor: AgentActor, triage_item_id: int, payload: dict[str, Any], *, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any] \| None` | — | MCP handler: idempotently convert one locked triage item to one task. |
 | `list_releases_for_project` | *(async)* `(db: AsyncSession, project_id: int) -> list[dict[str, Any]] \| None` | — | MCP handler: list releases for a project. |
 | `get_release` | *(async)* `(db: AsyncSession, release_id: int) -> dict[str, Any] \| None` | — | MCP handler: get a release. |
+| `list_release_deployments` | *(async)* `(db: AsyncSession, project_id: int, release_id: int) -> list[dict[str, Any]] \| None` | — | MCP handler: list a release's recorded deployments, newest first. |
+| `record_release_deployment` | *(async)* `(db: AsyncSession, project_id: int, release_id: int, payload: dict[str, Any]) -> dict[str, Any] \| None` | — | MCP handler: record one deployment of a release, or return the recorded one. |
+| `find_release_by_version` | *(async)* `(db: AsyncSession, project_id: int, version: str) -> dict[str, Any]` | — | MCP handler: the one eligible release for a project and version, refused like REST otherwise. |
+| `check_release_move` | *(async)* `(db: AsyncSession, release_id: int, target_project_id: int, *, unlink_task_ids: list[int] \| None = None, expected_project_id: int \| None = None) -> dict[str, Any] \| None` | — | MCP handler: report every reason a release move would be refused, without changing anything. |
+| `_release_command` | *(async)* `(db: AsyncSession, actor: AgentActor, release_id: int, *, operation: str, payload: dict[str, Any], mutate: Callable[[ReleaseService], Any], idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any] \| None` | — | Apply one release command once per idempotency key with an exact receipt. |
+| `move_release` | *(async)* `(db: AsyncSession, actor: AgentActor, release_id: int, target_project_id: int, *, unlink_task_ids: list[int] \| None = None, expected_project_id: int \| None = None, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any] \| None` | — | MCP handler: move a release, with its ID and history, to another project. |
+| `archive_release` | *(async)* `(db: AsyncSession, actor: AgentActor, release_id: int, reason: str, *, superseded_by_release_id: int \| None = None, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any] \| None` | — | MCP handler: archive a historical release with provenance. |
 | `list_label_groups` | *(async)* `(db: AsyncSession, include_inactive: bool = False) -> list[dict[str, Any]]` | — | MCP handler: list label groups. |
 | `list_labels` | *(async)* `(db: AsyncSession, group_id: Optional[int] = None, group_key: Optional[str] = None, include_inactive: bool = False) -> list[dict[str, Any]]` | — | MCP handler: list labels. |
 | `list_templates` | *(async)* `(db: AsyncSession, template_type: Optional[str] = None, include_inactive: bool = False) -> list[dict[str, Any]]` | — | MCP handler: list work templates. |

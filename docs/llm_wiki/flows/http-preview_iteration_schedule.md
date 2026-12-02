@@ -97,9 +97,9 @@ sequenceDiagram
     p0-->>p30: service.schedule_iteration(iteration_id, commit=False, expected_planning_revision=data.expected_planning_revision)
 ```
 
-> Call sequence diagram shows 30 of 485 interactions; 455 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 486 interactions; 456 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 140 (139 omitted); unresolved 1 of 242 (241 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 140 (139 omitted); unresolved 1 of 243 (242 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -128,7 +128,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 104; effect analysis evaluated: 69, partial: 0, unavailable: 35. Counts include steps omitted from the displayed trace.
 
-Collector observations for 69 source steps with known totals: observed: 341, emitted: 341, omitted: 0. Unavailable totals are excluded.
+Collector observations for 69 source steps with known totals: observed: 342, emitted: 342, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -207,14 +207,14 @@ flowchart LR
 | preview_iteration_schedule | IterationService | 73 | `IterationService(db)` |
 | preview_iteration_schedule | TaskService | 74 | `TaskService(db)` |
 | preview_iteration_schedule | IterationService.get_by_id | 75 | `iteration_service.get_by_id(iteration_id)` |
-| IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 340 | `self.db.execute(...)` |
-| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 341 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
-| IterationService.get_by_id | select(…).options(…).where | 341 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
-| IterationService.get_by_id | select(…).options | 341 | `select(Iteration).options(selectinload(...), selectinload(...))` |
-| IterationService.get_by_id | select (backend/app/services/iter…terationService.get_by_id) | 341 | `select(Iteration)` |
-| IterationService.get_by_id | selectinload (backend/app/services/iter…terationService.get_by_id) | 343 | `selectinload(Iteration.calendar)` |
-| IterationService.get_by_id | selectinload (backend/app/services/iter…terationService.get_by_id) | 344 | `selectinload(Iteration.project)` |
-| IterationService.get_by_id | result.scalar_one_or_none | 349 | `result.scalar_one_or_none(data not statically known)` |
+| IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 343 | `self.db.execute(...)` |
+| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 344 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
+| IterationService.get_by_id | select(…).options(…).where | 344 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
+| IterationService.get_by_id | select(…).options | 344 | `select(Iteration).options(selectinload(...), selectinload(...))` |
+| IterationService.get_by_id | select (backend/app/services/iter…terationService.get_by_id) | 344 | `select(Iteration)` |
+| IterationService.get_by_id | selectinload (backend/app/services/iter…terationService.get_by_id) | 346 | `selectinload(Iteration.calendar)` |
+| IterationService.get_by_id | selectinload (backend/app/services/iter…terationService.get_by_id) | 347 | `selectinload(Iteration.project)` |
+| IterationService.get_by_id | result.scalar_one_or_none | 352 | `result.scalar_one_or_none(data not statically known)` |
 
 ### Boundary effects
 
@@ -226,14 +226,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 340 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 341 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 341 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 341 |
-| external_call | `IterationService.get_by_id` | `select` | 341 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 343 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 344 |
-| unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 349 |
+| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 343 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 344 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 344 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 344 |
+| external_call | `IterationService.get_by_id` | `select` | 344 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 346 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 347 |
+| unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 352 |
 | step_limit | `preview_iteration_schedule` | `first 12 steps` | 0 |
 | truncated_flow | `preview_iteration_schedule` | `depth limit` | 0 |
 

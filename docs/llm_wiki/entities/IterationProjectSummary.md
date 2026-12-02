@@ -1,6 +1,6 @@
 # IterationProjectSummary
 
-**Location:** `backend/app/schemas/iteration.py:62`
+**Location:** `backend/app/schemas/iteration.py:85`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_iteration](../modules/schemas_iteration.md)

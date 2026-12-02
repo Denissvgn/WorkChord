@@ -131,17 +131,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_my_merge_approval | service.get_merge_approval | 1182 | `service.get_merge_approval(actor, assignment_id)` |
-| get_my_merge_approval | _handle_agent_error | 1184 | `_handle_agent_error(exc, structured=True)` |
-| _handle_agent_error | isinstance | 333 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | str | 335 | `str(exc)` |
-| _handle_agent_error | str | 337 | `str(exc)` |
-| _handle_agent_error | HTTPException | 339 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
-| _handle_agent_error | isinstance | 340 | `isinstance(exc, AgentRoutingConflictError)` |
-| _handle_agent_error | HTTPException | 341 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_agent_error | exc.detail | 341 | `exc.detail(data not statically known)` |
-| _handle_agent_error | isinstance | 342 | `isinstance(exc, AgentTeamSetupConflictError)` |
-| _handle_agent_error | HTTPException | 343 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| get_my_merge_approval | service.get_merge_approval | 1211 | `service.get_merge_approval(actor, assignment_id)` |
+| get_my_merge_approval | _handle_agent_error | 1213 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance | 340 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | str | 342 | `str(exc)` |
+| _handle_agent_error | str | 344 | `str(exc)` |
+| _handle_agent_error | HTTPException | 346 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
+| _handle_agent_error | isinstance | 347 | `isinstance(exc, AgentRoutingConflictError)` |
+| _handle_agent_error | HTTPException | 348 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_agent_error | exc.detail | 348 | `exc.detail(data not statically known)` |
+| _handle_agent_error | isinstance | 349 | `isinstance(exc, AgentTeamSetupConflictError)` |
+| _handle_agent_error | HTTPException | 350 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
 
 ### Boundary effects
 
@@ -151,14 +151,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_my_merge_approval` | `service.get_merge_approval` | 1182 |
-| external_call | `_handle_agent_error` | `isinstance` | 333 |
-| external_call | `_handle_agent_error` | `HTTPException` | 339 |
+| unresolved_call | `get_my_merge_approval` | `service.get_merge_approval` | 1211 |
 | external_call | `_handle_agent_error` | `isinstance` | 340 |
-| external_call | `_handle_agent_error` | `HTTPException` | 341 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 341 |
-| external_call | `_handle_agent_error` | `isinstance` | 342 |
-| external_call | `_handle_agent_error` | `HTTPException` | 343 |
+| external_call | `_handle_agent_error` | `HTTPException` | 346 |
+| external_call | `_handle_agent_error` | `isinstance` | 347 |
+| external_call | `_handle_agent_error` | `HTTPException` | 348 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 348 |
+| external_call | `_handle_agent_error` | `isinstance` | 349 |
+| external_call | `_handle_agent_error` | `HTTPException` | 350 |
 | step_limit | `get_my_merge_approval` | `first 12 steps` | 0 |
 
 ## Behavior

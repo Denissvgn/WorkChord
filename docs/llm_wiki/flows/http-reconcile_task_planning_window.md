@@ -108,9 +108,9 @@ sequenceDiagram
     p1-->>p30: _EVIDENCE_DIGEST.fullmatch(expected_evidence_digest)
 ```
 
-> Call sequence diagram shows 30 of 790 interactions; 760 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 791 interactions; 761 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 254 (253 omitted); unresolved 1 of 399 (398 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 254 (253 omitted); unresolved 1 of 400 (399 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -139,7 +139,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 138; effect analysis evaluated: 95, partial: 10, unavailable: 33. Counts include steps omitted from the displayed trace.
 
-Collector observations for 105 source steps with known totals: observed: 675, emitted: 602, omitted: 73. Unavailable totals are excluded.
+Collector observations for 105 source steps with known totals: observed: 676, emitted: 603, omitted: 73. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -234,8 +234,8 @@ flowchart LR
 | require_operator | AuthorityError | 94 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
 | reconcile_window | is_admin_key_principal | 328 | `is_admin_key_principal(actor)` |
 | reconcile_window | actor_has_scope | 332 | `actor_has_scope(actor, 'admin')` |
-| actor_has_scope | actor_scopes | 96 | `actor_scopes(actor)` |
-| actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 88 | `json.loads(actor.scopes)` |
+| actor_has_scope | actor_scopes | 100 | `actor_scopes(actor)` |
+| actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 92 | `json.loads(actor.scopes)` |
 
 ### Boundary effects
 
@@ -253,7 +253,7 @@ flowchart LR
 | unresolved_call | `reconcile_window` | `_EVIDENCE_DIGEST.fullmatch` | 319 |
 | external_call | `reconcile_window` | `ValueError` | 321 |
 | unresolved_call | `require_operator` | `db.info.get` | 92 |
-| external_call | `actor_scopes` | `json.loads` | 88 |
+| external_call | `actor_scopes` | `json.loads` | 92 |
 | step_limit | `reconcile_task_planning_window` | `first 12 steps` | 0 |
 | truncated_flow | `reconcile_task_planning_window` | `depth limit` | 0 |
 

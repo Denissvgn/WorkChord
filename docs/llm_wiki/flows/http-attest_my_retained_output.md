@@ -104,9 +104,9 @@ sequenceDiagram
     p1-->>p30: data.model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 793 interactions; 763 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 794 interactions; 764 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 233 (232 omitted); unresolved 1 of 399 (398 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 233 (232 omitted); unresolved 1 of 400 (399 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -135,7 +135,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 162; effect analysis evaluated: 118, partial: 5, unavailable: 39. Counts include steps omitted from the displayed trace.
 
-Collector observations for 123 source steps with known totals: observed: 651, emitted: 631, omitted: 20. Unavailable totals are excluded.
+Collector observations for 123 source steps with known totals: observed: 652, emitted: 632, omitted: 20. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -211,17 +211,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| attest_my_retained_output | attest_retained_output | 1052 | `attest_retained_output(service.db, actor, run_id, data, idempotency_key=idempotency_key)` |
+| attest_my_retained_output | attest_retained_output | 1038 | `attest_retained_output(service.db, actor, run_id, data, idempotency_key=idempotency_key)` |
 | attest_retained_output | require_scope | 294 | `require_scope(actor, 'work:execute')` |
-| require_scope | actor_has_scope | 114 | `actor_has_scope(actor, scope)` |
-| actor_has_scope | actor_scopes | 96 | `actor_scopes(actor)` |
-| actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 88 | `json.loads(actor.scopes)` |
-| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 91 | `isinstance(scopes, list)` |
-| require_scope | AgentPermissionError | 115 | `AgentPermissionError(...)` |
+| require_scope | actor_has_scope | 118 | `actor_has_scope(actor, scope)` |
+| actor_has_scope | actor_scopes | 100 | `actor_scopes(actor)` |
+| actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 92 | `json.loads(actor.scopes)` |
+| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 95 | `isinstance(scopes, list)` |
+| require_scope | AgentPermissionError | 119 | `AgentPermissionError(...)` |
 | attest_retained_output | validate_idempotency_key | 295 | `validate_idempotency_key(idempotency_key, required=True)` |
-| validate_idempotency_key | ValueError (backend/app/services/agen…:validate_idempotency_key) | 124 | `ValueError('Idempotency-Key is required')` |
-| validate_idempotency_key | value.strip | 128 | `value.strip(data not statically known)` |
-| validate_idempotency_key | len (backend/app/services/agen…:validate_idempotency_key) | 129 | `len(value)` |
+| validate_idempotency_key | ValueError (backend/app/services/agen…:validate_idempotency_key) | 128 | `ValueError('Idempotency-Key is required')` |
+| validate_idempotency_key | value.strip | 132 | `value.strip(data not statically known)` |
+| validate_idempotency_key | len (backend/app/services/agen…:validate_idempotency_key) | 133 | `len(value)` |
 
 ### Boundary effects
 
@@ -231,10 +231,10 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `actor_scopes` | `json.loads` | 88 |
-| external_call | `actor_scopes` | `isinstance` | 91 |
-| external_call | `validate_idempotency_key` | `ValueError` | 124 |
-| unresolved_call | `validate_idempotency_key` | `value.strip` | 128 |
+| external_call | `actor_scopes` | `json.loads` | 92 |
+| external_call | `actor_scopes` | `isinstance` | 95 |
+| external_call | `validate_idempotency_key` | `ValueError` | 128 |
+| unresolved_call | `validate_idempotency_key` | `value.strip` | 132 |
 | step_limit | `attest_my_retained_output` | `first 12 steps` | 0 |
 | truncated_flow | `attest_my_retained_output` | `depth limit` | 0 |
 

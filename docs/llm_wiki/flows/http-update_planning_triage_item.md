@@ -194,16 +194,16 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | update_planning_triage_item | require_scope | 767 | `require_scope(actor, 'planning:write')` |
-| require_scope | actor_has_scope | 114 | `actor_has_scope(actor, scope)` |
-| actor_has_scope | actor_scopes | 96 | `actor_scopes(actor)` |
-| actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 88 | `json.loads(actor.scopes)` |
-| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 91 | `isinstance(scopes, list)` |
-| require_scope | AgentPermissionError | 115 | `AgentPermissionError(...)` |
+| require_scope | actor_has_scope | 118 | `actor_has_scope(actor, scope)` |
+| actor_has_scope | actor_scopes | 100 | `actor_scopes(actor)` |
+| actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 92 | `json.loads(actor.scopes)` |
+| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 95 | `isinstance(scopes, list)` |
+| require_scope | AgentPermissionError | 119 | `AgentPermissionError(...)` |
 | update_planning_triage_item | update_triage_item | 768 | `mcp_agent_tools.update_triage_item(db, actor, triage_item_id, data.model_dump(...), idempotency_key=command.idempotency_key, rationale=command.rationale, correlation_id=command.correlation_id)` |
-| update_triage_item | _mutate_triage_item | 2877 | `_mutate_triage_item(db, actor, triage_item_id, operation='triage.update', idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id, data=TriageItemUpdate(...), service_method='update')` |
-| _mutate_triage_item | _triage_command_context | 418 | `_triage_command_context(idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
-| _triage_command_context | validate_idempotency_key | 222 | `validate_idempotency_key(idempotency_key, required=True)` |
-| validate_idempotency_key | ValueError (backend/app/services/agen…:validate_idempotency_key) | 124 | `ValueError('Idempotency-Key is required')` |
+| update_triage_item | _mutate_triage_item | 2956 | `_mutate_triage_item(db, actor, triage_item_id, operation='triage.update', idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id, data=TriageItemUpdate(...), service_method='update')` |
+| _mutate_triage_item | _triage_command_context | 420 | `_triage_command_context(idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
+| _triage_command_context | validate_idempotency_key | 224 | `validate_idempotency_key(idempotency_key, required=True)` |
+| validate_idempotency_key | ValueError (backend/app/services/agen…:validate_idempotency_key) | 128 | `ValueError('Idempotency-Key is required')` |
 
 ### Boundary effects
 
@@ -213,9 +213,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `actor_scopes` | `json.loads` | 88 |
-| external_call | `actor_scopes` | `isinstance` | 91 |
-| external_call | `validate_idempotency_key` | `ValueError` | 124 |
+| external_call | `actor_scopes` | `json.loads` | 92 |
+| external_call | `actor_scopes` | `isinstance` | 95 |
+| external_call | `validate_idempotency_key` | `ValueError` | 128 |
 | step_limit | `update_planning_triage_item` | `first 12 steps` | 0 |
 
 ## Behavior

@@ -1,6 +1,6 @@
 # GitHubWebhookService
 
-**Location:** `backend/app/services/github_webhook_service.py:55`
+**Location:** `backend/app/services/github_webhook_service.py:58`
 **Kind:** Class
 **Bases:** —
 **Module:** [github_webhook_service](../modules/github_webhook_service.md)
@@ -36,6 +36,12 @@ Verify and process GitHub webhook deliveries.
 | `_update_link_from_pr` | *(async)* `(link: ExternalLink, *, action: str, status: str, delivery_id: Optional[str], repo_full_name: str, pr: dict[str, Any], sender: Optional[str], observation: dict[str, Any]) -> None` | — | — |
 | `_existing_triage_item` | *(async)* `(external_key: str) -> Optional[TriageItem]` | — | — |
 | `_create_or_get_triage_item` | *(async)* `(*, external_key: str, repo_full_name: str, number: int, title: str, url: str, action: str, status: str, sender: Optional[str]) -> TriageItem` | — | — |
+| `_published_release` | `(payload: dict[str, Any]) -> dict[str, Any]` | — | — |
+| `_published_at` | `(release: dict[str, Any]) -> datetime` | — | — |
+| `_release_link` | `(release: dict[str, Any], repo_full_name: str, tag: str) -> str` | — | The release page GitHub reports, or the canonical tag URL when it reports none we can read. |
+| `_eligible_release_for_tag` | *(async)* `(project_id: int, tag: str)` | — | The one eligible release whose version is the tag, or the tag without a leading v. |
+| `_report_unmatched_release` | *(async)* `(*, repo_full_name: str, tag: str, url: str, reason: str) -> Optional[int]` | — | Raise a triage item for a published release that cannot ship a WorkChord release, when enabled. |
+| `_process_release` | *(async)* `(event: str, delivery_id: Optional[str], payload: dict[str, Any]) -> GitHubWebhookResponse` | — | Ship the WorkChord release a published GitHub release stands for. |
 | `process` | *(async)* `(event: str, delivery_id: Optional[str], payload: dict[str, Any]) -> GitHubWebhookResponse` | `@atomic_command` | Process one verified GitHub webhook payload. |
 | `_observe_link` | *(async)* `(link: ExternalLink, *, action: str, status: str, delivery_id: Optional[str], repo_full_name: str, number: int, url: str, title: str, sender: Optional[str], pr: dict[str, Any], ui_language: LanguageCode) -> bool` | — | Record a locked link and report whether the delivery was stale. |
 
@@ -64,7 +70,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [github_webhook_service](../modules/github_webhook_service.md) | 21 | — |
+| [github_webhook_service](../modules/github_webhook_service.md) | 27 | — |
 
 ### References
 

@@ -63,9 +63,10 @@ flowchart LR
     n5["backend/app/schemas/__init__.py"]
     n6["AgentWorkService.report_discovery (backend/app/services/agent_work_service.py)"]
     n7["GitHubWebhookService._create_or_get_triage_item (backend/app/services/github_webhook_service.py)"]
-    n8["TriageService.create (backend/app/services/triage_service.py)"]
-    n9["WebIntakeService.create_triage_item (backend/app/services/web_intake_service.py)"]
-    n10["test_triage_handoff_preserves_canonical_fields_and_criterion_ids (backend/tests/test_task_domain.py)"]
+    n8["GitHubWebhookService._report_unmatched_release (backend/app/services/github_webhook_service.py)"]
+    n9["TriageService.create (backend/app/services/triage_service.py)"]
+    n10["WebIntakeService.create_triage_item (backend/app/services/web_intake_service.py)"]
+    n11["test_triage_handoff_preserves_canonical_fields_and_criterion_ids (backend/tests/test_task_domain.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -76,6 +77,7 @@ flowchart LR
     n8 --> n0
     n9 --> n0
     n10 --> n0
+    n11 --> n0
     click n0 "../modules/schemas_triage.md"
     click n2 "../modules/mcp_agent_tools.md"
     click n3 "../modules/routers_agent_planning.md"
@@ -83,9 +85,10 @@ flowchart LR
     click n5 "../modules/schemas___init__.md"
     click n6 "../modules/agent_work_service.md"
     click n7 "../modules/github_webhook_service.md"
-    click n8 "../modules/triage_service.md"
-    click n9 "../modules/web_intake_service.md"
-    click n10 "../modules/test_task_domain.md"
+    click n8 "../modules/github_webhook_service.md"
+    click n9 "../modules/triage_service.md"
+    click n10 "../modules/web_intake_service.md"
+    click n11 "../modules/test_task_domain.md"
 ```
 
 ### Summary
@@ -110,6 +113,7 @@ flowchart LR
 | `__init__` | import | [schemas___init__](../modules/schemas___init__.md) | — |
 | `AgentWorkService.report_discovery` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 | `GitHubWebhookService._create_or_get_triage_item` | call | [github_webhook_service](../modules/github_webhook_service.md) | 1 |
+| `GitHubWebhookService._report_unmatched_release` | call | [github_webhook_service](../modules/github_webhook_service.md) | 1 |
 | `TriageService.create` | type_reference | [triage_service](../modules/triage_service.md) | — |
 | `WebIntakeService.create_triage_item` | call | [web_intake_service](../modules/web_intake_service.md) | 1 |
 | `test_triage_handoff_preserves_canonical_fields_and_criterion_ids` | call | [test_task_domain](../modules/test_task_domain.md) | 1 |

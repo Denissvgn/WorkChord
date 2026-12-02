@@ -139,17 +139,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| append_agent_run_event | service.append_run_event | 1445 | `service.append_run_event(run_id, actor, data)` |
-| append_agent_run_event | _handle_agent_error | 1447 | `_handle_agent_error(exc)` |
-| _handle_agent_error | isinstance | 333 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | str | 335 | `str(exc)` |
-| _handle_agent_error | str | 337 | `str(exc)` |
-| _handle_agent_error | HTTPException (backend/app/routers/agent.py:_handle_agent_error) | 339 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
-| _handle_agent_error | isinstance | 340 | `isinstance(exc, AgentRoutingConflictError)` |
-| _handle_agent_error | HTTPException (backend/app/routers/agent.py:_handle_agent_error) | 341 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_agent_error | exc.detail | 341 | `exc.detail(data not statically known)` |
-| _handle_agent_error | isinstance | 342 | `isinstance(exc, AgentTeamSetupConflictError)` |
-| _handle_agent_error | HTTPException (backend/app/routers/agent.py:_handle_agent_error) | 343 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| append_agent_run_event | service.append_run_event | 1528 | `service.append_run_event(run_id, actor, data)` |
+| append_agent_run_event | _handle_agent_error | 1530 | `_handle_agent_error(exc)` |
+| _handle_agent_error | isinstance | 340 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | str | 342 | `str(exc)` |
+| _handle_agent_error | str | 344 | `str(exc)` |
+| _handle_agent_error | HTTPException (backend/app/routers/agent.py:_handle_agent_error) | 346 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
+| _handle_agent_error | isinstance | 347 | `isinstance(exc, AgentRoutingConflictError)` |
+| _handle_agent_error | HTTPException (backend/app/routers/agent.py:_handle_agent_error) | 348 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_agent_error | exc.detail | 348 | `exc.detail(data not statically known)` |
+| _handle_agent_error | isinstance | 349 | `isinstance(exc, AgentTeamSetupConflictError)` |
+| _handle_agent_error | HTTPException (backend/app/routers/agent.py:_handle_agent_error) | 350 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
 
 ### Boundary effects
 
@@ -159,14 +159,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `append_agent_run_event` | `service.append_run_event` | 1445 |
-| external_call | `_handle_agent_error` | `isinstance` | 333 |
-| external_call | `_handle_agent_error` | `HTTPException` | 339 |
+| unresolved_call | `append_agent_run_event` | `service.append_run_event` | 1528 |
 | external_call | `_handle_agent_error` | `isinstance` | 340 |
-| external_call | `_handle_agent_error` | `HTTPException` | 341 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 341 |
-| external_call | `_handle_agent_error` | `isinstance` | 342 |
-| external_call | `_handle_agent_error` | `HTTPException` | 343 |
+| external_call | `_handle_agent_error` | `HTTPException` | 346 |
+| external_call | `_handle_agent_error` | `isinstance` | 347 |
+| external_call | `_handle_agent_error` | `HTTPException` | 348 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 348 |
+| external_call | `_handle_agent_error` | `isinstance` | 349 |
+| external_call | `_handle_agent_error` | `HTTPException` | 350 |
 | step_limit | `append_agent_run_event` | `first 12 steps` | 0 |
 
 ## Behavior

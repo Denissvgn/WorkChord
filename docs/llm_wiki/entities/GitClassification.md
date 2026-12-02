@@ -20,10 +20,12 @@ _Auto-generated from `GitClassification` in `scripts/ci/tests/test_classify_chan
 | `setUp` | `()` | — | — |
 | `tearDown` | `()` | — | — |
 | `_commit` | `(relative: str, text: str) -> str` | — | — |
-| `_classify` | `(event: str, base: str, head: str) -> bool` | — | — |
+| `_classify` | `(event: str, base: str, head: str, predecessor_ok = lambda _sha: True) -> bool` | — | — |
 | `test_docs_change_is_docs_only_for_pull_requests_and_pushes` | `()` | — | — |
 | `test_code_change_runs_everything` | `()` | — | — |
 | `test_unknown_event_or_base_runs_everything` | `()` | — | — |
+| `test_docs_push_needs_a_full_predecessor_but_pull_requests_do_not` | `()` | — | — |
+| `test_code_push_runs_everything_without_asking_for_evidence` | `()` | — | — |
 
 ## Relationships
 
@@ -40,7 +42,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [test_classify_change_scope](../modules/test_classify_change_scope.md) | 7 | — |
+| [test_classify_change_scope](../modules/test_classify_change_scope.md) | 9 | — |
 
 ### Structure
 

@@ -100,9 +100,9 @@ sequenceDiagram
     p2-->>p30: exc.detail (backend/app/routers/agent…og.py:_handle_model_error)
 ```
 
-> Call sequence diagram shows 30 of 490 interactions; 460 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 491 interactions; 461 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 124 (123 omitted); unresolved 1 of 275 (274 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 124 (123 omitted); unresolved 1 of 276 (275 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -131,7 +131,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 92; effect analysis evaluated: 68, partial: 3, unavailable: 21. Counts include steps omitted from the displayed trace.
 
-Collector observations for 71 source steps with known totals: observed: 407, emitted: 397, omitted: 10. Unavailable totals are excluded.
+Collector observations for 71 source steps with known totals: observed: 408, emitted: 398, omitted: 10. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -214,9 +214,9 @@ flowchart LR
 | require_operator | AuthorityError | 94 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
 | reconcile_execution_request | is_admin_key_principal | 465 | `is_admin_key_principal(actor)` |
 | reconcile_execution_request | actor_has_scope | 469 | `actor_has_scope(actor, 'admin')` |
-| actor_has_scope | actor_scopes | 96 | `actor_scopes(actor)` |
-| actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 88 | `json.loads(actor.scopes)` |
-| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 91 | `isinstance(scopes, list)` |
+| actor_has_scope | actor_scopes | 100 | `actor_scopes(actor)` |
+| actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 92 | `json.loads(actor.scopes)` |
+| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 95 | `isinstance(scopes, list)` |
 | reconcile_execution_request | AuthorityError | 471 | `AuthorityError('operator_required', 'The credential must identify the authenticated workspace operator.')` |
 | reconcile_execution_request | any (backend/app/services/exec…concile_execution_request) | 475 | `any(...)` |
 
@@ -229,8 +229,8 @@ flowchart LR
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | unresolved_call | `require_operator` | `db.info.get` | 92 |
-| external_call | `actor_scopes` | `json.loads` | 88 |
-| external_call | `actor_scopes` | `isinstance` | 91 |
+| external_call | `actor_scopes` | `json.loads` | 92 |
+| external_call | `actor_scopes` | `isinstance` | 95 |
 | external_call | `reconcile_execution_request` | `any` | 475 |
 | step_limit | `reconcile_run_provenance` | `first 12 steps` | 0 |
 | truncated_flow | `reconcile_run_provenance` | `depth limit` | 0 |

@@ -1,6 +1,6 @@
 # GitHubSuccessor
 
-**Location:** `backend/app/schemas/github.py:161`
+**Location:** `backend/app/schemas/github.py:167`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_github](../modules/schemas_github.md)

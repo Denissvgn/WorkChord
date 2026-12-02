@@ -101,4 +101,4 @@ flowchart LR
 | `AgentWorkService._terminal_work` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 | `AgentWorkService.review` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 
-> References: showing 12 of 50 logical references; 38 omitted by the 12-row generated summary limit.
+> References: showing 12 of 51 logical references; 39 omitted by the 12-row generated summary limit.

@@ -12,19 +12,21 @@ The supervision pipeline places every open task in exactly one stage, in the ord
 
 | Source | Symbols |
 |--------|---------|
-| `app.authority` | `internal_authority` |
+| `app.authority` | `internal_authority`, `internal_authority` |
 | `app.commands` | `atomic_command`, `commit_or_flush`, `current_command` |
 | `app.config` | `get_settings` |
-| `app.models.agent` | `AgentActor`, `AgentIdempotencyRecord`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRun`, `AgentRunEvent`, `AgentTaskAssignment`, `TaskEvent` |
+| `app.models.agent` | `AgentActor`, `AgentHarnessSession`, `AgentIdempotencyRecord`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRun`, `AgentRunEvent`, `AgentTaskAssignment`, `TaskEvent` |
 | `app.models.delivery_dependency` | `DeliveryDependency` |
 | `app.models.identity` | `Principal` |
+| `app.models.iteration` | `Iteration` |
 | `app.models.label` | `Label`, `LabelGroup` |
-| `app.models.task` | `Task`, `TaskDependency`, `TaskStatus`, `Task`, `TaskDependency` |
+| `app.models.task` | `Task`, `TaskDependency`, `TaskStatus`, `Task`, `TaskDependency`, `TaskDependency` |
 | `app.models.team_member` | `TeamMemberProfile` |
 | `app.query_limits` | `CollectionLimitExceededError`, `MAX_BOUNDED_LIST_ITEMS` |
-| `app.schemas.agent` | `declared_harness`, `AgentActorCreate`, `AgentPipelineRecoveryTask`, `AgentRunCreate`, `AgentRunEventCreate`, `AgentRunFinish`, `AgentTaskCreate`, `AgentTaskPatch`, `SUPPORTED_AGENT_SCOPES`, `TaskClaimRequest`, `TaskEventCreate` |
+| `app.schemas.agent` | `declared_harness`, `AgentActorCreate`, `AgentPipelineRecoveryTask`, `AgentHarnessSession`, `AgentRunCreate`, `AgentRunEventCreate`, `AgentRunFinish`, `AgentRunHarnessSessionResponse`, `MAX_RUN_HARNESS_SESSIONS`, `AgentTaskCreate`, `AgentTaskPatch`, `SUPPORTED_AGENT_SCOPES`, `TaskClaimRequest`, `TaskEventCreate` |
 | `app.schemas.task` | `TaskCreate`, `TaskUpdate`, `TaskResponse` |
 | `app.services.agent_readiness` | `evaluate_agent_readiness` |
+| `app.services.agent_run_read_service` | `run_harness_sessions` |
 | `app.services.agent_work_service` | `AgentWorkService` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
 | `app.services.delivery_merge_gate` | `merge_hold` |
@@ -62,8 +64,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (69) |
-| Outbound | `backend` (22) |
+| Inbound | `backend` (73) |
+| Outbound | `backend` (24) |
 
 ### External packages
 
@@ -71,15 +73,15 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 89 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 95 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [AgentConflictError](../entities/AgentConflictError.md) | 72 | `Exception` | Raised when an agent operation conflicts with current task state. |
-| [AgentPermissionError](../entities/AgentPermissionError.md) | 76 | `Exception` | Raised when an agent lacks a required scope. |
-| [AgentService](../entities/AgentService.md) | 138 | — | Service for agent authentication, task control, and run tracing. |
+| [AgentConflictError](../entities/AgentConflictError.md) | 76 | `Exception` | Raised when an agent operation conflicts with current task state. |
+| [AgentPermissionError](../entities/AgentPermissionError.md) | 80 | `Exception` | Raised when an agent lacks a required scope. |
+| [AgentService](../entities/AgentService.md) | 142 | — | Service for agent authentication, task control, and run tracing. |
 
 ## Functions
 

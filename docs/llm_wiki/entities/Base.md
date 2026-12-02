@@ -25,17 +25,17 @@ flowchart LR
     n0["Base (backend/app/database.py)"]
     n1["DeclarativeBase"]
     n2["AgentActor (backend/app/models/agent.py)"]
-    n3["AgentIdempotencyRecord (backend/app/models/agent.py)"]
-    n4["AgentModelBinding (backend/app/models/agent.py)"]
-    n5["AgentModelCatalogEntry (backend/app/models/agent.py)"]
-    n6["AgentRun (backend/app/models/agent.py)"]
-    n7["AgentRunEvent (backend/app/models/agent.py)"]
-    n8["AgentTaskAssignment (backend/app/models/agent.py)"]
-    n9["AgentTeamActionReceipt (backend/app/models/agent.py)"]
-    n10["AgentTeamApplyRun (backend/app/models/agent.py)"]
-    n11["AgentTeamManagedObject (backend/app/models/agent.py)"]
-    n12["AgentTeamTopology (backend/app/models/agent.py)"]
-    n13["AgentTeamTopologyMember (backend/app/models/agent.py)"]
+    n3["AgentHarnessSession (backend/app/models/agent.py)"]
+    n4["AgentIdempotencyRecord (backend/app/models/agent.py)"]
+    n5["AgentModelBinding (backend/app/models/agent.py)"]
+    n6["AgentModelCatalogEntry (backend/app/models/agent.py)"]
+    n7["AgentRun (backend/app/models/agent.py)"]
+    n8["AgentRunEvent (backend/app/models/agent.py)"]
+    n9["AgentTaskAssignment (backend/app/models/agent.py)"]
+    n10["AgentTeamActionReceipt (backend/app/models/agent.py)"]
+    n11["AgentTeamApplyRun (backend/app/models/agent.py)"]
+    n12["AgentTeamManagedObject (backend/app/models/agent.py)"]
+    n13["AgentTeamTopology (backend/app/models/agent.py)"]
     n14["backend/app/authority.py"]
     n15["backend/app/database_migration/catalog.py"]
     n16["backend/app/migrations/env.py"]
@@ -112,6 +112,7 @@ flowchart LR
 |---|---|---|
 | Base | `DeclarativeBase` | — |
 | Subclass | `AgentActor` | [models_agent](../modules/models_agent.md) |
+| Subclass | `AgentHarnessSession` | [models_agent](../modules/models_agent.md) |
 | Subclass | `AgentIdempotencyRecord` | [models_agent](../modules/models_agent.md) |
 | Subclass | `AgentModelBinding` | [models_agent](../modules/models_agent.md) |
 | Subclass | `AgentModelCatalogEntry` | [models_agent](../modules/models_agent.md) |
@@ -122,7 +123,6 @@ flowchart LR
 | Subclass | `AgentTeamApplyRun` | [models_agent](../modules/models_agent.md) |
 | Subclass | `AgentTeamManagedObject` | [models_agent](../modules/models_agent.md) |
 | Subclass | `AgentTeamTopology` | [models_agent](../modules/models_agent.md) |
-| Subclass | `AgentTeamTopologyMember` | [models_agent](../modules/models_agent.md) |
 
 ### References
 
