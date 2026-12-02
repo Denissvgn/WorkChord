@@ -38,16 +38,16 @@ flowchart LR
     n1["Base (backend/app/database.py)"]
     n2["backend/app/models/__init__.py"]
     n3["backend/app/models/task.py"]
-    n4["TaskDomainService.command (backend/app/services/task_domain_service.py)"]
-    n5["TaskStatusService._apply_transition (backend/app/services/task_status_service.py)"]
-    n6["backend/app/services/task_timeline_service.py"]
-    n7["backend/tests/database/test_github_closure_concurrency.py"]
-    n8["backend/tests/migrations/test_task_postponement_migration.py"]
-    n9["backend/tests/test_delivery_prerequisite_tools.py"]
-    n10["backend/tests/test_effective_deferral.py"]
-    n11["test_mixed_timeline_sources_have_stable_ties_and_actor_provenance (backend/tests/test_task_pagination.py)"]
-    n12["backend/tests/test_task_postponement.py"]
-    n13["backend/tests/test_task_reactivation.py"]
+    n4["TaskDomainService._hold_for_merge (backend/app/services/task_domain_service.py)"]
+    n5["TaskDomainService.command (backend/app/services/task_domain_service.py)"]
+    n6["TaskStatusService._apply_transition (backend/app/services/task_status_service.py)"]
+    n7["backend/app/services/task_timeline_service.py"]
+    n8["backend/tests/database/test_github_closure_concurrency.py"]
+    n9["backend/tests/migrations/test_task_postponement_migration.py"]
+    n10["backend/tests/test_delivery_merge_gate.py"]
+    n11["backend/tests/test_delivery_prerequisite_tools.py"]
+    n12["backend/tests/test_effective_deferral.py"]
+    n13["test_current_workload_excludes_finished_work_and_preserves_delivery (backend/tests/test_planning_read_models.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -66,15 +66,15 @@ flowchart LR
     click n2 "../modules/models___init__.md"
     click n3 "../modules/models_task.md"
     click n4 "../modules/task_domain_service.md"
-    click n5 "../modules/task_status_service.md"
-    click n6 "../modules/task_timeline_service.md"
-    click n7 "../modules/test_github_closure_concurrency.md"
-    click n8 "../modules/test_task_postponement_migration.md"
-    click n9 "../modules/test_delivery_prerequisite_tools.md"
-    click n10 "../modules/test_effective_deferral.md"
-    click n11 "../modules/test_task_pagination.md"
-    click n12 "../modules/test_task_postponement.md"
-    click n13 "../modules/test_task_reactivation.md"
+    click n5 "../modules/task_domain_service.md"
+    click n6 "../modules/task_status_service.md"
+    click n7 "../modules/task_timeline_service.md"
+    click n8 "../modules/test_github_closure_concurrency.md"
+    click n9 "../modules/test_task_postponement_migration.md"
+    click n10 "../modules/test_delivery_merge_gate.md"
+    click n11 "../modules/test_delivery_prerequisite_tools.md"
+    click n12 "../modules/test_effective_deferral.md"
+    click n13 "../modules/test_planning_read_models.md"
 ```
 
 ### Summary
@@ -95,13 +95,15 @@ flowchart LR
 |---|---|---|---:|
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `task` | import | [models_task](../modules/models_task.md) | — |
+| `TaskDomainService._hold_for_merge` | call | [task_domain_service](../modules/task_domain_service.md) | 1 |
 | `TaskDomainService.command` | call | [task_domain_service](../modules/task_domain_service.md) | 1 |
 | `TaskStatusService._apply_transition` | call | [task_status_service](../modules/task_status_service.md) | 1 |
 | `task_timeline_service` | import | [task_timeline_service](../modules/task_timeline_service.md) | — |
 | `test_github_closure_concurrency` | import | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) | — |
 | `test_task_postponement_migration` | import | [test_task_postponement_migration](../modules/test_task_postponement_migration.md) | — |
+| `test_delivery_merge_gate` | import | [test_delivery_merge_gate](../modules/test_delivery_merge_gate.md) | — |
 | `test_delivery_prerequisite_tools` | import | [test_delivery_prerequisite_tools](../modules/test_delivery_prerequisite_tools.md) | — |
 | `test_effective_deferral` | import | [test_effective_deferral](../modules/test_effective_deferral.md) | — |
-| `test_mixed_timeline_sources_have_stable_ties_and_actor_provenance` | call | [test_task_pagination](../modules/test_task_pagination.md) | 1 |
-| `test_task_postponement` | import | [test_task_postponement](../modules/test_task_postponement.md) | — |
-| `test_task_reactivation` | import | [test_task_reactivation](../modules/test_task_reactivation.md) | — |
+| `test_current_workload_excludes_finished_work_and_preserves_delivery` | call | [test_planning_read_models](../modules/test_planning_read_models.md) | 1 |
+
+> References: showing 12 of 15 logical references; 3 omitted by the 12-row generated summary limit.

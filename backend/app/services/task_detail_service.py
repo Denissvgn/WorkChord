@@ -4,6 +4,7 @@ from sqlalchemy import and_, literal, or_, select
 from sqlalchemy.orm import aliased, selectinload, raiseload
 
 from app.authority import require_project
+from app.models.task_acceptance import acceptance_exists
 from app.models.task import Task, TaskDependency
 from app.schemas.task_detail import TaskDetailResponse, TaskReference, TaskReferencePage
 from app.schemas.task import TaskAgentReadiness
@@ -46,8 +47,7 @@ class TaskDetailService:
             Task.project_id, Task.iteration_id,
             Task.parent_id, Task.owner_profile_id, Project.name.label("project_name"), Iteration.name.label("iteration_name"),
             Task.blocked_reason, Task.canceled_at,
-            and_(Task.status == "closed", Task.accepted_at.is_not(None), Task.accepted_by_principal_id.is_not(None), Task.accepted_version.is_not(None),
-                 Task.accepted_version == Task.version, Task.canceled_at.is_(None)).label("acceptance_current")
+            and_(Task.canceled_at.is_(None), acceptance_exists(Task.__table__)).label("acceptance_current")
             ).outerjoin(Project, Project.id == Task.project_id).outerjoin(Iteration, Iteration.id == Task.iteration_id)
 
     async def reviewer_names(self, task_ids):
@@ -132,8 +132,7 @@ class TaskDetailService:
         capacity_rows = select(TeamMember.id).where(TeamMember.profile_id == authority.profile_id)
         mine = or_(Task.owner_profile_id == authority.profile_id, Task.assignee_id.in_(capacity_rows))
         # Stopped work (postponed, canceled, superseded) never takes a queue page: it is fetched apart below.
-        statement = self.references().where(mine,
-            or_(Task.status != "closed", Task.accepted_at.is_(None), Task.accepted_by_principal_id.is_(None), Task.accepted_version.is_(None), Task.accepted_version != Task.version),
+        statement = self.references().where(mine, ~acceptance_exists(Task.__table__),
             Task.status != "postponed", Task.canceled_at.is_(None), Task.is_summary.is_(False))
         stopped_statement = self.references().where(mine, or_(Task.status == "postponed", Task.canceled_at.is_not(None)), Task.is_summary.is_(False))
         if backlog_only and iteration_id is not None:
@@ -186,6 +185,9 @@ class TaskDetailService:
         response.children = []
         response.dependencies = []
         response.agent_readiness = TaskAgentReadiness(blocker_codes=["execution_context_required"], blockers=["Load the complete execution context to evaluate agent readiness."])
+        if task.status == "resolved" and not task.is_summary:
+            from app.services.delivery_merge_gate import merge_hold
+            response.merge_hold = await merge_hold(self.db, task)
         children = await self.page(self.references().where(Task.parent_id == task.id), limit=limit, after_id=children_after_id)
         dependencies = await self.page(self.references().join(TaskDependency, TaskDependency.depends_on_id == Task.id).where(TaskDependency.task_id == task.id), limit=limit, after_id=dependencies_after_id)
         ancestors, seen, parent_id = [], {task.id}, task.parent_id

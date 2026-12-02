@@ -512,7 +512,9 @@ async def test_two_provider_merges_follow_independent_agent_acceptance(
                 payload={"assignment_id": review["id"], "verdict": "pass", "expected_task_version": submitted["task"]["version"],
                     "observed_model": reviewer_model, "reviewed_candidate_digest": review["review_selection"]["candidate"]["digest"],
                     "evidence": {"check": "Inspected candidate"}}, receipt=f"accept-{index}")
-            assert accepted["task"]["status"] == "closed"
+            # The pass waits for the pull request to merge; the reviewer closes it after the merge is observed.
+            assert accepted["task"]["status"] == "resolved" and accepted["merge_approval"]
+            approval_id = accepted["merge_approval"]["id"]
             async with db_session_factory() as state:
                 from app.models.external_link import ExternalLink
                 link = await state.scalar(select(ExternalLink).where(ExternalLink.url == pr_url))
@@ -521,6 +523,10 @@ async def test_two_provider_merges_follow_independent_agent_acceptance(
                     state="closed", merged_at="2026-07-02T10:00:00Z")
                 await (await GitHubStatusService.from_runtime(state)).refresh_pull_request_status(link.id)
                 await state.commit()
+            closed = await call("agent_close_review_after_merge", "/api/agent/me/reviews/merge-close", reviewer_key,
+                payload={"assignment_id": review["id"], "approval_id": approval_id}, receipt=f"close-{index}")
+            assert closed["task"]["status"] == "closed"
+            async with db_session_factory() as state:
                 projection = await DeliveryDependencyService(state).projection(dependent_id)
                 current = next(row for row in projection if row["target_id"] == task_id)
                 assert current["ready"], current

@@ -547,7 +547,7 @@ class IterationService:
         if not iteration:
             return None
 
-        from app.services.work_metrics import included_work_ids, working_today
+        from app.services.work_metrics import CURRENT_EFFORT_EXCLUDED_STATUSES, included_work_ids, working_today
         today = working_today(iteration.project.timezone if iteration.project else iteration.calendar.timezone)
 
         included = await included_work_ids(self.db, {iteration_id})
@@ -639,9 +639,12 @@ class IterationService:
         capacities = {member.id: await TeamService(self.db).calculate_capacity(member.id) for member in members}
         planned_hours = dict((await self.db.execute(select(Task.assignee_id, func.sum(Task.effort_hours))
             .where(is_planning_leaf, holds_schedule, Task.assignee_id.is_not(None)).group_by(Task.assignee_id))).all())
+        current_hours = dict((await self.db.execute(select(Task.assignee_id, func.sum(Task.effort_hours))
+            .where(is_planning_leaf, Task.status.not_in(CURRENT_EFFORT_EXCLUDED_STATUSES),
+                   Task.assignee_id.is_not(None)).group_by(Task.assignee_id))).all())
         total_hours = sum(value.hours for value in capacities.values() if value is not None)
         no_capacity = sum(value is None or value.hours <= 0 for value in capacities.values())
-        overloaded_count = sum(planned_hours.get(member.id, 0) > capacities[member.id].hours
+        overloaded_count = sum((current_hours.get(member.id) or 0) > capacities[member.id].hours
             for member in members if capacities[member.id] is not None)
         from app.services.capacity_service import CapacityService
         shared_issues = await CapacityService(self.db).schedule_issues(iteration, members)

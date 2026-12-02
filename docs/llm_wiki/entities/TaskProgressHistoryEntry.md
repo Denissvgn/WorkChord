@@ -1,6 +1,6 @@
 # TaskProgressHistoryEntry
 
-**Location:** `frontend/src/types/task.ts:538`
+**Location:** `frontend/src/types/task.ts:549`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

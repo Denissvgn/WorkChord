@@ -85,6 +85,12 @@ other secret in evidence, reasons, or rationale.
 
 ## Accept Or Request Changes
 
+Submit your decision through `POST /api/agent/me/reviews/verdict` or MCP
+`agent_submit_review_verdict` for the assignment and task revision you
+reviewed. Include the criterion evidence and, when selected, the candidate
+digest and observed model. Check the fulfilled assignment and resulting task
+in the receipt before reporting the verdict to the PM.
+
 - **Accept** only when every current criterion has completed progress and
   evidence you checked, the task's branch, commit, and pull-request links exist
   and match the diff you reviewed (or the task states why it changed no
