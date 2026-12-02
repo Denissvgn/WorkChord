@@ -83,7 +83,7 @@ flowchart LR
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `_window_end` | `(days: int) -> date` | — | Return a date `days` ahead, kept inside the year the seeded calendar covers. |
+| `_window_end` | `(days: int, calendar_year: int) -> date` | — | Return a date `days` ahead, kept inside the year the seeded calendar covers. |
 | `test_scope_is_optional_and_only_substitutes_the_named_review_tool` | `()` | `@pytest.mark.contract` | — |
 | `test_packet_acknowledgement_requires_receipted_assignment` | *(async)* `()` | `@pytest.mark.contract` | — |
 | `through` | *(async)* `(transport, factory, monkeypatch, tool, path, key, payload, *, task_id = None, assignment_id = None, receipt = None, error = None, admin_key = False)` | — | — |

@@ -58,7 +58,7 @@ flowchart LR
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `_window_end` | `(days: int) -> date` | — | Return a date `days` ahead, kept inside the year the seeded calendar covers. |
+| `_window_end` | `(days: int, calendar_year: int) -> date` | — | Return a date `days` ahead, kept inside the year the seeded calendar covers. |
 | `restore_settings_cache` | `()` | `@pytest.fixture(autouse=True)` | — |
 | `row_for` | `(preview, actor_id)` | — | — |
 | `test_compatibility_dispatch_reaches_an_independent_reviewer` | *(async)* `(db_session, db_session_factory, task_factory, team_member_factory, monkeypatch, transport, history)` | `@databases`, `@pytest.mark.parametrize('transport', ['rest', 'mcp'])`, `@pytest.mark.parametrize('history', ['recorded', 'unknown'])`, `@pytest.mark.usefixtures('deployed_agent_skill_release')` | — |

@@ -82,7 +82,7 @@ flowchart LR
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `_window_end` | `(days: int) -> date` | — | Return a date `days` ahead, kept inside the year the seeded calendar covers. |
+| `_window_end` | `(days: int, calendar_year: int) -> date` | — | Return a date `days` ahead, kept inside the year the seeded calendar covers. |
 | `restore_settings_cache` | `()` | `@pytest.fixture(autouse=True)` | — |
 | `_scenario` | *(async)* `(db, task_factory, team_member_factory, *, strict = True)` | — | An original whose only run was executed without a model binding, so its publisher is unknown. |
 | `_replacement` | `(original, replacement, carried)` | — | — |
