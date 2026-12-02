@@ -1,6 +1,6 @@
 # TaskTextContext
 
-**Location:** `backend/app/schemas/task.py:371`
+**Location:** `backend/app/schemas/task.py:378`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task](../modules/schemas_task.md)

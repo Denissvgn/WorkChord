@@ -1,6 +1,6 @@
 # Task
 
-**Location:** `frontend/src/types/task.ts:95`
+**Location:** `frontend/src/types/task.ts:104`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)
@@ -84,6 +84,7 @@ _Auto-generated from `Task` in `frontend/src/types/task.ts`._
 | `external_links` | `ExternalLink[]` | Yes | — | — |
 | `request_count` | `number` | Yes | — | — |
 | `agent_readiness` | `TaskAgentReadiness` | Yes | — | — |
+| `merge_hold` | `TaskMergeHold \| null` | No | — | — |
 | `version` | `number` | Yes | — | — |
 | `claimed_by` | `TaskClaimedBy \| null` | No | — | — |
 | `agent_working` | `boolean \| null` | No | — | — |

@@ -29,8 +29,9 @@ flowchart LR
     n5["backend/app/utils/url_policy.py"]
     n6["backend/tests/database/test_github_closure_concurrency.py"]
     n7["backend/tests/test_agdash_link_provider.py"]
-    n8["backend/tests/test_github_reconciliation.py"]
-    n9["backend/tests/test_server_features.py"]
+    n8["backend/tests/test_delivery_merge_prerequisites.py"]
+    n9["backend/tests/test_github_reconciliation.py"]
+    n10["backend/tests/test_server_features.py"]
     n0 --> n2
     n0 --> n3
     n0 --> n4
@@ -42,11 +43,14 @@ flowchart LR
     n6 --> n0
     n6 --> n2
     n6 --> n4
-    n6 --> n8
+    n6 --> n9
     n7 --> n2
     n8 --> n2
     n8 --> n4
+    n8 --> n9
     n9 --> n2
+    n9 --> n4
+    n10 --> n2
     click n0 "../modules/tasks.md"
     click n1 "../modules/schemas___init__.md"
     click n2 "../modules/schemas_external_link.md"
@@ -55,8 +59,9 @@ flowchart LR
     click n5 "../modules/url_policy.md"
     click n6 "../modules/test_github_closure_concurrency.md"
     click n7 "../modules/test_agdash_link_provider.md"
-    click n8 "../modules/test_github_reconciliation.md"
-    click n9 "../modules/test_server_features.md"
+    click n8 "../modules/test_delivery_merge_prerequisites.md"
+    click n9 "../modules/test_github_reconciliation.md"
+    click n10 "../modules/test_server_features.md"
 ```
 
 ### Internal neighbors
@@ -69,6 +74,7 @@ flowchart LR
 | Inbound | [external_link_service](../modules/external_link_service.md) |
 | Inbound | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) |
 | Inbound | [test_agdash_link_provider](../modules/test_agdash_link_provider.md) |
+| Inbound | [test_delivery_merge_prerequisites](../modules/test_delivery_merge_prerequisites.md) |
 | Inbound | [test_github_reconciliation](../modules/test_github_reconciliation.md) |
 | Inbound | [test_server_features](../modules/test_server_features.md) |
 | Outbound | [url_policy](../modules/url_policy.md) |
