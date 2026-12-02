@@ -1,6 +1,6 @@
 # Props
 
-**Location:** `frontend/src/components/planning/PlanBlockersSection.tsx:22`
+**Location:** `frontend/src/components/planning/PlanBlockersSection.tsx:23`
 **Kind:** Interface
 **Bases:** —
 **Module:** [PlanBlockersSection](../modules/PlanBlockersSection.md)
@@ -19,6 +19,7 @@ _Auto-generated from `Props` in `frontend/src/components/planning/PlanBlockersSe
 | `members` | `TeamMember[]` | Yes | — | — |
 | `unassignedCount` | `number` | Yes | — | — |
 | `effortCount` | `number` | Yes | — | — |
+| `agentDefinition` | `ReactNode` | No | — | — |
 
 ## Methods
 
@@ -40,7 +41,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [PlanBlockersSection](../modules/PlanBlockersSection.md) | 0 | `effortCount`, `iterationId`, `iterationRevision`, `members`, `tasks`, `unassignedCount` |
+| [PlanBlockersSection](../modules/PlanBlockersSection.md) | 0 | `agentDefinition`, `effortCount`, `iterationId`, `iterationRevision`, `members`, `tasks`, `unassignedCount` |
 
 ### References
 

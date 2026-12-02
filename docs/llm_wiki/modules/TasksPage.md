@@ -34,6 +34,7 @@ The layout parameter selects the list, board or agent pipeline. The iteration se
 | `../components/tasks/TaskReadView` | `TASK_PART_PARAM` | — | compiler-dependent |
 | `../components/tasks/TaskTextEditorModal` | `TaskTextEditorModal` | — | compiler-dependent |
 | `../components/tasks/TaskViewOptions` | `TaskViewOptions` | — | compiler-dependent |
+| `../components/tasks/taskStateChip` | `TASK_FIELD_PARAM` | — | compiler-dependent |
 | `../components/tasks/usePipeline` | `usePipeline` | — | compiler-dependent |
 | `../components/tasks/useSavedViewManager` | `useSavedViewManager` | — | compiler-dependent |
 | `../components/ui` | `PageHeader`, `PageLayout`, `PageToolbar`, `ViewSwitch` | — | compiler-dependent |
@@ -94,7 +95,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (9) |
-| Outbound | `frontend` (45) |
+| Outbound | `frontend` (46) |
 
 ### External packages
 
@@ -102,10 +103,10 @@ flowchart LR
 |---|---:|---:|
 | typescript | 6 | 0 |
 
-> All 54 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 55 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ViewMode](../entities/ViewMode.md) | Type alias | 95 | `'list' \| 'board' \| 'pipeline'` | — |
+| [ViewMode](../entities/ViewMode.md) | Type alias | 96 | `'list' \| 'board' \| 'pipeline'` | — |

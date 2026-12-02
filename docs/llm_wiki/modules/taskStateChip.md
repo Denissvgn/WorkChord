@@ -17,7 +17,8 @@ _Auto-generated from `frontend/src/components/tasks/taskStateChip.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Exports | `TaskStateChip`, `isDone`, `taskStateChip` |
+| Exports | `DefinitionField`, `DefinitionReason`, `TASK_FIELD_PARAM`, `TaskStateChip`, `definitionReasons`, `isDone`, `taskStateChip` |
+| Constants | `TASK_FIELD_PARAM`, `DEFINITION_FIELD`, `DEFINITION_KEYS` |
 
 ## Local dependency map
 
@@ -26,77 +27,36 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 
 ```mermaid
 flowchart LR
-    n0["frontend/src/components/projects/ProjectTaskTree.tsx"]
-    n1["frontend/src/components/tasks/KanbanBoard/KanbanCard.tsx"]
-    n2["frontend/src/components/tasks/StoppedWork.test.tsx"]
-    n3["frontend/src/components/tasks/TaskList.tsx"]
-    n4["frontend/src/components/tasks/TaskRow.tsx"]
-    n5["frontend/src/components/tasks/taskRowParts.tsx"]
-    n6["frontend/src/components/tasks/taskStateChip.ts"]
-    n7["frontend/src/pages/MyWorkPage.tsx"]
-    n8["frontend/src/types/task.ts"]
-    n9["frontend/src/utils/taskState.ts"]
-    n0 --> n4
-    n0 --> n6
-    n0 --> n8
-    n0 --> n9
-    n1 --> n5
-    n1 --> n6
-    n1 --> n8
-    n2 --> n4
-    n2 --> n6
-    n2 --> n8
-    n3 --> n4
-    n3 --> n6
-    n3 --> n8
-    n3 --> n9
-    n4 --> n5
-    n4 --> n6
-    n4 --> n8
-    n4 --> n9
-    n5 --> n6
-    n6 --> n8
-    n6 --> n9
-    n7 --> n4
-    n7 --> n6
-    n7 --> n8
-    n7 --> n9
-    n9 --> n8
-    click n0 "../modules/ProjectTaskTree.md"
-    click n1 "../modules/KanbanCard.md"
-    click n2 "../modules/StoppedWork.test.md"
-    click n3 "../modules/TaskList.md"
-    click n4 "../modules/TaskRow.md"
-    click n5 "../modules/taskRowParts.md"
-    click n6 "../modules/taskStateChip.md"
-    click n7 "../modules/MyWorkPage.md"
-    click n8 "../modules/types_task.md"
-    click n9 "../modules/taskState.md"
+    n0["frontend"]
+    n1["frontend/src/components/tasks/taskStateChip.ts"]
+    n0 --> n1
+    n1 --> n0
+    click n1 "../modules/taskStateChip.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [ProjectTaskTree](../modules/ProjectTaskTree.md) |
-| Inbound | [KanbanCard](../modules/KanbanCard.md) |
-| Inbound | [StoppedWork.test](../modules/StoppedWork.test.md) |
-| Inbound | [TaskList](../modules/TaskList.md) |
-| Inbound | [TaskRow](../modules/TaskRow.md) |
-| Inbound | [taskRowParts](../modules/taskRowParts.md) |
-| Inbound | [MyWorkPage](../modules/MyWorkPage.md) |
-| Outbound | [types_task](../modules/types_task.md) |
-| Outbound | [taskState](../modules/taskState.md) |
+| Inbound | `frontend` (12) |
+| Outbound | `frontend` (2) |
+
+> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [TaskStateChip](../entities/TaskStateChip.md) | Type alias | 5 | <pre><code>&#124; &#123; kind&#58; &#39;blocked&#39; &#125;&#10;    &#124; &#123; kind&#58; &#39;needsDefinition&#39; &#125;&#10;    &#124; &#123; kind&#58; &#39;waits&#39;&#59; count&#58; number &#125;&#10;    &#124; &#123; kind&#58; &#39;ready&#39; &#125;&#10;    &#124; &#123; kind&#58; &#39;inReview&#39; &#125;</code></pre> | The one state a row names, chosen by priority: Blocked, Needs definition, Waits for n, Ready to start, In review. |
+| [DefinitionReason](../entities/DefinitionReason.md) | Interface | 19 | — | One failed definition criterion, worded by the server as the task's own readiness states it. |
+| [TaskStateChip](../entities/TaskStateChip.md) | Type alias | 5 | <pre><code>&#124; &#123; kind&#58; &#39;blocked&#39; &#125;&#10;    &#124; &#123; kind&#58; &#39;needsDefinition&#39;&#59; taskId&#58; number&#59; reasons&#58; DefinitionReason&#91;&#93; &#125;&#10;    &#124; &#123; kind&#58; &#39;waits&#39;&#59; count&#58; number &#125;&#10;    &#124; &#123; kind&#58; &#39;ready&#39; &#125;&#10;    &#124; &#123; kind&#58; &#39;inReview&#39; &#125;</code></pre> | The one state a row names, chosen by priority: Blocked, Needs definition, Waits for n, Ready to start, In review. |
+| [DefinitionField](../entities/DefinitionField.md) | Type alias | 16 | `'labels' \| 'brief' \| 'effort'` | The editor field a definition reason is fixed in; null when no single field fixes it. |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
+| `definitionReasons` | `(task: Task) -> DefinitionReason[]` | — | The failed definition criteria of a task, from the same readiness result the server reports. |
 | `isDone` | `(status: TaskStatus \| undefined)` | — | — |
 | `taskStateChip` | `(task: Task, taskMap?: Map<number, Task>) -> TaskStateChip \| null` | — | Chooses the single state chip for a task; `taskMap` lets Waits count only the dependencies still open. |

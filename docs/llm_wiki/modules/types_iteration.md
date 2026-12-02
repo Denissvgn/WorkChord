@@ -17,7 +17,7 @@ _Auto-generated from `frontend/src/types/iteration.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Exports | `Iteration`, `IterationClosure`, `IterationCreate`, `IterationPlanningReadinessSummary`, `IterationProject`, `IterationSeriesCreate`, `IterationSeriesResponse`, `IterationSeriesStop`, `IterationSummary`, `IterationUpdate`, `PlanCheckpoint` |
+| Exports | `AgentDefinitionBlocker`, `Iteration`, `IterationClosure`, `IterationCreate`, `IterationPlanningReadinessSummary`, `IterationProject`, `IterationSeriesCreate`, `IterationSeriesResponse`, `IterationSeriesStop`, `IterationSummary`, `IterationUpdate`, `PlanCheckpoint` |
 
 ## Local dependency map
 
@@ -39,10 +39,10 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (51) |
+| Inbound | `frontend` (52) |
 | Outbound | `frontend` (2) |
 
-> All 53 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 54 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -55,7 +55,8 @@ flowchart LR
 | [IterationSeriesCreate](../entities/types_iteration_IterationSeriesCreate.md) | Interface | 51 | — | — |
 | [IterationSeriesResponse](../entities/types_iteration_IterationSeriesResponse.md) | Interface | 62 | — | — |
 | [IterationSummary](../entities/types_iteration_IterationSummary.md) | Interface | 66 | `WorkMetrics` | — |
-| [IterationClosure](../entities/types_iteration_IterationClosure.md) | Interface | 90 | — | — |
-| [IterationPlanningReadinessSummary](../entities/types_iteration_IterationPlanningReadinessSummary.md) | Interface | 98 | — | — |
-| [PlanCheckpoint](../entities/types_iteration_PlanCheckpoint.md) | Interface | 132 | — | — |
+| [AgentDefinitionBlocker](../entities/types_iteration_AgentDefinitionBlocker.md) | Interface | 90 | — | — |
+| [IterationClosure](../entities/types_iteration_IterationClosure.md) | Interface | 96 | — | — |
+| [IterationPlanningReadinessSummary](../entities/types_iteration_IterationPlanningReadinessSummary.md) | Interface | 104 | — | — |
+| [PlanCheckpoint](../entities/types_iteration_PlanCheckpoint.md) | Interface | 141 | — | — |
 | [IterationSeriesStop](../entities/types_iteration_IterationSeriesStop.md) | Type alias | 47 | <pre><code>&#124; &#123; mode&#58; &#39;count&#39;&#59; count&#58; number &#125;&#10;    &#124; &#123; mode&#58; &#39;until&#95;date&#39;&#59; until&#95;date&#58; string &#125;</code></pre> | — |

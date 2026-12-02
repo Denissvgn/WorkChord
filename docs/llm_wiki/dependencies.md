@@ -21,7 +21,7 @@ flowchart TD
 
 > These additional coupling groups include deferred, `TYPE_CHECKING`, or erased TypeScript imports. Startup cycles, including any smaller cycles within these groups, are listed above.
 
-- [authority](modules/authority.md) ⇄ [commands](modules/commands.md) ⇄ [app_database](modules/app_database.md) ⇄ [models_agent](modules/models_agent.md) ⇄ [models_autonomy](modules/models_autonomy.md) ⇄ [models_calendar](modules/models_calendar.md) ⇄ [models_capacity](modules/models_capacity.md) ⇄ [models_delivery_dependency](modules/models_delivery_dependency.md) ⇄ [delivery_observation](modules/delivery_observation.md) ⇄ [models_discussion](modules/models_discussion.md) ⇄ [models_execution_usage](modules/models_execution_usage.md) ⇄ [models_external_link](modules/models_external_link.md) ⇄ [models_github](modules/models_github.md) ⇄ [models_identity](modules/models_identity.md) ⇄ [models_iteration](modules/models_iteration.md) ⇄ [models_label](modules/models_label.md) ⇄ [models_maintenance](modules/models_maintenance.md) ⇄ [models_outbound_webhook](modules/models_outbound_webhook.md) ⇄ [models_plan_share](modules/models_plan_share.md) ⇄ [models_project](modules/models_project.md) ⇄ [recovery](modules/recovery.md) ⇄ [models_release](modules/models_release.md) ⇄ [models_request_source](modules/models_request_source.md) ⇄ [models_routing_calibration](modules/models_routing_calibration.md) ⇄ [models_routing_qualification](modules/models_routing_qualification.md) ⇄ [models_saved_view](modules/models_saved_view.md) ⇄ [models_system_settings](modules/models_system_settings.md) ⇄ [models_task](modules/models_task.md) ⇄ [task_acceptance](modules/task_acceptance.md) ⇄ [models_task_brief](modules/models_task_brief.md) ⇄ [task_merge_approval](modules/task_merge_approval.md) ⇄ [models_task_postponement](modules/models_task_postponement.md) ⇄ [models_task_replacement](modules/models_task_replacement.md) ⇄ [task_status_log](modules/task_status_log.md) ⇄ [team_member](modules/team_member.md) ⇄ [models_template](modules/models_template.md) ⇄ [models_triage](modules/models_triage.md) ⇄ [user_session](modules/user_session.md) ⇄ [observability](modules/observability.md) ⇄ [export](modules/export.md) ⇄ [snapshots](modules/snapshots.md) ⇄ [schemas_agent](modules/schemas_agent.md) ⇄ [agent_run_read](modules/agent_run_read.md) ⇄ [schemas_triage](modules/schemas_triage.md) ⇄ [agent_model_catalog_service](modules/agent_model_catalog_service.md) ⇄ [agent_planning_service](modules/agent_planning_service.md) ⇄ [agent_profile_catalog_service](modules/agent_profile_catalog_service.md) ⇄ [agent_readiness](modules/agent_readiness.md) ⇄ [agent_routing_observability](modules/agent_routing_observability.md) ⇄ [agent_routing_service](modules/agent_routing_service.md) ⇄ [agent_run_read_service](modules/agent_run_read_service.md) ⇄ [agent_service](modules/agent_service.md) ⇄ [agent_team_setup_service](modules/agent_team_setup_service.md) ⇄ [agent_work_service](modules/agent_work_service.md) ⇄ [allocation_removal](modules/allocation_removal.md) ⇄ [backlog_snapshot_service](modules/backlog_snapshot_service.md) ⇄ [calendar_rules](modules/calendar_rules.md) ⇄ [calendar_service](modules/calendar_service.md) ⇄ [capacity_adjustments](modules/capacity_adjustments.md) ⇄ [capacity_service](modules/capacity_service.md) ⇄ [capacity_transfers](modules/capacity_transfers.md) ⇄ [delivery_dependency_service](modules/delivery_dependency_service.md) ⇄ [delivery_merge_gate](modules/delivery_merge_gate.md) ⇄ [delivery_metrics_service](modules/delivery_metrics_service.md) ⇄ [dependency_order](modules/dependency_order.md) ⇄ [discussion_service](modules/discussion_service.md) ⇄ [email_settings_service](modules/email_settings_service.md) ⇄ [execution_planning_window](modules/execution_planning_window.md) ⇄ [execution_reconciliation](modules/execution_reconciliation.md) ⇄ [execution_usage_service](modules/execution_usage_service.md) ⇄ [external_link_service](modules/external_link_service.md) ⇄ [github_reconciliation_service](modules/github_reconciliation_service.md) ⇄ [github_status_automation_service](modules/github_status_automation_service.md) ⇄ [github_status_service](modules/github_status_service.md) ⇄ [hierarchy_repair_service](modules/hierarchy_repair_service.md) ⇄ [identity_service](modules/identity_service.md) ⇄ [import_planning_service](modules/import_planning_service.md) ⇄ [import_review_service](modules/import_review_service.md) ⇄ [iteration_service](modules/iteration_service.md) ⇄ [label_service](modules/label_service.md) ⇄ [language_service](modules/language_service.md) ⇄ [llm_service](modules/llm_service.md) ⇄ [maintenance_window_service](modules/maintenance_window_service.md) ⇄ [manual_provenance_service](modules/manual_provenance_service.md) ⇄ [merge_approval_service](modules/merge_approval_service.md) ⇄ [notification_service](modules/notification_service.md) ⇄ [outbound_webhook_service](modules/outbound_webhook_service.md) ⇄ [planning_input_context](modules/planning_input_context.md) ⇄ [planning_window_reconciliation](modules/planning_window_reconciliation.md) ⇄ [project_service](modules/project_service.md) ⇄ [request_source_service](modules/request_source_service.md) ⇄ [retained_planning_output](modules/retained_planning_output.md) ⇄ [services_review_evidence](modules/services_review_evidence.md) ⇄ [review_provenance](modules/review_provenance.md) ⇄ [routing_calibration_contract_service](modules/routing_calibration_contract_service.md) ⇄ [routing_qualification_key_service](modules/routing_qualification_key_service.md) ⇄ [saved_view_service](modules/saved_view_service.md) ⇄ [scheduler_service](modules/scheduler_service.md) ⇄ [snapshot_service](modules/snapshot_service.md) ⇄ [system_settings_service](modules/system_settings_service.md) ⇄ [task_brief_service](modules/task_brief_service.md) ⇄ [task_context_revision_service](modules/task_context_revision_service.md) ⇄ [task_display_state](modules/task_display_state.md) ⇄ [task_domain_service](modules/task_domain_service.md) ⇄ [task_hierarchy_service](modules/task_hierarchy_service.md) ⇄ [task_import_service](modules/task_import_service.md) ⇄ [task_postponement_service](modules/task_postponement_service.md) ⇄ [task_reactivation_service](modules/task_reactivation_service.md) ⇄ [task_recovery_service](modules/task_recovery_service.md) ⇄ [task_replacement_service](modules/task_replacement_service.md) ⇄ [task_review_projection](modules/task_review_projection.md) ⇄ [task_routing_service](modules/task_routing_service.md) ⇄ [task_service](modules/task_service.md) ⇄ [task_status_service](modules/task_status_service.md) ⇄ [task_timeline_service](modules/task_timeline_service.md) ⇄ [team_service](modules/team_service.md) ⇄ [template_service](modules/template_service.md) ⇄ [triage_service](modules/triage_service.md) ⇄ [upgrade_service](modules/upgrade_service.md) ⇄ [services_work_metrics](modules/services_work_metrics.md) ⇄ [import_parser](modules/import_parser.md)
+- [authority](modules/authority.md) ⇄ [commands](modules/commands.md) ⇄ [app_database](modules/app_database.md) ⇄ [models_agent](modules/models_agent.md) ⇄ [models_autonomy](modules/models_autonomy.md) ⇄ [models_calendar](modules/models_calendar.md) ⇄ [models_capacity](modules/models_capacity.md) ⇄ [models_delivery_dependency](modules/models_delivery_dependency.md) ⇄ [delivery_observation](modules/delivery_observation.md) ⇄ [models_discussion](modules/models_discussion.md) ⇄ [models_execution_usage](modules/models_execution_usage.md) ⇄ [models_external_link](modules/models_external_link.md) ⇄ [models_github](modules/models_github.md) ⇄ [models_identity](modules/models_identity.md) ⇄ [models_iteration](modules/models_iteration.md) ⇄ [models_label](modules/models_label.md) ⇄ [models_maintenance](modules/models_maintenance.md) ⇄ [models_outbound_webhook](modules/models_outbound_webhook.md) ⇄ [models_plan_share](modules/models_plan_share.md) ⇄ [models_project](modules/models_project.md) ⇄ [recovery](modules/recovery.md) ⇄ [models_release](modules/models_release.md) ⇄ [models_request_source](modules/models_request_source.md) ⇄ [models_routing_calibration](modules/models_routing_calibration.md) ⇄ [models_routing_qualification](modules/models_routing_qualification.md) ⇄ [models_saved_view](modules/models_saved_view.md) ⇄ [models_system_settings](modules/models_system_settings.md) ⇄ [models_task](modules/models_task.md) ⇄ [task_acceptance](modules/task_acceptance.md) ⇄ [models_task_brief](modules/models_task_brief.md) ⇄ [task_merge_approval](modules/task_merge_approval.md) ⇄ [models_task_postponement](modules/models_task_postponement.md) ⇄ [models_task_replacement](modules/models_task_replacement.md) ⇄ [task_status_log](modules/task_status_log.md) ⇄ [team_member](modules/team_member.md) ⇄ [models_template](modules/models_template.md) ⇄ [models_triage](modules/models_triage.md) ⇄ [user_session](modules/user_session.md) ⇄ [observability](modules/observability.md) ⇄ [export](modules/export.md) ⇄ [snapshots](modules/snapshots.md) ⇄ [schemas_agent](modules/schemas_agent.md) ⇄ [agent_run_read](modules/agent_run_read.md) ⇄ [schemas_triage](modules/schemas_triage.md) ⇄ [agent_definition_gaps](modules/agent_definition_gaps.md) ⇄ [agent_model_catalog_service](modules/agent_model_catalog_service.md) ⇄ [agent_planning_service](modules/agent_planning_service.md) ⇄ [agent_profile_catalog_service](modules/agent_profile_catalog_service.md) ⇄ [agent_readiness](modules/agent_readiness.md) ⇄ [agent_routing_observability](modules/agent_routing_observability.md) ⇄ [agent_routing_service](modules/agent_routing_service.md) ⇄ [agent_run_read_service](modules/agent_run_read_service.md) ⇄ [agent_service](modules/agent_service.md) ⇄ [agent_team_setup_service](modules/agent_team_setup_service.md) ⇄ [agent_work_service](modules/agent_work_service.md) ⇄ [allocation_removal](modules/allocation_removal.md) ⇄ [backlog_snapshot_service](modules/backlog_snapshot_service.md) ⇄ [calendar_rules](modules/calendar_rules.md) ⇄ [calendar_service](modules/calendar_service.md) ⇄ [capacity_adjustments](modules/capacity_adjustments.md) ⇄ [capacity_service](modules/capacity_service.md) ⇄ [capacity_transfers](modules/capacity_transfers.md) ⇄ [delivery_dependency_service](modules/delivery_dependency_service.md) ⇄ [delivery_merge_gate](modules/delivery_merge_gate.md) ⇄ [delivery_metrics_service](modules/delivery_metrics_service.md) ⇄ [dependency_order](modules/dependency_order.md) ⇄ [discussion_service](modules/discussion_service.md) ⇄ [email_settings_service](modules/email_settings_service.md) ⇄ [execution_planning_window](modules/execution_planning_window.md) ⇄ [execution_reconciliation](modules/execution_reconciliation.md) ⇄ [execution_usage_service](modules/execution_usage_service.md) ⇄ [external_link_service](modules/external_link_service.md) ⇄ [github_reconciliation_service](modules/github_reconciliation_service.md) ⇄ [github_status_automation_service](modules/github_status_automation_service.md) ⇄ [github_status_service](modules/github_status_service.md) ⇄ [hierarchy_repair_service](modules/hierarchy_repair_service.md) ⇄ [identity_service](modules/identity_service.md) ⇄ [import_planning_service](modules/import_planning_service.md) ⇄ [import_review_service](modules/import_review_service.md) ⇄ [iteration_service](modules/iteration_service.md) ⇄ [label_service](modules/label_service.md) ⇄ [language_service](modules/language_service.md) ⇄ [llm_service](modules/llm_service.md) ⇄ [maintenance_window_service](modules/maintenance_window_service.md) ⇄ [manual_provenance_service](modules/manual_provenance_service.md) ⇄ [merge_approval_service](modules/merge_approval_service.md) ⇄ [notification_service](modules/notification_service.md) ⇄ [outbound_webhook_service](modules/outbound_webhook_service.md) ⇄ [planning_input_context](modules/planning_input_context.md) ⇄ [planning_window_reconciliation](modules/planning_window_reconciliation.md) ⇄ [project_service](modules/project_service.md) ⇄ [request_source_service](modules/request_source_service.md) ⇄ [retained_planning_output](modules/retained_planning_output.md) ⇄ [services_review_evidence](modules/services_review_evidence.md) ⇄ [review_provenance](modules/review_provenance.md) ⇄ [routing_calibration_contract_service](modules/routing_calibration_contract_service.md) ⇄ [routing_qualification_key_service](modules/routing_qualification_key_service.md) ⇄ [saved_view_service](modules/saved_view_service.md) ⇄ [scheduler_service](modules/scheduler_service.md) ⇄ [snapshot_service](modules/snapshot_service.md) ⇄ [system_settings_service](modules/system_settings_service.md) ⇄ [task_brief_service](modules/task_brief_service.md) ⇄ [task_context_revision_service](modules/task_context_revision_service.md) ⇄ [task_display_state](modules/task_display_state.md) ⇄ [task_domain_service](modules/task_domain_service.md) ⇄ [task_hierarchy_service](modules/task_hierarchy_service.md) ⇄ [task_import_service](modules/task_import_service.md) ⇄ [task_postponement_service](modules/task_postponement_service.md) ⇄ [task_reactivation_service](modules/task_reactivation_service.md) ⇄ [task_recovery_service](modules/task_recovery_service.md) ⇄ [task_replacement_service](modules/task_replacement_service.md) ⇄ [task_review_projection](modules/task_review_projection.md) ⇄ [task_routing_service](modules/task_routing_service.md) ⇄ [task_service](modules/task_service.md) ⇄ [task_status_service](modules/task_status_service.md) ⇄ [task_timeline_service](modules/task_timeline_service.md) ⇄ [team_service](modules/team_service.md) ⇄ [template_service](modules/template_service.md) ⇄ [triage_service](modules/triage_service.md) ⇄ [upgrade_service](modules/upgrade_service.md) ⇄ [services_work_metrics](modules/services_work_metrics.md) ⇄ [import_parser](modules/import_parser.md)
 - [iteration_dispatch](modules/iteration_dispatch.md) ⇄ [iteration_publish](modules/iteration_publish.md) ⇄ [iteration_release](modules/iteration_release.md) ⇄ [iteration_review](modules/iteration_review.md) ⇄ [iteration_supervisor](modules/iteration_supervisor.md)
 - [iteration_hooks](modules/iteration_hooks.md) ⇄ [iteration_profiles](modules/iteration_profiles.md)
 - [test_acceptance_attribution](modules/test_acceptance_attribution.md) ⇄ [test_delivery_prerequisite_tools](modules/test_delivery_prerequisite_tools.md) ⇄ [test_release_review_verdicts](modules/test_release_review_verdicts.md)
@@ -108,6 +108,8 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [ScopeBar](modules/ScopeBar.md) | [types_iteration](modules/types_iteration.md) |
 | [ScopeBar](modules/ScopeBar.md) | [types_project](modules/types_project.md) |
 | [planProgressPlacement.test](modules/planProgressPlacement.test.md) | [types_iteration](modules/types_iteration.md) |
+| [PlanAgentDefinitionSection](modules/PlanAgentDefinitionSection.md) | [taskStateChip](modules/taskStateChip.md) |
+| [PlanAgentDefinitionSection](modules/PlanAgentDefinitionSection.md) | [types_iteration](modules/types_iteration.md) |
 | [PlanBlockersSection](modules/PlanBlockersSection.md) | [types_task](modules/types_task.md) |
 | [PlanBlockersSection](modules/PlanBlockersSection.md) | [types_team](modules/types_team.md) |
 | [PlanBlockersSection](modules/PlanBlockersSection.md) | [routingCheck](modules/routingCheck.md) |
@@ -208,6 +210,8 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [AssigneeSelect](modules/AssigneeSelect.md) | [TaskRow](modules/TaskRow.md) |
 | [AtRiskTaskReasons](modules/AtRiskTaskReasons.md) | [types_task](modules/types_task.md) |
 | [CurrentTaskDrawer.test](modules/CurrentTaskDrawer.test.md) | [types_task](modules/types_task.md) |
+| [DefinitionReasonsChip.test](modules/DefinitionReasonsChip.test.md) | [types_task](modules/types_task.md) |
+| [DefinitionReasonsChip](modules/DefinitionReasonsChip.md) | [taskStateChip](modules/taskStateChip.md) |
 | [DeliveryDependencies.test](modules/DeliveryDependencies.test.md) | [identityService](modules/identityService.md) |
 | [DeliveryDependencies.test](modules/DeliveryDependencies.test.md) | [types_github](modules/types_github.md) |
 | [DeliveryDependencies.test](modules/DeliveryDependencies.test.md) | [types_task](modules/types_task.md) |
@@ -279,6 +283,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [TaskFiltersBar.test](modules/TaskFiltersBar.test.md) | [TaskFiltersBar](modules/TaskFiltersBar.md) |
 | [TaskFiltersBar](modules/TaskFiltersBar.md) | [index](modules/index.md) |
 | [TaskFiltersBar](modules/TaskFiltersBar.md) | [planningTaskIssues](modules/planningTaskIssues.md) |
+| [TaskForm.focusField.test](modules/TaskForm.focusField.test.md) | [types_task](modules/types_task.md) |
 | [TaskForm.test](modules/TaskForm.test.md) | [types_template](modules/types_template.md) |
 | [TaskForm](modules/TaskForm.md) | [taskEditorContract](modules/taskEditorContract.md) |
 | [TaskForm](modules/TaskForm.md) | [mutationFeedback](modules/mutationFeedback.md) |
@@ -703,12 +708,12 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 
 | Module | Fan-in | Fan-out |
 |--------|--------|---------|
-| [models_task](modules/models_task.md) | 179 | 9 |
-| [Button](modules/Button.md) | 171 | 1 |
-| [models_agent](modules/models_agent.md) | 163 | 5 |
-| [renderWithProviders](modules/renderWithProviders.md) | 149 | 2 |
+| [models_task](modules/models_task.md) | 181 | 9 |
+| [Button](modules/Button.md) | 172 | 1 |
+| [models_agent](modules/models_agent.md) | 164 | 5 |
+| [renderWithProviders](modules/renderWithProviders.md) | 151 | 2 |
 | [time](modules/time.md) | 148 | 0 |
-| [types_task](modules/types_task.md) | 137 | 2 |
+| [types_task](modules/types_task.md) | 139 | 2 |
 | [config](modules/config.md) | 130 | 1 |
 | [commands](modules/commands.md) | 125 | 19 |
 | [authority](modules/authority.md) | 124 | 7 |
@@ -716,7 +721,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [models_iteration](modules/models_iteration.md) | 108 | 6 |
 | [models_project](modules/models_project.md) | 103 | 9 |
 | [models_identity](modules/models_identity.md) | 100 | 2 |
-| [team_member](modules/team_member.md) | 89 | 6 |
+| [team_member](modules/team_member.md) | 91 | 6 |
 | [QueryState](modules/QueryState.md) | 88 | 2 |
 | [task_service](modules/task_service.md) | 83 | 32 |
 | [test_delivery_scenarios](modules/test_delivery_scenarios.md) | 83 | 9 |
@@ -728,7 +733,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [formatDate](modules/formatDate.md) | 57 | 1 |
 | [Select](modules/Select.md) | 53 | 1 |
 | [taskService](modules/taskService.md) | 52 | 3 |
-| [types_iteration](modules/types_iteration.md) | 51 | 2 |
+| [types_iteration](modules/types_iteration.md) | 52 | 2 |
 | [schemas_agent](modules/schemas_agent.md) | 48 | 10 |
 | [upgrade_service](modules/upgrade_service.md) | 48 | 13 |
 | [api](modules/api.md) | 47 | 2 |
@@ -738,9 +743,9 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [identityContext](modules/identityContext.md) | 44 | 1 |
 | [types_agent](modules/types_agent.md) | 44 | 1 |
 | [services_work_metrics](modules/services_work_metrics.md) | 43 | 10 |
+| [useScopeLink](modules/useScopeLink.md) | 43 | 3 |
 | [query_limits](modules/query_limits.md) | 42 | 0 |
 | [index](modules/index.md) | 42 | 0 |
-| [useScopeLink](modules/useScopeLink.md) | 41 | 3 |
 | [agent_work_service](modules/agent_work_service.md) | 40 | 45 |
 | [types_team](modules/types_team.md) | 40 | 0 |
 | [mcp_server](modules/mcp_server.md) | 39 | 23 |
@@ -754,14 +759,14 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [agent_routing_policy](modules/agent_routing_policy.md) | 30 | 0 |
 | [test_team_pm_dispatch](modules/test_team_pm_dispatch.md) | 30 | 12 |
 | [schemas_task_brief](modules/schemas_task_brief.md) | 29 | 2 |
+| [iteration_service](modules/iteration_service.md) | 29 | 29 |
 | [scopeStore](modules/scopeStore.md) | 29 | 1 |
 | [types_project](modules/types_project.md) | 29 | 3 |
+| [mcp_agent_tools](modules/mcp_agent_tools.md) | 28 | 71 |
 | [schemas_agent_planning](modules/schemas_agent_planning.md) | 28 | 0 |
-| [iteration_service](modules/iteration_service.md) | 28 | 28 |
 | [iterationService](modules/iterationService.md) | 28 | 3 |
 | [planningInputService](modules/planningInputService.md) | 28 | 1 |
 | [projectService](modules/projectService.md) | 28 | 5 |
-| [mcp_agent_tools](modules/mcp_agent_tools.md) | 27 | 71 |
 | [recovery](modules/recovery.md) | 27 | 3 |
 | [models_task_brief](modules/models_task_brief.md) | 27 | 2 |
 | [snapshot_service](modules/snapshot_service.md) | 27 | 24 |
@@ -787,24 +792,25 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [models_delivery_dependency](modules/models_delivery_dependency.md) | 20 | 3 |
 | [external_link_service](modules/external_link_service.md) | 20 | 9 |
 | [github_links](modules/github_links.md) | 20 | 0 |
+| [taskEditorContract](modules/taskEditorContract.md) | 20 | 2 |
 | [taskState](modules/taskState.md) | 20 | 1 |
 | [models_capacity](modules/models_capacity.md) | 19 | 2 |
 | [models_triage](modules/models_triage.md) | 19 | 7 |
 | [agent_team_setup](modules/agent_team_setup.md) | 19 | 1 |
-| [taskEditorContract](modules/taskEditorContract.md) | 19 | 2 |
 | [useDraftDismissal](modules/useDraftDismissal.md) | 19 | 0 |
+| [schemas_iteration](modules/schemas_iteration.md) | 18 | 2 |
 | [schemas_task_domain](modules/schemas_task_domain.md) | 18 | 0 |
 | [capacity_service](modules/capacity_service.md) | 18 | 15 |
 | [github_status_service](modules/github_status_service.md) | 18 | 14 |
 | [scheduler_service](modules/scheduler_service.md) | 18 | 20 |
 | [types_triage](modules/types_triage.md) | 18 | 1 |
-| [schemas_iteration](modules/schemas_iteration.md) | 17 | 2 |
 | [outbound_webhook_service](modules/outbound_webhook_service.md) | 17 | 12 |
 | [planningReturn](modules/planningReturn.md) | 17 | 0 |
 | [schemas_common](modules/schemas_common.md) | 16 | 0 |
 | [language_service](modules/language_service.md) | 16 | 2 |
 | [project_service](modules/project_service.md) | 16 | 21 |
 | [release_service](modules/release_service.md) | 16 | 13 |
+| [planningTaskIssues](modules/planningTaskIssues.md) | 16 | 2 |
 | [workScope](modules/workScope.md) | 16 | 2 |
 | [agentService](modules/agentService.md) | 16 | 2 |
 | [models_outbound_webhook](modules/models_outbound_webhook.md) | 15 | 2 |
@@ -816,7 +822,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [execution_planning_window](modules/execution_planning_window.md) | 14 | 14 |
 | [test_review_provenance_transports](modules/test_review_provenance_transports.md) | 14 | 16 |
 | [firstRunSteps](modules/firstRunSteps.md) | 14 | 1 |
-| [planningTaskIssues](modules/planningTaskIssues.md) | 14 | 2 |
 | [workNumbers](modules/workNumbers.md) | 14 | 0 |
 | [agent_contract](modules/agent_contract.md) | 13 | 0 |
 | [iteration_ci](modules/iteration_ci.md) | 13 | 2 |
@@ -839,6 +844,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [planning_input_context](modules/planning_input_context.md) | 12 | 11 |
 | [sql_semantics](modules/sql_semantics.md) | 12 | 0 |
 | [url_policy](modules/url_policy.md) | 12 | 1 |
+| [taskStateChip](modules/taskStateChip.md) | 12 | 2 |
 | [triageUtils](modules/triageUtils.md) | 12 | 4 |
 | [NextStepEmptyState](modules/NextStepEmptyState.md) | 12 | 4 |
 | [usePlanningNavigationSummary](modules/usePlanningNavigationSummary.md) | 12 | 4 |
@@ -883,7 +889,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [TaskReadView](modules/TaskReadView.md) | 9 | 27 |
 | [OverflowMenu](modules/OverflowMenu.md) | 9 | 2 |
 | [routeModules](modules/routeModules.md) | 9 | 2 |
-| [TasksPage](modules/TasksPage.md) | 9 | 45 |
+| [TasksPage](modules/TasksPage.md) | 9 | 46 |
 | [types_release](modules/types_release.md) | 9 | 2 |
 | [types_template](modules/types_template.md) | 9 | 0 |
 | [postgresql___init__](modules/postgresql___init__.md) | 8 | 1 |
@@ -913,6 +919,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [export](modules/export.md) | 7 | 17 |
 | [agent_skill_bundle](modules/agent_skill_bundle.md) | 7 | 0 |
 | [schemas_work_metrics](modules/schemas_work_metrics.md) | 7 | 0 |
+| [agent_readiness](modules/agent_readiness.md) | 7 | 6 |
 | [capacity_transfers](modules/capacity_transfers.md) | 7 | 12 |
 | [execution_usage_service](modules/execution_usage_service.md) | 7 | 14 |
 | [manual_provenance_service](modules/manual_provenance_service.md) | 7 | 13 |
@@ -927,9 +934,9 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [AppSidebar](modules/AppSidebar.md) | 7 | 4 |
 | [PlanningInputBoundary](modules/PlanningInputBoundary.md) | 7 | 4 |
 | [SettingsUnsavedBar](modules/SettingsUnsavedBar.md) | 7 | 2 |
-| [TaskEditorDrawer](modules/TaskEditorDrawer.md) | 7 | 12 |
+| [TaskEditorDrawer](modules/TaskEditorDrawer.md) | 7 | 13 |
+| [TaskForm](modules/TaskForm.md) | 7 | 44 |
 | [TaskWorkPanel](modules/TaskWorkPanel.md) | 7 | 27 |
-| [taskStateChip](modules/taskStateChip.md) | 7 | 2 |
 | [MutationSuccessFeedback](modules/MutationSuccessFeedback.md) | 7 | 3 |
 | [getStartedVisibility](modules/getStartedVisibility.md) | 7 | 0 |
 | [LegacyRedirect](modules/LegacyRedirect.md) | 7 | 1 |
@@ -959,13 +966,13 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [buttonStyles](modules/buttonStyles.md) | 6 | 0 |
 | [PlanReturnBar](modules/PlanReturnBar.md) | 6 | 3 |
 | [GuardedTaskDrawer](modules/GuardedTaskDrawer.md) | 6 | 7 |
-| [TaskForm](modules/TaskForm.md) | 6 | 44 |
 | [TaskList](modules/TaskList.md) | 6 | 32 |
 | [taskViewSession](modules/taskViewSession.md) | 6 | 0 |
 | [useAgentRowFacts](modules/useAgentRowFacts.md) | 6 | 4 |
 | [useTaskRowEdits](modules/useTaskRowEdits.md) | 6 | 7 |
 | [useFirstRunProgress](modules/useFirstRunProgress.md) | 6 | 7 |
 | [IdentityProvider](modules/IdentityProvider.md) | 6 | 11 |
+| [overviewTaskThread](modules/overviewTaskThread.md) | 6 | 0 |
 | [useAgentAccess](modules/useAgentAccess.md) | 6 | 1 |
 | [legacyPaths](modules/legacyPaths.md) | 6 | 0 |
 | [agentAccess](modules/agentAccess.md) | 6 | 0 |
@@ -991,7 +998,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [schemas_routing_qualification](modules/schemas_routing_qualification.md) | 5 | 1 |
 | [schemas_saved_view](modules/schemas_saved_view.md) | 5 | 0 |
 | [agent_profile_catalog_service](modules/agent_profile_catalog_service.md) | 5 | 3 |
-| [agent_readiness](modules/agent_readiness.md) | 5 | 6 |
 | [import_review_service](modules/import_review_service.md) | 5 | 12 |
 | [label_service](modules/label_service.md) | 5 | 6 |
 | [planning_issues](modules/planning_issues.md) | 5 | 0 |
@@ -1015,7 +1021,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [dateLocale](modules/dateLocale.md) | 5 | 1 |
 | [resources.ru](modules/resources.ru.md) | 5 | 13 |
 | [OverviewPage](modules/OverviewPage.md) | 5 | 27 |
-| [PlanPage](modules/PlanPage.md) | 5 | 29 |
+| [PlanPage](modules/PlanPage.md) | 5 | 30 |
 | [SettingsPage](modules/SettingsPage.md) | 5 | 24 |
 | [TeamPage](modules/TeamPage.md) | 5 | 6 |
 | [releaseService](modules/releaseService.md) | 5 | 2 |
@@ -1047,6 +1053,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [task_timeline_service](modules/task_timeline_service.md) | 4 | 8 |
 | [time_entry_service](modules/time_entry_service.md) | 4 | 9 |
 | [test_project_identity](modules/test_project_identity.md) | 4 | 8 |
+| [test_profile_capacity](modules/test_profile_capacity.md) | 4 | 17 |
 | [OnTrackSummary](modules/OnTrackSummary.md) | 4 | 6 |
 | [capacityMutations](modules/capacityMutations.md) | 4 | 3 |
 | [dialogLayer](modules/dialogLayer.md) | 4 | 0 |
@@ -1072,7 +1079,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [FirstRunLanding](modules/FirstRunLanding.md) | 4 | 5 |
 | [sampleProjectStore](modules/sampleProjectStore.md) | 4 | 1 |
 | [useProjectEditAccess](modules/useProjectEditAccess.md) | 4 | 1 |
-| [overviewTaskThread](modules/overviewTaskThread.md) | 4 | 0 |
 | [taskViewParams](modules/taskViewParams.md) | 4 | 4 |
 | [workQueryFreshness](modules/workQueryFreshness.md) | 4 | 0 |
 | [useSingleKeyShortcutPreference](modules/useSingleKeyShortcutPreference.md) | 4 | 1 |
@@ -1118,7 +1124,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [delivery](modules/delivery.md) | 3 | 8 |
 | [test_capacity_adjustments](modules/test_capacity_adjustments.md) | 3 | 24 |
 | [test_iteration_date_move](modules/test_iteration_date_move.md) | 3 | 18 |
-| [test_profile_capacity](modules/test_profile_capacity.md) | 3 | 17 |
 | [App](modules/App.md) | 3 | 5 |
 | [StatusDistribution](modules/StatusDistribution.md) | 3 | 5 |
 | [leaveGuardBypass](modules/leaveGuardBypass.md) | 3 | 0 |
@@ -1150,6 +1155,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [TaskSelectionBar](modules/TaskSelectionBar.md) | 3 | 2 |
 | [TaskTimelinePanel](modules/TaskTimelinePanel.md) | 3 | 10 |
 | [taskDraftStorage](modules/taskDraftStorage.md) | 3 | 1 |
+| [taskRowParts](modules/taskRowParts.md) | 3 | 3 |
 | [useTaskSelection](modules/useTaskSelection.md) | 3 | 0 |
 | [ConnectAgentSteps](modules/ConnectAgentSteps.md) | 3 | 16 |
 | [ConnectionSteps](modules/ConnectionSteps.md) | 3 | 4 |
@@ -1210,6 +1216,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [schemas_email_settings](modules/schemas_email_settings.md) | 2 | 1 |
 | [schemas_plan_share](modules/schemas_plan_share.md) | 2 | 0 |
 | [schemas_runtime_observation](modules/schemas_runtime_observation.md) | 2 | 2 |
+| [agent_definition_gaps](modules/agent_definition_gaps.md) | 2 | 4 |
 | [bounded_scope_reads](modules/bounded_scope_reads.md) | 2 | 0 |
 | [dependency_order](modules/dependency_order.md) | 2 | 4 |
 | [github_webhook_service](modules/github_webhook_service.md) | 2 | 20 |
@@ -1255,6 +1262,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [BareLayout](modules/BareLayout.md) | 2 | 5 |
 | [BrandMark](modules/BrandMark.md) | 2 | 0 |
 | [RouteErrorBoundary](modules/RouteErrorBoundary.md) | 2 | 2 |
+| [PlanAgentDefinitionSection](modules/PlanAgentDefinitionSection.md) | 2 | 5 |
 | [PlanShareSection](modules/PlanShareSection.md) | 2 | 8 |
 | [PlanningWorkflowHelpContent](modules/PlanningWorkflowHelpContent.md) | 2 | 2 |
 | [InitiativeGroupHeader](modules/InitiativeGroupHeader.md) | 2 | 7 |
@@ -1291,7 +1299,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [TaskTextEditorModal](modules/TaskTextEditorModal.md) | 2 | 5 |
 | [TaskWorkflowHelpContent](modules/TaskWorkflowHelpContent.md) | 2 | 2 |
 | [taskEditorSnapshot](modules/taskEditorSnapshot.md) | 2 | 2 |
-| [taskRowParts](modules/taskRowParts.md) | 2 | 2 |
 | [useIterationRowData](modules/useIterationRowData.md) | 2 | 5 |
 | [useSavedViewManager](modules/useSavedViewManager.md) | 2 | 14 |
 | [useTaskAssigneeDisplay](modules/useTaskAssigneeDisplay.md) | 2 | 6 |
@@ -1445,6 +1452,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [SettingsGoalHelpContent](modules/SettingsGoalHelpContent.md) | 1 | 0 |
 | [AtRiskTaskReasons](modules/AtRiskTaskReasons.md) | 1 | 2 |
 | [BacklogPanel](modules/BacklogPanel.md) | 1 | 11 |
+| [DefinitionReasonsChip](modules/DefinitionReasonsChip.md) | 1 | 4 |
 | [KanbanStoppedLane](modules/KanbanStoppedLane.md) | 1 | 4 |
 | [SavedViewsControl](modules/SavedViewsControl.md) | 1 | 5 |
 | [TaskContextSummary](modules/TaskContextSummary.md) | 1 | 5 |
@@ -1608,6 +1616,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [runtime_peer](modules/runtime_peer.md) | 0 | 4 |
 | [test_agdash_link_provider](modules/test_agdash_link_provider.md) | 0 | 4 |
 | [test_agent_blocker_reason](modules/test_agent_blocker_reason.md) | 0 | 1 |
+| [test_agent_definition_gaps](modules/test_agent_definition_gaps.md) | 0 | 8 |
 | [test_agent_key_delivery](modules/test_agent_key_delivery.md) | 0 | 5 |
 | [test_agent_routing_contract](modules/test_agent_routing_contract.md) | 0 | 7 |
 | [test_agent_routing_data](modules/test_agent_routing_data.md) | 0 | 8 |
@@ -1804,6 +1813,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [settingsFieldLabels.test](modules/settingsFieldLabels.test.md) | 0 | 2 |
 | [AssigneePicker.test](modules/AssigneePicker.test.md) | 0 | 3 |
 | [CurrentTaskDrawer.test](modules/CurrentTaskDrawer.test.md) | 0 | 3 |
+| [DefinitionReasonsChip.test](modules/DefinitionReasonsChip.test.md) | 0 | 6 |
 | [DeliveryDependencies.test](modules/DeliveryDependencies.test.md) | 0 | 7 |
 | [GitHubReconciliationPanel.test](modules/GitHubReconciliationPanel.test.md) | 0 | 7 |
 | [KanbanBoard.stopped.test](modules/KanbanBoard.stopped.test.md) | 0 | 5 |
@@ -1824,6 +1834,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [TaskEditorDrawer.test](modules/TaskEditorDrawer.test.md) | 0 | 3 |
 | [TaskEvidenceHistory.test](modules/TaskEvidenceHistory.test.md) | 0 | 6 |
 | [TaskFiltersBar.test](modules/TaskFiltersBar.test.md) | 0 | 3 |
+| [TaskForm.focusField.test](modules/TaskForm.focusField.test.md) | 0 | 4 |
 | [TaskForm.test](modules/TaskForm.test.md) | 0 | 4 |
 | [TaskFormSections.test](modules/TaskFormSections.test.md) | 0 | 4 |
 | [TaskList.test](modules/TaskList.test.md) | 0 | 8 |

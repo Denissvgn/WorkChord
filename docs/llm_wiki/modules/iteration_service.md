@@ -33,6 +33,7 @@ Iterations and series retain the primary calendar and their explicit additional 
 | `app.query_limits` | `CollectionLimitExceededError`, `MAX_ITERATION_LIST_ITEMS`, `MAX_ITERATION_TREE_TASKS` |
 | `app.schemas.iteration` | `IterationClosure`, `IterationCreate`, `IterationPlanningReadinessSummary`, `IterationProjectSummary`, `IterationResponse`, `IterationSeriesCreate`, `IterationSummary`, `IterationUpdate` |
 | `app.schemas.work_metrics` | `WorkMetricSummary` |
+| `app.services.agent_definition_gaps` | `agent_definition_gaps` |
 | `app.services.bounded_scope_reads` | `scope_page` |
 | `app.services.calendar_rules` | `AnnualCalendars` |
 | `app.services.calendar_service` | `CalendarService` |
@@ -75,8 +76,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (28) |
-| Outbound | `backend` (28) |
+| Inbound | `backend` (29) |
+| Outbound | `backend` (29) |
 
 ### External packages
 
@@ -84,7 +85,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 54 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 56 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

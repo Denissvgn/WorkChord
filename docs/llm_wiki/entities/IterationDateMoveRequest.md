@@ -1,6 +1,6 @@
 # IterationDateMoveRequest
 
-**Location:** `backend/app/schemas/iteration.py:212`
+**Location:** `backend/app/schemas/iteration.py:230`
 **Kind:** Class
 **Bases:** `PlanningInputRevisions`
 **Module:** [schemas_iteration](../modules/schemas_iteration.md)

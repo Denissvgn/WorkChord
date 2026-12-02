@@ -49,12 +49,12 @@ flowchart LR
     n5["backend/app/models/project.py"]
     n6["backend/app/models/task.py"]
     n7["backend/app/models/triage.py"]
-    n8["AgentPlanningService.create_profile (backend/app/services/agent_planning_service.py)"]
-    n9["AgentPlanningService.create_team_member (backend/app/services/agent_planning_service.py)"]
-    n10["AgentPlanningService.update_profile (backend/app/services/agent_planning_service.py)"]
-    n11["AgentPlanningService.update_team_member (backend/app/services/agent_planning_service.py)"]
-    n12["AgentRoutingService._capacity_inputs (backend/app/services/agent_routing_service.py)"]
-    n13["AgentRoutingService._member_for_candidate (backend/app/services/agent_routing_service.py)"]
+    n8["backend/app/services/agent_definition_gaps.py"]
+    n9["AgentPlanningService.create_profile (backend/app/services/agent_planning_service.py)"]
+    n10["AgentPlanningService.create_team_member (backend/app/services/agent_planning_service.py)"]
+    n11["AgentPlanningService.update_profile (backend/app/services/agent_planning_service.py)"]
+    n12["AgentPlanningService.update_team_member (backend/app/services/agent_planning_service.py)"]
+    n13["AgentRoutingService._capacity_inputs (backend/app/services/agent_routing_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -76,11 +76,11 @@ flowchart LR
     click n5 "../modules/models_project.md"
     click n6 "../modules/models_task.md"
     click n7 "../modules/models_triage.md"
-    click n8 "../modules/agent_planning_service.md"
+    click n8 "../modules/agent_definition_gaps.md"
     click n9 "../modules/agent_planning_service.md"
     click n10 "../modules/agent_planning_service.md"
     click n11 "../modules/agent_planning_service.md"
-    click n12 "../modules/agent_routing_service.md"
+    click n12 "../modules/agent_planning_service.md"
     click n13 "../modules/agent_routing_service.md"
 ```
 
@@ -106,11 +106,11 @@ flowchart LR
 | `project` | import | [models_project](../modules/models_project.md) | — |
 | `task` | import | [models_task](../modules/models_task.md) | — |
 | `triage` | import | [models_triage](../modules/models_triage.md) | — |
+| `agent_definition_gaps` | import | [agent_definition_gaps](../modules/agent_definition_gaps.md) | — |
 | `AgentPlanningService.create_profile` | type_reference | [agent_planning_service](../modules/agent_planning_service.md) | — |
 | `AgentPlanningService.create_team_member` | type_reference | [agent_planning_service](../modules/agent_planning_service.md) | — |
 | `AgentPlanningService.update_profile` | type_reference | [agent_planning_service](../modules/agent_planning_service.md) | — |
 | `AgentPlanningService.update_team_member` | type_reference | [agent_planning_service](../modules/agent_planning_service.md) | — |
 | `AgentRoutingService._capacity_inputs` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
-| `AgentRoutingService._member_for_candidate` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
 
-> References: showing 12 of 110 logical references; 98 omitted by the 12-row generated summary limit.
+> References: showing 12 of 114 logical references; 102 omitted by the 12-row generated summary limit.

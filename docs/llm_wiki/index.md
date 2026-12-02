@@ -6,8 +6,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2061 | [Open section](#entities) |
-| Modules | 1312 | [Open section](#modules) |
+| Entities | 2067 | [Open section](#entities) |
+| Modules | 1318 | [Open section](#modules) |
 | Workflows | 297 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 689 | [Open section](#entry-point-flows) |
@@ -54,6 +54,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [AgentConnectModel](entities/AgentConnectModel.md)
 - [AgentConnectResponse](entities/AgentConnectResponse.md)
 - [AgentConnectRole](entities/AgentConnectRole.md)
+- [AgentDefinitionCriterion](entities/AgentDefinitionCriterion.md)
 - [AgentDependencyContext](entities/AgentDependencyContext.md)
 - [AgentDiscoveryTriageCreate](entities/AgentDiscoveryTriageCreate.md)
 - [AgentDiscoveryTriageResponse](entities/AgentDiscoveryTriageResponse.md)
@@ -397,6 +398,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [DatedAvailability](entities/DatedAvailability.md)
 - [DatedIteration](entities/DatedIteration.md)
 - [DeclaredHarnessSessions](entities/DeclaredHarnessSessions.md)
+- [DefinitionField](entities/DefinitionField.md)
+- [DefinitionReason](entities/DefinitionReason.md)
 - [DeliveryDatabase](entities/DeliveryDatabase.md)
 - [DeliveryDependency](entities/DeliveryDependency.md)
 - [DeliveryDependencyInput](entities/DeliveryDependencyInput.md)
@@ -1237,6 +1240,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [TaskExternalLinkCreate](entities/TaskExternalLinkCreate.md)
 - [TaskFilters](entities/TaskFilters.md)
 - [TaskFiltersBarProps](entities/TaskFiltersBarProps.md)
+- [TaskFormFocusField](entities/TaskFormFocusField.md)
 - [TaskFormProps](entities/TaskFormProps.md)
 - [TaskFormalizeResponse](entities/TaskFormalizeResponse.md)
 - [TaskGroup](entities/TaskGroup.md)
@@ -1647,6 +1651,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [schemas_github_GitHubStatusAutomationResult](entities/schemas_github_GitHubStatusAutomationResult.md)
 - [schemas_github_GitHubStatusAutomationRuleCreate](entities/schemas_github_GitHubStatusAutomationRuleCreate.md)
 - [schemas_github_GitHubStatusAutomationRuleUpdate](entities/schemas_github_GitHubStatusAutomationRuleUpdate.md)
+- [schemas_iteration_AgentDefinitionBlocker](entities/schemas_iteration_AgentDefinitionBlocker.md)
 - [schemas_iteration_InvertedDependency](entities/schemas_iteration_InvertedDependency.md)
 - [schemas_iteration_IterationClosure](entities/schemas_iteration_IterationClosure.md)
 - [schemas_iteration_IterationCreate](entities/schemas_iteration_IterationCreate.md)
@@ -1909,6 +1914,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [types_github_GitHubStatusAutomationRule](entities/types_github_GitHubStatusAutomationRule.md)
 - [types_github_GitHubStatusAutomationRuleCreate](entities/types_github_GitHubStatusAutomationRuleCreate.md)
 - [types_github_GitHubStatusAutomationRuleUpdate](entities/types_github_GitHubStatusAutomationRuleUpdate.md)
+- [types_iteration_AgentDefinitionBlocker](entities/types_iteration_AgentDefinitionBlocker.md)
 - [types_iteration_Iteration](entities/types_iteration_Iteration.md)
 - [types_iteration_IterationClosure](entities/types_iteration_IterationClosure.md)
 - [types_iteration_IterationCreate](entities/types_iteration_IterationCreate.md)
@@ -2199,6 +2205,8 @@ Retained history; these declarations are absent from the selected source invento
 - [CreateProjectModal](modules/CreateProjectModal.md) - `frontend/src/features/firstRun/CreateProjectModal.tsx`
 - [CreateTriageDrawer](modules/CreateTriageDrawer.md) - `frontend/src/components/triage/CreateTriageDrawer.tsx`
 - [CurrentTaskDrawer.test](modules/CurrentTaskDrawer.test.md) - `frontend/src/components/tasks/CurrentTaskDrawer.test.tsx`
+- [DefinitionReasonsChip](modules/DefinitionReasonsChip.md) - `frontend/src/components/tasks/DefinitionReasonsChip.tsx`
+- [DefinitionReasonsChip.test](modules/DefinitionReasonsChip.test.md) - `frontend/src/components/tasks/DefinitionReasonsChip.test.tsx`
 - [DeliveryAnalytics](modules/DeliveryAnalytics.md) - `frontend/src/components/analytics/DeliveryAnalytics.tsx`
 - [DeliveryAnalytics.test](modules/DeliveryAnalytics.test.md) - `frontend/src/components/analytics/DeliveryAnalytics.test.tsx`
 - [DeliveryDependencies](modules/DeliveryDependencies.md) - `frontend/src/components/tasks/DeliveryDependencies.tsx`
@@ -2305,6 +2313,7 @@ Retained history; these declarations are absent from the selected source invento
 - [PipelineTaskEvidence](modules/PipelineTaskEvidence.md) - `frontend/src/components/tasks/PipelineTaskEvidence.tsx`
 - [PipelineTaskEvidence.test](modules/PipelineTaskEvidence.test.md) - `frontend/src/pages/PipelineTaskEvidence.test.tsx`
 - [PipelineView](modules/PipelineView.md) - `frontend/src/components/tasks/PipelineView.tsx`
+- [PlanAgentDefinitionSection](modules/PlanAgentDefinitionSection.md) - `frontend/src/components/planning/PlanAgentDefinitionSection.tsx`
 - [PlanBlockersSection](modules/PlanBlockersSection.md) - `frontend/src/components/planning/PlanBlockersSection.tsx`
 - [PlanIterationCheckpoint](modules/PlanIterationCheckpoint.md) - `frontend/src/components/planning/PlanIterationCheckpoint.tsx`
 - [PlanIterationDrawers](modules/PlanIterationDrawers.md) - `frontend/src/components/planning/PlanIterationDrawers.tsx`
@@ -2427,6 +2436,7 @@ Retained history; these declarations are absent from the selected source invento
 - [TaskFiltersBar](modules/TaskFiltersBar.md) - `frontend/src/components/tasks/TaskFiltersBar.tsx`
 - [TaskFiltersBar.test](modules/TaskFiltersBar.test.md) - `frontend/src/components/tasks/TaskFiltersBar.test.tsx`
 - [TaskForm](modules/TaskForm.md) - `frontend/src/components/tasks/TaskForm.tsx`
+- [TaskForm.focusField.test](modules/TaskForm.focusField.test.md) - `frontend/src/components/tasks/TaskForm.focusField.test.tsx`
 - [TaskForm.test](modules/TaskForm.test.md) - `frontend/src/components/tasks/TaskForm.test.tsx`
 - [TaskFormSections.test](modules/TaskFormSections.test.md) - `frontend/src/components/tasks/TaskFormSections.test.tsx`
 - [TaskList](modules/TaskList.md) - `frontend/src/components/tasks/TaskList.tsx`
@@ -2533,6 +2543,7 @@ Retained history; these declarations are absent from the selected source invento
 - [agentTeamSetup_masters.test](modules/agentTeamSetup_masters.test.md) - `frontend/src/features/agentTeamSetup/masters.test.ts`
 - [agent_catalog](modules/agent_catalog.md) - Agent capability, profile, and operator-owned model catalog API.
 - [agent_contract](modules/agent_contract.md) - Shared capability handshake contract for REST and MCP projections.
+- [agent_definition_gaps](modules/agent_definition_gaps.md) - Planned agent work that does not yet pass the agent definition check.
 - [agent_key_file](modules/agent_key_file.md) - Read one agent API key from an owner-only file.
 - [agent_model_catalog_service](modules/agent_model_catalog_service.md) - Operator-owned model catalog, binding administration, and audit receipts.
 - [agent_planning_service](modules/agent_planning_service.md) - Safe PM setup commands for authenticated agent actors.
@@ -3084,6 +3095,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_acceptance_attribution](modules/test_acceptance_attribution.md) - Every acceptance records who accepted it, so the work reads as accepted everywhere.
 - [test_agdash_link_provider](modules/test_agdash_link_provider.md) - agdash session links: a named provider, loopback display URLs for it alone, and no duplicates.
 - [test_agent_blocker_reason](modules/test_agent_blocker_reason.md) - An agent-reported blocker becomes the task's human-readable Blocked reason.
+- [test_agent_definition_gaps](modules/test_agent_definition_gaps.md) - Plan reports planned agent work that fails the agent definition check, from the task's own readiness rules.
 - [test_agent_discovery_report](modules/test_agent_discovery_report.md) - A worker with an accepted assignment can report out-of-scope work to triage, and nothing more.
 - [test_agent_key_delivery](modules/test_agent_key_delivery.md) - An operator can hand an agent its key without chat or an inherited shell.
 - [test_agent_model_catalog_api](modules/test_agent_model_catalog_api.md) - Focused Wave 2 model administration and actor-roster qualification.

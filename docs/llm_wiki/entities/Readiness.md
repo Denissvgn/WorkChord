@@ -1,6 +1,6 @@
 # Readiness
 
-**Location:** `frontend/src/pages/PlanPage.tsx:49`
+**Location:** `frontend/src/pages/PlanPage.tsx:50`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [PlanPage](../modules/PlanPage.md)
