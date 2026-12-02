@@ -211,11 +211,35 @@ async def test_preview_and_export_import_ordinary_prerequisites(delivery_store, 
         assert updated.status_code == 200, updated.text
         async with factory() as db:
             assert (await db.get(Task, dependent.id)).version == version
+            # Prerequisites outside the exported tree: another iteration's task and a milestone.
+            from app.models.project import ProjectMilestone
+            milestone = ProjectMilestone(project_id=dependent.project_id, name="Component ready", status="planned",
+                                         target_date=date(2026, 2, 1))
+            outside = Task(title="Prerequisite outside the iteration", project_id=dependent.project_id)
+            db.add_all([milestone, outside])
+            await db.flush()
+            db.add_all([DeliveryDependency(task_id=dependent.id, prerequisite_task_id=outside.id, target_branch="main"),
+                        DeliveryDependency(task_id=dependent.id, prerequisite_milestone_id=milestone.id)])
+            await db.commit()
+            outside_id, milestone_id = outside.id, milestone.id
         exported = await client.get(path + "/export")
         assert exported.status_code == 200, exported.text
         payload = exported.json()
         imported = await client.post("/api/iterations/import", files={"file": ("iteration.json", json.dumps(payload), "application/json")})
         assert imported.status_code == 200, imported.text
+    from app.routers.export import skipped_delivery_dependencies
+    from app.services.import_review_service import run_import_with_changes
+    skipped = skipped_delivery_dependencies(payload)
+    assert {(row["task"], row["depends_on"], row["milestone_id"], row["reason"]) for row in skipped} == {
+        (dependent.id, outside_id, None, "prerequisite_outside_import"),
+        (dependent.id, None, milestone_id, "milestone_prerequisite")}
+    async with factory() as db:
+        _, changes = await run_import_with_changes(db, None, {**payload, "iteration": {
+            **payload["iteration"], "name": "Reviewed copy"}}, expected_revisions=None)
+        assert changes["dependencies"]["skipped"] == skipped
+        created = [row for row in changes["dependencies"]["created"] if row.get("kind") == "delivery"]
+        assert [(row["milestone_id"], row["target_branch"]) for row in created] == [(None, "release")]
+        await db.rollback()
     async with factory() as db:
         imported_iteration = await db.scalar(select(Iteration).where(Iteration.name == "Imported: " + iteration["name"]))
         assert imported_iteration.require_merged_prerequisites
@@ -224,7 +248,8 @@ async def test_preview_and_export_import_ordinary_prerequisites(delivery_store, 
         imported_dependent = next(task for task in tasks if task.title == dependent.title)
         edges = (await db.scalars(select(TaskDependency).where(TaskDependency.task_id == imported_dependent.id))).all()
         assert len(edges) == 2
-        override = await db.scalar(select(DeliveryDependency).where(DeliveryDependency.task_id == imported_dependent.id))
+        override = (await db.scalars(select(DeliveryDependency).where(
+            DeliveryDependency.task_id == imported_dependent.id))).one()
         assert override.target_branch == "release"
         assert (await db.get(Task, override.prerequisite_task_id)).title == first.title
 
@@ -372,7 +397,9 @@ async def test_reopen_serializes_with_begin(delivery_store, fixed_clock, monkeyp
                 entering.set()
             return await original(db, **kwargs)
 
-        monkeypatch.setattr(commands, "lock_planning", observed_lock)
+        # Begin reserves shared planning through the task scope lock, before the task row.
+        import app.services.task_service as task_service_module
+        monkeypatch.setattr(task_service_module, "lock_planning", observed_lock)
         async with factory() as writer:
             async with commands.command_transaction(writer):
                 first = await writer.get(Task, ids["first"])
@@ -509,3 +536,15 @@ async def test_two_provider_merges_follow_independent_agent_acceptance(
             payload={"assignment_id": assignment["id"], "queue_revision": queue["queue_revision"], "model": worker_model},
             receipt="begin-dependent")
         assert begun["task"]["id"] == dependent_id
+
+
+async def test_import_refuses_a_non_boolean_merge_policy(delivery_store, monkeypatch):
+    from app.security import require_admin_api_key
+    monkeypatch.setitem(app.dependency_overrides, require_admin_api_key, lambda: None)
+    payload = {"iteration": {"name": "Policy", "start_date": "2026-01-05", "end_date": "2026-01-16",
+                             "require_merged_prerequisites": "yes"}, "tasks": [], "team_members": []}
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+        response = await client.post("/api/iterations/import", files={
+            "file": ("iteration.json", json.dumps(payload), "application/json")})
+    assert response.status_code == 422, response.text
+    assert "require_merged_prerequisites" in response.text

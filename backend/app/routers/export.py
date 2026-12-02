@@ -76,8 +76,9 @@ def _validate_import_task_tree(task_data: Any, *, depth: int, counter: list[int]
             raise ValueError("Invalid delivery dependencies")
         for edge in delivery:
             if (not isinstance(edge, dict) or set(edge) != {"task_id", "milestone_id", "target_branch"}
-                    or type(edge["task_id"]) is not int or edge["task_id"] <= 0
-                    or edge["milestone_id"] is not None
+                    or not all(edge[key] is None or (type(edge[key]) is int and edge[key] > 0)
+                               for key in ("task_id", "milestone_id"))
+                    or (edge["task_id"] is None) == (edge["milestone_id"] is None)
                     or (edge["target_branch"] is not None and not isinstance(edge["target_branch"], str))):
                 raise ValueError("Invalid delivery dependency")
         stack.extend(reversed(children))
@@ -260,6 +261,31 @@ def _task_to_export(task, delivery_by_task=None) -> dict:
         "children": [_task_to_export(c, delivery_by_task) for c in task.children],
     }
 
+def skipped_delivery_dependencies(data) -> list[dict]:
+    """Delivery prerequisites in an import file that do not name another task in the file."""
+    tasks, stack = [], list(data.get("tasks", []))
+    while stack:
+        task = stack.pop()
+        tasks.append(task)
+        stack.extend(task.get("children", []))
+    ids = {task.get("id") for task in tasks}
+    skipped = []
+    for task in tasks:
+        for edge in task.get("delivery_dependencies", []):
+            if edge["milestone_id"] is not None:
+                reason = "milestone_prerequisite"
+            elif edge["task_id"] not in ids:
+                reason = "prerequisite_outside_import"
+            elif edge["task_id"] == task.get("id"):
+                reason = "self_prerequisite"
+            else:
+                continue
+            skipped.append({"task": task.get("id"), "title": task.get("title"), "depends_on": edge["task_id"],
+                            "milestone_id": edge["milestone_id"], "target_branch": edge["target_branch"],
+                            "kind": "delivery", "reason": reason})
+    return sorted(skipped, key=lambda row: json.dumps(row, sort_keys=True, default=str))
+
+
 def _validate_import_data(data):
     """Validate the complete bounded tree before any imported row can persist."""
     tasks = data.get('tasks', [])
@@ -269,6 +295,14 @@ def _validate_import_data(data):
         counter = [0]
         for task in tasks:
             _validate_import_task_tree(task, depth=1, counter=counter)
+        iteration = data.get('iteration')
+        if isinstance(iteration, dict):
+            if not isinstance(iteration.get('require_merged_prerequisites', False), bool):
+                raise ValueError('require_merged_prerequisites must be true or false')
+            for name in ('prerequisite_repository', 'prerequisite_branch'):
+                value = iteration.get(name)
+                if value is not None and (not isinstance(value, str) or len(value) > 255):
+                    raise ValueError(f'{name} must be text of at most 255 characters')
         members = data.get('team_members', [])
         if not isinstance(members, list) or len(members) > 500 or any(not isinstance(row, dict) for row in members):
             raise ValueError('Import at most 500 team member objects at a time')
@@ -449,12 +483,11 @@ async def _process_import(
             for edge in delivery_dependencies:
                 if not isinstance(edge, dict) or set(edge) != {"task_id", "milestone_id", "target_branch"}:
                     raise ValueError("Invalid delivery dependency")
-                old_id = edge["task_id"]
-                if old_id is None or edge["milestone_id"] is not None or old_id not in id_to_new_id:
-                    raise ValueError("Delivery prerequisite must identify a task in the import")
-                target_id = id_to_new_id[old_id]
-                if target_id == new_task_id:
-                    raise ValueError("A task cannot depend on itself")
+                # Like ordinary dependencies, a prerequisite outside the imported tree
+                # (another iteration's task or a milestone) is skipped and reported in review.
+                target_id = id_to_new_id.get(edge["task_id"]) if edge["milestone_id"] is None else None
+                if target_id is None or target_id == new_task_id:
+                    continue
                 branch = DeliveryDependencyService._branch(edge["target_branch"], "task")
                 db.add(DeliveryDependency(task_id=new_task_id, prerequisite_task_id=target_id, target_branch=branch))
         await commit_or_flush(db)

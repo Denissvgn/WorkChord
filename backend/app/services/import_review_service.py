@@ -314,7 +314,12 @@ async def run_import_with_changes(db, iteration_id, data, *, expected_revisions)
     after = await capture_import_state(db, target)
     profiles = {profile.id: {"display_name": profile.display_name, "email": profile.email, "profile_kind": profile.profile_kind}
                 for profile in created}
-    return result, diff_import_state(before, after, created_profiles=profiles)
+    changes = diff_import_state(before, after, created_profiles=profiles)
+    from app.routers.export import skipped_delivery_dependencies
+    if skipped := skipped_delivery_dependencies(data):
+        # Delivery prerequisites outside the imported tree are not created; list them for review.
+        changes["dependencies"]["skipped"] = skipped
+    return result, changes
 
 
 def _referenced_project_ids(iteration, data) -> set:

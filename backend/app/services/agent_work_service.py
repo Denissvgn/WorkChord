@@ -2508,8 +2508,6 @@ class AgentWorkService:
         """Atomically accept, fence, claim, run, and activate selected work."""
         self._require_any_scope(actor, "work:execute")
         idempotency_key = validate_idempotency_key(idempotency_key, required=True)
-        from app.commands import lock_planning
-        await lock_planning(self.db)
         hint = await self._assignment_lock_hint(data.assignment_id)
         if hint is None or hint[1] != actor.id:
             raise AgentPermissionError("Assignment does not belong to this actor")
