@@ -194,3 +194,36 @@ async def test_terminal_dates_do_not_take_the_next_slot_in_an_open_iteration(
     assert upcoming.start_date == upcoming.end_date == SECOND
     assert closed.start_date == closed.end_date == SECOND
     assert canceled.start_date == canceled.end_date == THIRD
+
+
+async def test_agent_routing_ignores_closed_work_and_closed_capacity(db_session, profile_factory, team_member_factory):
+    from app.models.iteration import Iteration
+    from app.services.agent_routing_service import AgentRoutingService
+
+    _, projects, (member, _) = await shared_person(db_session, profile_factory, team_member_factory)
+    common = dict(iteration_id=member.iteration_id, project_id=projects[0].id, assignee_id=member.id)
+    db_session.add_all([
+        Task(**common, title="Accepted", status="closed", effort_days=3),
+        Task(**common, title="Withdrawn", status="planned", canceled_at=work_metrics.utc_now(), effort_days=4),
+        Task(**common, title="Waiting", status="postponed", effort_days=5),
+        Task(**common, title="Under review", status="resolved", effort_days=1),
+    ])
+    candidate = Task(**common, title="Next activity", status="planned", effort_days=1)
+    db_session.add(candidate)
+    await db_session.commit()
+
+    async def capacity():
+        iteration = await db_session.get(Iteration, member.iteration_id)
+        await db_session.refresh(iteration, ["calendar", "project"])
+        members = await TeamService(db_session).get_by_iteration(member.iteration_id)
+        return (await AgentRoutingService(db_session)._capacity_inputs(
+            task=candidate, iteration=iteration, members=members))[member.id]
+
+    open_row = await capacity()
+    # Only the work awaiting review is committed; the closed, canceled and postponed leaves hold nothing.
+    assert (open_row["committed_effort_days"], open_row["available_capacity_days"]) == (1, 10)
+    iteration = await db_session.get(Iteration, member.iteration_id)
+    iteration.closed_on = THIRD
+    await db_session.commit()
+    closed_row = await capacity()
+    assert (closed_row["committed_effort_days"], closed_row["available_capacity_days"]) == (1, 2)

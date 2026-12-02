@@ -95,6 +95,7 @@ from app.services.agent_service import (
 )
 from app.services.capacity_service import CapacityService
 from app.services.calendar_rules import AnnualCalendars
+from app.services.work_metrics import CURRENT_EFFORT_EXCLUDED_STATUSES
 from app.services.task_service import TaskService, TaskVersionConflictError
 from app.utils.time import as_utc, utc_now
 
@@ -1217,8 +1218,8 @@ class AgentRoutingService:
                     Task.assignee_id.is_not(None),
                     Task.is_deferred.is_(False),
                     Task.canceled_at.is_(None),
-                    # Postponed work occupies no capacity until it is reactivated.
-                    Task.status != TaskStatus.POSTPONED.value,
+                    # Closed work is history and postponed work waits for reactivation: neither holds capacity.
+                    Task.status.notin_(CURRENT_EFFORT_EXCLUDED_STATUSES),
                     Task.id != task.id,
                 )
                 .group_by(Task.assignee_id)
@@ -1229,9 +1230,11 @@ class AgentRoutingService:
             for member_id, effort in allocated_rows
         }
         capacity_service = CapacityService(self.db)
+        # A closed iteration offers no capacity from its closure date.
+        end = iteration.capacity_end_date
         single_year = iteration.start_date.year == iteration.end_date.year == iteration.calendar.year
         primary = AnnualCalendars(iteration.calendar)
-        original_dates = primary.working_dates(iteration.start_date, iteration.end_date) if single_year else []
+        original_dates = primary.working_dates(iteration.start_date, end) if single_year and iteration.start_date <= end else []
         capacity: dict[int, dict[str, Any]] = {}
         from app.services.capacity_adjustments import load_dated_availability
         dated = await load_dated_availability(self.db, [member.id for member in members])
@@ -1255,11 +1258,11 @@ class AgentRoutingService:
                     )
             else:
                 coverage = await capacity_service.coverage_for(member)
-                missing_years = coverage.missing_years(iteration.start_date, iteration.end_date)
+                missing_years = coverage.missing_years(iteration.start_date, end) if iteration.start_date <= end else []
                 absences = await capacity_service.absence_ranges(member)
                 available = 0.0 if missing_years else sum(
                     rule.hours(day) / rule.nominal
-                    for day, rule in coverage.dated_rules(iteration.start_date, iteration.end_date)
+                    for day, rule in coverage.dated_rules(iteration.start_date, end)
                     if not any(first <= day <= last for first, last in absences)
                 )
                 annual_basis = {"annual_calendar_basis": _request_hash({"years": coverage.signature()}),
@@ -1267,7 +1270,7 @@ class AgentRoutingService:
                 if dated.has_adjustments(member.id):
                     dated_share = 0.0 if missing_years else sum(
                         rule.hours(day) / rule.nominal * dated.percent(member, day)
-                        for day, rule in coverage.dated_rules(iteration.start_date, iteration.end_date)
+                        for day, rule in coverage.dated_rules(iteration.start_date, end)
                         if not any(first <= day <= last for first, last in absences)
                     )
             if dated_share is not None:
