@@ -433,3 +433,62 @@ async def test_recovery_outside_enforcement_is_executable_or_names_its_condition
         assert (await db.scalars(select(AgentRun))).one().id == receipt["run"]["id"]
     event_row, = await recovery_events(db_session_factory)
     assert event_row.actor_id == pm.id and json.loads(event_row.payload)["routing_selection_pending"] is False
+
+
+async def stale_nested_subtask(db_session, team, team_member_factory, task_factory, *, title, ancestors):
+    """Create an active subtask whose live execution assignment is stale, below summary ancestors."""
+    worker_key = team.manifest.workers[0].actor_key
+    worker = team.actors[worker_key]
+    base = await routing_base(db_session, topology=team, actor_key=worker_key,
+                              team_member_factory=team_member_factory, task_factory=task_factory, title=title)
+    iteration = await db_session.get(Iteration, base.task.iteration_id)
+    parent_id = None
+    for summary in ancestors:
+        parent = await task_factory(iteration=iteration, title=summary.pop("title"), is_summary=True,
+                                    status="planned", parent_id=parent_id, **summary)
+        parent_id = parent.id
+    task = base.task
+    task.parent_id, task.status, task.effort_hours = parent_id, "active", 8
+    db_session.add(AgentTaskAssignment(task_id=task.id, actor_id=worker.id, task_version=task.version,
+                                       state="accepted", purpose="execution"))
+    await db_session.commit()
+    return task
+
+
+@pytest.mark.sqlite
+@pytest.mark.usefixtures("deployed_agent_skill_release")
+@pytest.mark.parametrize("transport", ["rest", "mcp"])
+async def test_recovery_lists_stale_subtask_below_summary_ancestors_outside_the_candidates(
+    db_session, db_session_factory, team_member_factory, task_factory, monkeypatch, transport,
+):
+    team = await provision_ready_topology(db_session)
+    task = await stale_nested_subtask(db_session, team, team_member_factory, task_factory,
+                                      title="Recover nested stale subtask",
+                                      ancestors=[{"title": "Summary root"}, {"title": "Summary middle"}])
+    pm_key = team.sink.keys[team.manifest.controller.actor_key]
+    async with recovery_api(transport, db_session_factory, monkeypatch) as call:
+        recovery = await call("agent_list_recovery_tasks", "/api/agent/recovery", pm_key)
+    item, = recovery["items"]
+    assert item["task"]["id"] == task.id
+    assert "active_execution_inconsistent" in item["recovery_codes"]
+    assert item["task"]["effective_is_deferred"] is False and item["task"]["effective_is_optional"] is False
+
+
+@pytest.mark.sqlite
+@pytest.mark.usefixtures("deployed_agent_skill_release")
+async def test_recovery_inherits_deferral_and_optional_policy_from_the_complete_hierarchy(
+    db_session, db_session_factory, team_member_factory, task_factory, monkeypatch,
+):
+    team = await provision_ready_topology(db_session)
+    nested = await stale_nested_subtask(db_session, team, team_member_factory, task_factory,
+                                        title="Deferred nested work",
+                                        ancestors=[{"title": "Optional root", "is_optional": True},
+                                                   {"title": "Deferred middle", "is_deferred": True}])
+    ordinary = await stale_nested_subtask(db_session, team, team_member_factory, task_factory,
+                                          title="Ordinary root work", ancestors=[])
+    pm_key = team.sink.keys[team.manifest.controller.actor_key]
+    async with recovery_api("rest", db_session_factory, monkeypatch) as call:
+        recovery = await call("agent_list_recovery_tasks", "/api/agent/recovery", pm_key)
+    flags = {row["task"]["id"]: (row["task"]["effective_is_deferred"], row["task"]["effective_is_optional"])
+             for row in recovery["items"]}
+    assert flags == {nested.id: (True, True), ordinary.id: (False, False)}

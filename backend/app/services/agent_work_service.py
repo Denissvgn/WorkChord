@@ -31,7 +31,7 @@ from app.models.iteration import Iteration
 from app.models.project import Project, ProjectUpdateEntry
 from app.models.team_member import TeamMember, TeamMemberProfile
 from app.models.triage import TriageItem
-from app.query_limits import CollectionLimitExceededError, MAX_BOUNDED_LIST_ITEMS
+from app.query_limits import CollectionLimitExceededError, MAX_BOUNDED_LIST_ITEMS, MAX_ITERATION_TREE_TASKS
 from app.schemas.agent import (
     declared_harness,
     AgentActorResponse,
@@ -3705,6 +3705,35 @@ class AgentWorkService:
         )
         return [self.run_response(run) for run in result.scalars().all()]
 
+    async def _recovery_ancestry(self, tasks: list[Task]) -> dict[int, Any]:
+        """Load the complete ancestry of recovery candidates in one bounded read.
+
+        Inherited deferral and optional policy must see every ancestor, including summary parents
+        that are not recovery candidates. Only identity and policy columns are read, and the
+        listing never returns these ancestors.
+        """
+        if not tasks:
+            return {}
+        table = Task.__table__
+        chain = (
+            select(table.c.id, table.c.parent_id)
+            .where(table.c.id.in_([task.id for task in tasks]))
+            .cte("recovery_ancestry", recursive=True)
+        )
+        chain = chain.union(
+            select(table.c.id, table.c.parent_id).join(chain, table.c.id == chain.c.parent_id)
+        )
+        rows = (
+            await self.db.execute(
+                select(table.c.id, table.c.parent_id, table.c.is_deferred, table.c.is_optional)
+                .where(table.c.id.in_(select(chain.c.id)))
+                .limit(MAX_ITERATION_TREE_TASKS + 1)
+            )
+        ).all()
+        if len(rows) > MAX_ITERATION_TREE_TASKS:
+            raise CollectionLimitExceededError("recovery task ancestry", MAX_ITERATION_TREE_TASKS)
+        return {row.id: row for row in rows}
+
     async def list_recovery_tasks(
         self,
         actor: AgentActor,
@@ -3713,6 +3742,8 @@ class AgentWorkService:
         cursor: Optional[str] = None,
     ) -> AgentRecoveryListResponse:
         """Return typed active/resolved recovery diagnoses and ownership tuples."""
+        from app.services.work_metrics import effective_work_flags
+
         self._require_any_scope(actor, "recovery:read")
         self._validate_page_limit(limit)
         now = utc_now()
@@ -3762,6 +3793,7 @@ class AgentWorkService:
         )
         tasks = list(result.scalars().all())
         task_ids = [task.id for task in tasks]
+        ancestry = await self._recovery_ancestry(tasks)
 
         assignments_by_task: dict[int, list[AgentTaskAssignment]] = {}
         running_by_task: dict[int, list[AgentRun]] = {}
@@ -3949,7 +3981,10 @@ class AgentWorkService:
                     codes.append("pending_recovery_signal")
                 recovery.append(
                     AgentRecoveryItem(
-                        task=self.task_service.task_to_response(task),
+                        task=self.task_service.task_to_response(
+                            task,
+                            effective_flags=effective_work_flags(task, by_id=ancestry),
+                        ),
                         recovery_codes=sorted(set(codes)),
                         live_assignments=[
                             self.assignment_response(item) for item in live_assignments
