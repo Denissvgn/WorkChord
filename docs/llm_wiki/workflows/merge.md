@@ -11,7 +11,7 @@
 3. `iteration_ci.load_json`
 4. `iteration_ci_jobs.Hold`
 5. `iteration_ci_jobs.digest`
-6. `iteration_ci_jobs.digest`
+6. `iteration_publish.coordinator_client`
 7. `iteration_ci_jobs.Hold`
 8. `iteration_ci_jobs.Hold`
 9. `iteration_ci_jobs.Hold`
