@@ -3793,8 +3793,6 @@ class AgentWorkService:
         )
         tasks = list(result.scalars().all())
         task_ids = [task.id for task in tasks]
-        ancestry = await self._recovery_ancestry(tasks)
-
         assignments_by_task: dict[int, list[AgentTaskAssignment]] = {}
         running_by_task: dict[int, list[AgentRun]] = {}
         recent_runs_by_task: dict[int, list[AgentRun]] = {}
@@ -3870,7 +3868,8 @@ class AgentWorkService:
                 recent_runs_by_task.setdefault(run.task_id, []).append(run)
 
         latest_events = await self.latest_recovery_events(task_ids)
-        recovery: list[AgentRecoveryItem] = []
+        # Candidates carry their fields until the page is chosen; only page tasks need ancestry.
+        recovery: list[tuple[Any, dict[str, Any]]] = []
         rework_read = ReworkReadCache()
         for task in tasks:
             live_assignments = assignments_by_task.get(task.id, [])
@@ -3979,12 +3978,9 @@ class AgentWorkService:
                     and pending_recovery_signal
                 ):
                     codes.append("pending_recovery_signal")
-                recovery.append(
-                    AgentRecoveryItem(
-                        task=self.task_service.task_to_response(
-                            task,
-                            effective_flags=effective_work_flags(task, by_id=ancestry),
-                        ),
+                recovery.append((
+                    task,
+                    dict(
                         recovery_codes=sorted(set(codes)),
                         live_assignments=[
                             self.assignment_response(item) for item in live_assignments
@@ -3997,19 +3993,30 @@ class AgentWorkService:
                         claim_expires_at=task.claim_expires_at,
                         server_time=now,
                         rework_handoff=handoff,
-                    )
-                )
+                    ),
+                ))
         page, pagination = self._paginate_single_collection(
             kind="recovery",
             actor_id=actor.id,
             queue_revision=None,
             items=recovery,
-            records=[self._recovery_snapshot_record(item) for item in recovery],
+            records=[self._recovery_snapshot_record(task, fields) for task, fields in recovery],
             limit=limit,
             cursor=cursor,
-            key=self._recovery_item_key,
+            key=lambda entry: [entry[0].priority, entry[0].id],
         )
-        return AgentRecoveryListResponse(items=page, pagination=pagination)
+        ancestry = await self._recovery_ancestry([task for task, _ in page])
+        items = [
+            AgentRecoveryItem(
+                task=self.task_service.task_to_response(
+                    task,
+                    effective_flags=effective_work_flags(task, by_id=ancestry),
+                ),
+                **fields,
+            )
+            for task, fields in page
+        ]
+        return AgentRecoveryListResponse(items=items, pagination=pagination)
 
     async def _rework_recovery(self, task, queued, verdict, now, read):
         """Diagnose both blocked handbacks and rejected work whose queue entry was released."""
@@ -5305,10 +5312,6 @@ class AgentWorkService:
         return [*item.selection_key, item.assignment.id]
 
     @staticmethod
-    def _recovery_item_key(item: AgentRecoveryItem) -> list[Any]:
-        return [item.task.priority, item.task.id]
-
-    @staticmethod
     def _work_snapshot_record(bucket: str, item: AgentWorkItem) -> dict[str, Any]:
         payload = item.model_dump(mode="json")
         claim = payload.get("claim")
@@ -5317,10 +5320,12 @@ class AgentWorkService:
         return {"bucket": bucket, "item": payload}
 
     @staticmethod
-    def _recovery_snapshot_record(item: AgentRecoveryItem) -> dict[str, Any]:
-        payload = item.model_dump(mode="json")
-        payload.pop("server_time", None)
-        return payload
+    def _recovery_snapshot_record(task: Any, fields: dict[str, Any]) -> dict[str, Any]:
+        """Snapshot a candidate from its identity and recovery fields, without hierarchy-derived flags."""
+        payload = AgentRecoveryItem.model_construct(task=None, **fields).model_dump(
+            mode="json", exclude={"task", "server_time"}
+        )
+        return {"task": {"id": task.id, "version": task.version, "priority": task.priority}, **payload}
 
     def _paginate_work_collections(
         self,

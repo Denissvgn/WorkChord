@@ -16,6 +16,7 @@ from app.models.identity import ProjectMembership, WorkspaceMembership
 from app.models.iteration import Iteration
 from app.models.project import Project
 from app.models.task import Task
+from app.services import agent_work_service
 from app.services.agent_routing_policy import ROUTING_LINEAGE_AUTHORITY
 from app.services.identity_service import IdentityService, initialize_control_plane
 from tests.test_agent_team_setup_qualification import provision_ready_topology, routing_base
@@ -492,3 +493,29 @@ async def test_recovery_inherits_deferral_and_optional_policy_from_the_complete_
     flags = {row["task"]["id"]: (row["task"]["effective_is_deferred"], row["task"]["effective_is_optional"])
              for row in recovery["items"]}
     assert flags == {nested.id: (True, True), ordinary.id: (False, False)}
+
+
+@pytest.mark.sqlite
+@pytest.mark.usefixtures("deployed_agent_skill_release")
+async def test_recovery_page_does_not_load_ancestry_of_candidates_beyond_the_page(
+    db_session, db_session_factory, team_member_factory, task_factory, monkeypatch,
+):
+    # The ancestry bound applies to the returned page only, so a deep candidate that sorts after
+    # the page must not fail the first page.
+    # The page holds four ancestry rows (two candidates with one summary each); the deep candidate needs five.
+    monkeypatch.setattr(agent_work_service, "MAX_ITERATION_TREE_TASKS", 4)
+    team = await provision_ready_topology(db_session)
+    first = await stale_nested_subtask(db_session, team, team_member_factory, task_factory,
+                                       title="First recovery", ancestors=[{"title": "First summary"}])
+    second = await stale_nested_subtask(db_session, team, team_member_factory, task_factory,
+                                        title="Second recovery", ancestors=[{"title": "Second summary"}])
+    deep = await stale_nested_subtask(db_session, team, team_member_factory, task_factory,
+                                      title="Deep recovery",
+                                      ancestors=[{"title": f"Deep summary {depth}"} for depth in range(4)])
+    first.priority, second.priority, deep.priority = 1, 2, 9
+    await db_session.commit()
+    pm_key = team.sink.keys[team.manifest.controller.actor_key]
+    async with recovery_api("rest", db_session_factory, monkeypatch) as call:
+        page = await call("agent_list_recovery_tasks", "/api/agent/recovery?limit=2", pm_key)
+    assert [item["task"]["id"] for item in page["items"]] == [first.id, second.id]
+    assert page["pagination"]["has_more"] is True
