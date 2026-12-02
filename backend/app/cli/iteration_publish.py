@@ -395,22 +395,29 @@ class CoordinatorReadbackClient:
         return self._read(f"tasks/{task_id}")
 
     def timeline(self, task_id: int) -> list[dict[str, Any]]:
-        timeline = self._read(f"tasks/{task_id}/timeline")
-        if timeline["task_id"] != task_id:
-            raise Hold("Coordinator timeline identifies a different task")
-        return timeline["items"]
+        """The task's whole history, oldest first, however long it has grown."""
+        items = []
+        # The server pages newest first and refuses to return a long history in one response.
+        for page in self._pages(f"tasks/{task_id}/timeline/page", {"limit": 100}, "timeline"):
+            if page["task_id"] != task_id:
+                raise Hold("Coordinator timeline identifies a different task")
+            items.extend({key: value for key, value in item.items() if key != "event_key"} for item in page["items"])
+        return items[::-1]
 
     def verification_assignments(self, task_id: int) -> list[dict[str, Any]]:
         """Every verification assignment the server recorded for this task."""
-        rows, params = [], {"task_id": task_id, "purpose": "verification"}
+        pages = self._pages("agent/assignments/page", {"task_id": task_id, "purpose": "verification"}, "assignment")
+        return [row for page in pages for row in page["items"]]
+
+    def _pages(self, path, params, subject):
         while True:
-            page = self._read("agent/assignments/page", params=params)
-            rows.extend(page["items"])
+            page = self._read(path, params=params)
+            yield page
             cursor = page["next_cursor"]
             if not page["has_more"]:
-                return rows
+                return
             if not cursor or cursor == params.get("cursor"):
-                raise Hold("Coordinator assignment read did not advance; verify with WorkChord PM")
+                raise Hold(f"Coordinator {subject} read did not advance; verify with WorkChord PM")
             params = {**params, "cursor": cursor}
 
     def _read(self, path, params=None):

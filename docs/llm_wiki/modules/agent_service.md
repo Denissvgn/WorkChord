@@ -18,8 +18,9 @@ The supervision pipeline places every open task in exactly one stage, in the ord
 | `app.models.agent` | `AgentActor`, `AgentIdempotencyRecord`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRun`, `AgentRunEvent`, `AgentTaskAssignment`, `TaskEvent` |
 | `app.models.delivery_dependency` | `DeliveryDependency` |
 | `app.models.identity` | `Principal` |
+| `app.models.iteration` | `Iteration` |
 | `app.models.label` | `Label`, `LabelGroup` |
-| `app.models.task` | `Task`, `TaskDependency`, `TaskStatus`, `Task`, `TaskDependency` |
+| `app.models.task` | `Task`, `TaskDependency`, `TaskStatus`, `Task`, `TaskDependency`, `TaskDependency` |
 | `app.models.team_member` | `TeamMemberProfile` |
 | `app.query_limits` | `CollectionLimitExceededError`, `MAX_BOUNDED_LIST_ITEMS` |
 | `app.schemas.agent` | `declared_harness`, `AgentActorCreate`, `AgentPipelineRecoveryTask`, `AgentRunCreate`, `AgentRunEventCreate`, `AgentRunFinish`, `AgentTaskCreate`, `AgentTaskPatch`, `SUPPORTED_AGENT_SCOPES`, `TaskClaimRequest`, `TaskEventCreate` |
@@ -62,8 +63,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (69) |
-| Outbound | `backend` (22) |
+| Inbound | `backend` (71) |
+| Outbound | `backend` (23) |
 
 ### External packages
 
@@ -71,7 +72,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 89 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 92 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

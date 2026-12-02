@@ -5262,3 +5262,99 @@ Refreshed against the 1.10.0 code. New and changed subjects: delivery prerequisi
 - Workflow pages created: 3
 - Dependency pages initialized: 0
 - Surface policy updated: no
+
+## 2026-12-02
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:869200bd69371f2356e3f65fabde3d96f28951f71362f9eb706d7eb08faf659c`
+- Pages created: 10
+- Pages updated: 340
+- Pages metadata-only: 1
+- Pages skipped (unchanged): 3868
+- Pages deprecated: 0
+- Semantic fields preserved: 9
+- Moved entities: none
+- Flow pages initialized: 1 (http=1)
+- Workflow pages created: 2
+- Dependency pages initialized: 0
+- Surface policy updated: no
+
+## 2026-12-02
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:500780fd66f61ca4c76db94b052d7a8260ac1eebb019730a89c9b98b98857e49`
+- Pages created: 16
+- Pages updated: 44
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4175
+- Pages deprecated: 0
+- Semantic fields preserved: 2
+- Moved entities: none
+- Flow pages initialized: 0 (none)
+- Workflow pages created: 3
+- Dependency pages initialized: 0
+- Surface policy updated: no
+
+## 2026-12-02
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:be9dd4d806bee9465cddef4d9b5ad6bd723bcbd2f22a274b508d1f3b9c666b16`
+- Pages created: 13
+- Pages updated: 268
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 3967
+- Pages deprecated: 0
+- Semantic fields preserved: 10
+- Moved entities: none
+- Flow pages initialized: 4 (http=2, mcp=2)
+- Workflow pages created: 3
+- Dependency pages initialized: 0
+- Surface policy updated: no
+
+## 2026-12-02
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:84f5be54b0378ae628f7b7137d85fe37a680a828b4d3a93a01ed041ee4a48904`
+- Pages created: 0
+- Pages updated: 20
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4228
+- Pages deprecated: 0
+- Semantic fields preserved: 4
+- Moved entities: none
+
+## 2026-12-02
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:aaf7bc8c59913eaf0855e026c5698c98650770a0f91b64ced71da9e6a18e39ee`
+- Pages created: 1
+- Pages updated: 14
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4234
+- Pages deprecated: 0
+- Semantic fields preserved: 2
+- Moved entities: none
+- Flow pages initialized: 0 (none)
+- Workflow pages created: 1
+- Dependency pages initialized: 0
+- Surface policy updated: no

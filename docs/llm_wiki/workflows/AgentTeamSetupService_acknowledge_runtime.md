@@ -14,17 +14,18 @@
 4. `agent_service.AgentPermissionError`
 5. `authority.internal_authority`
 6. `agent_service.AgentPermissionError`
-7. `models_identity.Principal`
-8. `identity_service.bind_verified_system`
-9. `agent_service.AgentPermissionError`
-10. `agent_team_setup.load_stored_agent_team_member`
-11. `commands.commit_or_flush`
-12. `agent_team_setup.AgentTeamRuntimeAcknowledgementResponse`
-13. `agent_team_setup.load_stored_agent_team_master`
-14. `time.utc_now`
+7. `identity_service.bind_verified_system`
+8. `agent_service.AgentPermissionError`
+9. `authority.internal_authority`
+10. `models_identity.Principal`
+11. `agent_team_setup.load_stored_agent_team_member`
+12. `commands.commit_or_flush`
+13. `agent_team_setup.AgentTeamRuntimeAcknowledgementResponse`
+14. `agent_team_setup.load_stored_agent_team_master`
 15. `time.utc_now`
-16. `commands.commit_or_flush`
-17. `agent_team_setup.AgentTeamRuntimeAcknowledgementResponse`
+16. `time.utc_now`
+17. `commands.commit_or_flush`
+18. `agent_team_setup.AgentTeamRuntimeAcknowledgementResponse`
 
 ## Touches
 

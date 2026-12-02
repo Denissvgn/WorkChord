@@ -35,6 +35,7 @@ Backlog project changes require edit permission in both scopes. Project locks ar
 | `_milestone_project_id` | *(async)* `(milestone_id: int) -> Optional[int]` | — | Return the project owning a milestone, or None when missing. |
 | `_require_milestone_compatible` | *(async)* `(milestone_id: Optional[int], project_id: Optional[int]) -> None` | — | Validate that a milestone belongs to the task's effective project. |
 | `require_iteration_assignee` | *(async)* `(assignee_id: Optional[int], iteration_id: int) -> None` | — | Validate that an executable task assignee belongs to the task iteration. |
+| `_require_queued_execution_follows_assignee` | *(async)* `(task: Task, assignee_id: int) -> None` | — | Refuse a new capacity owner whose profile differs from an actor still queued to execute the task. |
 | `_milestone_matches_project` | *(async)* `(milestone_id: Optional[int], project_id: Optional[int]) -> bool` | — | Return whether an existing milestone assignment remains compatible. |
 | `_cascade_project_to_children` | *(async)* `(parent_id: int, project_id: Optional[int], actor_type: str = 'user', actor_id: Optional[int] = None) -> list[int]` | — | Cascade a project assignment to all descendants. |
 | `record_task_event` | *(async)* `(task_id: Optional[int], event_type: str, payload: Optional[dict] = None, actor_type: str = 'user', actor_id: Optional[int] = None, trace_id: Optional[str] = None, span_id: Optional[str] = None, correlation_id: Optional[str] = None, idempotency_key: Optional[str] = None) -> TaskEvent` | — | Append an audit event for a task mutation or checkpoint. |
@@ -129,7 +130,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [task_service](../modules/task_service.md) | 58 | — |
+| [task_service](../modules/task_service.md) | 59 | — |
 
 ### References
 
@@ -148,4 +149,4 @@ flowchart LR
 | `_import_task_record` | type_reference | [export](../modules/export.md) | — |
 | `_process_import` | call | [export](../modules/export.md) | 1 |
 
-> References: showing 12 of 183 logical references; 171 omitted by the 12-row generated summary limit.
+> References: showing 12 of 184 logical references; 172 omitted by the 12-row generated summary limit.

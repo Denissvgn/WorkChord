@@ -40,9 +40,9 @@ flowchart LR
     n8["AgentService.create_actor (backend/app/services/agent_service.py)"]
     n9["AgentTeamSetupService.acknowledge_runtime (backend/app/services/agent_team_setup_service.py)"]
     n10["backend/app/services/agent_work_service.py"]
-    n11["backend/app/services/discussion_service.py"]
-    n12["backend/app/services/execution_planning_window.py"]
-    n13["backend/app/services/github_reconciliation_service.py"]
+    n11["backend/app/services/delivery_dependency_service.py"]
+    n12["backend/app/services/discussion_service.py"]
+    n13["backend/app/services/execution_planning_window.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -67,9 +67,9 @@ flowchart LR
     click n8 "../modules/agent_service.md"
     click n9 "../modules/agent_team_setup_service.md"
     click n10 "../modules/agent_work_service.md"
-    click n11 "../modules/discussion_service.md"
-    click n12 "../modules/execution_planning_window.md"
-    click n13 "../modules/github_reconciliation_service.md"
+    click n11 "../modules/delivery_dependency_service.md"
+    click n12 "../modules/discussion_service.md"
+    click n13 "../modules/execution_planning_window.md"
 ```
 
 ### Summary
@@ -97,8 +97,8 @@ flowchart LR
 | `AgentService.create_actor` | call | [agent_service](../modules/agent_service.md) | 1 |
 | `AgentTeamSetupService.acknowledge_runtime` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 |
 | `agent_work_service` | import | [agent_work_service](../modules/agent_work_service.md) | — |
+| `delivery_dependency_service` | import | [delivery_dependency_service](../modules/delivery_dependency_service.md) | — |
 | `discussion_service` | import | [discussion_service](../modules/discussion_service.md) | — |
 | `execution_planning_window` | import | [execution_planning_window](../modules/execution_planning_window.md) | — |
-| `github_reconciliation_service` | import | [github_reconciliation_service](../modules/github_reconciliation_service.md) | — |
 
-> References: showing 12 of 82 logical references; 70 omitted by the 12-row generated summary limit.
+> References: showing 12 of 87 logical references; 75 omitted by the 12-row generated summary limit.

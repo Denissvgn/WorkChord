@@ -95,9 +95,9 @@ sequenceDiagram
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 381 interactions; 351 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 382 interactions; 352 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 104 (103 omitted); unresolved 1 of 179 (178 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 104 (103 omitted); unresolved 1 of 180 (179 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -126,7 +126,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 99; effect analysis evaluated: 68, partial: 3, unavailable: 28. Counts include steps omitted from the displayed trace.
 
-Collector observations for 71 source steps with known totals: observed: 323, emitted: 302, omitted: 21. Unavailable totals are excluded.
+Collector observations for 71 source steps with known totals: observed: 324, emitted: 303, omitted: 21. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -201,7 +201,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| recommendations_for_task | _tool_call | 2599 | `_tool_call('tasks:read', ...)` |
+| recommendations_for_task | _tool_call | 2643 | `_tool_call('tasks:read', ...)` |
 | _tool_call | enforce_mcp_access | 337 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 528 | `Settings(data not statically known)` |

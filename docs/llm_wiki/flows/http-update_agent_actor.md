@@ -19,16 +19,11 @@ sequenceDiagram
     participant p5 as actor_scopes
     participant p6 as ValueError
     participant p7 as service.db.get
-    participant p8 as getattr
-    participant p9 as json.dumps
-    participant p10 as setattr
-    participant p11 as service.db.commit
-    participant p12 as service.db.refresh
-    participant p13 as service.actor_response
-    participant p14 as isinstance (backend/app/routers/agent.py:_handle_agent_error)
-    participant p15 as str
-    participant p16 as HTTPException
-    participant p17 as exc.detail
+    participant p8 as service.update_actor
+    participant p9 as isinstance (backend/app/routers/agent.py:_handle_agent_error)
+    participant p10 as str
+    participant p11 as HTTPException
+    participant p12 as exc.detail
     p0->>p1: require_scope
     p0->>p2: _handle_agent_error
     p1->>p3: actor_has_scope
@@ -36,41 +31,41 @@ sequenceDiagram
     p3->>p5: actor_scopes
     p0-->>p6: ValueError('Agent actor not found')
     p0-->>p7: service.db.get(AgentActor, actor_id)
-    p0-->>p7: service.db.get(TeamMemberProfile, data.profile_id)
-    p0-->>p6: ValueError('Team member profile not found')
-    p0-->>p8: getattr(data, field_name)
-    p0-->>p9: json.dumps(value)
-    p0-->>p8: getattr(target, field_name)
-    p0-->>p10: setattr(target, field_name, stored_value)
-    p0-->>p11: service.db.commit
-    p0-->>p12: service.db.refresh(target)
-    p0-->>p13: service.actor_response(target)
-    p2-->>p14: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentPermissionError)
-    p2-->>p15: str(exc)
-    p2-->>p15: str(exc)
-    p2-->>p16: HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
-    p2-->>p14: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentRoutingConflictError)
-    p2-->>p16: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p2-->>p17: exc.detail
-    p2-->>p14: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentTeamSetupConflictError)
-    p2-->>p16: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p2-->>p17: exc.detail
-    p2-->>p14: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, TaskVersionConflictError)
-    p2-->>p16: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p2-->>p17: exc.detail
-    p2-->>p14: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentConflictError)
+    p0-->>p8: service.update_actor(actor, actor_id, data, drain_held_work=drain_held_work)
+    p2-->>p9: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentPermissionError)
+    p2-->>p10: str(exc)
+    p2-->>p10: str(exc)
+    p2-->>p11: HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
+    p2-->>p9: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentRoutingConflictError)
+    p2-->>p11: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p2-->>p12: exc.detail
+    p2-->>p9: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentTeamSetupConflictError)
+    p2-->>p11: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p2-->>p12: exc.detail
+    p2-->>p9: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, TaskVersionConflictError)
+    p2-->>p11: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p2-->>p12: exc.detail
+    p2-->>p9: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentConflictError)
+    p2-->>p10: str(exc)
+    p2-->>p10: str(exc)
+    p2-->>p11: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=detail)
+    p2-->>p9: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, LookupError)
+    p2-->>p10: str(exc)
+    p2-->>p10: str(exc)
+    p2-->>p11: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=detail)
+    p2-->>p9: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, ValueError)
 ```
 
-> Call sequence diagram shows 30 of 43 interactions; 13 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 35 interactions; 5 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 17 of 30 (13 omitted); unresolved 8 of 8 (0 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 20 of 25 (5 omitted); unresolved 5 of 5 (0 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
 | `backend/app/services/agent_service.py:actor_scopes` | 4 | - | external | 2 |
-| `backend/app/routers/agent.py:_handle_agent_error` | 19 | - | external | 11 |
+| `backend/app/routers/agent.py:_handle_agent_error` | 11 | - | external | 3 |
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -83,7 +78,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 6; effect analysis evaluated: 4, partial: 1, unavailable: 1. Counts include steps omitted from the displayed trace.
 
-Collector observations for 5 source steps with known totals: observed: 31, emitted: 27, omitted: 4. Unavailable totals are excluded.
+Collector observations for 5 source steps with known totals: observed: 29, emitted: 25, omitted: 4. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -91,7 +86,7 @@ Collector observations for 5 source steps with known totals: observed: 31, emitt
 
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
-| `update_agent_actor` | `available` | `evaluated` | `available` | `9` | `9` | `0` |
+| `update_agent_actor` | `available` | `evaluated` | `available` | `7` | `7` | `0` |
 | `require_scope` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `actor_has_scope` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `actor_scopes` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
@@ -100,9 +95,9 @@ Collector observations for 5 source steps with known totals: observed: 31, emitt
 | `AgentPermissionError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `service.db.get` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `ValueError` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `service.db.get` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `ValueError` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `getattr` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `service.update_actor` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `_handle_agent_error` | `available` | `partial` | `available` | `14` | `10` | `4` |
+| `isinstance (backend/app/routers/agent.py:_handle_agent_error)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -115,9 +110,9 @@ flowchart LR
     s7["7. AgentPermissionError"]
     s8["8. service.db.get"]
     s9["9. ValueError"]
-    s10["10. service.db.get"]
-    s11["11. ValueError"]
-    s12["12. getattr"]
+    s10["10. service.update_actor"]
+    s11["11. _handle_agent_error"]
+    s12["12. isinstance (backend/app/routers/agent.py:_handle_agent_error)"]
     s1 -->|"require_scope(actor, 'admin')"| s2
     s2 -->|"actor_has_scope(actor, scope)"| s3
     s3 -->|"actor_scopes(actor)"| s4
@@ -126,21 +121,22 @@ flowchart LR
     s2 -->|"AgentPermissionError(...)"| s7
     s1 -. "service.db.get(AgentActor, actor_id)" .-> s8
     s1 -. "ValueError('Agent actor not found')" .-> s9
-    s1 -. "service.db.get(TeamMemberProfile, data.profile_id)" .-> s10
-    s1 -. "ValueError('Team member profile not found')" .-> s11
-    s1 -. "getattr(data, field_name)" .-> s12
+    s1 -. "service.update_actor(actor, actor_id, data, drain_held_work=drain_held_work)" .-> s10
+    s1 -->|"_handle_agent_error(exc, structured=True)"| s11
+    s11 -. "isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentPermissionError)" .-> s12
     click s1 "../modules/routers_agent.md"
     click s2 "../modules/agent_service.md"
     click s3 "../modules/agent_service.md"
     click s4 "../modules/agent_service.md"
     click s7 "../modules/agent_service.md"
+    click s11 "../modules/routers_agent.md"
 ```
 
 ### Step data
 
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
-| `update_agent_actor` | `actor_id: int`, `data: AgentActorUpdate`, `actor: Annotated[AgentActor, Depends(get_agent_admin_actor)]`, `service: Annotated[AgentWorkService, Depends(get_agent_work_service)]` | `AgentActor`, `TeamMemberProfile` | `target.lifecycle_state`, `target.queue_revision` | `service.actor_response(...)` |
+| `update_agent_actor` | `actor_id: int`, `data: AgentActorUpdate`, `actor: Annotated[AgentActor, Depends(get_agent_admin_actor)]`, `service: Annotated[AgentWorkService, Depends(get_agent_work_service)]`, `drain_held_work: Annotated[bool, Query()]` | `AgentActor` | - | `...` |
 | `require_scope` | `actor: AgentActor`, `scope: str` | - | - | - |
 | `actor_has_scope` | `actor: AgentActor`, `scope: str` | - | - | `...` |
 | `actor_scopes` | `actor: AgentActor` | `json` | - | `...` |
@@ -149,25 +145,25 @@ flowchart LR
 | `AgentPermissionError` | - | - | - | - |
 | `service.db.get` | - | - | - | - |
 | `ValueError` | - | - | - | - |
-| `service.db.get` | - | - | - | - |
-| `ValueError` | - | - | - | - |
-| `getattr` | - | - | - | - |
+| `service.update_actor` | - | - | - | - |
+| `_handle_agent_error` | `exc: Exception`, `structured: bool` | `AgentPermissionError`, `status`, `AgentRoutingConflictError`, `status`, `AgentTeamSetupConflictError`, `status`, `TaskVersionConflictError`, `status` | - | - |
+| `isinstance (backend/app/routers/agent.py:_handle_agent_error)` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| update_agent_actor | require_scope | 723 | `require_scope(actor, 'admin')` |
+| update_agent_actor | require_scope | 733 | `require_scope(actor, 'admin')` |
 | require_scope | actor_has_scope | 114 | `actor_has_scope(actor, scope)` |
 | actor_has_scope | actor_scopes | 96 | `actor_scopes(actor)` |
 | actor_scopes | json.loads | 88 | `json.loads(actor.scopes)` |
 | actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 91 | `isinstance(scopes, list)` |
 | require_scope | AgentPermissionError | 115 | `AgentPermissionError(...)` |
-| update_agent_actor | service.db.get | 724 | `service.db.get(AgentActor, actor_id)` |
-| update_agent_actor | ValueError | 726 | `ValueError('Agent actor not found')` |
-| update_agent_actor | service.db.get | 728 | `service.db.get(TeamMemberProfile, data.profile_id)` |
-| update_agent_actor | ValueError | 730 | `ValueError('Team member profile not found')` |
-| update_agent_actor | getattr | 742 | `getattr(data, field_name)` |
+| update_agent_actor | service.db.get | 734 | `service.db.get(AgentActor, actor_id)` |
+| update_agent_actor | ValueError | 735 | `ValueError('Agent actor not found')` |
+| update_agent_actor | service.update_actor | 736 | `service.update_actor(actor, actor_id, data, drain_held_work=drain_held_work)` |
+| update_agent_actor | _handle_agent_error | 738 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 337 | `isinstance(exc, AgentPermissionError)` |
 
 ### Boundary effects
 
@@ -179,11 +175,10 @@ flowchart LR
 |---|---|---|---:|
 | external_call | `actor_scopes` | `json.loads` | 88 |
 | external_call | `actor_scopes` | `isinstance` | 91 |
-| unresolved_call | `update_agent_actor` | `service.db.get` | 724 |
-| external_call | `update_agent_actor` | `ValueError` | 726 |
-| unresolved_call | `update_agent_actor` | `service.db.get` | 728 |
-| external_call | `update_agent_actor` | `ValueError` | 730 |
-| external_call | `update_agent_actor` | `getattr` | 742 |
+| unresolved_call | `update_agent_actor` | `service.db.get` | 734 |
+| external_call | `update_agent_actor` | `ValueError` | 735 |
+| unresolved_call | `update_agent_actor` | `service.update_actor` | 736 |
+| external_call | `_handle_agent_error` | `isinstance` | 337 |
 | step_limit | `update_agent_actor` | `first 12 steps` | 0 |
 
 ## Behavior

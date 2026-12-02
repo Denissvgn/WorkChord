@@ -212,7 +212,7 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `signals.pop` | `TaskService.task_to_response` | 1751 |
+| mutation | `signals.pop` | `TaskService.task_to_response` | 1787 |
 
 ### Static analysis gaps
 
