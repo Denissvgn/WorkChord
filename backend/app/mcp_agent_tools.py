@@ -29,6 +29,8 @@ from app.schemas.agent import (
     AgentCapabilitiesResponse,
     AgentDiscoveryTriageCreate,
     AgentProjectUpdateCreate,
+    AgentActorDrain,
+    AgentRecoveryRelease,
     AgentRecoveryRequeue,
     AgentReviewVerdict,
     AgentRunDetailResponse,
@@ -2312,6 +2314,50 @@ async def requeue_agent_recovery(
         actor,
         task_id,
         AgentRecoveryRequeue(**payload),
+        idempotency_key=idempotency_key,
+        rationale=rationale,
+        correlation_id=correlation_id,
+    )
+    return result.model_dump(mode="json")
+
+
+async def release_agent_recovery(
+    db: AsyncSession,
+    actor: AgentActor,
+    task_id: int,
+    payload: dict[str, Any],
+    *,
+    idempotency_key: str,
+    rationale: str,
+    correlation_id: str,
+) -> dict[str, Any]:
+    """MCP handler: end stale ownership and leave the task active and unowned."""
+    result = await AgentWorkService(db).release_recovery(
+        actor,
+        task_id,
+        AgentRecoveryRelease(**payload),
+        idempotency_key=idempotency_key,
+        rationale=rationale,
+        correlation_id=correlation_id,
+    )
+    return result.model_dump(mode="json")
+
+
+async def drain_agent_actor(
+    db: AsyncSession,
+    actor: AgentActor,
+    actor_id: int,
+    payload: dict[str, Any],
+    *,
+    idempotency_key: str,
+    rationale: str,
+    correlation_id: str,
+) -> dict[str, Any]:
+    """MCP handler: cancel one actor's queued assignments and release its stale runs."""
+    result = await AgentWorkService(db).drain_actor(
+        actor,
+        actor_id,
+        AgentActorDrain(**payload),
         idempotency_key=idempotency_key,
         rationale=rationale,
         correlation_id=correlation_id,

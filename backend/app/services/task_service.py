@@ -301,6 +301,39 @@ class TaskService:
                 f"Team member with id {assignee_id} is not assigned to iteration {iteration_id}"
             )
 
+    async def _require_queued_execution_follows_assignee(self, task: Task, assignee_id: int) -> None:
+        """Refuse a new capacity owner whose profile differs from an actor still queued to execute the task.
+
+        Otherwise the queued assignment would keep dispatching the work to an actor of
+        another profile. The caller cancels that assignment first, then changes the assignee.
+        """
+        from app.models.agent import AgentActor, AgentTaskAssignment
+        from app.services.agent_work_service import AgentHeldWorkConflict
+
+        profile_id = await self.db.scalar(select(TeamMember.profile_id).where(TeamMember.id == assignee_id))
+        rows = (await self.db.execute(
+            select(AgentTaskAssignment.id, AgentTaskAssignment.actor_id, AgentActor.profile_id)
+            .join(AgentActor, AgentActor.id == AgentTaskAssignment.actor_id)
+            .where(
+                AgentTaskAssignment.task_id == task.id,
+                AgentTaskAssignment.purpose == "execution",
+                AgentTaskAssignment.state == "queued",
+            )
+            .order_by(AgentTaskAssignment.id)
+        )).all()
+        mismatched = [row for row in rows if row.profile_id != profile_id]
+        if mismatched:
+            raise AgentHeldWorkConflict(
+                "assignee_profile_mismatches_queued_assignment",
+                "A queued execution assignment names an actor of another profile than the new assignee. Cancel "
+                "the listed assignments, then change the assignee.",
+                task_id=task.id,
+                assignee_id=assignee_id,
+                assignee_profile_id=profile_id,
+                assignment_ids=[row.id for row in mismatched],
+                actor_ids=sorted({row.actor_id for row in mismatched}),
+            )
+
     async def _milestone_matches_project(
         self,
         milestone_id: Optional[int],
@@ -926,6 +959,9 @@ class TaskService:
         # Convert tags list to JSON string
         if "tags" in update_data and update_data["tags"] is not None:
             update_data["tags"] = json.dumps(update_data["tags"])
+
+        if update_data.get("assignee_id") is not None and update_data["assignee_id"] != task.assignee_id:
+            await self._require_queued_execution_follows_assignee(task, update_data["assignee_id"])
 
         for field, value in update_data.items():
             old_value = getattr(task, field)

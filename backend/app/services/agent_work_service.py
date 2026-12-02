@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.commands import atomic_command, commit_or_flush, current_command
+from app.commands import PlanningConflict, atomic_command, commit_or_flush, current_command
 
 import base64
 import binascii
@@ -51,6 +51,10 @@ from app.schemas.agent import (
     AgentReworkHandoff,
     AgentReviewQueueResponse,
     AgentRecoveryItem,
+    AgentActorDrain,
+    AgentActorDrainResponse,
+    AgentRecoveryRelease,
+    AgentRecoveryReleaseResponse,
     AgentRecoveryRequeue,
     AgentRecoveryRequeueResponse,
     AgentAssignmentActorSummary,
@@ -143,12 +147,14 @@ RECOVERY_LIFECYCLE_EVENT_TYPES = (
     "agent.work_submitted",
     "agent.work_recovery_required",
     "agent.recovery_requeued",
+    "agent.recovery_released",
     "agent.verification_verdict",
 )
 PENDING_RECOVERY_SIGNAL_TYPES = {
     "agent.work_began",
     "agent.work_recovery_required",
     "agent.recovery_requeued",
+    "agent.recovery_released",
 }
 ROUTING_REVIEW_ORDER = {
     "none": 0,
@@ -156,6 +162,19 @@ ROUTING_REVIEW_ORDER = {
     "independent": 2,
     "specialist-independent": 3,
 }
+
+
+class AgentHeldWorkConflict(PlanningConflict):
+    """A typed refusal that names the work an actor or task still holds."""
+
+    def __init__(self, code: str, message: str, **context: Any):
+        self.context = context
+        super().__init__(code, message)
+
+    def detail(self):
+        return {**super().detail(), **self.context}
+
+
 def _json_loads(value: Optional[str], fallback: Any) -> Any:
     try:
         return json.loads(value) if value else fallback
@@ -362,13 +381,27 @@ class AgentWorkService:
             target_actor_id,
         )
 
+    async def _team_boundary(
+        self,
+        principal: AgentActor,
+    ) -> AgentTeamMembershipBoundary | None:
+        """Return the caller's team boundary without requiring any member to be ready."""
+        from app.services.agent_team_setup_service import AgentTeamSetupService
+
+        return await AgentTeamSetupService(self.db).membership_boundary(principal.id)
+
     @staticmethod
     def _require_dispatch_owners(
         boundary: AgentTeamMembershipBoundary | None, actor_ids: Iterable[int],
     ) -> None:
+        """Require every work owner to belong to the caller's team, ready or not.
+
+        Readiness is required to receive work, never to lose it, so a stale or
+        disabled member's work can still be cancelled or released.
+        """
         if boundary is None:
             return
-        outsiders = set(actor_ids) - boundary.member_actor_ids
+        outsiders = set(actor_ids) - (boundary.member_actor_ids | boundary.owner_actor_ids)
         if outsiders:
             from app.services.agent_team_setup_service import AgentTeamSetupConflictError
 
@@ -1818,6 +1851,21 @@ class AgentWorkService:
         await commit_or_flush(self.db)
         return response
 
+    @staticmethod
+    def _assignment_update_only_removes_or_orders(
+        data: AgentTaskAssignmentUpdate | ModelAwareAgentTaskAssignmentUpdate,
+        assignment: AgentTaskAssignment,
+    ) -> bool:
+        """Whether an update keeps the owner and only cancels, reorders or defers the work."""
+        if data.actor_id is not None and data.actor_id != assignment.actor_id:
+            return False
+        if data.state == "cancelled":
+            return True
+        if isinstance(data, ModelAwareAgentTaskAssignmentUpdate):
+            return False
+        fields = set(data.model_fields_set) - {"actor_id"}
+        return fields <= {"expected_queue_revision", "state", "reason", "queue_rank", "not_before"}
+
     @atomic_command
     async def update_assignment(
         self,
@@ -1920,10 +1968,16 @@ class AgentWorkService:
                         "Verification actor must be independent from the implementation actor"
                     )
             selected_actor = replacement
-        boundary = await self._require_team_dispatch_member(
-            principal,
-            selected_actor.id,
-        )
+        if self._assignment_update_only_removes_or_orders(data, assignment):
+            # Cancelling, reordering or deferring takes nothing new to the owner, so the
+            # owner only has to belong to the caller's team, even when stale or disabled.
+            boundary = await self._team_boundary(principal)
+            self._require_dispatch_owners(boundary, [assignment.actor_id])
+        else:
+            boundary = await self._require_team_dispatch_member(
+                principal,
+                selected_actor.id,
+            )
         if "reviewer_profile_id" in data.model_fields_set:
             await self._validate_assignment_context(
                 task,
@@ -3978,6 +4032,10 @@ class AgentWorkService:
                     and pending_recovery_signal
                 ):
                     codes.append("pending_recovery_signal")
+                    latest = latest_events.get(task.id)
+                    if latest is not None and latest.event_type == "agent.recovery_released":
+                        # A PM released the work; it waits, unowned, until a runtime is ready to take it.
+                        codes.append("released_without_owner")
                 recovery.append((
                     task,
                     dict(
@@ -4053,6 +4111,68 @@ class AgentWorkService:
             mode = (await self._resolve_rework_mode(mode_actor) if mode_actor is not None
                     else self.rollout_service.status().effective_mode)
         return self._rework_disposition(worker_id, pm_id, mode, reasons, verdict.get("rework_budget") or {})
+
+    def _live_claim(
+        self,
+        task: Task,
+        locked_actors: dict[int, AgentActor],
+        now: datetime,
+    ) -> bool:
+        """Whether the task's claim is unexpired and held by an actor that may still execute."""
+        claim_actor = locked_actors.get(task.claimed_by) if task.claimed_by else None
+        claim_actor_compatible = False
+        if claim_actor is not None:
+            try:
+                self._validate_assignment_actor(claim_actor, "execution")
+            except ValueError:
+                logger.warning(
+                    "Recovery command found a claim owned by an incompatible actor",
+                    extra={"task_id": task.id, "actor_id": claim_actor.id},
+                    exc_info=True,
+                )
+            else:
+                claim_actor_compatible = True
+        return (
+            task.claimed_by is not None
+            and task.claim_id is not None
+            and task.claim_expires_at is not None
+            and as_utc(task.claim_expires_at) > as_utc(now)
+            and claim_actor_compatible
+        )
+
+    async def _healthy_execution(
+        self,
+        task: Task,
+        accepted_assignments: list[AgentTaskAssignment],
+        running_runs: list[AgentRun],
+        live_claim: bool,
+    ) -> bool:
+        """Whether one accepted assignment, one run and a live claim form current, uninterrupted ownership."""
+        healthy = (
+            task.status == TaskStatus.ACTIVE.value
+            and len(accepted_assignments) == 1
+            and len(running_runs) == 1
+            and live_claim
+            and accepted_assignments[0].actor_id == task.claimed_by
+            and running_runs[0].actor_id == task.claimed_by
+            and running_runs[0].assignment_id == accepted_assignments[0].id
+            and running_runs[0].claim_generation == task.claim_generation
+            and await window_authority_matches(self.db, task, accepted_assignments[0], lock=True)
+        )
+        return bool(healthy) and not (running_runs[0].execution_provenance or {}).get("interruption_checkpoint")
+
+    async def _end_recovered_run(self, task: Task, run: AgentRun, now: datetime, error: str) -> None:
+        """End a stale run with its server-recorded profile, as recovery does."""
+        from app.services.review_provenance import mark_server_interruption, record_server_end_profile
+
+        if ((run.execution_provenance or {}).get("different_publisher_required") or
+                await different_publisher_required(self.db, task.project_id)):
+            await mark_server_interruption(self.db, run)
+        await record_server_end_profile(self.db, run)
+        run.status = "canceled"
+        run.ended_at = now
+        run.heartbeat_at = now
+        run.error = error
 
     @atomic_command
     async def requeue_recovery(
@@ -4199,38 +4319,8 @@ class AgentWorkService:
             elif boundary is not None or not pending_recovery:
                 raise AgentConflictError("Task has no attributable execution ownership or history to recover")
         self._require_dispatch_owners(boundary, affected_owners)
-        claim_actor = locked_actors.get(task.claimed_by) if task.claimed_by else None
-        claim_actor_compatible = False
-        if claim_actor is not None:
-            try:
-                self._validate_assignment_actor(claim_actor, "execution")
-            except ValueError:
-                logger.warning(
-                    "Recovery command found a claim owned by an incompatible actor",
-                    extra={"task_id": task.id, "actor_id": claim_actor.id},
-                    exc_info=True,
-                )
-            else:
-                claim_actor_compatible = True
-        live_claim = (
-            task.claimed_by is not None
-            and task.claim_id is not None
-            and task.claim_expires_at is not None
-            and as_utc(task.claim_expires_at) > as_utc(now)
-            and claim_actor_compatible
-        )
-        healthy_execution = (
-            task.status == TaskStatus.ACTIVE.value
-            and len(accepted_assignments) == 1
-            and len(stale_runs) == 1
-            and live_claim
-            and accepted_assignments[0].actor_id == task.claimed_by
-            and stale_runs[0].actor_id == task.claimed_by
-            and stale_runs[0].assignment_id == accepted_assignments[0].id
-            and stale_runs[0].claim_generation == task.claim_generation
-            and await window_authority_matches(self.db, task, accepted_assignments[0], lock=True)
-        )
-        if healthy_execution and not (stale_runs[0].execution_provenance or {}).get("interruption_checkpoint"):
+        live_claim = self._live_claim(task, locked_actors, now)
+        if await self._healthy_execution(task, accepted_assignments, stale_runs, live_claim):
             raise AgentConflictError(
                 "Recovery cannot cancel a healthy accepted assignment, claim, and run"
             )
@@ -4290,15 +4380,7 @@ class AgentWorkService:
                 self._advance_dispatch_queue(principal, owner, boundary, scope="recovery:write")
 
         for run in stale_runs:
-            from app.services.review_provenance import mark_server_interruption, record_server_end_profile
-            if ((run.execution_provenance or {}).get("different_publisher_required") or
-                    await different_publisher_required(self.db, task.project_id)):
-                await mark_server_interruption(self.db, run)
-            await record_server_end_profile(self.db, run)
-            run.status = "canceled"
-            run.ended_at = now
-            run.heartbeat_at = now
-            run.error = f"Reconciled by PM recovery: {data.reason}"
+            await self._end_recovered_run(task, run, now, f"Reconciled by PM recovery: {data.reason}")
 
         if task.status == TaskStatus.RESOLVED.value:
             if data.return_for_evidence:
@@ -4419,6 +4501,436 @@ class AgentWorkService:
         )
         await commit_or_flush(self.db)
         return response
+
+    @atomic_command
+    async def release_recovery(
+        self,
+        principal: AgentActor,
+        task_id: int,
+        data: AgentRecoveryRelease,
+        *,
+        idempotency_key: str,
+        rationale: str,
+        correlation_id: str,
+    ) -> AgentRecoveryReleaseResponse:
+        """End stale execution ownership and leave the task active and unowned.
+
+        The release takes the same ownership fence as a requeue and refuses healthy
+        ownership, but gives the work to no one. Readiness is required to receive
+        work, never to lose it, so every owner only has to belong to the caller's
+        team, whether it is ready, stale or disabled.
+        """
+        self._require_any_scope(principal, "recovery:write")
+        idempotency_key = validate_idempotency_key(idempotency_key, required=True)
+        assert idempotency_key is not None
+        task = await self._lock_task(task_id)
+        if task is None:
+            raise ValueError("Task not found")
+        command, request_payload = self._audited_command_request(
+            data,
+            idempotency_key=idempotency_key,
+            rationale=rationale,
+            correlation_id=correlation_id,
+        )
+        replay = await self._idempotent_replay(
+            principal,
+            "recovery.release",
+            "task",
+            task_id,
+            idempotency_key,
+            request_payload,
+        )
+        if replay:
+            snapshot = replay.get("response")
+            if snapshot is not None:
+                response = AgentRecoveryReleaseResponse.model_validate(snapshot)
+                # The locked read reserves planning and iteration revisions.
+                await self.db.rollback()
+                return response
+            raise AgentConflictError("Idempotent recovery receipt is unavailable")
+        if task.status != TaskStatus.ACTIVE.value:
+            raise AgentConflictError(
+                "Recovery release requires an active task; reconcile resolved work with a requeue"
+            )
+        if task.version != data.expected_task_version:
+            raise TaskVersionConflictError(
+                data.expected_task_version,
+                self.task_service._metadata_from_task(task),
+            )
+        owner_ids = set((await self.db.scalars(select(AgentTaskAssignment.actor_id).where(
+            AgentTaskAssignment.task_id == task.id,
+            AgentTaskAssignment.state.in_(LIVE_ASSIGNMENT_STATES),
+        ))).all())
+        owner_ids.update((await self.db.scalars(select(AgentRun.actor_id).where(
+            AgentRun.task_id == task.id,
+            AgentRun.status == LIVE_RUN_STATE,
+        ))).all())
+        if task.claimed_by is not None:
+            owner_ids.add(task.claimed_by)
+        locked_actors = await self._lock_actors(owner_ids)
+        live_assignments = await self._lock_task_assignments(task.id, states=LIVE_ASSIGNMENT_STATES)
+        running = await self._lock_task_runs(task.id, status=LIVE_RUN_STATE)
+        if any(item.actor_id not in locked_actors for item in [*live_assignments, *running]):
+            raise AgentConflictError(
+                "Recovery ownership changed while acquiring canonical row locks"
+            )
+        if sorted(item.id for item in live_assignments) != sorted(data.expected_live_assignment_ids):
+            raise AgentConflictError(
+                "Recovery assignment ownership changed; refetch typed recovery state"
+            )
+        if sorted(run.id for run in running) != sorted(data.expected_running_run_ids):
+            raise AgentConflictError(
+                "Recovery run ownership changed; refetch typed recovery state"
+            )
+        if task.claim_generation != data.expected_claim_generation:
+            raise AgentConflictError(
+                "Recovery claim generation changed; refetch typed recovery state"
+            )
+        if any(item.purpose == "verification" for item in live_assignments):
+            raise AgentConflictError(
+                "Recovery cannot cancel live verification ownership; "
+                "PM must cancel or complete verification separately"
+            )
+        released_actor_ids = sorted(
+            {item.actor_id for item in live_assignments}
+            | {run.actor_id for run in running}
+            | ({task.claimed_by} if task.claimed_by is not None else set())
+        )
+        if not released_actor_ids:
+            raise AgentConflictError("Task has no live execution ownership to release")
+        boundary = await self._team_boundary(principal)
+        self._require_dispatch_owners(boundary, released_actor_ids)
+        now = utc_now()
+        accepted = [item for item in live_assignments if item.state == "accepted"]
+        if await self._healthy_execution(task, accepted, running, self._live_claim(task, locked_actors, now)):
+            raise AgentConflictError(
+                "Recovery cannot release a healthy accepted assignment, claim, and run"
+            )
+
+        cancelled_assignment_ids: list[int] = []
+        for assignment in live_assignments:
+            assignment.state = "cancelled"
+            assignment.reason = f"Released by PM recovery: {data.reason}"
+            cancelled_assignment_ids.append(assignment.id)
+        for owner_id in sorted({item.actor_id for item in live_assignments}):
+            self._advance_dispatch_queue(principal, locked_actors[owner_id], boundary, scope="recovery:write")
+        for run in running:
+            await self._end_recovered_run(task, run, now, f"Released by PM recovery: {data.reason}")
+        released_claim_actor_id = task.claimed_by
+        await self.task_service.reserve_task_version(task, task.version)
+        task.claimed_by = None
+        task.claim_expires_at = None
+        task.claim_id = None
+        await self.db.flush()
+        response = AgentRecoveryReleaseResponse(
+            task=self.task_service.task_to_response(task),
+            cancelled_assignment_ids=sorted(cancelled_assignment_ids),
+            cancelled_run_ids=sorted(run.id for run in running),
+            released_claim_actor_id=released_claim_actor_id,
+            released_actor_ids=released_actor_ids,
+        )
+        await self.task_service.record_task_event(
+            task.id,
+            "agent.recovery_released",
+            {
+                "task_id": task.id,
+                "cancelled_assignment_ids": response.cancelled_assignment_ids,
+                "cancelled_run_ids": response.cancelled_run_ids,
+                "released_claim_actor_id": released_claim_actor_id,
+                "released_actor_ids": released_actor_ids,
+                "task_version": task.version,
+                "reason": data.reason,
+                "rationale": command.rationale,
+            },
+            actor_type="agent",
+            actor_id=principal.id,
+            correlation_id=command.correlation_id,
+            idempotency_key=idempotency_key,
+        )
+        await self._record_idempotency(
+            principal,
+            "recovery.release",
+            "task",
+            task.id,
+            idempotency_key,
+            request_payload,
+            {"response": response.model_dump(mode="json")},
+        )
+        await commit_or_flush(self.db)
+        return response
+
+    async def _held_task_ids(self, actor_id: int) -> set[int]:
+        """Tasks on which an actor holds a live assignment, a running run or a claim."""
+        assignment_tasks = select(AgentTaskAssignment.task_id).where(
+            AgentTaskAssignment.actor_id == actor_id,
+            AgentTaskAssignment.state.in_(LIVE_ASSIGNMENT_STATES),
+        )
+        run_tasks = select(AgentRun.task_id).where(
+            AgentRun.actor_id == actor_id,
+            AgentRun.status == LIVE_RUN_STATE,
+        )
+        claim_tasks = select(Task.id).where(Task.claimed_by == actor_id)
+        rows = await self.db.scalars(assignment_tasks.union(run_tasks, claim_tasks))
+        return {int(task_id) for task_id in rows.all() if task_id is not None}
+
+    async def held_work(self, actor_id: int) -> dict[str, list[int]]:
+        """List the live assignments, running runs and claims an actor still holds."""
+        assignment_ids = await self.db.scalars(select(AgentTaskAssignment.id).where(
+            AgentTaskAssignment.actor_id == actor_id,
+            AgentTaskAssignment.state.in_(LIVE_ASSIGNMENT_STATES),
+        ).order_by(AgentTaskAssignment.id))
+        run_ids = await self.db.scalars(select(AgentRun.id).where(
+            AgentRun.actor_id == actor_id,
+            AgentRun.status == LIVE_RUN_STATE,
+        ).order_by(AgentRun.id))
+        claimed_task_ids = await self.db.scalars(
+            select(Task.id).where(Task.claimed_by == actor_id).order_by(Task.id)
+        )
+        return {
+            "assignment_ids": list(assignment_ids.all()),
+            "running_run_ids": list(run_ids.all()),
+            "claimed_task_ids": list(claimed_task_ids.all()),
+        }
+
+    async def _lock_actor_holdings(self, actor_id: int) -> tuple[AgentActor, dict[int, Task]]:
+        """Lock every task an actor holds work on, then the actor, in the canonical order."""
+        tasks: dict[int, Task] = {}
+        for task_id in sorted(await self._held_task_ids(actor_id)):
+            task = await self._lock_task(task_id)
+            if task is not None:
+                tasks[task_id] = task
+        actor = (await self._lock_actors([actor_id])).get(actor_id)
+        if actor is None:
+            raise LookupError("Agent actor not found")
+        return actor, tasks
+
+    async def _release_actor_holdings(
+        self,
+        principal: AgentActor,
+        actor: AgentActor,
+        tasks: dict[int, Task],
+        boundary: AgentTeamMembershipBoundary | None,
+        *,
+        reason: str,
+        release_healthy: bool,
+    ) -> AgentActorDrainResponse:
+        """Cancel an actor's live assignments, end its runs and clear its claims on locked tasks.
+
+        Without ``release_healthy`` a current, uninterrupted assignment, claim and run of
+        the actor is refused rather than released.
+        """
+        if await self._held_task_ids(actor.id) - set(tasks):
+            raise AgentConflictError(
+                "The actor received work while it was being drained; read its queue and repeat the drain"
+            )
+        now = utc_now()
+        cancelled_assignment_ids: list[int] = []
+        cancelled_run_ids: list[int] = []
+        released_claim_task_ids: list[int] = []
+        released: list[tuple[Task, list[AgentTaskAssignment], list[AgentRun], bool]] = []
+        for task_id in sorted(tasks):
+            task = tasks[task_id]
+            assignments = list((await self.db.scalars(
+                select(AgentTaskAssignment)
+                .where(
+                    AgentTaskAssignment.task_id == task_id,
+                    AgentTaskAssignment.actor_id == actor.id,
+                    AgentTaskAssignment.state.in_(LIVE_ASSIGNMENT_STATES),
+                )
+                .order_by(AgentTaskAssignment.id)
+                .with_for_update()
+                .execution_options(populate_existing=True)
+            )).all())
+            runs = list((await self.db.scalars(
+                select(AgentRun)
+                .where(
+                    AgentRun.task_id == task_id,
+                    AgentRun.actor_id == actor.id,
+                    AgentRun.status == LIVE_RUN_STATE,
+                )
+                .order_by(AgentRun.id)
+                .with_for_update()
+                .execution_options(populate_existing=True)
+            )).all())
+            holds_claim = task.claimed_by == actor.id
+            accepted = [item for item in assignments if item.state == "accepted"]
+            if (
+                not release_healthy
+                and holds_claim
+                and await self._healthy_execution(task, accepted, runs, self._live_claim(task, {actor.id: actor}, now))
+            ):
+                raise AgentConflictError(
+                    f"Actor {actor.id} holds a healthy accepted assignment, claim, and run on task {task.id}; "
+                    "it cannot be drained"
+                )
+            released.append((task, assignments, runs, holds_claim))
+        for task, assignments, runs, holds_claim in released:
+            for assignment in assignments:
+                assignment.state = "cancelled"
+                assignment.reason = f"Drained from its actor: {reason}"
+                cancelled_assignment_ids.append(assignment.id)
+            for run in runs:
+                await self._end_recovered_run(task, run, now, f"Drained from its actor: {reason}")
+                cancelled_run_ids.append(run.id)
+            if holds_claim:
+                task.claimed_by = None
+                task.claim_expires_at = None
+                task.claim_id = None
+                released_claim_task_ids.append(task.id)
+            if runs or holds_claim or any(item.state == "accepted" for item in assignments):
+                await self.task_service.reserve_task_version(task, task.version)
+        if cancelled_assignment_ids or cancelled_run_ids or released_claim_task_ids:
+            self._advance_dispatch_queue(principal, actor, boundary, scope="recovery:write")
+        return AgentActorDrainResponse(
+            actor_id=actor.id,
+            queue_revision=actor.queue_revision,
+            cancelled_assignment_ids=sorted(cancelled_assignment_ids),
+            cancelled_run_ids=sorted(cancelled_run_ids),
+            released_claim_task_ids=sorted(released_claim_task_ids),
+            task_ids=sorted(tasks),
+        )
+
+    async def _record_drain(
+        self,
+        principal: AgentActor,
+        result: AgentActorDrainResponse,
+        *,
+        reason: str,
+        rationale: str | None,
+        correlation_id: str | None,
+        idempotency_key: str | None,
+        disabled: bool,
+    ) -> None:
+        """Record one audit event for the whole drain."""
+        await self.task_service.record_task_event(
+            None,
+            "agent.actor_drained",
+            {
+                **result.model_dump(mode="json"),
+                "reason": reason,
+                "rationale": rationale,
+                "disabled": disabled,
+            },
+            actor_type="agent",
+            actor_id=principal.id if principal.id > 0 else None,
+            correlation_id=correlation_id,
+            idempotency_key=idempotency_key,
+        )
+
+    @atomic_command
+    async def drain_actor(
+        self,
+        principal: AgentActor,
+        actor_id: int,
+        data: AgentActorDrain,
+        *,
+        idempotency_key: str,
+        rationale: str,
+        correlation_id: str,
+    ) -> AgentActorDrainResponse:
+        """Take every queued assignment, stale run and stale claim away from one team actor.
+
+        The drain is fenced by the actor's queue revision, so a worker that reconnects and
+        begins or accepts work after the PM read its queue gets a refusal. A healthy
+        assignment, claim and run of the actor is refused, not released.
+        """
+        self._require_any_scope(principal, "recovery:write")
+        idempotency_key = validate_idempotency_key(idempotency_key, required=True)
+        assert idempotency_key is not None
+        actor, tasks = await self._lock_actor_holdings(actor_id)
+        command, request_payload = self._audited_command_request(
+            data,
+            idempotency_key=idempotency_key,
+            rationale=rationale,
+            correlation_id=correlation_id,
+        )
+        replay = await self._idempotent_replay(
+            principal,
+            "actor.drain",
+            "actor",
+            actor_id,
+            idempotency_key,
+            request_payload,
+        )
+        if replay:
+            snapshot = replay.get("response")
+            if snapshot is not None:
+                response = AgentActorDrainResponse.model_validate(snapshot)
+                await self.db.rollback()
+                return response
+            raise AgentConflictError("Idempotent drain receipt is unavailable")
+        boundary = await self._team_boundary(principal)
+        self._require_dispatch_owners(boundary, [actor.id])
+        if actor.queue_revision != data.expected_queue_revision:
+            raise AgentConflictError(
+                f"Queue revision conflict: expected {data.expected_queue_revision}, "
+                f"current {actor.queue_revision}"
+            )
+        response = await self._release_actor_holdings(
+            principal, actor, tasks, boundary, reason=data.reason, release_healthy=False,
+        )
+        await self._record_drain(
+            principal,
+            response,
+            reason=data.reason,
+            rationale=command.rationale,
+            correlation_id=command.correlation_id,
+            idempotency_key=idempotency_key,
+            disabled=False,
+        )
+        await self._record_idempotency(
+            principal,
+            "actor.drain",
+            "actor",
+            actor_id,
+            idempotency_key,
+            request_payload,
+            {"response": response.model_dump(mode="json")},
+        )
+        await commit_or_flush(self.db)
+        return response
+
+    @atomic_command
+    async def disable_actor(
+        self,
+        principal: AgentActor,
+        actor_id: int,
+        *,
+        drain_held_work: bool,
+        reason: str = "The actor was disabled",
+    ) -> AgentActorDrainResponse | None:
+        """Disable an actor without leaving it holding work.
+
+        Without ``drain_held_work`` an actor that holds live assignments, running runs or
+        claims is refused with that work listed. With it, the work is drained and the
+        actor disabled in one transaction. A disabled actor can no longer authenticate,
+        so even a live lease is released.
+        """
+        self._require_any_scope(principal, "admin")
+        actor, tasks = await self._lock_actor_holdings(actor_id)
+        held = await self.held_work(actor_id)
+        drained = None
+        if any(held.values()):
+            if not drain_held_work:
+                raise AgentHeldWorkConflict(
+                    "agent_actor_holds_work",
+                    "The actor still holds work. Drain it first, or disable it with drain_held_work=true to "
+                    "release the listed work in the same change.",
+                    actor_id=actor_id,
+                    **held,
+                )
+            drained = await self._release_actor_holdings(
+                principal, actor, tasks, None, reason=reason, release_healthy=True,
+            )
+            await self._record_drain(
+                principal, drained, reason=reason, rationale=None, correlation_id=None,
+                idempotency_key=None, disabled=True,
+            )
+        actor.enabled = False
+        actor.lifecycle_state = "disabled"
+        actor.queue_revision += 1
+        await commit_or_flush(self.db)
+        return drained
 
     @atomic_command
     async def create_project_update(

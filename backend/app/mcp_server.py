@@ -1030,6 +1030,50 @@ def create_mcp_server() -> FastMCP:
             ),
         )
 
+    @mcp.tool(annotations=WRITE_TOOL)
+    async def agent_release_recovery(
+        task_id: int,
+        payload: dict[str, Any],
+        idempotency_key: str,
+        rationale: str,
+        correlation_id: str,
+    ) -> dict[str, Any]:
+        """End stale ownership under the recovery fence and leave the task active and unowned."""
+        return await _tool_call(
+            "recovery:write",
+            lambda db, actor: mcp_agent_tools.release_agent_recovery(
+                db,
+                actor,
+                task_id,
+                payload,
+                idempotency_key=idempotency_key,
+                rationale=rationale,
+                correlation_id=correlation_id,
+            ),
+        )
+
+    @mcp.tool(annotations=WRITE_TOOL)
+    async def agent_drain_actor(
+        actor_id: int,
+        payload: dict[str, Any],
+        idempotency_key: str,
+        rationale: str,
+        correlation_id: str,
+    ) -> dict[str, Any]:
+        """Cancel one team actor's queued assignments and release its stale runs, fenced by its queue revision."""
+        return await _tool_call(
+            "recovery:write",
+            lambda db, actor: mcp_agent_tools.drain_agent_actor(
+                db,
+                actor,
+                actor_id,
+                payload,
+                idempotency_key=idempotency_key,
+                rationale=rationale,
+                correlation_id=correlation_id,
+            ),
+        )
+
     @mcp.tool(annotations=READ_ONLY_TOOL)
     async def agent_get_pipeline() -> dict[str, list[dict[str, Any]]]:
         """Return the complete PM supervision pipeline."""

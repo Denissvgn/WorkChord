@@ -144,6 +144,9 @@ class AgentTeamMembershipBoundary:
     maximum_runtime_staleness_seconds: int | None = None
     topology_runtime_ready: bool = False
     topology_blocker_codes: tuple[str, ...] = ()
+    # Every actor bound to the topology, disabled members included. Work can be taken away from any of
+    # them; only runtime-ready members can be given work.
+    owner_actor_ids: frozenset[int] = frozenset()
 
 
 RUNTIME_READINESS_RULE = (
@@ -2159,6 +2162,20 @@ class AgentTeamSetupService:
                 "agent_team_member_revision_conflict",
                 "Managed member changed before disable",
             )
+        if record.actor_id is not None:
+            from app.services.agent_work_service import AgentWorkService
+
+            held = await AgentWorkService(self.db).held_work(record.actor_id)
+            if any(held.values()):
+                # Disabling never strands work: the PM drains the member first.
+                raise AgentTeamSetupConflictError(
+                    "agent_team_member_holds_work",
+                    "Managed member still holds work; drain the actor, then apply the disable again",
+                    action_id=action.action_id,
+                    actor_key=action.actor_key,
+                    actor_id=record.actor_id,
+                    **held,
+                )
         before_revision = record.object_revision
         record.lifecycle_state = "disabled"
         record.object_revision += 1
@@ -4164,6 +4181,9 @@ class AgentTeamSetupService:
             maximum_runtime_staleness_seconds=staleness,
             topology_runtime_ready=status.runtime_ready,
             topology_blocker_codes=tuple(status.blocker_codes),
+            owner_actor_ids=frozenset(
+                member.actor_id for member in topology.members if member.actor_id is not None
+            ),
         )
 
     async def require_dispatch_member(

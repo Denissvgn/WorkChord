@@ -1,0 +1,423 @@
+"""A PM takes work away from a stale or disabled team actor without postponing the task.
+
+Readiness is required to receive work, never to lose it: cancelling, releasing and
+draining need only that the owner belongs to the caller's team.
+"""
+
+from datetime import timedelta
+import json
+
+import httpx
+import pytest
+from sqlalchemy import select
+
+from app import database
+from app.config import get_settings
+from app.main import app
+from app.models.agent import AgentActor, AgentRun, AgentTaskAssignment, AgentTeamTopologyMember, TaskEvent
+from app.models.task import Task
+from app.services.agent_service import hash_api_key
+from app.services.identity_service import initialize_control_plane
+from app.services.agent_team_setup_service import AgentTeamSetupConflictError, AgentTeamSetupService
+from app.utils.time import utc_now
+from tests.test_agent_team_setup_qualification import provision_ready_topology, routing_base
+from tests.test_team_pm_dispatch import db_session_factory  # noqa: F401
+from tests.test_team_pm_recovery import DATABASES, recovery_api
+
+pytestmark = pytest.mark.usefixtures("deployed_agent_skill_release")
+
+STALE = timedelta(days=2)
+
+
+def members(team):
+    return [*team.manifest.workers, *team.manifest.verifiers]
+
+
+async def make_stale(db, team, *keys):
+    """Leave the named members, or every non-PM member, without a recent poll."""
+    for key in keys or [member.actor_key for member in members(team)]:
+        (await db.get(AgentActor, team.actors[key].id)).last_seen_at = utc_now() - STALE
+
+
+async def disable_owner(db, team, key, how):
+    actor = await db.get(AgentActor, team.actors[key].id)
+    if how == "stale":
+        actor.last_seen_at = utc_now() - STALE
+        return
+    actor.enabled, actor.lifecycle_state = False, "disabled"
+    if how == "member_disabled":
+        # Team setup disables the member record too, which drops it from the active roster.
+        member = await db.scalar(select(AgentTeamTopologyMember).where(AgentTeamTopologyMember.actor_id == actor.id))
+        member.lifecycle_state = "disabled"
+
+
+async def queue_revision(factory, actor_id):
+    async with factory() as db:
+        return (await db.get(AgentActor, actor_id)).queue_revision
+
+
+async def stale_execution(db, task, worker, *, lease=-timedelta(hours=1)):
+    """Give an active task an accepted assignment, a running run and a claim of one worker."""
+    task.status, task.effort_hours = "active", 8
+    task.claimed_by, task.claim_id, task.claim_generation = worker.id, "c" * 48, 3
+    task.claim_expires_at = utc_now() + lease
+    assignment = AgentTaskAssignment(task_id=task.id, actor_id=worker.id, task_version=task.version,
+                                     state="accepted", purpose="execution")
+    db.add(assignment)
+    await db.flush()
+    run = AgentRun(task_id=task.id, actor_id=worker.id, assignment_id=assignment.id, claim_generation=3)
+    db.add(run)
+    db.add(TaskEvent(task_id=task.id, actor_id=worker.id, actor_type="agent",
+                     event_type="agent.work_began", payload="{}"))
+    await db.flush()
+    return assignment, run
+
+
+def tuple_of(item):
+    return dict(expected_task_version=item["task"]["version"], expected_claim_generation=item["claim_generation"],
+                expected_live_assignment_ids=[row["id"] for row in item["live_assignments"]],
+                expected_running_run_ids=item["running_run_ids"])
+
+
+@pytest.mark.parametrize("owner", ["stale", "disabled", "member_disabled"])
+@pytest.mark.parametrize("transport", ["rest", "mcp"])
+@DATABASES
+async def test_pm_cancels_queued_work_of_a_stale_or_disabled_owner(
+    db_session, db_session_factory, team_member_factory, task_factory, monkeypatch, transport, owner,
+):
+    team = await provision_ready_topology(db_session)
+    other = await provision_ready_topology(db_session, two_workers=False, prefix="other")
+    owner_key, ready_key = (member.actor_key for member in team.manifest.workers)
+    worker, ready = team.actors[owner_key], team.actors[ready_key]
+    base = await routing_base(db_session, topology=team, actor_key=owner_key, team_member_factory=team_member_factory,
+                              task_factory=task_factory, title="Hand over queued work")
+    queued = AgentTaskAssignment(task_id=base.task.id, actor_id=worker.id, task_version=base.task.version,
+                                 state="queued", purpose="execution")
+    spare_task = (await routing_base(db_session, topology=team, actor_key=ready_key,
+                                     team_member_factory=team_member_factory, task_factory=task_factory,
+                                     title="Ready worker's queued work")).task
+    spare = AgentTaskAssignment(task_id=spare_task.id, actor_id=ready.id, task_version=spare_task.version,
+                                state="queued", purpose="execution", queue_rank=1)
+    db_session.add_all([queued, spare])
+    await disable_owner(db_session, team, owner_key, owner)
+    await db_session.commit()
+    pm_key = team.sink.keys[team.manifest.controller.actor_key]
+    outsider_key = other.sink.keys[other.manifest.controller.actor_key]
+    before = await queue_revision(db_session_factory, worker.id)
+    update = "agent_update_assignment"
+    async with recovery_api(transport, db_session_factory, monkeypatch) as call:
+        # Giving the owner work still needs a runtime-ready actor.
+        await call(update, f"/api/agent/assignments/{spare.id}", pm_key, assignment_id=spare.id, method="PATCH",
+                   payload={"actor_id": worker.id, "expected_queue_revision": ready.queue_revision},
+                   receipt="give-to-unready", **(
+                       {"error": "agent_team_actor_outside_topology"} if owner == "stale"
+                       else {"error": "not runtime active", "error_status": 400}))
+        cancel = {"state": "cancelled", "reason": "Owner disconnected", "expected_queue_revision": before}
+        # Another team's PM cannot touch this team's actor.
+        await call(update, f"/api/agent/assignments/{queued.id}", outsider_key, assignment_id=queued.id,
+                   method="PATCH", payload=cancel, receipt="cancel-outside", error="agent_team_actor_outside_topology")
+        cancelled = await call(update, f"/api/agent/assignments/{queued.id}", pm_key, assignment_id=queued.id,
+                               method="PATCH", payload=cancel, receipt="cancel-stale-owner")
+    assert cancelled["state"] == "cancelled" and cancelled["actor_id"] == worker.id
+    assert await queue_revision(db_session_factory, worker.id) == before + 1
+    async with db_session_factory() as db:
+        assert (await db.get(AgentTaskAssignment, queued.id)).state == "cancelled"
+        assert (await db.get(AgentTaskAssignment, spare.id)).actor_id == ready.id
+
+
+@pytest.mark.parametrize("transport", ["rest", "mcp"])
+@DATABASES
+async def test_pm_releases_stale_execution_when_no_team_actor_is_ready(
+    db_session, db_session_factory, team_member_factory, task_factory, monkeypatch, transport,
+):
+    team = await provision_ready_topology(db_session)
+    other = await provision_ready_topology(db_session, two_workers=False, prefix="other")
+    worker_key = team.manifest.workers[0].actor_key
+    worker, pm = team.actors[worker_key], team.actors[team.manifest.controller.actor_key]
+    base = await routing_base(db_session, topology=team, actor_key=worker_key, team_member_factory=team_member_factory,
+                              task_factory=task_factory, title="Release disconnected work")
+    task = base.task
+    assignment, run = await stale_execution(db_session, task, worker)
+    await make_stale(db_session, team)
+    await db_session.commit()
+    boundary = await AgentTeamSetupService(db_session).membership_boundary(pm.id)
+    assert not boundary.runtime_ready_actor_ids & {team.actors[m.actor_key].id for m in members(team)}
+    pm_key = team.sink.keys[team.manifest.controller.actor_key]
+    before = await queue_revision(db_session_factory, worker.id)
+    release = "agent_release_recovery", f"/api/agent/recovery/{task.id}/release"
+    async with recovery_api(transport, db_session_factory, monkeypatch) as call:
+        item, = (await call("agent_list_recovery_tasks", "/api/agent/recovery", pm_key))["items"]
+        payload = {**tuple_of(item), "reason": "Worker runtime disconnected"}
+        assert payload["expected_live_assignment_ids"] == [assignment.id]
+        assert payload["expected_running_run_ids"] == [run.id]
+        # A requeue needs a ready target, and none is.
+        await call("agent_requeue_recovery", f"/api/agent/recovery/{task.id}/requeue", pm_key, task_id=task.id,
+                   payload={**payload, "actor_id": worker.id}, receipt="requeue-to-stale",
+                   error="agent_team_actor_outside_topology")
+        await call(*release, other.sink.keys[other.manifest.controller.actor_key], task_id=task.id, payload=payload,
+                   receipt="release-outside", error="agent_team_actor_outside_topology")
+        released = await call(*release, pm_key, task_id=task.id, payload=payload, receipt="release-stale")
+        assert released["cancelled_assignment_ids"] == [assignment.id]
+        assert released["cancelled_run_ids"] == [run.id]
+        assert released["released_claim_actor_id"] == worker.id and released["released_actor_ids"] == [worker.id]
+        assert released["task"]["status"] == "active" and released["task"]["version"] == task.version + 1
+        # An identical retry replays the original result without changing anything.
+        assert await call(*release, pm_key, task_id=task.id, payload=payload, receipt="release-stale") == released
+        await call(*release, pm_key, task_id=task.id, payload={**payload, "reason": "Different"},
+                   receipt="release-stale", error="idempotency_mismatch")
+        item, = (await call("agent_list_recovery_tasks", "/api/agent/recovery", pm_key))["items"]
+        assert item["task"]["id"] == task.id and item["task"]["status"] == "active"
+        assert {"released_without_owner", "pending_recovery_signal"} <= set(item["recovery_codes"])
+        assert item["live_assignments"] == [] and item["running_run_ids"] == []
+        assert item["claim_actor_id"] is None and item["claim_present"] is False
+        # Nothing is left to release.
+        await call(*release, pm_key, task_id=task.id, payload={**payload, **tuple_of(item)},
+                   receipt="release-again", error="no live execution ownership")
+    async with db_session_factory() as db:
+        current = await db.get(Task, task.id)
+        assert (current.status, current.claimed_by, current.claim_id, current.claim_expires_at) == (
+            "active", None, None, None)
+        assert (await db.get(AgentTaskAssignment, assignment.id)).state == "cancelled"
+        ended = await db.get(AgentRun, run.id)
+        assert ended.status == "canceled" and ended.ended_at is not None
+        assert len((await db.scalars(select(AgentTaskAssignment))).all()) == 1
+        event, = (await db.scalars(select(TaskEvent).where(TaskEvent.event_type == "agent.recovery_released"))).all()
+        assert event.actor_id == pm.id and json.loads(event.payload)["cancelled_run_ids"] == [run.id]
+    assert await queue_revision(db_session_factory, worker.id) == before + 1
+
+
+@DATABASES
+async def test_release_and_drain_refuse_healthy_ownership_and_stale_fences(
+    db_session, db_session_factory, team_member_factory, task_factory, monkeypatch,
+):
+    team = await provision_ready_topology(db_session)
+    worker_key = team.manifest.workers[0].actor_key
+    worker = team.actors[worker_key]
+    base = await routing_base(db_session, topology=team, actor_key=worker_key, team_member_factory=team_member_factory,
+                              task_factory=task_factory, title="Resume and keep healthy work")
+    task = base.task
+    task.status, task.effort_hours = "active", 8
+    db_session.add(AgentTaskAssignment(task_id=task.id, actor_id=worker.id, task_version=task.version,
+                                       state="cancelled", purpose="execution"))
+    db_session.add(TaskEvent(task_id=task.id, actor_id=worker.id, actor_type="agent",
+                             event_type="agent.work_recovery_required", payload="{}"))
+    await db_session.commit()
+    pm_key, worker_secret = team.sink.keys[team.manifest.controller.actor_key], team.sink.keys[worker_key]
+    release = "agent_release_recovery", f"/api/agent/recovery/{task.id}/release"
+    drain = "agent_drain_actor", f"/api/agent/actors/{worker.id}/drain"
+    async with recovery_api("rest", db_session_factory, monkeypatch) as call:
+        item, = (await call("agent_list_recovery_tasks", "/api/agent/recovery", pm_key))["items"]
+        queued = await call("agent_requeue_recovery", f"/api/agent/recovery/{task.id}/requeue", pm_key,
+                            task_id=task.id, receipt="resume", payload={
+                                **tuple_of(item), "actor_id": worker.id, "reason": "Resume interrupted work"})
+        # The PM reads the ownership tuple and the worker's queue revision...
+        read = dict(expected_task_version=queued["task"]["version"], expected_claim_generation=item["claim_generation"],
+                    expected_live_assignment_ids=[queued["assignment"]["id"]], expected_running_run_ids=[],
+                    reason="Worker looks disconnected")
+        read_revision = await queue_revision(db_session_factory, worker.id)
+        # ...and the worker reconnects and begins before the PM acts.
+        decision = await call("agent_get_my_work", "/api/agent/me/work", worker_secret)
+        begun = await call("agent_begin_my_work", "/api/agent/me/work/begin", worker_secret, receipt="begin",
+                           payload=dict(assignment_id=queued["assignment"]["id"],
+                                        queue_revision=decision["queue_revision"]))
+        await call(*release, pm_key, task_id=task.id, payload=read, receipt="stale-version",
+                   error="task_version_conflict")
+        current = dict(expected_task_version=begun["task"]["version"],
+                       expected_claim_generation=begun["claim_generation"])
+        await call(*release, pm_key, task_id=task.id, payload={**read, **current}, receipt="stale-runs",
+                   error="Recovery run ownership changed")
+        await call(*drain, pm_key, payload={"expected_queue_revision": read_revision, "reason": "Disconnected"},
+                   receipt="stale-drain", tool_args={"actor_id": worker.id}, error="Queue revision conflict")
+        # The begun work has a fresh lease: it is healthy ownership that neither command may end.
+        await call(*release, pm_key, task_id=task.id, receipt="healthy-release", payload={
+            **read, **current, "expected_running_run_ids": [begun["run"]["id"]]}, error="healthy accepted assignment")
+        await call(*drain, pm_key, receipt="healthy-drain", tool_args={"actor_id": worker.id}, payload={
+            "expected_queue_revision": await queue_revision(db_session_factory, worker.id),
+            "reason": "Disconnected"}, error="healthy accepted assignment")
+    async with db_session_factory() as db:
+        assert (await db.get(AgentRun, begun["run"]["id"])).status == "running"
+        assert (await db.get(AgentTaskAssignment, queued["assignment"]["id"])).state == "accepted"
+        assert (await db.get(Task, task.id)).claimed_by == worker.id
+        assert await db.scalar(select(TaskEvent.id).where(TaskEvent.event_type.in_(
+            ("agent.recovery_released", "agent.actor_drained")))) is None
+
+
+@pytest.mark.parametrize("transport", ["rest", "mcp"])
+@DATABASES
+async def test_drain_takes_every_queued_assignment_and_stale_run_in_one_audited_call(
+    db_session, db_session_factory, team_member_factory, task_factory, monkeypatch, transport,
+):
+    team = await provision_ready_topology(db_session)
+    other = await provision_ready_topology(db_session, two_workers=False, prefix="other")
+    worker_key, peer_key = (member.actor_key for member in team.manifest.workers)
+    worker, peer = team.actors[worker_key], team.actors[peer_key]
+    tasks = [(await routing_base(db_session, topology=team, actor_key=worker_key,
+                                 team_member_factory=team_member_factory, task_factory=task_factory,
+                                 title=f"Drained work {index}")).task for index in range(5)]
+    queued = [AgentTaskAssignment(task_id=task.id, actor_id=worker.id, task_version=task.version, state="queued",
+                                  purpose="execution", queue_rank=rank) for rank, task in enumerate(tasks[:3])]
+    peer_task = tasks.pop()
+    kept = AgentTaskAssignment(task_id=peer_task.id, actor_id=peer.id, task_version=peer_task.version, state="queued",
+                               purpose="execution", queue_rank=5)
+    db_session.add_all([*queued, kept])
+    accepted, run = await stale_execution(db_session, tasks[3], worker)
+    await make_stale(db_session, team, worker_key)
+    await db_session.commit()
+    pm, pm_key = team.actors[team.manifest.controller.actor_key], team.sink.keys[team.manifest.controller.actor_key]
+    revision = await queue_revision(db_session_factory, worker.id)
+    payload = {"expected_queue_revision": revision, "reason": "Worker runtime is gone"}
+    drain = "agent_drain_actor", f"/api/agent/actors/{worker.id}/drain"
+    async with recovery_api(transport, db_session_factory, monkeypatch) as call:
+        await call(*drain, other.sink.keys[other.manifest.controller.actor_key], payload=payload,
+                   receipt="drain-outside", tool_args={"actor_id": worker.id},
+                   error="agent_team_actor_outside_topology")
+        drained = await call(*drain, pm_key, payload=payload, receipt="drain-worker", tool_args={"actor_id": worker.id})
+        assert drained["actor_id"] == worker.id and drained["queue_revision"] == revision + 1
+        assert drained["cancelled_assignment_ids"] == sorted([*(item.id for item in queued), accepted.id])
+        assert drained["cancelled_run_ids"] == [run.id]
+        assert drained["released_claim_task_ids"] == [tasks[3].id]
+        assert drained["task_ids"] == sorted(task.id for task in tasks)
+        assert await call(*drain, pm_key, payload=payload, receipt="drain-worker",
+                          tool_args={"actor_id": worker.id}) == drained
+        await call(*drain, pm_key, payload=payload, receipt="drain-again", tool_args={"actor_id": worker.id},
+                   error="Queue revision conflict")
+    async with db_session_factory() as db:
+        for item in [*queued, accepted]:
+            assert (await db.get(AgentTaskAssignment, item.id)).state == "cancelled"
+        assert (await db.get(AgentTaskAssignment, kept.id)).state == "queued"
+        assert (await db.get(AgentRun, run.id)).status == "canceled"
+        released = await db.get(Task, tasks[3].id)
+        assert (released.status, released.claimed_by) == ("active", None)
+        events = (await db.scalars(select(TaskEvent).where(TaskEvent.event_type == "agent.actor_drained"))).all()
+        assert len(events) == 1 and events[0].actor_id == pm.id and events[0].task_id is None
+        audit = json.loads(events[0].payload)
+        assert audit["cancelled_assignment_ids"] == drained["cancelled_assignment_ids"]
+        assert audit["cancelled_run_ids"] == [run.id] and audit["reason"] == "Worker runtime is gone"
+    assert await queue_revision(db_session_factory, worker.id) == revision + 1
+
+
+async def admin_patch(factory, monkeypatch, key, actor_id, payload, *, drain=False):
+    monkeypatch.setattr(database, "async_session_maker", factory)
+    header = "X-Admin-API-Key" if key == ADMIN_KEY else "X-Agent-API-Key"
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://localhost:8001") as client:
+        return await client.patch(f"/api/agent/actors/{actor_id}" + ("?drain_held_work=true" if drain else ""),
+                                  json=payload, headers={header: key})
+
+
+ADMIN_KEY = "release-test-operator-key"
+
+
+@pytest.mark.parametrize("credential", ["admin_actor", "admin_key"])
+@DATABASES
+async def test_disabling_an_actor_never_silently_leaves_it_holding_work(
+    db_session, db_session_factory, team_member_factory, task_factory, actor_factory, monkeypatch, credential,
+):
+    monkeypatch.setenv("WORKCHORD_ADMIN_API_KEY", ADMIN_KEY)
+    get_settings.cache_clear()
+    if credential == "admin_key":
+        await initialize_control_plane(db_session)
+        await db_session.commit()
+    team = await provision_ready_topology(db_session)
+    worker_key = team.manifest.workers[0].actor_key
+    worker = team.actors[worker_key]
+    first, second = [(await routing_base(db_session, topology=team, actor_key=worker_key,
+                                         team_member_factory=team_member_factory, task_factory=task_factory,
+                                         title=f"Held work {index}")).task for index in range(2)]
+    queued = AgentTaskAssignment(task_id=first.id, actor_id=worker.id, task_version=first.version, state="queued",
+                                 purpose="execution")
+    db_session.add(queued)
+    # A live lease does not protect the work of an actor that is being disabled.
+    accepted, run = await stale_execution(db_session, second, worker, lease=timedelta(hours=1))
+    admin_key = ADMIN_KEY if credential == "admin_key" else "release-test-admin-actor-key"
+    if credential == "admin_actor":
+        await actor_factory(role="pm", api_key_hash=hash_api_key(admin_key), scopes=json.dumps(["admin"]))
+    await db_session.commit()
+    refused = await admin_patch(db_session_factory, monkeypatch, admin_key, worker.id, {"enabled": False})
+    assert refused.status_code == 409, refused.text
+    detail = refused.json()["detail"]
+    assert detail["code"] == "agent_actor_holds_work" and detail["actor_id"] == worker.id
+    assert detail["assignment_ids"] == sorted([queued.id, accepted.id])
+    assert detail["running_run_ids"] == [run.id] and detail["claimed_task_ids"] == [second.id]
+    async with db_session_factory() as db:
+        assert (await db.get(AgentActor, worker.id)).enabled is True
+        assert (await db.get(AgentTaskAssignment, queued.id)).state == "queued"
+    disabled = await admin_patch(db_session_factory, monkeypatch, admin_key, worker.id, {"enabled": False}, drain=True)
+    assert disabled.status_code == 200, disabled.text
+    assert disabled.json()["enabled"] is False and disabled.json()["lifecycle_state"] == "disabled"
+    async with db_session_factory() as db:
+        actor = await db.get(AgentActor, worker.id)
+        assert (actor.enabled, actor.lifecycle_state) == (False, "disabled")
+        assert await db.scalar(select(AgentTaskAssignment.id).where(
+            AgentTaskAssignment.actor_id == worker.id, AgentTaskAssignment.state.in_(("queued", "accepted")))) is None
+        assert await db.scalar(select(AgentRun.id).where(
+            AgentRun.actor_id == worker.id, AgentRun.status == "running")) is None
+        assert await db.scalar(select(Task.id).where(Task.claimed_by == worker.id)) is None
+        event, = (await db.scalars(select(TaskEvent).where(TaskEvent.event_type == "agent.actor_drained"))).all()
+        assert json.loads(event.payload)["disabled"] is True
+    # An actor without work is disabled directly.
+    idle = team.actors[team.manifest.workers[1].actor_key]
+    plain = await admin_patch(db_session_factory, monkeypatch, admin_key, idle.id, {"enabled": False})
+    assert plain.status_code == 200 and plain.json()["enabled"] is False, plain.text
+
+
+@pytest.mark.sqlite
+async def test_team_setup_refuses_to_disable_a_member_that_holds_work(
+    db_session, team_member_factory, task_factory,
+):
+    from app.schemas.agent_team_setup import AgentTeamMaster
+    from tests.test_agent_team_setup_qualification import apply_manifest
+
+    team = await provision_ready_topology(db_session)
+    removed = team.manifest.workers[0]
+    worker = team.actors[removed.actor_key]
+    base = await routing_base(db_session, topology=team, actor_key=removed.actor_key,
+                              team_member_factory=team_member_factory, task_factory=task_factory, title="Held by member")
+    queued = AgentTaskAssignment(task_id=base.task.id, actor_id=worker.id, task_version=base.task.version,
+                                 state="queued", purpose="execution")
+    db_session.add(queued)
+    await db_session.commit()
+    queued_id, worker_id = queued.id, worker.id
+    payload = team.manifest.model_dump(mode="json")
+    payload["workers"] = [item for item in payload["workers"] if item["actor_key"] != removed.actor_key]
+    payload["readiness_policy"]["minimum_execution_workers"] = 1
+    with pytest.raises(AgentTeamSetupConflictError) as refused:
+        await apply_manifest(team.service, AgentTeamMaster.model_validate(payload), expected_revision=1,
+                             key="disable-holding-member", confirm_required=True)
+    assert refused.value.code == "agent_team_member_holds_work"
+    assert refused.value.context["assignment_ids"] == [queued_id]
+    await db_session.rollback()
+    assert await db_session.scalar(select(AgentActor.enabled).where(AgentActor.id == worker_id)) is True
+
+
+@DATABASES
+async def test_assignee_change_refuses_a_queued_assignment_of_another_profile(
+    db_session, db_session_factory, team_member_factory, task_factory, monkeypatch,
+):
+    from app.models.iteration import Iteration
+
+    team = await provision_ready_topology(db_session)
+    worker_key = team.manifest.workers[0].actor_key
+    worker = team.actors[worker_key]
+    verifier = team.actors[team.manifest.verifiers[0].actor_key]
+    base = await routing_base(db_session, topology=team, actor_key=worker_key, team_member_factory=team_member_factory,
+                              task_factory=task_factory, title="Reassign capacity")
+    task = base.task
+    iteration = await db_session.get(Iteration, task.iteration_id)
+    foreign = await team_member_factory(profile=verifier.profile, iteration=iteration)
+    queued = AgentTaskAssignment(task_id=task.id, actor_id=worker.id, task_version=task.version, state="queued",
+                                 purpose="execution", team_member_id=base.member.id)
+    db_session.add(queued)
+    await db_session.commit()
+    monkeypatch.setattr(database, "async_session_maker", db_session_factory)
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+        refused = await client.put(f"/api/tasks/{task.id}",
+                                   json={"assignee_id": foreign.id, "expected_version": task.version})
+    assert refused.status_code == 409, refused.text
+    detail = refused.json()["detail"]
+    assert detail["code"] == "assignee_profile_mismatches_queued_assignment"
+    assert detail["assignment_ids"] == [queued.id] and detail["actor_ids"] == [worker.id]
+    assert detail["assignee_profile_id"] == verifier.profile_id
+    async with db_session_factory() as db:
+        current = await db.get(Task, task.id)
+        assert (current.assignee_id, current.version) == (base.member.id, task.version)
+        assert (await db.get(AgentTaskAssignment, queued.id)).state == "queued"

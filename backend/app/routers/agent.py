@@ -16,6 +16,8 @@ from app.schemas.agent import (
     AgentAssignmentPage,
     AgentActorCreate,
     AgentActorCreatedResponse,
+    AgentActorDrain,
+    AgentActorDrainResponse,
     AgentActorRosterItem,
     AgentActorResponse,
     AgentActorUpdate,
@@ -26,6 +28,8 @@ from app.schemas.agent import (
     AgentReviewVerdictResponse,
     AgentReviewQueueResponse,
     AgentRecoveryListResponse,
+    AgentRecoveryRelease,
+    AgentRecoveryReleaseResponse,
     AgentRecoveryRequeue,
     AgentRecoveryRequeueResponse,
     AgentRunCreate,
@@ -714,13 +718,23 @@ async def update_agent_actor(
     data: AgentActorUpdate,
     actor: Annotated[AgentActor, Depends(get_agent_admin_actor)],
     service: Annotated[AgentWorkService, Depends(get_agent_work_service)],
+    drain_held_work: Annotated[bool, Query()] = False,
 ):
-    """Update non-secret actor policy and profile metadata. Requires admin scope."""
+    """Update non-secret actor policy and profile metadata. Requires admin scope.
+
+    Disabling an actor that holds work is refused with the work listed, unless
+    drain_held_work releases that work in the same transaction as the disable.
+    """
     try:
         require_scope(actor, "admin")
         target = await service.db.get(AgentActor, actor_id)
         if target is None:
             raise ValueError("Agent actor not found")
+        if "enabled" in data.model_fields_set and data.enabled is False and target.enabled:
+            await service.disable_actor(actor, actor_id, drain_held_work=drain_held_work)
+            target = await service.db.get(AgentActor, actor_id, populate_existing=True)
+            if target is None:
+                raise ValueError("Agent actor not found")
         if "profile_id" in data.model_fields_set and data.profile_id is not None:
             profile = await service.db.get(TeamMemberProfile, data.profile_id)
             if profile is None:
@@ -1200,6 +1214,60 @@ async def requeue_agent_recovery_task(
         return await service.requeue_recovery(
             actor,
             task_id,
+            data,
+            idempotency_key=idempotency_key,
+            rationale=rationale,
+            correlation_id=correlation_id,
+        )
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
+
+
+@router.post(
+    "/agent/recovery/{task_id}/release",
+    response_model=AgentRecoveryReleaseResponse,
+)
+async def release_agent_recovery_task(
+    task_id: int,
+    data: AgentRecoveryRelease,
+    actor: Annotated[AgentActor, Depends(get_agent_actor)],
+    service: Annotated[AgentWorkService, Depends(get_agent_work_service)],
+    idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    rationale: Annotated[str, Header(alias="X-Agent-Rationale")],
+    correlation_id: Annotated[str, Header(alias="X-Correlation-ID")],
+):
+    """End stale execution ownership and leave the task active and unowned."""
+    try:
+        return await service.release_recovery(
+            actor,
+            task_id,
+            data,
+            idempotency_key=idempotency_key,
+            rationale=rationale,
+            correlation_id=correlation_id,
+        )
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
+
+
+@router.post(
+    "/agent/actors/{actor_id}/drain",
+    response_model=AgentActorDrainResponse,
+)
+async def drain_agent_actor(
+    actor_id: int,
+    data: AgentActorDrain,
+    actor: Annotated[AgentActor, Depends(get_agent_actor)],
+    service: Annotated[AgentWorkService, Depends(get_agent_work_service)],
+    idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    rationale: Annotated[str, Header(alias="X-Agent-Rationale")],
+    correlation_id: Annotated[str, Header(alias="X-Correlation-ID")],
+):
+    """Cancel one team actor's queued assignments and release its stale runs and claims."""
+    try:
+        return await service.drain_actor(
+            actor,
+            actor_id,
             data,
             idempotency_key=idempotency_key,
             rationale=rationale,
