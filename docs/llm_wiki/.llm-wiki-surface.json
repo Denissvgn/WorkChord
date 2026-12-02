@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 1998,
+      "entities": 2000,
       "flows": 660,
       "guides": 0,
       "index": 1,
       "infrastructure": 13,
       "load-order": 1,
       "log": 1,
-      "modules": 1265,
+      "modules": 1266,
       "workflows": 268
     },
     "dependency_architecture": 2,
-    "total": 4208
+    "total": 4211
   },
   "dependency_pages": {
     "count": 2,
@@ -52986,6 +52986,7 @@
         "entities/DocumentationContractError.md",
         "entities/Draft.md",
         "entities/DraftGuard.md",
+        "entities/DraftSection.md",
         "entities/DrawerCopy.md",
         "entities/DrawerTarget.md",
         "entities/DuplicateActionDefaults.md",
@@ -53918,6 +53919,7 @@
         "entities/ScopeRequirement.md",
         "entities/ScopeStore.md",
         "entities/SecretMaterialError.md",
+        "entities/SectionDirty.md",
         "entities/SectionId.md",
         "entities/SegmentedOption.md",
         "entities/SelectProps.md",
@@ -56075,6 +56077,7 @@
         "modules/TaskPostponementPanel.md",
         "modules/TaskReadView.brief.test.md",
         "modules/TaskReadView.dispatch.test.md",
+        "modules/TaskReadView.drafts.test.md",
         "modules/TaskReadView.md",
         "modules/TaskReadView.operatorKey.test.md",
         "modules/TaskReadView.test.md",
@@ -62990,6 +62993,18 @@
       "role": "semantic",
       "source_path": "frontend/src/components/tasks/DraftDismissalDialog.tsx",
       "title": "DraftGuard"
+    },
+    {
+      "canonical_path": "entities/DraftSection.md",
+      "id": "DraftSection",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/DraftSection",
+      "outgoing_internal_links": [
+        "modules/TaskReadView.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/TaskReadView.tsx",
+      "title": "DraftSection"
     },
     {
       "canonical_path": "entities/DrawerCopy.md",
@@ -75819,6 +75834,18 @@
       "role": "semantic",
       "source_path": "backend/app/autonomy/canonical.py",
       "title": "SecretMaterialError"
+    },
+    {
+      "canonical_path": "entities/SectionDirty.md",
+      "id": "SectionDirty",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/SectionDirty",
+      "outgoing_internal_links": [
+        "modules/TaskReadView.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/TaskReadView.tsx",
+      "title": "SectionDirty"
     },
     {
       "canonical_path": "entities/SectionId.md",
@@ -99111,11 +99138,29 @@
       "title": "TaskReadView.dispatch.test Module"
     },
     {
+      "canonical_path": "modules/TaskReadView.drafts.test.md",
+      "id": "TaskReadView.drafts.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/TaskReadView.drafts.test",
+      "outgoing_internal_links": [
+        "modules/renderWithProviders.md",
+        "modules/taskEditorContract.md",
+        "modules/TaskReadView.drafts.test.md",
+        "modules/TaskReadView.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/TaskReadView.drafts.test.tsx",
+      "title": "TaskReadView.drafts.test Module"
+    },
+    {
       "canonical_path": "modules/TaskReadView.md",
       "id": "TaskReadView",
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/TaskReadView",
       "outgoing_internal_links": [
+        "entities/DraftSection.md",
+        "entities/SectionDirty.md",
         "entities/TaskViewPart.md",
         "modules/TaskReadView.md"
       ],
@@ -123784,6 +123829,7 @@
         "modules/TaskPostponementPanel.md",
         "modules/TaskReadView.brief.test.md",
         "modules/TaskReadView.dispatch.test.md",
+        "modules/TaskReadView.drafts.test.md",
         "modules/TaskReadView.md",
         "modules/TaskReadView.operatorKey.test.md",
         "modules/TaskReadView.test.md",
@@ -125060,6 +125106,7 @@
         "modules/TaskPostponementPanel.md",
         "modules/TaskReadView.brief.test.md",
         "modules/TaskReadView.dispatch.test.md",
+        "modules/TaskReadView.drafts.test.md",
         "modules/TaskReadView.md",
         "modules/TaskReadView.operatorKey.test.md",
         "modules/TaskReadView.test.md",
@@ -125465,5 +125512,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:920b5cb327ce0ba73e9571726c580940b855ed0a9683cf16897a1bbf14445e63"
+  "source_hash": "sha256:55c63accb76a2d8682921af83136614fbfdaaac00979803dac37280e6807628b"
 }
