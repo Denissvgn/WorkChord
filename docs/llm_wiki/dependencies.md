@@ -300,6 +300,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [TaskPostponementPanel](modules/TaskPostponementPanel.md) | [types_task](modules/types_task.md) |
 | [TaskReadView.brief.test](modules/TaskReadView.brief.test.md) | [types_task](modules/types_task.md) |
 | [TaskReadView.dispatch.test](modules/TaskReadView.dispatch.test.md) | [types_task](modules/types_task.md) |
+| [TaskReadView.drafts.test](modules/TaskReadView.drafts.test.md) | [types_task](modules/types_task.md) |
 | [TaskReadView.operatorKey.test](modules/TaskReadView.operatorKey.test.md) | [identityService](modules/identityService.md) |
 | [TaskReadView.operatorKey.test](modules/TaskReadView.operatorKey.test.md) | [types_task](modules/types_task.md) |
 | [TaskReadView.test](modules/TaskReadView.test.md) | [types_task](modules/types_task.md) |
@@ -693,10 +694,10 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 |--------|--------|---------|
 | [Button](modules/Button.md) | 169 | 1 |
 | [models_task](modules/models_task.md) | 167 | 9 |
+| [renderWithProviders](modules/renderWithProviders.md) | 148 | 2 |
 | [models_agent](modules/models_agent.md) | 147 | 5 |
-| [renderWithProviders](modules/renderWithProviders.md) | 147 | 2 |
 | [time](modules/time.md) | 135 | 0 |
-| [types_task](modules/types_task.md) | 134 | 2 |
+| [types_task](modules/types_task.md) | 135 | 2 |
 | [config](modules/config.md) | 124 | 1 |
 | [commands](modules/commands.md) | 118 | 19 |
 | [app_database](modules/app_database.md) | 115 | 5 |
@@ -770,12 +771,12 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [useAdminAccess](modules/useAdminAccess.md) | 21 | 2 |
 | [types_gantt](modules/types_gantt.md) | 21 | 2 |
 | [taskState](modules/taskState.md) | 20 | 1 |
+| [taskEditorContract](modules/taskEditorContract.md) | 19 | 2 |
 | [useDraftDismissal](modules/useDraftDismissal.md) | 19 | 0 |
 | [models_capacity](modules/models_capacity.md) | 18 | 2 |
 | [models_triage](modules/models_triage.md) | 18 | 7 |
 | [agent_team_setup](modules/agent_team_setup.md) | 18 | 1 |
 | [capacity_service](modules/capacity_service.md) | 18 | 15 |
-| [taskEditorContract](modules/taskEditorContract.md) | 18 | 2 |
 | [types_triage](modules/types_triage.md) | 18 | 1 |
 | [models_task_brief](modules/models_task_brief.md) | 17 | 2 |
 | [schemas_iteration](modules/schemas_iteration.md) | 17 | 2 |
@@ -858,6 +859,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [session_service](modules/session_service.md) | 9 | 9 |
 | [sql_semantics](modules/sql_semantics.md) | 9 | 0 |
 | [test_review_provenance](modules/test_review_provenance.md) | 9 | 18 |
+| [TaskReadView](modules/TaskReadView.md) | 9 | 27 |
 | [OverflowMenu](modules/OverflowMenu.md) | 9 | 2 |
 | [routeModules](modules/routeModules.md) | 9 | 2 |
 | [TasksPage](modules/TasksPage.md) | 9 | 45 |
@@ -879,7 +881,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [transactions](modules/transactions.md) | 8 | 0 |
 | [projectDetailShared](modules/projectDetailShared.md) | 8 | 4 |
 | [sharedUnlock](modules/sharedUnlock.md) | 8 | 0 |
-| [TaskReadView](modules/TaskReadView.md) | 8 | 27 |
 | [useLiveWindow](modules/useLiveWindow.md) | 8 | 0 |
 | [usePlanningObservation](modules/usePlanningObservation.md) | 8 | 2 |
 | [resources.en](modules/resources.en.md) | 8 | 9 |
@@ -1774,6 +1775,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [TaskPostponement.test](modules/TaskPostponement.test.md) | 0 | 7 |
 | [TaskReadView.brief.test](modules/TaskReadView.brief.test.md) | 0 | 5 |
 | [TaskReadView.dispatch.test](modules/TaskReadView.dispatch.test.md) | 0 | 3 |
+| [TaskReadView.drafts.test](modules/TaskReadView.drafts.test.md) | 0 | 4 |
 | [TaskReadView.operatorKey.test](modules/TaskReadView.operatorKey.test.md) | 0 | 7 |
 | [TaskReadView.test](modules/TaskReadView.test.md) | 0 | 4 |
 | [TaskReassign.test](modules/TaskReassign.test.md) | 0 | 6 |
