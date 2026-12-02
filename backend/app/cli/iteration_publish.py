@@ -482,7 +482,7 @@ def _coordinator_revision_events(record, task, read_timeline):
     return _provider_revision_events(record, task, read_timeline())
 
 
-# Fields written by the 1.11 GitHub refresh and webhook services. Other link
+# Fields written by the GitHub refresh and webhook services. Other link
 # metadata can carry submission evidence and must survive a provider revision.
 _PR_OBSERVATION_FIELDS = {
     "github_state", "draft", "mergeable", "mergeable_state", "head_sha", "head_ref", "base_ref",
@@ -496,7 +496,7 @@ def _links_by_id(rows):
     links = {}
     for row in rows:
         link_id = row["id"]
-        # The 1.11 response can include one synthetic legacy link without a database ID.
+        # A task response can include one synthetic legacy link without a database ID.
         legacy = link_id is None and row.get("is_legacy") is True
         if type(link_id) is not int and not legacy:
             raise Hold("WorkChord external link has an invalid ID")
@@ -989,7 +989,9 @@ def build_parser() -> argparse.ArgumentParser:
         description="Run in the assigned reviewer's process with WORKCHORD_BASE_URL, AGENT_API_KEY and authenticated gh.",
         epilog="With no assessment, the reviewer journal records the candidate to inspect. "
                "Supply that candidate, reviewer_id and a WorkChord verdict with criterion and delivery trace evidence. "
-               "On 1.11 the assessment stays local until the merge is observed in WorkChord. "
+               "Without an advertised non-closing approval, the assessment stays local until WorkChord records the merge. "
+               "A passing assessment of the open, ready PR is recorded as its pre-merge approval; name this review "
+               "journal as review_journal in the merge authorization to bind the merge to it. "
                "After catch-up or webhook ingestion, use review-renew as PM if the queued fence is stale. "
                "Resume review with the same journals, then use review-status as PM for current acceptance. "
                "Exit 2 indicates pending review or reconciliation.",
@@ -998,7 +1000,7 @@ def build_parser() -> argparse.ArgumentParser:
     review.add_argument("--review-journal", type=Path, required=True, help="Protected reviewer-owned receipt file")
     review.add_argument("--assessment", type=Path, help="Exact candidate, reviewer_id and revisioned verdict packet")
     review.add_argument("--require-server-approval", action="store_true",
-                        help="Hold if the installed client lacks a pinned non-closing approval contract")
+                        help="Hold unless WorkChord advertises a non-closing approval this runner supports")
     review.add_argument("--authorize-verdict", action="store_true", help="Permit the scoped reviewer command for this assessment")
     renew = commands.add_parser("review-renew", help="PM renewal of stale queued verification after a matching provider observation",
                                 description="Run with the PM agent credential after catch-up or webhook ingestion. "

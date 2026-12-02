@@ -22,6 +22,14 @@ VERDICT = "/agent/me/reviews/verdict"
 REVIEW_FEATURES = {"agent-capabilities-v1", "actor-task-assignments", "agent-team-master-v1", "canonical-task-brief-v1",
                    "complete-task-context", "review-provenance-v1", "snapshot-pagination-v1", "typed-rework-recovery",
                    "verification-v1"}
+# The review path the runner follows when WorkChord advertises no non-closing
+# approval: keep the exact assessment locally and post the closing verdict only
+# after WorkChord records the verified merge of the reviewed head.
+VERDICT_AFTER_MERGE = "verdict-after-merge"
+# Non-closing server-side approval contracts this runner can speak. WorkChord
+# advertises none yet, so the set is empty and a required approval holds.
+SERVER_APPROVAL_FEATURES: frozenset[str] = frozenset()
+RENEW_FEATURES = {"actor-task-assignments", "actor-roster-v1", "complete-task-context", "github-reconciliation-v1"}
 
 
 def _candidate(submission):
@@ -274,6 +282,47 @@ def _capabilities(client):
     return caps
 
 
+def _review_path(caps, *, require_server_approval):
+    """Choose the review path from the live capability advertisement."""
+    features = set(caps["features"])
+    if require_server_approval and not features & SERVER_APPROVAL_FEATURES:
+        raise Hold("WorkChord advertises no non-closing pre-merge approval this runner supports")
+    if not REVIEW_FEATURES <= features:
+        raise Hold("WorkChord does not advertise the verification features independent review needs")
+    return VERDICT_AFTER_MERGE
+
+
+def pre_merge_review(submission, review_journal):
+    """Return the reviewer's retained passing assessment of this exact open PR.
+
+    The coordinator names the review journal in a merge authorization; the
+    merge guard then binds the merge to this independent pre-merge approval.
+    """
+    candidate = _candidate(submission)
+    state = load_json(review_journal)
+    approval = state.get("pre_merge_approval")
+    packet = state.get("assessment")
+    try:
+        verdict = packet["verdict"]
+        matches = (state["candidate"] == candidate
+                   and state["submission_sha256"] == digest(submission["submission_readback"])
+                   and isinstance(approval, dict) and approval["assessment_sha256"] == digest(packet)
+                   and packet["candidate"] == candidate and packet["reviewer_id"] == state["reviewer_id"]
+                   and type(state["reviewer_id"]) is int and state["reviewer_id"] != submission["actor_id"]
+                   and verdict["verdict"] == "pass" and state.get("outcome") in (None, "accepted")
+                   and state.get("review_path", VERDICT_AFTER_MERGE) == VERDICT_AFTER_MERGE
+                   and approval["provider"]["state"] == "open" and approval["provider"]["matches"] is True
+                   and approval["provider"]["head"] == submission["head"]
+                   and approval["provider"]["target"] == submission["base"]
+                   and all(entry["provider"]["matches"] for entry in state["observations"]))
+    except (KeyError, TypeError):
+        matches = False
+    if not matches:
+        raise Hold("Review journal lacks a passing pre-merge assessment of this exact submission")
+    return {"reviewer_id": state["reviewer_id"], "assessment_sha256": approval["assessment_sha256"],
+            "assignment_id": verdict["assignment_id"]}
+
+
 def review(args):
     submission = load_json(args.journal)
     candidate = _candidate(submission)
@@ -282,20 +331,20 @@ def review(args):
     with _journal_lock(args.review_journal), _client(candidate) as client:
         caps = _capabilities(client)
         actor = caps["actor"]
-        if (not REVIEW_FEATURES <= set(caps["features"])
-                or not {"verification:read", "verification:write", "assignments:read"} <= set(caps["scopes"])
+        path = _review_path(caps, require_server_approval=args.require_server_approval)
+        if (not {"verification:read", "verification:write", "assignments:read"} <= set(caps["scopes"])
                 or actor["id"] == submission["actor_id"] or actor["role"] != "verifier"):
             raise Hold("Active independent reviewer authority is required")
         binding = {"candidate": candidate, "submission_sha256": digest(submission["submission_readback"]),
                    "reviewer_id": actor["id"], "reviewer_profile_id": actor.get("profile_id")}
         state = load_json(args.review_journal) if args.review_journal.exists() else {
             **binding, "observations": [], "api_contract": caps["api_contract"], "features": caps["features"],
+            "server_version": caps["server_version"], "review_path": path,
         }
         if any(state[key] != value for key, value in binding.items()):
             raise Hold("Reviewer journal belongs to a different submission or reviewer")
-        if (state.get("approval_contract") or args.require_server_approval
-                or not re.fullmatch(r"1\.11\.\d+", caps["server_version"])):
-            raise Hold("No pinned server-side pre-merge approval contract is available in this runner")
+        if state.get("approval_contract") or state.get("review_path", VERDICT_AFTER_MERGE) != path:
+            raise Hold("Reviewer journal follows a different review path; reconcile it before resuming")
         return _reconcile(args, client, submission, actor, state, caps)
 
 
@@ -396,8 +445,16 @@ def _reconcile(args, client, submission, actor, state, caps):
             state.setdefault("assessment", packet)
             state.setdefault("assessed_at", datetime.now(timezone.utc).isoformat())
             _write_atomic(journal, state)
+        if approving and observed["state"] == "open" and "pre_merge_approval" not in state:
+            # The server checked this assessment's fence and reviewer independence
+            # above; the merge guard can now bind a merge to it.
+            state["pre_merge_approval"] = {"at": datetime.now(timezone.utc).isoformat(), "provider": observed,
+                                           "assessment_sha256": digest(packet)}
+            _write_atomic(journal, state)
         if approving and observed["state"] != "merged":
-            raise Hold(f"Assessment retained locally under verification-v1; provider reports {observed['state']}")
+            ready = " and approved for merge" if observed["state"] == "open" else ""
+            raise Hold(f"Assessment retained{ready}; acceptance waits for the verified merge "
+                       f"(provider reports {observed['state']})")
         if approving:
             _check_server_merge(context, submission, observed)
         if blocked or current["task_version"] != context["task"]["version"]:
@@ -444,9 +501,8 @@ def renew_verification(args):
         raise Hold("Reconcile the existing verdict or mismatched review journal before renewing ownership")
     with _client(candidate) as client:
         caps = _capabilities(client)
-        if (caps["actor"]["role"] != "pm" or not re.fullmatch(r"1\.11\.\d+", caps["server_version"])
-                or not {"assignments:write", "planning:read"} <= set(caps["scopes"])
-                or not {"actor-task-assignments", "actor-roster-v1", "complete-task-context"} <= set(caps["features"])):
+        if (caps["actor"]["role"] != "pm" or not {"assignments:write", "planning:read"} <= set(caps["scopes"])
+                or not RENEW_FEATURES <= set(caps["features"])):
             raise Hold("PM assignment authority is required to renew verification")
         old = state["original_assignment"]
         roster = _response(client.get("agent/actors"))

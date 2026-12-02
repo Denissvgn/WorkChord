@@ -741,12 +741,11 @@ def _merge(provider, journal, coordinator, resources, *, authorization=None, aut
                                                "assignment_id", "run_id", "repository", "base", "base_head", "head")}
         if (supplied.get("authorized") is not True or supplied.get("action") != "github.pull_request.merge"
                 or supplied.get("pr_number") != number or supplied.get("task_version") != canonical["version"]
-                or not isinstance(supplied.get("independent_review"), str) or not supplied["independent_review"].strip()
                 or any(supplied.get(key) != value for key, value in binding.items())):
             raise Hold("Merge authorization must cover this exact reviewed PR, target, and WorkChord submission")
         approval = {**binding, "pr_number": number, "task_version": canonical["version"],
                     "action": supplied["action"], "authorization_sha256": digest(supplied),
-                    "independent_review_sha256": digest(supplied["independent_review"])}
+                    **_independent_review(supplied, record, authorization)}
         if state.get("merge_authorization") not in (None, approval):
             raise Hold("Merge authorization differs from the persisted scope")
         state["merge_authorization"] = approval
@@ -786,6 +785,22 @@ def _merge(provider, journal, coordinator, resources, *, authorization=None, aut
         raise Hold("Provider PR identity changed before the merge")
     journal.dispatch("merge", operation, lambda _: merge_exact(repository, number, head, base, record["base_head"]))
     _record_merge(provider, journal, provider.pull_request_for_merge(repository, number))
+
+
+def _independent_review(supplied, record, authorization):
+    """Bind a merge to an independent review: a reviewer journal or a retained review text."""
+    if "review_journal" in supplied:
+        from app.cli.iteration_review import pre_merge_review
+
+        if "independent_review" in supplied or not isinstance(supplied["review_journal"], str):
+            raise Hold("Name either the reviewer journal or the independent review, not both")
+        path = Path(supplied["review_journal"])
+        review = pre_merge_review(record, path if path.is_absolute() else Path(authorization).parent / path)
+        return {"independent_review_sha256": review["assessment_sha256"], "reviewer_id": review["reviewer_id"]}
+    text = supplied.get("independent_review")
+    if not isinstance(text, str) or not text.strip():
+        raise Hold("Merge authorization must cover this exact reviewed PR, target, and WorkChord submission")
+    return {"independent_review_sha256": digest(text)}
 
 
 def _record_merge(provider, journal, pr):

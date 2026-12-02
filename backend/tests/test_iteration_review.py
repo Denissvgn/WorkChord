@@ -832,3 +832,83 @@ async def test_misbound_approval_cannot_close(delivery, fault):
     assert await f.run(assess=True) == 2
     assert not f.posts
     assert (await f.api.get(f"/api/tasks/{f.task['id']}")).json()["status"] == "resolved"
+
+
+@pytest.mark.parametrize("server_version", ["1.11.0", "1.12.0"], ids=["release-compatibility", "advertised"])
+async def test_review_path_follows_live_capabilities(delivery, monkeypatch, server_version, capsys):
+    f = delivery
+    monkeypatch.setattr(app, "version", server_version)
+    with monkeypatch.context() as patch:
+        patch.setattr(iteration_review, "REVIEW_FEATURES", {*iteration_review.REVIEW_FEATURES, "unadvertised-v1"})
+        assert await f.run(assess=True) == 2 and not f.path.exists() and not f.posts
+        assert "does not advertise the verification features" in capsys.readouterr().err
+    assert await f.run(assess=True, require_guard=True) == 2 and not f.path.exists() and not f.posts
+    assert "non-closing pre-merge approval" in capsys.readouterr().err
+    await f.merge()
+    assert await f.run(assess=True) == 2 and not f.posts
+    assert f.record()["review_path"] == iteration_review.VERDICT_AFTER_MERGE
+    assert f.record()["server_version"] == server_version
+    assert await f.renew() == 0
+    assert await f.run() == 2 and await f.status() == 0
+    result = f.record()
+    assert result["outcome"] == "accepted" and len(f.posts) == 1
+    timeline = (await f.api.get(f"/api/tasks/{f.task['id']}/timeline", headers=f.pm)).json()["items"]
+    assert sum(item["item_type"] == "status_log" and item["payload"].get("to_status") == "closed" for item in timeline) == 1
+    # A journal recorded on another path is never resumed on this one.
+    f.path.write_text(json.dumps({**result, "review_path": "server-approval"}))
+    assert await f.run() == 2 and len(f.posts) == 1
+    assert "different review path" in capsys.readouterr().err
+
+
+async def test_pre_merge_approval_binds_the_merge_guard(delivery, tmp_path):
+    from app.cli import iteration_supervisor
+
+    f = delivery
+    submission = json.loads(f.journal.read_text())
+    authorization = tmp_path / "merge-authorization.json"
+
+    def guard(**fields):
+        return iteration_supervisor._independent_review(fields, submission, authorization)
+
+    f.observed["draft"] = True
+    assert await f.run(assess=True) == 2 and "pre_merge_approval" not in f.record()
+    with pytest.raises(iteration_publish.Hold, match="lacks a passing pre-merge assessment"):
+        guard(review_journal=f.path.name)
+    f.observed["draft"] = False
+    assert await f.run() == 2 and not f.posts
+    approval = f.record()["pre_merge_approval"]
+    assert approval["provider"]["state"] == "open" and approval["provider"]["head"] == HEAD
+    bound = guard(review_journal=f.path.name)
+    assert bound == {"independent_review_sha256": iteration_publish.digest(f.packet),
+                     "reviewer_id": f.packet["reviewer_id"]}
+    assert guard(review_journal=str(f.path)) == bound
+    with pytest.raises(iteration_publish.Hold, match="not both"):
+        guard(review_journal=f.path.name, independent_review="Free text")
+    assert guard(independent_review="Retained review")["independent_review_sha256"] == iteration_publish.digest(
+        "Retained review")
+    # A reviewer journal for another submission cannot authorize this merge.
+    with pytest.raises(iteration_publish.Hold, match="lacks a passing pre-merge assessment"):
+        iteration_supervisor._independent_review({"review_journal": f.path.name},
+                                                 {**submission, "submission_readback": {
+                                                     **submission["submission_readback"], "changed": True}},
+                                                 authorization)
+    # A changed head withdraws the approval; acceptance stays pending.
+    f.observed["head"]["sha"] = "e" * 40
+    assert await f.run() == 2 and not f.posts
+    with pytest.raises(iteration_publish.Hold, match="lacks a passing pre-merge assessment"):
+        guard(review_journal=f.path.name)
+    assert (await f.api.get(f"/api/tasks/{f.task['id']}", headers=f.pm)).json()["status"] == "resolved"
+
+
+async def test_rejection_records_no_pre_merge_approval(delivery, tmp_path):
+    from app.cli import iteration_supervisor
+
+    f = delivery
+    f.packet["verdict"].update(verdict="reject", reason="Missing artifact", rework_actor_id=f.actor)
+    f.packet["verdict"]["evidence"]["criteria"][0].update(result="fail", note="Artifact missing")
+    f.assessment.write_text(json.dumps(f.packet))
+    assert await f.run(assess=True) == 2 and await f.status() == 0
+    assert f.record()["outcome"] == "rework_requested" and "pre_merge_approval" not in f.record()
+    with pytest.raises(iteration_publish.Hold, match="lacks a passing pre-merge assessment"):
+        iteration_supervisor._independent_review({"review_journal": f.path.name},
+                                                 json.loads(f.journal.read_text()), tmp_path / "authorization.json")
