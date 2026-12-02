@@ -14,7 +14,7 @@ Agents read GitHub reconciliation, run catch-up and retarget delivery prerequisi
 | `app.agent_contract` | `agent_contract_features` |
 | `app.authority` | `Authority`, `AuthorityError`, `internal_authority` |
 | `app.config` | `get_settings` |
-| `app.models.agent` | `AgentActor`, `AgentRun`, `TaskEvent` |
+| `app.models.agent` | `AgentActor`, `TaskEvent`, `AgentActor`, `AgentRun` |
 | `app.models.delivery_dependency` | `DeliveryDependency` |
 | `app.models.external_link` | `ExternalLink`, `ExternalLink`, `ExternalLink` |
 | `app.models.identity` | `Principal`, `ProjectMembership` |
@@ -39,9 +39,8 @@ Agents read GitHub reconciliation, run catch-up and retarget delivery prerequisi
 | `pydantic` | `ValidationError` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `select` |
-| `tests.test_acceptance_attribution` | `historical_acceptance` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
-| `tests.test_github_reconciliation` | `FakeGitHub`, `MERGE`, `REPO`, `SHA_A`, `SHA_B`, `_delivery_payload`, `github` |
+| `tests.test_github_reconciliation` | `FakeGitHub`, `MERGE`, `REPO`, `SHA_A`, `_delivery_payload`, `github` |
 | `tests.test_managed_authority` | `client`, `managed_store` |
 
 ## Local dependency map
@@ -51,7 +50,6 @@ Agents read GitHub reconciliation, run catch-up and retarget delivery prerequisi
 flowchart LR
     n0["backend"]
     n1["backend/tests/test_delivery_prerequisite_tools.py"]
-    n0 --> n1
     n1 --> n0
     click n1 "../modules/test_delivery_prerequisite_tools.md"
 ```
@@ -62,8 +60,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (2) |
-| Outbound | `backend` (24) |
+| Outbound | `backend` (23) |
 
 ### External packages
 
@@ -71,17 +68,14 @@ flowchart LR
 |---|---:|---:|
 | python | 4 | 1 |
 
-> All 25 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `_agent` | *(async)* `(db, key, name, *, scopes, memberships)` | — | — |
-| `linked_team` | *(async)* `(managed_store)` | `@pytest.fixture` | The PM manages both projects; the others are refused for team scope, project role or credential scope. |
-| `team` | *(async)* `(linked_team)` | `@pytest.fixture` | — |
-| `_submitted_run` | `(task_id, actor_id, number, sha)` | — | — |
-| `_review_submissions` | *(async)* `(managed_store, prerequisite, heads)` | — | — |
+| `team` | *(async)* `(managed_store)` | `@pytest.fixture` | The PM manages both projects; the others are refused for team scope, project role or credential scope. |
 | `_observe_merge` | *(async)* `(factory, link_id, base)` | — | — |
 | `_version` | *(async)* `(factory, task_id)` | — | — |
 | `transport_api` | *(async)* `(transport, factory, monkeypatch)` | `@asynccontextmanager` | Call one command through REST or MCP; a refusal returns the error text instead of the result. |
@@ -101,6 +95,6 @@ flowchart LR
 | `test_an_mcp_retry_with_the_same_key_replays_the_receipt` | *(async)* `(team, monkeypatch)` | — | — |
 | `test_another_teams_pm_and_read_only_credentials_change_nothing` | *(async)* `(team, github, transport, key, monkeypatch)` | `@pytest.mark.parametrize('transport', ['rest', 'mcp'])`, `@pytest.mark.parametrize('key', [OTHER_PM_KEY, VIEWER_KEY, READER_KEY])` | — |
 | `test_an_observer_session_reads_but_cannot_retarget_or_catch_up` | *(async)* `(team, github)` | — | — |
-| `test_catch_up_records_the_missed_merge_and_releases_the_dependent` | *(async)* `(linked_team, managed_store, github, transport, monkeypatch)` | `@pytest.mark.parametrize('transport', ['rest', 'mcp'])` | — |
+| `test_catch_up_records_the_missed_merge_and_releases_the_dependent` | *(async)* `(team, github, transport, monkeypatch)` | `@pytest.mark.parametrize('transport', ['rest', 'mcp'])` | — |
 | `test_catch_up_records_every_linked_pull_requests_own_observation` | *(async)* `(team, github, transport, monkeypatch)` | `@pytest.mark.parametrize('transport', ['rest', 'mcp'])` | — |
-| `test_catch_up_over_several_links_keeps_acceptance_only_for_the_submitted_heads` | *(async)* `(linked_team, managed_store, github, transport, case, monkeypatch)` | `@pytest.mark.parametrize('transport', ['rest', 'mcp'])`, `@pytest.mark.parametrize('case', ['heads_match', 'one_head_moved', 'late_submission', 'provider_error_and_match'])` | — |
+| `test_catch_up_over_several_links_keeps_acceptance_only_for_the_submitted_heads` | *(async)* `(team, github, transport, case, monkeypatch)` | `@pytest.mark.parametrize('transport', ['rest', 'mcp'])`, `@pytest.mark.parametrize('case', ['heads_match', 'one_head_moved', 'provider_error_and_match'])` | — |

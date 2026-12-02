@@ -25,7 +25,6 @@ Cross-project readiness, cycle prevention and retained acceptance history.
 | `datetime` | `date` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `select` |
-| `tests.test_acceptance_attribution` | `historical_acceptance`, `historical_acceptance` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
 
 ## Local dependency map
@@ -47,7 +46,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (1) |
-| Outbound | `backend` (14) |
+| Outbound | `backend` (13) |
 
 ### External packages
 
@@ -55,7 +54,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 1 |
 
-> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

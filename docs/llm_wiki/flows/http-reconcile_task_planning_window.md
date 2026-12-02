@@ -2,7 +2,7 @@
 
 **Entry point:** `reconcile_task_planning_window` (`http`)
 **Source:** [agent_catalog](../modules/agent_catalog.md)
-**Modules touched:** [agent_catalog](../modules/agent_catalog.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_planning_service](../modules/agent_planning_service.md), and 28 more
+**Modules touched:** [agent_catalog](../modules/agent_catalog.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_planning_service](../modules/agent_planning_service.md), and 27 more
 
 **Complete modules touched:**
 
@@ -31,7 +31,6 @@
 - [routers_agent_planning](../modules/routers_agent_planning.md)
 - [schemas_agent_planning](../modules/schemas_agent_planning.md)
 - [snapshot_service](../modules/snapshot_service.md)
-- [sql_semantics](../modules/sql_semantics.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_hierarchy_service](../modules/task_hierarchy_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
@@ -67,13 +66,13 @@ sequenceDiagram
     participant p19 as DiscussionService.enqueue
     participant p20 as SnapshotService._task_to_export
     participant p21 as actor_provenance
-    participant p22 as _json_value
-    participant p23 as _snapshot_task
-    participant p24 as TaskHierarchyService._load_iteration_tree
-    participant p25 as json_text_field
-    participant p26 as _authority_basis
-    participant p27 as ReactivationService.evaluate_waiting
-    participant p28 as DeliveryDependencyService.validate_cycles
+    participant p22 as _snapshot_task
+    participant p23 as TaskHierarchyService._load_iteration_tree
+    participant p24 as _authority_basis
+    participant p25 as ReactivationService.evaluate_waiting
+    participant p26 as DeliveryDependencyService.validate_cycles
+    participant p27 as _canonical_snapshot_checksum
+    participant p28 as DiscussionService.recipient_authorized
     participant p29 as HTTPException (backend/app/routers/agent…cile_task_planning_window)
     participant p30 as _EVIDENCE_DIGEST.fullmatch
     p0->>p1: reconcile_window
@@ -97,20 +96,20 @@ sequenceDiagram
     p5->>p19: DiscussionService.enqueue
     p8->>p20: SnapshotService._task_to_export
     p9->>p21: actor_provenance
-    p9->>p22: _json_value
-    p8->>p23: _snapshot_task
-    p14->>p24: TaskHierarchyService._load_iteration_tree
-    p22->>p25: json_text_field
-    p13->>p26: _authority_basis
-    p16->>p27: ReactivationService.evaluate_waiting
-    p18->>p28: DeliveryDependencyService.validate_cycles
+    p8->>p22: _snapshot_task
+    p14->>p23: TaskHierarchyService._load_iteration_tree
+    p13->>p24: _authority_basis
+    p16->>p25: ReactivationService.evaluate_waiting
+    p18->>p26: DeliveryDependencyService.validate_cycles
+    p22->>p27: _canonical_snapshot_checksum
+    p19->>p28: DiscussionService.recipient_authorized
     p0-->>p29: HTTPException (backend/app/routers/agent…cile_task_planning_window)(status_code=422, detail=str(...))
     p1-->>p30: _EVIDENCE_DIGEST.fullmatch(expected_evidence_digest)
 ```
 
-> Call sequence diagram shows 30 of 790 interactions; 760 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 792 interactions; 762 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 254 (253 omitted); unresolved 1 of 399 (398 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 256 (255 omitted); unresolved 1 of 401 (400 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -124,7 +123,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/agent_service.py:actor_scopes` | 11 | - | external | 2 |
 | `backend/app/services/planning_window_reconciliation.py:reconcile_window` | 2 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
 | `backend/app/services/planning_window_reconciliation.py:reconcile_window` | 2 | [backend/app/schemas/agent_planning.py](../modules/schemas_agent_planning.md) | internal | 1 |
-> Omission summary shows 8 of 163 groups; 155 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 162 groups; 154 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -137,9 +136,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 138; effect analysis evaluated: 95, partial: 10, unavailable: 33. Counts include steps omitted from the displayed trace.
+Source steps: 136; effect analysis evaluated: 94, partial: 10, unavailable: 32. Counts include steps omitted from the displayed trace.
 
-Collector observations for 105 source steps with known totals: observed: 673, emitted: 600, omitted: 73. Unavailable totals are excluded.
+Collector observations for 104 source steps with known totals: observed: 674, emitted: 601, omitted: 73. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

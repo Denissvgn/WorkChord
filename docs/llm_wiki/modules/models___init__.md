@@ -12,7 +12,6 @@ Importing the recovery models registers the transactional task deletion hook alo
 
 | Source | Symbols |
 |--------|---------|
-| `app.models` | `task_acceptance` |
 | `app.models.agent` | `AgentActor`, `AgentIdempotencyRecord`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRun`, `AgentRunEvent`, `AgentTeamActionReceipt`, `AgentTeamApplyRun`, `AgentTeamManagedObject`, `AgentTeamTopology`, `AgentTeamTopologyMember`, `AgentTaskAssignment`, `ImmutableRoutingAssessmentError`, `TaskEvent`, `TaskRoutingAssessment` |
 | `app.models.autonomy` | `AgentAutonomyTopology`, `AgentAutonomyTopologyMember`, `AgentObservationJob`, `AgentVerificationEvent`, `AgentVerificationRequirement`, `AgentWorkPackage`, `ImmutableAutonomyEventError` |
 | `app.models.calendar` | `Calendar` |
@@ -70,6 +69,6 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (9) |
-| Outbound | `backend` (38) |
+| Outbound | `backend` (37) |
 
-> All 47 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 46 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

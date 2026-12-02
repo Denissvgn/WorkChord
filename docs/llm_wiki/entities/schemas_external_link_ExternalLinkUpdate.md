@@ -53,8 +53,7 @@ flowchart LR
     n5["test_shared_pull_merge_evaluates_each_tasks_own_project (backend/tests/database/test_github_closure_concurrency.py)"]
     n6["test_shared_pull_merge_retry_recovers_link_missing_from_legacy_receipt (backend/tests/database/test_github_closure_concurrency.py)"]
     n7["test_other_providers_keep_refusing_loopback_links (backend/tests/test_agdash_link_provider.py)"]
-    n8["backend/tests/test_delivery_merge_prerequisites.py"]
-    n9["backend/tests/test_github_reconciliation.py"]
+    n8["backend/tests/test_github_reconciliation.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -63,7 +62,6 @@ flowchart LR
     n6 --> n0
     n7 --> n0
     n8 --> n0
-    n9 --> n0
     click n0 "../modules/schemas_external_link.md"
     click n2 "../modules/tasks.md"
     click n3 "../modules/schemas___init__.md"
@@ -71,8 +69,7 @@ flowchart LR
     click n5 "../modules/test_github_closure_concurrency.md"
     click n6 "../modules/test_github_closure_concurrency.md"
     click n7 "../modules/test_agdash_link_provider.md"
-    click n8 "../modules/test_delivery_merge_prerequisites.md"
-    click n9 "../modules/test_github_reconciliation.md"
+    click n8 "../modules/test_github_reconciliation.md"
 ```
 
 ### Summary
@@ -97,5 +94,4 @@ flowchart LR
 | `test_shared_pull_merge_evaluates_each_tasks_own_project` | call | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) | 1 |
 | `test_shared_pull_merge_retry_recovers_link_missing_from_legacy_receipt` | call | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) | 1 |
 | `test_other_providers_keep_refusing_loopback_links` | call | [test_agdash_link_provider](../modules/test_agdash_link_provider.md) | 1 |
-| `test_delivery_merge_prerequisites` | import | [test_delivery_merge_prerequisites](../modules/test_delivery_merge_prerequisites.md) | — |
 | `test_github_reconciliation` | import | [test_github_reconciliation](../modules/test_github_reconciliation.md) | — |

@@ -54,15 +54,15 @@ flowchart LR
     n2["backend/app/authority.py"]
     n3["backend/app/models/__init__.py"]
     n4["backend/app/models/task.py"]
-    n5["backend/app/models/task_acceptance.py"]
-    n6["AgentModelCatalogService._invalidation_events (backend/app/services/agent_model_catalog_service.py)"]
-    n7["AgentModelCatalogService._live_assignments (backend/app/services/agent_model_catalog_service.py)"]
-    n8["AgentModelCatalogService._require_reconciliation (backend/app/services/agent_model_catalog_service.py)"]
-    n9["AgentRoutingService._completed_prior_lineage (backend/app/services/agent_routing_service.py)"]
-    n10["AgentRoutingService._preview_context (backend/app/services/agent_routing_service.py)"]
-    n11["AgentRoutingService._routing_input_evidence (backend/app/services/agent_routing_service.py)"]
-    n12["AgentRoutingService._task_global_blockers (backend/app/services/agent_routing_service.py)"]
-    n13["AgentRoutingService.validate_assignment_selection (backend/app/services/agent_routing_service.py)"]
+    n5["AgentModelCatalogService._invalidation_events (backend/app/services/agent_model_catalog_service.py)"]
+    n6["AgentModelCatalogService._live_assignments (backend/app/services/agent_model_catalog_service.py)"]
+    n7["AgentModelCatalogService._require_reconciliation (backend/app/services/agent_model_catalog_service.py)"]
+    n8["AgentRoutingService._completed_prior_lineage (backend/app/services/agent_routing_service.py)"]
+    n9["AgentRoutingService._preview_context (backend/app/services/agent_routing_service.py)"]
+    n10["AgentRoutingService._routing_input_evidence (backend/app/services/agent_routing_service.py)"]
+    n11["AgentRoutingService._task_global_blockers (backend/app/services/agent_routing_service.py)"]
+    n12["AgentRoutingService.validate_assignment_selection (backend/app/services/agent_routing_service.py)"]
+    n13["backend/app/services/agent_service.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -81,15 +81,15 @@ flowchart LR
     click n2 "../modules/authority.md"
     click n3 "../modules/models___init__.md"
     click n4 "../modules/models_task.md"
-    click n5 "../modules/task_acceptance.md"
+    click n5 "../modules/agent_model_catalog_service.md"
     click n6 "../modules/agent_model_catalog_service.md"
     click n7 "../modules/agent_model_catalog_service.md"
-    click n8 "../modules/agent_model_catalog_service.md"
+    click n8 "../modules/agent_routing_service.md"
     click n9 "../modules/agent_routing_service.md"
     click n10 "../modules/agent_routing_service.md"
     click n11 "../modules/agent_routing_service.md"
     click n12 "../modules/agent_routing_service.md"
-    click n13 "../modules/agent_routing_service.md"
+    click n13 "../modules/agent_service.md"
 ```
 
 ### Summary
@@ -111,7 +111,6 @@ flowchart LR
 | `authority` | import | [authority](../modules/authority.md) | — |
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `task` | import | [models_task](../modules/models_task.md) | — |
-| `task_acceptance` | import | [task_acceptance](../modules/task_acceptance.md) | — |
 | `AgentModelCatalogService._invalidation_events` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `AgentModelCatalogService._live_assignments` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `AgentModelCatalogService._require_reconciliation` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
@@ -120,5 +119,6 @@ flowchart LR
 | `AgentRoutingService._routing_input_evidence` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
 | `AgentRoutingService._task_global_blockers` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
 | `AgentRoutingService.validate_assignment_selection` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
+| `agent_service` | import | [agent_service](../modules/agent_service.md) | — |
 
-> References: showing 12 of 133 logical references; 121 omitted by the 12-row generated summary limit.
+> References: showing 12 of 127 logical references; 115 omitted by the 12-row generated summary limit.

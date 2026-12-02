@@ -25,7 +25,6 @@ Contract coverage for MAR-SKILL-001, MAR-SKILL-002, and MAR-PKG-001.
 | `pytest` | `pytest` |
 | `re` | `re` |
 | `scripts` | `build_agent_skills` |
-| `zipfile` | `ZipFile` |
 
 ## Local dependency map
 
@@ -114,7 +113,6 @@ flowchart LR
 | `test_model_aware_operation_contract_is_feature_gated` | `() -> None` | `@pytest.mark.contract` | — |
 | `test_model_aware_package_contract_matches_live_rest_and_mcp` | *(async)* `() -> None` | `@pytest.mark.contract`, `@pytest.mark.asyncio` | — |
 | `test_server_advertises_complete_model_aware_feature` | `() -> None` | `@pytest.mark.contract` | — |
-| `test_distributed_review_guides_identify_the_verdict_and_its_receipt` | `(tmp_path)` | `@pytest.mark.contract` | — |
 | `test_role_versions_are_new_frozen_identities` | `() -> None` | `@pytest.mark.contract` | — |
 | `test_generated_submission_contract_includes_canonical_progress` | `() -> None` | `@pytest.mark.contract` | — |
 | `test_generated_usage_contract_matches_the_registered_schema` | `() -> None` | `@pytest.mark.contract` | — |

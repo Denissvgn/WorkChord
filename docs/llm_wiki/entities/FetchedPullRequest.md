@@ -16,8 +16,6 @@ One pull request link as read from GitHub, before anything is locked or saved.
 | Name | Type | Default | Description |
 |------|------|---------|-------------|
 | `link_id` | `int` | *required* | — |
-| `entity_type` | `str` | *required* | — |
-| `entity_id` | `int` | *required* | — |
 | `owner` | `str` | *required* | — |
 | `repo` | `str` | *required* | — |
 | `number` | `int` | *required* | — |
@@ -39,37 +37,33 @@ One pull request link as read from GitHub, before anything is locked or saved.
 ```mermaid
 flowchart LR
     n0["FetchedPullRequest (backend/app/services/github_status_service.py)"]
-    n1["GitHubStatusService._apply_locked (backend/app/services/github_status_service.py)"]
-    n2["GitHubStatusService._record_fetched (backend/app/services/github_status_service.py)"]
-    n3["GitHubStatusService.apply_fetched_pull_request (backend/app/services/github_status_service.py)"]
-    n4["GitHubStatusService.fetch_pull_request (backend/app/services/github_status_service.py)"]
-    n5["GitHubStatusService.record_fetched_pull_requests (backend/app/services/github_status_service.py)"]
+    n1["GitHubStatusService._apply_fetched_pull_request (backend/app/services/github_status_service.py)"]
+    n2["GitHubStatusService._record_refreshed_pull_request (backend/app/services/github_status_service.py)"]
+    n3["GitHubStatusService.fetch_pull_request (backend/app/services/github_status_service.py)"]
+    n4["GitHubStatusService.record_fetched_pull_requests (backend/app/services/github_status_service.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
     n4 --> n0
-    n5 --> n0
     click n0 "../modules/github_status_service.md"
     click n1 "../modules/github_status_service.md"
     click n2 "../modules/github_status_service.md"
     click n3 "../modules/github_status_service.md"
     click n4 "../modules/github_status_service.md"
-    click n5 "../modules/github_status_service.md"
 ```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [github_status_service](../modules/github_status_service.md) | 1 | `checks`, `entity_id`, `entity_type`, `error`, `link_id`, `number`, `observation`, `owner`, `payload`, `refreshed_at`, `repo` |
+| [github_status_service](../modules/github_status_service.md) | 1 | `checks`, `error`, `link_id`, `number`, `observation`, `owner`, `payload`, `refreshed_at`, `repo` |
 
 ### References
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
-| `GitHubStatusService._apply_locked` | type_reference | [github_status_service](../modules/github_status_service.md) | — |
-| `GitHubStatusService._record_fetched` | type_reference | [github_status_service](../modules/github_status_service.md) | — |
-| `GitHubStatusService.apply_fetched_pull_request` | type_reference | [github_status_service](../modules/github_status_service.md) | — |
+| `GitHubStatusService._apply_fetched_pull_request` | type_reference | [github_status_service](../modules/github_status_service.md) | — |
+| `GitHubStatusService._record_refreshed_pull_request` | type_reference | [github_status_service](../modules/github_status_service.md) | — |
 | `GitHubStatusService.fetch_pull_request` | call | [github_status_service](../modules/github_status_service.md) | 1 |
 | `GitHubStatusService.fetch_pull_request` | type_reference | [github_status_service](../modules/github_status_service.md) | — |
 | `GitHubStatusService.record_fetched_pull_requests` | type_reference | [github_status_service](../modules/github_status_service.md) | — |

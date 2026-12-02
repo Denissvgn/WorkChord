@@ -39,10 +39,10 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (134) |
+| Inbound | `frontend` (137) |
 | Outbound | `frontend` (2) |
 
-> All 135 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 138 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -103,7 +103,7 @@ flowchart LR
 | [ReactivationRequirement](../entities/ReactivationRequirement.md) | Interface | 564 | — | — |
 | [TaskPostponementRecord](../entities/types_task_TaskPostponementRecord.md) | Interface | 568 | — | — |
 | [TaskPostponementResponse](../entities/types_task_TaskPostponementResponse.md) | Interface | 574 | — | — |
-| [TaskReviewRecord](../entities/types_task_TaskReviewRecord.md) | Interface | 576 | — | One recorded review. `owner_override` marks an explicit owner or operator override. |
+| [TaskReviewRecord](../entities/types_task_TaskReviewRecord.md) | Interface | 576 | — | One recorded review. `owner_override` is an owner's acceptance that set aside publisher independence. |
 | [RefusalNextStep](../entities/types_task_RefusalNextStep.md) | Interface | 581 | — | What a person or agent may do about a refusal, from the server's one refusal catalogue. |
 | [TaskActionAvailability](../entities/types_task_TaskActionAvailability.md) | Interface | 586 | — | — |
 | [ManualProvenanceExecutor](../entities/types_task_ManualProvenanceExecutor.md) | Interface | 588 | — | The executor of work that was delivered outside recorded runs. |

@@ -23,7 +23,6 @@ Human ownership queues apply complete inherited deferral policy to every bounded
 | `app.models.iteration` | `Iteration` |
 | `app.models.project` | `Project` |
 | `app.models.task` | `Task`, `TaskDependency` |
-| `app.models.task_acceptance` | `acceptance_exists` |
 | `app.models.team_member` | `TeamMember` |
 | `app.query_limits` | `MAX_ITERATION_TREE_TASKS` |
 | `app.schemas.task` | `TaskAgentReadiness` |
@@ -60,7 +59,7 @@ flowchart LR
 |---|---|
 | Inbound | `backend` (6) |
 | Inbound | `scripts` (1) |
-| Outbound | `backend` (18) |
+| Outbound | `backend` (17) |
 
 ### External packages
 
@@ -68,10 +67,10 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 25 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 24 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [TaskDetailService](../entities/TaskDetailService.md) | 17 | — | — |
+| [TaskDetailService](../entities/TaskDetailService.md) | 16 | — | — |

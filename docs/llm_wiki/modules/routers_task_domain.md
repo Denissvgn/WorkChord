@@ -42,13 +42,12 @@ Compatible domain commands, canonical briefs and bounded task reads.
 | `app.services.task_postponement_service` | `TaskPostponementService`, `TaskPostponementService`, `TaskPostponementService` |
 | `app.services.task_reactivation_service` | `ReactivationService` |
 | `app.services.task_replacement_service` | `TaskReplacementService`, `TaskReplacementService`, `TaskReplacementService` |
-| `app.services.task_review_projection` | `acting_reviewer_contributed`, `current_verdict` |
 | `app.services.task_service` | `TaskService`, `TaskVersionConflictError` |
 | `app.services.work_metrics` | `METRIC_MATCHES`, `aggregate_metrics` |
 | `decimal` | `Decimal` |
 | `fastapi` | `APIRouter`, `Depends`, `HTTPException`, `Query` |
 | `pydantic` | `BaseModel` |
-| `sqlalchemy` | `select`, `or_` |
+| `sqlalchemy` | `select`, `or_`, `or_` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
 | `typing` | `Annotated`, `Literal` |
 
@@ -70,8 +69,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (9) |
-| Outbound | `backend` (35) |
+| Inbound | `backend` (8) |
+| Outbound | `backend` (34) |
 
 ### External packages
 
@@ -79,7 +78,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 0 |
 
-> All 44 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 42 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

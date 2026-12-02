@@ -190,7 +190,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| check_task_routing | domain_result | 263 | `domain_result(...)` |
+| check_task_routing | domain_result | 267 | `domain_result(...)` |
 | domain_result | HTTPException | 56 | `HTTPException(409, detail=exc.detail(...))` |
 | domain_result | exc.detail | 56 | `exc.detail(data not statically known)` |
 | domain_result | HTTPException | 58 | `HTTPException(404, detail=str(...))` |
@@ -198,9 +198,9 @@ flowchart LR
 | domain_result | HTTPException | 60 | `HTTPException(422, detail=[...])` |
 | domain_result | str | 60 | `str(exc)` |
 | domain_result | HTTPException | 62 | `HTTPException(404, detail='Task not found or inaccessible')` |
-| check_task_routing | TaskBriefService.routing_check | 263 | `TaskBriefService(db).routing_check(task_id, assignee_id)` |
-| TaskBriefService.routing_check | self.tasks.get_by_id | 340 | `self.tasks.get_by_id(task_id)` |
-| TaskBriefService.routing_check | LookupError | 342 | `LookupError('Task not found or inaccessible')` |
+| check_task_routing | TaskBriefService.routing_check | 267 | `TaskBriefService(db).routing_check(task_id, assignee_id)` |
+| TaskBriefService.routing_check | self.tasks.get_by_id | 333 | `self.tasks.get_by_id(task_id)` |
+| TaskBriefService.routing_check | LookupError | 335 | `LookupError('Task not found or inaccessible')` |
 
 ### Boundary effects
 
@@ -215,8 +215,8 @@ flowchart LR
 | external_call | `domain_result` | `HTTPException` | 58 |
 | external_call | `domain_result` | `HTTPException` | 60 |
 | external_call | `domain_result` | `HTTPException` | 62 |
-| unresolved_call | `TaskBriefService.routing_check` | `self.tasks.get_by_id` | 340 |
-| external_call | `TaskBriefService.routing_check` | `LookupError` | 342 |
+| unresolved_call | `TaskBriefService.routing_check` | `self.tasks.get_by_id` | 333 |
+| external_call | `TaskBriefService.routing_check` | `LookupError` | 335 |
 | step_limit | `check_task_routing` | `first 12 steps` | 0 |
 | truncated_flow | `check_task_routing` | `depth limit` | 0 |
 

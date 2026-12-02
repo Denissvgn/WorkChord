@@ -1,6 +1,6 @@
 # GitHubStatusService
 
-**Location:** `backend/app/services/github_status_service.py:73`
+**Location:** `backend/app/services/github_status_service.py:71`
 **Kind:** Class
 **Bases:** —
 **Module:** [github_status_service](../modules/github_status_service.md)
@@ -40,12 +40,13 @@ Refresh cached GitHub pull request metadata for external links.
 | `verify_review_range` | *(async)* `(base, head, attributed_commits, *, failure_context = None)` | — | Verify every commit after the submitted immutable base. |
 | `verify_review_head` | *(async)* `(pr, expected_sha, attributed_commits, *, expected_repository = None, failure_context = None)` | — | Observe the exact PR candidate and flag additional, unbound authors. |
 | `_provider_error_message` | `(error: Exception) -> str` | — | Convert provider exceptions into a safe cached message. |
+| `_save_link` | *(async)* `(link: ExternalLink) -> ExternalLink` | — | Persist changed link fields. |
+| `_reserve_task_context_revision` | *(async)* `(link: ExternalLink, *, outcome: str, head_sha: Optional[str] = None) -> None` | — | Fence a task assignment before provider data dirties its linked context. |
 | `fetch_pull_request` | *(async)* `(link_id: int) -> Optional[FetchedPullRequest]` | — | Read one linked pull request from GitHub while holding no lock. |
 | `refresh_pull_request_status` | *(async)* `(link_id: int) -> Optional[ExternalLink]` | — | Refresh a GitHub PR link and cache status metadata. |
-| `apply_fetched_pull_request` | *(async)* `(fetched: FetchedPullRequest) -> Optional[ExternalLink]` | — | Apply a single completed fetch under the same locks used for task catch-up. |
-| `record_fetched_pull_requests` | *(async)* `(task_id: int, fetched: list[FetchedPullRequest]) -> None` | — | Apply a catch-up atomically under one task revision. |
-| `_record_fetched` | *(async)* `(task_id: Optional[int], fetched: list[FetchedPullRequest], *, batch: bool) -> list[ExternalLink]` | — | — |
-| `_apply_locked` | *(async)* `(link: ExternalLink, fetched: FetchedPullRequest) -> bool` | — | Apply the result to its locked row and report a fresh merge observation. |
+| `_record_refreshed_pull_request` | *(async)* `(fetched: FetchedPullRequest) -> Optional[ExternalLink]` | `@atomic_command` | — |
+| `record_fetched_pull_requests` | *(async)* `(task_id: int, fetched: list[FetchedPullRequest]) -> None` | — | Record several already fetched links of one task under one task revision. |
+| `_apply_fetched_pull_request` | *(async)* `(fetched: FetchedPullRequest, *, reserved_task_id: Optional[int] = None) -> tuple[Optional[ExternalLink], bool]` | — | Save a fetched observation: reserve the task context, lock the link, then write. |
 
 ## Relationships
 
@@ -93,7 +94,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [github_status_service](../modules/github_status_service.md) | 29 | — |
+| [github_status_service](../modules/github_status_service.md) | 30 | — |
 
 ### References
 
@@ -112,4 +113,4 @@ flowchart LR
 | `test_github_reconciliation` | import | [test_github_reconciliation](../modules/test_github_reconciliation.md) | — |
 | `test_manual_provenance_record` | import | [test_manual_provenance_record](../modules/test_manual_provenance_record.md) | — |
 
-> References: showing 12 of 19 logical references; 7 omitted by the 12-row generated summary limit.
+> References: showing 12 of 18 logical references; 6 omitted by the 12-row generated summary limit.

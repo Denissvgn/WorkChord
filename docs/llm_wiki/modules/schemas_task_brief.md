@@ -62,4 +62,4 @@ flowchart LR
 | [TaskReviewWrite](../entities/TaskReviewWrite.md) | 84 | `BaseModel` | — |
 | [OwnerAcceptanceWrite](../entities/OwnerAcceptanceWrite.md) | 94 | `BaseModel` | An owner's acceptance of one resolved task without a verified review publisher. |
 | [TaskReviewResponse](../entities/TaskReviewResponse.md) | 111 | `BaseModel` | — |
-| [CurrentTaskReviewResponse](../entities/CurrentTaskReviewResponse.md) | 127 | `BaseModel` | — |
+| [CurrentTaskReviewResponse](../entities/CurrentTaskReviewResponse.md) | 126 | `BaseModel` | — |

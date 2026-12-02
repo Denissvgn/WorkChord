@@ -29,7 +29,6 @@ Formal review on a project with the different-publisher policy requires the assi
 | `app.services.review_provenance` | `different_publisher_required`, `different_publisher_required` |
 | `app.services.snapshot_service` | `SnapshotService` |
 | `app.services.task_replacement_service` | `require_acceptable` |
-| `app.services.task_review_projection` | `acting_reviewer_contributed` |
 | `app.services.task_routing_service` | `resolve_routing`, `enforce_routing`, `enforce_routing`, `check_routing`, `convert_text_routing` |
 | `app.services.task_service` | `TaskService` |
 | `copy` | `copy` |
@@ -57,7 +56,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (33) |
-| Outbound | `backend` (16) |
+| Outbound | `backend` (15) |
 
 ### External packages
 
@@ -65,13 +64,13 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 44 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 43 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [TaskBriefService](../entities/TaskBriefService.md) | 211 | — | — |
+| [TaskBriefService](../entities/TaskBriefService.md) | 204 | — | — |
 
 ## Functions
 
@@ -87,4 +86,3 @@ flowchart LR
 | `clear_acceptance` | `(task: Task) -> None` | — | Invalidate the current projection while immutable verdict history remains. |
 | `clear_execution_evidence` | `(task: Task) -> None` | — | A changed execution context needs fresh progress; history remains immutable. |
 | `brief_from_draft` | `(draft, *, title = None, context = None) -> TaskBrief` | — | Project old draft/template fields into the canonical input contract. |
-| `_accountable_review_override` | `(authority)` | — | — |

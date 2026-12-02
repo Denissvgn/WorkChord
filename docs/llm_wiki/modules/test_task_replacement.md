@@ -37,7 +37,7 @@ A clean replacement of unattributable work: audited, counted once, and held when
 | `app.services.task_replacement_service` | `TaskReplacementService`, `carried_contributors` |
 | `app.services.work_metrics` | `leaf_metrics` |
 | `app.utils.time` | `utc_now` |
-| `datetime` | `timedelta` |
+| `datetime` | `date`, `timedelta` |
 | `httpx` | `httpx` |
 | `json` | `json` |
 | `pytest` | `pytest` |
@@ -82,6 +82,7 @@ flowchart LR
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
+| `_window_end` | `(days: int, calendar_year: int) -> date` | — | Return a date `days` ahead, kept inside the year the seeded calendar covers. |
 | `restore_settings_cache` | `()` | `@pytest.fixture(autouse=True)` | — |
 | `_scenario` | *(async)* `(db, task_factory, team_member_factory, *, strict = True)` | — | An original whose only run was executed without a model binding, so its publisher is unknown. |
 | `_replacement` | `(original, replacement, carried)` | — | — |

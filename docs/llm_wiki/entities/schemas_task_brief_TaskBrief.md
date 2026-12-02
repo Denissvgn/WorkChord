@@ -58,7 +58,7 @@ flowchart LR
     n9["render_brief (backend/app/services/task_brief_service.py)"]
     n10["TaskBriefService.apply_brief (backend/app/services/task_brief_service.py)"]
     n11["backend/app/services/task_routing_service.py"]
-    n12["test_manual_handoff_and_reopened_work (backend/tests/test_acceptance_attribution.py)"]
+    n12["seed_work (backend/tests/test_agent_runtime_recovery.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -82,7 +82,7 @@ flowchart LR
     click n9 "../modules/task_brief_service.md"
     click n10 "../modules/task_brief_service.md"
     click n11 "../modules/task_routing_service.md"
-    click n12 "../modules/test_acceptance_attribution.md"
+    click n12 "../modules/test_agent_runtime_recovery.md"
 ```
 
 ### Summary
@@ -112,6 +112,6 @@ flowchart LR
 | `render_brief` | type_reference | [task_brief_service](../modules/task_brief_service.md) | — |
 | `TaskBriefService.apply_brief` | type_reference | [task_brief_service](../modules/task_brief_service.md) | — |
 | `task_routing_service` | import | [task_routing_service](../modules/task_routing_service.md) | — |
-| `test_manual_handoff_and_reopened_work` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 1 |
+| `seed_work` | call | [test_agent_runtime_recovery](../modules/test_agent_runtime_recovery.md) | 1 |
 
-> References: showing 12 of 33 logical references; 21 omitted by the 12-row generated summary limit.
+> References: showing 12 of 32 logical references; 20 omitted by the 12-row generated summary limit.

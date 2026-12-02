@@ -32,16 +32,14 @@ An evidence-backed verdict rechecks the packet against the current submission an
 | `app.services.agent_routing_service` | `AgentRoutingConflictError`, `AgentRoutingService` |
 | `app.services.agent_team_setup_service` | `AgentTeamSetupService` |
 | `app.services.execution_planning_window` | `assignment_matches`, `candidate_version` |
-| `app.services.external_link_service` | `ExternalLinkService`, `current_link_observation` |
 | `app.services.github_status_service` | `GitHubStatusService` |
 | `app.services.manual_provenance_service` | `recorded_provenances`, `submitted_candidate`, `remedy`, `remedy` |
 | `app.services.retained_planning_output` | `retained_attestations` |
 | `app.services.review_evidence` | `resolve` |
 | `app.services.task_replacement_service` | `attributed`, `replacing`, `carried_contributors`, `attributed` |
-| `app.utils.github_links` | `GitHubLinkError`, `parse_github_url`, `pull_request_key` |
+| `app.utils.github_links` | `GitHubLinkError`, `parse_github_url` |
 | `app.utils.time` | `as_utc` |
 | `app.utils.url_policy` | `normalize_stored_display_url` |
-| `contextlib` | `aclosing` |
 | `dataclasses` | `dataclass`, `field` |
 | `datetime` | `datetime` |
 | `hashlib` | `hashlib` |
@@ -70,8 +68,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (23) |
-| Outbound | `backend` (24) |
+| Inbound | `backend` (21) |
+| Outbound | `backend` (23) |
 
 ### External packages
 
@@ -79,14 +77,14 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 41 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 38 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [ReworkReadCache](../entities/ReworkReadCache.md) | 64 | — | Ephemeral evidence for one queue/context request or one locked begin transaction. |
-| [ReviewHistory](../entities/ReviewHistory.md) | 704 | — | — |
+| [ReworkReadCache](../entities/ReworkReadCache.md) | 63 | — | Ephemeral evidence for one queue/context request or one locked begin transaction. |
+| [ReviewHistory](../entities/ReviewHistory.md) | 703 | — | — |
 
 ## Functions
 
@@ -125,8 +123,6 @@ flowchart LR
 | `review_history` | *(async)* `(db, task, assignments, *, strict, include_carried = True)` | — | A failed or recovered run can have produced retained work. Include every actual attempt. |
 | `_attempt_history` | *(async)* `(db, task, assignments, *, strict)` | — | Run history plus every manual provenance record; a current record supplies the candidate without runs. |
 | `_run_history` | *(async)* `(db, task, assignments, executions, runs, *, strict)` | — | — |
-| `latest_submitted_run` | *(async)* `(db, task, *, through = None)` | — | — |
-| `require_recorded_candidate_head` | *(async)* `(db, task, candidate)` | — | Compare the immutable submission to all observations of its PR under the task lock. |
 | `worker_submission_receipt` | *(async)* `(db, task, run)` | — | Read the immutable work.submit receipt for the current evidence revision. |
 | `compatibility_submission_candidate` | *(async)* `(db, task, receipt, submission)` | — | Bind a compatibility verdict to submission bytes without reading mutable task links. |
 | `_submission_candidate` | *(async)* `(db, task, submitted_run, source, *, receipt_only = False)` | — | Use identical repository and revision checks for authenticated worker or human artifact records. |

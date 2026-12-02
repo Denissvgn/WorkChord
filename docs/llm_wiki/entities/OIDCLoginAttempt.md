@@ -1,6 +1,6 @@
 # OIDCLoginAttempt
 
-**Location:** `backend/app/models/identity.py:69`
+**Location:** `backend/app/models/identity.py:66`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_identity](../modules/models_identity.md)

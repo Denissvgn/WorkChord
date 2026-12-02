@@ -1,9 +1,9 @@
 import { QueryClient, QueryObserver } from '@tanstack/react-query';
-import { expect, it } from 'vitest';
+import { expect, it, vi } from 'vitest';
 import { installWorkFreshness } from './workQueryFreshness';
 
 const roots = ['human-my-work', 'human-review-queue', 'personal-inbox',
-    'personal-deliveries', 'time-entries', 'time-report'];
+    'personal-deliveries', 'time-entries', 'time-report', 'plan-assignment', 'plan-schedule-workloads'];
 
 const cases = roots.flatMap(root => ['polling', 'mutation'].map(behavior => ({ root, behavior })));
 
@@ -33,4 +33,21 @@ it.each(cases)('applies $behavior freshness to $root', async ({ root, behavior }
         stop();
         client.clear();
     }
+});
+
+it.each(['plan-assignment', 'plan-schedule-workloads'])('refetches active %s after a task mutation', async root => {
+    const client = new QueryClient();
+    const stop = installWorkFreshness(client);
+    let hours = 40;
+    const observer = new QueryObserver(client, { queryKey: [root, 1], queryFn: async () => hours });
+    const unsubscribe = observer.subscribe(() => {});
+    try {
+        await observer.refetch();
+        hours = 0;
+        await client.getMutationCache().build(client, { mutationKey: ['tasks'], mutationFn: async () => ({}) }).execute(undefined);
+        await vi.waitFor(() => expect(client.getQueryData([root, 1])).toBe(0));
+        hours = 40;
+        await client.getMutationCache().build(client, { mutationKey: ['tasks'], mutationFn: async () => ({}) }).execute(undefined);
+        await vi.waitFor(() => expect(client.getQueryData([root, 1])).toBe(40));
+    } finally { unsubscribe(); stop(); client.clear(); }
 });

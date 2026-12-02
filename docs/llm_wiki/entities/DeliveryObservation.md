@@ -36,15 +36,14 @@ flowchart LR
     n0["DeliveryObservation (backend/app/models/delivery_observation.py)"]
     n1["Base (backend/app/database.py)"]
     n2["backend/app/models/__init__.py"]
-    n3["backend/app/models/task_acceptance.py"]
-    n4["backend/app/services/delivery_metrics_service.py"]
-    n5["backend/app/services/execution_usage_service.py"]
-    n6["report_store (backend/tests/test_analytics_scopes.py)"]
-    n7["test_deleted_iteration_history_does_not_become_backlog (backend/tests/test_analytics_scopes.py)"]
-    n8["test_pre_window_seeds_keep_scope_boundaries_and_unknown_histories (backend/tests/test_delivery_metrics.py)"]
-    n9["backend/tests/test_task_postponement.py"]
-    n10["backend/tests/test_task_replacement.py"]
-    n11["backend/tests/test_task_supersession.py"]
+    n3["backend/app/services/delivery_metrics_service.py"]
+    n4["backend/app/services/execution_usage_service.py"]
+    n5["report_store (backend/tests/test_analytics_scopes.py)"]
+    n6["test_deleted_iteration_history_does_not_become_backlog (backend/tests/test_analytics_scopes.py)"]
+    n7["test_pre_window_seeds_keep_scope_boundaries_and_unknown_histories (backend/tests/test_delivery_metrics.py)"]
+    n8["backend/tests/test_task_postponement.py"]
+    n9["backend/tests/test_task_replacement.py"]
+    n10["backend/tests/test_task_supersession.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -55,19 +54,17 @@ flowchart LR
     n8 --> n0
     n9 --> n0
     n10 --> n0
-    n11 --> n0
     click n0 "../modules/delivery_observation.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
-    click n3 "../modules/task_acceptance.md"
-    click n4 "../modules/delivery_metrics_service.md"
-    click n5 "../modules/execution_usage_service.md"
+    click n3 "../modules/delivery_metrics_service.md"
+    click n4 "../modules/execution_usage_service.md"
+    click n5 "../modules/test_analytics_scopes.md"
     click n6 "../modules/test_analytics_scopes.md"
-    click n7 "../modules/test_analytics_scopes.md"
-    click n8 "../modules/test_delivery_metrics.md"
-    click n9 "../modules/test_task_postponement.md"
-    click n10 "../modules/test_task_replacement.md"
-    click n11 "../modules/test_task_supersession.md"
+    click n7 "../modules/test_delivery_metrics.md"
+    click n8 "../modules/test_task_postponement.md"
+    click n9 "../modules/test_task_replacement.md"
+    click n10 "../modules/test_task_supersession.md"
 ```
 
 ### Summary
@@ -87,7 +84,6 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
-| `task_acceptance` | import | [task_acceptance](../modules/task_acceptance.md) | — |
 | `delivery_metrics_service` | import | [delivery_metrics_service](../modules/delivery_metrics_service.md) | — |
 | `execution_usage_service` | import | [execution_usage_service](../modules/execution_usage_service.md) | — |
 | `report_store` | call | [test_analytics_scopes](../modules/test_analytics_scopes.md) | 1 |

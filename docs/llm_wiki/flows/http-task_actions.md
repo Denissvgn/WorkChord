@@ -2,7 +2,7 @@
 
 **Entry point:** `task_actions` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [agent_planning_service](../modules/agent_planning_service.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 37 more
+**Modules touched:** [agent_planning_service](../modules/agent_planning_service.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 32 more
 
 **Complete modules touched:**
 
@@ -14,7 +14,6 @@
 - [agent_team_setup](../modules/agent_team_setup.md)
 - [agent_team_setup_service](../modules/agent_team_setup_service.md)
 - [agent_work_service](../modules/agent_work_service.md)
-- [app_maintenance](../modules/app_maintenance.md)
 - [authority](../modules/authority.md)
 - [autonomy_canonical](../modules/autonomy_canonical.md)
 - [commands](../modules/commands.md)
@@ -27,7 +26,6 @@
 - [github_reconciliation_service](../modules/github_reconciliation_service.md)
 - [identity_service](../modules/identity_service.md)
 - [manual_provenance_service](../modules/manual_provenance_service.md)
-- [models_identity](../modules/models_identity.md)
 - [planning_window_reconciliation](../modules/planning_window_reconciliation.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
 - [retained_planning_output](../modules/retained_planning_output.md)
@@ -36,13 +34,10 @@
 - [schemas_task_domain](../modules/schemas_task_domain.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
 - [snapshot_service](../modules/snapshot_service.md)
-- [sql_semantics](../modules/sql_semantics.md)
-- [task_acceptance](../modules/task_acceptance.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_domain_service](../modules/task_domain_service.md)
 - [task_postponement_service](../modules/task_postponement_service.md)
 - [task_replacement_service](../modules/task_replacement_service.md)
-- [task_review_projection](../modules/task_review_projection.md)
 - [task_service](../modules/task_service.md)
 - [time](../modules/time.md)
 - [url_policy](../modules/url_policy.md)
@@ -77,12 +72,12 @@ sequenceDiagram
     participant p20 as ManualProvenanceService._require_no_recorded_execution
     participant p21 as AgentWorkService._resolve_rework_mode
     participant p22 as AgentWorkService._supervised_handoff
-    participant p23 as acting_reviewer_contributed
-    participant p24 as AgentWorkService._selection_pending
-    participant p25 as AgentWorkService._is_model_aware_assignment
-    participant p26 as AgentWorkService._rework_worker_blocker
-    participant p27 as sha256_hex
-    participant p28 as AgentWorkService._working_today
+    participant p23 as AgentWorkService._selection_pending
+    participant p24 as AgentWorkService._is_model_aware_assignment
+    participant p25 as AgentWorkService._rework_worker_blocker
+    participant p26 as sha256_hex
+    participant p27 as AgentWorkService._working_today
+    participant p28 as DeliveryDependencyService.holds
     participant p29 as HTTPException
     participant p30 as exc.detail
     p0->>p1: TaskDomainService.allowed_actions
@@ -107,19 +102,19 @@ sequenceDiagram
     p12->>p20: ManualProvenanceService._require_no_recorded_execution
     p11->>p21: AgentWorkService._resolve_rework_mode
     p11->>p22: AgentWorkService._supervised_handoff
-    p9->>p23: acting_reviewer_contributed
-    p11->>p24: AgentWorkService._selection_pending
-    p11->>p25: AgentWorkService._is_model_aware_assignment
-    p11->>p26: AgentWorkService._rework_worker_blocker
-    p9->>p27: sha256_hex
-    p11->>p28: AgentWorkService._working_today
+    p11->>p23: AgentWorkService._selection_pending
+    p11->>p24: AgentWorkService._is_model_aware_assignment
+    p11->>p25: AgentWorkService._rework_worker_blocker
+    p9->>p26: sha256_hex
+    p11->>p27: AgentWorkService._working_today
+    p11->>p28: DeliveryDependencyService.holds
     p2-->>p29: HTTPException(409, detail=exc.detail(...))
     p2-->>p30: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 1518 interactions; 1488 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1400 interactions; 1370 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 409 (408 omitted); unresolved 1 of 773 (772 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 370 (369 omitted); unresolved 1 of 726 (725 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -133,7 +128,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_domain_service.py:TaskDomainService.ownership` | 15 | - | unresolved | 11 |
 | `backend/app/services/task_domain_service.py:TaskDomainService.ownership` | 15 | - | external | 4 |
 | `backend/app/services/task_domain_service.py:TaskDomainService.allowed_actions` | 10 | - | unresolved | 30 |
-> Omission summary shows 8 of 289 groups; 281 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 263 groups; 255 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -146,9 +141,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 337; effect analysis evaluated: 256, partial: 11, unavailable: 70. Counts include steps omitted from the displayed trace.
+Source steps: 305; effect analysis evaluated: 228, partial: 11, unavailable: 66. Counts include steps omitted from the displayed trace.
 
-Collector observations for 267 source steps with known totals: observed: 1601, emitted: 1520, omitted: 81. Unavailable totals are excluded.
+Collector observations for 239 source steps with known totals: observed: 1471, emitted: 1390, omitted: 81. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -246,7 +241,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| task_actions | domain_result | 239 | `domain_result(...)` |
+| task_actions | domain_result | 243 | `domain_result(...)` |
 | domain_result | HTTPException | 56 | `HTTPException(409, detail=exc.detail(...))` |
 | domain_result | exc.detail | 56 | `exc.detail(data not statically known)` |
 | domain_result | HTTPException | 58 | `HTTPException(404, detail=str(...))` |
@@ -254,7 +249,7 @@ flowchart LR
 | domain_result | HTTPException | 60 | `HTTPException(422, detail=[...])` |
 | domain_result | str (backend/app/routers/task_domain.py:domain_result) | 60 | `str(exc)` |
 | domain_result | HTTPException | 62 | `HTTPException(404, detail='Task not found or inaccessible')` |
-| task_actions | TaskDomainService.allowed_actions | 239 | `TaskDomainService(db).allowed_actions(task_id)` |
+| task_actions | TaskDomainService.allowed_actions | 243 | `TaskDomainService(db).allowed_actions(task_id)` |
 | TaskDomainService.allowed_actions | TaskDomainService._policy_task | 232 | `self._policy_task(task_id)` |
 | TaskDomainService._policy_task | self.tasks.get_by_id (backend/app/services/task…omainService._policy_task) | 227 | `self.tasks.get_by_id(task_id)` |
 

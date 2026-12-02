@@ -17,22 +17,16 @@ task: acceptance stays with the independent reviewer's verdict.
 | Source | Symbols |
 |--------|---------|
 | `app.authority` | `require_project` |
-| `app.models.agent` | `AgentRun`, `AgentTaskAssignment`, `TaskEvent` |
+| `app.models.agent` | `AgentRun`, `AgentTaskAssignment` |
 | `app.models.external_link` | `ExternalLink` |
-| `app.models.identity` | `Principal` |
 | `app.models.task` | `Task` |
-| `app.models.task_brief` | `TaskProgressRecord`, `TaskReviewRecord` |
 | `app.query_limits` | `MAX_BOUNDED_LIST_ITEMS` |
 | `app.services.external_link_service` | `ExternalLinkService`, `ExternalLinkValidationError`, `current_link_observation` |
 | `app.services.github_status_service` | `GitHubStatusService`, `parse_github_time` |
-| `app.services.review_provenance` | `compatibility_submission_candidate`, `latest_submitted_run`, `worker_submission_receipt` |
 | `app.services.task_replacement_service` | `relation_for` |
-| `app.services.task_review_projection` | `has_current_acceptance` |
-| `app.sql_semantics` | `json_text_field` |
 | `app.utils.github_links` | `GitHubLinkError`, `parse_github_url`, `pull_request_key` |
 | `contextlib` | `aclosing` |
-| `json` | `json` |
-| `sqlalchemy` | `func`, `select` |
+| `sqlalchemy` | `select` |
 | `typing` | `Any`, `Optional` |
 
 ## Local dependency map
@@ -53,8 +47,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (10) |
-| Outbound | `backend` (14) |
+| Inbound | `backend` (9) |
+| Outbound | `backend` (9) |
 
 ### External packages
 
@@ -62,13 +56,13 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [GitHubReconciliationService](../entities/GitHubReconciliationService.md) | 168 | — | Read and catch up the GitHub reconciliation of one task. |
+| [GitHubReconciliationService](../entities/GitHubReconciliationService.md) | 70 | — | Read and catch up the GitHub reconciliation of one task. |
 
 ## Functions
 
@@ -77,7 +71,4 @@ flowchart LR
 | `_sha` | `(url: Optional[str]) -> Optional[str]` | — | — |
 | `pull_state` | `(status: Optional[str]) -> str` | — | open, draft, merged, closed_unmerged, or unobserved. |
 | `pull_merge_matches` | `(state: str, base_ref: Optional[str], merge_sha: Optional[str], branch: str) -> bool` | — | A merge needs a recorded merge commit and the exact intended base ref. |
-| `_accepted_selection` | *(async)* `(db, task)` | — | Find the fulfilled assignment for the reviewer and resulting verdict revision. |
-| `observations_keep_acceptance` | *(async)* `(db, task: Task, observations: list[tuple[ExternalLink, dict]]) -> bool` | — | Compare the verified, locked PR rows to the evidence for the locked task. |
-| `_matches_reviewed_candidate` | *(async)* `(db, task, selection, link, head)` | — | — |
-| `_matches_submission` | *(async)* `(db, task, link, only_link, head, *, secondary = False)` | — | — |
+| `observed_head_keeps_acceptance` | *(async)* `(db, link: ExternalLink, head_sha: Optional[str]) -> bool` | — | Whether recording an observed pull request head may carry the task's acceptance. |

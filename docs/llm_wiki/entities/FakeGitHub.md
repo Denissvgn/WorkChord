@@ -30,16 +30,13 @@ flowchart LR
     n1["test_retargeted_pull_uses_its_own_observations (backend/tests/database/test_github_closure_concurrency.py)"]
     n2["backend/tests/test_delivery_prerequisite_tools.py"]
     n3["github (backend/tests/test_github_reconciliation.py)"]
-    n4["backend/tests/test_release_review_verdicts.py"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
-    n4 --> n0
     click n0 "../modules/test_github_reconciliation.md"
     click n1 "../modules/test_github_closure_concurrency.md"
     click n2 "../modules/test_delivery_prerequisite_tools.md"
     click n3 "../modules/test_github_reconciliation.md"
-    click n4 "../modules/test_release_review_verdicts.md"
 ```
 
 ### Summary
@@ -55,4 +52,3 @@ flowchart LR
 | `test_retargeted_pull_uses_its_own_observations` | call | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) | 1 |
 | `test_delivery_prerequisite_tools` | import | [test_delivery_prerequisite_tools](../modules/test_delivery_prerequisite_tools.md) | — |
 | `github` | call | [test_github_reconciliation](../modules/test_github_reconciliation.md) | 1 |
-| `test_release_review_verdicts` | import | [test_release_review_verdicts](../modules/test_release_review_verdicts.md) | — |

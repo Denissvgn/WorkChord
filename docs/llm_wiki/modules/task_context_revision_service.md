@@ -16,9 +16,7 @@ Relationship-backed execution context uses the same iteration-before-task lock o
 | `app.models.agent` | `TaskEvent` |
 | `app.models.task` | `Task` |
 | `app.services.snapshot_service` | `SnapshotService` |
-| `app.services.task_review_projection` | `has_current_acceptance` |
 | `app.services.task_service` | `TaskService`, `TaskService`, `TaskVersionConflictError` |
-| `collections.abc` | `Awaitable`, `Callable` |
 | `json` | `json` |
 | `sqlalchemy` | `select` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
@@ -42,8 +40,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (8) |
-| Outbound | `backend` (6) |
+| Inbound | `backend` (7) |
+| Outbound | `backend` (5) |
 
 ### External packages
 
@@ -51,17 +49,18 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [TaskContextVersionConflictError](../entities/TaskContextVersionConflictError.md) | 15 | `RuntimeError` | Raised when another transaction reserves the task context version first. |
+| [TaskContextVersionConflictError](../entities/TaskContextVersionConflictError.md) | 14 | `RuntimeError` | Raised when another transaction reserves the task context version first. |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `lock_task_context` | *(async)* `(db: AsyncSession, task_id: int) -> bool` | — | Lock the iteration before task context, including SQLite's writer reservation. |
-| `reserve_task_context_revision` | *(async)* `(db: AsyncSession, task_id: int, *, context_kind: str, action: str, details: dict[str, Any] \| None = None, preserve_acceptance: bool \| Callable[[Task], Awaitable[bool]] = False) -> int \| None` | — | Reserve the shared task version and append context evidence under its command owner. |
+| `reserve_task_context_revision` | *(async)* `(db: AsyncSession, task_id: int, *, context_kind: str, action: str, details: dict[str, Any] \| None = None, preserve_acceptance: bool = False) -> int \| None` | — | Reserve the shared task version and append context evidence under its command owner. |
+| `_acceptance_current` | `(task: Task) -> bool` | — | — |
