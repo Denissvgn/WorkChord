@@ -183,16 +183,16 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| update_github_status_automation_rule | GitHubStatusAutomationRuleUpdate.model_validate | 97 | `GitHubStatusAutomationRuleUpdate.model_validate(raw_data)` |
-| update_github_status_automation_rule | service.update_rule | 98 | `service.update_rule(rule_id, data)` |
-| update_github_status_automation_rule | HTTPException | 100 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
-| update_github_status_automation_rule | str (backend/app/routers/githu…hub_status_automation_rule) | 102 | `str(exc)` |
-| update_github_status_automation_rule | resolve_runtime_ui_language | 106 | `resolve_runtime_ui_language(service.db)` |
-| resolve_runtime_ui_language | normalize_language | 406 | `normalize_language(default)` |
+| update_github_status_automation_rule | GitHubStatusAutomationRuleUpdate.model_validate | 143 | `GitHubStatusAutomationRuleUpdate.model_validate(raw_data)` |
+| update_github_status_automation_rule | service.update_rule | 144 | `service.update_rule(rule_id, data)` |
+| update_github_status_automation_rule | HTTPException | 146 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
+| update_github_status_automation_rule | str (backend/app/routers/githu…hub_status_automation_rule) | 148 | `str(exc)` |
+| update_github_status_automation_rule | resolve_runtime_ui_language | 152 | `resolve_runtime_ui_language(service.db)` |
+| resolve_runtime_ui_language | normalize_language | 407 | `normalize_language(default)` |
 | normalize_language | str(…).strip().lower | 35 | `str(value or '').strip().lower(data not statically known)` |
 | normalize_language | str(…).strip (backend/app/services/lang…vice.py:normalize_language) | 35 | `str(value or '').strip(data not statically known)` |
 | normalize_language | str (backend/app/services/lang…vice.py:normalize_language) | 35 | `str(...)` |
-| resolve_runtime_ui_language | RuntimeSettingsService.get_app_settings | 411 | `RuntimeSettingsService(db).get_app_settings(data not statically known)` |
+| resolve_runtime_ui_language | RuntimeSettingsService.get_app_settings | 412 | `RuntimeSettingsService(db).get_app_settings(data not statically known)` |
 | RuntimeSettingsService.get_app_settings | RuntimeSettingsService.resolve | 337 | `self.resolve('app.ui_language')` |
 
 ### Boundary effects
@@ -203,9 +203,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `update_github_status_automation_rule` | `GitHubStatusAutomationRuleUpdate.model_validate` | 97 |
-| unresolved_call | `update_github_status_automation_rule` | `service.update_rule` | 98 |
-| external_call | `update_github_status_automation_rule` | `HTTPException` | 100 |
+| unresolved_call | `update_github_status_automation_rule` | `GitHubStatusAutomationRuleUpdate.model_validate` | 143 |
+| unresolved_call | `update_github_status_automation_rule` | `service.update_rule` | 144 |
+| external_call | `update_github_status_automation_rule` | `HTTPException` | 146 |
 | unresolved_call | `normalize_language` | `str(value or '').strip().lower` | 35 |
 | unresolved_call | `normalize_language` | `str(value or '').strip` | 35 |
 | step_limit | `update_github_status_automation_rule` | `first 12 steps` | 0 |

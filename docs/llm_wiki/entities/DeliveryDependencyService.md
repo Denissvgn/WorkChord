@@ -1,6 +1,6 @@
 # DeliveryDependencyService
 
-**Location:** `backend/app/services/delivery_dependency_service.py:14`
+**Location:** `backend/app/services/delivery_dependency_service.py:16`
 **Kind:** Class
 **Bases:** —
 **Module:** [delivery_dependency_service](../modules/delivery_dependency_service.md)
@@ -20,8 +20,9 @@ Shared delivery policy for authorized endpoint commands, global cycle checks, cu
 | `__init__` | `(db)` | — | — |
 | `graph` | *(async)* `()` | — | Only identifiers enter the internal graph; no hidden work is serialized. |
 | `validate_cycles` | *(async)* `()` | — | — |
-| `projection` | *(async)* `(task_id)` | — | — |
+| `projection` | *(async)* `(task_id, *, proposed_policy = None)` | — | — |
 | `holds` | *(async)* `(task_id)` | — | Prerequisites that keep a task from starting, each with its reason and next owner. |
+| `strict_delivery_evidence` | *(async)* `(target, branch, repository = None)` | — | Decide one visible leaf's delivery from its current submission and review. |
 | `_merge_evidence` | *(async)* `(target, branch)` | — | Read stored pull request observations only; this never calls GitHub. |
 | `_hold` | `(target, branch, accepted, merge, reason)` | `@staticmethod` | Name who acts next for a prerequisite that needs accepted code on a branch. |
 | `_accepted` | *(async)* `(kind, target)` | — | — |
@@ -46,12 +47,12 @@ flowchart LR
     n4["list_delivery_dependencies (backend/app/routers/delivery_dependencies.py)"]
     n5["remove_delivery_dependency (backend/app/routers/delivery_dependencies.py)"]
     n6["retarget_delivery_dependency (backend/app/routers/delivery_dependencies.py)"]
-    n7["batch_update_tasks (backend/app/routers/tasks.py)"]
-    n8["backend/app/services/agent_planning_service.py"]
-    n9["AgentService.get_pipeline (backend/app/services/agent_service.py)"]
-    n10["AgentWorkService._start_blockers (backend/app/services/agent_work_service.py)"]
-    n11["AgentWorkService.get_task_context (backend/app/services/agent_work_service.py)"]
-    n12["BacklogSnapshotService.restore (backend/app/services/backlog_snapshot_service.py)"]
+    n7["backend/app/routers/export.py"]
+    n8["preview_prerequisite_policy (backend/app/routers/iterations.py)"]
+    n9["batch_update_tasks (backend/app/routers/tasks.py)"]
+    n10["backend/app/services/agent_planning_service.py"]
+    n11["AgentService.get_pipeline (backend/app/services/agent_service.py)"]
+    n12["AgentWorkService._start_blockers (backend/app/services/agent_work_service.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -71,19 +72,19 @@ flowchart LR
     click n4 "../modules/delivery_dependencies.md"
     click n5 "../modules/delivery_dependencies.md"
     click n6 "../modules/delivery_dependencies.md"
-    click n7 "../modules/tasks.md"
-    click n8 "../modules/agent_planning_service.md"
-    click n9 "../modules/agent_service.md"
-    click n10 "../modules/agent_work_service.md"
-    click n11 "../modules/agent_work_service.md"
-    click n12 "../modules/backlog_snapshot_service.md"
+    click n7 "../modules/export.md"
+    click n8 "../modules/iterations.md"
+    click n9 "../modules/tasks.md"
+    click n10 "../modules/agent_planning_service.md"
+    click n11 "../modules/agent_service.md"
+    click n12 "../modules/agent_work_service.md"
 ```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [delivery_dependency_service](../modules/delivery_dependency_service.md) | 16 | — |
+| [delivery_dependency_service](../modules/delivery_dependency_service.md) | 17 | — |
 
 ### References
 
@@ -95,11 +96,11 @@ flowchart LR
 | `list_delivery_dependencies` | call | [delivery_dependencies](../modules/delivery_dependencies.md) | 1 |
 | `remove_delivery_dependency` | call | [delivery_dependencies](../modules/delivery_dependencies.md) | 1 |
 | `retarget_delivery_dependency` | call | [delivery_dependencies](../modules/delivery_dependencies.md) | 1 |
+| `export` | import | [export](../modules/export.md) | — |
+| `preview_prerequisite_policy` | call | [iterations](../modules/iterations.md) | 1 |
 | `batch_update_tasks` | call | [tasks](../modules/tasks.md) | 1 |
 | `agent_planning_service` | import | [agent_planning_service](../modules/agent_planning_service.md) | — |
 | `AgentService.get_pipeline` | call | [agent_service](../modules/agent_service.md) | 1 |
 | `AgentWorkService._start_blockers` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
-| `AgentWorkService.get_task_context` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
-| `BacklogSnapshotService.restore` | call | [backlog_snapshot_service](../modules/backlog_snapshot_service.md) | 1 |
 
-> References: showing 12 of 45 logical references; 33 omitted by the 12-row generated summary limit.
+> References: showing 12 of 54 logical references; 42 omitted by the 12-row generated summary limit.

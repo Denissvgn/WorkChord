@@ -197,16 +197,16 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_project_tasks | validate_state_filter | 527 | `validate_state_filter(status_filter)` |
+| get_project_tasks | validate_state_filter | 681 | `validate_state_filter(status_filter)` |
 | validate_state_filter | ValueError (backend/app/services/task….py:validate_state_filter) | 28 | `ValueError(...)` |
 | validate_state_filter | ', '.join (backend/app/services/task….py:validate_state_filter) | 28 | `', '.join(DISPLAYED_STATES)` |
-| get_project_tasks | HTTPException | 529 | `HTTPException(status_code=422, detail=[...])` |
-| get_project_tasks | str (backend/app/routers/projects.py:get_project_tasks) | 529 | `str(exc)` |
-| get_project_tasks | service.get_tasks | 530 | `service.get_tasks(project_id, status_filter)` |
-| get_project_tasks | HTTPException | 532 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| get_project_tasks | _not_found_detail | 534 | `_not_found_detail(service, 'project', project_id)` |
-| _not_found_detail | resolve_runtime_ui_language | 73 | `resolve_runtime_ui_language(service.db)` |
-| resolve_runtime_ui_language | normalize_language | 406 | `normalize_language(default)` |
+| get_project_tasks | HTTPException | 683 | `HTTPException(status_code=422, detail=[...])` |
+| get_project_tasks | str (backend/app/routers/projects.py:get_project_tasks) | 683 | `str(exc)` |
+| get_project_tasks | service.get_tasks | 684 | `service.get_tasks(project_id, status_filter)` |
+| get_project_tasks | HTTPException | 686 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| get_project_tasks | _not_found_detail | 688 | `_not_found_detail(service, 'project', project_id)` |
+| _not_found_detail | resolve_runtime_ui_language | 82 | `resolve_runtime_ui_language(service.db)` |
+| resolve_runtime_ui_language | normalize_language | 407 | `normalize_language(default)` |
 | normalize_language | str(…).strip().lower | 35 | `str(value or '').strip().lower(data not statically known)` |
 
 ### Boundary effects
@@ -219,9 +219,9 @@ flowchart LR
 |---|---|---|---:|
 | external_call | `validate_state_filter` | `ValueError` | 28 |
 | unresolved_call | `validate_state_filter` | `', '.join` | 28 |
-| external_call | `get_project_tasks` | `HTTPException` | 529 |
-| unresolved_call | `get_project_tasks` | `service.get_tasks` | 530 |
-| external_call | `get_project_tasks` | `HTTPException` | 532 |
+| external_call | `get_project_tasks` | `HTTPException` | 683 |
+| unresolved_call | `get_project_tasks` | `service.get_tasks` | 684 |
+| external_call | `get_project_tasks` | `HTTPException` | 686 |
 | unresolved_call | `normalize_language` | `str(value or '').strip().lower` | 35 |
 | step_limit | `get_project_tasks` | `first 12 steps` | 0 |
 | truncated_flow | `get_project_tasks` | `depth limit` | 0 |

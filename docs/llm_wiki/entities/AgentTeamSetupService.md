@@ -1,6 +1,6 @@
 # AgentTeamSetupService
 
-**Location:** `backend/app/services/agent_team_setup_service.py:231`
+**Location:** `backend/app/services/agent_team_setup_service.py:234`
 **Kind:** Class
 **Bases:** —
 **Module:** [agent_team_setup_service](../modules/agent_team_setup_service.md)
@@ -68,8 +68,7 @@ Uses the bundle service's deployed, integrity-validated catalog for role-package
 | `report` | *(async)* `(actor: AgentActor, *, topology_key: str \| None = None) -> AgentTeamSetupReport` | — | Return a bounded redacted report without availability overclaims. |
 | `_status_for_topology` | *(async)* `(topology: AgentTeamTopology, *, can_mutate: bool, persist_state: bool) -> AgentTeamStatusResponse` | — | — |
 | `_count_ack_attempt` | `(member: AgentTeamTopologyMember) -> None` | `@staticmethod` | — |
-| `_increment_ack_attempt` | *(async)* `(member: AgentTeamTopologyMember) -> None` | — | — |
-| `_refuse_foreign_runtime_instance` | *(async)* `(actor: AgentActor, supplied_instance_id: str \| None) -> None` | — | Turn away an acknowledgement that returns an identity other than the issued one, and record it. |
+| `_account_ack_attempt` | *(async)* `(api_key: str, supplied_instance_id: str \| None) -> None` | — | Count this acknowledgement attempt against the limit, and turn away a foreign identity. |
 | `acknowledge_runtime` | *(async)* `(api_key: str, acknowledgement: AgentTeamRuntimeAcknowledgement) -> AgentTeamRuntimeAcknowledgementResponse` | — | Accept only the exact restricted onboarding handoff acknowledgement. |
 | `membership_boundary` | *(async)* `(actor_id: int) -> AgentTeamMembershipBoundary \| None` | — | Return the live, drift-aware topology boundary for one bound actor. |
 | `require_dispatch_member` | *(async)* `(principal: AgentActor, target_actor_id: int) -> AgentTeamMembershipBoundary \| None` | — | Fail closed when a bound caller selects outside its active roster. |
@@ -124,7 +123,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_team_setup_service](../modules/agent_team_setup_service.md) | 58 | — |
+| [agent_team_setup_service](../modules/agent_team_setup_service.md) | 57 | — |
 
 ### References
 
@@ -143,4 +142,4 @@ flowchart LR
 | `get_agent_team_starting_points` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
 | `get_agent_team_topology` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
 
-> References: showing 12 of 66 logical references; 54 omitted by the 12-row generated summary limit.
+> References: showing 12 of 68 logical references; 56 omitted by the 12-row generated summary limit.

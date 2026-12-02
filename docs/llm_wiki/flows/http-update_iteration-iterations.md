@@ -75,25 +75,25 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| update_iteration | service.update | 143 | `service.update(iteration_id, data)` |
-| update_iteration | HTTPException | 145 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
-| update_iteration | str | 147 | `str(e)` |
-| update_iteration | HTTPException | 150 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| update_iteration | service.to_response | 154 | `service.to_response(iteration)` |
+| update_iteration | service.update | 144 | `service.update(iteration_id, data)` |
+| update_iteration | HTTPException | 146 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
+| update_iteration | str | 148 | `str(e)` |
+| update_iteration | HTTPException | 151 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| update_iteration | service.to_response | 155 | `service.to_response(iteration)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `service.update` | `update_iteration` | 143 |
+| mutation | `service.update` | `update_iteration` | 144 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `update_iteration` | `HTTPException` | 145 |
-| external_call | `update_iteration` | `HTTPException` | 150 |
-| unresolved_call | `update_iteration` | `service.to_response` | 154 |
+| external_call | `update_iteration` | `HTTPException` | 146 |
+| external_call | `update_iteration` | `HTTPException` | 151 |
+| unresolved_call | `update_iteration` | `service.to_response` | 155 |
 
 ## Behavior
 

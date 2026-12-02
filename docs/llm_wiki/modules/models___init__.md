@@ -23,7 +23,7 @@ Importing the recovery models registers the transactional task deletion hook alo
 | `app.models.discussion` | `TaskComment`, `TaskCommentRevision`, `TaskSubscription`, `InboxNotification` |
 | `app.models.execution_usage` | `ExecutionUsageRecord` |
 | `app.models.external_link` | `ExternalLink`, `ExternalLinkEntityType`, `ExternalLinkProvider` |
-| `app.models.github` | `GitHubStatusAutomationRule` |
+| `app.models.github` | `GitHubStatusAutomationRule`, `ProjectGitHubRepository` |
 | `app.models.identity` | `Principal`, `IdentitySubject`, `WorkspaceMembership`, `ProjectMembership`, `PrincipalProfileLink`, `OIDCLoginAttempt`, `OwnershipTransfer`, `CommandAudit` |
 | `app.models.iteration` | `Iteration` |
 | `app.models.label` | `Label`, `LabelGroup` |
@@ -33,7 +33,7 @@ Importing the recovery models registers the transactional task deletion hook alo
 | `app.models.plan_share` | `PlanShare` |
 | `app.models.project` | `Initiative`, `Project`, `ProjectHealth`, `ProjectMilestone`, `ProjectMilestoneStatus`, `ProjectStatus`, `ProjectUpdateEntry` |
 | `app.models.recovery` | `ApplicationSnapshot`, `LegacySnapshotImport`, `TaskScheduleBaseline`, `TaskDeletionFence` |
-| `app.models.release` | `Release`, `ReleaseStatus`, `release_tasks` |
+| `app.models.release` | `Release`, `ReleaseDeployment`, `ReleaseHistoryEntry`, `ReleaseStatus`, `release_tasks` |
 | `app.models.request_source` | `RequestSource`, `RequestSourceLink`, `RequestSourceType` |
 | `app.models.routing_calibration` | `RoutingCalibrationContract`, `RoutingCalibrationContractRevision` |
 | `app.models.routing_qualification` | `RoutingQualificationKey`, `RoutingQualificationKeyRevision` |

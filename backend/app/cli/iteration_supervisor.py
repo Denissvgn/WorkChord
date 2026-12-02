@@ -754,6 +754,10 @@ def _merge(provider, journal, coordinator, resources, *, authorization=None, aut
         if state.get("merge_authorization") not in (None, approval):
             raise Hold("Merge authorization differs from the persisted scope")
         state["merge_authorization"] = approval
+        # Keep where the reviewer journal lives, so a later resume can check the review again.
+        state.pop("merge_review_journal", None)
+        if "reviewer_id" in approval:
+            state["merge_review_journal"] = str(_review_journal_path(supplied, authorization).resolve())
         journal.save()
 
     pr = provider.pull_request_for_merge(repository, number)
@@ -780,6 +784,9 @@ def _merge(provider, journal, coordinator, resources, *, authorization=None, aut
     # Refresh canonical state with the separate coordinator client before a
     # new mutation. Recovery of a provider receipt only issues provider reads.
     publication._coordinator_readback(journal.path, coordinator, resources, record=record, read_only=journal.read_only)
+    if not authorization:
+        _revalidate_review(record, state, approval,
+                           lambda: publication.coordinator_client(record, coordinator, resources))
     if provider.current_base(repository, base) != record["base_head"] or pr.get("isDraft") is not False:
         raise Hold("Merge requires the authorized base and a pull request ready for review")
     if not provider.required_checks_passed(repository, number, state["required_ci_checks"]):
@@ -799,19 +806,44 @@ def _independent_review(supplied, record, authorization, coordinator):
     coordinator's own WorkChord read of the task's verification assignments.
     """
     if "review_journal" in supplied:
-        from app.cli.iteration_review import pre_merge_review
-
         if "independent_review" in supplied or not isinstance(supplied["review_journal"], str):
             raise Hold("Name either the reviewer journal or the independent review, not both")
-        path = Path(supplied["review_journal"])
-        review = pre_merge_review(record, path if path.is_absolute() else Path(authorization).parent / path,
-                                  lambda task_id: coordinator().verification_assignments(task_id),
-                                  lambda task_id: coordinator().timeline(task_id))
-        return {"independent_review_sha256": review["assessment_sha256"], "reviewer_id": review["reviewer_id"]}
+        return _journal_review(record, _review_journal_path(supplied, authorization), coordinator)
     text = supplied.get("independent_review")
     if not isinstance(text, str) or not text.strip():
         raise Hold("Merge authorization must cover this exact reviewed PR, target, and WorkChord submission")
     return {"independent_review_sha256": digest(text)}
+
+
+def _review_journal_path(supplied, authorization):
+    path = Path(supplied["review_journal"])
+    return path if path.is_absolute() else Path(authorization).parent / path
+
+
+def _journal_review(record, path, coordinator):
+    from app.cli.iteration_review import pre_merge_review
+
+    review = pre_merge_review(record, path,
+                              lambda task_id: coordinator().verification_assignments(task_id),
+                              lambda task_id: coordinator().timeline(task_id))
+    return {"independent_review_sha256": review["assessment_sha256"], "reviewer_id": review["reviewer_id"]}
+
+
+def _revalidate_review(record, state, approval, coordinator):
+    """Hold a resumed merge whose reviewer journal no longer stands.
+
+    The authorization was checked when it was supplied. A merge that waited
+    since then, for hosted checks say, must still rest on the same passing
+    assessment and on a verification assignment WorkChord still confirms.
+    """
+    if "reviewer_id" not in approval:
+        return
+    path = state.get("merge_review_journal")
+    if not path:
+        raise Hold("Supply the merge authorization again; its reviewer journal must be checked before this merge")
+    if _journal_review(record, Path(path), coordinator) != {
+            key: approval[key] for key in ("independent_review_sha256", "reviewer_id")}:
+        raise Hold("Reviewer journal differs from the independent review bound to the merge authorization")
 
 
 def _record_merge(provider, journal, pr):

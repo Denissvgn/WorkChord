@@ -113,9 +113,9 @@ sequenceDiagram
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 736 interactions; 706 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 737 interactions; 707 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 173 (172 omitted); unresolved 1 of 335 (334 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 173 (172 omitted); unresolved 1 of 336 (335 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -144,7 +144,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 229; effect analysis evaluated: 151, partial: 5, unavailable: 73. Counts include steps omitted from the displayed trace.
 
-Collector observations for 156 source steps with known totals: observed: 848, emitted: 827, omitted: 21. Unavailable totals are excluded.
+Collector observations for 156 source steps with known totals: observed: 849, emitted: 828, omitted: 21. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -219,7 +219,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| workspace_convert_triage_to_task | _tool_call | 2403 | `_tool_call('planning:write', ...)` |
+| workspace_convert_triage_to_task | _tool_call | 2447 | `_tool_call('planning:write', ...)` |
 | _tool_call | enforce_mcp_access | 337 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 528 | `Settings(data not statically known)` |
