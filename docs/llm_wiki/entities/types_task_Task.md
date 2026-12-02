@@ -1,6 +1,6 @@
 # Task
 
-**Location:** `frontend/src/types/task.ts:95`
+**Location:** `frontend/src/types/task.ts:104`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)
@@ -84,6 +84,7 @@ _Auto-generated from `Task` in `frontend/src/types/task.ts`._
 | `external_links` | `ExternalLink[]` | Yes | — | — |
 | `request_count` | `number` | Yes | — | — |
 | `agent_readiness` | `TaskAgentReadiness` | Yes | — | — |
+| `merge_hold` | `TaskMergeHold \| null` | No | — | — |
 | `version` | `number` | Yes | — | — |
 | `claimed_by` | `TaskClaimedBy \| null` | No | — | — |
 | `agent_working` | `boolean \| null` | No | — | — |
@@ -174,4 +175,4 @@ flowchart LR
 | `assigneeDisplay.test` | import | [assigneeDisplay.test](../modules/assigneeDisplay.test.md) | — |
 | `AssigneePicker.test` | import | [AssigneePicker.test](../modules/AssigneePicker.test.md) | — |
 
-> References: showing 12 of 125 logical references; 113 omitted by the 12-row generated summary limit.
+> References: showing 12 of 128 logical references; 116 omitted by the 12-row generated summary limit.

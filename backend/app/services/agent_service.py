@@ -1602,6 +1602,8 @@ class AgentService:
 
             # 1. Resolved tasks must have clean execution ownership before review.
             if task.status == "resolved":
+                from app.services.delivery_merge_gate import merge_hold
+                task_resp.merge_hold = await merge_hold(self.db, task)
                 if has_live_execution:
                     recovery_required.append(AgentPipelineRecoveryTask(**task_resp.model_dump()))
                 else:

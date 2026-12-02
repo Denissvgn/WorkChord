@@ -4,7 +4,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
-TaskAction = Literal["start_manual", "resolve_manual", "block", "unblock", "cancel", "reopen", "commit", "uncommit"]
+TaskAction = Literal["start_manual", "resolve_manual", "block", "unblock", "cancel", "reopen", "commit", "uncommit", "hold_for_merge"]
 
 
 class TaskActionRequest(BaseModel):

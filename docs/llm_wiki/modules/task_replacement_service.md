@@ -42,6 +42,7 @@ move to the successor, so the deliverable counts once.
 | `app.services.task_brief_service` | `clear_acceptance` |
 | `app.services.task_postponement_service` | `POSTPONED`, `open_postponement`, `reactivation_status` |
 | `app.services.task_reactivation_service` | `request_reactivation_check` |
+| `app.services.task_review_projection` | `has_current_acceptance` |
 | `app.services.task_service` | `TaskService` |
 | `app.utils.github_links` | `GitHubLinkError`, `parse_github_url` |
 | `app.utils.time` | `utc_now` |
@@ -67,7 +68,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (13) |
-| Outbound | `backend` (20) |
+| Outbound | `backend` (21) |
 
 ### External packages
 
@@ -75,13 +76,13 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 29 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 30 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [TaskReplacementService](../entities/TaskReplacementService.md) | 229 | — | — |
+| [TaskReplacementService](../entities/TaskReplacementService.md) | 230 | — | — |
 
 ## Functions
 

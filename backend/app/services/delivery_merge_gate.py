@@ -1,0 +1,167 @@
+"""Hold work whose delivery is a GitHub pull request in Implemented until that merge is verified.
+
+A task's delivery requires a pull request when its newest submitted run names
+one. A pull request that is only linked to the task, with no submission naming
+it, never holds the work. The merge counts only when the linked row carries a
+provider-confirmed merge observation for that pull request, the merge went into
+the project's target branch when the project names one, and the merged head is
+the submitted commit. Anything else (draft, open, closed without merging, never
+observed, merged elsewhere, a head that is not the submission, or a submission
+whose commit is unknown) is a merge hold.
+
+The hold blocks every acceptance path: an agent verdict, a person's review or
+status close, and an owner override. It never blocks a rejection, and work
+whose delivery needs no pull request is unaffected.
+"""
+
+from __future__ import annotations
+
+import json
+from typing import Any, Optional
+
+from sqlalchemy import select
+
+from app.commands import PlanningConflict
+from app.models.agent import AgentRun
+from app.models.github import GitHubStatusAutomationRule
+from app.query_limits import MAX_BOUNDED_LIST_ITEMS
+from app.utils.github_links import pull_request_key
+
+MERGE_HOLD_CODE = "delivery_merge_pending"
+
+_MESSAGES = {
+    "draft": "Pull request {key} is still a draft.",
+    "open": "Pull request {key} is open and not merged yet.",
+    "closed_unmerged": "Pull request {key} was closed without merging.",
+    "unconfirmed": "WorkChord has not observed a provider-confirmed merge of pull request {key}.",
+    "commit_unknown": "The submission for pull request {key} names no commit, so no merged head can be confirmed as it.",
+    "not_linked": "Pull request {key} named by the submission is not linked to the task.",
+    "wrong_target": "Pull request {key} merged into {base}, not the project's target branch {target}.",
+    "stale_head": "The merged head of pull request {key} is not the submitted commit {sha}.",
+    "too_many_links": "The task links more pull requests than WorkChord can evaluate.",
+}
+_NEXT = {
+    "draft": "The work stays Implemented; mark the pull request ready, merge it, then run GitHub catch-up.",
+    "open": "The work stays Implemented until WorkChord observes the merge; merge it, then run GitHub catch-up.",
+    "closed_unmerged": "The work stays Implemented; reopen and merge the pull request, or replace the task.",
+    "unconfirmed": "The work stays Implemented; run GitHub catch-up once the pull request has merged.",
+    "commit_unknown": "The work stays Implemented; submit the work again naming its commit.",
+    "not_linked": "The work stays Implemented; link the submitted pull request to the task and run GitHub catch-up.",
+    "wrong_target": "The work stays Implemented; merge the submitted change into the project's target branch.",
+    "stale_head": "The work stays Implemented; submit the merged revision and have it reviewed again.",
+    "too_many_links": "The work stays Implemented; remove pull request links that are not part of this delivery.",
+}
+
+
+class DeliveryMergePending(PlanningConflict):
+    """Acceptance refused because the delivery pull request is not verified as merged."""
+
+    def __init__(self, hold: dict[str, Any]):
+        self.hold = hold
+        super().__init__(MERGE_HOLD_CODE, hold["message"])
+
+    def detail(self):
+        return {"code": self.code, "message": str(self), "merge_hold": self.hold, "next_step": self.hold["next_step"]}
+
+
+def _sha(url: Optional[str]) -> Optional[str]:
+    from app.services.github_reconciliation_service import _sha as commit_sha
+    return commit_sha(url)
+
+
+async def project_target_branches(db, project_id: Optional[int]) -> set[str]:
+    """The target branches named by the project's enabled merge rules; empty when none is named."""
+    if project_id is None:
+        return set()
+    rows = await db.scalars(select(GitHubStatusAutomationRule.target_branch).where(
+        GitHubStatusAutomationRule.project_id == project_id,
+        GitHubStatusAutomationRule.enabled.is_(True),
+        GitHubStatusAutomationRule.github_event_type == "github_pr_merged",
+        GitHubStatusAutomationRule.target_branch.is_not(None),
+    ))
+    return {branch for branch in rows if branch}
+
+
+async def current_submission(db, task_id: int) -> tuple[Optional[str], Optional[str]]:
+    """The pull request key and commit of the task's newest submitted run.
+
+    Only the newest submission counts: when it names no pull request, the delivery needs none,
+    whatever an older run named.
+    """
+    run = await db.scalar(select(AgentRun).where(AgentRun.task_id == task_id, AgentRun.status == "succeeded")
+                          .order_by(AgentRun.id.desc()).limit(1))
+    key = pull_request_key(run.pr_url) if run is not None and run.pr_url else None
+    if key is None:
+        return None, None
+    sha = _sha(run.commit_url)
+    if sha is None:
+        # A submission may name its commit only among its artifacts; one commit is unambiguous.
+        try:
+            artifacts = json.loads(run.artifact_links or "[]")
+        except (TypeError, ValueError):
+            artifacts = []
+        commits = {commit for url in artifacts if isinstance(url, str) and (commit := _sha(url))}
+        sha = commits.pop() if len(commits) == 1 else None
+    return key, sha
+
+
+def _hold(task_id, reason, key, url=None, *, message_key=None, **facts):
+    from app.refusal_next_steps import AUTHORITY_ANY, _step
+    message_key = message_key or reason
+    message = _MESSAGES[message_key].format(key=key, base=facts.get("observed_base_ref"),
+                                            target=", ".join(sorted(facts.get("target_branches") or [])),
+                                            sha=facts.get("submitted_sha"))
+    step = _step("wait_for_delivery_merge", AUTHORITY_ANY, _NEXT[message_key], {
+        "rest": f"POST /api/tasks/{task_id}/github-reconciliation/catch-up", "mcp": "agent_run_github_catch_up"})
+    facts["target_branches"] = sorted(facts.get("target_branches") or [])
+    return {"code": MERGE_HOLD_CODE, "reason": reason, "pull_request": url, "external_key": key,
+            "message": f"{message} {_NEXT[message_key]}", "next_step": step, **facts}
+
+
+async def merge_hold(db, task) -> Optional[dict[str, Any]]:
+    """The reason this task cannot be accepted yet, or None when its delivery merge is verified or not required."""
+    from app.services.external_link_service import current_link_observation
+    from app.services.github_reconciliation_service import GitHubReconciliationService, pull_state
+
+    key, sha = await current_submission(db, task.id)
+    if key is None:
+        return None  # The newest submission delivers no pull request; links alone never hold work.
+    links = await GitHubReconciliationService(db)._pull_links(task.id, limit=MAX_BOUNDED_LIST_ITEMS + 1)
+    if len(links) > MAX_BOUNDED_LIST_ITEMS:
+        return _hold(task.id, "too_many_links", key)
+    rows = [link for link in links if pull_request_key(link.url) == key]
+    facts = {"submitted_sha": sha, "target_branches": await project_target_branches(db, task.project_id)}
+    if not rows:
+        return _hold(task.id, "not_linked", key, **facts)
+    url = rows[0].url
+    observed = [(link, *current_link_observation(link)) for link in rows]
+    states = {pull_state(status) for _, status, _ in observed}
+    proofs = []
+    for link, status, metadata in observed:
+        proof = link.github_merge_observation
+        if (pull_state(status) == "merged" and isinstance(proof, dict) and proof.get("external_key") == key
+                and isinstance(proof.get("merge_commit_sha"), str) and proof["merge_commit_sha"]
+                and isinstance(proof.get("base_ref"), str) and proof["base_ref"]):
+            proofs.append((proof["base_ref"], proof["merge_commit_sha"], metadata.get("head_sha")))
+    observed_state = sorted(states)[0] if len(states) == 1 else "mixed"
+    if not proofs or len(set(proofs)) != 1 or len(proofs) != len(rows):
+        reason = next((state for state in ("closed_unmerged", "draft", "open") if state in states), "unconfirmed")
+        return _hold(task.id, reason, key, url, observed_state=observed_state, **facts)
+    base_ref, merge_sha, head = proofs[0]
+    facts.update(observed_base_ref=base_ref, merge_commit_sha=merge_sha, observed_head_sha=head)
+    if sha is None:
+        # Without the submitted commit no merged head can be confirmed as the delivery.
+        return _hold(task.id, "unconfirmed", key, url, message_key="commit_unknown", observed_state=observed_state,
+                     **facts)
+    if facts["target_branches"] and base_ref not in facts["target_branches"]:
+        return _hold(task.id, "wrong_target", key, url, **facts)
+    if head != sha:
+        return _hold(task.id, "stale_head", key, url, **facts)
+    return None
+
+
+async def require_merged_delivery(db, task) -> None:
+    """Refuse acceptance while the task's delivery pull request is not verified as merged."""
+    hold = await merge_hold(db, task)
+    if hold is not None:
+        raise DeliveryMergePending(hold)

@@ -135,7 +135,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 219; effect analysis evaluated: 160, partial: 8, unavailable: 51. Counts include steps omitted from the displayed trace.
 
-Collector observations for 168 source steps with known totals: observed: 1008, emitted: 946, omitted: 62. Unavailable totals are excluded.
+Collector observations for 168 source steps with known totals: observed: 1006, emitted: 944, omitted: 62. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -211,7 +211,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_work_resource | _json_resource | 2683 | `_json_resource((...), ...)` |
+| agent_work_resource | _json_resource | 2707 | `_json_resource((...), ...)` |
 | _json_resource | _tool_call | 367 | `_tool_call(required_scope, func)` |
 | _tool_call | enforce_mcp_access | 337 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |

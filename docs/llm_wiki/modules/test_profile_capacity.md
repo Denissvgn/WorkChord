@@ -18,7 +18,7 @@ Shared person capacity, calendar arithmetic and private availability boundaries.
 | `app.models.identity` | `Principal` |
 | `app.models.iteration` | `Iteration` |
 | `app.models.project` | `Project` |
-| `app.models.task` | `Task`, `Task`, `Task` |
+| `app.models.task` | `Task`, `Task`, `Task`, `Task` |
 | `app.models.team_member` | `TeamMember`, `TeamMemberProfile`, `Vacation` |
 | `app.schemas.calendar` | `CalendarCreate` |
 | `app.schemas.team` | `VacationCreate`, `VacationUpdate`, `TeamMemberUpdate` |

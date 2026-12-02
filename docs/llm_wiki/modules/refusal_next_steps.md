@@ -34,10 +34,11 @@ flowchart LR
     n2["backend/app/refusal_next_steps.py"]
     n3["backend/app/services/agent_routing_service.py"]
     n4["backend/app/services/agent_team_setup_service.py"]
-    n5["backend/app/services/review_provenance.py"]
-    n6["backend/app/services/task_domain_service.py"]
-    n7["backend/tests/test_refusal_next_steps.py"]
-    n8["backend/tests/test_task_replacement.py"]
+    n5["backend/app/services/delivery_merge_gate.py"]
+    n6["backend/app/services/review_provenance.py"]
+    n7["backend/app/services/task_domain_service.py"]
+    n8["backend/tests/test_refusal_next_steps.py"]
+    n9["backend/tests/test_task_replacement.py"]
     n0 --> n2
     n1 --> n0
     n1 --> n2
@@ -45,38 +46,42 @@ flowchart LR
     n3 --> n1
     n3 --> n2
     n3 --> n4
-    n3 --> n5
+    n3 --> n6
     n4 --> n0
     n4 --> n1
     n4 --> n2
-    n5 --> n0
     n5 --> n1
     n5 --> n2
-    n5 --> n3
-    n5 --> n4
     n6 --> n0
     n6 --> n1
     n6 --> n2
-    n6 --> n5
+    n6 --> n3
+    n6 --> n4
     n7 --> n0
     n7 --> n1
     n7 --> n2
-    n7 --> n3
-    n7 --> n4
+    n7 --> n5
+    n7 --> n6
     n8 --> n0
     n8 --> n1
     n8 --> n2
-    n8 --> n5
-    n8 --> n6
+    n8 --> n3
+    n8 --> n4
+    n9 --> n0
+    n9 --> n1
+    n9 --> n2
+    n9 --> n6
+    n9 --> n7
     click n0 "../modules/authority.md"
     click n1 "../modules/commands.md"
     click n2 "../modules/refusal_next_steps.md"
     click n3 "../modules/agent_routing_service.md"
     click n4 "../modules/agent_team_setup_service.md"
-    click n5 "../modules/review_provenance.md"
-    click n6 "../modules/task_domain_service.md"
-    click n7 "../modules/test_refusal_next_steps.md"
-    click n8 "../modules/test_task_replacement.md"
+    click n5 "../modules/delivery_merge_gate.md"
+    click n6 "../modules/review_provenance.md"
+    click n7 "../modules/task_domain_service.md"
+    click n8 "../modules/test_refusal_next_steps.md"
+    click n9 "../modules/test_task_replacement.md"
 ```
 
 ### Internal neighbors
@@ -87,6 +92,7 @@ flowchart LR
 | Inbound | [commands](../modules/commands.md) |
 | Inbound | [agent_routing_service](../modules/agent_routing_service.md) |
 | Inbound | [agent_team_setup_service](../modules/agent_team_setup_service.md) |
+| Inbound | [delivery_merge_gate](../modules/delivery_merge_gate.md) |
 | Inbound | [review_provenance](../modules/review_provenance.md) |
 | Inbound | [task_domain_service](../modules/task_domain_service.md) |
 | Inbound | [test_refusal_next_steps](../modules/test_refusal_next_steps.md) |

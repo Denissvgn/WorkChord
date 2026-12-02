@@ -197,6 +197,14 @@ export function PipelineView({ query, project, iteration, search, agent, filters
                                             {t('agentPipeline.taskNumber', { id: task.id })} · {task.title}
                                         </Button>
                                         <p className="text-sm text-content-primary">{t('agentPipeline.reason', { reason: reasons })}</p>
+                                        {task.merge_hold && (
+                                            <p className="text-sm text-feedback-warning-foreground" data-testid={`merge-hold-${task.id}`}>
+                                                {t('agentPipeline.mergeHold', {
+                                                    pullRequest: task.merge_hold.external_key ?? task.merge_hold.pull_request ?? '',
+                                                    reason: t(`agentPipeline.mergeHoldReasons.${task.merge_hold.reason}`, { defaultValue: task.merge_hold.message }),
+                                                })}
+                                            </p>
+                                        )}
                                         {hold?.state === 'held' && (
                                             <p className="text-sm text-content-secondary">
                                                 {hold.owner_actor_id === null

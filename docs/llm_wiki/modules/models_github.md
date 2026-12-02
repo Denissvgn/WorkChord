@@ -24,17 +24,20 @@ flowchart LR
     n0["backend/app/database.py"]
     n1["backend/app/models/__init__.py"]
     n2["backend/app/models/github.py"]
-    n3["backend/app/services/github_status_automation_service.py"]
-    n4["backend/app/utils/time.py"]
+    n3["backend/app/services/delivery_merge_gate.py"]
+    n4["backend/app/services/github_status_automation_service.py"]
+    n5["backend/app/utils/time.py"]
     n1 --> n2
     n2 --> n0
-    n2 --> n4
+    n2 --> n5
     n3 --> n2
+    n4 --> n2
     click n0 "../modules/app_database.md"
     click n1 "../modules/models___init__.md"
     click n2 "../modules/models_github.md"
-    click n3 "../modules/github_status_automation_service.md"
-    click n4 "../modules/time.md"
+    click n3 "../modules/delivery_merge_gate.md"
+    click n4 "../modules/github_status_automation_service.md"
+    click n5 "../modules/time.md"
 ```
 
 ### Internal neighbors
@@ -42,6 +45,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | [models___init__](../modules/models___init__.md) |
+| Inbound | [delivery_merge_gate](../modules/delivery_merge_gate.md) |
 | Inbound | [github_status_automation_service](../modules/github_status_automation_service.md) |
 | Outbound | [app_database](../modules/app_database.md) |
 | Outbound | [time](../modules/time.md) |

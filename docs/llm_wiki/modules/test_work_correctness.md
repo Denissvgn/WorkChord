@@ -35,12 +35,12 @@ Atomic recovery, hierarchy, aggregate versions and cross-surface metric contract
 | `app.services.task_service` | `TaskService` |
 | `app.services.team_service` | `TeamService` |
 | `app.services.work_metrics` | `aggregate_metrics`, `leaf_metrics`, `working_today` |
-| `app.utils.time` | `utc_now` |
 | `asyncio` | `asyncio` |
 | `datetime` | `datetime`, `timezone`, `date`, `date` |
 | `httpx` | `httpx` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `func`, `select`, `delete` |
+| `tests.test_acceptance_attribution` | `historical_acceptance` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
 
 ## Local dependency map
