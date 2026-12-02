@@ -26,6 +26,7 @@ Actions), ``GITHUB_REPOSITORY``, ``GITHUB_API_URL`` and ``GITHUB_WORKFLOW_REF``.
 from __future__ import annotations
 
 from collections.abc import Callable
+import http.client
 import json
 import os
 from pathlib import Path
@@ -152,7 +153,7 @@ def predecessor_is_full_success(base_sha: str) -> bool:
             return None
 
         return predecessor_ran_full(runs, jobs_for, path)
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, http.client.HTTPException) as exc:
         print(f"Predecessor evidence unavailable: {exc}", file=sys.stderr)
         return False
 
