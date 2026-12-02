@@ -65,159 +65,6 @@ def restarted_reviewer(channel, args, provider):
         channel.send(launcher.load()(args))
 
 
-class MergeApprovalServer:
-    """Fake of WorkChord's non-closing approval contract layered over the real in-process server.
-
-    Request and response shapes follow AgentMergeApprovalReceipt, AgentMergeClose and
-    AgentMergeCloseResponse. A pass before WorkChord verifies the merge is kept as a
-    pending approval; merge-close is refused with delivery_merge_pending until then and
-    afterwards closes the task through the real verdict, once per idempotency key.
-    """
-
-    def __init__(self, fixture, api, task_id, pm, pm_key, reviewer_key):
-        self.f, self.api, self.task_id, self.pm, self.pm_key = fixture, api, task_id, pm, pm_key
-        self.reviewer = {"X-Agent-API-Key": reviewer_key}
-
-    async def _json(self, method, path, headers, **kwargs):
-        response = await self.api.request(method, "/api" + path, headers=headers, **kwargs)
-        assert response.status_code in (200, 201), response.text
-        return response.json()
-
-    async def _task(self):
-        return await self._json("GET", f"/tasks/{self.task_id}", self.pm)
-
-    async def merge_hold(self):
-        view = await self._json("GET", f"/tasks/{self.task_id}/github-reconciliation", self.pm)
-        pull, = [row for row in view["pull_requests"] if row["url"] == PR]
-        if pull["merged"] and pull["merge_commit_sha"] and pull["target_branch"] == "trunk" and pull["observed_head_sha"] == HEAD:
-            return None
-        return {"reason": pull["state"] if pull["state"] in {"draft", "open", "closed_unmerged"} else "unconfirmed",
-                "pull_request": PR}
-
-    @staticmethod
-    def _context(task):
-        return {key: task[key] for key in ("title", "description", "brief", "brief_revision", "artifact_revision", "status")}
-
-    async def receipt(self, approval):
-        task = await self._task()
-        reasons = []
-        if approval["state"] == "pending":
-            if task["status"] != "resolved":
-                reasons.append("task_not_implemented")
-            if (task["brief_revision"], task["artifact_revision"]) != (approval["brief_revision"], approval["artifact_revision"]):
-                reasons.append("evidence_changed")
-            elif self._context(task) != approval["context"]:
-                reasons.append("task_context_changed")
-        hold = await self.merge_hold() if approval["state"] == "pending" and not reasons else None
-        receipt = {key: value for key, value in approval.items() if key not in {"context", "body", "event"}}
-        receipt.update(state="stale" if reasons else approval["state"], stale_reasons=reasons, merge_hold=hold,
-                       close_ready=approval["state"] == "pending" and not reasons and hold is None)
-        return receipt
-
-    @staticmethod
-    def _reply(status, body):
-        return httpx.Response(status, json=body)
-
-    async def handle(self, request):
-        route = request.url.path.removeprefix("/api")
-        if route == "/agent/capabilities":
-            response = await self.api.get(str(request.url), headers=request.headers)
-            caps = response.json()
-            caps["features"] = [*caps["features"], "merge-approval-receipt-v1"]
-            return self._reply(response.status_code, caps)
-        if route == f"/tasks/{self.task_id}/timeline" and "X-Admin-API-Key" in request.headers:
-            response = await self.api.get(str(request.url), headers=request.headers)
-            timeline = response.json()
-            timeline["items"] += [approval["event"] for approval in self.f.approvals.values()]
-            return self._reply(response.status_code, timeline)
-        key = request.headers.get("Idempotency-Key")
-        if route == iteration_review.VERDICT:
-            body = json.loads(request.read())
-            if key in self.f.server_replies:
-                self.f.posts.append((route, key, request.read()))
-                return self._reply(200, self.f.server_replies[key])
-            if body["verdict"] != "pass" or await self.merge_hold() is None:
-                return None
-            self.f.posts.append((route, key, request.read()))
-            hold = await self.merge_hold()
-            context = await self._json("GET", f"/agent/tasks/{self.task_id}/context", self.reviewer,
-                                       params={"assignment_id": body["assignment_id"]})
-            assignment, task = context["assignment"], await self._task()
-            if assignment["task_version"] != body["expected_task_version"] or assignment["state"] not in {"queued", "accepted"}:
-                return self._reply(409, {"detail": {"code": "stale_verification"}})
-            approval_id = 700 + len(self.f.approvals)
-            approval = {
-                "id": approval_id, "task_id": self.task_id, "assignment_id": assignment["id"],
-                "actor_id": assignment["actor_id"], "state": "pending", "reviewed_task_version": body["expected_task_version"],
-                "brief_revision": task["brief_revision"], "artifact_revision": task["artifact_revision"],
-                "run_id": body["evidence"]["reviewed_delivery"]["run_id"], "candidate_digest": body.get("reviewed_candidate_digest"),
-                "commit_sha": HEAD, "pr_url": PR, "hold_reason": hold["reason"], "closed_task_version": None,
-                "created_at": "2026-01-20T10:00:00Z", "closed_at": None, "context": self._context(task), "body": body,
-            }
-            approval["event"] = {"item_type": "task_event", "timestamp": "2026-01-20T10:00:00Z",
-                                 "title": "agent.verification_approval", "actor_type": "agent",
-                                 "actor_id": assignment["actor_id"], "payload": {
-                                     "approval_id": approval_id, "assignment_id": assignment["id"], "verdict": "pass",
-                                     "reviewed_task_version": body["expected_task_version"], "commit_sha": HEAD,
-                                     "pr_url": PR, "merge_hold": hold}}
-            self.f.approvals[approval_id] = approval
-            reply = {"review_assignment": assignment, "task": task, "merge_approval": await self.receipt(approval)}
-            self.f.server_replies[key] = reply
-            return self._reply(200, reply)
-        if route.startswith("/agent/me/reviews/") and route.endswith("/merge-approval"):
-            assignment_id = int(route.split("/")[4])
-            mine = [a for a in self.f.approvals.values() if a["assignment_id"] == assignment_id
-                    and request.headers["X-Agent-API-Key"] == self.reviewer["X-Agent-API-Key"]]
-            if not mine:
-                return self._reply(404, {"detail": "Merge approval not found"})
-            return self._reply(200, await self.receipt(mine[-1]))
-        if route == iteration_review.MERGE_CLOSE:
-            self.f.close_posts.append((key, request.read()))
-            if key in self.f.server_replies:
-                reply = self.f.server_replies[key]
-            else:
-                data = json.loads(request.read())
-                assert set(data) == {"assignment_id", "approval_id"}
-                approval = self.f.approvals.get(data["approval_id"])
-                if approval is None or approval["assignment_id"] != data["assignment_id"]:
-                    return self._reply(409, {"detail": {"code": "merge_approval_not_found"}})
-                if approval["state"] == "closed":
-                    return self._reply(409, {"detail": {"code": "merge_approval_closed"}})
-                current = await self.receipt(approval)
-                if current["state"] == "stale":
-                    return self._reply(409, {"detail": {"code": "merge_approval_stale"}})
-                if not current["close_ready"]:
-                    return self._reply(409, {"detail": {"code": "delivery_merge_pending"}})
-                reply = await self._close(approval)
-                self.f.server_replies[key] = reply
-            if self.f.lose_close:
-                self.f.lose_close = False
-                raise httpx.ReadTimeout("Lost close reply after commit", request=request)
-            return self._reply(200, reply)
-        return None
-
-    async def _close(self, approval):
-        # Close through the real verdict on a current fence for the same reviewer.
-        caps = await self._json("GET", "/agent/capabilities", self.reviewer)
-        task = await self._task()
-        headers = {"X-Agent-API-Key": self.pm_key, "X-Agent-Rationale": "Fake merge close",
-                   "X-Correlation-ID": f"close-{approval['id']}"}
-        await self._json("PATCH", f"/agent/assignments/{approval['assignment_id']}",
-                         {**headers, "Idempotency-Key": f"close-cancel-{approval['id']}"},
-                         json={"state": "cancelled", "expected_queue_revision": caps["actor"]["queue_revision"]})
-        renewed = await self._json("POST", "/agent/assignments", {**headers, "Idempotency-Key": f"close-assign-{approval['id']}"},
-                                   json={"actor_id": approval["actor_id"], "task_id": self.task_id, "purpose": "verification",
-                                         "expected_task_version": task["version"]})
-        body = {**approval["body"], "assignment_id": renewed["id"], "expected_task_version": renewed["task_version"]}
-        verdict = await self._json("POST", "/agent/me/reviews/verdict", {
-            **self.reviewer, "Idempotency-Key": f"close-verdict-{approval['id']}",
-            "X-Agent-Rationale": "Fake merge close", "X-Correlation-ID": f"close-{approval['id']}"}, json=body)
-        closed_task = verdict["task"]
-        approval.update(state="closed", closed_task_version=closed_task["version"], closed_at="2026-01-20T11:00:00Z")
-        assignment = {**verdict["review_assignment"], "id": approval["assignment_id"]}
-        return {"review_assignment": assignment, "task": closed_task, "merge_approval": await self.receipt(approval)}
-
-
 @pytest.fixture
 async def submitted_delivery(tmp_path, delivery_store, frozen_working_day, monkeypatch, request, deployed_agent_skill_release):
     mode = getattr(request, "param", "supervised")
@@ -386,7 +233,7 @@ async def submitted_delivery(tmp_path, delivery_store, frozen_working_day, monke
         assessment_path = tmp_path / "assessment.json"
         assessment_path.write_text(json.dumps(packet))
         fixture = SimpleNamespace(lose_response=False, lose_pm_method=None, race_merge=False, pm_posts=[], posts=[],
-                                  server_approval=False, approvals={}, server_replies={}, close_posts=[], lose_close=False,
+                                  server_approval=False, close_posts=[], lose_close=False,
                                   reviewer_key=reviewer_key,
                                   packet=packet, reviewer=reviewer, actor=worker_actor.id, earlier_observed=earlier_observed,
                                   observed=observed, path=review_journal, journal=journal, assessment=assessment_path,
@@ -402,14 +249,14 @@ async def submitted_delivery(tmp_path, delivery_store, frozen_working_day, monke
                 assert pull["submitted_sha"] == HEAD and pull["observed_head_sha"] == observed["head"]["sha"]
         fixture.merge = merge
 
-        fake_server = MergeApprovalServer(fixture, api, task_id, pm, pm_key, reviewer_key)
-
         async def dispatch(request):
             assert request.url.host == "test"
-            if fixture.server_approval:
-                faked = await fake_server.handle(request)
-                if faked is not None:
-                    return faked
+            if request.url.path == "/api/agent/capabilities" and not fixture.server_approval:
+                # The in-process server advertises the non-closing approval; these tests exercise the path of a server that does not.
+                live = await api.get(str(request.url), headers=request.headers)
+                caps = live.json()
+                caps["features"] = [name for name in caps["features"] if name != iteration_review.MERGE_APPROVAL_FEATURE]
+                return httpx.Response(live.status_code, json=caps)
             if "X-Admin-API-Key" in request.headers:
                 assert request.headers["X-Admin-API-Key"] == coordinator_key and "X-Agent-API-Key" not in request.headers
                 assert request.method == "GET" and request.url.path in {
@@ -425,6 +272,8 @@ async def submitted_delivery(tmp_path, delivery_store, frozen_working_day, monke
                     if fixture.race_merge:
                         fixture.race_merge = False
                         await merge()
+                elif route == iteration_review.MERGE_CLOSE:
+                    fixture.close_posts.append(request_record)
                 else:
                     assert route.startswith("/agent/assignments") and request.headers["X-Agent-API-Key"] == pm_key
                     fixture.pm_posts.append(request_record)
@@ -433,6 +282,10 @@ async def submitted_delivery(tmp_path, delivery_store, frozen_working_day, monke
                 fixture.lose_pm_method = None
                 assert response.status_code in (200, 201), response.text
                 raise httpx.ReadTimeout("Lost PM reply after commit", request=request)
+            if route == iteration_review.MERGE_CLOSE and fixture.lose_close:
+                fixture.lose_close = False
+                assert response.status_code == 200, response.text
+                raise httpx.ReadTimeout("Lost close reply after commit", request=request)
             if route == iteration_review.VERDICT and fixture.lose_response:
                 fixture.lose_response = False
                 assert response.status_code == 200, response.text
