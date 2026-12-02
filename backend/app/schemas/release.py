@@ -137,6 +137,8 @@ class ReleaseMoveCheckResponse(BaseModel):
     authorized: bool
     refusals: list[dict] = Field(default_factory=list)
     incompatible_tasks: list[ReleaseMoveIncompatibleTask] = Field(default_factory=list)
+    # Linked tasks in another project that the caller cannot read are counted, never named.
+    hidden_incompatible_task_count: int = 0
     conflicting_release_ids: list[int] = Field(default_factory=list)
 
 

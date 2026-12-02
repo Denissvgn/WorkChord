@@ -3099,10 +3099,9 @@ async def get_release(db: AsyncSession, release_id: int) -> dict[str, Any] | Non
     return _response(ReleaseResponse, release) if release else None
 
 
-async def find_release_by_version(db: AsyncSession, project_id: int, version: str) -> dict[str, Any] | None:
-    """MCP handler: the one eligible release for a project and version."""
-    release = await ReleaseService(db).find_eligible_by_version(project_id, version)
-    return _response(ReleaseResponse, release) if release else None
+async def find_release_by_version(db: AsyncSession, project_id: int, version: str) -> dict[str, Any]:
+    """MCP handler: the one eligible release for a project and version, refused like REST otherwise."""
+    return _response(ReleaseResponse, await ReleaseService(db).find_eligible_by_version(project_id, version))
 
 
 async def check_release_move(

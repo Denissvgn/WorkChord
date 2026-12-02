@@ -52,7 +52,10 @@ export const ReleaseMoveForm = ({ release, onSuccess, onCancel }: ReleaseMoveFor
     });
     const check = checkQuery.data;
     // Links are resolved with the checkboxes below; every other refusal is shown as the server says it.
-    const otherRefusals = (check?.refusals ?? []).filter(refusal => refusal.code !== 'release_move_incompatible_links');
+    // Tasks the person cannot read are only counted, so that refusal stays visible as the server words it.
+    const otherRefusals = (check?.refusals ?? []).filter(refusal => (
+        refusal.code !== 'release_move_incompatible_links' || (check?.hidden_incompatible_task_count ?? 0) > 0
+    ));
     const incompatible = check?.incompatible_tasks ?? [];
     const linkedElsewhere = release.tasks.filter(task => unlinkTaskIds.includes(task.id));
 

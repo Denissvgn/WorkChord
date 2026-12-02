@@ -2400,12 +2400,13 @@ def create_mcp_server() -> FastMCP:
         return await _tool_call("tasks:read", lambda db, actor: mcp_agent_tools.get_release(db, release_id))
 
     @mcp.tool(annotations=READ_ONLY_TOOL)
-    async def workspace_get_release_by_version(project_id: int, version: str) -> dict[str, Any] | None:
+    async def workspace_get_release_by_version(project_id: int, version: str) -> dict[str, Any]:
         """Return the one eligible release for a project and version.
 
         Archived and canceled releases are never selected. No match is refused as
         release_version_not_found and more than one eligible match as
-        release_version_ambiguous, each naming the release IDs involved.
+        release_version_ambiguous, each naming the release IDs involved, and a
+        missing project as project_not_found, the same codes REST returns.
         """
         return await _tool_call(
             "tasks:read",

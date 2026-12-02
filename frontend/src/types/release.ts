@@ -73,6 +73,8 @@ export interface ReleaseMoveCheck {
     authorized: boolean;
     refusals: ReleaseMoveRefusal[];
     incompatible_tasks: { id: number; title: string; project_id?: number | null }[];
+    /** Linked tasks in another project the person cannot read: counted, never named. */
+    hidden_incompatible_task_count?: number;
     conflicting_release_ids: number[];
 }
 

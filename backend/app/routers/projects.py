@@ -440,6 +440,8 @@ async def create_project_release(
     """Create a release for a project."""
     try:
         release = await service.create_for_project(project_id, data)
+    except ReleaseRefusal as exc:
+        raise _release_refusal(exc) from exc
     except ValueError as e:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -478,6 +480,8 @@ async def update_release(
     """Update release metadata and task links."""
     try:
         release = await service.update(release_id, data)
+    except ReleaseRefusal as exc:
+        raise _release_refusal(exc) from exc
     except ValueError as e:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -507,15 +511,9 @@ async def get_project_release_by_version(
 ):
     """Return the one eligible release with this version; archived and canceled releases never match."""
     try:
-        release = await service.find_eligible_by_version(project_id, version)
+        return await service.find_eligible_by_version(project_id, version)
     except ReleaseRefusal as exc:
         raise _release_refusal(exc) from exc
-    if release is None:
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=await _not_found_detail(service, "project", project_id),
-        )
-    return release
 
 
 @router.get("/releases/{release_id}/move-check", response_model=ReleaseMoveCheckResponse)

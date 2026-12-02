@@ -219,6 +219,12 @@ class ReleaseService:
         if not await self._project_exists(project_id):
             return None
 
+        # Every writer that can make a version eligible in a project holds the same project lock.
+        if not await self._lock_projects([project_id]):
+            return None
+        await self._refuse_duplicate_eligible_version(
+            project_id, data.version, self._enum_value(data.status), archived=False,
+        )
         tasks = await self._validate_task_ids(project_id, data.task_ids)
         release = Release(
             project_id=project_id,
@@ -275,13 +281,35 @@ class ReleaseService:
         release_id: int,
         data: ReleaseUpdateRequest,
     ) -> Optional[Release]:
-        """Apply a partial release update."""
-        release = await self.get_by_id(release_id)
-        if not release:
+        """Apply a partial release update.
+
+        The release row is locked first and then its project row, the order a
+        move uses, so links are validated against the project the release is in
+        when the update commits, and a version or status change is checked for a
+        duplicate eligible version under the same lock as every other writer.
+        """
+        if await self.get_by_id(release_id) is None:
             return None
+        release = await self._lock_release(release_id)
+        if release is None:
+            return None
+        if release.archived_at is not None:
+            raise ReleaseRefusal(
+                "release_archived",
+                f"Release {release.id} is archived; an archived release is a historical record and is not edited.",
+            )
+        await self._lock_projects([release.project_id])
 
         old_status = release.status
         update_data = data.model_dump(exclude_unset=True)
+        if "version" in update_data or "status" in update_data:
+            await self._refuse_duplicate_eligible_version(
+                release.project_id,
+                update_data.get("version", release.version),
+                self._enum_value(update_data.get("status", release.status)),
+                archived=False,
+                exclude_release_id=release.id,
+            )
         if "task_ids" in update_data:
             release.tasks = await self._validate_task_ids(
                 release.project_id,
@@ -368,13 +396,16 @@ class ReleaseService:
 
         Archived and canceled releases are never selected. No eligible match and
         more than one eligible match are both explicit refusals, never a guess.
-        Returns None when the project does not exist.
+        A project that does not exist (or cannot be read) is refused the same way
+        over REST and MCP.
         """
         key = normalize_release_version(version)
         if not key:
             raise ReleaseRefusal("release_version_required", "Give the release version to look up.", status=400)
         if not await self._project_exists(project_id):
-            return None
+            raise ReleaseRefusal(
+                "project_not_found", f"Project {project_id} was not found.", status=404, project_id=project_id,
+            )
         shown = version.strip()
         matches = await self._version_matches(project_id, version)
         eligible = [release for release in matches if release.is_eligible]
@@ -398,16 +429,55 @@ class ReleaseService:
             )
         return await self.get_by_id(eligible[0].id)
 
-    async def _linked_tasks(self, release_id: int) -> list[tuple[int, Optional[int]]]:
-        """Every linked task with its project, including tasks the caller cannot read."""
+    async def _hidden_linked_projects(self, release: Release) -> list[Optional[int]]:
+        """The projects of linked tasks the caller cannot read, without naming the tasks."""
+        visible = {task.id for task in release.tasks}
         with internal_authority(self.db):
             rows = await self.db.execute(
                 select(release_tasks.c.task_id, Task.project_id)
                 .join(Task, release_tasks.c.task_id == Task.id)
-                .where(release_tasks.c.release_id == release_id)
-                .order_by(release_tasks.c.task_id)
+                .where(release_tasks.c.release_id == release.id)
             )
-            return [(task_id, project_id) for task_id, project_id in rows.all()]
+            return [project_id for task_id, project_id in rows.all() if task_id not in visible]
+
+    async def _refuse_duplicate_eligible_version(
+        self,
+        project_id: int,
+        version: Optional[str],
+        status: Optional[str],
+        *,
+        archived: bool,
+        exclude_release_id: Optional[int] = None,
+    ) -> None:
+        """Refuse a write that would leave two eligible releases with one version in a project.
+
+        Callers hold the project row lock, so the check and the write cannot interleave
+        with another writer's.
+        """
+        if archived or status == ReleaseStatus.CANCELED.value or not normalize_release_version(version):
+            return
+        with internal_authority(self.db):
+            conflicts = [
+                other.id for other in await self._version_matches(project_id, version)
+                if other.id != exclude_release_id and other.is_eligible
+            ]
+        if conflicts:
+            raise ReleaseRefusal(
+                "release_version_conflict",
+                f"Project {project_id} already has an eligible release with version {version.strip()}. "
+                "Archive or cancel it first.",
+                conflicting_release_ids=conflicts,
+            )
+
+    async def _lock_projects(self, project_ids) -> set[int]:
+        """Lock project rows in ID order, the one order every release writer uses."""
+        locked = await self.db.execute(
+            select(Project.id)
+            .where(Project.id.in_(sorted(set(project_ids))))
+            .order_by(Project.id)
+            .with_for_update(key_share=True)
+        )
+        return set(locked.scalars().all())
 
     async def _assess_move(self, release: Release, data: ReleaseMoveRequest) -> dict[str, Any]:
         """Every reason the move would be refused, computed without changing anything."""
@@ -428,9 +498,10 @@ class ReleaseService:
                 "release_archived",
                 f"Release {release.id} is archived; an archived release stays in the project it was archived in.",
             ))
-        visible_titles = {task.id: task.title for task in release.tasks}
-        linked = await self._linked_tasks(release.id)
-        linked_ids = {task_id for task_id, _ in linked}
+        # Only tasks the caller can read are named; the rest are counted.
+        visible = list(release.tasks)
+        linked_ids = {task.id for task in visible}
+        hidden_projects = await self._hidden_linked_projects(release)
         unlink = set(data.unlink_task_ids)
         not_linked = sorted(unlink - linked_ids)
         if not_linked:
@@ -442,16 +513,20 @@ class ReleaseService:
             ))
         moving = target != source
         incompatible = [
-            {"id": task_id, "title": visible_titles.get(task_id, f"Task {task_id}"), "project_id": project_id}
-            for task_id, project_id in linked
-            if moving and task_id not in unlink and project_id != target
+            {"id": task.id, "title": task.title, "project_id": task.project_id}
+            for task in visible
+            if moving and task.id not in unlink and task.project_id != target
         ]
-        if incompatible:
+        hidden_incompatible = sum(1 for project_id in hidden_projects if moving and project_id != target)
+        if incompatible or hidden_incompatible:
             refusals.append(ReleaseRefusal(
                 "release_move_incompatible_links",
-                f"{len(incompatible)} linked task(s) belong to a project other than project {target}. "
-                "Move those tasks to the destination first, or unlink them deliberately.",
+                f"{len(incompatible) + hidden_incompatible} linked task(s) belong to a project other than project {target}. "
+                "Move those tasks to the destination first, or unlink them deliberately."
+                + (f" {hidden_incompatible} of them you cannot read; ask the project owners to resolve them."
+                   if hidden_incompatible else ""),
                 incompatible_task_ids=[task["id"] for task in incompatible],
+                hidden_incompatible_task_count=hidden_incompatible,
             ))
         conflicts: list[int] = []
         if moving and release.is_eligible:
@@ -469,6 +544,7 @@ class ReleaseService:
         return {
             "refusals": refusals,
             "incompatible_tasks": incompatible,
+            "hidden_incompatible_task_count": hidden_incompatible,
             "conflicting_release_ids": conflicts,
             "unlink": sorted(unlink & linked_ids),
         }
@@ -481,10 +557,11 @@ class ReleaseService:
         authorized = self._may_manage(release.project_id) and self._may_manage(data.target_project_id)
         target_exists = await self._project_exists(data.target_project_id)
         refusals: list[ReleaseRefusal] = []
-        assessment = {"incompatible_tasks": [], "conflicting_release_ids": []}
+        assessment = {"incompatible_tasks": [], "hidden_incompatible_task_count": 0, "conflicting_release_ids": []}
         if not authorized:
+            # The same code the move itself is refused with.
             refusals.append(ReleaseRefusal(
-                "release_move_forbidden",
+                "permission_denied",
                 "Moving a release needs project management permission in both the source and the destination project.",
                 status=403,
             ))
@@ -503,6 +580,7 @@ class ReleaseService:
             "authorized": authorized,
             "refusals": [refusal.detail() for refusal in refusals],
             "incompatible_tasks": assessment["incompatible_tasks"],
+            "hidden_incompatible_task_count": assessment["hidden_incompatible_task_count"],
             "conflicting_release_ids": assessment["conflicting_release_ids"],
         }
 
@@ -529,7 +607,7 @@ class ReleaseService:
             "changes": changes,
         }
 
-    async def _finish(self, release: Release, changes: dict[str, Any], commit: bool) -> None:
+    async def _finish(self, release: Release, changes: dict[str, Any], commit: bool, **extra: Any) -> None:
         await self.db.flush()
         await emit_outbound_webhook_event(
             self.db,
@@ -537,7 +615,7 @@ class ReleaseService:
             event_type="release.updated",
             entity_type="release",
             entity_id=release.id,
-            data=self._release_event_data(release, changes),
+            data={**self._release_event_data(release, changes), **extra},
         )
         if commit:
             await commit_or_flush(self.db)
@@ -562,13 +640,7 @@ class ReleaseService:
             return None
         source = release.project_id
         require_project(self.db, source, "manage")
-        locked_projects = await self.db.execute(
-            select(Project.id)
-            .where(Project.id.in_(sorted({source, data.target_project_id})))
-            .order_by(Project.id)
-            .with_for_update(key_share=True)
-        )
-        if data.target_project_id not in set(locked_projects.scalars().all()):
+        if data.target_project_id not in await self._lock_projects([source, data.target_project_id]):
             raise ReleaseRefusal(
                 "release_move_target_not_found", f"Project {data.target_project_id} was not found.", status=404,
             )
@@ -579,13 +651,6 @@ class ReleaseService:
                 first.details["other_refusals"] = [refusal.detail() for refusal in others]
             raise first
         visible = {task.id: task for task in release.tasks}
-        hidden = [task_id for task_id in assessment["unlink"] if task_id not in visible]
-        if hidden:
-            raise ReleaseRefusal(
-                "release_move_forbidden",
-                "Tasks you cannot read cannot be unlinked: " + ", ".join(str(task_id) for task_id in hidden),
-                status=403,
-            )
         try:
             for task_id in assessment["unlink"]:
                 release.tasks.remove(visible[task_id])
@@ -607,7 +672,10 @@ class ReleaseService:
             await self._finish(release, {
                 "project_id": {"from": source, "to": release.project_id},
                 "unlinked_task_ids": assessment["unlink"],
-            }, commit)
+            }, commit,
+                # Webhook targets are workspace-wide; this names the project the release left,
+                # so a subscriber that follows the source project learns it is no longer there.
+                previous_project_id=source, moved=True)
         except Exception:
             await self.db.rollback()
             raise
