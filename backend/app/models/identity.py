@@ -9,6 +9,9 @@ from app.database import Base
 from app.utils.time import UTCDateTime, utc_now
 
 
+LOCAL_PROFILE_ISSUER = "urn:workchord:local-profile"
+
+
 class Principal(Base):
     __tablename__ = "principals"
     __table_args__ = (CheckConstraint("kind IN ('human', 'agent', 'system')", name="ck_principals_kind"),)

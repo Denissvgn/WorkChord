@@ -1004,6 +1004,30 @@ def create_mcp_server() -> FastMCP:
             ),
         )
 
+    @mcp.tool(annotations=READ_ONLY_TOOL)
+    async def agent_get_merge_approval(assignment_id: int) -> dict[str, Any]:
+        """Read this reviewer's latest non-closing approval for a review assignment and whether it can close the task."""
+        return await _tool_call(
+            ("verification:read", "verification:write"),
+            lambda db, actor: mcp_agent_tools.get_merge_approval(db, actor, assignment_id),
+        )
+
+    @mcp.tool(annotations=WRITE_TOOL)
+    async def agent_close_review_after_merge(
+        payload: dict[str, Any],
+        idempotency_key: str,
+        rationale: str,
+        correlation_id: str,
+    ) -> dict[str, Any]:
+        """Close the task from this reviewer's pending approval once its delivery merge is verified."""
+        return await _tool_call(
+            "verification:write",
+            lambda db, actor: mcp_agent_tools.close_review_after_merge(
+                db, actor, payload, idempotency_key=idempotency_key, rationale=rationale,
+                correlation_id=correlation_id,
+            ),
+        )
+
     @mcp.tool(annotations=WRITE_TOOL)
     async def agent_attest_retained_planning_output(run_id: int, payload: dict[str, Any], idempotency_key: str) -> Any:
         """Record the original worker's present attribution of its retained, previously checkpointed output."""

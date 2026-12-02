@@ -140,7 +140,7 @@ Send one `AgentReviewVerdict`:
 - `evidence`: at most 100 bounded fields, one result per criterion plus checks
   and limitations;
 - `reason`: required for `reject`; name the failed criteria;
-- `rework_actor_id`: required for `reject`; the worker who takes the rework;
+- `rework_actor_id`: when supplied for `reject`, identify the worker whose submission you reviewed;
 - `rework_queue_rank`: optional position in that worker's queue.
 
 REST sends `Idempotency-Key`, `X-Agent-Rationale`, and `X-Correlation-ID`
@@ -150,7 +150,19 @@ verdict so an exact retry replays the same receipt.
 
 ## Read The Response
 
-The response holds `review_assignment` (now fulfilled), `task` (Accepted as
-`closed`, or rework as `active`), and `rework_assignment` for a rejection.
-Replace every cached version with these values. Report the task status, the
-rework owner, and the queue rank to the PM in your final message.
+Bind `expected_task_version` to the assignment context you inspected. Retain
+its brief and artifact revisions and link each criterion's result to durable
+evidence. Include `reviewed_candidate_digest`, `reviewed_packet_sha256` and
+`observed_model` when the assignment protocol requires them.
+
+Check the verdict receipt before reporting it. Match `review_assignment.id`,
+`task_id`, `actor_id` and `state=fulfilled` to your assignment. A pass returns
+`task.is_accepted=true`. A rejection returns the task to Active. Report the
+rework assignment or the returned handoff's hold reason.
+
+Give the PM the receipt, assignment ID, reviewed and resulting task versions,
+and the evidence references. The PM can match `agent.verification_verdict` in
+`GET /api/tasks/{task_id}/timeline` to your actor, assignment, verdict and
+evidence. For a pass, `GET /api/tasks/{task_id}/reviews/current` records
+`kind=review`, `verdict=accept`, your principal, `reviewed_task_version`,
+brief and artifact revisions and the evidence checked.

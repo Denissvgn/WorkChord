@@ -26,12 +26,13 @@ Progress availability follows open-leaf execution permission and excludes direct
 | `app.models.identity` | `Principal`, `PrincipalProfileLink`, `ProjectMembership`, `WorkspaceMembership` |
 | `app.models.iteration` | `Iteration` |
 | `app.models.task` | `Task`, `TaskDependency` |
-| `app.models.task_status_log` | `TaskStatusLog` |
+| `app.models.task_status_log` | `TaskStatusLog`, `TaskStatusLog` |
 | `app.models.team_member` | `TeamMemberProfile` |
 | `app.refusal_next_steps` | `next_step_for` |
 | `app.schemas.task_domain` | `TaskActionsResponse`, `TaskActionRequest` |
 | `app.services.agent_work_service` | `AgentWorkService` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
+| `app.services.delivery_merge_gate` | `DeliveryMergePending`, `merge_hold` |
 | `app.services.manual_provenance_service` | `provenance_blockers` |
 | `app.services.review_provenance` | `different_publisher_required`, `mark_server_interruption`, `record_server_end_profile` |
 | `app.services.snapshot_service` | `SnapshotService` |
@@ -64,8 +65,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (23) |
-| Outbound | `backend` (24) |
+| Inbound | `backend` (24) |
+| Outbound | `backend` (25) |
 
 ### External packages
 
@@ -73,13 +74,13 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 44 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 46 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [TaskDomainService](../entities/TaskDomainService.md) | 207 | — | — |
+| [TaskDomainService](../entities/TaskDomainService.md) | 208 | — | — |
 
 ## Functions
 

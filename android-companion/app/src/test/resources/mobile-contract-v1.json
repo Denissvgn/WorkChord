@@ -5546,7 +5546,8 @@
                 "cancel",
                 "reopen",
                 "commit",
-                "uncommit"
+                "uncommit",
+                "hold_for_merge"
               ],
               "title": "Action",
               "type": "string"
@@ -7048,6 +7049,19 @@
               ],
               "title": "Max End Date"
             },
+            "merge_hold": {
+              "anyOf": [
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Why Implemented work cannot be accepted yet: its delivery pull request is not verified as merged into the intended target. Filled on the agent pipeline, task detail and a pass recorded as a merge approval.",
+              "title": "Merge Hold"
+            },
             "metric_contract_version": {
               "default": 2,
               "title": "Metric Contract Version",
@@ -7347,7 +7361,7 @@
             },
             "kind": {
               "default": "review",
-              "description": "owner_override marks an owner's acceptance that set aside publisher independence; it is not an independent review.",
+              "description": "owner_override marks acceptance under an explicit owner or operator override.",
               "enum": [
                 "review",
                 "owner_override"
@@ -7369,6 +7383,17 @@
             "reason": {
               "title": "Reason",
               "type": "string"
+            },
+            "reviewed_task_version": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reviewed Task Version"
             },
             "task_version": {
               "title": "Task Version",
@@ -15352,6 +15377,7 @@
       "iteration_revision": null,
       "legacy_description": null,
       "max_end_date": null,
+      "merge_hold": null,
       "metric_contract_version": 2,
       "milestone": null,
       "milestone_id": null,
@@ -15473,6 +15499,7 @@
           "iteration_revision": null,
           "legacy_description": null,
           "max_end_date": null,
+          "merge_hold": null,
           "metric_contract_version": 2,
           "milestone": null,
           "milestone_id": null,
@@ -15655,6 +15682,7 @@
         "iteration_revision": null,
         "legacy_description": null,
         "max_end_date": null,
+        "merge_hold": null,
         "metric_contract_version": 2,
         "milestone": null,
         "milestone_id": null,
@@ -15751,6 +15779,7 @@
       "iteration_revision": null,
       "legacy_description": null,
       "max_end_date": null,
+      "merge_hold": null,
       "metric_contract_version": 2,
       "milestone": null,
       "milestone_id": null,
@@ -15881,6 +15910,7 @@
           "iteration_revision": null,
           "legacy_description": null,
           "max_end_date": null,
+          "merge_hold": null,
           "metric_contract_version": 2,
           "milestone": null,
           "milestone_id": null,
@@ -15954,6 +15984,7 @@
       "iteration_revision": null,
       "legacy_description": null,
       "max_end_date": null,
+      "merge_hold": null,
       "metric_contract_version": 2,
       "milestone": null,
       "milestone_id": null,
@@ -15992,6 +16023,7 @@
       "kind": "review",
       "principal_id": 19,
       "reason": "The artifact needs more detail",
+      "reviewed_task_version": null,
       "task_version": 8,
       "verdict": "reject"
     },
@@ -16084,6 +16116,7 @@
         "iteration_revision": null,
         "legacy_description": null,
         "max_end_date": null,
+        "merge_hold": null,
         "metric_contract_version": 2,
         "milestone": null,
         "milestone_id": null,

@@ -463,10 +463,20 @@ async def test_authenticated_shadow_handback(db_session, db_session_factory, tas
             # Count the actual statements and authenticated identity reads for two
             # distinct rejected submissions in one managed protocol request.
             selects = []
+            receipt_joins = []
             engine = db.bind.sync_engine
             def count_sql(_connection, _cursor, statement, _params, _context, _many):
                 if statement.lstrip().upper().startswith("SELECT"):
                     selects.append(statement)
+                    # Task projections can contain a conditional receipt subquery.
+                    # Count the outer joins that load the authenticated rework proofs.
+                    compiled = _context.compiled
+                    if compiled and any(
+                        source.is_derived_from(AgentIdempotencyRecord.__table__) and
+                        source.is_derived_from(AgentTaskAssignment.__table__)
+                        for source in compiled.statement.get_final_froms()
+                    ):
+                        receipt_joins.append(statement)
             original_boundary = AgentTeamSetupService.membership_boundary
             with patch.object(review_provenance, "actor_provenance", wraps=review_provenance.actor_provenance) as bindings, \
                  patch.object(AgentTeamSetupService, "membership_boundary", autospec=True, side_effect=original_boundary) as topology:
@@ -479,12 +489,12 @@ async def test_authenticated_shadow_handback(db_session, db_session_factory, tas
             assert len({row["assignment"]["routing_snapshot"]["supervised_rework"]["verdict_receipt_id"] for row in page["queue"]}) == 2
             assert bindings.await_count == 2  # one worker binding and one reviewer binding for the whole page
             assert topology.await_count == 1  # the rollout and both proofs share one authoritative membership observation
-            receipt_joins = [sql for sql in selects if "JOIN agent_task_assignments" in sql and "agent_idempotency_records" in sql]
             assert len(receipt_joins) == 4
             record_property("two_rework_items_selects", str(len(selects)))
             record_property("two_rework_items_indexed_receipt_joins", str(len(receipt_joins)))
             proof_selects = len(selects)
             selects.clear()
+            receipt_joins.clear()
             with patch.object(agent_work_service, "supervised_rework_evidence", return_value=None):
                 event.listen(engine, "before_cursor_execute", count_sql)
                 try:
@@ -492,6 +502,7 @@ async def test_authenticated_shadow_handback(db_session, db_session_factory, tas
                 finally:
                     event.remove(engine, "before_cursor_execute", count_sql)
             assert baseline["state"] == "wait" and len(baseline["blocked_assigned"]) == 2
+            assert not receipt_joins
             record_property("two_rework_items_without_proof_selects", str(len(selects)))
             record_property("added_proof_selects", str(proof_selects - len(selects)))
             return

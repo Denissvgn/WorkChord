@@ -12,6 +12,7 @@ from app.models.iteration import Iteration
 from app.models.task import Task
 from app.models.team_member import TeamMemberProfile
 from app.schemas.task_domain import TaskActionsResponse, TaskActionRequest
+from app.services.delivery_merge_gate import DeliveryMergePending, merge_hold
 from app.services.task_brief_service import clear_acceptance
 from app.utils.time import utc_now
 
@@ -266,10 +267,14 @@ class TaskDomainService:
                 from app.services.task_brief_service import TaskBriefService
                 try:
                     await TaskBriefService(self.db).require_review(task, accepting=accepting)
+                except DeliveryMergePending as exc:
+                    availability["allowed"] = False
+                    availability["blockers"] = [{"code": exc.code, "message": str(exc), "next_step": exc.hold["next_step"]}]
                 except (AuthorityError, ValueError) as exc:
                     availability["allowed"] = False
                     availability["blockers"] = [{"code": getattr(exc, "code", "current_evidence_required"), "message": str(exc)}]
         actions.append(accept_action)
+        actions.append(await self._hold_for_merge_availability(task, authority))
         progress_blockers = []
         if authority is not None and not authority.allows(task.project_id, "execute"):
             progress_blockers.append({"code": "permission_denied", "message": "Execution permission is required to record evidence."})
@@ -298,7 +303,8 @@ class TaskDomainService:
             if not review_codes:
                 from app.services.task_brief_service import TaskBriefService
                 try:
-                    await TaskBriefService(self.db).require_review(task, accepting=True)
+                    # A pass while the delivery merge is pending records a non-closing approval.
+                    await TaskBriefService(self.db).require_review(task, accepting=True, merge_gate=False)
                 except (AuthorityError, ValueError) as exc:
                     review_codes.append(getattr(exc, "code", "current_evidence_required"))
             for action_name, codes in (("begin_assigned_work", start_codes), ("submit_assigned_work", [] if live and authority.allows(task.project_id, "execute") and not task.canceled_at and not task.blocked_reason else ["live_execution_fence_required"]), ("review_assigned_work", review_codes)):
@@ -354,6 +360,8 @@ class TaskDomainService:
                 task.canceled_at, task.canceled_reason = utc_now(), data.reason
                 task.canceled_by_principal_id = getattr(self.db.info.get("authority"), "principal_id", None)
                 clear_acceptance(task)
+            elif data.action == "hold_for_merge":
+                hold_payload = await self._hold_for_merge(task, data)
             elif data.action == "reopen":
                 await self.tasks._require_unclaimed_structure([task.id])
                 old_status = task.status
@@ -377,12 +385,47 @@ class TaskDomainService:
                 if task.parent_id:
                     await self.tasks.status_service.reconcile_parent_chain(task.parent_id, commit=False)
         payload = {"reason": data.reason, "version": task.version}
+        if data.action == "hold_for_merge":
+            payload.update(hold_payload)
         authority = self.db.info.get("authority")
         if data.action in {"start_manual", "resolve_manual"} and authority and authority.kind == "human" and authority.profile_id:
             payload["executor_profile_id"] = authority.profile_id
         await self.tasks.record_task_event(task.id, f"task_{data.action}", payload)
         await self.db.flush()
         return await self.tasks.get_by_id(task.id)
+
+    async def _hold_for_merge_availability(self, task, authority):
+        """Closed work whose delivery pull request is not verified as merged can return to Implemented."""
+        blockers = []
+        if authority is not None and not authority.allows(task.project_id, "manage"):
+            blockers.append({"code": "permission_denied", "message": "Project manage permission is required."})
+        if task.canceled_at or task.is_summary or task.status != "closed":
+            blockers.append({"code": "invalid_lifecycle", "message": "Only closed, uncanceled leaf work can return to wait for its merge."})
+        elif await merge_hold(self.db, task) is None:
+            blockers.append({"code": "delivery_merge_verified",
+                             "message": "The delivery pull request is verified as merged or not required; nothing to repair."})
+        return {"action": "hold_for_merge", "allowed": not blockers, "blockers": blockers}
+
+    async def _hold_for_merge(self, task, data):
+        """Return prematurely closed work to Implemented without rewriting its history.
+
+        Progress, evidence, execution attribution and every review record stay as they
+        were; only the current acceptance is cleared, and the event records who had
+        accepted which version so the original closure stays attributable.
+        """
+        from app.models.task_status_log import TaskStatusLog
+        await self.tasks._require_unclaimed_structure([task.id])
+        hold = await merge_hold(self.db, task)
+        previous = {"previous_accepted_at": task.accepted_at, "previous_accepted_by_principal_id": task.accepted_by_principal_id,
+                    "previous_accepted_version": task.accepted_version, "previous_closed_version": data.expected_version,
+                    "merge_hold": hold}
+        task.status = "resolved"
+        task.actual_end_date = None
+        clear_acceptance(task)
+        self.db.add(TaskStatusLog(task_id=task.id, from_status="closed", to_status="resolved", reason=data.reason, triggered_by="user"))
+        if task.parent_id:
+            await self.tasks.status_service.reconcile_parent_chain(task.parent_id, commit=False)
+        return previous
 
     async def _cancel_execution(self, task, data):
         await release_execution(self.db, task, data.reason, expected_claim_generation=data.expected_claim_generation,

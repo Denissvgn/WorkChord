@@ -35,4 +35,8 @@ SERVER_FEATURES = (
     # agent_declare_run_harness_session; run list and detail return harness and
     # harness_sessions, and the run harness filters match any declared session.
     "run-harness-sessions-v1",
+    # A reviewer's pass on work whose delivery pull request is not verified as merged is kept
+    # as a non-closing approval: GET /api/agent/me/reviews/{assignment_id}/merge-approval
+    # reads it and POST /api/agent/me/reviews/merge-close closes the task after the merge.
+    "merge-approval-receipt-v1",
 )

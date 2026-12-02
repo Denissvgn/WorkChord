@@ -2310,6 +2310,24 @@ async def submit_review_verdict(
     return result.model_dump(mode="json")
 
 
+async def get_merge_approval(db: AsyncSession, actor: AgentActor, assignment_id: int) -> dict[str, Any]:
+    """MCP handler: read this reviewer's latest merge approval for one review assignment."""
+    return (await AgentWorkService(db).get_merge_approval(actor, assignment_id)).model_dump(mode="json")
+
+
+async def close_review_after_merge(
+    db: AsyncSession, actor: AgentActor, payload: dict[str, Any], *, idempotency_key: str, rationale: str,
+    correlation_id: str,
+) -> dict[str, Any]:
+    """MCP handler: close the task from a pending merge approval once the merge is verified."""
+    from app.schemas.agent import AgentMergeClose
+    result = await AgentWorkService(db).close_after_merge(
+        actor, AgentMergeClose(**payload), idempotency_key=idempotency_key, rationale=rationale,
+        correlation_id=correlation_id,
+    )
+    return result.model_dump(mode="json")
+
+
 async def list_agent_recovery_tasks(
     db: AsyncSession,
     actor: AgentActor,

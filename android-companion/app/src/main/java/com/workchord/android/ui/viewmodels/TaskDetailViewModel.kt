@@ -25,7 +25,7 @@ data class TaskDetailUiState(val isLoading: Boolean = true, val isUpdatingStatus
     val acceptanceCriteria get() = task?.extractAcceptanceCriteria().orEmpty()
     val hasUnsavedInputs get() = draft != null || reason.isNotBlank() || reviewEvidence.isNotBlank() || pendingWriteVersion != null
     val currentReview get() = reviewSnapshot?.review?.takeIf { reviewSnapshot?.taskVersion == task?.version &&
-        it.taskVersion == task?.version && it.briefRevision == task?.briefRevision && it.artifactRevision == task?.artifactRevision }
+        it.briefRevision == task?.briefRevision && it.artifactRevision == task?.artifactRevision }
     fun allowed(action: String) = authoritative && pendingWriteVersion == null && !isLoading && !isUpdatingStatus && !isLoadingRelations && actions?.version == task?.version &&
         actions?.actions.orEmpty().any { it.action == action && it.allowed }
     fun blockers(action: String) = actions?.actions.orEmpty().firstOrNull { it.action == action }?.blockers.orEmpty()

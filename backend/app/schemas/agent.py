@@ -1340,6 +1340,33 @@ class AgentRunHarnessSessionResponse(BaseModel):
     harness_sessions: list[AgentHarnessSession]
 
 
+class AgentMergeApprovalReceipt(BaseModel):
+    """A non-closing independent approval of one exact submitted candidate, waiting for its merge."""
+
+    id: int
+    task_id: int
+    assignment_id: int
+    actor_id: int
+    state: Literal["pending", "closed", "stale"] = Field(description=(
+        "pending waits for a verified merge, closed closed the task, stale can never close it because the "
+        "task's context or submission changed after the approval."))
+    stale_reasons: list[str] = Field(default_factory=list)
+    close_ready: bool = Field(description="The reviewer can close the task from this receipt now.")
+    merge_hold: Optional[dict[str, Any]] = Field(default=None, description=(
+        "Why the delivery pull request does not count as merged yet; null once WorkChord verified the merge."))
+    reviewed_task_version: int
+    brief_revision: int
+    artifact_revision: int
+    run_id: Optional[int] = None
+    candidate_digest: Optional[str] = None
+    commit_sha: Optional[str] = None
+    pr_url: Optional[str] = None
+    hold_reason: str = Field(description="The merge hold recorded when the approval was made.")
+    closed_task_version: Optional[int] = None
+    created_at: datetime
+    closed_at: Optional[datetime] = None
+
+
 class AgentReviewVerdictResponse(BaseModel):
     """Verification result plus optional rework assignment."""
 
@@ -1347,6 +1374,23 @@ class AgentReviewVerdictResponse(BaseModel):
     task: TaskResponse
     rework_assignment: Optional[AgentTaskAssignmentResponse] = None
     rework_handoff: AgentReworkHandoff | None = Field(default=None, exclude_if=lambda value: value is None)
+    merge_approval: AgentMergeApprovalReceipt | None = Field(default=None, exclude_if=lambda value: value is None, description=(
+        "Present when a pass was recorded as a non-closing approval because the delivery pull request is not "
+        "verified as merged. The task stays Implemented; close it from this receipt after the merge."))
+
+
+class AgentMergeClose(BaseModel):
+    """Close a task from the reviewer's own pending merge approval once its merge is verified."""
+    model_config = ConfigDict(extra="forbid")
+
+    assignment_id: int
+    approval_id: int
+
+
+class AgentMergeCloseResponse(BaseModel):
+    review_assignment: AgentTaskAssignmentResponse
+    task: TaskResponse
+    merge_approval: AgentMergeApprovalReceipt
 
 
 class AgentRecoveryRequeue(BaseModel):
