@@ -1,6 +1,6 @@
 # IterationPlanningReadinessSummary
 
-**Location:** `backend/app/schemas/iteration.py:140`
+**Location:** `backend/app/schemas/iteration.py:149`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_iteration](../modules/schemas_iteration.md)
@@ -13,6 +13,7 @@ Compact planning inputs used by persistent navigation.
 
 | Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
 |------|------|-----------|----------|----------|---------|-------------|-------------|----------|
+| `closure` | `IterationClosure` | `closure` | Yes | No | — | — | — | — |
 | `iteration_id` | `int` | `iteration_id` | Yes | No | — | — | — | — |
 | `calendar_name` | `str \| None` | `calendar_name` | No | Yes | `None` | — | — | — |
 | `additional_calendar_ids` | `list[int]` | `additional_calendar_ids` | No | No | factory: `list` | — | — | — |
@@ -65,7 +66,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_iteration](../modules/schemas_iteration.md) | 0 | `additional_calendar_ids`, `assigned_hours`, `calendar_name`, `checkpoints`, `checkpoints_done`, `checkpoints_total`, `has_schedule`, `inverted_dependencies`, `iteration_id`, `missing_calendar_years`, `planned_hours`, `risk_count` |
+| [schemas_iteration](../modules/schemas_iteration.md) | 0 | `additional_calendar_ids`, `assigned_hours`, `calendar_name`, `checkpoints`, `checkpoints_done`, `checkpoints_total`, `closure`, `has_schedule`, `inverted_dependencies`, `iteration_id`, `missing_calendar_years`, `planned_hours` |
 
 ### Structure
 

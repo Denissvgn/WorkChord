@@ -86,9 +86,15 @@ def database_rows(engine):
 # Columns later revisions add, with the value every retained row receives.
 LATER_COLUMNS = {
     "projects": {"require_different_review_publisher": 0, "routing_conflict_mode": "refuse"},
-    "iterations": {"require_merged_prerequisites": 0, "prerequisite_repository": None, "prerequisite_branch": None},
     "agent_model_catalog_entries": {"local_first": 0, "effort": "unknown", "qualification_keys": "[]"},
     "tasks": {"execution_planning_window": None},
+    "iterations": {
+        "require_merged_prerequisites": 0,
+        "prerequisite_repository": None,
+        "prerequisite_branch": None,
+        "closed_on": None,
+        "released_hours": None,
+    },
     "task_review_records": {"kind": "review", "reviewed_task_version": None},
     "github_status_automation_rules": {"project_id": None, "target_branch": None},
     "external_links": {"github_merge_observation": None},
@@ -201,7 +207,6 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         assert after_catalog.pop("task_reactivation_requirements")["checks"] == [
             "ck_task_reactivation_requirements_date", "ck_task_reactivation_requirements_decision",
             "ck_task_reactivation_requirements_kind", "ck_task_reactivation_requirements_target"]
-        after_catalog.pop("task_merge_approvals")
         # A later revision records which runtime instance acknowledged each team member's handoff.
         members = after_catalog["agent_team_topology_members"]["columns"]
         for column in (
@@ -213,6 +218,9 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
             assert members.pop(column) == {"type": {"family": "text"}, "nullable": True}
         for column in ("runtime_identity_changed_at", "rejected_runtime_instance_at"):
             assert members.pop(column)["nullable"] is True
+        iterations = after_catalog["iterations"]["columns"]
+        assert iterations.pop("closed_on") == {"type": {"family": "date"}, "nullable": True}
+        assert iterations.pop("released_hours") == {"type": {"family": "float"}, "nullable": True}
         rules = after_catalog["github_status_automation_rules"]
         assert rules["columns"].pop("project_id") == {"type": {"family": "integer"}, "nullable": True}
         assert rules["columns"].pop("target_branch") == {"type": {"family": "text"}, "nullable": True}
@@ -220,6 +228,8 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         assert after_catalog["external_links"]["columns"].pop("github_merge_observation") == {
             "type": {"family": "json"}, "nullable": True,
         }
+        # A later revision records the approval that lets reviewed work merge.
+        after_catalog.pop("task_merge_approvals")
         assert after_catalog == before_catalog
         with engine.begin() as db:
             assert "AUTOINCREMENT" in db.scalar(text("SELECT sql FROM sqlite_master WHERE name='projects'"))

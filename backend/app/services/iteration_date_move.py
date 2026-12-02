@@ -186,7 +186,7 @@ class IterationDateMoveService:
             if any(first <= day <= last for first, last in absences):
                 return requested, others, private, []
             for member in members:
-                if not member.iteration.start_date <= day <= member.iteration.end_date:
+                if not member.iteration.start_date <= day <= member.iteration.capacity_end_date:
                     continue
                 hours = (coverages[member.id].hours(day) or 0.0) * dated.percent(member, day) / 100
                 if member.iteration_id == iteration_id:

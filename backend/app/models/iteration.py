@@ -1,5 +1,5 @@
 """Iteration model."""
-from datetime import date
+from datetime import date, timedelta
 from typing import TYPE_CHECKING, Optional
 
 from sqlalchemy import Boolean, Date, ForeignKey, Integer, String, false
@@ -28,6 +28,20 @@ class Iteration(Base):
     require_merged_prerequisites: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=false())
     prerequisite_repository: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     prerequisite_branch: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+
+    closed_on: Mapped[date | None] = mapped_column(Date)
+    released_hours: Mapped[float | None]
+
+    @property
+    def working_timezone(self) -> str:
+        return self.project.timezone if self.project else self.calendar.timezone
+
+    @property
+    def capacity_end_date(self) -> date:
+        """Last date on which this iteration can reserve capacity."""
+        if self.closed_on is None:
+            return self.end_date
+        return min(self.end_date, self.closed_on - timedelta(days=1))
 
     # Manager email for notifications (optional)
     manager_email: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)

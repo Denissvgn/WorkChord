@@ -229,6 +229,7 @@ async def get_gantt_data(
             require_merged_prerequisites=iteration.require_merged_prerequisites,
             prerequisite_repository=iteration.prerequisite_repository,
             prerequisite_branch=iteration.prerequisite_branch,
+            closed_on=iteration.closed_on,
             working_days=working_days_info.working_days,
         ),
         tasks=gantt_tasks,

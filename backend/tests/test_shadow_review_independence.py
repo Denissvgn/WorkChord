@@ -145,7 +145,10 @@ async def test_compatibility_dispatch_reaches_an_independent_reviewer(
             "assignment_id": review["id"], "expected_task_version": version,
             "observed_model": verifier.default_model_binding_key, "evidence": {"tests": "passed"},
             "verdict": "pass"}, receipt="independent-verdict")
-    assert accepted["task"]["status"] == "closed"
+    # The delivery names a pull request, so accepted work stays Implemented until its merge is confirmed.
+    assert accepted["task"]["status"] == "resolved"
+    assert accepted["task"]["merge_hold"]["code"] == "delivery_merge_pending"
     async with db_session_factory() as audit:
+        # The review assignment stays open so the same reviewer can close the work after the merge.
         assert (await audit.scalar(select(AgentTaskAssignment.state).where(
-            AgentTaskAssignment.id == review["id"]))) == "fulfilled"
+            AgentTaskAssignment.id == review["id"]))) == "queued"
