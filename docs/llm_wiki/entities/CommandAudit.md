@@ -45,7 +45,7 @@ flowchart LR
     n10["CapacityTransferService._audit (backend/app/services/capacity_transfers.py)"]
     n11["reconcile_execution (backend/app/services/execution_reconciliation.py)"]
     n12["IdentityService.transfer_guest (backend/app/services/identity_service.py)"]
-    n13["reconcile_window (backend/app/services/planning_window_reconciliation.py)"]
+    n13["IterationService.close (backend/app/services/iteration_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -72,7 +72,7 @@ flowchart LR
     click n10 "../modules/capacity_transfers.md"
     click n11 "../modules/execution_reconciliation.md"
     click n12 "../modules/identity_service.md"
-    click n13 "../modules/planning_window_reconciliation.md"
+    click n13 "../modules/iteration_service.md"
 ```
 
 ### Summary
@@ -102,6 +102,6 @@ flowchart LR
 | `CapacityTransferService._audit` | call | [capacity_transfers](../modules/capacity_transfers.md) | 1 |
 | `reconcile_execution` | call | [execution_reconciliation](../modules/execution_reconciliation.md) | 1 |
 | `IdentityService.transfer_guest` | call | [identity_service](../modules/identity_service.md) | 1 |
-| `reconcile_window` | call | [planning_window_reconciliation](../modules/planning_window_reconciliation.md) | 1 |
+| `IterationService.close` | call | [iteration_service](../modules/iteration_service.md) | 1 |
 
-> References: showing 12 of 31 logical references; 19 omitted by the 12-row generated summary limit.
+> References: showing 12 of 33 logical references; 21 omitted by the 12-row generated summary limit.

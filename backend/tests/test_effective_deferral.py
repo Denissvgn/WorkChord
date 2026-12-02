@@ -24,6 +24,19 @@ def test_unhydrated_parent_policy_fails_closed():
         effective_work_flags(task)
 
 
+def test_batched_ancestry_inherits_policy_from_every_ancestor_and_fails_closed():
+    from types import SimpleNamespace
+
+    from app.services.work_metrics import effective_work_flags
+    task = Task(id=1, title="Nested work", parent_id=2, is_deferred=False, is_optional=False)
+    summary = SimpleNamespace(id=2, parent_id=3, is_deferred=False, is_optional=False)
+    root = SimpleNamespace(id=3, parent_id=None, is_deferred=True, is_optional=True)
+    assert effective_work_flags(task, by_id={2: summary, 3: root}) == {
+        "effective_is_deferred": True, "effective_is_optional": True}
+    with pytest.raises(ValueError, match="incomplete"):
+        effective_work_flags(task, by_id={2: summary})
+
+
 async def test_reparenting_recomputes_inherited_deferral_without_copying_the_flag(delivery_store):
     factory, scenario, _ = delivery_store
     async with factory() as db:

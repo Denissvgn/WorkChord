@@ -13,7 +13,7 @@ Iteration API router.
 | `app.database` | `get_db` |
 | `app.query_limits` | `MAX_ITERATION_LIST_ITEMS` |
 | `app.schemas.common` | `MessageResponse` |
-| `app.schemas.iteration` | `IterationCreate`, `IterationDateMovePreview`, `IterationDateMoveRequest`, `IterationPlanningReadinessSummary`, `IterationSeriesCreate`, `IterationSeriesResponse`, `IterationUpdate`, `IterationResponse`, `IterationSummary`, `IterationPage` |
+| `app.schemas.iteration` | `IterationClosure`, `IterationCreate`, `IterationDateMovePreview`, `IterationDateMoveRequest`, `IterationPlanningReadinessSummary`, `IterationSeriesCreate`, `IterationSeriesResponse`, `IterationUpdate`, `IterationResponse`, `IterationSummary`, `IterationPage` |
 | `app.services.iteration_date_move` | `IterationDateMoveService` |
 | `app.services.iteration_service` | `IterationService` |
 | `datetime` | `date` |
@@ -89,6 +89,7 @@ flowchart LR
 | `create_iteration` | *(async)* `(data: IterationCreate, service: Annotated[IterationService, Depends(get_iteration_service)])` | `@router.post('/iterations', response_model=IterationResponse, status_code=status.HTTP_201_CREATED)` | Create a new iteration. |
 | `create_iteration_series` | *(async)* `(data: IterationSeriesCreate, service: Annotated[IterationService, Depends(get_iteration_service)])` | `@router.post('/iterations/series', response_model=IterationSeriesResponse, status_code=status.HTTP_201_CREATED)` | Create a back-to-back series of iterations. |
 | `get_iteration` | *(async)* `(iteration_id: int, service: Annotated[IterationService, Depends(get_iteration_service)])` | `@router.get('/iterations/{iteration_id}', response_model=IterationResponse)` | Get iteration by ID. |
+| `close_iteration` | *(async)* `(iteration_id: int, service: Annotated[IterationService, Depends(get_iteration_service)])` | `@router.post('/iterations/{iteration_id}/close', response_model=IterationClosure)` | Release the remaining capacity of an iteration whose applicable work is terminal. |
 | `update_iteration` | *(async)* `(iteration_id: int, data: IterationUpdate, service: Annotated[IterationService, Depends(get_iteration_service)])` | `@router.put('/iterations/{iteration_id}', response_model=IterationResponse)` | Update an iteration. |
 | `preview_iteration_date_move` | *(async)* `(iteration_id: int, data: IterationDateMoveRequest, db: Annotated[AsyncSession, Depends(get_db, scope='function')])` | `@router.post('/iterations/{iteration_id}/date-move/preview', response_model=IterationDateMovePreview)` | Show each person's shortfall on each date of a proposed period without changing anything. |
 | `delete_iteration` | *(async)* `(iteration_id: int, service: Annotated[IterationService, Depends(get_iteration_service)])` | `@router.delete('/iterations/{iteration_id}', response_model=MessageResponse)` | Delete an iteration. |

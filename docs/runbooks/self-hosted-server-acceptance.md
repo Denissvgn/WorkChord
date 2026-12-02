@@ -189,6 +189,51 @@ names the verified recovery point that an existing database needs before its
 migration. After a run, `scripts/server/write_deployment_record.py` writes a
 record that names every service's image.
 
+## Recording the deployment on its release
+
+The script can record an accepted deployment in the deployment history of a
+WorkChord release. Set these before the run:
+
+| Variable | Meaning |
+| --- | --- |
+| `WORKCHORD_DEPLOYMENT_RELEASE_ID` | The release to record on. Recording is off when it is unset. |
+| `WORKCHORD_DEPLOYMENT_PROJECT_ID` | The project that owns the release. |
+| `WORKCHORD_DEPLOYMENT_RECORD_URL` | The WorkChord API base, for example `http://127.0.0.1:8480/api`. |
+| `WORKCHORD_DEPLOYMENT_RECORD_API_KEY` | An agent key with `planning:write` or `tasks:write` and the editor or manager role on that project. Only the helper reads it, from its environment. |
+| `WORKCHORD_DEPLOYMENT_ENVIRONMENT` | Optional environment name; defaults to the Compose project name. |
+| `WORKCHORD_RECOVERY_POINT_REFERENCE` | Optional opaque recovery-point reference. Defaults to `WORKCHORD_MIGRATION_BACKUP_REFERENCE`. |
+
+The settings are checked before anything is deployed. A recovery-point
+reference must be an opaque `kind:value` name, such as
+`pitr:2026-11-25T10:00:00Z` or `backup:nightly-20261125`: file paths, URLs,
+`@` and credential-like words are refused. Give a safe name in
+`WORKCHORD_RECOVERY_POINT_REFERENCE` when the migration reference is a path.
+
+After the receipt is verified and moved to `latest.json`,
+`scripts/server/record_release_deployment.py` checks the receipt's digest and
+sends only the environment, the source revision, the time the services came
+back, the downtime from stopping them to their restart, the recovery-point
+reference, the acceptance decision and the receipt digest. The receipt, host
+paths and credentials stay on the host. A blocked run records nothing.
+
+A deployment is identified by its environment, source revision and deployed
+time, so sending the same deployment again returns the event already recorded.
+If recording fails after a successful acceptance, the script exits with status
+75, distinct from a failed deployment or acceptance, and prints the arguments to
+rerun the helper with; the deployment is running and accepted, and the rerun
+records it once. An API URL with a user name or password is refused before
+deploying.
+`--dry-run` prints the payload without sending it. Recording a deployment does
+not change the release's status, shipped time or environment field.
+
+Other callers can record deployments with
+`POST /api/projects/{project_id}/releases/{release_id}/deployments`, or with the
+MCP tool `workspace_record_release_deployment`, and read them with the matching
+`GET` route, `workspace_list_release_deployments`, or the `deployments` field
+of the release. The release page shows them by environment, newest first.
+A server with these routes and tools lists `release-deployments-v1` in the
+`features` of `GET /api/auth/me`.
+
 ## Retained public artifacts
 
 The deployment acceptance workflow retains public artifacts for 14 days,

@@ -20,29 +20,34 @@ Iterations and series retain the primary calendar and their explicit additional 
 
 | Source | Symbols |
 |--------|---------|
-| `app.commands` | `atomic_command`, `commit_or_flush`, `lock_planning`, `schedule_input_command` |
+| `app.authority` | `require_project` |
+| `app.commands` | `atomic_command`, `commit_or_flush`, `lock_planning`, `schedule_input_command`, `PlanningConflict`, `lock_iterations` |
+| `app.config` | `get_settings` |
 | `app.models.agent` | `AgentTaskAssignment` |
 | `app.models.calendar` | `Calendar` |
+| `app.models.identity` | `CommandAudit` |
 | `app.models.iteration` | `Iteration` |
 | `app.models.project` | `Project`, `ProjectMilestone` |
 | `app.models.task` | `Task`, `TaskStatus` |
 | `app.models.team_member` | `TeamMember`, `TeamMember`, `TeamMemberProfile` |
 | `app.query_limits` | `CollectionLimitExceededError`, `MAX_ITERATION_LIST_ITEMS`, `MAX_ITERATION_TREE_TASKS` |
-| `app.schemas.iteration` | `IterationCreate`, `IterationPlanningReadinessSummary`, `IterationProjectSummary`, `IterationResponse`, `IterationSeriesCreate`, `IterationSummary`, `IterationUpdate` |
+| `app.schemas.iteration` | `IterationClosure`, `IterationCreate`, `IterationPlanningReadinessSummary`, `IterationProjectSummary`, `IterationResponse`, `IterationSeriesCreate`, `IterationSummary`, `IterationUpdate` |
 | `app.schemas.work_metrics` | `WorkMetricSummary` |
 | `app.services.bounded_scope_reads` | `scope_page` |
 | `app.services.calendar_rules` | `AnnualCalendars` |
 | `app.services.calendar_service` | `CalendarService` |
-| `app.services.capacity_service` | `CapacityService`, `CapacityService` |
+| `app.services.capacity_adjustments` | `load_dated_availability` |
+| `app.services.capacity_service` | `CapacityService`, `CapacityService`, `CapacityService` |
 | `app.services.dependency_order` | `inverted_saved_dependencies` |
 | `app.services.plan_checkpoints` | `PLAN_CHECKPOINT_IDS`, `plan_checkpoints` |
+| `app.services.planning_input_context` | `PlanningInputUnavailable` |
 | `app.services.planning_issues` | `LIVE_EXECUTION_ASSIGNMENT_STATES`, `PLANNING_ISSUE_STATUS` |
 | `app.services.snapshot_service` | `SnapshotService` |
 | `app.services.task_domain_service` | `nominal_day_hours`, `refresh_nominal_day_hours` |
 | `app.services.task_postponement_service` | `require_unreferenced` |
 | `app.services.task_service` | `TaskService` |
-| `app.services.team_service` | `TeamService`, `TeamService` |
-| `app.services.work_metrics` | `aggregate_metrics`, `working_today`, `CURRENT_EFFORT_EXCLUDED_STATUSES`, `included_work_ids`, `working_today` |
+| `app.services.team_service` | `TeamService`, `TeamService`, `TeamService` |
+| `app.services.work_metrics` | `included_work_ids`, `working_today`, `aggregate_metrics`, `working_today`, `CURRENT_EFFORT_EXCLUDED_STATUSES`, `included_work_ids`, `working_today` |
 | `dataclasses` | `dataclass` |
 | `datetime` | `date`, `timedelta` |
 | `re` | `re` |
@@ -50,6 +55,7 @@ Iterations and series retain the primary calendar and their explicit additional 
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
 | `sqlalchemy.orm` | `aliased`, `selectinload` |
 | `typing` | `Optional`, `Sequence` |
+| `uuid` | `uuid4` |
 
 ## Local dependency map
 
@@ -70,7 +76,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (27) |
-| Outbound | `backend` (23) |
+| Outbound | `backend` (28) |
 
 ### External packages
 
@@ -78,11 +84,11 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 48 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 53 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [IterationSeriesItem](../entities/IterationSeriesItem.md) | 39 | — | Computed iteration row for a series create request. |
-| [IterationService](../entities/IterationService.md) | 46 | — | Service for iteration operations. |
+| [IterationSeriesItem](../entities/IterationSeriesItem.md) | 40 | — | Computed iteration row for a series create request. |
+| [IterationService](../entities/IterationService.md) | 47 | — | Service for iteration operations. |

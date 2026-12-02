@@ -142,6 +142,20 @@ class WorkflowContracts(unittest.TestCase):
                 self.assertNotEqual(evaluate({**full, 'changes': {'result': status, 'outputs': {}}}), 0)
         self.assertNotEqual(evaluate({}), 0)
 
+    def test_scope_job_reads_actions_and_names_match_the_classifier(self):
+        sys.path.insert(0, str(REPO / 'scripts/ci'))
+        import classify_change_scope as classifier
+        jobs = yaml.safe_load((REPO / '.github/workflows/ci.yml').read_text())['jobs']
+        self.assertEqual(jobs['changes']['permissions'], {'contents': 'read', 'actions': 'read'})
+        self.assertEqual(yaml.safe_load((REPO / '.github/workflows/ci.yml').read_text())['permissions'], {'contents': 'read'})
+        self.assertEqual(jobs['build']['name'], classifier.GATE_JOB)
+        self.assertEqual(jobs['packaging']['name'], classifier.FULL_JOB)
+        self.assertEqual(jobs['docs']['name'], classifier.DOCS_JOB)
+        env = next(step for step in jobs['changes']['steps'] if step.get('id') == 'scope')['env']
+        self.assertEqual(env['GITHUB_TOKEN'], '${{ github.token }}')
+        self.assertEqual(env['GITHUB_WORKFLOW_REF'], '${{ github.workflow_ref }}')
+        self.assertEqual(env['BASE_SHA'], '${{ github.event.pull_request.base.sha || github.event.before }}')
+
     def test_only_pull_request_runs_are_cancelled_by_newer_runs(self):
         # A newer push to main must not cancel a full run of an earlier push;
         # otherwise a documentation-only push could leave code unverified on main.

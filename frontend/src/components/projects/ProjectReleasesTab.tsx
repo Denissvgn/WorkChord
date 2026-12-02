@@ -9,6 +9,7 @@ import { Button } from '../common/Button';
 import {
     SectionCard
 } from '../ui';
+import { isHistoricalRelease } from '../../types/release';
 import type { Release } from '../../types/release';
 import { formatDate } from '../../utils/formatDate';
 
@@ -36,7 +37,7 @@ const ReleaseList = ({
                     to={`/projects/${release.project_id}/releases/${release.id}`}
                     className={clsx(
                         'block px-4 py-3 hover:bg-surface-muted',
-                        release.status === 'canceled' && 'bg-surface-muted text-content-secondary'
+                        isHistoricalRelease(release) && 'bg-surface-muted text-content-secondary'
                     )}
                 >
                     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -46,6 +47,11 @@ const ReleaseList = ({
                                 <span className={clsx('rounded-full border px-2 py-0.5 text-xs font-medium', releaseBadgeClassName(release.status))}>
                                     {t(releaseStatusLabelKeys[release.status])}
                                 </span>
+                                {release.archived_at && (
+                                    <span className="rounded-full border border-border px-2 py-0.5 text-xs font-medium text-content-secondary">
+                                        {t('surfaces.projectDetail.archivedBadge')}
+                                    </span>
+                                )}
                                 {release.version && (
                                     <span className="rounded-full bg-surface-subtle px-2 py-0.5 text-xs text-content-secondary">
                                         {release.version}
@@ -75,11 +81,13 @@ export const ProjectReleasesTab = ({
     isLoading: boolean;
     onCreate: () => void;
 }) => {
-    const upcoming = releases.filter(release => (
+    // Canceled and archived records are history: they never sit beside the live release they may duplicate.
+    const live = releases.filter(release => !isHistoricalRelease(release));
+    const upcoming = live.filter(release => (
         release.status === 'planned' || release.status === 'building'
     ));
-    const shipped = releases.filter(release => release.status === 'shipped');
-    const canceled = releases.filter(release => release.status === 'canceled');
+    const shipped = live.filter(release => release.status === 'shipped');
+    const historical = releases.filter(isHistoricalRelease);
 
     return (
         <SectionCard
@@ -111,10 +119,10 @@ export const ProjectReleasesTab = ({
                         <h3 className="mb-2 text-sm font-semibold text-content-primary">{t('surfaces.projectDetail.shipped')}</h3>
                         <ReleaseList releases={shipped} emptyText={t('surfaces.projectDetail.noShippedReleases')} />
                     </div>
-                    {canceled.length > 0 && (
-                        <div className="lg:col-span-2">
-                            <h3 className="mb-2 text-sm font-semibold text-content-primary">{t('surfaces.projectDetail.canceled')}</h3>
-                            <ReleaseList releases={canceled} emptyText={t('surfaces.projectDetail.noCanceledReleases')} />
+                    {historical.length > 0 && (
+                        <div className="lg:col-span-2" data-testid="historical-releases">
+                            <h3 className="mb-2 text-sm font-semibold text-content-primary">{t('surfaces.projectDetail.canceledAndArchived')}</h3>
+                            <ReleaseList releases={historical} emptyText={t('surfaces.projectDetail.noCanceledReleases')} />
                         </div>
                     )}
                 </div>

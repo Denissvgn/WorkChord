@@ -91,9 +91,9 @@ sequenceDiagram
     p0-->>p30: exc.detail (backend/app/routers/agent…:dry_run_iteration_import)
 ```
 
-> Call sequence diagram shows 30 of 534 interactions; 504 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 535 interactions; 505 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 210 (209 omitted); unresolved 1 of 215 (214 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 210 (209 omitted); unresolved 1 of 216 (215 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 

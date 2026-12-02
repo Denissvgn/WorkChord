@@ -15,7 +15,7 @@ import secrets
 import tomllib
 from importlib.metadata import PackageNotFoundError, version as package_version
 from pathlib import Path
-from typing import Any, Optional, Sequence
+from typing import Any, Callable, Optional, Sequence
 
 from pydantic import BaseModel, TypeAdapter
 from sqlalchemy import select
@@ -29,6 +29,8 @@ from app.schemas.agent import (
     AgentCapabilitiesResponse,
     AgentDiscoveryTriageCreate,
     AgentProjectUpdateCreate,
+    AgentActorDrain,
+    AgentRecoveryRelease,
     AgentRecoveryRequeue,
     AgentReviewVerdict,
     AgentRunDetailResponse,
@@ -84,7 +86,7 @@ from app.schemas.project import (
     ProjectUpdate,
     ProjectUpdateEntryResponse,
 )
-from app.schemas.release import ReleaseResponse
+from app.schemas.release import ReleaseArchiveRequest, ReleaseMoveCheckResponse, ReleaseMoveRequest, ReleaseResponse
 from app.schemas.request_source import (
     RequestSourceLinkCreateRequest,
     RequestSourceLinkWithSourceResponse,
@@ -2367,6 +2369,50 @@ async def requeue_agent_recovery(
     return result.model_dump(mode="json")
 
 
+async def release_agent_recovery(
+    db: AsyncSession,
+    actor: AgentActor,
+    task_id: int,
+    payload: dict[str, Any],
+    *,
+    idempotency_key: str,
+    rationale: str,
+    correlation_id: str,
+) -> dict[str, Any]:
+    """MCP handler: end stale ownership and leave the task active and unowned."""
+    result = await AgentWorkService(db).release_recovery(
+        actor,
+        task_id,
+        AgentRecoveryRelease(**payload),
+        idempotency_key=idempotency_key,
+        rationale=rationale,
+        correlation_id=correlation_id,
+    )
+    return result.model_dump(mode="json")
+
+
+async def drain_agent_actor(
+    db: AsyncSession,
+    actor: AgentActor,
+    actor_id: int,
+    payload: dict[str, Any],
+    *,
+    idempotency_key: str,
+    rationale: str,
+    correlation_id: str,
+) -> dict[str, Any]:
+    """MCP handler: cancel one actor's queued assignments and release its stale runs."""
+    result = await AgentWorkService(db).drain_actor(
+        actor,
+        actor_id,
+        AgentActorDrain(**payload),
+        idempotency_key=idempotency_key,
+        rationale=rationale,
+        correlation_id=correlation_id,
+    )
+    return result.model_dump(mode="json")
+
+
 async def get_agent_pipeline(
     db: AsyncSession,
     actor: AgentActor,
@@ -3148,6 +3194,186 @@ async def get_release(db: AsyncSession, release_id: int) -> dict[str, Any] | Non
     """MCP handler: get a release."""
     release = await ReleaseService(db).get_by_id(release_id)
     return _response(ReleaseResponse, release) if release else None
+
+
+async def list_release_deployments(
+    db: AsyncSession,
+    project_id: int,
+    release_id: int,
+) -> list[dict[str, Any]] | None:
+    """MCP handler: list a release's recorded deployments, newest first."""
+    from app.schemas.release import ReleaseDeploymentResponse
+    from app.services.release_deployment_service import ReleaseDeploymentService
+
+    deployments = await ReleaseDeploymentService(db).list_for_release(project_id, release_id)
+    return _responses(ReleaseDeploymentResponse, deployments) if deployments is not None else None
+
+
+async def record_release_deployment(
+    db: AsyncSession,
+    project_id: int,
+    release_id: int,
+    payload: dict[str, Any],
+) -> dict[str, Any] | None:
+    """MCP handler: record one deployment of a release, or return the recorded one."""
+    from app.schemas.release import (
+        ReleaseDeploymentCreate,
+        ReleaseDeploymentRecordResult,
+        ReleaseDeploymentResponse,
+    )
+    from app.services.release_deployment_service import (
+        ReleaseDeploymentConflictError,
+        ReleaseDeploymentService,
+    )
+
+    data = ReleaseDeploymentCreate.model_validate(payload)
+    try:
+        result = await ReleaseDeploymentService(db).record(
+            project_id, release_id, data, recorded_via="mcp",
+        )
+    except ReleaseDeploymentConflictError as exc:
+        raise AgentConflictError(str(exc)) from exc
+    if result is None:
+        return None
+    deployment, created = result
+    return ReleaseDeploymentRecordResult(
+        created=created,
+        deployment=ReleaseDeploymentResponse.model_validate(deployment),
+    ).model_dump(mode="json")
+
+
+async def find_release_by_version(db: AsyncSession, project_id: int, version: str) -> dict[str, Any]:
+    """MCP handler: the one eligible release for a project and version, refused like REST otherwise."""
+    return _response(ReleaseResponse, await ReleaseService(db).find_eligible_by_version(project_id, version))
+
+
+async def check_release_move(
+    db: AsyncSession,
+    release_id: int,
+    target_project_id: int,
+    *,
+    unlink_task_ids: list[int] | None = None,
+    expected_project_id: int | None = None,
+) -> dict[str, Any] | None:
+    """MCP handler: report every reason a release move would be refused, without changing anything."""
+    check = await ReleaseService(db).check_move(release_id, ReleaseMoveRequest(
+        target_project_id=target_project_id,
+        expected_project_id=expected_project_id,
+        unlink_task_ids=unlink_task_ids or [],
+    ))
+    return _response(ReleaseMoveCheckResponse, check) if check else None
+
+
+async def _release_command(
+    db: AsyncSession,
+    actor: AgentActor,
+    release_id: int,
+    *,
+    operation: str,
+    payload: dict[str, Any],
+    mutate: Callable[[ReleaseService], Any],
+    idempotency_key: str,
+    rationale: str,
+    correlation_id: str,
+) -> dict[str, Any] | None:
+    """Apply one release command once per idempotency key with an exact receipt."""
+    command = _triage_command_context(
+        idempotency_key=idempotency_key,
+        rationale=rationale,
+        correlation_id=correlation_id,
+    )
+    key = command.idempotency_key
+    request_payload = _triage_audited_request(command, {"release_id": release_id, **payload})
+    replay = await _triage_command_replay(
+        db,
+        actor_id=actor.id,
+        operation=operation,
+        target_type="release",
+        target_id=release_id,
+        idempotency_key=key,
+        request_payload=request_payload,
+    )
+    if replay is not None:
+        return replay
+    release = await mutate(ReleaseService(db))
+    if release is None:
+        return None
+    response = _response(ReleaseResponse, release)
+    _stage_triage_command_receipt(
+        db,
+        actor_id=actor.id,
+        operation=operation,
+        target_type="release",
+        target_id=release_id,
+        idempotency_key=key,
+        request_payload=request_payload,
+        response=response,
+        command=command,
+    )
+    return await _commit_triage_command(
+        db,
+        actor_id=actor.id,
+        operation=operation,
+        target_type="release",
+        target_id=release_id,
+        idempotency_key=key,
+        request_payload=request_payload,
+        response=response,
+    )
+
+
+async def move_release(
+    db: AsyncSession,
+    actor: AgentActor,
+    release_id: int,
+    target_project_id: int,
+    *,
+    unlink_task_ids: list[int] | None = None,
+    expected_project_id: int | None = None,
+    idempotency_key: str,
+    rationale: str,
+    correlation_id: str,
+) -> dict[str, Any] | None:
+    """MCP handler: move a release, with its ID and history, to another project."""
+    data = ReleaseMoveRequest(
+        target_project_id=target_project_id,
+        expected_project_id=expected_project_id,
+        unlink_task_ids=unlink_task_ids or [],
+        reason=rationale,
+    )
+    return await _release_command(
+        db, actor, release_id,
+        operation="release.move",
+        payload=data.model_dump(mode="json"),
+        mutate=lambda service: service.move(release_id, data, commit=False),
+        idempotency_key=idempotency_key,
+        rationale=rationale,
+        correlation_id=correlation_id,
+    )
+
+
+async def archive_release(
+    db: AsyncSession,
+    actor: AgentActor,
+    release_id: int,
+    reason: str,
+    *,
+    superseded_by_release_id: int | None = None,
+    idempotency_key: str,
+    rationale: str,
+    correlation_id: str,
+) -> dict[str, Any] | None:
+    """MCP handler: archive a historical release with provenance."""
+    data = ReleaseArchiveRequest(reason=reason, superseded_by_release_id=superseded_by_release_id)
+    return await _release_command(
+        db, actor, release_id,
+        operation="release.archive",
+        payload=data.model_dump(mode="json"),
+        mutate=lambda service: service.archive(release_id, data, commit=False),
+        idempotency_key=idempotency_key,
+        rationale=rationale,
+        correlation_id=correlation_id,
+    )
 
 
 async def list_label_groups(db: AsyncSession, include_inactive: bool = False) -> list[dict[str, Any]]:
