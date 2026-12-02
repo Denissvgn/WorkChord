@@ -233,7 +233,11 @@ class DeliveryDependencyService:
                 and status == "merged" and meta.get("base_ref") == branch
                 and meta.get("head_sha") == commit.sha and meta.get("merge_commit_sha") == merge_sha
                 and not meta.get("status_refresh_error")):
-            return {"ready": True, "reason": None, "hold": None, "evidence_kind": "provider_merge"}
+            # Name the verified merge so a dispatcher can confirm its checkout contains it.
+            return {"ready": True, "reason": None, "hold": None, "evidence_kind": "provider_merge",
+                    "merge": {"verified": True, "state": "merged_on_target", "target_branch": branch,
+                              "repository": pr.repo_full_name, "pr_url": pr.url, "head_sha": commit.sha,
+                              "merge_commit_sha": merge_sha}}
         return hold("provider_merge_not_confirmed")
 
     async def _merge_evidence(self, target, branch):

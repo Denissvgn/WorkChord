@@ -64,9 +64,21 @@ If the begin response is lost, retry with the same handoff ID and profiles. The 
 
 If consumption returns a hold, inspect the lane and its recorded run ID. The original worker reconciles a stale fence or withheld launch. Refresh the owning scope after reconciliation. Dispatch can release the slot when it confirms a begin refusal, a terminal run or the terminal assignment of an unresolved attempt, and the host reports the original slot free.
 
+## Requiring merged prerequisites
+
+When the iteration sets `require_merged_prerequisites`, dispatch uses the server's prerequisite decision for every ordinary and delivery prerequisite. A task starts only when each code prerequisite is independently accepted and its submitted pull request is verified as merged by the provider into the iteration repository and this checkout's base branch. Dispatch then reads the current base head and confirms that it contains every merge commit. The reservation records that head and the merges as its source, so the worker starts from the target branch itself.
+
+To refuse starts on a server that cannot report this decision, add `require_merged_prerequisites = true` to the `[dispatch]` table. If the server does not report the policy as enabled for the iteration, a lane with prerequisites holds with `merge_prerequisite_decision_unavailable` and the PM as owner. Lanes without prerequisites are unaffected.
+
+A held lane shows the reason, the server's `delivery_holds` and `next_owner`. Dispatch reasons include `prerequisite_merge_wrong_branch` (merged to a branch other than this checkout's base), `prerequisite_merge_not_in_target` (the current base head lacks a recorded merge), `prerequisite_repository_mismatch` and `prerequisite_evidence_changed`. Server reasons such as `prerequisite_acceptance_required` and `provider_merge_not_confirmed` pass through unchanged.
+
+Under this policy a stack approval is a preparation artifact only. The lane reports `stack_approval = "preparation_only"`, and the approval never selects the source or authorizes a start.
+
+Dispatch rechecks the decision before issuing a reservation, before and after the worker's atomic begin, and when it observes a resumed run. A changed prerequisite withdraws an unused reservation. If WorkChord began the run, dispatch withholds the launch receipt, keeps the slot, run and branch, and names the worker as `next_owner` to pause and reconcile. Dispatch never cancels the run or moves a branch.
+
 ## Starting from a reviewed predecessor
 
-An ordinary dependency can proceed once its predecessor is Implemented or Accepted. A delivery dependency follows the server's acceptance rule and any verified merge requirement on its named target. To stack an ordinary dependent before merge, record the independent acceptance of the submitted commit in the operator-owned instance profile. Key the approval by the dependent task ID.
+An ordinary dependency can proceed once its predecessor is Implemented or Accepted, unless the iteration requires merged prerequisites. A delivery dependency follows the server's acceptance rule and any verified merge requirement on its named target. To stack an ordinary dependent before merge, record the independent acceptance of the submitted commit in the operator-owned instance profile. Key the approval by the dependent task ID.
 
 ```toml
 [dispatch.stacks."4"]

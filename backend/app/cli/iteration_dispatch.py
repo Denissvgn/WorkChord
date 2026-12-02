@@ -165,9 +165,15 @@ def _submitted_review(read, current, approval, instance, review_root, repository
             "independent_review_sha256": approval["independent_review_sha256"]}
 
 
-def _source(read, provider, scope, dependencies, approval, *, review_root, repository_root):
+def _source(read, provider, scope, dependencies, approval, *, review_root, repository_root, merges=None):
     repo, base = scope["repository"], scope["base"]
     base_head = _sha(provider.current_base(repo, base))
+    if merges is not None:
+        # Start from the target itself, and only once it contains every verified merge.
+        for merge in merges:
+            if not provider.target_contains(repo, merge["merge_commit"], base_head):
+                raise Hold("prerequisite_merge_not_in_target")
+        return {"branch": base, "head": base_head, "prerequisite_merges": merges}
     if approval is None:
         return {"branch": base, "head": base_head}
     pred = approval["predecessor_id"]
@@ -322,6 +328,85 @@ def _dependencies(read, task, context):
     return dependencies
 
 
+def _merge_policy(read, policy, scope):
+    """Return the strict prerequisite policy that applies, or None for the ordinary rule.
+
+    The instance profile can require it. A server that does not report the
+    iteration policy cannot decide merges, so prerequisites hold there.
+    """
+    iteration = read(f"/iterations/{scope['iteration_id']}")
+    enforced = iteration.get("require_merged_prerequisites") is True
+    if policy.get("require_merged_prerequisites") is not True and not enforced:
+        return None
+    unavailable = None
+    if iteration.get("id") != scope["iteration_id"] or not enforced:
+        unavailable = "merge_prerequisite_decision_unavailable"
+    elif (iteration.get("prerequisite_repository") or "").casefold() != scope["repository"].casefold():
+        unavailable = "prerequisite_repository_mismatch"
+    return {"repository": scope["repository"], "branch": scope["base"], "unavailable": unavailable}
+
+
+def _merge_decision(edges, merge_policy, row):
+    """Accept the server's prerequisite decision only with verified merges into the selected target."""
+    if not isinstance(edges, list):
+        raise Hold("delivery_prerequisite_unavailable")
+    if merge_policy["unavailable"] and edges:
+        row["next_owner"] = "pm"
+        raise Hold(merge_policy["unavailable"])
+    held = [edge for edge in edges if edge.get("ready") is not True]
+    if held:
+        row["delivery_holds"] = held
+        row["next_owner"] = (held[0].get("hold") or {}).get("next_owner") or "pm"
+        raise Hold(held[0].get("reason") or "delivery_prerequisite_unavailable")
+    merges = []
+    for edge in edges:
+        if edge.get("kind") == "task" and edge.get("evidence_kind") == "non_pr":
+            continue
+        merge = edge.get("merge") or {}
+        reason = None
+        if (edge.get("kind") != "task" or edge.get("evidence_kind") != "provider_merge"
+                or merge.get("verified") is not True or merge.get("state") != "merged_on_target"):
+            reason = "prerequisite_merge_not_observed"
+        elif edge.get("target_branch") != merge_policy["branch"] or merge.get("target_branch") != merge_policy["branch"]:
+            reason = "prerequisite_merge_wrong_branch"
+        elif (not isinstance(merge.get("repository"), str)
+              or merge["repository"].casefold() != merge_policy["repository"].casefold()):
+            reason = "prerequisite_repository_mismatch"
+        if reason:
+            row["delivery_holds"] = [{**edge, "dispatch_reason": reason}]
+            row["next_owner"] = "pm"
+            raise Hold(reason)
+        merges.append({"task_id": edge["target_id"], "pr_url": merge.get("pr_url"),
+                       "head": _sha(merge.get("head_sha")), "merge_commit": _sha(merge.get("merge_commit_sha"))})
+    return sorted(merges, key=lambda m: (m["task_id"], m["merge_commit"]))
+
+
+def _strict_dependencies(read, task, context, merge_policy, row):
+    dependencies = {dep["task_id"]: dep for dep in context["dependencies"]}
+    if set(task["dependencies"]) != set(dependencies) or any(d["status"] not in {"resolved", "closed"} for d in dependencies.values()):
+        raise Hold("ordinary_prerequisite_unavailable")
+    edges = read(f"/tasks/{task['id']}/delivery-dependencies")
+    if merge_policy["unavailable"] and dependencies:
+        row["next_owner"] = "pm"
+        raise Hold(merge_policy["unavailable"])
+    merges = _merge_decision(edges, merge_policy, row)
+    # The server projects every ordinary link under the policy; a missing one has no decision.
+    if not set(dependencies) <= {edge.get("target_id") for edge in edges if edge.get("kind") == "task"}:
+        row["next_owner"] = "pm"
+        raise Hold("merge_prerequisite_decision_unavailable")
+    return dependencies, merges
+
+
+def _confirm_prerequisites(read, merge_policy, row):
+    """Recheck the server's prerequisite decision against the evidence this row recorded."""
+    if merge_policy is None:
+        return
+    merges = _merge_decision(read(f"/tasks/{row['task_id']}/delivery-dependencies"), merge_policy, row)
+    if row.get("source", {}).get("prerequisite_merges", merges) != merges:
+        row["next_owner"] = "pm"
+        raise Hold("prerequisite_evidence_changed")
+
+
 def _candidate(worker, read, source, scope, policy, roster, lane, row, previous):
     caps = worker.capabilities(required_features=WORKER_ROLE_FEATURES, required_scopes=WORKER_ROLE_SCOPES)
     actor = caps["actor"]
@@ -358,7 +443,10 @@ def _candidate(worker, read, source, scope, policy, roster, lane, row, previous)
         raise Hold("reissue_same_worker_and_reviewer")
     if "delivery_prerequisite_unavailable" in row["blockers"]:
         row["delivery_holds"] = worker.get(context_path)["task"]["delivery_holds"]
+        if row["delivery_holds"]:
+            row["next_owner"] = (row["delivery_holds"][0].get("hold") or {}).get("next_owner") or "pm"
     approval = policy.get("stacks", {}).get(str(task["id"]))
+    merge_policy = scope.get("merge_policy")
     if decision["state"] == "resume" and previous and previous.get("assignment_id") == assignment["id"]:
         # Keep an interrupted checkout traceable even if its approved input moves.
         for field in ("source", "checkout", "predecessor_versions"):
@@ -366,6 +454,16 @@ def _candidate(worker, read, source, scope, policy, roster, lane, row, previous)
                 row[field] = previous[field]
         if row.get("source", {}).get("predecessor_id"):
             _confirm_stack(worker, source, read, row, approval)
+        try:
+            _confirm_prerequisites(read, merge_policy, row)
+        except Hold:
+            # The live run keeps its slot, branch and evidence. Its worker pauses and reconciles.
+            row["next_owner"] = "worker"
+            raise
+    if merge_policy is not None and approval is not None:
+        # A pre-merge stack is a preparation artifact. It never authorizes a start under the policy.
+        row["stack_approval"] = "preparation_only"
+        approval = None
     if decision["state"] != "start_assigned" or decision.get("current") or row["blockers"]:
         raise Hold((row["blockers"] or decision.get("recovery_codes") or [decision["state"]])[0])
     context = worker.get(context_path)
@@ -409,6 +507,13 @@ def _confirm_stack(worker, source, read, row, approval):
     pred = row["source"]["predecessor_id"]
     if read(f"/tasks/{pred}")["version"] != row["source"]["predecessor_version"]:
         raise Hold("stack_predecessor_changed")
+
+
+def _prerequisite_hold(row, checked, basis):
+    """Show the prerequisite hold and its owner on the lane that consumption withdrew."""
+    for field in ("delivery_holds", "next_owner"):
+        if field in checked and checked[field] != basis.get(field):
+            row[field] = checked[field]
 
 
 def _withdraw(row, exc):
@@ -493,7 +598,7 @@ def _begin_refused(status, detail):
     }
 
 
-def _consume(handoff_id, old, rows, workers, policy, source, read, probe_slots, save, confirm_owner):
+def _consume(handoff_id, old, rows, workers, policy, source, read, probe_slots, save, confirm_owner, merge_policy=None):
     attempts = old["begin_attempts"]
     issued = next((r for r in old["lanes"] if r.get("handoff_id") == handoff_id
                    and r["status"] == "reserved"), None)
@@ -504,13 +609,16 @@ def _consume(handoff_id, old, rows, workers, policy, source, read, probe_slots, 
     row = next((r for r in rows if r["actor_id"] == basis["actor_id"]), {})
     confirm_owner(row, basis, handoff_id)
     worker = workers[basis["actor_id"]]
-    approval = policy.get("stacks", {}).get(str(basis["task_id"]))
+    approval = None if merge_policy else policy.get("stacks", {}).get(str(basis["task_id"]))
+    checked = dict(basis)
     try:
         _confirm_stack(worker, source, read, basis, approval)
+        _confirm_prerequisites(read, merge_policy, checked)
         if reason := _slot_hold(basis, probe_slots()):
             raise Hold(reason)
     except LANE_ERRORS as exc:
         _withdraw(row, exc)
+        _prerequisite_hold(row, checked, basis)
         save()
         raise Hold(row["reason"]) from exc
     # Persist the exact body before POST. After a lost response, only
@@ -559,12 +667,15 @@ def _consume(handoff_id, old, rows, workers, policy, source, read, probe_slots, 
     attempt["run_id"] = run.id
     # WorkChord and the provider have separate transaction boundaries.
     # Withhold the launch receipt if the approved input moved during begin.
+    checked = dict(basis)
     try:
         _confirm_stack(worker, source, read, basis, approval)
+        _confirm_prerequisites(read, merge_policy, checked)
         if reason := _slot_hold(basis, probe_slots()):
             raise Hold(reason)
     except LANE_ERRORS as exc:
         _withdraw(row, exc)
+        _prerequisite_hold(row, checked, basis)
         row.update(run_id=run.id, next_owner="worker")
         save()
         raise Hold(f"WorkChord began the run. Reconcile before launch: {row['reason']}") from exc
@@ -646,6 +757,7 @@ def dispatch(args):
         project = read(f"/projects/{scope['project_id']}")
         if project["id"] != scope["project_id"]:
             raise Hold("project_identity_changed")
+        merge_policy = _merge_policy(read, policy, scope)
         rows, candidates, workers = [], [], {}
         for lane in policy["workers"]:
             actor_id = lane["actor_id"]
@@ -659,7 +771,8 @@ def dispatch(args):
                 resources.callback(worker.client.close)
                 if worker.origin != endpoint:
                     raise Hold("dispatch_endpoint_mismatch")
-                decision, context, approval = _candidate(worker, read, source, {**scope, "timezone": project["timezone"]},
+                decision, context, approval = _candidate(worker, read, source, {**scope, "timezone": project["timezone"],
+                                                                                "merge_policy": merge_policy},
                                       policy, roster, lane, row, previous.get(actor_id))
                 candidates.append((row, worker, decision, context, approval))
             except LANE_ERRORS as exc:
@@ -704,9 +817,17 @@ def dispatch(args):
             if (updated["start_ready"] is not True or updated["task"]["version"] != task["version"]
                     or updated["assignment"] != context["assignment"] or updated["dependencies"] != context["dependencies"]):
                 raise Hold("context_changed_during_dispatch")
-            dependencies = _dependencies(read, task, updated)
+            if merge_policy is None:
+                dependencies, merges = _dependencies(read, task, updated), None
+            else:
+                dependencies, merges = _strict_dependencies(read, task, updated, merge_policy, row)
             row["predecessor_versions"] = {str(k): d["version"] for k, d in dependencies.items()}
-            row["source"] = source(dependencies, approval)
+            try:
+                row["source"] = source(dependencies, approval, merges=merges)
+            except Hold:
+                if merges is not None:
+                    row["next_owner"] = "pm"
+                raise
             prior = previous.get(row["actor_id"], {})
             keep_checkout = prior.get("checkout") and prior.get("source") == row["source"]
             if (args.prepare_stacks or keep_checkout) and "predecessor_id" in row["source"]:
@@ -754,6 +875,7 @@ def dispatch(args):
                 try:
                     if approval:
                         _confirm_stack(worker, source, read, row, approval)
+                    _confirm_prerequisites(read, merge_policy, row)
                     if worker.get("/agent/me/maintenance-windows/current")["window"] is not None:
                         raise Hold("maintenance_window_admission_closed")
                 except LANE_ERRORS as exc:
@@ -830,6 +952,6 @@ def dispatch(args):
         save()
         if args.consume:
             result["begin_receipt"] = _consume(args.consume, old, rows, workers, policy, source, read,
-                                               probe_slots, save, confirm_owner)
+                                               probe_slots, save, confirm_owner, merge_policy)
         print(json.dumps(result))
         return 0
