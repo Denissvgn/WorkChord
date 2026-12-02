@@ -2165,7 +2165,13 @@ class AgentTeamSetupService:
         if record.actor_id is not None:
             from app.services.agent_work_service import AgentWorkService
 
-            held = await AgentWorkService(self.db).held_work(record.actor_id)
+            work_service = AgentWorkService(self.db)
+            # Assigning or beginning work locks the task and then the actor row. Holding
+            # the actor row until the disable commits means its holdings are read only
+            # after a concurrent hand-off has finished, and none can follow. No task
+            # lock is requested afterwards, so the shared lock order is kept.
+            await work_service._lock_actors((record.actor_id,))
+            held = await work_service.held_work(record.actor_id)
             if any(held.values()):
                 # Disabling never strands work: the PM drains the member first.
                 raise AgentTeamSetupConflictError(
