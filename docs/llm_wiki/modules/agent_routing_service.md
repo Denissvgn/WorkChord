@@ -48,6 +48,7 @@ Routing previews are bounded using the complete validated response, including it
 | `app.services.routing_qualification_key_service` | `require_known_qualification_keys`, `active_qualification_keys` |
 | `app.services.task_brief_service` | `brief_definition_blockers` |
 | `app.services.task_service` | `TaskService`, `TaskVersionConflictError` |
+| `app.services.work_metrics` | `CURRENT_EFFORT_EXCLUDED_STATUSES` |
 | `app.utils.time` | `as_utc`, `utc_now` |
 | `dataclasses` | `dataclass` |
 | `datetime` | `UTC`, `datetime`, `timedelta` |
@@ -81,8 +82,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (31) |
-| Outbound | `backend` (26) |
+| Inbound | `backend` (32) |
+| Outbound | `backend` (27) |
 
 ### External packages
 
@@ -90,15 +91,15 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 55 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 57 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [AgentRoutingConflictError](../entities/AgentRoutingConflictError.md) | 121 | `AgentConflictError` | Stable routing conflict shared by REST, MCP, and assignment commands. |
-| [RoutingSelectionValidation](../entities/RoutingSelectionValidation.md) | 143 | — | Authoritative result consumed inside the assignment transaction. |
-| [AgentRoutingService](../entities/AgentRoutingService.md) | 285 | — | Create immutable assessments and deterministic exact-actor previews. |
+| [AgentRoutingConflictError](../entities/AgentRoutingConflictError.md) | 122 | `AgentConflictError` | Stable routing conflict shared by REST, MCP, and assignment commands. |
+| [RoutingSelectionValidation](../entities/RoutingSelectionValidation.md) | 144 | — | Authoritative result consumed inside the assignment transaction. |
+| [AgentRoutingService](../entities/AgentRoutingService.md) | 286 | — | Create immutable assessments and deterministic exact-actor previews. |
 
 ## Functions
 

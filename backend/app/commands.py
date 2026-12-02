@@ -63,14 +63,15 @@ class PlanningConflict(RuntimeError):
         return with_next_step({"code": self.code, "message": str(self)})
 
 
-async def lock_planning(db, *, expected=None):
+async def lock_planning(db, *, expected=None, observe_only=False):
     """Reserve shared planning before narrower locks, once per command including previews."""
     from app.authority import internal_authority
     from app.models.capacity import PlanningState
     state = current_command(db)
     if state is None:
         raise RuntimeError("Shared planning requires a command transaction")
-    if state.planning_revision is None:
+    revision = state.planning_revision
+    if revision is None:
         if db.bind.dialect.name == "postgresql":
             from sqlalchemy.dialects.postgresql import insert
         else:
@@ -78,11 +79,15 @@ async def lock_planning(db, *, expected=None):
         with internal_authority(db):
             await db.execute(insert(PlanningState).values(id=1, revision=0).on_conflict_do_nothing())
             # An actual write obtains the same serialization on SQLite as PostgreSQL.
-            state.planning_revision = await db.scalar(update(PlanningState).where(PlanningState.id == 1)
-                .values(revision=PlanningState.revision + 1).returning(PlanningState.revision)) - 1
-    if expected is not None and expected != state.planning_revision:
+            # A conditional command can check for a replay under the lock before advancing the revision.
+            increment = 0 if observe_only else 1
+            revision = await db.scalar(update(PlanningState).where(PlanningState.id == 1)
+                .values(revision=PlanningState.revision + increment).returning(PlanningState.revision)) - increment
+            if not observe_only:
+                state.planning_revision = revision
+    if expected is not None and expected != revision:
         raise PlanningConflict("planning_version_conflict", "Shared availability changed. Calculate the schedule again.")
-    return state.planning_revision
+    return revision
 
 
 def current_command(db) -> CommandState | None:

@@ -226,6 +226,7 @@ async def get_gantt_data(
             project=project_summary,
             start_date=iteration.start_date,
             end_date=iteration.end_date,
+            closed_on=iteration.closed_on,
             working_days=working_days_info.working_days,
         ),
         tasks=gantt_tasks,

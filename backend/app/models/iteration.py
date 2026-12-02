@@ -1,5 +1,5 @@
 """Iteration model."""
-from datetime import date
+from datetime import date, timedelta
 from typing import TYPE_CHECKING, Optional
 
 from sqlalchemy import Date, ForeignKey, Integer, String
@@ -25,6 +25,20 @@ class Iteration(Base):
     revision: Mapped[int] = mapped_column(Integer, default=1, server_default="1", nullable=False)
     start_date: Mapped[date] = mapped_column(Date, nullable=False)
     end_date: Mapped[date] = mapped_column(Date, nullable=False)
+
+    closed_on: Mapped[date | None] = mapped_column(Date)
+    released_hours: Mapped[float | None]
+
+    @property
+    def working_timezone(self) -> str:
+        return self.project.timezone if self.project else self.calendar.timezone
+
+    @property
+    def capacity_end_date(self) -> date:
+        """Last date on which this iteration can reserve capacity."""
+        if self.closed_on is None:
+            return self.end_date
+        return min(self.end_date, self.closed_on - timedelta(days=1))
 
     # Manager email for notifications (optional)
     manager_email: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)

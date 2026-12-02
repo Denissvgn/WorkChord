@@ -73,9 +73,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| delete_iteration | service.delete | 173 | `service.delete(iteration_id)` |
-| delete_iteration | HTTPException | 175 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| delete_iteration | MessageResponse | 179 | `MessageResponse(message=..., success=True)` |
+| delete_iteration | service.delete | 180 | `service.delete(iteration_id)` |
+| delete_iteration | HTTPException | 182 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| delete_iteration | MessageResponse | 186 | `MessageResponse(message=..., success=True)` |
 
 ### Boundary effects
 
@@ -85,8 +85,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `delete_iteration` | `service.delete` | 173 |
-| external_call | `delete_iteration` | `HTTPException` | 175 |
+| unresolved_call | `delete_iteration` | `service.delete` | 180 |
+| external_call | `delete_iteration` | `HTTPException` | 182 |
 
 ## Behavior
 

@@ -107,9 +107,9 @@ sequenceDiagram
     p3-->>p30: file.read(...)
 ```
 
-> Call sequence diagram shows 30 of 805 interactions; 775 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 806 interactions; 776 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 244 (243 omitted); unresolved 1 of 374 (373 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 244 (243 omitted); unresolved 1 of 375 (374 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -117,12 +117,12 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | --- | --- | --- | --- | --- |
 | `backend/app/routers/export.py:_read_json_upload` | 2 | - | external | 7 |
 | `backend/app/routers/export.py:_read_json_upload` | 2 | - | unresolved | 1 |
-| `backend/app/services/iteration_service.py:IterationService.get_by_id` | 13 | - | unresolved | 4 |
+| `backend/app/services/iteration_service.py:IterationService.get_by_id` | 13 | - | unresolved | 5 |
 | `backend/app/services/iteration_service.py:IterationService.get_by_id` | 13 | - | external | 3 |
-| `backend/app/routers/export.py:_validate_import_data` | 22 | - | unresolved | 2 |
-| `backend/app/routers/export.py:_validate_import_data` | 22 | - | external | 9 |
-| `backend/app/routers/export.py:_validate_import_data` | 22 | [backend/app/routers/export.py](../modules/export.md) | internal | 1 |
-| `backend/app/routers/export.py:_validate_import_task_tree` | 26 | - | unresolved | 3 |
+| `backend/app/routers/export.py:_validate_import_data` | 23 | - | unresolved | 2 |
+| `backend/app/routers/export.py:_validate_import_data` | 23 | - | external | 9 |
+| `backend/app/routers/export.py:_validate_import_data` | 23 | [backend/app/routers/export.py](../modules/export.md) | internal | 1 |
+| `backend/app/routers/export.py:_validate_import_task_tree` | 27 | - | unresolved | 3 |
 > Omission summary shows 8 of 174 groups; 166 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
@@ -138,7 +138,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 188; effect analysis evaluated: 120, partial: 8, unavailable: 60. Counts include steps omitted from the displayed trace.
 
-Collector observations for 128 source steps with known totals: observed: 687, emitted: 655, omitted: 32. Unavailable totals are excluded.
+Collector observations for 128 source steps with known totals: observed: 689, emitted: 657, omitted: 32. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

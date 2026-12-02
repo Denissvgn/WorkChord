@@ -74,6 +74,7 @@ class IterationResponse(BaseModel):
     nominal_day_hours: float = 8
     """Schema for iteration response."""
     revision: int = 1
+    closed_on: date | None = None
 
     id: int
     name: str
@@ -137,8 +138,17 @@ class InvertedDependency(BaseModel):
     prerequisite_end_date: date
 
 
+class IterationClosure(BaseModel):
+    revision: int
+    can_manage: bool
+    blocking_tasks: dict[str, int]
+    closed_on: date | None
+    released_hours: float | None
+
+
 class IterationPlanningReadinessSummary(BaseModel):
     """Compact planning inputs used by persistent navigation."""
+    closure: IterationClosure
     iteration_id: int
     calendar_name: str | None = None
     additional_calendar_ids: list[int] = Field(default_factory=list)
