@@ -94,9 +94,9 @@ sequenceDiagram
     p2-->>p30: ExecutionUsageService(…).write(actor, run_id, ExecutionUsageWrite.model_validate(...))
 ```
 
-> Call sequence diagram shows 30 of 285 interactions; 255 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 286 interactions; 256 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 76 (75 omitted); unresolved 1 of 129 (128 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 76 (75 omitted); unresolved 1 of 130 (129 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -125,7 +125,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 81; effect analysis evaluated: 53, partial: 2, unavailable: 26. Counts include steps omitted from the displayed trace.
 
-Collector observations for 55 source steps with known totals: observed: 247, emitted: 234, omitted: 13. Unavailable totals are excluded.
+Collector observations for 55 source steps with known totals: observed: 248, emitted: 235, omitted: 13. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

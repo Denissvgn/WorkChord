@@ -92,9 +92,9 @@ sequenceDiagram
     p0-->>p30: scheduler_service.schedule_iteration(iteration_id, expected_planning_revision=data.expected_planning_revision)
 ```
 
-> Call sequence diagram shows 30 of 364 interactions; 334 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 365 interactions; 335 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 90 (89 omitted); unresolved 1 of 193 (192 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 90 (89 omitted); unresolved 1 of 194 (193 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -123,7 +123,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 82; effect analysis evaluated: 56, partial: 0, unavailable: 26. Counts include steps omitted from the displayed trace.
 
-Collector observations for 56 source steps with known totals: observed: 278, emitted: 278, omitted: 0. Unavailable totals are excluded.
+Collector observations for 56 source steps with known totals: observed: 280, emitted: 280, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -196,14 +196,14 @@ flowchart LR
 |---|---|---:|---|
 | batch_update_tasks | IterationService | 243 | `IterationService(db)` |
 | batch_update_tasks | IterationService.get_by_id | 244 | `iteration_service.get_by_id(iteration_id)` |
-| IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 340 | `self.db.execute(...)` |
-| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 341 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
-| IterationService.get_by_id | select(…).options(…).where | 341 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
-| IterationService.get_by_id | select(…).options | 341 | `select(Iteration).options(selectinload(...), selectinload(...))` |
-| IterationService.get_by_id | select (backend/app/services/iter…terationService.get_by_id) | 341 | `select(Iteration)` |
-| IterationService.get_by_id | selectinload | 343 | `selectinload(Iteration.calendar)` |
-| IterationService.get_by_id | selectinload | 344 | `selectinload(Iteration.project)` |
-| IterationService.get_by_id | result.scalar_one_or_none | 349 | `result.scalar_one_or_none(data not statically known)` |
+| IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 343 | `self.db.execute(...)` |
+| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 344 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
+| IterationService.get_by_id | select(…).options(…).where | 344 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
+| IterationService.get_by_id | select(…).options | 344 | `select(Iteration).options(selectinload(...), selectinload(...))` |
+| IterationService.get_by_id | select (backend/app/services/iter…terationService.get_by_id) | 344 | `select(Iteration)` |
+| IterationService.get_by_id | selectinload | 346 | `selectinload(Iteration.calendar)` |
+| IterationService.get_by_id | selectinload | 347 | `selectinload(Iteration.project)` |
+| IterationService.get_by_id | result.scalar_one_or_none | 352 | `result.scalar_one_or_none(data not statically known)` |
 | batch_update_tasks | HTTPException (backend/app/routers/tasks.py:batch_update_tasks) | 246 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
 
 ### Boundary effects
@@ -214,14 +214,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 340 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 341 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 341 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 341 |
-| external_call | `IterationService.get_by_id` | `select` | 341 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 343 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 344 |
-| unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 349 |
+| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 343 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 344 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 344 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 344 |
+| external_call | `IterationService.get_by_id` | `select` | 344 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 346 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 347 |
+| unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 352 |
 | external_call | `batch_update_tasks` | `HTTPException` | 246 |
 | step_limit | `batch_update_tasks` | `first 12 steps` | 0 |
 | truncated_flow | `batch_update_tasks` | `depth limit` | 0 |

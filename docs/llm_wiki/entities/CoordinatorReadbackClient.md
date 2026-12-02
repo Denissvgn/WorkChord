@@ -1,6 +1,6 @@
 # CoordinatorReadbackClient
 
-**Location:** `backend/app/cli/iteration_publish.py:384`
+**Location:** `backend/app/cli/iteration_publish.py:387`
 **Kind:** Class
 **Bases:** —
 **Module:** [iteration_publish](../modules/iteration_publish.md)
@@ -19,6 +19,9 @@ Separate admin-scoped canonical task read; never constructed by worker flow.
 |--------|-----------|------------|-------------|
 | `__init__` | `(origin: str, key: str)` | — | — |
 | `task` | `(task_id: int) -> dict[str, Any]` | — | — |
+| `timeline` | `(task_id: int) -> list[dict[str, Any]]` | — | — |
+| `verification_assignments` | `(task_id: int) -> list[dict[str, Any]]` | — | Every verification assignment the server recorded for this task. |
+| `_read` | `(path, params = None)` | — | — |
 
 ## Relationships
 
@@ -26,28 +29,36 @@ Separate admin-scoped canonical task read; never constructed by worker flow.
 ```mermaid
 flowchart LR
     n0["CoordinatorReadbackClient (backend/app/cli/iteration_publish.py)"]
-    n1["_coordinator_readback (backend/app/cli/iteration_publish.py)"]
+    n1["coordinator_client (backend/app/cli/iteration_publish.py)"]
     n2["coordinator_readback (backend/app/cli/iteration_publish.py)"]
-    n3["test_coordinator_readback_holds_when_current_task_is_rework_and_uses_admin_header (backend/tests/test_iteration_publish.py)"]
+    n3["_prerequisite_reader (backend/app/cli/iteration_supervisor.py)"]
+    n4["test_coordinator_readback_holds_when_current_task_is_rework_and_uses_admin_header (backend/tests/test_iteration_publish.py)"]
+    n5["_guard (backend/tests/test_iteration_review.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
+    n4 --> n0
+    n5 --> n0
     click n0 "../modules/iteration_publish.md"
     click n1 "../modules/iteration_publish.md"
     click n2 "../modules/iteration_publish.md"
-    click n3 "../modules/test_iteration_publish.md"
+    click n3 "../modules/iteration_supervisor.md"
+    click n4 "../modules/test_iteration_publish.md"
+    click n5 "../modules/test_iteration_review.md"
 ```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [iteration_publish](../modules/iteration_publish.md) | 2 | — |
+| [iteration_publish](../modules/iteration_publish.md) | 5 | — |
 
 ### References
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
-| `_coordinator_readback` | call | [iteration_publish](../modules/iteration_publish.md) | 1 |
+| `coordinator_client` | call | [iteration_publish](../modules/iteration_publish.md) | 1 |
 | `coordinator_readback` | type_reference | [iteration_publish](../modules/iteration_publish.md) | — |
+| `_prerequisite_reader` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 1 |
 | `test_coordinator_readback_holds_when_current_task_is_rework_and_uses_admin_header` | call | [test_iteration_publish](../modules/test_iteration_publish.md) | 1 |
+| `_guard` | call | [test_iteration_review](../modules/test_iteration_review.md) | 1 |

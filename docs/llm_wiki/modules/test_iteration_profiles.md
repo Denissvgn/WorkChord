@@ -56,7 +56,7 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [_Server](../entities/Server.md) | 58 | — | — |
+| [_Server](../entities/test_iteration_profiles_Server.md) | 58 | — | — |
 
 ## Functions
 

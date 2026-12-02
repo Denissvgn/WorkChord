@@ -19,6 +19,7 @@ Annual selections are explicit and reversibly migrate from the actual predecesso
 | `datetime` | `date` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `create_engine`, `inspect`, `select` |
+| `tests.support.legacy_iteration` | `insert_legacy_iteration` |
 
 ## Local dependency map
 
@@ -31,6 +32,7 @@ flowchart LR
     n3["backend/app/models/team_member.py"]
     n4["backend/app/services/upgrade_service.py"]
     n5["backend/tests/migrations/test_annual_calendar_migration.py"]
+    n6["backend/tests/support/legacy_iteration.py"]
     n0 --> n2
     n1 --> n0
     n2 --> n0
@@ -41,12 +43,14 @@ flowchart LR
     n5 --> n2
     n5 --> n3
     n5 --> n4
+    n5 --> n6
     click n0 "../modules/models_calendar.md"
     click n1 "../modules/models_capacity.md"
     click n2 "../modules/models_iteration.md"
     click n3 "../modules/team_member.md"
     click n4 "../modules/upgrade_service.md"
     click n5 "../modules/test_annual_calendar_migration.md"
+    click n6 "../modules/legacy_iteration.md"
 ```
 
 ### Internal neighbors
@@ -58,6 +62,7 @@ flowchart LR
 | Outbound | [models_iteration](../modules/models_iteration.md) |
 | Outbound | [team_member](../modules/team_member.md) |
 | Outbound | [upgrade_service](../modules/upgrade_service.md) |
+| Outbound | [legacy_iteration](../modules/legacy_iteration.md) |
 
 ### External packages
 

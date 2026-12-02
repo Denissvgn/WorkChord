@@ -92,9 +92,9 @@ sequenceDiagram
     p0-->>p30: reconcile_window(…)
 ```
 
-> Call sequence diagram shows 30 of 281 interactions; 251 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 282 interactions; 252 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 76 (75 omitted); unresolved 1 of 127 (126 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 76 (75 omitted); unresolved 1 of 128 (127 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -123,7 +123,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 79; effect analysis evaluated: 51, partial: 3, unavailable: 25. Counts include steps omitted from the displayed trace.
 
-Collector observations for 54 source steps with known totals: observed: 249, emitted: 235, omitted: 14. Unavailable totals are excluded.
+Collector observations for 54 source steps with known totals: observed: 250, emitted: 236, omitted: 14. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

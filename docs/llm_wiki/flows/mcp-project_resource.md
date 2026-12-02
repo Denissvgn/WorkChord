@@ -94,9 +94,9 @@ sequenceDiagram
     p4-->>p30: self.db.execute (backend/app/services/proj…:ProjectService.get_by_id)(...)
 ```
 
-> Call sequence diagram shows 30 of 247 interactions; 217 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 248 interactions; 218 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 75 (74 omitted); unresolved 1 of 101 (100 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 75 (74 omitted); unresolved 1 of 102 (101 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -125,7 +125,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 72; effect analysis evaluated: 47, partial: 2, unavailable: 23. Counts include steps omitted from the displayed trace.
 
-Collector observations for 49 source steps with known totals: observed: 214, emitted: 201, omitted: 13. Unavailable totals are excluded.
+Collector observations for 49 source steps with known totals: observed: 215, emitted: 202, omitted: 13. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
