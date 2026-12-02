@@ -27,6 +27,7 @@ flowchart LR
     n3["backend/app/schemas/release.py"]
     n4["backend/app/schemas/work_metrics.py"]
     n5["backend/app/services/release_service.py"]
+    n6["backend/tests/test_iteration_release.py"]
     n0 --> n3
     n0 --> n5
     n1 --> n3
@@ -34,12 +35,14 @@ flowchart LR
     n2 --> n3
     n3 --> n4
     n5 --> n3
+    n6 --> n3
     click n0 "../modules/mcp_agent_tools.md"
     click n1 "../modules/projects.md"
     click n2 "../modules/schemas___init__.md"
     click n3 "../modules/schemas_release.md"
     click n4 "../modules/schemas_work_metrics.md"
     click n5 "../modules/release_service.md"
+    click n6 "../modules/test_iteration_release.md"
 ```
 
 ### Internal neighbors
@@ -50,6 +53,7 @@ flowchart LR
 | Inbound | [projects](../modules/projects.md) |
 | Inbound | [schemas___init__](../modules/schemas___init__.md) |
 | Inbound | [release_service](../modules/release_service.md) |
+| Inbound | [test_iteration_release](../modules/test_iteration_release.md) |
 | Outbound | [schemas_work_metrics](../modules/schemas_work_metrics.md) |
 
 ### External packages

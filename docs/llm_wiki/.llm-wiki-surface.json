@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2011,
+      "entities": 2020,
       "flows": 666,
       "guides": 0,
       "index": 1,
       "infrastructure": 13,
       "load-order": 1,
       "log": 1,
-      "modules": 1285,
-      "workflows": 283
+      "modules": 1289,
+      "workflows": 286
     },
     "dependency_architecture": 2,
-    "total": 4262
+    "total": 4278
   },
   "dependency_pages": {
     "count": 2,
@@ -50000,7 +50000,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 887,
+              "line": 1064,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -50008,7 +50008,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 902,
+              "line": 1079,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -50016,7 +50016,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 909,
+              "line": 1098,
               "step": "main",
               "step_index": 1,
               "target": "doctor_args.extend"
@@ -50024,7 +50024,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 911,
+              "line": 1100,
               "step": "main",
               "step_index": 1,
               "target": "doctor_args.extend"
@@ -50032,7 +50032,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 913,
+              "line": 1102,
               "step": "main",
               "step_index": 1,
               "target": "doctor_args.append"
@@ -50040,7 +50040,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 928,
+              "line": 1117,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -50048,7 +50048,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 931,
+              "line": 1120,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -50056,7 +50056,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 934,
+              "line": 1123,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -50065,19 +50065,19 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 862,
+              "line": 1039,
               "step": "main",
               "target": "build_parser().parse_args"
             },
             {
               "kind": "external_call",
-              "line": 826,
+              "line": 976,
               "step": "build_parser",
               "target": "argparse.ArgumentParser"
             },
             {
               "kind": "unresolved_call",
-              "line": 827,
+              "line": 977,
               "step": "build_parser",
               "target": "parser.add_subparsers"
             },
@@ -50139,6 +50139,7 @@
           "modules_touched": [
             "backend/app/cli/iteration_publish.py",
             "backend/app/cli/iteration_dispatch.py",
+            "backend/app/cli/iteration_release.py",
             "backend/app/cli/iteration_supervisor.py",
             "backend/app/cli/iteration_watch.py",
             "backend/app/cli/iteration_hooks.py",
@@ -50148,9 +50149,11 @@
             "backend/app/services/work_metrics.py",
             "backend/app/utils/time.py",
             "backend/app/schemas/agent.py",
+            "backend/app/cli/iteration_review.py",
+            "backend/app/services/github_status_service.py",
             "backend/app/services/agent_service.py"
           ],
-          "step_count": 2172,
+          "step_count": 2648,
           "truncated": true
         }
       },
@@ -53492,6 +53495,7 @@
         "entities/AutonomyWorkPackageService.md",
         "entities/Availability.md",
         "entities/AvailabilityState.md",
+        "entities/AwaitingDecision.md",
         "entities/BackendBuildIdentity.md",
         "entities/BacklogRestoreRequest.md",
         "entities/BacklogSnapshotService.md",
@@ -53597,6 +53601,7 @@
         "entities/ConnectIssueReason.md",
         "entities/ConstraintsPanel_Props.md",
         "entities/ConstraintsSchema.md",
+        "entities/Context.md",
         "entities/ContextTier.md",
         "entities/ContractBundleError.md",
         "entities/ContractMachineMember.md",
@@ -53760,6 +53765,7 @@
         "entities/FeedbackKind.md",
         "entities/FetchedPullRequest.md",
         "entities/Field.md",
+        "entities/FileGit.md",
         "entities/FilesystemAgentTeamCredentialSink.md",
         "entities/FilterBarFilter.md",
         "entities/FilterBarOption.md",
@@ -53873,6 +53879,7 @@
         "entities/Intervention.md",
         "entities/InUseDetail.md",
         "entities/Issue.md",
+        "entities/iteration_publish_Provider.md",
         "entities/IterationCreatePolicy.md",
         "entities/IterationDateMovePreview.md",
         "entities/IterationDateMoveRequest.md",
@@ -53931,6 +53938,7 @@
         "entities/LLMRuntimeSettingsResponse.md",
         "entities/LLMService.md",
         "entities/LoadedRelease.md",
+        "entities/LocalGit.md",
         "entities/LocalizedStepStatus.md",
         "entities/LocalProfileChoice.md",
         "entities/LockedAcceptanceObject.md",
@@ -54201,7 +54209,6 @@
         "entities/ProjectUpdateFormStore.md",
         "entities/ProposedDates.md",
         "entities/ProvenanceConflict.md",
-        "entities/Provider.md",
         "entities/ProviderActionRequest.md",
         "entities/ProviderAuditObservation.md",
         "entities/ProviderMutationAdapter.md",
@@ -54247,11 +54254,13 @@
         "entities/ReleaseForm_FlattenedTask.md",
         "entities/ReleaseFormProps.md",
         "entities/ReleaseFormState.md",
+        "entities/ReleaseGitHub.md",
         "entities/ReleaseLimits.md",
         "entities/ReleaseQualificationContracts.md",
         "entities/ReleaseResponse.md",
         "entities/ReleaseService.md",
         "entities/ReleaseUpdate.md",
+        "entities/ReleaseWorkChord.md",
         "entities/RememberedScope.md",
         "entities/RemoteSigner.md",
         "entities/RenderWithProvidersOptions.md",
@@ -54636,7 +54645,6 @@
         "entities/SegmentedOption.md",
         "entities/SelectProps.md",
         "entities/SeriesDraft.md",
-        "entities/Server.md",
         "entities/ServerAcceptanceCandidate.md",
         "entities/ServerAcceptanceConfig.md",
         "entities/ServerAcceptanceError.md",
@@ -54897,6 +54905,9 @@
         "entities/TemplateSeedBaseline.md",
         "entities/TemplateService.md",
         "entities/test_agent_routing_wave6_qualification_Candidate.md",
+        "entities/test_iteration_profiles_Server.md",
+        "entities/test_iteration_release_Provider.md",
+        "entities/test_iteration_release_Server.md",
         "entities/TextareaProps.md",
         "entities/Theme.md",
         "entities/ThemeState.md",
@@ -55248,6 +55259,7 @@
         "entities/WorkspaceMembership.md",
         "entities/WorkspaceMetadata.md",
         "entities/WorkTemplateResponse.md",
+        "entities/World.md",
         "entities/WormObjectStore.md",
         "entities/YearRules.md",
         "flows/http-accept_planning_triage_item.md",
@@ -56291,6 +56303,8 @@
         "modules/iteration_hooks.md",
         "modules/iteration_profiles.md",
         "modules/iteration_publish.md",
+        "modules/iteration_release.md",
+        "modules/iteration_review.md",
         "modules/iteration_service.md",
         "modules/iteration_supervisor.md",
         "modules/iteration_watch.md",
@@ -56963,6 +56977,8 @@
         "modules/test_iteration_hooks.md",
         "modules/test_iteration_profiles.md",
         "modules/test_iteration_publish.md",
+        "modules/test_iteration_release.md",
+        "modules/test_iteration_review.md",
         "modules/test_iteration_supervisor.md",
         "modules/test_iteration_supervisor_prerequisites.md",
         "modules/test_iteration_watch.md",
@@ -57377,6 +57393,7 @@
         "workflows/NativeSessionService_deny.md",
         "workflows/NativeSessionService_exchange.md",
         "workflows/NativeSessionService_start.md",
+        "workflows/observation.md",
         "workflows/OutboundWebhookService__attempt_delivery.md",
         "workflows/OutboundWebhookService__enqueue_event_records.md",
         "workflows/OutboundWebhookService_retry_delivery.md",
@@ -57413,6 +57430,7 @@
         "workflows/record_routing_operational_event.md",
         "workflows/recover_principal.md",
         "workflows/refuse_removing_transfer_row.md",
+        "workflows/release.md",
         "workflows/release_execution.md",
         "workflows/ReleaseService_create_for_project.md",
         "workflows/repair_sequences.md",
@@ -57425,6 +57443,7 @@
         "workflows/resolve_http_identity.md",
         "workflows/restore_staged_references.md",
         "workflows/retained_witness.md",
+        "workflows/review.md",
         "workflows/revoke_owned_session.md",
         "workflows/rotate_session.md",
         "workflows/RoutingCalibrationContractService__validated_terms.md",
@@ -59058,6 +59077,7 @@
       "mcp_uri": "llm-wiki://entities/AgentReviewVerdict",
       "outgoing_internal_links": [
         "modules/agent_work_service.md",
+        "modules/iteration_review.md",
         "modules/mcp_agent_tools.md",
         "modules/routers_agent.md",
         "modules/runtime_peer.md",
@@ -59066,8 +59086,7 @@
         "modules/test_agent_routing_service.md",
         "modules/test_review_provenance.md",
         "modules/test_scoped_review_evidence.md",
-        "modules/test_task_domain.md",
-        "modules/test_verifier_presence.md"
+        "modules/test_task_domain.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/agent.py",
@@ -59564,6 +59583,7 @@
       "mcp_uri": "llm-wiki://entities/AgentTaskAssignmentCreate",
       "outgoing_internal_links": [
         "modules/agent_work_service.md",
+        "modules/iteration_review.md",
         "modules/mcp_agent_tools.md",
         "modules/routers_agent.md",
         "modules/runtime_peer.md",
@@ -61144,6 +61164,19 @@
       "title": "AvailabilityState"
     },
     {
+      "canonical_path": "entities/AwaitingDecision.md",
+      "id": "AwaitingDecision",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/AwaitingDecision",
+      "outgoing_internal_links": [
+        "modules/iteration_release.md",
+        "modules/test_iteration_release.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/cli/iteration_release.py",
+      "title": "AwaitingDecision"
+    },
+    {
       "canonical_path": "entities/BackendBuildIdentity.md",
       "id": "BackendBuildIdentity",
       "kind": "entities",
@@ -62531,6 +62564,18 @@
       "title": "ConstraintsSchema"
     },
     {
+      "canonical_path": "entities/Context.md",
+      "id": "Context",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Context",
+      "outgoing_internal_links": [
+        "modules/iteration_release.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/cli/iteration_release.py",
+      "title": "Context"
+    },
+    {
       "canonical_path": "entities/ContextTier.md",
       "id": "ContextTier",
       "kind": "entities",
@@ -62652,7 +62697,8 @@
       "outgoing_internal_links": [
         "modules/iteration_publish.md",
         "modules/iteration_supervisor.md",
-        "modules/test_iteration_publish.md"
+        "modules/test_iteration_publish.md",
+        "modules/test_iteration_review.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/cli/iteration_publish.py",
@@ -64674,6 +64720,19 @@
       "title": "Field"
     },
     {
+      "canonical_path": "entities/FileGit.md",
+      "id": "FileGit",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/FileGit",
+      "outgoing_internal_links": [
+        "modules/iteration_release.md",
+        "modules/test_iteration_release.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_iteration_release.py",
+      "title": "FileGit"
+    },
+    {
       "canonical_path": "entities/FilesystemAgentTeamCredentialSink.md",
       "id": "FilesystemAgentTeamCredentialSink",
       "kind": "entities",
@@ -65171,9 +65230,10 @@
       "outgoing_internal_links": [
         "modules/iteration_dispatch.md",
         "modules/iteration_publish.md",
+        "modules/iteration_release.md",
+        "modules/iteration_review.md",
         "modules/iteration_supervisor.md",
-        "modules/test_iteration_publish.md",
-        "modules/test_iteration_supervisor.md"
+        "modules/test_iteration_publish.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/cli/iteration_publish.py",
@@ -65375,13 +65435,13 @@
         "modules/github_reconciliation_service.md",
         "modules/github_status_service.md",
         "modules/github_webhook_service.md",
+        "modules/iteration_review.md",
         "modules/manual_provenance_service.md",
         "modules/review_provenance.md",
         "modules/tasks.md",
         "modules/test_delivery_merge_prerequisites.md",
         "modules/test_github_closure_concurrency.md",
-        "modules/test_github_reconciliation.md",
-        "modules/test_manual_provenance_record.md"
+        "modules/test_github_reconciliation.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/services/github_status_service.py",
@@ -66157,6 +66217,18 @@
       "title": "Issue"
     },
     {
+      "canonical_path": "entities/iteration_publish_Provider.md",
+      "id": "iteration_publish_Provider",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/iteration_publish_Provider",
+      "outgoing_internal_links": [
+        "modules/iteration_publish.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/cli/iteration_publish.py",
+      "title": "Provider"
+    },
+    {
       "canonical_path": "entities/IterationCreatePolicy.md",
       "id": "IterationCreatePolicy",
       "kind": "entities",
@@ -66902,6 +66974,19 @@
       "role": "semantic",
       "source_path": "backend/app/services/agent_skill_bundle_service.py",
       "title": "_LoadedRelease"
+    },
+    {
+      "canonical_path": "entities/LocalGit.md",
+      "id": "LocalGit",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/LocalGit",
+      "outgoing_internal_links": [
+        "modules/iteration_release.md",
+        "modules/test_iteration_release.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/cli/iteration_release.py",
+      "title": "LocalGit"
     },
     {
       "canonical_path": "entities/LocalizedStepStatus.md",
@@ -70778,18 +70863,6 @@
       "title": "ProvenanceConflict"
     },
     {
-      "canonical_path": "entities/Provider.md",
-      "id": "Provider",
-      "kind": "entities",
-      "mcp_uri": "llm-wiki://entities/Provider",
-      "outgoing_internal_links": [
-        "modules/iteration_publish.md"
-      ],
-      "role": "semantic",
-      "source_path": "backend/app/cli/iteration_publish.py",
-      "title": "Provider"
-    },
-    {
       "canonical_path": "entities/ProviderActionRequest.md",
       "id": "ProviderActionRequest",
       "kind": "entities",
@@ -71358,6 +71431,19 @@
       "title": "ReleaseFormState"
     },
     {
+      "canonical_path": "entities/ReleaseGitHub.md",
+      "id": "ReleaseGitHub",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ReleaseGitHub",
+      "outgoing_internal_links": [
+        "modules/iteration_release.md",
+        "modules/test_iteration_release.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/cli/iteration_release.py",
+      "title": "ReleaseGitHub"
+    },
+    {
       "canonical_path": "entities/ReleaseLimits.md",
       "id": "ReleaseLimits",
       "kind": "entities",
@@ -71426,6 +71512,19 @@
       "role": "semantic",
       "source_path": "backend/app/schemas/release.py",
       "title": "ReleaseUpdate"
+    },
+    {
+      "canonical_path": "entities/ReleaseWorkChord.md",
+      "id": "ReleaseWorkChord",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ReleaseWorkChord",
+      "outgoing_internal_links": [
+        "modules/iteration_release.md",
+        "modules/test_iteration_release.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/cli/iteration_release.py",
+      "title": "ReleaseWorkChord"
     },
     {
       "canonical_path": "entities/RememberedScope.md",
@@ -75260,7 +75359,8 @@
         "modules/projects.md",
         "modules/release_service.md",
         "modules/schemas___init__.md",
-        "modules/schemas_release.md"
+        "modules/schemas_release.md",
+        "modules/test_iteration_release.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/release.py",
@@ -75595,12 +75695,12 @@
         "modules/test_agent_runtime_recovery.md",
         "modules/test_agent_work_routing_lineage.md",
         "modules/test_delivery_metrics.md",
+        "modules/test_iteration_review.md",
         "modules/test_owner_override_acceptance.md",
         "modules/test_review_provenance_transports.md",
         "modules/test_schedule_follows_actual_dates.md",
         "modules/test_strict_delivery_evidence.md",
-        "modules/test_supervised_shadow_rework.md",
-        "modules/test_task_domain.md"
+        "modules/test_supervised_shadow_rework.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/task_brief.py",
@@ -76776,18 +76876,6 @@
       "role": "semantic",
       "source_path": "frontend/src/components/iteration/IterationForm.tsx",
       "title": "SeriesDraft"
-    },
-    {
-      "canonical_path": "entities/Server.md",
-      "id": "Server",
-      "kind": "entities",
-      "mcp_uri": "llm-wiki://entities/Server",
-      "outgoing_internal_links": [
-        "modules/test_iteration_profiles.md"
-      ],
-      "role": "semantic",
-      "source_path": "backend/tests/test_iteration_profiles.py",
-      "title": "_Server"
     },
     {
       "canonical_path": "entities/ServerAcceptanceCandidate.md",
@@ -80459,6 +80547,42 @@
       "role": "semantic",
       "source_path": "backend/tests/test_agent_routing_wave6_qualification.py",
       "title": "Candidate"
+    },
+    {
+      "canonical_path": "entities/test_iteration_profiles_Server.md",
+      "id": "test_iteration_profiles_Server",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/test_iteration_profiles_Server",
+      "outgoing_internal_links": [
+        "modules/test_iteration_profiles.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_iteration_profiles.py",
+      "title": "_Server"
+    },
+    {
+      "canonical_path": "entities/test_iteration_release_Provider.md",
+      "id": "test_iteration_release_Provider",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/test_iteration_release_Provider",
+      "outgoing_internal_links": [
+        "modules/test_iteration_release.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_iteration_release.py",
+      "title": "Provider"
+    },
+    {
+      "canonical_path": "entities/test_iteration_release_Server.md",
+      "id": "test_iteration_release_Server",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/test_iteration_release_Server",
+      "outgoing_internal_links": [
+        "modules/test_iteration_release.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_iteration_release.py",
+      "title": "Server"
     },
     {
       "canonical_path": "entities/TextareaProps.md",
@@ -85346,7 +85470,7 @@
         "modules/test_github_closure_concurrency.md",
         "modules/test_iteration_dispatch.md",
         "modules/test_iteration_publish.md",
-        "modules/test_iteration_supervisor.md"
+        "modules/test_iteration_review.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/models/identity.py",
@@ -85437,6 +85561,18 @@
       "role": "semantic",
       "source_path": "backend/app/schemas/template.py",
       "title": "WorkTemplateResponse"
+    },
+    {
+      "canonical_path": "entities/World.md",
+      "id": "World",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/World",
+      "outgoing_internal_links": [
+        "modules/test_iteration_release.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_iteration_release.py",
+      "title": "World"
     },
     {
       "canonical_path": "entities/WormObjectStore.md",
@@ -91068,7 +91204,7 @@
       "outgoing_internal_links": [
         "entities/CoordinatorReadbackClient.md",
         "entities/GitHubCli.md",
-        "entities/Provider.md",
+        "entities/iteration_publish_Provider.md",
         "entities/WorkChordClient.md",
         "entities/WorkChordReadUnavailable.md",
         "modules/iteration_publish.md"
@@ -91076,6 +91212,44 @@
       "role": "semantic",
       "source_path": "backend/app/cli/iteration_publish.py",
       "title": "iteration_publish Module"
+    },
+    {
+      "canonical_path": "modules/iteration_release.md",
+      "id": "iteration_release",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/iteration_release",
+      "outgoing_internal_links": [
+        "entities/AwaitingDecision.md",
+        "entities/Context.md",
+        "entities/LocalGit.md",
+        "entities/ReleaseGitHub.md",
+        "entities/ReleaseWorkChord.md",
+        "modules/iteration_ci.md",
+        "modules/iteration_publish.md",
+        "modules/iteration_release.md",
+        "modules/test_iteration_release.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/cli/iteration_release.py",
+      "title": "iteration_release Module"
+    },
+    {
+      "canonical_path": "modules/iteration_review.md",
+      "id": "iteration_review",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/iteration_review",
+      "outgoing_internal_links": [
+        "modules/github_status_service.md",
+        "modules/iteration_ci.md",
+        "modules/iteration_publish.md",
+        "modules/iteration_review.md",
+        "modules/iteration_supervisor.md",
+        "modules/schemas_agent.md",
+        "modules/test_iteration_review.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/cli/iteration_review.py",
+      "title": "iteration_review Module"
     },
     {
       "canonical_path": "modules/iteration_service.md",
@@ -91114,7 +91288,9 @@
         "modules/iteration_cli_child.md",
         "modules/iteration_dispatch.md",
         "modules/iteration_publish.md",
+        "modules/iteration_review.md",
         "modules/iteration_supervisor.md",
+        "modules/test_iteration_review.md",
         "modules/test_iteration_supervisor.md"
       ],
       "role": "semantic",
@@ -97290,7 +97466,8 @@
         "modules/release_service.md",
         "modules/schemas___init__.md",
         "modules/schemas_release.md",
-        "modules/schemas_work_metrics.md"
+        "modules/schemas_work_metrics.md",
+        "modules/test_iteration_release.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/release.py",
@@ -102586,7 +102763,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/test_iteration_profiles",
       "outgoing_internal_links": [
-        "entities/Server.md",
+        "entities/test_iteration_profiles_Server.md",
         "modules/iteration_profiles.md",
         "modules/iteration_publish.md",
         "modules/test_iteration_profiles.md"
@@ -102619,6 +102796,38 @@
       "role": "semantic",
       "source_path": "backend/tests/test_iteration_publish.py",
       "title": "test_iteration_publish Module"
+    },
+    {
+      "canonical_path": "modules/test_iteration_release.md",
+      "id": "test_iteration_release",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_iteration_release",
+      "outgoing_internal_links": [
+        "entities/FileGit.md",
+        "entities/test_iteration_release_Provider.md",
+        "entities/test_iteration_release_Server.md",
+        "entities/World.md",
+        "modules/iteration_ci.md",
+        "modules/iteration_publish.md",
+        "modules/iteration_release.md",
+        "modules/schemas_release.md",
+        "modules/test_iteration_release.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_iteration_release.py",
+      "title": "test_iteration_release Module"
+    },
+    {
+      "canonical_path": "modules/test_iteration_review.md",
+      "id": "test_iteration_review",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_iteration_review",
+      "outgoing_internal_links": [
+        "modules/test_iteration_review.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_iteration_review.py",
+      "title": "test_iteration_review Module"
     },
     {
       "canonical_path": "modules/test_iteration_supervisor.md",
@@ -107864,6 +108073,7 @@
         "modules/iteration_hooks.md",
         "modules/iteration_profiles.md",
         "modules/iteration_publish.md",
+        "modules/iteration_release.md",
         "modules/iteration_supervisor.md",
         "modules/iteration_watch.md"
       ],
@@ -109404,6 +109614,21 @@
       "title": "NativeSessionService_start"
     },
     {
+      "canonical_path": "workflows/observation.md",
+      "id": "observation",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/observation",
+      "outgoing_internal_links": [
+        "modules/github_status_service.md",
+        "modules/iteration_ci_jobs.md",
+        "modules/iteration_publish.md",
+        "modules/iteration_review.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/cli/iteration_review.py",
+      "title": "observation"
+    },
+    {
       "canonical_path": "workflows/OutboundWebhookService__attempt_delivery.md",
       "id": "OutboundWebhookService__attempt_delivery",
       "kind": "workflows",
@@ -109987,6 +110212,21 @@
       "title": "refuse_removing_transfer_row"
     },
     {
+      "canonical_path": "workflows/release.md",
+      "id": "release",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/release",
+      "outgoing_internal_links": [
+        "modules/iteration_ci.md",
+        "modules/iteration_ci_jobs.md",
+        "modules/iteration_publish.md",
+        "modules/iteration_release.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/cli/iteration_release.py",
+      "title": "release"
+    },
+    {
       "canonical_path": "workflows/release_execution.md",
       "id": "release_execution",
       "kind": "workflows",
@@ -110173,6 +110413,21 @@
       "role": "mixed",
       "source_path": "backend/app/services/retained_planning_output.py",
       "title": "retained_witness"
+    },
+    {
+      "canonical_path": "workflows/review.md",
+      "id": "review",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/review",
+      "outgoing_internal_links": [
+        "modules/iteration_ci.md",
+        "modules/iteration_ci_jobs.md",
+        "modules/iteration_publish.md",
+        "modules/iteration_review.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/cli/iteration_review.py",
+      "title": "review"
     },
     {
       "canonical_path": "workflows/revoke_owned_session.md",
@@ -124049,12 +124304,15 @@
       "mcp_uri": "llm-wiki://flows/process-iteration_publish",
       "outgoing_internal_links": [
         "modules/agent_service.md",
+        "modules/github_status_service.md",
         "modules/iteration_ci.md",
         "modules/iteration_ci_jobs.md",
         "modules/iteration_dispatch.md",
         "modules/iteration_hooks.md",
         "modules/iteration_profiles.md",
         "modules/iteration_publish.md",
+        "modules/iteration_release.md",
+        "modules/iteration_review.md",
         "modules/iteration_supervisor.md",
         "modules/iteration_watch.md",
         "modules/schemas_agent.md",
@@ -125080,6 +125338,8 @@
         "modules/iteration_hooks.md",
         "modules/iteration_profiles.md",
         "modules/iteration_publish.md",
+        "modules/iteration_release.md",
+        "modules/iteration_review.md",
         "modules/iteration_service.md",
         "modules/iteration_supervisor.md",
         "modules/iteration_watch.md",
@@ -125752,6 +126012,8 @@
         "modules/test_iteration_hooks.md",
         "modules/test_iteration_profiles.md",
         "modules/test_iteration_publish.md",
+        "modules/test_iteration_release.md",
+        "modules/test_iteration_review.md",
         "modules/test_iteration_supervisor.md",
         "modules/test_iteration_supervisor_prerequisites.md",
         "modules/test_iteration_watch.md",
@@ -126376,6 +126638,8 @@
         "modules/iteration_hooks.md",
         "modules/iteration_profiles.md",
         "modules/iteration_publish.md",
+        "modules/iteration_release.md",
+        "modules/iteration_review.md",
         "modules/iteration_service.md",
         "modules/iteration_supervisor.md",
         "modules/iteration_watch.md",
@@ -127048,6 +127312,8 @@
         "modules/test_iteration_hooks.md",
         "modules/test_iteration_profiles.md",
         "modules/test_iteration_publish.md",
+        "modules/test_iteration_release.md",
+        "modules/test_iteration_review.md",
         "modules/test_iteration_supervisor.md",
         "modules/test_iteration_supervisor_prerequisites.md",
         "modules/test_iteration_watch.md",
@@ -127308,5 +127574,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:1bf1d3d4d2cab021c76de1aefd14d9ea66f9c31d145310dc9f566f98643a7408"
+  "source_hash": "sha256:9fb952fd056e1da598d99c22bfd9c314a623813f81bfa7ff36187b91af8f43be"
 }
