@@ -115,4 +115,4 @@ flowchart LR
 | `preview_iteration_schedule` | call | [routers_gantt](../modules/routers_gantt.md) | 1 |
 | `schedule_iteration` | call | [routers_gantt](../modules/routers_gantt.md) | 1 |
 
-> References: showing 12 of 85 logical references; 73 omitted by the 12-row generated summary limit.
+> References: showing 12 of 86 logical references; 74 omitted by the 12-row generated summary limit.

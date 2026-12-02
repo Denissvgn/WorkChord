@@ -112,4 +112,4 @@ flowchart LR
 | `test_github_reconciliation` | import | [test_github_reconciliation](../modules/test_github_reconciliation.md) | — |
 | `test_manual_provenance_record` | import | [test_manual_provenance_record](../modules/test_manual_provenance_record.md) | — |
 
-> References: showing 12 of 19 logical references; 7 omitted by the 12-row generated summary limit.
+> References: showing 12 of 20 logical references; 8 omitted by the 12-row generated summary limit.

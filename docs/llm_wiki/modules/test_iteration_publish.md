@@ -57,6 +57,7 @@ flowchart LR
     n8["backend/tests/test_delivery_scenarios.py"]
     n9["backend/tests/test_iteration_publish.py"]
     n10["backend/tests/test_iteration_supervisor.py"]
+    n11["backend/tests/test_iteration_supervisor_prerequisites.py"]
     n0 --> n1
     n2 --> n0
     n2 --> n6
@@ -80,6 +81,10 @@ flowchart LR
     n10 --> n7
     n10 --> n8
     n10 --> n9
+    n11 --> n7
+    n11 --> n8
+    n11 --> n9
+    n11 --> n10
     click n0 "../modules/iteration_ci.md"
     click n1 "../modules/iteration_ci_jobs.md"
     click n2 "../modules/iteration_publish.md"
@@ -91,6 +96,7 @@ flowchart LR
     click n8 "../modules/test_delivery_scenarios.md"
     click n9 "../modules/test_iteration_publish.md"
     click n10 "../modules/test_iteration_supervisor.md"
+    click n11 "../modules/test_iteration_supervisor_prerequisites.md"
 ```
 
 ### Internal neighbors
@@ -98,6 +104,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | [test_iteration_supervisor](../modules/test_iteration_supervisor.md) |
+| Inbound | [test_iteration_supervisor_prerequisites](../modules/test_iteration_supervisor_prerequisites.md) |
 | Outbound | [iteration_ci](../modules/iteration_ci.md) |
 | Outbound | [iteration_ci_jobs](../modules/iteration_ci_jobs.md) |
 | Outbound | [iteration_publish](../modules/iteration_publish.md) |

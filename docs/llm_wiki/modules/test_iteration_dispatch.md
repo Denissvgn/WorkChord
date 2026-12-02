@@ -53,6 +53,7 @@ Dispatch reconciliation through disposable WorkChord queues, host slots and prov
 flowchart LR
     n0["backend"]
     n1["backend/tests/test_iteration_dispatch.py"]
+    n0 --> n1
     n1 --> n0
     click n1 "../modules/test_iteration_dispatch.md"
 ```
@@ -63,6 +64,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
+| Inbound | `backend` (1) |
 | Outbound | `backend` (19) |
 
 ### External packages
@@ -71,7 +73,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

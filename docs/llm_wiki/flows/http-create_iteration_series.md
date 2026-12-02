@@ -85,11 +85,11 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| create_iteration_series | service.create_series | 103 | `service.create_series(data)` |
-| create_iteration_series | HTTPException | 105 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
-| create_iteration_series | str | 107 | `str(e)` |
-| create_iteration_series | IterationSeriesResponse | 109 | `IterationSeriesResponse(iterations=...)` |
-| create_iteration_series | service.to_response | 110 | `service.to_response(iteration)` |
+| create_iteration_series | service.create_series | 104 | `service.create_series(data)` |
+| create_iteration_series | HTTPException | 106 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
+| create_iteration_series | str | 108 | `str(e)` |
+| create_iteration_series | IterationSeriesResponse | 110 | `IterationSeriesResponse(iterations=...)` |
+| create_iteration_series | service.to_response | 111 | `service.to_response(iteration)` |
 
 ### Boundary effects
 
@@ -99,9 +99,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `create_iteration_series` | `service.create_series` | 103 |
-| external_call | `create_iteration_series` | `HTTPException` | 105 |
-| unresolved_call | `create_iteration_series` | `service.to_response` | 110 |
+| unresolved_call | `create_iteration_series` | `service.create_series` | 104 |
+| external_call | `create_iteration_series` | `HTTPException` | 106 |
+| unresolved_call | `create_iteration_series` | `service.to_response` | 111 |
 
 ## Behavior
 

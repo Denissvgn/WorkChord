@@ -18,6 +18,9 @@ Development iteration (sprint) model.
 | `revision` | `Mapped[int]` | `mapped_column(Integer, default=1, server_default='1', nullable=False)` | — |
 | `start_date` | `Mapped[date]` | `mapped_column(Date, nullable=False)` | — |
 | `end_date` | `Mapped[date]` | `mapped_column(Date, nullable=False)` | — |
+| `require_merged_prerequisites` | `Mapped[bool]` | `mapped_column(Boolean, nullable=False, default=False, server_default=false())` | — |
+| `prerequisite_repository` | `Mapped[Optional[str]]` | `mapped_column(String(255), nullable=True)` | — |
+| `prerequisite_branch` | `Mapped[Optional[str]]` | `mapped_column(String(255), nullable=True)` | — |
 | `closed_on` | `Mapped[date \| None]` | `mapped_column(Date)` | — |
 | `released_hours` | `Mapped[float \| None]` | *required* | — |
 | `manager_email` | `Mapped[Optional[str]]` | `mapped_column(String(255), nullable=True)` | — |
@@ -89,7 +92,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [models_iteration](../modules/models_iteration.md) | 2 | `additional_calendars`, `calendar`, `calendar_id`, `closed_on`, `end_date`, `id`, `manager_email`, `name`, `plan_shares`, `project`, `project_id`, `released_hours` |
+| [models_iteration](../modules/models_iteration.md) | 2 | `additional_calendars`, `calendar`, `calendar_id`, `closed_on`, `end_date`, `id`, `manager_email`, `name`, `plan_shares`, `prerequisite_branch`, `prerequisite_repository`, `project` |
 
 ### Structure
 
