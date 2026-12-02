@@ -59,7 +59,8 @@ flowchart LR
     n9["resolve_routing (backend/app/services/task_routing_service.py)"]
     n10["suggest_routing (backend/app/services/task_routing_service.py)"]
     n11["test_open_pr_rework_follows_effective_policy (backend/tests/test_review_provenance_transports.py)"]
-    n12["test_authenticated_shadow_handback (backend/tests/test_supervised_shadow_rework.py)"]
+    n12["test_two_provider_merges_follow_independent_agent_acceptance (backend/tests/test_strict_delivery_evidence.py)"]
+    n13["test_authenticated_shadow_handback (backend/tests/test_supervised_shadow_rework.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -72,6 +73,7 @@ flowchart LR
     n10 --> n0
     n11 --> n0
     n12 --> n0
+    n13 --> n0
     click n0 "../modules/task_routing.md"
     click n2 "../modules/schemas_task_brief.md"
     click n3 "../modules/task_brief_service.md"
@@ -83,7 +85,8 @@ flowchart LR
     click n9 "../modules/task_routing_service.md"
     click n10 "../modules/task_routing_service.md"
     click n11 "../modules/test_review_provenance_transports.md"
-    click n12 "../modules/test_supervised_shadow_rework.md"
+    click n12 "../modules/test_strict_delivery_evidence.md"
+    click n13 "../modules/test_supervised_shadow_rework.md"
 ```
 
 ### Summary
@@ -112,4 +115,5 @@ flowchart LR
 | `resolve_routing` | type_reference | [task_routing_service](../modules/task_routing_service.md) | — |
 | `suggest_routing` | type_reference | [task_routing_service](../modules/task_routing_service.md) | — |
 | `test_open_pr_rework_follows_effective_policy` | call | [test_review_provenance_transports](../modules/test_review_provenance_transports.md) | 1 |
+| `test_two_provider_merges_follow_independent_agent_acceptance` | call | [test_strict_delivery_evidence](../modules/test_strict_delivery_evidence.md) | 1 |
 | `test_authenticated_shadow_handback` | call | [test_supervised_shadow_rework](../modules/test_supervised_shadow_rework.md) | 1 |

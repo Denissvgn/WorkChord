@@ -79,6 +79,9 @@ class IterationService:
             end_date=iteration.end_date,
             closed_on=iteration.closed_on,
             manager_email=iteration.manager_email,
+            require_merged_prerequisites=iteration.require_merged_prerequisites,
+            prerequisite_repository=iteration.prerequisite_repository,
+            prerequisite_branch=iteration.prerequisite_branch,
             working_days=working_days_info.working_days,
         )
 
@@ -367,6 +370,9 @@ class IterationService:
             start_date=data.start_date,
             end_date=data.end_date,
             manager_email=data.manager_email,
+            require_merged_prerequisites=data.require_merged_prerequisites,
+            prerequisite_repository=data.prerequisite_repository,
+            prerequisite_branch=data.prerequisite_branch,
         )
         self.db.add(iteration)
         if commit:

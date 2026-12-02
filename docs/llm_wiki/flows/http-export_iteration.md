@@ -58,7 +58,7 @@ sequenceDiagram
     participant p27 as internal_authority
     participant p28 as validate_state_filter
     participant p29 as HTTPException
-    participant p30 as iteration.start_date.isoformat
+    participant p30 as (…).all (backend/app/routers/export.py:export_iteration)
     p0->>p1: TaskService.get_by_iteration
     p0->>p2: TeamService.get_by_iteration
     p0->>p3: aggregate_metrics
@@ -88,12 +88,12 @@ sequenceDiagram
     p11->>p27: internal_authority
     p13->>p28: validate_state_filter
     p0-->>p29: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)
-    p0-->>p30: iteration.start_date.isoformat
+    p0-->>p30: (…).all (backend/app/routers/export.py:export_iteration)
 ```
 
-> Call sequence diagram shows 30 of 553 interactions; 523 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 563 interactions; 533 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 199 (198 omitted); unresolved 1 of 288 (287 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 201 (200 omitted); unresolved 1 of 296 (295 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -120,7 +120,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 67; effect analysis evaluated: 54, partial: 1, unavailable: 12. Counts include steps omitted from the displayed trace.
 
-Collector observations for 55 source steps with known totals: observed: 265, emitted: 261, omitted: 4. Unavailable totals are excluded.
+Collector observations for 55 source steps with known totals: observed: 267, emitted: 263, omitted: 4. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -192,17 +192,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| export_iteration | IterationService | 82 | `IterationService(db)` |
-| export_iteration | IterationService.get_by_id | 83 | `iteration_service.get_by_id(iteration_id)` |
-| IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 340 | `self.db.execute(...)` |
-| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 341 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
-| IterationService.get_by_id | select(…).options(…).where (backend/app/services/iter…terationService.get_by_id) | 341 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
-| IterationService.get_by_id | select(…).options (backend/app/services/iter…terationService.get_by_id) | 341 | `select(Iteration).options(selectinload(...), selectinload(...))` |
-| IterationService.get_by_id | select (backend/app/services/iter…terationService.get_by_id) | 341 | `select(Iteration)` |
-| IterationService.get_by_id | selectinload (backend/app/services/iter…terationService.get_by_id) | 343 | `selectinload(Iteration.calendar)` |
-| IterationService.get_by_id | selectinload (backend/app/services/iter…terationService.get_by_id) | 344 | `selectinload(Iteration.project)` |
-| IterationService.get_by_id | result.scalar_one_or_none | 349 | `result.scalar_one_or_none(data not statically known)` |
-| export_iteration | HTTPException | 86 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| export_iteration | IterationService | 93 | `IterationService(db)` |
+| export_iteration | IterationService.get_by_id | 94 | `iteration_service.get_by_id(iteration_id)` |
+| IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 343 | `self.db.execute(...)` |
+| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 344 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
+| IterationService.get_by_id | select(…).options(…).where (backend/app/services/iter…terationService.get_by_id) | 344 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
+| IterationService.get_by_id | select(…).options (backend/app/services/iter…terationService.get_by_id) | 344 | `select(Iteration).options(selectinload(...), selectinload(...))` |
+| IterationService.get_by_id | select (backend/app/services/iter…terationService.get_by_id) | 344 | `select(Iteration)` |
+| IterationService.get_by_id | selectinload (backend/app/services/iter…terationService.get_by_id) | 346 | `selectinload(Iteration.calendar)` |
+| IterationService.get_by_id | selectinload (backend/app/services/iter…terationService.get_by_id) | 347 | `selectinload(Iteration.project)` |
+| IterationService.get_by_id | result.scalar_one_or_none | 352 | `result.scalar_one_or_none(data not statically known)` |
+| export_iteration | HTTPException | 97 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
 
 ### Boundary effects
 
@@ -212,15 +212,15 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 340 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 341 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 341 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 341 |
-| external_call | `IterationService.get_by_id` | `select` | 341 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 343 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 344 |
-| unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 349 |
-| external_call | `export_iteration` | `HTTPException` | 86 |
+| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 343 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 344 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 344 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 344 |
+| external_call | `IterationService.get_by_id` | `select` | 344 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 346 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 347 |
+| unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 352 |
+| external_call | `export_iteration` | `HTTPException` | 97 |
 | step_limit | `export_iteration` | `first 12 steps` | 0 |
 
 ## Behavior

@@ -2,7 +2,7 @@
 
 **Entry point:** `task_actions` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [agent_planning_service](../modules/agent_planning_service.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 38 more
+**Modules touched:** [agent_planning_service](../modules/agent_planning_service.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 39 more
 
 **Complete modules touched:**
 
@@ -28,6 +28,7 @@
 - [github_reconciliation_service](../modules/github_reconciliation_service.md)
 - [identity_service](../modules/identity_service.md)
 - [manual_provenance_service](../modules/manual_provenance_service.md)
+- [models_delivery_dependency](../modules/models_delivery_dependency.md)
 - [models_identity](../modules/models_identity.md)
 - [planning_window_reconciliation](../modules/planning_window_reconciliation.md)
 - [refusal_next_steps](../modules/refusal_next_steps.md)
@@ -118,9 +119,9 @@ sequenceDiagram
     p2-->>p30: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 1588 interactions; 1558 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1731 interactions; 1701 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 429 (428 omitted); unresolved 1 of 800 (799 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 455 (454 omitted); unresolved 1 of 890 (889 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -134,7 +135,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_domain_service.py:TaskDomainService.ownership` | 15 | - | unresolved | 11 |
 | `backend/app/services/task_domain_service.py:TaskDomainService.ownership` | 15 | - | external | 4 |
 | `backend/app/services/task_domain_service.py:TaskDomainService.allowed_actions` | 10 | - | unresolved | 31 |
-> Omission summary shows 8 of 308 groups; 300 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 326 groups; 318 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -147,9 +148,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 360; effect analysis evaluated: 277, partial: 11, unavailable: 72. Counts include steps omitted from the displayed trace.
+Source steps: 387; effect analysis evaluated: 293, partial: 12, unavailable: 82. Counts include steps omitted from the displayed trace.
 
-Collector observations for 288 source steps with known totals: observed: 1755, emitted: 1673, omitted: 82. Unavailable totals are excluded.
+Collector observations for 305 source steps with known totals: observed: 1881, emitted: 1793, omitted: 88. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

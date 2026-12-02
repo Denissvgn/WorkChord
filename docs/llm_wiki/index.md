@@ -6,11 +6,11 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2009 | [Open section](#entities) |
-| Modules | 1280 | [Open section](#modules) |
-| Workflows | 281 | [Open section](#workflows) |
+| Entities | 2011 | [Open section](#entities) |
+| Modules | 1285 | [Open section](#modules) |
+| Workflows | 283 | [Open section](#workflows) |
 | Guides | 0 | No pages |
-| Entry-point flows | 665 | [Open section](#entry-point-flows) |
+| Entry-point flows | 666 | [Open section](#entry-point-flows) |
 | Infrastructure | 13 | [Open section](#infrastructure) |
 | HTTP API contracts | 0 | No pages |
 | Dependency architecture | 2 | [Open section](#dependency-architecture) |
@@ -588,6 +588,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [InUseDetail](entities/InUseDetail.md)
 - [InboxItem](entities/InboxItem.md)
 - [InboxNotification](entities/InboxNotification.md)
+- [Incident](entities/Incident.md)
 - [IncrementalScheduler](entities/IncrementalScheduler.md)
 - [InitiativeFormProps](entities/InitiativeFormProps.md)
 - [InitiativeFormState](entities/InitiativeFormState.md)
@@ -598,6 +599,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [InteractiveCalendarProps](entities/InteractiveCalendarProps.md)
 - [Intervention](entities/Intervention.md)
 - [Issue](entities/Issue.md)
+- [IterationCreatePolicy](entities/IterationCreatePolicy.md)
 - [IterationDateMovePreview](entities/IterationDateMovePreview.md)
 - [IterationDateMoveRequest](entities/IterationDateMoveRequest.md)
 - [IterationDateMoveService](entities/IterationDateMoveService.md)
@@ -2073,6 +2075,7 @@ Retained history; these declarations are absent from the selected source invento
 - [20261128_0036_reviewed_task_version](modules/20261128_0036_reviewed_task_version.md) - Keep the reviewed task revision alongside the revision produced by the verdict.
 - [20261202_0036_iteration_closure](modules/20261202_0036_iteration_closure.md) - Record when an iteration released its remaining allocation.
 - [20261202_0046_task_merge_approvals](modules/20261202_0046_task_merge_approvals.md) - Keep an independent approval while the delivery pull request waits to merge.
+- [20261202_0047_iteration_merge_policy](modules/20261202_0047_iteration_merge_policy.md) - Persist the optional iteration prerequisite delivery policy.
 - [AccessKeysSummary](modules/AccessKeysSummary.md) - `frontend/src/components/settings/AccessKeysSummary.tsx`
 - [AccountMenu](modules/AccountMenu.md) - `frontend/src/features/identity/AccountMenu.tsx`
 - [AccountMenu.test](modules/AccountMenu.test.md) - `frontend/src/features/identity/AccountMenu.test.tsx`
@@ -2680,6 +2683,7 @@ Retained history; these declarations are absent from the selected source invento
 - [leaveGuardBypass](modules/leaveGuardBypass.md) - `frontend/src/components/common/leaveGuardBypass.ts`
 - [legacyPaths](modules/legacyPaths.md) - `frontend/src/navigation/legacyPaths.ts`
 - [legacyPaths.check.test](modules/legacyPaths.check.test.md) - `frontend/src/navigation/legacyPaths.check.test.ts`
+- [legacy_iteration](modules/legacy_iteration.md) - Insert iterations using the schema shared by the historical revisions.
 - [lintRules.test](modules/lintRules.test.md) - `frontend/src/test/lintRules.test.ts`
 - [literals.ru](modules/literals.ru.md) - /** Russian copy for shared literal strings; its own chunk keeps the main Russian catalog under the route budget. */
 - [llm_service](modules/llm_service.md) - LLM service for task formalization and schedule explanation.
@@ -3095,10 +3099,12 @@ Retained history; these declarations are absent from the selected source invento
 - [test_iteration_closure](modules/test_iteration_closure.md) - Closing terminal work releases its reservations from the iteration's working date.
 - [test_iteration_date_move](modules/test_iteration_date_move.md) - A proposed iteration period is checked against each person's bookings elsewhere and saves nothing.
 - [test_iteration_dispatch](modules/test_iteration_dispatch.md) - Dispatch reconciliation through disposable WorkChord queues, host slots and provider refs.
+- [test_iteration_dispatch_merge_prerequisites](modules/test_iteration_dispatch_merge_prerequisites.md) - Portable dispatch under an iteration that requires verified prerequisite merges.
 - [test_iteration_hooks](modules/test_iteration_hooks.md) - Drive committed repository hooks through the installed CLI and local Git provider.
 - [test_iteration_profiles](modules/test_iteration_profiles.md) - `backend/tests/test_iteration_profiles.py`
 - [test_iteration_publish](modules/test_iteration_publish.md) - Crash recovery and exact-candidate guards for local publication.
 - [test_iteration_supervisor](modules/test_iteration_supervisor.md) - Process-loss coverage against a disposable WorkChord and provider.
+- [test_iteration_supervisor_prerequisites](modules/test_iteration_supervisor_prerequisites.md) - Supervised publication rechecks the verified prerequisite merges its lane started from.
 - [test_iteration_watch](modules/test_iteration_watch.md) - Compact WorkChord reads and blocking waits through scripted server, provider and host state.
 - [test_load_seed_postgresql](modules/test_load_seed_postgresql.md) - Real-PostgreSQL small seed and resumability qualification.
 - [test_load_tooling](modules/test_load_tooling.md) - Unit contracts for deterministic, sealed, fail-closed load tooling.
@@ -3190,6 +3196,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_source_preflight](modules/test_source_preflight.md) - Read-only SQLite snapshot and manifest safety tests.
 - [test_sqlite_migrations](modules/test_sqlite_migrations.md) - SQLite side of the fresh schema and inspection migration matrix.
 - [test_strict_caller_matrix](modules/test_strict_caller_matrix.md) - Operator caller observations are enforced in both dialects and sampled explicitly.
+- [test_strict_delivery_evidence](modules/test_strict_delivery_evidence.md) - Delivery identity follows the current authenticated submission.
 - [test_supervised_shadow_rework](modules/test_supervised_shadow_rework.md) - A prior supervised worker resumes the exact strict handback on its original publisher.
 - [test_task_assignee_kind](modules/test_task_assignee_kind.md) - Task responses say whether the assignee is a person or an agent, to every reader of the task.
 - [test_task_discussion](modules/test_task_discussion.md) - Discussion is attributable, versioned, private and independent from execution.
@@ -3387,6 +3394,7 @@ Retained history; these declarations are absent from the selected source invento
 - [DeliveryDependencyService_reconcile](workflows/DeliveryDependencyService_reconcile.md) - entry: `delivery_dependency_service.DeliveryDependencyService.reconcile`
 - [DeliveryDependencyService_remove](workflows/DeliveryDependencyService_remove.md) - entry: `delivery_dependency_service.DeliveryDependencyService.remove`
 - [DeliveryDependencyService_retarget](workflows/DeliveryDependencyService_retarget.md) - entry: `delivery_dependency_service.DeliveryDependencyService.retarget`
+- [DeliveryDependencyService_strict_delivery_evidence](workflows/DeliveryDependencyService_strict_delivery_evidence.md) - entry: `delivery_dependency_service.DeliveryDependencyService.strict_delivery_evidence`
 - [DeliveryMetricsService_report](workflows/DeliveryMetricsService_report.md) - entry: `delivery_metrics_service.DeliveryMetricsService.report`
 - [DiscussionService_deliver](workflows/DiscussionService_deliver.md) - entry: `discussion_service.DiscussionService.deliver`
 - [DiscussionService_retry](workflows/DiscussionService_retry.md) - entry: `discussion_service.DiscussionService.retry`
@@ -3556,6 +3564,7 @@ Retained history; these declarations are absent from the selected source invento
 - [prepare](workflows/prepare.md) - entry: `iteration_supervisor._prepare`
 - [prepare_publication](workflows/prepare_publication.md) - entry: `iteration_publish._prepare_publication`
 - [preview_iteration_schedule](workflows/preview_iteration_schedule.md) - entry: `gantt.preview_iteration_schedule`
+- [preview_prerequisite_policy](workflows/preview_prerequisite_policy.md) - entry: `iterations.preview_prerequisite_policy`
 - [process_import](workflows/process_import.md) - entry: `export._process_import`
 - [project_member](workflows/project_member.md) - entry: `identity.project_member`
 - [prospective_member_profiles](workflows/prospective_member_profiles.md) - entry: `planning_input_context.prospective_member_profiles`
@@ -3905,6 +3914,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-preview_iteration_date_move](flows/http-preview_iteration_date_move.md) - entry: `preview_iteration_date_move`
 - [http-preview_iteration_import](flows/http-preview_iteration_import.md) - entry: `preview_iteration_import`
 - [http-preview_iteration_schedule](flows/http-preview_iteration_schedule.md) - entry: `preview_iteration_schedule`
+- [http-preview_prerequisite_policy](flows/http-preview_prerequisite_policy.md) - entry: `preview_prerequisite_policy`
 - [http-preview_schedule](flows/http-preview_schedule.md) - entry: `preview_schedule`
 - [http-preview_task_routing](flows/http-preview_task_routing.md) - entry: `preview_task_routing`
 - [http-project_member](flows/http-project_member.md) - entry: `project_member`

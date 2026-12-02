@@ -30,6 +30,7 @@ flowchart LR
     n7["backend/app/routers/snapshots.py"]
     n8["backend/app/security.py"]
     n9["backend/app/settings_read.py"]
+    n10["backend/tests/test_strict_delivery_evidence.py"]
     n1 --> n0
     n1 --> n8
     n1 --> n9
@@ -46,6 +47,9 @@ flowchart LR
     n7 --> n8
     n8 --> n0
     n9 --> n8
+    n10 --> n0
+    n10 --> n4
+    n10 --> n8
     click n0 "../modules/config.md"
     click n1 "../modules/http_authority.md"
     click n2 "../modules/routers_agent.md"
@@ -56,6 +60,7 @@ flowchart LR
     click n7 "../modules/snapshots.md"
     click n8 "../modules/security.md"
     click n9 "../modules/settings_read.md"
+    click n10 "../modules/test_strict_delivery_evidence.md"
 ```
 
 ### Internal neighbors
@@ -70,6 +75,7 @@ flowchart LR
 | Inbound | [routers_llm](../modules/routers_llm.md) |
 | Inbound | [snapshots](../modules/snapshots.md) |
 | Inbound | [settings_read](../modules/settings_read.md) |
+| Inbound | [test_strict_delivery_evidence](../modules/test_strict_delivery_evidence.md) |
 | Outbound | [config](../modules/config.md) |
 
 ### External packages

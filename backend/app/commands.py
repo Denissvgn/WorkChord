@@ -308,6 +308,11 @@ async def planning_input_reservation(db, kind, values):
     # A dated capacity adjustment or transfer changes no task: its command refuses reducing
     # issued work instead of reserving every open task version in the affected iterations.
     tasks = [] if unused_allocation or kind in ("member_capacity_adjustment", "capacity_transfer") else list((await db.scalars(select(Task).where(Task.iteration_id.in_(ids), Task.status != 'closed').order_by(Task.id))).all())
+    if kind == "iteration" and data is not None:
+        policy_fields = {"require_merged_prerequisites", "prerequisite_repository", "prerequisite_branch"}
+        changed_fields = set(data.model_fields_set) - {"expected_revisions"}
+        if changed_fields and changed_fields <= policy_fields:
+            tasks = []
     if kind == "iteration" and parent is None and len(ids) == 1:
         from app.services.calendar_rules import reserve_iteration_annuals
         if await reserve_iteration_annuals(db, ids[0], data, tasks):

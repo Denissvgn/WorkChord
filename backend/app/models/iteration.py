@@ -2,7 +2,7 @@
 from datetime import date, timedelta
 from typing import TYPE_CHECKING, Optional
 
-from sqlalchemy import Date, ForeignKey, Integer, String
+from sqlalchemy import Boolean, Date, ForeignKey, Integer, String, false
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
@@ -25,6 +25,9 @@ class Iteration(Base):
     revision: Mapped[int] = mapped_column(Integer, default=1, server_default="1", nullable=False)
     start_date: Mapped[date] = mapped_column(Date, nullable=False)
     end_date: Mapped[date] = mapped_column(Date, nullable=False)
+    require_merged_prerequisites: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=false())
+    prerequisite_repository: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    prerequisite_branch: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
 
     closed_on: Mapped[date | None] = mapped_column(Date)
     released_hours: Mapped[float | None]

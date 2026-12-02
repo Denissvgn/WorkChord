@@ -114,4 +114,4 @@ flowchart LR
 | `RoutingQualificationKeyService._bounded_usage` | type_reference | [routing_qualification_key_service](../modules/routing_qualification_key_service.md) | — |
 | `RoutingQualificationKeyService._references` | type_reference | [routing_qualification_key_service](../modules/routing_qualification_key_service.md) | — |
 
-> References: showing 12 of 63 logical references; 51 omitted by the 12-row generated summary limit.
+> References: showing 12 of 64 logical references; 52 omitted by the 12-row generated summary limit.

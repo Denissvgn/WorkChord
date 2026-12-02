@@ -1,6 +1,6 @@
 # IterationSummary
 
-**Location:** `backend/app/schemas/iteration.py:100`
+**Location:** `backend/app/schemas/iteration.py:126`
 **Kind:** Class
 **Bases:** `WorkMetricSummary`
 **Module:** [schemas_iteration](../modules/schemas_iteration.md)

@@ -20,13 +20,14 @@ each one still matches.
 |--------|---------|
 | `app.authority` | `Authority`, `internal_authority`, `require_project`, `AuthorityError` |
 | `app.commands` | `AggregateVersionConflict`, `PlanningConflict`, `current_command` |
+| `app.models.delivery_dependency` | `DeliveryDependency` |
 | `app.models.external_link` | `ExternalLink` |
 | `app.models.identity` | `WorkspaceAuthorityState` |
 | `app.models.iteration` | `Iteration` |
 | `app.models.task` | `Task`, `TaskDependency`, `Task` |
 | `app.models.team_member` | `TeamMember`, `Vacation`, `TeamMemberProfile`, `TeamMember`, `TeamMemberProfile` |
 | `app.query_limits` | `MAX_ITERATION_TREE_TASKS` |
-| `app.routers.export` | `MAX_JSON_IMPORT_BYTES`, `_validate_import_data`, `write_iteration_import`, `write_new_iteration_import`, `_optional_int` |
+| `app.routers.export` | `MAX_JSON_IMPORT_BYTES`, `_validate_import_data`, `write_iteration_import`, `write_new_iteration_import`, `skipped_delivery_dependencies`, `_optional_int` |
 | `app.services.import_planning_service` | `import_file_sha256`, `import_scope_revisions`, `import_file_sha256`, `import_scope_revisions` |
 | `app.services.iteration_service` | `IterationService` |
 | `asyncio` | `asyncio` |
@@ -58,8 +59,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (4) |
-| Outbound | `backend` (11) |
+| Inbound | `backend` (5) |
+| Outbound | `backend` (12) |
 
 ### External packages
 
@@ -67,14 +68,14 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [ImportFileInvalid](../entities/ImportFileInvalid.md) | 69 | `ValueError` | An import file field has the wrong type. |
-| [ImportReviewRefused](../entities/ImportReviewRefused.md) | 76 | `PlanningConflict` | A reviewed import no longer matches what the reviewer saw. |
+| [ImportFileInvalid](../entities/ImportFileInvalid.md) | 70 | `ValueError` | An import file field has the wrong type. |
+| [ImportReviewRefused](../entities/ImportReviewRefused.md) | 77 | `PlanningConflict` | A reviewed import no longer matches what the reviewer saw. |
 
 ## Functions
 
