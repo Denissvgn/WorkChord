@@ -631,6 +631,7 @@ class ReleaseService:
         published_at: datetime,
         release_url: str,
         source: dict[str, Any],
+        versions: Sequence[str] = (),
     ) -> Optional[ReleasePublicationResult]:
         """Ship a release because its GitHub release was published, once.
 
@@ -651,6 +652,15 @@ class ReleaseService:
                 "release_changed",
                 f"Release {release.id} was moved, canceled or archived while its GitHub release was recorded; "
                 "redeliver the GitHub event to try again.",
+                release_id=release.id,
+            )
+
+        if versions and normalize_release_version(release.version) not in {
+            normalize_release_version(version) for version in versions
+        }:
+            raise ReleaseRefusal(
+                "release_version_changed",
+                f"Release {release.id} no longer has the version its GitHub release names.",
                 release_id=release.id,
             )
 

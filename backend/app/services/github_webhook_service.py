@@ -376,7 +376,7 @@ class GitHubWebhookService:
             return await service.find_eligible_by_version(project_id, tag)
         except ReleaseRefusal as refusal:
             bare = tag[1:] if len(tag) > 1 and tag[0] in "vV" and tag[1].isdigit() else None
-            if refusal.code != "release_version_not_found" or bare is None:
+            if refusal.code != "release_version_not_found" or bare is None or refusal.details.get("ineligible_release_ids"):
                 raise
             try:
                 return await service.find_eligible_by_version(project_id, bare)
@@ -415,7 +415,9 @@ class GitHubWebhookService:
         )
         return item.id
 
-    async def _process_release(self, event: str, payload: dict[str, Any]) -> GitHubWebhookResponse:
+    async def _process_release(
+        self, event: str, delivery_id: Optional[str], payload: dict[str, Any]
+    ) -> GitHubWebhookResponse:
         """Ship the WorkChord release a published GitHub release stands for.
 
         Only a published full release of a repository mapped to a project, whose
@@ -444,6 +446,10 @@ class GitHubWebhookService:
         published_at = self._published_at(release)
         url = self._release_link(release, repo_full_name, tag)
 
+        # A delivery that already shipped (or confirmed shipped) a release is never applied twice, even
+        # if the release was set back to planned since.
+        if delivery_id and await self._event_exists(delivery_id):
+            return ignored("duplicate_delivery")
         projects = await ProjectGitHubRepositoryService(self.db).projects_for_repository(repo_full_name)
         if not projects:
             return ignored("repository_not_mapped")
@@ -460,6 +466,7 @@ class GitHubWebhookService:
                 source={"provider": "github", "event": "release", "action": action, "repo": repo_full_name,
                         "tag": tag, "url": url, "published_at": published_at.isoformat(),
                         "sender": self._sender_login(payload)},
+                versions=[tag, tag[1:] if tag[:1] in ("v", "V") else tag],
             )
         except ReleaseRefusal as refusal:
             candidates = refusal.details.get("candidate_release_ids") or refusal.details.get("ineligible_release_ids") or []
@@ -474,6 +481,13 @@ class GitHubWebhookService:
             return ignored(reason, project_id=project_id, candidate_release_ids=list(candidates), triage_item_id=triage_id)
         if result is None:
             return ignored("release_not_found", project_id=project_id)
+        if delivery_id:
+            await self.task_service.record_task_event(
+                None, "github_release_delivery",
+                {"provider": "github", "delivery_id": delivery_id, "repo": repo_full_name, "tag": tag,
+                 "release_id": result.release.id, "shipped": result.shipped},
+                actor_type="github", idempotency_key=delivery_id,
+            )
         return GitHubWebhookResponse(
             accepted=True,
             event=event,
@@ -503,7 +517,7 @@ class GitHubWebhookService:
             )
 
         if event == "release":
-            return await self._process_release(event, payload)
+            return await self._process_release(event, delivery_id, payload)
 
         if event != "pull_request":
             return GitHubWebhookResponse(

@@ -7,7 +7,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.authority import internal_authority, require_project
+from app.authority import AuthorityError, internal_authority, require_project
 from app.commands import atomic_command
 from app.models.github import ProjectGitHubRepository
 from app.models.project import Project
@@ -55,7 +55,7 @@ class ProjectGitHubRepositoryService:
     ) -> Optional[Sequence[ProjectGitHubRepository]]:
         """Make the given repositories the project's complete set.
 
-        Changing the mapping needs project management permission. A repository
+        Changing the mapping needs project management permission, and adding a repository needs operator permission. A repository
         mapped to another project is refused: one repository ships releases of
         one project only.
         """
@@ -96,6 +96,11 @@ class ProjectGitHubRepositoryService:
                 select(ProjectGitHubRepository).where(ProjectGitHubRepository.project_id == project_id)
             )).scalars()
         }
+        authority = self.db.info.get("authority")
+        if any(key not in current for key in wanted) and authority is not None and not (authority.operator or authority.local):
+            # The mapping is workspace-wide: claiming a repository decides whose releases its tags ship,
+            # so only an operator adds one. A project manager may still remove one from their project.
+            raise AuthorityError("operator_required", "Workspace operator permission is required to map a repository.")
         stale = [key for key in current if key not in wanted]
         if stale:
             await self.db.execute(delete(ProjectGitHubRepository).where(

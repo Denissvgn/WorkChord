@@ -241,8 +241,11 @@ async def test_repeated_and_redelivered_events_converge_on_one_shipment_and_one_
     # The same delivery again, a redelivery under a new ID, and a republish with a later time.
     for delivery, published in (("same", PUBLISHED), ("redelivered", PUBLISHED), ("republished", "2026-12-02T08:00:00Z")):
         again = (await _deliver(_payload(published_at=published), delivery=delivery)).json()
-        assert again["matched"] and again["release_shipped"] is False and again["ignored_reason"] == "already_shipped"
-        assert again["release_id"] == release_id
+        if delivery == "same":
+            assert again["matched"] is False and again["ignored_reason"] == "duplicate_delivery"
+        else:
+            assert again["matched"] and again["release_shipped"] is False and again["ignored_reason"] == "already_shipped"
+            assert again["release_id"] == release_id
         assert await _state(factory, release_id) == settled
 
 
@@ -315,3 +318,57 @@ async def test_repository_mapping_is_unique_case_insensitive_and_needs_managemen
         db.info["authority"] = Authority(7, "human", projects={project: "manager"})
         assert [row.repo_full_name for row in await service.replace_for_project(project, ["example-org/second"])] == [
             "example-org/second"]
+        # A manager may remove a repository from their project but not claim another one.
+        with pytest.raises(AuthorityError) as claim:
+            await service.replace_for_project(project, ["example-org/second", "example-org/third"])
+        assert claim.value.code == "operator_required"
+        assert await service.replace_for_project(project, []) == []
+        db.info["authority"] = Authority(None, "human", workspace_role="operator")
+        assert [row.repo_full_name for row in await service.replace_for_project(project, ["example-org/third"])] == [
+            "example-org/third"]
+
+
+async def test_replaying_a_delivery_after_the_release_was_reset_ships_nothing(delivery_store):
+    factory, scenario, _ = delivery_store
+    project = scenario.projects[0]
+    async with factory() as db:
+        release_id = await _release(db, project)
+        await db.commit()
+    await _map(project, REPO)
+    assert (await _deliver(_payload(), delivery="once")).json()["release_shipped"] is True
+    async with factory() as db:
+        release = await db.get(Release, release_id)
+        release.status, release.shipped_at = "planned", None
+        await db.commit()
+    again = (await _deliver(_payload(), delivery="once")).json()
+    assert again["matched"] is False and again["ignored_reason"] == "duplicate_delivery"
+    assert (await _state(factory, release_id))["status"] == "planned"
+    # A different delivery is a new publication and ships it again.
+    assert (await _deliver(_payload(), delivery="twice")).json()["release_shipped"] is True
+
+
+async def test_the_v_prefix_is_tried_only_when_the_exact_tag_matches_no_release_at_all(delivery_store):
+    factory, scenario, _ = delivery_store
+    project = scenario.projects[0]
+    async with factory() as db:
+        await _release(db, project, version="v5.0.0", status="canceled")
+        live = await _release(db, project, version="5.0.0")
+        await db.commit()
+    await _map(project, REPO)
+    body = (await _deliver(_payload("v5.0.0"))).json()
+    assert body["ignored_reason"] == "release_only_canceled_or_archived" and body["release_id"] is None
+    assert (await _state(factory, live))["status"] == "building"
+
+
+async def test_a_version_edited_after_the_lookup_is_refused_under_the_lock(delivery_store):
+    factory, scenario, _ = delivery_store
+    project = scenario.projects[0]
+    async with factory() as db:
+        release_id = await _release(db, project, version="6.0.0")
+        await db.commit()
+        with pytest.raises(ReleaseRefusal) as refusal:
+            await ReleaseService(db).record_github_publication(
+                release_id, project, published_at=PUBLISHED_AT, release_url="https://github.com/a/b/releases/tag/v7",
+                source={}, versions=["v7.0.0", "7.0.0"])
+        assert refusal.value.code == "release_version_changed"
+    assert (await _state(factory, release_id))["status"] == "building"
