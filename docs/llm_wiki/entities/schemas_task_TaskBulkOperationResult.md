@@ -1,6 +1,6 @@
 # TaskBulkOperationResult
 
-**Location:** `backend/app/schemas/task.py:330`
+**Location:** `backend/app/schemas/task.py:335`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task](../modules/schemas_task.md)
@@ -21,6 +21,7 @@ Per-task result returned by a selected-task bulk operation.
 | `task` | `Optional[TaskResponse]` | `task` | No | Yes | `None` | — | — | — |
 | `assignee_recommendation` | `Optional[AssigneeRecommendationResponse]` | `assignee_recommendation` | No | Yes | `None` | — | — | — |
 | `routing_check` | `Optional[RoutingCheck]` | `routing_check` | No | Yes | `None` | — | — | — |
+| `merge_hold` | `Optional[dict[str, Any]]` | `merge_hold` | No | Yes | `None` | — | — | Why closing this task waits for its delivery pull request's verified merge. |
 
 ## Methods
 
@@ -53,7 +54,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_task](../modules/schemas_task.md) | 0 | `assignee_recommendation`, `changes`, `error`, `outcome`, `routing_check`, `task`, `task_id`, `warnings` |
+| [schemas_task](../modules/schemas_task.md) | 0 | `assignee_recommendation`, `changes`, `error`, `merge_hold`, `outcome`, `routing_check`, `task`, `task_id`, `warnings` |
 
 ### Structure
 
@@ -70,4 +71,4 @@ flowchart LR
 | `TaskBulkOperationService._delete_task` | type_reference | [task_bulk_operation_service](../modules/task_bulk_operation_service.md) | — |
 | `TaskBulkOperationService._run_for_task` | call | [task_bulk_operation_service](../modules/task_bulk_operation_service.md) | 3 |
 | `TaskBulkOperationService._run_for_task` | type_reference | [task_bulk_operation_service](../modules/task_bulk_operation_service.md) | — |
-| `TaskBulkOperationService.run` | call | [task_bulk_operation_service](../modules/task_bulk_operation_service.md) | 4 |
+| `TaskBulkOperationService.run` | call | [task_bulk_operation_service](../modules/task_bulk_operation_service.md) | 5 |

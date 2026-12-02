@@ -2,7 +2,7 @@
 
 **Entry point:** `__main__` (`process`)
 **Source:** [runtime_peer](../modules/runtime_peer.md)
-**Modules touched:** [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), [agent_service](../modules/agent_service.md), and 24 more
+**Modules touched:** [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), [agent_service](../modules/agent_service.md), and 28 more
 
 **Complete modules touched:**
 
@@ -15,14 +15,18 @@
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
+- [delivery_merge_gate](../modules/delivery_merge_gate.md)
 - [discussion_service](../modules/discussion_service.md)
 - [execution_planning_window](../modules/execution_planning_window.md)
 - [execution_reconciliation](../modules/execution_reconciliation.md)
+- [external_link_service](../modules/external_link_service.md)
 - [github_links](../modules/github_links.md)
+- [github_reconciliation_service](../modules/github_reconciliation_service.md)
 - [identity_service](../modules/identity_service.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
 - [mutation_versions](../modules/mutation_versions.md)
 - [query_limits](../modules/query_limits.md)
+- [refusal_next_steps](../modules/refusal_next_steps.md)
 - [retained_planning_output](../modules/retained_planning_output.md)
 - [review_provenance](../modules/review_provenance.md)
 - [runtime_peer](../modules/runtime_peer.md)
@@ -62,16 +66,16 @@ sequenceDiagram
     participant p16 as AgentWorkService.actor_response
     participant p17 as AgentWorkService._execution_assignment_view
     participant p18 as AgentService.get_task_timeline
-    participant p19 as AgentWorkService._validate_assignment_actor
-    participant p20 as actor_has_scope
-    participant p21 as AgentWorkService.assignment_response
-    participant p22 as ReactivationService.evaluate_waiting
-    participant p23 as TaskTimelineService.page
-    participant p24 as AgentWorkService._decode_page_cursor
-    participant p25 as AgentWorkService._is_model_aware_assignment
-    participant p26 as AgentWorkService._verification_rollout
-    participant p27 as window_authority_matches
-    participant p28 as AgentWorkService._started_blockers
+    participant p19 as merge_hold
+    participant p20 as AgentWorkService._validate_assignment_actor
+    participant p21 as current_submission
+    participant p22 as actor_has_scope
+    participant p23 as GitHubReconciliationService._pull_links
+    participant p24 as AgentWorkService.assignment_response
+    participant p25 as ReactivationService.evaluate_waiting
+    participant p26 as TaskTimelineService.page
+    participant p27 as AgentWorkService._decode_page_cursor
+    participant p28 as _hold
     participant p29 as print
     participant p30 as <dynamic>
     p0->>p1: execute
@@ -92,23 +96,23 @@ sequenceDiagram
     p4->>p16: AgentWorkService.actor_response
     p5->>p17: AgentWorkService._execution_assignment_view
     p5->>p18: AgentService.get_task_timeline
-    p11->>p19: AgentWorkService._validate_assignment_actor
-    p6->>p20: actor_has_scope
-    p12->>p21: AgentWorkService.assignment_response
-    p7->>p22: ReactivationService.evaluate_waiting
-    p18->>p23: TaskTimelineService.page
-    p14->>p24: AgentWorkService._decode_page_cursor
-    p12->>p25: AgentWorkService._is_model_aware_assignment
-    p12->>p26: AgentWorkService._verification_rollout
-    p11->>p27: window_authority_matches
-    p12->>p28: AgentWorkService._started_blockers
+    p5->>p19: merge_hold
+    p11->>p20: AgentWorkService._validate_assignment_actor
+    p19->>p21: current_submission
+    p6->>p22: actor_has_scope
+    p19->>p23: GitHubReconciliationService._pull_links
+    p12->>p24: AgentWorkService.assignment_response
+    p7->>p25: ReactivationService.evaluate_waiting
+    p18->>p26: TaskTimelineService.page
+    p14->>p27: AgentWorkService._decode_page_cursor
+    p19->>p28: _hold
     p0-->>p29: print(json.dumps(...))
     p1-->>p30: <dynamic>
 ```
 
-> Call sequence diagram shows 30 of 970 interactions; 940 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1057 interactions; 1027 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 253 (252 omitted); unresolved 1 of 462 (461 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 278 (277 omitted); unresolved 1 of 498 (497 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -122,7 +126,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/commands.py:command_transaction` | 9 | - | external | 4 |
 | `backend/app/commands.py:command_transaction` | 9 | - | unresolved | 13 |
 | `backend/app/services/task_reactivation_service.py:process_reactivation_checks` | 19 | [backend/app/services/task_reactivation_service.py](../modules/task_reactivation_service.md) | internal | 1 |
-> Omission summary shows 8 of 224 groups; 216 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 254 groups; 246 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -135,9 +139,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 256; effect analysis evaluated: 191, partial: 7, unavailable: 58. Counts include steps omitted from the displayed trace.
+Source steps: 282; effect analysis evaluated: 215, partial: 7, unavailable: 60. Counts include steps omitted from the displayed trace.
 
-Collector observations for 198 source steps with known totals: observed: 1212, emitted: 1138, omitted: 74. Unavailable totals are excluded.
+Collector observations for 222 source steps with known totals: observed: 1370, emitted: 1296, omitted: 74. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

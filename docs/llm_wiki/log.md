@@ -5125,3 +5125,88 @@ Refreshed against the 1.10.0 code. New and changed subjects: delivery prerequisi
 - Pages deprecated: 0
 - Semantic fields preserved: 0
 - Moved entities: none
+
+## 2026-12-02
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:d7894bdff4b1aa3a1a4af46e733c427d687a9c37097a5788159512c2bc958701`
+- Pages created: 3
+- Pages updated: 8
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4157
+- Pages deprecated: 0
+- Semantic fields preserved: 0
+- Moved entities: none
+
+## 2026-12-02
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:c6830c3b7a9a396f5fe1fcafc05a4fed78164527e07bf2a684df7314c2762363`
+- Pages created: 0
+- Pages updated: 0
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4168
+- Pages deprecated: 0
+- Semantic fields preserved: 0
+- Moved entities: none
+
+## 2026-12-02
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:469399b07ac03a806348d2ff552921d164b00ad9fca9f077a31e816b65718d63`
+- Pages created: 2
+- Pages updated: 73
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4095
+- Pages deprecated: 0
+- Semantic fields preserved: 10
+- Moved entities: none
+
+## 2026-12-02
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:160c8e5f762088f69703dd9fcdf2331a2e86c8b3be0061a71c5e6e078270cf90`
+- Pages created: 33
+- Pages updated: 480
+- Pages metadata-only: 3
+- Pages skipped (unchanged): 3685
+- Pages deprecated: 1
+- Semantic fields preserved: 42
+- Moved entities: none
+- Flow pages initialized: 4 (http=2, mcp=2)
+- Workflow pages created: 12
+- Dependency pages initialized: 0
+- Surface policy updated: no
+- Generated surface pages retired: 1
+
+## 2026-12-02
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:160c8e5f762088f69703dd9fcdf2331a2e86c8b3be0061a71c5e6e078270cf90`
+- Pages created: 0
+- Pages updated: 6
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4195
+- Pages deprecated: 0
+- Semantic fields preserved: 0
+- Moved entities: none

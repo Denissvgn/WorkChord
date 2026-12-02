@@ -108,4 +108,4 @@ flowchart LR
 | `ReleaseService.update` | type_reference | [release_service](../modules/release_service.md) | — |
 | `task_replacement_service` | import | [task_replacement_service](../modules/task_replacement_service.md) | — |
 
-> References: showing 12 of 18 logical references; 6 omitted by the 12-row generated summary limit.
+> References: showing 12 of 30 logical references; 18 omitted by the 12-row generated summary limit.

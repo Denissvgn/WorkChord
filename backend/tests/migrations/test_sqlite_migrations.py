@@ -33,6 +33,45 @@ def test_single_head_invariant() -> None:
 
 
 @pytest.mark.sqlite
+def test_review_revision_upgrade_preserves_history_and_fences_downgrade(tmp_path, configure_database):
+    path = tmp_path / "review-revisions.db"
+    configure_database(sqlite_url(path))
+    engine = create_engine(f"sqlite:///{path}")
+    previous = "20261128_0035"
+    try:
+        with engine.connect() as db:
+            config = alembic_config(connection=db)
+            command.upgrade(config, previous)
+            db.execute(text(
+                "INSERT INTO task_review_records "
+                "(original_task_id, task_version, brief_revision, artifact_revision, verdict, reason, evidence, created_at) "
+                "VALUES (7, 9, 2, 3, 'accept', 'Checked', 'Archived delivery', CURRENT_TIMESTAMP)"
+            ))
+            db.commit()
+            command.upgrade(config, "head")
+            assert db.execute(text(
+                "SELECT task_version, reviewed_task_version, evidence FROM task_review_records"
+            )).one() == (9, None, "Archived delivery")
+            command.downgrade(config, previous)
+            assert "reviewed_task_version" not in {c["name"] for c in inspect(db).get_columns("task_review_records")}
+            command.upgrade(config, "head")
+            db.execute(text(
+                "INSERT INTO task_review_records (original_task_id, task_version, reviewed_task_version, brief_revision, "
+                "artifact_revision, verdict, reason, evidence, created_at) "
+                "VALUES (8, 12, 11, 3, 4, 'reject', 'Needs rework', 'Recorded finding', CURRENT_TIMESTAMP)"
+            ))
+            db.commit()
+            with pytest.raises(RuntimeError, match="discard recorded review revisions"):
+                command.downgrade(config, previous)
+            db.rollback()
+            assert db.execute(text(
+                "SELECT task_version, reviewed_task_version FROM task_review_records ORDER BY id"
+            )).all() == [(9, None), (12, 11)]
+    finally:
+        engine.dispose()
+
+
+@pytest.mark.sqlite
 def test_merge_rule_upgrade_requires_an_explicit_scoped_opt_in(tmp_path, configure_database) -> None:
     path = tmp_path / "github_rules.db"
     configure_database(sqlite_url(path))

@@ -2,19 +2,29 @@
 
 **Entry point:** `task_github_catch_up` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [authority](../modules/authority.md), [config](../modules/config.md), [external_link_service](../modules/external_link_service.md), [github_links](../modules/github_links.md), and 6 more
+**Modules touched:** [authority](../modules/authority.md), [config](../modules/config.md), [delivery_merge_gate](../modules/delivery_merge_gate.md), [execution_planning_window](../modules/execution_planning_window.md), and 16 more
 
 **Complete modules touched:**
 
 - [authority](../modules/authority.md)
 - [config](../modules/config.md)
+- [delivery_merge_gate](../modules/delivery_merge_gate.md)
+- [execution_planning_window](../modules/execution_planning_window.md)
 - [external_link_service](../modules/external_link_service.md)
 - [github_links](../modules/github_links.md)
 - [github_reconciliation_service](../modules/github_reconciliation_service.md)
 - [github_status_service](../modules/github_status_service.md)
+- [merge_approval_service](../modules/merge_approval_service.md)
+- [refusal_next_steps](../modules/refusal_next_steps.md)
+- [review_provenance](../modules/review_provenance.md)
 - [routers_task_domain](../modules/routers_task_domain.md)
+- [schemas_agent](../modules/schemas_agent.md)
+- [sql_semantics](../modules/sql_semantics.md)
 - [system_settings_service](../modules/system_settings_service.md)
+- [task_acceptance](../modules/task_acceptance.md)
 - [task_replacement_service](../modules/task_replacement_service.md)
+- [task_review_projection](../modules/task_review_projection.md)
+- [time](../modules/time.md)
 - [url_policy](../modules/url_policy.md)
 
 ## Call sequence
@@ -34,25 +44,25 @@ sequenceDiagram
     participant p7 as GitHubReconciliationService.view
     participant p8 as RuntimeSettingsService.get_github_settings
     participant p9 as ExternalLinkService.iter_task_pull_links
-    participant p10 as require_project
-    participant p11 as relation_for
-    participant p12 as GitHubReconciliationService._pull
-    participant p13 as RuntimeSettingsService.resolve
-    participant p14 as replaced_by
-    participant p15 as current_link_observation
-    participant p16 as get_settings
-    participant p17 as replacing
-    participant p18 as GitHubReconciliationService._submissions
-    participant p19 as pull_request_key
-    participant p20 as parse_github_url
-    participant p21 as RuntimeSettingsService._definition
-    participant p22 as _sha
-    participant p23 as RuntimeSettingsService._decrypt_secret
-    participant p24 as RuntimeSettingsService._coerce
-    participant p25 as RuntimeSettingsService
-    participant p26 as ExternalLinkService
-    participant p27 as GitHubStatusService
-    participant p28 as pull_state
+    participant p10 as has_current_acceptance
+    participant p11 as _accepted_selection
+    participant p12 as require_project
+    participant p13 as relation_for
+    participant p14 as GitHubReconciliationService._pull
+    participant p15 as merge_hold
+    participant p16 as receipt
+    participant p17 as RuntimeSettingsService.resolve
+    participant p18 as replaced_by
+    participant p19 as current_link_observation
+    participant p20 as current_submission
+    participant p21 as stale_reasons
+    participant p22 as get_settings
+    participant p23 as replacing
+    participant p24 as GitHubReconciliationService._submissions
+    participant p25 as acceptance_exists
+    participant p26 as _hold
+    participant p27 as pull_request_key
+    participant p28 as json_text_field
     participant p29 as HTTPException
     participant p30 as exc.detail
     p0->>p1: GitHubReconciliationService.catch_up
@@ -64,32 +74,32 @@ sequenceDiagram
     p1->>p7: GitHubReconciliationService.view
     p6->>p8: RuntimeSettingsService.get_github_settings
     p5->>p9: ExternalLinkService.iter_task_pull_links
-    p4->>p10: require_project
-    p7->>p11: relation_for
-    p7->>p12: GitHubReconciliationService._pull
-    p8->>p13: RuntimeSettingsService.resolve
-    p11->>p14: replaced_by
-    p12->>p15: current_link_observation
-    p10->>p16: get_settings
-    p11->>p17: replacing
-    p12->>p18: GitHubReconciliationService._submissions
-    p9->>p19: pull_request_key
-    p19->>p20: parse_github_url
-    p13->>p21: RuntimeSettingsService._definition
-    p18->>p22: _sha
-    p13->>p23: RuntimeSettingsService._decrypt_secret
-    p13->>p24: RuntimeSettingsService._coerce
-    p6->>p25: RuntimeSettingsService
-    p5->>p26: ExternalLinkService
-    p6->>p27: GitHubStatusService
-    p12->>p28: pull_state
+    p7->>p10: has_current_acceptance
+    p7->>p11: _accepted_selection
+    p4->>p12: require_project
+    p7->>p13: relation_for
+    p7->>p14: GitHubReconciliationService._pull
+    p7->>p15: merge_hold
+    p7->>p16: receipt
+    p8->>p17: RuntimeSettingsService.resolve
+    p13->>p18: replaced_by
+    p14->>p19: current_link_observation
+    p15->>p20: current_submission
+    p16->>p21: stale_reasons
+    p12->>p22: get_settings
+    p13->>p23: replacing
+    p14->>p24: GitHubReconciliationService._submissions
+    p10->>p25: acceptance_exists
+    p15->>p26: _hold
+    p9->>p27: pull_request_key
+    p11->>p28: json_text_field
     p2-->>p29: HTTPException(409, detail=exc.detail(...))
     p2-->>p30: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 208 interactions; 178 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 405 interactions; 375 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 41 (40 omitted); unresolved 1 of 86 (85 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 88 (87 omitted); unresolved 1 of 178 (177 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -103,7 +113,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/authority.py:require_project` | 16 | [backend/app/authority.py](../modules/authority.md) | internal | 2 |
 | `backend/app/services/github_reconciliation_service.py:GitHubReconciliationService._pull_links` | 23 | - | external | 2 |
 | `backend/app/services/external_link_service.py:ExternalLinkService.iter_task_pull_links` | 25 | - | unresolved | 7 |
-> Omission summary shows 8 of 55 groups; 47 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 118 groups; 110 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -116,9 +126,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 82; effect analysis evaluated: 50, partial: 1, unavailable: 31. Counts include steps omitted from the displayed trace.
+Source steps: 140; effect analysis evaluated: 103, partial: 3, unavailable: 34. Counts include steps omitted from the displayed trace.
 
-Collector observations for 51 source steps with known totals: observed: 256, emitted: 251, omitted: 5. Unavailable totals are excluded.
+Collector observations for 106 source steps with known totals: observed: 625, emitted: 618, omitted: 7. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -195,7 +205,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| task_github_catch_up | domain_result | 387 | `domain_result(...)` |
+| task_github_catch_up | domain_result | 381 | `domain_result(...)` |
 | domain_result | HTTPException | 56 | `HTTPException(409, detail=exc.detail(...))` |
 | domain_result | exc.detail | 56 | `exc.detail(data not statically known)` |
 | domain_result | HTTPException | 58 | `HTTPException(404, detail=str(...))` |
@@ -203,15 +213,15 @@ flowchart LR
 | domain_result | HTTPException | 60 | `HTTPException(422, detail=[...])` |
 | domain_result | str (backend/app/routers/task_domain.py:domain_result) | 60 | `str(exc)` |
 | domain_result | HTTPException | 62 | `HTTPException(404, detail='Task not found or inaccessible')` |
-| task_github_catch_up | GitHubReconciliationService.catch_up | 387 | `GitHubReconciliationService(db).catch_up(task_id)` |
-| GitHubReconciliationService.catch_up | GitHubReconciliationService._task | 95 | `self._task(task_id, 'edit')` |
-| GitHubReconciliationService._task | self.db.scalar | 78 | `self.db.scalar(...)` |
+| task_github_catch_up | GitHubReconciliationService.catch_up | 381 | `GitHubReconciliationService(db).catch_up(task_id)` |
+| GitHubReconciliationService.catch_up | GitHubReconciliationService._task | 193 | `self._task(task_id, 'edit')` |
+| GitHubReconciliationService._task | self.db.scalar | 176 | `self.db.scalar(...)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `fetched.append` | `GitHubReconciliationService.catch_up` | 108 |
+| mutation | `fetched.append` | `GitHubReconciliationService.catch_up` | 206 |
 
 ### Static analysis gaps
 
@@ -222,7 +232,7 @@ flowchart LR
 | external_call | `domain_result` | `HTTPException` | 58 |
 | external_call | `domain_result` | `HTTPException` | 60 |
 | external_call | `domain_result` | `HTTPException` | 62 |
-| unresolved_call | `GitHubReconciliationService._task` | `self.db.scalar` | 78 |
+| unresolved_call | `GitHubReconciliationService._task` | `self.db.scalar` | 176 |
 | step_limit | `task_github_catch_up` | `first 12 steps` | 0 |
 | truncated_flow | `task_github_catch_up` | `depth limit` | 0 |
 

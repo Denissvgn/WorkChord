@@ -92,6 +92,15 @@ export interface ExternalLinkUpdate {
     metadata_json?: Record<string, unknown>;
 }
 
+/** Why Implemented work waits for its delivery pull request before it can be accepted. */
+export interface TaskMergeHold {
+    code: 'delivery_merge_pending';
+    reason: 'draft' | 'open' | 'closed_unmerged' | 'unconfirmed' | 'not_linked' | 'wrong_target' | 'stale_head' | 'too_many_links';
+    message: string;
+    pull_request?: string | null;
+    external_key?: string | null;
+}
+
 export interface Task {
     iteration_revision?: number;
     effective_is_deferred?: boolean;
@@ -168,6 +177,8 @@ export interface Task {
     external_links: ExternalLink[];
     request_count: number;
     agent_readiness: TaskAgentReadiness;
+    /** Implemented work that cannot be accepted until its delivery pull request's merge is verified. */
+    merge_hold?: TaskMergeHold | null;
     version: number;
     claimed_by?: TaskClaimedBy | null;
     /** An agent holds live execution work on this task. */
@@ -572,9 +583,9 @@ export interface TaskPostponementRecord {
     reactivated_at: string | null; reactivated_to_status: 'planned' | 'resolved' | null; reactivation_reason: string | null;
 }
 export interface TaskPostponementResponse { task: Task; postponement: TaskPostponementRecord | null }
-/** One recorded review. `owner_override` is an owner's acceptance that set aside publisher independence. */
+/** One recorded review. `owner_override` marks an explicit owner or operator override. */
 export interface TaskReviewRecord {
-    id: number; task_version: number; brief_revision: number; artifact_revision: number; principal_id: number | null;
+    id: number; task_version: number; reviewed_task_version?: number | null; brief_revision: number; artifact_revision: number; principal_id: number | null;
     verdict: 'accept' | 'reject' | string; kind: 'review' | 'owner_override'; reason: string; evidence: string; created_at: string;
 }
 /** What a person or agent may do about a refusal, from the server's one refusal catalogue. */

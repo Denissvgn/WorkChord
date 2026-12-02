@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.iteration import Iteration
 from app.models.task import Task, TaskStatus
+from app.services.delivery_merge_gate import DeliveryMergePending, require_merged_delivery
 from app.schemas.task import (
     TaskBulkOperationRequest,
     TaskBulkOperationResponse,
@@ -111,6 +112,12 @@ class TaskBulkOperationService:
                     outcome="failed",
                     error=backend_error_message(str(exc), ui_language),
                     routing_check=exc.check,
+                )
+            except DeliveryMergePending as exc:
+                if not data.dry_run:
+                    await self.db.rollback()
+                result = TaskBulkOperationResult(
+                    task_id=task_id, outcome="failed", error=str(exc), merge_hold=exc.hold,
                 )
             except ValueError as exc:
                 await self.db.rollback()
@@ -278,6 +285,9 @@ class TaskBulkOperationService:
             error = self._status_transition_error(task, new_status, ui_language)
             if error:
                 raise ValueError(error)
+            if new_status == TaskStatus.CLOSED:
+                # The preview reports the same merge hold that the close would.
+                await require_merged_delivery(self.db, task)
             update_data["status"] = new_status
         else:
             raise ValueError(f"Unsupported bulk action: {data.action}")

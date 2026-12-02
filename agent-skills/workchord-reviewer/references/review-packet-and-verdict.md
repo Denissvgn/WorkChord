@@ -220,8 +220,9 @@ changed behavior and give the formal verdict on the exact submitted candidate.
 Set `rework_actor_id` to the worker the PM named in the review assignment, or
 else to the worker whose submission you reviewed. Stop and ask the PM when that
 worker is unknown, disabled, or not on the team. Request changes atomically
-returns the task to `active`, fulfills your review assignment, and queues one
-`rework` assignment for that worker.
+returns the task to `active` and fulfills your review assignment. Check the
+receipt for the worker's queued `rework_assignment`. If `rework_handoff`
+reports a hold, give the PM its reason codes and next action.
 
 Rework returns to the same task and the same assignee, so Gantt keeps
 showing who carries it. Never change the assignee, the dates, or the milestone

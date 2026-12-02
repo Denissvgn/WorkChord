@@ -8,6 +8,11 @@ rationale, and keep API identifiers exactly as the live contract defines them.
 "Accept" makes a task Accepted (`closed`); "Request changes" returns it to a
 worker as rework (`active`).
 
+The Closed row below describes the display label after a passing review.
+For a release report, check the current independent verdict and its evidence.
+A manual status closure leaves acceptance unknown. An owner override has its
+own receipt in review history.
+
 <!-- BEGIN GENERATED: WORKCHORD-SHARED-WORKFLOW-V1 -->
 **Generated shared workflow and names**
 

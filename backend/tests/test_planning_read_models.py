@@ -9,6 +9,7 @@ from app.models.calendar import Calendar
 from app.models.iteration import Iteration
 from app.models.project import Project
 from app.models.task import Task
+from app.models.task_status_log import TaskStatusLog
 from app.models.team_member import TeamMemberProfile, Vacation
 from app.services import project_service, work_metrics
 from app.services.capacity_service import CapacityService
@@ -16,7 +17,126 @@ from app.services.iteration_service import IterationService
 from app.services.project_service import ProjectService
 from app.services.scheduler_service import IncrementalScheduler, SchedulerService
 from app.services.team_service import TeamService
+from app.services.task_service import TaskService
+from app.services.assignee_recommendation_service import AssigneeRecommendationService
+from app.mcp_agent_tools import get_team_member_workload
+from app.routers.team import get_member_workload
 from tests.test_profile_capacity import allocation, db_session
+from tests.test_delivery_scenarios import delivery_store
+from tests.test_task_postponement import _evidenced_task
+
+
+async def test_workload_follows_review_and_reopen(delivery_store):
+    from app.authority import Authority
+    from app.schemas.task_brief import TaskReviewWrite
+    from app.schemas.task_domain import TaskActionRequest
+    from app.services.task_brief_service import TaskBriefService
+    from app.services.task_domain_service import TaskDomainService
+
+    factory, scenario, _ = delivery_store
+    async with factory() as db:
+        task, worker, reviewer_id = await _evidenced_task(db, scenario, resolve=True)
+        db.info.pop("authority", None)
+        member = await allocation(db, profile=TeamMemberProfile(display_name="Assigned owner"))
+        member.iteration.project_id = scenario.projects[0]
+        task.iteration_id, task.assignee_id = member.iteration_id, member.id
+        task.nominal_day_hours, task.effort_hours = 6, 40
+        await db.commit()
+        db.info["authority"] = worker
+        service = TeamService(db)
+        before = await service.get_workload(member.id)
+        assert (before.allocated_hours, before.workload_status) == (40, "red")
+        db.info["authority"] = Authority(reviewer_id, "human", workspace_role="member", projects={scenario.projects[0]: "reviewer"})
+        task = await TaskBriefService(db).review(task.id, TaskReviewWrite(expected_version=task.version,
+            brief_revision=task.brief_revision, artifact_revision=task.artifact_revision, verdict="accept", reason="Verified"))
+        closed = await service.get_workload(member.id)
+        assert task.status == "closed" and (closed.allocated_hours, closed.workload_status) == (0, "green")
+        db.info["authority"] = worker
+        task = await TaskDomainService(db).command(task.id, TaskActionRequest(action="reopen", expected_version=task.version, reason="Follow up"))
+        reopened = await service.get_workload(member.id)
+        assert task.status == "active" and (reopened.allocated_hours, reopened.workload_status) == (40, "red")
+
+
+async def test_current_workload_excludes_finished_work_and_preserves_delivery(db_session):
+    member = await allocation(db_session, profile=TeamMemberProfile(display_name="Current owner"))
+    finished = Task(title="Delivered", iteration_id=member.iteration_id, assignee_id=member.id,
+        status="closed", effort_hours=60, nominal_day_hours=6,
+        baseline_start_date=date(2026, 9, 28), baseline_end_date=date(2026, 10, 5),
+        actual_start_date=date(2026, 9, 28), actual_end_date=date(2026, 9, 30))
+    db_session.add(finished)
+    await db_session.flush()
+    db_session.add(TaskStatusLog(task_id=finished.id, from_status="resolved", to_status="closed"))
+    await db_session.commit()
+    service = TeamService(db_session)
+    rest = (await get_member_workload(member.id, service)).model_dump(mode="json")
+    mcp = await get_team_member_workload(db_session, member.id)
+    assert rest == mcp
+    assert (rest["allocated_hours"], rest["allocated_days"], rest["workload_percent"]) == (0, 0, 0)
+    assert rest["free_hours"] == rest["capacity_hours"] == 29
+    assert rest["workload_status"] == "green"
+    projection = await CapacityService(db_session).projection(member.profile_id, date(2026, 9, 28), date(2026, 10, 5))
+    assert all(day["committed_effort_hours"] == 0 for day in projection["days"])
+    summary = await IterationService(db_session).get_summary(member.iteration_id)
+    assert summary.completed_tasks == 1 and summary.total_effort_days == 10
+    history = await TaskService(db_session).get_status_history(finished.id)
+    assert [(entry.from_status, entry.to_status) for entry in history] == [("resolved", "closed")]
+    assert (finished.baseline_end_date, finished.actual_start_date, finished.actual_end_date) == (
+        date(2026, 10, 5), date(2026, 9, 28), date(2026, 9, 30))
+    member.availability_percent = 0
+    await db_session.commit()
+    rest = (await get_member_workload(member.id, service)).model_dump(mode="json")
+    assert rest == await get_team_member_workload(db_session, member.id)
+    assert (rest["capacity_hours"], rest["free_hours"], rest["allocated_hours"], rest["workload_status"]) == (0, 0, 0, "green")
+    target = Task(title="Unassigned", iteration_id=member.iteration_id, effort_hours=1, nominal_day_hours=6)
+    db_session.add(target)
+    await db_session.commit()
+    recommendations = await AssigneeRecommendationService(db_session).recommend_for_task(target.id)
+    recommendation = next(row for row in recommendations if row.team_member_id == member.id)
+    assert "has available capacity" not in recommendation.rationale
+
+
+async def test_current_workload_tracks_eligible_leaves_and_recommendations(db_session):
+    from app.models.team_member import TeamMember
+    member = await allocation(db_session, profile=TeamMemberProfile(display_name="Available owner"))
+    busy = TeamMember(name="Busy", position="Developer", iteration_id=member.iteration_id,
+        availability_percent=100, operational_utilization=20, professionalism_coefficient=1.25)
+    db_session.add(busy)
+    await db_session.flush()
+    grouping = Task(title="Grouping", iteration_id=member.iteration_id, assignee_id=member.id,
+        is_summary=True, effort_hours=90, nominal_day_hours=6)
+    deferred = Task(title="Deferred grouping", iteration_id=member.iteration_id, is_summary=True,
+        is_deferred=True, effort_hours=0, nominal_day_hours=6)
+    db_session.add_all([grouping, deferred])
+    await db_session.flush()
+    planned = Task(title="Planned", iteration_id=member.iteration_id, parent_id=grouping.id,
+        assignee_id=member.id, status="planned", effort_hours=4, nominal_day_hours=6)
+    db_session.add_all([planned,
+        Task(title="Active", iteration_id=member.iteration_id, assignee_id=member.id, status="active", effort_hours=5, nominal_day_hours=6),
+        Task(title="Review", iteration_id=member.iteration_id, assignee_id=member.id, status="resolved", effort_hours=6, nominal_day_hours=6),
+        Task(title="Done", iteration_id=member.iteration_id, assignee_id=member.id, status="closed", effort_hours=60, nominal_day_hours=6),
+        Task(title="Paused", iteration_id=member.iteration_id, assignee_id=member.id, status="postponed", effort_hours=60, nominal_day_hours=6),
+        Task(title="Canceled", iteration_id=member.iteration_id, assignee_id=member.id, canceled_at=datetime(2026, 9, 28, tzinfo=UTC), effort_hours=60, nominal_day_hours=6),
+        Task(title="Deferred leaf", iteration_id=member.iteration_id, parent_id=deferred.id, assignee_id=member.id, effort_hours=60, nominal_day_hours=6),
+        Task(title="Open overload", iteration_id=member.iteration_id, assignee_id=busy.id, effort_hours=60, nominal_day_hours=6),
+    ])
+    target = Task(title="New work", iteration_id=member.iteration_id, effort_hours=0, nominal_day_hours=6)
+    db_session.add(target)
+    await db_session.commit()
+    service = TeamService(db_session)
+    workload = await service.get_workload(member.id)
+    assert (workload.allocated_hours, workload.workload_status) == (15, "green")
+    assert (await service.get_workload(busy.id)).workload_status == "red"
+    recommendations = await AssigneeRecommendationService(db_session).recommend_for_task(target.id)
+    by_id = {row.team_member_id: row for row in recommendations}
+    assert "Workload is red" not in by_id[member.id].workload_warnings
+    assert "Workload is red" in by_id[busy.id].workload_warnings
+    assert by_id[member.id].score > by_id[busy.id].score
+    planned.status = "closed"
+    await db_session.commit()
+    assert (await service.get_workload(member.id)).allocated_hours == 11
+    planned.status = "planned"
+    await db_session.commit()
+    assert (await service.get_workload(member.id)).allocated_hours == 15
 
 
 async def test_iteration_readiness_uses_actual_person_hours(db_session):
@@ -34,6 +154,26 @@ async def test_iteration_readiness_uses_actual_person_hours(db_session):
     summary = await service.get_summary(member.iteration_id)
     # A legacy day remains explicitly normalized using the declared person calendar.
     assert summary.team_capacity_days == pytest.approx(capacity.hours / 6, abs=.05)
+
+
+async def test_readiness_overload_uses_current_effort_but_keeps_delivery_totals(db_session):
+    member = await allocation(db_session, profile=TeamMemberProfile(display_name="Readiness owner"))
+    task = Task(title="Delivered", iteration_id=member.iteration_id, assignee_id=member.id,
+        status="closed", effort_hours=60, nominal_day_hours=6,
+        start_date=date(2026, 9, 28), end_date=date(2026, 10, 2))
+    db_session.add(task)
+    await db_session.commit()
+    service = IterationService(db_session)
+    closed = await service.get_planning_readiness_summary(member.iteration_id)
+    assert closed.risk_count == 0
+    assert (closed.planned_hours, closed.assigned_hours) == (60, 60)
+    assert next(item for item in closed.checkpoints if item.id == "review").state == "done"
+    task.status = "resolved"
+    await db_session.commit()
+    current = await service.get_planning_readiness_summary(member.iteration_id)
+    assert current.risk_count == 1
+    assert next(item for item in current.checkpoints if item.id == "review").state == "warn"
+    assert (task.start_date, task.end_date) == (date(2026, 9, 28), date(2026, 10, 2))
 
 
 async def deferred_leaf(db):

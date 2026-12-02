@@ -11,14 +11,14 @@ _Auto-generated from `frontend/src/components/planning/PlanBlockersSection.tsx`.
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../components/common/Select` | `Select` | — | compiler-dependent |
+| `../../features/planningMasters/assignmentOptions` | `assignmentOptions` | — | compiler-dependent |
 | `../../features/planningMasters/planningTaskIssues` | `planningIssueTasksHref`, `taskMatchesPlanningIssue` | — | compiler-dependent |
 | `../../features/scope/useScopeLink` | `useScopeLink` | — | compiler-dependent |
 | `../../services/iterationService` | `iterationService` | — | compiler-dependent |
-| `../../services/labelService` | `labelService` | — | compiler-dependent |
 | `../../services/taskService` | `taskService` | — | compiler-dependent |
 | `../../services/teamService` | `teamService` | — | compiler-dependent |
 | `../../types/task` | `Task`, `TaskBulkOperationRequest`, `TaskBulkOperationResponse` | Declaration | erased |
-| `../../types/team` | `TeamMember` | Declaration | erased |
+| `../../types/team` | `MemberWorkload`, `TeamMember` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
 | `../../utils/routingCheck` | `RoutingChangeItem` | Specifier | compiler-dependent |
 | `../../utils/routingCheck` | `resultsNeedingRouting`, `routingChangeItems`, `routingNeedsResolution` | — | compiler-dependent |
@@ -28,7 +28,7 @@ _Auto-generated from `frontend/src/components/planning/PlanBlockersSection.tsx`.
 | `../tasks/RoutingCheckNotice` | `RoutingResultsList` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery`, `useQueryClient` | — | compiler-dependent |
 | `lucide-react` | `Bot`, `UserRound` | — | compiler-dependent |
-| `react` | `useMemo`, `useState` | — | compiler-dependent |
+| `react` | `useLayoutEffect`, `useMemo`, `useRef`, `useState` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 | `react-router-dom` | `Link` | — | compiler-dependent |
 
@@ -81,4 +81,4 @@ flowchart LR
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `PlanBlockersSection` | `({ iterationId, tasks, members, unassignedCount, effortCount }: Props)` | — | — |
+| `PlanBlockersSection` | `({ iterationId, iterationRevision, tasks, members, unassignedCount, effortCount }: Props)` | — | — |

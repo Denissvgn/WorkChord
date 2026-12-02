@@ -2,6 +2,7 @@ package com.workchord.android
 
 import com.workchord.android.data.models.*
 import com.workchord.android.fakes.FakeTaskRepository
+import com.workchord.android.ui.viewmodels.TaskDetailUiState
 import com.workchord.android.ui.viewmodels.TaskDetailViewModel
 import com.workchord.android.util.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -138,6 +139,17 @@ class TaskDetailViewModelTest {
         assertEquals(1, repo.lastReview!!.briefRevision)
         assertEquals(0, repo.lastReview!!.artifactRevision)
         assertEquals("reject", viewModel.uiState.value.currentReview!!.verdict)
+    }
+
+    @Test fun currentProjectionCanPreserveAnEarlierVerdict() {
+        val review = TaskReview(1, 8, 1, 0, 7, "accept", "Checked the delivery", "", "2026-01-20T12:00:00Z")
+        val snapshot = CurrentTaskReview(9, review)
+        val current = task.copy(version = 9, statusRaw = "closed")
+        val state = TaskDetailUiState(task = current, reviewSnapshot = snapshot)
+        assertEquals(review, state.currentReview)
+        assertNull(state.copy(reviewSnapshot = snapshot.copy(taskVersion = 8)).currentReview)
+        assertNull(state.copy(task = current.copy(briefRevision = 2)).currentReview)
+        assertNull(state.copy(task = current.copy(artifactRevision = 1)).currentReview)
     }
 
     @Test fun mismatchedReadVersionsDisableAllMutationActions() = runTest {
