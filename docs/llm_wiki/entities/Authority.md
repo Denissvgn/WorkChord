@@ -105,4 +105,4 @@ flowchart LR
 | `test_local_person_acceptance_records_the_acceptor_and_reads_accepted` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 1 |
 | `test_operator_acceptance_records_the_operator_only_with_an_accountable_override` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 1 |
 
-> References: showing 12 of 94 logical references; 82 omitted by the 12-row generated summary limit.
+> References: showing 12 of 95 logical references; 83 omitted by the 12-row generated summary limit.
