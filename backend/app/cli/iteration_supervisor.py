@@ -801,7 +801,8 @@ def _independent_review(supplied, record, authorization, coordinator):
             raise Hold("Name either the reviewer journal or the independent review, not both")
         path = Path(supplied["review_journal"])
         review = pre_merge_review(record, path if path.is_absolute() else Path(authorization).parent / path,
-                                  lambda task_id: coordinator().verification_assignments(task_id))
+                                  lambda task_id: coordinator().verification_assignments(task_id),
+                                  lambda task_id: coordinator().timeline(task_id))
         return {"independent_review_sha256": review["assessment_sha256"], "reviewer_id": review["reviewer_id"]}
     text = supplied.get("independent_review")
     if not isinstance(text, str) or not text.strip():
