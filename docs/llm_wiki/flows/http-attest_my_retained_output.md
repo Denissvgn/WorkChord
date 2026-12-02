@@ -211,7 +211,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| attest_my_retained_output | attest_retained_output | 1052 | `attest_retained_output(service.db, actor, run_id, data, idempotency_key=idempotency_key)` |
+| attest_my_retained_output | attest_retained_output | 1035 | `attest_retained_output(service.db, actor, run_id, data, idempotency_key=idempotency_key)` |
 | attest_retained_output | require_scope | 294 | `require_scope(actor, 'work:execute')` |
 | require_scope | actor_has_scope | 114 | `actor_has_scope(actor, scope)` |
 | actor_has_scope | actor_scopes | 96 | `actor_scopes(actor)` |

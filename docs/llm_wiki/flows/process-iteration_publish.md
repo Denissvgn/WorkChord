@@ -104,9 +104,9 @@ sequenceDiagram
     p0-->>p30: build_parser().parse_args (backend/app/cli/iteration_publish.py:main)(argv)
 ```
 
-> Call sequence diagram shows 30 of 2647 interactions; 2617 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 2643 interactions; 2613 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 596 (595 omitted); unresolved 1 of 1118 (1117 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 595 (594 omitted); unresolved 1 of 1114 (1113 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -120,7 +120,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/cli/iteration_publish.py:build_parser` | 3 | [backend/app/cli/iteration_release.py](../modules/iteration_release.md) | internal | 1 |
 | `backend/app/cli/iteration_release.py:add_arguments` | 14 | - | unresolved | 6 |
 | `backend/app/cli/iteration_publish.py:build_parser` | 3 | [backend/app/cli/iteration_supervisor.py](../modules/iteration_supervisor.md) | internal | 2 |
-> Omission summary shows 8 of 505 groups; 497 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 508 groups; 500 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -133,9 +133,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 934; effect analysis evaluated: 509, partial: 12, unavailable: 413. Counts include steps omitted from the displayed trace.
+Source steps: 935; effect analysis evaluated: 509, partial: 12, unavailable: 414. Counts include steps omitted from the displayed trace.
 
-Collector observations for 521 source steps with known totals: observed: 2619, emitted: 2554, omitted: 65. Unavailable totals are excluded.
+Collector observations for 521 source steps with known totals: observed: 2631, emitted: 2566, omitted: 65. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -232,11 +232,11 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main (backend/app/cli/iteration_publish.py) | build_parser().parse_args (backend/app/cli/iteration_publish.py:main) | 1039 | `build_parser().parse_args(argv)` |
-| main (backend/app/cli/iteration_publish.py) | build_parser (backend/app/cli/iteration_publish.py) | 1039 | `build_parser(data not statically known)` |
-| build_parser (backend/app/cli/iteration_publish.py) | argparse.ArgumentParser (backend/app/cli/iteration_publish.py:build_parser) | 976 | `argparse.ArgumentParser(description=__doc__)` |
-| build_parser (backend/app/cli/iteration_publish.py) | parser.add_subparsers (backend/app/cli/iteration_publish.py:build_parser) | 977 | `parser.add_subparsers(dest='command', required=True)` |
-| build_parser (backend/app/cli/iteration_publish.py) | add_arguments (backend/app/cli/iteration_dispatch.py) | 978 | `iteration_dispatch.add_arguments(commands)` |
+| main (backend/app/cli/iteration_publish.py) | build_parser().parse_args (backend/app/cli/iteration_publish.py:main) | 1046 | `build_parser().parse_args(argv)` |
+| main (backend/app/cli/iteration_publish.py) | build_parser (backend/app/cli/iteration_publish.py) | 1046 | `build_parser(data not statically known)` |
+| build_parser (backend/app/cli/iteration_publish.py) | argparse.ArgumentParser (backend/app/cli/iteration_publish.py:build_parser) | 983 | `argparse.ArgumentParser(description=__doc__)` |
+| build_parser (backend/app/cli/iteration_publish.py) | parser.add_subparsers (backend/app/cli/iteration_publish.py:build_parser) | 984 | `parser.add_subparsers(dest='command', required=True)` |
+| build_parser (backend/app/cli/iteration_publish.py) | add_arguments (backend/app/cli/iteration_dispatch.py) | 985 | `iteration_dispatch.add_arguments(commands)` |
 | add_arguments (backend/app/cli/iteration_dispatch.py) | commands.add_parser (backend/app/cli/iteration_dispatch.py:add_arguments) | 34 | `commands.add_parser('dispatch', help='Reconcile assigned work into host runtime reservations')` |
 | add_arguments (backend/app/cli/iteration_dispatch.py) | command.add_argument (backend/app/cli/iteration_dispatch.py:add_arguments) | 35 | `command.add_argument('--repository-root', type=Path, default=Path.cwd(...))` |
 | add_arguments (backend/app/cli/iteration_dispatch.py) | Path.cwd (backend/app/cli/iteration_dispatch.py:add_arguments) | 35 | `Path.cwd(data not statically known)` |
@@ -248,22 +248,22 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| output | `print` | `main` | 1064 |
-| output | `print` | `main` | 1079 |
-| mutation | `doctor_args.extend` | `main` | 1098 |
-| mutation | `doctor_args.extend` | `main` | 1100 |
-| mutation | `doctor_args.append` | `main` | 1102 |
-| output | `print` | `main` | 1117 |
-| output | `print` | `main` | 1120 |
-| output | `print` | `main` | 1123 |
+| output | `print` | `main` | 1071 |
+| output | `print` | `main` | 1086 |
+| mutation | `doctor_args.extend` | `main` | 1105 |
+| mutation | `doctor_args.extend` | `main` | 1107 |
+| mutation | `doctor_args.append` | `main` | 1109 |
+| output | `print` | `main` | 1124 |
+| output | `print` | `main` | 1127 |
+| output | `print` | `main` | 1130 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `main` | `build_parser().parse_args` | 1039 |
-| external_call | `build_parser` | `argparse.ArgumentParser` | 976 |
-| unresolved_call | `build_parser` | `parser.add_subparsers` | 977 |
+| unresolved_call | `main` | `build_parser().parse_args` | 1046 |
+| external_call | `build_parser` | `argparse.ArgumentParser` | 983 |
+| unresolved_call | `build_parser` | `parser.add_subparsers` | 984 |
 | unresolved_call | `add_arguments` | `commands.add_parser` | 34 |
 | unresolved_call | `add_arguments` | `command.add_argument` | 35 |
 | external_call | `add_arguments` | `Path.cwd` | 35 |

@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2020,
-      "flows": 666,
+      "entities": 2025,
+      "flows": 670,
       "guides": 0,
       "index": 1,
       "infrastructure": 13,
       "load-order": 1,
       "log": 1,
-      "modules": 1289,
-      "workflows": 286
+      "modules": 1290,
+      "workflows": 289
     },
     "dependency_architecture": 2,
-    "total": 4278
+    "total": 4291
   },
   "dependency_pages": {
     "count": 2,
@@ -186,49 +186,49 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 646,
+              "line": 650,
               "step": "acknowledge_agent_team_runtime",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 651,
+              "line": 655,
               "step": "acknowledge_agent_team_runtime",
               "target": "service.acknowledge_runtime"
             },
             {
               "kind": "external_call",
-              "line": 333,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 339,
+              "line": 343,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
             {
               "kind": "external_call",
-              "line": 340,
+              "line": 344,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 341,
+              "line": 345,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 341,
+              "line": 345,
               "step": "_handle_agent_error",
               "target": "exc.detail"
             },
             {
               "kind": "external_call",
-              "line": 342,
+              "line": 346,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
@@ -590,49 +590,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 1445,
+              "line": 1482,
               "step": "append_agent_run_event",
               "target": "service.append_run_event"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -674,49 +674,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 1397,
+              "line": 1434,
               "step": "append_task_event",
               "target": "service.append_task_event"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -832,43 +832,43 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 545,
+              "line": 549,
               "step": "apply_agent_team_reconciliation",
               "target": "service.apply"
             },
             {
               "kind": "external_call",
-              "line": 333,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 339,
+              "line": 343,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
             {
               "kind": "external_call",
-              "line": 340,
+              "line": 344,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 341,
+              "line": 345,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 341,
+              "line": 345,
               "step": "_handle_agent_error",
               "target": "exc.detail"
             },
             {
               "kind": "external_call",
-              "line": 342,
+              "line": 346,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
@@ -1834,49 +1834,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 1015,
+              "line": 998,
               "step": "begin_my_agent_work",
               "target": "service.begin"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -2651,49 +2651,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 1306,
+              "line": 1343,
               "step": "claim_task",
               "target": "service.claim_task"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -3016,49 +3016,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 1198,
+              "line": 1181,
               "step": "close_my_review_after_merge",
               "target": "service.close_after_merge"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -3861,13 +3861,13 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 673,
+              "line": 677,
               "step": "create_agent_actor",
               "target": "service.create_actor"
             },
             {
               "kind": "external_call",
-              "line": 333,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
@@ -3910,49 +3910,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 790,
+              "line": 773,
               "step": "create_agent_assignment",
               "target": "service.create_assignment"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -4161,49 +4161,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 1262,
+              "line": 1299,
               "step": "create_agent_project_update",
               "target": "service.create_project_update"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -4244,49 +4244,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 1363,
+              "line": 1400,
               "step": "create_agent_task",
               "target": "service.create_task"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -8705,6 +8705,89 @@
       "category": "http",
       "detector": "builtin",
       "entry_point": {
+        "label": "drain_agent_actor",
+        "source_path": "backend/app/routers/agent.py",
+        "symbol": "drain_agent_actor"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "unresolved_call",
+              "line": 1271,
+              "step": "drain_agent_actor",
+              "target": "service.drain_actor"
+            },
+            {
+              "kind": "external_call",
+              "line": 337,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "step_limit",
+              "line": 0,
+              "step": "drain_agent_actor",
+              "target": "first 12 steps"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": false
+        },
+        "flow": {
+          "modules_touched": [
+            "backend/app/routers/agent.py"
+          ],
+          "step_count": 28,
+          "truncated": false
+        }
+      },
+      "id": "http-drain_agent_actor",
+      "language": "python"
+    },
+    {
+      "category": "http",
+      "detector": "builtin",
+      "entry_point": {
         "label": "dry_run_iteration_import",
         "source_path": "backend/app/routers/agent_planning.py",
         "symbol": "dry_run_iteration_import"
@@ -9411,49 +9494,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 1126,
+              "line": 1109,
               "step": "fail_my_agent_work",
               "target": "service.fail"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -9494,49 +9577,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 1473,
+              "line": 1510,
               "step": "finish_agent_run",
               "target": "service.finish_run"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -9595,25 +9678,25 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 583,
+              "line": 616,
               "step": "TaskService.get_by_id",
               "target": "(await self.db.execute(select(Task.iteration_id, Task.project_id).where(Task.id == task_id))).first"
             },
             {
               "kind": "unresolved_call",
-              "line": 583,
+              "line": 616,
               "step": "TaskService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 583,
+              "line": 616,
               "step": "TaskService.get_by_id",
               "target": "select(Task.iteration_id, Task.project_id).where"
             },
             {
               "kind": "external_call",
-              "line": 583,
+              "line": 616,
               "step": "TaskService.get_by_id",
               "target": "select"
             },
@@ -9722,7 +9805,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 436,
+              "line": 440,
               "step": "get_agent_capabilities",
               "step_index": 1,
               "target": "features.extend"
@@ -9730,7 +9813,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 453,
+              "line": 457,
               "step": "get_agent_capabilities",
               "step_index": 1,
               "target": "features.append"
@@ -9739,13 +9822,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 4101,
+              "line": 4124,
               "step": "AgentTeamSetupService.membership_boundary",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 4102,
+              "line": 4125,
               "step": "AgentTeamSetupService.membership_boundary",
               "target": "select(AgentTeamTopology.topology_key).join(AgentTeamTopologyMember, AgentTeamTopologyMember.topology_id == AgentTeamTopology.id).where"
             },
@@ -9781,7 +9864,7 @@
             "backend/app/authority.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 264,
+          "step_count": 265,
           "truncated": true
         }
       },
@@ -10026,7 +10109,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 1562,
+              "line": 1599,
               "step": "get_agent_pipeline",
               "target": "service.get_pipeline"
             }
@@ -10172,31 +10255,31 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 1604,
+              "line": 1641,
               "step": "get_agent_run_detail",
               "target": "service.get_run"
             },
             {
               "kind": "external_call",
-              "line": 1606,
+              "line": 1643,
               "step": "get_agent_run_detail",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 1517,
+              "line": 1554,
               "step": "_run_detail_response",
               "target": "service.event_to_payload"
             },
             {
               "kind": "unresolved_call",
-              "line": 1543,
+              "line": 1580,
               "step": "_run_detail_response",
               "target": "service.event_to_payload"
             },
             {
               "kind": "unresolved_call",
-              "line": 1544,
+              "line": 1581,
               "step": "_run_detail_response",
               "target": "service.list_to_payload"
             }
@@ -10298,49 +10381,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 997,
+              "line": 980,
               "step": "get_agent_task_context",
               "target": "service.get_task_context"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -10381,49 +10464,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 624,
+              "line": 628,
               "step": "get_agent_team_setup_report",
               "target": "service.report"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -10464,49 +10547,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 602,
+              "line": 606,
               "step": "get_agent_team_setup_status",
               "target": "service.status"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -10547,43 +10630,43 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 562,
+              "line": 566,
               "step": "get_agent_team_starting_points",
               "target": "service.starting_points"
             },
             {
               "kind": "unresolved_call",
-              "line": 562,
+              "line": 566,
               "step": "get_agent_team_starting_points",
               "target": "str(request.base_url).rstrip"
             },
             {
               "kind": "external_call",
-              "line": 333,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 339,
+              "line": 343,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
             {
               "kind": "external_call",
-              "line": 340,
+              "line": 344,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 341,
+              "line": 345,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 341,
+              "line": 345,
               "step": "_handle_agent_error",
               "target": "exc.detail"
             },
@@ -10624,49 +10707,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 581,
+              "line": 585,
               "step": "get_agent_team_topology",
               "target": "service.topology"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -11975,49 +12058,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 1144,
+              "line": 1127,
               "step": "get_my_agent_reviews",
               "target": "service.get_reviews"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -12058,7 +12141,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 956,
+              "line": 939,
               "step": "get_my_agent_work",
               "step_index": 1,
               "target": "response.headers.update"
@@ -12067,49 +12150,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 939,
+              "line": 922,
               "step": "get_my_agent_work",
               "target": "service.get_work"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -12230,49 +12313,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 1182,
+              "line": 1165,
               "step": "get_my_merge_approval",
               "target": "service.get_merge_approval"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -15164,7 +15247,7 @@
             "backend/app/refusal_next_steps.py",
             "backend/app/schemas/task_domain.py"
           ],
-          "step_count": 1119,
+          "step_count": 1120,
           "truncated": true
         }
       },
@@ -15702,25 +15785,25 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 583,
+              "line": 616,
               "step": "TaskService.get_by_id",
               "target": "(await self.db.execute(select(Task.iteration_id, Task.project_id).where(Task.id == task_id))).first"
             },
             {
               "kind": "unresolved_call",
-              "line": 583,
+              "line": 616,
               "step": "TaskService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 583,
+              "line": 616,
               "step": "TaskService.get_by_id",
               "target": "select(Task.iteration_id, Task.project_id).where"
             },
             {
               "kind": "external_call",
-              "line": 583,
+              "line": 616,
               "step": "TaskService.get_by_id",
               "target": "select"
             },
@@ -15993,49 +16076,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 706,
+              "line": 710,
               "step": "list_agent_actors",
               "target": "service.list_actor_roster"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -16076,49 +16159,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 853,
+              "line": 836,
               "step": "list_agent_assignments",
               "target": "service.list_assignments_for_people"
             },
             {
               "kind": "unresolved_call",
-              "line": 860,
+              "line": 843,
               "step": "list_agent_assignments",
               "target": "service.list_assignments"
             },
             {
               "kind": "external_call",
-              "line": 333,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 339,
+              "line": 343,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
             {
               "kind": "external_call",
-              "line": 340,
+              "line": 344,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 341,
+              "line": 345,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 341,
+              "line": 345,
               "step": "_handle_agent_error",
               "target": "exc.detail"
             },
             {
               "kind": "external_call",
-              "line": 342,
+              "line": 346,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
@@ -16159,49 +16242,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 821,
+              "line": 804,
               "step": "list_agent_assignments_page",
               "target": "service.list_assignments_for_people_page"
             },
             {
               "kind": "unresolved_call",
-              "line": 825,
+              "line": 808,
               "step": "list_agent_assignments_page",
               "target": "service.list_assignments_page"
             },
             {
               "kind": "external_call",
-              "line": 333,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 339,
+              "line": 343,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
             {
               "kind": "external_call",
-              "line": 340,
+              "line": 344,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 341,
+              "line": 345,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 341,
+              "line": 345,
               "step": "_handle_agent_error",
               "target": "exc.detail"
             },
             {
               "kind": "external_call",
-              "line": 342,
+              "line": 346,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
@@ -16410,49 +16493,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 1214,
+              "line": 1197,
               "step": "list_agent_recovery_tasks",
               "target": "service.list_recovery_tasks"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -16493,19 +16576,19 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 180,
+              "line": 184,
               "step": "get_agent_actor",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 184,
+              "line": 188,
               "step": "get_agent_actor",
               "target": "service.authenticate"
             },
             {
               "kind": "external_call",
-              "line": 186,
+              "line": 190,
               "step": "get_agent_actor",
               "target": "HTTPException"
             },
@@ -17179,49 +17262,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 967,
+              "line": 950,
               "step": "list_my_agent_claims",
               "target": "service.list_my_claims"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -17262,49 +17345,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 980,
+              "line": 963,
               "step": "list_my_agent_runs",
               "target": "service.list_my_runs"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -17892,49 +17975,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 913,
+              "line": 896,
               "step": "list_ready_tasks",
               "target": "service.list_ready_tasks"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -18226,25 +18309,25 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 1629,
+              "line": 1666,
               "step": "_refuse_agents",
               "target": "service_db.info.get"
             },
             {
               "kind": "external_call",
-              "line": 1631,
+              "line": 1668,
               "step": "_refuse_agents",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 1672,
+              "line": 1709,
               "step": "list_runtime_observations",
               "target": "db.info.get"
             },
             {
               "kind": "external_call",
-              "line": 1674,
+              "line": 1711,
               "step": "list_runtime_observations",
               "target": "HTTPException"
             },
@@ -20210,49 +20293,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 1379,
+              "line": 1416,
               "step": "patch_agent_task",
               "target": "service.patch_task"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -20530,49 +20613,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 518,
+              "line": 522,
               "step": "plan_agent_team_reconciliation",
               "target": "service.plan"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -21304,49 +21387,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 770,
+              "line": 753,
               "step": "preview_task_routing",
               "target": "service.preview_task_routing"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -22101,43 +22184,43 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 1623,
+              "line": 1660,
               "step": "record_execution_usage",
               "target": "ExecutionUsageService(db).write"
             },
             {
               "kind": "external_call",
-              "line": 333,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 339,
+              "line": 343,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
             {
               "kind": "external_call",
-              "line": 340,
+              "line": 344,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 341,
+              "line": 345,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 341,
+              "line": 345,
               "step": "_handle_agent_error",
               "target": "exc.detail"
             },
             {
               "kind": "external_call",
-              "line": 342,
+              "line": 346,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
@@ -22593,13 +22676,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 1629,
+              "line": 1666,
               "step": "_refuse_agents",
               "target": "service_db.info.get"
             },
             {
               "kind": "external_call",
-              "line": 1631,
+              "line": 1668,
               "step": "_refuse_agents",
               "target": "HTTPException"
             },
@@ -22663,7 +22746,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 1751,
+              "line": 1787,
               "step": "TaskService.task_to_response",
               "step_index": 12,
               "target": "signals.pop"
@@ -23091,6 +23174,89 @@
       "category": "http",
       "detector": "builtin",
       "entry_point": {
+        "label": "release_agent_recovery_task",
+        "source_path": "backend/app/routers/agent.py",
+        "symbol": "release_agent_recovery_task"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "unresolved_call",
+              "line": 1244,
+              "step": "release_agent_recovery_task",
+              "target": "service.release_recovery"
+            },
+            {
+              "kind": "external_call",
+              "line": 337,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "step_limit",
+              "line": 0,
+              "step": "release_agent_recovery_task",
+              "target": "first 12 steps"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": false
+        },
+        "flow": {
+          "modules_touched": [
+            "backend/app/routers/agent.py"
+          ],
+          "step_count": 28,
+          "truncated": false
+        }
+      },
+      "id": "http-release_agent_recovery_task",
+      "language": "python"
+    },
+    {
+      "category": "http",
+      "detector": "builtin",
+      "entry_point": {
         "label": "release_task_claim",
         "source_path": "backend/app/routers/agent.py",
         "symbol": "release_task_claim"
@@ -23101,49 +23267,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 1341,
+              "line": 1378,
               "step": "release_task_claim",
               "target": "service.release_claim"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -23305,49 +23471,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 1066,
+              "line": 1049,
               "step": "renew_my_agent_work",
               "target": "service.renew_work"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -23388,49 +23554,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 1324,
+              "line": 1361,
               "step": "renew_task_claim",
               "target": "service.renew_claim"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -23728,49 +23894,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 1287,
+              "line": 1324,
               "step": "report_agent_discovery",
               "target": "service.report_discovery"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -23811,49 +23977,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 1234,
+              "line": 1217,
               "step": "requeue_agent_recovery_task",
               "target": "service.requeue_recovery"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -24393,7 +24559,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 1751,
+              "line": 1787,
               "step": "TaskService.task_to_response",
               "step_index": 12,
               "target": "signals.pop"
@@ -25427,49 +25593,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 1430,
+              "line": 1467,
               "step": "start_agent_run",
               "target": "service.start_run"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -25591,49 +25757,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 1163,
+              "line": 1146,
               "step": "submit_my_agent_review_verdict",
               "target": "service.review"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -25674,49 +25840,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 1033,
+              "line": 1016,
               "step": "submit_my_agent_work",
               "target": "service.submit"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -25858,25 +26024,25 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 583,
+              "line": 616,
               "step": "TaskService.get_by_id",
               "target": "(await self.db.execute(select(Task.iteration_id, Task.project_id).where(Task.id == task_id))).first"
             },
             {
               "kind": "unresolved_call",
-              "line": 583,
+              "line": 616,
               "step": "TaskService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 583,
+              "line": 616,
               "step": "TaskService.get_by_id",
               "target": "select(Task.iteration_id, Task.project_id).where"
             },
             {
               "kind": "external_call",
-              "line": 583,
+              "line": 616,
               "step": "TaskService.get_by_id",
               "target": "select"
             },
@@ -26198,7 +26364,7 @@
             "backend/app/utils/url_policy.py",
             "backend/app/schemas/task_domain.py"
           ],
-          "step_count": 1732,
+          "step_count": 1733,
           "truncated": true
         }
       },
@@ -26342,7 +26508,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 1751,
+              "line": 1787,
               "step": "TaskService.task_to_response",
               "step_index": 12,
               "target": "signals.pop"
@@ -28010,33 +28176,27 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 724,
+              "line": 734,
               "step": "update_agent_actor",
               "target": "service.db.get"
             },
             {
               "kind": "external_call",
-              "line": 726,
+              "line": 735,
               "step": "update_agent_actor",
               "target": "ValueError"
             },
             {
               "kind": "unresolved_call",
-              "line": 728,
+              "line": 736,
               "step": "update_agent_actor",
-              "target": "service.db.get"
+              "target": "service.update_actor"
             },
             {
               "kind": "external_call",
-              "line": 730,
-              "step": "update_agent_actor",
-              "target": "ValueError"
-            },
-            {
-              "kind": "external_call",
-              "line": 742,
-              "step": "update_agent_actor",
-              "target": "getattr"
+              "line": 337,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
             },
             {
               "kind": "step_limit",
@@ -28055,7 +28215,7 @@
             "backend/app/routers/agent.py",
             "backend/app/services/agent_service.py"
           ],
-          "step_count": 44,
+          "step_count": 36,
           "truncated": false
         }
       },
@@ -28076,49 +28236,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 887,
+              "line": 870,
               "step": "update_agent_assignment",
               "target": "service.update_assignment"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -30444,49 +30604,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 500,
+              "line": 504,
               "step": "validate_agent_team_master",
               "target": "service.validate"
             },
             {
               "kind": "external_call",
-              "line": 333,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 339,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "external_call",
-              "line": 340,
-              "step": "_handle_agent_error",
-              "target": "isinstance"
-            },
-            {
-              "kind": "external_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 341,
-              "step": "_handle_agent_error",
-              "target": "exc.detail"
-            },
-            {
-              "kind": "external_call",
-              "line": 342,
+              "line": 337,
               "step": "_handle_agent_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
               "line": 343,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "external_call",
+              "line": 344,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 345,
+              "step": "_handle_agent_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 346,
+              "step": "_handle_agent_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 347,
               "step": "_handle_agent_error",
               "target": "HTTPException"
             },
@@ -30721,7 +30881,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 1751,
+              "line": 1787,
               "step": "TaskService.task_to_response",
               "step_index": 12,
               "target": "signals.pop"
@@ -30883,7 +31043,7 @@
             "backend/app/schemas/agent.py",
             "backend/app/schemas/agent_routing.py"
           ],
-          "step_count": 501,
+          "step_count": 502,
           "truncated": true
         }
       },
@@ -31853,7 +32013,7 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 469,
+          "step_count": 470,
           "truncated": true
         }
       },
@@ -33219,7 +33379,7 @@
             "backend/app/services/outbound_webhook_service.py",
             "backend/app/schemas/agent_planning.py"
           ],
-          "step_count": 616,
+          "step_count": 617,
           "truncated": true
         }
       },
@@ -33766,6 +33926,94 @@
       "category": "mcp",
       "detector": "builtin",
       "entry_point": {
+        "label": "agent_drain_actor",
+        "source_path": "backend/app/mcp_server.py",
+        "symbol": "agent_drain_actor"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "external_call",
+              "line": 100,
+              "step": "scope_requirement_is_mutating",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 101,
+              "step": "scope_requirement_is_mutating",
+              "target": "any"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 101,
+              "step": "scope_requirement_is_mutating",
+              "target": "scope.endswith"
+            },
+            {
+              "kind": "external_call",
+              "line": 102,
+              "step": "scope_requirement_is_mutating",
+              "target": "any"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 103,
+              "step": "scope_requirement_is_mutating",
+              "target": "scope.endswith"
+            },
+            {
+              "kind": "step_limit",
+              "line": 0,
+              "step": "agent_drain_actor",
+              "target": "first 12 steps"
+            },
+            {
+              "kind": "truncated_flow",
+              "line": 0,
+              "step": "agent_drain_actor",
+              "target": "depth limit"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": true
+        },
+        "flow": {
+          "modules_touched": [
+            "backend/app/mcp_server.py",
+            "backend/app/maintenance.py",
+            "backend/app/config.py",
+            "backend/app/commands.py",
+            "backend/app/services/task_reactivation_service.py",
+            "backend/app/authority.py",
+            "backend/app/services/delivery_dependency_service.py",
+            "backend/app/services/task_service.py",
+            "backend/app/services/task_brief_service.py",
+            "backend/app/services/discussion_service.py",
+            "backend/app/models/outbound_webhook.py",
+            "backend/app/services/identity_service.py",
+            "backend/app/services/agent_service.py",
+            "backend/app/utils/time.py",
+            "backend/app/models/identity.py",
+            "backend/app/mcp_agent_tools.py",
+            "backend/app/services/agent_work_service.py",
+            "backend/app/schemas/agent.py"
+          ],
+          "step_count": 287,
+          "truncated": true
+        }
+      },
+      "id": "mcp-agent_drain_actor",
+      "language": "python"
+    },
+    {
+      "category": "mcp",
+      "detector": "builtin",
+      "entry_point": {
         "label": "agent_fail_my_work",
         "source_path": "backend/app/mcp_server.py",
         "symbol": "agent_fail_my_work"
@@ -34025,7 +34273,7 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 526,
+          "step_count": 527,
           "truncated": true
         }
       },
@@ -34132,7 +34380,7 @@
             "backend/app/services/external_link_service.py",
             "backend/app/refusal_next_steps.py"
           ],
-          "step_count": 1071,
+          "step_count": 1072,
           "truncated": true
         }
       },
@@ -35082,7 +35330,7 @@
             "backend/app/services/agent_routing_policy.py",
             "backend/app/services/work_metrics.py"
           ],
-          "step_count": 1069,
+          "step_count": 1070,
           "truncated": true
         }
       },
@@ -35283,7 +35531,7 @@
             "backend/app/refusal_next_steps.py",
             "backend/app/schemas/task_domain.py"
           ],
-          "step_count": 1314,
+          "step_count": 1315,
           "truncated": true
         }
       },
@@ -36185,7 +36433,7 @@
             "backend/app/schemas/agent.py",
             "backend/app/schemas/agent_routing.py"
           ],
-          "step_count": 556,
+          "step_count": 557,
           "truncated": true
         }
       },
@@ -36988,9 +37236,10 @@
             "backend/app/services/execution_planning_window.py",
             "backend/app/services/retained_planning_output.py",
             "backend/app/services/work_metrics.py",
-            "backend/app/schemas/agent.py"
+            "backend/app/schemas/agent.py",
+            "backend/app/query_limits.py"
           ],
-          "step_count": 611,
+          "step_count": 632,
           "truncated": true
         }
       },
@@ -37442,7 +37691,7 @@
             "backend/app/services/agent_routing_policy.py",
             "backend/app/services/work_metrics.py"
           ],
-          "step_count": 1012,
+          "step_count": 1013,
           "truncated": true
         }
       },
@@ -38167,7 +38416,7 @@
             "backend/app/models/agent.py",
             "backend/app/services/outbound_webhook_service.py"
           ],
-          "step_count": 1282,
+          "step_count": 1283,
           "truncated": true
         }
       },
@@ -38777,6 +39026,94 @@
         }
       },
       "id": "mcp-agent_record_task_replacement",
+      "language": "python"
+    },
+    {
+      "category": "mcp",
+      "detector": "builtin",
+      "entry_point": {
+        "label": "agent_release_recovery",
+        "source_path": "backend/app/mcp_server.py",
+        "symbol": "agent_release_recovery"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "external_call",
+              "line": 100,
+              "step": "scope_requirement_is_mutating",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 101,
+              "step": "scope_requirement_is_mutating",
+              "target": "any"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 101,
+              "step": "scope_requirement_is_mutating",
+              "target": "scope.endswith"
+            },
+            {
+              "kind": "external_call",
+              "line": 102,
+              "step": "scope_requirement_is_mutating",
+              "target": "any"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 103,
+              "step": "scope_requirement_is_mutating",
+              "target": "scope.endswith"
+            },
+            {
+              "kind": "step_limit",
+              "line": 0,
+              "step": "agent_release_recovery",
+              "target": "first 12 steps"
+            },
+            {
+              "kind": "truncated_flow",
+              "line": 0,
+              "step": "agent_release_recovery",
+              "target": "depth limit"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": true
+        },
+        "flow": {
+          "modules_touched": [
+            "backend/app/mcp_server.py",
+            "backend/app/maintenance.py",
+            "backend/app/config.py",
+            "backend/app/commands.py",
+            "backend/app/services/task_reactivation_service.py",
+            "backend/app/authority.py",
+            "backend/app/services/delivery_dependency_service.py",
+            "backend/app/services/task_service.py",
+            "backend/app/services/task_brief_service.py",
+            "backend/app/services/discussion_service.py",
+            "backend/app/models/outbound_webhook.py",
+            "backend/app/services/identity_service.py",
+            "backend/app/services/agent_service.py",
+            "backend/app/utils/time.py",
+            "backend/app/models/identity.py",
+            "backend/app/mcp_agent_tools.py",
+            "backend/app/services/agent_work_service.py",
+            "backend/app/schemas/agent.py"
+          ],
+          "step_count": 287,
+          "truncated": true
+        }
+      },
+      "id": "mcp-agent_release_recovery",
       "language": "python"
     },
     {
@@ -41377,7 +41714,7 @@
             "backend/app/services/external_link_service.py",
             "backend/app/refusal_next_steps.py"
           ],
-          "step_count": 1017,
+          "step_count": 1018,
           "truncated": true
         }
       },
@@ -50000,7 +50337,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 1064,
+              "line": 1071,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -50008,7 +50345,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 1079,
+              "line": 1086,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -50016,7 +50353,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 1098,
+              "line": 1105,
               "step": "main",
               "step_index": 1,
               "target": "doctor_args.extend"
@@ -50024,7 +50361,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 1100,
+              "line": 1107,
               "step": "main",
               "step_index": 1,
               "target": "doctor_args.extend"
@@ -50032,7 +50369,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 1102,
+              "line": 1109,
               "step": "main",
               "step_index": 1,
               "target": "doctor_args.append"
@@ -50040,7 +50377,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 1117,
+              "line": 1124,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -50048,7 +50385,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 1120,
+              "line": 1127,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -50056,7 +50393,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 1123,
+              "line": 1130,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -50065,19 +50402,19 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 1039,
+              "line": 1046,
               "step": "main",
               "target": "build_parser().parse_args"
             },
             {
               "kind": "external_call",
-              "line": 976,
+              "line": 983,
               "step": "build_parser",
               "target": "argparse.ArgumentParser"
             },
             {
               "kind": "unresolved_call",
-              "line": 977,
+              "line": 984,
               "step": "build_parser",
               "target": "parser.add_subparsers"
             },
@@ -50153,7 +50490,7 @@
             "backend/app/services/github_status_service.py",
             "backend/app/services/agent_service.py"
           ],
-          "step_count": 2648,
+          "step_count": 2644,
           "truncated": true
         }
       },
@@ -50304,7 +50641,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 2946,
+              "line": 2990,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -50312,7 +50649,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 2949,
+              "line": 2993,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -50345,19 +50682,19 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 2933,
+              "line": 2977,
               "step": "main",
               "target": "argparse.ArgumentParser"
             },
             {
               "kind": "unresolved_call",
-              "line": 2934,
+              "line": 2978,
               "step": "main",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 2940,
+              "line": 2984,
               "step": "main",
               "target": "parser.parse_args"
             },
@@ -53288,6 +53625,8 @@
         "entities/agent_team_setup_AgentTeamSkillPackage.md",
         "entities/AgentActorCreate.md",
         "entities/AgentActorCreatedResponse.md",
+        "entities/AgentActorDrain.md",
+        "entities/AgentActorDrainResponse.md",
         "entities/AgentActorModelBindingCreate.md",
         "entities/AgentActorResponse.md",
         "entities/AgentActorRole.md",
@@ -53312,6 +53651,7 @@
         "entities/AgentDiscoveryTriageResponse.md",
         "entities/AgentDispatchFacts.md",
         "entities/AgentDispatchState.md",
+        "entities/AgentHeldWorkConflict.md",
         "entities/AgentIdempotencyRecord.md",
         "entities/AgentInterruptionCheckpoint.md",
         "entities/AgentKeyFileError.md",
@@ -53346,6 +53686,8 @@
         "entities/AgentProtocol.md",
         "entities/AgentRecoveryItem.md",
         "entities/AgentRecoveryListResponse.md",
+        "entities/AgentRecoveryRelease.md",
+        "entities/AgentRecoveryReleaseResponse.md",
         "entities/AgentRecoveryRequeue.md",
         "entities/AgentRecoveryRequeueResponse.md",
         "entities/AgentRetainedOutputAttestation.md",
@@ -55385,6 +55727,7 @@
         "flows/http-discover_agent_skill_bundles.md",
         "flows/http-download_agent_skill_bundle.md",
         "flows/http-draft_triage_task.md",
+        "flows/http-drain_agent_actor.md",
         "flows/http-dry_run_iteration_import.md",
         "flows/http-duplicate_saved_view.md",
         "flows/http-exchange_native_connection.md",
@@ -55586,6 +55929,7 @@
         "flows/http-record_task_supersession.md",
         "flows/http-recover_principal.md",
         "flows/http-refresh_github_external_link.md",
+        "flows/http-release_agent_recovery_task.md",
         "flows/http-release_task_claim.md",
         "flows/http-remove_delivery_dependency.md",
         "flows/http-remove_dependency.md",
@@ -55723,6 +56067,7 @@
         "flows/mcp-agent_delete_project_milestone.md",
         "flows/mcp-agent_disable_model_binding.md",
         "flows/mcp-agent_disable_model_catalog_entry.md",
+        "flows/mcp-agent_drain_actor.md",
         "flows/mcp-agent_fail_my_work.md",
         "flows/mcp-agent_finish_run.md",
         "flows/mcp-agent_get_capabilities.md",
@@ -55778,6 +56123,7 @@
         "flows/mcp-agent_record_execution_usage.md",
         "flows/mcp-agent_record_manual_provenance.md",
         "flows/mcp-agent_record_task_replacement.md",
+        "flows/mcp-agent_release_recovery.md",
         "flows/mcp-agent_release_task.md",
         "flows/mcp-agent_renew_claim.md",
         "flows/mcp-agent_renew_my_work.md",
@@ -57035,6 +57381,7 @@
         "modules/test_readiness_detail.md",
         "modules/test_refusal_next_steps.md",
         "modules/test_rehearsal_ownership.md",
+        "modules/test_release_disconnected_work.md",
         "modules/test_release_review_verdicts.md",
         "modules/test_replacement_carried_provenance.md",
         "modules/test_review_provenance.md",
@@ -57255,12 +57602,14 @@
         "workflows/AgentService_start_run.md",
         "workflows/AgentTeamSetupService___init__.md",
         "workflows/AgentTeamSetupService__apply_create_or_update.md",
+        "workflows/AgentTeamSetupService__apply_disable.md",
         "workflows/AgentTeamSetupService__apply_identity_replacement.md",
         "workflows/AgentTeamSetupService__apply_replace_recovery.md",
         "workflows/AgentTeamSetupService__status_for_topology.md",
         "workflows/AgentTeamSetupService_acknowledge_runtime.md",
         "workflows/AgentTeamSetupService_apply.md",
         "workflows/AgentWorkService__record_merge_approval.md",
+        "workflows/AgentWorkService__release_actor_holdings.md",
         "workflows/AgentWorkService__replay_live_fence_receipt.md",
         "workflows/AgentWorkService__rework_worker_blocker.md",
         "workflows/AgentWorkService__start_blockers.md",
@@ -57276,6 +57625,7 @@
         "workflows/AgentWorkService_get_work.md",
         "workflows/AgentWorkService_list_actor_roster.md",
         "workflows/AgentWorkService_list_recovery_tasks.md",
+        "workflows/AgentWorkService_release_recovery.md",
         "workflows/AgentWorkService_renew_work.md",
         "workflows/AgentWorkService_report_discovery.md",
         "workflows/AgentWorkService_requeue_recovery.md",
@@ -58179,6 +58529,35 @@
       "title": "AgentActorCreatedResponse"
     },
     {
+      "canonical_path": "entities/AgentActorDrain.md",
+      "id": "AgentActorDrain",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/AgentActorDrain",
+      "outgoing_internal_links": [
+        "modules/agent_work_service.md",
+        "modules/mcp_agent_tools.md",
+        "modules/routers_agent.md",
+        "modules/schemas_agent.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/agent.py",
+      "title": "AgentActorDrain"
+    },
+    {
+      "canonical_path": "entities/AgentActorDrainResponse.md",
+      "id": "AgentActorDrainResponse",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/AgentActorDrainResponse",
+      "outgoing_internal_links": [
+        "modules/agent_work_service.md",
+        "modules/routers_agent.md",
+        "modules/schemas_agent.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/agent.py",
+      "title": "AgentActorDrainResponse"
+    },
+    {
       "canonical_path": "entities/AgentActorModelBindingCreate.md",
       "id": "AgentActorModelBindingCreate",
       "kind": "entities",
@@ -58222,6 +58601,7 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/AgentActorUpdate",
       "outgoing_internal_links": [
+        "modules/agent_work_service.md",
         "modules/routers_agent.md",
         "modules/schemas_agent.md"
       ],
@@ -58516,6 +58896,21 @@
       "role": "semantic",
       "source_path": "frontend/src/features/agentDispatch.ts",
       "title": "AgentDispatchState"
+    },
+    {
+      "canonical_path": "entities/AgentHeldWorkConflict.md",
+      "id": "AgentHeldWorkConflict",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/AgentHeldWorkConflict",
+      "outgoing_internal_links": [
+        "modules/agent_work_service.md",
+        "modules/commands.md",
+        "modules/task_bulk_operation_service.md",
+        "modules/task_service.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/agent_work_service.py",
+      "title": "AgentHeldWorkConflict"
     },
     {
       "canonical_path": "entities/AgentIdempotencyRecord.md",
@@ -59007,6 +59402,35 @@
       "role": "semantic",
       "source_path": "backend/app/schemas/agent.py",
       "title": "AgentRecoveryListResponse"
+    },
+    {
+      "canonical_path": "entities/AgentRecoveryRelease.md",
+      "id": "AgentRecoveryRelease",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/AgentRecoveryRelease",
+      "outgoing_internal_links": [
+        "modules/agent_work_service.md",
+        "modules/mcp_agent_tools.md",
+        "modules/routers_agent.md",
+        "modules/schemas_agent.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/agent.py",
+      "title": "AgentRecoveryRelease"
+    },
+    {
+      "canonical_path": "entities/AgentRecoveryReleaseResponse.md",
+      "id": "AgentRecoveryReleaseResponse",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/AgentRecoveryReleaseResponse",
+      "outgoing_internal_links": [
+        "modules/agent_work_service.md",
+        "modules/routers_agent.md",
+        "modules/schemas_agent.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/agent.py",
+      "title": "AgentRecoveryReleaseResponse"
     },
     {
       "canonical_path": "entities/AgentRecoveryRequeue.md",
@@ -62241,7 +62665,6 @@
         "modules/app_main.md",
         "modules/capacity_adjustments.md",
         "modules/delivery_metrics_service.md",
-        "modules/execution_usage_service.md",
         "modules/query_limits.md"
       ],
       "role": "semantic",
@@ -69805,12 +70228,12 @@
       "mcp_uri": "llm-wiki://entities/PlanningConflict",
       "outgoing_internal_links": [
         "modules/agent_planning_service.md",
+        "modules/agent_work_service.md",
         "modules/allocation_removal.md",
         "modules/app_main.md",
         "modules/calendar_rules.md",
         "modules/calendar_service.md",
         "modules/capacity_adjustments.md",
-        "modules/capacity_service.md",
         "modules/commands.md",
         "modules/delivery_merge_gate.md",
         "modules/import_review_service.md",
@@ -86704,6 +87127,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/agent_work_service",
       "outgoing_internal_links": [
+        "entities/AgentHeldWorkConflict.md",
         "entities/AgentWorkService.md",
         "modules/agent_work_service.md"
       ],
@@ -96900,6 +97324,8 @@
       "outgoing_internal_links": [
         "entities/AgentActorCreate.md",
         "entities/AgentActorCreatedResponse.md",
+        "entities/AgentActorDrain.md",
+        "entities/AgentActorDrainResponse.md",
         "entities/AgentActorModelBindingCreate.md",
         "entities/AgentActorResponse.md",
         "entities/AgentActorUpdate.md",
@@ -96922,6 +97348,8 @@
         "entities/AgentProjectUpdateResponse.md",
         "entities/AgentRecoveryItem.md",
         "entities/AgentRecoveryListResponse.md",
+        "entities/AgentRecoveryRelease.md",
+        "entities/AgentRecoveryReleaseResponse.md",
         "entities/AgentRecoveryRequeue.md",
         "entities/AgentRecoveryRequeueResponse.md",
         "entities/AgentRetainedOutputAttestation.md",
@@ -99328,18 +99756,7 @@
       "mcp_uri": "llm-wiki://modules/task_bulk_operation_service",
       "outgoing_internal_links": [
         "entities/TaskBulkOperationService.md",
-        "modules/assignee_recommendation_service.md",
-        "modules/commands.md",
-        "modules/delivery_merge_gate.md",
-        "modules/language_service.md",
-        "modules/models_iteration.md",
-        "modules/models_task.md",
-        "modules/schemas_task.md",
-        "modules/schemas_team.md",
-        "modules/task_bulk_operation_service.md",
-        "modules/task_routing_service.md",
-        "modules/task_service.md",
-        "modules/tasks.md"
+        "modules/task_bulk_operation_service.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/services/task_bulk_operation_service.py",
@@ -103635,6 +104052,18 @@
       "title": "test_rehearsal_ownership Module"
     },
     {
+      "canonical_path": "modules/test_release_disconnected_work.md",
+      "id": "test_release_disconnected_work",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_release_disconnected_work",
+      "outgoing_internal_links": [
+        "modules/test_release_disconnected_work.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_release_disconnected_work.py",
+      "title": "test_release_disconnected_work Module"
+    },
+    {
       "canonical_path": "modules/test_release_review_verdicts.md",
       "id": "test_release_review_verdicts",
       "kind": "modules",
@@ -107365,6 +107794,21 @@
       "title": "AgentTeamSetupService__apply_create_or_update"
     },
     {
+      "canonical_path": "workflows/AgentTeamSetupService__apply_disable.md",
+      "id": "AgentTeamSetupService__apply_disable",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/AgentTeamSetupService__apply_disable",
+      "outgoing_internal_links": [
+        "modules/agent_team_setup.md",
+        "modules/agent_team_setup_service.md",
+        "modules/agent_work_service.md",
+        "modules/commands.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/services/agent_team_setup_service.py",
+      "title": "AgentTeamSetupService__apply_disable"
+    },
+    {
       "canonical_path": "workflows/AgentTeamSetupService__apply_identity_replacement.md",
       "id": "AgentTeamSetupService__apply_identity_replacement",
       "kind": "workflows",
@@ -107463,6 +107907,21 @@
       "role": "mixed",
       "source_path": "backend/app/services/agent_work_service.py",
       "title": "AgentWorkService__record_merge_approval"
+    },
+    {
+      "canonical_path": "workflows/AgentWorkService__release_actor_holdings.md",
+      "id": "AgentWorkService__release_actor_holdings",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/AgentWorkService__release_actor_holdings",
+      "outgoing_internal_links": [
+        "modules/agent_service.md",
+        "modules/agent_work_service.md",
+        "modules/schemas_agent.md",
+        "modules/time.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/services/agent_work_service.py",
+      "title": "AgentWorkService__release_actor_holdings"
     },
     {
       "canonical_path": "workflows/AgentWorkService__replay_live_fence_receipt.md",
@@ -107721,11 +108180,29 @@
         "modules/execution_planning_window.md",
         "modules/review_provenance.md",
         "modules/schemas_agent.md",
+        "modules/services_work_metrics.md",
         "modules/time.md"
       ],
       "role": "mixed",
       "source_path": "backend/app/services/agent_work_service.py",
       "title": "AgentWorkService_list_recovery_tasks"
+    },
+    {
+      "canonical_path": "workflows/AgentWorkService_release_recovery.md",
+      "id": "AgentWorkService_release_recovery",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/AgentWorkService_release_recovery",
+      "outgoing_internal_links": [
+        "modules/agent_service.md",
+        "modules/agent_work_service.md",
+        "modules/commands.md",
+        "modules/schemas_agent.md",
+        "modules/task_service.md",
+        "modules/time.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/services/agent_work_service.py",
+      "title": "AgentWorkService_release_recovery"
     },
     {
       "canonical_path": "workflows/AgentWorkService_renew_work.md",
@@ -107775,7 +108252,6 @@
         "modules/agent_service.md",
         "modules/agent_work_service.md",
         "modules/commands.md",
-        "modules/execution_planning_window.md",
         "modules/models_agent.md",
         "modules/review_provenance.md",
         "modules/schemas_agent.md",
@@ -113561,6 +114037,18 @@
       "title": "draft_triage_task"
     },
     {
+      "canonical_path": "flows/http-drain_agent_actor.md",
+      "id": "http-drain_agent_actor",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/http-drain_agent_actor",
+      "outgoing_internal_links": [
+        "modules/routers_agent.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/routers/agent.py",
+      "title": "drain_agent_actor"
+    },
+    {
       "canonical_path": "flows/http-dry_run_iteration_import.md",
       "id": "http-dry_run_iteration_import",
       "kind": "flows",
@@ -116657,6 +117145,18 @@
       "title": "refresh_github_external_link"
     },
     {
+      "canonical_path": "flows/http-release_agent_recovery_task.md",
+      "id": "http-release_agent_recovery_task",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/http-release_agent_recovery_task",
+      "outgoing_internal_links": [
+        "modules/routers_agent.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/routers/agent.py",
+      "title": "release_agent_recovery_task"
+    },
+    {
       "canonical_path": "flows/http-release_task_claim.md",
       "id": "http-release_task_claim",
       "kind": "flows",
@@ -119274,6 +119774,35 @@
       "title": "agent_disable_model_catalog_entry"
     },
     {
+      "canonical_path": "flows/mcp-agent_drain_actor.md",
+      "id": "mcp-agent_drain_actor",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/mcp-agent_drain_actor",
+      "outgoing_internal_links": [
+        "modules/agent_service.md",
+        "modules/agent_work_service.md",
+        "modules/app_maintenance.md",
+        "modules/authority.md",
+        "modules/commands.md",
+        "modules/config.md",
+        "modules/delivery_dependency_service.md",
+        "modules/discussion_service.md",
+        "modules/identity_service.md",
+        "modules/mcp_agent_tools.md",
+        "modules/mcp_server.md",
+        "modules/models_identity.md",
+        "modules/models_outbound_webhook.md",
+        "modules/schemas_agent.md",
+        "modules/task_brief_service.md",
+        "modules/task_reactivation_service.md",
+        "modules/task_service.md",
+        "modules/time.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/mcp_server.py",
+      "title": "agent_drain_actor"
+    },
+    {
       "canonical_path": "flows/mcp-agent_fail_my_work.md",
       "id": "mcp-agent_fail_my_work",
       "kind": "flows",
@@ -120430,6 +120959,7 @@
         "modules/mcp_server.md",
         "modules/models_identity.md",
         "modules/models_outbound_webhook.md",
+        "modules/query_limits.md",
         "modules/retained_planning_output.md",
         "modules/review_provenance.md",
         "modules/schemas_agent.md",
@@ -121062,6 +121592,35 @@
       "role": "mixed",
       "source_path": "backend/app/mcp_server.py",
       "title": "agent_record_task_replacement"
+    },
+    {
+      "canonical_path": "flows/mcp-agent_release_recovery.md",
+      "id": "mcp-agent_release_recovery",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/mcp-agent_release_recovery",
+      "outgoing_internal_links": [
+        "modules/agent_service.md",
+        "modules/agent_work_service.md",
+        "modules/app_maintenance.md",
+        "modules/authority.md",
+        "modules/commands.md",
+        "modules/config.md",
+        "modules/delivery_dependency_service.md",
+        "modules/discussion_service.md",
+        "modules/identity_service.md",
+        "modules/mcp_agent_tools.md",
+        "modules/mcp_server.md",
+        "modules/models_identity.md",
+        "modules/models_outbound_webhook.md",
+        "modules/schemas_agent.md",
+        "modules/task_brief_service.md",
+        "modules/task_reactivation_service.md",
+        "modules/task_service.md",
+        "modules/time.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/mcp_server.py",
+      "title": "agent_release_recovery"
     },
     {
       "canonical_path": "flows/mcp-agent_release_task.md",
@@ -126070,6 +126629,7 @@
         "modules/test_readiness_detail.md",
         "modules/test_refusal_next_steps.md",
         "modules/test_rehearsal_ownership.md",
+        "modules/test_release_disconnected_work.md",
         "modules/test_release_review_verdicts.md",
         "modules/test_replacement_carried_provenance.md",
         "modules/test_review_provenance.md",
@@ -127370,6 +127930,7 @@
         "modules/test_readiness_detail.md",
         "modules/test_refusal_next_steps.md",
         "modules/test_rehearsal_ownership.md",
+        "modules/test_release_disconnected_work.md",
         "modules/test_release_review_verdicts.md",
         "modules/test_replacement_carried_provenance.md",
         "modules/test_review_provenance.md",
@@ -127574,5 +128135,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:9fb952fd056e1da598d99c22bfd9c314a623813f81bfa7ff36187b91af8f43be"
+  "source_hash": "sha256:6dcfdffd9e3f1a0810ed6a3a5d624f77d7c23b538f7108bbdb061c385a29615f"
 }

@@ -10,7 +10,7 @@ Exercise reviewer reconciliation through the CLI and a disposable WorkChord app.
 
 | Source | Symbols |
 |--------|---------|
-| `app.cli` | `iteration_publish`, `iteration_review`, `iteration_supervisor` |
+| `app.cli` | `iteration_publish`, `iteration_review`, `iteration_supervisor`, `iteration_supervisor` |
 | `app.config` | `get_settings` |
 | `app.main` | `app` |
 | `app.models.agent` | `AgentModelCatalogEntry` |
@@ -22,6 +22,7 @@ Exercise reviewer reconciliation through the CLI and a disposable WorkChord app.
 | `app.services.github_status_service` | `GitHubStatusService` |
 | `app.services.task_service` | `TaskService` |
 | `asyncio` | `asyncio` |
+| `contextlib` | `ExitStack` |
 | `datetime` | `timedelta` |
 | `functools` | `partial` |
 | `hmac` | `hmac` |
@@ -94,6 +95,7 @@ flowchart LR
 | `_guard` | *(async)* `(f, monkeypatch, fields, submission, authorization)` | — | Run the merge guard as the coordinator, with its own admin-scoped WorkChord read. |
 | `test_pre_merge_approval_binds_the_merge_guard` | *(async)* `(delivery, tmp_path, monkeypatch)` | — | — |
 | `test_forged_review_journal_cannot_authorize_a_merge` | *(async)* `(delivery, tmp_path, monkeypatch, forgery)` | `@pytest.mark.parametrize('forgery', ['unknown-reviewer', 'unknown-assignment', 'released-assignment'])` | — |
+| `test_resumed_merge_checks_the_reviewer_again_after_waiting_for_hosted_checks` | *(async)* `(delivery, tmp_path, monkeypatch)` | — | — |
 | `test_rejection_records_no_pre_merge_approval` | *(async)* `(delivery, tmp_path, monkeypatch)` | — | — |
 | `test_server_approval_before_merge_closes_once_after_merge` | *(async)* `(delivery, tmp_path, monkeypatch)` | — | — |
 | `test_server_approval_goes_stale_after_a_material_change` | *(async)* `(delivery)` | — | — |

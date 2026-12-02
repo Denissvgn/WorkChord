@@ -25,6 +25,7 @@ Current topology/revision and active member set for exact-actor routing.
 | `maximum_runtime_staleness_seconds` | `int \| None` | `None` | — |
 | `topology_runtime_ready` | `bool` | `False` | — |
 | `topology_blocker_codes` | `tuple[str, ...]` | `()` | — |
+| `owner_actor_ids` | `frozenset[int]` | `frozenset()` | — |
 
 ## Methods
 
@@ -64,7 +65,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_team_setup_service](../modules/agent_team_setup_service.md) | 0 | `maximum_runtime_staleness_seconds`, `member_actor_ids`, `non_ready_actors`, `primary_actor_id`, `runtime_ready_actor_ids`, `topology_blocker_codes`, `topology_id`, `topology_key`, `topology_revision`, `topology_runtime_ready` |
+| [agent_team_setup_service](../modules/agent_team_setup_service.md) | 0 | `maximum_runtime_staleness_seconds`, `member_actor_ids`, `non_ready_actors`, `owner_actor_ids`, `primary_actor_id`, `runtime_ready_actor_ids`, `topology_blocker_codes`, `topology_id`, `topology_key`, `topology_revision`, `topology_runtime_ready` |
 
 ### References
 

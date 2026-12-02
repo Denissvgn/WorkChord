@@ -22,7 +22,7 @@ Generic task events reserve the review evidence issue and revocation names for t
 |--------|---------|
 | `app.authority` | `require_project`, `internal_authority`, `internal_authority`, `AuthorityError`, `internal_authority` |
 | `app.commands` | `atomic_command`, `command_transaction`, `commit_or_flush`, `lock_iterations`, `current_command`, `lock_planning`, `lock_backlog_project`, `lock_backlog_project`, `current_command` |
-| `app.models.agent` | `TaskEvent`, `AgentTaskAssignment`, `AgentTaskAssignment` |
+| `app.models.agent` | `TaskEvent`, `AgentActor`, `AgentTaskAssignment`, `AgentTaskAssignment`, `AgentTaskAssignment` |
 | `app.models.delivery_dependency` | `DeliveryDependency` |
 | `app.models.iteration` | `Iteration`, `Iteration` |
 | `app.models.project` | `Project`, `ProjectMilestone` |
@@ -35,6 +35,7 @@ Generic task events reserve the review evidence issue and revocation names for t
 | `app.runtime_telemetry` | `metrics` |
 | `app.schemas.task` | `TaskAssignee`, `TaskClaimedBy`, `TaskCreate`, `TaskImportDestination`, `TaskMilestone`, `TaskProject`, `TaskResponse`, `TaskUpdate` |
 | `app.services.agent_readiness` | `evaluate_agent_readiness` |
+| `app.services.agent_work_service` | `AgentHeldWorkConflict` |
 | `app.services.backlog_snapshot_service` | `BacklogSnapshotService`, `BacklogSnapshotService` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
 | `app.services.execution_planning_window` | `current_window`, `execution_context`, `fence_planning_only_edit`, `is_planning_only_change`, `live_assignments` |
@@ -80,7 +81,7 @@ flowchart LR
 |---|---|
 | Inbound | `backend` (81) |
 | Inbound | `scripts` (2) |
-| Outbound | `backend` (31) |
+| Outbound | `backend` (32) |
 
 ### External packages
 

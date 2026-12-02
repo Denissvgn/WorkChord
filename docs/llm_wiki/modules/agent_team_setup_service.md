@@ -35,6 +35,7 @@ Stored contracts are read with the stored-contract loaders, so a team stored und
 | `app.services.agent_service` | `AgentConflictError`, `AgentPermissionError`, `AgentService`, `actor_scopes`, `hash_api_key`, `require_scope`, `validate_idempotency_key` |
 | `app.services.agent_skill_bundle_service` | `AgentSkillBundleService`, `SkillBundleArtifactError` |
 | `app.services.agent_team_credentials` | `CredentialDeliveryError`, `AgentTeamCredentialSink`, `FilesystemAgentTeamCredentialSink` |
+| `app.services.agent_work_service` | `AgentWorkService` |
 | `app.services.identity_service` | `bind_verified_system`, `bind_verified_system` |
 | `app.utils.time` | `as_utc`, `utc_now` |
 | `dataclasses` | `dataclass` |
@@ -66,8 +67,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (22) |
-| Outbound | `backend` (18) |
+| Inbound | `backend` (23) |
+| Outbound | `backend` (19) |
 
 ### External packages
 
@@ -75,7 +76,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 40 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 41 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -84,7 +85,7 @@ flowchart LR
 | [AgentTeamSetupConflictError](../entities/AgentTeamSetupConflictError.md) | 110 | `AgentConflictError` | Stable conflict envelope shared by setup REST and MCP reads. |
 | [AgentTeamCallerUnboundError](../entities/AgentTeamCallerUnboundError.md) | 128 | `AgentPermissionError` | A PM asked for team status but is not bound to any live topology. |
 | [AgentTeamMembershipBoundary](../entities/AgentTeamMembershipBoundary.md) | 133 | — | Current topology/revision and active member set for exact-actor routing. |
-| [AgentTeamSetupService](../entities/AgentTeamSetupService.md) | 231 | — | Reconcile one portable topology without making the UI a control plane. |
+| [AgentTeamSetupService](../entities/AgentTeamSetupService.md) | 234 | — | Reconcile one portable topology without making the UI a control plane. |
 
 ## Functions
 

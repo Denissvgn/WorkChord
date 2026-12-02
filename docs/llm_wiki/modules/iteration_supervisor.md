@@ -107,7 +107,7 @@ flowchart LR
 | [ServerSample](../entities/ServerSample.md) | 131 | — | — |
 | [LiveOwnership](../entities/LiveOwnership.md) | 142 | — | — |
 | [Journal](../entities/Journal.md) | 150 | — | — |
-| [LiveStatus](../entities/LiveStatus.md) | 1248 | — | — |
+| [LiveStatus](../entities/LiveStatus.md) | 1280 | — | — |
 
 ## Functions
 
@@ -143,6 +143,9 @@ flowchart LR
 | `_check_pr` | `(provider, record)` | — | — |
 | `_merge` | `(provider, journal, coordinator, resources, *, authorization = None, authorize = False)` | — | — |
 | `_independent_review` | `(supplied, record, authorization, coordinator)` | — | Bind a merge to an independent review: a reviewer journal or a retained review text. |
+| `_review_journal_path` | `(supplied, authorization)` | — | — |
+| `_journal_review` | `(record, path, coordinator)` | — | — |
+| `_revalidate_review` | `(record, state, approval, coordinator)` | — | Hold a resumed merge whose reviewer journal no longer stands. |
 | `_record_merge` | `(provider, journal, pr)` | — | — |
 | `_prepare` | `(args)` | — | — |
 | `_authorized_prerequisite_merges` | `(merges)` | — | Keep the verified prerequisite merges a dispatched lane started from. |

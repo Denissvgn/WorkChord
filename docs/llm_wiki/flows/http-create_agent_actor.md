@@ -156,17 +156,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| create_agent_actor | require_scope | 672 | `require_scope(actor, 'admin')` |
+| create_agent_actor | require_scope | 676 | `require_scope(actor, 'admin')` |
 | require_scope | actor_has_scope | 114 | `actor_has_scope(actor, scope)` |
 | actor_has_scope | actor_scopes | 96 | `actor_scopes(actor)` |
 | actor_scopes | json.loads | 88 | `json.loads(actor.scopes)` |
 | actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 91 | `isinstance(scopes, list)` |
 | require_scope | AgentPermissionError | 115 | `AgentPermissionError(...)` |
-| create_agent_actor | service.create_actor | 673 | `service.create_actor(data, principal=actor)` |
-| create_agent_actor | _handle_agent_error | 678 | `_handle_agent_error(exc)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 333 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | str | 335 | `str(exc)` |
-| _handle_agent_error | str | 337 | `str(exc)` |
+| create_agent_actor | service.create_actor | 677 | `service.create_actor(data, principal=actor)` |
+| create_agent_actor | _handle_agent_error | 682 | `_handle_agent_error(exc)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 337 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | str | 339 | `str(exc)` |
+| _handle_agent_error | str | 341 | `str(exc)` |
 
 ### Boundary effects
 
@@ -178,8 +178,8 @@ flowchart LR
 |---|---|---|---:|
 | external_call | `actor_scopes` | `json.loads` | 88 |
 | external_call | `actor_scopes` | `isinstance` | 91 |
-| unresolved_call | `create_agent_actor` | `service.create_actor` | 673 |
-| external_call | `_handle_agent_error` | `isinstance` | 333 |
+| unresolved_call | `create_agent_actor` | `service.create_actor` | 677 |
+| external_call | `_handle_agent_error` | `isinstance` | 337 |
 | step_limit | `create_agent_actor` | `first 12 steps` | 0 |
 
 ## Behavior
