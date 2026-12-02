@@ -48,6 +48,7 @@ import type { SortKey, TaskMode } from '../components/tasks/TaskList';
 import { KanbanBoard } from '../components/tasks/KanbanBoard/KanbanBoard';
 import { GuardedTaskDrawer } from '../components/tasks/GuardedTaskDrawer';
 import { TaskEditorDrawer } from '../components/tasks/TaskEditorDrawer';
+import { TASK_FIELD_PARAM } from '../components/tasks/taskStateChip';
 import { QuickCapture } from '../components/tasks/QuickCapture';
 import { ImportTasksModal } from '../components/tasks/ImportTasksModal';
 import { TaskFiltersBar } from '../components/tasks/TaskFiltersBar';
@@ -416,6 +417,7 @@ const TasksPage = () => {
         updateSearchParams(next => {
             next.delete(OVERVIEW_TASK_PARAM);
             next.delete(OVERVIEW_TASK_THREAD_PARAM);
+            next.delete(TASK_FIELD_PARAM);
             next.delete(TASK_PART_PARAM);
         });
     }, [updateSearchParams]);

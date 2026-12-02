@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import type { ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { Bot, UserRound } from 'lucide-react';
@@ -19,12 +20,12 @@ import { resultsNeedingRouting, routingChangeItems, routingNeedsResolution, type
 import { RoutingResultsList } from '../tasks/RoutingCheckNotice';
 
 import { Select } from '../../components/common/Select';
-interface Props { iterationId: number; tasks: Task[]; members: TeamMember[]; unassignedCount: number; effortCount: number }
+interface Props { iterationId: number; tasks: Task[]; members: TeamMember[]; unassignedCount: number; effortCount: number; agentDefinition?: ReactNode }
 interface RowLoad { member: TeamMember; current: number; capacity: number; added: number; unknown: boolean }
 interface Batch { request: TaskBulkOperationRequest; response: TaskBulkOperationResponse; items: RoutingChangeItem[]; canKeep: boolean }
 const effortHours = (task: Task) => task.effort_hours ?? (task.effort_days ?? 0) * (task.nominal_day_hours ?? 8);
 
-export const PlanBlockersSection = ({ iterationId, tasks, members, unassignedCount, effortCount }: Props) => {
+export const PlanBlockersSection = ({ iterationId, tasks, members, unassignedCount, effortCount, agentDefinition }: Props) => {
     const { t, i18n } = useTranslation();
     const scopeLink = useScopeLink();
     const client = useQueryClient();
@@ -196,6 +197,7 @@ export const PlanBlockersSection = ({ iterationId, tasks, members, unassignedCou
             {!missingEffort.length && <p className="text-content-secondary">{t('planWork.noEffortGaps')}</p>}
             <ul className="divide-y divide-border">{missingEffort.map(task => <EffortRow key={`${task.id}-${task.version}`} task={task} disabled={pending} onSaved={async () => { setPreview(null); await refresh(); }} />)}</ul>
         </section>
+        {agentDefinition}
     </div>;
 };
 

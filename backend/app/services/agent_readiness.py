@@ -13,6 +13,8 @@ from app.services.work_metrics import effective_work_flags, postponed_work_under
 
 
 DEFAULT_AGENT_CAPABILITY_SLUGS = frozenset(CAPABILITY_LABEL_SKILL_KEYS)
+# The criteria that describe the task itself; the rest (schedule, dependencies, claim) are timing.
+DEFINITION_CRITERION_KEYS = frozenset({"status", "leaf", "labels", "description", "effort_priority"})
 DESCRIPTION_SIGNAL_PATTERN = re.compile(
     r"\b(acceptance|criteria|checklist|scope|verify|verification|test|tests|expected|output|done)\b",
     re.IGNORECASE,
@@ -77,6 +79,7 @@ def evaluate_agent_readiness(
     now: Optional[datetime] = None,
     current_actor_id: Optional[int] = None,
     capability_slugs: Optional[set[str]] = None,
+    effective_deferred: Optional[bool] = None,
 ) -> TaskAgentReadiness:
     """Evaluate whether a task is ready for explicit agent execution."""
     now = now or utc_now()
@@ -90,11 +93,15 @@ def evaluate_agent_readiness(
     blockers: list[str] = []
     warnings: list[str] = []
 
-    try:
-        deferred = effective_work_flags(task)["effective_is_deferred"]
-        ancestry_known = True
-    except ValueError:
-        deferred, ancestry_known = True, False
+    if effective_deferred is not None:
+        # The caller already read the inherited work policy from the complete ancestry.
+        deferred, ancestry_known = effective_deferred, True
+    else:
+        try:
+            deferred = effective_work_flags(task)["effective_is_deferred"]
+            ancestry_known = True
+        except ValueError:
+            deferred, ancestry_known = True, False
     planned_and_available = task.status == TaskStatus.PLANNED.value and not deferred and not task.canceled_at and not task.blocked_reason
     status_reason = (
         "Task is planned and not deferred."
@@ -253,8 +260,7 @@ def evaluate_agent_readiness(
     )
 
     failed_keys = [criterion.key for criterion in criteria if not criterion.passed]
-    definition_keys = {"status", "leaf", "labels", "description", "effort_priority"}
-    definition_ready = not any(key in definition_keys for key in failed_keys)
+    definition_ready = not any(key in DEFINITION_CRITERION_KEYS for key in failed_keys)
     start_ready = not blockers
     return TaskAgentReadiness(
         is_ready=start_ready,
