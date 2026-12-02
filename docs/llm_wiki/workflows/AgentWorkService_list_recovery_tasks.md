@@ -1,7 +1,7 @@
 # AgentWorkService_list_recovery_tasks
 
 **Entry point:** `agent_work_service.AgentWorkService.list_recovery_tasks`
-**Modules involved:** [agent_work_service](../modules/agent_work_service.md), [execution_planning_window](../modules/execution_planning_window.md), [review_provenance](../modules/review_provenance.md), [schemas_agent](../modules/schemas_agent.md), [time](../modules/time.md)
+**Modules involved:** [agent_work_service](../modules/agent_work_service.md), [execution_planning_window](../modules/execution_planning_window.md), [review_provenance](../modules/review_provenance.md), [schemas_agent](../modules/schemas_agent.md), [services_work_metrics](../modules/services_work_metrics.md), [time](../modules/time.md)
 
 > Return typed active/resolved recovery diagnoses and ownership tuples.
 
@@ -15,7 +15,8 @@
 5. `execution_planning_window.window_authority_matches`
 6. `execution_planning_window.window_authority_matches`
 7. `schemas_agent.AgentRecoveryItem`
-8. `schemas_agent.AgentRecoveryListResponse`
+8. `services_work_metrics.effective_work_flags`
+9. `schemas_agent.AgentRecoveryListResponse`
 
 ## Touches
 
@@ -23,6 +24,7 @@
 - [execution_planning_window](../modules/execution_planning_window.md)
 - [review_provenance](../modules/review_provenance.md)
 - [schemas_agent](../modules/schemas_agent.md)
+- [services_work_metrics](../modules/services_work_metrics.md)
 - [time](../modules/time.md)
 
 ## Behavior

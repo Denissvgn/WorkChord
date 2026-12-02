@@ -42,11 +42,12 @@ flowchart LR
     n1["BaseModel"]
     n2["backend/app/mcp_agent_tools.py"]
     n3["update_agent_assignment (backend/app/routers/agent.py)"]
-    n4["AgentWorkService.update_assignment (backend/app/services/agent_work_service.py)"]
-    n5["backend/tests/support/runtime_peer.py"]
-    n6["backend/tests/test_agent_model_catalog_api.py"]
-    n7["test_wave6_scenario_11_reassignment_without_fresh_preview_is_rejected (backend/tests/test_agent_routing_wave6_qualification.py)"]
-    n8["test_scoped_source_packet_from_submission_through_verdict (backend/tests/test_scoped_review_evidence.py)"]
+    n4["AgentWorkService._assignment_update_only_removes_or_orders (backend/app/services/agent_work_service.py)"]
+    n5["AgentWorkService.update_assignment (backend/app/services/agent_work_service.py)"]
+    n6["backend/tests/support/runtime_peer.py"]
+    n7["backend/tests/test_agent_model_catalog_api.py"]
+    n8["test_wave6_scenario_11_reassignment_without_fresh_preview_is_rejected (backend/tests/test_agent_routing_wave6_qualification.py)"]
+    n9["test_scoped_source_packet_from_submission_through_verdict (backend/tests/test_scoped_review_evidence.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -55,14 +56,16 @@ flowchart LR
     n6 --> n0
     n7 --> n0
     n8 --> n0
+    n9 --> n0
     click n0 "../modules/schemas_agent.md"
     click n2 "../modules/mcp_agent_tools.md"
     click n3 "../modules/routers_agent.md"
     click n4 "../modules/agent_work_service.md"
-    click n5 "../modules/runtime_peer.md"
-    click n6 "../modules/test_agent_model_catalog_api.md"
-    click n7 "../modules/test_agent_routing_wave6_qualification.md"
-    click n8 "../modules/test_scoped_review_evidence.md"
+    click n5 "../modules/agent_work_service.md"
+    click n6 "../modules/runtime_peer.md"
+    click n7 "../modules/test_agent_model_catalog_api.md"
+    click n8 "../modules/test_agent_routing_wave6_qualification.md"
+    click n9 "../modules/test_scoped_review_evidence.md"
 ```
 
 ### Summary
@@ -83,6 +86,7 @@ flowchart LR
 |---|---|---|---:|
 | `mcp_agent_tools` | import | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `update_agent_assignment` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
+| `AgentWorkService._assignment_update_only_removes_or_orders` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |
 | `AgentWorkService.update_assignment` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |
 | `runtime_peer` | import | [runtime_peer](../modules/runtime_peer.md) | — |
 | `test_agent_model_catalog_api` | import | [test_agent_model_catalog_api](../modules/test_agent_model_catalog_api.md) | — |
