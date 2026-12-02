@@ -54,10 +54,11 @@ flowchart LR
     n5["backend/app/services/execution_reconciliation.py"]
     n6["acknowledge_over_http (backend/tests/test_agent_team_runtime_identity.py)"]
     n7["acknowledgement_for (backend/tests/test_agent_team_runtime_identity.py)"]
-    n8["test_fresh_apply_replay_onboarding_and_runtime_readiness (backend/tests/test_agent_team_setup.py)"]
-    n9["acknowledge_member (backend/tests/test_agent_team_setup_qualification.py)"]
-    n10["test_setup_scenario_03_runtime_handoff_failure_resumes_in_place (backend/tests/test_agent_team_setup_qualification.py)"]
-    n11["acknowledgement_for (backend/tests/test_agent_team_setup_stored_contract.py)"]
+    n8["refused_acknowledgement (backend/tests/test_agent_team_runtime_identity.py)"]
+    n9["test_fresh_apply_replay_onboarding_and_runtime_readiness (backend/tests/test_agent_team_setup.py)"]
+    n10["acknowledge_member (backend/tests/test_agent_team_setup_qualification.py)"]
+    n11["test_setup_scenario_03_runtime_handoff_failure_resumes_in_place (backend/tests/test_agent_team_setup_qualification.py)"]
+    n12["acknowledgement_for (backend/tests/test_agent_team_setup_stored_contract.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -69,6 +70,7 @@ flowchart LR
     n9 --> n0
     n10 --> n0
     n11 --> n0
+    n12 --> n0
     click n0 "../modules/agent_team_setup.md"
     click n1 "../modules/agent_team_setup.md"
     click n2 "../modules/routers_agent.md"
@@ -77,10 +79,11 @@ flowchart LR
     click n5 "../modules/execution_reconciliation.md"
     click n6 "../modules/test_agent_team_runtime_identity.md"
     click n7 "../modules/test_agent_team_runtime_identity.md"
-    click n8 "../modules/test_agent_team_setup.md"
-    click n9 "../modules/test_agent_team_setup_qualification.md"
+    click n8 "../modules/test_agent_team_runtime_identity.md"
+    click n9 "../modules/test_agent_team_setup.md"
     click n10 "../modules/test_agent_team_setup_qualification.md"
-    click n11 "../modules/test_agent_team_setup_stored_contract.md"
+    click n11 "../modules/test_agent_team_setup_qualification.md"
+    click n12 "../modules/test_agent_team_setup_stored_contract.md"
 ```
 
 ### Summary
@@ -106,10 +109,10 @@ flowchart LR
 | `acknowledge_over_http` | type_reference | [test_agent_team_runtime_identity](../modules/test_agent_team_runtime_identity.md) | — |
 | `acknowledgement_for` | call | [test_agent_team_runtime_identity](../modules/test_agent_team_runtime_identity.md) | 1 |
 | `acknowledgement_for` | type_reference | [test_agent_team_runtime_identity](../modules/test_agent_team_runtime_identity.md) | — |
+| `refused_acknowledgement` | type_reference | [test_agent_team_runtime_identity](../modules/test_agent_team_runtime_identity.md) | — |
 | `test_fresh_apply_replay_onboarding_and_runtime_readiness` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 2 |
 | `acknowledge_member` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
 | `test_setup_scenario_03_runtime_handoff_failure_resumes_in_place` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
 | `acknowledgement_for` | call | [test_agent_team_setup_stored_contract](../modules/test_agent_team_setup_stored_contract.md) | 1 |
-| `acknowledgement_for` | type_reference | [test_agent_team_setup_stored_contract](../modules/test_agent_team_setup_stored_contract.md) | — |
 
-> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.
+> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.

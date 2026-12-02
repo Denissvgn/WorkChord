@@ -26,10 +26,10 @@
       "load-order": 1,
       "log": 1,
       "modules": 1290,
-      "workflows": 289
+      "workflows": 290
     },
     "dependency_architecture": 2,
-    "total": 4291
+    "total": 4292
   },
   "dependency_pages": {
     "count": 2,
@@ -9822,13 +9822,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 4118,
+              "line": 4138,
               "step": "AgentTeamSetupService.membership_boundary",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 4119,
+              "line": 4139,
               "step": "AgentTeamSetupService.membership_boundary",
               "target": "select(AgentTeamTopology.topology_key).join(AgentTeamTopologyMember, AgentTeamTopologyMember.topology_id == AgentTeamTopology.id).where"
             },
@@ -57601,6 +57601,7 @@
         "workflows/AgentService_renew_claim.md",
         "workflows/AgentService_start_run.md",
         "workflows/AgentTeamSetupService___init__.md",
+        "workflows/AgentTeamSetupService__account_ack_attempt.md",
         "workflows/AgentTeamSetupService__apply_create_or_update.md",
         "workflows/AgentTeamSetupService__apply_disable.md",
         "workflows/AgentTeamSetupService__apply_identity_replacement.md",
@@ -60614,7 +60615,8 @@
         "modules/execution_reconciliation.md",
         "modules/models___init__.md",
         "modules/models_agent.md",
-        "modules/review_provenance.md"
+        "modules/review_provenance.md",
+        "modules/test_runtime_identity_migration.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/models/agent.py",
@@ -107787,6 +107789,22 @@
       "title": "AgentTeamSetupService___init__"
     },
     {
+      "canonical_path": "workflows/AgentTeamSetupService__account_ack_attempt.md",
+      "id": "AgentTeamSetupService__account_ack_attempt",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/AgentTeamSetupService__account_ack_attempt",
+      "outgoing_internal_links": [
+        "modules/agent_service.md",
+        "modules/agent_team_setup_service.md",
+        "modules/authority.md",
+        "modules/identity_service.md",
+        "modules/time.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/services/agent_team_setup_service.py",
+      "title": "AgentTeamSetupService__account_ack_attempt"
+    },
+    {
       "canonical_path": "workflows/AgentTeamSetupService__apply_create_or_update.md",
       "id": "AgentTeamSetupService__apply_create_or_update",
       "kind": "workflows",
@@ -128145,5 +128163,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:e94a99822d4381cf14db6921f5ee1995c54ad4043e0213b26f0a230b5ad0c53e"
+  "source_hash": "sha256:85c968c46a284871a2aa5ab2268cdfebef9b075c28b897532a013d2f76028dd1"
 }
