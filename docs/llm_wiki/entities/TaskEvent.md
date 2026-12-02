@@ -102,4 +102,4 @@ flowchart LR
 | `AgentService.append_task_event` | type_reference | [agent_service](../modules/agent_service.md) | — |
 | `AgentService.create_actor` | call | [agent_service](../modules/agent_service.md) | 1 |
 
-> References: showing 12 of 80 logical references; 68 omitted by the 12-row generated summary limit.
+> References: showing 12 of 81 logical references; 69 omitted by the 12-row generated summary limit.

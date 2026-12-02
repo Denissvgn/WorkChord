@@ -1,6 +1,6 @@
 # IterationUpdate
 
-**Location:** `backend/app/schemas/iteration.py:23`
+**Location:** `backend/app/schemas/iteration.py:33`
 **Kind:** Class
 **Bases:** `PlanningInputRevisions`
 **Module:** [schemas_iteration](../modules/schemas_iteration.md)
@@ -8,6 +8,12 @@
 ## Description
 
 Schema for updating an iteration.
+
+## Validators
+
+| Method | Scope | Fields | Mode | Options |
+|--------|-------|--------|------|---------|
+| `validate_merge_policy` | model | — | after | — |
 
 ## Attributes
 
@@ -20,10 +26,15 @@ Schema for updating an iteration.
 | `start_date` | `Optional[date]` | `start_date` | No | Yes | `None` | — | — | — |
 | `end_date` | `Optional[date]` | `end_date` | No | Yes | `None` | — | — | — |
 | `manager_email` | `Optional[str]` | `manager_email` | No | Yes | `None` | max_length=255 | — | — |
+| `require_merged_prerequisites` | `Optional[bool]` | `require_merged_prerequisites` | No | Yes | `None` | — | — | — |
+| `prerequisite_repository` | `Optional[str]` | `prerequisite_repository` | No | Yes | `None` | max_length=255 | — | — |
+| `prerequisite_branch` | `Optional[str]` | `prerequisite_branch` | No | Yes | `None` | max_length=255 | — | — |
 
 ## Methods
 
-*No declared methods.*
+| Method | Signature | Decorators | Description |
+|--------|-----------|------------|-------------|
+| `validate_merge_policy` | `()` | `@model_validator(mode='after')` | — |
 
 ## Relationships
 
@@ -74,7 +85,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_iteration](../modules/schemas_iteration.md) | 0 | `additional_calendar_ids`, `calendar_id`, `end_date`, `manager_email`, `name`, `project_id`, `start_date` |
+| [schemas_iteration](../modules/schemas_iteration.md) | 1 | `additional_calendar_ids`, `calendar_id`, `end_date`, `manager_email`, `name`, `prerequisite_branch`, `prerequisite_repository`, `project_id`, `require_merged_prerequisites`, `start_date` |
 
 ### Structure
 

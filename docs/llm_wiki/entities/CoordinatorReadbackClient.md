@@ -28,14 +28,17 @@ flowchart LR
     n0["CoordinatorReadbackClient (backend/app/cli/iteration_publish.py)"]
     n1["_coordinator_readback (backend/app/cli/iteration_publish.py)"]
     n2["coordinator_readback (backend/app/cli/iteration_publish.py)"]
-    n3["test_coordinator_readback_holds_when_current_task_is_rework_and_uses_admin_header (backend/tests/test_iteration_publish.py)"]
+    n3["_prerequisite_reader (backend/app/cli/iteration_supervisor.py)"]
+    n4["test_coordinator_readback_holds_when_current_task_is_rework_and_uses_admin_header (backend/tests/test_iteration_publish.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
+    n4 --> n0
     click n0 "../modules/iteration_publish.md"
     click n1 "../modules/iteration_publish.md"
     click n2 "../modules/iteration_publish.md"
-    click n3 "../modules/test_iteration_publish.md"
+    click n3 "../modules/iteration_supervisor.md"
+    click n4 "../modules/test_iteration_publish.md"
 ```
 
 ### Summary
@@ -50,4 +53,5 @@ flowchart LR
 |---|---|---|---:|
 | `_coordinator_readback` | call | [iteration_publish](../modules/iteration_publish.md) | 1 |
 | `coordinator_readback` | type_reference | [iteration_publish](../modules/iteration_publish.md) | — |
+| `_prerequisite_reader` | call | [iteration_supervisor](../modules/iteration_supervisor.md) | 1 |
 | `test_coordinator_readback_holds_when_current_task_is_rework_and_uses_admin_header` | call | [test_iteration_publish](../modules/test_iteration_publish.md) | 1 |

@@ -13,7 +13,6 @@ Project allocation floors, dependent preservation and transactional rebuilds.
 | `alembic` | `command` |
 | `app.models.calendar` | `Calendar` |
 | `app.models.identity` | `CommandAudit`, `Principal`, `ProjectMembership` |
-| `app.models.iteration` | `Iteration` |
 | `app.models.project` | `Project` |
 | `app.models.task` | `Task` |
 | `app.models.time_entry` | `TimeEntry`, `TimeEntryRevision` |
@@ -24,6 +23,7 @@ Project allocation floors, dependent preservation and transactional rebuilds.
 | `sqlalchemy.engine` | `Engine` |
 | `sqlite3` | `sqlite3` |
 | `tests.support` | `schema_snapshot` |
+| `tests.support.legacy_iteration` | `insert_legacy_iteration` |
 | `uuid` | `uuid4` |
 
 ## Local dependency map

@@ -92,9 +92,9 @@ sequenceDiagram
     p22-->>p30: _http_agent_key.get
 ```
 
-> Call sequence diagram shows 30 of 235 interactions; 205 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 236 interactions; 206 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 48 (47 omitted); unresolved 1 of 112 (111 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 48 (47 omitted); unresolved 1 of 113 (112 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -123,7 +123,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 76; effect analysis evaluated: 52, partial: 0, unavailable: 24. Counts include steps omitted from the displayed trace.
 
-Collector observations for 52 source steps with known totals: observed: 202, emitted: 202, omitted: 0. Unavailable totals are excluded.
+Collector observations for 52 source steps with known totals: observed: 203, emitted: 203, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.

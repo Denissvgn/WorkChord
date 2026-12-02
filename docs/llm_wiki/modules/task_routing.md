@@ -31,7 +31,8 @@ flowchart LR
     n6["backend/app/services/task_brief_service.py"]
     n7["backend/app/services/task_routing_service.py"]
     n8["backend/tests/test_review_provenance_transports.py"]
-    n9["backend/tests/test_supervised_shadow_rework.py"]
+    n9["backend/tests/test_strict_delivery_evidence.py"]
+    n10["backend/tests/test_supervised_shadow_rework.py"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
@@ -59,9 +60,13 @@ flowchart LR
     n8 --> n6
     n9 --> n3
     n9 --> n4
-    n9 --> n5
     n9 --> n6
     n9 --> n8
+    n10 --> n3
+    n10 --> n4
+    n10 --> n5
+    n10 --> n6
+    n10 --> n8
     click n0 "../modules/mcp_agent_tools.md"
     click n1 "../modules/routers_task_domain.md"
     click n2 "../modules/schemas_task.md"
@@ -71,7 +76,8 @@ flowchart LR
     click n6 "../modules/task_brief_service.md"
     click n7 "../modules/task_routing_service.md"
     click n8 "../modules/test_review_provenance_transports.md"
-    click n9 "../modules/test_supervised_shadow_rework.md"
+    click n9 "../modules/test_strict_delivery_evidence.md"
+    click n10 "../modules/test_supervised_shadow_rework.md"
 ```
 
 ### Internal neighbors
@@ -86,6 +92,7 @@ flowchart LR
 | Inbound | [task_brief_service](../modules/task_brief_service.md) |
 | Inbound | [task_routing_service](../modules/task_routing_service.md) |
 | Inbound | [test_review_provenance_transports](../modules/test_review_provenance_transports.md) |
+| Inbound | [test_strict_delivery_evidence](../modules/test_strict_delivery_evidence.md) |
 | Inbound | [test_supervised_shadow_rework](../modules/test_supervised_shadow_rework.md) |
 
 ### External packages

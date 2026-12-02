@@ -15,6 +15,7 @@ The supervisor tracks the highest observed version of the journaled task. If the
 | `__future__` | `annotations` |
 | `app.cli` | `iteration_publish` |
 | `app.cli.iteration_ci` | `Hold`, `digest`, `load_json`, `verify_qualification` |
+| `app.cli.iteration_dispatch` | `_merge_decision` |
 | `contextlib` | `ExitStack` |
 | `copy` | `deepcopy` |
 | `dataclasses` | `dataclass` |
@@ -33,24 +34,30 @@ The supervisor tracks the highest observed version of the journaled task. If the
 ```mermaid
 flowchart LR
     n0["backend/app/cli/iteration_ci.py"]
-    n1["backend/app/cli/iteration_publish.py"]
-    n2["backend/app/cli/iteration_supervisor.py"]
-    n3["backend/tests/support/iteration_cli_child.py"]
-    n4["backend/tests/test_iteration_supervisor.py"]
+    n1["backend/app/cli/iteration_dispatch.py"]
+    n2["backend/app/cli/iteration_publish.py"]
+    n3["backend/app/cli/iteration_supervisor.py"]
+    n4["backend/tests/support/iteration_cli_child.py"]
+    n5["backend/tests/test_iteration_supervisor.py"]
     n1 --> n0
     n1 --> n2
     n2 --> n0
     n2 --> n1
+    n2 --> n3
     n3 --> n0
     n3 --> n1
     n3 --> n2
-    n4 --> n1
+    n4 --> n0
     n4 --> n2
+    n4 --> n3
+    n5 --> n2
+    n5 --> n3
     click n0 "../modules/iteration_ci.md"
-    click n1 "../modules/iteration_publish.md"
-    click n2 "../modules/iteration_supervisor.md"
-    click n3 "../modules/iteration_cli_child.md"
-    click n4 "../modules/test_iteration_supervisor.md"
+    click n1 "../modules/iteration_dispatch.md"
+    click n2 "../modules/iteration_publish.md"
+    click n3 "../modules/iteration_supervisor.md"
+    click n4 "../modules/iteration_cli_child.md"
+    click n5 "../modules/test_iteration_supervisor.md"
 ```
 
 ### Internal neighbors
@@ -61,6 +68,7 @@ flowchart LR
 | Inbound | [iteration_cli_child](../modules/iteration_cli_child.md) |
 | Inbound | [test_iteration_supervisor](../modules/test_iteration_supervisor.md) |
 | Outbound | [iteration_ci](../modules/iteration_ci.md) |
+| Outbound | [iteration_dispatch](../modules/iteration_dispatch.md) |
 | Outbound | [iteration_publish](../modules/iteration_publish.md) |
 
 ### External packages
@@ -85,7 +93,7 @@ flowchart LR
 | [ServerSample](../entities/ServerSample.md) | 131 | — | — |
 | [LiveOwnership](../entities/LiveOwnership.md) | 142 | — | — |
 | [Journal](../entities/Journal.md) | 150 | — | — |
-| [LiveStatus](../entities/LiveStatus.md) | 1150 | — | — |
+| [LiveStatus](../entities/LiveStatus.md) | 1226 | — | — |
 
 ## Functions
 
@@ -116,12 +124,15 @@ flowchart LR
 | `_confirm_submission` | `(workchord, journal, operation, result)` | — | — |
 | `_recover_submission` | `(workchord, journal, operation, observed, packet)` | — | — |
 | `_attach_published_branch` | `(provider, journal, root)` | — | — |
-| `_publish_candidate` | `(workchord, provider, journal, root)` | — | — |
+| `_publish_candidate` | `(workchord, provider, journal, root, prerequisites = None)` | — | — |
 | `_validate_publication_pr` | `(pr, record)` | — | — |
 | `_check_pr` | `(provider, record)` | — | — |
 | `_merge` | `(provider, journal, coordinator, resources, *, authorization = None, authorize = False)` | — | — |
 | `_record_merge` | `(provider, journal, pr)` | — | — |
 | `_prepare` | `(args)` | — | — |
+| `_authorized_prerequisite_merges` | `(merges)` | — | Keep the verified prerequisite merges a dispatched lane started from. |
+| `_confirm_prerequisite_merges` | `(read, provider, record)` | — | Hold publication when the server's prerequisite decision no longer matches the dispatched merges. |
+| `_prerequisite_reader` | `(record, resources)` | — | Read the server's prerequisite decision with the coordinator's read credential. |
 | `_worker` | `(journal, workchord, resources)` | — | — |
 | `_require_publication_authority` | `(state)` | — | — |
 | `_advance_worker` | `(journal, provider, root, workchord, resources, packet = None)` | — | — |

@@ -17,7 +17,7 @@ Iteration model.
 | `app.models.task` | `Task` |
 | `app.models.team_member` | `TeamMember` |
 | `datetime` | `date`, `timedelta` |
-| `sqlalchemy` | `Date`, `ForeignKey`, `Integer`, `String` |
+| `sqlalchemy` | `Boolean`, `Date`, `ForeignKey`, `Integer`, `String`, `false` |
 | `sqlalchemy.orm` | `Mapped`, `mapped_column`, `relationship` |
 | `typing` | `TYPE_CHECKING`, `Optional` |
 
