@@ -106,11 +106,24 @@ export const TaskForm = ({
     const { t, i18n } = useTranslation();
     const formId = useId();
     useEffect(() => {
-        if (!focusField) return;
-        const target = document.querySelector<HTMLElement>(`[data-task-field="${focusField}"]`);
-        const control = target?.matches('input,textarea,select') ? target : target?.querySelector<HTMLElement>('input,textarea,select');
-        control?.focus();
-        target?.scrollIntoView?.({ block: 'center' });
+        if (!focusField) return undefined;
+        // Options such as labels load after the form opens, so look again until the control exists.
+        let frame = 0;
+        let attempts = 0;
+        const focusControl = () => {
+            const target = document.querySelector<HTMLElement>(`[data-task-field="${focusField}"]`);
+            const control = target?.matches('input,textarea,select') ? target : target?.querySelector<HTMLElement>('input,textarea,select');
+            if (control) {
+                control.focus();
+                target?.scrollIntoView?.({ block: 'center' });
+            }
+            // Stop once the field holds focus; until then a control that appears or re-renders is tried again.
+            if (!(control && target?.contains(document.activeElement)) && attempts++ < 300) {
+                frame = window.requestAnimationFrame(focusControl);
+            }
+        };
+        focusControl();
+        return () => window.cancelAnimationFrame(frame);
     }, [focusField]);
     const identity = useIdentity();
     const isActive = useActiveMount();

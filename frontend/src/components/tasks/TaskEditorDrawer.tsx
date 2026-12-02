@@ -185,7 +185,7 @@ const TaskEditorDrawerContent = ({
                     void refetch().then(result => { if (result.data && !result.isError) setOpeningSnapshot(result.data); })
                         .finally(() => guard.setPending(false));
                 })} onNavigate={id => guard.request(() => {
-                    const next = new URLSearchParams(params); next.set('task', String(id));
+                    const next = new URLSearchParams(params); next.set('task', String(id)); next.delete(TASK_FIELD_PARAM);
                     onClose(); navigate(scopeLink(`/tasks?${next}`));
                 })} />}
                 {editorTask && !editAll && (
@@ -197,7 +197,7 @@ const TaskEditorDrawerContent = ({
                         onSession={updateViewSession}
                         onTaskUpdated={latest => setOpeningSnapshot(latest)}
                         onOpenTask={id => guard.request(() => {
-                            const next = new URLSearchParams(params); next.set('task', String(id));
+                            const next = new URLSearchParams(params); next.set('task', String(id)); next.delete(TASK_FIELD_PARAM);
                             onClose(); navigate(scopeLink(`/tasks?${next}`));
                         })}
                         onEditAll={() => setEditAll(true)}

@@ -36,10 +36,15 @@ export const DefinitionReasonsChip = ({ taskId, reasons, className }: { taskId: 
             setOpen(false);
             triggerRef.current?.focus();
         };
+        const onFocusIn = (event: FocusEvent) => {
+            if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+        };
         document.addEventListener('mousedown', onPointer);
+        document.addEventListener('focusin', onFocusIn);
         document.addEventListener('keydown', onKey);
         return () => {
             document.removeEventListener('mousedown', onPointer);
+            document.removeEventListener('focusin', onFocusIn);
             document.removeEventListener('keydown', onKey);
         };
     }, [open]);
@@ -79,14 +84,14 @@ export const DefinitionReasonsChip = ({ taskId, reasons, className }: { taskId: 
                             <li key={item.key} className="space-y-0.5">
                                 <p className="text-content-secondary">{item.reason}</p>
                                 {item.field && (
-                                    <Link className="text-action underline" to={editorHref(item.field)}>
+                                    <Link className="text-action underline" onClick={() => setOpen(false)} to={editorHref(item.field)}>
                                         {t(FIX_KEY[item.field])}
                                     </Link>
                                 )}
                             </li>
                         ))}
                     </ul>
-                    <Link className="block text-action underline" to={editorHref(null)}>{t('taskList.definitionFix.open')}</Link>
+                    <Link className="block text-action underline" onClick={() => setOpen(false)} to={editorHref(null)}>{t('taskList.definitionFix.open')}</Link>
                 </div>
                 </>
             )}

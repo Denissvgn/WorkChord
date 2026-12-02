@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { PlanAgentDefinitionSection } from '../planning/PlanAgentDefinitionSection';
@@ -54,6 +54,19 @@ describe('Needs definition reasons', () => {
         expect(screen.queryByText('Task needs the agent label.')).not.toBeInTheDocument();
         fireEvent.click(trigger);
         expect(screen.getByRole('link', { name: 'Open task' })).toBeInTheDocument();
+    });
+
+    it('closes when a link is used and when focus leaves it', async () => {
+        const chip = taskStateChip(task());
+        if (chip?.kind !== 'needsDefinition') throw new Error('expected a definition chip');
+        renderWithProviders(<><TaskStateChipBadge chip={chip} /><button type="button">Elsewhere</button></>);
+        await userEvent.click(screen.getByRole('button', { name: 'Needs definition' }));
+        await userEvent.click(screen.getByRole('link', { name: 'Edit labels' }));
+        expect(screen.queryByText('Task needs the agent label.')).not.toBeInTheDocument();
+        await userEvent.click(screen.getByRole('button', { name: 'Needs definition' }));
+        expect(screen.getByText('Task needs the agent label.')).toBeInTheDocument();
+        act(() => screen.getByRole('button', { name: 'Elsewhere' }).focus());
+        expect(screen.queryByText('Task needs the agent label.')).not.toBeInTheDocument();
     });
 
     it('selects only agent-assigned planned tasks with a definition gap', () => {

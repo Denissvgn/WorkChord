@@ -97,6 +97,22 @@ async def test_only_real_agent_definition_gaps_count(db_session):  # noqa: F811
         code for item in summary.checkpoints for code in item.reason_codes}
 
 
+async def test_complete_agent_task_with_unavailable_runtime_is_not_a_definition_gap(db_session):  # noqa: F811
+    from app.models.agent import AgentActor, AgentTaskAssignment
+    member = await _agent_row(db_session)
+    task = _task(member, "Complete but runtime unavailable")
+    actor = AgentActor(name="offline-worker", display_name="Offline", api_key_hash="offline-hash",
+                       enabled=False, role="worker", scopes='["work:execute"]')
+    db_session.add_all([task, actor])
+    await db_session.flush()
+    # The runtime is disabled and the assignment is queued behind it: dispatch status is a later stage, not a definition gap.
+    db_session.add(AgentTaskAssignment(task_id=task.id, actor_id=actor.id, purpose="execution", state="queued", task_version=task.version))
+    await db_session.commit()
+    summary = await _readiness(db_session, member.iteration_id)
+    assert summary.tasks_agent_definition_gaps == 0
+    assert summary.agent_definition_blockers == []
+
+
 async def test_summary_stays_bounded_with_a_complete_count(db_session):  # noqa: F811
     member = await _agent_row(db_session)
     total = MAX_AGENT_DEFINITION_BLOCKERS + 5
