@@ -1,7 +1,7 @@
 # AgentWorkService_requeue_recovery
 
 **Entry point:** `agent_work_service.AgentWorkService.requeue_recovery`
-**Modules involved:** [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_service](../modules/agent_routing_service.md), [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [commands](../modules/commands.md), [execution_planning_window](../modules/execution_planning_window.md), [models_agent](../modules/models_agent.md), [review_provenance](../modules/review_provenance.md), [schemas_agent](../modules/schemas_agent.md), [task_service](../modules/task_service.md), [time](../modules/time.md)
+**Modules involved:** [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_service](../modules/agent_routing_service.md), [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [commands](../modules/commands.md), [models_agent](../modules/models_agent.md), [review_provenance](../modules/review_provenance.md), [schemas_agent](../modules/schemas_agent.md), [task_service](../modules/task_service.md), [time](../modules/time.md)
 
 > Cancel stale ownership and create one ordered recovery assignment.
 
@@ -22,22 +22,16 @@
 12. `agent_service.AgentConflictError`
 13. `agent_service.AgentConflictError`
 14. `agent_service.AgentConflictError`
-15. `time.as_utc`
-16. `time.as_utc`
-17. `execution_planning_window.window_authority_matches`
-18. `agent_service.AgentConflictError`
-19. `agent_service.AgentConflictError`
+15. `agent_service.AgentConflictError`
+16. `agent_service.AgentConflictError`
+17. `agent_service.AgentConflictError`
+18. `agent_routing_service.AgentRoutingConflictError`
+19. `commands.current_command`
 20. `agent_service.AgentConflictError`
-21. `agent_routing_service.AgentRoutingConflictError`
-22. `review_provenance.different_publisher_required`
-23. `review_provenance.mark_server_interruption`
-24. `review_provenance.record_server_end_profile`
-25. `commands.current_command`
-26. `agent_service.AgentConflictError`
-27. `models_agent.AgentTaskAssignment`
-28. `schemas_agent.AgentRecoveryRequeueResponse`
-29. `agent_routing_policy.canonical_routing_json_bytes`
-30. `commands.commit_or_flush`
+21. `models_agent.AgentTaskAssignment`
+22. `schemas_agent.AgentRecoveryRequeueResponse`
+23. `agent_routing_policy.canonical_routing_json_bytes`
+24. `commands.commit_or_flush`
 
 ## Touches
 
@@ -46,7 +40,6 @@
 - [agent_service](../modules/agent_service.md)
 - [agent_work_service](../modules/agent_work_service.md)
 - [commands](../modules/commands.md)
-- [execution_planning_window](../modules/execution_planning_window.md)
 - [models_agent](../modules/models_agent.md)
 - [review_provenance](../modules/review_provenance.md)
 - [schemas_agent](../modules/schemas_agent.md)

@@ -1,6 +1,6 @@
 # DateMoveBooking
 
-**Location:** `backend/app/schemas/iteration.py:222`
+**Location:** `backend/app/schemas/iteration.py:248`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_iteration](../modules/schemas_iteration.md)

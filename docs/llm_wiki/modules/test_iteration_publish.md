@@ -14,7 +14,7 @@ Crash recovery and exact-candidate guards for local publication.
 | `app.cli` | `iteration_publish` |
 | `app.cli.iteration_ci` | `project_ci_jobs`, `collect_qualification`, `digest`, `project_ci_contract`, `digest`, `digest` |
 | `app.cli.iteration_ci_jobs` | `PYTHON`, `CHECKOUT`, `PYTHON`, `UPLOAD` |
-| `app.cli.iteration_publish` | `Hold`, `WorkChordClient`, `publish`, `validate_ci_receipt`, `project_ci_contract`, `validate_provider_candidate`, `validate_provider_candidate`, `GitHubCli`, `GitHubCli`, `GitHubCli`, `project_ci_contract`, `WorkChordClient`, `WorkChordClient`, `WorkChordClient`, `CoordinatorReadbackClient`, `coordinator_readback`, `coordinator_readback`, `coordinator_readback`, `coordinator_readback`, `GitHubCli`, `GitHubCli`, `GitHubCli`, `main` |
+| `app.cli.iteration_publish` | `Hold`, `WorkChordClient`, `publish`, `validate_ci_receipt`, `project_ci_contract`, `validate_provider_candidate`, `validate_provider_candidate`, `GitHubCli`, `GitHubCli`, `GitHubCli`, `project_ci_contract`, `WorkChordClient`, `WorkChordClient`, `WorkChordClient`, `CoordinatorReadbackClient`, `coordinator_readback`, `CoordinatorReadbackClient`, `coordinator_readback`, `coordinator_readback`, `coordinator_readback`, `GitHubCli`, `GitHubCli`, `GitHubCli`, `main` |
 | `app.config` | `get_settings` |
 | `app.main` | `app` |
 | `app.models.identity` | `Principal`, `WorkspaceAuthorityState`, `ProjectMembership` |
@@ -57,6 +57,7 @@ flowchart LR
     n8["backend/tests/test_delivery_scenarios.py"]
     n9["backend/tests/test_iteration_publish.py"]
     n10["backend/tests/test_iteration_supervisor.py"]
+    n11["backend/tests/test_iteration_supervisor_prerequisites.py"]
     n0 --> n1
     n2 --> n0
     n2 --> n6
@@ -80,6 +81,10 @@ flowchart LR
     n10 --> n7
     n10 --> n8
     n10 --> n9
+    n11 --> n7
+    n11 --> n8
+    n11 --> n9
+    n11 --> n10
     click n0 "../modules/iteration_ci.md"
     click n1 "../modules/iteration_ci_jobs.md"
     click n2 "../modules/iteration_publish.md"
@@ -91,6 +96,7 @@ flowchart LR
     click n8 "../modules/test_delivery_scenarios.md"
     click n9 "../modules/test_iteration_publish.md"
     click n10 "../modules/test_iteration_supervisor.md"
+    click n11 "../modules/test_iteration_supervisor_prerequisites.md"
 ```
 
 ### Internal neighbors
@@ -98,6 +104,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | [test_iteration_supervisor](../modules/test_iteration_supervisor.md) |
+| Inbound | [test_iteration_supervisor_prerequisites](../modules/test_iteration_supervisor_prerequisites.md) |
 | Outbound | [iteration_ci](../modules/iteration_ci.md) |
 | Outbound | [iteration_ci_jobs](../modules/iteration_ci_jobs.md) |
 | Outbound | [iteration_publish](../modules/iteration_publish.md) |
@@ -153,6 +160,7 @@ flowchart LR
 | `test_rest_client_uses_workchord_111_paths_headers_and_submit_schema` | `()` | — | — |
 | `test_worker_readback_uses_receipt_assignments_and_claims_not_forbidden_reads` | `()` | — | — |
 | `test_coordinator_readback_holds_when_current_task_is_rework_and_uses_admin_header` | `(tmp_path)` | — | — |
+| `test_coordinator_reads_a_long_task_history_through_every_page` | `()` | — | — |
 | `test_live_task_project_and_iteration_must_match_authorized_destination` | `()` | — | — |
 | `test_missing_or_replaced_journaled_pr_holds_without_mutation` | `(tmp_path, changed, lost_submit)` | `@pytest.mark.parametrize('changed', ['absent', 'replaced'])`, `@pytest.mark.parametrize('lost_submit', [True, False])` | — |
 | `test_ci_export_requires_independent_retained_receipt_and_exact_artifacts` | `(tmp_path)` | — | — |

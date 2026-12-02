@@ -210,7 +210,7 @@ flowchart LR
 | SnapshotService._validate_reason | SnapshotPathError | 156 | `SnapshotPathError('Snapshot reason must contain only letters, numbers, dots, underscores, and hyphens.')` |
 | SnapshotService.build_snapshot_data | IterationService | 205 | `IterationService(self.db)` |
 | SnapshotService.build_snapshot_data | IterationService.get_by_id | 206 | `iteration_service.get_by_id(iteration_id)` |
-| IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 340 | `self.db.execute(...)` |
+| IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 343 | `self.db.execute(...)` |
 
 ### Boundary effects
 
@@ -224,7 +224,7 @@ flowchart LR
 |---|---|---|---:|
 | unresolved_call | `SnapshotService._validate_reason` | `str(reason).strip` | 154 |
 | unresolved_call | `SnapshotService._validate_reason` | `SNAPSHOT_REASON_PATTERN.fullmatch` | 155 |
-| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 340 |
+| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 343 |
 | step_limit | `create_plan_share` | `first 12 steps` | 0 |
 
 ## Behavior
