@@ -67,8 +67,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_agent_pipeline | service.get_pipeline | 1562 | `service.get_pipeline(data not statically known)` |
-| get_agent_pipeline | AgentPipelineResponse | 1563 | `AgentPipelineResponse(**=cols)` |
+| get_agent_pipeline | service.get_pipeline | 1599 | `service.get_pipeline(data not statically known)` |
+| get_agent_pipeline | AgentPipelineResponse | 1600 | `AgentPipelineResponse(**=cols)` |
 
 ### Boundary effects
 
@@ -78,7 +78,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_agent_pipeline` | `service.get_pipeline` | 1562 |
+| unresolved_call | `get_agent_pipeline` | `service.get_pipeline` | 1599 |
 
 ## Behavior
 

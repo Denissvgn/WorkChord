@@ -13,11 +13,12 @@ For supervised publication, coordinator readback requires the resolved task to m
 | Source | Symbols |
 |--------|---------|
 | `__future__` | `annotations` |
-| `app.cli` | `iteration_dispatch`, `iteration_supervisor`, `iteration_watch`, `iteration_supervisor`, `iteration_watch` |
+| `app.cli` | `iteration_dispatch`, `iteration_release`, `iteration_supervisor`, `iteration_watch`, `iteration_supervisor`, `iteration_watch`, `iteration_release` |
 | `app.cli.iteration_ci` | `write_json_atomic`, `Hold`, `aggregate_components`, `collect_qualification`, `digest`, `load_json`, `project_ci_contract`, `project_ci_jobs`, `validate_ci_receipt`, `verify_qualification` |
 | `app.cli.iteration_dispatch` | `dispatch` |
 | `app.cli.iteration_hooks` | `add_hook_arguments`, `run_hooks` |
 | `app.cli.iteration_profiles` | `add_doctor_arguments`, `main` |
+| `app.cli.iteration_review` | `renew_verification`, `review_status`, `review` |
 | `app.schemas.agent` | `AgentWorkSubmit` |
 | `app.services.agent_service` | `validate_idempotency_key` |
 | `argparse` | `argparse` |
@@ -53,8 +54,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (8) |
-| Outbound | `backend` (8) |
+| Inbound | `backend` (13) |
+| Outbound | `backend` (10) |
 
 ### External packages
 
@@ -62,17 +63,17 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
 | [WorkChordReadUnavailable](../entities/WorkChordReadUnavailable.md) | 36 | `Hold` | A worker read failed without spending an operation attempt. |
-| [Provider](../entities/Provider.md) | 52 | `Protocol` | — |
+| [Provider](../entities/iteration_publish_Provider.md) | 52 | `Protocol` | — |
 | [GitHubCli](../entities/GitHubCli.md) | 60 | — | Small GitHub adapter using the host's authenticated gh installation. |
-| [WorkChordClient](../entities/WorkChordClient.md) | 194 | — | REST client pinned to the live 1.11-compatible worker contract. |
-| [CoordinatorReadbackClient](../entities/CoordinatorReadbackClient.md) | 384 | — | Separate admin-scoped canonical task read; never constructed by worker flow. |
+| [WorkChordClient](../entities/WorkChordClient.md) | 197 | — | REST client pinned to the live 1.11-compatible worker contract. |
+| [CoordinatorReadbackClient](../entities/CoordinatorReadbackClient.md) | 387 | — | Separate admin-scoped canonical task read; never constructed by worker flow. |
 
 ## Functions
 
@@ -81,8 +82,14 @@ flowchart LR
 | `_claim_may_cover_generation` | `(claim: dict[str, Any], submitted_generation: int \| None) -> bool` | — | — |
 | `_observe_task_version` | `(record, task_id, version)` | — | — |
 | `coordinator_readback` | `(journal: Path, *, client: CoordinatorReadbackClient \| None = None) -> int` | — | Verify present canonical task state using a distinct coordinator credential. |
+| `coordinator_client` | `(record, client, resources)` | — | The coordinator's separate admin-scoped reader for the journaled instance. |
 | `_coordinator_readback` | `(journal, client, resources, *, record = None, read_only = False)` | — | — |
-| `_matches_submitted_task` | `(record, task)` | — | Compare a canonical task observation with this journal's submission. |
+| `_coordinator_revision_events` | `(record, task, read_timeline)` | — | — |
+| `_links_by_id` | `(rows)` | — | — |
+| `_link_evidence` | `(row, observed_ids)` | — | — |
+| `_observed_link_ids` | `(event)` | — | — |
+| `_provider_revision_events` | `(record, task, timeline)` | — | Attribute each version to observations of submitted links that include the current PR. |
+| `_matches_submitted_evidence` | `(record, task)` | — | Compare a canonical task observation with this journal's submission. |
 | `_verified_observation` | `(record)` | — | — |
 | `validate_provider_candidate` | `(pr: dict[str, Any], record: dict[str, Any]) -> None` | — | — |
 | `_validate_provider_candidate` | `(pr: dict[str, Any], record: dict[str, Any], *, mode: str) -> None` | — | — |

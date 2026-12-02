@@ -98,9 +98,9 @@ sequenceDiagram
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 580 interactions; 550 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 581 interactions; 551 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 188 (187 omitted); unresolved 1 of 261 (260 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 188 (187 omitted); unresolved 1 of 262 (261 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -129,7 +129,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 132; effect analysis evaluated: 88, partial: 4, unavailable: 40. Counts include steps omitted from the displayed trace.
 
-Collector observations for 92 source steps with known totals: observed: 469, emitted: 438, omitted: 31. Unavailable totals are excluded.
+Collector observations for 92 source steps with known totals: observed: 470, emitted: 439, omitted: 31. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -204,7 +204,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_get_execution_usage_summary | _tool_call | 1093 | `_tool_call((...), ...)` |
+| agent_get_execution_usage_summary | _tool_call | 1137 | `_tool_call((...), ...)` |
 | _tool_call | enforce_mcp_access | 337 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 528 | `Settings(data not statically known)` |

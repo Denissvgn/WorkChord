@@ -36,17 +36,11 @@ Typed PM recovery diagnosis and optimistic ownership tuple.
 flowchart LR
     n0["AgentRecoveryItem (backend/app/schemas/agent.py)"]
     n1["BaseModel"]
-    n2["AgentWorkService._recovery_item_key (backend/app/services/agent_work_service.py)"]
-    n3["AgentWorkService._recovery_snapshot_record (backend/app/services/agent_work_service.py)"]
-    n4["AgentWorkService.list_recovery_tasks (backend/app/services/agent_work_service.py)"]
+    n2["AgentWorkService.list_recovery_tasks (backend/app/services/agent_work_service.py)"]
     n0 --> n1
     n2 --> n0
-    n3 --> n0
-    n4 --> n0
     click n0 "../modules/schemas_agent.md"
     click n2 "../modules/agent_work_service.md"
-    click n3 "../modules/agent_work_service.md"
-    click n4 "../modules/agent_work_service.md"
 ```
 
 ### Summary
@@ -65,6 +59,4 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
-| `AgentWorkService._recovery_item_key` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |
-| `AgentWorkService._recovery_snapshot_record` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |
 | `AgentWorkService.list_recovery_tasks` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |

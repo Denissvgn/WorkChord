@@ -189,10 +189,10 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| create_initiative | service.create_initiative | 149 | `service.create_initiative(data)` |
-| create_initiative | HTTPException | 151 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=...)` |
-| create_initiative | _localized_detail | 153 | `_localized_detail(service, str(...))` |
-| _localized_detail | resolve_runtime_ui_language | 68 | `resolve_runtime_ui_language(service.db)` |
+| create_initiative | service.create_initiative | 152 | `service.create_initiative(data)` |
+| create_initiative | HTTPException | 154 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=...)` |
+| create_initiative | _localized_detail | 156 | `_localized_detail(service, str(...))` |
+| _localized_detail | resolve_runtime_ui_language | 71 | `resolve_runtime_ui_language(service.db)` |
 | resolve_runtime_ui_language | normalize_language | 406 | `normalize_language(default)` |
 | normalize_language | str(…).strip().lower | 35 | `str(value or '').strip().lower(data not statically known)` |
 | normalize_language | str(…).strip (backend/app/services/lang…ice.py:normalize_language) | 35 | `str(value or '').strip(data not statically known)` |
@@ -209,8 +209,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `create_initiative` | `service.create_initiative` | 149 |
-| external_call | `create_initiative` | `HTTPException` | 151 |
+| unresolved_call | `create_initiative` | `service.create_initiative` | 152 |
+| external_call | `create_initiative` | `HTTPException` | 154 |
 | unresolved_call | `normalize_language` | `str(value or '').strip().lower` | 35 |
 | unresolved_call | `normalize_language` | `str(value or '').strip` | 35 |
 | step_limit | `create_initiative` | `first 12 steps` | 0 |

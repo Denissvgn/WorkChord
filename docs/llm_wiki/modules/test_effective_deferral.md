@@ -23,11 +23,12 @@ Complete ancestry policy, working lifecycle parity and rejected-write atomicity.
 | `app.schemas.task_domain` | `TaskActionRequest` |
 | `app.services.task_domain_service` | `TaskDomainService` |
 | `app.services.task_service` | `TaskService`, `TaskVersionConflictError` |
-| `app.services.work_metrics` | `effective_work_flags` |
+| `app.services.work_metrics` | `effective_work_flags`, `effective_work_flags` |
 | `httpx` | `httpx` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `func`, `select`, `update` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
+| `types` | `SimpleNamespace` |
 
 ## Local dependency map
 
@@ -61,6 +62,7 @@ flowchart LR
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `test_unhydrated_parent_policy_fails_closed` | `()` | — | — |
+| `test_batched_ancestry_inherits_policy_from_every_ancestor_and_fails_closed` | `()` | — | — |
 | `test_reparenting_recomputes_inherited_deferral_without_copying_the_flag` | *(async)* `(delivery_store)` | — | — |
 | `test_deep_ancestor_deferral_clearing_and_unscheduled_manual_freedom` | *(async)* `(delivery_store)` | — | — |
 | `test_deferred_lifecycle_rejection_preserves_version_history_revisions_and_claims` | *(async)* `(delivery_store, transition)` | `@pytest.mark.parametrize('transition', ['active', 'resolved'])` | — |

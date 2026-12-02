@@ -188,10 +188,10 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| delete_project_milestone | service.delete_milestone | 375 | `service.delete_milestone(project_id, milestone_id)` |
-| delete_project_milestone | HTTPException | 377 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| delete_project_milestone | _scoped_not_found_detail | 379 | `_scoped_not_found_detail(service, 'milestone', milestone_id, 'project', project_id)` |
-| _scoped_not_found_detail | resolve_runtime_ui_language | 84 | `resolve_runtime_ui_language(service.db)` |
+| delete_project_milestone | service.delete_milestone | 378 | `service.delete_milestone(project_id, milestone_id)` |
+| delete_project_milestone | HTTPException | 380 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| delete_project_milestone | _scoped_not_found_detail | 382 | `_scoped_not_found_detail(service, 'milestone', milestone_id, 'project', project_id)` |
+| _scoped_not_found_detail | resolve_runtime_ui_language | 87 | `resolve_runtime_ui_language(service.db)` |
 | resolve_runtime_ui_language | normalize_language | 406 | `normalize_language(default)` |
 | normalize_language | str(…).strip().lower | 35 | `str(value or '').strip().lower(data not statically known)` |
 | normalize_language | str(…).strip (backend/app/services/lang…vice.py:normalize_language) | 35 | `str(value or '').strip(data not statically known)` |
@@ -208,8 +208,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `delete_project_milestone` | `service.delete_milestone` | 375 |
-| external_call | `delete_project_milestone` | `HTTPException` | 377 |
+| unresolved_call | `delete_project_milestone` | `service.delete_milestone` | 378 |
+| external_call | `delete_project_milestone` | `HTTPException` | 380 |
 | unresolved_call | `normalize_language` | `str(value or '').strip().lower` | 35 |
 | unresolved_call | `normalize_language` | `str(value or '').strip` | 35 |
 | step_limit | `delete_project_milestone` | `first 12 steps` | 0 |

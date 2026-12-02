@@ -37,13 +37,13 @@ flowchart LR
     n3["task_github_catch_up (backend/app/routers/task_domain.py)"]
     n4["task_github_reconciliation (backend/app/routers/task_domain.py)"]
     n5["DeliveryDependencyService._merge_evidence (backend/app/services/delivery_dependency_service.py)"]
-    n6["merge_hold (backend/app/services/delivery_merge_gate.py)"]
-    n7["_matches_submission (backend/app/services/github_reconciliation_service.py)"]
-    n8["observations_keep_acceptance (backend/app/services/github_reconciliation_service.py)"]
-    n9["GitHubStatusAutomationService.apply_merge_rules (backend/app/services/github_status_automation_service.py)"]
-    n10["test_batch_catch_up_racing_second_link_webhook_resolves_once (backend/tests/database/test_github_closure_concurrency.py)"]
-    n11["test_retargeted_pull_uses_its_own_observations (backend/tests/database/test_github_closure_concurrency.py)"]
-    n12["record_verified_merge (backend/tests/support/merge.py)"]
+    n6["DeliveryDependencyService.strict_delivery_evidence (backend/app/services/delivery_dependency_service.py)"]
+    n7["merge_hold (backend/app/services/delivery_merge_gate.py)"]
+    n8["_matches_submission (backend/app/services/github_reconciliation_service.py)"]
+    n9["observations_keep_acceptance (backend/app/services/github_reconciliation_service.py)"]
+    n10["GitHubStatusAutomationService.apply_merge_rules (backend/app/services/github_status_automation_service.py)"]
+    n11["test_batch_catch_up_racing_second_link_webhook_resolves_once (backend/tests/database/test_github_closure_concurrency.py)"]
+    n12["test_retargeted_pull_uses_its_own_observations (backend/tests/database/test_github_closure_concurrency.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -62,13 +62,13 @@ flowchart LR
     click n3 "../modules/routers_task_domain.md"
     click n4 "../modules/routers_task_domain.md"
     click n5 "../modules/delivery_dependency_service.md"
-    click n6 "../modules/delivery_merge_gate.md"
-    click n7 "../modules/github_reconciliation_service.md"
+    click n6 "../modules/delivery_dependency_service.md"
+    click n7 "../modules/delivery_merge_gate.md"
     click n8 "../modules/github_reconciliation_service.md"
-    click n9 "../modules/github_status_automation_service.md"
-    click n10 "../modules/test_github_closure_concurrency.md"
+    click n9 "../modules/github_reconciliation_service.md"
+    click n10 "../modules/github_status_automation_service.md"
     click n11 "../modules/test_github_closure_concurrency.md"
-    click n12 "../modules/merge.md"
+    click n12 "../modules/test_github_closure_concurrency.md"
 ```
 
 ### Summary
@@ -86,12 +86,12 @@ flowchart LR
 | `task_github_catch_up` | call | [routers_task_domain](../modules/routers_task_domain.md) | 1 |
 | `task_github_reconciliation` | call | [routers_task_domain](../modules/routers_task_domain.md) | 1 |
 | `DeliveryDependencyService._merge_evidence` | call | [delivery_dependency_service](../modules/delivery_dependency_service.md) | 1 |
+| `DeliveryDependencyService.strict_delivery_evidence` | call | [delivery_dependency_service](../modules/delivery_dependency_service.md) | 1 |
 | `merge_hold` | call | [delivery_merge_gate](../modules/delivery_merge_gate.md) | 1 |
 | `_matches_submission` | call | [github_reconciliation_service](../modules/github_reconciliation_service.md) | 1 |
 | `observations_keep_acceptance` | call | [github_reconciliation_service](../modules/github_reconciliation_service.md) | 1 |
 | `GitHubStatusAutomationService.apply_merge_rules` | call | [github_status_automation_service](../modules/github_status_automation_service.md) | 1 |
 | `test_batch_catch_up_racing_second_link_webhook_resolves_once` | call | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) | 1 |
 | `test_retargeted_pull_uses_its_own_observations` | call | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) | 2 |
-| `record_verified_merge` | call | [merge](../modules/merge.md) | 1 |
 
-> References: showing 12 of 39 logical references; 27 omitted by the 12-row generated summary limit.
+> References: showing 12 of 40 logical references; 28 omitted by the 12-row generated summary limit.

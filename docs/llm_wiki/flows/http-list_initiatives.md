@@ -52,7 +52,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_initiatives | service.list_initiatives | 139 | `service.list_initiatives(data not statically known)` |
+| list_initiatives | service.list_initiatives | 142 | `service.list_initiatives(data not statically known)` |
 
 ### Boundary effects
 
@@ -62,7 +62,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `list_initiatives` | `service.list_initiatives` | 139 |
+| unresolved_call | `list_initiatives` | `service.list_initiatives` | 142 |
 
 ## Behavior
 

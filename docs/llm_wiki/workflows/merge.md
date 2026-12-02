@@ -11,7 +11,7 @@
 3. `iteration_ci.load_json`
 4. `iteration_ci_jobs.Hold`
 5. `iteration_ci_jobs.digest`
-6. `iteration_ci_jobs.digest`
+6. `iteration_publish.coordinator_client`
 7. `iteration_ci_jobs.Hold`
 8. `iteration_ci_jobs.Hold`
 9. `iteration_ci_jobs.Hold`
@@ -19,10 +19,11 @@
 11. `iteration_ci_jobs.Hold`
 12. `iteration_ci_jobs.Hold`
 13. `iteration_publish._coordinator_readback`
-14. `iteration_ci_jobs.Hold`
+14. `iteration_publish.coordinator_client`
 15. `iteration_ci_jobs.Hold`
-16. `iteration_publish._validate_provider_candidate`
-17. `iteration_ci_jobs.Hold`
+16. `iteration_ci_jobs.Hold`
+17. `iteration_publish._validate_provider_candidate`
+18. `iteration_ci_jobs.Hold`
 
 ## Touches
 

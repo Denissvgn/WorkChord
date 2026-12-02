@@ -48,13 +48,13 @@ flowchart LR
     n4["seed_work (backend/tests/test_agent_runtime_recovery.py)"]
     n5["test_worker_context_identifies_authoritative_brief (backend/tests/test_agent_work_routing_lineage.py)"]
     n6["accepted_work (backend/tests/test_delivery_metrics.py)"]
-    n7["test_review_override_header_waives_only_self_review_on_an_owner_override (backend/tests/test_owner_override_acceptance.py)"]
-    n8["test_compatibility_review_uses_receipted_worker_and_evidence (backend/tests/test_review_provenance_transports.py)"]
-    n9["test_open_pr_rework_follows_effective_policy (backend/tests/test_review_provenance_transports.py)"]
-    n10["_brief (backend/tests/test_schedule_follows_actual_dates.py)"]
-    n11["test_authenticated_shadow_handback (backend/tests/test_supervised_shadow_rework.py)"]
-    n12["test_backlog_manual_execution_independent_review_and_reopen (backend/tests/test_task_domain.py)"]
-    n13["test_backlog_recovery_keeps_ids_and_append_only_brief_history (backend/tests/test_task_domain.py)"]
+    n7["submitted_delivery (backend/tests/test_iteration_review.py)"]
+    n8["test_review_override_header_waives_only_self_review_on_an_owner_override (backend/tests/test_owner_override_acceptance.py)"]
+    n9["test_compatibility_review_uses_receipted_worker_and_evidence (backend/tests/test_review_provenance_transports.py)"]
+    n10["test_open_pr_rework_follows_effective_policy (backend/tests/test_review_provenance_transports.py)"]
+    n11["_brief (backend/tests/test_schedule_follows_actual_dates.py)"]
+    n12["test_two_provider_merges_follow_independent_agent_acceptance (backend/tests/test_strict_delivery_evidence.py)"]
+    n13["test_authenticated_shadow_handback (backend/tests/test_supervised_shadow_rework.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -74,13 +74,13 @@ flowchart LR
     click n4 "../modules/test_agent_runtime_recovery.md"
     click n5 "../modules/test_agent_work_routing_lineage.md"
     click n6 "../modules/test_delivery_metrics.md"
-    click n7 "../modules/test_owner_override_acceptance.md"
-    click n8 "../modules/test_review_provenance_transports.md"
+    click n7 "../modules/test_iteration_review.md"
+    click n8 "../modules/test_owner_override_acceptance.md"
     click n9 "../modules/test_review_provenance_transports.md"
-    click n10 "../modules/test_schedule_follows_actual_dates.md"
-    click n11 "../modules/test_supervised_shadow_rework.md"
-    click n12 "../modules/test_task_domain.md"
-    click n13 "../modules/test_task_domain.md"
+    click n10 "../modules/test_review_provenance_transports.md"
+    click n11 "../modules/test_schedule_follows_actual_dates.md"
+    click n12 "../modules/test_strict_delivery_evidence.md"
+    click n13 "../modules/test_supervised_shadow_rework.md"
 ```
 
 ### Summary
@@ -104,12 +104,12 @@ flowchart LR
 | `seed_work` | call | [test_agent_runtime_recovery](../modules/test_agent_runtime_recovery.md) | 1 |
 | `test_worker_context_identifies_authoritative_brief` | call | [test_agent_work_routing_lineage](../modules/test_agent_work_routing_lineage.md) | 1 |
 | `accepted_work` | call | [test_delivery_metrics](../modules/test_delivery_metrics.md) | 1 |
+| `submitted_delivery` | call | [test_iteration_review](../modules/test_iteration_review.md) | 1 |
 | `test_review_override_header_waives_only_self_review_on_an_owner_override` | call | [test_owner_override_acceptance](../modules/test_owner_override_acceptance.md) | 1 |
 | `test_compatibility_review_uses_receipted_worker_and_evidence` | call | [test_review_provenance_transports](../modules/test_review_provenance_transports.md) | 1 |
 | `test_open_pr_rework_follows_effective_policy` | call | [test_review_provenance_transports](../modules/test_review_provenance_transports.md) | 1 |
 | `_brief` | call | [test_schedule_follows_actual_dates](../modules/test_schedule_follows_actual_dates.md) | 1 |
+| `test_two_provider_merges_follow_independent_agent_acceptance` | call | [test_strict_delivery_evidence](../modules/test_strict_delivery_evidence.md) | 1 |
 | `test_authenticated_shadow_handback` | call | [test_supervised_shadow_rework](../modules/test_supervised_shadow_rework.md) | 1 |
-| `test_backlog_manual_execution_independent_review_and_reopen` | call | [test_task_domain](../modules/test_task_domain.md) | 1 |
-| `test_backlog_recovery_keeps_ids_and_append_only_brief_history` | call | [test_task_domain](../modules/test_task_domain.md) | 1 |
 
-> References: showing 12 of 19 logical references; 7 omitted by the 12-row generated summary limit.
+> References: showing 12 of 21 logical references; 9 omitted by the 12-row generated summary limit.

@@ -260,7 +260,7 @@ async def submitted_delivery(tmp_path, delivery_store, frozen_working_day, monke
             if "X-Admin-API-Key" in request.headers:
                 assert request.headers["X-Admin-API-Key"] == coordinator_key and "X-Agent-API-Key" not in request.headers
                 assert request.method == "GET" and request.url.path in {
-                    f"/api/tasks/{task_id}", f"/api/tasks/{task_id}/timeline", "/api/agent/assignments/page"}
+                    f"/api/tasks/{task_id}", f"/api/tasks/{task_id}/timeline/page", "/api/agent/assignments/page"}
             else:
                 assert request.headers["X-Agent-API-Key"] in (reviewer_key, pm_key)
             route = request.url.path.removeprefix("/api")
@@ -960,6 +960,67 @@ async def test_forged_review_journal_cannot_authorize_a_merge(delivery, tmp_path
     forged_path.write_text(json.dumps(worker_owned))
     with pytest.raises(iteration_publish.Hold):
         await _guard(f, monkeypatch, {"review_journal": str(forged_path)}, submission, authorization)
+
+
+async def test_resumed_merge_checks_the_reviewer_again_after_waiting_for_hosted_checks(delivery, tmp_path, monkeypatch):
+    from contextlib import ExitStack
+
+    from app.cli import iteration_supervisor
+
+    f = delivery
+    assert await f.run(assess=True) == 2 and "pre_merge_approval" in f.record()
+    record = json.loads(f.journal.read_text())
+    record["supervisor"] = {"schema_version": 1, "operations": {}, "last_receipt": None,
+                            "required_ci_checks": ["Backend"], "fence": {}}
+    f.journal.write_text(json.dumps(record))
+    scope = {key: record[key] for key in ("instance", "project_id", "iteration_id", "task_id", "assignment_id",
+                                          "run_id", "repository", "base", "base_head", "head")}
+    authorization = tmp_path / "merge-authorization.json"
+    authorization.write_text(json.dumps({**scope, "authorized": True, "action": "github.pull_request.merge",
+        "pr_number": 7, "task_version": record["coordinator_readback"]["version"], "review_journal": f.path.name}))
+    merges = []
+    provider = SimpleNamespace(
+        checks_ready=False, pull_request_for_merge=lambda repository, number: {**record["pr"], "isDraft": False},
+        current_base=lambda repository, base: record["base_head"],
+        required_checks_passed=lambda repository, number, required: provider.checks_ready,
+        merge_exact=lambda *target: merges.append(target))
+
+    async def resume(**authorized):
+        def merge():
+            journal = iteration_supervisor.Journal(f.journal, json.loads(f.journal.read_text()))
+            with ExitStack() as resources:
+                iteration_supervisor._merge(provider, journal, None, resources, **authorized)
+        with monkeypatch.context() as patch:
+            patch.setenv("WORKCHORD_ADMIN_API_KEY", f.coordinator_key)
+            get_settings.cache_clear()
+            try:
+                await asyncio.to_thread(merge)
+            finally:
+                get_settings.cache_clear()
+
+    with pytest.raises(iteration_publish.Hold, match="Required hosted checks"):
+        await resume(authorization=authorization, authorize=True)
+    saved = json.loads(f.journal.read_text())["supervisor"]
+    assert saved["merge_authorization"]["reviewer_id"] == f.packet["reviewer_id"]
+    assert saved["merge_review_journal"] == str(f.path.resolve())
+    # While the reviewer still holds the verification, a plain resume waits on the checks alone.
+    with pytest.raises(iteration_publish.Hold, match="Required hosted checks"):
+        await resume()
+    caps = (await f.api.get("/api/agent/capabilities", headers=f.reviewer)).json()
+    released = await f.api.patch(f"/api/agent/assignments/{f.packet['verdict']['assignment_id']}",
+        headers=command_headers(f.pm["X-Agent-API-Key"], "release-while-checks-run"),
+        json={"state": "cancelled", "expected_queue_revision": caps["actor"]["queue_revision"]})
+    assert released.status_code == 200, released.text
+    provider.checks_ready = True
+    with pytest.raises(iteration_publish.Hold, match="does not confirm the journal's reviewer"):
+        await resume()
+    # An authorization saved without its reviewer journal cannot be resumed unchecked.
+    stored = json.loads(f.journal.read_text())
+    del stored["supervisor"]["merge_review_journal"]
+    f.journal.write_text(json.dumps(stored))
+    with pytest.raises(iteration_publish.Hold, match="Supply the merge authorization again"):
+        await resume()
+    assert not merges
 
 
 async def test_rejection_records_no_pre_merge_approval(delivery, tmp_path, monkeypatch):

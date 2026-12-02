@@ -1,6 +1,6 @@
 # GitHubWebhookSignatureError
 
-**Location:** `backend/app/services/github_webhook_service.py:47`
+**Location:** `backend/app/services/github_webhook_service.py:50`
 **Kind:** Class
 **Bases:** `ValueError`
 **Module:** [github_webhook_service](../modules/github_webhook_service.md)

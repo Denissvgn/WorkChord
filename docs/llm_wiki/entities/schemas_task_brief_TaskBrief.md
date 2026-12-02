@@ -114,4 +114,4 @@ flowchart LR
 | `task_routing_service` | import | [task_routing_service](../modules/task_routing_service.md) | — |
 | `test_manual_handoff_and_reopened_work` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 1 |
 
-> References: showing 12 of 33 logical references; 21 omitted by the 12-row generated summary limit.
+> References: showing 12 of 35 logical references; 23 omitted by the 12-row generated summary limit.

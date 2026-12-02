@@ -1,6 +1,6 @@
 # IterationResponse
 
-**Location:** `backend/app/schemas/iteration.py:73`
+**Location:** `backend/app/schemas/iteration.py:96`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_iteration](../modules/schemas_iteration.md)
@@ -32,6 +32,9 @@ _Auto-generated from `IterationResponse` in `backend/app/schemas/iteration.py`._
 | `start_date` | `date` | `start_date` | Yes | No | — | — | — | — |
 | `end_date` | `date` | `end_date` | Yes | No | — | — | — | — |
 | `manager_email` | `Optional[str]` | `manager_email` | No | Yes | `None` | — | — | — |
+| `require_merged_prerequisites` | `bool` | `require_merged_prerequisites` | No | No | `False` | — | — | — |
+| `prerequisite_repository` | `Optional[str]` | `prerequisite_repository` | No | Yes | `None` | — | — | — |
+| `prerequisite_branch` | `Optional[str]` | `prerequisite_branch` | No | Yes | `None` | — | — | — |
 | `working_days` | `int` | `working_days` | No | No | `0` | — | — | — |
 
 ## Methods
@@ -80,7 +83,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_iteration](../modules/schemas_iteration.md) | 0 | `additional_calendar_ids`, `calendar_id`, `closed_on`, `end_date`, `id`, `manager_email`, `missing_calendar_years`, `name`, `nominal_day_hours`, `project`, `project_id`, `revision` |
+| [schemas_iteration](../modules/schemas_iteration.md) | 0 | `additional_calendar_ids`, `calendar_id`, `closed_on`, `end_date`, `id`, `manager_email`, `missing_calendar_years`, `name`, `nominal_day_hours`, `prerequisite_branch`, `prerequisite_repository`, `project` |
 
 ### Structure
 

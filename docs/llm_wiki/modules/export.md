@@ -12,13 +12,15 @@ Export/Import API router.
 |--------|---------|
 | `app.commands` | `commit_or_flush`, `command_transaction`, `planning_input_reservation`, `lock_iterations` |
 | `app.database` | `get_db` |
-| `app.models.task` | `TaskDependency` |
+| `app.models.delivery_dependency` | `DeliveryDependency`, `DeliveryDependency` |
+| `app.models.task` | `Task`, `TaskDependency` |
 | `app.query_limits` | `MAX_SYNC_EXPORT_TASKS` |
 | `app.schemas.common` | `MessageResponse` |
 | `app.schemas.iteration` | `IterationCreate` |
 | `app.schemas.task` | `TaskCreate` |
 | `app.schemas.team` | `TeamMemberCreate`, `VacationCreate` |
 | `app.security` | `require_admin_api_key` |
+| `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
 | `app.services.import_planning_service` | `observe_import_planning` |
 | `app.services.import_review_service` | `apply_reviewed_import`, `apply_reviewed_import` |
 | `app.services.iteration_service` | `IterationService` |
@@ -30,6 +32,7 @@ Export/Import API router.
 | `fastapi.encoders` | `jsonable_encoder` |
 | `fastapi.responses` | `JSONResponse` |
 | `json` | `json` |
+| `sqlalchemy` | `select` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
 | `typing` | `Annotated`, `Any`, `Optional` |
 
@@ -51,8 +54,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (6) |
-| Outbound | `backend` (15) |
+| Inbound | `backend` (7) |
+| Outbound | `backend` (17) |
 
 ### External packages
 
@@ -60,7 +63,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -70,7 +73,8 @@ flowchart LR
 | `_read_json_upload` | *(async)* `(file: UploadFile) -> dict[str, Any]` | — | Read a bounded JSON upload into an object. |
 | `_validate_import_task_tree` | `(task_data: Any, *, depth: int, counter: list[int]) -> None` | — | Validate an arbitrarily deep task tree with bounded total cardinality. |
 | `export_iteration` | *(async)* `(iteration_id: int, db: Annotated[AsyncSession, Depends(get_db, scope='function')])` | `@router.get('/iterations/{iteration_id}/export')` | Export iteration data as JSON. |
-| `_task_to_export` | `(task) -> dict` | — | Convert task to export format recursively with full Gantt data. |
+| `_task_to_export` | `(task, delivery_by_task = None) -> dict` | — | Convert task to export format recursively with full Gantt data. |
+| `skipped_delivery_dependencies` | `(data) -> list[dict]` | — | Delivery prerequisites in an import file that do not name another task in the file. |
 | `_validate_import_data` | `(data)` | — | Validate the complete bounded tree before any imported row can persist. |
 | `preview_iteration_import` | *(async)* `(file: Annotated[UploadFile, File(...)], db: Annotated[AsyncSession, Depends(get_db, scope='function')], iteration_id: int \| None = None)` | `@router.post('/iterations/import-context')`, `@router.post('/iterations/{iteration_id}/import-context')` | Observe all existing scopes before opening a JSON import confirmation. |
 | `import_new_iteration` | *(async)* `(file: Annotated[UploadFile, File(...)], db: Annotated[AsyncSession, Depends(get_db, scope='function')], review_digest: Annotated[str \| None, Form()] = None)` | `@router.post('/iterations/import')` | Import a new iteration from JSON export file. |

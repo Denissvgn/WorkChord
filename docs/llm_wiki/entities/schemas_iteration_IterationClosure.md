@@ -1,6 +1,6 @@
 # IterationClosure
 
-**Location:** `backend/app/schemas/iteration.py:141`
+**Location:** `backend/app/schemas/iteration.py:167`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_iteration](../modules/schemas_iteration.md)

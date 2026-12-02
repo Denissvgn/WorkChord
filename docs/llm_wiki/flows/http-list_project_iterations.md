@@ -193,10 +193,10 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_project_iterations | service.list_iterations | 398 | `service.list_iterations(project_id)` |
-| list_project_iterations | HTTPException | 400 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| list_project_iterations | _not_found_detail | 402 | `_not_found_detail(service, 'project', project_id)` |
-| _not_found_detail | resolve_runtime_ui_language | 73 | `resolve_runtime_ui_language(service.db)` |
+| list_project_iterations | service.list_iterations | 401 | `service.list_iterations(project_id)` |
+| list_project_iterations | HTTPException | 403 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| list_project_iterations | _not_found_detail | 405 | `_not_found_detail(service, 'project', project_id)` |
+| _not_found_detail | resolve_runtime_ui_language | 76 | `resolve_runtime_ui_language(service.db)` |
 | resolve_runtime_ui_language | normalize_language | 406 | `normalize_language(default)` |
 | normalize_language | str(…).strip().lower | 35 | `str(value or '').strip().lower(data not statically known)` |
 | normalize_language | str(…).strip (backend/app/services/lang…vice.py:normalize_language) | 35 | `str(value or '').strip(data not statically known)` |
@@ -213,8 +213,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `list_project_iterations` | `service.list_iterations` | 398 |
-| external_call | `list_project_iterations` | `HTTPException` | 400 |
+| unresolved_call | `list_project_iterations` | `service.list_iterations` | 401 |
+| external_call | `list_project_iterations` | `HTTPException` | 403 |
 | unresolved_call | `normalize_language` | `str(value or '').strip().lower` | 35 |
 | unresolved_call | `normalize_language` | `str(value or '').strip` | 35 |
 | step_limit | `list_project_iterations` | `first 12 steps` | 0 |

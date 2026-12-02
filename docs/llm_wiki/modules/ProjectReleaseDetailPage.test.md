@@ -21,7 +21,7 @@ _Auto-generated from `frontend/src/pages/ProjectReleaseDetailPage.test.tsx`._
 
 | Signal | Values |
 |--------|--------|
-| Constants | `services` |
+| Constants | `services`, `launch` |
 | Module calls | `services = hoisted`, `mock`, `mock`, `mock`, `mock`, `beforeEach`, `afterEach`, `it.each([
     ['closed', [task(1, 'closed'), task(2, 'closed')]],
     ['resolved', [task(1, 'resolved')]],
@@ -34,7 +34,7 @@ _Auto-generated from `frontend/src/pages/ProjectReleaseDetailPage.test.tsx`._
     ['ru', 1, '1 связанная задача ещё требует решения.'],
     ['ru', 2, '2 связанные задачи ещё требуют решения.'],
     ['ru', 5, '5 связанных задач ещё требуют решения.'],
-])`, `it`, `it`, `it`, `it`, `it`, `it`, `it.each(['project', 'release'] as const)` |
+])`, `it`, `it`, `it`, `it`, `it`, `it`, `it.each(['project', 'release'] as const)`, `it`, `it`, `it`, `it` |
 
 ## Local dependency map
 
