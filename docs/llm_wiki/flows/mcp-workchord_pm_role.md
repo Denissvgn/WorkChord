@@ -225,17 +225,17 @@ flowchart LR
 | _open_db_session | _session_factory | 187 | `_session_factory(data not statically known)` |
 | _open_db_session | hasattr | 188 | `hasattr(session_context, '__aenter__')` |
 | _agent_context | command_transaction | 283 | `command_transaction(db, mode=...)` |
-| command_transaction | current_command | 103 | `current_command(db)` |
+| command_transaction | current_command | 108 | `current_command(db)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
 | environment_read | `os.getenv` | `_current_agent_key` | 206 |
-| mutation | `db.info.pop` | `command_transaction` | 127 |
-| mutation | `db.info.pop` | `command_transaction` | 140 |
-| mutation | `db.info.pop` | `command_transaction` | 141 |
-| mutation | `db.info.pop` | `command_transaction` | 143 |
+| mutation | `db.info.pop` | `command_transaction` | 132 |
+| mutation | `db.info.pop` | `command_transaction` | 145 |
+| mutation | `db.info.pop` | `command_transaction` | 146 |
+| mutation | `db.info.pop` | `command_transaction` | 148 |
 
 ### Static analysis gaps
 

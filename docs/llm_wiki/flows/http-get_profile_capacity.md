@@ -199,9 +199,9 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | get_profile_capacity | CapacityService.projection | 60 | `CapacityService(db).projection(profile_id, start, end)` |
-| CapacityService.projection | PlanningConflict | 331 | `PlanningConflict('capacity_range_invalid', 'Choose an inclusive date range of at most 366 days.')` |
-| CapacityService.projection | CapacityService._projection | 332 | `self._projection(profile_id, start, end)` |
-| CapacityService._projection | CapacityService.require_visible | 335 | `self.require_visible(profile_id)` |
+| CapacityService.projection | PlanningConflict | 333 | `PlanningConflict('capacity_range_invalid', 'Choose an inclusive date range of at most 366 days.')` |
+| CapacityService.projection | CapacityService._projection | 334 | `self._projection(profile_id, start, end)` |
+| CapacityService._projection | CapacityService.require_visible | 337 | `self.require_visible(profile_id)` |
 | CapacityService.require_visible | self.db.info.get (backend/app/services/capa…tyService.require_visible) | 140 | `self.db.info.get('authority')` |
 | CapacityService.require_visible | self.db.scalar (backend/app/services/capa…tyService.require_visible) | 142 | `self.db.scalar(...)` |
 | CapacityService.require_visible | select(…).where(…).limit (backend/app/services/capa…ervice.require_visible, 1) | 142 | `select(TeamMember.id).where(TeamMember.profile_id == profile_id).limit(1)` |
@@ -214,10 +214,10 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `missing_years.add` | `CapacityService._projection` | 382 |
-| mutation | `observed_zones.add` | `CapacityService._projection` | 385 |
-| mutation | `observed_years.add` | `CapacityService._projection` | 386 |
-| mutation | `result.append` | `CapacityService._projection` | 397 |
+| mutation | `missing_years.add` | `CapacityService._projection` | 387 |
+| mutation | `observed_zones.add` | `CapacityService._projection` | 390 |
+| mutation | `observed_years.add` | `CapacityService._projection` | 391 |
+| mutation | `result.append` | `CapacityService._projection` | 402 |
 
 ### Static analysis gaps
 

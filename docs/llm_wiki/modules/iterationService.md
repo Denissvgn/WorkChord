@@ -10,7 +10,7 @@ _Auto-generated from `frontend/src/services/iterationService.ts`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
-| `../types/iteration` | `Iteration`, `IterationCreate`, `IterationPlanningReadinessSummary`, `IterationSeriesCreate`, `IterationSeriesResponse`, `IterationSummary`, `IterationUpdate` | Declaration | erased |
+| `../types/iteration` | `Iteration`, `IterationClosure`, `IterationCreate`, `IterationPlanningReadinessSummary`, `IterationSeriesCreate`, `IterationSeriesResponse`, `IterationSummary`, `IterationUpdate` | Declaration | erased |
 | `./api` | `api` | — | compiler-dependent |
 | `./planningInputService` | `ObservedRevisions` | Specifier | compiler-dependent |
 | `./planningInputService` | `revisionHeaders` | — | compiler-dependent |

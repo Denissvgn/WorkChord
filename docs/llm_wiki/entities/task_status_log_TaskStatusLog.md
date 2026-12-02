@@ -47,7 +47,7 @@ flowchart LR
     n10["backend/tests/test_delivery_merge_gate.py"]
     n11["backend/tests/test_delivery_prerequisite_tools.py"]
     n12["backend/tests/test_effective_deferral.py"]
-    n13["test_current_workload_excludes_finished_work_and_preserves_delivery (backend/tests/test_planning_read_models.py)"]
+    n13["test_manager_closes_once_and_releases_only_remaining_shared_hours (backend/tests/test_iteration_closure.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -74,7 +74,7 @@ flowchart LR
     click n10 "../modules/test_delivery_merge_gate.md"
     click n11 "../modules/test_delivery_prerequisite_tools.md"
     click n12 "../modules/test_effective_deferral.md"
-    click n13 "../modules/test_planning_read_models.md"
+    click n13 "../modules/test_iteration_closure.md"
 ```
 
 ### Summary
@@ -104,6 +104,6 @@ flowchart LR
 | `test_delivery_merge_gate` | import | [test_delivery_merge_gate](../modules/test_delivery_merge_gate.md) | — |
 | `test_delivery_prerequisite_tools` | import | [test_delivery_prerequisite_tools](../modules/test_delivery_prerequisite_tools.md) | — |
 | `test_effective_deferral` | import | [test_effective_deferral](../modules/test_effective_deferral.md) | — |
-| `test_current_workload_excludes_finished_work_and_preserves_delivery` | call | [test_planning_read_models](../modules/test_planning_read_models.md) | 1 |
+| `test_manager_closes_once_and_releases_only_remaining_shared_hours` | call | [test_iteration_closure](../modules/test_iteration_closure.md) | 1 |
 
-> References: showing 12 of 15 logical references; 3 omitted by the 12-row generated summary limit.
+> References: showing 12 of 16 logical references; 4 omitted by the 12-row generated summary limit.
