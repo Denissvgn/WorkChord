@@ -971,11 +971,12 @@ def _add_publication_arguments(command, *, required=True):
 
 
 def build_parser() -> argparse.ArgumentParser:
-    from app.cli import iteration_dispatch, iteration_supervisor, iteration_watch
+    from app.cli import iteration_dispatch, iteration_release, iteration_supervisor, iteration_watch
 
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     iteration_dispatch.add_arguments(commands)
+    iteration_release.add_arguments(commands)
     iteration_supervisor.add_arguments(commands)
     iteration_watch.add_arguments(commands)
     for name in ("publish", "resume"):
@@ -1088,6 +1089,9 @@ def main(argv: list[str] | None = None, *, doctor_http_get=None) -> int:
         if args.command == "review":
             from app.cli.iteration_review import review
             return review(args)
+        if args.command in ("release", "release-status"):
+            from app.cli import iteration_release
+            return (iteration_release.release if args.command == "release" else iteration_release.release_status)(args)
         if args.command == "doctor":
             doctor_args = ["doctor", "--repository", str(args.repository), "--format", args.format]
             if args.instance_profile is not None:
