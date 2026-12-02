@@ -260,7 +260,7 @@ async def submitted_delivery(tmp_path, delivery_store, frozen_working_day, monke
             if "X-Admin-API-Key" in request.headers:
                 assert request.headers["X-Admin-API-Key"] == coordinator_key and "X-Agent-API-Key" not in request.headers
                 assert request.method == "GET" and request.url.path in {
-                    f"/api/tasks/{task_id}", f"/api/tasks/{task_id}/timeline", "/api/agent/assignments/page"}
+                    f"/api/tasks/{task_id}", f"/api/tasks/{task_id}/timeline/page", "/api/agent/assignments/page"}
             else:
                 assert request.headers["X-Agent-API-Key"] in (reviewer_key, pm_key)
             route = request.url.path.removeprefix("/api")
