@@ -4,7 +4,7 @@
 **Kind:** Type alias
 **Bases:** —
 **Module:** [schemas_task_domain](../modules/schemas_task_domain.md)
-**Target:** `Literal['start_manual', 'resolve_manual', 'block', 'unblock', 'cancel', 'reopen', 'commit', 'uncommit']`
+**Target:** `Literal['start_manual', 'resolve_manual', 'block', 'unblock', 'cancel', 'reopen', 'commit', 'uncommit', 'hold_for_merge']`
 
 ## Description
 

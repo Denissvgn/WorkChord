@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+from zipfile import ZipFile
 
 import pytest
 
@@ -333,6 +334,32 @@ def test_server_advertises_complete_model_aware_feature() -> None:
 
 
 @pytest.mark.contract
+def test_distributed_review_guides_identify_the_verdict_and_its_receipt(tmp_path):
+    build_agent_skills.build_release(SKILLS_ROOT, tmp_path)
+    references = {
+        "workchord-reviewer": "references/api-and-mcp.md",
+        "workchord-pm": "references/verification-rework-and-recovery.md",
+    }
+    for role, guide in references.items():
+        version = build_agent_skills.ROLE_METADATA[role]["version"]
+        with ZipFile(tmp_path / f"{role}-{version}.zip") as archive:
+            contents = archive.read(f"{role}/{guide}")
+        assert contents == (SKILLS_ROOT / role / guide).read_bytes()
+        for runtime in ("codex", "claude-code", "antigravity"):
+            shipped = REPOSITORY_ROOT / "adapters" / runtime / "workchord-agent-roles" / "skills" / role / guide
+            assert shipped.read_bytes() == contents
+        text = contents.decode()
+        for field in ("agent_submit_review_verdict", "POST /api/agent/me/reviews/verdict", "pass", "reject",
+                      "expected_task_version", "reviewed_task_version", "review_assignment.id", "state=fulfilled",
+                      "agent.verification_verdict", "evidence", "GET /api/tasks/{task_id}/reviews/current",
+                      "kind=review", "verdict=accept"):
+            assert field in text, (role, field)
+        if role == "workchord-pm":
+            for field in ("workspace_create_task_github_link", "merge_commit_sha", "acceptance_unknown_tasks"):
+                assert field in text
+
+
+@pytest.mark.contract
 def test_role_versions_are_new_frozen_identities() -> None:
     baseline = json.loads(
         (SKILLS_ROOT / build_agent_skills.RELEASE_BASELINE_FILENAME).read_text(
@@ -344,10 +371,10 @@ def test_role_versions_are_new_frozen_identities() -> None:
     }
     catalogs = {catalog["version"] for catalog in baseline["catalogs"]}
 
-    assert build_agent_skills.CATALOG_VERSION == "1.23.10"
-    assert build_agent_skills.ROLE_METADATA["workchord-pm"]["version"] == "1.21.10"
+    assert build_agent_skills.CATALOG_VERSION == "1.23.11"
+    assert build_agent_skills.ROLE_METADATA["workchord-pm"]["version"] == "1.21.11"
     assert build_agent_skills.ROLE_METADATA["workchord-worker"]["version"] == "1.20.5"
-    assert build_agent_skills.ROLE_METADATA["workchord-reviewer"]["version"] == "1.8.7"
+    assert build_agent_skills.ROLE_METADATA["workchord-reviewer"]["version"] == "1.8.8"
     assert ("workchord-pm", "1.3.0") in releases
     assert ("workchord-worker", "1.2.0") in releases
     assert "1.3.0" in catalogs
@@ -448,6 +475,9 @@ def test_role_versions_are_new_frozen_identities() -> None:
     assert "1.23.9" in catalogs
     assert ("workchord-pm", "1.21.10") in releases
     assert "1.23.10" in catalogs
+    assert ("workchord-pm", "1.21.11") in releases
+    assert ("workchord-reviewer", "1.8.8") in releases
+    assert "1.23.11" in catalogs
     assert all("review-provenance-v1" in role["required_features"] for role in build_agent_skills.ROLE_METADATA.values())
     assert "review-provenance-v1" in agent_contract_features(include_skill_bundles=True)
 

@@ -43,6 +43,7 @@ Only the named independent reviewer can consume current, operator-attested revie
 | `pydantic` | `ValidationError` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `select` |
+| `tests.support.merge` | `record_verified_merge` |
 | `tests.support.transactions` | `reload_session_fixture` |
 | `tests.test_agent_routing_service` | `_assessment_command`, `_command_context`, `_rollout` |
 | `tests.test_agent_team_setup_qualification` | `CapturingCredentialSink`, `ReadyTopology`, `acknowledge_all`, `apply_manifest`, `routing_base`, `seed_model_catalog`, `topology_actors`, `topology_payload` |
@@ -68,8 +69,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (6) |
-| Outbound | `backend` (30) |
+| Inbound | `backend` (7) |
+| Outbound | `backend` (31) |
 
 ### External packages
 
@@ -77,7 +78,7 @@ flowchart LR
 |---|---:|---:|
 | python | 4 | 1 |
 
-> All 36 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 38 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

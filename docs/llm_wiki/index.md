@@ -6,11 +6,11 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2000 | [Open section](#entities) |
-| Modules | 1268 | [Open section](#modules) |
-| Workflows | 268 | [Open section](#workflows) |
+| Entities | 2007 | [Open section](#entities) |
+| Modules | 1278 | [Open section](#modules) |
+| Workflows | 278 | [Open section](#workflows) |
 | Guides | 0 | No pages |
-| Entry-point flows | 660 | [Open section](#entry-point-flows) |
+| Entry-point flows | 664 | [Open section](#entry-point-flows) |
 | Infrastructure | 13 | [Open section](#infrastructure) |
 | HTTP API contracts | 0 | No pages |
 | Dependency architecture | 2 | [Open section](#dependency-architecture) |
@@ -60,6 +60,9 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [AgentIdempotencyRecord](entities/AgentIdempotencyRecord.md)
 - [AgentInterruptionCheckpoint](entities/AgentInterruptionCheckpoint.md)
 - [AgentKeyFileError](entities/AgentKeyFileError.md)
+- [AgentMergeApprovalReceipt](entities/AgentMergeApprovalReceipt.md)
+- [AgentMergeClose](entities/AgentMergeClose.md)
+- [AgentMergeCloseResponse](entities/AgentMergeCloseResponse.md)
 - [AgentModelBindingFields](entities/AgentModelBindingFields.md)
 - [AgentModelBindingListParams](entities/AgentModelBindingListParams.md)
 - [AgentModelBindingResponse](entities/AgentModelBindingResponse.md)
@@ -389,6 +392,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [DeliveryDependencyRetarget](entities/DeliveryDependencyRetarget.md)
 - [DeliveryDependencyService](entities/DeliveryDependencyService.md)
 - [DeliveryFields](entities/DeliveryFields.md)
+- [DeliveryMergePending](entities/DeliveryMergePending.md)
 - [DeliveryMetrics](entities/DeliveryMetrics.md)
 - [DeliveryMetricsResponse](entities/DeliveryMetricsResponse.md)
 - [DeliveryMetricsService](entities/DeliveryMetricsService.md)
@@ -611,6 +615,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [IterationService](entities/IterationService.md)
 - [IterationSnapshot](entities/IterationSnapshot.md)
 - [IterationStore](entities/IterationStore.md)
+- [JSONDocument](entities/JSONDocument.md)
 - [JobPlan](entities/JobPlan.md)
 - [Journal](entities/Journal.md)
 - [JsonObject](entities/JsonObject.md)
@@ -1209,7 +1214,9 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [TaskListProps](entities/TaskListProps.md)
 - [TaskList_SortKey](entities/TaskList_SortKey.md)
 - [TaskMerge](entities/TaskMerge.md)
+- [TaskMergeApproval](entities/TaskMergeApproval.md)
 - [TaskMergeDialogProps](entities/TaskMergeDialogProps.md)
+- [TaskMergeHold](entities/TaskMergeHold.md)
 - [TaskMergeRequest](entities/TaskMergeRequest.md)
 - [TaskMetricSignals](entities/TaskMetricSignals.md)
 - [TaskMode](entities/TaskMode.md)
@@ -2061,6 +2068,8 @@ Retained history; these declarations are absent from the selected source invento
 - [20261127_0032_routing_calibration_contracts](modules/20261127_0032_routing_calibration_contracts.md) - Keep the deployment's calibration contracts and their append-only revisions.
 - [20261127_0033_project_routing_conflict_mode](modules/20261127_0033_project_routing_conflict_mode.md) - Let a project refuse or only warn about task routing that conflicts with its review policy.
 - [20261128_0035_github_merge_rule_scope](modules/20261128_0035_github_merge_rule_scope.md) - Require a project and target branch for GitHub merge automation.
+- [20261128_0036_reviewed_task_version](modules/20261128_0036_reviewed_task_version.md) - Keep the reviewed task revision alongside the revision produced by the verdict.
+- [20261202_0046_task_merge_approvals](modules/20261202_0046_task_merge_approvals.md) - Keep an independent approval while the delivery pull request waits to merge.
 - [AccessKeysSummary](modules/AccessKeysSummary.md) - `frontend/src/components/settings/AccessKeysSummary.tsx`
 - [AccountMenu](modules/AccountMenu.md) - `frontend/src/features/identity/AccountMenu.tsx`
 - [AccountMenu.test](modules/AccountMenu.test.md) - `frontend/src/features/identity/AccountMenu.test.tsx`
@@ -2564,6 +2573,7 @@ Retained history; these declarations are absent from the selected source invento
 - [deliveryMetricsService](modules/deliveryMetricsService.md) - `frontend/src/services/deliveryMetricsService.ts`
 - [delivery_dependencies](modules/delivery_dependencies.md) - Versioned delivery prerequisite commands.
 - [delivery_dependency_service](modules/delivery_dependency_service.md) - Authorized delivery readiness, global cycles and downstream evidence invalidation.
+- [delivery_merge_gate](modules/delivery_merge_gate.md) - Hold work whose delivery is a GitHub pull request in Implemented until that merge is verified.
 - [delivery_metrics](modules/delivery_metrics.md) - Delivery duration samples and queues with explicit observation coverage.
 - [delivery_metrics_service](modules/delivery_metrics_service.md) - Event-based scoped delivery metrics; status dates never supply missing instants.
 - [delivery_observation](modules/delivery_observation.md) - Immutable workflow observations with scope captured at the event boundary.
@@ -2681,6 +2691,8 @@ Retained history; these declarations are absent from the selected source invento
 - [manual_provenance_service](modules/manual_provenance_service.md) - Record who executed resolved work that was delivered outside recorded runs.
 - [mcp_agent_tools](modules/mcp_agent_tools.md) - Framework-neutral MCP tool handlers for agent task access.
 - [mcp_server](modules/mcp_server.md) - MCP server facade for external LLM-agent integrations.
+- [merge](modules/merge.md) - Record a provider-confirmed merge of a task's pull requests, so its review can accept it.
+- [merge_approval_service](modules/merge_approval_service.md) - Record, read and redeem an independent approval that waits for the delivery merge.
 - [migrations_env](modules/migrations_env.md) - Alembic environment configuration.
 - [modelAwareRouting](modules/modelAwareRouting.md) - `frontend/src/test/fixtures/modelAwareRouting.ts`
 - [modelRouting](modules/modelRouting.md) - `frontend/src/utils/modelRouting.ts`
@@ -2932,7 +2944,7 @@ Retained history; these declarations are absent from the selected source invento
 - [source](modules/source.md) - Read-only SQLite snapshot creation and source preflight.
 - [source_binding](modules/source_binding.md) - Independently bind local measurements to the source that actually executes.
 - [source_link_policy](modules/source_link_policy.md) - One policy for the source link carried by intakes and tasks.
-- [sql_semantics](modules/sql_semantics.md) - Cross-dialect text matching rules for the supported SQLite/PostgreSQL window.
+- [sql_semantics](modules/sql_semantics.md) - Cross-dialect SQL expressions for the supported SQLite/PostgreSQL window.
 - [src_main](modules/src_main.md) - `frontend/src/main.tsx`
 - [status](modules/status.md) - Deterministic DBM task/gate status amendment evaluation.
 - [statusScopes](modules/statusScopes.md) - `frontend/src/features/agentTeamSetup/statusScopes.ts`
@@ -2964,6 +2976,7 @@ Retained history; these declarations are absent from the selected source invento
 - [taskViewParams.test](modules/taskViewParams.test.md) - `frontend/src/features/savedViews/taskViewParams.test.ts`
 - [taskViewSession](modules/taskViewSession.md) - `frontend/src/components/tasks/taskViewSession.ts`
 - [taskViewState](modules/taskViewState.md) - `frontend/src/features/savedViews/taskViewState.ts`
+- [task_acceptance](modules/task_acceptance.md) - Read the provenance of an independent verdict against the current task episode.
 - [task_brief_service](modules/task_brief_service.md) - Canonical brief rendering, conservative legacy conversion and evidence commands.
 - [task_bulk_operation_service](modules/task_bulk_operation_service.md) - Selected-task bulk operation orchestration.
 - [task_context_revision_service](modules/task_context_revision_service.md) - Atomic task-version fencing for relationship-backed execution context.
@@ -2973,10 +2986,12 @@ Retained history; these declarations are absent from the selected source invento
 - [task_domain_service](modules/task_domain_service.md) - Durable ownership, normalized effort and explicit task-domain commands.
 - [task_hierarchy_service](modules/task_hierarchy_service.md) - Read-only ownership of bounded task graph hydration and integrity checks.
 - [task_import_service](modules/task_import_service.md) - Task text import, export, and triage intake workflows.
+- [task_merge_approval](modules/task_merge_approval.md) - An independent approval recorded while the work's delivery pull request is not yet merged.
 - [task_postponement_service](modules/task_postponement_service.md) - Postpone task work with a recorded reason and requirements, and reactivate it.
 - [task_reactivation_service](modules/task_reactivation_service.md) - Return postponed work to its lifecycle once every recorded requirement holds.
 - [task_recovery_service](modules/task_recovery_service.md) - Version allocation shared by scheduled and project-backlog recovery.
 - [task_replacement_service](modules/task_replacement_service.md) - Record and read an audited disposition that names the task delivering another task's work.
+- [task_review_projection](modules/task_review_projection.md) - Read the current review and check the acting reviewer's work on the task.
 - [task_routing](modules/task_routing.md) - Structured routing of one task: its first rung, escalation ladder and reviewer.
 - [task_routing_service](modules/task_routing_service.md) - Keep a task's structured routing consistent with its assignee and the project's review policy.
 - [task_service](modules/task_service.md) - Task service with business logic.
@@ -3050,6 +3065,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_database_harness](modules/test_database_harness.md) - Fast unit coverage for the Wave 0 database test infrastructure.
 - [test_database_shards](modules/test_database_shards.md) - Exercise the database partition with pytest's real collector and marker selection.
 - [test_delivery_dependencies](modules/test_delivery_dependencies.md) - Cross-project readiness, cycle prevention and retained acceptance history.
+- [test_delivery_merge_gate](modules/test_delivery_merge_gate.md) - Work delivered through a pull request stays Implemented until WorkChord verifies the merge.
 - [test_delivery_merge_prerequisites](modules/test_delivery_merge_prerequisites.md) - A delivery prerequisite can require accepted code merged on a named branch; the hold names who acts next.
 - [test_delivery_metrics](modules/test_delivery_metrics.md) - Recorded workflow instants, durable scope and missing history stay distinct.
 - [test_delivery_prerequisite_tools](modules/test_delivery_prerequisite_tools.md) - Agents read GitHub reconciliation, run catch-up and retarget delivery prerequisites with the REST authority.
@@ -3133,6 +3149,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_readiness_detail](modules/test_readiness_detail.md) - Managed readiness stays status-only unless the readiness-detail token matches.
 - [test_refusal_next_steps](modules/test_refusal_next_steps.md) - Every verification and review refusal names the legal next step, over REST, MCP and the task page.
 - [test_rehearsal_ownership](modules/test_rehearsal_ownership.md) - Isolation cannot adopt operator paths, names, architectures or unrelated resources.
+- [test_release_review_verdicts](modules/test_release_review_verdicts.md) - A release counts the current independent decisions on its linked work.
 - [test_replacement_carried_provenance](modules/test_replacement_carried_provenance.md) - A replacement's carried contributors stay out of independent review, and their history walk is bounded.
 - [test_review_provenance](modules/test_review_provenance.md) - Exercise independent publisher review through the atomic work commands.
 - [test_review_provenance_transports](modules/test_review_provenance_transports.md) - Exercise strict review, interruption and return through the registered worker and PM protocols.
@@ -3324,6 +3341,7 @@ Retained history; these declarations are absent from the selected source invento
 - [AgentTeamSetupService__status_for_topology](workflows/AgentTeamSetupService__status_for_topology.md) - entry: `agent_team_setup_service.AgentTeamSetupService._status_for_topology`
 - [AgentTeamSetupService_acknowledge_runtime](workflows/AgentTeamSetupService_acknowledge_runtime.md) - entry: `agent_team_setup_service.AgentTeamSetupService.acknowledge_runtime`
 - [AgentTeamSetupService_apply](workflows/AgentTeamSetupService_apply.md) - entry: `agent_team_setup_service.AgentTeamSetupService.apply`
+- [AgentWorkService__record_merge_approval](workflows/AgentWorkService__record_merge_approval.md) - entry: `agent_work_service.AgentWorkService._record_merge_approval`
 - [AgentWorkService__replay_live_fence_receipt](workflows/AgentWorkService__replay_live_fence_receipt.md) - entry: `agent_work_service.AgentWorkService._replay_live_fence_receipt`
 - [AgentWorkService__rework_worker_blocker](workflows/AgentWorkService__rework_worker_blocker.md) - entry: `agent_work_service.AgentWorkService._rework_worker_blocker`
 - [AgentWorkService__start_blockers](workflows/AgentWorkService__start_blockers.md) - entry: `agent_work_service.AgentWorkService._start_blockers`
@@ -3331,6 +3349,7 @@ Retained history; these declarations are absent from the selected source invento
 - [AgentWorkService__terminal_work](workflows/AgentWorkService__terminal_work.md) - entry: `agent_work_service.AgentWorkService._terminal_work`
 - [AgentWorkService__work_item](workflows/AgentWorkService__work_item.md) - entry: `agent_work_service.AgentWorkService._work_item`
 - [AgentWorkService_begin](workflows/AgentWorkService_begin.md) - entry: `agent_work_service.AgentWorkService.begin`
+- [AgentWorkService_close_after_merge](workflows/AgentWorkService_close_after_merge.md) - entry: `agent_work_service.AgentWorkService.close_after_merge`
 - [AgentWorkService_create_assignment](workflows/AgentWorkService_create_assignment.md) - entry: `agent_work_service.AgentWorkService.create_assignment`
 - [AgentWorkService_create_project_update](workflows/AgentWorkService_create_project_update.md) - entry: `agent_work_service.AgentWorkService.create_project_update`
 - [AgentWorkService_get_reviews](workflows/AgentWorkService_get_reviews.md) - entry: `agent_work_service.AgentWorkService.get_reviews`
@@ -3359,6 +3378,7 @@ Retained history; these declarations are absent from the selected source invento
 - [CapacityService_set_calendar](workflows/CapacityService_set_calendar.md) - entry: `capacity_service.CapacityService.set_calendar`
 - [CapacityTransferService__transfer](workflows/CapacityTransferService__transfer.md) - entry: `capacity_transfers.CapacityTransferService._transfer`
 - [CapacityTransferService__withdraw](workflows/CapacityTransferService__withdraw.md) - entry: `capacity_transfers.CapacityTransferService._withdraw`
+- [DeliveryDependencyService__accepted](workflows/DeliveryDependencyService__accepted.md) - entry: `delivery_dependency_service.DeliveryDependencyService._accepted`
 - [DeliveryDependencyService_add](workflows/DeliveryDependencyService_add.md) - entry: `delivery_dependency_service.DeliveryDependencyService.add`
 - [DeliveryDependencyService_reconcile](workflows/DeliveryDependencyService_reconcile.md) - entry: `delivery_dependency_service.DeliveryDependencyService.reconcile`
 - [DeliveryDependencyService_remove](workflows/DeliveryDependencyService_remove.md) - entry: `delivery_dependency_service.DeliveryDependencyService.remove`
@@ -3374,11 +3394,11 @@ Retained history; these declarations are absent from the selected source invento
 - [ExternalLinkService_create_task_github_link](workflows/ExternalLinkService_create_task_github_link.md) - entry: `external_link_service.ExternalLinkService.create_task_github_link`
 - [ExternalLinkService_delete_link](workflows/ExternalLinkService_delete_link.md) - entry: `external_link_service.ExternalLinkService.delete_link`
 - [ExternalLinkService_update](workflows/ExternalLinkService_update.md) - entry: `external_link_service.ExternalLinkService.update`
+- [GitHubReconciliationService_view](workflows/GitHubReconciliationService_view.md) - entry: `github_reconciliation_service.GitHubReconciliationService.view`
 - [GitHubStatusAutomationService_apply_merge_rules](workflows/GitHubStatusAutomationService_apply_merge_rules.md) - entry: `github_status_automation_service.GitHubStatusAutomationService.apply_merge_rules`
 - [GitHubStatusAutomationService_apply_rules](workflows/GitHubStatusAutomationService_apply_rules.md) - entry: `github_status_automation_service.GitHubStatusAutomationService.apply_rules`
 - [GitHubStatusService___init__](workflows/GitHubStatusService___init__.md) - entry: `github_status_service.GitHubStatusService.__init__`
-- [GitHubStatusService__apply_fetched_pull_request](workflows/GitHubStatusService__apply_fetched_pull_request.md) - entry: `github_status_service.GitHubStatusService._apply_fetched_pull_request`
-- [GitHubStatusService_record_fetched_pull_requests](workflows/GitHubStatusService_record_fetched_pull_requests.md) - entry: `github_status_service.GitHubStatusService.record_fetched_pull_requests`
+- [GitHubStatusService__record_fetched](workflows/GitHubStatusService__record_fetched.md) - entry: `github_status_service.GitHubStatusService._record_fetched`
 - [GitHubWebhookService___init__](workflows/GitHubWebhookService___init__.md) - entry: `github_webhook_service.GitHubWebhookService.__init__`
 - [GitHubWebhookService_process](workflows/GitHubWebhookService_process.md) - entry: `github_webhook_service.GitHubWebhookService.process`
 - [HierarchyRepairService_audit](workflows/HierarchyRepairService_audit.md) - entry: `hierarchy_repair_service.HierarchyRepairService.audit`
@@ -3434,11 +3454,14 @@ Retained history; these declarations are absent from the selected source invento
 - [TaskBriefService_apply_brief](workflows/TaskBriefService_apply_brief.md) - entry: `task_brief_service.TaskBriefService.apply_brief`
 - [TaskBriefService_record_review](workflows/TaskBriefService_record_review.md) - entry: `task_brief_service.TaskBriefService.record_review`
 - [TaskBriefService_require_review](workflows/TaskBriefService_require_review.md) - entry: `task_brief_service.TaskBriefService.require_review`
+- [TaskBriefService_write_progress](workflows/TaskBriefService_write_progress.md) - entry: `task_brief_service.TaskBriefService.write_progress`
+- [TaskBulkOperationService__build_update](workflows/TaskBulkOperationService__build_update.md) - entry: `task_bulk_operation_service.TaskBulkOperationService._build_update`
 - [TaskBulkOperationService__run_for_task](workflows/TaskBulkOperationService__run_for_task.md) - entry: `task_bulk_operation_service.TaskBulkOperationService._run_for_task`
 - [TaskBulkOperationService_run](workflows/TaskBulkOperationService_run.md) - entry: `task_bulk_operation_service.TaskBulkOperationService.run`
 - [TaskDetailService_detail](workflows/TaskDetailService_detail.md) - entry: `task_detail_service.TaskDetailService.detail`
 - [TaskDetailService_lookup](workflows/TaskDetailService_lookup.md) - entry: `task_detail_service.TaskDetailService.lookup`
 - [TaskDetailService_my_work](workflows/TaskDetailService_my_work.md) - entry: `task_detail_service.TaskDetailService.my_work`
+- [TaskDomainService__hold_for_merge](workflows/TaskDomainService__hold_for_merge.md) - entry: `task_domain_service.TaskDomainService._hold_for_merge`
 - [TaskDomainService_allowed_actions](workflows/TaskDomainService_allowed_actions.md) - entry: `task_domain_service.TaskDomainService.allowed_actions`
 - [TaskDomainService_command](workflows/TaskDomainService_command.md) - entry: `task_domain_service.TaskDomainService.command`
 - [TaskImportService_bulk_update_tasks_from_text](workflows/TaskImportService_bulk_update_tasks_from_text.md) - entry: `task_import_service.TaskImportService.bulk_update_tasks_from_text`
@@ -3517,6 +3540,7 @@ Retained history; these declarations are absent from the selected source invento
 - [main](workflows/main.md) - entry: `server_acceptance.main`
 - [me](workflows/me.md) - entry: `identity.me`
 - [merge](workflows/merge.md) - entry: `iteration_supervisor._merge`
+- [merge_hold](workflows/merge_hold.md) - entry: `delivery_merge_gate.merge_hold`
 - [metric_matches](workflows/metric_matches.md) - entry: `task_domain.metric_matches`
 - [native_token](workflows/native_token.md) - entry: `identity.native_token`
 - [planning_input_reservation](workflows/planning_input_reservation.md) - entry: `commands.planning_input_reservation`
@@ -3534,6 +3558,7 @@ Retained history; these declarations are absent from the selected source invento
 - [reconcile_execution_request](workflows/reconcile_execution_request.md) - entry: `execution_reconciliation.reconcile_execution_request`
 - [reconcile_snapshot](workflows/reconcile_snapshot.md) - entry: `transfer.reconcile_snapshot`
 - [reconcile_window](workflows/reconcile_window.md) - entry: `planning_window_reconciliation.reconcile_window`
+- [record_approval](workflows/record_approval.md) - entry: `merge_approval_service.record_approval`
 - [record_post_copy_repairs](workflows/record_post_copy_repairs.md) - entry: `transfer.record_post_copy_repairs`
 - [record_review_evidence](workflows/record_review_evidence.md) - entry: `review_evidence.record_review_evidence`
 - [record_routing_operational_event](workflows/record_routing_operational_event.md) - entry: `agent_routing_observability.record_routing_operational_event`
@@ -3557,8 +3582,10 @@ Retained history; these declarations are absent from the selected source invento
 - [sequence_facts](workflows/sequence_facts.md) - entry: `transfer._sequence_facts`
 - [service_worksets_flow](workflows/service_worksets_flow.md) - entry: `service_worksets.run`
 - [source_phase](workflows/source_phase.md) - entry: `installed_wheel_postgresql_qualification._source_phase`
+- [stale_reasons](workflows/stale_reasons.md) - entry: `merge_approval_service.stale_reasons`
 - [summarize](workflows/summarize.md) - entry: `local_baseline.summarize`
 - [supervised_rework_evidence](workflows/supervised_rework_evidence.md) - entry: `review_provenance.supervised_rework_evidence`
+- [task_review_queue](workflows/task_review_queue.md) - entry: `task_domain.task_review_queue`
 - [update_task](workflows/update_task.md) - entry: `mcp_agent_tools.update_task`
 - [verify_action_lease](workflows/verify_action_lease.md) - entry: `leases.verify_action_lease`
 - [worker_flow](workflows/worker_flow.md) - entry: `worker._run`
@@ -3612,6 +3639,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-classify_triage_item](flows/http-classify_triage_item.md) - entry: `classify_triage_item`
 - [http-cleanup](flows/http-cleanup.md) - entry: `cleanup`
 - [http-cleanup_runtime_observations](flows/http-cleanup_runtime_observations.md) - entry: `cleanup_runtime_observations`
+- [http-close_my_review_after_merge](flows/http-close_my_review_after_merge.md) - entry: `close_my_review_after_merge`
 - [http-complete_maintenance_window](flows/http-complete_maintenance_window.md) - entry: `complete_maintenance_window`
 - [http-configuration](flows/http-configuration.md) - entry: `configuration`
 - [http-convert_planning_triage_item_to_task](flows/http-convert_planning_triage_item_to_task.md) - entry: `convert_planning_triage_item_to_task`
@@ -3742,6 +3770,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-get_my_agent_reviews](flows/http-get_my_agent_reviews.md) - entry: `get_my_agent_reviews`
 - [http-get_my_agent_work](flows/http-get_my_agent_work.md) - entry: `get_my_agent_work`
 - [http-get_my_maintenance_window](flows/http-get_my_maintenance_window.md) - entry: `get_my_maintenance_window`
+- [http-get_my_merge_approval](flows/http-get_my_merge_approval.md) - entry: `get_my_merge_approval`
 - [http-get_overdue_tasks](flows/http-get_overdue_tasks.md) - entry: `get_overdue_tasks`
 - [http-get_plan_share](flows/http-get_plan_share.md) - entry: `get_plan_share`
 - [http-get_portfolio_summary_page](flows/http-get_portfolio_summary_page.md) - entry: `get_portfolio_summary_page`
@@ -4012,6 +4041,7 @@ Retained history; these declarations are absent from the selected source invento
 - [mcp-agent_begin_my_work](flows/mcp-agent_begin_my_work.md) - entry: `agent_begin_my_work`
 - [mcp-agent_capabilities_resource](flows/mcp-agent_capabilities_resource.md) - entry: `agent_capabilities_resource`
 - [mcp-agent_claim_task](flows/mcp-agent_claim_task.md) - entry: `agent_claim_task`
+- [mcp-agent_close_review_after_merge](flows/mcp-agent_close_review_after_merge.md) - entry: `agent_close_review_after_merge`
 - [mcp-agent_convert_task_routing](flows/mcp-agent_convert_task_routing.md) - entry: `agent_convert_task_routing`
 - [mcp-agent_convert_triage_to_backlog](flows/mcp-agent_convert_triage_to_backlog.md) - entry: `agent_convert_triage_to_backlog`
 - [mcp-agent_create_assignment](flows/mcp-agent_create_assignment.md) - entry: `agent_create_assignment`
@@ -4039,6 +4069,7 @@ Retained history; these declarations are absent from the selected source invento
 - [mcp-agent_get_execution_usage_summary](flows/mcp-agent_get_execution_usage_summary.md) - entry: `agent_get_execution_usage_summary`
 - [mcp-agent_get_github_reconciliation](flows/mcp-agent_get_github_reconciliation.md) - entry: `agent_get_github_reconciliation`
 - [mcp-agent_get_iteration_plan_readiness](flows/mcp-agent_get_iteration_plan_readiness.md) - entry: `agent_get_iteration_plan_readiness`
+- [mcp-agent_get_merge_approval](flows/mcp-agent_get_merge_approval.md) - entry: `agent_get_merge_approval`
 - [mcp-agent_get_model_binding](flows/mcp-agent_get_model_binding.md) - entry: `agent_get_model_binding`
 - [mcp-agent_get_model_catalog_entry](flows/mcp-agent_get_model_catalog_entry.md) - entry: `agent_get_model_catalog_entry`
 - [mcp-agent_get_my_reviews](flows/mcp-agent_get_my_reviews.md) - entry: `agent_get_my_reviews`

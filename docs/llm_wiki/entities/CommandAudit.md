@@ -1,6 +1,6 @@
 # CommandAudit
 
-**Location:** `backend/app/models/identity.py:86`
+**Location:** `backend/app/models/identity.py:89`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_identity](../modules/models_identity.md)

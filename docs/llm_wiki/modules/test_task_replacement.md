@@ -42,6 +42,7 @@ A clean replacement of unattributable work: audited, counted once, and held when
 | `json` | `json` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `select` |
+| `tests.support.merge` | `record_verified_merge` |
 | `tests.test_agent_team_setup_qualification` | `_TASK_BRIEF`, `provision_ready_topology`, `routing_base` |
 | `tests.test_review_provenance_transports` | `databases`, `fence` |
 | `tests.test_scoped_review_evidence` | `through` |
@@ -68,7 +69,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (1) |
-| Outbound | `backend` (32) |
+| Outbound | `backend` (33) |
 
 ### External packages
 
@@ -76,7 +77,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 33 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 34 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

@@ -529,14 +529,13 @@ async def test_routing_changes_clear_acceptance_on_both_write_paths(delivery_sto
 
     async def accept():
         from app.models.identity import Principal
+        from tests.test_acceptance_attribution import historical_acceptance
         async with factory() as db:
             owner = Principal(kind="human", display_name="Owner")
             db.add(owner)
             await db.flush()
             task = await db.get(Task, created["id"])
-            task.status, task.accepted_at, task.accepted_version = "closed", task.updated_at, task.version
-            task.accepted_by_principal_id = owner.id
-            await db.commit()
+            await historical_acceptance(db, task, owner.id)
         async with _client() as client:
             body = (await client.get(path)).json()
             assert body["is_accepted"] is True

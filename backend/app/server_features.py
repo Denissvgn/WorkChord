@@ -27,4 +27,8 @@ SERVER_FEATURES = (
     # MCP tools agent_get_task_postponement, agent_postpone_task and agent_reactivate_task;
     # workspace_list_project_tasks takes a status filter that includes postponed.
     "postponement-agent-tools-v1",
+    # A reviewer's pass on work whose delivery pull request is not verified as merged is kept
+    # as a non-closing approval: GET /api/agent/me/reviews/{assignment_id}/merge-approval
+    # reads it and POST /api/agent/me/reviews/merge-close closes the task after the merge.
+    "merge-approval-receipt-v1",
 )

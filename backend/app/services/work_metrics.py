@@ -204,13 +204,13 @@ METRIC_MATCHES = ("total", "planned", "active", "resolved", "closed", "postponed
 
 
 async def aggregate_metrics(db, *, project_id=None, iteration_id=None, project_ids=None, group_by=None, task_ids=None, zone_map=None, now=None,
-                            matching=None, limit=200, after_id=None):
+                            matching=None, limit=200, after_id=None, release_scope=False):
     """Aggregate all authorized leaves in SQL, including inherited scheduling facets.
 
     With ``matching``, return the tasks behind one count instead, chosen by the
     same predicate, so a count and the list it opens always agree.
     """
-    from sqlalchemy import select, case, func, or_, and_, false, literal
+    from sqlalchemy import select, case, func, or_, and_, literal
     from app.models.task import Task, TaskDependency
     from app.models.project import Project
     from app.models.iteration import Iteration
@@ -270,8 +270,8 @@ async def aggregate_metrics(db, *, project_id=None, iteration_id=None, project_i
     # Postponed work holds no schedule: its kept dates raise no signal, its effort is neither planned
     # nor remaining, and it is counted only under its own status.
     scheduled = and_(included, t.c.status != "postponed")
-    accepted = and_(t.c.status == "closed", t.c.accepted_at.is_not(None), t.c.accepted_by_principal_id.is_not(None), t.c.accepted_version == t.c.version)
-    accepted = func.coalesce(accepted, false())
+    from app.models.task_acceptance import acceptance_exists
+    accepted = acceptance_exists(t, independent_only=release_scope)
     overdue = and_(~implemented, t.c.end_date < today)
     start = func.coalesce(t.c.baseline_start_date, t.c.start_date)
     late = or_(and_(t.c.actual_start_date.is_not(None), t.c.actual_start_date > start),

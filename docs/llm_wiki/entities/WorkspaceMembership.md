@@ -1,6 +1,6 @@
 # WorkspaceMembership
 
-**Location:** `backend/app/models/identity.py:33`
+**Location:** `backend/app/models/identity.py:36`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_identity](../modules/models_identity.md)
