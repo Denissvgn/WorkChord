@@ -54,6 +54,7 @@ flowchart LR
     n6["begins (backend/tests/test_harness_session_metadata.py)"]
     n7["test_a_started_run_keeps_its_declared_harness_session (backend/tests/test_person_run_reads.py)"]
     n8["test_the_declared_harness_is_read_from_validated_metadata (backend/tests/test_person_run_reads.py)"]
+    n9["test_an_assigned_worker_cannot_declare_on_a_legacy_unbound_run (backend/tests/test_run_harness_sessions.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -62,6 +63,7 @@ flowchart LR
     n6 --> n0
     n7 --> n0
     n8 --> n0
+    n9 --> n0
     click n0 "../modules/schemas_agent.md"
     click n2 "../modules/mcp_agent_tools.md"
     click n3 "../modules/routers_agent.md"
@@ -70,6 +72,7 @@ flowchart LR
     click n6 "../modules/test_harness_session_metadata.md"
     click n7 "../modules/test_person_run_reads.md"
     click n8 "../modules/test_person_run_reads.md"
+    click n9 "../modules/test_run_harness_sessions.md"
 ```
 
 ### Summary
@@ -95,3 +98,4 @@ flowchart LR
 | `begins` | call | [test_harness_session_metadata](../modules/test_harness_session_metadata.md) | 1 |
 | `test_a_started_run_keeps_its_declared_harness_session` | call | [test_person_run_reads](../modules/test_person_run_reads.md) | 1 |
 | `test_the_declared_harness_is_read_from_validated_metadata` | call | [test_person_run_reads](../modules/test_person_run_reads.md) | 1 |
+| `test_an_assigned_worker_cannot_declare_on_a_legacy_unbound_run` | call | [test_run_harness_sessions](../modules/test_run_harness_sessions.md) | 1 |

@@ -31,6 +31,8 @@ _Auto-generated from `AgentTaskAssignment` in `frontend/src/types/agent.ts`._
 | `model_binding_stale_reasons` | `string[]` | Yes | — | — |
 | `routing_snapshot` | `JsonObject` | Yes | — | — |
 | `reason` | `string \| null` | Yes | — | — |
+| `harness` | `AgentHarnessSession \| null` | No | — | — |
+| `harness_sessions` | `AgentHarnessSession[]` | No | — | — |
 | `created_at` | `string` | Yes | — | — |
 | `updated_at` | `string` | Yes | — | — |
 
@@ -60,7 +62,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_agent](../modules/types_agent.md) | 0 | `actor_id`, `assigned_by_actor_id`, `created_at`, `id`, `model_binding_id`, `model_binding_revision`, `model_binding_stale_reasons`, `model_binding_status`, `not_before`, `purpose`, `queue_class`, `queue_rank` |
+| [types_agent](../modules/types_agent.md) | 0 | `actor_id`, `assigned_by_actor_id`, `created_at`, `harness`, `harness_sessions`, `id`, `model_binding_id`, `model_binding_revision`, `model_binding_stale_reasons`, `model_binding_status`, `not_before`, `purpose` |
 
 ### References
 

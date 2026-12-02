@@ -1,6 +1,6 @@
 # AgentReviewVerdict
 
-**Location:** `backend/app/schemas/agent.py:1249`
+**Location:** `backend/app/schemas/agent.py:1290`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)
@@ -57,10 +57,10 @@ flowchart LR
     n7["backend/tests/support/runtime_peer.py"]
     n8["test_inactive_rollout_blocks_queued_model_aware_verification_review (backend/tests/test_agent_routing_rollout.py)"]
     n9["test_rejection_telemetry_normalizes_adversarial_legacy_lineage (backend/tests/test_agent_routing_service.py)"]
-    n10["test_omitted_review_fields_preserve_preexisting_idempotency_hashes (backend/tests/test_review_provenance.py)"]
-    n11["test_supervised_execution_and_exact_independent_review (backend/tests/test_review_provenance.py)"]
-    n12["test_scoped_source_packet_from_submission_through_verdict (backend/tests/test_scoped_review_evidence.py)"]
-    n13["test_managed_assigned_submission_and_independent_rework (backend/tests/test_task_domain.py)"]
+    n10["backend/tests/test_review_harness_sessions.py"]
+    n11["test_omitted_review_fields_preserve_preexisting_idempotency_hashes (backend/tests/test_review_provenance.py)"]
+    n12["test_supervised_execution_and_exact_independent_review (backend/tests/test_review_provenance.py)"]
+    n13["test_scoped_source_packet_from_submission_through_verdict (backend/tests/test_scoped_review_evidence.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -83,10 +83,10 @@ flowchart LR
     click n7 "../modules/runtime_peer.md"
     click n8 "../modules/test_agent_routing_rollout.md"
     click n9 "../modules/test_agent_routing_service.md"
-    click n10 "../modules/test_review_provenance.md"
+    click n10 "../modules/test_review_harness_sessions.md"
     click n11 "../modules/test_review_provenance.md"
-    click n12 "../modules/test_scoped_review_evidence.md"
-    click n13 "../modules/test_task_domain.md"
+    click n12 "../modules/test_review_provenance.md"
+    click n13 "../modules/test_scoped_review_evidence.md"
 ```
 
 ### Summary
@@ -113,9 +113,9 @@ flowchart LR
 | `runtime_peer` | import | [runtime_peer](../modules/runtime_peer.md) | — |
 | `test_inactive_rollout_blocks_queued_model_aware_verification_review` | call | [test_agent_routing_rollout](../modules/test_agent_routing_rollout.md) | 1 |
 | `test_rejection_telemetry_normalizes_adversarial_legacy_lineage` | call | [test_agent_routing_service](../modules/test_agent_routing_service.md) | 1 |
+| `test_review_harness_sessions` | import | [test_review_harness_sessions](../modules/test_review_harness_sessions.md) | — |
 | `test_omitted_review_fields_preserve_preexisting_idempotency_hashes` | call | [test_review_provenance](../modules/test_review_provenance.md) | 1 |
 | `test_supervised_execution_and_exact_independent_review` | call | [test_review_provenance](../modules/test_review_provenance.md) | 1 |
 | `test_scoped_source_packet_from_submission_through_verdict` | call | [test_scoped_review_evidence](../modules/test_scoped_review_evidence.md) | 1 |
-| `test_managed_assigned_submission_and_independent_rework` | call | [test_task_domain](../modules/test_task_domain.md) | 1 |
 
-> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.
+> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.

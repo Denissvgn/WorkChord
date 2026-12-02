@@ -1,8 +1,8 @@
 # AgentRunResponse
 
-**Location:** `backend/app/schemas/agent.py:461`
+**Location:** `backend/app/schemas/agent.py:502`
 **Kind:** Pydantic model
-**Bases:** `BaseModel`
+**Bases:** `_DeclaredHarnessSessions`
 **Module:** [schemas_agent](../modules/schemas_agent.md)
 
 ## Description
@@ -49,7 +49,7 @@ Agent run response.
 ```mermaid
 flowchart LR
     n0["AgentRunResponse (backend/app/schemas/agent.py)"]
-    n1["BaseModel"]
+    n1["_DeclaredHarnessSessions (backend/app/schemas/agent.py)"]
     n2["AgentRunDetailResponse (backend/app/schemas/agent.py)"]
     n3["_run_response (backend/app/routers/agent.py)"]
     n4["finish_agent_run (backend/app/routers/agent.py)"]
@@ -58,6 +58,7 @@ flowchart LR
     n7["AgentWorkService.list_my_runs (backend/app/services/agent_work_service.py)"]
     n8["AgentWorkService.run_response (backend/app/services/agent_work_service.py)"]
     n9["test_legacy_assignment_and_run_responses_remain_readable (backend/tests/test_agent_routing_data.py)"]
+    n10["test_a_run_response_that_did_not_read_declarations_omits_them (backend/tests/test_run_harness_sessions.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -67,7 +68,9 @@ flowchart LR
     n7 --> n0
     n8 --> n0
     n9 --> n0
+    n10 --> n0
     click n0 "../modules/schemas_agent.md"
+    click n1 "../modules/schemas_agent.md"
     click n2 "../modules/schemas_agent.md"
     click n3 "../modules/routers_agent.md"
     click n4 "../modules/routers_agent.md"
@@ -76,6 +79,7 @@ flowchart LR
     click n7 "../modules/agent_work_service.md"
     click n8 "../modules/agent_work_service.md"
     click n9 "../modules/test_agent_routing_data.md"
+    click n10 "../modules/test_run_harness_sessions.md"
 ```
 
 ### Summary
@@ -88,7 +92,7 @@ flowchart LR
 
 | Kind | Entity | Module |
 |---|---|---|
-| Base | `BaseModel` | — |
+| Base | `_DeclaredHarnessSessions` | [schemas_agent](../modules/schemas_agent.md) |
 | Subclass | `AgentRunDetailResponse` | [schemas_agent](../modules/schemas_agent.md) |
 
 ### References
@@ -104,3 +108,4 @@ flowchart LR
 | `AgentWorkService.run_response` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 | `AgentWorkService.run_response` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |
 | `test_legacy_assignment_and_run_responses_remain_readable` | call | [test_agent_routing_data](../modules/test_agent_routing_data.md) | 1 |
+| `test_a_run_response_that_did_not_read_declarations_omits_them` | call | [test_run_harness_sessions](../modules/test_run_harness_sessions.md) | 1 |

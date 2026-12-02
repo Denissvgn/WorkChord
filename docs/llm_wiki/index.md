@@ -6,11 +6,11 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2055 | [Open section](#entities) |
-| Modules | 1307 | [Open section](#modules) |
-| Workflows | 295 | [Open section](#workflows) |
+| Entities | 2061 | [Open section](#entities) |
+| Modules | 1312 | [Open section](#modules) |
+| Workflows | 297 | [Open section](#workflows) |
 | Guides | 0 | No pages |
-| Entry-point flows | 685 | [Open section](#entry-point-flows) |
+| Entry-point flows | 689 | [Open section](#entry-point-flows) |
 | Infrastructure | 13 | [Open section](#infrastructure) |
 | HTTP API contracts | 0 | No pages |
 | Dependency architecture | 2 | [Open section](#dependency-architecture) |
@@ -99,6 +99,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [AgentRecoveryRequeue](entities/AgentRecoveryRequeue.md)
 - [AgentRecoveryRequeueResponse](entities/AgentRecoveryRequeueResponse.md)
 - [AgentRetainedOutputAttestation](entities/AgentRetainedOutputAttestation.md)
+- [AgentReviewHarnessSessionResponse](entities/AgentReviewHarnessSessionResponse.md)
 - [AgentReviewQueueResponse](entities/AgentReviewQueueResponse.md)
 - [AgentReviewVerdict](entities/AgentReviewVerdict.md)
 - [AgentReviewVerdictResponse](entities/AgentReviewVerdictResponse.md)
@@ -121,6 +122,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [AgentRunEventResponse](entities/AgentRunEventResponse.md)
 - [AgentRunFinish](entities/AgentRunFinish.md)
 - [AgentRunHarness](entities/AgentRunHarness.md)
+- [AgentRunHarnessSessionResponse](entities/AgentRunHarnessSessionResponse.md)
 - [AgentRunReadItem](entities/AgentRunReadItem.md)
 - [AgentRunReadService](entities/AgentRunReadService.md)
 - [AgentRunResponse](entities/AgentRunResponse.md)
@@ -394,6 +396,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [DateRange](entities/DateRange.md)
 - [DatedAvailability](entities/DatedAvailability.md)
 - [DatedIteration](entities/DatedIteration.md)
+- [DeclaredHarnessSessions](entities/DeclaredHarnessSessions.md)
 - [DeliveryDatabase](entities/DeliveryDatabase.md)
 - [DeliveryDependency](entities/DeliveryDependency.md)
 - [DeliveryDependencyInput](entities/DeliveryDependencyInput.md)
@@ -1509,6 +1512,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [manual_provenance_ManualProvenanceWrite](entities/manual_provenance_ManualProvenanceWrite.md)
 - [modelRouting_AssessmentReasonCode](entities/modelRouting_AssessmentReasonCode.md)
 - [models_agent_AgentActor](entities/models_agent_AgentActor.md)
+- [models_agent_AgentHarnessSession](entities/models_agent_AgentHarnessSession.md)
 - [models_agent_AgentModelBinding](entities/models_agent_AgentModelBinding.md)
 - [models_agent_AgentModelCatalogEntry](entities/models_agent_AgentModelCatalogEntry.md)
 - [models_agent_AgentRun](entities/models_agent_AgentRun.md)
@@ -1602,6 +1606,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [schemas_agent_AgentAssignmentQueueClass](entities/schemas_agent_AgentAssignmentQueueClass.md)
 - [schemas_agent_AgentAssignmentReadItem](entities/schemas_agent_AgentAssignmentReadItem.md)
 - [schemas_agent_AgentAssignmentState](entities/schemas_agent_AgentAssignmentState.md)
+- [schemas_agent_AgentHarnessSession](entities/schemas_agent_AgentHarnessSession.md)
 - [schemas_agent_ModelAwareAgentTaskAssignmentCreate](entities/schemas_agent_ModelAwareAgentTaskAssignmentCreate.md)
 - [schemas_agent_ModelAwareAgentTaskAssignmentUpdate](entities/schemas_agent_ModelAwareAgentTaskAssignmentUpdate.md)
 - [schemas_agent_TaskTimelineItem](entities/schemas_agent_TaskTimelineItem.md)
@@ -1823,6 +1828,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [types_agent_AgentAssignmentQueueClass](entities/types_agent_AgentAssignmentQueueClass.md)
 - [types_agent_AgentAssignmentReadItem](entities/types_agent_AgentAssignmentReadItem.md)
 - [types_agent_AgentAssignmentState](entities/types_agent_AgentAssignmentState.md)
+- [types_agent_AgentHarnessSession](entities/types_agent_AgentHarnessSession.md)
 - [types_agent_AgentModelBinding](entities/types_agent_AgentModelBinding.md)
 - [types_agent_AgentModelBindingCreate](entities/types_agent_AgentModelBindingCreate.md)
 - [types_agent_AgentModelBindingDisable](entities/types_agent_AgentModelBindingDisable.md)
@@ -2120,6 +2126,8 @@ Retained history; these declarations are absent from the selected source invento
 - [20261202_0036_iteration_closure](modules/20261202_0036_iteration_closure.md) - Record when an iteration released its remaining allocation.
 - [20261202_0040_release_move_archive](modules/20261202_0040_release_move_archive.md) - Record release archive provenance and the history of moves between projects.
 - [20261202_0041_release_deployments](modules/20261202_0041_release_deployments.md) - Record deployments of a release and the digest of their acceptance receipts.
+- [20261202_0042_assignment_harness_sessions](modules/20261202_0042_assignment_harness_sessions.md) - Keep the harness sessions an actor declares for an assignment, in order.
+- [20261202_0043_run_harness_sessions](modules/20261202_0043_run_harness_sessions.md) - Keep the harness sessions a run declares after its first, in order.
 - [20261202_0045_project_github_repositories](modules/20261202_0045_project_github_repositories.md) - Map GitHub repositories to projects so a published GitHub release can ship a release.
 - [20261202_0046_task_merge_approvals](modules/20261202_0046_task_merge_approvals.md) - Keep an independent approval while the delivery pull request waits to merge.
 - [20261202_0047_iteration_merge_policy](modules/20261202_0047_iteration_merge_policy.md) - Persist the optional iteration prerequisite delivery policy.
@@ -3227,6 +3235,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_release_move_archive_migration](modules/test_release_move_archive_migration.md) - Release archive provenance and move history upgrade a populated database and roll back without loss.
 - [test_release_review_verdicts](modules/test_release_review_verdicts.md) - A release counts the current independent decisions on its linked work.
 - [test_replacement_carried_provenance](modules/test_replacement_carried_provenance.md) - A replacement's carried contributors stay out of independent review, and their history walk is bounded.
+- [test_review_harness_sessions](modules/test_review_harness_sessions.md) - An assigned verifier declares the runtime sessions of its review; assignment reads return them in order.
 - [test_review_provenance](modules/test_review_provenance.md) - Exercise independent publisher review through the atomic work commands.
 - [test_review_provenance_transports](modules/test_review_provenance_transports.md) - Exercise strict review, interruption and return through the registered worker and PM protocols.
 - [test_review_record_kind_migration](modules/test_review_record_kind_migration.md) - Review history gains a kind reversibly and never silently loses an owner override.
@@ -3239,6 +3248,8 @@ Retained history; these declarations are absent from the selected source invento
 - [test_routing_qualification_keys](modules/test_routing_qualification_keys.md) - The deployment's governed qualification key registry and the keys catalog entries hold.
 - [test_routing_qualification_keys_migration](modules/test_routing_qualification_keys_migration.md) - The qualification key upgrade keeps a populated catalog and never drops declared keys silently.
 - [test_run_detail_execution_provenance](modules/test_run_detail_execution_provenance.md) - Run detail returns the stored execution provenance through REST and MCP alike.
+- [test_run_harness_session_migration](modules/test_run_harness_session_migration.md) - Run harness sessions migrate onto existing runs: begin-time sessions stay first and later ones are indexed.
+- [test_run_harness_sessions](modules/test_run_harness_sessions.md) - A run's owner declares harness sessions after begin and on resume; run reads return and match every one.
 - [test_runtime_boundaries](modules/test_runtime_boundaries.md) - DBM-PERF-002 and DBM-MAINT-001 runtime-boundary tests.
 - [test_runtime_identity_migration](modules/test_runtime_identity_migration.md) - The runtime instance columns migrate reversibly and are never dropped silently.
 - [test_runtime_mutation_policy](modules/test_runtime_mutation_policy.md) - Runtime configuration preserves supplied conflicts in either rollout mode.
@@ -3407,6 +3418,7 @@ Retained history; these declarations are absent from the selected source invento
 - [AgentService_authenticate_bootstrap_key](workflows/AgentService_authenticate_bootstrap_key.md) - entry: `agent_service.AgentService.authenticate_bootstrap_key`
 - [AgentService_claim_task](workflows/AgentService_claim_task.md) - entry: `agent_service.AgentService.claim_task`
 - [AgentService_create_actor](workflows/AgentService_create_actor.md) - entry: `agent_service.AgentService.create_actor`
+- [AgentService_declare_run_harness_session](workflows/AgentService_declare_run_harness_session.md) - entry: `agent_service.AgentService.declare_run_harness_session`
 - [AgentService_finish_run](workflows/AgentService_finish_run.md) - entry: `agent_service.AgentService.finish_run`
 - [AgentService_get_pipeline](workflows/AgentService_get_pipeline.md) - entry: `agent_service.AgentService.get_pipeline`
 - [AgentService_renew_claim](workflows/AgentService_renew_claim.md) - entry: `agent_service.AgentService.renew_claim`
@@ -3432,6 +3444,7 @@ Retained history; these declarations are absent from the selected source invento
 - [AgentWorkService_close_after_merge](workflows/AgentWorkService_close_after_merge.md) - entry: `agent_work_service.AgentWorkService.close_after_merge`
 - [AgentWorkService_create_assignment](workflows/AgentWorkService_create_assignment.md) - entry: `agent_work_service.AgentWorkService.create_assignment`
 - [AgentWorkService_create_project_update](workflows/AgentWorkService_create_project_update.md) - entry: `agent_work_service.AgentWorkService.create_project_update`
+- [AgentWorkService_declare_review_harness_session](workflows/AgentWorkService_declare_review_harness_session.md) - entry: `agent_work_service.AgentWorkService.declare_review_harness_session`
 - [AgentWorkService_get_reviews](workflows/AgentWorkService_get_reviews.md) - entry: `agent_work_service.AgentWorkService.get_reviews`
 - [AgentWorkService_get_task_context](workflows/AgentWorkService_get_task_context.md) - entry: `agent_work_service.AgentWorkService.get_task_context`
 - [AgentWorkService_get_work](workflows/AgentWorkService_get_work.md) - entry: `agent_work_service.AgentWorkService.get_work`
@@ -3791,6 +3804,8 @@ Retained history; these declarations are absent from the selected source invento
 - [http-create_web_intake_item](flows/http-create_web_intake_item.md) - entry: `create_web_intake_item`
 - [http-current_task_review](flows/http-current_task_review.md) - entry: `current_task_review`
 - [http-dataset](flows/http-dataset.md) - entry: `dataset`
+- [http-declare_my_review_harness_session](flows/http-declare_my_review_harness_session.md) - entry: `declare_my_review_harness_session`
+- [http-declare_my_run_harness_session](flows/http-declare_my_run_harness_session.md) - entry: `declare_my_run_harness_session`
 - [http-declare_routing_qualification_key](flows/http-declare_routing_qualification_key.md) - entry: `declare_routing_qualification_key`
 - [http-decline_planning_triage_item](flows/http-decline_planning_triage_item.md) - entry: `decline_planning_triage_item`
 - [http-decline_triage_item](flows/http-decline_triage_item.md) - entry: `decline_triage_item`
@@ -4164,6 +4179,8 @@ Retained history; these declarations are absent from the selected source invento
 - [mcp-agent_create_team_member](flows/mcp-agent_create_team_member.md) - entry: `agent_create_team_member`
 - [mcp-agent_create_team_profile](flows/mcp-agent_create_team_profile.md) - entry: `agent_create_team_profile`
 - [mcp-agent_create_vacation](flows/mcp-agent_create_vacation.md) - entry: `agent_create_vacation`
+- [mcp-agent_declare_review_harness_session](flows/mcp-agent_declare_review_harness_session.md) - entry: `agent_declare_review_harness_session`
+- [mcp-agent_declare_run_harness_session](flows/mcp-agent_declare_run_harness_session.md) - entry: `agent_declare_run_harness_session`
 - [mcp-agent_delete_project_milestone](flows/mcp-agent_delete_project_milestone.md) - entry: `agent_delete_project_milestone`
 - [mcp-agent_disable_model_binding](flows/mcp-agent_disable_model_binding.md) - entry: `agent_disable_model_binding`
 - [mcp-agent_disable_model_catalog_entry](flows/mcp-agent_disable_model_catalog_entry.md) - entry: `agent_disable_model_catalog_entry`

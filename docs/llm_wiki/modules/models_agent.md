@@ -41,7 +41,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (158) |
+| Inbound | `backend` (161) |
 | Inbound | `scripts` (2) |
 | Outbound | `backend` (5) |
 
@@ -51,7 +51,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 162 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 165 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -68,10 +68,11 @@ flowchart LR
 | [TaskRoutingAssessment](../entities/models_agent_TaskRoutingAssessment.md) | 771 | `Base` | Append-only routing assessment for one concrete task version. |
 | [ImmutableRoutingAssessmentError](../entities/ImmutableRoutingAssessmentError.md) | 901 | `RuntimeError` | Raised when application code attempts to mutate append-only evidence. |
 | [AgentTaskAssignment](../entities/models_agent_AgentTaskAssignment.md) | 913 | `Base` | Durable delegation of task execution or verification to one actor. |
-| [AgentIdempotencyRecord](../entities/AgentIdempotencyRecord.md) | 1019 | `Base` | Replay-safe record for agent and PM mutations. |
-| [TaskEvent](../entities/TaskEvent.md) | 1049 | `Base` | Append-only ledger entry for task mutations and agent checkpoints. |
-| [AgentRun](../entities/models_agent_AgentRun.md) | 1095 | `Base` | Trace record for one automated agent execution. |
-| [AgentRunEvent](../entities/models_agent_AgentRunEvent.md) | 1202 | `Base` | Append-only event emitted during an agent run. |
+| [AgentHarnessSession](../entities/models_agent_AgentHarnessSession.md) | 1019 | `Base` | A runtime session an actor declared for its work, in declaration order. |
+| [AgentIdempotencyRecord](../entities/AgentIdempotencyRecord.md) | 1073 | `Base` | Replay-safe record for agent and PM mutations. |
+| [TaskEvent](../entities/TaskEvent.md) | 1103 | `Base` | Append-only ledger entry for task mutations and agent checkpoints. |
+| [AgentRun](../entities/models_agent_AgentRun.md) | 1149 | `Base` | Trace record for one automated agent execution. |
+| [AgentRunEvent](../entities/models_agent_AgentRunEvent.md) | 1257 | `Base` | Append-only event emitted during an agent run. |
 
 ## Functions
 

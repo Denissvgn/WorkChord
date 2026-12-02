@@ -1,6 +1,6 @@
 # AgentConflictError
 
-**Location:** `backend/app/services/agent_service.py:72`
+**Location:** `backend/app/services/agent_service.py:76`
 **Kind:** Class
 **Bases:** `Exception`
 **Module:** [agent_service](../modules/agent_service.md)
@@ -105,4 +105,4 @@ flowchart LR
 | `AgentPlanningService._replay` | call | [agent_planning_service](../modules/agent_planning_service.md) | 2 |
 | `AgentPlanningService._schedule_input_digest` | call | [agent_planning_service](../modules/agent_planning_service.md) | 1 |
 
-> References: showing 12 of 65 logical references; 53 omitted by the 12-row generated summary limit.
+> References: showing 12 of 67 logical references; 55 omitted by the 12-row generated summary limit.

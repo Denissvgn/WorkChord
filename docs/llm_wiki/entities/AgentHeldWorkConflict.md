@@ -1,6 +1,6 @@
 # AgentHeldWorkConflict
 
-**Location:** `backend/app/services/agent_work_service.py:171`
+**Location:** `backend/app/services/agent_work_service.py:175`
 **Kind:** Class
 **Bases:** `PlanningConflict`
 **Module:** [agent_work_service](../modules/agent_work_service.md)
