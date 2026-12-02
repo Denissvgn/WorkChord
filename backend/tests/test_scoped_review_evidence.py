@@ -835,6 +835,10 @@ async def test_scoped_source_packet_from_submission_through_verdict(
         await rpc(issue_tool, issue_url, "private-test-operator", body, task_id=tid,
                   receipt="reworked-subject", error="verification_evidence_unavailable")
     else:
+        from tests.support.merge import record_verified_merge
+        async with db_session_factory() as session:
+            await record_verified_merge(session, tid)
+            await session.commit()
         accepted = await rpc(
             "agent_submit_review_verdict",
             "/api/agent/me/reviews/verdict",

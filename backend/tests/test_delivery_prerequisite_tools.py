@@ -27,6 +27,7 @@ from app.services.external_link_service import ExternalLinkService
 from app.services.identity_service import digest
 from app.services.task_brief_service import TaskBriefService
 from app.utils.time import utc_now
+from tests.support.merge import record_verified_merge
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401
 from tests.test_github_reconciliation import FakeGitHub, MERGE, REPO, SHA_A, SHA_B, _delivery_payload, github  # noqa: F401
 from tests.test_managed_authority import client, managed_store  # noqa: F401
@@ -114,6 +115,8 @@ async def _review_submissions(managed_store, prerequisite, heads):
             task.resolved_at = utc_now()
             task.executed_by_principal_id = await db.scalar(
                 select(Principal.id).where(Principal.agent_actor_id == worker))
+        # Pull request delivery is accepted only after its merge is verified.
+        await record_verified_merge(db, prerequisite)
         await db.commit()
     async with client(tokens[1], **{"Origin": "https://test", "X-CSRF-Token": "csrf-1"}) as reviewer:
         result = await reviewer.post(f"/api/tasks/{prerequisite}/review", json={
@@ -970,6 +973,7 @@ async def test_catch_up_over_several_links_keeps_acceptance_only_for_the_submitt
     assert second["submitted_sha"] == SHA_B
     if case == "provider_error_and_match":
         assert second["observation_error"] == "GitHub returned 500"
-        assert second["state"] == "unobserved" and second["observed_head_sha"] is None
+        # The merge verified before the review stays recorded; the failed read changes nothing.
+        assert second["state"] == "merged" and second["observed_head_sha"] == SHA_B
     else:
         assert second["state"] == "merged" and second["observed_head_sha"] == heads[40]

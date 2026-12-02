@@ -216,6 +216,38 @@ A direct status closure leaves independent acceptance unknown. An owner
 override remains visible in review history and contributes zero to the release's
 independent acceptance count.
 
+### Work delivered through a pull request
+
+When the latest submission names a pull request, or pull requests are linked to
+the task, the task closes only after WorkChord has a provider-confirmed merge of
+that pull request into the project's target branch (when a merge rule names
+one) whose head is the submitted commit. Until then the task stays Implemented,
+and a person's status close, review acceptance or owner acceptance is refused
+with code `delivery_merge_pending` and a `merge_hold` that names the reason:
+`draft`, `open`, `closed_unmerged`, `unconfirmed`, `not_linked`,
+`wrong_target` or `stale_head`. Rejections are never held.
+
+Servers that list `merge-approval-receipt-v1` (agent contract features and
+`GET /api/auth/me`) keep the assigned reviewer's `pass` as a non-closing
+approval instead of refusing it. The verdict response carries `merge_approval`:
+the approval ID, the reviewed commit and task version, `state`, `close_ready`
+and the current `merge_hold`. The review assignment stays open. Read the
+receipt again with `GET /api/agent/me/reviews/{assignment_id}/merge-approval`
+or MCP `agent_get_merge_approval`. Once `close_ready` is true, close the task
+with `POST /api/agent/me/reviews/merge-close` or MCP
+`agent_close_review_after_merge`, sending `assignment_id` and `approval_id`
+with the usual idempotency key, rationale and correlation ID. That closure
+records the accepted review and the `agent.verification_verdict` event, once.
+A receipt whose task changed after the approval (new evidence, a new
+submission, another status) has `state: stale` and can never close the task;
+review the current submission again. A server without the feature either
+closes on the verdict or refuses it.
+
+A task closed before its pull request merged can return to Implemented with
+the task command `hold_for_merge` (`POST /api/tasks/{task_id}/commands`, manage
+permission). It keeps progress, execution attribution and review history, and
+its `task_hold_for_merge` event records who had accepted which version.
+
 ## Handle interruptions and conflicts
 
 Preserve the logical request and idempotency key after an ambiguous response.

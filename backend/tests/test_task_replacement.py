@@ -209,6 +209,10 @@ async def test_clean_replacement_is_accepted_once_and_carried_work_stays_held(
         review = await call("agent_create_assignment", "/api/agent/assignments", pm_key, payload=request,
                             receipt="clean-review")
         assert review["review_selection"]["contributors"][0]["publisher_key"] == "first-publisher"
+        from tests.support.merge import record_verified_merge
+        async with db_session_factory() as session:
+            await record_verified_merge(session, replacement.id)
+            await session.commit()
         accepted = await call("agent_submit_review_verdict", "/api/agent/me/reviews/verdict", reviewer_key, payload={
             "assignment_id": review["id"], "expected_task_version": version,
             "observed_model": verifier.default_model_binding_key,

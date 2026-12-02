@@ -446,7 +446,7 @@ def authorize_domain_writes(session, _flush_context, _instances):
                     and obj.iteration_hint_id == announced.get("iteration_hint_id")):
                 announced["remaining"] -= 1
                 action = "execute"
-        derived = table in {"task_comments", "task_comment_revisions", "task_brief_revisions", "task_progress_records", "task_review_records", "task_status_logs", "task_events", "outbound_webhook_events", "outbound_webhook_deliveries", "application_snapshots", "task_routing_assessments", "agent_run_events"}
+        derived = table in {"task_comments", "task_comment_revisions", "task_brief_revisions", "task_progress_records", "task_review_records", "task_merge_approvals", "task_status_logs", "task_events", "outbound_webhook_events", "outbound_webhook_deliveries", "application_snapshots", "task_routing_assessments", "agent_run_events"}
         if derived and not authority.allows(project_id, action):
             action = "execute" if authority.allows(project_id, "execute") else "review"
         if isinstance(obj, Task):

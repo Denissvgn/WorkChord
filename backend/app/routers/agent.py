@@ -24,6 +24,9 @@ from app.schemas.agent import (
     AgentCapabilitiesResponse,
     AgentReviewVerdict,
     AgentReviewVerdictResponse,
+    AgentMergeApprovalReceipt,
+    AgentMergeClose,
+    AgentMergeCloseResponse,
     AgentReviewQueueResponse,
     AgentRecoveryListResponse,
     AgentRecoveryRequeue,
@@ -1163,6 +1166,37 @@ async def submit_my_agent_review_verdict(
             idempotency_key=idempotency_key,
             rationale=rationale,
             correlation_id=correlation_id,
+        )
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
+
+
+@router.get("/agent/me/reviews/{assignment_id}/merge-approval", response_model=AgentMergeApprovalReceipt)
+async def get_my_merge_approval(
+    assignment_id: int,
+    actor: Annotated[AgentActor, Depends(get_agent_actor)],
+    service: Annotated[AgentWorkService, Depends(get_agent_work_service)],
+):
+    """Read this reviewer's latest non-closing approval for a review assignment and whether it can close the task."""
+    try:
+        return await service.get_merge_approval(actor, assignment_id)
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
+
+
+@router.post("/agent/me/reviews/merge-close", response_model=AgentMergeCloseResponse)
+async def close_my_review_after_merge(
+    data: AgentMergeClose,
+    actor: Annotated[AgentActor, Depends(get_agent_actor)],
+    service: Annotated[AgentWorkService, Depends(get_agent_work_service)],
+    idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    rationale: Annotated[str, Header(alias="X-Agent-Rationale")],
+    correlation_id: Annotated[str, Header(alias="X-Correlation-ID")],
+):
+    """Close the task from this reviewer's pending approval once its delivery merge is verified."""
+    try:
+        return await service.close_after_merge(
+            actor, data, idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id,
         )
     except Exception as exc:
         _handle_agent_error(exc, structured=True)

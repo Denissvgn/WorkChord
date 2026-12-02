@@ -404,8 +404,12 @@ class TaskBriefService:
         await self.db.flush()
         return task
 
-    async def require_review(self, task: Task, *, accepting: bool):
-        """One independence and evidence boundary for human and assigned-agent review."""
+    async def require_review(self, task: Task, *, accepting: bool, merge_gate: bool = True):
+        """One independence and evidence boundary for human and assigned-agent review.
+
+        Acceptance also needs a verified merge of the delivery pull request. Only the
+        assigned verifier's non-closing approval checks everything else without it.
+        """
         require_project(self.db, task.project_id, "review")
         from app.services.task_replacement_service import require_acceptable
         await require_acceptable(self.db, task, accepting=accepting)
@@ -439,6 +443,9 @@ class TaskBriefService:
         from app.services.delivery_dependency_service import DeliveryDependencyService
         if not await DeliveryDependencyService(self.db).ready(task.id):
             raise ValueError("Delivery prerequisites must be accepted before this work can be accepted")
+        if merge_gate:
+            from app.services.delivery_merge_gate import require_merged_delivery
+            await require_merged_delivery(self.db, task)
         from app.models.autonomy import AgentWorkPackage
         package = await self.db.scalar(select(AgentWorkPackage).where(AgentWorkPackage.execution_task_id == task.id)
             .order_by(AgentWorkPackage.id.desc()).limit(1))

@@ -23,6 +23,7 @@ from app.utils.time import utc_now
 from tests.test_agent_team_setup_qualification import provision_ready_topology, routing_base
 from tests.test_team_pm_dispatch import db_session_factory
 from tests.test_team_pm_recovery import recovery_api
+from tests.support.merge import record_verified_merge
 
 
 databases = pytest.mark.parametrize("db_session_factory", [
@@ -159,6 +160,9 @@ async def test_strict_recovery_and_provider_review(db_session, db_session_factor
             assert result["task"]["status"] == "active" and result["rework_assignment"]["actor_id"] == worker.id
             return
         pulls["head"]["sha"] = head_sha
+        async with db_session_factory() as session:
+            await record_verified_merge(session, task.id)
+            await session.commit()
         accepted = await call("agent_submit_review_verdict", "/api/agent/me/reviews/verdict", reviewer_key,
                               payload=verdict, receipt="accepted-current")
         assert accepted["task"]["status"] == "closed"
@@ -457,6 +461,9 @@ async def test_compatibility_review_uses_receipted_worker_and_evidence(
                     records = (await audit.scalars(select(TaskReviewRecord).where(TaskReviewRecord.task_id == task.id))).all()
                     assert [row.verdict for row in records] == ["reject"]
                 passing["evidence"] = {"criteria": current_findings}
+                async with db_session_factory() as session:
+                    await record_verified_merge(session, task.id)
+                    await session.commit()
                 accepted = await call(*verdict, reviewer_key, payload=passing, receipt="accept-superseded")
                 assert accepted["task"]["status"] == "closed" and accepted["review_assignment"]["state"] == "fulfilled"
                 assert accepted["review_assignment"]["actor_id"] == first_rejection["review_assignment"]["actor_id"] == reviewer.id

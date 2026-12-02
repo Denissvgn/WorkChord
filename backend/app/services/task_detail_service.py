@@ -185,6 +185,9 @@ class TaskDetailService:
         response.children = []
         response.dependencies = []
         response.agent_readiness = TaskAgentReadiness(blocker_codes=["execution_context_required"], blockers=["Load the complete execution context to evaluate agent readiness."])
+        if task.status == "resolved" and not task.is_summary:
+            from app.services.delivery_merge_gate import merge_hold
+            response.merge_hold = await merge_hold(self.db, task)
         children = await self.page(self.references().where(Task.parent_id == task.id), limit=limit, after_id=children_after_id)
         dependencies = await self.page(self.references().join(TaskDependency, TaskDependency.depends_on_id == Task.id).where(TaskDependency.task_id == task.id), limit=limit, after_id=dependencies_after_id)
         ancestors, seen, parent_id = [], {task.id}, task.parent_id

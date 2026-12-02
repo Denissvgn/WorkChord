@@ -230,7 +230,14 @@ class GitHubReconciliationService:
                              "pull_requests": [self._pull(replacement, link, [], [], False, False, None)
                                                for link in await self._pull_links(replacement.id)]}
         pulls = [self._pull(task, link, runs, reviews, accepted, replaced, relation, len(links), candidate) for link in links]
+        from app.services import merge_approval_service as approvals
+        from app.services.delivery_merge_gate import merge_hold
+        hold = await merge_hold(self.db, task) if task.status == "resolved" else None
+        approval = await approvals.latest_for_task(self.db, task.id)
         return {"task_id": task.id, "task_status": task.status, "accepted": accepted,
+                "merge_hold": hold,
+                "merge_approval": (await approvals.receipt(self.db, task, approval)).model_dump(mode="json")
+                if approval is not None else None,
                 "replacement": None if relation is None else {
                     "role": "original" if replaced else "replacement",
                     "original_task_id": relation.original_task_id,

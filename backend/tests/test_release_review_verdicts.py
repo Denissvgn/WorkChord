@@ -479,6 +479,11 @@ async def test_review_of_commit_in_submission_artifacts(
 
             if initial_head == "moves-on-first-refresh":
                 request.pop("reviewed_candidate_digest")
+            # The pass closes only after the merge of the submitted commit is verified.
+            from tests.support.merge import record_verified_merge
+            async with db_session_factory() as session:
+                await record_verified_merge(session, task.id, head=SHA_A)
+                await session.commit()
             result = await call(*verdict, reviewer_key, payload=request, receipt="review-export")
             assert await call(*verdict, reviewer_key, payload=request, receipt="review-export") == result
             assert result["review_assignment"]["state"] == "fulfilled"
