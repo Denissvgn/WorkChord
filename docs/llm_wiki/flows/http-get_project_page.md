@@ -52,7 +52,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_project_page | service.project_page | 98 | `service.project_page(limit=limit, after_id=after_id, upper_id=upper_id)` |
+| get_project_page | service.project_page | 101 | `service.project_page(limit=limit, after_id=after_id, upper_id=upper_id)` |
 
 ### Boundary effects
 
@@ -62,7 +62,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_project_page` | `service.project_page` | 98 |
+| unresolved_call | `get_project_page` | `service.project_page` | 101 |
 
 ## Behavior
 

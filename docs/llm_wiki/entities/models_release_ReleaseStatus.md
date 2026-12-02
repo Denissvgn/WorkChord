@@ -1,6 +1,6 @@
 # ReleaseStatus
 
-**Location:** `backend/app/models/release.py:29`
+**Location:** `backend/app/models/release.py:30`
 **Kind:** Enum
 **Bases:** `str`, `Enum`
 **Module:** [models_release](../modules/models_release.md)

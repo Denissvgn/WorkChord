@@ -91,9 +91,9 @@ sequenceDiagram
     p0-->>p30: (…).all (backend/app/routers/export.py:export_iteration)
 ```
 
-> Call sequence diagram shows 30 of 563 interactions; 533 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 567 interactions; 537 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 201 (200 omitted); unresolved 1 of 296 (295 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 202 (201 omitted); unresolved 1 of 299 (298 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 

@@ -101,4 +101,4 @@ flowchart LR
 | `discussion_service` | import | [discussion_service](../modules/discussion_service.md) | — |
 | `execution_planning_window` | import | [execution_planning_window](../modules/execution_planning_window.md) | — |
 
-> References: showing 12 of 87 logical references; 75 omitted by the 12-row generated summary limit.
+> References: showing 12 of 89 logical references; 77 omitted by the 12-row generated summary limit.
