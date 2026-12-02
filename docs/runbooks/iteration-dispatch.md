@@ -74,7 +74,9 @@ A held lane shows the reason, the server's `delivery_holds` and `next_owner`. Di
 
 Under this policy a stack approval is a preparation artifact only. The lane reports `stack_approval = "preparation_only"`, and the approval never selects the source or authorizes a start.
 
-Dispatch rechecks the decision before issuing a reservation, before and after the worker's atomic begin, and when it observes a resumed run. A changed prerequisite withdraws an unused reservation. If WorkChord began the run, dispatch withholds the launch receipt, keeps the slot, run and branch, and names the worker as `next_owner` to pause and reconcile. Dispatch never cancels the run or moves a branch.
+Dispatch rechecks the decision before issuing a reservation, before and after the worker's atomic begin, and when it observes a resumed run. Each recheck also confirms that the live base still contains the recorded merges and the reservation's base head, so a rewritten target holds with `prerequisite_merge_not_in_target`. A changed prerequisite withdraws an unused reservation.
+
+To carry the check into publication, copy the lane's `source.prerequisite_merges` into the publication authorization as `prerequisite_merges`. Before push, PR creation and submit, the supervisor then reads the prerequisite decision with the coordinator credential (`WORKCHORD_BASE_URL` and `WORKCHORD_ADMIN_API_KEY`) and compares it with those merges. It also confirms that the candidate base contains them. On any difference it holds publication with the coordinator as owner (`reconcile_publication`) and names the reason and the prerequisite owner. If WorkChord began the run, dispatch withholds the launch receipt, keeps the slot, run and branch, and names the worker as `next_owner` to pause and reconcile. Dispatch never cancels the run or moves a branch.
 
 ## Starting from a reviewed predecessor
 

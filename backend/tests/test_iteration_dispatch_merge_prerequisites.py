@@ -237,7 +237,30 @@ async def test_changed_prerequisite_withdraws_reservation(incident, capsys, chan
     assert git(incident.root, "rev-parse", "reviewed") == incident.provider.head
 
 
-async def test_missing_merge_after_lost_begin_response_routes_run_to_worker(incident, monkeypatch, capsys):
+async def change_prerequisite(incident, change):
+    """Apply one change to the merged predecessor and return the hold dispatch should report."""
+    from app.schemas.task_domain import TaskActionRequest
+    from app.services.task_domain_service import TaskDomainService
+
+    async with incident.factory() as db:
+        if change == "rework":
+            pred = await db.get(Task, incident.pred)
+            await TaskDomainService(db).command(pred.id, TaskActionRequest(
+                action="reopen", expected_version=pred.version, reason="The accepted deliverable needs rework"))
+            await db.commit()
+            return "prerequisite_acceptance_required"
+        link = await db.get(ExternalLink, incident.link)
+        if change == "changed_head":
+            link.metadata_json = {**link.metadata_json, "head_sha": "e" * 40}
+        else:
+            link.github_merge_observation = None
+        await db.commit()
+    return "provider_merge_not_confirmed"
+
+
+@pytest.mark.parametrize("change", ["missing_merge", "rework", "changed_head"])
+async def test_changed_prerequisite_after_lost_begin_response_routes_run_to_worker(incident, monkeypatch, capsys,
+                                                                                   change):
     host, factory, lanes = incident.host, incident.factory, incident.lanes
     consumer, _, independent = lanes
     reserved, _ = await ready(incident)
@@ -258,21 +281,53 @@ async def test_missing_merge_after_lost_begin_response_routes_run_to_worker(inci
     monkeypatch.setattr(cli.WorkChordClient, "__init__", with_lost_response)
     await invoke([*host.argv, "--consume", handoff], capsys, hold="begin_outcome_unknown")
     run, = await consumer_runs(factory, consumer[2])
-    async with factory() as db:
-        (await db.get(ExternalLink, incident.link)).github_merge_observation = None
-        await db.commit()
-    await invoke([*host.argv, "--consume", handoff], capsys, hold="provider_merge_not_confirmed")
+    reason = await change_prerequisite(incident, change)
+    await invoke([*host.argv, "--consume", handoff], capsys, hold=reason)
     assert posts == [200]
     journal, = json.loads((host.tmp / "state/dispatch.json").read_text())["scopes"].values()
     row = lane(journal, consumer[1])
-    assert row["queue_state"] == "resume" and row["reason"] == "provider_merge_not_confirmed"
+    assert row["queue_state"] == "resume" and row["reason"] == reason
     assert row["next_owner"] == "worker" and row["delivery_holds"][0]["target_id"] == incident.pred
     assert not journal["begin_attempts"][handoff].get("released")
     assert lane(journal, independent[1])["status"] == "reserved"
     # The live run keeps its slot: the next reconciliation does not offer it again.
-    after = await host.dispatch("provider_merge_not_confirmed", "delivery_prerequisite_unavailable", "start_assigned")
+    after = await host.dispatch(reason, "delivery_prerequisite_unavailable", "start_assigned")
     assert lane(after, consumer[1])["next_owner"] == "worker"
     assert [(r.id, r.status) for r in await consumer_runs(factory, consumer[2])] == [(run.id, "running")]
+
+
+@pytest.mark.parametrize("change", ["different_merge", "rewritten_base"])
+async def test_resumed_run_rechecks_recorded_merges_and_live_target(incident, capsys, change):
+    host, factory, lanes, provider = incident.host, incident.factory, incident.lanes, incident.provider
+    consumer = lanes[0]
+    reserved, _ = await ready(incident)
+    row = lane(reserved, consumer[1])
+    await invoke([*host.argv, "--consume", row["handoff_id"]], capsys)
+    if change == "different_merge":
+        # Still a verified merge on the target, but not the one this run started from.
+        provider.base = commit(incident.root, "Merge reviewed change again", provider.base, provider.head)
+        async with factory() as db:
+            await observe_merge(db, incident.pred, provider.pr["number"], provider.head, provider.base)
+        reason = "prerequisite_evidence_changed"
+    else:
+        # The target is rewritten to a history without the recorded merges.
+        provider.base = commit(incident.root, "Rewritten target", incident.other_head)
+        reason = "prerequisite_merge_not_in_target"
+    held = await host.dispatch(reason, "delivery_prerequisite_unavailable", "start_assigned")
+    resumed = lane(held, consumer[1])
+    assert resumed["queue_state"] == "resume" and resumed["next_owner"] == "worker"
+    assert resumed["source"] == row["source"]
+    run, = await consumer_runs(factory, consumer[2])
+    assert run.status == "running"
+
+
+@pytest.mark.parametrize("value", ['"true"', "1"])
+async def test_non_boolean_profile_requirement_fails_loudly(incident, capsys, value):
+    host = incident.host
+    host.instance.write_text(host.instance.read_text().replace(
+        "allow_early_start=true", f"allow_early_start=true\nrequire_merged_prerequisites={value}"))
+    (host.tmp / "slots.json").write_text(json.dumps({"slots": host.slots}))
+    await invoke(host.argv, capsys, hold="require_merged_prerequisites to a TOML boolean")
 
 
 async def test_prerequisite_change_during_begin_withholds_launch(incident, monkeypatch, capsys):

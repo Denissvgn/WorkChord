@@ -328,22 +328,26 @@ def _dependencies(read, task, context):
     return dependencies
 
 
-def _merge_policy(read, policy, scope):
+def _merge_policy(read, policy, scope, provider):
     """Return the strict prerequisite policy that applies, or None for the ordinary rule.
 
     The instance profile can require it. A server that does not report the
     iteration policy cannot decide merges, so prerequisites hold there.
     """
+    required = policy.get("require_merged_prerequisites", False)
+    if type(required) is not bool:
+        raise Hold("Set dispatch.require_merged_prerequisites to a TOML boolean")
     iteration = read(f"/iterations/{scope['iteration_id']}")
     enforced = iteration.get("require_merged_prerequisites") is True
-    if policy.get("require_merged_prerequisites") is not True and not enforced:
+    if not required and not enforced:
         return None
     unavailable = None
     if iteration.get("id") != scope["iteration_id"] or not enforced:
         unavailable = "merge_prerequisite_decision_unavailable"
     elif (iteration.get("prerequisite_repository") or "").casefold() != scope["repository"].casefold():
         unavailable = "prerequisite_repository_mismatch"
-    return {"repository": scope["repository"], "branch": scope["base"], "unavailable": unavailable}
+    return {"repository": scope["repository"], "branch": scope["base"], "unavailable": unavailable,
+            "provider": provider}
 
 
 def _merge_decision(edges, merge_policy, row):
@@ -402,9 +406,17 @@ def _confirm_prerequisites(read, merge_policy, row):
     if merge_policy is None:
         return
     merges = _merge_decision(read(f"/tasks/{row['task_id']}/delivery-dependencies"), merge_policy, row)
-    if row.get("source", {}).get("prerequisite_merges", merges) != merges:
+    source = row.get("source", {})
+    if source.get("prerequisite_merges", merges) != merges:
         row["next_owner"] = "pm"
         raise Hold("prerequisite_evidence_changed")
+    # Re-prove containment on the live target, so a rewritten base is caught.
+    provider, repository = merge_policy["provider"], merge_policy["repository"]
+    target = _sha(provider.current_base(repository, merge_policy["branch"]))
+    if (any(not provider.target_contains(repository, merge["merge_commit"], target) for merge in merges)
+            or "prerequisite_merges" in source and not provider.target_contains(repository, source["head"], target)):
+        row["next_owner"] = "pm"
+        raise Hold("prerequisite_merge_not_in_target")
 
 
 def _candidate(worker, read, source, scope, policy, roster, lane, row, previous):
@@ -757,7 +769,7 @@ def dispatch(args):
         project = read(f"/projects/{scope['project_id']}")
         if project["id"] != scope["project_id"]:
             raise Hold("project_identity_changed")
-        merge_policy = _merge_policy(read, policy, scope)
+        merge_policy = _merge_policy(read, policy, scope, provider)
         rows, candidates, workers = [], [], {}
         for lane in policy["workers"]:
             actor_id = lane["actor_id"]
