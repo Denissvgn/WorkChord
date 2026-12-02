@@ -31,7 +31,7 @@ Partition a fully collected, marker-selected database lane by whole file. The co
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [DatabaseShard](../entities/DatabaseShard.md) | 27 | — | — |
+| [DatabaseShard](../entities/DatabaseShard.md) | 31 | — | — |
 
 ## Functions
 
