@@ -11,7 +11,11 @@ from app.schemas.github import (
     GitHubStatusAutomationRuleResponse,
     GitHubStatusAutomationRuleUpdate,
     GitHubWebhookResponse,
+    ProjectGitHubRepositoriesUpdate,
+    ProjectGitHubRepositoryResponse,
 )
+from app.services.project_github_repository_service import ProjectGitHubRepositoryService
+from app.services.release_service import ReleaseRefusal
 from app.services.github_status_automation_service import GitHubStatusAutomationService
 from app.services.github_webhook_service import (
     GitHubWebhookConfigurationError,
@@ -41,6 +45,48 @@ async def get_github_status_automation_service(
 ) -> GitHubStatusAutomationService:
     """Dependency for GitHub status automation rule management."""
     return GitHubStatusAutomationService(db)
+
+
+@router.get(
+    "/projects/{project_id}/github-repositories",
+    response_model=list[ProjectGitHubRepositoryResponse],
+)
+async def list_project_github_repositories(
+    project_id: int,
+    db: Annotated[AsyncSession, Depends(get_db, scope="function")],
+):
+    """List the GitHub repositories whose published releases ship this project's releases."""
+    repositories = await ProjectGitHubRepositoryService(db).list_for_project(project_id)
+    if repositories is None:
+        ui_language = await resolve_runtime_ui_language(db)
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=entity_not_found_message("project", project_id, ui_language),
+        )
+    return repositories
+
+
+@router.put(
+    "/projects/{project_id}/github-repositories",
+    response_model=list[ProjectGitHubRepositoryResponse],
+)
+async def replace_project_github_repositories(
+    project_id: int,
+    data: ProjectGitHubRepositoriesUpdate,
+    db: Annotated[AsyncSession, Depends(get_db, scope="function")],
+):
+    """Set the project's GitHub repositories. Needs project management permission."""
+    try:
+        repositories = await ProjectGitHubRepositoryService(db).replace_for_project(project_id, data.repositories)
+    except ReleaseRefusal as exc:
+        raise HTTPException(status_code=exc.status, detail=exc.detail()) from exc
+    if repositories is None:
+        ui_language = await resolve_runtime_ui_language(db)
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=entity_not_found_message("project", project_id, ui_language),
+        )
+    return repositories
 
 
 @router.get(

@@ -28,7 +28,7 @@ from app.models.autonomy import (
 )
 from app.models.database_migration import DatabaseMigrationGate
 from app.models.external_link import ExternalLink, ExternalLinkEntityType, ExternalLinkProvider
-from app.models.github import GitHubStatusAutomationRule
+from app.models.github import GitHubStatusAutomationRule, ProjectGitHubRepository
 from app.models.iteration import Iteration
 from app.models.label import Label, LabelGroup
 from app.models.maintenance import MaintenanceWindow, MaintenanceWindowReceipt
@@ -97,6 +97,7 @@ __all__ = [
     "ExternalLinkEntityType",
     "ExternalLinkProvider",
     "GitHubStatusAutomationRule",
+    "ProjectGitHubRepository",
     "Iteration",
     "Label",
     "LabelGroup",

@@ -7,6 +7,7 @@ import json
 from contextlib import aclosing
 from datetime import datetime, timezone
 from typing import Any, Optional
+from urllib.parse import quote
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -22,10 +23,12 @@ from app.services.github_status_automation_service import GitHubStatusAutomation
 from app.services.github_status_service import GitHubStatusService
 from app.services.language_service import LanguageCode, localized, resolve_runtime_ui_language
 from app.services.outbound_webhook_service import emit_outbound_webhook_event
+from app.services.project_github_repository_service import ProjectGitHubRepositoryService
+from app.services.release_service import ReleaseRefusal, ReleaseService
 from app.services.task_context_revision_service import lock_task_context, reserve_task_context_revision
 from app.services.task_service import TaskService
 from app.services.triage_service import TriageService
-from app.utils.github_links import pull_request_key
+from app.utils.github_links import GitHubLinkError, parse_github_url, pull_request_key
 
 
 SUPPORTED_PULL_REQUEST_ACTIONS = {
@@ -334,6 +337,154 @@ class GitHubWebhookService:
             commit=False,
         )
 
+    def _published_release(self, payload: dict[str, Any]) -> dict[str, Any]:
+        release = payload.get("release")
+        if not isinstance(release, dict):
+            raise GitHubWebhookPayloadError("GitHub payload is missing release")
+        return release
+
+    def _published_at(self, release: dict[str, Any]) -> datetime:
+        raw = release.get("published_at")
+        try:
+            published_at = datetime.fromisoformat(raw.replace("Z", "+00:00")) if isinstance(raw, str) else None
+        except ValueError:
+            published_at = None
+        if published_at is None:
+            raise GitHubWebhookPayloadError("GitHub release payload is missing published_at")
+        return published_at if published_at.tzinfo else published_at.replace(tzinfo=timezone.utc)
+
+    def _release_link(self, release: dict[str, Any], repo_full_name: str, tag: str) -> str:
+        """The release page GitHub reports, or the canonical tag URL when it reports none we can read."""
+        html_url = release.get("html_url")
+        try:
+            parsed = parse_github_url(html_url) if isinstance(html_url, str) else None
+        except GitHubLinkError:
+            parsed = None
+        if parsed and parsed.github_type == "tag" and parsed.tag == tag \
+                and parsed.repo_full_name.casefold() == repo_full_name.casefold():
+            return parsed.url
+        return f"https://github.com/{repo_full_name}/releases/tag/{quote(tag, safe='/')}"
+
+    async def _eligible_release_for_tag(self, project_id: int, tag: str):
+        """The one eligible release whose version is the tag, or the tag without a leading v.
+
+        An exact match always wins. The bare-version spelling is tried only when
+        the tag itself names no eligible release, so a tag never picks between two.
+        """
+        service = ReleaseService(self.db)
+        try:
+            return await service.find_eligible_by_version(project_id, tag)
+        except ReleaseRefusal as refusal:
+            bare = tag[1:] if len(tag) > 1 and tag[0] in "vV" and tag[1].isdigit() else None
+            if refusal.code != "release_version_not_found" or bare is None:
+                raise
+            try:
+                return await service.find_eligible_by_version(project_id, bare)
+            except ReleaseRefusal as second:
+                if second.code == "release_version_not_found":
+                    second.details["ineligible_release_ids"] = sorted(
+                        set(refusal.details.get("ineligible_release_ids", []))
+                        | set(second.details.get("ineligible_release_ids", []))
+                    )
+                raise
+
+    async def _report_unmatched_release(self, *, repo_full_name: str, tag: str, url: str, reason: str) -> Optional[int]:
+        """Raise a triage item for a published release that cannot ship a WorkChord release, when enabled."""
+        if not self.create_triage_for_unmatched:
+            return None
+        external_key = f"{repo_full_name}@refs/tags/{tag}"
+        existing = await self._existing_triage_item(external_key)
+        if existing:
+            return existing.id
+        ui_language = await resolve_runtime_ui_language(self.db)
+        description = localized(
+            ui_language,
+            f"GitHub published release {tag} in {repo_full_name}, but no WorkChord release was shipped: {reason}.\n\nURL: {url}",
+            f"GitHub опубликовал релиз {tag} в {repo_full_name}, но релиз WorkChord не был отгружен: {reason}.\n\nURL: {url}",
+        )
+        item = await self.triage_service.create(
+            TriageItemCreate(
+                title=f"{repo_full_name} release {tag}",
+                description=description,
+                source="github-webhook",
+                source_url=url,
+                external_key=external_key,
+                labels=["github", "release"],
+            ),
+            commit=False,
+        )
+        return item.id
+
+    async def _process_release(self, event: str, payload: dict[str, Any]) -> GitHubWebhookResponse:
+        """Ship the WorkChord release a published GitHub release stands for.
+
+        Only a published full release of a repository mapped to a project, whose
+        tag names exactly one eligible release, ships anything. Every other
+        outcome is a 200 that names why in ``ignored_reason``.
+        """
+        def ignored(reason: str, **fields: Any) -> GitHubWebhookResponse:
+            return GitHubWebhookResponse(
+                accepted=True, event=event, action=action or None, matched=False, ignored_reason=reason, **fields,
+            )
+
+        action = payload.get("action")
+        action = action if isinstance(action, str) else ""
+        if action != "published":
+            return ignored("unsupported_action")
+        release = self._published_release(payload)
+        if release.get("draft") is True:
+            return ignored("draft_release")
+        if release.get("prerelease") is True:
+            return ignored("prerelease")
+        repo_full_name = self._repository_full_name(payload)
+        tag = release.get("tag_name")
+        if not isinstance(tag, str) or not tag.strip():
+            raise GitHubWebhookPayloadError("GitHub release payload is missing tag_name")
+        tag = tag.strip()
+        published_at = self._published_at(release)
+        url = self._release_link(release, repo_full_name, tag)
+
+        projects = await ProjectGitHubRepositoryService(self.db).projects_for_repository(repo_full_name)
+        if not projects:
+            return ignored("repository_not_mapped")
+        project_id = projects[0]
+
+        reasons = {
+            "release_version_not_found": "no eligible release has that version",
+            "release_version_ambiguous": "several eligible releases have that version",
+        }
+        try:
+            found = await self._eligible_release_for_tag(project_id, tag)
+            result = await ReleaseService(self.db).record_github_publication(
+                found.id, project_id, published_at=published_at, release_url=url,
+                source={"provider": "github", "event": "release", "action": action, "repo": repo_full_name,
+                        "tag": tag, "url": url, "published_at": published_at.isoformat(),
+                        "sender": self._sender_login(payload)},
+            )
+        except ReleaseRefusal as refusal:
+            candidates = refusal.details.get("candidate_release_ids") or refusal.details.get("ineligible_release_ids") or []
+            if refusal.code == "release_version_not_found":
+                reason = "release_only_canceled_or_archived" if candidates else "release_not_found"
+            else:
+                reason = {"release_version_ambiguous": "release_ambiguous"}.get(refusal.code, refusal.code)
+            triage_id = await self._report_unmatched_release(
+                repo_full_name=repo_full_name, tag=tag, url=url,
+                reason=reasons.get(refusal.code, str(refusal)),
+            )
+            return ignored(reason, project_id=project_id, candidate_release_ids=list(candidates), triage_item_id=triage_id)
+        if result is None:
+            return ignored("release_not_found", project_id=project_id)
+        return GitHubWebhookResponse(
+            accepted=True,
+            event=event,
+            action=action,
+            matched=True,
+            project_id=project_id,
+            release_id=result.release.id,
+            release_shipped=result.shipped,
+            ignored_reason=None if result.shipped else "already_shipped",
+        )
+
     @atomic_command
     async def process(
         self,
@@ -350,6 +501,9 @@ class GitHubWebhookService:
                 matched=False,
                 ignored_reason="ping",
             )
+
+        if event == "release":
+            return await self._process_release(event, payload)
 
         if event != "pull_request":
             return GitHubWebhookResponse(

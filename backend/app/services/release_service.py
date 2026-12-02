@@ -1,6 +1,7 @@
 """Release service for project-scoped shipping records."""
 
 from app.commands import PlanningConflict, commit_or_flush
+from dataclasses import dataclass
 from datetime import datetime
 from typing import Any, Optional, Sequence
 
@@ -20,12 +21,22 @@ from app.schemas.release import (
     ReleaseMoveRequest,
     ReleaseUpdateRequest,
 )
+from app.services.external_link_service import ExternalLinkConflictError, ExternalLinkService
 from app.services.outbound_webhook_service import emit_outbound_webhook_event
 from app.services.task_service import TaskService
 from app.utils.time import utc_now
 
 
 RELEASE_SHIPPED_EVENT_TYPE = "release_shipped"
+
+
+@dataclass(frozen=True)
+class ReleasePublicationResult:
+    """What recording a published GitHub release did to one WorkChord release."""
+
+    release: Release
+    shipped: bool
+    link_created: bool
 
 
 class ReleaseRefusal(PlanningConflict):
@@ -78,9 +89,10 @@ class ReleaseService:
         )
         return result.scalar_one_or_none() is not None
 
-    def _release_shipped_payload(self, release: Release) -> dict:
+    def _release_shipped_payload(self, release: Release, source: Optional[dict] = None) -> dict:
         """Build the task timeline payload for a shipped release."""
         return {
+            **({"source": source} if source else {}),
             "summary": f"Release shipped: {release.name}",
             "release_id": release.id,
             "release_name": release.name,
@@ -91,7 +103,13 @@ class ReleaseService:
             "shipped_at": release.shipped_at.isoformat() if release.shipped_at else None,
         }
 
-    async def _emit_release_shipped_events(self, release: Release) -> None:
+    async def _emit_release_shipped_events(
+        self,
+        release: Release,
+        *,
+        actor_type: str = "user",
+        source: Optional[dict] = None,
+    ) -> None:
         """Emit missing shipped events for linked release tasks."""
         if not self._is_shipped(release):
             return
@@ -108,8 +126,8 @@ class ReleaseService:
             await task_service.record_task_event(
                 task.id,
                 RELEASE_SHIPPED_EVENT_TYPE,
-                self._release_shipped_payload(release),
-                actor_type="user",
+                self._release_shipped_payload(release, source),
+                actor_type=actor_type,
                 idempotency_key=idempotency_key,
             )
 
@@ -276,6 +294,47 @@ class ReleaseService:
             raise
         return await self.get_by_id(release.id)
 
+    async def _emit_update_events(
+        self,
+        release: Release,
+        old_status: str,
+        changes: dict[str, Any],
+        extra: Optional[dict[str, Any]] = None,
+    ) -> None:
+        """Emit release.updated, and release.shipped when the release just became shipped."""
+        event_data = {
+            "release_id": release.id,
+            "project_id": release.project_id,
+            "name": release.name,
+            "status": release.status,
+            "version": release.version,
+            "environment": release.environment,
+            "task_ids": [task.id for task in release.tasks],
+            "changes": changes,
+            **(extra or {}),
+        }
+        await emit_outbound_webhook_event(
+            self.db,
+            commit=False,
+            event_type="release.updated",
+            entity_type="release",
+            entity_id=release.id,
+            data=event_data,
+        )
+        if old_status != ReleaseStatus.SHIPPED.value and self._is_shipped(release):
+            await emit_outbound_webhook_event(
+                self.db,
+                commit=False,
+                event_type="release.shipped",
+                entity_type="release",
+                entity_id=release.id,
+                data={
+                    **event_data,
+                    "from_status": old_status,
+                    "shipped_at": release.shipped_at.isoformat() if release.shipped_at else None,
+                },
+            )
+
     async def update(
         self,
         release_id: int,
@@ -321,40 +380,9 @@ class ReleaseService:
 
         try:
             await self._emit_release_shipped_events(release)
-            event_data = {
-                "release_id": release.id,
-                "project_id": release.project_id,
-                "name": release.name,
-                "status": release.status,
-                "version": release.version,
-                "environment": release.environment,
-                "task_ids": [task.id for task in release.tasks],
-                "changes": {
-                    field: self._enum_value(value)
-                    for field, value in update_data.items()
-                },
-            }
-            await emit_outbound_webhook_event(
-                self.db,
-                commit=False,
-                event_type="release.updated",
-                entity_type="release",
-                entity_id=release.id,
-                data=event_data,
+            await self._emit_update_events(
+                release, old_status, {field: self._enum_value(value) for field, value in update_data.items()},
             )
-            if old_status != ReleaseStatus.SHIPPED.value and self._is_shipped(release):
-                await emit_outbound_webhook_event(
-                    self.db,
-                    commit=False,
-                    event_type="release.shipped",
-                    entity_type="release",
-                    entity_id=release.id,
-                    data={
-                        **event_data,
-                        "from_status": old_status,
-                        "shipped_at": release.shipped_at.isoformat() if release.shipped_at else None,
-                    },
-                )
             await commit_or_flush(self.db)
         except Exception:
             await self.db.rollback()
@@ -594,6 +622,59 @@ class ReleaseService:
             .execution_options(populate_existing=True)
         )
         return result.scalar_one_or_none()
+
+    async def record_github_publication(
+        self,
+        release_id: int,
+        project_id: int,
+        *,
+        published_at: datetime,
+        release_url: str,
+        source: dict[str, Any],
+    ) -> Optional[ReleasePublicationResult]:
+        """Ship a release because its GitHub release was published, once.
+
+        The release row and then its project row are locked, the order every
+        release writer uses, and eligibility is checked again under the lock: a
+        release canceled, archived or moved after the lookup is refused, never
+        shipped. A release that is already shipped keeps its status, shipped time
+        and task timeline; only a missing GitHub link is added, so replays and
+        redeliveries converge on one shipment and one link. Returns None when the
+        release no longer exists.
+        """
+        release = await self._lock_release(release_id)
+        if release is None:
+            return None
+        await self._lock_projects([release.project_id])
+        if release.project_id != project_id or not release.is_eligible:
+            raise ReleaseRefusal(
+                "release_changed",
+                f"Release {release.id} was moved, canceled or archived while its GitHub release was recorded; "
+                "redeliver the GitHub event to try again.",
+                release_id=release.id,
+            )
+
+        old_status = release.status
+        shipped = old_status != ReleaseStatus.SHIPPED.value
+        if shipped:
+            release.status = ReleaseStatus.SHIPPED.value
+            release.shipped_at = published_at
+            await self.db.flush()
+            await self._emit_release_shipped_events(release, actor_type="github", source=source)
+            await self._emit_update_events(
+                release,
+                old_status,
+                {"status": release.status, "shipped_at": published_at.isoformat()},
+                extra={"source": source},
+            )
+        try:
+            link = await ExternalLinkService(self.db).create_release_github_link(
+                release.id, release_url, commit=False,
+            )
+        except ExternalLinkConflictError:
+            link = None
+        await self.db.flush()
+        return ReleasePublicationResult(await self.get_by_id(release.id), shipped, link is not None)
 
     def _release_event_data(self, release: Release, changes: dict[str, Any]) -> dict[str, Any]:
         return {
