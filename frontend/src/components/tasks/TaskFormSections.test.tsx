@@ -34,6 +34,15 @@ describe('editing an existing task goes by section', () => {
         });
     });
 
+    it.each([
+        { is_accepted: true, acceptance_unknown: false, label: 'Accepted' },
+        { is_accepted: false, acceptance_unknown: true, label: 'Acceptance unknown' },
+    ])('shows $label for a closed task with retained history', async ({ label, ...signals }) => {
+        const closed: Task = { ...task, ...signals, status: 'closed', accepted_at: '2026-07-01T10:00:00Z' };
+        renderWithProviders(<TaskForm iterationId={2} initialData={closed} onSuccess={vi.fn()} onCancel={vi.fn()} />);
+        expect(await screen.findByText(label, { selector: '[role="status"] span' })).toBeVisible();
+    });
+
     it('keeps the essentials open and every other field in its section', async () => {
         const { user } = renderWithProviders(<TaskForm iterationId={2} initialData={task} onSuccess={vi.fn()} onCancel={vi.fn()} />);
         expect(await screen.findByRole('textbox', { name: 'Task title' })).toHaveValue('Import holidays');

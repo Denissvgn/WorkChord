@@ -1,6 +1,6 @@
 # AgentWorkService
 
-**Location:** `backend/app/services/agent_work_service.py:208`
+**Location:** `backend/app/services/agent_work_service.py:211`
 **Kind:** Class
 **Bases:** —
 **Module:** [agent_work_service](../modules/agent_work_service.md)
@@ -78,12 +78,14 @@ Coordinate PM dispatch and low-freedom worker lifecycle commands.
 | `renew_work` | *(async)* `(actor: AgentActor, data: AgentWorkRenew, *, idempotency_key: str) -> AgentWorkBeginResponse` | `@atomic_command` | Atomically renew an accepted assignment's live claim and heartbeat. |
 | `fail` | *(async)* `(actor: AgentActor, data: AgentWorkTerminal, *, idempotency_key: str) -> AgentWorkTerminalResponse` | `@atomic_command` | Atomically finish failure, release the fence, and signal recovery. |
 | `_terminal_work` | *(async)* `(actor: AgentActor, data: AgentWorkSubmit \| AgentWorkTerminal, *, idempotency_key: str, success: bool) -> AgentWorkTerminalResponse` | — | — |
-| `_latest_submitted_run` | *(async)* `(task)` | — | Find the source worker under the task lock, before locking actor rows. |
 | `_reviewed_submission` | `(task, run, submission, candidate, submission_sha256)` | `@staticmethod` | — |
 | `_review_findings` | `(evidence)` | `@staticmethod` | — |
 | `_validate_review_findings` | `(findings, reviewed_submission)` | `@staticmethod` | — |
 | `_rework_disposition` | `(worker_id, pm_id, mode, reasons, budget)` | `@staticmethod` | — |
 | `review` | *(async)* `(actor: AgentActor, data: AgentReviewVerdict, *, idempotency_key: str, rationale: str, correlation_id: str) -> AgentReviewVerdictResponse` | `@atomic_command` | Apply an independent verification verdict and optional rework handback. |
+| `_record_merge_approval` | *(async)* `(*, task, assignment, actor, data, candidate, submitted_run, hold, command, idempotency_key, request_payload) -> AgentReviewVerdictResponse` | — | Keep a verified pass as a non-closing approval while the delivery merge is not verified. |
+| `get_merge_approval` | *(async)* `(actor: AgentActor, assignment_id: int) -> AgentMergeApprovalReceipt` | — | Read this reviewer's latest merge approval for one review assignment. |
+| `close_after_merge` | *(async)* `(actor: AgentActor, data: AgentMergeClose, *, idempotency_key: str, rationale: str, correlation_id: str) -> AgentMergeCloseResponse` | `@atomic_command` | Close a task from the reviewer's pending approval once the merge of that candidate is verified. |
 | `list_my_claims` | *(async)* `(actor: AgentActor) -> list[dict[str, Any]]` | — | Return current claims owned by an actor. |
 | `list_my_runs` | *(async)* `(actor: AgentActor, *, limit: int = 50) -> list[AgentRunResponse]` | — | Return recent runs owned by an actor. |
 | `list_recovery_tasks` | *(async)* `(actor: AgentActor, *, limit: int = 50, cursor: Optional[str] = None) -> AgentRecoveryListResponse` | — | Return typed active/resolved recovery diagnoses and ownership tuples. |
@@ -128,17 +130,17 @@ Coordinate PM dispatch and low-freedom worker lifecycle commands.
 flowchart LR
     n0["AgentWorkService (backend/app/services/agent_work_service.py)"]
     n1["begin_my_work (backend/app/mcp_agent_tools.py)"]
-    n2["create_agent_assignment (backend/app/mcp_agent_tools.py)"]
-    n3["create_agent_project_update (backend/app/mcp_agent_tools.py)"]
-    n4["fail_my_work (backend/app/mcp_agent_tools.py)"]
-    n5["get_agent_capabilities (backend/app/mcp_agent_tools.py)"]
-    n6["get_complete_task_context (backend/app/mcp_agent_tools.py)"]
-    n7["get_my_reviews (backend/app/mcp_agent_tools.py)"]
-    n8["get_my_work (backend/app/mcp_agent_tools.py)"]
-    n9["list_agent_actor_roster (backend/app/mcp_agent_tools.py)"]
-    n10["list_agent_assignments (backend/app/mcp_agent_tools.py)"]
-    n11["list_agent_assignments_page (backend/app/mcp_agent_tools.py)"]
-    n12["list_agent_recovery_tasks (backend/app/mcp_agent_tools.py)"]
+    n2["close_review_after_merge (backend/app/mcp_agent_tools.py)"]
+    n3["create_agent_assignment (backend/app/mcp_agent_tools.py)"]
+    n4["create_agent_project_update (backend/app/mcp_agent_tools.py)"]
+    n5["fail_my_work (backend/app/mcp_agent_tools.py)"]
+    n6["get_agent_capabilities (backend/app/mcp_agent_tools.py)"]
+    n7["get_complete_task_context (backend/app/mcp_agent_tools.py)"]
+    n8["get_merge_approval (backend/app/mcp_agent_tools.py)"]
+    n9["get_my_reviews (backend/app/mcp_agent_tools.py)"]
+    n10["get_my_work (backend/app/mcp_agent_tools.py)"]
+    n11["list_agent_actor_roster (backend/app/mcp_agent_tools.py)"]
+    n12["list_agent_assignments (backend/app/mcp_agent_tools.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -170,23 +172,23 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_work_service](../modules/agent_work_service.md) | 103 | — |
+| [agent_work_service](../modules/agent_work_service.md) | 105 | — |
 
 ### References
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `begin_my_work` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
+| `close_review_after_merge` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `create_agent_assignment` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `create_agent_project_update` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `fail_my_work` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `get_agent_capabilities` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `get_complete_task_context` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
+| `get_merge_approval` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `get_my_reviews` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `get_my_work` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `list_agent_actor_roster` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `list_agent_assignments` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
-| `list_agent_assignments_page` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
-| `list_agent_recovery_tasks` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 
-> References: showing 12 of 90 logical references; 78 omitted by the 12-row generated summary limit.
+> References: showing 12 of 94 logical references; 82 omitted by the 12-row generated summary limit.

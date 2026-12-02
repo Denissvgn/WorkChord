@@ -27,6 +27,7 @@ The supervision pipeline places every open task in exactly one stage, in the ord
 | `app.services.agent_readiness` | `evaluate_agent_readiness` |
 | `app.services.agent_work_service` | `AgentWorkService` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
+| `app.services.delivery_merge_gate` | `merge_hold` |
 | `app.services.maintenance_window_service` | `require_start_admission`, `require_start_admission` |
 | `app.services.outbound_webhook_service` | `emit_outbound_webhook_event` |
 | `app.services.review_provenance` | `ReworkReadCache` |
@@ -61,8 +62,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (66) |
-| Outbound | `backend` (21) |
+| Inbound | `backend` (69) |
+| Outbound | `backend` (22) |
 
 ### External packages
 
@@ -70,7 +71,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 85 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 89 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

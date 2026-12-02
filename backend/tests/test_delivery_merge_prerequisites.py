@@ -9,24 +9,30 @@ from sqlalchemy.orm.attributes import set_committed_value
 
 from app.authority import Authority, AuthorityError
 from app.commands import command_transaction
-from app.config import get_settings
-from app.models.agent import AgentActor, AgentRun, TaskEvent
+from app.models.agent import AgentActor, AgentRun, AgentTaskAssignment, TaskEvent
+from app.models.external_link import ExternalLink
 from app.models.identity import Principal
+from app.models.release import Release
 from app.models.task import Task
+from app.models.task_brief import TaskProgressRecord, TaskReviewRecord
+from app.schemas.external_link import ExternalLinkUpdate
 from app.schemas.request_source import RequestSourceCreate, RequestSourceLinkCreateRequest
 from app.schemas.task_brief import BriefWrite, TaskBrief
 from app.services.delivery_dependency_service import DeliveryDependencyService
-from app.services.external_link_service import ExternalLinkService
+from app.services.external_link_service import ExternalLinkService, ExternalLinkValidationError
 from app.services.github_reconciliation_service import GitHubReconciliationService
 from app.services.github_status_service import GitHubStatusService
-from app.services.github_webhook_service import GitHubWebhookService
+from app.services.release_service import ReleaseService
 from app.services.request_source_service import RequestSourceService
 from app.services.task_brief_service import TaskBriefService
 from app.services.task_context_revision_service import reserve_task_context_revision
+from app.services.task_review_projection import current_verdict
+from app.services.task_service import TaskService
+from app.utils.github_links import parse_github_url
 from app.utils.time import utc_now
 from tests.test_delivery_dependencies import pair
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401
-from tests.test_github_reconciliation import github  # noqa: F401
+from tests.test_github_reconciliation import _deliver_webhook, github  # noqa: F401
 
 REPO = "https://github.com/example/project"
 MERGE = "c" * 40
@@ -45,9 +51,8 @@ async def accept(db, task):
     reviewer = Principal(kind="human", display_name="Independent reviewer")
     db.add(reviewer)
     await db.flush()
-    task.status, task.accepted_at, task.accepted_version = "closed", utc_now(), task.version
-    task.accepted_by_principal_id = reviewer.id
-    await db.commit()
+    from tests.test_acceptance_attribution import historical_acceptance
+    await historical_acceptance(db, task, reviewer.id)
 
 
 async def hold(db, task_id):
@@ -228,8 +233,7 @@ async def record_merge(db, observer, github, task_id, head):
     if observer == "catch_up":
         await GitHubReconciliationService(db).catch_up(task_id)
         return
-    settings = get_settings().model_copy(update={"github_webhook_secret": "s"})
-    response = await GitHubWebhookService(db, settings_override=settings).process("pull_request", "merge-1", {
+    response = await _deliver_webhook(db, "merge-1", {
         "action": "closed", "pull_request": github.pull, "repository": {"full_name": "example/project"},
         "sender": {"login": "octo"}})
     assert response.matched and response.ignored_reason is None
@@ -238,6 +242,27 @@ async def record_merge(db, observer, github, task_id, head):
 async def preserved_events(db, task_id):
     return (await db.scalars(select(TaskEvent).where(
         TaskEvent.task_id == task_id, TaskEvent.event_type == "acceptance_preserved_after_observation"))).all()
+
+
+async def test_url_only_second_pull_request_makes_an_unscoped_submission_ambiguous(delivery_store, github):
+    factory, scenario, _ = delivery_store
+    async with factory() as db:
+        task, _ = await pair(db, scenario)
+        await observe(db, task, 39, status="open", merge=False)
+        legacy = await observe(db, task, 40, status="open", merge=False)
+        legacy.external_key, legacy.metadata_json = None, {}
+        db.add(AgentRun(task_id=task.id, actor_id=scenario.actors[0], status="succeeded",
+                        commit_url=f"{REPO}/commit/{SUBMITTED}"))
+        await db.commit()
+        await accept(db, task)
+        task_id, accepted = task.id, task.accepted_version
+        await record_merge(db, "webhook", github, task_id, SUBMITTED)
+    async with factory() as db:
+        task = await db.get(Task, task_id)
+        assert task.version > accepted and task.accepted_version == accepted
+        assert await preserved_events(db, task_id) == []
+        pulls = (await GitHubReconciliationService(db).view(task_id))["pull_requests"]
+        assert [(pull["state"], pull["submitted_sha"]) for pull in pulls] == [("merged", None), ("open", None)]
 
 
 @pytest.mark.parametrize("observer", ["catch_up", "webhook"])
@@ -273,6 +298,157 @@ async def test_a_head_pushed_after_acceptance_makes_acceptance_stale(delivery_st
         assert item["merge"]["verified"] and not item["ready"] and item["hold"]["case"] == "not_accepted"
         pull = (await GitHubReconciliationService(db).view(first_id))["pull_requests"][0]
         assert "head_differs_from_submission" in pull["differences"]
+
+
+@pytest.mark.parametrize(("observer", "assigned"), [("catch_up", True), ("webhook", True), ("refresh", True), ("refresh", False)])
+@pytest.mark.parametrize("observed", [SUBMITTED, PUSHED_AFTER_ACCEPTANCE, None])
+async def test_first_observation_of_the_reviewed_candidate(delivery_store, github, observer, assigned, observed):
+    factory, scenario, _ = delivery_store
+    async with factory() as db:
+        task, _ = await pair(db, scenario)
+        link = await ExternalLinkService(db).create_task_github_link(task.id, f"{REPO}/pull/39")
+        assert link.metadata_json.get("head_sha") is None
+        actor_id = scenario.actors[0]
+        reviewer = Principal(kind="agent" if assigned else "human", display_name="Reviewer",
+                             agent_actor_id=actor_id if assigned else None)
+        db.add(reviewer)
+        await db.flush()
+        reviewed_version = task.version
+        task.version += 1
+        task.status, task.accepted_at = "closed", utc_now()
+        task.accepted_version, task.accepted_by_principal_id = task.version, reviewer.id
+        candidate = {"task_id": task.id, "task_version": reviewed_version, "brief_revision": task.brief_revision,
+                     "artifact_revision": task.artifact_revision, "pr_url": link.url, "commit_url": f"{REPO}/commit/{SUBMITTED}"}
+        if assigned:
+            db.add(AgentTaskAssignment(task_id=task.id, purpose="verification", actor_id=actor_id, state="fulfilled",
+                                       task_version=task.version, review_selection={"candidate": candidate}))
+        else:
+            task.artifact_revision = 1
+            task.progress = {"artifacts": [candidate["commit_url"], link.url], "artifact_revision": 1,
+                             "brief_revision": task.brief_revision}
+            db.add(TaskProgressRecord(task_id=task.id, original_task_id=task.id, task_version=reviewed_version,
+                brief_revision=task.brief_revision, artifact_revision=task.artifact_revision, payload=task.progress))
+        review = TaskReviewRecord(task_id=task.id, original_task_id=task.id, principal_id=reviewer.id,
+            task_version=task.version, reviewed_task_version=reviewed_version, brief_revision=task.brief_revision,
+            artifact_revision=task.artifact_revision, verdict="accept", reason="Inspected the submitted commit", evidence="")
+        release = Release(name="Manual delivery", project_id=task.project_id, tasks=[task])
+        db.add_all([review, release])
+        await db.commit()
+        task_id, version, artifact_revision = task.id, task.version, task.artifact_revision
+        review_id = review.id
+        assert (await ReleaseService(db).get_by_id(release.id)).accepted_tasks == 1
+        release_id = release.id
+        if observer == "refresh":
+            github.pull = github.payload(observed, "2026-11-24T12:00:00Z")
+            status = await GitHubStatusService.from_runtime(db)
+            await status.refresh_pull_request_status(link.id)
+        else:
+            await record_merge(db, observer, github, task_id, observed)
+    async with factory() as db:
+        updated = await db.get(Task, task_id)
+        assert (updated.version, updated.artifact_revision) == (version + 1, artifact_revision)
+        counts = await ReleaseService(db).get_by_id(release_id)
+        assert (counts.accepted_tasks, counts.acceptance_unknown_tasks) == ((1, 0) if observed == SUBMITTED else (0, 1))
+        verdict = await current_verdict(db, task_id, updated.version)
+        assert (verdict.id if verdict else None) == (review_id if observed == SUBMITTED else None)
+        history = await db.get(TaskReviewRecord, review_id)
+        assert (history.reviewed_task_version, history.task_version) == (reviewed_version, version)
+        assert bool(await preserved_events(db, task_id)) == (observed == SUBMITTED)
+
+
+async def test_first_observation_without_a_reviewed_commit_does_not_keep_acceptance(delivery_store, github):
+    """With no submitted commit and no recorded head, nothing shows the observed code was reviewed."""
+    factory, scenario, _ = delivery_store
+    async with factory() as db:
+        task, _ = await pair(db, scenario)
+        link = await ExternalLinkService(db).create_task_github_link(task.id, f"{REPO}/pull/39")
+        assert link.metadata_json.get("head_sha") is None
+        reviewer = Principal(kind="human", display_name="Reviewer")
+        db.add(reviewer)
+        await db.flush()
+        reviewed_version = task.version
+        task.version += 1
+        task.status, task.accepted_at = "closed", utc_now()
+        task.accepted_version, task.accepted_by_principal_id = task.version, reviewer.id
+        db.add(TaskReviewRecord(task_id=task.id, original_task_id=task.id, principal_id=reviewer.id,
+            task_version=task.version, reviewed_task_version=reviewed_version, brief_revision=task.brief_revision,
+            artifact_revision=task.artifact_revision, verdict="accept", reason="Inspected the result", evidence=""))
+        await db.commit()
+        task_id, version = task.id, task.version
+        github.pull = github.payload(SUBMITTED, "2026-11-24T12:00:00Z")
+        await (await GitHubStatusService.from_runtime(db)).refresh_pull_request_status(link.id)
+    async with factory() as db:
+        updated = await db.get(Task, task_id)
+        assert updated.version == version + 1 and updated.accepted_version == version
+        assert await preserved_events(db, task_id) == []
+        assert not (await GitHubReconciliationService(db).view(task_id))["accepted"]
+
+
+@pytest.mark.parametrize("matches", [True, False], ids=["submitted", "cached"])
+@pytest.mark.parametrize("legacy_link,mixed_progress", [(False, False), (True, False), (False, True), (True, True)])
+async def test_assigned_review_checks_secondary_merge_against_its_submission(
+    delivery_store, github, matches, legacy_link, mixed_progress,
+):
+    factory, scenario, _ = delivery_store
+    secondary_head = "d" * 40
+    merged_head = secondary_head if matches else PUSHED_AFTER_ACCEPTANCE
+    async with factory() as db:
+        task, dependent = await pair(db, scenario)
+        primary = await observe(db, task, 39, status="open", merge=False)
+        secondary = await observe(db, task, 40, status="open", merge=False)
+        if legacy_link:
+            secondary.external_key = None
+        secondary.metadata_json = {**secondary.metadata_json, "head_sha": PUSHED_AFTER_ACCEPTANCE}
+        worker_id, reviewer_id = scenario.actors
+        db.add(AgentRun(task_id=task.id, actor_id=worker_id, status="succeeded",
+                        commit_url=f"{REPO}/commit/{secondary_head}", pr_url=secondary.url))
+        reviewer = Principal(kind="agent", display_name="Verifier", agent_actor_id=reviewer_id)
+        db.add(reviewer)
+        await db.flush()
+        reviewed_version = task.version
+        task.artifact_revision = 1
+        candidate = {"task_id": task.id, "task_version": reviewed_version, "brief_revision": task.brief_revision,
+                     "artifact_revision": task.artifact_revision, "pr_url": primary.url,
+                     "commit_url": f"{REPO}/commit/{SUBMITTED}"}
+        task.version += 1
+        task.status, task.accepted_at = "closed", utc_now()
+        task.accepted_version, task.accepted_by_principal_id = task.version, reviewer.id
+        artifacts = [primary.url, candidate["commit_url"]]
+        if mixed_progress:
+            artifacts.extend([secondary.url, f"{REPO}/commit/{secondary_head}"])
+        db.add_all([
+            TaskProgressRecord(task_id=task.id, original_task_id=task.id, task_version=reviewed_version,
+                               brief_revision=task.brief_revision, artifact_revision=task.artifact_revision,
+                               payload={"artifacts": artifacts}),
+            AgentTaskAssignment(task_id=task.id, actor_id=reviewer_id, purpose="verification", state="fulfilled",
+                                task_version=task.version, review_selection={"candidate": candidate}),
+            TaskReviewRecord(task_id=task.id, original_task_id=task.id, principal_id=reviewer.id, verdict="accept",
+                             reason="Reviewed primary pull request", evidence="", reviewed_task_version=reviewed_version,
+                             task_version=task.version, brief_revision=task.brief_revision,
+                             artifact_revision=task.artifact_revision),
+        ])
+        await db.commit()
+        await DeliveryDependencyService(db).add(dependent.id, "task", task.id, dependent.version, "main")
+        accepted_version, dependent_id = task.accepted_version, dependent.id
+        merged_at = "2026-11-24T12:00:00Z"
+        github.pulls = {39: github.payload(SUBMITTED, merged_at),
+                        40: github.payload(merged_head, merged_at, number=40, state="closed", merged_at=merged_at)}
+        view = await GitHubReconciliationService(db).catch_up(task.id)
+        reviewed, merged = view["pull_requests"]
+        assert (reviewed["state"], reviewed["observed_head_sha"]) == ("open", SUBMITTED)
+        assert merged["state"] == "merged"
+        assert (merged["submitted_sha"], merged["observed_head_sha"]) == (secondary_head, merged_head)
+        item = await hold(db, dependent_id)
+        assert item["merge"]["verified"] and item["merge"]["state"] == "merged_on_target"
+        assert view["accepted"] == matches and item["ready"] == matches
+        if matches:
+            assert item["hold"] is None
+        else:
+            assert item["hold"]["case"] == "not_accepted"
+        await db.refresh(task)
+        assert task.version == accepted_version + 1
+        assert task.accepted_version == (task.version if matches else accepted_version)
+        assert len(await preserved_events(db, task.id)) == int(matches)
 
 
 @pytest.mark.parametrize("change", ["github_link", "request_source"])
@@ -334,6 +510,100 @@ async def test_a_recorded_provider_error_keeps_acceptance(delivery_store, github
         assert first.version > accepted_version and first.accepted_version == first.version
         (event,) = await preserved_events(db, first_id)
         assert json.loads(event.payload)["details"]["outcome"] == "provider_error"
+
+
+def before_task_lock(monkeypatch, waiting_session, other_write):
+    """Commit a second session after target discovery and before the waiting command locks."""
+    lock = TaskService._lock_task_scope
+    pending = True
+
+    async def interleave(service, task_id, **kwargs):
+        nonlocal pending
+        if service.db is waiting_session and pending:
+            pending = False
+            await other_write()
+        return await lock(service, task_id, **kwargs)
+
+    monkeypatch.setattr(TaskService, "_lock_task_scope", interleave)
+
+
+@pytest.mark.parametrize("observer", ["webhook", "stale_webhook", "refresh", "failed_refresh", "catch_up"])
+async def test_provider_observation_rechecks_retargeted_link(delivery_store, github, monkeypatch, observer):
+    factory, scenario, _ = delivery_store
+    async with factory() as setup:
+        task_id, _ = await accepted_with_pull_request(setup, scenario)
+        link_id = await setup.scalar(select(ExternalLink.id).where(ExternalLink.entity_id == task_id,
+                                    ExternalLink.entity_type == "task", ExternalLink.url == f"{REPO}/pull/39"))
+        if observer == "stale_webhook":
+            link = await setup.get(ExternalLink, link_id)
+            link.metadata_json = {**link.metadata_json, "github_updated_at": "2026-07-02T10:00:00Z"}
+            await setup.commit()
+    replacement = parse_github_url(f"{REPO}/pull/40")
+    async with factory() as db, factory() as editor:
+        async def retarget():
+            await ExternalLinkService(editor).update(link_id, ExternalLinkUpdate(url=replacement.url,
+                external_key=replacement.external_key, title=replacement.title, metadata_json=replacement.metadata_json))
+
+        version = await db.scalar(select(Task.version).where(Task.id == task_id))
+        if observer in {"webhook", "stale_webhook"}:
+            # Link edits and webhook discovery share the planning lock. Let the edit win.
+            await retarget()
+            response = await _deliver_webhook(db, "original-pr", {
+                "action": "synchronize", "pull_request": github.pull, "repository": {"full_name": "example/project"}})
+            assert not response.matched and response.ignored_reason == "no_matching_external_link"
+        else:
+            before_task_lock(monkeypatch, db, retarget)
+            if observer == "failed_refresh":
+                github.failing.add(39)
+            if observer == "catch_up":
+                view = await GitHubReconciliationService(db).catch_up(task_id)
+                pull, = view["pull_requests"]
+                assert pull["url"] == replacement.url and pull["state"] == "unobserved"
+            else:
+                with pytest.raises(ExternalLinkValidationError, match="changed during refresh"):
+                    service = await GitHubStatusService.from_runtime(db)
+                    await service.refresh_pull_request_status(link_id)
+    async with factory() as db:
+        link = await db.get(ExternalLink, link_id)
+        assert (link.url, link.title, link.status) == (replacement.url, replacement.title, None)
+        assert link.metadata_json == replacement.metadata_json
+        task = await db.get(Task, task_id)
+        assert task.version == version + 1 and task.accepted_version == version
+        assert await preserved_events(db, task_id) == []
+        assert await db.scalar(select(TaskEvent.id).where(TaskEvent.idempotency_key == "original-pr")) is None
+
+
+@pytest.mark.parametrize("head", [SUBMITTED, PUSHED_AFTER_ACCEPTANCE])
+async def test_failed_refresh_preserves_overlapping_webhook_metadata(delivery_store, github, monkeypatch, head):
+    factory, scenario, _ = delivery_store
+    async with factory() as setup:
+        task_id, _ = await accepted_with_pull_request(setup, scenario)
+        link_id = await setup.scalar(select(ExternalLink.id).where(ExternalLink.entity_id == task_id,
+                                    ExternalLink.entity_type == "task", ExternalLink.url == f"{REPO}/pull/39"))
+        version = (await setup.get(Task, task_id)).version
+    async with factory() as db, factory() as webhook:
+        observed = {}
+
+        async def deliver():
+            await record_merge(webhook, "webhook", github, task_id, head)
+            observed.update((await webhook.get(ExternalLink, link_id)).metadata_json)
+
+        github.failing.add(39)
+        before_task_lock(monkeypatch, db, deliver)
+        service = await GitHubStatusService.from_runtime(db)
+        await service.refresh_pull_request_status(link_id)
+    async with factory() as db:
+        link = await db.get(ExternalLink, link_id)
+        assert observed["head_sha"] == head and observed["observation_source"] == "webhook"
+        metadata = dict(link.metadata_json)
+        assert metadata.pop("status_refreshed_at")
+        assert metadata.pop("status_refresh_error") == "GitHub returned 500"
+        assert metadata == observed and link.status == "merged"
+        task = await db.get(Task, task_id)
+        assert task.version == version + 2
+        assert task.accepted_version == (task.version if head == SUBMITTED else version)
+        receipts = await preserved_events(db, task_id)
+        assert len(receipts) == (2 if head == SUBMITTED else 0)
 
 
 def edit_only_agent(db, project_id):

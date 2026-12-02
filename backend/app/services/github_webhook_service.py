@@ -216,14 +216,14 @@ class GitHubWebhookService:
         *,
         action: str,
         delivery_id: Optional[str],
-        head_sha: Optional[str] = None,
+        payload: dict[str, Any],
     ) -> None:
         """Reserve a new task revision for the locked observation.
 
         The delivery is an observation: a current acceptance stays current only
         when the delivered head is the commit the acceptance covers.
         """
-        from app.services.github_reconciliation_service import observed_head_keeps_acceptance
+        from app.services.github_reconciliation_service import observations_keep_acceptance
 
         await reserve_task_context_revision(
             self.db,
@@ -235,7 +235,7 @@ class GitHubWebhookService:
                 "delivery_id": delivery_id,
                 "webhook_action": action,
             },
-            preserve_acceptance=await observed_head_keeps_acceptance(self.db, link, head_sha),
+            preserve_acceptance=lambda task: observations_keep_acceptance(self.db, task, [(link, payload)]),
         )
 
     async def _update_link_from_pr(
@@ -717,7 +717,7 @@ class GitHubWebhookService:
         observation = self.status_service.observation_from_payload(pr)
         stale = self.status_service.is_stale_observation(current_link_observation(link)[1], pr)
         if not stale:
-            await self._reserve_observation(link, action=action, delivery_id=delivery_id, head_sha=observation["head_sha"])
+            await self._reserve_observation(link, action=action, delivery_id=delivery_id, payload=pr)
             await self._update_link_from_pr(
                 link, action=action, status=status, delivery_id=delivery_id, repo_full_name=repo_full_name,
                 pr=pr, sender=sender, observation=observation,

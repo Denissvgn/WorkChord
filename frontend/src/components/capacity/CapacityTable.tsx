@@ -39,7 +39,11 @@ export const CapacityTable = ({ members, workloads, onEdit, onTimeOff, onRemove,
                     <td className="px-2 py-4 tabular-nums">{member.availability_percent}%</td>
                     <td className="px-2 py-4 tabular-nums">
                         {query?.isError ? <QueryErrorState error={query.error} onRetry={() => void query.refetch()} />
-                            : query?.data?.capacity_hours !== undefined ? t('capacity.hourValue', { hours: formatDecimal(query.data.capacity_hours, i18n.language) })
+                            : query?.data?.capacity_hours !== undefined && query.data.allocated_hours !== undefined ? <>
+                                {t('teamCapacity.hoursOf', { planned: formatDecimal(query.data.allocated_hours, i18n.language, 2), capacity: formatDecimal(query.data.capacity_hours, i18n.language, 2) })}
+                                {query.data.allocated_hours > query.data.capacity_hours && <span className="text-feedback-danger-foreground">{' · '}{t('teamCapacity.hoursOver', { hours: formatDecimal(query.data.allocated_hours - query.data.capacity_hours, i18n.language, 2) })}</span>}
+                            </>
+                                : query?.data?.capacity_hours !== undefined ? t('capacity.hourValue', { hours: formatDecimal(query.data.capacity_hours, i18n.language, 2) })
                                 : <span className="text-content-secondary">{query?.isLoading ? t('common.loading') : t('teamCapacity.capacityUnknown')}</span>}
                     </td>
                     <td className="px-2 py-4 text-content-secondary">

@@ -7,6 +7,11 @@ review, report. Use the names below in task events, Triage items, project
 updates, and review notes, and keep API identifiers exactly as the live
 contract defines them.
 
+The Closed row below describes the display label after a passing review.
+For a release report, check the current independent verdict and its evidence.
+A manual status closure leaves acceptance unknown. An owner override has its
+own receipt in review history.
+
 <!-- BEGIN GENERATED: WORKCHORD-SHARED-WORKFLOW-V1 -->
 **Generated shared workflow and names**
 
