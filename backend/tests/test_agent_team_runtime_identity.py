@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 from datetime import datetime, timezone
 
@@ -23,6 +24,7 @@ from app.schemas.agent_team_setup import (
 )
 from app.services.agent_team_setup_service import (
     AgentTeamSetupConflictError,
+    ACK_ATTEMPT_LIMIT,
     AgentTeamSetupService,
     _digest,
 )
@@ -196,7 +198,7 @@ async def test_a_mismatched_identity_is_refused_by_name_and_shown(db_session: As
     assert len(refusal_audits) == 1
     assert refusal_audits[0].principal_id is not None
     assert refusal_audits[0].details["entity_id"] == (await stored(db_session)).id
-    assert "Refused a runtime instance identity" in refusal_audits[0].reason
+    assert "acknowledgement attempt" in refusal_audits[0].reason
 
     # The genuine runtime is still accepted, and the refusal is cleared.
     await service.acknowledge_runtime(
@@ -208,18 +210,16 @@ async def test_a_mismatched_identity_is_refused_by_name_and_shown(db_session: As
     assert member.runtime_identity.refused_at is None
 
 
-async def test_the_refusal_must_run_before_the_request_writes_anything(db_session: AsyncSession) -> None:
+async def test_the_attempt_must_be_counted_before_the_request_writes_anything(db_session: AsyncSession) -> None:
     service, sink, handoff = await team(db_session)
     db_session.info.pop("authority", None)
-    (await stored(db_session)).handoff_digest = "e" * 64
-    with pytest.raises(RuntimeError, match="before the request writes anything"):
-        await service.acknowledge_runtime(
-            sink.keys[WORKER], acknowledgement_for(handoff, identity="rti-" + "7" * 32)
-        )
-    await db_session.rollback()
-    # A request that sends no identity needs no refusal session, so it is not held to that order.
-    (await stored(db_session)).handoff_digest = "e" * 64
-    await service.acknowledge_runtime(sink.keys[WORKER], acknowledgement_for(handoff))
+    for identity in ("rti-" + "7" * 32, None):
+        (await stored(db_session)).handoff_digest = "e" * 64
+        with pytest.raises(RuntimeError, match="before the request writes anything"):
+            await service.acknowledge_runtime(
+                sink.keys[WORKER], acknowledgement_for(handoff, identity=identity)
+            )
+        await db_session.rollback()
 
 
 async def test_a_member_without_an_issued_identity_does_not_fail_the_team_status(db_session: AsyncSession) -> None:
@@ -343,6 +343,8 @@ async def test_a_required_feature_refuses_an_acknowledgement_without_the_identit
     with pytest.raises(AgentTeamSetupConflictError) as refused:
         await service.acknowledge_runtime(sink.keys[WORKER], acknowledgement_for(handoff))
     assert refused.value.code == "agent_team_ack_runtime_instance_missing"
+    # The failed request's transaction ends, as it does in production, before the next request counts its attempt.
+    await db_session.rollback()
     await service.acknowledge_runtime(
         sink.keys[WORKER], acknowledgement_for(handoff, identity=handoff.runtime_instance_id)
     )
@@ -600,3 +602,110 @@ async def test_a_refusal_over_http_names_its_code_and_stays_visible(db_session: 
     )
     assert accepted.status_code == 200, accepted.text
     assert (await worker_status(service)).runtime_identity.state == "current"
+
+
+def refused_acknowledgement(handoff: AgentTeamRuntimeHandoff) -> AgentTeamRuntimeAcknowledgement:
+    """An acknowledgement the handoff check refuses, after the attempt has been counted."""
+
+    return acknowledgement_for(handoff, identity=handoff.runtime_instance_id).model_copy(
+        update={"topology_revision": handoff.topology_revision + 40}
+    )
+
+
+async def stored_attempts(db: AsyncSession) -> int:
+    count = await db.scalar(
+        select(AgentTeamTopologyMember.ack_attempt_count)
+        .where(AgentTeamTopologyMember.actor_key == WORKER)
+        .execution_options(populate_existing=True)
+    )
+    assert count is not None
+    return count
+
+
+async def test_refused_acknowledgements_over_http_are_counted_until_the_limit(db_session: AsyncSession) -> None:
+    service, sink, handoff = await team(db_session)
+    refused = refused_acknowledgement(handoff)
+    for attempt in range(1, ACK_ATTEMPT_LIMIT + 1):
+        response = await acknowledge_over_http(db_session, sink.keys[WORKER], refused)
+        assert response.status_code == 409, response.text
+        assert response.json()["detail"]["code"] == "agent_team_ack_identity_mismatch"
+        # The request transaction rolled back, and the count stayed.
+        assert await stored_attempts(db_session) == attempt
+    limited = await acknowledge_over_http(db_session, sink.keys[WORKER], refused)
+    assert limited.status_code == 409, limited.text
+    assert limited.json()["detail"]["code"] == "agent_team_ack_rate_limited"
+    assert await stored_attempts(db_session) == ACK_ATTEMPT_LIMIT
+    # The genuine acknowledgement is held to the same limit until the window ends.
+    genuine = await acknowledge_over_http(
+        db_session, sink.keys[WORKER], acknowledgement_for(handoff, identity=handoff.runtime_instance_id)
+    )
+    assert genuine.json()["detail"]["code"] == "agent_team_ack_rate_limited"
+    assert (await worker_status(service)).package_acknowledged is False
+
+
+async def test_the_limit_belongs_to_the_current_handoff(db_session: AsyncSession) -> None:
+    service, sink, handoff = await team(db_session)
+    refused = refused_acknowledgement(handoff)
+    for _ in range(ACK_ATTEMPT_LIMIT):
+        await acknowledge_over_http(db_session, sink.keys[WORKER], refused)
+    assert await stored_attempts(db_session) == ACK_ATTEMPT_LIMIT
+    earlier_key = sink.keys[WORKER]
+
+    applied = await apply_every_action(
+        service,
+        worker_manifest(
+            actor_name="workchord-backend-worker-v2",
+            runtime_ref="runtime://backend-worker-v2",
+            credential_ref="agent-team-secure-sink/backend-worker-v2",
+        ),
+        expected_revision=1,
+        key="ack-limit-replacement",
+    )
+    assert applied.status == "completed"
+    renewed = (await worker_status(service)).handoff
+    assert renewed is not None and renewed.runtime_instance_id != handoff.runtime_instance_id
+    assert await stored_attempts(db_session) == 0
+    # The earlier handoff's credential no longer reaches the member.
+    stale = await acknowledge_over_http(db_session, earlier_key, refused)
+    assert stale.status_code != 200
+    assert sink.keys[WORKER] != earlier_key
+    assert await stored_attempts(db_session) == 0
+    accepted = await acknowledge_over_http(
+        db_session, sink.keys[WORKER], acknowledgement_for(renewed, identity=renewed.runtime_instance_id)
+    )
+    assert accepted.status_code == 200, accepted.text
+    assert await stored_attempts(db_session) == 1
+
+
+async def test_concurrent_refused_attempts_are_counted_once_each(delivery_store) -> None:
+    factory, _, _ = delivery_store
+    async with factory() as db:
+        if db.bind.dialect.name != "postgresql":
+            pytest.skip("Row-lock serialization is checked on PostgreSQL")
+        _, sink, handoff = await team(db)
+        key = sink.keys[WORKER]
+    refused = refused_acknowledgement(handoff)
+    attempts = ACK_ATTEMPT_LIMIT + 3
+
+    async def request() -> str:
+        from app.commands import command_transaction
+
+        async with factory() as session:
+            async with command_transaction(session):
+                try:
+                    await AgentTeamSetupService(session).acknowledge_runtime(key, refused)
+                except AgentTeamSetupConflictError as exc:
+                    return exc.code
+        return "accepted"
+
+    outcomes = await asyncio.wait_for(asyncio.gather(*(request() for _ in range(attempts))), timeout=60)
+    assert sorted(outcomes) == sorted(
+        ["agent_team_ack_identity_mismatch"] * ACK_ATTEMPT_LIMIT + ["agent_team_ack_rate_limited"] * 3
+    )
+    async with factory() as db:
+        member = await stored(db)
+        assert member.ack_attempt_count == ACK_ATTEMPT_LIMIT
+        # Refusals left no acknowledgement behind.
+        assert member.runtime_acknowledgement_digest is None
+        assert member.runtime_acknowledged_at is None
+        assert member.lifecycle_state != "runtime_ready"
