@@ -32,7 +32,7 @@ the same audited command and read-model paths.
 | `app.schemas.label` | `LabelGroupResponse`, `LabelResponse` |
 | `app.schemas.manual_provenance` | `ManualProvenanceWrite` |
 | `app.schemas.project` | `ProjectCreate`, `ProjectMilestoneCreateRequest`, `ProjectMilestoneResponse`, `ProjectMilestoneUpdate`, `ProjectResponse`, `ProjectUpdate`, `ProjectUpdateEntryResponse` |
-| `app.schemas.release` | `ReleaseArchiveRequest`, `ReleaseMoveCheckResponse`, `ReleaseMoveRequest`, `ReleaseResponse` |
+| `app.schemas.release` | `ReleaseArchiveRequest`, `ReleaseMoveCheckResponse`, `ReleaseMoveRequest`, `ReleaseResponse`, `ReleaseDeploymentResponse`, `ReleaseDeploymentCreate`, `ReleaseDeploymentRecordResult`, `ReleaseDeploymentResponse` |
 | `app.schemas.request_source` | `RequestSourceLinkCreateRequest`, `RequestSourceLinkWithSourceResponse`, `RequestSourceResponse` |
 | `app.schemas.saved_view` | `SavedViewType` |
 | `app.schemas.system_settings` | `SystemSettingsResponse` |
@@ -67,6 +67,7 @@ the same audited command and read-model paths.
 | `app.services.iteration_service` | `IterationService` |
 | `app.services.label_service` | `LabelService` |
 | `app.services.project_service` | `ProjectService` |
+| `app.services.release_deployment_service` | `ReleaseDeploymentService`, `ReleaseDeploymentConflictError`, `ReleaseDeploymentService` |
 | `app.services.release_service` | `ReleaseService` |
 | `app.services.request_source_service` | `RequestSourceConflictError`, `RequestSourceService` |
 | `app.services.saved_view_service` | `SavedViewService` |
@@ -117,8 +118,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (24) |
-| Outbound | `backend` (69) |
+| Inbound | `backend` (25) |
+| Outbound | `backend` (70) |
 
 ### External packages
 
@@ -126,7 +127,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 0 |
 
-> All 93 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 95 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -285,6 +286,8 @@ flowchart LR
 | `convert_triage_to_task` | *(async)* `(db: AsyncSession, actor: AgentActor, triage_item_id: int, payload: dict[str, Any], *, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any] \| None` | — | MCP handler: idempotently convert one locked triage item to one task. |
 | `list_releases_for_project` | *(async)* `(db: AsyncSession, project_id: int) -> list[dict[str, Any]] \| None` | — | MCP handler: list releases for a project. |
 | `get_release` | *(async)* `(db: AsyncSession, release_id: int) -> dict[str, Any] \| None` | — | MCP handler: get a release. |
+| `list_release_deployments` | *(async)* `(db: AsyncSession, project_id: int, release_id: int) -> list[dict[str, Any]] \| None` | — | MCP handler: list a release's recorded deployments, newest first. |
+| `record_release_deployment` | *(async)* `(db: AsyncSession, project_id: int, release_id: int, payload: dict[str, Any]) -> dict[str, Any] \| None` | — | MCP handler: record one deployment of a release, or return the recorded one. |
 | `find_release_by_version` | *(async)* `(db: AsyncSession, project_id: int, version: str) -> dict[str, Any]` | — | MCP handler: the one eligible release for a project and version, refused like REST otherwise. |
 | `check_release_move` | *(async)* `(db: AsyncSession, release_id: int, target_project_id: int, *, unlink_task_ids: list[int] \| None = None, expected_project_id: int \| None = None) -> dict[str, Any] \| None` | — | MCP handler: report every reason a release move would be refused, without changing anything. |
 | `_release_command` | *(async)* `(db: AsyncSession, actor: AgentActor, release_id: int, *, operation: str, payload: dict[str, Any], mutate: Callable[[ReleaseService], Any], idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any] \| None` | — | Apply one release command once per idempotency key with an exact receipt. |

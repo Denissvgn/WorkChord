@@ -1,6 +1,6 @@
 # ReleaseArchiveRequest
 
-**Location:** `frontend/src/types/release.ts:57`
+**Location:** `frontend/src/types/release.ts:78`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_release](../modules/types_release.md)

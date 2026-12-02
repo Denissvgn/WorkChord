@@ -33,7 +33,7 @@ Importing the recovery models registers the transactional task deletion hook alo
 | `app.models.plan_share` | `PlanShare` |
 | `app.models.project` | `Initiative`, `Project`, `ProjectHealth`, `ProjectMilestone`, `ProjectMilestoneStatus`, `ProjectStatus`, `ProjectUpdateEntry` |
 | `app.models.recovery` | `ApplicationSnapshot`, `LegacySnapshotImport`, `TaskScheduleBaseline`, `TaskDeletionFence` |
-| `app.models.release` | `Release`, `ReleaseHistoryEntry`, `ReleaseStatus`, `release_tasks` |
+| `app.models.release` | `Release`, `ReleaseDeployment`, `ReleaseHistoryEntry`, `ReleaseStatus`, `release_tasks` |
 | `app.models.request_source` | `RequestSource`, `RequestSourceLink`, `RequestSourceType` |
 | `app.models.routing_calibration` | `RoutingCalibrationContract`, `RoutingCalibrationContractRevision` |
 | `app.models.routing_qualification` | `RoutingQualificationKey`, `RoutingQualificationKeyRevision` |

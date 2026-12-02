@@ -1,6 +1,6 @@
 # ReleaseMoveRequest
 
-**Location:** `backend/app/schemas/release.py:100`
+**Location:** `backend/app/schemas/release.py:179`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_release](../modules/schemas_release.md)

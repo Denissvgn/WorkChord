@@ -52,7 +52,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_portfolio_summary_page | service.portfolio_page | 94 | `service.portfolio_page(limit=limit, after_id=after_id, upper_id=upper_id)` |
+| get_portfolio_summary_page | service.portfolio_page | 100 | `service.portfolio_page(limit=limit, after_id=after_id, upper_id=upper_id)` |
 
 ### Boundary effects
 
@@ -62,7 +62,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_portfolio_summary_page` | `service.portfolio_page` | 94 |
+| unresolved_call | `get_portfolio_summary_page` | `service.portfolio_page` | 100 |
 
 ## Behavior
 

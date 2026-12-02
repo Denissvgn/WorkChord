@@ -190,14 +190,14 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| update_release | service.update | 482 | `service.update(release_id, data)` |
-| update_release | _release_refusal | 484 | `_release_refusal(exc)` |
-| _release_refusal | HTTPException (backend/app/routers/projects.py:_release_refusal) | 500 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
-| _release_refusal | exc.detail | 500 | `exc.detail(data not statically known)` |
-| update_release | HTTPException (backend/app/routers/projects.py:update_release) | 486 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=...)` |
-| update_release | _localized_detail | 488 | `_localized_detail(service, str(...))` |
-| _localized_detail | resolve_runtime_ui_language | 71 | `resolve_runtime_ui_language(service.db)` |
-| resolve_runtime_ui_language | normalize_language | 406 | `normalize_language(default)` |
+| update_release | service.update | 488 | `service.update(release_id, data)` |
+| update_release | _release_refusal | 490 | `_release_refusal(exc)` |
+| _release_refusal | HTTPException (backend/app/routers/projects.py:_release_refusal) | 567 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
+| _release_refusal | exc.detail | 567 | `exc.detail(data not statically known)` |
+| update_release | HTTPException (backend/app/routers/projects.py:update_release) | 492 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=...)` |
+| update_release | _localized_detail | 494 | `_localized_detail(service, str(...))` |
+| _localized_detail | resolve_runtime_ui_language | 77 | `resolve_runtime_ui_language(service.db)` |
+| resolve_runtime_ui_language | normalize_language | 407 | `normalize_language(default)` |
 | normalize_language | str(…).strip().lower | 35 | `str(value or '').strip().lower(data not statically known)` |
 | normalize_language | str(…).strip (backend/app/services/lang…ice.py:normalize_language) | 35 | `str(value or '').strip(data not statically known)` |
 | normalize_language | str (backend/app/services/lang…ice.py:normalize_language) | 35 | `str(...)` |
@@ -206,15 +206,15 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `service.update` | `update_release` | 482 |
+| mutation | `service.update` | `update_release` | 488 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `_release_refusal` | `HTTPException` | 500 |
-| unresolved_call | `_release_refusal` | `exc.detail` | 500 |
-| external_call | `update_release` | `HTTPException` | 486 |
+| external_call | `_release_refusal` | `HTTPException` | 567 |
+| unresolved_call | `_release_refusal` | `exc.detail` | 567 |
+| external_call | `update_release` | `HTTPException` | 492 |
 | unresolved_call | `normalize_language` | `str(value or '').strip().lower` | 35 |
 | unresolved_call | `normalize_language` | `str(value or '').strip` | 35 |
 | step_limit | `update_release` | `first 12 steps` | 0 |

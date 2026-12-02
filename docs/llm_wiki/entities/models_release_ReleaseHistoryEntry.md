@@ -1,6 +1,6 @@
 # ReleaseHistoryEntry
 
-**Location:** `backend/app/models/release.py:160`
+**Location:** `backend/app/models/release.py:228`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_release](../modules/models_release.md)
