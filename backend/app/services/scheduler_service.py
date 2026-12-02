@@ -451,6 +451,9 @@ class SchedulerService:
         if not iteration:
             return ScheduleResult(success=False, decisions=[])
 
+        if iteration.closed_on is not None:
+            raise PlanningConflict("iteration_closed", "This iteration is closed. Schedule work in an open iteration.")
+
         # Get all data
         all_tasks = await self.task_service.get_all_tasks(iteration_id)
         before_dates = {task.id: (task.start_date, task.end_date) for task in all_tasks}
@@ -499,7 +502,7 @@ class SchedulerService:
 
         # Postponed work keeps its last dates as history only: it occupies no capacity, is not placed,
         # and is never reported as kept, unscheduled or missing dates.
-        all_leaf_tasks = [t for t in all_tasks if not t.children and not t.is_summary and not self._holds_no_schedule(t) and not t.canceled_at and not t.blocked_reason]
+        all_leaf_tasks = [t for t in all_tasks if not t.children and not t.is_summary and not self._holds_no_schedule(t) and not t.canceled_at and t.status != TaskStatus.CLOSED.value and not t.blocked_reason]
 
         # Split into schedulable (PLANNED) and locked (non-PLANNED) tasks
         leaf_tasks = [t for t in all_leaf_tasks if t.status == TaskStatus.PLANNED.value]
@@ -1341,8 +1344,7 @@ class SchedulerService:
         """Keep new forecasts on or after the workspace's current working date."""
         from app.services.work_metrics import working_today
 
-        zone = iteration.project.timezone if iteration.project else iteration.calendar.timezone
-        return max(iteration.start_date, working_today(zone))
+        return max(iteration.start_date, working_today(iteration.working_timezone))
 
     async def _schedule_leaf_task(
         self,
@@ -1906,7 +1908,7 @@ class IncrementalScheduler:
         # Load iteration
         iteration_service = IterationService(self.db)
         iteration = await iteration_service.get_by_id(iteration_id)
-        if not iteration:
+        if not iteration or iteration.closed_on is not None:
             return RescheduleResult(
                 affected_task_ids=list(affected_task_ids),
                 rescheduled_count=0,
@@ -1922,7 +1924,7 @@ class IncrementalScheduler:
         tasks: list[Task] = []
         for task_id in affected_task_ids:
             task = await self.task_service.get_by_id(task_id)
-            if task and task.status == TaskStatus.PLANNED.value and not self.scheduler._effective_flags(task)["effective_is_deferred"]:
+            if task and task.status == TaskStatus.PLANNED.value and not task.canceled_at and not self.scheduler._effective_flags(task)["effective_is_deferred"]:
                 task.start_date = None
                 task.end_date = None
                 tasks.append(task)
@@ -1944,6 +1946,8 @@ class IncrementalScheduler:
 
         # Track existing allocations for non-affected tasks
         for existing_task in all_tasks:
+            if existing_task.status == "closed" or existing_task.canceled_at:
+                continue
             if existing_task.id not in affected_task_ids and existing_task.start_date and not self.scheduler._holds_no_schedule(existing_task):
                 if existing_task.assignee_id and existing_task.assignee_id in member_schedules:
                     schedule = member_schedules[existing_task.assignee_id]

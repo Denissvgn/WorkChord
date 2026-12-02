@@ -213,3 +213,35 @@ def test_alembic_config_preserves_percent_encoded_values(configure_database) -> 
     assert alembic_config().get_main_option("sqlalchemy.url") == (
         "sqlite:////tmp/workchord%25encoded.db"
     )
+
+
+@pytest.mark.sqlite
+def test_iteration_closure_preserves_existing_reservations_and_fences_downgrade(tmp_path, configure_database):
+    from alembic import command
+
+    path = tmp_path / "iterations.db"
+    configure_database(sqlite_url(path))
+    engine = create_engine(f"sqlite:///{path}")
+    previous, current = "20261202_0046", "20261202_0036"
+    try:
+        with engine.connect() as db:
+            config = alembic_config(connection=db)
+            command.upgrade(config, previous)
+            db.execute(text("INSERT INTO calendars (id, name, year, holidays, weekend_days, short_days) "
+                            "VALUES (1, 'Work week', 2027, '[]', '[5,6]', '[]')"))
+            db.execute(text("INSERT INTO iterations (name, start_date, end_date, calendar_id) "
+                            "VALUES ('Delivery', '2027-01-04', '2027-01-15', 1)"))
+            db.commit()
+            command.upgrade(config, current)
+            assert db.execute(text("SELECT closed_on, released_hours, end_date FROM iterations")).one() == (
+                None, None, "2027-01-15")
+            command.downgrade(config, previous)
+            assert "closed_on" not in {column["name"] for column in inspect(db).get_columns("iterations")}
+            command.upgrade(config, current)
+            db.execute(text("UPDATE iterations SET closed_on='2027-01-05', released_hours=72"))
+            db.commit()
+            with pytest.raises(RuntimeError, match="restore released reservations"):
+                command.downgrade(config, previous)
+            assert db.scalar(text("SELECT released_hours FROM iterations")) == 72
+    finally:
+        engine.dispose()

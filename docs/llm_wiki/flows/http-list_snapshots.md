@@ -24,22 +24,22 @@ sequenceDiagram
     participant p10 as self.db.execute
     participant p11 as str
     participant p12 as (…).all
-    participant p13 as select(…).options(…).where
+    participant p13 as select(…).options(…).where(…).execution_options
     participant p14 as self.db.scalars
-    participant p15 as select(…).options
+    participant p15 as select(…).options(…).where
     participant p16 as select(…).where(…).order_by(…).limit
-    participant p17 as select (backend/app/services/iter…IterationService.get_by_id)
+    participant p17 as select(…).options
     participant p18 as select(…).where(…).order_by
-    participant p19 as selectinload
+    participant p19 as select (backend/app/services/iter…IterationService.get_by_id)
     participant p20 as select(…).where
-    participant p21 as select (backend/app/services/snap…shotService.list_snapshots)
-    participant p22 as result.scalar_one_or_none
+    participant p21 as selectinload
+    participant p22 as select (backend/app/services/snap…shotService.list_snapshots)
     participant p23 as ApplicationSnapshot.created_at.desc
-    participant p24 as ApplicationSnapshot.id.desc
-    participant p25 as row.created_at.isoformat
-    participant p26 as row.payload.get(…).get
-    participant p27 as row.payload.get
-    participant p28 as len (backend/app/services/snap…shotService.list_snapshots)
+    participant p24 as result.scalar_one_or_none
+    participant p25 as ApplicationSnapshot.id.desc
+    participant p26 as row.created_at.isoformat
+    participant p27 as row.payload.get(…).get
+    participant p28 as row.payload.get
     p0->>p1: SnapshotService.list_snapshots
     p0->>p2: IterationService
     p0->>p3: IterationService.get_by_id
@@ -53,37 +53,38 @@ sequenceDiagram
     p0-->>p9: HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))
     p0-->>p11: str(exc)
     p1-->>p12: (…).all
-    p3-->>p13: select(…).options(…).where(...)
+    p3-->>p13: select(…).options(…).where(…).execution_options(populate_existing=refresh)
     p1-->>p14: self.db.scalars(...)
-    p3-->>p15: select(…).options(selectinload(...), selectinload(...))
+    p3-->>p15: select(…).options(…).where(...)
     p1-->>p16: select(…).where(…).order_by(…).limit(100)
-    p3-->>p17: select (backend/app/services/iter…IterationService.get_by_id)(Iteration)
+    p3-->>p17: select(…).options(selectinload(...), selectinload(...))
     p1-->>p18: select(…).where(…).order_by(ApplicationSnapshot.created_at.desc(...), ApplicationSnapshot.id.desc(...))
-    p3-->>p19: selectinload(Iteration.calendar)
+    p3-->>p19: select (backend/app/services/iter…IterationService.get_by_id)(Iteration)
     p1-->>p20: select(…).where(...)
-    p3-->>p19: selectinload(Iteration.project)
-    p1-->>p21: select (backend/app/services/snap…shotService.list_snapshots)(ApplicationSnapshot)
-    p3-->>p22: result.scalar_one_or_none
+    p3-->>p21: selectinload(Iteration.calendar)
+    p1-->>p22: select (backend/app/services/snap…shotService.list_snapshots)(ApplicationSnapshot)
+    p3-->>p21: selectinload(Iteration.project)
     p1-->>p23: ApplicationSnapshot.created_at.desc
-    p1-->>p24: ApplicationSnapshot.id.desc
-    p1-->>p25: row.created_at.isoformat
-    p1-->>p26: row.payload.get(…).get('reason', 'unknown')
-    p1-->>p27: row.payload.get('snapshot_info', {...})
-    p1-->>p28: len (backend/app/services/snap…shotService.list_snapshots)(self._encode(...))
+    p3-->>p24: result.scalar_one_or_none
+    p1-->>p25: ApplicationSnapshot.id.desc
+    p1-->>p26: row.created_at.isoformat
+    p1-->>p27: row.payload.get(…).get('reason', 'unknown')
+    p1-->>p28: row.payload.get('snapshot_info', {...})
 ```
 
-> Call sequence diagram shows 30 of 42 interactions; 12 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 43 interactions; 13 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 8 of 12 (4 omitted); unresolved 14 of 22 (8 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 7 of 12 (5 omitted); unresolved 15 of 23 (8 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/services/snapshot_service.py:SnapshotService._payload_visible` | 22 | - | unresolved | 7 |
-| `backend/app/services/snapshot_service.py:SnapshotService._payload_visible` | 22 | - | external | 1 |
-| `backend/app/services/snapshot_service.py:SnapshotService._encode` | 35 | - | unresolved | 1 |
-| `backend/app/services/snapshot_service.py:SnapshotService._encode` | 35 | - | external | 3 |
+| `backend/app/services/snapshot_service.py:SnapshotService._payload_visible` | 23 | - | unresolved | 7 |
+| `backend/app/services/snapshot_service.py:SnapshotService._payload_visible` | 23 | - | external | 1 |
+| `backend/app/services/snapshot_service.py:SnapshotService.list_snapshots` | 14 | - | external | 1 |
+| `backend/app/services/snapshot_service.py:SnapshotService._encode` | 36 | - | unresolved | 1 |
+| `backend/app/services/snapshot_service.py:SnapshotService._encode` | 36 | - | external | 3 |
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -107,6 +108,7 @@ Collector observations for 6 source steps with known totals: observed: 20, emitt
 | `IterationService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `IterationService.get_by_id` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `self.db.execute` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `select(…).options(…).where(…).execution_options` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select(…).options(…).where` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select(…).options` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select (backend/app/services/iter…IterationService.get_by_id)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -114,7 +116,6 @@ Collector observations for 6 source steps with known totals: observed: 20, emitt
 | `selectinload` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `result.scalar_one_or_none` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `SnapshotService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -122,29 +123,28 @@ flowchart LR
     s2["2. IterationService"]
     s3["3. IterationService.get_by_id"]
     s4["4. self.db.execute"]
-    s5["5. select(…).options(…).where"]
-    s6["6. select(…).options"]
-    s7["7. select (backend/app/services/iter…IterationService.get_by_id)"]
-    s8["8. selectinload"]
+    s5["5. select(…).options(…).where(…).execution_options"]
+    s6["6. select(…).options(…).where"]
+    s7["7. select(…).options"]
+    s8["8. select (backend/app/services/iter…IterationService.get_by_id)"]
     s9["9. selectinload"]
-    s10["10. result.scalar_one_or_none"]
-    s11["11. HTTPException"]
-    s12["12. SnapshotService"]
+    s10["10. selectinload"]
+    s11["11. result.scalar_one_or_none"]
+    s12["12. HTTPException"]
     s1 -->|"IterationService(db)"| s2
     s1 -->|"IterationService.get_by_id(iteration_id)"| s3
     s3 -. "self.db.execute(...)" .-> s4
-    s3 -. "select(…).options(…).where(...)" .-> s5
-    s3 -. "select(…).options(selectinload(...), selectinload(...))" .-> s6
-    s3 -. "select (backend/app/services/iter…IterationService.get_by_id)(Iteration)" .-> s7
-    s3 -. "selectinload(Iteration.calendar)" .-> s8
-    s3 -. "selectinload(Iteration.project)" .-> s9
-    s3 -. "result.scalar_one_or_none(data not statically known)" .-> s10
-    s1 -. "HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)" .-> s11
-    s1 -->|"SnapshotService(db)"| s12
+    s3 -. "select(…).options(…).where(…).execution_options(populate_existing=refresh)" .-> s5
+    s3 -. "select(…).options(…).where(...)" .-> s6
+    s3 -. "select(…).options(selectinload(...), selectinload(...))" .-> s7
+    s3 -. "select (backend/app/services/iter…IterationService.get_by_id)(Iteration)" .-> s8
+    s3 -. "selectinload(Iteration.calendar)" .-> s9
+    s3 -. "selectinload(Iteration.project)" .-> s10
+    s3 -. "result.scalar_one_or_none(data not statically known)" .-> s11
+    s1 -. "HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)" .-> s12
     click s1 "../modules/snapshots.md"
     click s2 "../modules/iteration_service.md"
     click s3 "../modules/iteration_service.md"
-    click s12 "../modules/snapshot_service.md"
 ```
 
 ### Step data
@@ -153,8 +153,9 @@ flowchart LR
 |---|---|---|---|---|
 | `list_snapshots` | `iteration_id: int`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]` | `status`, `SnapshotPathError`, `status` | - | `...` |
 | `IterationService` | - | - | - | - |
-| `IterationService.get_by_id` | `iteration_id: int` | `Iteration` | - | `result.scalar_one_or_none(...)` |
+| `IterationService.get_by_id` | `iteration_id: int`, `refresh: bool` | - | - | `result.scalar_one_or_none(...)` |
 | `self.db.execute` | - | - | - | - |
+| `select(…).options(…).where(…).execution_options` | - | - | - | - |
 | `select(…).options(…).where` | - | - | - | - |
 | `select(…).options` | - | - | - | - |
 | `select (backend/app/services/iter…IterationService.get_by_id)` | - | - | - | - |
@@ -162,7 +163,6 @@ flowchart LR
 | `selectinload` | - | - | - | - |
 | `result.scalar_one_or_none` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
-| `SnapshotService` | - | - | - | - |
 
 ### Call data
 
@@ -170,15 +170,15 @@ flowchart LR
 |---|---|---:|---|
 | list_snapshots | IterationService | 192 | `IterationService(db)` |
 | list_snapshots | IterationService.get_by_id | 193 | `iteration_service.get_by_id(iteration_id)` |
-| IterationService.get_by_id | self.db.execute | 338 | `self.db.execute(...)` |
-| IterationService.get_by_id | select(…).options(…).where | 339 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
-| IterationService.get_by_id | select(…).options | 339 | `select(Iteration).options(selectinload(...), selectinload(...))` |
-| IterationService.get_by_id | select (backend/app/services/iter…IterationService.get_by_id) | 339 | `select(Iteration)` |
-| IterationService.get_by_id | selectinload | 341 | `selectinload(Iteration.calendar)` |
-| IterationService.get_by_id | selectinload | 342 | `selectinload(Iteration.project)` |
-| IterationService.get_by_id | result.scalar_one_or_none | 346 | `result.scalar_one_or_none(data not statically known)` |
+| IterationService.get_by_id | self.db.execute | 340 | `self.db.execute(...)` |
+| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 341 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
+| IterationService.get_by_id | select(…).options(…).where | 341 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
+| IterationService.get_by_id | select(…).options | 341 | `select(Iteration).options(selectinload(...), selectinload(...))` |
+| IterationService.get_by_id | select (backend/app/services/iter…IterationService.get_by_id) | 341 | `select(Iteration)` |
+| IterationService.get_by_id | selectinload | 343 | `selectinload(Iteration.calendar)` |
+| IterationService.get_by_id | selectinload | 344 | `selectinload(Iteration.project)` |
+| IterationService.get_by_id | result.scalar_one_or_none | 349 | `result.scalar_one_or_none(data not statically known)` |
 | list_snapshots | HTTPException | 196 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| list_snapshots | SnapshotService | 201 | `SnapshotService(db)` |
 
 ### Boundary effects
 
@@ -188,13 +188,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 338 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 339 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 339 |
-| external_call | `IterationService.get_by_id` | `select` | 339 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 341 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 342 |
-| unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 346 |
+| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 340 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 341 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 341 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 341 |
+| external_call | `IterationService.get_by_id` | `select` | 341 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 343 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 344 |
+| unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 349 |
 | external_call | `list_snapshots` | `HTTPException` | 196 |
 | step_limit | `list_snapshots` | `first 12 steps` | 0 |
 

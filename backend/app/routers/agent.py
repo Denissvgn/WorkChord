@@ -16,6 +16,8 @@ from app.schemas.agent import (
     AgentAssignmentPage,
     AgentActorCreate,
     AgentActorCreatedResponse,
+    AgentActorDrain,
+    AgentActorDrainResponse,
     AgentActorRosterItem,
     AgentActorResponse,
     AgentActorUpdate,
@@ -29,6 +31,8 @@ from app.schemas.agent import (
     AgentMergeCloseResponse,
     AgentReviewQueueResponse,
     AgentRecoveryListResponse,
+    AgentRecoveryRelease,
+    AgentRecoveryReleaseResponse,
     AgentRecoveryRequeue,
     AgentRecoveryRequeueResponse,
     AgentRunCreate,
@@ -717,40 +721,19 @@ async def update_agent_actor(
     data: AgentActorUpdate,
     actor: Annotated[AgentActor, Depends(get_agent_admin_actor)],
     service: Annotated[AgentWorkService, Depends(get_agent_work_service)],
+    drain_held_work: Annotated[bool, Query()] = False,
 ):
-    """Update non-secret actor policy and profile metadata. Requires admin scope."""
+    """Update non-secret actor policy and profile metadata. Requires admin scope.
+
+    Disabling an actor that holds work, or disabling it again, is refused with the
+    work listed, unless drain_held_work releases that work in the same transaction
+    as the update. drain_held_work also drains an actor that is already disabled.
+    """
     try:
         require_scope(actor, "admin")
-        target = await service.db.get(AgentActor, actor_id)
-        if target is None:
+        if await service.db.get(AgentActor, actor_id) is None:
             raise ValueError("Agent actor not found")
-        if "profile_id" in data.model_fields_set and data.profile_id is not None:
-            profile = await service.db.get(TeamMemberProfile, data.profile_id)
-            if profile is None:
-                raise ValueError("Team member profile not found")
-
-        queue_policy_fields = {
-            "enabled",
-            "role",
-            "profile_id",
-            "scopes",
-            "work_policy",
-            "max_parallel_work",
-        }
-        queue_policy_changed = False
-        for field_name in data.model_fields_set:
-            value = getattr(data, field_name)
-            stored_value = json.dumps(value) if field_name == "scopes" else value
-            if getattr(target, field_name) != stored_value:
-                setattr(target, field_name, stored_value)
-                if field_name == "enabled":
-                    target.lifecycle_state = "active" if value else "disabled"
-                queue_policy_changed = queue_policy_changed or field_name in queue_policy_fields
-        if queue_policy_changed:
-            target.queue_revision += 1
-        await service.db.commit()
-        await service.db.refresh(target)
-        return service.actor_response(target)
+        return await service.update_actor(actor, actor_id, data, drain_held_work=drain_held_work)
     except Exception as exc:
         _handle_agent_error(exc, structured=True)
 
@@ -1234,6 +1217,60 @@ async def requeue_agent_recovery_task(
         return await service.requeue_recovery(
             actor,
             task_id,
+            data,
+            idempotency_key=idempotency_key,
+            rationale=rationale,
+            correlation_id=correlation_id,
+        )
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
+
+
+@router.post(
+    "/agent/recovery/{task_id}/release",
+    response_model=AgentRecoveryReleaseResponse,
+)
+async def release_agent_recovery_task(
+    task_id: int,
+    data: AgentRecoveryRelease,
+    actor: Annotated[AgentActor, Depends(get_agent_actor)],
+    service: Annotated[AgentWorkService, Depends(get_agent_work_service)],
+    idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    rationale: Annotated[str, Header(alias="X-Agent-Rationale")],
+    correlation_id: Annotated[str, Header(alias="X-Correlation-ID")],
+):
+    """End stale execution ownership and leave the task active and unowned."""
+    try:
+        return await service.release_recovery(
+            actor,
+            task_id,
+            data,
+            idempotency_key=idempotency_key,
+            rationale=rationale,
+            correlation_id=correlation_id,
+        )
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
+
+
+@router.post(
+    "/agent/actors/{actor_id}/drain",
+    response_model=AgentActorDrainResponse,
+)
+async def drain_agent_actor(
+    actor_id: int,
+    data: AgentActorDrain,
+    actor: Annotated[AgentActor, Depends(get_agent_actor)],
+    service: Annotated[AgentWorkService, Depends(get_agent_work_service)],
+    idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    rationale: Annotated[str, Header(alias="X-Agent-Rationale")],
+    correlation_id: Annotated[str, Header(alias="X-Correlation-ID")],
+):
+    """Cancel one team actor's queued assignments and release its stale runs and claims."""
+    try:
+        return await service.drain_actor(
+            actor,
+            actor_id,
             data,
             idempotency_key=idempotency_key,
             rationale=rationale,

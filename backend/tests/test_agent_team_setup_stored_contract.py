@@ -718,6 +718,8 @@ async def test_outdated_stored_contract_keeps_only_its_own_member_out(
             )
         assert refused.value.code == "agent_team_ack_contract_outdated"
         assert refused.value.context == {"actor_key": actor_key}
+        # The failed request's transaction ends, as it does in production.
+        await db_session.rollback()
     records = await member_records(db_session)
     for actor_key in VERIFIER_KEYS:
         record = records[actor_key]
