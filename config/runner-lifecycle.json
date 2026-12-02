@@ -36,7 +36,7 @@
       "rest": {"method": "POST", "path": "/api/agent/me/work/renew"}, "mcp": "agent_renew_my_work",
       "scope_any": ["work:execute"], "advertised_by": "agent_capabilities",
       "requires": ["atomic-renew-v1"], "when_missing": "stop",
-      "fallback": "Finish within the lease, or end the run and report the missing feature to the PM."
+      "fallback": "Do not extend the lease. Finish within it, or end the run and report the missing feature to the PM."
     },
     {
       "id": "submit", "roles": ["worker"],
@@ -64,7 +64,7 @@
       "rest": {"method": "GET", "path": "/api/agent/me/reviews"}, "mcp": "agent_get_my_reviews",
       "scope_any": ["verification:read", "verification:write"], "advertised_by": "agent_capabilities",
       "requires": ["verification-v1"], "when_missing": "stop",
-      "fallback": "Review only a task a PM or person hands over, and return findings as a report."
+      "fallback": "Do not pick reviews yourself. Review only a task a PM or person hands over, and return findings as a report."
     },
     {
       "id": "review-verdict", "roles": ["verifier"],
@@ -78,14 +78,14 @@
       "rest": {"method": "GET", "path": "/api/agent/me/reviews/{assignment_id}/merge-approval"}, "mcp": "agent_get_merge_approval",
       "scope_any": ["verification:read", "verification:write"], "advertised_by": "agent_capabilities",
       "requires": ["merge-approval-receipt-v1"], "when_missing": "fallback",
-      "fallback": "Keep the assessment with the reviewer. Send one verdict only after WorkChord records the verified merge."
+      "fallback": "Keep the assessment with the reviewer. Send one verdict only after the PM or runner reports that WorkChord recorded the verified merge."
     },
     {
       "id": "merge-close", "roles": ["verifier"],
       "rest": {"method": "POST", "path": "/api/agent/me/reviews/merge-close"}, "mcp": "agent_close_review_after_merge",
       "scope_any": ["verification:write"], "advertised_by": "agent_capabilities",
       "requires": ["merge-approval-receipt-v1"], "when_missing": "fallback",
-      "fallback": "Close with the verdict after the verified merge. Never send a pass for a pull request that is not verified as merged."
+      "fallback": "Close with the verdict after the PM or runner reports the verified merge. Never send a pass for a pull request that is not verified as merged."
     },
     {
       "id": "assignment-create", "roles": ["pm"],

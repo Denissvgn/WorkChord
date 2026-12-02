@@ -75,7 +75,9 @@ def plan(
         advertised = {"agent_capabilities": contract_features, "server_features": server}.get(
             operation["advertised_by"], set()
         )
-        if scopes and not granted.intersection(scopes) and "admin" not in granted:
+        if operation["id"] == "server-features" and server is None:
+            state, reason = "skipped", "auth_me_unreadable"
+        elif scopes and not granted.intersection(scopes) and "admin" not in granted:
             state, reason = "stop", "scope_missing"
         elif advertised is None or not set(operation["requires"]) <= advertised:
             state = {"stop": "stop", "fallback": "fallback", "skip": "skipped"}[operation["when_missing"]]

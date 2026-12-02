@@ -8,7 +8,8 @@ part of the product. It needs only `python3` and never writes to WorkChord.
 
 ```sh
 python3 role_lifecycle_example.py --role verifier --capabilities capabilities.json
-AGENT_API_KEY=... python3 role_lifecycle_example.py --role worker --base-url http://localhost:8001
+AGENT_API_KEY=... python3 role_lifecycle_example.py --role worker \
+  --base-url http://localhost:8001
 ```
 
 `--role` is `pm`, `worker` or `verifier`. The script prints JSON with a `status` and

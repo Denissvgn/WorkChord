@@ -18,9 +18,10 @@ same rules.
    of its scopes is granted, and every feature in **Needs** is advertised where
    **Advertised by** says. Do not infer support from a version number, a
    recommended skill version, or the existence of a tool name.
-3. When a row is not satisfied, follow its **Without it** column. The server never
-   needs to be asked first: an operation that is not advertised is unavailable, and
-   a call to it fails with `404` or `405` or an unknown tool.
+3. When a row is not satisfied, follow its **Without it** column. Availability
+   comes from the advertisement, never from probing: do not call an operation to
+   find out whether it exists. A `404` or `405` on a route the server did not
+   advertise, or an unknown tool, confirms it is unavailable.
 4. Stop on an unreadable capability response, an `api_contract` other than
    `workchord-agent/v1`, a disabled actor, a role other than your own, or a missing
    scope. Treat `401` and `403` as stop conditions; never look for broader credentials.
@@ -34,7 +35,8 @@ same rules.
 | Step | Owner | Moves on when |
 | --- | --- | --- |
 | Assign work and name the reviewer | PM, with `assignment-create` | The assignment is queued for the worker |
-| Begin, work, renew, submit | Worker, with `work-decision`, `begin`, `renew`, `submit` | `submit` returns the Implemented task and the review assignment |
+| Begin, work, renew, submit | Worker, with `work-decision`, `begin`, `renew`, `submit` | `submit` returns `assignment` (the worker's own), `task` (Implemented), `run` and `recovery_required` |
+| Queue the review | PM, with `assignment-create` and purpose `verification` | The review assignment is in the reviewer's queue |
 | Review and verdict | Reviewer, with `review-queue` and `review-verdict` | The receipt names the fulfilled assignment and the resulting task |
 | Open, publish and merge the pull request | The runner's coordinator or a person, never the reviewer | WorkChord records the merge it verified from the provider |
 | Read the merge and catch up | PM, with `github-reconciliation` and `github-catch-up` | `merge_hold` is `null` |
@@ -48,11 +50,12 @@ your scopes would allow it.
 ## Hand Over One Candidate
 
 - **Worker to reviewer.** `submit` records the evidence, the delivery trace
-  (`branch_url`, `commit_urls`, `pr_url` and the `delivery_trace` object) and the
-  observed model. With `work-delivery-links-v1` advertised, WorkChord links the
-  branch, commits and pull request to the task. Without it, send none of those
-  fields and put the same URLs in the evidence, because an older server refuses
-  unknown fields.
+  (`pr_url`, `branch_url`, `commit_urls`, plus a `delivery_trace` object inside
+  `evidence`) and the observed model. With `work-delivery-links-v1` advertised,
+  WorkChord links the branch, commits and pull request to the task. Without it,
+  send no `branch_url` or `commit_urls`, because an older server refuses unknown
+  fields; keep `pr_url` and the `delivery_trace` in `evidence`, and put the branch
+  and commit URLs there too.
 - **Reviewer to PM and runner.** The verdict receipt carries the fulfilled
   assignment, the task and, when present, `merge_approval` or `rework_handoff`.
   Report the verdict and the next owner from that receipt.
@@ -67,8 +70,8 @@ applies.
 
 | Advertised | Path |
 | --- | --- |
-| `merge-approval-receipt-v1` | **Approve, then close.** A pass for a pull request not yet verified as merged is kept as a non-closing approval. The response carries `merge_approval` and the task stays Implemented. After the verified merge, read `merge-approval`, and when `close_ready` is `true` send `merge-close` with the `assignment_id` and the approval `id`. |
-| Verification features only | **Verdict after merge.** Keep the assessment with the reviewer and send no verdict. After WorkChord records the verified merge, send one `review-verdict`. A pass sent earlier is either refused with `delivery_merge_pending` or closes the task, so never send it. |
+| `merge-approval-receipt-v1` | **Approve, then close.** A pass for a pull request not yet verified as merged is kept as a non-closing approval. The response carries `merge_approval` and the task stays Implemented. After the verified merge, read `merge-approval`, and when `close_ready` is `true` send `merge-close` with `{assignment_id, approval_id}`, where `approval_id` is the receipt's `id`. |
+| Verification features only | **Verdict after merge.** Keep the assessment with the reviewer and send no verdict. The reviewer cannot read reconciliation, so the PM or the runner reports that WorkChord records the verified merge (`merge_hold` is `null`). Then send one `review-verdict`. A pass sent earlier is either refused with `delivery_merge_pending` or closes the task, so never send it. |
 
 Rules for both paths:
 
@@ -123,7 +126,9 @@ Rules for both paths:
 | --- | --- | --- |
 | Success with the receipt | The step is recorded | Read the receipt, name the next owner |
 | `409` with a `code` | The server refused the state | Re-read, follow the code, never retry unchanged |
-| `404` or `405`, or no such tool | The server does not have the operation | Use the row's **Without it** text |
+| `404` or `405` on a route that was not advertised, or no such tool | The server does not have the operation | Use the row's **Without it** text |
+| `404` with `agent_resource_not_found` on an advertised route | The record is missing | Re-read the queue or receipt; do not change the review path |
+| `400` or `422` | The request failed validation | Correct the request; reuse the same key only for an exact retry |
 | `401` or `403` | Wrong key, role or scope | Stop and tell the operator |
 
 ## Runner Commands

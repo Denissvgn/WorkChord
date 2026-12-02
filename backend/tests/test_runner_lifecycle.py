@@ -216,7 +216,7 @@ def test_built_archives_carry_one_identical_reference_for_every_role(staged, tmp
         for operation in contract["operations"]:
             if ROLE_CODES[role_name] in operation["roles"]:
                 assert f"`{operation['id']}`" in text and operation["rest"]["path"] in text
-                granted = {*meta["required_scopes"], *meta["optional_scopes"], "admin"}
+                granted = {*meta["required_scopes"], *meta["optional_scopes"]}
                 assert not operation["scope_any"] or granted.intersection(operation["scope_any"])
     for built in Path(tmp_path / "adapters").rglob("runner-lifecycle.md"):
         assert built.read_bytes() == rendered
@@ -256,3 +256,39 @@ def test_contract_checks_reject_unsupported_declarations(tmp_path: Path, mutate,
     path.write_text(json.dumps(contract), encoding="utf-8")
     with pytest.raises(builder.SkillPackError, match=message):
         builder.load_runner_lifecycle(tmp_path)
+
+
+def test_reference_reply_fields_match_the_schemas() -> None:
+    from app.schemas.agent import AgentMergeClose, AgentWorkSubmit, AgentWorkTerminalResponse
+
+    text = builder.render_runner_lifecycle_markdown(REPOSITORY_ROOT)
+    row = next(line for line in text.splitlines() if line.startswith("| Begin, work, renew, submit"))
+    reply = {"assignment", "task", "run", "recovery_required"}
+    assert reply == set(AgentWorkTerminalResponse.model_fields)
+    assert all(f"`{field}`" in row for field in reply)
+    assert "review_assignment" not in row
+    assert "`{assignment_id, approval_id}`" in text
+    assert set(AgentMergeClose.model_fields) == {"assignment_id", "approval_id"}
+    # delivery_trace lives in evidence; only the link fields are top-level submit fields.
+    assert {"pr_url", "branch_url", "commit_urls"} <= set(AgentWorkSubmit.model_fields)
+    assert "delivery_trace" not in AgentWorkSubmit.model_fields
+
+
+def test_unreadable_server_features_are_reported_as_skipped() -> None:
+    plan = example.plan("worker", _capabilities("worker", SUPPORTED), None, example.load_contract())
+    assert _states(plan)["server-features"] == "skipped" and plan["status"] == "ready"
+
+
+def test_contract_rejects_bad_advertisements_and_methods(tmp_path: Path) -> None:
+    shutil.copytree(REPOSITORY_ROOT / "config", tmp_path / "config")
+    path = tmp_path / builder.RUNNER_LIFECYCLE_SOURCE
+    original = json.loads(path.read_text(encoding="utf-8"))
+    for mutate, message in (
+        (lambda c: c["advertisements"].pop("server_features"), "advertisements"),
+        (lambda c: c["operations"][2]["rest"].update(method="FETCH"), "REST method"),
+    ):
+        contract = copy.deepcopy(original)
+        mutate(contract)
+        path.write_text(json.dumps(contract), encoding="utf-8")
+        with pytest.raises(builder.SkillPackError, match=message):
+            builder.load_runner_lifecycle(tmp_path)

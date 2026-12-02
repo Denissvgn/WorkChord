@@ -1570,6 +1570,15 @@ def load_runner_lifecycle(
             "Runner lifecycle contract must contain exactly: "
             "schema_version, advertisements, operations, runner_commands"
         )
+    advertisements = contract["advertisements"]
+    if (
+        not isinstance(advertisements, dict)
+        or set(advertisements) != {"agent_capabilities", "server_features"}
+        or not all(isinstance(text, str) and text.strip() for text in advertisements.values())
+    ):
+        raise SkillPackError(
+            "Runner lifecycle advertisements must name agent_capabilities and server_features"
+        )
     role_by_code = {meta["role"]: name for name, meta in ROLE_METADATA.items()}
     seen: set[str] = set()
     operations = contract["operations"]
@@ -1587,9 +1596,12 @@ def load_runner_lifecycle(
             raise SkillPackError(f"{where} id {identifier!r} is invalid or repeated")
         seen.add(identifier)
         rest = operation["rest"]
-        if not isinstance(rest, dict) or set(rest) != {"method", "path"} or not str(
-            rest["path"]
-        ).startswith("/api/"):
+        if (
+            not isinstance(rest, dict)
+            or set(rest) != {"method", "path"}
+            or rest["method"] not in {"GET", "POST", "PATCH", "PUT", "DELETE"}
+            or not str(rest["path"]).startswith("/api/")
+        ):
             raise SkillPackError(f"{where} needs a REST method and an /api/ path")
         if operation["mcp"] is not None:
             _require_text(operation["mcp"], field=f"{where}.mcp")
@@ -1608,7 +1620,7 @@ def load_runner_lifecycle(
             raise SkillPackError(f"{where} must list features unless it is always available")
         for role_code in operation["roles"]:
             meta = ROLE_METADATA[role_by_code[role_code]]
-            granted = {*meta["required_scopes"], *meta["optional_scopes"], "admin"}
+            granted = {*meta["required_scopes"], *meta["optional_scopes"]}
             if operation["scope_any"] and not granted.intersection(operation["scope_any"]):
                 raise SkillPackError(
                     f"{where} needs a scope the {role_code} role package does not declare"
@@ -3957,7 +3969,7 @@ def _parser() -> argparse.ArgumentParser:
     subparsers.add_parser(
         "adopt-runner-lifecycle",
         help="Link and write the shared runner lifecycle reference in every role "
-        "(changes role bytes; run when cutting a new package)",
+        "(changes role bytes; a role version bump, catalog write and freeze must follow)",
     )
     subparsers.add_parser(
         "contract-json",
