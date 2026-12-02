@@ -446,7 +446,8 @@ class SchedulerService:
         planning_revision = await lock_planning(self.db, expected=expected_planning_revision)
         iteration_service = IterationService(self.db)
         await lock_iterations(self.db, [iteration_id], expected={iteration_id: expected_revision} if expected_revision is not None else None, require_expected=True, revision_field="expected_revision")
-        iteration = await iteration_service.get_by_id(iteration_id)
+        # The caller may hold this iteration from before the lock; a close committed meanwhile must be seen.
+        iteration = await iteration_service.get_by_id(iteration_id, refresh=True)
 
         if not iteration:
             return ScheduleResult(success=False, decisions=[])
@@ -1907,7 +1908,7 @@ class IncrementalScheduler:
 
         # Load iteration
         iteration_service = IterationService(self.db)
-        iteration = await iteration_service.get_by_id(iteration_id)
+        iteration = await iteration_service.get_by_id(iteration_id, refresh=True)
         if not iteration or iteration.closed_on is not None:
             return RescheduleResult(
                 affected_task_ids=list(affected_task_ids),

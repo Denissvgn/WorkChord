@@ -196,6 +196,38 @@ async def test_terminal_dates_do_not_take_the_next_slot_in_an_open_iteration(
     assert canceled.start_date == canceled.end_date == THIRD
 
 
+@pytest.mark.parametrize("incremental", [False, True])
+async def test_scheduling_sees_a_close_committed_after_the_iteration_was_loaded(
+    db_session, profile_factory, team_member_factory, incremental
+):
+    from sqlalchemy import update
+
+    from app.commands import PlanningConflict
+    from app.models.iteration import Iteration
+    from app.services.iteration_service import IterationService
+    from app.services.scheduler_service import IncrementalScheduler, SchedulerService
+
+    _, projects, (member, _) = await shared_person(db_session, profile_factory, team_member_factory)
+    upcoming = Task(title="Next activity", status="planned", iteration_id=member.iteration_id,
+                    project_id=projects[0].id, assignee_id=member.id, effort_hours=8)
+    db_session.add(upcoming)
+    await db_session.commit()
+    loaded = await IterationService(db_session).get_by_id(member.iteration_id)
+    # Another transaction closes the iteration; this session still holds the open copy.
+    await db_session.execute(update(Iteration).where(Iteration.id == member.iteration_id)
+                             .values(closed_on=SECOND).execution_options(synchronize_session=False))
+    assert loaded.closed_on is None
+
+    scheduler = SchedulerService(db_session)
+    if incremental:
+        result = await IncrementalScheduler(scheduler)._reschedule_subset(member.iteration_id, {upcoming.id})
+        assert result.rescheduled_count == 0 and upcoming.start_date is None
+    else:
+        with pytest.raises(PlanningConflict) as conflict:
+            await scheduler.schedule_iteration(member.iteration_id)
+        assert conflict.value.code == "iteration_closed"
+
+
 async def test_agent_routing_ignores_closed_work_and_closed_capacity(db_session, profile_factory, team_member_factory):
     from app.models.iteration import Iteration
     from app.services.agent_routing_service import AgentRoutingService
