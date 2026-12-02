@@ -44,9 +44,6 @@ async def test_dependency_requires_current_acceptance_and_blocks_manual_start(de
         await db.flush()
         first.accepted_by_principal_id = reviewer.id
         await db.commit()
-        assert not await service.ready(second.id)
-        from tests.test_acceptance_attribution import historical_acceptance
-        await historical_acceptance(db, first, reviewer.id)
         assert await service.ready(second.id)
         second.progress = {"criteria": []}
         second.accepted_at, second.accepted_version = utc_now(), second.version

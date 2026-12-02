@@ -356,6 +356,34 @@ async def test_first_observation_of_the_reviewed_candidate(delivery_store, githu
         assert bool(await preserved_events(db, task_id)) == (observed == SUBMITTED)
 
 
+async def test_first_observation_without_a_reviewed_commit_does_not_keep_acceptance(delivery_store, github):
+    """With no submitted commit and no recorded head, nothing shows the observed code was reviewed."""
+    factory, scenario, _ = delivery_store
+    async with factory() as db:
+        task, _ = await pair(db, scenario)
+        link = await ExternalLinkService(db).create_task_github_link(task.id, f"{REPO}/pull/39")
+        assert link.metadata_json.get("head_sha") is None
+        reviewer = Principal(kind="human", display_name="Reviewer")
+        db.add(reviewer)
+        await db.flush()
+        reviewed_version = task.version
+        task.version += 1
+        task.status, task.accepted_at = "closed", utc_now()
+        task.accepted_version, task.accepted_by_principal_id = task.version, reviewer.id
+        db.add(TaskReviewRecord(task_id=task.id, original_task_id=task.id, principal_id=reviewer.id,
+            task_version=task.version, reviewed_task_version=reviewed_version, brief_revision=task.brief_revision,
+            artifact_revision=task.artifact_revision, verdict="accept", reason="Inspected the result", evidence=""))
+        await db.commit()
+        task_id, version = task.id, task.version
+        github.pull = github.payload(SUBMITTED, "2026-11-24T12:00:00Z")
+        await (await GitHubStatusService.from_runtime(db)).refresh_pull_request_status(link.id)
+    async with factory() as db:
+        updated = await db.get(Task, task_id)
+        assert updated.version == version + 1 and updated.accepted_version == version
+        assert await preserved_events(db, task_id) == []
+        assert not (await GitHubReconciliationService(db).view(task_id))["accepted"]
+
+
 @pytest.mark.parametrize("matches", [True, False], ids=["submitted", "cached"])
 @pytest.mark.parametrize("legacy_link,mixed_progress", [(False, False), (True, False), (False, True), (True, True)])
 async def test_assigned_review_checks_secondary_merge_against_its_submission(

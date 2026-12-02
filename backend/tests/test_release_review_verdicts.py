@@ -23,17 +23,22 @@ from tests.test_team_pm_dispatch import db_session_factory  # noqa: F401
 
 
 async def check_task_and_release(factory, monkeypatch, reader, task_id, release_id, *,
-                                 status, accepted, counts):
-    """Read the bounded task, release and matching task IDs through their public interfaces."""
+                                 status, accepted, counts, task_accepted=None):
+    """Read the bounded task, release and matching task IDs through their public interfaces.
+
+    ``accepted`` is the release's independent acceptance. ``task_accepted`` is the task's own
+    recorded acceptance, which differs only for rows recorded before reviewed revisions existed.
+    """
     from tests.test_delivery_prerequisite_tools import transport_api
     from tests.test_managed_authority import client
 
     implemented = status in {"resolved", "closed"}
-    unknown = status == "closed" and not accepted
+    task_accepted = accepted if task_accepted is None else task_accepted
+    unknown = status == "closed" and not task_accepted
 
     def check_detail(task):
         assert (task["status"], task["is_implemented"], task["is_accepted"], task["acceptance_unknown"]) == (
-            status, implemented, accepted, unknown,
+            status, implemented, task_accepted, unknown,
         )
 
     for transport in ("rest", "mcp"):
@@ -179,7 +184,9 @@ async def test_release_counts_independent_verdict(
                              "/api/agent/me/reviews/verdict", key, payload,
                              receipt=f"decision-{assignment.id}", error=error)
 
+    # An admin-scoped agent cannot decide another reviewer's assignment; an owner override is a separate record.
     await submit(accepted, assignments[0], "pass", key=other_key, error="Review belongs to another actor")
+    await submit(rejected, assignments[1], "reject", key=other_key, error="Review belongs to another actor")
     await submit(accepted, assignments[0], "pass", version=accepted.version + 1, error="task_version_conflict")
     for decision in ("pass", "reject"):
         await submit(self_review, assignments[2], decision, error="independent_review_required")
@@ -285,7 +292,7 @@ async def test_older_acceptance_needs_an_assigned_verdict_receipt(
     await db.commit()
     assert (await ReleaseService(db).get_by_id(release.id)).accepted_tasks == 0
     await check_task_and_release(db_session_factory, monkeypatch, reader, task.id, release.id,
-                                 status="closed", accepted=False, counts=(1, 1, 0, 1))
+                                 status="closed", accepted=False, counts=(1, 1, 0, 1), task_accepted=True)
     decision = {"assignment_id": assignment.id, "verdict": "pass", "task_version": task.version}
     for key, mismatch in (("changes-requested", {"verdict": "reject"}),
                           ("previous-version", {"task_version": task.version - 1}),
@@ -318,12 +325,19 @@ async def test_older_acceptance_needs_an_assigned_verdict_receipt(
 
 
 @databases
-async def test_older_human_review_command_still_counts_but_a_status_close_does_not(
+async def test_pre_upgrade_acceptances_in_each_scope(
     db_session, db_session_factory, task_factory,
 ):
-    """Rows written before the reviewed revision existed keep their meaning after an upgrade."""
+    """Rows written before the reviewed revision existed keep their meaning after an upgrade.
+
+    Project, iteration and task acceptance keep the recorded acceptance. A release counts
+    only an independent verdict: an older person's review command, recognised by its
+    evidence, and never an older status close or self-review.
+    """
     from app.routers.task_domain import current_task_review
     from app.models.identity import Principal
+    from app.models.iteration import Iteration
+    from app.services.work_metrics import aggregate_metrics, task_signals
     from app.models.task_brief import TaskReviewRecord
     from app.services.release_service import ReleaseService
     from app.utils.time import utc_now
@@ -335,8 +349,11 @@ async def test_older_human_review_command_still_counts_but_a_status_close_does_n
     db.add_all([project, executor, reviewer])
     await db.flush()
 
+    iteration = None
+
     async def accepted_task(evidence, *, executed_by=executor):
-        task = await task_factory(project_id=project.id, status="closed", version=3, accepted_version=3,
+        nonlocal iteration
+        task = await task_factory(iteration=iteration, project_id=project.id, status="closed", version=3, accepted_version=3,
                                   accepted_at=utc_now(), accepted_by_principal_id=reviewer.id,
                                   executed_by_principal_id=executed_by.id)
         review = TaskReviewRecord(task_id=task.id, original_task_id=task.id, task_version=task.version,
@@ -344,6 +361,7 @@ async def test_older_human_review_command_still_counts_but_a_status_close_does_n
                                   principal_id=reviewer.id, verdict="accept", reason="Checked delivery",
                                   evidence=evidence)
         db.add(review)
+        iteration = iteration or await db.get(Iteration, task.iteration_id)
         return task, review
 
     # The review command stored the reviewer's criterion evidence; a status close stored none.
@@ -359,6 +377,14 @@ async def test_older_human_review_command_still_counts_but_a_status_close_does_n
     assert (await current_task_review(reviewed.id, db))["review"] == review
     assert (await current_task_review(status_closed.id, db))["review"] is None
     assert (await current_task_review(self_reviewed.id, db))["review"] is None
+    tasks = [reviewed, status_closed, self_reviewed]
+    assert (await aggregate_metrics(db, project_id=project.id))["accepted_tasks"] == 3
+    assert (await aggregate_metrics(db, iteration_id=iteration.id))["accepted_tasks"] == 3
+    assert (await aggregate_metrics(db, project_id=project.id, task_ids=[task.id for task in tasks],
+                                    release_scope=True))["accepted_tasks"] == 1
+    for task in tasks:
+        await db.refresh(task)
+        assert task_signals(task)["is_accepted"] is True
 
 
 @databases

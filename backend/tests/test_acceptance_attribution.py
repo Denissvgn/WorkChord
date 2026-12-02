@@ -371,8 +371,10 @@ async def test_manual_handoff_and_reopened_work(delivery_store, monkeypatch, ret
                 row = await historical_acceptance(audit, await audit.get(Task, task.id), starter_principal)
             assert (await browser.get(path + "/reviews/current")).json()["review"] is None
             assert [r["id"] for r in (await browser.get(path + "/reviews")).json()] == [row.id]
+            # The task keeps the acceptance it recorded before the upgrade; the release
+            # counts only an independent verdict.
             await check_task_and_release(factory, monkeypatch, reader, task.id, release.id,
-                                         status="closed", accepted=False, counts=(1, 1, 0, 1))
+                                         status="closed", accepted=False, counts=(1, 1, 0, 1), task_accepted=True)
             return
 
         await choose(reviewer.id)

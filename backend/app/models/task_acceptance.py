@@ -1,12 +1,10 @@
 """Read the provenance of an independent verdict against the current task episode."""
 
-from sqlalchemy import String, and_, case, cast, func, or_, select
-from sqlalchemy.orm import column_property
+from sqlalchemy import String, and_, case, cast, false, func, or_, select
 
 from app.models.agent import AgentIdempotencyRecord, AgentTaskAssignment, TaskEvent
 from app.models.delivery_observation import DeliveryObservation
 from app.models.identity import LOCAL_PROFILE_ISSUER, IdentitySubject, Principal, PrincipalProfileLink
-from app.models.task import Task
 from app.models.task_brief import TaskProgressRecord, TaskReviewRecord
 from app.sql_semantics import json_text_field
 
@@ -133,16 +131,22 @@ def qualifying_acceptance(task, review, *, independent_only):
     return and_(_accepted_episode(task, review), evidence)
 
 
+def current_acceptance(task):
+    """The task's recorded acceptance of its current version, whatever its evidence.
+
+    Accepting through a review, an assigned verdict or an owner override records it; a
+    plain status close no longer does. Rows recorded before review revisions existed
+    keep the meaning they had, so project and iteration progress stays continuous.
+    """
+    return and_(task.c.status == "closed", task.c.accepted_at.is_not(None),
+                task.c.accepted_by_principal_id.is_not(None), task.c.accepted_version == task.c.version)
+
+
 def acceptance_exists(task, *, independent_only=False):
+    """Recorded acceptance, or with ``independent_only`` a current independent verdict behind it."""
+    if not independent_only:
+        return func.coalesce(current_acceptance(task), false())
     review = TaskReviewRecord.__table__
     return select(review.c.id).where(
-        qualifying_acceptance(task, review, independent_only=independent_only)
+        qualifying_acceptance(task, review, independent_only=True)
     ).correlate(task).exists()
-
-
-# Load current acceptance with the task, including task references hydrated by other
-# services. Open tasks and stale closures can skip all evidence lookups.
-Task.qualifying_acceptance_version = column_property(case(
-    (and_(Task.status == "closed", Task.accepted_version == Task.version, Task.accepted_at.is_not(None)),
-     case((acceptance_exists(Task.__table__), Task.version))),
-), expire_on_flush=False)

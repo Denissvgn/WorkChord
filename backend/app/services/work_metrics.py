@@ -76,7 +76,6 @@ def task_signals(task, *, iteration_end=None, project_target=None, timezone="UTC
     implemented = task.status in {"resolved", "closed"}
     accepted = (task.status == "closed" and getattr(task, "accepted_at", None) is not None
                 and getattr(task, "accepted_by_principal_id", None) is not None
-                and getattr(task, "qualifying_acceptance_version", None) == task.version
                 and getattr(task, "accepted_version", None) == task.version)
     baseline_start = getattr(task, "baseline_start_date", None)
     actual_start = getattr(task, "actual_start_date", None)
