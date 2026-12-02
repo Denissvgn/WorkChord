@@ -28,6 +28,7 @@ Exercise strict review, interruption and return through the registered worker an
 | `json` | `json` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `select` |
+| `tests.support.merge` | `record_verified_merge` |
 | `tests.test_agent_team_setup_qualification` | `provision_ready_topology`, `routing_base` |
 | `tests.test_team_pm_dispatch` | `db_session_factory` |
 | `tests.test_team_pm_recovery` | `recovery_api` |
@@ -50,8 +51,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (11) |
-| Outbound | `backend` (15) |
+| Inbound | `backend` (13) |
+| Outbound | `backend` (16) |
 
 ### External packages
 
@@ -59,7 +60,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 26 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 29 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

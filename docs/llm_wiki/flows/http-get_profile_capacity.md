@@ -214,10 +214,10 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `missing_years.add` | `CapacityService._projection` | 383 |
-| mutation | `observed_zones.add` | `CapacityService._projection` | 386 |
-| mutation | `observed_years.add` | `CapacityService._projection` | 387 |
-| mutation | `result.append` | `CapacityService._projection` | 398 |
+| mutation | `missing_years.add` | `CapacityService._projection` | 382 |
+| mutation | `observed_zones.add` | `CapacityService._projection` | 385 |
+| mutation | `observed_years.add` | `CapacityService._projection` | 386 |
+| mutation | `result.append` | `CapacityService._projection` | 397 |
 
 ### Static analysis gaps
 

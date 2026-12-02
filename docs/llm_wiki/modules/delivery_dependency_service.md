@@ -20,6 +20,7 @@ Owns typed task/milestone delivery prerequisites, distinct from local schedule d
 | `app.services.github_reconciliation_service` | `GitHubReconciliationService`, `pull_merge_matches`, `pull_state` |
 | `app.services.task_brief_service` | `clear_execution_evidence`, `clear_execution_evidence`, `clear_execution_evidence`, `clear_execution_evidence` |
 | `app.services.task_replacement_service` | `delivering_leaves` |
+| `app.services.task_review_projection` | `has_current_acceptance` |
 | `app.services.task_service` | `TaskService`, `TaskService`, `TaskService`, `TaskService`, `TaskService` |
 | `app.utils.github_links` | `normalize_target_branch` |
 | `collections` | `defaultdict`, `deque` |
@@ -44,7 +45,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (22) |
-| Outbound | `backend` (12) |
+| Outbound | `backend` (13) |
 
 ### External packages
 
@@ -52,7 +53,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 30 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 31 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

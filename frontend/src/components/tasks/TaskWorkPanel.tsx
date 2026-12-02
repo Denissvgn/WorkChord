@@ -232,7 +232,7 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
     const provenanceAction = actions.data?.actions.find(item => item.action === 'record_provenance');
     const needsProvenance = task.status === 'resolved' && (needsOwnerAcceptance || offers('record_provenance'))
         && (Boolean(provenanceAction?.allowed) || (offers('record_provenance') && Boolean(provenanceAction?.blockers.some(blocker => blocker.code === 'provenance_recorder_required'))));
-    const manualActions = ['start_manual', 'resolve_manual', 'block', 'unblock', 'cancel', 'reopen', 'commit', 'uncommit']
+    const manualActions = ['start_manual', 'resolve_manual', 'block', 'unblock', 'cancel', 'reopen', 'hold_for_merge', 'commit', 'uncommit']
         .filter(item => !(offerDispatch && item === 'start_manual'))
         .filter(item => !(actingAsOperator && (item === 'start_manual' || item === 'resolve_manual')));
     const available = actions.data?.actions.filter(item => item.allowed && manualActions.includes(item.action)) ?? [];

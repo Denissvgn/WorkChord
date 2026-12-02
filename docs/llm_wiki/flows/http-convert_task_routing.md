@@ -198,7 +198,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| convert_task_routing | domain_result | 273 | `domain_result(...)` |
+| convert_task_routing | domain_result | 269 | `domain_result(...)` |
 | domain_result | HTTPException | 56 | `HTTPException(409, detail=exc.detail(...))` |
 | domain_result | exc.detail | 56 | `exc.detail(data not statically known)` |
 | domain_result | HTTPException | 58 | `HTTPException(404, detail=str(...))` |
@@ -206,9 +206,9 @@ flowchart LR
 | domain_result | HTTPException | 60 | `HTTPException(422, detail=[...])` |
 | domain_result | str | 60 | `str(exc)` |
 | domain_result | HTTPException | 62 | `HTTPException(404, detail='Task not found or inaccessible')` |
-| convert_task_routing | TaskBriefService.routing_conversion | 273 | `TaskBriefService(db).routing_conversion(task_id, data)` |
-| TaskBriefService.routing_conversion | self.tasks.get_by_id (backend/app/services/task…ervice.routing_conversion) | 345 | `self.tasks.get_by_id(task_id)` |
-| TaskBriefService.routing_conversion | LookupError | 347 | `LookupError('Task not found or inaccessible')` |
+| convert_task_routing | TaskBriefService.routing_conversion | 269 | `TaskBriefService(db).routing_conversion(task_id, data)` |
+| TaskBriefService.routing_conversion | self.tasks.get_by_id (backend/app/services/task…ervice.routing_conversion) | 352 | `self.tasks.get_by_id(task_id)` |
+| TaskBriefService.routing_conversion | LookupError | 354 | `LookupError('Task not found or inaccessible')` |
 
 ### Boundary effects
 
@@ -223,8 +223,8 @@ flowchart LR
 | external_call | `domain_result` | `HTTPException` | 58 |
 | external_call | `domain_result` | `HTTPException` | 60 |
 | external_call | `domain_result` | `HTTPException` | 62 |
-| unresolved_call | `TaskBriefService.routing_conversion` | `self.tasks.get_by_id` | 345 |
-| external_call | `TaskBriefService.routing_conversion` | `LookupError` | 347 |
+| unresolved_call | `TaskBriefService.routing_conversion` | `self.tasks.get_by_id` | 352 |
+| external_call | `TaskBriefService.routing_conversion` | `LookupError` | 354 |
 | step_limit | `convert_task_routing` | `first 12 steps` | 0 |
 | truncated_flow | `convert_task_routing` | `depth limit` | 0 |
 

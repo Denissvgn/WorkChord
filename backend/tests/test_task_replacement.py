@@ -1,7 +1,7 @@
 """A clean replacement of unattributable work: audited, counted once, and held when it carries unknown work."""
 
 import json
-from datetime import timedelta
+from datetime import date, timedelta
 from types import SimpleNamespace
 
 import httpx
@@ -37,6 +37,11 @@ URL = "https://github.com/example/project/"
 BASE = URL + "commit/" + "0" * 40
 
 
+def _window_end(days: int, calendar_year: int) -> date:
+    """Return a date `days` ahead, kept inside the year the seeded calendar covers."""
+    return min(utc_now().date() + timedelta(days=days), date(calendar_year, 12, 31))
+
+
 @pytest.fixture(autouse=True)
 def restore_settings_cache():
     yield
@@ -57,7 +62,7 @@ async def _scenario(db, task_factory, team_member_factory, *, strict=True):
     iteration = await db.get(Iteration, original.iteration_id)
     iteration.project_id = original.project_id = project.id
     # Execution moves the task to its actual dates; keep them inside the iteration.
-    iteration.start_date, iteration.end_date = original.start_date, utc_now().date() + timedelta(days=30)
+    iteration.start_date, iteration.end_date = original.start_date, _window_end(30, original.start_date.year)
     original.effort_hours = 8
     for key, publisher in ((member.default_model_binding_key, "first-publisher"),
                            (verifier.default_model_binding_key, "second-publisher")):
@@ -209,6 +214,10 @@ async def test_clean_replacement_is_accepted_once_and_carried_work_stays_held(
         review = await call("agent_create_assignment", "/api/agent/assignments", pm_key, payload=request,
                             receipt="clean-review")
         assert review["review_selection"]["contributors"][0]["publisher_key"] == "first-publisher"
+        from tests.support.merge import record_verified_merge
+        async with db_session_factory() as session:
+            await record_verified_merge(session, replacement.id)
+            await session.commit()
         accepted = await call("agent_submit_review_verdict", "/api/agent/me/reviews/verdict", reviewer_key, payload={
             "assignment_id": review["id"], "expected_task_version": version,
             "observed_model": verifier.default_model_binding_key,

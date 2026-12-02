@@ -42,7 +42,7 @@ Iterations and series retain the primary calendar and their explicit additional 
 | `app.services.task_postponement_service` | `require_unreferenced` |
 | `app.services.task_service` | `TaskService` |
 | `app.services.team_service` | `TeamService`, `TeamService` |
-| `app.services.work_metrics` | `aggregate_metrics`, `working_today`, `included_work_ids`, `working_today` |
+| `app.services.work_metrics` | `aggregate_metrics`, `working_today`, `CURRENT_EFFORT_EXCLUDED_STATUSES`, `included_work_ids`, `working_today` |
 | `dataclasses` | `dataclass` |
 | `datetime` | `date`, `timedelta` |
 | `re` | `re` |

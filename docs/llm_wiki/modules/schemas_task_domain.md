@@ -32,7 +32,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (14) |
+| Inbound | `backend` (15) |
 | Inbound | `scripts` (1) |
 
 ### External packages
@@ -41,13 +41,13 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [TaskAction](../entities/TaskAction.md) | Type alias | 7 | `Literal['start_manual', 'resolve_manual', 'block', 'unblock', 'cancel', 'reopen', 'commit', 'uncommit']` | — |
+| [TaskAction](../entities/TaskAction.md) | Type alias | 7 | `Literal['start_manual', 'resolve_manual', 'block', 'unblock', 'cancel', 'reopen', 'commit', 'uncommit', 'hold_for_merge']` | — |
 | [TaskActionRequest](../entities/TaskActionRequest.md) | Pydantic model | 10 | `BaseModel` | — |
 | [RefusalNextStep](../entities/schemas_task_domain_RefusalNextStep.md) | Pydantic model | 30 | `BaseModel` | What a person or agent may do about a refusal, from the shared refusal catalogue. |
 | [TaskActionBlocker](../entities/TaskActionBlocker.md) | Pydantic model | 40 | `BaseModel` | — |

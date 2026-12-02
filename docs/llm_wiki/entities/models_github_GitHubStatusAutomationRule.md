@@ -39,14 +39,15 @@ flowchart LR
     n0["GitHubStatusAutomationRule (backend/app/models/github.py)"]
     n1["Base (backend/app/database.py)"]
     n2["backend/app/models/__init__.py"]
-    n3["GitHubStatusAutomationService._record_failure_event (backend/app/services/github_status_automation_service.py)"]
-    n4["GitHubStatusAutomationService._render_reason (backend/app/services/github_status_automation_service.py)"]
-    n5["GitHubStatusAutomationService.create_rule (backend/app/services/github_status_automation_service.py)"]
-    n6["GitHubStatusAutomationService.get_rule (backend/app/services/github_status_automation_service.py)"]
-    n7["GitHubStatusAutomationService.list_enabled_for_event (backend/app/services/github_status_automation_service.py)"]
-    n8["GitHubStatusAutomationService.list_rules (backend/app/services/github_status_automation_service.py)"]
-    n9["GitHubStatusAutomationService.seed_default_rules (backend/app/services/github_status_automation_service.py)"]
-    n10["GitHubStatusAutomationService.update_rule (backend/app/services/github_status_automation_service.py)"]
+    n3["backend/app/services/delivery_merge_gate.py"]
+    n4["GitHubStatusAutomationService._record_failure_event (backend/app/services/github_status_automation_service.py)"]
+    n5["GitHubStatusAutomationService._render_reason (backend/app/services/github_status_automation_service.py)"]
+    n6["GitHubStatusAutomationService.create_rule (backend/app/services/github_status_automation_service.py)"]
+    n7["GitHubStatusAutomationService.get_rule (backend/app/services/github_status_automation_service.py)"]
+    n8["GitHubStatusAutomationService.list_enabled_for_event (backend/app/services/github_status_automation_service.py)"]
+    n9["GitHubStatusAutomationService.list_rules (backend/app/services/github_status_automation_service.py)"]
+    n10["GitHubStatusAutomationService.seed_default_rules (backend/app/services/github_status_automation_service.py)"]
+    n11["GitHubStatusAutomationService.update_rule (backend/app/services/github_status_automation_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -57,10 +58,11 @@ flowchart LR
     n8 --> n0
     n9 --> n0
     n10 --> n0
+    n11 --> n0
     click n0 "../modules/models_github.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
-    click n3 "../modules/github_status_automation_service.md"
+    click n3 "../modules/delivery_merge_gate.md"
     click n4 "../modules/github_status_automation_service.md"
     click n5 "../modules/github_status_automation_service.md"
     click n6 "../modules/github_status_automation_service.md"
@@ -68,6 +70,7 @@ flowchart LR
     click n8 "../modules/github_status_automation_service.md"
     click n9 "../modules/github_status_automation_service.md"
     click n10 "../modules/github_status_automation_service.md"
+    click n11 "../modules/github_status_automation_service.md"
 ```
 
 ### Summary
@@ -87,6 +90,7 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
+| `delivery_merge_gate` | import | [delivery_merge_gate](../modules/delivery_merge_gate.md) | — |
 | `GitHubStatusAutomationService._record_failure_event` | type_reference | [github_status_automation_service](../modules/github_status_automation_service.md) | — |
 | `GitHubStatusAutomationService._render_reason` | type_reference | [github_status_automation_service](../modules/github_status_automation_service.md) | — |
 | `GitHubStatusAutomationService.create_rule` | call | [github_status_automation_service](../modules/github_status_automation_service.md) | 1 |

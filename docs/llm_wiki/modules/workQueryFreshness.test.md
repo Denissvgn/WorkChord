@@ -12,14 +12,14 @@ _Auto-generated from `frontend/src/features/workQueryFreshness.test.ts`._
 |--------|---------|-----------|------------------|
 | `./workQueryFreshness` | `installWorkFreshness` | — | compiler-dependent |
 | `@tanstack/react-query` | `QueryClient`, `QueryObserver` | — | compiler-dependent |
-| `vitest` | `expect`, `it` | — | compiler-dependent |
+| `vitest` | `expect`, `it`, `vi` | — | compiler-dependent |
 
 ## Module Signals
 
 | Signal | Values |
 |--------|--------|
 | Constants | `roots`, `cases` |
-| Module calls | `cases = flatMap`, `it.each(cases)` |
+| Module calls | `cases = flatMap`, `it.each(cases)`, `it.each(['plan-assignment', 'plan-schedule-workloads'])` |
 
 ## Local dependency map
 

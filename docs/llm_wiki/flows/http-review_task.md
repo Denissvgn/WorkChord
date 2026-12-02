@@ -88,9 +88,9 @@ sequenceDiagram
     p0-->>p30: TaskBriefService(…).review(task_id, data)
 ```
 
-> Call sequence diagram shows 30 of 160 interactions; 130 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 161 interactions; 131 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 50 (49 omitted); unresolved 1 of 64 (63 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 51 (50 omitted); unresolved 1 of 64 (63 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -104,7 +104,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_service.py:TaskService.task_to_response` | 12 | - | external | 5 |
 | `backend/app/services/work_metrics.py:working_today` | 22 | - | unresolved | 2 |
 | `backend/app/services/work_metrics.py:working_today` | 22 | [backend/app/utils/time.py](../modules/time.md) | internal | 2 |
-> Omission summary shows 8 of 39 groups; 31 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 40 groups; 32 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -195,7 +195,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| review_task | domain_result | 284 | `domain_result(...)` |
+| review_task | domain_result | 280 | `domain_result(...)` |
 | domain_result | HTTPException | 56 | `HTTPException(409, detail=exc.detail(...))` |
 | domain_result | exc.detail | 56 | `exc.detail(data not statically known)` |
 | domain_result | HTTPException | 58 | `HTTPException(404, detail=str(...))` |
@@ -203,9 +203,9 @@ flowchart LR
 | domain_result | HTTPException | 60 | `HTTPException(422, detail=[...])` |
 | domain_result | str (backend/app/routers/task_domain.py:domain_result) | 60 | `str(exc)` |
 | domain_result | HTTPException | 62 | `HTTPException(404, detail='Task not found or inaccessible')` |
-| review_task | TaskBriefService(…).review | 284 | `TaskBriefService(db).review(task_id, data)` |
-| review_task | TaskBriefService | 284 | `TaskBriefService(db)` |
-| review_task | TaskService.task_to_response | 285 | `TaskService(db).task_to_response(task)` |
+| review_task | TaskBriefService(…).review | 280 | `TaskBriefService(db).review(task_id, data)` |
+| review_task | TaskBriefService | 280 | `TaskBriefService(db)` |
+| review_task | TaskService.task_to_response | 281 | `TaskService(db).task_to_response(task)` |
 
 ### Boundary effects
 
@@ -222,7 +222,7 @@ flowchart LR
 | external_call | `domain_result` | `HTTPException` | 58 |
 | external_call | `domain_result` | `HTTPException` | 60 |
 | external_call | `domain_result` | `HTTPException` | 62 |
-| unresolved_call | `review_task` | `TaskBriefService(db).review` | 284 |
+| unresolved_call | `review_task` | `TaskBriefService(db).review` | 280 |
 | step_limit | `review_task` | `first 12 steps` | 0 |
 | truncated_flow | `review_task` | `depth limit` | 0 |
 

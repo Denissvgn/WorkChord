@@ -51,15 +51,16 @@ flowchart LR
     n1["BaseModel"]
     n2["submit_review_verdict (backend/app/mcp_agent_tools.py)"]
     n3["submit_my_agent_review_verdict (backend/app/routers/agent.py)"]
-    n4["AgentWorkService.review (backend/app/services/agent_work_service.py)"]
-    n5["backend/tests/support/runtime_peer.py"]
-    n6["test_inactive_rollout_blocks_queued_model_aware_verification_review (backend/tests/test_agent_routing_rollout.py)"]
-    n7["test_rejection_telemetry_normalizes_adversarial_legacy_lineage (backend/tests/test_agent_routing_service.py)"]
-    n8["test_omitted_review_fields_preserve_preexisting_idempotency_hashes (backend/tests/test_review_provenance.py)"]
-    n9["test_supervised_execution_and_exact_independent_review (backend/tests/test_review_provenance.py)"]
-    n10["test_scoped_source_packet_from_submission_through_verdict (backend/tests/test_scoped_review_evidence.py)"]
-    n11["test_managed_assigned_submission_and_independent_rework (backend/tests/test_task_domain.py)"]
-    n12["pass_verdict (backend/tests/test_verifier_presence.py)"]
+    n4["AgentWorkService._record_merge_approval (backend/app/services/agent_work_service.py)"]
+    n5["AgentWorkService.review (backend/app/services/agent_work_service.py)"]
+    n6["backend/tests/support/runtime_peer.py"]
+    n7["test_inactive_rollout_blocks_queued_model_aware_verification_review (backend/tests/test_agent_routing_rollout.py)"]
+    n8["test_rejection_telemetry_normalizes_adversarial_legacy_lineage (backend/tests/test_agent_routing_service.py)"]
+    n9["test_omitted_review_fields_preserve_preexisting_idempotency_hashes (backend/tests/test_review_provenance.py)"]
+    n10["test_supervised_execution_and_exact_independent_review (backend/tests/test_review_provenance.py)"]
+    n11["test_scoped_source_packet_from_submission_through_verdict (backend/tests/test_scoped_review_evidence.py)"]
+    n12["test_managed_assigned_submission_and_independent_rework (backend/tests/test_task_domain.py)"]
+    n13["pass_verdict (backend/tests/test_verifier_presence.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -72,18 +73,20 @@ flowchart LR
     n10 --> n0
     n11 --> n0
     n12 --> n0
+    n13 --> n0
     click n0 "../modules/schemas_agent.md"
     click n2 "../modules/mcp_agent_tools.md"
     click n3 "../modules/routers_agent.md"
     click n4 "../modules/agent_work_service.md"
-    click n5 "../modules/runtime_peer.md"
-    click n6 "../modules/test_agent_routing_rollout.md"
-    click n7 "../modules/test_agent_routing_service.md"
-    click n8 "../modules/test_review_provenance.md"
+    click n5 "../modules/agent_work_service.md"
+    click n6 "../modules/runtime_peer.md"
+    click n7 "../modules/test_agent_routing_rollout.md"
+    click n8 "../modules/test_agent_routing_service.md"
     click n9 "../modules/test_review_provenance.md"
-    click n10 "../modules/test_scoped_review_evidence.md"
-    click n11 "../modules/test_task_domain.md"
-    click n12 "../modules/test_verifier_presence.md"
+    click n10 "../modules/test_review_provenance.md"
+    click n11 "../modules/test_scoped_review_evidence.md"
+    click n12 "../modules/test_task_domain.md"
+    click n13 "../modules/test_verifier_presence.md"
 ```
 
 ### Summary
@@ -104,6 +107,7 @@ flowchart LR
 |---|---|---|---:|
 | `submit_review_verdict` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `submit_my_agent_review_verdict` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
+| `AgentWorkService._record_merge_approval` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |
 | `AgentWorkService.review` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |
 | `runtime_peer` | import | [runtime_peer](../modules/runtime_peer.md) | — |
 | `test_inactive_rollout_blocks_queued_model_aware_verification_review` | call | [test_agent_routing_rollout](../modules/test_agent_routing_rollout.md) | 1 |
