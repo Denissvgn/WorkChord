@@ -49,7 +49,7 @@ from app.models.project import (
     ProjectStatus,
     ProjectUpdateEntry,
 )
-from app.models.release import Release, ReleaseStatus, release_tasks
+from app.models.release import Release, ReleaseDeployment, ReleaseStatus, release_tasks
 from app.models.request_source import RequestSource, RequestSourceLink, RequestSourceType
 from app.models.saved_view import SavedView, SavedViewScope, SavedViewType
 from app.models.system_settings import SystemSetting
@@ -116,6 +116,7 @@ __all__ = [
     "ProjectStatus",
     "ProjectUpdateEntry",
     "Release",
+    "ReleaseDeployment",
     "ReleaseStatus",
     "release_tasks",
     "RequestSource",

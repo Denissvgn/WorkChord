@@ -3099,6 +3099,52 @@ async def get_release(db: AsyncSession, release_id: int) -> dict[str, Any] | Non
     return _response(ReleaseResponse, release) if release else None
 
 
+async def list_release_deployments(
+    db: AsyncSession,
+    project_id: int,
+    release_id: int,
+) -> list[dict[str, Any]] | None:
+    """MCP handler: list a release's recorded deployments, newest first."""
+    from app.schemas.release import ReleaseDeploymentResponse
+    from app.services.release_deployment_service import ReleaseDeploymentService
+
+    deployments = await ReleaseDeploymentService(db).list_for_release(project_id, release_id)
+    return _responses(ReleaseDeploymentResponse, deployments) if deployments is not None else None
+
+
+async def record_release_deployment(
+    db: AsyncSession,
+    project_id: int,
+    release_id: int,
+    payload: dict[str, Any],
+) -> dict[str, Any] | None:
+    """MCP handler: record one deployment of a release, or return the recorded one."""
+    from app.schemas.release import (
+        ReleaseDeploymentCreate,
+        ReleaseDeploymentRecordResult,
+        ReleaseDeploymentResponse,
+    )
+    from app.services.release_deployment_service import (
+        ReleaseDeploymentConflictError,
+        ReleaseDeploymentService,
+    )
+
+    data = ReleaseDeploymentCreate.model_validate(payload)
+    try:
+        result = await ReleaseDeploymentService(db).record(
+            project_id, release_id, data, recorded_via="mcp",
+        )
+    except ReleaseDeploymentConflictError as exc:
+        raise AgentConflictError(str(exc)) from exc
+    if result is None:
+        return None
+    deployment, created = result
+    return ReleaseDeploymentRecordResult(
+        created=created,
+        deployment=ReleaseDeploymentResponse.model_validate(deployment),
+    ).model_dump(mode="json")
+
+
 async def list_label_groups(db: AsyncSession, include_inactive: bool = False) -> list[dict[str, Any]]:
     """MCP handler: list label groups."""
     groups = await LabelService(db).list_groups(include_inactive=include_inactive)

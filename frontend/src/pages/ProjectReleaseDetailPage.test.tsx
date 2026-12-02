@@ -133,3 +133,41 @@ it.each(['project', 'release'] as const)('offers retry for a %s load failure', a
     await user.click(screen.getByRole('button', { name: 'Retry' }));
     expect(await screen.findByRole('heading', { name: 'Launch' })).toBeVisible();
 });
+
+const recorded = (id: number, environment: string, deployed_at: string, extra: Record<string, unknown> = {}) => ({
+    id, release_id: 2, project_id: 1, deployment_key: String(id).repeat(64), environment,
+    source_revision: String(id).repeat(40), deployed_at, downtime_seconds: null, recovery_point_reference: null,
+    acceptance_decision: 'accepted', receipt_digest: 'f'.repeat(64), recorded_via: 'rest', created_at: deployed_at, ...extra,
+});
+
+it('shows the deployment history grouped by environment, newest first', async () => {
+    services.release.getById.mockResolvedValue({
+        id: 2, project_id: 1, name: 'Launch', status: 'shipped', tasks: [],
+        deployments: [
+            recorded(3, 'production', '2026-11-26T09:30:00Z', { downtime_seconds: 38, recovery_point_reference: 'pitr:2026-11-26T09:00:00Z' }),
+            recorded(1, 'staging', '2026-11-24T08:00:00Z'),
+            recorded(2, 'staging', '2026-11-25T10:00:00Z', { acceptance_decision: 'blocked', receipt_digest: 'a'.repeat(64) }),
+        ],
+    });
+    renderPage();
+    const heading = await screen.findByRole('heading', { name: 'Deployments' });
+    const card = within(heading.closest('.card') as HTMLElement);
+    expect(card.getByText('3 deployments')).toBeVisible();
+    const groups = card.getAllByRole('region');
+    expect(groups.map(group => group.getAttribute('aria-label'))).toEqual(['production', 'staging']);
+    const production = within(groups[0]);
+    expect(production.getByText('Accepted')).toBeVisible();
+    expect(production.getByText('38 s')).toBeVisible();
+    expect(production.getByText('pitr:2026-11-26T09:00:00Z')).toBeVisible();
+    expect(production.getByText('333333333333')).toHaveAttribute('title', '3'.repeat(40));
+    const stagingTimes = within(groups[1]).getAllByRole('listitem').map(item => item.querySelector('time')?.getAttribute('datetime'));
+    expect(stagingTimes).toEqual(['2026-11-25T10:00:00Z', '2026-11-24T08:00:00Z']);
+    expect(within(groups[1]).getByText('Blocked')).toBeVisible();
+    expect(within(groups[1]).getByText('aaaaaaaaaaaa')).toHaveAttribute('title', 'a'.repeat(64));
+});
+
+it('says when a release has no recorded deployments', async () => {
+    renderPage();
+    expect(await screen.findByText('No deployments recorded for this release.')).toBeVisible();
+    expect(screen.getByText('0 deployments')).toBeVisible();
+});

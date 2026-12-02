@@ -1,7 +1,7 @@
 """Project API router."""
 from typing import Annotated, Any, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
@@ -30,6 +30,8 @@ from app.schemas.project import (
 from app.query_limits import MAX_BOUNDED_LIST_ITEMS
 from app.schemas.release import (
     ReleaseCreateRequest,
+    ReleaseDeploymentCreate,
+    ReleaseDeploymentResponse,
     ReleaseResponse,
     ReleaseUpdateRequest,
 )
@@ -44,6 +46,10 @@ from app.services.language_service import (
     scoped_entity_not_found_message,
 )
 from app.services.project_service import ProjectService
+from app.services.release_deployment_service import (
+    ReleaseDeploymentConflictError,
+    ReleaseDeploymentService,
+)
 from app.services.release_service import ReleaseService
 from app.services.task_service import TaskService
 
@@ -487,6 +493,67 @@ async def update_release(
             detail=await _not_found_detail(service, "release", release_id),
         )
     return release
+
+
+async def get_release_deployment_service(
+    db: Annotated[AsyncSession, Depends(get_db, scope="function")]
+) -> ReleaseDeploymentService:
+    """Dependency for release deployment records."""
+    return ReleaseDeploymentService(db)
+
+
+@router.get(
+    "/projects/{project_id}/releases/{release_id}/deployments",
+    response_model=list[ReleaseDeploymentResponse],
+)
+async def list_release_deployments(
+    project_id: int,
+    release_id: int,
+    service: Annotated[ReleaseDeploymentService, Depends(get_release_deployment_service)],
+):
+    """List a release's recorded deployments, newest first."""
+    deployments = await service.list_for_release(project_id, release_id)
+    if deployments is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=await _scoped_not_found_detail(service, "release", release_id, "project", project_id),
+        )
+    return deployments
+
+
+@router.post(
+    "/projects/{project_id}/releases/{release_id}/deployments",
+    response_model=ReleaseDeploymentResponse,
+    status_code=status.HTTP_201_CREATED,
+    responses={200: {"description": "The deployment was already recorded with the same facts."}},
+)
+async def record_release_deployment(
+    project_id: int,
+    release_id: int,
+    data: ReleaseDeploymentCreate,
+    request: Request,
+    response: Response,
+    service: Annotated[ReleaseDeploymentService, Depends(get_release_deployment_service)],
+):
+    """Record one deployment of a release; a repeated submission returns the recorded one."""
+    authority = getattr(request.state, "authority", None)
+    recorded_via = "mcp" if authority is not None and authority.source == "mcp" else "rest"
+    try:
+        result = await service.record(project_id, release_id, data, recorded_via=recorded_via)
+    except ReleaseDeploymentConflictError as e:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=await _localized_detail(service, str(e)),
+        )
+    if result is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=await _scoped_not_found_detail(service, "release", release_id, "project", project_id),
+        )
+    deployment, created = result
+    if not created:
+        response.status_code = status.HTTP_200_OK
+    return deployment
 
 
 @router.delete("/projects/{project_id}", response_model=MessageResponse)
