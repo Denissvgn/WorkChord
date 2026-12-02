@@ -3793,7 +3793,7 @@ class AgentTeamSetupService:
 
     async def _account_ack_attempt(
         self,
-        actor: AgentActor,
+        api_key: str,
         supplied_instance_id: str | None,
     ) -> None:
         """Count this acknowledgement attempt against the limit, and turn away a foreign identity.
@@ -3810,8 +3810,16 @@ class AgentTeamSetupService:
         runs before the request has written or locked anything, so the two
         sessions cannot wait on each other, and concurrent attempts queue on
         the member row lock and are counted once each.
+
+        The accounting session also authenticates the key itself, so it is the
+        only connection this request holds while it runs: the request session
+        has not queried yet. A pooled connection is never held while waiting
+        for a second one, so simultaneous acknowledgements cannot exhaust the
+        pool by each holding one and waiting for another.
         """
 
+        from app.models.identity import Principal
+        from app.authority import internal_authority
         from app.services.identity_service import bind_verified_system
 
         bind = self.db.bind
@@ -3819,6 +3827,18 @@ class AgentTeamSetupService:
         actor_key = None
         foreign = False
         async with AsyncSession(engine, expire_on_commit=False) as accounting:
+            actor_service = AgentService(accounting)
+            actor = await actor_service.authenticate_onboarding(api_key)
+            if actor is None:
+                actor = await actor_service.authenticate(api_key, touch=False)
+            if actor is None:
+                # The request reports the invalid credential.
+                return
+            with internal_authority(accounting):
+                principal = await accounting.scalar(select(Principal).where(Principal.agent_actor_id == actor.id))
+            if principal is not None and not principal.enabled:
+                # The request reports the disabled principal; it is refused without counting.
+                return
             # The same verified system authority the request uses, so the write is audited like it.
             await bind_verified_system(
                 accounting,
@@ -3867,6 +3887,7 @@ class AgentTeamSetupService:
             # only write lock. Every query below flushes pending changes, so this is the last point where
             # they are visible: fail loudly if a caller changes that order.
             raise RuntimeError("Acknowledge a runtime before the request writes anything")
+        await self._account_ack_attempt(api_key, acknowledgement.runtime_instance_id)
         actor_service = AgentService(self.db)
         actor = await actor_service.authenticate_onboarding(api_key)
         if actor is None:
@@ -3882,7 +3903,6 @@ class AgentTeamSetupService:
             principal = await self.db.scalar(select(Principal).where(Principal.agent_actor_id == actor.id))
             if principal is not None and not principal.enabled:
                 raise AgentPermissionError("The onboarding principal is disabled")
-            await self._account_ack_attempt(actor, acknowledgement.runtime_instance_id)
         await bind_verified_system(self.db, source="agent_onboarding", reason=f"Verified restricted runtime acknowledgement for actor {actor.id}")
         result = await self.db.execute(
             select(AgentTeamTopologyMember)
