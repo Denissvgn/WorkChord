@@ -19,20 +19,21 @@ sequenceDiagram
     participant p3 as print (scripts/ci/classify_change_scope.py:main)
     participant p4 as changed_paths (scripts/ci/classify_change_scope.py)
     participant p5 as docs_only (scripts/ci/classify_change_scope.py)
-    participant p6 as changed_paths (backend/app/ci_scope.py)
-    participant p7 as docs_only (backend/app/ci_scope.py)
-    participant p8 as Path.cwd
-    participant p9 as print (scripts/ci/classify_change_scope.py:changed_paths)
-    participant p10 as subprocess.run
-    participant p11 as bool
-    participant p12 as os.fsdecode
-    participant p13 as all
-    participant p14 as result.stdout.split
-    participant p15 as documentation_path
-    participant p16 as PurePosixPath
-    participant p17 as len
-    participant p18 as parts[…].lower().endswith
-    participant p19 as parts[…].lower
+    participant p6 as predecessor_ok
+    participant p7 as changed_paths (backend/app/ci_scope.py)
+    participant p8 as docs_only (backend/app/ci_scope.py)
+    participant p9 as Path.cwd
+    participant p10 as print (scripts/ci/classify_change_scope.py:changed_paths)
+    participant p11 as subprocess.run
+    participant p12 as bool
+    participant p13 as os.fsdecode
+    participant p14 as all
+    participant p15 as result.stdout.split
+    participant p16 as documentation_path
+    participant p17 as PurePosixPath
+    participant p18 as len
+    participant p19 as parts[…].lower().endswith
+    participant p20 as parts[…].lower
     p0->>p1: classify
     p0-->>p2: os.environ.get('EVENT_NAME', '')
     p0-->>p2: os.environ.get('BASE_SHA', '')
@@ -40,26 +41,27 @@ sequenceDiagram
     p0-->>p3: print (scripts/ci/classify_change_scope.py:main)(...)
     p1->>p4: changed_paths (scripts/ci/classify_change_scope.py)
     p1->>p5: docs_only (scripts/ci/classify_change_scope.py)
-    p4->>p6: changed_paths (backend/app/ci_scope.py)
-    p5->>p7: docs_only (backend/app/ci_scope.py)
-    p4-->>p8: Path.cwd
-    p4-->>p9: print (scripts/ci/classify_change_scope.py:changed_paths)(..., file=sys.stderr)
-    p6-->>p10: subprocess.run([...], cwd=root, capture_output=True, check=True, timeout=30)
-    p7-->>p11: bool(paths)
-    p6-->>p12: os.fsdecode(name)
-    p7-->>p13: all(...)
-    p6-->>p14: result.stdout.split(b'\x00')
-    p7->>p15: documentation_path
-    p15-->>p16: PurePosixPath(path)
-    p15-->>p17: len(parts)
-    p15-->>p17: len(parts)
-    p15-->>p18: parts[…].lower().endswith('.md')
-    p15-->>p19: parts[…].lower
+    p1-->>p6: predecessor_ok(base_sha)
+    p4->>p7: changed_paths (backend/app/ci_scope.py)
+    p5->>p8: docs_only (backend/app/ci_scope.py)
+    p4-->>p9: Path.cwd
+    p4-->>p10: print (scripts/ci/classify_change_scope.py:changed_paths)(..., file=sys.stderr)
+    p7-->>p11: subprocess.run([...], cwd=root, capture_output=True, check=True, timeout=30)
+    p8-->>p12: bool(paths)
+    p7-->>p13: os.fsdecode(name)
+    p8-->>p14: all(...)
+    p7-->>p15: result.stdout.split(b'\x00')
+    p8->>p16: documentation_path
+    p16-->>p17: PurePosixPath(path)
+    p16-->>p18: len(parts)
+    p16-->>p18: len(parts)
+    p16-->>p19: parts[…].lower().endswith('.md')
+    p16-->>p20: parts[…].lower
 ```
 
-> Call sequence diagram shows 22 of 22 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 23 of 23 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 13 of 13 (0 omitted); unresolved 3 of 3 (0 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 13 of 13 (0 omitted); unresolved 4 of 4 (0 omitted). These counts cover the captured static trace.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -72,7 +74,7 @@ sequenceDiagram
 
 Source steps: 7; effect analysis evaluated: 7, partial: 0, unavailable: 0. Counts include steps omitted from the displayed trace.
 
-Collector observations for 7 source steps with known totals: observed: 34, emitted: 34, omitted: 0. Unavailable totals are excluded.
+Collector observations for 7 source steps with known totals: observed: 35, emitted: 35, omitted: 0. Unavailable totals are excluded.
 
 ```mermaid
 flowchart LR
@@ -131,7 +133,7 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `main` | - | - | - | `0` |
-| `classify` | `event_name: str`, `base_sha: str`, `head_sha: str` | `CLASSIFIED_EVENTS` | - | `False`, `False`, `docs_only(...)` |
+| `classify` | `event_name: str`, `base_sha: str`, `head_sha: str`, `predecessor_ok: Callable[[str], bool]` | `CLASSIFIED_EVENTS` | - | `False`, `False`, `...` |
 | `changed_paths (scripts/ci/classify_change_scope.py)` | `base_sha: str`, `head_sha: str` | `ZERO_SHA`, `subprocess`, `sys` | - | `None`, `diff_paths(...)`, `None` |
 | `changed_paths (backend/app/ci_scope.py)` | `base: str`, `head: str`, `root: Path` | - | - | `...` |
 | `subprocess.run` | - | - | - | - |
@@ -147,27 +149,27 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| main | classify | 73 | `classify(os.environ.get(...), os.environ.get(...), os.environ.get(...))` |
-| classify | changed_paths (scripts/ci/classify_change_scope.py) | 66 | `changed_paths(base_sha, head_sha)` |
-| changed_paths (scripts/ci/classify_change_scope.py) | changed_paths (backend/app/ci_scope.py) | 57 | `diff_paths(base_sha, head_sha, Path.cwd(...))` |
+| main | classify | 176 | `classify(os.environ.get(...), os.environ.get(...), os.environ.get(...))` |
+| classify | changed_paths (scripts/ci/classify_change_scope.py) | 169 | `changed_paths(base_sha, head_sha)` |
+| changed_paths (scripts/ci/classify_change_scope.py) | changed_paths (backend/app/ci_scope.py) | 76 | `diff_paths(base_sha, head_sha, Path.cwd(...))` |
 | changed_paths (backend/app/ci_scope.py) | subprocess.run | 42 | `subprocess.run([...], cwd=root, capture_output=True, check=True, timeout=30)` |
 | changed_paths (backend/app/ci_scope.py) | os.fsdecode | 44 | `os.fsdecode(name)` |
 | changed_paths (backend/app/ci_scope.py) | result.stdout.split | 44 | `result.stdout.split(b'\x00')` |
-| changed_paths (scripts/ci/classify_change_scope.py) | Path.cwd | 57 | `Path.cwd(data not statically known)` |
-| changed_paths (scripts/ci/classify_change_scope.py) | print (scripts/ci/classify_change_scope.py:changed_paths) | 59 | `print(..., file=sys.stderr)` |
-| classify | docs_only (scripts/ci/classify_change_scope.py) | 69 | `docs_only(paths)` |
-| docs_only (scripts/ci/classify_change_scope.py) | docs_only (backend/app/ci_scope.py) | 49 | `classify_paths(paths, CHECKED_DOCUMENTS)` |
+| changed_paths (scripts/ci/classify_change_scope.py) | Path.cwd | 76 | `Path.cwd(data not statically known)` |
+| changed_paths (scripts/ci/classify_change_scope.py) | print (scripts/ci/classify_change_scope.py:changed_paths) | 78 | `print(..., file=sys.stderr)` |
+| classify | docs_only (scripts/ci/classify_change_scope.py) | 170 | `docs_only(paths)` |
+| docs_only (scripts/ci/classify_change_scope.py) | docs_only (backend/app/ci_scope.py) | 68 | `classify_paths(paths, CHECKED_DOCUMENTS)` |
 | docs_only (backend/app/ci_scope.py) | bool | 37 | `bool(paths)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| environment_read | `os.environ.get` | `main` | 74 |
-| environment_read | `os.environ.get` | `main` | 75 |
-| environment_read | `os.environ.get` | `main` | 76 |
-| output | `print` | `main` | 78 |
-| output | `print` | `changed_paths` | 59 |
+| environment_read | `os.environ.get` | `main` | 177 |
+| environment_read | `os.environ.get` | `main` | 178 |
+| environment_read | `os.environ.get` | `main` | 179 |
+| output | `print` | `main` | 181 |
+| output | `print` | `changed_paths` | 78 |
 | process | `subprocess.run` | `changed_paths` | 42 |
 
 ### Static analysis gaps
@@ -176,7 +178,7 @@ flowchart LR
 |---|---|---|---:|
 | external_call | `changed_paths` | `os.fsdecode` | 44 |
 | unresolved_call | `changed_paths` | `result.stdout.split` | 44 |
-| external_call | `changed_paths` | `Path.cwd` | 57 |
+| external_call | `changed_paths` | `Path.cwd` | 76 |
 | step_limit | `main` | `first 12 steps` | 0 |
 
 ## Behavior

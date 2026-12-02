@@ -6,7 +6,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2054 | [Open section](#entities) |
+| Entities | 2055 | [Open section](#entities) |
 | Modules | 1307 | [Open section](#modules) |
 | Workflows | 295 | [Open section](#workflows) |
 | Guides | 0 | No pages |
@@ -827,6 +827,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [PostgresTestDatabase](entities/PostgresTestDatabase.md)
 - [PostgresTestDatabaseManager](entities/PostgresTestDatabaseManager.md)
 - [PostponementRelease](entities/PostponementRelease.md)
+- [PredecessorEvidence](entities/PredecessorEvidence.md)
 - [PreflightPredicateResult](entities/PreflightPredicateResult.md)
 - [Principal](entities/Principal.md)
 - [PrincipalProfileLink](entities/PrincipalProfileLink.md)

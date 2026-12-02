@@ -11,6 +11,7 @@ Native orchestration preserves isolation, real result requirements and cleanup.
 | Source | Symbols |
 |--------|---------|
 | `android_qualification` | `executed_case`, `manifest_flags`, `required_cases`, `load_inputs` |
+| `classify_change_scope` | `classifier` |
 | `json` | `json` |
 | `os` | `os` |
 | `pathlib` | `Path` |
@@ -38,14 +39,14 @@ Native orchestration preserves isolation, real result requirements and cleanup.
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
-| python | 5 | 5 |
+| python | 6 | 6 |
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
 | [WorkflowContracts](../entities/WorkflowContracts.md) | 27 | `unittest.TestCase` | — |
-| [NativeChecks](../entities/NativeChecks.md) | 165 | `unittest.TestCase` | — |
-| [PostgresOwnership](../entities/PostgresOwnership.md) | 327 | `unittest.TestCase` | — |
-| [AndroidArtifacts](../entities/AndroidArtifacts.md) | 357 | `unittest.TestCase` | — |
-| [ReleaseQualificationContracts](../entities/ReleaseQualificationContracts.md) | 416 | `unittest.TestCase` | — |
+| [NativeChecks](../entities/NativeChecks.md) | 179 | `unittest.TestCase` | — |
+| [PostgresOwnership](../entities/PostgresOwnership.md) | 341 | `unittest.TestCase` | — |
+| [AndroidArtifacts](../entities/AndroidArtifacts.md) | 371 | `unittest.TestCase` | — |
+| [ReleaseQualificationContracts](../entities/ReleaseQualificationContracts.md) | 430 | `unittest.TestCase` | — |
