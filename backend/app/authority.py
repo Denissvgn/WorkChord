@@ -153,6 +153,9 @@ def _scope_conditions(authority):
             condition = task_condition
         elif name == "task_dependencies":
             condition = and_(c.task_id.in_(task_ids), c.depends_on_id.in_(task_ids))
+        elif name == "release_history_entries":
+            releases = tables["releases"]
+            condition = c.release_id.in_(select(releases.c.id).where(releases.c.project_id.in_(projects)))
         elif name == "saved_views":
             condition = or_(c.owner_principal_id == authority.principal_id if authority.principal_id is not None else false(),
                             c.created_by_session_id == authority.session_id if authority.session_id is not None else false(),
@@ -510,6 +513,11 @@ def authorize_domain_writes(session, _flush_context, _instances):
         if isinstance(obj, Task) and inspect(obj).attrs.project_id.history.deleted:
             for old in inspect(obj).attrs.project_id.history.deleted:
                 if not authority.allows(old, "edit"):
+                    raise AuthorityError()
+        if table == "releases" and obj not in session.new and inspect(obj).attrs.project_id.history.deleted:
+            # A release leaves one project for another only with management authority in both.
+            for old in inspect(obj).attrs.project_id.history.deleted:
+                if not authority.allows(old, "manage") or not authority.allows(obj.project_id, "manage"):
                     raise AuthorityError()
         if isinstance(obj, Task):
             session.info.setdefault("command_task_projects", {})[obj.id] = obj.project_id

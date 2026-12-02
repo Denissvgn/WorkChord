@@ -21,6 +21,7 @@ _Auto-generated from `IterationResponse` in `backend/app/schemas/iteration.py`._
 |------|------|-----------|----------|----------|---------|-------------|-------------|----------|
 | `nominal_day_hours` | `float` | `nominal_day_hours` | No | No | `8` | — | — | — |
 | `revision` | `int` | `revision` | No | No | `1` | — | — | — |
+| `closed_on` | `date \| None` | `closed_on` | No | Yes | `None` | — | — | — |
 | `id` | `int` | `id` | Yes | No | — | — | — | — |
 | `name` | `str` | `name` | Yes | No | — | — | — | — |
 | `calendar_id` | `int` | `calendar_id` | Yes | No | — | — | — | — |
@@ -79,7 +80,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_iteration](../modules/schemas_iteration.md) | 0 | `additional_calendar_ids`, `calendar_id`, `end_date`, `id`, `manager_email`, `missing_calendar_years`, `name`, `nominal_day_hours`, `project`, `project_id`, `revision`, `start_date` |
+| [schemas_iteration](../modules/schemas_iteration.md) | 0 | `additional_calendar_ids`, `calendar_id`, `closed_on`, `end_date`, `id`, `manager_email`, `missing_calendar_years`, `name`, `nominal_day_hours`, `project`, `project_id`, `revision` |
 
 ### Structure
 

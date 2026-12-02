@@ -27,6 +27,15 @@ SERVER_FEATURES = (
     # MCP tools agent_get_task_postponement, agent_postpone_task and agent_reactivate_task;
     # workspace_list_project_tasks takes a status filter that includes postponed.
     "postponement-agent-tools-v1",
+    # GET and POST /api/projects/{project_id}/releases/{release_id}/deployments,
+    # the release's deployments field, and the MCP tools
+    # workspace_record_release_deployment and workspace_list_release_deployments.
+    "release-deployments-v1",
+    # A PM takes work away from a stale or disabled team actor without postponing it:
+    # POST /api/agent/recovery/{task_id}/release and POST /api/agent/actors/{actor_id}/drain
+    # (MCP agent_release_recovery, agent_drain_actor); cancelling a queued assignment needs only
+    # team membership; disabling an actor that holds work is refused unless drain_held_work is set.
+    "agent-work-release-v1",
     # A reviewer's pass on work whose delivery pull request is not verified as merged is kept
     # as a non-closing approval: GET /api/agent/me/reviews/{assignment_id}/merge-approval
     # reads it and POST /api/agent/me/reviews/merge-close closes the task after the merge.

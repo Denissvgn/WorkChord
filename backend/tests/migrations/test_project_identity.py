@@ -11,12 +11,12 @@ from sqlalchemy.engine import Engine
 
 from app.models.calendar import Calendar
 from app.models.identity import CommandAudit, Principal, ProjectMembership
-from app.models.iteration import Iteration
 from app.models.project import Project
 from app.models.task import Task
 from app.models.time_entry import TimeEntry, TimeEntryRevision
 from app.services.upgrade_service import alembic_config, run_alembic_upgrade
 from tests.support import schema_snapshot
+from tests.support.legacy_iteration import insert_legacy_iteration
 
 
 def legacy_store(tmp_path, configure_database):
@@ -53,8 +53,8 @@ def seed_dependents(db):
     db.execute(Principal.__table__.insert().values(id=1, kind="human", display_name="Owner"))
     insert_legacy_project(db, id=5, name="Current project")
     db.execute(Calendar.__table__.insert().values(id=1, name="Calendar", year=2026))
-    db.execute(Iteration.__table__.insert().values(id=1, name="Iteration", calendar_id=1, project_id=5,
-        start_date=datetime(2026, 1, 1).date(), end_date=datetime(2026, 1, 31).date()))
+    insert_legacy_iteration(db, id=1, name="Iteration", calendar_id=1, project_id=5,
+        start_date=datetime(2026, 1, 1).date(), end_date=datetime(2026, 1, 31).date())
     db.execute(Task.__table__.insert().values(id=1, title="Deliverable", project_id=5, iteration_id=1))
     reviews = Table("task_review_records", MetaData(), autoload_with=db)
     db.execute(reviews.insert().values(
@@ -88,6 +88,13 @@ LATER_COLUMNS = {
     "projects": {"require_different_review_publisher": 0, "routing_conflict_mode": "refuse"},
     "agent_model_catalog_entries": {"local_first": 0, "effort": "unknown", "qualification_keys": "[]"},
     "tasks": {"execution_planning_window": None},
+    "iterations": {
+        "require_merged_prerequisites": 0,
+        "prerequisite_repository": None,
+        "prerequisite_branch": None,
+        "closed_on": None,
+        "released_hours": None,
+    },
     "task_review_records": {"kind": "review", "reviewed_task_version": None},
     "github_status_automation_rules": {"project_id": None, "target_branch": None},
     "external_links": {"github_merge_observation": None},
@@ -113,7 +120,11 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
             assert after_rows.pop(table) == []
         assert after_rows.pop("team_member_capacity_adjustments") == []
         assert after_rows.pop("task_replacements") == []
-        for table in ("task_postponements", "task_reactivation_requirements"):
+        assert after_rows.pop("release_history_entries") == []
+        assert after_rows.pop("project_github_repositories") == []
+        for table in ("task_postponements", "task_reactivation_requirements", "task_merge_approvals"):
+            assert after_rows.pop(table) == []
+        for table in ("release_deployments",):
             assert after_rows.pop(table) == []
         for table in ("routing_qualification_keys", "routing_qualification_key_revisions",
                       "routing_calibration_contracts", "routing_calibration_contract_revisions"):
@@ -169,6 +180,10 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         assert after_catalog["projects"]["columns"].pop("routing_conflict_mode") == {"type": {"family": "text"}, "nullable": False}
         after_catalog["projects"]["checks"].remove("ck_projects_routing_conflict_mode")
         assert after_catalog["tasks"]["columns"].pop("execution_planning_window") == {"type": {"family": "json"}, "nullable": True}
+        iteration_columns = after_catalog["iterations"]["columns"]
+        assert iteration_columns.pop("require_merged_prerequisites") == {"type": {"family": "boolean"}, "nullable": False}
+        for column in ("prerequisite_repository", "prerequisite_branch"):
+            assert iteration_columns.pop(column) == {"type": {"family": "text"}, "nullable": True}
         # A later revision records which annual calendars an iteration or profile spans.
         for table in ("iteration_annual_calendars", "profile_annual_calendars"):
             assert after_catalog.pop(table)["columns"]["calendar_id"]["nullable"] is False
@@ -207,6 +222,9 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
             assert members.pop(column) == {"type": {"family": "text"}, "nullable": True}
         for column in ("runtime_identity_changed_at", "rejected_runtime_instance_at"):
             assert members.pop(column)["nullable"] is True
+        iterations = after_catalog["iterations"]["columns"]
+        assert iterations.pop("closed_on") == {"type": {"family": "date"}, "nullable": True}
+        assert iterations.pop("released_hours") == {"type": {"family": "float"}, "nullable": True}
         rules = after_catalog["github_status_automation_rules"]
         assert rules["columns"].pop("project_id") == {"type": {"family": "integer"}, "nullable": True}
         assert rules["columns"].pop("target_branch") == {"type": {"family": "text"}, "nullable": True}
@@ -214,6 +232,20 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         assert after_catalog["external_links"]["columns"].pop("github_merge_observation") == {
             "type": {"family": "json"}, "nullable": True,
         }
+        # A later revision records release archive provenance and the history of release moves.
+        assert after_catalog.pop("release_history_entries")["checks"] == ["ck_release_history_entries_kind"]
+        assert after_catalog.pop("project_github_repositories")["checks"] == []
+        after_catalog.pop("task_merge_approvals")
+        release_catalog = after_catalog["releases"]
+        for column in ("archived_at", "archive_reason", "archived_by_principal_id", "superseded_by_release_id"):
+            assert release_catalog["columns"].pop(column)["nullable"] is True
+        release_catalog["checks"].remove("ck_releases_archive_provenance")
+        release_catalog["checks"].remove("ck_releases_not_self_superseded")
+        release_catalog["foreign_keys"].remove((("archived_by_principal_id",), "principals", ("id",), "SET NULL"))
+        release_catalog["foreign_keys"].remove((("superseded_by_release_id",), "releases", ("id",), "SET NULL"))
+        # A later revision records each deployment of a release and its receipt digest.
+        assert after_catalog.pop("release_deployments")["checks"] == [
+            "ck_release_deployments_decision", "ck_release_deployments_downtime", "ck_release_deployments_receipt"]
         assert after_catalog == before_catalog
         with engine.begin() as db:
             assert "AUTOINCREMENT" in db.scalar(text("SELECT sql FROM sqlite_master WHERE name='projects'"))

@@ -11,7 +11,7 @@ SQLite side of the fresh schema and inspection migration matrix.
 | Source | Symbols |
 |--------|---------|
 | `__future__` | `annotations` |
-| `alembic` | `command` |
+| `alembic` | `command`, `command` |
 | `app` | `models` |
 | `app.database` | `Base` |
 | `app.services.upgrade_service` | `UpgradeError`, `alembic_config`, `assert_database_current`, `bootstrap_database_schema`, `head_revision`, `inspect_database`, `run_alembic_upgrade` |
@@ -74,3 +74,4 @@ flowchart LR
 | `test_unknown_alembic_revision_is_refused` | `(tmp_path: Path, configure_database) -> None` | `@pytest.mark.sqlite` | — |
 | `test_startup_assertion_refuses_stale_schema_without_mutation` | `(tmp_path: Path, configure_database) -> None` | `@pytest.mark.sqlite` | — |
 | `test_alembic_config_preserves_percent_encoded_values` | `(configure_database) -> None` | — | — |
+| `test_iteration_closure_preserves_existing_reservations_and_fences_downgrade` | `(tmp_path, configure_database)` | `@pytest.mark.sqlite` | — |

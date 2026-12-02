@@ -141,7 +141,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 282; effect analysis evaluated: 215, partial: 7, unavailable: 60. Counts include steps omitted from the displayed trace.
 
-Collector observations for 222 source steps with known totals: observed: 1370, emitted: 1296, omitted: 74. Unavailable totals are excluded.
+Collector observations for 222 source steps with known totals: observed: 1372, emitted: 1298, omitted: 74. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -235,18 +235,18 @@ flowchart LR
 | execute | <dynamic> | 28 | `<dynamic>(data not statically known)` |
 | execute | async_sessionmaker | 28 | `async_sessionmaker(engine, expire_on_commit=False)` |
 | execute | command_transaction | 29 | `command_transaction(db)` |
-| command_transaction | current_command | 103 | `current_command(db)` |
-| current_command | getattr (backend/app/commands.py:current_command) | 89 | `getattr(db, 'info', None)` |
-| current_command | isinstance (backend/app/commands.py:current_command) | 90 | `isinstance(info, dict)` |
+| command_transaction | current_command | 108 | `current_command(db)` |
+| current_command | getattr (backend/app/commands.py:current_command) | 94 | `getattr(db, 'info', None)` |
+| current_command | isinstance (backend/app/commands.py:current_command) | 95 | `isinstance(info, dict)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `db.info.pop` | `command_transaction` | 127 |
-| mutation | `db.info.pop` | `command_transaction` | 140 |
-| mutation | `db.info.pop` | `command_transaction` | 141 |
-| mutation | `db.info.pop` | `command_transaction` | 143 |
+| mutation | `db.info.pop` | `command_transaction` | 132 |
+| mutation | `db.info.pop` | `command_transaction` | 145 |
+| mutation | `db.info.pop` | `command_transaction` | 146 |
+| mutation | `db.info.pop` | `command_transaction` | 148 |
 
 ### Static analysis gaps
 
@@ -258,8 +258,8 @@ flowchart LR
 | external_call | `execute` | `create_async_engine` | 22 |
 | unresolved_call | `execute` | `<dynamic>` | 28 |
 | external_call | `execute` | `async_sessionmaker` | 28 |
-| external_call | `current_command` | `getattr` | 89 |
-| external_call | `current_command` | `isinstance` | 90 |
+| external_call | `current_command` | `getattr` | 94 |
+| external_call | `current_command` | `isinstance` | 95 |
 | step_limit | `__main__` | `first 12 steps` | 0 |
 | truncated_flow | `__main__` | `depth limit` | 0 |
 

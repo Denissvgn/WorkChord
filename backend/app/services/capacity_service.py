@@ -176,9 +176,11 @@ class CapacityService:
             own = AnnualCalendars.for_iteration(period)
             for other in others:
                 coverage = AnnualCalendars.for_iteration(other)
-                first = max(other.start_date, period.start_date).year
-                last = min(other.end_date, period.end_date).year
-                if any(agreed_calendar((own, coverage), year)[2] for year in range(first, last + 1)):
+                start = max(other.start_date, period.start_date)
+                end = min(other.capacity_end_date, period.capacity_end_date)
+                if end < start:
+                    continue
+                if any(agreed_calendar((own, coverage), year)[2] for year in range(start.year, end.year + 1)):
                     return "legacy_allocation", True
             return "legacy_allocation", False
 
@@ -354,8 +356,11 @@ class CapacityService:
                 select(ProfileAbsence.start_date, ProfileAbsence.end_date).where(
                     ProfileAbsence.profile_id == profile_id, ProfileAbsence.deleted.is_(False)))).all())
             included = await included_work_ids(self.db, {member.iteration_id for member in members})
-            tasks = list((await self.db.execute(select(Task.id, Task.assignee_id, Task.baseline_start_date, Task.baseline_end_date, Task.effort_hours).where(Task.assignee_id.in_([m.id for m in members]),
-                Task.id.in_(included), Task.status.notin_(CURRENT_EFFORT_EXCLUDED_STATUSES)))).all())
+            open_member_ids = [member.id for member in members if member.iteration.closed_on is None]
+            tasks = list((await self.db.execute(select(
+                Task.id, Task.assignee_id, Task.baseline_start_date, Task.baseline_end_date, Task.effort_hours,
+            ).where(Task.assignee_id.in_(open_member_ids), Task.id.in_(included),
+                    Task.status.notin_(CURRENT_EFFORT_EXCLUDED_STATUSES)))).all())
             from app.services.capacity_adjustments import load_dated_availability
             dated = await load_dated_availability(self.db, [m.id for m in members])
             commitments = PeriodCommitments(tasks, members, member_coverages, start, end, dated)
@@ -363,7 +368,7 @@ class CapacityService:
             result = []
             day = start
             while day <= end:
-                scheduled = [m for m in members if m.iteration.start_date <= day <= m.iteration.end_date]
+                scheduled = [m for m in members if m.iteration.start_date <= day <= m.iteration.capacity_end_date]
                 absent = any(a <= day <= b for a, b in ranges)
                 dated_coverage = profile_coverage
                 if profile_coverage is not None:
@@ -417,7 +422,12 @@ class CapacityService:
 
     async def schedule_issues(self, iteration, members):
         """Return aggregate constraints without exposing private work or changing existing plans."""
+        from app.services.work_metrics import working_today
+
         issues = []
+        # For an ongoing iteration, a past overlap cannot constrain work scheduled from today.
+        today = working_today(iteration.working_timezone)
+        start = today if iteration.start_date <= today <= iteration.end_date else iteration.start_date
         missing = AnnualCalendars.for_iteration(iteration).missing_years(iteration.start_date, iteration.end_date)
         if missing:
             issues.append({"profile_id": None, "code": "calendar_outside_year", "missing_calendar_years": missing,
@@ -436,7 +446,7 @@ class CapacityService:
                     issues.append({"profile_id":profile_id,"code":"calendar_reconciliation_required",
                         "missing_calendar_years":missing_years,"message":"Select a person calendar covering this plan before committing."})
                 continue
-            projection = await self._projection(profile_id, iteration.start_date, iteration.end_date)
+            projection = await self._projection(profile_id, start, iteration.end_date)
             if projection["calendar_uncertain"] or projection["outside_calendar_year"]:
                 issues.append({"profile_id": profile_id, "code": "calendar_reconciliation_required",
                     "missing_calendar_years": projection["missing_calendar_years"],
