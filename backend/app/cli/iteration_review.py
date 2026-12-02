@@ -19,6 +19,7 @@ from app.services.github_status_service import GitHubStatusService
 
 
 VERDICT = "/agent/me/reviews/verdict"
+MERGE_CLOSE = "/agent/me/reviews/merge-close"
 REVIEW_FEATURES = {"agent-capabilities-v1", "actor-task-assignments", "agent-team-master-v1", "canonical-task-brief-v1",
                    "complete-task-context", "review-provenance-v1", "snapshot-pagination-v1", "typed-rework-recovery",
                    "verification-v1"}
@@ -26,9 +27,11 @@ REVIEW_FEATURES = {"agent-capabilities-v1", "actor-task-assignments", "agent-tea
 # approval: keep the exact assessment locally and post the closing verdict only
 # after WorkChord records the verified merge of the reviewed head.
 VERDICT_AFTER_MERGE = "verdict-after-merge"
-# Non-closing server-side approval contracts this runner can speak. WorkChord
-# advertises none yet, so the set is empty and a required approval holds.
-SERVER_APPROVAL_FEATURES: frozenset[str] = frozenset()
+# With a non-closing approval, the pass of the open PR is recorded by WorkChord
+# before the merge and the reviewer closes the task from its receipt afterwards.
+SERVER_APPROVAL = "server-approval"
+MERGE_APPROVAL_FEATURE = "merge-approval-receipt-v1"
+SERVER_APPROVAL_FEATURES: frozenset[str] = frozenset({MERGE_APPROVAL_FEATURE})
 RENEW_FEATURES = {"actor-task-assignments", "actor-roster-v1", "complete-task-context", "github-reconciliation-v1"}
 
 
@@ -214,14 +217,23 @@ def _check_assignment(client, submission, actor, body):
     return original, current, context, versions, blocked
 
 
-def _post_review(client, journal, state, path, payload):
-    key = state.get("request", {}).get("key") or "iteration-review-" + digest([path, state["assessment"], payload])
+def _attempts(slot):
+    return "attempts" if slot == "request" else f"{slot}_attempts"
+
+
+def _in_flight(state, slot):
+    """A retained command whose effect is unknown or confirmed; only a 409 refusal permits a new one."""
+    return slot in state and state[_attempts(slot)][-1]["status"] != 409
+
+
+def _post_review(client, journal, state, path, payload, slot="request"):
+    key = state.get(slot, {}).get("key") or "iteration-review-" + digest([path, state["assessment"], payload])
     request = {"path": path, "body": payload, "key": key}
-    if "request" in state and state["request"] != request:
+    if slot in state and state[slot] != request:
         raise Hold("Prior command differs; reconcile the retained request")
-    state["request"] = request
+    state[slot] = request
     attempt = {"at": datetime.now(timezone.utc).isoformat(), "key": key, "status": "sending"}
-    state.setdefault("attempts", []).append(attempt)
+    state.setdefault(_attempts(slot), []).append(attempt)
     _write_atomic(journal, state)
     try:
         response = client.post(path.lstrip("/"), content=json.dumps(payload, sort_keys=True).encode(), headers={
@@ -289,10 +301,10 @@ def _review_path(caps, *, require_server_approval):
         raise Hold("WorkChord advertises no non-closing pre-merge approval this runner supports")
     if not REVIEW_FEATURES <= features:
         raise Hold("WorkChord does not advertise the verification features independent review needs")
-    return VERDICT_AFTER_MERGE
+    return SERVER_APPROVAL if MERGE_APPROVAL_FEATURE in features else VERDICT_AFTER_MERGE
 
 
-def pre_merge_review(submission, review_journal, verification_assignments):
+def pre_merge_review(submission, review_journal, verification_assignments, timeline):
     """Return the reviewer's retained passing assessment of this exact open PR.
 
     The coordinator names the review journal in a merge authorization; the
@@ -313,7 +325,7 @@ def pre_merge_review(submission, review_journal, verification_assignments):
                    and packet["candidate"] == candidate and packet["reviewer_id"] == state["reviewer_id"]
                    and type(state["reviewer_id"]) is int and state["reviewer_id"] != submission["actor_id"]
                    and verdict["verdict"] == "pass" and state.get("outcome") in (None, "accepted")
-                   and state.get("review_path", VERDICT_AFTER_MERGE) == VERDICT_AFTER_MERGE
+                   and state.get("review_path", VERDICT_AFTER_MERGE) in {VERDICT_AFTER_MERGE, SERVER_APPROVAL}
                    and approval["provider"]["state"] == "open" and approval["provider"]["matches"] is True
                    and approval["provider"]["head"] == submission["head"]
                    and approval["provider"]["target"] == submission["base"]
@@ -323,8 +335,29 @@ def pre_merge_review(submission, review_journal, verification_assignments):
     if not matches:
         raise Hold("Review journal lacks a passing pre-merge assessment of this exact submission")
     _confirm_assigned_reviewer(submission, state, verdict, verification_assignments(submission["task_id"]))
+    if state.get("review_path") == SERVER_APPROVAL:
+        _confirm_server_approval(submission, state, timeline(submission["task_id"]))
     return {"reviewer_id": state["reviewer_id"], "assessment_sha256": approval["assessment_sha256"],
             "assignment_id": verdict["assignment_id"]}
+
+
+def _confirm_server_approval(submission, state, items):
+    """Hold unless the task history holds WorkChord's own record of the journal's approval."""
+    approval = state.get("server_approval")
+    try:
+        matching = [item for item in items if item["item_type"] == "task_event"
+                    and item["title"] == "agent.verification_approval" and item["actor_id"] == state["reviewer_id"]
+                    and item["payload"].get("approval_id") == approval["id"]]
+        event, = matching
+        recorded = event["payload"]
+        confirmed = (recorded["assignment_id"] == approval["assignment_id"] == state["assignment"]["id"]
+                     and recorded["verdict"] == "pass" and recorded["commit_sha"] == submission["head"]
+                     and recorded["pr_url"] == state["candidate"]["pr_url"]
+                     and recorded["reviewed_task_version"] == approval["reviewed_task_version"])
+    except (KeyError, TypeError, ValueError):
+        confirmed = False
+    if not confirmed:
+        raise Hold("WorkChord's task history does not confirm the journal's non-closing approval")
 
 
 def _confirm_assigned_reviewer(submission, state, verdict, rows):
@@ -392,7 +425,7 @@ def _current_status(client, submission, state):
     accepted = state["outcome"] == "accepted"
     status = "closed" if accepted else "active"
     receipt = state["verdict_receipt"]
-    _check_receipt(receipt, state, state["request"]["body"], status)
+    _check_receipt(receipt, state, _verdict_body(state), status)
     path = f"tasks/{candidate['task_id']}"
     task = _response(client.get(path))
     if (task["id"] != candidate["task_id"] or task["project_id"] != candidate["project_id"]
@@ -447,6 +480,14 @@ def _reconcile(args, client, submission, actor, state, caps):
             raise Hold("Provider head, target or PR identity changed; obtain a fresh submission and assessment")
     if not packet:
         raise Hold("Awaiting an independent assessment of the candidate in the review journal")
+    if state.get("server_approval"):
+        return _close_from_approval(args, client, submission, state, caps, observed)
+    if approving and _in_flight(state, "approval_request"):
+        # A lost response can precede the recorded approval. Replay the frozen command.
+        if not args.authorize_verdict:
+            raise Hold("Authorize replay of the retained approval command")
+        result = _post_review(client, journal, state, VERDICT, state["approval_request"]["body"], slot="approval_request")
+        return _record_server_approval(journal, state, result)
     if "request" in state and state["attempts"][-1]["status"] != 409:
         # A lost response can precede fulfillment. Replay the frozen command,
         # even though its assignment has now disappeared from the review queue.
@@ -473,6 +514,17 @@ def _reconcile(args, client, submission, actor, state, caps):
             state["pre_merge_approval"] = {"at": datetime.now(timezone.utc).isoformat(), "provider": observed,
                                            "assessment_sha256": digest(packet)}
             _write_atomic(journal, state)
+        if approving and observed["state"] == "open" and state.get("review_path") == SERVER_APPROVAL:
+            if blocked or current["task_version"] != context["task"]["version"]:
+                raise Hold("Verification is blocked; reconcile the assignment with the PM before approving")
+            if not args.authorize_verdict:
+                raise Hold("Assessment retained; authorize WorkChord's non-closing approval of the open PR")
+            payload = _verdict_payload(body, state, current, None)
+            if "approval_request" in state and payload != state["approval_request"]["body"]:
+                state.setdefault("refused_requests", []).append(state.pop("approval_request"))
+            state.update(assignment=current, provider_revision_versions=versions)
+            result = _post_review(client, journal, state, VERDICT, payload, slot="approval_request")
+            return _record_server_approval(journal, state, result)
         if approving and observed["state"] != "merged":
             ready = " and approved for merge" if observed["state"] == "open" else ""
             raise Hold(f"Assessment retained{ready}; acceptance waits for the verified merge "
@@ -483,13 +535,7 @@ def _reconcile(args, client, submission, actor, state, caps):
             raise Hold("Verification is blocked. For a provider-only stale queued assignment, run review-renew as PM")
         if not args.authorize_verdict:
             raise Hold("Assessment retained; authorize the verdict against the current verification fence")
-        evidence = {**body["evidence"], "reviewed_delivery": state["candidate"]}
-        if approving:
-            evidence["verified_merge"] = observed
-        payload = {**body, "expected_task_version": current["task_version"], "assignment_id": current["id"], "evidence": evidence}
-        if approving and current.get("review_selection"):
-            payload["reviewed_candidate_digest"] = current["review_selection"]["candidate"]["digest"]
-        AgentReviewVerdict.model_validate(payload)
+        payload = _verdict_payload(body, state, current, observed if approving else None)
         if "request" in state and payload != state["request"]["body"]:
             state.setdefault("refused_requests", []).append(state.pop("request"))
         state.update(assignment=current, provider_revision_versions=versions)
@@ -506,6 +552,86 @@ def _reconcile(args, client, submission, actor, state, caps):
     return _current_status(client, submission, state)
 
 
+def _verdict_body(state):
+    """The verdict command whose assignment and fence a receipt must confirm."""
+    return (state.get("request") or state["approval_request"])["body"]
+
+
+def _verdict_payload(body, state, current, observed):
+    evidence = {**body["evidence"], "reviewed_delivery": state["candidate"]}
+    if observed is not None:
+        evidence["verified_merge"] = observed
+    payload = {**body, "expected_task_version": current["task_version"], "assignment_id": current["id"], "evidence": evidence}
+    if body["verdict"] == "pass" and current.get("review_selection"):
+        payload["reviewed_candidate_digest"] = current["review_selection"]["candidate"]["digest"]
+    AgentReviewVerdict.model_validate(payload)
+    return payload
+
+
+_APPROVAL_IDENTITY = ("id", "task_id", "assignment_id", "actor_id", "reviewed_task_version", "brief_revision",
+                      "artifact_revision", "run_id", "commit_sha", "pr_url")
+
+
+def _record_server_approval(journal, state, result):
+    """Keep WorkChord's non-closing approval receipt for the exact assessed candidate."""
+    approval = result.get("merge_approval")
+    payload = state["approval_request"]["body"]
+    candidate = state["candidate"]
+    if approval is None:
+        state["unexpected_receipt"] = result
+        _write_atomic(journal, state)
+        raise Hold("WorkChord did not record a non-closing approval for the open PR; reconcile the receipt with the PM")
+    _check_receipt(result, state, payload, "resolved")
+    if (approval["state"] != "pending" or approval["assignment_id"] != payload["assignment_id"]
+            or approval["actor_id"] != state["reviewer_id"] or approval["task_id"] != candidate["task_id"]
+            or approval["reviewed_task_version"] != payload["expected_task_version"]
+            or approval["brief_revision"] != candidate["brief_revision"]
+            or approval["artifact_revision"] != candidate["artifact_revision"]
+            or approval["commit_sha"] != candidate["head"] or approval["pr_url"] != candidate["pr_url"]
+            or approval["run_id"] not in (None, candidate["run_id"]) or result["task"]["is_accepted"]
+            or result["review_assignment"]["state"] not in {"queued", "accepted"}):
+        raise Hold("WorkChord's approval receipt does not match the assessed candidate; reconcile with the PM")
+    state["server_approval"] = approval
+    _write_atomic(journal, state)
+    raise Hold(f"WorkChord recorded non-closing approval {approval['id']} of the open PR; "
+               "resume after the verified merge to close the task from it")
+
+
+def _close_from_approval(args, client, submission, state, caps, observed):
+    """Close the task once from WorkChord's approval after the verified merge of the same candidate."""
+    journal = args.review_journal
+    approval = state["server_approval"]
+    if observed is None or observed["state"] != "merged":
+        state_name = observed["state"] if observed else "unknown"
+        raise Hold(f"WorkChord approval {approval['id']} waits for the verified merge (provider reports {state_name})")
+    if not _in_flight(state, "close_request"):
+        receipt = _response(client.get(f"agent/me/reviews/{approval['assignment_id']}/merge-approval"))
+        if any(receipt.get(key) != approval[key] for key in _APPROVAL_IDENTITY):
+            raise Hold("WorkChord's current approval differs from the recorded one; reconcile with the PM")
+        if receipt["state"] == "stale":
+            raise Hold(f"WorkChord approval is stale ({', '.join(receipt['stale_reasons'])}); "
+                       "review the current submission in a new journal")
+        if receipt["state"] != "pending" or receipt["close_ready"] is not True:
+            reason = (receipt.get("merge_hold") or {}).get("reason") or receipt["state"]
+            raise Hold(f"WorkChord has not verified the merge ({reason}); the PM can run GitHub catch-up")
+        if not args.authorize_verdict:
+            raise Hold("WorkChord approval is ready; authorize closing the task from it")
+    elif not args.authorize_verdict:
+        raise Hold("Authorize replay of the retained close command")
+    payload = {"assignment_id": approval["assignment_id"], "approval_id": approval["id"]}
+    result = _post_review(client, journal, state, MERGE_CLOSE, payload, slot="close_request")
+    closed = result["merge_approval"]
+    _check_receipt(result, state, state["approval_request"]["body"], "closed")
+    if (any(closed.get(key) != approval[key] for key in _APPROVAL_IDENTITY) or closed["state"] != "closed"
+            or closed["closed_task_version"] != result["task"]["version"]):
+        raise Hold("WorkChord's close receipt does not confirm this approval; reconcile with the PM")
+    state.update(verdict_receipt=result, outcome="accepted", verified_merge=observed)
+    _write_atomic(journal, state)
+    if not {"tasks:read", "planning:read"}.intersection(caps["scopes"]):
+        raise Hold("WorkChord close receipt retained. Run review-status in the PM process to confirm current state")
+    return _current_status(client, submission, state)
+
+
 def _pm_command(client, method, path, payload, binding):
     key = "iteration-fence-" + digest([binding, path, payload])
     return _response(client.request(method, path, json=payload, headers={
@@ -519,6 +645,7 @@ def renew_verification(args):
     state = load_json(args.review_journal)
     if (state["candidate"] != candidate or state["submission_sha256"] != digest(submission["submission_readback"])
             or state.get("outcome") or state.get("approval_contract")
+            or state.get("server_approval") or _in_flight(state, "approval_request")
             or ("request" in state and state["attempts"][-1]["status"] != 409)):
         raise Hold("Reconcile the existing verdict or mismatched review journal before renewing ownership")
     with _client(candidate) as client:
