@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2007,
-      "flows": 664,
+      "entities": 2009,
+      "flows": 665,
       "guides": 0,
       "index": 1,
       "infrastructure": 13,
       "load-order": 1,
       "log": 1,
-      "modules": 1278,
-      "workflows": 278
+      "modules": 1280,
+      "workflows": 281
     },
     "dependency_architecture": 2,
-    "total": 4244
+    "total": 4252
   },
   "dependency_pages": {
     "count": 2,
@@ -1644,80 +1644,53 @@
       },
       "evidence": {
         "data_flow": {
-          "boundary_effects": [
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 127,
-              "step": "command_transaction",
-              "step_index": 12,
-              "target": "db.info.pop"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 140,
-              "step": "command_transaction",
-              "step_index": 12,
-              "target": "db.info.pop"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 141,
-              "step": "command_transaction",
-              "step_index": 12,
-              "target": "db.info.pop"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 143,
-              "step": "command_transaction",
-              "step_index": 12,
-              "target": "db.info.pop"
-            }
-          ],
+          "boundary_effects": [],
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 338,
+              "line": 340,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
+              "step": "IterationService.get_by_id",
+              "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 341,
+              "line": 343,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 342,
+              "line": 344,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 346,
+              "line": 349,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
             },
@@ -1763,7 +1736,7 @@
             "backend/app/services/identity_service.py",
             "backend/app/schemas/task.py"
           ],
-          "step_count": 364,
+          "step_count": 365,
           "truncated": true
         }
       },
@@ -2152,43 +2125,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 338,
+              "line": 340,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
+              "step": "IterationService.get_by_id",
+              "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 341,
+              "line": 343,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 342,
+              "line": 344,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 346,
+              "line": 349,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
             },
@@ -2226,7 +2205,7 @@
             "backend/app/config.py",
             "backend/app/schemas/task.py"
           ],
-          "step_count": 182,
+          "step_count": 183,
           "truncated": true
         }
       },
@@ -2502,7 +2481,7 @@
             "backend/app/services/iteration_service.py",
             "backend/app/schemas/task.py"
           ],
-          "step_count": 186,
+          "step_count": 187,
           "truncated": true
         }
       },
@@ -2627,7 +2606,7 @@
             },
             {
               "kind": "external_call",
-              "line": 89,
+              "line": 94,
               "step": "current_command",
               "target": "getattr"
             },
@@ -2986,6 +2965,41 @@
         }
       },
       "id": "http-cleanup_runtime_observations",
+      "language": "python"
+    },
+    {
+      "category": "http",
+      "detector": "builtin",
+      "entry_point": {
+        "label": "close_iteration",
+        "source_path": "backend/app/routers/iterations.py",
+        "symbol": "close_iteration"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "unresolved_call",
+              "line": 132,
+              "step": "close_iteration",
+              "target": "service.close"
+            }
+          ],
+          "generated": true,
+          "step_count": 2,
+          "transfer_count": 1,
+          "truncated": false
+        },
+        "flow": {
+          "modules_touched": [
+            "backend/app/routers/iterations.py"
+          ],
+          "step_count": 2,
+          "truncated": false
+        }
+      },
+      "id": "http-close_iteration",
       "language": "python"
     },
     {
@@ -3491,7 +3505,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 127,
+              "line": 132,
               "step": "command_transaction",
               "step_index": 2,
               "target": "db.info.pop"
@@ -3499,7 +3513,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 140,
+              "line": 145,
               "step": "command_transaction",
               "step_index": 2,
               "target": "db.info.pop"
@@ -3507,7 +3521,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 141,
+              "line": 146,
               "step": "command_transaction",
               "step_index": 2,
               "target": "db.info.pop"
@@ -3515,7 +3529,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 143,
+              "line": 148,
               "step": "command_transaction",
               "step_index": 2,
               "target": "db.info.pop"
@@ -3540,43 +3554,43 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 89,
+              "line": 94,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 90,
+              "line": 95,
               "step": "current_command",
               "target": "isinstance"
             },
             {
               "kind": "unresolved_call",
-              "line": 90,
+              "line": 95,
               "step": "current_command",
               "target": "info.get"
             },
             {
               "kind": "external_call",
-              "line": 106,
+              "line": 111,
               "step": "command_transaction",
               "target": "RuntimeError"
             },
             {
               "kind": "external_call",
-              "line": 118,
+              "line": 123,
               "step": "command_transaction",
               "target": "RuntimeError"
             },
             {
               "kind": "unresolved_call",
-              "line": 119,
+              "line": 124,
               "step": "command_transaction",
               "target": "db.flush"
             },
             {
               "kind": "unresolved_call",
-              "line": 120,
+              "line": 125,
               "step": "command_transaction",
               "target": "db.info.get"
             },
@@ -4713,19 +4727,19 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 82,
+              "line": 83,
               "step": "create_iteration",
               "target": "service.create"
             },
             {
               "kind": "external_call",
-              "line": 84,
+              "line": 85,
               "step": "create_iteration",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 88,
+              "line": 89,
               "step": "create_iteration",
               "target": "service.to_response"
             }
@@ -4760,19 +4774,19 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 102,
+              "line": 103,
               "step": "create_iteration_series",
               "target": "service.create_series"
             },
             {
               "kind": "external_call",
-              "line": 104,
+              "line": 105,
               "step": "create_iteration_series",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 109,
+              "line": 110,
               "step": "create_iteration_series",
               "target": "service.to_response"
             }
@@ -4986,7 +5000,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 338,
+              "line": 340,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
@@ -5019,7 +5033,7 @@
             "backend/app/commands.py",
             "backend/app/models/plan_share.py"
           ],
-          "step_count": 219,
+          "step_count": 220,
           "truncated": false
         }
       },
@@ -5903,33 +5917,33 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 338,
+              "line": 340,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
+              "step": "IterationService.get_by_id",
+              "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 339,
-              "step": "IterationService.get_by_id",
-              "target": "select"
-            },
-            {
-              "kind": "external_call",
               "line": 341,
               "step": "IterationService.get_by_id",
-              "target": "selectinload"
+              "target": "select"
             },
             {
               "kind": "step_limit",
@@ -5948,7 +5962,7 @@
             "backend/app/routers/tasks.py",
             "backend/app/services/iteration_service.py"
           ],
-          "step_count": 15,
+          "step_count": 16,
           "truncated": false
         }
       },
@@ -5969,43 +5983,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 338,
+              "line": 340,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
+              "step": "IterationService.get_by_id",
+              "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 341,
+              "line": 343,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 342,
+              "line": 344,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 346,
+              "line": 349,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
             },
@@ -6014,12 +6034,6 @@
               "line": 152,
               "step": "create_task",
               "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 158,
-              "step": "create_task",
-              "target": "service.create"
             },
             {
               "kind": "step_limit",
@@ -6048,7 +6062,7 @@
             "backend/app/utils/url_policy.py",
             "backend/app/config.py"
           ],
-          "step_count": 173,
+          "step_count": 174,
           "truncated": true
         }
       },
@@ -7469,13 +7483,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 173,
+              "line": 180,
               "step": "delete_iteration",
               "target": "service.delete"
             },
             {
               "kind": "external_call",
-              "line": 175,
+              "line": 182,
               "step": "delete_iteration",
               "target": "HTTPException"
             }
@@ -8764,7 +8778,7 @@
             "backend/app/services/team_service.py",
             "backend/app/schemas/iteration.py"
           ],
-          "step_count": 535,
+          "step_count": 536,
           "truncated": true
         }
       },
@@ -9295,43 +9309,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 338,
+              "line": 340,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
+              "step": "IterationService.get_by_id",
+              "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 341,
+              "line": 343,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 342,
+              "line": 344,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 346,
+              "line": 349,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
             },
@@ -9370,7 +9390,7 @@
             "backend/app/sql_semantics.py",
             "backend/app/commands.py"
           ],
-          "step_count": 553,
+          "step_count": 554,
           "truncated": false
         }
       },
@@ -11237,45 +11257,45 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 338,
+              "line": 340,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
+              "step": "IterationService.get_by_id",
+              "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 341,
+              "line": 343,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 342,
+              "line": 344,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 346,
-              "step": "IterationService.get_by_id",
-              "target": "result.scalar_one_or_none"
             },
             {
               "kind": "step_limit",
@@ -11309,7 +11329,7 @@
             "backend/app/commands.py",
             "backend/app/schemas/iteration.py"
           ],
-          "step_count": 249,
+          "step_count": 250,
           "truncated": false
         }
       },
@@ -11399,19 +11419,19 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 119,
+              "line": 120,
               "step": "get_iteration",
               "target": "service.get_by_id"
             },
             {
               "kind": "external_call",
-              "line": 121,
+              "line": 122,
               "step": "get_iteration",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 125,
+              "line": 126,
               "step": "get_iteration",
               "target": "service.to_response"
             }
@@ -11446,13 +11466,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 36,
+              "line": 37,
               "step": "get_iteration_page",
               "target": "service.id_page"
             },
             {
               "kind": "unresolved_call",
-              "line": 37,
+              "line": 38,
               "step": "get_iteration_page",
               "target": "service.to_response"
             }
@@ -11499,15 +11519,15 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 338,
+              "line": 340,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
-              "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
+              "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
             },
             {
               "kind": "step_limit",
@@ -11540,9 +11560,10 @@
             "backend/app/services/capacity_adjustments.py",
             "backend/app/services/dependency_order.py",
             "backend/app/schemas/iteration.py",
-            "backend/app/services/plan_checkpoints.py"
+            "backend/app/services/plan_checkpoints.py",
+            "backend/app/config.py"
           ],
-          "step_count": 502,
+          "step_count": 511,
           "truncated": false
         }
       },
@@ -11563,13 +11584,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 206,
+              "line": 213,
               "step": "get_iteration_planning_readiness",
               "target": "service.get_planning_readiness_summary"
             },
             {
               "kind": "external_call",
-              "line": 208,
+              "line": 215,
               "step": "get_iteration_planning_readiness",
               "target": "HTTPException"
             }
@@ -11604,43 +11625,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 338,
+              "line": 340,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
+              "step": "IterationService.get_by_id",
+              "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 341,
+              "line": 343,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 342,
+              "line": 344,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 346,
+              "line": 349,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
             },
@@ -11649,12 +11676,6 @@
               "line": 1046,
               "step": "get_iteration_status_history",
               "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 1051,
-              "step": "get_iteration_status_history",
-              "target": "service.get_iteration_status_history"
             },
             {
               "kind": "step_limit",
@@ -11674,7 +11695,7 @@
             "backend/app/services/iteration_service.py",
             "backend/app/schemas/task.py"
           ],
-          "step_count": 14,
+          "step_count": 15,
           "truncated": false
         }
       },
@@ -11695,13 +11716,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 188,
+              "line": 195,
               "step": "get_iteration_summary",
               "target": "service.get_summary"
             },
             {
               "kind": "external_call",
-              "line": 190,
+              "line": 197,
               "step": "get_iteration_summary",
               "target": "HTTPException"
             }
@@ -11736,31 +11757,31 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 55,
+              "line": 56,
               "step": "get_iterations",
               "target": "ValueError"
             },
             {
               "kind": "unresolved_call",
-              "line": 56,
+              "line": 57,
               "step": "get_iterations",
               "target": "service.get_all"
             },
             {
               "kind": "unresolved_call",
-              "line": 58,
+              "line": 59,
               "step": "get_iterations",
               "target": "service.get_page"
             },
             {
               "kind": "external_call",
-              "line": 64,
+              "line": 65,
               "step": "get_iterations",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 68,
+              "line": 69,
               "step": "get_iterations",
               "target": "service.to_response"
             }
@@ -12292,43 +12313,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 338,
+              "line": 340,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
+              "step": "IterationService.get_by_id",
+              "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 341,
+              "line": 343,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 342,
+              "line": 344,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 346,
+              "line": 349,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
             },
@@ -12337,12 +12364,6 @@
               "line": 1086,
               "step": "get_overdue_tasks",
               "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 1091,
-              "step": "get_overdue_tasks",
-              "target": "service.get_overdue_tasks"
             },
             {
               "kind": "step_limit",
@@ -12361,7 +12382,7 @@
             "backend/app/routers/tasks.py",
             "backend/app/services/iteration_service.py"
           ],
-          "step_count": 13,
+          "step_count": 14,
           "truncated": false
         }
       },
@@ -12496,7 +12517,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 382,
+              "line": 387,
               "step": "CapacityService._projection",
               "step_index": 4,
               "target": "missing_years.add"
@@ -12504,7 +12525,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 385,
+              "line": 390,
               "step": "CapacityService._projection",
               "step_index": 4,
               "target": "observed_zones.add"
@@ -12512,7 +12533,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 386,
+              "line": 391,
               "step": "CapacityService._projection",
               "step_index": 4,
               "target": "observed_years.add"
@@ -12520,7 +12541,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 397,
+              "line": 402,
               "step": "CapacityService._projection",
               "step_index": 4,
               "target": "result.append"
@@ -13299,45 +13320,45 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 338,
+              "line": 340,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
+              "step": "IterationService.get_by_id",
+              "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 341,
+              "line": 343,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 342,
+              "line": 344,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 346,
-              "step": "IterationService.get_by_id",
-              "target": "result.scalar_one_or_none"
             },
             {
               "kind": "step_limit",
@@ -13356,7 +13377,7 @@
             "backend/app/routers/tasks.py",
             "backend/app/services/iteration_service.py"
           ],
-          "step_count": 13,
+          "step_count": 14,
           "truncated": false
         }
       },
@@ -13437,45 +13458,45 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 338,
+              "line": 340,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
+              "step": "IterationService.get_by_id",
+              "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 341,
+              "line": 343,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 342,
+              "line": 344,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 346,
-              "step": "IterationService.get_by_id",
-              "target": "result.scalar_one_or_none"
             },
             {
               "kind": "step_limit",
@@ -13494,7 +13515,7 @@
             "backend/app/routers/tasks.py",
             "backend/app/services/iteration_service.py"
           ],
-          "step_count": 13,
+          "step_count": 14,
           "truncated": false
         }
       },
@@ -14059,43 +14080,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 338,
+              "line": 340,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
+              "step": "IterationService.get_by_id",
+              "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 341,
+              "line": 343,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 342,
+              "line": 344,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 346,
+              "line": 349,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
             },
@@ -14132,7 +14159,7 @@
             "backend/app/utils/url_policy.py",
             "backend/app/config.py"
           ],
-          "step_count": 79,
+          "step_count": 80,
           "truncated": true
         }
       },
@@ -14153,43 +14180,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 338,
+              "line": 340,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
+              "step": "IterationService.get_by_id",
+              "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 341,
+              "line": 343,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 342,
+              "line": 344,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 346,
+              "line": 349,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
             },
@@ -14226,7 +14259,7 @@
             "backend/app/utils/url_policy.py",
             "backend/app/config.py"
           ],
-          "step_count": 175,
+          "step_count": 176,
           "truncated": true
         }
       },
@@ -15289,7 +15322,7 @@
             "backend/app/models/task.py",
             "backend/app/schemas/common.py"
           ],
-          "step_count": 806,
+          "step_count": 807,
           "truncated": true
         }
       },
@@ -15458,43 +15491,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 338,
+              "line": 340,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
+              "step": "IterationService.get_by_id",
+              "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 341,
+              "line": 343,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 342,
+              "line": 344,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 346,
+              "line": 349,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
             },
@@ -15503,12 +15542,6 @@
               "line": 783,
               "step": "import_tasks",
               "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 789,
-              "step": "import_tasks",
-              "target": "service.import_tasks"
             },
             {
               "kind": "step_limit",
@@ -15528,7 +15561,7 @@
             "backend/app/services/iteration_service.py",
             "backend/app/schemas/task.py"
           ],
-          "step_count": 21,
+          "step_count": 22,
           "truncated": false
         }
       },
@@ -18334,43 +18367,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 338,
+              "line": 340,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
+              "step": "IterationService.get_by_id",
+              "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 341,
+              "line": 343,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 342,
+              "line": 344,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 346,
+              "line": 349,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
             },
@@ -18399,7 +18438,7 @@
             "backend/app/services/snapshot_service.py",
             "backend/app/config.py"
           ],
-          "step_count": 43,
+          "step_count": 44,
           "truncated": false
         }
       },
@@ -19591,43 +19630,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 338,
+              "line": 340,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
+              "step": "IterationService.get_by_id",
+              "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 341,
+              "line": 343,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 342,
+              "line": 344,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 346,
+              "line": 349,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
             },
@@ -19636,12 +19681,6 @@
               "line": 707,
               "step": "merge_tasks",
               "target": "HTTPException"
-            },
-            {
-              "kind": "unresolved_call",
-              "line": 713,
-              "step": "merge_tasks",
-              "target": "service.merge_tasks"
             },
             {
               "kind": "step_limit",
@@ -19660,7 +19699,7 @@
             "backend/app/routers/tasks.py",
             "backend/app/services/iteration_service.py"
           ],
-          "step_count": 16,
+          "step_count": 17,
           "truncated": false
         }
       },
@@ -19888,7 +19927,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 338,
+              "line": 340,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
@@ -19909,7 +19948,7 @@
             "backend/app/routers/tasks.py",
             "backend/app/services/iteration_service.py"
           ],
-          "step_count": 19,
+          "step_count": 20,
           "truncated": false
         }
       },
@@ -20786,13 +20825,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 162,
+              "line": 169,
               "step": "preview_iteration_date_move",
               "target": "IterationDateMoveService(db).preview"
             },
             {
               "kind": "external_call",
-              "line": 164,
+              "line": 171,
               "step": "preview_iteration_date_move",
               "target": "HTTPException"
             }
@@ -20887,7 +20926,7 @@
             "backend/app/services/import_planning_service.py",
             "backend/app/commands.py"
           ],
-          "step_count": 56,
+          "step_count": 57,
           "truncated": false
         }
       },
@@ -20917,51 +20956,51 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 338,
+              "line": 340,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
+              "step": "IterationService.get_by_id",
+              "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 341,
+              "line": 343,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 342,
+              "line": 344,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 346,
+              "line": 349,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
-            },
-            {
-              "kind": "external_call",
-              "line": 77,
-              "step": "preview_iteration_schedule",
-              "target": "HTTPException"
             },
             {
               "kind": "step_limit",
@@ -21004,7 +21043,7 @@
             "backend/app/services/work_metrics.py",
             "backend/app/schemas/gantt.py"
           ],
-          "step_count": 485,
+          "step_count": 486,
           "truncated": true
         }
       },
@@ -23294,19 +23333,19 @@
             },
             {
               "kind": "external_call",
-              "line": 89,
+              "line": 94,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 90,
+              "line": 95,
               "step": "current_command",
               "target": "isinstance"
             },
             {
               "kind": "unresolved_call",
-              "line": 90,
+              "line": 95,
               "step": "current_command",
               "target": "info.get"
             }
@@ -23831,51 +23870,51 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 338,
+              "line": 340,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
+              "step": "IterationService.get_by_id",
+              "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 341,
+              "line": 343,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 342,
+              "line": 344,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 346,
+              "line": 349,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
-            },
-            {
-              "kind": "external_call",
-              "line": 230,
-              "step": "restore_snapshot",
-              "target": "HTTPException"
             },
             {
               "kind": "step_limit",
@@ -23895,7 +23934,7 @@
             "backend/app/services/iteration_service.py",
             "backend/app/services/snapshot_service.py"
           ],
-          "step_count": 18,
+          "step_count": 19,
           "truncated": false
         }
       },
@@ -24612,31 +24651,31 @@
             },
             {
               "kind": "external_call",
-              "line": 89,
+              "line": 94,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 90,
+              "line": 95,
               "step": "current_command",
               "target": "isinstance"
             },
             {
               "kind": "unresolved_call",
-              "line": 90,
+              "line": 95,
               "step": "current_command",
               "target": "info.get"
             },
             {
               "kind": "unresolved_call",
-              "line": 96,
+              "line": 101,
               "step": "commit_or_flush",
               "target": "db.flush"
             },
             {
               "kind": "unresolved_call",
-              "line": 98,
+              "line": 103,
               "step": "commit_or_flush",
               "target": "db.commit"
             },
@@ -24777,43 +24816,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 338,
+              "line": 340,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
+              "step": "IterationService.get_by_id",
+              "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select"
             },
             {
               "kind": "external_call",
-              "line": 341,
+              "line": 343,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "external_call",
-              "line": 342,
+              "line": 344,
               "step": "IterationService.get_by_id",
               "target": "selectinload"
             },
             {
               "kind": "unresolved_call",
-              "line": 346,
+              "line": 349,
               "step": "IterationService.get_by_id",
               "target": "result.scalar_one_or_none"
             },
@@ -24824,10 +24869,10 @@
               "target": "HTTPException"
             },
             {
-              "kind": "unresolved_call",
-              "line": 50,
+              "kind": "step_limit",
+              "line": 0,
               "step": "schedule_iteration",
-              "target": "service.schedule_iteration"
+              "target": "first 12 steps"
             }
           ],
           "generated": true,
@@ -24840,7 +24885,7 @@
             "backend/app/routers/gantt.py",
             "backend/app/services/iteration_service.py"
           ],
-          "step_count": 12,
+          "step_count": 13,
           "truncated": false
         }
       },
@@ -27677,33 +27722,33 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 338,
+              "line": 340,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
+              "step": "IterationService.get_by_id",
+              "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
               "target": "select(Iteration).options"
             },
             {
               "kind": "external_call",
-              "line": 339,
-              "step": "IterationService.get_by_id",
-              "target": "select"
-            },
-            {
-              "kind": "external_call",
               "line": 341,
               "step": "IterationService.get_by_id",
-              "target": "selectinload"
+              "target": "select"
             },
             {
               "kind": "step_limit",
@@ -27722,7 +27767,7 @@
             "backend/app/routers/tasks.py",
             "backend/app/services/iteration_service.py"
           ],
-          "step_count": 16,
+          "step_count": 17,
           "truncated": false
         }
       },
@@ -28611,7 +28656,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 136,
+              "line": 143,
               "step": "update_iteration",
               "step_index": 1,
               "target": "service.update"
@@ -28620,19 +28665,19 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 138,
+              "line": 145,
               "step": "update_iteration",
               "target": "HTTPException"
             },
             {
               "kind": "external_call",
-              "line": 143,
+              "line": 150,
               "step": "update_iteration",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 147,
+              "line": 154,
               "step": "update_iteration",
               "target": "service.to_response"
             }
@@ -29625,15 +29670,15 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 338,
+              "line": 340,
               "step": "IterationService.get_by_id",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 341,
               "step": "IterationService.get_by_id",
-              "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where"
+              "target": "select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options"
             },
             {
               "kind": "step_limit",
@@ -29652,7 +29697,7 @@
             "backend/app/routers/tasks.py",
             "backend/app/services/iteration_service.py"
           ],
-          "step_count": 18,
+          "step_count": 19,
           "truncated": false
         }
       },
@@ -34312,7 +34357,7 @@
             "backend/app/schemas/iteration.py",
             "backend/app/services/plan_checkpoints.py"
           ],
-          "step_count": 743,
+          "step_count": 751,
           "truncated": true
         }
       },
@@ -37769,7 +37814,7 @@
             "backend/app/services/team_service.py",
             "backend/app/schemas/iteration.py"
           ],
-          "step_count": 762,
+          "step_count": 763,
           "truncated": true
         }
       },
@@ -37963,7 +38008,7 @@
             "backend/app/models/agent.py",
             "backend/app/services/outbound_webhook_service.py"
           ],
-          "step_count": 1280,
+          "step_count": 1281,
           "truncated": true
         }
       },
@@ -41254,7 +41299,7 @@
             "backend/app/services/iteration_service.py",
             "backend/app/services/calendar_rules.py"
           ],
-          "step_count": 241,
+          "step_count": 242,
           "truncated": true
         }
       },
@@ -42232,7 +42277,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 127,
+              "line": 132,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -42240,7 +42285,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 140,
+              "line": 145,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -42248,7 +42293,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 141,
+              "line": 146,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -42256,7 +42301,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 143,
+              "line": 148,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -42340,7 +42385,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 127,
+              "line": 132,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -42348,7 +42393,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 140,
+              "line": 145,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -42356,7 +42401,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 141,
+              "line": 146,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -42364,7 +42409,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 143,
+              "line": 148,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -42448,7 +42493,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 127,
+              "line": 132,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -42456,7 +42501,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 140,
+              "line": 145,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -42464,7 +42509,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 141,
+              "line": 146,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -42472,7 +42517,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 143,
+              "line": 148,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -43826,7 +43871,7 @@
             "backend/app/services/iteration_service.py",
             "backend/app/services/calendar_rules.py"
           ],
-          "step_count": 297,
+          "step_count": 298,
           "truncated": true
         }
       },
@@ -43925,7 +43970,7 @@
             "backend/app/services/dependency_order.py",
             "backend/app/schemas/iteration.py"
           ],
-          "step_count": 540,
+          "step_count": 541,
           "truncated": true
         }
       },
@@ -44024,7 +44069,7 @@
             "backend/app/services/capacity_adjustments.py",
             "backend/app/schemas/iteration.py"
           ],
-          "step_count": 756,
+          "step_count": 757,
           "truncated": true
         }
       },
@@ -48875,7 +48920,7 @@
             {
               "confidence": "unknown",
               "kind": "filesystem_read",
-              "line": 99,
+              "line": 100,
               "step": "main",
               "step_index": 1,
               "target": "args.output.read_text"
@@ -48883,7 +48928,7 @@
             {
               "confidence": "unknown",
               "kind": "filesystem_write",
-              "line": 103,
+              "line": 104,
               "step": "main",
               "step_index": 1,
               "target": "args.output.write_text"
@@ -48892,15 +48937,9 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 93,
-              "step": "main",
-              "target": "argparse.ArgumentParser"
-            },
-            {
-              "kind": "unresolved_call",
               "line": 94,
               "step": "main",
-              "target": "parser.add_argument"
+              "target": "argparse.ArgumentParser"
             },
             {
               "kind": "unresolved_call",
@@ -48912,29 +48951,35 @@
               "kind": "unresolved_call",
               "line": 96,
               "step": "main",
+              "target": "parser.add_argument"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 97,
+              "step": "main",
               "target": "parser.parse_args"
             },
             {
               "kind": "external_call",
-              "line": 89,
+              "line": 90,
               "step": "serialized_contract",
               "target": "json.dumps"
             },
             {
               "kind": "unresolved_call",
-              "line": 47,
+              "line": 48,
               "step": "build_contract",
               "target": "app.openapi"
             },
             {
               "kind": "unresolved_call",
-              "line": 48,
+              "line": 49,
               "step": "build_contract",
               "target": "schema['paths'].keys"
             },
             {
               "kind": "external_call",
-              "line": 50,
+              "line": 51,
               "step": "build_contract",
               "target": "ValueError"
             },
@@ -51104,7 +51149,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 127,
+              "line": 132,
               "step": "command_transaction",
               "step_index": 9,
               "target": "db.info.pop"
@@ -51112,7 +51157,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 140,
+              "line": 145,
               "step": "command_transaction",
               "step_index": 9,
               "target": "db.info.pop"
@@ -51120,7 +51165,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 141,
+              "line": 146,
               "step": "command_transaction",
               "step_index": 9,
               "target": "db.info.pop"
@@ -51128,7 +51173,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 143,
+              "line": 148,
               "step": "command_transaction",
               "step_index": 9,
               "target": "db.info.pop"
@@ -51173,13 +51218,13 @@
             },
             {
               "kind": "external_call",
-              "line": 89,
+              "line": 94,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 90,
+              "line": 95,
               "step": "current_command",
               "target": "isinstance"
             },
@@ -54278,6 +54323,7 @@
         "entities/schemas_github_GitHubStatusAutomationRuleCreate.md",
         "entities/schemas_github_GitHubStatusAutomationRuleUpdate.md",
         "entities/schemas_iteration_InvertedDependency.md",
+        "entities/schemas_iteration_IterationClosure.md",
         "entities/schemas_iteration_IterationCreate.md",
         "entities/schemas_iteration_IterationPlanningReadinessSummary.md",
         "entities/schemas_iteration_IterationSeriesCreate.md",
@@ -54829,6 +54875,7 @@
         "entities/types_github_GitHubStatusAutomationRuleCreate.md",
         "entities/types_github_GitHubStatusAutomationRuleUpdate.md",
         "entities/types_iteration_Iteration.md",
+        "entities/types_iteration_IterationClosure.md",
         "entities/types_iteration_IterationCreate.md",
         "entities/types_iteration_IterationPlanningReadinessSummary.md",
         "entities/types_iteration_IterationSeriesCreate.md",
@@ -55081,6 +55128,7 @@
         "flows/http-classify_triage_item.md",
         "flows/http-cleanup.md",
         "flows/http-cleanup_runtime_observations.md",
+        "flows/http-close_iteration.md",
         "flows/http-close_my_review_after_merge.md",
         "flows/http-complete_maintenance_window.md",
         "flows/http-configuration.md",
@@ -55756,6 +55804,7 @@
         "modules/20261127_0033_project_routing_conflict_mode.md",
         "modules/20261128_0035_github_merge_rule_scope.md",
         "modules/20261128_0036_reviewed_task_version.md",
+        "modules/20261202_0036_iteration_closure.md",
         "modules/20261202_0046_task_merge_approvals.md",
         "modules/acceptance_artifacts.md",
         "modules/accessibilityInvariants.md",
@@ -56742,6 +56791,7 @@
         "modules/test_identity_lifecycle.md",
         "modules/test_initial_schema.md",
         "modules/test_intake_source_link.md",
+        "modules/test_iteration_closure.md",
         "modules/test_iteration_date_move.md",
         "modules/test_iteration_dispatch.md",
         "modules/test_iteration_hooks.md",
@@ -57129,6 +57179,9 @@
         "workflows/IterationDateMoveService__row_hours.md",
         "workflows/IterationDateMoveService_preview.md",
         "workflows/IterationService__reconcile_tasks_for_project_scope.md",
+        "workflows/IterationService__released_hours.md",
+        "workflows/IterationService_close.md",
+        "workflows/IterationService_closure_status.md",
         "workflows/IterationService_create.md",
         "workflows/IterationService_create_series.md",
         "workflows/IterationService_get_planning_readiness_summary.md",
@@ -62053,9 +62106,9 @@
         "modules/capacity_transfers.md",
         "modules/execution_reconciliation.md",
         "modules/identity_service.md",
+        "modules/iteration_service.md",
         "modules/models___init__.md",
         "modules/models_identity.md",
-        "modules/planning_window_reconciliation.md",
         "modules/routers_identity.md"
       ],
       "role": "semantic",
@@ -65788,6 +65841,7 @@
       "mcp_uri": "llm-wiki://entities/IncrementalScheduler",
       "outgoing_internal_links": [
         "modules/scheduler_service.md",
+        "modules/test_iteration_closure.md",
         "modules/test_planning_read_models.md",
         "modules/test_schedule_working_date.md"
       ],
@@ -69558,6 +69612,7 @@
         "modules/capacity_adjustments.md",
         "modules/capacity_transfers.md",
         "modules/iteration_date_move.md",
+        "modules/iteration_service.md",
         "modules/planning_input_context.md"
       ],
       "role": "semantic",
@@ -69638,6 +69693,7 @@
         "modules/models___init__.md",
         "modules/models_capacity.md",
         "modules/test_capacity_adjustments.md",
+        "modules/test_iteration_closure.md",
         "modules/test_iteration_date_move.md",
         "modules/test_profile_capacity.md",
         "modules/test_task_discussion.md",
@@ -74303,6 +74359,20 @@
       "title": "InvertedDependency"
     },
     {
+      "canonical_path": "entities/schemas_iteration_IterationClosure.md",
+      "id": "schemas_iteration_IterationClosure",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/schemas_iteration_IterationClosure",
+      "outgoing_internal_links": [
+        "modules/iteration_service.md",
+        "modules/iterations.md",
+        "modules/schemas_iteration.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/iteration.py",
+      "title": "IterationClosure"
+    },
+    {
       "canonical_path": "entities/schemas_iteration_IterationCreate.md",
       "id": "schemas_iteration_IterationCreate",
       "kind": "entities",
@@ -78005,7 +78075,7 @@
         "modules/test_delivery_prerequisite_tools.md",
         "modules/test_effective_deferral.md",
         "modules/test_github_closure_concurrency.md",
-        "modules/test_planning_read_models.md",
+        "modules/test_iteration_closure.md",
         "modules/test_task_postponement_migration.md"
       ],
       "role": "semantic",
@@ -79088,11 +79158,11 @@
         "modules/task_replacement_service.md",
         "modules/test_current_workload_transport.md",
         "modules/test_github_reconciliation.md",
+        "modules/test_iteration_closure.md",
         "modules/test_replacement_carried_provenance.md",
         "modules/test_task_replacement.md",
         "modules/test_task_supersession.md",
-        "modules/test_task_supersession_migration.md",
-        "modules/test_terminal_task_states.md"
+        "modules/test_task_supersession_migration.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/models/task_replacement.py",
@@ -79363,6 +79433,7 @@
         "modules/recovery.md",
         "modules/scheduler_service.md",
         "modules/snapshot_service.md",
+        "modules/test_iteration_closure.md",
         "modules/test_unused_allocation.md",
         "modules/test_work_correctness.md"
       ],
@@ -79903,6 +79974,7 @@
         "modules/test_capacity_adjustment_migration.md",
         "modules/test_capacity_adjustments.md",
         "modules/test_capacity_transfers.md",
+        "modules/test_iteration_closure.md",
         "modules/test_iteration_date_move.md"
       ],
       "role": "semantic",
@@ -82122,6 +82194,20 @@
       "title": "Iteration"
     },
     {
+      "canonical_path": "entities/types_iteration_IterationClosure.md",
+      "id": "types_iteration_IterationClosure",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/types_iteration_IterationClosure",
+      "outgoing_internal_links": [
+        "modules/iterationService.md",
+        "modules/PlanIterationCheckpoint.md",
+        "modules/types_iteration.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/iteration.ts",
+      "title": "IterationClosure"
+    },
+    {
       "canonical_path": "entities/types_iteration_IterationCreate.md",
       "id": "types_iteration_IterationCreate",
       "kind": "entities",
@@ -82145,6 +82231,7 @@
         "modules/planCheckpoints.md",
         "modules/planCheckpoints.test.md",
         "modules/planEvidence.md",
+        "modules/PlanIterationCheckpoint.md",
         "modules/PlanIterations.test.md",
         "modules/PlanPage.md",
         "modules/PlanPage.test.md",
@@ -85550,6 +85637,16 @@
       "role": "semantic",
       "source_path": "backend/app/migrations/versions/20261128_0036_reviewed_task_version.py",
       "title": "20261128_0036_reviewed_task_version Module"
+    },
+    {
+      "canonical_path": "modules/20261202_0036_iteration_closure.md",
+      "id": "20261202_0036_iteration_closure",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/20261202_0036_iteration_closure",
+      "outgoing_internal_links": [],
+      "role": "semantic",
+      "source_path": "backend/app/migrations/versions/20261202_0036_iteration_closure.py",
+      "title": "20261202_0036_iteration_closure Module"
     },
     {
       "canonical_path": "modules/20261202_0046_task_merge_approvals.md",
@@ -93572,6 +93669,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/PlanIterationCheckpoint",
       "outgoing_internal_links": [
+        "modules/apiError.md",
         "modules/Button.md",
         "modules/calendarService.md",
         "modules/formatDate.md",
@@ -93579,7 +93677,8 @@
         "modules/PlanIterationCheckpoint.md",
         "modules/PlanPage.md",
         "modules/types_iteration.md",
-        "modules/useIterationPanels.md"
+        "modules/useIterationPanels.md",
+        "modules/usePlanningNavigationSummary.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/components/planning/PlanIterationCheckpoint.tsx",
@@ -93610,6 +93709,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/PlanIterations.test",
       "outgoing_internal_links": [
+        "modules/api.md",
         "modules/LegacyRedirect.md",
         "modules/PlanIterations.test.md",
         "modules/PlanPage.md",
@@ -96786,6 +96886,7 @@
         "entities/IterationProjectSummary.md",
         "entities/IterationResponse.md",
         "entities/schemas_iteration_InvertedDependency.md",
+        "entities/schemas_iteration_IterationClosure.md",
         "entities/schemas_iteration_IterationCreate.md",
         "entities/schemas_iteration_IterationPlanningReadinessSummary.md",
         "entities/schemas_iteration_IterationSeriesCreate.md",
@@ -102191,6 +102292,18 @@
       "title": "test_intake_source_link Module"
     },
     {
+      "canonical_path": "modules/test_iteration_closure.md",
+      "id": "test_iteration_closure",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_iteration_closure",
+      "outgoing_internal_links": [
+        "modules/test_iteration_closure.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_iteration_closure.py",
+      "title": "test_iteration_closure Module"
+    },
+    {
       "canonical_path": "modules/test_iteration_date_move.md",
       "id": "test_iteration_date_move",
       "kind": "modules",
@@ -104934,6 +105047,7 @@
       "outgoing_internal_links": [
         "entities/IterationProject.md",
         "entities/types_iteration_Iteration.md",
+        "entities/types_iteration_IterationClosure.md",
         "entities/types_iteration_IterationCreate.md",
         "entities/types_iteration_IterationPlanningReadinessSummary.md",
         "entities/types_iteration_IterationSeriesCreate.md",
@@ -108550,6 +108664,53 @@
       "title": "IterationService__reconcile_tasks_for_project_scope"
     },
     {
+      "canonical_path": "workflows/IterationService__released_hours.md",
+      "id": "IterationService__released_hours",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/IterationService__released_hours",
+      "outgoing_internal_links": [
+        "modules/capacity_adjustments.md",
+        "modules/capacity_service.md",
+        "modules/iteration_service.md",
+        "modules/team_service.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/services/iteration_service.py",
+      "title": "IterationService__released_hours"
+    },
+    {
+      "canonical_path": "workflows/IterationService_close.md",
+      "id": "IterationService_close",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/IterationService_close",
+      "outgoing_internal_links": [
+        "modules/authority.md",
+        "modules/commands.md",
+        "modules/iteration_service.md",
+        "modules/models_identity.md",
+        "modules/planning_input_context.md",
+        "modules/services_work_metrics.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/services/iteration_service.py",
+      "title": "IterationService_close"
+    },
+    {
+      "canonical_path": "workflows/IterationService_closure_status.md",
+      "id": "IterationService_closure_status",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/IterationService_closure_status",
+      "outgoing_internal_links": [
+        "modules/config.md",
+        "modules/iteration_service.md",
+        "modules/schemas_iteration.md",
+        "modules/services_work_metrics.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/services/iteration_service.py",
+      "title": "IterationService_closure_status"
+    },
+    {
       "canonical_path": "workflows/IterationService_create.md",
       "id": "IterationService_create",
       "kind": "workflows",
@@ -111578,6 +111739,18 @@
       "title": "cleanup_runtime_observations"
     },
     {
+      "canonical_path": "flows/http-close_iteration.md",
+      "id": "http-close_iteration",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/http-close_iteration",
+      "outgoing_internal_links": [
+        "modules/iterations.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/routers/iterations.py",
+      "title": "close_iteration"
+    },
+    {
       "canonical_path": "flows/http-close_my_review_after_merge.md",
       "id": "http-close_my_review_after_merge",
       "kind": "flows",
@@ -113411,6 +113584,7 @@
         "modules/capacity_adjustments.md",
         "modules/capacity_service.md",
         "modules/commands.md",
+        "modules/config.md",
         "modules/dependency_order.md",
         "modules/iteration_service.md",
         "modules/mcp_agent_tools.md",
@@ -124231,6 +124405,7 @@
         "modules/20261127_0033_project_routing_conflict_mode.md",
         "modules/20261128_0035_github_merge_rule_scope.md",
         "modules/20261128_0036_reviewed_task_version.md",
+        "modules/20261202_0036_iteration_closure.md",
         "modules/20261202_0046_task_merge_approvals.md",
         "modules/acceptance_artifacts.md",
         "modules/accessibilityInvariants.md",
@@ -125217,6 +125392,7 @@
         "modules/test_identity_lifecycle.md",
         "modules/test_initial_schema.md",
         "modules/test_intake_source_link.md",
+        "modules/test_iteration_closure.md",
         "modules/test_iteration_date_move.md",
         "modules/test_iteration_dispatch.md",
         "modules/test_iteration_hooks.md",
@@ -125520,6 +125696,7 @@
         "modules/20261127_0033_project_routing_conflict_mode.md",
         "modules/20261128_0035_github_merge_rule_scope.md",
         "modules/20261128_0036_reviewed_task_version.md",
+        "modules/20261202_0036_iteration_closure.md",
         "modules/20261202_0046_task_merge_approvals.md",
         "modules/acceptance_artifacts.md",
         "modules/accessibilityInvariants.md",
@@ -126506,6 +126683,7 @@
         "modules/test_identity_lifecycle.md",
         "modules/test_initial_schema.md",
         "modules/test_intake_source_link.md",
+        "modules/test_iteration_closure.md",
         "modules/test_iteration_date_move.md",
         "modules/test_iteration_dispatch.md",
         "modules/test_iteration_hooks.md",
@@ -126769,5 +126947,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:8a2c8ff4fb2ccbca408975e17bfb4d3a7b207c62a3aad7cd147286f7445a51cf"
+  "source_hash": "sha256:5b076bf8a85f66d169cb5a6f26525d66773f1abb4c6f996ae1ceb70dc8b6f713"
 }

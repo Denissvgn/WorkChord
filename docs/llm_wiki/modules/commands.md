@@ -90,7 +90,7 @@ flowchart LR
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `lock_planning` | *(async)* `(db, *, expected = None)` | — | Reserve shared planning before narrower locks, once per command including previews. |
+| `lock_planning` | *(async)* `(db, *, expected = None, observe_only = False)` | — | Reserve shared planning before narrower locks, once per command including previews. |
 | `current_command` | `(db) -> CommandState \| None` | — | — |
 | `commit_or_flush` | *(async)* `(db) -> None` | — | Collaborators flush under an owner; standalone legacy calls retain commit behavior. |
 | `command_transaction` | *(async)* `(db: AsyncSession, *, mode = 'apply', commit = True)` | `@asynccontextmanager` | — |

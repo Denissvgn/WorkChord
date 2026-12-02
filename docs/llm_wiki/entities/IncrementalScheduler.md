@@ -1,6 +1,6 @@
 # IncrementalScheduler
 
-**Location:** `backend/app/services/scheduler_service.py:1744`
+**Location:** `backend/app/services/scheduler_service.py:1746`
 **Kind:** Class
 **Bases:** —
 **Module:** [scheduler_service](../modules/scheduler_service.md)
@@ -38,13 +38,16 @@ Performance: O(A) instead of O(N), typically 10x faster for single-task changes.
 ```mermaid
 flowchart LR
     n0["IncrementalScheduler (backend/app/services/scheduler_service.py)"]
-    n1["test_incremental_schedule_excludes_inherited_deferred_work (backend/tests/test_planning_read_models.py)"]
-    n2["test_unstarted_work_starts_no_earlier_than_workspace_today (backend/tests/test_schedule_working_date.py)"]
+    n1["test_terminal_dates_do_not_take_the_next_slot_in_an_open_iteration (backend/tests/test_iteration_closure.py)"]
+    n2["test_incremental_schedule_excludes_inherited_deferred_work (backend/tests/test_planning_read_models.py)"]
+    n3["test_unstarted_work_starts_no_earlier_than_workspace_today (backend/tests/test_schedule_working_date.py)"]
     n1 --> n0
     n2 --> n0
+    n3 --> n0
     click n0 "../modules/scheduler_service.md"
-    click n1 "../modules/test_planning_read_models.md"
-    click n2 "../modules/test_schedule_working_date.md"
+    click n1 "../modules/test_iteration_closure.md"
+    click n2 "../modules/test_planning_read_models.md"
+    click n3 "../modules/test_schedule_working_date.md"
 ```
 
 ### Summary
@@ -57,5 +60,6 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `test_terminal_dates_do_not_take_the_next_slot_in_an_open_iteration` | call | [test_iteration_closure](../modules/test_iteration_closure.md) | 1 |
 | `test_incremental_schedule_excludes_inherited_deferred_work` | call | [test_planning_read_models](../modules/test_planning_read_models.md) | 1 |
 | `test_unstarted_work_starts_no_earlier_than_workspace_today` | call | [test_schedule_working_date](../modules/test_schedule_working_date.md) | 1 |

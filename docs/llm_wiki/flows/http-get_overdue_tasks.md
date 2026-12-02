@@ -18,28 +18,30 @@ sequenceDiagram
     participant p4 as service.get_overdue_tasks
     participant p5 as service.task_to_response
     participant p6 as self.db.execute
-    participant p7 as select(…).options(…).where
-    participant p8 as select(…).options
-    participant p9 as select
-    participant p10 as selectinload
-    participant p11 as result.scalar_one_or_none
+    participant p7 as select(…).options(…).where(…).execution_options
+    participant p8 as select(…).options(…).where
+    participant p9 as select(…).options
+    participant p10 as select
+    participant p11 as selectinload
+    participant p12 as result.scalar_one_or_none
     p0->>p1: IterationService
     p0->>p2: IterationService.get_by_id
     p0-->>p3: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)
     p0-->>p4: service.get_overdue_tasks(iteration_id)
     p0-->>p5: service.task_to_response(t, iteration.end_date)
     p2-->>p6: self.db.execute(...)
-    p2-->>p7: select(…).options(…).where(...)
-    p2-->>p8: select(…).options(selectinload(...), selectinload(...))
-    p2-->>p9: select(Iteration)
-    p2-->>p10: selectinload(Iteration.calendar)
-    p2-->>p10: selectinload(Iteration.project)
-    p2-->>p11: result.scalar_one_or_none
+    p2-->>p7: select(…).options(…).where(…).execution_options(populate_existing=refresh)
+    p2-->>p8: select(…).options(…).where(...)
+    p2-->>p9: select(…).options(selectinload(...), selectinload(...))
+    p2-->>p10: select(Iteration)
+    p2-->>p11: selectinload(Iteration.calendar)
+    p2-->>p11: selectinload(Iteration.project)
+    p2-->>p12: result.scalar_one_or_none
 ```
 
-> Call sequence diagram shows 12 of 12 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 13 of 13 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 4 of 4 (0 omitted); unresolved 6 of 6 (0 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 4 of 4 (0 omitted); unresolved 7 of 7 (0 omitted). These counts cover the captured static trace.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -63,6 +65,7 @@ Collector observations for 2 source steps with known totals: observed: 8, emitte
 | `IterationService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `IterationService.get_by_id` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `self.db.execute` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `select(…).options(…).where(…).execution_options` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select(…).options(…).where` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select(…).options` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -70,7 +73,6 @@ Collector observations for 2 source steps with known totals: observed: 8, emitte
 | `selectinload` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `result.scalar_one_or_none` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `service.get_overdue_tasks` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -78,25 +80,25 @@ flowchart LR
     s2["2. IterationService"]
     s3["3. IterationService.get_by_id"]
     s4["4. self.db.execute"]
-    s5["5. select(…).options(…).where"]
-    s6["6. select(…).options"]
-    s7["7. select"]
-    s8["8. selectinload"]
+    s5["5. select(…).options(…).where(…).execution_options"]
+    s6["6. select(…).options(…).where"]
+    s7["7. select(…).options"]
+    s8["8. select"]
     s9["9. selectinload"]
-    s10["10. result.scalar_one_or_none"]
-    s11["11. HTTPException"]
-    s12["12. service.get_overdue_tasks"]
+    s10["10. selectinload"]
+    s11["11. result.scalar_one_or_none"]
+    s12["12. HTTPException"]
     s1 -->|"IterationService(db)"| s2
     s1 -->|"IterationService.get_by_id(iteration_id)"| s3
     s3 -. "self.db.execute(...)" .-> s4
-    s3 -. "select(…).options(…).where(...)" .-> s5
-    s3 -. "select(…).options(selectinload(...), selectinload(...))" .-> s6
-    s3 -. "select(Iteration)" .-> s7
-    s3 -. "selectinload(Iteration.calendar)" .-> s8
-    s3 -. "selectinload(Iteration.project)" .-> s9
-    s3 -. "result.scalar_one_or_none(data not statically known)" .-> s10
-    s1 -. "HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)" .-> s11
-    s1 -. "service.get_overdue_tasks(iteration_id)" .-> s12
+    s3 -. "select(…).options(…).where(…).execution_options(populate_existing=refresh)" .-> s5
+    s3 -. "select(…).options(…).where(...)" .-> s6
+    s3 -. "select(…).options(selectinload(...), selectinload(...))" .-> s7
+    s3 -. "select(Iteration)" .-> s8
+    s3 -. "selectinload(Iteration.calendar)" .-> s9
+    s3 -. "selectinload(Iteration.project)" .-> s10
+    s3 -. "result.scalar_one_or_none(data not statically known)" .-> s11
+    s1 -. "HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)" .-> s12
     click s1 "../modules/tasks.md"
     click s2 "../modules/iteration_service.md"
     click s3 "../modules/iteration_service.md"
@@ -108,8 +110,9 @@ flowchart LR
 |---|---|---|---|---|
 | `get_overdue_tasks` | `iteration_id: int`, `service: Annotated[TaskService, Depends(get_task_service)]`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]` | `status` | - | `...` |
 | `IterationService` | - | - | - | - |
-| `IterationService.get_by_id` | `iteration_id: int` | `Iteration` | - | `result.scalar_one_or_none(...)` |
+| `IterationService.get_by_id` | `iteration_id: int`, `refresh: bool` | - | - | `result.scalar_one_or_none(...)` |
 | `self.db.execute` | - | - | - | - |
+| `select(…).options(…).where(…).execution_options` | - | - | - | - |
 | `select(…).options(…).where` | - | - | - | - |
 | `select(…).options` | - | - | - | - |
 | `select` | - | - | - | - |
@@ -117,7 +120,6 @@ flowchart LR
 | `selectinload` | - | - | - | - |
 | `result.scalar_one_or_none` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
-| `service.get_overdue_tasks` | - | - | - | - |
 
 ### Call data
 
@@ -125,15 +127,15 @@ flowchart LR
 |---|---|---:|---|
 | get_overdue_tasks | IterationService | 1082 | `IterationService(db)` |
 | get_overdue_tasks | IterationService.get_by_id | 1083 | `iteration_service.get_by_id(iteration_id)` |
-| IterationService.get_by_id | self.db.execute | 338 | `self.db.execute(...)` |
-| IterationService.get_by_id | select(…).options(…).where | 339 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
-| IterationService.get_by_id | select(…).options | 339 | `select(Iteration).options(selectinload(...), selectinload(...))` |
-| IterationService.get_by_id | select | 339 | `select(Iteration)` |
-| IterationService.get_by_id | selectinload | 341 | `selectinload(Iteration.calendar)` |
-| IterationService.get_by_id | selectinload | 342 | `selectinload(Iteration.project)` |
-| IterationService.get_by_id | result.scalar_one_or_none | 346 | `result.scalar_one_or_none(data not statically known)` |
+| IterationService.get_by_id | self.db.execute | 340 | `self.db.execute(...)` |
+| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 341 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
+| IterationService.get_by_id | select(…).options(…).where | 341 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
+| IterationService.get_by_id | select(…).options | 341 | `select(Iteration).options(selectinload(...), selectinload(...))` |
+| IterationService.get_by_id | select | 341 | `select(Iteration)` |
+| IterationService.get_by_id | selectinload | 343 | `selectinload(Iteration.calendar)` |
+| IterationService.get_by_id | selectinload | 344 | `selectinload(Iteration.project)` |
+| IterationService.get_by_id | result.scalar_one_or_none | 349 | `result.scalar_one_or_none(data not statically known)` |
 | get_overdue_tasks | HTTPException | 1086 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| get_overdue_tasks | service.get_overdue_tasks | 1091 | `service.get_overdue_tasks(iteration_id)` |
 
 ### Boundary effects
 
@@ -143,15 +145,15 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 338 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 339 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 339 |
-| external_call | `IterationService.get_by_id` | `select` | 339 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 341 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 342 |
-| unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 346 |
+| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 340 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 341 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 341 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 341 |
+| external_call | `IterationService.get_by_id` | `select` | 341 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 343 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 344 |
+| unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 349 |
 | external_call | `get_overdue_tasks` | `HTTPException` | 1086 |
-| unresolved_call | `get_overdue_tasks` | `service.get_overdue_tasks` | 1091 |
 | step_limit | `get_overdue_tasks` | `first 12 steps` | 0 |
 
 ## Behavior

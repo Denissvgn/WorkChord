@@ -213,9 +213,9 @@ class CapacityAdjustmentService:
         remaining = [row for row in active if row.id not in set(data.withdraw_adjustment_ids)]
         items = sorted(data.adjustments, key=lambda item: (item.start_date, item.end_date))
         for item in items:
-            if item.start_date < iteration.start_date or item.end_date > iteration.end_date:
+            if item.start_date < iteration.start_date or item.end_date > iteration.capacity_end_date:
                 raise PlanningConflict("capacity_adjustment_outside_iteration",
-                    f"Adjust dates from {iteration.start_date} through {iteration.end_date}, the dates of this capacity row's iteration.")
+                    f"Adjust dates from {iteration.start_date} through {iteration.capacity_end_date}, the dates of this capacity row's iteration.")
         spans = [(item.start_date, item.end_date) for item in items]
         for (_, first_end), (second_start, _) in zip(spans, spans[1:]):
             if second_start <= first_end:

@@ -125,7 +125,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 113; effect analysis evaluated: 74, partial: 0, unavailable: 39. Counts include steps omitted from the displayed trace.
 
-Collector observations for 74 source steps with known totals: observed: 301, emitted: 301, omitted: 0. Unavailable totals are excluded.
+Collector observations for 74 source steps with known totals: observed: 304, emitted: 304, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -218,25 +218,25 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | convert_triage_item_to_backlog | command_transaction | 392 | `command_transaction(service.db)` |
-| command_transaction | current_command | 103 | `current_command(db)` |
-| current_command | getattr (backend/app/commands.py:current_command) | 89 | `getattr(db, 'info', None)` |
-| current_command | isinstance (backend/app/commands.py:current_command) | 90 | `isinstance(info, dict)` |
-| current_command | info.get | 90 | `info.get('command')` |
-| command_transaction | RuntimeError (backend/app/commands.py:command_transaction) | 106 | `RuntimeError('A preview must own its rollback boundary')` |
-| command_transaction | CommandState | 113 | `CommandState(mode=mode)` |
-| command_transaction | RuntimeError (backend/app/commands.py:command_transaction) | 118 | `RuntimeError('A failed nested command cannot commit')` |
-| command_transaction | db.flush | 119 | `db.flush(data not statically known)` |
-| command_transaction | db.info.get (backend/app/commands.py:command_transaction) | 120 | `db.info.get('reactivation_checks')` |
-| command_transaction | process_reactivation_checks | 123 | `process_reactivation_checks(db)` |
+| command_transaction | current_command | 108 | `current_command(db)` |
+| current_command | getattr (backend/app/commands.py:current_command) | 94 | `getattr(db, 'info', None)` |
+| current_command | isinstance (backend/app/commands.py:current_command) | 95 | `isinstance(info, dict)` |
+| current_command | info.get | 95 | `info.get('command')` |
+| command_transaction | RuntimeError (backend/app/commands.py:command_transaction) | 111 | `RuntimeError('A preview must own its rollback boundary')` |
+| command_transaction | CommandState | 118 | `CommandState(mode=mode)` |
+| command_transaction | RuntimeError (backend/app/commands.py:command_transaction) | 123 | `RuntimeError('A failed nested command cannot commit')` |
+| command_transaction | db.flush | 124 | `db.flush(data not statically known)` |
+| command_transaction | db.info.get (backend/app/commands.py:command_transaction) | 125 | `db.info.get('reactivation_checks')` |
+| command_transaction | process_reactivation_checks | 128 | `process_reactivation_checks(db)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `db.info.pop` | `command_transaction` | 127 |
-| mutation | `db.info.pop` | `command_transaction` | 140 |
-| mutation | `db.info.pop` | `command_transaction` | 141 |
-| mutation | `db.info.pop` | `command_transaction` | 143 |
+| mutation | `db.info.pop` | `command_transaction` | 132 |
+| mutation | `db.info.pop` | `command_transaction` | 145 |
+| mutation | `db.info.pop` | `command_transaction` | 146 |
+| mutation | `db.info.pop` | `command_transaction` | 148 |
 | mutation | `db.info.pop` | `process_reactivation_checks` | 64 |
 | mutation | `db.info.pop` | `process_reactivation_checks` | 68 |
 
@@ -244,13 +244,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `current_command` | `getattr` | 89 |
-| external_call | `current_command` | `isinstance` | 90 |
-| unresolved_call | `current_command` | `info.get` | 90 |
-| external_call | `command_transaction` | `RuntimeError` | 106 |
-| external_call | `command_transaction` | `RuntimeError` | 118 |
-| unresolved_call | `command_transaction` | `db.flush` | 119 |
-| unresolved_call | `command_transaction` | `db.info.get` | 120 |
+| external_call | `current_command` | `getattr` | 94 |
+| external_call | `current_command` | `isinstance` | 95 |
+| unresolved_call | `current_command` | `info.get` | 95 |
+| external_call | `command_transaction` | `RuntimeError` | 111 |
+| external_call | `command_transaction` | `RuntimeError` | 123 |
+| unresolved_call | `command_transaction` | `db.flush` | 124 |
+| unresolved_call | `command_transaction` | `db.info.get` | 125 |
 | step_limit | `convert_triage_item_to_backlog` | `first 12 steps` | 0 |
 | truncated_flow | `convert_triage_item_to_backlog` | `depth limit` | 0 |
 

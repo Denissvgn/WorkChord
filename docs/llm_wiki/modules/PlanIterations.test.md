@@ -13,12 +13,15 @@ _Auto-generated from `frontend/src/pages/PlanIterations.test.tsx`._
 | `../components/layout/ScopeBar` | `ScopeBar` | — | compiler-dependent |
 | `../features/scope/scopeStore` | `useScopeStore` | — | compiler-dependent |
 | `../navigation/LegacyRedirect` | `LegacyRedirect` | — | compiler-dependent |
+| `../services/api` | `api` | — | compiler-dependent |
 | `../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../types/iteration` | `IterationPlanningReadinessSummary`, `PlanCheckpoint` | Declaration | erased |
 | `./PlanPage` | `PlanPage` | — | compiler-dependent |
 | `@testing-library/react` | `act`, `screen`, `waitFor`, `within` | — | compiler-dependent |
 | `react-router-dom` | `Route`, `Routes`, `useLocation` | — | compiler-dependent |
 | `vitest` | `afterEach`, `beforeEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
+| Unresolved `dynamic-import` | — (line 24) | — | unclassified |
+| Unresolved `dynamic-import` | — (line 34) | — | unclassified |
 
 ## Module Signals
 
@@ -39,23 +42,26 @@ flowchart LR
     n2["frontend/src/navigation/LegacyRedirect.tsx"]
     n3["frontend/src/pages/PlanIterations.test.tsx"]
     n4["frontend/src/pages/PlanPage.tsx"]
-    n5["frontend/src/test/renderWithProviders.tsx"]
-    n6["frontend/src/types/iteration.ts"]
-    n0 --> n6
+    n5["frontend/src/services/api.ts"]
+    n6["frontend/src/test/renderWithProviders.tsx"]
+    n7["frontend/src/types/iteration.ts"]
+    n0 --> n7
     n3 --> n0
     n3 --> n1
     n3 --> n2
     n3 --> n4
     n3 --> n5
     n3 --> n6
-    n4 --> n6
+    n3 --> n7
+    n4 --> n7
     click n0 "../modules/ScopeBar.md"
     click n1 "../modules/scopeStore.md"
     click n2 "../modules/LegacyRedirect.md"
     click n3 "../modules/PlanIterations.test.md"
     click n4 "../modules/PlanPage.md"
-    click n5 "../modules/renderWithProviders.md"
-    click n6 "../modules/types_iteration.md"
+    click n5 "../modules/api.md"
+    click n6 "../modules/renderWithProviders.md"
+    click n7 "../modules/types_iteration.md"
 ```
 
 ### Internal neighbors
@@ -66,6 +72,7 @@ flowchart LR
 | Outbound | [scopeStore](../modules/scopeStore.md) |
 | Outbound | [LegacyRedirect](../modules/LegacyRedirect.md) |
 | Outbound | [PlanPage](../modules/PlanPage.md) |
+| Outbound | [api](../modules/api.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 | Outbound | [types_iteration](../modules/types_iteration.md) |
 

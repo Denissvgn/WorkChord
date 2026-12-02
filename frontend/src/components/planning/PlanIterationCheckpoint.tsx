@@ -1,20 +1,37 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../common/Button';
+import { planningNavigationSummaryKey } from '../../features/planningMasters/usePlanningNavigationSummary';
 import { useIterationPanels } from '../../features/planningMasters/useIterationPanels';
 import { calendarService } from '../../services/calendarService';
 import { iterationService } from '../../services/iterationService';
-import type { Iteration } from '../../types/iteration';
+import { getApiErrorMessage } from '../../utils/apiError';
+import type { Iteration, IterationClosure, IterationPlanningReadinessSummary } from '../../types/iteration';
 import { formatDate } from '../../utils/formatDate';
 
 /**
  * The body of the Iteration checkpoint: what the iteration in scope is, and the actions that manage
  * iterations without leaving Plan. The checkpoint's state comes from the server; this only shows facts.
  */
-export const PlanIterationCheckpoint = ({ iteration, done, calendarOutsideYear = false, readinessCalendarName }: { iteration: Iteration | null; done: boolean; calendarOutsideYear?: boolean; readinessCalendarName?: string | null }) => {
+export const PlanIterationCheckpoint = ({ iteration, closure, done, calendarOutsideYear = false, readinessCalendarName }: { iteration: Iteration | null; closure?: IterationClosure; done: boolean; calendarOutsideYear?: boolean; readinessCalendarName?: string | null }) => {
     const { t, i18n } = useTranslation();
     const panels = useIterationPanels();
+    const client = useQueryClient();
+    // feedback-policy: mutation pending,inline - disable a repeat close and show the refusal beside the action.
+    const close = useMutation({
+        mutationFn: ({ id, revision }: { id: number; revision: number }) => iterationService.close(id, revision),
+        onSuccess: (result, { id }) => {
+            client.setQueryData<IterationPlanningReadinessSummary>(planningNavigationSummaryKey(id), summary =>
+                summary && { ...summary, closure: result });
+        },
+        onSettled: () => Promise.all(['iterations', 'planning-navigation-summary', 'profile-capacity',
+            'workload', 'capacity', 'plan-schedule-workloads', 'gantt', 'iterationSummary', 'projectSummary'].map(key =>
+            client.invalidateQueries({ queryKey: [key] }))),
+    });
+    const blockers = Object.entries(closure?.blocking_tasks ?? {}).map(([status, count]) =>
+        `${count} ${status === 'resolved' ? t('plan.page.awaitingReview') : t(`statuses.${status}`)}`);
+
     // feedback-policy: query loading,error,retry,empty - the calendar row shows its id until the name is known.
     const calendars = useQuery({ queryKey: ['calendars'], queryFn: calendarService.getAll, staleTime: 60_000, enabled: iteration !== null });
     // feedback-policy: query loading,error,retry,empty - All iterations stays until the list is known to be empty.
@@ -61,10 +78,22 @@ export const PlanIterationCheckpoint = ({ iteration, done, calendarOutsideYear =
             ) : (
                 <p className="plan-section-waiting">{t('plan.page.noIterationBody')}</p>
             )}
+            {closure?.closed_on && <p role="status">{t(closure.released_hours === null
+                ? 'plan.page.closedUnknownHours' : 'plan.page.closedReleasedHours', {
+                date: formatDate(closure.closed_on, i18n.language), hours: closure.released_hours,
+            })}</p>}
+            {closure?.can_manage && !closure.closed_on && blockers.length > 0 &&
+                <p>{t('plan.page.closureBlocked', { states: blockers.join(', ') })}</p>}
+            {close.isError && <p role="alert">{getApiErrorMessage(close.error, t('plan.page.closeFailed'))}</p>}
             {calendarOutsideYear && <p>{t('plan.page.calendarOutsideYear', { calendar: readinessCalendarName ?? calendarName })} {canSelectYear
                 ? t('plan.page.selectCoveringCalendar', { year: missingYear })
                 : <Link className="plan-evidence-link" to={`/settings?tab=work_calendar&create=1${missingYear ? `&year=${missingYear}` : ''}`}>{t('plan.page.createCoveringCalendar')}</Link>}</p>}
             <div className="plan-section-owner flex flex-wrap items-center gap-2">
+                {iteration && closure?.can_manage && !closure.closed_on &&
+                    <Button variant="secondary" disabled={blockers.length > 0 || close.isPending}
+                        onClick={() => close.mutate({ id: iteration.id, revision: closure.revision })}>
+                        {t('plan.page.closeIteration')}
+                    </Button>}
                 {iteration ? (
                     <Button variant="secondary" onClick={() => panels.openEdit(iteration.id)}>{t('iterations.editIteration')}</Button>
                 ) : null}

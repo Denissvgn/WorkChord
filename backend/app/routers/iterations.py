@@ -7,7 +7,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
 from app.schemas.iteration import (
+    IterationClosure,
     IterationCreate,
+    IterationCreatePolicy,
     IterationDateMovePreview,
     IterationDateMoveRequest,
     IterationPlanningReadinessSummary,
@@ -125,6 +127,12 @@ async def get_iteration(
     return service.to_response(iteration)
 
 
+@router.post("/iterations/{iteration_id}/close", response_model=IterationClosure)
+async def close_iteration(iteration_id: int, service: Annotated[IterationService, Depends(get_iteration_service)]):
+    """Release the remaining capacity of an iteration whose applicable work is terminal."""
+    return await service.close(iteration_id)
+
+
 @router.put("/iterations/{iteration_id}", response_model=IterationResponse)
 async def update_iteration(
     iteration_id: int,
@@ -162,6 +170,32 @@ async def preview_iteration_date_move(
         return await IterationDateMoveService(db).preview(iteration_id, data)
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e))
+
+
+@router.post("/iterations/{iteration_id}/prerequisite-policy/preview")
+async def preview_prerequisite_policy(
+    iteration_id: int,
+    data: IterationCreatePolicy,
+    db: Annotated[AsyncSession, Depends(get_db, scope="function")],
+):
+    """Show the effect of a proposed policy without changing tasks or evidence."""
+    from sqlalchemy import select
+    from app.authority import require_project
+    from app.models.task import Task, TaskDependency
+    from app.models.delivery_dependency import DeliveryDependency
+    from app.services.delivery_dependency_service import DeliveryDependencyService
+
+    iteration = await IterationService(db).get_by_id(iteration_id)
+    if iteration is None:
+        raise HTTPException(status_code=404, detail="Iteration not found")
+    require_project(db, iteration.project_id, "read")
+    task_ids = (await db.scalars(select(Task.id).where(Task.iteration_id == iteration_id,
+        (Task.id.in_(select(TaskDependency.task_id)) | Task.id.in_(select(DeliveryDependency.task_id))))
+        .order_by(Task.id))).all()
+    service = DeliveryDependencyService(db)
+    return {"iteration_id": iteration_id, "revision": iteration.revision, "applied": False,
+            "tasks": [{"task_id": task_id, "prerequisites": await service.projection(task_id, proposed_policy=data)}
+                      for task_id in task_ids]}
 
 
 @router.delete("/iterations/{iteration_id}", response_model=MessageResponse)

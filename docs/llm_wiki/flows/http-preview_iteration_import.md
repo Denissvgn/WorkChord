@@ -27,16 +27,17 @@ sequenceDiagram
     participant p13 as read
     participant p14 as len (backend/app/routers/export.py:_read_json_upload)
     participant p15 as isinstance (backend/app/routers/export.py:_validate_import_data)
-    participant p16 as select(…).options(…).where
+    participant p16 as select(…).options(…).where(…).execution_options
     participant p17 as HTTPException (backend/app/routers/export.py:_read_json_upload)
     participant p18 as HTTPException (backend/app/routers/export.py:_validate_import_data)
-    participant p19 as select(…).options
+    participant p19 as select(…).options(…).where
     participant p20 as json.loads
-    participant p21 as select
+    participant p21 as select(…).options
     participant p22 as content.decode
-    participant p23 as selectinload
+    participant p23 as select
     participant p24 as len (backend/app/services/impo…py:observe_import_planning)
-    participant p25 as json.dumps(…).encode (backend/app/services/impo…py:observe_import_planning)
+    participant p25 as selectinload
+    participant p26 as json.dumps(…).encode (backend/app/services/impo…py:observe_import_planning)
     p0->>p1: _validate_import_data
     p0->>p2: observe_import_planning
     p0->>p3: _read_json_upload
@@ -52,26 +53,26 @@ sequenceDiagram
     p2-->>p13: read
     p3-->>p14: len (backend/app/routers/export.py:_read_json_upload)(content)
     p1-->>p15: isinstance (backend/app/routers/export.py:_validate_import_data)(tasks, list)
-    p4-->>p16: select(…).options(…).where(...)
+    p4-->>p16: select(…).options(…).where(…).execution_options(populate_existing=refresh)
     p3-->>p17: HTTPException (backend/app/routers/export.py:_read_json_upload)(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail='Import file is too large')
     p1-->>p18: HTTPException (backend/app/routers/export.py:_validate_import_data)(422, detail='Tasks must be a list')
-    p4-->>p19: select(…).options(selectinload(...), selectinload(...))
+    p4-->>p19: select(…).options(…).where(...)
     p2-->>p13: read
     p3-->>p20: json.loads(content.decode(...))
-    p4-->>p21: select(Iteration)
+    p4-->>p21: select(…).options(selectinload(...), selectinload(...))
     p3-->>p22: content.decode('utf-8')
     p1-->>p11: data.get('team_members', [...])
-    p4-->>p23: selectinload(Iteration.calendar)
+    p4-->>p23: select(Iteration)
     p2-->>p24: len (backend/app/services/impo…py:observe_import_planning)(...)
     p3-->>p17: HTTPException (backend/app/routers/export.py:_read_json_upload)(status_code=status.HTTP_400_BAD_REQUEST, detail=...)
     p1-->>p15: isinstance (backend/app/routers/export.py:_validate_import_data)(members, list)
-    p4-->>p23: selectinload(Iteration.project)
-    p2-->>p25: json.dumps(…).encode (backend/app/services/impo…py:observe_import_planning)
+    p4-->>p25: selectinload(Iteration.calendar)
+    p2-->>p26: json.dumps(…).encode (backend/app/services/impo…py:observe_import_planning)
 ```
 
-> Call sequence diagram shows 30 of 55 interactions; 25 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 56 interactions; 26 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 12 of 30 (18 omitted); unresolved 10 of 16 (6 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 11 of 30 (19 omitted); unresolved 11 of 17 (6 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -81,11 +82,11 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/routers/export.py:_validate_import_task_tree` | 16 | - | unresolved | 3 |
 | `backend/app/routers/export.py:_validate_import_task_tree` | 16 | - | external | 6 |
 | `backend/app/routers/export.py:_validate_import_data` | 12 | - | external | 6 |
+| `backend/app/services/iteration_service.py:IterationService.get_by_id` | 34 | - | external | 1 |
 | `backend/app/services/iteration_service.py:IterationService.get_by_id` | 34 | - | unresolved | 1 |
-| `backend/app/services/import_planning_service.py:import_file_sha256` | 46 | - | unresolved | 2 |
-| `backend/app/services/import_planning_service.py:import_file_sha256` | 46 | - | external | 2 |
-| `backend/app/services/import_planning_service.py:observe_import_planning` | 44 | - | external | 1 |
-> Omission summary shows 8 of 9 groups; 1 further groups are not expanded here. Counts above include all omitted interactions.
+| `backend/app/services/import_planning_service.py:import_file_sha256` | 47 | - | unresolved | 2 |
+| `backend/app/services/import_planning_service.py:import_file_sha256` | 47 | - | external | 2 |
+> Omission summary shows 8 of 10 groups; 2 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
