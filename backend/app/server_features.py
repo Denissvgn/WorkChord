@@ -27,4 +27,8 @@ SERVER_FEATURES = (
     # MCP tools agent_get_task_postponement, agent_postpone_task and agent_reactivate_task;
     # workspace_list_project_tasks takes a status filter that includes postponed.
     "postponement-agent-tools-v1",
+    # GET and POST /api/projects/{project_id}/releases/{release_id}/deployments,
+    # the release's deployments field, and the MCP tools
+    # workspace_record_release_deployment and workspace_list_release_deployments.
+    "release-deployments-v1",
 )

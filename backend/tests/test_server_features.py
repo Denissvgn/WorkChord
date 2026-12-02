@@ -6,6 +6,7 @@ from app.main import app
 from app.mcp_server import mcp
 from app.routers.identity import NativeConnectionStart
 from app.schemas.external_link import ExternalLinkProvider
+from app.schemas.release import ReleaseResponse
 from app.server_features import SERVER_FEATURES
 from tests.test_delivery_scenarios import delivery_store
 from tests.test_managed_authority import client, managed_store
@@ -26,6 +27,12 @@ EVIDENCE = {
     "person-run-reads-v1": lambda: ("GET", "/api/agent/runs") in routes(),
     "delivery-prerequisite-retarget-v1": lambda: ("PATCH", "/api/tasks/{task_id}/delivery-dependencies/{edge_id}") in routes(),
     "postponement-agent-tools-v1": lambda: {"agent_get_task_postponement", "agent_postpone_task", "agent_reactivate_task"}
+    <= {tool.name for tool in asyncio.run(mcp.list_tools())},
+    "release-deployments-v1": lambda: {
+        ("GET", "/api/projects/{project_id}/releases/{release_id}/deployments"),
+        ("POST", "/api/projects/{project_id}/releases/{release_id}/deployments"),
+    } <= routes() and "deployments" in ReleaseResponse.model_fields
+    and {"workspace_record_release_deployment", "workspace_list_release_deployments"}
     <= {tool.name for tool in asyncio.run(mcp.list_tools())},
 }
 

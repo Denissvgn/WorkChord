@@ -231,6 +231,8 @@ Other callers can record deployments with
 MCP tool `workspace_record_release_deployment`, and read them with the matching
 `GET` route, `workspace_list_release_deployments`, or the `deployments` field
 of the release. The release page shows them by environment, newest first.
+A server with these routes and tools lists `release-deployments-v1` in the
+`features` of `GET /api/auth/me`.
 
 ## Retained public artifacts
 
