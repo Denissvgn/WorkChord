@@ -1,7 +1,7 @@
 """Compatibility dispatch keeps the execution profile that independent review needs."""
 
 import json
-from datetime import timedelta
+from datetime import date, timedelta
 
 import pytest
 from sqlalchemy import select
@@ -18,6 +18,11 @@ from tests.test_review_provenance_transports import databases, fence
 from tests.test_scoped_review_evidence import through
 from tests.test_team_pm_dispatch import db_session_factory  # noqa: F401
 from tests.test_team_pm_recovery import recovery_api
+
+
+def _window_end(days: int, calendar_year: int) -> date:
+    """Return a date `days` ahead, kept inside the year the seeded calendar covers."""
+    return min(utc_now().date() + timedelta(days=days), date(calendar_year, 12, 31))
 
 
 @pytest.fixture(autouse=True)
@@ -59,7 +64,7 @@ async def test_compatibility_dispatch_reaches_an_independent_reviewer(
     task.project_id = iteration.project_id = project.id
     task.effort_hours = 8
     # Execution moves the task to its actual dates; keep them inside the iteration.
-    iteration.start_date, iteration.end_date = task.start_date, utc_now().date() + timedelta(days=30)
+    iteration.start_date, iteration.end_date = task.start_date, _window_end(30, task.start_date.year)
     await team_member_factory(profile=reviewer.profile, iteration=iteration)
     await db.commit()
     task_id = task.id

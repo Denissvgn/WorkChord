@@ -18,7 +18,7 @@ GitHub webhook intake service.
 | `app.schemas.github` | `GitHubStatusAutomationResult`, `GitHubWebhookResponse` |
 | `app.schemas.triage` | `TriageItemCreate` |
 | `app.services.external_link_service` | `ExternalLinkService`, `current_link_observation` |
-| `app.services.github_reconciliation_service` | `observed_head_keeps_acceptance` |
+| `app.services.github_reconciliation_service` | `observations_keep_acceptance` |
 | `app.services.github_status_automation_service` | `GitHubStatusAutomationService` |
 | `app.services.github_status_service` | `GitHubStatusService` |
 | `app.services.language_service` | `LanguageCode`, `localized`, `resolve_runtime_ui_language` |
@@ -55,7 +55,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (3) |
+| Inbound | `backend` (2) |
 | Outbound | `backend` (18) |
 
 ### External packages
@@ -64,7 +64,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

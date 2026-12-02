@@ -34,6 +34,9 @@ from app.models.triage import TriageItem
 from app.query_limits import CollectionLimitExceededError, MAX_BOUNDED_LIST_ITEMS
 from app.schemas.agent import (
     declared_harness,
+    AgentMergeApprovalReceipt,
+    AgentMergeClose,
+    AgentMergeCloseResponse,
     AgentActorResponse,
     AgentActorRosterProfile,
     AgentActorRosterProfileSkill,
@@ -2483,6 +2486,9 @@ class AgentWorkService:
         context_task = self.task_service.task_to_response(task)
         from app.services.delivery_dependency_service import DeliveryDependencyService
         context_task.delivery_holds = await DeliveryDependencyService(self.db).holds(task.id)
+        if task.status == TaskStatus.RESOLVED.value:
+            from app.services.delivery_merge_gate import merge_hold
+            context_task.merge_hold = await merge_hold(self.db, task)
         return AgentTaskContextResponse(
             task=context_task,
             assignment=assignment_view,
@@ -3246,15 +3252,6 @@ class AgentWorkService:
         await commit_or_flush(self.db)
         return response
 
-    async def _latest_submitted_run(self, task):
-        """Find the source worker under the task lock, before locking actor rows."""
-        return await self.db.scalar(select(AgentRun).join(AgentTaskAssignment).where(
-            AgentRun.task_id == task.id, AgentRun.status == "succeeded",
-            AgentRun.ended_at.is_not(None), AgentTaskAssignment.task_id == task.id,
-            AgentTaskAssignment.actor_id == AgentRun.actor_id,
-            AgentTaskAssignment.purpose == "execution", AgentTaskAssignment.state == "fulfilled",
-        ).order_by(AgentRun.ended_at.desc(), AgentRun.id.desc()).limit(1))
-
     @staticmethod
     def _reviewed_submission(task, run, submission, candidate, submission_sha256):
         if submission is None and candidate is None:
@@ -3331,10 +3328,11 @@ class AgentWorkService:
         hint = await self._assignment_lock_hint(data.assignment_id)
         if hint is None:
             raise ValueError("Review assignment or task not found")
-        if hint[1] != actor.id and not actor_has_scope(actor, "admin"):
+        if hint[1] != actor.id:
             raise AgentPermissionError("Review belongs to another actor")
         from app.services.review_provenance import (
-            compatibility_submission_candidate, observe_review_candidate, verify_verdict, worker_submission_receipt,
+            compatibility_submission_candidate, latest_submitted_run, observe_review_candidate,
+            require_recorded_candidate_head, verify_verdict, worker_submission_receipt,
         )
         observed_candidate = await observe_review_candidate(self.db, data.assignment_id, actor.id) if data.verdict == "pass" else None
         task = await self._lock_task(hint[0])
@@ -3344,7 +3342,7 @@ class AgentWorkService:
         if current_hint is None or current_hint[0] != task.id:
             raise AgentConflictError("Review assignment changed while acquiring task ownership")
         actor_ids = {actor.id, current_hint[1]}
-        submitted_run = await self._latest_submitted_run(task) if data.verdict == "reject" else None
+        submitted_run = await latest_submitted_run(self.db, task) if data.verdict == "reject" else None
         if submitted_run is not None:
             actor_ids.add(submitted_run.actor_id)
         locked_actors = await self._lock_actors(actor_ids)
@@ -3399,7 +3397,7 @@ class AgentWorkService:
                 "while enforcement is inactive",
                 assignment_id=assignment.id,
             )
-        if assignment.actor_id != actor.id and not actor_has_scope(actor, "admin"):
+        if assignment.actor_id != actor.id:
             raise AgentPermissionError("Review belongs to another actor")
         assignment_actor = locked_actors.get(assignment.actor_id)
         if assignment_actor is None:
@@ -3437,9 +3435,12 @@ class AgentWorkService:
         candidate = None
         if verified_review:
             candidate = await verify_verdict(self.db, task, task_assignments, assignment, actor, data, observed_candidate)
+        else:
+            await require_independent_profile(self.db, task_assignments, actor, assignment.reviewer_profile_id,
+                                              task_id=task.id)
         findings = self._review_findings(data.evidence)
-        if data.verdict == "pass" and (findings or data.reviewed_candidate_digest is not None):
-            submitted_run = await self._latest_submitted_run(task)
+        if data.verdict == "pass" and (not verified_review or findings or data.reviewed_candidate_digest is not None):
+            submitted_run = await latest_submitted_run(self.db, task)
         submission = None
         submission_sha256 = None
         if submitted_run is not None and (candidate is None or candidate.get("run_id") == submitted_run.id):
@@ -3449,6 +3450,8 @@ class AgentWorkService:
                 submission_sha256 = record.request_hash
                 if not verified_review:
                     candidate = await compatibility_submission_candidate(self.db, task, record, submission)
+                    if data.verdict == "pass" and candidate and candidate["pr_url"]:
+                        await require_recorded_candidate_head(self.db, task, candidate)
         candidate_digest = (candidate or {}).get("digest")
         if not verified_review and data.reviewed_candidate_digest is not None and data.reviewed_candidate_digest != candidate_digest:
             from app.services.agent_routing_service import AgentRoutingConflictError
@@ -3458,11 +3461,22 @@ class AgentWorkService:
             )
         from app.services.task_brief_service import TaskBriefService
         brief_service = TaskBriefService(self.db)
-        await brief_service.require_review(task, accepting=data.verdict == "pass")
+        merge_pending = None
+        if data.verdict == "pass":
+            from app.services.delivery_merge_gate import merge_hold
+            merge_pending = await merge_hold(self.db, task)
+        await brief_service.require_review(task, accepting=data.verdict == "pass", merge_gate=merge_pending is None)
         reviewed_submission = None
-        if findings or data.verdict == "reject":
+        if findings or data.verdict == "reject" or (not verified_review and candidate and candidate["pr_url"]):
             reviewed_submission = self._reviewed_submission(task, submitted_run, submission, candidate, submission_sha256)
             self._validate_review_findings(findings, reviewed_submission)
+        if merge_pending is not None:
+            # Every check passed except the merge: keep the pass as a non-closing approval.
+            return await self._record_merge_approval(
+                task=task, assignment=assignment, actor=actor, data=data, candidate=candidate,
+                submitted_run=submitted_run, hold=merge_pending, command=command,
+                idempotency_key=idempotency_key, request_payload=request_payload,
+            )
         source, budget = None, {}
         rework_worker: Optional[AgentActor] = None
         worker_id, rework_pm_id, mode = None, None, None
@@ -3498,7 +3512,6 @@ class AgentWorkService:
             budget = {"rejected_candidates": count, "failed_run_limit": limit}
             if count >= limit:
                 rework_reasons.append("rework_retry_budget_exhausted")
-            await brief_service.record_review(task, verdict="reject", reason=data.reason, evidence=json.dumps(data.evidence, ensure_ascii=False))
         new_status = TaskStatus.CLOSED if data.verdict == "pass" else TaskStatus.ACTIVE
         task, _, _ = await self.task_service.change_status(
             task.id,
@@ -3577,6 +3590,10 @@ class AgentWorkService:
                 "review_selection": assignment.review_selection,
                 "observed_model": data.observed_model,
                 "reviewed_candidate_digest": candidate_digest,
+                "reviewed_packet_sha256": data.reviewed_packet_sha256,
+                "reviewed_task_version": data.expected_task_version,
+                "brief_revision": task.brief_revision,
+                "artifact_revision": task.artifact_revision,
                 "reviewed_submission": reviewed_submission,
                 "rework_assignment_id": rework.id if rework else None,
                 "routing_selection_pending": bool(rework_snapshot and rework_snapshot["selection_pending"]),
@@ -3672,6 +3689,141 @@ class AgentWorkService:
             assignment.id,
             idempotency_key,
             request_payload,
+            {"response": response.model_dump(mode="json")},
+        )
+        await commit_or_flush(self.db)
+        return response
+
+    async def _record_merge_approval(self, *, task, assignment, actor, data, candidate, submitted_run, hold, command,
+                                     idempotency_key, request_payload) -> AgentReviewVerdictResponse:
+        """Keep a verified pass as a non-closing approval while the delivery merge is not verified."""
+        from app.services import merge_approval_service as approvals
+        from app.services.review_provenance import latest_submitted_run
+
+        if submitted_run is None:
+            submitted_run = await latest_submitted_run(self.db, task)
+        approval = await approvals.record_approval(
+            self.db, task=task, assignment=assignment, actor=actor, data=data, candidate=candidate,
+            submitted_run=submitted_run, hold=hold,
+        )
+        await self.task_service.record_task_event(
+            task.id, "agent.verification_approval",
+            approvals.approval_event(approval, hold, task_version=task.version, rationale=command.rationale),
+            actor_type="agent", actor_id=actor.id, correlation_id=command.correlation_id,
+            idempotency_key=idempotency_key,
+        )
+        response = AgentReviewVerdictResponse(
+            review_assignment=self.assignment_response(assignment),
+            task=self.task_service.task_to_response(task),
+            merge_approval=await approvals.receipt(self.db, task, approval),
+        )
+        response.task.merge_hold = hold
+        await self._record_idempotency(
+            actor, "verification.verdict", "assignment", assignment.id, idempotency_key, request_payload,
+            {"response": response.model_dump(mode="json")},
+        )
+        await commit_or_flush(self.db)
+        return response
+
+    async def get_merge_approval(self, actor: AgentActor, assignment_id: int) -> AgentMergeApprovalReceipt:
+        """Read this reviewer's latest merge approval for one review assignment."""
+        from app.services import merge_approval_service as approvals
+
+        self._require_any_scope(actor, "verification:read", "verification:write")
+        approval = await approvals.latest_for_assignment(self.db, assignment_id, actor.id)
+        task = await self.task_service.get_by_id(approval.task_id) if approval is not None else None
+        if approval is None or task is None:
+            raise LookupError("Merge approval not found")
+        return await approvals.receipt(self.db, task, approval)
+
+    @atomic_command
+    async def close_after_merge(
+        self, actor: AgentActor, data: AgentMergeClose, *, idempotency_key: str, rationale: str, correlation_id: str,
+    ) -> AgentMergeCloseResponse:
+        """Close a task from the reviewer's pending approval once the merge of that candidate is verified."""
+        from app.services import merge_approval_service as approvals
+        from app.services.delivery_merge_gate import require_merged_delivery
+        from app.models.task_merge_approval import TaskMergeApproval
+        from app.services.review_provenance import different_publisher_required
+
+        self._require_any_scope(actor, "verification:write")
+        idempotency_key = validate_idempotency_key(idempotency_key, required=True)
+        assert idempotency_key is not None
+        hint = await self._assignment_lock_hint(data.assignment_id)
+        if hint is None:
+            raise ValueError("Review assignment or task not found")
+        if hint[1] != actor.id:
+            raise AgentPermissionError("Review belongs to another actor")
+        task = await self._lock_task(hint[0])
+        if task is None:
+            raise ValueError("Review assignment or task not found")
+        locked_actors = await self._lock_actors({actor.id})
+        principal = locked_actors.get(actor.id)
+        if principal is None:
+            raise AgentPermissionError("Review actor is missing")
+        self._require_any_scope(principal, "verification:write")
+        actor = principal
+        assignment = next((item for item in await self._lock_task_assignments(task.id) if item.id == data.assignment_id), None)
+        if assignment is None or assignment.actor_id != actor.id or assignment.purpose != "verification":
+            raise AgentConflictError("Review assignment changed while acquiring row locks")
+        command, request_payload = self._audited_command_request(
+            data, idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id,
+        )
+        replay = await self._idempotent_replay(
+            actor, "verification.merge_close", "assignment", data.assignment_id, idempotency_key, request_payload,
+        )
+        if replay:
+            snapshot = replay.get("response")
+            if snapshot is not None:
+                return AgentMergeCloseResponse.model_validate(snapshot)
+            raise AgentConflictError("Idempotent merge close receipt is unavailable")
+        approval = await self.db.scalar(select(TaskMergeApproval).where(
+            TaskMergeApproval.id == data.approval_id, TaskMergeApproval.assignment_id == assignment.id,
+            TaskMergeApproval.actor_id == actor.id).with_for_update())
+        approval = approvals.require_redeemable(
+            approval, await approvals.stale_reasons(self.db, task, approval) if approval is not None else [])
+        if assignment.state not in LIVE_ASSIGNMENT_STATES:
+            raise AgentConflictError("Assignment is not active verification work")
+        await require_merged_delivery(self.db, task)
+        if await different_publisher_required(self.db, task.project_id):
+            # The approval verified this reviewer and candidate; only provider observations happened since.
+            current_command(self.db).verified_publishers.add(
+                (task.id, task.version, task.brief_revision, task.artifact_revision))
+        task, _, _ = await self.task_service.change_status(
+            task.id, TaskStatus.CLOSED, reason=approval.reason or "Verification pass after the verified merge",
+            review_evidence=json.dumps(approval.evidence, ensure_ascii=False), actor_type="agent", actor_id=actor.id,
+            correlation_id=command.correlation_id, expected_version=task.version, idempotency_key=idempotency_key,
+            commit=False,
+        )
+        if task is None:
+            raise AgentConflictError("Verification transition failed")
+        assignment.state = "fulfilled"
+        assignment.task_version = task.version
+        actor.queue_revision += 1
+        approval.state, approval.closed_task_version, approval.closed_at = "closed", task.version, utc_now()
+        await self.task_service.record_task_event(
+            task.id, "agent.verification_verdict",
+            {
+                "assignment_id": assignment.id, "verdict": "pass", "reason": approval.reason,
+                "evidence": approval.evidence, "review_selection": assignment.review_selection,
+                "observed_model": approval.observed_model, "reviewed_candidate_digest": approval.candidate_digest,
+                "reviewed_packet_sha256": approval.reviewed_packet_sha256,
+                "reviewed_task_version": approval.reviewed_task_version, "brief_revision": task.brief_revision,
+                "artifact_revision": task.artifact_revision, "merge_approval_id": approval.id,
+                "merged_commit_sha": approval.commit_sha, "task_version": task.version,
+                "rationale": command.rationale,
+            },
+            actor_type="agent", actor_id=actor.id, correlation_id=command.correlation_id,
+            idempotency_key=idempotency_key,
+        )
+        await self.db.flush()
+        response = AgentMergeCloseResponse(
+            review_assignment=self.assignment_response(assignment),
+            task=self.task_service.task_to_response(task),
+            merge_approval=await approvals.receipt(self.db, task, approval),
+        )
+        await self._record_idempotency(
+            actor, "verification.merge_close", "assignment", assignment.id, idempotency_key, request_payload,
             {"response": response.model_dump(mode="json")},
         )
         await commit_or_flush(self.db)

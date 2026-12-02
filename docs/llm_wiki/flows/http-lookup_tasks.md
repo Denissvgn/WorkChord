@@ -2,7 +2,7 @@
 
 **Entry point:** `lookup_tasks` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [authority](../modules/authority.md), [config](../modules/config.md), [routers_task_domain](../modules/routers_task_domain.md), [sql_semantics](../modules/sql_semantics.md), and 3 more
+**Modules touched:** [authority](../modules/authority.md), [config](../modules/config.md), [routers_task_domain](../modules/routers_task_domain.md), [sql_semantics](../modules/sql_semantics.md), and 4 more
 
 **Complete modules touched:**
 
@@ -10,6 +10,7 @@
 - [config](../modules/config.md)
 - [routers_task_domain](../modules/routers_task_domain.md)
 - [sql_semantics](../modules/sql_semantics.md)
+- [task_acceptance](../modules/task_acceptance.md)
 - [task_detail](../modules/task_detail.md)
 - [task_detail_service](../modules/task_detail_service.md)
 - [task_display_state](../modules/task_display_state.md)
@@ -33,21 +34,24 @@ sequenceDiagram
     participant p9 as state_clause
     participant p10 as get_settings
     participant p11 as displayed_state_expression
-    participant p12 as validate_state_filter
-    participant p13 as normalize_text
-    participant p14 as AuthorityError
-    participant p15 as _escaped_like
-    participant p16 as TaskReferencePage
-    participant p17 as Settings
-    participant p18 as withdrawn_by_successor
-    participant p19 as HTTPException
-    participant p20 as exc.detail
-    participant p21 as aliased
-    participant p22 as statement.where
-    participant p23 as str
-    participant p24 as Task.is_summary.is_
-    participant p25 as select(…).where(…).exists
-    participant p26 as select(…).where (backend/app/services/task…:TaskDetailService.lookup)
+    participant p12 as acceptance_exists
+    participant p13 as qualifying_acceptance
+    participant p14 as _independent_verdict
+    participant p15 as validate_state_filter
+    participant p16 as normalize_text
+    participant p17 as AuthorityError
+    participant p18 as _escaped_like
+    participant p19 as TaskReferencePage
+    participant p20 as Settings
+    participant p21 as current_acceptance
+    participant p22 as withdrawn_by_successor
+    participant p23 as _accepted_episode
+    participant p24 as json_text_field
+    participant p25 as _principal_profile
+    participant p26 as reviewer_contributed
+    participant p27 as HTTPException
+    participant p28 as exc.detail
+    participant p29 as aliased
     p0->>p1: TaskDetailService.lookup
     p0->>p2: domain_result
     p0->>p3: TaskDetailService
@@ -59,45 +63,47 @@ sequenceDiagram
     p6->>p9: state_clause
     p5->>p10: get_settings
     p4->>p11: displayed_state_expression
-    p1->>p12: validate_state_filter
-    p7->>p13: normalize_text
-    p5->>p14: AuthorityError
-    p7->>p15: _escaped_like
-    p8->>p16: TaskReferencePage
-    p10->>p17: Settings
-    p11->>p18: withdrawn_by_successor
-    p2-->>p19: HTTPException(409, detail=exc.detail(...))
-    p2-->>p20: exc.detail
-    p1-->>p21: aliased(Task)
-    p2-->>p19: HTTPException(404, detail=str(...))
-    p1-->>p22: statement.where(Task.is_summary.is_(...), ...)
-    p2-->>p23: str(exc)
-    p1-->>p24: Task.is_summary.is_(False)
-    p2-->>p19: HTTPException(422, detail=[...])
-    p1-->>p25: select(…).where(…).exists
-    p2-->>p23: str(exc)
-    p1-->>p26: select(…).where (backend/app/services/task…:TaskDetailService.lookup)(...)
-    p2-->>p19: HTTPException(404, detail='Task not found or inaccessible')
+    p4->>p12: acceptance_exists
+    p12->>p13: qualifying_acceptance
+    p13->>p14: _independent_verdict
+    p1->>p15: validate_state_filter
+    p7->>p16: normalize_text
+    p5->>p17: AuthorityError
+    p7->>p18: _escaped_like
+    p8->>p19: TaskReferencePage
+    p10->>p20: Settings
+    p12->>p21: current_acceptance
+    p11->>p22: withdrawn_by_successor
+    p13->>p23: _accepted_episode
+    p14->>p24: json_text_field
+    p14->>p25: _principal_profile
+    p14->>p26: reviewer_contributed
+    p2-->>p27: HTTPException(409, detail=exc.detail(...))
+    p2-->>p28: exc.detail
+    p1-->>p29: aliased(Task)
+    p2-->>p27: HTTPException(404, detail=str(...))
 ```
 
-> Call sequence diagram shows 30 of 105 interactions; 75 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 141 interactions; 111 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 7 of 29 (22 omitted); unresolved 5 of 52 (47 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 3 of 41 (38 omitted); unresolved 1 of 66 (65 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/services/task_detail_service.py:TaskDetailService.references` | 11 | - | unresolved | 10 |
+| `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 4 |
+| `backend/app/services/task_detail_service.py:TaskDetailService.references` | 11 | - | unresolved | 7 |
 | `backend/app/services/task_detail_service.py:TaskDetailService.references` | 11 | - | external | 2 |
 | `backend/app/services/task_display_state.py:displayed_state_expression` | 16 | - | external | 1 |
 | `backend/app/services/task_display_state.py:displayed_state_expression` | 16 | - | unresolved | 1 |
 | `backend/app/services/task_display_state.py:withdrawn_by_successor` | 19 | - | external | 2 |
 | `backend/app/services/task_display_state.py:withdrawn_by_successor` | 19 | - | unresolved | 2 |
-| `backend/app/services/task_detail_service.py:TaskDetailService.lookup` | 10 | - | external | 9 |
-| `backend/app/authority.py:require_project` | 38 | - | unresolved | 2 |
-> Omission summary shows 8 of 24 groups; 16 further groups are not expanded here. Counts above include all omitted interactions.
+| `backend/app/models/task_acceptance.py:acceptance_exists` | 29 | - | external | 3 |
+> Omission summary shows 8 of 34 groups; 26 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
+
+> Trace truncated at the depth limit; deeper calls are omitted.
 
 ## Data flow
 
@@ -107,9 +113,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 25; effect analysis evaluated: 18, partial: 2, unavailable: 5. Counts include steps omitted from the displayed trace.
+Source steps: 35; effect analysis evaluated: 28, partial: 2, unavailable: 5. Counts include steps omitted from the displayed trace.
 
-Collector observations for 20 source steps with known totals: observed: 91, emitted: 85, omitted: 6. Unavailable totals are excluded.
+Collector observations for 30 source steps with known totals: observed: 142, emitted: 136, omitted: 6. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -192,7 +198,7 @@ flowchart LR
 | domain_result | HTTPException | 62 | `HTTPException(404, detail='Task not found or inaccessible')` |
 | lookup_tasks | TaskDetailService.lookup | 150 | `TaskDetailService(db).lookup(project_id=project_id, iteration_id=iteration_id, query=q, backlog_only=backlog_only, limit=limit, after_id=after_id, status=task_status, parent_id=parent_id, roots_only=roots_only, leaf_only=leaf_only)` |
 | TaskDetailService.lookup | TaskDetailService.references | 76 | `self.references(data not statically known)` |
-| TaskDetailService.references | select(…).outerjoin(…).outerjoin | 44 | `select(Task.id, Task.title, Task.version, Task.status, displayed_state_expression(id_column=Task.id, status_column=Task.status, canceled_at_column=Task.canceled_at).label('displayed_state'), Task.project_id, Task.iteration_id, Task.parent_id, Task.owner_profile_id, Project.name.label('project_name'), Iteration.name.label('iteration_name'), Task.blocked_reason, Task.canceled_at, and_(Task.status == 'closed', Task.accepted_at.is_not(None), Task.accepted_by_principal_id.is_not(None), Task.accepted_version.is_not(None), Task.accepted_version == Task.version, Task.canceled_at.is_(None)).label('acceptance_current')).outerjoin(Project, Project.id == Task.project_id).outerjoin(Iteration, ...)` |
+| TaskDetailService.references | select(…).outerjoin(…).outerjoin | 45 | `select(Task.id, Task.title, Task.version, Task.status, displayed_state_expression(id_column=Task.id, status_column=Task.status, canceled_at_column=Task.canceled_at).label('displayed_state'), Task.project_id, Task.iteration_id, Task.parent_id, Task.owner_profile_id, Project.name.label('project_name'), Iteration.name.label('iteration_name'), Task.blocked_reason, Task.canceled_at, and_(Task.canceled_at.is_(None), acceptance_exists(Task.__table__)).label('acceptance_current')).outerjoin(Project, Project.id == Task.project_id).outerjoin(Iteration, ...)` |
 
 ### Boundary effects
 
@@ -207,8 +213,9 @@ flowchart LR
 | external_call | `domain_result` | `HTTPException` | 58 |
 | external_call | `domain_result` | `HTTPException` | 60 |
 | external_call | `domain_result` | `HTTPException` | 62 |
-| unresolved_call | `TaskDetailService.references` | `select(Task.id, Task.title, Task.version, Task.status, displayed_state_expression(id_column=Task.id, status_column=Task.status, canceled_at_column=Task.canceled_at).label('displayed_state'), Task.project_id, Task.iteration_id, Task.parent_id, Task.owner_profile_id, Project.name.label('project_name'), Iteration.name.label('iteration_name'), Task.blocked_reason, Task.canceled_at, and_(Task.status == 'closed', Task.accepted_at.is_not(None), Task.accepted_by_principal_id.is_not(None), Task.accepted_version.is_not(None), Task.accepted_version == Task.version, Task.canceled_at.is_(None)).label('acceptance_current')).outerjoin(Project, Project.id == Task.project_id).outerjoin` | 44 |
+| unresolved_call | `TaskDetailService.references` | `select(Task.id, Task.title, Task.version, Task.status, displayed_state_expression(id_column=Task.id, status_column=Task.status, canceled_at_column=Task.canceled_at).label('displayed_state'), Task.project_id, Task.iteration_id, Task.parent_id, Task.owner_profile_id, Project.name.label('project_name'), Iteration.name.label('iteration_name'), Task.blocked_reason, Task.canceled_at, and_(Task.canceled_at.is_(None), acceptance_exists(Task.__table__)).label('acceptance_current')).outerjoin(Project, Project.id == Task.project_id).outerjoin` | 45 |
 | step_limit | `lookup_tasks` | `first 12 steps` | 0 |
+| truncated_flow | `lookup_tasks` | `depth limit` | 0 |
 
 ## Behavior
 

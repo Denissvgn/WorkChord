@@ -25,6 +25,7 @@ A task's first rung, escalation and reviewer stay consistent with its assignee a
 | `json` | `json` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `select`, `update` |
+| `tests.test_acceptance_attribution` | `historical_acceptance` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
 
 ## Local dependency map
@@ -44,7 +45,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `backend` (12) |
+| Outbound | `backend` (13) |
 
 ### External packages
 
@@ -52,7 +53,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

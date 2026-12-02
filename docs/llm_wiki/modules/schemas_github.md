@@ -13,7 +13,7 @@ GitHub integration schemas.
 | `app.utils.github_links` | `normalize_target_branch` |
 | `datetime` | `datetime` |
 | `pydantic` | `AfterValidator`, `BaseModel`, `Field` |
-| `typing` | `Annotated`, `Literal`, `Optional` |
+| `typing` | `Annotated`, `Any`, `Literal`, `Optional` |
 
 ## Local dependency map
 

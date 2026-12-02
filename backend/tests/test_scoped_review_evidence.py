@@ -2,7 +2,7 @@
 
 import json
 from contextlib import nullcontext
-from datetime import timedelta
+from datetime import date, timedelta
 from functools import partial
 
 import httpx
@@ -60,6 +60,11 @@ from tests.test_agent_team_setup_qualification import (
 )
 from tests.test_review_provenance import command, database_engines
 from tests.test_team_pm_dispatch import db_session_factory as db_session_factory
+
+
+def _window_end(days: int, calendar_year: int) -> date:
+    """Return a date `days` ahead, kept inside the year the seeded calendar covers."""
+    return min(utc_now().date() + timedelta(days=days), date(calendar_year, 12, 31))
 
 
 @pytest.mark.contract
@@ -251,8 +256,9 @@ async def test_scoped_source_packet_from_submission_through_verdict(
     await db.flush()
     task.project_id = iteration.project_id = project.id
     task.effort_hours = 8
+    seeded_year = iteration.start_date.year
     task.start_date = iteration.start_date = utc_now().date()
-    task.end_date = iteration.end_date = utc_now().date() + timedelta(days=10)
+    task.end_date = iteration.end_date = _window_end(10, seeded_year)
     profile = reviewer.profile
     reviewer_member = await team_member_factory(profile=profile, iteration=iteration)
     if terminal_case == "renew-assignment":
@@ -835,6 +841,10 @@ async def test_scoped_source_packet_from_submission_through_verdict(
         await rpc(issue_tool, issue_url, "private-test-operator", body, task_id=tid,
                   receipt="reworked-subject", error="verification_evidence_unavailable")
     else:
+        from tests.support.merge import record_verified_merge
+        async with db_session_factory() as session:
+            await record_verified_merge(session, tid)
+            await session.commit()
         accepted = await rpc(
             "agent_submit_review_verdict",
             "/api/agent/me/reviews/verdict",

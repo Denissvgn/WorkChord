@@ -1,6 +1,6 @@
 # TaskProgress
 
-**Location:** `frontend/src/types/task.ts:531`
+**Location:** `frontend/src/types/task.ts:542`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)
