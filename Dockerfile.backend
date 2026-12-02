@@ -83,6 +83,8 @@ COPY agent-skills /app/agent-skills
 COPY scripts/build_agent_skills.py /app/scripts/build_agent_skills.py
 # The skill build renders the shared workflow names from this file; it is build input only.
 COPY config/workflow-vocabulary.json /app/config/workflow-vocabulary.json
+# The skill build also renders the shared runner lifecycle from these two files.
+COPY config/runner-lifecycle.json config/runner-lifecycle.md /app/config/
 RUN python /app/scripts/build_agent_skills.py \
       --skills-dir /app/agent-skills \
       build --output-dir /app/agent-skill-artifacts \

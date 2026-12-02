@@ -1,0 +1,137 @@
+{
+  "schema_version": "workchord-runner-lifecycle/v1",
+  "advertisements": {
+    "agent_capabilities": "GET /api/agent/capabilities (MCP agent_get_capabilities): the actor's role and `scopes`, and the contract `features`. It needs the role's own agent key.",
+    "server_features": "GET /api/auth/me: the server's `features`. It needs no credential."
+  },
+  "operations": [
+    {
+      "id": "capabilities", "roles": ["pm", "worker", "verifier"],
+      "rest": {"method": "GET", "path": "/api/agent/capabilities"}, "mcp": "agent_get_capabilities",
+      "scope_any": [], "advertised_by": "root", "requires": [], "when_missing": "stop",
+      "fallback": "Without a successful read there is nothing to act on. Report the status code."
+    },
+    {
+      "id": "server-features", "roles": ["pm", "worker", "verifier"],
+      "rest": {"method": "GET", "path": "/api/auth/me"}, "mcp": null,
+      "scope_any": [], "advertised_by": "root", "requires": [], "when_missing": "skip",
+      "fallback": "Treat every feature that only this list advertises as not advertised."
+    },
+    {
+      "id": "work-decision", "roles": ["worker"],
+      "rest": {"method": "GET", "path": "/api/agent/me/work"}, "mcp": "agent_get_my_work",
+      "scope_any": ["assignments:read", "tasks:read"], "advertised_by": "agent_capabilities",
+      "requires": ["my-work-v1"], "when_missing": "stop",
+      "fallback": "Do not start work from a task list or a notification. Report the missing feature to the PM."
+    },
+    {
+      "id": "begin", "roles": ["worker"],
+      "rest": {"method": "POST", "path": "/api/agent/me/work/begin"}, "mcp": "agent_begin_my_work",
+      "scope_any": ["work:execute"], "advertised_by": "agent_capabilities",
+      "requires": ["atomic-begin-submit", "fenced-claims"], "when_missing": "stop",
+      "fallback": "Do not claim and start work through separate calls. Report the missing feature to the PM."
+    },
+    {
+      "id": "renew", "roles": ["worker"],
+      "rest": {"method": "POST", "path": "/api/agent/me/work/renew"}, "mcp": "agent_renew_my_work",
+      "scope_any": ["work:execute"], "advertised_by": "agent_capabilities",
+      "requires": ["atomic-renew-v1"], "when_missing": "stop",
+      "fallback": "Finish within the lease, or end the run and report the missing feature to the PM."
+    },
+    {
+      "id": "submit", "roles": ["worker"],
+      "rest": {"method": "POST", "path": "/api/agent/me/work/submit"}, "mcp": "agent_submit_my_work",
+      "scope_any": ["work:execute"], "advertised_by": "agent_capabilities",
+      "requires": ["atomic-begin-submit"], "when_missing": "stop",
+      "fallback": "Do not resolve the task by another route. Report the missing feature to the PM."
+    },
+    {
+      "id": "fail", "roles": ["worker"],
+      "rest": {"method": "POST", "path": "/api/agent/me/work/fail"}, "mcp": "agent_fail_my_work",
+      "scope_any": ["work:execute"], "advertised_by": "agent_capabilities",
+      "requires": ["atomic-begin-submit"], "when_missing": "stop",
+      "fallback": "Stop the run and report the missing feature to the PM."
+    },
+    {
+      "id": "complete-context", "roles": ["worker", "verifier"],
+      "rest": {"method": "GET", "path": "/api/agent/tasks/{task_id}/context"}, "mcp": "agent_get_complete_task_context",
+      "scope_any": ["assignments:read", "tasks:read", "verification:read"], "advertised_by": "agent_capabilities",
+      "requires": ["complete-task-context"], "when_missing": "stop",
+      "fallback": "Do not work or review from a partial task read. Report the missing feature to the PM."
+    },
+    {
+      "id": "review-queue", "roles": ["verifier"],
+      "rest": {"method": "GET", "path": "/api/agent/me/reviews"}, "mcp": "agent_get_my_reviews",
+      "scope_any": ["verification:read", "verification:write"], "advertised_by": "agent_capabilities",
+      "requires": ["verification-v1"], "when_missing": "stop",
+      "fallback": "Review only a task a PM or person hands over, and return findings as a report."
+    },
+    {
+      "id": "review-verdict", "roles": ["verifier"],
+      "rest": {"method": "POST", "path": "/api/agent/me/reviews/verdict"}, "mcp": "agent_submit_review_verdict",
+      "scope_any": ["verification:write"], "advertised_by": "agent_capabilities",
+      "requires": ["verification-v1"], "when_missing": "stop",
+      "fallback": "Never record a verdict without the typed review operation. Return findings as a report."
+    },
+    {
+      "id": "merge-approval", "roles": ["verifier"],
+      "rest": {"method": "GET", "path": "/api/agent/me/reviews/{assignment_id}/merge-approval"}, "mcp": "agent_get_merge_approval",
+      "scope_any": ["verification:read", "verification:write"], "advertised_by": "agent_capabilities",
+      "requires": ["merge-approval-receipt-v1"], "when_missing": "fallback",
+      "fallback": "Keep the assessment with the reviewer. Send one verdict only after WorkChord records the verified merge."
+    },
+    {
+      "id": "merge-close", "roles": ["verifier"],
+      "rest": {"method": "POST", "path": "/api/agent/me/reviews/merge-close"}, "mcp": "agent_close_review_after_merge",
+      "scope_any": ["verification:write"], "advertised_by": "agent_capabilities",
+      "requires": ["merge-approval-receipt-v1"], "when_missing": "fallback",
+      "fallback": "Close with the verdict after the verified merge. Never send a pass for a pull request that is not verified as merged."
+    },
+    {
+      "id": "assignment-create", "roles": ["pm"],
+      "rest": {"method": "POST", "path": "/api/agent/assignments"}, "mcp": "agent_create_assignment",
+      "scope_any": ["assignments:write"], "advertised_by": "agent_capabilities",
+      "requires": ["actor-task-assignments"], "when_missing": "stop",
+      "fallback": "Do not hand work over by comment or label. Report the missing feature to the operator."
+    },
+    {
+      "id": "recovery-list", "roles": ["pm"],
+      "rest": {"method": "GET", "path": "/api/agent/recovery"}, "mcp": "agent_list_recovery_tasks",
+      "scope_any": ["recovery:read"], "advertised_by": "agent_capabilities",
+      "requires": ["typed-rework-recovery"], "when_missing": "stop",
+      "fallback": "Do not infer stale ownership from a task list. Report the missing feature to the operator."
+    },
+    {
+      "id": "recovery-requeue", "roles": ["pm"],
+      "rest": {"method": "POST", "path": "/api/agent/recovery/{task_id}/requeue"}, "mcp": "agent_requeue_recovery",
+      "scope_any": ["recovery:write"], "advertised_by": "agent_capabilities",
+      "requires": ["typed-rework-recovery"], "when_missing": "stop",
+      "fallback": "Leave the task as it is and report the missing feature to the operator."
+    },
+    {
+      "id": "recovery-release", "roles": ["pm"],
+      "rest": {"method": "POST", "path": "/api/agent/recovery/{task_id}/release"}, "mcp": "agent_release_recovery",
+      "scope_any": ["recovery:write"], "advertised_by": "server_features",
+      "requires": ["agent-work-release-v1"], "when_missing": "fallback",
+      "fallback": "Requeue the task with recovery-requeue instead, or leave it for the operator. Do not edit the run or claim."
+    },
+    {
+      "id": "github-reconciliation", "roles": ["pm"],
+      "rest": {"method": "GET", "path": "/api/tasks/{task_id}/github-reconciliation"}, "mcp": "agent_get_github_reconciliation",
+      "scope_any": ["tasks:read", "planning:read", "admin"], "advertised_by": "agent_capabilities",
+      "requires": ["github-reconciliation-v1"], "when_missing": "fallback",
+      "fallback": "Ask a person to read the pull request on the task page. Do not infer a merge from the provider alone."
+    },
+    {
+      "id": "github-catch-up", "roles": ["pm"],
+      "rest": {"method": "POST", "path": "/api/tasks/{task_id}/github-reconciliation/catch-up"}, "mcp": "agent_run_github_catch_up",
+      "scope_any": ["tasks:write", "planning:write", "admin"], "advertised_by": "agent_capabilities",
+      "requires": ["github-reconciliation-v1"], "when_missing": "fallback",
+      "fallback": "Ask a person to run Run catch-up on the task page."
+    }
+  ],
+  "runner_commands": [
+    "dispatch", "publish", "resume", "review", "review-renew", "review-status",
+    "release", "release-status", "wait", "api"
+  ]
+}

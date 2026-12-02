@@ -11,7 +11,7 @@ The independent reviewer assesses the exact submitted candidate before the merge
 | `merge-approval-receipt-v1` | Server approval. The pass of the open PR is sent before the merge, and WorkChord keeps it as a non-closing approval. After the verified merge, the reviewer closes the task from that approval. |
 | Verification features only | Verdict after merge. The assessment stays in the reviewer journal, and the closing verdict is sent only after WorkChord records the verified merge. |
 
-Pass `--require-server-approval` to hold when the server does not advertise `merge-approval-receipt-v1`.
+Pass `--require-server-approval` to hold when the server does not advertise `merge-approval-receipt-v1`. The role packages follow the same rule: see [Agent role lifecycle for runners](agent-role-lifecycle.md).
 
 ## Recording the pre-merge assessment
 
