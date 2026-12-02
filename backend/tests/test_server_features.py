@@ -27,6 +27,10 @@ EVIDENCE = {
     "delivery-prerequisite-retarget-v1": lambda: ("PATCH", "/api/tasks/{task_id}/delivery-dependencies/{edge_id}") in routes(),
     "postponement-agent-tools-v1": lambda: {"agent_get_task_postponement", "agent_postpone_task", "agent_reactivate_task"}
     <= {tool.name for tool in asyncio.run(mcp.list_tools())},
+    "verification-harness-sessions-v1": lambda: ("POST", "/api/agent/me/reviews/{assignment_id}/harness-sessions") in routes()
+    and "agent_declare_review_harness_session" in {tool.name for tool in asyncio.run(mcp.list_tools())}
+    and {"harness", "harness_sessions"} <= __import__("app.schemas.agent", fromlist=["AgentAssignmentReadItem"])
+    .AgentAssignmentReadItem.model_fields.keys(),
 }
 
 

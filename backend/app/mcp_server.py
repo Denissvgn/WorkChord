@@ -965,6 +965,26 @@ def create_mcp_server() -> FastMCP:
         )
 
     @mcp.tool(annotations=WRITE_TOOL)
+    async def agent_declare_review_harness_session(
+        assignment_id: int,
+        kind: str,
+        session_id: str,
+    ) -> dict[str, Any]:
+        """Declare the runtime-supplied {kind, session_id} this verifier reviews in, before its verdict.
+
+        Repeating a pair changes nothing; a resumed review declares its new session after the first.
+        """
+        return await _tool_call(
+            "verification:write",
+            lambda db, actor: mcp_agent_tools.declare_review_harness_session(
+                db,
+                actor,
+                assignment_id,
+                {"kind": kind, "session_id": session_id},
+            ),
+        )
+
+    @mcp.tool(annotations=WRITE_TOOL)
     async def agent_submit_review_verdict(
         payload: dict[str, Any],
         idempotency_key: str,

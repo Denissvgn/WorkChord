@@ -22,6 +22,8 @@ from app.schemas.agent import (
     AgentDiscoveryTriageCreate,
     AgentDiscoveryTriageResponse,
     AgentCapabilitiesResponse,
+    AgentHarnessSession,
+    AgentReviewHarnessSessionResponse,
     AgentReviewVerdict,
     AgentReviewVerdictResponse,
     AgentReviewQueueResponse,
@@ -1139,6 +1141,27 @@ async def get_my_agent_reviews(
     """Return verification-purpose assignments for the authenticated actor."""
     try:
         return await service.get_reviews(actor, limit=limit, cursor=cursor)
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
+
+
+@router.post(
+    "/agent/me/reviews/{assignment_id}/harness-sessions",
+    response_model=AgentReviewHarnessSessionResponse,
+)
+async def declare_my_review_harness_session(
+    assignment_id: int,
+    data: AgentHarnessSession,
+    actor: Annotated[AgentActor, Depends(get_agent_actor)],
+    service: Annotated[AgentWorkService, Depends(get_agent_work_service)],
+):
+    """Declare the runtime session this verifier reviews in, before its verdict.
+
+    Send the ``{kind, session_id}`` the runtime supplied. Repeating a pair changes
+    nothing; a resumed review declares its new session, which follows the first.
+    """
+    try:
+        return await service.declare_review_harness_session(actor, assignment_id, data)
     except Exception as exc:
         _handle_agent_error(exc, structured=True)
 

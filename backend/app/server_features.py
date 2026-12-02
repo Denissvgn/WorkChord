@@ -27,4 +27,8 @@ SERVER_FEATURES = (
     # MCP tools agent_get_task_postponement, agent_postpone_task and agent_reactivate_task;
     # workspace_list_project_tasks takes a status filter that includes postponed.
     "postponement-agent-tools-v1",
+    # POST /api/agent/me/reviews/{assignment_id}/harness-sessions and MCP
+    # agent_declare_review_harness_session; assignment reads return harness and
+    # harness_sessions.
+    "verification-harness-sessions-v1",
 )

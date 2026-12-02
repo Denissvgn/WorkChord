@@ -638,8 +638,18 @@ export interface AgentTaskAssignment {
     model_binding_stale_reasons: string[];
     routing_snapshot: JsonObject;
     reason: string | null;
+    /** First declared harness session; present on assignment reads, null before any declaration. */
+    harness?: AgentHarnessSession | null;
+    /** Every declared harness session in declaration order; present on assignment reads. */
+    harness_sessions?: AgentHarnessSession[];
     created_at: string;
     updated_at: string;
+}
+
+/** A runtime session an actor declared for its assignment; the actor's declaration, not verified. */
+export interface AgentHarnessSession {
+    kind: string;
+    session_id: string;
 }
 
 /** An assignment as a person reads it, without routing evidence or the assigner's reason. */
@@ -660,6 +670,9 @@ export interface AgentAssignmentReadItem {
     model_binding_status: AgentModelBindingStatus;
     model_binding_stale_reasons: string[];
     model: { model_catalog_key: string; provider: string; configured_model_alias: string } | null;
+    /** Absent from servers without the verification-harness-sessions-v1 feature. */
+    harness?: AgentHarnessSession | null;
+    harness_sessions?: AgentHarnessSession[];
     created_at: string;
     updated_at: string;
 }

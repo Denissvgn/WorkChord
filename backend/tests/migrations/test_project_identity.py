@@ -102,6 +102,7 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         run_alembic_upgrade(backup=False, run_repairs=False)
         after_rows = database_rows(engine)
         assert after_rows.pop("agent_runtime_observations") == []
+        assert after_rows.pop("agent_harness_sessions") == []
         for table in ("iteration_annual_calendars", "profile_annual_calendars",
                       "maintenance_windows", "maintenance_window_receipts"):
             assert after_rows.pop(table) == []
@@ -171,6 +172,8 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         assert "ck_maintenance_window_receipts_kind" in after_catalog.pop("maintenance_window_receipts")["checks"]
         # A later revision adds the advisory runtime observation table.
         assert after_catalog.pop("agent_runtime_observations")["checks"] == ["ck_agent_runtime_observations_kind"]
+        # A later revision keeps the harness sessions declared for an assignment.
+        assert after_catalog.pop("agent_harness_sessions")["checks"] == ["ck_agent_harness_sessions_position"]
         # A later revision records dated adjustments on capacity rows.
         assert after_catalog.pop("team_member_capacity_adjustments")["checks"] == [
             "ck_team_member_capacity_adjustments_dates", "ck_team_member_capacity_adjustments_percent"]

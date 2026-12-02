@@ -1016,6 +1016,42 @@ class AgentTaskAssignment(Base):
     )
 
 
+class AgentHarnessSession(Base):
+    """A runtime session an actor declared for its work, in declaration order.
+
+    The actor's own declaration of ``{kind, session_id}``: WorkChord checks the
+    shape and stores it, and does not verify it. A row names the assignment it
+    was declared for; ``position`` counts from 1 per assignment, so the first
+    row is the primary session and later rows are resumed sessions. task_id
+    makes reads follow the task read scope.
+    """
+
+    __tablename__ = "agent_harness_sessions"
+    __table_args__ = (
+        UniqueConstraint(
+            "assignment_id", "harness_kind", "harness_session_id",
+            name="uq_agent_harness_sessions_assignment_pair",
+        ),
+        UniqueConstraint("assignment_id", "position", name="uq_agent_harness_sessions_assignment_position"),
+        CheckConstraint("position >= 1", name="ck_agent_harness_sessions_position"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    task_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("tasks.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    assignment_id: Mapped[Optional[int]] = mapped_column(
+        Integer, ForeignKey("agent_task_assignments.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    actor_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("agent_actors.id", ondelete="CASCADE"), nullable=False
+    )
+    position: Mapped[int] = mapped_column(Integer, nullable=False)
+    harness_kind: Mapped[str] = mapped_column(String(40), nullable=False)
+    harness_session_id: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now, nullable=False)
+
+
 class AgentIdempotencyRecord(Base):
     """Replay-safe record for agent and PM mutations."""
 

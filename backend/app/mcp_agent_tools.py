@@ -2260,6 +2260,21 @@ async def get_my_reviews(
     return result.model_dump(mode="json")
 
 
+async def declare_review_harness_session(
+    db: AsyncSession,
+    actor: AgentActor,
+    assignment_id: int,
+    harness: dict[str, Any],
+) -> dict[str, Any]:
+    """MCP handler: declare the runtime session a verifier reviews in."""
+    from app.schemas.agent import AgentHarnessSession
+
+    result = await AgentWorkService(db).declare_review_harness_session(
+        actor, assignment_id, AgentHarnessSession.model_validate(harness)
+    )
+    return result.model_dump(mode="json")
+
+
 async def submit_review_verdict(
     db: AsyncSession,
     actor: AgentActor,

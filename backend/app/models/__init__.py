@@ -1,6 +1,7 @@
 """Models package."""
 from app.models.agent import (
     AgentActor,
+    AgentHarnessSession,
     AgentIdempotencyRecord,
     AgentModelBinding,
     AgentModelCatalogEntry,
@@ -72,6 +73,7 @@ from app.models.recovery import ApplicationSnapshot, LegacySnapshotImport, TaskS
 
 __all__ = [
     "AgentActor",
+    "AgentHarnessSession",
     "AgentIdempotencyRecord",
     "AgentModelBinding",
     "AgentModelCatalogEntry",
