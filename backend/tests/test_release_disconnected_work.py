@@ -413,6 +413,85 @@ async def test_team_setup_refuses_to_disable_a_member_that_holds_work(
     assert await db_session.scalar(select(AgentActor.enabled).where(AgentActor.id == worker_id)) is True
 
 
+def without_first_worker(team):
+    """The team's manifest with its first worker removed, which team setup applies as a disable."""
+    from app.schemas.agent_team_setup import AgentTeamMaster
+
+    removed = team.manifest.workers[0]
+    payload = team.manifest.model_dump(mode="json")
+    payload["workers"] = [item for item in payload["workers"] if item["actor_key"] != removed.actor_key]
+    payload["readiness_policy"]["minimum_execution_workers"] = 1
+    return removed, AgentTeamMaster.model_validate(payload)
+
+
+@pytest.mark.sqlite
+async def test_team_setup_locks_the_member_actor_before_reading_its_held_work(db_session, monkeypatch):
+    from app.services.agent_work_service import AgentWorkService
+    from tests.test_agent_team_setup_qualification import apply_manifest
+
+    team = await provision_ready_topology(db_session)
+    removed, manifest = without_first_worker(team)
+    worker_id = team.actors[removed.actor_key].id
+    await db_session.commit()
+    steps = []
+    lock_actors, held_work = AgentWorkService._lock_actors, AgentWorkService.held_work
+
+    async def recording_lock(self, actor_ids):
+        steps.append(("lock", sorted(actor_ids)))
+        return await lock_actors(self, actor_ids)
+
+    async def recording_read(self, actor_id):
+        steps.append(("read", actor_id))
+        return await held_work(self, actor_id)
+
+    monkeypatch.setattr(AgentWorkService, "_lock_actors", recording_lock)
+    monkeypatch.setattr(AgentWorkService, "held_work", recording_read)
+    await apply_manifest(team.service, manifest, expected_revision=1, key="disable-idle-member", confirm_required=True)
+    assert steps == [("lock", [worker_id]), ("read", worker_id)]
+    actor = await db_session.get(AgentActor, worker_id, populate_existing=True)
+    assert (actor.enabled, actor.lifecycle_state) == (False, "disabled")
+
+
+@pytest.mark.parametrize("db_session_factory", [
+    pytest.param("postgresql", marks=[pytest.mark.postgresql, pytest.mark.allow_network]),
+], indirect=True)
+async def test_team_setup_disable_waits_for_an_uncommitted_assignment_and_then_refuses(
+    db_session, db_session_factory, team_member_factory, task_factory,
+):
+    import asyncio
+
+    from tests.test_agent_team_setup_qualification import apply_manifest
+
+    team = await provision_ready_topology(db_session)
+    removed, manifest = without_first_worker(team)
+    worker_id = team.actors[removed.actor_key].id
+    task = (await routing_base(db_session, topology=team, actor_key=removed.actor_key,
+                               team_member_factory=team_member_factory, task_factory=task_factory,
+                               title="Assigned while disabling")).task
+    task_id, task_version = task.id, task.version
+    await db_session.commit()
+    async with db_session_factory() as dispatch:
+        # An assignment in flight holds its task and then its actor, and is not yet visible to others.
+        await dispatch.execute(select(Task.id).where(Task.id == task_id).with_for_update())
+        await dispatch.execute(select(AgentActor.id).where(AgentActor.id == worker_id).with_for_update())
+        queued = AgentTaskAssignment(task_id=task_id, actor_id=worker_id, task_version=task_version, state="queued",
+                                     purpose="execution")
+        dispatch.add(queued)
+        await dispatch.flush()
+        disable = asyncio.create_task(apply_manifest(
+            team.service, manifest, expected_revision=1, key="disable-during-assignment", confirm_required=True))
+        finished, _ = await asyncio.wait({disable}, timeout=1)
+        assert not finished
+        await dispatch.commit()
+    with pytest.raises(AgentTeamSetupConflictError) as refused:
+        await disable
+    assert refused.value.code == "agent_team_member_holds_work"
+    assert refused.value.context["assignment_ids"] == [queued.id]
+    await db_session.rollback()
+    async with db_session_factory() as db:
+        assert await db.scalar(select(AgentActor.enabled).where(AgentActor.id == worker_id)) is True
+
+
 @DATABASES
 async def test_assignee_change_refuses_a_queued_assignment_of_another_profile(
     db_session, db_session_factory, team_member_factory, task_factory, monkeypatch,
