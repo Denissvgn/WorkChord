@@ -67,10 +67,10 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| create_github_status_automation_rule | GitHubStatusAutomationRuleCreate.model_validate | 74 | `GitHubStatusAutomationRuleCreate.model_validate(raw_data)` |
-| create_github_status_automation_rule | service.create_rule | 75 | `service.create_rule(data)` |
-| create_github_status_automation_rule | HTTPException | 77 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
-| create_github_status_automation_rule | str | 79 | `str(exc)` |
+| create_github_status_automation_rule | GitHubStatusAutomationRuleCreate.model_validate | 120 | `GitHubStatusAutomationRuleCreate.model_validate(raw_data)` |
+| create_github_status_automation_rule | service.create_rule | 121 | `service.create_rule(data)` |
+| create_github_status_automation_rule | HTTPException | 123 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
+| create_github_status_automation_rule | str | 125 | `str(exc)` |
 
 ### Boundary effects
 
@@ -80,9 +80,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `create_github_status_automation_rule` | `GitHubStatusAutomationRuleCreate.model_validate` | 74 |
-| unresolved_call | `create_github_status_automation_rule` | `service.create_rule` | 75 |
-| external_call | `create_github_status_automation_rule` | `HTTPException` | 77 |
+| unresolved_call | `create_github_status_automation_rule` | `GitHubStatusAutomationRuleCreate.model_validate` | 120 |
+| unresolved_call | `create_github_status_automation_rule` | `service.create_rule` | 121 |
+| external_call | `create_github_status_automation_rule` | `HTTPException` | 123 |
 
 ## Behavior
 

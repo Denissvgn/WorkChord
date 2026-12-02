@@ -100,9 +100,9 @@ sequenceDiagram
     p2-->>p30: exc.detail (backend/app/routers/agent…og.py:_handle_model_error)
 ```
 
-> Call sequence diagram shows 30 of 490 interactions; 460 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 491 interactions; 461 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 124 (123 omitted); unresolved 1 of 275 (274 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 124 (123 omitted); unresolved 1 of 276 (275 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -131,7 +131,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 92; effect analysis evaluated: 68, partial: 3, unavailable: 21. Counts include steps omitted from the displayed trace.
 
-Collector observations for 71 source steps with known totals: observed: 407, emitted: 397, omitted: 10. Unavailable totals are excluded.
+Collector observations for 71 source steps with known totals: observed: 408, emitted: 398, omitted: 10. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

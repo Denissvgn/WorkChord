@@ -40,28 +40,34 @@ flowchart LR
     n1["backend/app/cli/iteration_dispatch.py"]
     n2["backend/app/cli/iteration_profiles.py"]
     n3["backend/app/cli/iteration_publish.py"]
-    n4["backend/app/schemas/agent.py"]
-    n5["backend/app/services/work_metrics.py"]
-    n6["backend/tests/test_iteration_dispatch.py"]
+    n4["backend/app/cli/iteration_supervisor.py"]
+    n5["backend/app/schemas/agent.py"]
+    n6["backend/app/services/work_metrics.py"]
+    n7["backend/tests/test_iteration_dispatch.py"]
     n1 --> n0
     n1 --> n2
     n1 --> n3
-    n1 --> n4
     n1 --> n5
+    n1 --> n6
     n3 --> n0
     n3 --> n1
     n3 --> n2
     n3 --> n4
-    n6 --> n0
-    n6 --> n1
-    n6 --> n3
+    n3 --> n5
+    n4 --> n0
+    n4 --> n1
+    n4 --> n3
+    n7 --> n0
+    n7 --> n1
+    n7 --> n3
     click n0 "../modules/iteration_ci.md"
     click n1 "../modules/iteration_dispatch.md"
     click n2 "../modules/iteration_profiles.md"
     click n3 "../modules/iteration_publish.md"
-    click n4 "../modules/schemas_agent.md"
-    click n5 "../modules/services_work_metrics.md"
-    click n6 "../modules/test_iteration_dispatch.md"
+    click n4 "../modules/iteration_supervisor.md"
+    click n5 "../modules/schemas_agent.md"
+    click n6 "../modules/services_work_metrics.md"
+    click n7 "../modules/test_iteration_dispatch.md"
 ```
 
 ### Internal neighbors
@@ -69,6 +75,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | [iteration_publish](../modules/iteration_publish.md) |
+| Inbound | [iteration_supervisor](../modules/iteration_supervisor.md) |
 | Inbound | [test_iteration_dispatch](../modules/test_iteration_dispatch.md) |
 | Outbound | [iteration_ci](../modules/iteration_ci.md) |
 | Outbound | [iteration_profiles](../modules/iteration_profiles.md) |
@@ -92,19 +99,24 @@ flowchart LR
 | `_sha` | `(value)` | — | — |
 | `_capacity` | `(read, task, profile, now, project_day)` | — | — |
 | `_submitted_review` | `(read, current, approval, instance, review_root, repository_root)` | — | Join the operator-retained assessment to its assigned reviewer and submitted artifact. |
-| `_source` | `(read, provider, scope, dependencies, approval, *, review_root, repository_root)` | — | — |
+| `_source` | `(read, provider, scope, dependencies, approval, *, review_root, repository_root, merges = None)` | — | — |
 | `_source_checkout` | `(root, remote, state_root, row, provider, repo)` | — | Recover only our deterministic checkout of this exact reservation. |
 | `_runtime_slots` | `(host, cwd, secret_names)` | — | — |
 | `_slot_hold` | `(row, slots)` | — | — |
 | `_check_model` | `(read, row, lane, caps, roster_actor, task, assignment)` | — | — |
 | `_dependencies` | `(read, task, context)` | — | — |
+| `_merge_policy` | `(read, policy, scope, provider)` | — | Return the strict prerequisite policy that applies, or None for the ordinary rule. |
+| `_merge_decision` | `(edges, merge_policy, row)` | — | Accept the server's prerequisite decision only with verified merges into the selected target. |
+| `_strict_dependencies` | `(read, task, context, merge_policy, row)` | — | — |
+| `_confirm_prerequisites` | `(read, merge_policy, row)` | — | Recheck the server's prerequisite decision against the evidence this row recorded. |
 | `_candidate` | `(worker, read, source, scope, policy, roster, lane, row, previous)` | — | — |
 | `_confirm_stack` | `(worker, source, read, row, approval)` | — | — |
+| `_prerequisite_hold` | `(row, checked, basis)` | — | Show the prerequisite hold and its owner on the lane that consumption withdrew. |
 | `_withdraw` | `(row, exc)` | — | — |
 | `_read` | `(client, endpoint, path)` | — | — |
 | `_owners` | `(scopes)` | — | Yield the physical owners under the shared lock, including pre-upgrade attempts. |
 | `_terminal_evidence` | `(attempt, read)` | — | — |
 | `_begin_refused` | `(status, detail)` | — | — |
-| `_consume` | `(handoff_id, old, rows, workers, policy, source, read, probe_slots, save, confirm_owner)` | — | — |
+| `_consume` | `(handoff_id, old, rows, workers, policy, source, read, probe_slots, save, confirm_owner, merge_policy = None)` | — | — |
 | `_canonical_origin` | `(origin)` | — | — |
 | `dispatch` | `(args)` | — | — |

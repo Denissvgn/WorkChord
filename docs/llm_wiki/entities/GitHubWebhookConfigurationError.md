@@ -1,6 +1,6 @@
 # GitHubWebhookConfigurationError
 
-**Location:** `backend/app/services/github_webhook_service.py:43`
+**Location:** `backend/app/services/github_webhook_service.py:46`
 **Kind:** Class
 **Bases:** `RuntimeError`
 **Module:** [github_webhook_service](../modules/github_webhook_service.md)

@@ -56,14 +56,15 @@ flowchart LR
     n1["BaseModel"]
     n2["backend/app/mcp_agent_tools.py"]
     n3["update_agent_assignment (backend/app/routers/agent.py)"]
-    n4["AgentWorkService.update_assignment (backend/app/services/agent_work_service.py)"]
-    n5["backend/tests/test_agent_model_catalog_api.py"]
-    n6["test_completed_rework_update_persists_prior_and_new_routing_lineage (backend/tests/test_agent_routing_service.py)"]
-    n7["test_completed_legacy_lineage_drops_arbitrary_private_fields (backend/tests/test_agent_routing_wave6_qualification.py)"]
-    n8["test_legacy_lineage_cannot_forge_model_escalation_eligibility (backend/tests/test_agent_routing_wave6_qualification.py)"]
-    n9["test_wave6_scenario_08_reasoning_rejection_permits_explicit_escalation (backend/tests/test_agent_routing_wave6_qualification.py)"]
-    n10["test_wave6_scenario_09_external_blocker_cannot_escalate_model_tier (backend/tests/test_agent_routing_wave6_qualification.py)"]
-    n11["backend/tests/test_agent_skill_routing_guidance.py"]
+    n4["AgentWorkService._assignment_update_only_removes_or_orders (backend/app/services/agent_work_service.py)"]
+    n5["AgentWorkService.update_assignment (backend/app/services/agent_work_service.py)"]
+    n6["backend/tests/test_agent_model_catalog_api.py"]
+    n7["test_completed_rework_update_persists_prior_and_new_routing_lineage (backend/tests/test_agent_routing_service.py)"]
+    n8["test_completed_legacy_lineage_drops_arbitrary_private_fields (backend/tests/test_agent_routing_wave6_qualification.py)"]
+    n9["test_legacy_lineage_cannot_forge_model_escalation_eligibility (backend/tests/test_agent_routing_wave6_qualification.py)"]
+    n10["test_wave6_scenario_08_reasoning_rejection_permits_explicit_escalation (backend/tests/test_agent_routing_wave6_qualification.py)"]
+    n11["test_wave6_scenario_09_external_blocker_cannot_escalate_model_tier (backend/tests/test_agent_routing_wave6_qualification.py)"]
+    n12["backend/tests/test_agent_skill_routing_guidance.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -75,17 +76,19 @@ flowchart LR
     n9 --> n0
     n10 --> n0
     n11 --> n0
+    n12 --> n0
     click n0 "../modules/schemas_agent.md"
     click n2 "../modules/mcp_agent_tools.md"
     click n3 "../modules/routers_agent.md"
     click n4 "../modules/agent_work_service.md"
-    click n5 "../modules/test_agent_model_catalog_api.md"
-    click n6 "../modules/test_agent_routing_service.md"
-    click n7 "../modules/test_agent_routing_wave6_qualification.md"
+    click n5 "../modules/agent_work_service.md"
+    click n6 "../modules/test_agent_model_catalog_api.md"
+    click n7 "../modules/test_agent_routing_service.md"
     click n8 "../modules/test_agent_routing_wave6_qualification.md"
     click n9 "../modules/test_agent_routing_wave6_qualification.md"
     click n10 "../modules/test_agent_routing_wave6_qualification.md"
-    click n11 "../modules/test_agent_skill_routing_guidance.md"
+    click n11 "../modules/test_agent_routing_wave6_qualification.md"
+    click n12 "../modules/test_agent_skill_routing_guidance.md"
 ```
 
 ### Summary
@@ -106,6 +109,7 @@ flowchart LR
 |---|---|---|---:|
 | `mcp_agent_tools` | import | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `update_agent_assignment` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
+| `AgentWorkService._assignment_update_only_removes_or_orders` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |
 | `AgentWorkService.update_assignment` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |
 | `test_agent_model_catalog_api` | import | [test_agent_model_catalog_api](../modules/test_agent_model_catalog_api.md) | — |
 | `test_completed_rework_update_persists_prior_and_new_routing_lineage` | call | [test_agent_routing_service](../modules/test_agent_routing_service.md) | 1 |

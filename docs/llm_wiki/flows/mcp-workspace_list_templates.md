@@ -95,9 +95,9 @@ sequenceDiagram
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 299 interactions; 269 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 300 interactions; 270 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 78 (77 omitted); unresolved 1 of 135 (134 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 78 (77 omitted); unresolved 1 of 136 (135 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -126,7 +126,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 87; effect analysis evaluated: 58, partial: 2, unavailable: 27. Counts include steps omitted from the displayed trace.
 
-Collector observations for 60 source steps with known totals: observed: 265, emitted: 252, omitted: 13. Unavailable totals are excluded.
+Collector observations for 60 source steps with known totals: observed: 266, emitted: 253, omitted: 13. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -201,7 +201,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| workspace_list_templates | _tool_call | 2454 | `_tool_call('tasks:read', ...)` |
+| workspace_list_templates | _tool_call | 2631 | `_tool_call('tasks:read', ...)` |
 | _tool_call | enforce_mcp_access | 337 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 528 | `Settings(data not statically known)` |

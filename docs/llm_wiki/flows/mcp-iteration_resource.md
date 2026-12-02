@@ -95,9 +95,9 @@ sequenceDiagram
     p2-->>p30: AnnualCalendars.for_iteration(…).missing_years(iteration.start_date, iteration.end_date)
 ```
 
-> Call sequence diagram shows 30 of 241 interactions; 211 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 242 interactions; 212 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 73 (72 omitted); unresolved 1 of 97 (96 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 73 (72 omitted); unresolved 1 of 98 (97 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -126,7 +126,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 72; effect analysis evaluated: 46, partial: 2, unavailable: 24. Counts include steps omitted from the displayed trace.
 
-Collector observations for 48 source steps with known totals: observed: 210, emitted: 197, omitted: 13. Unavailable totals are excluded.
+Collector observations for 48 source steps with known totals: observed: 211, emitted: 198, omitted: 13. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -202,7 +202,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| iteration_resource | _json_resource | 2652 | `_json_resource('tasks:read', ...)` |
+| iteration_resource | _json_resource | 2829 | `_json_resource('tasks:read', ...)` |
 | _json_resource | _tool_call | 367 | `_tool_call(required_scope, func)` |
 | _tool_call | enforce_mcp_access | 337 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |

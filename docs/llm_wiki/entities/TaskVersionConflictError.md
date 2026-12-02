@@ -38,7 +38,7 @@ flowchart LR
     n10["AgentWorkService._terminal_work (backend/app/services/agent_work_service.py)"]
     n11["AgentWorkService.begin (backend/app/services/agent_work_service.py)"]
     n12["AgentWorkService.create_assignment (backend/app/services/agent_work_service.py)"]
-    n13["AgentWorkService.renew_work (backend/app/services/agent_work_service.py)"]
+    n13["AgentWorkService.release_recovery (backend/app/services/agent_work_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -94,6 +94,6 @@ flowchart LR
 | `AgentWorkService._terminal_work` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 | `AgentWorkService.begin` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 | `AgentWorkService.create_assignment` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
-| `AgentWorkService.renew_work` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
+| `AgentWorkService.release_recovery` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 
-> References: showing 12 of 27 logical references; 15 omitted by the 12-row generated summary limit.
+> References: showing 12 of 28 logical references; 16 omitted by the 12-row generated summary limit.
