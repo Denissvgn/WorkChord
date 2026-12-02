@@ -866,6 +866,35 @@ def test_coordinator_readback_holds_when_current_task_is_rework_and_uses_admin_h
     assert json.loads(journal.read_text())["stage"] == "coordinator_readback_rework_or_stale"
 
 
+def test_coordinator_reads_a_long_task_history_through_every_page():
+    from app.cli.iteration_publish import CoordinatorReadbackClient
+    history = [{"item_type": "task_event", "title": f"event-{number}", "payload": {}} for number in range(1, 6)]
+    newest_first = [{**item, "event_key": f"0:{number}"} for number, item in reversed(list(enumerate(history, 1)))]
+    seen = []
+    stalled = False
+    def handler(request):
+        # The single-response read refuses a history this long.
+        if request.url.path.endswith("/timeline"):
+            return httpx.Response(413, json={"detail": "task timeline exceeds the response limit"})
+        assert request.url.path in {"/api/tasks/41/timeline/page", "/api/tasks/42/timeline/page"}
+        assert request.url.params["limit"] == "100"
+        start = int(request.url.params.get("cursor", 0))
+        seen.append(start)
+        more = start + 2 < len(newest_first)
+        return httpx.Response(200, json={"task_id": 41, "items": newest_first[start:start + 2], "has_more": more,
+                                         "next_cursor": str(start if stalled else start + 2) if more else None})
+    client = CoordinatorReadbackClient("http://workchord.local/api", "admin-secret")
+    client.client.close()
+    client.client = httpx.Client(headers={"X-Admin-API-Key": "admin-secret"}, transport=httpx.MockTransport(handler))
+    assert client.timeline(41) == history
+    assert seen == [0, 2, 4]
+    stalled = True
+    with pytest.raises(Hold, match="timeline read did not advance"):
+        client.timeline(41)
+    with pytest.raises(Hold, match="different task"):
+        client.timeline(42)
+
+
 def test_live_task_project_and_iteration_must_match_authorized_destination():
     def handler(request):
         return httpx.Response(200, json={"task": {"id": 41, "project_id": 99, "iteration_id": 9}})
