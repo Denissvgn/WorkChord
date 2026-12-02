@@ -115,6 +115,7 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         assert after_rows.pop("team_member_capacity_adjustments") == []
         assert after_rows.pop("task_merge_approvals") == []
         assert after_rows.pop("task_replacements") == []
+        assert after_rows.pop("task_merge_approvals") == []
         for table in ("task_postponements", "task_reactivation_requirements"):
             assert after_rows.pop(table) == []
         for table in ("routing_qualification_keys", "routing_qualification_key_revisions",
@@ -220,6 +221,8 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         assert after_catalog["external_links"]["columns"].pop("github_merge_observation") == {
             "type": {"family": "json"}, "nullable": True,
         }
+        # A later revision records the approval that lets reviewed work merge.
+        after_catalog.pop("task_merge_approvals")
         assert after_catalog == before_catalog
         with engine.begin() as db:
             assert "AUTOINCREMENT" in db.scalar(text("SELECT sql FROM sqlite_master WHERE name='projects'"))

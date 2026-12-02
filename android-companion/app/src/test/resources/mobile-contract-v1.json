@@ -5613,7 +5613,8 @@
                 "cancel",
                 "reopen",
                 "commit",
-                "uncommit"
+                "uncommit",
+                "hold_for_merge"
               ],
               "title": "Action",
               "type": "string"
@@ -7114,6 +7115,19 @@
                 }
               ],
               "title": "Max End Date"
+            },
+            "merge_hold": {
+              "anyOf": [
+                {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Why Implemented work cannot be accepted yet: its delivery pull request is not verified as merged into the intended target. Filled on the agent pipeline, task detail and a pass recorded as a merge approval.",
+              "title": "Merge Hold"
             },
             "metric_contract_version": {
               "default": 2,
@@ -15473,6 +15487,7 @@
       "iteration_revision": null,
       "legacy_description": null,
       "max_end_date": null,
+      "merge_hold": null,
       "metric_contract_version": 2,
       "milestone": null,
       "milestone_id": null,
@@ -15594,6 +15609,7 @@
           "iteration_revision": null,
           "legacy_description": null,
           "max_end_date": null,
+          "merge_hold": null,
           "metric_contract_version": 2,
           "milestone": null,
           "milestone_id": null,
@@ -15776,6 +15792,7 @@
         "iteration_revision": null,
         "legacy_description": null,
         "max_end_date": null,
+        "merge_hold": null,
         "metric_contract_version": 2,
         "milestone": null,
         "milestone_id": null,
@@ -15872,6 +15889,7 @@
       "iteration_revision": null,
       "legacy_description": null,
       "max_end_date": null,
+      "merge_hold": null,
       "metric_contract_version": 2,
       "milestone": null,
       "milestone_id": null,
@@ -16002,6 +16020,7 @@
           "iteration_revision": null,
           "legacy_description": null,
           "max_end_date": null,
+          "merge_hold": null,
           "metric_contract_version": 2,
           "milestone": null,
           "milestone_id": null,
@@ -16075,6 +16094,7 @@
       "iteration_revision": null,
       "legacy_description": null,
       "max_end_date": null,
+      "merge_hold": null,
       "metric_contract_version": 2,
       "milestone": null,
       "milestone_id": null,
@@ -16206,6 +16226,7 @@
         "iteration_revision": null,
         "legacy_description": null,
         "max_end_date": null,
+        "merge_hold": null,
         "metric_contract_version": 2,
         "milestone": null,
         "milestone_id": null,
