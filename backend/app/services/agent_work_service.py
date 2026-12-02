@@ -36,6 +36,7 @@ from app.schemas.agent import (
     declared_harness,
     AgentActorResponse,
     AgentActorRosterProfile,
+    AgentActorUpdate,
     AgentActorRosterProfileSkill,
     AgentDiscoveryTriageCreate,
     AgentDiscoveryTriageResponse,
@@ -1859,8 +1860,6 @@ class AgentWorkService:
         """Whether an update keeps the owner and only cancels, reorders or defers the work."""
         if data.actor_id is not None and data.actor_id != assignment.actor_id:
             return False
-        if data.state == "cancelled":
-            return True
         if isinstance(data, ModelAwareAgentTaskAssignmentUpdate):
             return False
         fields = set(data.model_fields_set) - {"actor_id"}
@@ -4728,42 +4727,55 @@ class AgentWorkService:
         cancelled_run_ids: list[int] = []
         released_claim_task_ids: list[int] = []
         released: list[tuple[Task, list[AgentTaskAssignment], list[AgentRun], bool]] = []
+        healthy_tasks: list[int] = []
+        healthy_assignment_ids: list[int] = []
+        healthy_run_ids: list[int] = []
         for task_id in sorted(tasks):
             task = tasks[task_id]
-            assignments = list((await self.db.scalars(
-                select(AgentTaskAssignment)
-                .where(
-                    AgentTaskAssignment.task_id == task_id,
-                    AgentTaskAssignment.actor_id == actor.id,
-                    AgentTaskAssignment.state.in_(LIVE_ASSIGNMENT_STATES),
-                )
-                .order_by(AgentTaskAssignment.id)
-                .with_for_update()
-                .execution_options(populate_existing=True)
-            )).all())
-            runs = list((await self.db.scalars(
-                select(AgentRun)
-                .where(
-                    AgentRun.task_id == task_id,
-                    AgentRun.actor_id == actor.id,
-                    AgentRun.status == LIVE_RUN_STATE,
-                )
-                .order_by(AgentRun.id)
-                .with_for_update()
-                .execution_options(populate_existing=True)
-            )).all())
+            # Read the task's whole live tuple, so health is judged exactly as a release judges it.
+            task_assignments = await self._lock_task_assignments(task_id, states=LIVE_ASSIGNMENT_STATES)
+            task_runs = await self._lock_task_runs(task_id, status=LIVE_RUN_STATE)
+            assignments = [item for item in task_assignments if item.actor_id == actor.id]
+            runs = [run for run in task_runs if run.actor_id == actor.id]
             holds_claim = task.claimed_by == actor.id
-            accepted = [item for item in assignments if item.state == "accepted"]
-            if (
-                not release_healthy
-                and holds_claim
-                and await self._healthy_execution(task, accepted, runs, self._live_claim(task, {actor.id: actor}, now))
-            ):
-                raise AgentConflictError(
-                    f"Actor {actor.id} holds a healthy accepted assignment, claim, and run on task {task.id}; "
-                    "it cannot be drained"
+            if not release_healthy:
+                claim_holder = (
+                    await self.db.get(AgentActor, task.claimed_by)
+                    if task.claimed_by not in (None, actor.id) else None
                 )
+                holders = {actor.id: actor, **({claim_holder.id: claim_holder} if claim_holder else {})}
+                accepted_all = [item for item in task_assignments if item.state == "accepted"]
+                healthy_execution = await self._healthy_execution(
+                    task, accepted_all, task_runs, self._live_claim(task, holders, now),
+                )
+                involved = healthy_execution and (
+                    any(item.actor_id == actor.id for item in accepted_all)
+                    or bool(runs)
+                    or holds_claim
+                )
+                # Accepted verification is live review ownership, which a release also refuses.
+                verification = [
+                    item for item in assignments if item.purpose == "verification" and item.state == "accepted"
+                ]
+                if involved or verification:
+                    healthy_tasks.append(task.id)
+                    healthy_assignment_ids.extend(
+                        item.id for item in assignments
+                        if item.state == "accepted" and (involved or item.purpose == "verification")
+                    )
+                    if involved:
+                        healthy_run_ids.extend(run.id for run in runs)
             released.append((task, assignments, runs, holds_claim))
+        if healthy_tasks:
+            raise AgentHeldWorkConflict(
+                "agent_actor_holds_healthy_work",
+                f"Actor {actor.id} holds a healthy accepted assignment, claim, and run, or live verification, "
+                "that a drain cannot end; wait for its lease to expire or finish the work first",
+                actor_id=actor.id,
+                task_ids=healthy_tasks,
+                assignment_ids=sorted(healthy_assignment_ids),
+                running_run_ids=sorted(healthy_run_ids),
+            )
         for task, assignments, runs, holds_claim in released:
             for assignment in assignments:
                 assignment.state = "cancelled"
@@ -4891,46 +4903,61 @@ class AgentWorkService:
         return response
 
     @atomic_command
-    async def disable_actor(
+    async def update_actor(
         self,
         principal: AgentActor,
         actor_id: int,
+        data: AgentActorUpdate,
         *,
-        drain_held_work: bool,
+        drain_held_work: bool = False,
         reason: str = "The actor was disabled",
-    ) -> AgentActorDrainResponse | None:
-        """Disable an actor without leaving it holding work.
+    ) -> AgentActorResponse:
+        """Apply an administrative actor update in one transaction, never leaving a disabled actor holding work.
 
-        Without ``drain_held_work`` an actor that holds live assignments, running runs or
-        claims is refused with that work listed. With it, the work is drained and the
-        actor disabled in one transaction. A disabled actor can no longer authenticate,
-        so even a live lease is released.
+        Disabling an actor, or disabling it again, while it holds live assignments, running
+        runs or claims is refused with that work listed, unless ``drain_held_work`` drains it
+        in the same transaction. A disabled actor can no longer authenticate, so even a live
+        lease is released. ``drain_held_work`` also drains an actor that is already disabled.
         """
         self._require_any_scope(principal, "admin")
         actor, tasks = await self._lock_actor_holdings(actor_id)
-        held = await self.held_work(actor_id)
-        drained = None
-        if any(held.values()):
-            if not drain_held_work:
-                raise AgentHeldWorkConflict(
-                    "agent_actor_holds_work",
-                    "The actor still holds work. Drain it first, or disable it with drain_held_work=true to "
-                    "release the listed work in the same change.",
-                    actor_id=actor_id,
-                    **held,
+        if "profile_id" in data.model_fields_set and data.profile_id is not None:
+            if await self.db.get(TeamMemberProfile, data.profile_id) is None:
+                raise ValueError("Team member profile not found")
+        disabling = "enabled" in data.model_fields_set and data.enabled is False
+        stays_disabled = disabling or ("enabled" not in data.model_fields_set and not actor.enabled)
+        if disabling or (drain_held_work and stays_disabled):
+            held = await self.held_work(actor_id)
+            if any(held.values()):
+                if not drain_held_work:
+                    raise AgentHeldWorkConflict(
+                        "agent_actor_holds_work",
+                        "The actor still holds work. Drain it first, or disable it with drain_held_work=true to "
+                        "release the listed work in the same change.",
+                        actor_id=actor_id,
+                        **held,
+                    )
+                drained = await self._release_actor_holdings(
+                    principal, actor, tasks, None, reason=reason, release_healthy=True,
                 )
-            drained = await self._release_actor_holdings(
-                principal, actor, tasks, None, reason=reason, release_healthy=True,
-            )
-            await self._record_drain(
-                principal, drained, reason=reason, rationale=None, correlation_id=None,
-                idempotency_key=None, disabled=True,
-            )
-        actor.enabled = False
-        actor.lifecycle_state = "disabled"
-        actor.queue_revision += 1
+                await self._record_drain(
+                    principal, drained, reason=reason, rationale=None, correlation_id=None,
+                    idempotency_key=None, disabled=True,
+                )
+        queue_policy_fields = {"enabled", "role", "profile_id", "scopes", "work_policy", "max_parallel_work"}
+        queue_policy_changed = False
+        for field_name in data.model_fields_set:
+            value = getattr(data, field_name)
+            stored_value = json.dumps(value) if field_name == "scopes" else value
+            if getattr(actor, field_name) != stored_value:
+                setattr(actor, field_name, stored_value)
+                if field_name == "enabled":
+                    actor.lifecycle_state = "active" if value else "disabled"
+                queue_policy_changed = queue_policy_changed or field_name in queue_policy_fields
+        if queue_policy_changed:
+            actor.queue_revision += 1
         await commit_or_flush(self.db)
-        return drained
+        return self.actor_response(actor)
 
     @atomic_command
     async def create_project_update(

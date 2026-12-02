@@ -722,46 +722,15 @@ async def update_agent_actor(
 ):
     """Update non-secret actor policy and profile metadata. Requires admin scope.
 
-    Disabling an actor that holds work is refused with the work listed, unless
-    drain_held_work releases that work in the same transaction as the disable.
+    Disabling an actor that holds work, or disabling it again, is refused with the
+    work listed, unless drain_held_work releases that work in the same transaction
+    as the update. drain_held_work also drains an actor that is already disabled.
     """
     try:
         require_scope(actor, "admin")
-        target = await service.db.get(AgentActor, actor_id)
-        if target is None:
+        if await service.db.get(AgentActor, actor_id) is None:
             raise ValueError("Agent actor not found")
-        if "enabled" in data.model_fields_set and data.enabled is False and target.enabled:
-            await service.disable_actor(actor, actor_id, drain_held_work=drain_held_work)
-            target = await service.db.get(AgentActor, actor_id, populate_existing=True)
-            if target is None:
-                raise ValueError("Agent actor not found")
-        if "profile_id" in data.model_fields_set and data.profile_id is not None:
-            profile = await service.db.get(TeamMemberProfile, data.profile_id)
-            if profile is None:
-                raise ValueError("Team member profile not found")
-
-        queue_policy_fields = {
-            "enabled",
-            "role",
-            "profile_id",
-            "scopes",
-            "work_policy",
-            "max_parallel_work",
-        }
-        queue_policy_changed = False
-        for field_name in data.model_fields_set:
-            value = getattr(data, field_name)
-            stored_value = json.dumps(value) if field_name == "scopes" else value
-            if getattr(target, field_name) != stored_value:
-                setattr(target, field_name, stored_value)
-                if field_name == "enabled":
-                    target.lifecycle_state = "active" if value else "disabled"
-                queue_policy_changed = queue_policy_changed or field_name in queue_policy_fields
-        if queue_policy_changed:
-            target.queue_revision += 1
-        await service.db.commit()
-        await service.db.refresh(target)
-        return service.actor_response(target)
+        return await service.update_actor(actor, actor_id, data, drain_held_work=drain_held_work)
     except Exception as exc:
         _handle_agent_error(exc, structured=True)
 

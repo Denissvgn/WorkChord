@@ -113,6 +113,11 @@ async def test_pm_cancels_queued_work_of_a_stale_or_disabled_owner(
                        {"error": "agent_team_actor_outside_topology"} if owner == "stale"
                        else {"error": "not runtime active", "error_status": 400}))
         cancel = {"state": "cancelled", "reason": "Owner disconnected", "expected_queue_revision": before}
+        # A cancel that also changes routing is not a plain removal, so it keeps the readiness check.
+        reviewer = team.actors[team.manifest.verifiers[0].actor_key]
+        await call(update, f"/api/agent/assignments/{queued.id}", pm_key, assignment_id=queued.id, method="PATCH",
+                   payload={**cancel, "reviewer_profile_id": reviewer.profile_id}, receipt="cancel-and-route",
+                   error="agent_team_actor_outside_topology")
         # Another team's PM cannot touch this team's actor.
         await call(update, f"/api/agent/assignments/{queued.id}", outsider_key, assignment_id=queued.id,
                    method="PATCH", payload=cancel, receipt="cancel-outside", error="agent_team_actor_outside_topology")
@@ -332,18 +337,23 @@ async def test_disabling_an_actor_never_silently_leaves_it_holding_work(
     if credential == "admin_actor":
         await actor_factory(role="pm", api_key_hash=hash_api_key(admin_key), scopes=json.dumps(["admin"]))
     await db_session.commit()
-    refused = await admin_patch(db_session_factory, monkeypatch, admin_key, worker.id, {"enabled": False})
+    refused = await admin_patch(db_session_factory, monkeypatch, admin_key, worker.id,
+                                {"enabled": False, "display_name": "Retired worker"})
     assert refused.status_code == 409, refused.text
     detail = refused.json()["detail"]
     assert detail["code"] == "agent_actor_holds_work" and detail["actor_id"] == worker.id
     assert detail["assignment_ids"] == sorted([queued.id, accepted.id])
     assert detail["running_run_ids"] == [run.id] and detail["claimed_task_ids"] == [second.id]
     async with db_session_factory() as db:
-        assert (await db.get(AgentActor, worker.id)).enabled is True
+        # The refusal leaves the whole update unapplied.
+        unchanged = await db.get(AgentActor, worker.id)
+        assert unchanged.enabled is True and unchanged.display_name != "Retired worker"
         assert (await db.get(AgentTaskAssignment, queued.id)).state == "queued"
-    disabled = await admin_patch(db_session_factory, monkeypatch, admin_key, worker.id, {"enabled": False}, drain=True)
+    disabled = await admin_patch(db_session_factory, monkeypatch, admin_key, worker.id,
+                                 {"enabled": False, "display_name": "Retired worker"}, drain=True)
     assert disabled.status_code == 200, disabled.text
     assert disabled.json()["enabled"] is False and disabled.json()["lifecycle_state"] == "disabled"
+    assert disabled.json()["display_name"] == "Retired worker"
     async with db_session_factory() as db:
         actor = await db.get(AgentActor, worker.id)
         assert (actor.enabled, actor.lifecycle_state) == (False, "disabled")
@@ -354,6 +364,20 @@ async def test_disabling_an_actor_never_silently_leaves_it_holding_work(
         assert await db.scalar(select(Task.id).where(Task.claimed_by == worker.id)) is None
         event, = (await db.scalars(select(TaskEvent).where(TaskEvent.event_type == "agent.actor_drained"))).all()
         assert json.loads(event.payload)["disabled"] is True
+    # An actor that is already disabled but still holds work is refused, then drained, the same way.
+    async with db_session_factory() as db:
+        third = await db.get(Task, first.id)
+        leftover = AgentTaskAssignment(task_id=third.id, actor_id=worker.id, task_version=third.version,
+                                       state="queued", purpose="execution")
+        db.add(leftover)
+        await db.commit()
+        leftover_id = leftover.id
+    again = await admin_patch(db_session_factory, monkeypatch, admin_key, worker.id, {"enabled": False})
+    assert again.status_code == 409 and again.json()["detail"]["assignment_ids"] == [leftover_id], again.text
+    drained = await admin_patch(db_session_factory, monkeypatch, admin_key, worker.id, {}, drain=True)
+    assert drained.status_code == 200 and drained.json()["enabled"] is False, drained.text
+    async with db_session_factory() as db:
+        assert (await db.get(AgentTaskAssignment, leftover_id)).state == "cancelled"
     # An actor without work is disabled directly.
     idle = team.actors[team.manifest.workers[1].actor_key]
     plain = await admin_patch(db_session_factory, monkeypatch, admin_key, idle.id, {"enabled": False})
@@ -421,3 +445,50 @@ async def test_assignee_change_refuses_a_queued_assignment_of_another_profile(
         current = await db.get(Task, task.id)
         assert (current.assignee_id, current.version) == (base.member.id, task.version)
         assert (await db.get(AgentTaskAssignment, queued.id)).state == "queued"
+
+
+@pytest.mark.parametrize("transport", ["rest", "mcp"])
+@DATABASES
+async def test_drain_refuses_live_verification_as_release_does(
+    db_session, db_session_factory, team_member_factory, task_factory, monkeypatch, transport,
+):
+    team = await provision_ready_topology(db_session)
+    worker_key = team.manifest.workers[0].actor_key
+    verifier = team.actors[team.manifest.verifiers[0].actor_key]
+    reviewed, queued_review = [(await routing_base(db_session, topology=team, actor_key=worker_key,
+                                                   team_member_factory=team_member_factory, task_factory=task_factory,
+                                                   title=f"Reviewed work {index}")).task for index in range(2)]
+    reviewed.status = "active"
+    live_review = AgentTaskAssignment(task_id=reviewed.id, actor_id=verifier.id, task_version=reviewed.version,
+                                      state="accepted", purpose="verification")
+    waiting_review = AgentTaskAssignment(task_id=queued_review.id, actor_id=verifier.id,
+                                         task_version=queued_review.version, state="queued", purpose="verification")
+    db_session.add_all([live_review, waiting_review])
+    await make_stale(db_session, team, team.manifest.verifiers[0].actor_key)
+    await db_session.commit()
+    pm_key = team.sink.keys[team.manifest.controller.actor_key]
+    revision = await queue_revision(db_session_factory, verifier.id)
+    async with recovery_api(transport, db_session_factory, monkeypatch) as call:
+        await call("agent_release_recovery", f"/api/agent/recovery/{reviewed.id}/release", pm_key,
+                   task_id=reviewed.id, receipt="release-review", error="live verification ownership", payload=dict(
+                       expected_task_version=reviewed.version, expected_claim_generation=reviewed.claim_generation,
+                       expected_live_assignment_ids=[live_review.id], expected_running_run_ids=[],
+                       reason="Verifier disconnected"))
+        await call("agent_drain_actor", f"/api/agent/actors/{verifier.id}/drain", pm_key,
+                   tool_args={"actor_id": verifier.id}, receipt="drain-review",
+                   payload={"expected_queue_revision": revision, "reason": "Verifier disconnected"},
+                   error="agent_actor_holds_healthy_work")
+    if transport == "rest":
+        monkeypatch.setattr(database, "async_session_maker", db_session_factory)
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://localhost:8001") as client:
+            response = await client.post(f"/api/agent/actors/{verifier.id}/drain", json={
+                "expected_queue_revision": revision, "reason": "Verifier disconnected"}, headers={
+                "X-Agent-API-Key": pm_key, "Idempotency-Key": "drain-review-detail",
+                "X-Correlation-ID": "drain-review-detail", "X-Agent-Rationale": "Verifier disconnected"})
+        detail = response.json()["detail"]
+        assert response.status_code == 409 and detail["task_ids"] == [reviewed.id], response.text
+        assert detail["assignment_ids"] == [live_review.id]
+    async with db_session_factory() as db:
+        assert (await db.get(AgentTaskAssignment, live_review.id)).state == "accepted"
+        assert (await db.get(AgentTaskAssignment, waiting_review.id)).state == "queued"
+    assert await queue_revision(db_session_factory, verifier.id) == revision
