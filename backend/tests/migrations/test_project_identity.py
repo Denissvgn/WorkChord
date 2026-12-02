@@ -113,7 +113,6 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
                       "maintenance_windows", "maintenance_window_receipts"):
             assert after_rows.pop(table) == []
         assert after_rows.pop("team_member_capacity_adjustments") == []
-        assert after_rows.pop("task_merge_approvals") == []
         assert after_rows.pop("task_replacements") == []
         assert after_rows.pop("task_merge_approvals") == []
         for table in ("task_postponements", "task_reactivation_requirements"):
@@ -183,7 +182,6 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         # A later revision records dated adjustments on capacity rows.
         assert after_catalog.pop("team_member_capacity_adjustments")["checks"] == [
             "ck_team_member_capacity_adjustments_dates", "ck_team_member_capacity_adjustments_percent"]
-        after_catalog.pop("task_merge_approvals")
         # A later revision records audited clean-replacement dispositions, and a later one supersessions.
         assert after_catalog.pop("task_replacements")["checks"] == [
             "ck_task_replacements_disposition", "ck_task_replacements_distinct", "ck_task_replacements_replacement_basis"]
