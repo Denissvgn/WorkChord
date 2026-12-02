@@ -2,10 +2,13 @@
 
 from argparse import Namespace
 from collections import Counter
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
 from pathlib import Path
+import re
+import stat
 import subprocess
 import sys
 
@@ -14,7 +17,7 @@ import pytest
 
 from app.cli import iteration_publish, iteration_release
 from app.cli.iteration_ci import Hold, digest
-from app.cli.iteration_release import AwaitingDecision, LocalGit, ReleaseWorkChord, release
+from app.cli.iteration_release import AwaitingDecision, LocalGit, ReleaseWorkChord, notes_sha256, release
 from app.schemas.release import ReleaseUpdateRequest
 
 
@@ -33,13 +36,43 @@ class Server:
 
     def __init__(self):
         self.releases, self.tasks, self.windows, self.puts = {}, {}, {}, []
+        self.features = ["postponement-agent-tools-v1"]
+        self.deployments, self.deployment_posts, self.fail_deployment_posts = [], [], 0
+
+    def record_deployment(self, request, project_id, release_id):
+        """The release deployments contract: identity is environment, revision and time; replays return the event."""
+        assert request.headers["X-Command-Reason"]
+        body = json.loads(request.content)
+        self.deployment_posts.append(body)
+        if self.fail_deployment_posts:
+            self.fail_deployment_posts -= 1
+            return httpx.Response(503, json={"detail": "unavailable"})
+        assert set(body) <= {"environment", "source_revision", "deployed_at", "downtime_seconds",
+                             "recovery_point_reference", "acceptance_decision", "receipt_digest"}
+        assert re.fullmatch(r"[0-9a-f]{40}", body["source_revision"]) and re.fullmatch(r"[0-9a-f]{64}", body["receipt_digest"])
+        deployed_at = datetime.fromisoformat(body["deployed_at"])
+        assert deployed_at.tzinfo is not None and deployed_at.microsecond == 0
+        key = digest([body["environment"], body["source_revision"], deployed_at.isoformat()])
+        for row in self.deployments:
+            if row["deployment_key"] == key:
+                if any(row[name] != body.get(name) for name in ("acceptance_decision", "receipt_digest")):
+                    return httpx.Response(409, json={"detail": "conflict"})
+                return httpx.Response(200, json=row)
+        row = {"id": len(self.deployments) + 1, "release_id": release_id, "project_id": project_id,
+               "deployment_key": key, "recorded_via": "rest", **body,
+               "deployed_at": deployed_at.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")}
+        self.deployments.append(row)
+        return httpx.Response(201, json=row)
 
     def handler(self, request):
         assert request.headers["X-Admin-API-Key"] == ADMIN
         path = request.url.path.removeprefix("/api/")
         if request.method == "GET" and path == "auth/me":
             return httpx.Response(200, json={"principal": {"id": 1, "kind": "system"}, "workspace_role": "operator",
-                                             "features": ["postponement-agent-tools-v1"]})
+                                             "features": self.features})
+        deployment = re.fullmatch(r"projects/(\d+)/releases/(\d+)/deployments", path)
+        if deployment and request.method == "POST":
+            return self.record_deployment(request, int(deployment[1]), int(deployment[2]))
         kind, _, ident = path.partition("/")
         table = {"releases": self.releases, "tasks": self.tasks, "maintenance-windows": self.windows}[kind]
         row = table.get(int(ident))
@@ -91,7 +124,10 @@ class Provider:
     def create_release(self, repository, tag, name, notes):
         self.created["release"] += 1
         self.releases[tag] = {"id": 5, "url": f"https://github.com/{REPO}/releases/tag/{tag}", "tag": tag, "name": name,
-                              "draft": False, "prerelease": False, "body_sha256": hashlib.sha256(notes.encode()).hexdigest()}
+                              "draft": False, "prerelease": False, "body_sha256": notes_sha256(notes)}
+
+    def changed_files(self, repository, base, head):
+        return set(git(self.bare, "diff", "--name-only", f"{base}...{head}").splitlines())
 
 
 class FileGit(LocalGit):
@@ -170,13 +206,15 @@ class World:
             "supervisor": {"operations": {"merge": {"receipt": {"merge_head": merge_head or self.merges[task_id]}}}}}))
         return str(path)
 
-    def hook(self, name, *, fail_flag=None):
+    def hook(self, name, *, fail_flag=None, commit=None):
         script = (
             "import json, os, sys\n"
             f"flag = {str(fail_flag) if fail_flag else ''!r}\n"
             "if flag and os.path.exists(flag): sys.exit(1)\n"
-            "evidence = {'commit': os.environ['WORKCHORD_RELEASE_COMMIT'], 'version': os.environ['WORKCHORD_RELEASE_VERSION'],\n"
+            f"commit = {commit!r} or os.environ['WORKCHORD_RELEASE_COMMIT']\n"
+            "evidence = {'commit': commit, 'version': os.environ['WORKCHORD_RELEASE_VERSION'],\n"
             "            'environment': os.environ.get('WORKCHORD_RELEASE_ENVIRONMENT'),\n"
+            "            'environment_names': sorted(os.environ),\n"
             "            'holds_operator_key': 'WORKCHORD_ADMIN_API_KEY' in os.environ, 'accepted': True}\n"
             "open(os.environ['WORKCHORD_RELEASE_EVIDENCE'], 'w').write(json.dumps(evidence))\n"
             f"open({str(self.root / 'hook-runs.log')!r}, 'a').write({name!r} + '\\n')\n"
@@ -595,7 +633,10 @@ def test_github_adapter_reads_checks_tags_and_releases():
         f"repos/{REPO}/git/tags/{'b' * 40}": {"object": {"type": "commit", "sha": "a" * 40}},
         f"repos/{REPO}/releases?per_page=100": [{"id": 5, "html_url": f"https://github.com/{REPO}/releases/tag/1.2.0",
                                                   "tag_name": "1.2.0", "name": "1.2.0", "draft": False, "prerelease": False,
-                                                  "body": "Notes"}],
+                                                  "body": "Notes\r\nMore"}],
+        f"repos/{REPO}/compare/{'a' * 40}...{'d' * 40}?per_page=100": {
+            "merge_base_commit": {"sha": "a" * 40},
+            "files": [{"filename": NOTES}, {"filename": "docs/new.md", "previous_filename": "src/old.py"}]},
     }
     calls = []
 
@@ -608,5 +649,205 @@ def test_github_adapter_reads_checks_tags_and_releases():
     adapter.cli = iteration_publish.GitHubCli(command_runner=runner)
     assert adapter.commit_checks(REPO, "a" * 40) == {"backend": "pass", "frontend": "pending", "lint": "fail"}
     assert adapter.tag(REPO, "1.2.0") == {"commit": "a" * 40, "annotated": True, "object": "b" * 40}
-    assert adapter.release(REPO, "1.2.0")["body_sha256"] == hashlib.sha256(b"Notes").hexdigest()
+    assert adapter.release(REPO, "1.2.0")["body_sha256"] == hashlib.sha256(b"Notes\nMore").hexdigest()
+    # A rename counts its old path as changed too.
+    assert adapter.changed_files(REPO, "a" * 40, "d" * 40) == {NOTES, "docs/new.md", "src/old.py"}
     assert all(stdin is None for _, stdin in calls)
+
+
+def published(world, plan):
+    """Cut, land docs, then tag and publish; return the release commit."""
+    with pytest.raises(AwaitingDecision):
+        world.run(plan=plan)
+    with pytest.raises(AwaitingDecision):
+        world.run(world.decision("cut"))
+    docs = world.land_docs()
+    with pytest.raises(AwaitingDecision):
+        world.run(*[world.decision(stage, commit=docs) for stage in ("docs", "tag", "provider_release")])
+    return docs
+
+
+def test_docs_commit_may_add_only_protected_docs_after_the_cut(world):
+    with pytest.raises(AwaitingDecision):
+        world.run(plan=world.plan())
+    with pytest.raises(AwaitingDecision):
+        world.run(world.decision("cut"))
+    world.land_docs()
+    code = commit(world.repo, "backend/unreviewed.py", "print('late')")
+    git(world.repo, "push", "-q", "origin", "main")
+    world.provider.checks[code] = dict(CHECKS)
+    with pytest.raises(Hold, match="outside the protected docs since the cut \\(backend/unreviewed.py\\)"):
+        world.run(world.decision("docs", commit=code))
+    assert "docs" not in world.state()["stages"] and world.provider.created == Counter()
+
+
+def test_docs_decision_may_name_the_cut_head(world):
+    docs = world.land_docs()
+    with pytest.raises(AwaitingDecision):
+        world.run(plan=world.plan())
+    with pytest.raises(AwaitingDecision) as stopped:
+        world.run(world.decision("cut"), world.decision("docs", commit=docs))
+    assert stopped.value.stage == "tag"
+    receipt = world.state()["stages"]["docs"]["receipt"]
+    assert receipt["commit"] == docs and receipt["changed_since_cut"] == []
+
+
+def test_provider_release_and_deployment_decisions_name_the_release_commit(world):
+    with pytest.raises(AwaitingDecision):
+        world.run(plan=world.plan())
+    with pytest.raises(AwaitingDecision):
+        world.run(world.decision("cut"))
+    docs = world.land_docs()
+    with pytest.raises(Hold, match="provider_release decision names"):
+        world.run(world.decision("docs", commit=docs), world.decision("tag", commit=docs),
+                  world.decision("provider_release", commit=world.merges[2]))
+    assert world.provider.created == Counter(tag=1)
+    with pytest.raises(Hold, match="deployment decision names"):
+        world.run(world.decision("provider_release", commit=docs),
+                  world.decision("deployment", commit=world.merges[2], attempt=1))
+    assert not (world.root / "hook-runs.log").exists() and world.server.puts == []
+
+
+def test_provider_release_adopts_matching_notes_across_line_endings_and_holds_on_others(world):
+    with pytest.raises(AwaitingDecision):
+        world.run(plan=world.plan())
+    with pytest.raises(AwaitingDecision):
+        world.run(world.decision("cut"))
+    docs = world.land_docs()
+    notes = world.provider.file_bytes(REPO, docs, NOTES).decode()
+    existing = {"id": 9, "url": f"https://github.com/{REPO}/releases/tag/1.2.0", "tag": "1.2.0", "name": "1.2.0",
+                "draft": False, "prerelease": False, "body_sha256": notes_sha256("Edited by hand\n")}
+    world.provider.releases["1.2.0"] = existing
+    with pytest.raises(Hold, match="already has a different provider release"):
+        world.run(*[world.decision(stage, commit=docs) for stage in ("docs", "tag", "provider_release")])
+    existing["body_sha256"] = notes_sha256(notes.replace("\n", "\r\n"))
+    with pytest.raises(AwaitingDecision):
+        world.run()
+    assert world.state()["stages"]["provider_release"]["receipt"]["id"] == 9
+    assert world.provider.created == Counter(tag=1)
+
+
+def test_provider_release_refuses_notes_that_differ_from_the_approved_docs(world):
+    with pytest.raises(AwaitingDecision):
+        world.run(plan=world.plan())
+    with pytest.raises(AwaitingDecision):
+        world.run(world.decision("cut"))
+    docs = world.land_docs()
+    with pytest.raises(AwaitingDecision):
+        world.run(world.decision("docs", commit=docs), world.decision("tag", commit=docs))
+    journal = world.state()
+    journal["stages"]["docs"]["receipt"]["files"][NOTES] = "0" * 64
+    world.journal.write_text(json.dumps(journal))
+    with pytest.raises(Hold, match="differ from the approved protected docs"):
+        world.run(world.decision("provider_release", commit=docs))
+    assert world.provider.created == Counter(tag=1)
+
+
+def test_evidence_for_another_commit_fails_the_attempt(world):
+    hooks = {"deploy": world.hook("deploy", commit="f" * 40), "acceptance": world.hook("acceptance")}
+    docs = published(world, world.plan(deployment={"hooks": hooks}))
+    with pytest.raises(Hold, match="failed at the deploy hook"):
+        world.run(world.decision("deployment", commit=docs, attempt=1))
+    state = world.state()["operations"]["deployment-1"]["hooks"]["deploy"]
+    assert state["outcome"] == "failed" and "does not confirm" in state["reason"]
+    assert world.server.releases[10]["status"] == "building"
+
+
+def test_changed_evidence_holds_before_the_deployment_is_recorded(world):
+    world.server.features.append(iteration_release.RELEASE_DEPLOYMENTS_FEATURE)
+    world.server.fail_deployment_posts = 1
+    docs = published(world, world.plan())
+    with pytest.raises(Hold, match="POST"):
+        world.run(world.decision("deployment", commit=docs, attempt=1))
+    evidence = world.journal.with_name("release.json.evidence") / "deployment-1-acceptance.json"
+    evidence.chmod(0o644)
+    evidence.write_text(json.dumps({"commit": docs, "version": "1.2.0", "accepted": True, "forged": True}))
+    with pytest.raises(Hold, match="acceptance evidence changed"):
+        world.run()
+    assert world.server.deployments == [] and world.server.releases[10]["status"] == "building"
+
+
+def test_accepted_deployment_is_recorded_on_a_server_that_advertises_it(world):
+    world.server.features.append(iteration_release.RELEASE_DEPLOYMENTS_FEATURE)
+    world.server.fail_deployment_posts = 1
+    docs = published(world, world.plan())
+    with pytest.raises(Hold):
+        world.run(world.decision("deployment", commit=docs, attempt=1))
+    assert world.server.releases[10]["status"] == "building"
+    world.run()
+    world.run()
+    assert len(world.server.deployments) == 1 and len(world.server.deployment_posts) == 2
+    row = world.server.deployments[0]
+    receipt = world.state()["stages"]["deployment"]["receipt"]
+    assert row["source_revision"] == docs and row["environment"] == "shared" and row["acceptance_decision"] == "accepted"
+    assert row["receipt_digest"] == receipt["hooks"]["acceptance"]["evidence_sha256"]
+    assert receipt["workchord_record"]["recorded"] is True and receipt["workchord_record"]["id"] == 1
+    assert iteration_release.status_view(world.state())["deployment_record"]["recorded"] is True
+    # The hooks ran once although recording needed a retry.
+    assert (world.root / "hook-runs.log").read_text().split() == ["deploy", "acceptance"]
+    assert world.server.releases[10]["status"] == "shipped"
+
+
+def test_without_the_feature_the_deployment_stays_journal_only(world):
+    docs = published(world, world.plan())
+    world.run(world.decision("deployment", commit=docs, attempt=1))
+    record = iteration_release.status_view(world.state())["deployment_record"]
+    assert record["recorded"] is False and "journal only" in record["reason"]
+    assert world.server.deployment_posts == []
+
+
+def test_hooks_receive_only_allowlisted_environment(world, monkeypatch):
+    monkeypatch.setenv("GITHUB_TOKEN", "provider-secret")
+    monkeypatch.setenv("AWS_SECRET_ACCESS_KEY", "cloud-secret")
+    monkeypatch.setenv("WORKCHORD_ADMIN_API_KEY", ADMIN)
+    monkeypatch.setenv("DEPLOY_TARGET", "shared-host")
+    monkeypatch.setenv("LC_ALL", "C")
+    hooks = {"deploy": world.hook("deploy"), "acceptance": world.hook("acceptance")}
+    docs = published(world, world.plan(deployment={"environment": "shared", "pass_environment": ["DEPLOY_TARGET"],
+                                                   "hooks": hooks}))
+    world.run(world.decision("deployment", commit=docs, attempt=1))
+    evidence_dir = world.journal.with_name("release.json.evidence")
+    names = set(json.loads((evidence_dir / "deployment-1-deploy.json").read_text())["environment_names"])
+    assert {"GITHUB_TOKEN", "AWS_SECRET_ACCESS_KEY", "WORKCHORD_ADMIN_API_KEY", "WORKCHORD_BASE_URL"}.isdisjoint(names)
+    assert {"DEPLOY_TARGET", "LC_ALL", "PATH", "WORKCHORD_RELEASE_COMMIT", "WORKCHORD_RELEASE_EVIDENCE"} <= names
+    logs = list(evidence_dir.glob("*.log"))
+    assert logs and all(stat.S_IMODE(log.stat().st_mode) == 0o600 for log in logs)
+    base = json.loads(world.plan().read_text())
+    for listed in (["WORKCHORD_ADMIN_API_KEY"], ["lower_case"], "DEPLOY_TARGET"):
+        with pytest.raises(Hold):
+            iteration_release.validate_plan({**base, "deployment": {"hooks": hooks, "pass_environment": listed}})
+
+
+def test_branch_and_remote_names_follow_git_ref_rules(world):
+    base = json.loads(world.plan().read_text())
+    for name in ("bad..name", "glob*", "-option", "@{-1}", "ends.lock", "has space", "trailing/", "x^{commit}"):
+        with pytest.raises(Hold):
+            iteration_release.validate_plan({**base, "tasks": [{"task_id": 1, "resources": [
+                {"kind": "local_branch", "name": name}]}], "cleanup": {"repository_root": "/srv/repo"}})
+    with pytest.raises(Hold):
+        iteration_release.validate_plan({**base, "tasks": [{"task_id": 1, "resources": [
+            {"kind": "remote_branch", "name": "task-a"}]}], "cleanup": {"repository_root": "/srv/repo", "remote": "-x"}})
+    assert iteration_release.branch_name("feature/task-a") is True
+
+
+def test_git_adapter_matches_refs_exactly(world):
+    adapter = FileGit(world.repo)
+    git(world.repo, "push", "-q", "origin", f"{world.heads[2]}:refs/heads/feature/refs/heads/task-z")
+    git(world.repo, "branch", "task-a-old", world.heads[2])
+    assert adapter.remote_head("origin", "task-z") is None
+    assert adapter.remote_head("origin", "task-a") == world.heads[1]
+    assert adapter.branch_head("task-a") == world.heads[1]
+    assert adapter.branch_head("task") is None
+
+
+def test_ignored_files_keep_a_worktree_in_place_unless_allowed(world, tmp_path):
+    adapter = FileGit(world.repo)
+    tree = tmp_path / "trees" / "a"
+    git(world.repo, "worktree", "add", "-q", str(tree), "task-a")
+    exclude = world.repo / ".git" / "info" / "exclude"
+    exclude.parent.mkdir(exist_ok=True)
+    exclude.write_text(".env\n")
+    assert adapter.dirty(str(tree)) is False
+    (tree / ".env").write_text("SECRET=1\n")
+    assert adapter.dirty(str(tree)) is True
+    assert adapter.dirty(str(tree), allow_ignored=True) is False

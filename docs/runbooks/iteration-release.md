@@ -9,13 +9,13 @@ Run the command in the coordinator's process with `WORKCHORD_BASE_URL`, `WORKCHO
 | Stage | What the runner does | Decision names |
 | --- | --- | --- |
 | `cut` | Reads back the release, every required task, its merges and the final CI on the target | — |
-| `docs` | Confirms the reviewed docs commit is on the protected target, contains the cut and passed CI, and records the digest of each protected docs file | `commit` |
+| `docs` | Confirms the reviewed docs commit is on the protected target, contains the cut, changes nothing but the protected docs since the cut, and passed CI. Records the digest of each protected docs file | `commit` |
 | `tag` | Creates the release tag at the release commit, or confirms the existing one | `commit` |
 | `provider_release` | Publishes the provider release from the approved notes, or confirms the existing one | `commit` |
 | `deployment` | Runs the configured maintenance, deploy and acceptance hooks | `commit`, `attempt` |
 | `cleanup` | Removes the recorded resources of merged, closed tasks | — |
 
-A stage that the plan does not configure is skipped. The release commit is the docs commit when the plan has protected docs, and otherwise the target head read at the cut.
+A stage that the plan does not configure is skipped. The release commit is the docs commit when the plan has protected docs, and otherwise the target head read at the cut. The docs commit is either the cut head itself or a later commit whose changes since the cut touch only the protected docs paths. If other code merged after the cut, start a new release journal so the cut reads it back.
 
 The runner marks the WorkChord release shipped only after the stage named by `ship_at` completes. With `ship_at` set to `deployment`, that is after the acceptance hook confirms the deployed version. A failed deployment or acceptance leaves the release unshipped.
 
@@ -39,7 +39,7 @@ Write the plan once. The journal binds its digest, and every decision names that
   "protected_docs": {"paths": ["docs/releases/1.12.0.md"]},
   "provider_release": {"name": "Project 1.12.0", "notes": "docs/releases/1.12.0.md"},
   "deployment": {
-    "environment": "shared", "maintenance_window_id": 3,
+    "environment": "shared", "maintenance_window_id": 3, "pass_environment": ["DEPLOY_HOST"],
     "hooks": {"maintenance": {"argv": ["/srv/release/backup.sh"], "timeout_seconds": 900},
               "deploy": {"argv": ["/srv/release/deploy.sh"], "timeout_seconds": 3600},
               "acceptance": {"argv": ["/srv/release/accept.sh"], "timeout_seconds": 1800}}
@@ -83,7 +83,15 @@ The command exits with status 2 when it stops at an unauthorized stage or holds,
 
 The hooks run in order: `maintenance` (optional), `deploy`, then `acceptance`. When the plan names `maintenance_window_id`, that WorkChord maintenance window must be in progress for this version before any hook runs. Without a window, the maintenance hook must enforce your own deployment rule, for example no running work on the server.
 
-Each hook receives `WORKCHORD_RELEASE_ID`, `WORKCHORD_RELEASE_VERSION`, `WORKCHORD_RELEASE_TAG`, `WORKCHORD_RELEASE_COMMIT`, `WORKCHORD_RELEASE_ENVIRONMENT` and `WORKCHORD_RELEASE_EVIDENCE`. It does not receive the coordinator's WorkChord credentials. The deploy and acceptance hooks write a JSON object to the evidence path with the deployed `commit` and `version`. The acceptance hook also writes `"accepted": true`. The runner keeps each evidence file and log read-only beside the journal and records its digest. The time the acceptance hook finished becomes the release's `shipped_at`.
+Each hook receives `WORKCHORD_RELEASE_ID`, `WORKCHORD_RELEASE_VERSION`, `WORKCHORD_RELEASE_TAG`, `WORKCHORD_RELEASE_COMMIT`, `WORKCHORD_RELEASE_ENVIRONMENT` and `WORKCHORD_RELEASE_EVIDENCE`. From the coordinator's own environment it receives only `PATH`, `HOME`, `LANG`, `LC_*`, `TMPDIR` and the names listed in `deployment.pass_environment`. Tokens and other credentials reach a hook only when the plan lists them, and the coordinator's WorkChord credentials never do. The `environment` name uses letters, digits, `.`, `_` and `-`.
+
+The deploy and acceptance hooks write a JSON object to the evidence path with the deployed `commit` and `version`. The acceptance hook also writes `"accepted": true`. The runner keeps each evidence file read-only beside the journal and records its digest. Hook output goes to a log readable only by the coordinator's account. The time the acceptance hook finished becomes the release's `shipped_at`.
+
+### Where the deployment is recorded
+
+When WorkChord advertises the `release-deployments-v1` feature in `/auth/me`, the runner records the accepted deployment on the release after acceptance. It sends the environment, release commit, the time the deploy hook finished, `accepted`, and the digest of the acceptance evidence. The server returns the same event for a repeated submission, so a resume does not add another. The release is marked shipped only after this record is confirmed.
+
+Without that feature, or without an `environment` in the plan, the evidence stays in the release journal and its evidence directory only. `release-status` reports this under `deployment_record`. Keep the journal directory as the deployment record in that case.
 
 ## Cleanup
 
@@ -93,8 +101,8 @@ Cleanup acts only on the resources the plan records for a required task. Nothing
 | --- | --- |
 | Already gone | Recorded as absent |
 | At a merged head, task closed, worktree clean and unlocked, branch not checked out | Removed |
-| Task reopened, worktree dirty or locked, or branch checked out | Left in place; cleanup holds until the work ends |
+| Task reopened, worktree with changes, untracked or ignored files, or locked, or branch checked out | Left in place; cleanup holds until the work ends |
 | At a head that is not contained in the target, for example after a squash merge | Left in place |
 | Moved to another commit | Left in place |
 
-Branches are deleted only while they still point at the recorded head. Each run records the inventory of its resources before and after. Repeating the command is safe: removed resources read as absent.
+Ignored files such as `.env` or `.venv` keep a worktree in place, because removing the worktree would delete them. Set `"allow_ignored_files": true` under `cleanup` to remove such worktrees anyway. Branch names must be valid Git branch names, and the runner compares returned refs by their exact full name. Branches are deleted only while they still point at the recorded head. Each run records the inventory of its resources before and after. Repeating the command is safe: removed resources read as absent.

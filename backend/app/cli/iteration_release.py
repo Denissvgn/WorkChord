@@ -34,8 +34,15 @@ RESOURCE_KINDS = ("worktree", "local_branch", "remote_branch")
 OPEN_RELEASE_STATES = {"planned", "building"}
 WITHDRAWN = {"canceled", "superseded"}
 SHA = re.compile("[0-9a-f]{40}")
-# Credentials the runner holds that a deployment hook never needs.
-PRIVATE_ENVIRONMENT = {"WORKCHORD_ADMIN_API_KEY", "AGENT_API_KEY"}
+# A hook sees only these host variables, the release variables and the names
+# the plan lists; the coordinator's own credentials are never passed on.
+HOOK_ENVIRONMENT = {"PATH", "HOME", "LANG", "TMPDIR"}
+PRIVATE_ENVIRONMENT = {"WORKCHORD_ADMIN_API_KEY", "AGENT_API_KEY", "WORKCHORD_BASE_URL"}
+ENVIRONMENT_NAME = re.compile(r"[A-Z_][A-Z0-9_]{0,127}")
+# The server advertises this when it can record a release's deployments.
+RELEASE_DEPLOYMENTS_FEATURE = "release-deployments-v1"
+DEPLOYMENT_ENVIRONMENT = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}")
+REMOTE_NAME = re.compile(r"[a-zA-Z0-9_][\w.-]*")
 
 
 class AwaitingDecision(Hold):
@@ -61,6 +68,23 @@ def _sha(value: object) -> bool:
     return isinstance(value, str) and SHA.fullmatch(value) is not None
 
 
+def notes_sha256(text: str) -> str:
+    """Digest release notes as the provider stores them, whatever their line endings."""
+    return hashlib.sha256(text.replace("\r\n", "\n").replace("\r", "\n").encode()).hexdigest()
+
+
+def branch_name(name: object) -> bool:
+    """A plain branch name that Git accepts and that names exactly itself."""
+    if not isinstance(name, str) or not name or name.startswith("-") or "@{" in name or name == "@":
+        return False
+    try:
+        result = subprocess.run(["git", "check-ref-format", "--branch", name], capture_output=True, text=True,
+                                stdin=subprocess.DEVNULL, timeout=15)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return result.returncode == 0 and result.stdout.strip() == name
+
+
 # -- adapters ------------------------------------------------------------------
 
 
@@ -80,6 +104,9 @@ class ReleaseWorkChord:
         if not response.is_success:
             raise Hold(f"WorkChord {method} {path} refused with HTTP {response.status_code}; reconcile and resume")
         return response.json()
+
+    def post(self, path: str, payload: dict, reason: str):
+        return self._send("POST", path, json=payload, headers={"X-Command-Reason": reason})
 
     def get(self, path: str, params: dict | None = None):
         return self._send("GET", path, params=params)
@@ -129,6 +156,13 @@ class ReleaseGitHub:
             raise Hold(f"GitHub did not return {path} at {commit} as a readable file")
         return base64.b64decode(value["content"])
 
+    def changed_files(self, repository: str, base: str, head: str) -> set[str]:
+        value = self._api(f"repos/{repository}/compare/{base}...{head}?per_page=100")
+        files = value["files"]
+        if len(files) >= 300 or value["merge_base_commit"]["sha"] != base:
+            raise Hold("Cannot list every change between the cut and the docs commit")
+        return {name for row in files for name in (row["filename"], row.get("previous_filename")) if name}
+
     def tag(self, repository: str, tag: str) -> dict | None:
         rows = self._api(f"repos/{repository}/git/matching-refs/tags/{quote(tag, safe='')}")
         rows = [row for row in rows if row["ref"] == f"refs/tags/{tag}"]
@@ -151,7 +185,7 @@ class ReleaseGitHub:
     def _release(row):
         return {"id": row["id"], "url": row["html_url"], "tag": row["tag_name"], "name": row["name"],
                 "draft": row["draft"], "prerelease": row["prerelease"],
-                "body_sha256": hashlib.sha256((row.get("body") or "").encode()).hexdigest()}
+                "body_sha256": notes_sha256(row.get("body") or "")}
 
     def release(self, repository: str, tag: str) -> dict | None:
         rows = [row for row in self._api(f"repos/{repository}/releases?per_page=100") if row["tag_name"] == tag]
@@ -199,24 +233,32 @@ class LocalGit:
                 current["locked"] = True
         return rows
 
-    def dirty(self, path: str) -> bool:
-        return bool(self._git("status", "--porcelain", "--untracked-files=all", cwd=Path(path)).stdout.strip())
+    def dirty(self, path: str, *, allow_ignored: bool = False) -> bool:
+        # Removing a worktree deletes its ignored files (.env, .venv), so they count unless allowed.
+        ignored = ["--ignored=no"] if allow_ignored else ["--ignored=matching"]
+        return bool(self._git("status", "--porcelain", "--untracked-files=all", *ignored, cwd=Path(path)).stdout.strip())
 
     def remove_worktree(self, path: str) -> None:
-        # Without --force Git refuses a dirty or locked worktree.
+        # Without --force Git refuses a worktree with changes or untracked files, or a locked one.
         self._git("worktree", "remove", "--", path)
 
     def branch_head(self, name: str) -> str | None:
-        result = self._git("rev-parse", "--verify", "--quiet", f"refs/heads/{name}^{{commit}}", check=False)
-        return result.stdout.strip() or None
+        ref = f"refs/heads/{name}"
+        rows = self._git("for-each-ref", "--format=%(refname) %(objectname)", ref).stdout.splitlines()
+        heads = [line.split(" ", 1)[1] for line in rows if line.split(" ", 1)[0] == ref]
+        return heads[0] if heads else None
 
     def delete_branch(self, name: str, expected: str) -> None:
         # Deletes only while the branch still points at the expected commit.
         self._git("update-ref", "-d", f"refs/heads/{name}", expected)
 
     def remote_head(self, remote: str, name: str) -> str | None:
-        output = self._git("ls-remote", "--", remote, f"refs/heads/{name}").stdout.split()
-        return output[0] if output else None
+        ref = f"refs/heads/{name}"
+        rows = [line.split("\t") for line in self._git("ls-remote", "--refs", "--", remote, ref).stdout.splitlines()]
+        heads = [row[0] for row in rows if len(row) == 2 and row[1] == ref]
+        if len(heads) > 1:
+            raise Hold(f"The remote reported {ref} more than once")
+        return heads[0] if heads else None
 
     def delete_remote_branch(self, remote: str, name: str, expected: str) -> None:
         self._git("push", "--no-verify", f"--force-with-lease=refs/heads/{name}:{expected}", "--",
@@ -268,7 +310,7 @@ def validate_plan(plan: dict) -> dict:
                 key = "path" if kind == "worktree" else "name"
                 if (kind not in RESOURCE_KINDS or set(resource) != {"kind", key} or not isinstance(resource[key], str)
                         or not resource[key] or (kind == "worktree" and not Path(resource[key]).is_absolute())
-                        or (kind != "worktree" and resource[key] == plan["target"])):
+                        or (kind != "worktree" and (resource[key] == plan["target"] or not branch_name(resource[key])))):
                     raise ValueError
                 resources.append(resource)
         docs = plan.get("protected_docs")
@@ -282,17 +324,25 @@ def validate_plan(plan: dict) -> dict:
         deployment = plan.get("deployment")
         if deployment is not None:
             hooks = deployment["hooks"]
-            if (not set(deployment) <= {"environment", "maintenance_window_id", "hooks"}
-                    or not isinstance(deployment.get("environment", ""), str)
+            passthrough = deployment.get("pass_environment", [])
+            if (not set(deployment) <= {"environment", "maintenance_window_id", "hooks", "pass_environment"}
+                    or ("environment" in deployment
+                        and DEPLOYMENT_ENVIRONMENT.fullmatch(str(deployment["environment"])) is None)
+                    or not isinstance(passthrough, list)
+                    or any(not isinstance(name, str) or ENVIRONMENT_NAME.fullmatch(name) is None
+                           or name in PRIVATE_ENVIRONMENT for name in passthrough)
                     or type(deployment.get("maintenance_window_id", 1)) is not int
                     or not set(hooks) <= set(HOOKS) or not {"deploy", "acceptance"} <= set(hooks)
                     or not all(_hook_valid(hook) for hook in hooks.values())):
                 raise ValueError
         cleanup = plan.get("cleanup")
-        if resources and (not isinstance(cleanup, dict) or set(cleanup) - {"repository_root", "remote"}
+        if resources and (not isinstance(cleanup, dict)
+                          or set(cleanup) - {"repository_root", "remote", "allow_ignored_files"}
+                          or type(cleanup.get("allow_ignored_files", False)) is not bool
                           or not Path(cleanup.get("repository_root", "")).is_absolute()
                           or (any(item["kind"] == "remote_branch" for item in resources)
-                              and not isinstance(cleanup.get("remote"), str))):
+                              and (not isinstance(cleanup.get("remote"), str)
+                                   or REMOTE_NAME.fullmatch(cleanup["remote"]) is None))):
             raise ValueError
         if not resources and cleanup is not None:
             raise ValueError
@@ -543,9 +593,15 @@ def _docs(ctx: Context, decision: dict) -> dict:
         raise Hold(f"The protected docs commit {commit} is not on {plan['target']}; merge it through review first")
     if not provider.target_contains(plan["repository"], cut, commit):
         raise Hold("The protected docs commit does not contain the cut release commit")
+    # Only docs may land after the cut: anything else was not part of the read-back release.
+    changed = set() if commit == cut else provider.changed_files(plan["repository"], cut, commit)
+    outside = sorted(changed - set(plan["protected_docs"]["paths"]))
+    if outside:
+        raise Hold(f"The docs commit changes files outside the protected docs since the cut ({', '.join(outside[:10])}); "
+                   "cut the release again or approve a docs-only commit")
     files = {path: hashlib.sha256(provider.file_bytes(plan["repository"], commit, path)).hexdigest()
              for path in plan["protected_docs"]["paths"]}
-    return {"commit": commit, "files": files, "final_ci": _final_ci(ctx, commit)}
+    return {"commit": commit, "files": files, "changed_since_cut": sorted(changed), "final_ci": _final_ci(ctx, commit)}
 
 
 def _tag(ctx: Context, decision: dict) -> dict:
@@ -572,7 +628,7 @@ def _provider_release(ctx: Context, decision: dict) -> dict:
     found = provider.tag(repository, tag)
     if found is None or found["commit"] != commit:
         raise Hold("The release tag no longer points to the release commit")
-    body_sha256 = hashlib.sha256(notes.decode().encode()).hexdigest()
+    body_sha256 = notes_sha256(notes.decode())
     return _issue_once(ctx, "provider_release", {"tag": tag, "commit": commit, "notes_sha256": recorded},
                        lambda: provider.release(repository, tag),
                        lambda: provider.create_release(repository, tag, settings["name"], notes.decode()),
@@ -581,7 +637,9 @@ def _provider_release(ctx: Context, decision: dict) -> dict:
 
 
 def _hook_environment(ctx: Context, commit: str, evidence: Path) -> dict:
-    env = {key: value for key, value in os.environ.items() if key not in PRIVATE_ENVIRONMENT}
+    allowed = HOOK_ENVIRONMENT | set(ctx.plan["deployment"].get("pass_environment", []))
+    env = {key: value for key, value in os.environ.items()
+           if (key in allowed or key.startswith("LC_")) and key not in PRIVATE_ENVIRONMENT}
     env.update(WORKCHORD_RELEASE_ID=str(ctx.plan["release_id"]), WORKCHORD_RELEASE_VERSION=ctx.plan["version"],
                WORKCHORD_RELEASE_TAG=ctx.plan["tag"], WORKCHORD_RELEASE_COMMIT=commit,
                WORKCHORD_RELEASE_EVIDENCE=str(evidence))
@@ -657,7 +715,7 @@ def _deployment(ctx: Context, decision: dict) -> dict:
         state = hooks[name] = {"outcome": "in_flight", "started_at": _now(), "log": str(log)}
         ctx.save()
         try:
-            with log.open("x") as stream:
+            with os.fdopen(os.open(log, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as stream:
                 result = subprocess.run(spec["argv"], cwd=spec.get("cwd"), env=_hook_environment(ctx, commit, evidence),
                                         stdin=subprocess.DEVNULL, stdout=stream, stderr=subprocess.STDOUT,
                                         timeout=spec.get("timeout_seconds", 3600))
@@ -676,12 +734,54 @@ def _deployment(ctx: Context, decision: dict) -> dict:
         if state["outcome"] != "succeeded":
             raise Hold(f"Deployment attempt {attempt} failed at the {name} hook; the release is not shipped. "
                        f"Record a deployment decision for attempt {attempt + 1} to retry")
+    for name, state in hooks.items():
+        # Evidence recorded earlier must still be the bytes the hook wrote.
+        if state.get("evidence") and _file_sha256(Path(state["evidence"])) != state["evidence_sha256"]:
+            raise Hold(f"The recorded {name} evidence changed since the hook wrote it; reconcile it by hand")
     operation["receipt"] = {"attempt": attempt, "commit": commit, "accepted_at": hooks["acceptance"]["finished_at"],
+                            "deployed_at": hooks["deploy"]["finished_at"],
                             "environment": plan["deployment"].get("environment"),
                             "maintenance_window": operation["maintenance_window"],
                             "hooks": {name: {key: hooks[name].get(key) for key in ("evidence", "evidence_sha256", "exit_code")}
                                       for name in hooks}}
+    ctx.save()
+    operation["receipt"]["workchord_record"] = _record_deployment(ctx, operation["receipt"])
     return operation["receipt"]
+
+
+def _file_sha256(path: Path) -> str | None:
+    try:
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+    except OSError:
+        return None
+
+
+def _record_deployment(ctx: Context, receipt: dict) -> dict:
+    """Record the accepted deployment on the server when it advertises release deployments.
+
+    A server without the feature keeps the evidence in this journal only.
+    """
+    plan = ctx.plan
+    if RELEASE_DEPLOYMENTS_FEATURE not in (ctx.journal.get("server") or {}).get("features", []):
+        return {"recorded": False, "reason": f"WorkChord does not advertise {RELEASE_DEPLOYMENTS_FEATURE}; "
+                                             "the deployment evidence is kept in this journal only"}
+    environment = plan["deployment"].get("environment")
+    if not environment:
+        return {"recorded": False, "reason": "The plan names no deployment environment; "
+                                             "the deployment evidence is kept in this journal only"}
+    deployed_at = _time(receipt["deployed_at"]).replace(microsecond=0)
+    payload = {"environment": environment, "source_revision": receipt["commit"],
+               "deployed_at": deployed_at.isoformat(), "acceptance_decision": "accepted",
+               "receipt_digest": receipt["hooks"]["acceptance"]["evidence_sha256"]}
+    path = f"projects/{plan['project_id']}/releases/{plan['release_id']}/deployments"
+    # The server keys a deployment by environment, revision and time, so a replay returns the same event.
+    row = ctx.workchord.post(path, payload, f"Release {plan['version']} accepted in {environment}")
+    if (row.get("release_id") != plan["release_id"] or row.get("project_id") != plan["project_id"]
+            or any(row.get(key) != payload[key] for key in ("environment", "source_revision", "acceptance_decision",
+                                                             "receipt_digest"))
+            or _time(row.get("deployed_at")) != deployed_at):
+        raise Hold("WorkChord recorded a different deployment than the accepted one")
+    return {"recorded": True, "id": row["id"], "deployment_key": row.get("deployment_key"), "payload": payload}
 
 
 def _ship(ctx: Context) -> dict:
@@ -751,7 +851,7 @@ def _cleanup_one(ctx: Context, resource: dict, task: dict) -> str:
             return "skipped_changed"
         if tree["head"] not in resource["merged_heads"]:
             return "skipped_unmerged"
-        if tree["locked"] or git.dirty(path):
+        if tree["locked"] or git.dirty(path, allow_ignored=ctx.plan["cleanup"].get("allow_ignored_files", False)):
             return "skipped_active"
         git.remove_worktree(path)
         return "removed"
@@ -821,8 +921,10 @@ def status_view(journal: dict) -> dict:
     done = journal["stages"]
     commit = (done["docs"]["receipt"]["commit"] if "docs" in done else
               None if "docs" in _stages(plan) or "cut" not in done else done["cut"]["receipt"]["target_head"])
+    deployment = (done.get("deployment") or {}).get("receipt") or {}
     return {"release_id": plan["release_id"], "version": plan["version"], "ship_at": plan["ship_at"],
-            "release_commit": commit, "shipped": shipped, "stages": stages, "next": journal.get("next")}
+            "release_commit": commit, "shipped": shipped, "stages": stages, "next": journal.get("next"),
+            "deployment_record": deployment.get("workchord_record")}
 
 
 def _open(args) -> dict:
