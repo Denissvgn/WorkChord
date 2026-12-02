@@ -12,6 +12,7 @@ Importing the recovery models registers the transactional task deletion hook alo
 
 | Source | Symbols |
 |--------|---------|
+| `app.models` | `task_acceptance` |
 | `app.models.agent` | `AgentActor`, `AgentIdempotencyRecord`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRun`, `AgentRunEvent`, `AgentTeamActionReceipt`, `AgentTeamApplyRun`, `AgentTeamManagedObject`, `AgentTeamTopology`, `AgentTeamTopologyMember`, `AgentTaskAssignment`, `ImmutableRoutingAssessmentError`, `TaskEvent`, `TaskRoutingAssessment` |
 | `app.models.autonomy` | `AgentAutonomyTopology`, `AgentAutonomyTopologyMember`, `AgentObservationJob`, `AgentVerificationEvent`, `AgentVerificationRequirement`, `AgentWorkPackage`, `ImmutableAutonomyEventError` |
 | `app.models.calendar` | `Calendar` |
@@ -41,6 +42,7 @@ Importing the recovery models registers the transactional task deletion hook alo
 | `app.models.system_settings` | `SystemSetting` |
 | `app.models.task` | `Task`, `TaskDependency`, `TaskStatus` |
 | `app.models.task_brief` | `TaskBriefRevision`, `TaskProgressRecord`, `TaskReviewRecord` |
+| `app.models.task_merge_approval` | `TaskMergeApproval` |
 | `app.models.task_postponement` | `TaskPostponement`, `TaskReactivationRequirement` |
 | `app.models.task_replacement` | `TaskReplacement` |
 | `app.models.task_status_log` | `TaskStatusLog` |
@@ -69,6 +71,6 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (9) |
-| Outbound | `backend` (37) |
+| Outbound | `backend` (39) |
 
-> All 46 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 48 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

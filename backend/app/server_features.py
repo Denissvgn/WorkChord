@@ -32,4 +32,8 @@ SERVER_FEATURES = (
     # (MCP agent_release_recovery, agent_drain_actor); cancelling a queued assignment needs only
     # team membership; disabling an actor that holds work is refused unless drain_held_work is set.
     "agent-work-release-v1",
+    # A reviewer's pass on work whose delivery pull request is not verified as merged is kept
+    # as a non-closing approval: GET /api/agent/me/reviews/{assignment_id}/merge-approval
+    # reads it and POST /api/agent/me/reviews/merge-close closes the task after the merge.
+    "merge-approval-receipt-v1",
 )

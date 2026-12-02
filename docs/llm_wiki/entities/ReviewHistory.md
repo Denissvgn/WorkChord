@@ -1,6 +1,6 @@
 # ReviewHistory
 
-**Location:** `backend/app/services/review_provenance.py:703`
+**Location:** `backend/app/services/review_provenance.py:704`
 **Kind:** Class
 **Bases:** —
 **Module:** [review_provenance](../modules/review_provenance.md)

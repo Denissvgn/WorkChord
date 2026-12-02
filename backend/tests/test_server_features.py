@@ -30,6 +30,9 @@ EVIDENCE = {
     "agent-work-release-v1": lambda: {("POST", "/api/agent/recovery/{task_id}/release"),
                                       ("POST", "/api/agent/actors/{actor_id}/drain")} <= routes()
     and {"agent_release_recovery", "agent_drain_actor"} <= {tool.name for tool in asyncio.run(mcp.list_tools())},
+    "merge-approval-receipt-v1": lambda: {("GET", "/api/agent/me/reviews/{assignment_id}/merge-approval"),
+                                          ("POST", "/api/agent/me/reviews/merge-close")} <= routes()
+    and {"agent_get_merge_approval", "agent_close_review_after_merge"} <= {tool.name for tool in asyncio.run(mcp.list_tools())},
 }
 
 

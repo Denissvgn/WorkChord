@@ -227,7 +227,8 @@ class AssigneeRecommendationService:
                 workload_warnings.append("Workload is near capacity")
             else:
                 score += min(12, max(0.0, workload.free_days) * 1.5)
-                reasons.append("has available capacity")
+                if workload.free_hours > 0:
+                    reasons.append("has available capacity")
 
         if context.start_date and context.end_date:
             overlapping_vacations = [

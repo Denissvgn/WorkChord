@@ -26,11 +26,12 @@ Canonical inclusion follows complete same-scope ancestry. Incomplete or cyclic a
 | `app.models.iteration` | `Iteration` |
 | `app.models.project` | `Project` |
 | `app.models.task` | `Task`, `Task`, `Task`, `TaskDependency` |
+| `app.models.task_acceptance` | `acceptance_exists` |
 | `app.query_limits` | `CollectionLimitExceededError`, `MAX_PROJECT_TREE_TASKS` |
 | `app.services.task_display_state` | `displayed_state_expression`, `state_clause` |
 | `app.utils.time` | `as_utc`, `utc_now` |
 | `datetime` | `datetime` |
-| `sqlalchemy` | `select`, `or_`, `exists`, `func`, `select`, `select`, `case`, `func`, `or_`, `and_`, `false`, `literal` |
+| `sqlalchemy` | `select`, `or_`, `exists`, `func`, `select`, `select`, `case`, `func`, `or_`, `and_`, `literal` |
 | `zoneinfo` | `ZoneInfo` |
 
 ## Local dependency map
@@ -51,8 +52,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (40) |
-| Outbound | `backend` (9) |
+| Inbound | `backend` (41) |
+| Outbound | `backend` (10) |
 
 ### External packages
 
@@ -60,7 +61,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 49 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 51 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -73,4 +74,4 @@ flowchart LR
 | `leaf_metrics` | `(tasks, *, iteration_end = None, project_target = None, timezone = 'UTC', now = None)` | — | Use a complete scoped task set; parents never contribute additional delivered work. |
 | `included_work_ids` | *(async)* `(db, iteration_ids)` | — | Select leaves with complete reachable ancestry and inherited work policy. |
 | `scoped_metric_tasks` | *(async)* `(db, *, project_id = None, iteration_id = None)` | — | — |
-| `aggregate_metrics` | *(async)* `(db, *, project_id = None, iteration_id = None, project_ids = None, group_by = None, task_ids = None, zone_map = None, now = None, matching = None, limit = 200, after_id = None)` | — | Aggregate all authorized leaves in SQL, including inherited scheduling facets. |
+| `aggregate_metrics` | *(async)* `(db, *, project_id = None, iteration_id = None, project_ids = None, group_by = None, task_ids = None, zone_map = None, now = None, matching = None, limit = 200, after_id = None, release_scope = False)` | — | Aggregate all authorized leaves in SQL, including inherited scheduling facets. |

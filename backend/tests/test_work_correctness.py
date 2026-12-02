@@ -318,7 +318,7 @@ async def test_saved_dashboard_counts_matching_leaves_across_hierarchy_changes(d
 
 
 async def test_rearrangement_preserves_accepted_leaves_and_inherited_facets(delivery_store):
-    from app.utils.time import utc_now
+    from tests.test_acceptance_attribution import historical_acceptance
     factory, scenario, _ = delivery_store
     async with factory() as db:
         reviewer = Principal(kind="human", display_name="Independent reviewer")
@@ -326,7 +326,7 @@ async def test_rearrangement_preserves_accepted_leaves_and_inherited_facets(deli
         await db.flush()
         for key in ["closed_urgent", "closed_low"]:
             task = await db.get(Task, scenario.tasks[key])
-            task.accepted_at, task.accepted_by_principal_id, task.accepted_version = utc_now(), reviewer.id, task.version
+            await historical_acceptance(db, task, reviewer.id)
         (await db.get(Task, scenario.tasks["parent"])).is_optional = True
         await db.commit()
         service = TaskService(db)

@@ -1,6 +1,6 @@
 """GitHub integration schemas."""
 from datetime import datetime
-from typing import Annotated, Literal, Optional
+from typing import Annotated, Any, Literal, Optional
 
 from pydantic import AfterValidator, BaseModel, Field
 
@@ -175,3 +175,8 @@ class GitHubReconciliationResponse(BaseModel):
     replacement: Optional[GitHubReplacementRole] = None
     successor: Optional[GitHubSuccessor] = None
     pull_requests: list[GitHubPullReconciliation] = Field(default_factory=list)
+    merge_hold: Optional[dict[str, Any]] = Field(default=None, description=(
+        "For Implemented work: why acceptance waits for the delivery pull request's verified merge; null when it may be accepted."))
+    merge_approval: Optional[dict[str, Any]] = Field(default=None, description=(
+        "The latest independent approval recorded while the merge was pending: its state, whether it can close the task "
+        "now, and why not."))

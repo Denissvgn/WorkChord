@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { TeamList } from './TeamList';
 import { IterationCapacityLine } from '../iteration/IterationCapacityLine';
@@ -17,6 +17,22 @@ const workload = (id: number, capacity: number, planned: number) => ({ team_memb
     free_hours: capacity - planned, nominal_day_hours: 8 });
 
 describe('capacity picture', () => {
+    it('shows hundredths of an hour in the workload cell', async () => {
+        team.getByIteration.mockResolvedValue([member(1, 'Precise')]);
+        team.getWorkload.mockResolvedValue(workload(1, 29, 29.01));
+        renderWithProviders(<TeamList iterationId={9} layout="table" onEdit={vi.fn()} />);
+        expect(await screen.findByRole('row', { name: /Precise/ })).toHaveTextContent('29.01 h of 29 h · 0.01 h over');
+    });
+    it('shows current usage and overload in the table', async () => {
+        team.getByIteration.mockResolvedValue([member(1, 'Finished'), member(2, 'Overloaded')]);
+        team.getWorkload.mockImplementation(async (id: number) => id === 1 ? workload(1, 32, 0) : workload(2, 32, 40));
+        renderWithProviders(<TeamList iterationId={9} layout="table" onEdit={vi.fn()} />);
+        const finished = await screen.findByRole('row', { name: /Finished/ });
+        const overloaded = screen.getByRole('row', { name: /Overloaded/ });
+        expect(within(finished).getByText('0 h of 32 h')).toBeInTheDocument();
+        expect(within(finished).queryByText(/over/)).not.toBeInTheDocument();
+        expect(overloaded).toHaveTextContent('40 h of 32 h · 8 h over');
+    });
     it('shows each person on one scale with hours, a team total, who is over, and the conversion once', async () => {
         team.getByIteration.mockResolvedValue([member(1, 'Ada'), member(2, 'Grace'), member(3, 'Linus')]);
         team.getWorkload.mockImplementation(async (id: number) => id === 1 ? workload(1, 64, 32) : id === 2 ? workload(2, 32, 40) : workload(3, 0, 6));
