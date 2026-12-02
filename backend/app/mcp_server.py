@@ -2400,6 +2400,98 @@ def create_mcp_server() -> FastMCP:
         return await _tool_call("tasks:read", lambda db, actor: mcp_agent_tools.get_release(db, release_id))
 
     @mcp.tool(annotations=READ_ONLY_TOOL)
+    async def workspace_get_release_by_version(project_id: int, version: str) -> dict[str, Any] | None:
+        """Return the one eligible release for a project and version.
+
+        Archived and canceled releases are never selected. No match is refused as
+        release_version_not_found and more than one eligible match as
+        release_version_ambiguous, each naming the release IDs involved.
+        """
+        return await _tool_call(
+            "tasks:read",
+            lambda db, actor: mcp_agent_tools.find_release_by_version(db, project_id, version),
+        )
+
+    @mcp.tool(annotations=READ_ONLY_TOOL)
+    async def workspace_preview_release_move(
+        release_id: int,
+        target_project_id: int,
+        unlink_task_ids: Optional[list[int]] = None,
+        expected_project_id: Optional[int] = None,
+    ) -> dict[str, Any] | None:
+        """Report every reason moving a release would be refused, and the links to resolve, without changing anything."""
+        return await _tool_call(
+            "tasks:read",
+            lambda db, actor: mcp_agent_tools.check_release_move(
+                db,
+                release_id,
+                target_project_id,
+                unlink_task_ids=unlink_task_ids,
+                expected_project_id=expected_project_id,
+            ),
+        )
+
+    @mcp.tool(annotations=WRITE_TOOL)
+    async def workspace_move_release(
+        release_id: int,
+        target_project_id: int,
+        idempotency_key: str,
+        rationale: str,
+        correlation_id: str,
+        unlink_task_ids: Optional[list[int]] = None,
+        expected_project_id: Optional[int] = None,
+    ) -> dict[str, Any] | None:
+        """Move a release to another project, keeping its ID, dates, notes, links and history.
+
+        Needs project management permission in both projects. Linked tasks from
+        another project and an eligible release with the same version in the
+        destination are refused with nothing changed; list tasks in
+        unlink_task_ids only to unlink them deliberately.
+        """
+        return await _tool_call(
+            "planning:write",
+            lambda db, actor: mcp_agent_tools.move_release(
+                db,
+                actor,
+                release_id,
+                target_project_id,
+                unlink_task_ids=unlink_task_ids,
+                expected_project_id=expected_project_id,
+                idempotency_key=idempotency_key,
+                rationale=rationale,
+                correlation_id=correlation_id,
+            ),
+        )
+
+    @mcp.tool(annotations=WRITE_TOOL)
+    async def workspace_archive_release(
+        release_id: int,
+        reason: str,
+        idempotency_key: str,
+        rationale: str,
+        correlation_id: str,
+        superseded_by_release_id: Optional[int] = None,
+    ) -> dict[str, Any] | None:
+        """Archive a historical or duplicate release with its reason and the release that supersedes it.
+
+        The release keeps its status, links and history but is no longer eligible
+        for workspace_get_release_by_version.
+        """
+        return await _tool_call(
+            "planning:write",
+            lambda db, actor: mcp_agent_tools.archive_release(
+                db,
+                actor,
+                release_id,
+                reason,
+                superseded_by_release_id=superseded_by_release_id,
+                idempotency_key=idempotency_key,
+                rationale=rationale,
+                correlation_id=correlation_id,
+            ),
+        )
+
+    @mcp.tool(annotations=READ_ONLY_TOOL)
     async def workspace_list_label_groups(include_inactive: bool = False) -> list[dict[str, Any]]:
         """List governed label groups."""
         return await _tool_call("tasks:read", lambda db, actor: mcp_agent_tools.list_label_groups(db, include_inactive))

@@ -107,6 +107,7 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
             assert after_rows.pop(table) == []
         assert after_rows.pop("team_member_capacity_adjustments") == []
         assert after_rows.pop("task_replacements") == []
+        assert after_rows.pop("release_history_entries") == []
         for table in ("task_postponements", "task_reactivation_requirements"):
             assert after_rows.pop(table) == []
         for table in ("routing_qualification_keys", "routing_qualification_key_revisions",
@@ -205,6 +206,15 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         assert after_catalog["external_links"]["columns"].pop("github_merge_observation") == {
             "type": {"family": "json"}, "nullable": True,
         }
+        # A later revision records release archive provenance and the history of release moves.
+        assert after_catalog.pop("release_history_entries")["checks"] == ["ck_release_history_entries_kind"]
+        release_catalog = after_catalog["releases"]
+        for column in ("archived_at", "archive_reason", "archived_by_principal_id", "superseded_by_release_id"):
+            assert release_catalog["columns"].pop(column)["nullable"] is True
+        release_catalog["checks"].remove("ck_releases_archive_provenance")
+        release_catalog["checks"].remove("ck_releases_not_self_superseded")
+        release_catalog["foreign_keys"].remove((("archived_by_principal_id",), "principals", ("id",), "SET NULL"))
+        release_catalog["foreign_keys"].remove((("superseded_by_release_id",), "releases", ("id",), "SET NULL"))
         assert after_catalog == before_catalog
         with engine.begin() as db:
             assert "AUTOINCREMENT" in db.scalar(text("SELECT sql FROM sqlite_master WHERE name='projects'"))

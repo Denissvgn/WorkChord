@@ -1,0 +1,319 @@
+"""A release moves between projects as one record, duplicates are archived with provenance,
+and automation selects exactly one eligible release by project and version."""
+
+from datetime import date, datetime, timezone
+import json
+
+import httpx
+import pytest
+from sqlalchemy import func, select
+
+from app import http_authority, mcp_agent_tools
+from app.authority import Authority
+from app.main import app
+from app.mcp_server import _structured_tool_error, mcp
+from app.models.agent import AgentActor, TaskEvent
+from app.models.external_link import ExternalLink
+from app.models.identity import Principal
+from app.models.release import Release, ReleaseHistoryEntry, release_tasks
+from app.services.release_service import ReleaseRefusal, ReleaseService
+from app.utils.time import utc_now
+from tests.test_delivery_scenarios import delivery_store
+
+__all__ = ["delivery_store"]
+
+TAG_URL = "https://github.com/example-org/example-repo/releases/tag/v3.2.0"
+
+
+def _client(**headers):
+    return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test", headers=headers)
+
+
+async def _release(db, project_id, *, name="Atlas 3.2.0", version="3.2.0", status="building", task_ids=()):
+    release = Release(project_id=project_id, name=name, version=version, status=status,
+                      description="Release notes for the spring launch.\nSecond line of notes.",
+                      target_date=date(2026, 11, 28), environment="production",
+                      shipped_at=datetime(2026, 11, 28, 12, tzinfo=timezone.utc) if status == "shipped" else None)
+    db.add(release)
+    await db.flush()
+    for task_id in task_ids:
+        await db.execute(release_tasks.insert().values(release_id=release.id, task_id=task_id, created_at=utc_now()))
+    return release
+
+
+async def _snapshot(factory, release_id):
+    """Everything a refused move must leave as it was."""
+    async with factory() as db:
+        release = await db.get(Release, release_id)
+        links = (await db.execute(select(release_tasks.c.task_id).where(release_tasks.c.release_id == release_id)
+                                  .order_by(release_tasks.c.task_id))).scalars().all()
+        history = (await db.execute(select(func.count()).select_from(ReleaseHistoryEntry)
+                                    .where(ReleaseHistoryEntry.release_id == release_id))).scalar_one()
+        return (release.project_id, release.name, release.version, release.status, release.archived_at, list(links), history)
+
+
+async def _ids(client, project_id):
+    response = await client.get(f"/api/projects/{project_id}/releases")
+    assert response.status_code == 200, response.text
+    return {item["id"] for item in response.json()}
+
+
+async def test_a_move_keeps_the_release_id_dates_notes_links_and_history(delivery_store):
+    factory, scenario, _ = delivery_store
+    source, target = scenario.projects
+    async with factory() as db:
+        # The linked task already lives in the destination, so the link is compatible.
+        release = await _release(db, source, status="shipped", task_ids=[scenario.tasks["other_project"]])
+        db.add(ExternalLink(entity_type="release", entity_id=release.id, provider="github", url=TAG_URL))
+        await db.commit()
+        await ReleaseService(db)._emit_release_shipped_events(await ReleaseService(db).get_by_id(release.id))
+        await db.commit()
+        release_id = release.id
+    async with _client() as client:
+        before = (await client.get(f"/api/releases/{release_id}")).json()
+        check = (await client.get(f"/api/releases/{release_id}/move-check",
+                                  params={"target_project_id": target})).json()
+        assert check["can_move"] and check["authorized"] and check["refusals"] == []
+        moved = await client.post(f"/api/releases/{release_id}/move", json={
+            "target_project_id": target, "expected_project_id": source, "reason": "Belongs with the platform work"})
+        assert moved.status_code == 200, moved.text
+        body = moved.json()
+        detail = (await client.get(f"/api/releases/{release_id}")).json()
+        assert release_id in await _ids(client, target)
+        assert release_id not in await _ids(client, source)
+    for record in (body, detail):
+        assert record["id"] == release_id and record["project_id"] == target
+        for field in ("name", "description", "status", "target_date", "shipped_at", "version", "environment",
+                      "task_ids", "created_at"):
+            assert record[field] == before[field], field
+        assert record["is_eligible"] is True and record["archived_at"] is None
+        [entry] = record["history"]
+        assert (entry["kind"], entry["from_project_id"], entry["to_project_id"]) == ("moved", source, target)
+        assert entry["reason"] == "Belongs with the platform work"
+        assert entry["details"]["unlinked_task_ids"] == [] and entry["details"]["task_ids"] == before["task_ids"]
+    async with factory() as db:
+        # References to the release keep pointing at the same record.
+        link = (await db.scalars(select(ExternalLink).where(ExternalLink.entity_type == "release"))).one()
+        assert link.entity_id == release_id
+        shipped = (await db.scalars(select(TaskEvent).where(TaskEvent.event_type == "release_shipped"))).all()
+        assert [json.loads(event.payload)["release_id"] for event in shipped] == [release_id]
+
+
+async def test_incompatible_links_are_refused_until_resolved_deliberately(delivery_store):
+    factory, scenario, _ = delivery_store
+    source, target = scenario.projects
+    planned = scenario.tasks["planned"]
+    async with factory() as db:
+        release_id = (await _release(db, source, task_ids=[planned, scenario.tasks["other_project"]])).id
+        await db.commit()
+    before = await _snapshot(factory, release_id)
+    async with _client() as client:
+        check = (await client.get(f"/api/releases/{release_id}/move-check", params={"target_project_id": target})).json()
+        assert not check["can_move"]
+        assert [task["id"] for task in check["incompatible_tasks"]] == [planned]
+        assert check["incompatible_tasks"][0]["project_id"] == source
+        refused = await client.post(f"/api/releases/{release_id}/move", json={"target_project_id": target})
+        assert refused.status_code == 409
+        assert refused.json()["detail"]["code"] == "release_move_incompatible_links"
+        assert refused.json()["detail"]["incompatible_task_ids"] == [planned]
+        assert await _snapshot(factory, release_id) == before
+        # Naming a task the release does not link is refused too.
+        stray = await client.post(f"/api/releases/{release_id}/move", json={
+            "target_project_id": target, "unlink_task_ids": [scenario.tasks["active"]]})
+        assert stray.status_code == 400 and stray.json()["detail"]["code"] == "release_move_unlink_not_linked"
+        assert await _snapshot(factory, release_id) == before
+        resolved = (await client.get(f"/api/releases/{release_id}/move-check", params={
+            "target_project_id": target, "unlink_task_ids": [planned]})).json()
+        assert resolved["can_move"] and resolved["incompatible_tasks"] == []
+        moved = await client.post(f"/api/releases/{release_id}/move", json={
+            "target_project_id": target, "unlink_task_ids": [planned]})
+        assert moved.status_code == 200, moved.text
+    assert moved.json()["task_ids"] == [scenario.tasks["other_project"]]
+    assert moved.json()["history"][0]["details"]["unlinked_task_ids"] == [planned]
+
+
+async def test_an_active_version_conflict_is_refused_and_an_archived_or_canceled_one_is_not(delivery_store):
+    factory, scenario, _ = delivery_store
+    source, target = scenario.projects
+    async with factory() as db:
+        moving = (await _release(db, source, name="Source 3.2.0")).id
+        live = (await _release(db, target, name="Destination 3.2.0", version=" 3.2.0 ")).id
+        await db.commit()
+    before = await _snapshot(factory, moving)
+    async with _client() as client:
+        refused = await client.post(f"/api/releases/{moving}/move", json={"target_project_id": target})
+        assert refused.status_code == 409
+        assert refused.json()["detail"]["code"] == "release_version_conflict"
+        assert refused.json()["detail"]["conflicting_release_ids"] == [live]
+        assert await _snapshot(factory, moving) == before
+        same = await client.post(f"/api/releases/{moving}/move", json={"target_project_id": source})
+        assert same.status_code == 400 and same.json()["detail"]["code"] == "release_move_same_project"
+        stale = await client.post(f"/api/releases/{moving}/move", json={"target_project_id": target,
+                                                                        "expected_project_id": target})
+        assert stale.json()["detail"]["code"] == "release_move_source_changed"
+        missing = await client.post(f"/api/releases/{moving}/move", json={"target_project_id": 9999})
+        assert missing.status_code == 404
+        assert await _snapshot(factory, moving) == before
+        archived = await client.post(f"/api/releases/{live}/archive", json={"reason": "Recreated by mistake"})
+        assert archived.status_code == 200, archived.text
+        moved = await client.post(f"/api/releases/{moving}/move", json={"target_project_id": target})
+        assert moved.status_code == 200, moved.text
+        # An archived release stays where it was archived.
+        frozen = await client.post(f"/api/releases/{live}/move", json={"target_project_id": source})
+        assert frozen.status_code == 409 and frozen.json()["detail"]["code"] == "release_archived"
+
+
+async def test_a_move_needs_management_in_both_projects(delivery_store, monkeypatch):
+    factory, scenario, _ = delivery_store
+    source, target = scenario.projects
+    async with factory() as db:
+        pm = Principal(kind="human", display_name="Release PM")
+        db.add(pm)
+        await db.flush()
+        pm_id = pm.id
+        release_id = (await _release(db, source)).id
+        await db.commit()
+    roles = {
+        "source-only": {source: "manager", target: "editor"},
+        "target-only": {source: "editor", target: "manager"},
+        "both": {source: "manager", target: "manager"},
+    }
+
+    async def resolve(request, _db):
+        return Authority(pm_id, "human", workspace_role="member", projects=roles[request.headers["X-Test-Roles"]])
+
+    monkeypatch.setattr(http_authority, "resolve_http_identity", resolve)
+    before = await _snapshot(factory, release_id)
+    for refused_roles in ("source-only", "target-only"):
+        async with _client(**{"X-Test-Roles": refused_roles}) as client:
+            check = (await client.get(f"/api/releases/{release_id}/move-check",
+                                      params={"target_project_id": target})).json()
+            assert check["authorized"] is False and check["can_move"] is False
+            assert check["refusals"][0]["code"] == "release_move_forbidden"
+            refused = await client.post(f"/api/releases/{release_id}/move", json={"target_project_id": target})
+            assert refused.status_code == 403, refused.text
+            assert refused.json()["detail"]["code"] == "permission_denied"
+            archive = await client.post(f"/api/releases/{release_id}/archive", json={"reason": "Not yours"})
+            assert archive.status_code == (200 if refused_roles == "source-only" else 403)
+            if archive.status_code == 200:
+                async with factory() as db:
+                    # Undo the archive so the next role starts from the same record.
+                    row = await db.get(Release, release_id)
+                    row.archived_at = row.archive_reason = row.archived_by_principal_id = None
+                    await db.execute(ReleaseHistoryEntry.__table__.delete())
+                    await db.commit()
+        assert await _snapshot(factory, release_id) == before
+    async with _client(**{"X-Test-Roles": "both"}) as client:
+        moved = await client.post(f"/api/releases/{release_id}/move", json={"target_project_id": target})
+        assert moved.status_code == 200, moved.text
+    entry = moved.json()["history"][0]
+    assert (entry["recorded_by_principal_id"], entry["source"]) == (pm_id, "rest")
+
+
+async def test_the_service_refuses_a_move_without_authority_in_the_old_project(delivery_store):
+    factory, scenario, _ = delivery_store
+    source, target = scenario.projects
+    async with factory() as db:
+        pm = Principal(kind="human", display_name="Destination PM")
+        db.add(pm)
+        await db.flush()
+        release_id = (await _release(db, source)).id
+        await db.commit()
+        # Even a direct write that skips the service cannot take a release out of a project it cannot manage.
+        db.info["authority"] = Authority(pm.id, "human", workspace_role="member", projects={source: "editor", target: "manager"})
+        row = await db.get(Release, release_id)
+        row.project_id = target
+        with pytest.raises(Exception, match="permission"):
+            await db.flush()
+        await db.rollback()
+    async with factory() as db:
+        assert (await db.get(Release, release_id)).project_id == source
+
+
+async def test_duplicate_releases_archive_with_provenance_and_automation_selects_one(delivery_store):
+    """The pair recreated in two projects: the canceled original and the live replacement."""
+    factory, scenario, _ = delivery_store
+    source, target = scenario.projects
+    async with factory() as db:
+        original = (await _release(db, source, status="canceled", task_ids=[scenario.tasks["planned"]])).id
+        replacement = (await _release(db, target, task_ids=[scenario.tasks["other_project"]])).id
+        recreated = (await _release(db, target, name="Atlas 3.2.0 (again)", version="3.2.0")).id
+        await db.commit()
+    async with _client() as client:
+        ambiguous = await client.get(f"/api/projects/{target}/releases/by-version", params={"version": "3.2.0"})
+        assert ambiguous.status_code == 409
+        assert ambiguous.json()["detail"]["code"] == "release_version_ambiguous"
+        assert ambiguous.json()["detail"]["candidate_release_ids"] == [replacement, recreated]
+        for release_id in (recreated, original):
+            archived = await client.post(f"/api/releases/{release_id}/archive", json={
+                "reason": "Duplicate of the live 3.2.0 release", "superseded_by_release_id": replacement})
+            assert archived.status_code == 200, archived.text
+            body = archived.json()
+            assert body["archived_at"] and body["archive_reason"] == "Duplicate of the live 3.2.0 release"
+            assert body["superseded_by_release_id"] == replacement and body["is_eligible"] is False
+            [entry] = body["history"]
+            assert entry["kind"] == "archived" and entry["details"]["superseded_by_release_id"] == replacement
+        original_body = body
+        # Archiving keeps the status and every link of the historical record.
+        assert original_body["status"] == "canceled" and original_body["task_ids"] == [scenario.tasks["planned"]]
+        again = await client.post(f"/api/releases/{original}/archive", json={"reason": "Twice"})
+        assert again.status_code == 409 and again.json()["detail"]["code"] == "release_already_archived"
+        itself = await client.post(f"/api/releases/{replacement}/archive", json={
+            "reason": "Loop", "superseded_by_release_id": replacement})
+        assert itself.status_code == 400
+        by_archived = await client.post(f"/api/releases/{replacement}/archive", json={
+            "reason": "Wrong way round", "superseded_by_release_id": original})
+        assert by_archived.status_code == 409 and by_archived.json()["detail"]["code"] == "release_supersede_invalid"
+        blank = await client.post(f"/api/releases/{replacement}/archive", json={"reason": "   "})
+        assert blank.status_code == 400
+        found = await client.get(f"/api/projects/{target}/releases/by-version", params={"version": " 3.2.0"})
+        assert found.status_code == 200 and found.json()["id"] == replacement
+        none = await client.get(f"/api/projects/{source}/releases/by-version", params={"version": "3.2.0"})
+        assert none.status_code == 404
+        assert none.json()["detail"]["code"] == "release_version_not_found"
+        assert none.json()["detail"]["ineligible_release_ids"] == [original]
+        unknown = await client.get("/api/projects/9999/releases/by-version", params={"version": "3.2.0"})
+        assert unknown.status_code == 404
+        # Both lists still return the archived records, flagged for their own group.
+        listed = {item["id"]: item for item in (await client.get(f"/api/projects/{target}/releases")).json()}
+        assert listed[recreated]["archived_at"] and listed[replacement]["archived_at"] is None
+
+
+async def test_mcp_moves_archives_and_looks_up_releases_once_per_key(delivery_store):
+    factory, scenario, _ = delivery_store
+    source, target = scenario.projects
+    async with factory() as db:
+        moving = (await _release(db, source, version="2.0.0")).id
+        first = (await _release(db, target, version="2.0.0", name="First 2.0.0")).id
+        await db.commit()
+    command = dict(rationale="Consolidate 2.0.0 in one project.", correlation_id="release-move")
+    async with factory() as db:
+        pm = await db.get(AgentActor, scenario.actors[0])
+        with pytest.raises(ReleaseRefusal) as conflict:
+            await mcp_agent_tools.move_release(db, pm, moving, target, idempotency_key="move-1", **command)
+        assert json.loads(_structured_tool_error(conflict.value))["code"] == "release_version_conflict"
+    async with factory() as db:
+        pm = await db.get(AgentActor, scenario.actors[0])
+        archived = await mcp_agent_tools.archive_release(
+            db, pm, first, "Superseded by the moved record", superseded_by_release_id=moving,
+            idempotency_key="archive-1", **command)
+        assert archived["is_eligible"] is False and archived["superseded_by_release_id"] == moving
+    async with factory() as db:
+        pm = await db.get(AgentActor, scenario.actors[0])
+        check = await mcp_agent_tools.check_release_move(db, moving, target)
+        assert check["can_move"] is True
+        moved = await mcp_agent_tools.move_release(db, pm, moving, target, idempotency_key="move-2", **command)
+        assert moved["id"] == moving and moved["project_id"] == target
+        assert moved["history"][0]["reason"] == command["rationale"]
+    async with factory() as db:
+        pm = await db.get(AgentActor, scenario.actors[0])
+        replay = await mcp_agent_tools.move_release(db, pm, moving, target, idempotency_key="move-2", **command)
+        assert replay == moved
+        found = await mcp_agent_tools.find_release_by_version(db, target, "2.0.0")
+        assert found["id"] == moving
+        assert await mcp_agent_tools.find_release_by_version(db, 9999, "2.0.0") is None
+        history = (await db.scalars(select(ReleaseHistoryEntry).where(ReleaseHistoryEntry.release_id == moving))).all()
+        assert [entry.kind for entry in history] == ["moved"]
+    tools = {tool.name for tool in await mcp.list_tools()}
+    assert {"workspace_get_release_by_version", "workspace_preview_release_move",
+            "workspace_move_release", "workspace_archive_release"} <= tools
