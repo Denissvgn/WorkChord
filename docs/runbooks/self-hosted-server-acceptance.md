@@ -218,8 +218,11 @@ paths and credentials stay on the host. A blocked run records nothing.
 
 A deployment is identified by its environment, source revision and deployed
 time, so sending the same deployment again returns the event already recorded.
-If recording fails after a successful acceptance, the script prints the
-arguments to rerun the helper with; the rerun records the deployment once.
+If recording fails after a successful acceptance, the script exits with status
+75, distinct from a failed deployment or acceptance, and prints the arguments to
+rerun the helper with; the deployment is running and accepted, and the rerun
+records it once. An API URL with a user name or password is refused before
+deploying.
 `--dry-run` prints the payload without sending it. Recording a deployment does
 not change the release's status, shipped time or environment field.
 

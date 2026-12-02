@@ -32,6 +32,7 @@ runtime_dir="${WORKCHORD_ACCEPTANCE_RUNTIME_DIR:-$repository_root/.runtime/auton
 # WORKCHORD_DEPLOYMENT_RECORD_API_KEY by the helper and never passed in argv.
 # The settings are checked now, before anything is deployed.
 record_deployment=false
+deployment_not_recorded_status=75
 if [ -n "${WORKCHORD_DEPLOYMENT_RELEASE_ID:-}" ]; then
     record_deployment=true
     deployment_environment="${WORKCHORD_DEPLOYMENT_ENVIRONMENT:-$project_name}"
@@ -309,7 +310,9 @@ if [ "$record_deployment" = "true" ]; then
         echo "Rerun record_release_deployment.py with --receipt $report_dir/latest.json and:" >&2
         echo "  $*" >&2
         echo "The same arguments record the same deployment once." >&2
-        exit 1
+        # A distinct status: the deployment is running and accepted; only the
+        # record on the release is missing.
+        exit "$deployment_not_recorded_status"
     fi
 fi
 

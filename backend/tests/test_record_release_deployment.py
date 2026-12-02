@@ -204,3 +204,28 @@ def test_the_acceptance_entrypoint_checks_before_deploying_and_records_after_acc
     # The key reaches the helper only through its environment.
     assert "$WORKCHORD_DEPLOYMENT_RECORD_API_KEY" not in script
     assert "{WORKCHORD_DEPLOYMENT_RECORD_API_KEY" not in script
+
+
+@pytest.mark.parametrize("api_url", [
+    "http://operator:hunter2@127.0.0.1:8480/api",
+    "https://operator@workchord.example/api",
+])
+def test_an_api_url_with_credentials_is_refused_before_deploying(tmp_path, sent, api_url, capsys):
+    preflight = ["--api-url", api_url, "--project-id", "3", "--release-id", "9",
+                 "--environment", "workchord-server", "--preflight"]
+    assert recorder.main(preflight) == 3
+    receipt = write(tmp_path, accepted_receipt())
+    recording = arguments(receipt)
+    recording[recording.index("--api-url") + 1] = api_url
+    assert recorder.main(recording) == 3
+    assert sent.requests == []
+    assert "hunter2" not in capsys.readouterr().err
+
+
+def test_an_accepted_but_unrecorded_deployment_exits_with_its_own_status():
+    from pathlib import Path
+
+    script = (Path(recorder.__file__).parent / "accept_self_hosted.sh").read_text()
+    assert "deployment_not_recorded_status=75" in script
+    recording_failure = script[script.index('--receipt "$report_dir/latest.json"'):]
+    assert 'exit "$deployment_not_recorded_status"' in recording_failure.split("\nfi\n", 1)[0]

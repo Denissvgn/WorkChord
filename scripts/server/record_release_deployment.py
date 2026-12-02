@@ -21,6 +21,7 @@ from pathlib import Path
 import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 
 ACCEPTED_DECISION = "SELF-HOSTED-SERVER-ACCEPTED"
@@ -151,6 +152,10 @@ def preflight(args):
         raise RecordRefused("Use positive project and release IDs")
     if not args.api_url.startswith(("http://", "https://")):
         raise RecordRefused("The API URL must start with http:// or https://")
+    parts = urllib.parse.urlsplit(args.api_url)
+    if "@" in parts.netloc or parts.username is not None or parts.password is not None:
+        raise RecordRefused("The API URL must not carry a user name or password; the key is read from "
+                            f"{API_KEY_ENV}")
     if not args.dry_run and not os.environ.get(API_KEY_ENV, ""):
         raise RecordRefused(f"Set {API_KEY_ENV} to an agent key with write access to the release's project")
 
