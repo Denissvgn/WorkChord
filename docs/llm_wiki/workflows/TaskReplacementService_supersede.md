@@ -1,7 +1,7 @@
 # TaskReplacementService_supersede
 
 **Entry point:** `task_replacement_service.TaskReplacementService.supersede`
-**Modules involved:** [commands](../modules/commands.md), [identity_service](../modules/identity_service.md), [models_task_replacement](../modules/models_task_replacement.md), [snapshot_service](../modules/snapshot_service.md), [task_reactivation_service](../modules/task_reactivation_service.md), [task_replacement_service](../modules/task_replacement_service.md), [time](../modules/time.md)
+**Modules involved:** [commands](../modules/commands.md), [identity_service](../modules/identity_service.md), [models_task_replacement](../modules/models_task_replacement.md), [snapshot_service](../modules/snapshot_service.md), [task_reactivation_service](../modules/task_reactivation_service.md), [task_replacement_service](../modules/task_replacement_service.md), [task_review_projection](../modules/task_review_projection.md), [time](../modules/time.md)
 
 > Record that a closed or accepted successor already delivered this original's work.
 
@@ -19,9 +19,10 @@ open reactivation requirements move to the successor.
 3. `snapshot_service.SnapshotService`
 4. `task_reactivation_service.request_reactivation_check`
 5. `identity_service.acting_principal_id`
-6. `models_task_replacement.TaskReplacement`
-7. `time.utc_now`
+6. `task_review_projection.has_current_acceptance`
+7. `models_task_replacement.TaskReplacement`
 8. `time.utc_now`
+9. `time.utc_now`
 
 ## Touches
 
@@ -31,6 +32,7 @@ open reactivation requirements move to the successor.
 - [snapshot_service](../modules/snapshot_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
 - [task_replacement_service](../modules/task_replacement_service.md)
+- [task_review_projection](../modules/task_review_projection.md)
 - [time](../modules/time.md)
 
 ## Behavior
