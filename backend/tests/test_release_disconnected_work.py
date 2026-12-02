@@ -526,6 +526,53 @@ async def test_assignee_change_refuses_a_queued_assignment_of_another_profile(
         assert (await db.get(AgentTaskAssignment, queued.id)).state == "queued"
 
 
+@DATABASES
+async def test_bulk_assignee_preview_refuses_a_queued_assignment_of_another_profile_as_the_apply_does(
+    db_session, db_session_factory, team_member_factory, task_factory, monkeypatch,
+):
+    from app.models.iteration import Iteration
+
+    team = await provision_ready_topology(db_session)
+    worker_key = team.manifest.workers[0].actor_key
+    worker = team.actors[worker_key]
+    verifier = team.actors[team.manifest.verifiers[0].actor_key]
+    base = await routing_base(db_session, topology=team, actor_key=worker_key, team_member_factory=team_member_factory,
+                              task_factory=task_factory, title="Reassign capacity in bulk")
+    task = base.task
+    iteration = await db_session.get(Iteration, task.iteration_id)
+    foreign = await team_member_factory(profile=verifier.profile, iteration=iteration)
+    same_profile = await team_member_factory(profile=worker.profile, iteration=iteration)
+    queued = AgentTaskAssignment(task_id=task.id, actor_id=worker.id, task_version=task.version, state="queued",
+                                 purpose="execution", team_member_id=base.member.id)
+    db_session.add(queued)
+    await db_session.commit()
+    monkeypatch.setattr(database, "async_session_maker", db_session_factory)
+
+    def reassign(assignee_id, dry_run):
+        return {"task_ids": [task.id], "action": "set_assignee", "payload": {"assignee_id": assignee_id},
+                "dry_run": dry_run, "expected_versions": {str(task.id): task.version},
+                "expected_revisions": {str(iteration.id): iteration.revision}}
+
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+        for dry_run in (True, False):
+            response = await client.post("/api/tasks/bulk-operations", json=reassign(foreign.id, dry_run))
+            assert response.status_code == (200 if dry_run else 400), response.text
+            result, = (response.json() if dry_run else response.json()["detail"])["results"]
+            assert result["outcome"] == "failed" and "Cancel the listed assignments" in result["error"]
+            refusal = result["refusal"]
+            assert refusal["code"] == "assignee_profile_mismatches_queued_assignment"
+            assert refusal["assignment_ids"] == [queued.id] and refusal["actor_ids"] == [worker.id]
+        # A new assignee of the queued actor's own profile still previews as a change.
+        allowed = await client.post("/api/tasks/bulk-operations", json=reassign(same_profile.id, True))
+        assert allowed.status_code == 200, allowed.text
+        result, = allowed.json()["results"]
+        assert result["outcome"] == "would_update" and result["refusal"] is None
+    async with db_session_factory() as db:
+        current = await db.get(Task, task.id)
+        assert (current.assignee_id, current.version) == (base.member.id, task.version)
+        assert (await db.get(AgentTaskAssignment, queued.id)).state == "queued"
+
+
 @pytest.mark.parametrize("transport", ["rest", "mcp"])
 @DATABASES
 async def test_drain_refuses_live_verification_as_release_does(
