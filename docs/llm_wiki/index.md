@@ -6,8 +6,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 1998 | [Open section](#entities) |
-| Modules | 1265 | [Open section](#modules) |
+| Entities | 2000 | [Open section](#entities) |
+| Modules | 1266 | [Open section](#modules) |
 | Workflows | 268 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 660 | [Open section](#entry-point-flows) |
@@ -425,6 +425,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [DocumentationContractError](entities/DocumentationContractError.md)
 - [Draft](entities/Draft.md)
 - [DraftGuard](entities/DraftGuard.md)
+- [DraftSection](entities/DraftSection.md)
 - [DrawerCopy](entities/DrawerCopy.md)
 - [DrawerTarget](entities/DrawerTarget.md)
 - [DuplicateActionDefaults](entities/DuplicateActionDefaults.md)
@@ -1063,6 +1064,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ScopeStore](entities/ScopeStore.md)
 - [ScopedReviewEvidence](entities/ScopedReviewEvidence.md)
 - [SecretMaterialError](entities/SecretMaterialError.md)
+- [SectionDirty](entities/SectionDirty.md)
 - [SectionId](entities/SectionId.md)
 - [SegmentedOption](entities/SegmentedOption.md)
 - [SelectProps](entities/SelectProps.md)
@@ -2364,6 +2366,7 @@ Retained history; these declarations are absent from the selected source invento
 - [TaskReadView](modules/TaskReadView.md) - `frontend/src/components/tasks/TaskReadView.tsx`
 - [TaskReadView.brief.test](modules/TaskReadView.brief.test.md) - `frontend/src/components/tasks/TaskReadView.brief.test.tsx`
 - [TaskReadView.dispatch.test](modules/TaskReadView.dispatch.test.md) - `frontend/src/components/tasks/TaskReadView.dispatch.test.tsx`
+- [TaskReadView.drafts.test](modules/TaskReadView.drafts.test.md) - `frontend/src/components/tasks/TaskReadView.drafts.test.tsx`
 - [TaskReadView.operatorKey.test](modules/TaskReadView.operatorKey.test.md) - `frontend/src/components/tasks/TaskReadView.operatorKey.test.tsx`
 - [TaskReadView.test](modules/TaskReadView.test.md) - `frontend/src/components/tasks/TaskReadView.test.tsx`
 - [TaskReassign](modules/TaskReassign.md) - `frontend/src/components/tasks/TaskReassign.tsx`
