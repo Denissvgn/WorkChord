@@ -1,7 +1,7 @@
 """GitHub pull request status refresh service."""
 
 from app.authority import require_project
-from app.commands import atomic_command, commit_or_flush
+from app.commands import command_transaction
 from dataclasses import dataclass
 from datetime import datetime, timezone
 import hashlib
@@ -36,6 +36,8 @@ class FetchedPullRequest:
     """One pull request link as read from GitHub, before anything is locked or saved."""
 
     link_id: int
+    entity_type: str
+    entity_id: int
     owner: str
     repo: str
     number: int
@@ -405,39 +407,6 @@ class GitHubStatusService:
             return "GitHub request failed"
         return str(error) or "GitHub refresh failed"
 
-    async def _save_link(self, link: ExternalLink) -> ExternalLink:
-        """Persist changed link fields."""
-        await commit_or_flush(self.db)
-        await self.db.refresh(link)
-        return link
-
-    async def _reserve_task_context_revision(
-        self,
-        link: ExternalLink,
-        *,
-        outcome: str,
-        head_sha: Optional[str] = None,
-    ) -> None:
-        """Fence a task assignment before provider data dirties its linked context.
-
-        Recording an observation keeps a current acceptance only when the observed
-        head is the commit the acceptance covers. A recorded provider error observes
-        no pull request state, so it keeps acceptance.
-        """
-        if link.entity_type != ExternalLinkEntityType.TASK.value:
-            return
-        from app.services.github_reconciliation_service import observed_head_keeps_acceptance
-
-        await reserve_task_context_revision(
-            self.db,
-            link.entity_id,
-            context_kind="external_link",
-            action="github_status_refresh",
-            details={"external_link_id": link.id, "outcome": outcome},
-            preserve_acceptance=(outcome == "provider_error"
-                                 or await observed_head_keeps_acceptance(self.db, link, head_sha)),
-        )
-
     async def fetch_pull_request(self, link_id: int) -> Optional[FetchedPullRequest]:
         """Read one linked pull request from GitHub while holding no lock.
 
@@ -458,8 +427,8 @@ class GitHubStatusService:
         refreshed_at = self._now_iso()
         # The provider request needs only immutable plain values. Release the
         # read transaction before crossing the network boundary.
+        fetched = FetchedPullRequest(link_id, link.entity_type, link.entity_id, owner, repo, number, refreshed_at)
         await self.db.rollback()
-        fetched = FetchedPullRequest(link_id, owner, repo, number, refreshed_at)
         try:
             payload = await self._fetch_pull_request(owner, repo, number)
             if not self.matches_pull_request(payload, f"{owner}/{repo}", number):
@@ -488,122 +457,85 @@ class GitHubStatusService:
         fetched = await self.fetch_pull_request(link_id)
         if fetched is None:
             return None
-        return await self._record_refreshed_pull_request(fetched)
+        return await self.apply_fetched_pull_request(fetched)
 
-    @atomic_command
-    async def _record_refreshed_pull_request(self, fetched: FetchedPullRequest) -> Optional[ExternalLink]:
-        link, merged = await self._apply_fetched_pull_request(fetched)
-        if link is not None and merged and link.entity_type == ExternalLinkEntityType.TASK.value:
-            await self._apply_refreshed_merge_rule(link)
-        return link
+    async def apply_fetched_pull_request(self, fetched: FetchedPullRequest) -> Optional[ExternalLink]:
+        """Apply a single completed fetch under the same locks used for task catch-up."""
+        task_id = fetched.entity_id if fetched.entity_type == ExternalLinkEntityType.TASK.value else None
+        links = await self._record_fetched(task_id, [fetched], batch=False)
+        return links[0] if links else None
 
     async def record_fetched_pull_requests(self, task_id: int, fetched: list[FetchedPullRequest]) -> None:
-        """Record several already fetched links of one task under one task revision.
+        """Apply a catch-up atomically under one task revision."""
+        await self._record_fetched(task_id, fetched, batch=True)
 
-        Runs inside one command: the task context (planning, iteration, task) is
-        reserved once, then each link is locked and saved in order. A raised
-        error rolls back every link together; a provider error is cached on its
-        link like any other observation.
-        """
-        from app.commands import command_transaction
-
-        from app.services.github_reconciliation_service import observed_head_keeps_acceptance
+    async def _record_fetched(
+        self, task_id: Optional[int], fetched: list[FetchedPullRequest], *, batch: bool,
+    ) -> list[ExternalLink]:
+        from app.services.github_reconciliation_service import observations_keep_acceptance
 
         async with command_transaction(self.db):
-            if not await lock_task_context(self.db, task_id):
-                return
-            current = []
-            needs_revision = False
-            keeps_acceptance = True
-            only_errors = True
-            for item in fetched:
+            if task_id is not None and not await lock_task_context(self.db, task_id):
+                return []
+            if task_id is not None and not self.db.info.get("authority_internal"):
+                task = await self.db.get(Task, task_id, populate_existing=True)
+                if task is None:
+                    return []
+                require_project(self.db, task.project_id, "edit")
+            locked = []
+            for item in sorted(fetched, key=lambda entry: entry.link_id):
                 link = await self.lock_link_after_task(item.link_id)
-                if (link is None or link.entity_type != ExternalLinkEntityType.TASK.value
-                        or link.entity_id != task_id or not item.matches_link(link)):
+                if link is None:
                     continue
-                current.append(item)
-                if item.error is None and self.is_stale_observation(current_link_observation(link)[1], item.payload):
-                    continue
-                needs_revision = True
-                only_errors = only_errors and item.error is not None
-                # A provider error observes no pull request state; every recorded
-                # head must be the commit the acceptance covers.
-                if item.error is None and not await observed_head_keeps_acceptance(
-                        self.db, link, item.observation["head_sha"]):
-                    keeps_acceptance = False
-            if needs_revision:
+                if ((task_id is not None and (item.entity_type, item.entity_id) != ("task", task_id))
+                        or (link.entity_type, link.entity_id) != (item.entity_type, item.entity_id)
+                        or not item.matches_link(link)):
+                    if batch:
+                        continue
+                    raise ExternalLinkValidationError("GitHub pull request link changed during refresh")
+                locked.append((link, item))
+
+            observations = [(link, item.payload) for link, item in locked if item.error is None
+                            and not self.is_stale_observation(current_link_observation(link)[1], item.payload)]
+            if task_id is not None and (observations or any(item.error is not None for _, item in locked)):
+                details = ({"external_link_ids": [link.id for link, _ in locked]} if batch
+                           else {"external_link_id": locked[0][0].id})
+                details["outcome"] = "refreshed" if observations else "provider_error"
                 await reserve_task_context_revision(
-                    self.db,
-                    task_id,
-                    context_kind="external_link",
-                    action="github_status_refresh",
-                    details={"external_link_ids": [item.link_id for item in current], "outcome": "provider_error" if only_errors else "refreshed"},
-                    preserve_acceptance=keeps_acceptance,
+                    self.db, task_id, context_kind="external_link", action="github_status_refresh", details=details,
+                    preserve_acceptance=(lambda task: observations_keep_acceptance(self.db, task, observations))
+                                        if observations else True,
                 )
             merged_link = None
-            for item in current:
-                link, merged = await self._apply_fetched_pull_request(item, reserved_task_id=task_id)
-                if merged:
+            for link, item in locked:
+                if await self._apply_locked(link, item):
                     merged_link = link
-            if merged_link is not None:
+            if task_id is not None and merged_link is not None:
+                await self.db.flush()
                 await self._apply_refreshed_merge_rule(merged_link)
+            return [link for link, _ in locked]
 
-    async def _apply_fetched_pull_request(
-        self, fetched: FetchedPullRequest, *, reserved_task_id: Optional[int] = None,
-    ) -> tuple[Optional[ExternalLink], bool]:
-        """Save a fetched observation: reserve the task context, lock the link, then write.
-
-        A batch supplies the task whose context it already reserved.
-        """
-        link_id, owner, repo, number = fetched.link_id, fetched.owner, fetched.repo, fetched.number
-        refreshed_at, payload, observation, checks = fetched.refreshed_at, fetched.payload, fetched.observation, fetched.checks
-        link = await self.link_service.get_by_id(link_id)
-        if link is None:
-            return None, False
-        entity = link.entity_type, link.entity_id
-        if reserved_task_id is not None:
-            if entity != (ExternalLinkEntityType.TASK.value, reserved_task_id):
-                return None, False
-        elif entity[0] == ExternalLinkEntityType.TASK.value and not await lock_task_context(self.db, entity[1]):
-            return None, False
-        # Decide from the committed link, including when the provider returned
-        # an error or a different delivery got there first.
-        link = await self.lock_link_after_task(link_id)
-        if link is None or (link.entity_type, link.entity_id) != entity:
-            return None, False
-        if entity[0] == ExternalLinkEntityType.TASK.value and not self.db.info.get("authority_internal"):
-            task = await self.db.get(Task, entity[1], populate_existing=True)
-            if task is None:
-                return None, False
-            require_project(self.db, task.project_id, "edit")
-        # Revalidate the target after the external wait so a concurrent edit
-        # cannot redirect the fetched payload onto a different link.
-        if not fetched.matches_link(link):
-            raise ExternalLinkValidationError(
-                "GitHub pull request link changed during refresh"
-            )
+    async def _apply_locked(self, link: ExternalLink, fetched: FetchedPullRequest) -> bool:
+        """Apply the result to its locked row and report a fresh merge observation."""
         previous_status, cached = current_link_observation(link)
         metadata = dict(cached)
+        refreshed_at, payload = fetched.refreshed_at, fetched.payload
+        metadata["status_refreshed_at"] = refreshed_at
         if fetched.error is not None:
-            if reserved_task_id is None:
-                await self._reserve_task_context_revision(link, outcome="provider_error")
-            metadata["status_refreshed_at"] = refreshed_at
             metadata["status_refresh_error"] = self._provider_error_message(fetched.error)
             link.status = previous_status
             link.metadata_json = metadata
-            return await self._save_link(link), False
+            return False
         if self.is_stale_observation(metadata, payload):
-            metadata["status_refreshed_at"] = refreshed_at
             link.metadata_json = metadata
-            return await self._save_link(link), False
-        if reserved_task_id is None:
-            await self._reserve_task_context_revision(link, outcome="refreshed", head_sha=observation["head_sha"])
+            return False
         status = self.status_from_payload(payload)
         title = payload.get("title")
         if isinstance(title, str) and title:
             link.title = title
         link.status = status
 
+        owner, repo, number = fetched.owner, fetched.repo, fetched.number
         metadata.update({
             "github_type": "pull_request",
             "owner": owner,
@@ -614,16 +546,14 @@ class GitHubStatusService:
             "draft": payload.get("draft"),
             "mergeable": payload.get("mergeable"),
             "mergeable_state": payload.get("mergeable_state"),
-            "status_refreshed_at": refreshed_at,
             "observed_at": refreshed_at,
             "observation_source": "refresh",
-            **observation,
-            **checks,
+            **fetched.observation,
+            **fetched.checks,
         })
         metadata.pop("status_refresh_error", None)
         link.metadata_json = metadata
-        self.record_merge_observation(link, status, observation)
+        self.record_merge_observation(link, status, fetched.observation)
         if previous_status != status:
-            await self._record_observed_closure(link, status, observation)
-
-        return await self._save_link(link), status == "merged"
+            await self._record_observed_closure(link, status, fetched.observation)
+        return status == "merged"

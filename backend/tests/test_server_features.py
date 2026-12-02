@@ -27,6 +27,9 @@ EVIDENCE = {
     "delivery-prerequisite-retarget-v1": lambda: ("PATCH", "/api/tasks/{task_id}/delivery-dependencies/{edge_id}") in routes(),
     "postponement-agent-tools-v1": lambda: {"agent_get_task_postponement", "agent_postpone_task", "agent_reactivate_task"}
     <= {tool.name for tool in asyncio.run(mcp.list_tools())},
+    "merge-approval-receipt-v1": lambda: {("GET", "/api/agent/me/reviews/{assignment_id}/merge-approval"),
+                                          ("POST", "/api/agent/me/reviews/merge-close")} <= routes()
+    and {"agent_get_merge_approval", "agent_close_review_after_merge"} <= {tool.name for tool in asyncio.run(mcp.list_tools())},
 }
 
 

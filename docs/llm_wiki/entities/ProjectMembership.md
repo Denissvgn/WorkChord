@@ -1,6 +1,6 @@
 # ProjectMembership
 
-**Location:** `backend/app/models/identity.py:49`
+**Location:** `backend/app/models/identity.py:52`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_identity](../modules/models_identity.md)
@@ -99,4 +99,4 @@ flowchart LR
 | `test_annual_selection_and_forecast_preserve_live_ownership` | call | [test_annual_calendar_work_control](../modules/test_annual_calendar_work_control.md) | 1 |
 | `test_mcp_reports_an_existing_issued_year_conflict` | call | [test_annual_calendar_work_control](../modules/test_annual_calendar_work_control.md) | 1 |
 
-> References: showing 12 of 49 logical references; 37 omitted by the 12-row generated summary limit.
+> References: showing 12 of 50 logical references; 38 omitted by the 12-row generated summary limit.

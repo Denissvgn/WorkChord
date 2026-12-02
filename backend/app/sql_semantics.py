@@ -1,11 +1,13 @@
-"""Cross-dialect text matching rules for the supported SQLite/PostgreSQL window."""
+"""Cross-dialect SQL expressions for the supported SQLite/PostgreSQL window."""
 
 from __future__ import annotations
 
 import unicodedata
 from typing import Any
 
-from sqlalchemy import func
+from sqlalchemy import JSON, func
+from sqlalchemy.ext.compiler import compiles
+from sqlalchemy.sql.expression import Cast
 
 
 def normalize_text(value: str) -> str:
@@ -43,3 +45,22 @@ def portable_case_insensitive_equal(column: Any, value: str) -> Any:
     if normalized.isascii():
         return func.lower(column) == normalized.lower()
     return column == normalized
+
+
+class _JSONDocument(Cast):
+    """PostgreSQL JSON operators require a cast for text-backed event payloads."""
+    inherit_cache = True
+
+
+@compiles(_JSONDocument, "sqlite")
+def _sqlite_json_document(element, compiler, **kwargs):
+    # SQLite JSON_EXTRACT reads the text directly; CAST AS JSON is numeric affinity.
+    return compiler.process(element.clause, **kwargs)
+
+
+def json_text_field(column, *path, integer=False):
+    """Extract a scalar from an event with the database's native JSON operators."""
+    value = _JSONDocument(column, JSON)
+    for key in path:
+        value = value[key]
+    return value.as_integer() if integer else value.as_string()

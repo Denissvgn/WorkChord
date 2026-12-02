@@ -164,16 +164,41 @@ requirement during rework.
 
 ## Read the Verdict
 
-The reviewer records Accept (`pass`) or Request changes (`reject`) through the typed verdict operation. Accept atomically performs the server-owned `resolved -> closed` transition. Request changes atomically reopens the task and creates ordered rework for the named worker. After either verdict, re-read the task, review and rework assignments, pipeline, milestone/project progress, and timeline.
+The assigned reviewer sends Accept (`pass`) or Request changes (`reject`)
+through `POST /api/agent/me/reviews/verdict` or MCP `agent_submit_review_verdict`.
+Check the acceptance receipt against the assignment. Match `review_assignment.id`,
+`task_id`, `actor_id` and `state=fulfilled` to the independent reviewer and
+task. A pass returns `task.is_accepted=true`. A rejection returns the task to
+Active. Follow the returned `rework_assignment`, or inspect the reason codes
+in `rework_handoff` if the server holds rework.
 
-In supervised v0, let the accountable person transition `resolved -> closed` with the current task version and reason after reviewing the evidence. Re-read the response because closure sets actual end data and can roll up parents.
+Read `GET /api/tasks/{task_id}/timeline` and locate `agent.verification_verdict`
+for that assignment and actor. Compare its `reviewed_task_version` to the
+reviewer's `expected_task_version`, and its resulting `task_version` to the
+receipt. Match the brief and artifact revisions, criterion evidence and any
+reviewed candidate or packet digest to the submission.
+
+Before reporting independent release acceptance, read
+`GET /api/tasks/{task_id}/reviews/current`. A qualifying pass has
+`kind=review`, `verdict=accept`, the reviewer's principal and the original
+reviewed revisions and evidence. A same-head observation may advance the
+projection's current task version while preserving that verdict. Review history
+retains older decisions. Compare `accepted_tasks` and `acceptance_unknown_tasks`
+from `GET /api/releases/{release_id}` with the task IDs from
+`GET /api/tasks/metric-matches?release_id={release_id}&metric=accepted` or
+`metric=acceptance_unknown`. Direct closure leaves independent
+acceptance unknown. Report `kind=owner_override` separately.
+
+When a person performs an independent review, use the task's Review action
+(`POST /api/tasks/{task_id}/review`) with the current task, brief and artifact
+revisions where the project permits human review.
 
 Do not close partially accepted work. Split follow-up work only when the original criterion can be truthfully accepted without it; otherwise the reviewer requests changes on the current task.
 
 ## Close Work With Its Delivery Trace
 
 Every finished task leads to the code it produced. Before you report a task as
-Accepted, close it in supervised v0, or count it toward a milestone, release, or
+Accepted or count it toward a milestone, release, or
 project update, read the task's external links
 (`workspace_list_external_links` with `entity_type` `task`) and require one of:
 
@@ -210,18 +235,15 @@ writes those statuses through the REST status route: it is refused with
 close with `independent_review_required`. The worker's submit resolves the task.
 A person starts and resolves manual work with the manual-execution commands.
 Review and close are one step: a pass verdict moves `resolved` to `closed`, and
-owner acceptance closes it too. A direct close through the status route is an
-acceptance, so it needs review authority and writes an accept record; the
-operator key also needs the review override header and a reason, and a project
-that requires a different publisher refuses it with
-`verified_publisher_review_required`.
+owner acceptance closes it too. A direct status closure still needs review
+authority and the project's review checks. It leaves acceptance unknown. The release's accepted count
+requires a current independent verdict.
 
 A task whose prerequisites are still open cannot start, so work begun early on
 an unmerged branch stays `planned` until they are resolved or, for delivery prerequisites,
-accepted. After each merge,
-re-read the task and confirm it closed. A task that is not `closed` after its
-pull request merged is status drift: find the missing verdict or acceptance, or
-the open prerequisite, and resolve that instead of forcing the status.
+accepted. After a merge, check the WorkChord review for the submitted
+revision. If the task is awaiting review, confirm its verification owner.
+If the reviewer requested changes, follow the rework assignment.
 
 ## Merge Pull Requests That Share Regenerated Files
 
@@ -244,9 +266,9 @@ In assigned-work v1:
 1. The reviewer's Request changes verdict names the rework actor, rank,
    evidence, reason, and current task/review versions.
 2. That transaction transitions `resolved -> active`, fulfills the
-   verification assignment, and creates an ordered execution assignment with
-   `queue_class=rework`; there is no separate client-side send-to-rework call in
-   stable v1.
+   verification assignment, and reports the rework decision. A queued assignment
+   has `queue_class=rework`. For a held `rework_handoff`, follow the reason codes
+   and next action in the receipt.
 3. Check the returned actor, queue rank, and rejection evidence. To change the
    owner or rank, or to add a not-before condition the verdict schema does not
    carry, update the queued rework assignment with its current queue revision

@@ -2,7 +2,7 @@
 
 **Entry point:** `current_task_review` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [agent_readiness](../modules/agent_readiness.md), [authority](../modules/authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 13 more
+**Modules touched:** [agent_readiness](../modules/agent_readiness.md), [authority](../modules/authority.md), [commands](../modules/commands.md), [config](../modules/config.md), and 19 more
 
 **Complete modules touched:**
 
@@ -10,17 +10,23 @@
 - [authority](../modules/authority.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
+- [delivery_merge_gate](../modules/delivery_merge_gate.md)
 - [external_link_service](../modules/external_link_service.md)
 - [github_links](../modules/github_links.md)
+- [github_reconciliation_service](../modules/github_reconciliation_service.md)
+- [refusal_next_steps](../modules/refusal_next_steps.md)
 - [routers_task_domain](../modules/routers_task_domain.md)
 - [schemas_external_link](../modules/schemas_external_link.md)
 - [schemas_task](../modules/schemas_task.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
+- [sql_semantics](../modules/sql_semantics.md)
+- [task_acceptance](../modules/task_acceptance.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_detail](../modules/task_detail.md)
 - [task_detail_service](../modules/task_detail_service.md)
 - [task_display_state](../modules/task_display_state.md)
 - [task_postponement_service](../modules/task_postponement_service.md)
+- [task_review_projection](../modules/task_review_projection.md)
 - [task_service](../modules/task_service.md)
 - [time](../modules/time.md)
 
@@ -33,84 +39,84 @@
 sequenceDiagram
     participant p0 as current_task_review
     participant p1 as TaskDetailService.detail
-    participant p2 as domain_result
-    participant p3 as TaskDetailService
-    participant p4 as require_project
-    participant p5 as TaskService.load_owner_names
-    participant p6 as TaskService.task_to_response
-    participant p7 as TaskDetailService._policy_flags
-    participant p8 as TaskDetailService.page
-    participant p9 as TaskDetailService.references
-    participant p10 as postponement_record
-    participant p11 as get_settings
-    participant p12 as displayed_state_expression
-    participant p13 as task_signals
-    participant p14 as evaluate_agent_readiness
-    participant p15 as ExternalLinkService.task_links_to_response
-    participant p16 as working_today
-    participant p17 as ExternalLinkService.link_to_response
-    participant p18 as ExternalLinkService.legacy_task_link_response
-    participant p19 as _add_criterion
-    participant p20 as current_link_observation
-    participant p21 as TaskService
-    participant p22 as TaskAgentReadiness
-    participant p23 as PlanningConflict
-    participant p24 as TaskDetailService.reviewer_names
-    participant p25 as open_postponement
-    participant p26 as TaskDetailResponse
-    participant p27 as internal_authority
-    participant p28 as current_command
-    participant p29 as select (backend/app/routers/task_…in.py:current_task_review)
-    participant p30 as db.scalar (backend/app/routers/task_…in.py:current_task_review)
+    participant p2 as current_verdict
+    participant p3 as domain_result
+    participant p4 as TaskDetailService
+    participant p5 as require_project
+    participant p6 as TaskService.load_owner_names
+    participant p7 as TaskService.task_to_response
+    participant p8 as TaskDetailService._policy_flags
+    participant p9 as merge_hold
+    participant p10 as TaskDetailService.page
+    participant p11 as TaskDetailService.references
+    participant p12 as postponement_record
+    participant p13 as current_submission
+    participant p14 as get_settings
+    participant p15 as GitHubReconciliationService._pull_links
+    participant p16 as _hold
+    participant p17 as displayed_state_expression
+    participant p18 as task_signals
+    participant p19 as acceptance_exists
+    participant p20 as evaluate_agent_readiness
+    participant p21 as ExternalLinkService.task_links_to_response
+    participant p22 as working_today
+    participant p23 as ExternalLinkService.link_to_response
+    participant p24 as ExternalLinkService.legacy_task_link_response
+    participant p25 as ExternalLinkService.iter_task_pull_links
+    participant p26 as _add_criterion
+    participant p27 as _sha (backend/app/services/delivery_merge_gate.py)
+    participant p28 as qualifying_acceptance
+    participant p29 as HTTPException
+    participant p30 as self.db.scalar
     p0->>p1: TaskDetailService.detail
-    p0->>p2: domain_result
-    p0->>p3: TaskDetailService
-    p1->>p4: require_project
-    p1->>p5: TaskService.load_owner_names
-    p1->>p6: TaskService.task_to_response
-    p1->>p7: TaskDetailService._policy_flags
-    p1->>p8: TaskDetailService.page
-    p1->>p9: TaskDetailService.references
-    p1->>p10: postponement_record
-    p4->>p11: get_settings
-    p9->>p12: displayed_state_expression
-    p6->>p13: task_signals
-    p6->>p14: evaluate_agent_readiness
-    p6->>p15: ExternalLinkService.task_links_to_response
-    p13->>p16: working_today
-    p15->>p17: ExternalLinkService.link_to_response
-    p15->>p18: ExternalLinkService.legacy_task_link_response
-    p14->>p19: _add_criterion
-    p17->>p20: current_link_observation
-    p1->>p21: TaskService
-    p1->>p22: TaskAgentReadiness
-    p1->>p23: PlanningConflict
-    p1->>p24: TaskDetailService.reviewer_names
-    p1->>p25: open_postponement
-    p1->>p26: TaskDetailResponse
-    p5->>p27: internal_authority
-    p6->>p28: current_command
-    p0-->>p29: select (backend/app/routers/task_…in.py:current_task_review)(TaskReviewRecord)
-    p0-->>p30: db.scalar (backend/app/routers/task_…in.py:current_task_review)(...)
+    p0->>p2: current_verdict
+    p0->>p3: domain_result
+    p0->>p4: TaskDetailService
+    p1->>p5: require_project
+    p1->>p6: TaskService.load_owner_names
+    p1->>p7: TaskService.task_to_response
+    p1->>p8: TaskDetailService._policy_flags
+    p1->>p9: merge_hold
+    p1->>p10: TaskDetailService.page
+    p1->>p11: TaskDetailService.references
+    p1->>p12: postponement_record
+    p9->>p13: current_submission
+    p5->>p14: get_settings
+    p9->>p15: GitHubReconciliationService._pull_links
+    p9->>p16: _hold
+    p11->>p17: displayed_state_expression
+    p7->>p18: task_signals
+    p11->>p19: acceptance_exists
+    p7->>p20: evaluate_agent_readiness
+    p7->>p21: ExternalLinkService.task_links_to_response
+    p18->>p22: working_today
+    p21->>p23: ExternalLinkService.link_to_response
+    p21->>p24: ExternalLinkService.legacy_task_link_response
+    p15->>p25: ExternalLinkService.iter_task_pull_links
+    p20->>p26: _add_criterion
+    p13->>p27: _sha (backend/app/services/delivery_merge_gate.py)
+    p19->>p28: qualifying_acceptance
+    p3-->>p29: HTTPException(409, detail=exc.detail(...))
+    p1-->>p30: self.db.scalar(...)
 ```
 
-> Call sequence diagram shows 30 of 302 interactions; 272 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 421 interactions; 391 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 89 (88 omitted); unresolved 1 of 139 (138 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 126 (125 omitted); unresolved 1 of 185 (184 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 6 |
 | `backend/app/routers/task_domain.py:domain_result` | 2 | - | unresolved | 1 |
-| `backend/app/services/task_detail_service.py:TaskDetailService.detail` | 10 | - | unresolved | 15 |
+| `backend/app/routers/task_domain.py:domain_result` | 2 | - | external | 5 |
+| `backend/app/services/task_detail_service.py:TaskDetailService.detail` | 10 | - | unresolved | 14 |
 | `backend/app/services/task_detail_service.py:TaskDetailService.detail` | 10 | - | external | 14 |
 | `backend/app/authority.py:require_project` | 22 | - | unresolved | 2 |
 | `backend/app/config.py:get_settings` | 24 | [backend/app/config.py](../modules/config.md) | internal | 1 |
 | `backend/app/authority.py:require_project` | 22 | [backend/app/authority.py](../modules/authority.md) | internal | 2 |
-| `backend/app/authority.py:internal_authority` | 30 | - | unresolved | 1 |
-> Omission summary shows 8 of 73 groups; 65 further groups are not expanded here. Counts above include all omitted interactions.
+| `backend/app/services/task_service.py:TaskService.load_owner_names` | 29 | [backend/app/authority.py](../modules/authority.md) | internal | 3 |
+> Omission summary shows 8 of 118 groups; 110 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -123,9 +129,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 75; effect analysis evaluated: 54, partial: 0, unavailable: 21. Counts include steps omitted from the displayed trace.
+Source steps: 111; effect analysis evaluated: 88, partial: 0, unavailable: 23. Counts include steps omitted from the displayed trace.
 
-Collector observations for 54 source steps with known totals: observed: 276, emitted: 276, omitted: 0. Unavailable totals are excluded.
+Collector observations for 88 source steps with known totals: observed: 483, emitted: 483, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -141,7 +147,7 @@ Collector observations for 54 source steps with known totals: observed: 276, emi
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `str (backend/app/routers/task_domain.py:domain_result)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `TaskDetailService.detail` | `available` | `evaluated` | `available` | `19` | `19` | `0` |
+| `TaskDetailService.detail` | `available` | `evaluated` | `available` | `21` | `21` | `0` |
 | `self.db.scalar` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select(…).where(…).options` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
@@ -195,7 +201,7 @@ flowchart LR
 | `HTTPException` | - | - | - | - |
 | `str (backend/app/routers/task_domain.py:domain_result)` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
-| `TaskDetailService.detail` | `task_id`, `limit`, `children_after_id`, `dependencies_after_id` | `Task`, `self.db`, `Task`, `TaskDependency`, `Task`, `self.db`, `self.db` | `response.children`, `response.dependencies`, `response.agent_readiness`, `response.is_composite` | `None`, `TaskDetailResponse(...)` |
+| `TaskDetailService.detail` | `task_id`, `limit`, `children_after_id`, `dependencies_after_id` | `Task`, `self.db`, `self.db`, `Task`, `TaskDependency`, `Task`, `self.db`, `self.db` | `response.children`, `response.dependencies`, `response.agent_readiness`, `response.merge_hold`, `response.is_composite` | `None`, `TaskDetailResponse(...)` |
 | `self.db.scalar` | - | - | - | - |
 | `select(…).where(…).options` | - | - | - | - |
 
@@ -203,7 +209,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| current_task_review | domain_result | 306 | `domain_result(...)` |
+| current_task_review | domain_result | 302 | `domain_result(...)` |
 | domain_result | HTTPException | 56 | `HTTPException(409, detail=exc.detail(...))` |
 | domain_result | exc.detail | 56 | `exc.detail(data not statically known)` |
 | domain_result | HTTPException | 58 | `HTTPException(404, detail=str(...))` |
@@ -211,16 +217,16 @@ flowchart LR
 | domain_result | HTTPException | 60 | `HTTPException(422, detail=[...])` |
 | domain_result | str (backend/app/routers/task_domain.py:domain_result) | 60 | `str(exc)` |
 | domain_result | HTTPException | 62 | `HTTPException(404, detail='Task not found or inaccessible')` |
-| current_task_review | TaskDetailService.detail | 306 | `TaskDetailService(db).detail(task_id, limit=1)` |
-| TaskDetailService.detail | self.db.scalar | 178 | `self.db.scalar(...)` |
-| TaskDetailService.detail | select(…).where(…).options | 178 | `select(Task).where(Task.id == task_id).options(raiseload(...), selectinload(...), selectinload(...), selectinload(...), selectinload(...), selectinload(...), selectinload(...))` |
+| current_task_review | TaskDetailService.detail | 302 | `TaskDetailService(db).detail(task_id, limit=1)` |
+| TaskDetailService.detail | self.db.scalar | 177 | `self.db.scalar(...)` |
+| TaskDetailService.detail | select(…).where(…).options | 177 | `select(Task).where(Task.id == task_id).options(raiseload(...), selectinload(...), selectinload(...), selectinload(...), selectinload(...), selectinload(...), selectinload(...))` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `seen.add` | `TaskDetailService.detail` | 197 |
-| mutation | `ancestors.append` | `TaskDetailService.detail` | 201 |
+| mutation | `seen.add` | `TaskDetailService.detail` | 199 |
+| mutation | `ancestors.append` | `TaskDetailService.detail` | 203 |
 
 ### Static analysis gaps
 
@@ -231,8 +237,8 @@ flowchart LR
 | external_call | `domain_result` | `HTTPException` | 58 |
 | external_call | `domain_result` | `HTTPException` | 60 |
 | external_call | `domain_result` | `HTTPException` | 62 |
-| unresolved_call | `TaskDetailService.detail` | `self.db.scalar` | 178 |
-| unresolved_call | `TaskDetailService.detail` | `select(Task).where(Task.id == task_id).options` | 178 |
+| unresolved_call | `TaskDetailService.detail` | `self.db.scalar` | 177 |
+| unresolved_call | `TaskDetailService.detail` | `select(Task).where(Task.id == task_id).options` | 177 |
 | step_limit | `current_task_review` | `first 12 steps` | 0 |
 | truncated_flow | `current_task_review` | `depth limit` | 0 |
 

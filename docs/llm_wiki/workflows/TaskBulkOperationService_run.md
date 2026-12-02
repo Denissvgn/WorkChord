@@ -19,8 +19,9 @@
 9. `schemas_task.TaskBulkOperationResult`
 10. `language_service.backend_error_message`
 11. `schemas_task.TaskBulkOperationResult`
-12. `language_service.backend_error_message`
-13. `schemas_task.TaskBulkOperationResponse`
+12. `schemas_task.TaskBulkOperationResult`
+13. `language_service.backend_error_message`
+14. `schemas_task.TaskBulkOperationResponse`
 
 ## Touches
 
