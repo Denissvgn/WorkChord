@@ -204,4 +204,4 @@ flowchart LR
 | `get_my_work` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `list_agent_actor_roster` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 
-> References: showing 12 of 99 logical references; 87 omitted by the 12-row generated summary limit.
+> References: showing 12 of 100 logical references; 88 omitted by the 12-row generated summary limit.

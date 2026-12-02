@@ -17,19 +17,21 @@ draining need only that the owner belongs to the caller's team.
 | `app.config` | `get_settings` |
 | `app.main` | `app` |
 | `app.models.agent` | `AgentActor`, `AgentRun`, `AgentTaskAssignment`, `AgentTeamTopologyMember`, `TaskEvent` |
-| `app.models.iteration` | `Iteration` |
+| `app.models.iteration` | `Iteration`, `Iteration` |
 | `app.models.task` | `Task` |
-| `app.schemas.agent_team_setup` | `AgentTeamMaster` |
+| `app.schemas.agent_team_setup` | `AgentTeamMaster`, `AgentTeamMaster` |
 | `app.services.agent_service` | `hash_api_key` |
 | `app.services.agent_team_setup_service` | `AgentTeamSetupConflictError`, `AgentTeamSetupService` |
+| `app.services.agent_work_service` | `AgentWorkService` |
 | `app.services.identity_service` | `initialize_control_plane` |
 | `app.utils.time` | `utc_now` |
+| `asyncio` | `asyncio` |
 | `datetime` | `timedelta` |
 | `httpx` | `httpx` |
 | `json` | `json` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `select` |
-| `tests.test_agent_team_setup_qualification` | `provision_ready_topology`, `routing_base`, `apply_manifest` |
+| `tests.test_agent_team_setup_qualification` | `provision_ready_topology`, `routing_base`, `apply_manifest`, `apply_manifest`, `apply_manifest` |
 | `tests.test_team_pm_dispatch` | `db_session_factory` |
 | `tests.test_team_pm_recovery` | `DATABASES`, `recovery_api` |
 
@@ -50,7 +52,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `backend` (14) |
+| Outbound | `backend` (15) |
 
 ### External packages
 
@@ -58,7 +60,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -77,5 +79,9 @@ flowchart LR
 | `admin_patch` | *(async)* `(factory, monkeypatch, key, actor_id, payload, *, drain = False)` | — | — |
 | `test_disabling_an_actor_never_silently_leaves_it_holding_work` | *(async)* `(db_session, db_session_factory, team_member_factory, task_factory, actor_factory, monkeypatch, credential)` | `@pytest.mark.parametrize('credential', ['admin_actor', 'admin_key'])`, `@DATABASES` | — |
 | `test_team_setup_refuses_to_disable_a_member_that_holds_work` | *(async)* `(db_session, team_member_factory, task_factory)` | `@pytest.mark.sqlite` | — |
+| `without_first_worker` | `(team)` | — | The team's manifest with its first worker removed, which team setup applies as a disable. |
+| `test_team_setup_locks_the_member_actor_before_reading_its_held_work` | *(async)* `(db_session, monkeypatch)` | `@pytest.mark.sqlite` | — |
+| `test_team_setup_disable_waits_for_an_uncommitted_assignment_and_then_refuses` | *(async)* `(db_session, db_session_factory, team_member_factory, task_factory)` | `@pytest.mark.parametrize('db_session_factory', [pytest.param('postgresql', marks=[pytest.mark.postgresql, pytest.mark.allow_network])], indirect=True)` | — |
 | `test_assignee_change_refuses_a_queued_assignment_of_another_profile` | *(async)* `(db_session, db_session_factory, team_member_factory, task_factory, monkeypatch)` | `@DATABASES` | — |
+| `test_bulk_assignee_preview_refuses_a_queued_assignment_of_another_profile_as_the_apply_does` | *(async)* `(db_session, db_session_factory, team_member_factory, task_factory, monkeypatch)` | `@DATABASES` | — |
 | `test_drain_refuses_live_verification_as_release_does` | *(async)* `(db_session, db_session_factory, team_member_factory, task_factory, monkeypatch, transport)` | `@pytest.mark.parametrize('transport', ['rest', 'mcp'])`, `@DATABASES` | — |
