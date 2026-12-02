@@ -77,12 +77,12 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_iterations | ValueError | 55 | `ValueError('an iteration cursor requires an explicit limit')` |
-| get_iterations | service.get_all | 56 | `service.get_all(data not statically known)` |
-| get_iterations | service.get_page | 58 | `service.get_page(limit=limit, cursor_start_date=cursor_start_date, cursor_id=cursor_id)` |
-| get_iterations | HTTPException | 64 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
-| get_iterations | str | 66 | `str(exc)` |
-| get_iterations | service.to_response | 68 | `service.to_response(iteration)` |
+| get_iterations | ValueError | 56 | `ValueError('an iteration cursor requires an explicit limit')` |
+| get_iterations | service.get_all | 57 | `service.get_all(data not statically known)` |
+| get_iterations | service.get_page | 59 | `service.get_page(limit=limit, cursor_start_date=cursor_start_date, cursor_id=cursor_id)` |
+| get_iterations | HTTPException | 65 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
+| get_iterations | str | 67 | `str(exc)` |
+| get_iterations | service.to_response | 69 | `service.to_response(iteration)` |
 
 ### Boundary effects
 
@@ -92,11 +92,11 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `get_iterations` | `ValueError` | 55 |
-| unresolved_call | `get_iterations` | `service.get_all` | 56 |
-| unresolved_call | `get_iterations` | `service.get_page` | 58 |
-| external_call | `get_iterations` | `HTTPException` | 64 |
-| unresolved_call | `get_iterations` | `service.to_response` | 68 |
+| external_call | `get_iterations` | `ValueError` | 56 |
+| unresolved_call | `get_iterations` | `service.get_all` | 57 |
+| unresolved_call | `get_iterations` | `service.get_page` | 59 |
+| external_call | `get_iterations` | `HTTPException` | 65 |
+| unresolved_call | `get_iterations` | `service.to_response` | 69 |
 
 ## Behavior
 

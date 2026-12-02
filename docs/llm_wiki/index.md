@@ -6,11 +6,11 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2007 | [Open section](#entities) |
-| Modules | 1278 | [Open section](#modules) |
-| Workflows | 278 | [Open section](#workflows) |
+| Entities | 2009 | [Open section](#entities) |
+| Modules | 1280 | [Open section](#modules) |
+| Workflows | 281 | [Open section](#workflows) |
 | Guides | 0 | No pages |
-| Entry-point flows | 664 | [Open section](#entry-point-flows) |
+| Entry-point flows | 665 | [Open section](#entry-point-flows) |
 | Infrastructure | 13 | [Open section](#infrastructure) |
 | HTTP API contracts | 0 | No pages |
 | Dependency architecture | 2 | [Open section](#dependency-architecture) |
@@ -1606,6 +1606,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [schemas_github_GitHubStatusAutomationRuleCreate](entities/schemas_github_GitHubStatusAutomationRuleCreate.md)
 - [schemas_github_GitHubStatusAutomationRuleUpdate](entities/schemas_github_GitHubStatusAutomationRuleUpdate.md)
 - [schemas_iteration_InvertedDependency](entities/schemas_iteration_InvertedDependency.md)
+- [schemas_iteration_IterationClosure](entities/schemas_iteration_IterationClosure.md)
 - [schemas_iteration_IterationCreate](entities/schemas_iteration_IterationCreate.md)
 - [schemas_iteration_IterationPlanningReadinessSummary](entities/schemas_iteration_IterationPlanningReadinessSummary.md)
 - [schemas_iteration_IterationSeriesCreate](entities/schemas_iteration_IterationSeriesCreate.md)
@@ -1861,6 +1862,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [types_github_GitHubStatusAutomationRuleCreate](entities/types_github_GitHubStatusAutomationRuleCreate.md)
 - [types_github_GitHubStatusAutomationRuleUpdate](entities/types_github_GitHubStatusAutomationRuleUpdate.md)
 - [types_iteration_Iteration](entities/types_iteration_Iteration.md)
+- [types_iteration_IterationClosure](entities/types_iteration_IterationClosure.md)
 - [types_iteration_IterationCreate](entities/types_iteration_IterationCreate.md)
 - [types_iteration_IterationPlanningReadinessSummary](entities/types_iteration_IterationPlanningReadinessSummary.md)
 - [types_iteration_IterationSeriesCreate](entities/types_iteration_IterationSeriesCreate.md)
@@ -2069,6 +2071,7 @@ Retained history; these declarations are absent from the selected source invento
 - [20261127_0033_project_routing_conflict_mode](modules/20261127_0033_project_routing_conflict_mode.md) - Let a project refuse or only warn about task routing that conflicts with its review policy.
 - [20261128_0035_github_merge_rule_scope](modules/20261128_0035_github_merge_rule_scope.md) - Require a project and target branch for GitHub merge automation.
 - [20261128_0036_reviewed_task_version](modules/20261128_0036_reviewed_task_version.md) - Keep the reviewed task revision alongside the revision produced by the verdict.
+- [20261202_0036_iteration_closure](modules/20261202_0036_iteration_closure.md) - Record when an iteration released its remaining allocation.
 - [20261202_0046_task_merge_approvals](modules/20261202_0046_task_merge_approvals.md) - Keep an independent approval while the delivery pull request waits to merge.
 - [AccessKeysSummary](modules/AccessKeysSummary.md) - `frontend/src/components/settings/AccessKeysSummary.tsx`
 - [AccountMenu](modules/AccountMenu.md) - `frontend/src/features/identity/AccountMenu.tsx`
@@ -3089,6 +3092,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_identity_lifecycle](modules/test_identity_lifecycle.md) - OIDC, native bearer, revocation, ownership and real MCP transport contracts.
 - [test_initial_schema](modules/test_initial_schema.md) - The packaged initial schema and fail-closed development reset boundary.
 - [test_intake_source_link](modules/test_intake_source_link.md) - Source links on intakes and tasks follow one policy.
+- [test_iteration_closure](modules/test_iteration_closure.md) - Closing terminal work releases its reservations from the iteration's working date.
 - [test_iteration_date_move](modules/test_iteration_date_move.md) - A proposed iteration period is checked against each person's bookings elsewhere and saves nothing.
 - [test_iteration_dispatch](modules/test_iteration_dispatch.md) - Dispatch reconciliation through disposable WorkChord queues, host slots and provider refs.
 - [test_iteration_hooks](modules/test_iteration_hooks.md) - Drive committed repository hooks through the installed CLI and local Git provider.
@@ -3412,6 +3416,9 @@ Retained history; these declarations are absent from the selected source invento
 - [IterationDateMoveService__row_hours](workflows/IterationDateMoveService__row_hours.md) - entry: `iteration_date_move.IterationDateMoveService._row_hours`
 - [IterationDateMoveService_preview](workflows/IterationDateMoveService_preview.md) - entry: `iteration_date_move.IterationDateMoveService.preview`
 - [IterationService__reconcile_tasks_for_project_scope](workflows/IterationService__reconcile_tasks_for_project_scope.md) - entry: `iteration_service.IterationService._reconcile_tasks_for_project_scope`
+- [IterationService__released_hours](workflows/IterationService__released_hours.md) - entry: `iteration_service.IterationService._released_hours`
+- [IterationService_close](workflows/IterationService_close.md) - entry: `iteration_service.IterationService.close`
+- [IterationService_closure_status](workflows/IterationService_closure_status.md) - entry: `iteration_service.IterationService.closure_status`
 - [IterationService_create](workflows/IterationService_create.md) - entry: `iteration_service.IterationService.create`
 - [IterationService_create_series](workflows/IterationService_create_series.md) - entry: `iteration_service.IterationService.create_series`
 - [IterationService_get_planning_readiness_summary](workflows/IterationService_get_planning_readiness_summary.md) - entry: `iteration_service.IterationService.get_planning_readiness_summary`
@@ -3639,6 +3646,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-classify_triage_item](flows/http-classify_triage_item.md) - entry: `classify_triage_item`
 - [http-cleanup](flows/http-cleanup.md) - entry: `cleanup`
 - [http-cleanup_runtime_observations](flows/http-cleanup_runtime_observations.md) - entry: `cleanup_runtime_observations`
+- [http-close_iteration](flows/http-close_iteration.md) - entry: `close_iteration`
 - [http-close_my_review_after_merge](flows/http-close_my_review_after_merge.md) - entry: `close_my_review_after_merge`
 - [http-complete_maintenance_window](flows/http-complete_maintenance_window.md) - entry: `complete_maintenance_window`
 - [http-configuration](flows/http-configuration.md) - entry: `configuration`

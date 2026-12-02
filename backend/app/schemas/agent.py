@@ -1392,6 +1392,46 @@ class AgentRecoveryRequeueResponse(BaseModel):
     cancelled_run_ids: list[int] = Field(default_factory=list)
 
 
+class AgentRecoveryRelease(BaseModel):
+    """PM command to end stale execution ownership without giving the work to anyone."""
+    model_config = ConfigDict(extra="forbid")
+
+    expected_task_version: int = Field(..., ge=1)
+    expected_live_assignment_ids: list[int] = Field(..., max_length=20)
+    expected_running_run_ids: list[int] = Field(..., max_length=20)
+    expected_claim_generation: int = Field(..., ge=0)
+    reason: str = Field(..., min_length=1, max_length=MAX_AGENT_TEXT_LENGTH)
+
+
+class AgentRecoveryReleaseResponse(BaseModel):
+    """Authoritative result of a release: the task stays active and unowned."""
+
+    task: TaskResponse
+    cancelled_assignment_ids: list[int] = Field(default_factory=list)
+    cancelled_run_ids: list[int] = Field(default_factory=list)
+    released_claim_actor_id: Optional[int] = None
+    released_actor_ids: list[int] = Field(default_factory=list)
+
+
+class AgentActorDrain(BaseModel):
+    """PM command to take every queued assignment and stale run away from one actor."""
+    model_config = ConfigDict(extra="forbid")
+
+    expected_queue_revision: int = Field(..., ge=1)
+    reason: str = Field(..., min_length=1, max_length=MAX_AGENT_TEXT_LENGTH)
+
+
+class AgentActorDrainResponse(BaseModel):
+    """Every ownership a drain ended, by kind."""
+
+    actor_id: int
+    queue_revision: int
+    cancelled_assignment_ids: list[int] = Field(default_factory=list)
+    cancelled_run_ids: list[int] = Field(default_factory=list)
+    released_claim_task_ids: list[int] = Field(default_factory=list)
+    task_ids: list[int] = Field(default_factory=list)
+
+
 class AgentProjectUpdateCreate(BaseModel):
     """Agent-authored append-only project status report."""
     model_config = ConfigDict(extra="forbid")
