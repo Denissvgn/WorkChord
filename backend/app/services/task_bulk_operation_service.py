@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.iteration import Iteration
 from app.models.task import Task, TaskStatus
+from app.services.agent_work_service import AgentHeldWorkConflict
 from app.services.delivery_merge_gate import DeliveryMergePending, require_merged_delivery
 from app.schemas.task import (
     TaskBulkOperationRequest,
@@ -118,6 +119,12 @@ class TaskBulkOperationService:
                     await self.db.rollback()
                 result = TaskBulkOperationResult(
                     task_id=task_id, outcome="failed", error=str(exc), merge_hold=exc.hold,
+                )
+            except AgentHeldWorkConflict as exc:
+                if not data.dry_run:
+                    await self.db.rollback()
+                result = TaskBulkOperationResult(
+                    task_id=task_id, outcome="failed", error=str(exc), refusal=exc.detail(),
                 )
             except ValueError as exc:
                 await self.db.rollback()
@@ -361,6 +368,10 @@ class TaskBulkOperationService:
                 update_data.get("assignee_id"),
                 task.iteration_id,
             )
+            assignee_id = update_data.get("assignee_id")
+            if assignee_id is not None and assignee_id != task.assignee_id:
+                # The preview refuses exactly what the update would refuse.
+                await self.task_service._require_queued_execution_follows_assignee(task, assignee_id)
 
     def _changes_for_update(self, task: Task, update: TaskUpdate) -> dict[str, Any]:
         changes: dict[str, Any] = {}

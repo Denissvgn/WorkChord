@@ -29,16 +29,19 @@ flowchart LR
     n1["PlanningConflict (backend/app/commands.py)"]
     n2["AgentWorkService._release_actor_holdings (backend/app/services/agent_work_service.py)"]
     n3["AgentWorkService.update_actor (backend/app/services/agent_work_service.py)"]
-    n4["TaskService._require_queued_execution_follows_assignee (backend/app/services/task_service.py)"]
+    n4["backend/app/services/task_bulk_operation_service.py"]
+    n5["TaskService._require_queued_execution_follows_assignee (backend/app/services/task_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
     n4 --> n0
+    n5 --> n0
     click n0 "../modules/agent_work_service.md"
     click n1 "../modules/commands.md"
     click n2 "../modules/agent_work_service.md"
     click n3 "../modules/agent_work_service.md"
-    click n4 "../modules/task_service.md"
+    click n4 "../modules/task_bulk_operation_service.md"
+    click n5 "../modules/task_service.md"
 ```
 
 ### Summary
@@ -59,4 +62,5 @@ flowchart LR
 |---|---|---|---:|
 | `AgentWorkService._release_actor_holdings` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 | `AgentWorkService.update_actor` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
+| `task_bulk_operation_service` | import | [task_bulk_operation_service](../modules/task_bulk_operation_service.md) | — |
 | `TaskService._require_queued_execution_follows_assignee` | call | [task_service](../modules/task_service.md) | 1 |

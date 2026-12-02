@@ -6,10 +6,11 @@
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
-1. `agent_work_service.AgentWorkService.held_work`
-2. `agent_work_service.AgentWorkService`
-3. `commands.commit_or_flush`
-4. `agent_team_setup.AgentTeamActionReceipt`
+1. `agent_work_service.AgentWorkService`
+2. `agent_work_service.AgentWorkService._lock_actors`
+3. `agent_work_service.AgentWorkService.held_work`
+4. `commands.commit_or_flush`
+5. `agent_team_setup.AgentTeamActionReceipt`
 
 ## Touches
 

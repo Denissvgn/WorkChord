@@ -734,9 +734,9 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [services_work_metrics](modules/services_work_metrics.md) | 43 | 10 |
 | [query_limits](modules/query_limits.md) | 42 | 0 |
 | [index](modules/index.md) | 42 | 0 |
+| [agent_work_service](modules/agent_work_service.md) | 41 | 44 |
 | [useScopeLink](modules/useScopeLink.md) | 41 | 3 |
 | [types_team](modules/types_team.md) | 40 | 0 |
-| [agent_work_service](modules/agent_work_service.md) | 39 | 44 |
 | [mcp_server](modules/mcp_server.md) | 37 | 23 |
 | [task_brief_service](modules/task_brief_service.md) | 35 | 17 |
 | [teamService](modules/teamService.md) | 34 | 3 |
@@ -1368,7 +1368,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [autonomy_work_package_service](modules/autonomy_work_package_service.md) | 1 | 9 |
 | [native_session_service](modules/native_session_service.md) | 1 | 8 |
 | [runtime_observation_service](modules/runtime_observation_service.md) | 1 | 8 |
-| [task_bulk_operation_service](modules/task_bulk_operation_service.md) | 1 | 10 |
+| [task_bulk_operation_service](modules/task_bulk_operation_service.md) | 1 | 11 |
 | [task_import_service](modules/task_import_service.md) | 1 | 10 |
 | [web_intake_service](modules/web_intake_service.md) | 1 | 5 |
 | [text_similarity](modules/text_similarity.md) | 1 | 0 |
@@ -1665,7 +1665,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_readiness_detail](modules/test_readiness_detail.md) | 0 | 1 |
 | [test_refusal_next_steps](modules/test_refusal_next_steps.md) | 0 | 8 |
 | [test_rehearsal_ownership](modules/test_rehearsal_ownership.md) | 0 | 0 |
-| [test_release_disconnected_work](modules/test_release_disconnected_work.md) | 0 | 14 |
+| [test_release_disconnected_work](modules/test_release_disconnected_work.md) | 0 | 15 |
 | [test_replacement_carried_provenance](modules/test_replacement_carried_provenance.md) | 0 | 17 |
 | [test_routing_calibration_contracts](modules/test_routing_calibration_contracts.md) | 0 | 15 |
 | [test_routing_preview_focus](modules/test_routing_preview_focus.md) | 0 | 17 |
