@@ -1,6 +1,7 @@
 """Models package."""
 from app.models.agent import (
     AgentActor,
+    AgentHarnessSession,
     AgentIdempotencyRecord,
     AgentModelBinding,
     AgentModelCatalogEntry,
@@ -28,7 +29,7 @@ from app.models.autonomy import (
 )
 from app.models.database_migration import DatabaseMigrationGate
 from app.models.external_link import ExternalLink, ExternalLinkEntityType, ExternalLinkProvider
-from app.models.github import GitHubStatusAutomationRule
+from app.models.github import GitHubStatusAutomationRule, ProjectGitHubRepository
 from app.models.iteration import Iteration
 from app.models.label import Label, LabelGroup
 from app.models.maintenance import MaintenanceWindow, MaintenanceWindowReceipt
@@ -49,7 +50,13 @@ from app.models.project import (
     ProjectStatus,
     ProjectUpdateEntry,
 )
-from app.models.release import Release, ReleaseStatus, release_tasks
+from app.models.release import (
+    Release,
+    ReleaseDeployment,
+    ReleaseHistoryEntry,
+    ReleaseStatus,
+    release_tasks,
+)
 from app.models.request_source import RequestSource, RequestSourceLink, RequestSourceType
 from app.models.saved_view import SavedView, SavedViewScope, SavedViewType
 from app.models.system_settings import SystemSetting
@@ -72,6 +79,7 @@ from app.models.recovery import ApplicationSnapshot, LegacySnapshotImport, TaskS
 
 __all__ = [
     "AgentActor",
+    "AgentHarnessSession",
     "AgentIdempotencyRecord",
     "AgentModelBinding",
     "AgentModelCatalogEntry",
@@ -97,6 +105,7 @@ __all__ = [
     "ExternalLinkEntityType",
     "ExternalLinkProvider",
     "GitHubStatusAutomationRule",
+    "ProjectGitHubRepository",
     "Iteration",
     "Label",
     "LabelGroup",
@@ -116,6 +125,8 @@ __all__ = [
     "ProjectStatus",
     "ProjectUpdateEntry",
     "Release",
+    "ReleaseDeployment",
+    "ReleaseHistoryEntry",
     "ReleaseStatus",
     "release_tasks",
     "RequestSource",

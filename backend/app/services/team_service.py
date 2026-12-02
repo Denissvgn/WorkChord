@@ -762,7 +762,7 @@ class TeamService:
         coverage = await capacity_service.coverage_for(member)
         calendar_source, calendar_uncertain = await capacity_service.calendar_status(member)
         working = CalendarService(self.db).get_working_dates(
-            coverage, member.iteration.start_date, member.iteration.end_date)
+            coverage, member.iteration.start_date, member.iteration.capacity_end_date)
         ranges = await capacity_service.absence_ranges(member)
         absent = {day for day in working if any(start <= day <= end for start, end in ranges)}
         from app.services.capacity_adjustments import load_dated_availability
@@ -779,7 +779,8 @@ class TeamService:
             hours *= member.availability_percent / 100 * (1 - member.operational_utilization / 100) * member.professionalism_coefficient
         effective_days = available_days * (1 - member.operational_utilization / 100)
         adjusted_days = effective_days * member.professionalism_coefficient
-        missing_years = coverage.missing_years(member.iteration.start_date, member.iteration.end_date)
+        end = member.iteration.capacity_end_date
+        missing_years = coverage.missing_years(member.iteration.start_date, end) if member.iteration.start_date <= end else []
         return MemberCapacity(team_member_id=member_id, working_days=len(working),
             vacation_days=len(absent), available_days=round(available_days, 2),
             effective_days=round(effective_days, 2), adjusted_days=round(adjusted_days, 2),

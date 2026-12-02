@@ -6,6 +6,7 @@ from app.main import app
 from app.mcp_server import mcp
 from app.routers.identity import NativeConnectionStart
 from app.schemas.external_link import ExternalLinkProvider
+from app.schemas.release import ReleaseResponse
 from app.server_features import SERVER_FEATURES
 from tests.test_delivery_scenarios import delivery_store
 from tests.test_managed_authority import client, managed_store
@@ -27,6 +28,23 @@ EVIDENCE = {
     "delivery-prerequisite-retarget-v1": lambda: ("PATCH", "/api/tasks/{task_id}/delivery-dependencies/{edge_id}") in routes(),
     "postponement-agent-tools-v1": lambda: {"agent_get_task_postponement", "agent_postpone_task", "agent_reactivate_task"}
     <= {tool.name for tool in asyncio.run(mcp.list_tools())},
+    "release-deployments-v1": lambda: {
+        ("GET", "/api/projects/{project_id}/releases/{release_id}/deployments"),
+        ("POST", "/api/projects/{project_id}/releases/{release_id}/deployments"),
+    } <= routes() and "deployments" in ReleaseResponse.model_fields
+    and {"workspace_record_release_deployment", "workspace_list_release_deployments"}
+    <= {tool.name for tool in asyncio.run(mcp.list_tools())},
+    "agent-work-release-v1": lambda: {("POST", "/api/agent/recovery/{task_id}/release"),
+                                      ("POST", "/api/agent/actors/{actor_id}/drain")} <= routes()
+    and {"agent_release_recovery", "agent_drain_actor"} <= {tool.name for tool in asyncio.run(mcp.list_tools())},
+    "verification-harness-sessions-v1": lambda: ("POST", "/api/agent/me/reviews/{assignment_id}/harness-sessions") in routes()
+    and "agent_declare_review_harness_session" in {tool.name for tool in asyncio.run(mcp.list_tools())}
+    and {"harness", "harness_sessions"} <= __import__("app.schemas.agent", fromlist=["AgentAssignmentReadItem"])
+    .AgentAssignmentReadItem.model_fields.keys(),
+    "run-harness-sessions-v1": lambda: ("POST", "/api/agent/me/runs/{run_id}/harness-sessions") in routes()
+    and "agent_declare_run_harness_session" in {tool.name for tool in asyncio.run(mcp.list_tools())}
+    and {"harness", "harness_sessions"} <= __import__("app.schemas.agent_run_read", fromlist=["AgentRunReadItem"])
+    .AgentRunReadItem.model_fields.keys(),
     "merge-approval-receipt-v1": lambda: {("GET", "/api/agent/me/reviews/{assignment_id}/merge-approval"),
                                           ("POST", "/api/agent/me/reviews/merge-close")} <= routes()
     and {"agent_get_merge_approval", "agent_close_review_after_merge"} <= {tool.name for tool in asyncio.run(mcp.list_tools())},

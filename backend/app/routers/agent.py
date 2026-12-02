@@ -16,12 +16,17 @@ from app.schemas.agent import (
     AgentAssignmentPage,
     AgentActorCreate,
     AgentActorCreatedResponse,
+    AgentActorDrain,
+    AgentActorDrainResponse,
     AgentActorRosterItem,
     AgentActorResponse,
     AgentActorUpdate,
     AgentDiscoveryTriageCreate,
     AgentDiscoveryTriageResponse,
     AgentCapabilitiesResponse,
+    AgentHarnessSession,
+    AgentReviewHarnessSessionResponse,
+    AgentRunHarnessSessionResponse,
     AgentReviewVerdict,
     AgentReviewVerdictResponse,
     AgentMergeApprovalReceipt,
@@ -29,6 +34,8 @@ from app.schemas.agent import (
     AgentMergeCloseResponse,
     AgentReviewQueueResponse,
     AgentRecoveryListResponse,
+    AgentRecoveryRelease,
+    AgentRecoveryReleaseResponse,
     AgentRecoveryRequeue,
     AgentRecoveryRequeueResponse,
     AgentRunCreate,
@@ -123,7 +130,7 @@ from app.schemas.runtime_observation import (
 )
 from app.services.runtime_observation_service import RuntimeObservationService
 from app.schemas.agent_run_read import AgentRunReadItem
-from app.services.agent_run_read_service import AgentRunReadService
+from app.services.agent_run_read_service import AgentRunReadService, run_harness_sessions
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -717,40 +724,19 @@ async def update_agent_actor(
     data: AgentActorUpdate,
     actor: Annotated[AgentActor, Depends(get_agent_admin_actor)],
     service: Annotated[AgentWorkService, Depends(get_agent_work_service)],
+    drain_held_work: Annotated[bool, Query()] = False,
 ):
-    """Update non-secret actor policy and profile metadata. Requires admin scope."""
+    """Update non-secret actor policy and profile metadata. Requires admin scope.
+
+    Disabling an actor that holds work, or disabling it again, is refused with the
+    work listed, unless drain_held_work releases that work in the same transaction
+    as the update. drain_held_work also drains an actor that is already disabled.
+    """
     try:
         require_scope(actor, "admin")
-        target = await service.db.get(AgentActor, actor_id)
-        if target is None:
+        if await service.db.get(AgentActor, actor_id) is None:
             raise ValueError("Agent actor not found")
-        if "profile_id" in data.model_fields_set and data.profile_id is not None:
-            profile = await service.db.get(TeamMemberProfile, data.profile_id)
-            if profile is None:
-                raise ValueError("Team member profile not found")
-
-        queue_policy_fields = {
-            "enabled",
-            "role",
-            "profile_id",
-            "scopes",
-            "work_policy",
-            "max_parallel_work",
-        }
-        queue_policy_changed = False
-        for field_name in data.model_fields_set:
-            value = getattr(data, field_name)
-            stored_value = json.dumps(value) if field_name == "scopes" else value
-            if getattr(target, field_name) != stored_value:
-                setattr(target, field_name, stored_value)
-                if field_name == "enabled":
-                    target.lifecycle_state = "active" if value else "disabled"
-                queue_policy_changed = queue_policy_changed or field_name in queue_policy_fields
-        if queue_policy_changed:
-            target.queue_revision += 1
-        await service.db.commit()
-        await service.db.refresh(target)
-        return service.actor_response(target)
+        return await service.update_actor(actor, actor_id, data, drain_held_work=drain_held_work)
     except Exception as exc:
         _handle_agent_error(exc, structured=True)
 
@@ -1054,6 +1040,28 @@ async def attest_my_retained_output(
         _handle_agent_error(exc,structured=True)
 
 
+@router.post(
+    "/agent/me/runs/{run_id}/harness-sessions",
+    response_model=AgentRunHarnessSessionResponse,
+)
+async def declare_my_run_harness_session(
+    run_id: int,
+    data: AgentHarnessSession,
+    actor: Annotated[AgentActor, Depends(get_agent_actor)],
+    service: Annotated[AgentService, Depends(get_agent_service)],
+):
+    """Declare a runtime session this actor works in while its run is running.
+
+    Send the ``{kind, session_id}`` the runtime supplied. A run that began
+    without one takes it as its first session; repeating a pair changes
+    nothing; a resumed worker declares its new session, which follows the first.
+    """
+    try:
+        return await service.declare_run_harness_session(run_id, actor, data)
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
+
+
 @router.post("/agent/me/work/renew", response_model=AgentWorkBeginResponse)
 async def renew_my_agent_work(
     data: AgentWorkRenew,
@@ -1147,6 +1155,27 @@ async def get_my_agent_reviews(
 
 
 @router.post(
+    "/agent/me/reviews/{assignment_id}/harness-sessions",
+    response_model=AgentReviewHarnessSessionResponse,
+)
+async def declare_my_review_harness_session(
+    assignment_id: int,
+    data: AgentHarnessSession,
+    actor: Annotated[AgentActor, Depends(get_agent_actor)],
+    service: Annotated[AgentWorkService, Depends(get_agent_work_service)],
+):
+    """Declare the runtime session this verifier reviews in, before its verdict.
+
+    Send the ``{kind, session_id}`` the runtime supplied. Repeating a pair changes
+    nothing; a resumed review declares its new session, which follows the first.
+    """
+    try:
+        return await service.declare_review_harness_session(actor, assignment_id, data)
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
+
+
+@router.post(
     "/agent/me/reviews/verdict",
     response_model=AgentReviewVerdictResponse,
 )
@@ -1234,6 +1263,60 @@ async def requeue_agent_recovery_task(
         return await service.requeue_recovery(
             actor,
             task_id,
+            data,
+            idempotency_key=idempotency_key,
+            rationale=rationale,
+            correlation_id=correlation_id,
+        )
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
+
+
+@router.post(
+    "/agent/recovery/{task_id}/release",
+    response_model=AgentRecoveryReleaseResponse,
+)
+async def release_agent_recovery_task(
+    task_id: int,
+    data: AgentRecoveryRelease,
+    actor: Annotated[AgentActor, Depends(get_agent_actor)],
+    service: Annotated[AgentWorkService, Depends(get_agent_work_service)],
+    idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    rationale: Annotated[str, Header(alias="X-Agent-Rationale")],
+    correlation_id: Annotated[str, Header(alias="X-Correlation-ID")],
+):
+    """End stale execution ownership and leave the task active and unowned."""
+    try:
+        return await service.release_recovery(
+            actor,
+            task_id,
+            data,
+            idempotency_key=idempotency_key,
+            rationale=rationale,
+            correlation_id=correlation_id,
+        )
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
+
+
+@router.post(
+    "/agent/actors/{actor_id}/drain",
+    response_model=AgentActorDrainResponse,
+)
+async def drain_agent_actor(
+    actor_id: int,
+    data: AgentActorDrain,
+    actor: Annotated[AgentActor, Depends(get_agent_actor)],
+    service: Annotated[AgentWorkService, Depends(get_agent_work_service)],
+    idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    rationale: Annotated[str, Header(alias="X-Agent-Rationale")],
+    correlation_id: Annotated[str, Header(alias="X-Correlation-ID")],
+):
+    """Cancel one team actor's queued assignments and release its stale runs and claims."""
+    try:
+        return await service.drain_actor(
+            actor,
+            actor_id,
             data,
             idempotency_key=idempotency_key,
             rationale=rationale,
@@ -1507,7 +1590,8 @@ def _run_response(service: AgentService, run) -> AgentRunResponse:
     )
 
 
-def _run_detail_response(service: AgentService, run) -> AgentRunDetailResponse:
+def _run_detail_response(service: AgentService, run,
+                         harness_sessions: list[tuple[str, str]] | None = None) -> AgentRunDetailResponse:
     events = [
         AgentRunEventResponse(
             id=evt.id,
@@ -1523,7 +1607,12 @@ def _run_detail_response(service: AgentService, run) -> AgentRunDetailResponse:
         )
         for evt in run.events
     ]
+    declared = None if harness_sessions is None else [
+        AgentHarnessSession.model_construct(kind=kind, session_id=session_id)
+        for kind, session_id in harness_sessions]
     return AgentRunDetailResponse(
+        harness=declared[0] if declared else None,
+        harness_sessions=declared,
         execution_provenance=run.execution_provenance,
         id=run.id,
         task_id=run.task_id,
@@ -1578,6 +1667,8 @@ async def list_agent_runs(
 
     People read on the pipeline's rule, operators read all, and an agent key
     needs ``planning:read``. Run events and logs stay with run detail.
+    ``harness_kind`` and ``harness_session_id`` match any session the run
+    declared; given together, they must match the same declaration.
     """
     if agent_api_key:
         actor = await get_agent_actor(service, agent_api_key)
@@ -1604,7 +1695,8 @@ async def get_agent_run_detail(
     run = await service.get_run(run_id)
     if not run:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Agent run not found")
-    return _run_detail_response(service, run)
+    sessions = await run_harness_sessions(service.db, [run])
+    return _run_detail_response(service, run, sessions[run.id])
 
 
 @router.get("/agent/runs/{run_id}/usage", response_model=ExecutionUsageResponse | None)

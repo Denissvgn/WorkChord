@@ -965,6 +965,26 @@ def create_mcp_server() -> FastMCP:
         )
 
     @mcp.tool(annotations=WRITE_TOOL)
+    async def agent_declare_review_harness_session(
+        assignment_id: int,
+        kind: str,
+        session_id: str,
+    ) -> dict[str, Any]:
+        """Declare the runtime-supplied {kind, session_id} this verifier reviews in, before its verdict.
+
+        Repeating a pair changes nothing; a resumed review declares its new session after the first.
+        """
+        return await _tool_call(
+            "verification:write",
+            lambda db, actor: mcp_agent_tools.declare_review_harness_session(
+                db,
+                actor,
+                assignment_id,
+                {"kind": kind, "session_id": session_id},
+            ),
+        )
+
+    @mcp.tool(annotations=WRITE_TOOL)
     async def agent_submit_review_verdict(
         payload: dict[str, Any],
         idempotency_key: str,
@@ -1047,6 +1067,50 @@ def create_mcp_server() -> FastMCP:
                 db,
                 actor,
                 task_id,
+                payload,
+                idempotency_key=idempotency_key,
+                rationale=rationale,
+                correlation_id=correlation_id,
+            ),
+        )
+
+    @mcp.tool(annotations=WRITE_TOOL)
+    async def agent_release_recovery(
+        task_id: int,
+        payload: dict[str, Any],
+        idempotency_key: str,
+        rationale: str,
+        correlation_id: str,
+    ) -> dict[str, Any]:
+        """End stale ownership under the recovery fence and leave the task active and unowned."""
+        return await _tool_call(
+            "recovery:write",
+            lambda db, actor: mcp_agent_tools.release_agent_recovery(
+                db,
+                actor,
+                task_id,
+                payload,
+                idempotency_key=idempotency_key,
+                rationale=rationale,
+                correlation_id=correlation_id,
+            ),
+        )
+
+    @mcp.tool(annotations=WRITE_TOOL)
+    async def agent_drain_actor(
+        actor_id: int,
+        payload: dict[str, Any],
+        idempotency_key: str,
+        rationale: str,
+        correlation_id: str,
+    ) -> dict[str, Any]:
+        """Cancel one team actor's queued assignments and release its stale runs, fenced by its queue revision."""
+        return await _tool_call(
+            "recovery:write",
+            lambda db, actor: mcp_agent_tools.drain_agent_actor(
+                db,
+                actor,
+                actor_id,
                 payload,
                 idempotency_key=idempotency_key,
                 rationale=rationale,
@@ -1345,6 +1409,27 @@ def create_mcp_server() -> FastMCP:
         return await _tool_call(
             "runs:write",
             lambda db, actor: mcp_agent_tools.append_run_event(db, actor, run_id, payload),
+        )
+
+    @mcp.tool(annotations=WRITE_TOOL)
+    async def agent_declare_run_harness_session(
+        run_id: int,
+        kind: str,
+        session_id: str,
+    ) -> dict[str, Any]:
+        """Declare the runtime-supplied {kind, session_id} this actor works in while its run is running.
+
+        A run that began without one takes it as its first session. Repeating a
+        pair changes nothing; a resumed worker declares its new session after the first.
+        """
+        return await _tool_call(
+            "runs:write",
+            lambda db, actor: mcp_agent_tools.declare_run_harness_session(
+                db,
+                actor,
+                run_id,
+                {"kind": kind, "session_id": session_id},
+            ),
         )
 
     @mcp.tool(annotations=WRITE_TOOL)
@@ -2422,6 +2507,139 @@ def create_mcp_server() -> FastMCP:
     async def workspace_get_release(release_id: int) -> dict[str, Any] | None:
         """Get one release."""
         return await _tool_call("tasks:read", lambda db, actor: mcp_agent_tools.get_release(db, release_id))
+
+    @mcp.tool(annotations=READ_ONLY_TOOL)
+    async def workspace_list_release_deployments(project_id: int, release_id: int) -> list[dict[str, Any]] | None:
+        """List a release's recorded deployments, newest first."""
+        return await _tool_call(
+            "tasks:read",
+            lambda db, actor: mcp_agent_tools.list_release_deployments(db, project_id, release_id),
+        )
+
+    @mcp.tool(annotations=WRITE_TOOL)
+    async def workspace_record_release_deployment(
+        project_id: int,
+        release_id: int,
+        environment: str,
+        source_revision: str,
+        deployed_at: str,
+        acceptance_decision: str,
+        receipt_digest: Optional[str] = None,
+        downtime_seconds: Optional[int] = None,
+        recovery_point_reference: Optional[str] = None,
+    ) -> dict[str, Any] | None:
+        """Record one deployment of a release with its acceptance decision and receipt digest.
+
+        The deployment's identity is its environment, source revision and deployed
+        time: repeating the same submission returns the recorded event with
+        created=false, and the same identity with different facts is refused.
+        """
+        payload = {
+            "environment": environment,
+            "source_revision": source_revision,
+            "deployed_at": deployed_at,
+            "acceptance_decision": acceptance_decision,
+            "receipt_digest": receipt_digest,
+            "downtime_seconds": downtime_seconds,
+            "recovery_point_reference": recovery_point_reference,
+        }
+        return await _tool_call(
+            AGENT_TASK_WRITE_SCOPES,
+            lambda db, actor: mcp_agent_tools.record_release_deployment(db, project_id, release_id, payload),
+        )
+
+    @mcp.tool(annotations=READ_ONLY_TOOL)
+    async def workspace_get_release_by_version(project_id: int, version: str) -> dict[str, Any]:
+        """Return the one eligible release for a project and version.
+
+        Archived and canceled releases are never selected. No match is refused as
+        release_version_not_found and more than one eligible match as
+        release_version_ambiguous, each naming the release IDs involved, and a
+        missing project as project_not_found, the same codes REST returns.
+        """
+        return await _tool_call(
+            "tasks:read",
+            lambda db, actor: mcp_agent_tools.find_release_by_version(db, project_id, version),
+        )
+
+    @mcp.tool(annotations=READ_ONLY_TOOL)
+    async def workspace_preview_release_move(
+        release_id: int,
+        target_project_id: int,
+        unlink_task_ids: Optional[list[int]] = None,
+        expected_project_id: Optional[int] = None,
+    ) -> dict[str, Any] | None:
+        """Report every reason moving a release would be refused, and the links to resolve, without changing anything."""
+        return await _tool_call(
+            "tasks:read",
+            lambda db, actor: mcp_agent_tools.check_release_move(
+                db,
+                release_id,
+                target_project_id,
+                unlink_task_ids=unlink_task_ids,
+                expected_project_id=expected_project_id,
+            ),
+        )
+
+    @mcp.tool(annotations=WRITE_TOOL)
+    async def workspace_move_release(
+        release_id: int,
+        target_project_id: int,
+        idempotency_key: str,
+        rationale: str,
+        correlation_id: str,
+        unlink_task_ids: Optional[list[int]] = None,
+        expected_project_id: Optional[int] = None,
+    ) -> dict[str, Any] | None:
+        """Move a release to another project, keeping its ID, dates, notes, links and history.
+
+        Needs project management permission in both projects. Linked tasks from
+        another project and an eligible release with the same version in the
+        destination are refused with nothing changed; list tasks in
+        unlink_task_ids only to unlink them deliberately.
+        """
+        return await _tool_call(
+            "planning:write",
+            lambda db, actor: mcp_agent_tools.move_release(
+                db,
+                actor,
+                release_id,
+                target_project_id,
+                unlink_task_ids=unlink_task_ids,
+                expected_project_id=expected_project_id,
+                idempotency_key=idempotency_key,
+                rationale=rationale,
+                correlation_id=correlation_id,
+            ),
+        )
+
+    @mcp.tool(annotations=WRITE_TOOL)
+    async def workspace_archive_release(
+        release_id: int,
+        reason: str,
+        idempotency_key: str,
+        rationale: str,
+        correlation_id: str,
+        superseded_by_release_id: Optional[int] = None,
+    ) -> dict[str, Any] | None:
+        """Archive a historical or duplicate release with its reason and the release that supersedes it.
+
+        The release keeps its status, links and history but is no longer eligible
+        for workspace_get_release_by_version.
+        """
+        return await _tool_call(
+            "planning:write",
+            lambda db, actor: mcp_agent_tools.archive_release(
+                db,
+                actor,
+                release_id,
+                reason,
+                superseded_by_release_id=superseded_by_release_id,
+                idempotency_key=idempotency_key,
+                rationale=rationale,
+                correlation_id=correlation_id,
+            ),
+        )
 
     @mcp.tool(annotations=READ_ONLY_TOOL)
     async def workspace_list_label_groups(include_inactive: bool = False) -> list[dict[str, Any]]:

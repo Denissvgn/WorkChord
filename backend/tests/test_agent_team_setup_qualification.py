@@ -537,6 +537,8 @@ async def test_setup_scenario_03_runtime_handoff_failure_resumes_in_place(
             ),
         )
     assert conflict.value.code == "agent_team_ack_package_mismatch"
+    # A refused request rolls its transaction back before the next attempt.
+    await db_session.rollback()
     blocked = await service.status(
         operator(),
         topology_key=manifest.topology_key,

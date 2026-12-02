@@ -10,6 +10,7 @@ export interface IterationProject {
 export interface Iteration {
     nominal_day_hours?: number;
     revision?: number;
+    closed_on?: string | null;
     id: number;
     name: string;
     calendar_id: number;
@@ -92,7 +93,16 @@ export interface AgentDefinitionBlocker {
     criteria: Array<{ key: string; label: string; reason: string }>;
 }
 
+export interface IterationClosure {
+    revision: number;
+    can_manage: boolean;
+    blocking_tasks: Record<string, number>;
+    closed_on: string | null;
+    released_hours: number | null;
+}
+
 export interface IterationPlanningReadinessSummary {
+    closure?: IterationClosure;
     iteration_id: number;
     calendar_name?: string | null;
     additional_calendar_ids?: number[];

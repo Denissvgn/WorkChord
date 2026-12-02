@@ -1,6 +1,6 @@
 # IterationPeriod
 
-**Location:** `backend/app/schemas/iteration.py:201`
+**Location:** `backend/app/schemas/iteration.py:211`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_iteration](../modules/schemas_iteration.md)

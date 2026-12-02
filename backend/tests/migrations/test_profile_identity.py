@@ -10,10 +10,10 @@ from sqlalchemy.engine import make_url
 
 from app.models.calendar import Calendar
 from app.models.identity import Principal, CommandAudit
-from app.models.iteration import Iteration
 from app.models.recovery import ApplicationSnapshot
 from app.models.team_member import TeamMemberProfile
 from app.services.upgrade_service import alembic_config
+from tests.support.legacy_iteration import insert_legacy_iteration
 
 
 @pytest.mark.parametrize("dialect", [pytest.param("sqlite", marks=pytest.mark.sqlite),
@@ -30,8 +30,8 @@ def test_profile_history_floor_lifetime_backfill_and_nonreuse(dialect, request, 
             db.execute(legacy.insert().values(id=2, display_name="Live person", automation_enabled=True,
                 profile_kind="human", assignment_modes=[], created_at=datetime(2026, 1, 1, tzinfo=UTC), updated_at=datetime(2026, 1, 1, tzinfo=UTC)))
             db.execute(Calendar.__table__.insert().values(id=1, name="Calendar", year=2026))
-            db.execute(Iteration.__table__.insert().values(id=1, name="Plan", calendar_id=1,
-                start_date=date(2026, 1, 1), end_date=date(2026, 1, 31)))
+            insert_legacy_iteration(db, id=1, name="Plan", calendar_id=1,
+                start_date=date(2026, 1, 1), end_date=date(2026, 1, 31))
             db.execute(Principal.__table__.insert().values(id=1, kind="human", display_name="Owner"))
             db.execute(CommandAudit.__table__.insert().values(principal_id=1, action="team_member_profiles:edit",
                 source="rest", correlation_id="retained-person", details={"entity_id": 901}))
