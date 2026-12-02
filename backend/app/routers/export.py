@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, s
 from fastapi.responses import JSONResponse
 from fastapi.encoders import jsonable_encoder
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select
 
 from app.database import get_db
 from app.security import require_admin_api_key
@@ -70,6 +71,16 @@ def _validate_import_task_tree(task_data: Any, *, depth: int, counter: list[int]
         children = current.get("children", [])
         if not isinstance(children, list):
             raise ValueError("Task children must be a list")
+        delivery = current.get("delivery_dependencies", [])
+        if not isinstance(delivery, list) or len(delivery) > MAX_JSON_IMPORT_TASKS:
+            raise ValueError("Invalid delivery dependencies")
+        for edge in delivery:
+            if (not isinstance(edge, dict) or set(edge) != {"task_id", "milestone_id", "target_branch"}
+                    or not all(edge[key] is None or (type(edge[key]) is int and edge[key] > 0)
+                               for key in ("task_id", "milestone_id"))
+                    or (edge["task_id"] is None) == (edge["milestone_id"] is None)
+                    or (edge["target_branch"] is not None and not isinstance(edge["target_branch"], str))):
+                raise ValueError("Invalid delivery dependency")
         stack.extend(reversed(children))
 
 
@@ -93,6 +104,14 @@ async def export_iteration(
         iteration_id,
         max_tasks=MAX_SYNC_EXPORT_TASKS,
     )
+    from app.models.task import Task
+    from app.models.delivery_dependency import DeliveryDependency
+    edges = (await db.scalars(select(DeliveryDependency).where(
+        DeliveryDependency.task_id.in_(select(Task.id).where(Task.iteration_id == iteration_id))))).all()
+    delivery_by_task = {}
+    for edge in edges:
+        delivery_by_task.setdefault(edge.task_id, []).append({"task_id": edge.prerequisite_task_id,
+            "milestone_id": edge.prerequisite_milestone_id, "target_branch": edge.target_branch})
 
     team_service = TeamService(db)
     team_members = await team_service.get_by_iteration(iteration_id)
@@ -134,6 +153,9 @@ async def export_iteration(
             "end_date": iteration.end_date.isoformat(),
             "calendar_id": iteration.calendar_id,
             "project_id": iteration.project_id,
+            "require_merged_prerequisites": iteration.require_merged_prerequisites,
+            "prerequisite_repository": iteration.prerequisite_repository,
+            "prerequisite_branch": iteration.prerequisite_branch,
         },
         "team_members": [
             {
@@ -154,7 +176,7 @@ async def export_iteration(
             for m in team_members
         ],
         "tasks": [
-            _task_to_export(t) for t in tasks
+            _task_to_export(t, delivery_by_task) for t in tasks
         ]
     }
 
@@ -166,7 +188,7 @@ async def export_iteration(
     )
 
 
-def _task_to_export(task) -> dict:
+def _task_to_export(task, delivery_by_task=None) -> dict:
     """Convert task to export format recursively with full Gantt data."""
     # Parse tags from JSON string
     tags = []
@@ -229,14 +251,40 @@ def _task_to_export(task) -> dict:
         "sort_order": task.sort_order,
         # Dependencies (task IDs)
         "dependencies": [dep.depends_on_id for dep in task.dependencies],
+        "delivery_dependencies": (delivery_by_task or {}).get(task.id, []),
         "dependency_external_keys": [
             dep.depends_on.external_key
             for dep in task.dependencies
             if getattr(dep, "depends_on", None) and dep.depends_on.external_key
         ],
         # Children (subtasks)
-        "children": [_task_to_export(c) for c in task.children],
+        "children": [_task_to_export(c, delivery_by_task) for c in task.children],
     }
+
+def skipped_delivery_dependencies(data) -> list[dict]:
+    """Delivery prerequisites in an import file that do not name another task in the file."""
+    tasks, stack = [], list(data.get("tasks", []))
+    while stack:
+        task = stack.pop()
+        tasks.append(task)
+        stack.extend(task.get("children", []))
+    ids = {task.get("id") for task in tasks}
+    skipped = []
+    for task in tasks:
+        for edge in task.get("delivery_dependencies", []):
+            if edge["milestone_id"] is not None:
+                reason = "milestone_prerequisite"
+            elif edge["task_id"] not in ids:
+                reason = "prerequisite_outside_import"
+            elif edge["task_id"] == task.get("id"):
+                reason = "self_prerequisite"
+            else:
+                continue
+            skipped.append({"task": task.get("id"), "title": task.get("title"), "depends_on": edge["task_id"],
+                            "milestone_id": edge["milestone_id"], "target_branch": edge["target_branch"],
+                            "kind": "delivery", "reason": reason})
+    return sorted(skipped, key=lambda row: json.dumps(row, sort_keys=True, default=str))
+
 
 def _validate_import_data(data):
     """Validate the complete bounded tree before any imported row can persist."""
@@ -247,6 +295,14 @@ def _validate_import_data(data):
         counter = [0]
         for task in tasks:
             _validate_import_task_tree(task, depth=1, counter=counter)
+        iteration = data.get('iteration')
+        if isinstance(iteration, dict):
+            if not isinstance(iteration.get('require_merged_prerequisites', False), bool):
+                raise ValueError('require_merged_prerequisites must be true or false')
+            for name in ('prerequisite_repository', 'prerequisite_branch'):
+                value = iteration.get(name)
+                if value is not None and (not isinstance(value, str) or len(value) > 255):
+                    raise ValueError(f'{name} must be text of at most 255 characters')
         members = data.get('team_members', [])
         if not isinstance(members, list) or len(members) > 500 or any(not isinstance(row, dict) for row in members):
             raise ValueError('Import at most 500 team member objects at a time')
@@ -315,6 +371,9 @@ async def write_new_iteration_import(db: AsyncSession, data: dict, *, expected_r
                 end_date=date.fromisoformat(iter_data["end_date"]),
                 calendar_id=iter_data.get("calendar_id"),
                 project_id=_optional_int(iter_data.get("project_id"), "iteration.project_id"),
+                require_merged_prerequisites=iter_data.get("require_merged_prerequisites", False),
+                prerequisite_repository=iter_data.get("prerequisite_repository"),
+                prerequisite_branch=iter_data.get("prerequisite_branch"),
             )
 
             iteration_service = IterationService(db)
@@ -408,7 +467,7 @@ async def _process_import(
 
         from app.models.task import TaskDependency
 
-        for new_task_id, dependency_ids, dependency_external_keys in pending_dependencies:
+        for new_task_id, dependency_ids, dependency_external_keys, delivery_dependencies in pending_dependencies:
             resolved_ids: set[int] = set()
             for old_dep_id in dependency_ids:
                 if old_dep_id in id_to_new_id:
@@ -419,7 +478,21 @@ async def _process_import(
             for resolved_id in resolved_ids:
                 if resolved_id != new_task_id:
                     db.add(TaskDependency(task_id=new_task_id, depends_on_id=resolved_id))
+            from app.models.delivery_dependency import DeliveryDependency
+            from app.services.delivery_dependency_service import DeliveryDependencyService
+            for edge in delivery_dependencies:
+                if not isinstance(edge, dict) or set(edge) != {"task_id", "milestone_id", "target_branch"}:
+                    raise ValueError("Invalid delivery dependency")
+                # Like ordinary dependencies, a prerequisite outside the imported tree
+                # (another iteration's task or a milestone) is skipped and reported in review.
+                target_id = id_to_new_id.get(edge["task_id"]) if edge["milestone_id"] is None else None
+                if target_id is None or target_id == new_task_id:
+                    continue
+                branch = DeliveryDependencyService._branch(edge["target_branch"], "task")
+                db.add(DeliveryDependency(task_id=new_task_id, prerequisite_task_id=target_id, target_branch=branch))
         await commit_or_flush(db)
+        if any(item[3] for item in pending_dependencies):
+            await DeliveryDependencyService(db).validate_cycles()
 
     return MessageResponse(
         message=f"Imported iteration '{iteration_id}' with {imported_count} items successfully",
@@ -560,6 +633,7 @@ async def _import_task_record(
             task.id,
             [int(dep_id) for dep_id in task_data.get("dependencies", [])],
             [str(key) for key in task_data.get("dependency_external_keys", [])],
+            task_data.get("delivery_dependencies", []),
         )
     )
 

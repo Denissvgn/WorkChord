@@ -2,6 +2,7 @@ import { revisionHeaders, type ObservedRevisions } from './planningInputService'
 import api from './api';
 import type {
     Iteration,
+    IterationClosure,
     IterationCreate,
     IterationPlanningReadinessSummary,
     IterationSeriesCreate,
@@ -45,6 +46,12 @@ export const iterationService = {
 
     update: async (id: number, data: IterationUpdate, revisions: ObservedRevisions) => {
         const response = await api.put<Iteration>(`/iterations/${id}`, data, { headers: revisionHeaders(revisions) });
+        return response.data;
+    },
+
+    close: async (id: number, revision: number) => {
+        const response = await api.post<IterationClosure>(`/iterations/${id}/close`, null,
+            { headers: revisionHeaders({ [id]: revision }) });
         return response.data;
     },
 

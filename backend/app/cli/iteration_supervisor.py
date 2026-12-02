@@ -651,13 +651,14 @@ def _attach_published_branch(provider, journal, root):
     raise SupervisorNextAction(step.action, step.blocker, if_action_fails=step.if_action_fails)
 
 
-def _publish_candidate(workchord, provider, journal, root):
+def _publish_candidate(workchord, provider, journal, root, prerequisites=None):
     record, state = journal.record, journal.state
     repository, branch, base = (record[key] for key in ("repository", "branch", "base"))
     if record["stage"] == "submitting":
         provider.verify_branch(root, record, published=False)
         _check_pr(provider, record)
         journal.check_dispatch("submit", state["operations"]["submit"])
+        _confirm_prerequisite_merges(prerequisites, provider, record)
         _submit(workchord, journal)
         return
     if provider.current_base(repository, base) != record["base_head"]:
@@ -679,6 +680,7 @@ def _publish_candidate(workchord, provider, journal, root):
         if push["receipt"] is not None or "create_pr" in state["operations"]:
             raise PublicationConflict("Previously published branch is absent; coordinator must reconcile")
         journal.check_dispatch("push", push)
+        _confirm_prerequisite_merges(prerequisites, provider, record)
         ownership = _live_worker(workchord, journal)
         record["stage"] = "pushing"
         journal.dispatch("push", push, lambda _: provider.push(record["remote"], branch, root, record["head"]),
@@ -695,6 +697,7 @@ def _publish_candidate(workchord, provider, journal, root):
     if pr is None:
         if provider.current_base(repository, base) != record["base_head"]:
             raise PublicationConflict("Remote base moved after push; refresh qualification before opening a PR")
+        _confirm_prerequisite_merges(prerequisites, provider, record)
         ownership = _live_worker(workchord, journal)
         record["stage"] = "creating_pr"
         pr = journal.dispatch("create_pr", create, lambda _: provider.create_pull_request(
@@ -706,6 +709,7 @@ def _publish_candidate(workchord, provider, journal, root):
     record.update(stage="pr_confirmed", pr=pr)
     journal.receipt("create_pr", create, {"number": pr["number"], "url": pr["url"], "head": record["head"]})
     _check_pr(provider, record)
+    _confirm_prerequisite_merges(prerequisites, provider, record)
     _submit(workchord, journal)
 
 
@@ -858,8 +862,80 @@ def _prepare(args):
         raise Hold("Use a lease duration between 180 and 86400 seconds for provider commands")
     if fence["claim_id"] in json.dumps(state):
         raise Hold("Keep claim secrets out of authorization and CI receipts")
-    return {**binding, "schema_version": 2, "stage": "prepared", "pr": None, "supervisor": state,
-            "created_at": _now().isoformat()}
+    record = {**binding, "schema_version": 2, "stage": "prepared", "pr": None, "supervisor": state,
+              "created_at": _now().isoformat()}
+    if "prerequisite_merges" in authorization:
+        record["prerequisite_merges"] = _authorized_prerequisite_merges(authorization["prerequisite_merges"])
+    return record
+
+
+def _authorized_prerequisite_merges(merges):
+    """Keep the verified prerequisite merges a dispatched lane started from."""
+    sha = re.compile(r"[0-9a-f]{40}")
+    if (not isinstance(merges, list) or any(
+            not isinstance(m, dict) or set(m) != {"task_id", "pr_url", "head", "merge_commit"}
+            or type(m["task_id"]) is not int or m["task_id"] < 1 or not isinstance(m["pr_url"], str)
+            or not all(isinstance(m[k], str) and sha.fullmatch(m[k]) for k in ("head", "merge_commit"))
+            for m in merges)):
+        raise Hold("Authorization prerequisite_merges must be the dispatched lane's verified merges")
+    return merges
+
+
+def _confirm_prerequisite_merges(read, provider, record):
+    """Hold publication when the server's prerequisite decision no longer matches the dispatched merges."""
+    from app.cli.iteration_dispatch import _merge_decision
+
+    expected = record.get("prerequisite_merges")
+    if expected is None:
+        return
+    if read is None:
+        raise PublicationConflict("Prerequisite decision reader unavailable; coordinator must reconcile")
+    lane = {}
+    policy = {"repository": record["repository"], "branch": record["base"], "unavailable": None}
+    edges = read(f"/tasks/{record['task_id']}/delivery-dependencies")
+    try:
+        current = _merge_decision(edges, policy, lane)
+    except Hold as exc:
+        owner = lane.get("next_owner", "pm")
+        raise PublicationConflict(f"Prerequisite evidence changed ({exc}); the prerequisite owner ({owner}) must "
+                                  "resolve it and the coordinator must reconcile this run before publication") from exc
+    if current != expected:
+        raise PublicationConflict("Prerequisite merges changed since dispatch (prerequisite_evidence_changed); "
+                                  "the coordinator must reconcile this run before publication")
+    if any(not provider.target_contains(record["repository"], merge["merge_commit"], record["base_head"])
+           for merge in expected):
+        raise PublicationConflict("The candidate base does not contain every verified prerequisite merge "
+                                  "(prerequisite_merge_not_in_target); the coordinator must reconcile")
+
+
+def _prerequisite_reader(record, resources):
+    """Read the server's prerequisite decision with the coordinator's read credential.
+
+    Worker credentials need not reach task routes. Only a run whose
+    authorization names prerequisite merges needs this reader.
+    """
+    if record.get("prerequisite_merges") is None:
+        return None
+    origin, key = os.environ.get("WORKCHORD_BASE_URL"), os.environ.get("WORKCHORD_ADMIN_API_KEY")
+    if not origin or not key:
+        raise PublicationConflict("Set WORKCHORD_BASE_URL and WORKCHORD_ADMIN_API_KEY so publication can recheck "
+                                  "the dispatched prerequisite merges")
+    client = publication.CoordinatorReadbackClient(origin, key)
+    resources.callback(client.client.close)
+    if client.origin != publication._endpoint(record["instance"]):
+        raise PublicationConflict("Coordinator endpoint differs from the journaled WorkChord instance")
+
+    def read(path):
+        try:
+            response = client.client.get(client.origin + path)
+        except httpx.TransportError as exc:
+            raise publication.WorkChordReadUnavailable(f"WorkChord read failed at {path}") from exc
+        if response.is_server_error or response.status_code in {408, 429}:
+            raise publication.WorkChordReadUnavailable(f"WorkChord read failed ({response.status_code}) at {path}")
+        if not response.is_success:
+            raise PublicationConflict(f"Prerequisite decision read failed ({response.status_code}); coordinator must reconcile")
+        return response.json()
+    return read
 
 
 def _worker(journal, workchord, resources):
@@ -909,7 +985,7 @@ def _advance_worker(journal, provider, root, workchord, resources, packet=None):
         state.pop("recheck", None)
     state.pop("dispatch_blocker", None)
     state.pop("publication_blocker", None)
-    _publish_candidate(client, provider, journal, root)
+    _publish_candidate(client, provider, journal, root, _prerequisite_reader(record, resources))
 
 
 def _remember_hold(journal, exc, root):

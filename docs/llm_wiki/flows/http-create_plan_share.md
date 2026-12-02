@@ -91,9 +91,9 @@ sequenceDiagram
     p0-->>p30: service.to_response(share)
 ```
 
-> Call sequence diagram shows 30 of 218 interactions; 188 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 219 interactions; 189 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 55 (54 omitted); unresolved 1 of 117 (116 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 55 (54 omitted); unresolved 1 of 118 (117 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -102,11 +102,11 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/snapshot_service.py:SnapshotService._validate_reason` | 5 | - | unresolved | 2 |
 | `backend/app/services/snapshot_service.py:SnapshotService._validate_reason` | 5 | - | external | 1 |
 | `backend/app/services/snapshot_service.py:SnapshotService._validate_reason` | 5 | [backend/app/services/snapshot_service.py](../modules/snapshot_service.md) | internal | 1 |
-| `backend/app/services/iteration_service.py:IterationService.get_by_id` | 11 | - | unresolved | 4 |
+| `backend/app/services/iteration_service.py:IterationService.get_by_id` | 11 | - | unresolved | 5 |
 | `backend/app/services/iteration_service.py:IterationService.get_by_id` | 11 | - | external | 3 |
-| `backend/app/services/task_service.py:TaskService.get_by_iteration` | 19 | - | unresolved | 6 |
-| `backend/app/services/task_service.py:TaskService._task_graph_query` | 23 | [backend/app/services/task_hierarchy_service.py](../modules/task_hierarchy_service.md) | internal | 2 |
-| `backend/app/services/task_hierarchy_service.py:TaskHierarchyService._task_graph_query` | 24 | - | unresolved | 6 |
+| `backend/app/services/task_service.py:TaskService.get_by_iteration` | 20 | - | unresolved | 6 |
+| `backend/app/services/task_service.py:TaskService._task_graph_query` | 24 | [backend/app/services/task_hierarchy_service.py](../modules/task_hierarchy_service.md) | internal | 2 |
+| `backend/app/services/task_hierarchy_service.py:TaskHierarchyService._task_graph_query` | 25 | - | unresolved | 6 |
 > Omission summary shows 8 of 54 groups; 46 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
@@ -193,7 +193,7 @@ flowchart LR
 | `SNAPSHOT_REASON_PATTERN.fullmatch` | - | - | - | - |
 | `SnapshotPathError` | - | - | - | - |
 | `IterationService` | - | - | - | - |
-| `IterationService.get_by_id` | `iteration_id: int` | `Iteration` | - | `result.scalar_one_or_none(...)` |
+| `IterationService.get_by_id` | `iteration_id: int`, `refresh: bool` | - | - | `result.scalar_one_or_none(...)` |
 | `self.db.execute (backend/app/services/iter…terationService.get_by_id)` | - | - | - | - |
 
 ### Call data
@@ -210,7 +210,7 @@ flowchart LR
 | SnapshotService._validate_reason | SnapshotPathError | 156 | `SnapshotPathError('Snapshot reason must contain only letters, numbers, dots, underscores, and hyphens.')` |
 | SnapshotService.build_snapshot_data | IterationService | 205 | `IterationService(self.db)` |
 | SnapshotService.build_snapshot_data | IterationService.get_by_id | 206 | `iteration_service.get_by_id(iteration_id)` |
-| IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 338 | `self.db.execute(...)` |
+| IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 340 | `self.db.execute(...)` |
 
 ### Boundary effects
 
@@ -224,7 +224,7 @@ flowchart LR
 |---|---|---|---:|
 | unresolved_call | `SnapshotService._validate_reason` | `str(reason).strip` | 154 |
 | unresolved_call | `SnapshotService._validate_reason` | `SNAPSHOT_REASON_PATTERN.fullmatch` | 155 |
-| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 338 |
+| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 340 |
 | step_limit | `create_plan_share` | `first 12 steps` | 0 |
 
 ## Behavior

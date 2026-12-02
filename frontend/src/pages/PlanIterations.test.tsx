@@ -6,6 +6,7 @@ import { useScopeStore } from '../features/scope/scopeStore';
 import { ScopeBar } from '../components/layout/ScopeBar';
 import { LegacyRedirect } from '../navigation/LegacyRedirect';
 import type { IterationPlanningReadinessSummary, PlanCheckpoint } from '../types/iteration';
+import api from '../services/api';
 import PlanPage from './PlanPage';
 
 const services = vi.hoisted(() => ({
@@ -20,7 +21,9 @@ const services = vi.hoisted(() => ({
     planning: { readInitial: vi.fn() },
 }));
 
-vi.mock('../services/iterationService', () => ({ iterationService: services.iterations }));
+vi.mock(import('../services/iterationService'), async importOriginal => ({
+    iterationService: { ...(await importOriginal()).iterationService, ...services.iterations },
+}));
 vi.mock('../services/projectService', () => ({ projectService: services.projects }));
 vi.mock('../services/calendarService', () => ({ calendarService: services.calendars }));
 vi.mock('../services/teamService', () => ({ teamService: services.team }));
@@ -28,7 +31,9 @@ vi.mock('../services/taskService', () => ({ taskService: services.tasks }));
 vi.mock('../services/ganttService', () => ({ ganttService: services.gantt }));
 vi.mock('../services/triageService', () => ({ triageService: services.triage }));
 vi.mock('../services/planShareService', () => ({ planShareService: services.share }));
-vi.mock('../services/planningInputService', () => ({ planningInputService: services.planning }));
+vi.mock(import('../services/planningInputService'), async importOriginal => ({
+    ...(await importOriginal()), planningInputService: services.planning,
+}));
 
 const iteration = (id: number, name: string, project_id: number) => ({
     id, name, calendar_id: 1, project_id, start_date: '2026-11-01', end_date: '2026-11-30', working_days: 10,
@@ -88,6 +93,7 @@ describe('Plan manages iterations', () => {
     });
 
     afterEach(() => {
+        vi.restoreAllMocks();
         useScopeStore.setState({ project: null, iteration: null });
     });
 
@@ -108,6 +114,74 @@ describe('Plan manages iterations', () => {
     };
 
     describe('checkpoint 1', () => {
+        it('closes a terminal iteration with the observed revision and shows the hours released', async () => {
+            const closure = { can_manage: true, revision: 4, closed_on: null, released_hours: null, blocking_tasks: {} };
+            services.iterations.getPlanningReadiness.mockResolvedValue({ ...summary(21), closure });
+            const post = vi.spyOn(api, 'post').mockImplementationOnce(async () => {
+                const closed = { ...closure, revision: 5, closed_on: '2026-11-20', released_hours: 12 };
+                services.iterations.getPlanningReadiness.mockResolvedValue({ ...summary(21), closure: closed });
+                return { data: closed };
+            });
+            const { user } = await renderPlan('/plan?project=2&iteration=21&step=iteration');
+            await user.click(await screen.findByRole('button', { name: 'Close iteration' }));
+            expect(post).toHaveBeenCalledExactlyOnceWith('/iterations/21/close', null,
+                { headers: { 'X-Expected-Revisions': '{"21":4}' } });
+            expect(await screen.findByText(/Released 12 allocated hours/)).toBeVisible();
+            expect(screen.queryByRole('button', { name: 'Close iteration' })).toBeNull();
+        });
+
+        it('shows the confirmed release while the readiness refresh is pending', async () => {
+            const closure = { can_manage: true, revision: 4, closed_on: null, released_hours: null, blocking_tasks: {} };
+            services.iterations.getPlanningReadiness.mockResolvedValue({ ...summary(21), closure });
+            let finishRefresh!: (value: IterationPlanningReadinessSummary) => void;
+            const refresh = new Promise<IterationPlanningReadinessSummary>(resolve => { finishRefresh = resolve; });
+            const closed = { ...closure, revision: 5, closed_on: '2026-11-20', released_hours: 0 };
+            vi.spyOn(api, 'post').mockImplementationOnce(async () => {
+                services.iterations.getPlanningReadiness.mockReturnValue(refresh);
+                return { data: closed };
+            });
+            const { user } = await renderPlan('/plan?project=2&iteration=21&step=iteration');
+            await user.click(await screen.findByRole('button', { name: 'Close iteration' }));
+            expect(await screen.findByText(/Released 0 allocated hours/)).toBeVisible();
+            expect(screen.queryByRole('button', { name: 'Close iteration' })).toBeNull();
+            await act(async () => finishRefresh({ ...summary(21), closure: closed }));
+        });
+
+        it('shows a rejected close and refreshes the blocking work', async () => {
+            const closure = { can_manage: true, revision: 4, closed_on: null, released_hours: null, blocking_tasks: {} };
+            services.iterations.getPlanningReadiness.mockResolvedValue({ ...summary(21), closure });
+            vi.spyOn(api, 'post').mockImplementationOnce(async () => {
+                services.iterations.getPlanningReadiness.mockResolvedValue({ ...summary(21), closure: {
+                    ...closure, revision: 5, blocking_tasks: { resolved: 1 },
+                } });
+                throw { response: { status: 409, data: { detail: { message: 'Reload the current iteration.' } } } };
+            });
+            const { user } = await renderPlan('/plan?project=2&iteration=21&step=iteration');
+            await user.click(await screen.findByRole('button', { name: 'Close iteration' }));
+            expect(await screen.findByRole('alert')).toHaveTextContent('Reload the current iteration.');
+            expect(await screen.findByText(/remaining work.*1 awaiting review/)).toBeVisible();
+            expect(screen.getByRole('button', { name: 'Close iteration' })).toBeDisabled();
+        });
+
+        it.each([['planned', 'Planned'], ['active', 'Active'], ['postponed', 'Postponed'], ['resolved', 'awaiting review']])(
+            'shows why %s work prevents closing', async (state, label) => {
+                services.iterations.getPlanningReadiness.mockResolvedValue({ ...summary(21), closure: {
+                    can_manage: true, revision: 4, closed_on: null, released_hours: null, blocking_tasks: { [state]: 1 },
+                } });
+                await renderPlan('/plan?project=2&iteration=21&step=iteration');
+                expect(await screen.findByRole('button', { name: 'Close iteration' })).toBeDisabled();
+                expect(screen.getByText(new RegExp(`remaining work.*1 ${label}`))).toBeVisible();
+            });
+
+        it('shows closure controls only to managers', async () => {
+            services.iterations.getPlanningReadiness.mockResolvedValue({ ...summary(21), closure: {
+                can_manage: false, revision: 4, closed_on: null, released_hours: null, blocking_tasks: {},
+            } });
+            await renderPlan('/plan?project=2&iteration=21&step=iteration');
+            expect(await screen.findByRole('button', { name: 'Edit iteration' })).toBeVisible();
+            expect(screen.queryByRole('button', { name: 'Close iteration' })).toBeNull();
+        });
+
         it('shows the iteration in scope with its dates, working days, calendar and project, and Edit', async () => {
             const { user } = await renderPlan('/plan?project=2&iteration=21');
             const section = await screen.findByTestId('plan-section-iteration');
