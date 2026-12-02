@@ -62,10 +62,9 @@ from tests.test_review_provenance import command, database_engines
 from tests.test_team_pm_dispatch import db_session_factory as db_session_factory
 
 
-def _window_end(days: int) -> date:
+def _window_end(days: int, calendar_year: int) -> date:
     """Return a date `days` ahead, kept inside the year the seeded calendar covers."""
-    today = utc_now().date()
-    return min(today + timedelta(days=days), date(today.year, 12, 31))
+    return min(utc_now().date() + timedelta(days=days), date(calendar_year, 12, 31))
 
 
 @pytest.mark.contract
@@ -257,8 +256,9 @@ async def test_scoped_source_packet_from_submission_through_verdict(
     await db.flush()
     task.project_id = iteration.project_id = project.id
     task.effort_hours = 8
+    seeded_year = iteration.start_date.year
     task.start_date = iteration.start_date = utc_now().date()
-    task.end_date = iteration.end_date = _window_end(10)
+    task.end_date = iteration.end_date = _window_end(10, seeded_year)
     profile = reviewer.profile
     reviewer_member = await team_member_factory(profile=profile, iteration=iteration)
     if terminal_case == "renew-assignment":

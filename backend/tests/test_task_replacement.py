@@ -37,10 +37,9 @@ URL = "https://github.com/example/project/"
 BASE = URL + "commit/" + "0" * 40
 
 
-def _window_end(days: int) -> date:
+def _window_end(days: int, calendar_year: int) -> date:
     """Return a date `days` ahead, kept inside the year the seeded calendar covers."""
-    today = utc_now().date()
-    return min(today + timedelta(days=days), date(today.year, 12, 31))
+    return min(utc_now().date() + timedelta(days=days), date(calendar_year, 12, 31))
 
 
 @pytest.fixture(autouse=True)
@@ -63,7 +62,7 @@ async def _scenario(db, task_factory, team_member_factory, *, strict=True):
     iteration = await db.get(Iteration, original.iteration_id)
     iteration.project_id = original.project_id = project.id
     # Execution moves the task to its actual dates; keep them inside the iteration.
-    iteration.start_date, iteration.end_date = original.start_date, _window_end(30)
+    iteration.start_date, iteration.end_date = original.start_date, _window_end(30, original.start_date.year)
     original.effort_hours = 8
     for key, publisher in ((member.default_model_binding_key, "first-publisher"),
                            (verifier.default_model_binding_key, "second-publisher")):
