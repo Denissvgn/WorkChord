@@ -46,7 +46,8 @@ async def recovery_api(transport, factory, monkeypatch):
                     args.update(payload=payload, idempotency_key=receipt)
                     headers["Idempotency-Key"] = receipt
                 if tool in {"agent_requeue_recovery", "agent_create_assignment", "agent_update_assignment",
-                            "agent_submit_review_verdict", "agent_release_recovery", "agent_drain_actor"}:
+                            "agent_submit_review_verdict", "agent_release_recovery", "agent_drain_actor",
+                            "agent_close_review_after_merge"}:
                     rationale = "Resume interrupted work with the selected worker"
                     args.update(rationale=rationale, correlation_id=receipt)
                     headers.update({"X-Agent-Rationale": rationale, "X-Correlation-ID": receipt})

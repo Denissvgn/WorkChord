@@ -250,10 +250,10 @@ class CapacityTransferService:
         start, end = data.start_date, data.end_date
         for member in members.values():
             iteration = member.iteration
-            if start < iteration.start_date or end > iteration.end_date:
+            if start < iteration.start_date or end > iteration.capacity_end_date:
                 raise PlanningConflict("capacity_adjustment_outside_iteration",
                     f"Transfer dates must lie within the iteration of capacity row {member.id}, "
-                    f"{iteration.start_date} through {iteration.end_date}.")
+                    f"{iteration.start_date} through {iteration.capacity_end_date}.")
         today = self._today(members.values())
         if start < today:
             raise PlanningConflict("capacity_transfer_in_past",

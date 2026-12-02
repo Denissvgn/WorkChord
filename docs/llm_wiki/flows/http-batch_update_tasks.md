@@ -92,22 +92,22 @@ sequenceDiagram
     p0-->>p30: scheduler_service.schedule_iteration(iteration_id, expected_planning_revision=data.expected_planning_revision)
 ```
 
-> Call sequence diagram shows 30 of 363 interactions; 333 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 364 interactions; 334 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 90 (89 omitted); unresolved 1 of 192 (191 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 90 (89 omitted); unresolved 1 of 193 (192 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/services/iteration_service.py:IterationService.get_by_id` | 3 | - | unresolved | 4 |
+| `backend/app/services/iteration_service.py:IterationService.get_by_id` | 3 | - | unresolved | 5 |
 | `backend/app/services/iteration_service.py:IterationService.get_by_id` | 3 | - | external | 3 |
-| `backend/app/commands.py:current_command` | 13 | - | external | 2 |
-| `backend/app/commands.py:current_command` | 13 | - | unresolved | 1 |
-| `backend/app/commands.py:command_transaction` | 12 | - | external | 4 |
-| `backend/app/commands.py:command_transaction` | 12 | - | unresolved | 13 |
-| `backend/app/services/task_reactivation_service.py:process_reactivation_checks` | 22 | [backend/app/services/task_reactivation_service.py](../modules/task_reactivation_service.md) | internal | 1 |
-| `backend/app/services/task_reactivation_service.py:process_reactivation_checks` | 22 | - | external | 3 |
+| `backend/app/commands.py:current_command` | 14 | - | external | 2 |
+| `backend/app/commands.py:current_command` | 14 | - | unresolved | 1 |
+| `backend/app/commands.py:command_transaction` | 13 | - | external | 4 |
+| `backend/app/commands.py:command_transaction` | 13 | - | unresolved | 13 |
+| `backend/app/services/task_reactivation_service.py:process_reactivation_checks` | 23 | [backend/app/services/task_reactivation_service.py](../modules/task_reactivation_service.md) | internal | 1 |
+| `backend/app/services/task_reactivation_service.py:process_reactivation_checks` | 23 | - | external | 3 |
 > Omission summary shows 8 of 83 groups; 75 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
@@ -123,7 +123,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 82; effect analysis evaluated: 56, partial: 0, unavailable: 26. Counts include steps omitted from the displayed trace.
 
-Collector observations for 56 source steps with known totals: observed: 275, emitted: 275, omitted: 0. Unavailable totals are excluded.
+Collector observations for 56 source steps with known totals: observed: 278, emitted: 278, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -134,6 +134,7 @@ Collector observations for 56 source steps with known totals: observed: 275, emi
 | `IterationService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `IterationService.get_by_id` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `self.db.execute (backend/app/services/iter…terationService.get_by_id)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `select(…).options(…).where(…).execution_options` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select(…).options(…).where` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select(…).options` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select (backend/app/services/iter…terationService.get_by_id)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -141,7 +142,6 @@ Collector observations for 56 source steps with known totals: observed: 275, emi
 | `selectinload` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `result.scalar_one_or_none` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException (backend/app/routers/tasks.py:batch_update_tasks)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `command_transaction` | `available` | `evaluated` | `available` | `10` | `10` | `0` |
 
 ```mermaid
 flowchart LR
@@ -149,42 +149,28 @@ flowchart LR
     s2["2. IterationService"]
     s3["3. IterationService.get_by_id"]
     s4["4. self.db.execute (backend/app/services/iter…terationService.get_by_id)"]
-    s5["5. select(…).options(…).where"]
-    s6["6. select(…).options"]
-    s7["7. select (backend/app/services/iter…terationService.get_by_id)"]
-    s8["8. selectinload"]
+    s5["5. select(…).options(…).where(…).execution_options"]
+    s6["6. select(…).options(…).where"]
+    s7["7. select(…).options"]
+    s8["8. select (backend/app/services/iter…terationService.get_by_id)"]
     s9["9. selectinload"]
-    s10["10. result.scalar_one_or_none"]
-    s11["11. HTTPException (backend/app/routers/tasks.py:batch_update_tasks)"]
-    s12["12. command_transaction"]
+    s10["10. selectinload"]
+    s11["11. result.scalar_one_or_none"]
+    s12["12. HTTPException (backend/app/routers/tasks.py:batch_update_tasks)"]
     s1 -->|"IterationService(db)"| s2
     s1 -->|"IterationService.get_by_id(iteration_id)"| s3
     s3 -. "self.db.execute (backend/app/services/iter…terationService.get_by_id)(...)" .-> s4
-    s3 -. "select(…).options(…).where(...)" .-> s5
-    s3 -. "select(…).options(selectinload(...), selectinload(...))" .-> s6
-    s3 -. "select (backend/app/services/iter…terationService.get_by_id)(Iteration)" .-> s7
-    s3 -. "selectinload(Iteration.calendar)" .-> s8
-    s3 -. "selectinload(Iteration.project)" .-> s9
-    s3 -. "result.scalar_one_or_none(data not statically known)" .-> s10
-    s1 -. "HTTPException (backend/app/routers/tasks.py:batch_update_tasks)(status_code=status.HTTP_404_NOT_FOUND, detail=...)" .-> s11
-    s1 -->|"command_transaction(db)"| s12
-    b0["mutation db.info.pop"]
-    s12 -. "mutation db.info.pop" .-> b0
-    b1["mutation db.info.pop"]
-    s12 -. "mutation db.info.pop" .-> b1
-    b2["mutation db.info.pop"]
-    s12 -. "mutation db.info.pop" .-> b2
-    b3["mutation db.info.pop"]
-    s12 -. "mutation db.info.pop" .-> b3
+    s3 -. "select(…).options(…).where(…).execution_options(populate_existing=refresh)" .-> s5
+    s3 -. "select(…).options(…).where(...)" .-> s6
+    s3 -. "select(…).options(selectinload(...), selectinload(...))" .-> s7
+    s3 -. "select (backend/app/services/iter…terationService.get_by_id)(Iteration)" .-> s8
+    s3 -. "selectinload(Iteration.calendar)" .-> s9
+    s3 -. "selectinload(Iteration.project)" .-> s10
+    s3 -. "result.scalar_one_or_none(data not statically known)" .-> s11
+    s1 -. "HTTPException (backend/app/routers/tasks.py:batch_update_tasks)(status_code=status.HTTP_404_NOT_FOUND, detail=...)" .-> s12
     click s1 "../modules/tasks.md"
     click s2 "../modules/iteration_service.md"
     click s3 "../modules/iteration_service.md"
-    click s12 "../modules/commands.md"
-    classDef boundary stroke:#b45309,stroke-dasharray: 4 2
-    class b0 boundary
-    class b1 boundary
-    class b2 boundary
-    class b3 boundary
 ```
 
 ### Step data
@@ -193,8 +179,9 @@ flowchart LR
 |---|---|---|---|---|
 | `batch_update_tasks` | `iteration_id: int`, `data: TaskBatchUpdateRequest`, `service: Annotated[TaskService, Depends(get_task_service)]`, `scheduler_service: Annotated[SchedulerService, Depends(get_scheduler_service)]`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]` | `status`, `TaskVersionConflictError`, `status` | - | `TaskBatchUpdateResponse(...)` |
 | `IterationService` | - | - | - | - |
-| `IterationService.get_by_id` | `iteration_id: int` | `Iteration` | - | `result.scalar_one_or_none(...)` |
+| `IterationService.get_by_id` | `iteration_id: int`, `refresh: bool` | - | - | `result.scalar_one_or_none(...)` |
 | `self.db.execute (backend/app/services/iter…terationService.get_by_id)` | - | - | - | - |
+| `select(…).options(…).where(…).execution_options` | - | - | - | - |
 | `select(…).options(…).where` | - | - | - | - |
 | `select(…).options` | - | - | - | - |
 | `select (backend/app/services/iter…terationService.get_by_id)` | - | - | - | - |
@@ -202,7 +189,6 @@ flowchart LR
 | `selectinload` | - | - | - | - |
 | `result.scalar_one_or_none` | - | - | - | - |
 | `HTTPException (backend/app/routers/tasks.py:batch_update_tasks)` | - | - | - | - |
-| `command_transaction` | `db: AsyncSession`, `mode`, `commit` | - | `previous.failed`, `db.info[...]` | `none` |
 
 ### Call data
 
@@ -210,36 +196,32 @@ flowchart LR
 |---|---|---:|---|
 | batch_update_tasks | IterationService | 243 | `IterationService(db)` |
 | batch_update_tasks | IterationService.get_by_id | 244 | `iteration_service.get_by_id(iteration_id)` |
-| IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 338 | `self.db.execute(...)` |
-| IterationService.get_by_id | select(…).options(…).where | 339 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
-| IterationService.get_by_id | select(…).options | 339 | `select(Iteration).options(selectinload(...), selectinload(...))` |
-| IterationService.get_by_id | select (backend/app/services/iter…terationService.get_by_id) | 339 | `select(Iteration)` |
-| IterationService.get_by_id | selectinload | 341 | `selectinload(Iteration.calendar)` |
-| IterationService.get_by_id | selectinload | 342 | `selectinload(Iteration.project)` |
-| IterationService.get_by_id | result.scalar_one_or_none | 346 | `result.scalar_one_or_none(data not statically known)` |
+| IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 340 | `self.db.execute(...)` |
+| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 341 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
+| IterationService.get_by_id | select(…).options(…).where | 341 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
+| IterationService.get_by_id | select(…).options | 341 | `select(Iteration).options(selectinload(...), selectinload(...))` |
+| IterationService.get_by_id | select (backend/app/services/iter…terationService.get_by_id) | 341 | `select(Iteration)` |
+| IterationService.get_by_id | selectinload | 343 | `selectinload(Iteration.calendar)` |
+| IterationService.get_by_id | selectinload | 344 | `selectinload(Iteration.project)` |
+| IterationService.get_by_id | result.scalar_one_or_none | 349 | `result.scalar_one_or_none(data not statically known)` |
 | batch_update_tasks | HTTPException (backend/app/routers/tasks.py:batch_update_tasks) | 246 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| batch_update_tasks | command_transaction | 252 | `command_transaction(db)` |
 
 ### Boundary effects
 
-| Kind | Target | Step | Line |
-|---|---|---|---:|
-| mutation | `db.info.pop` | `command_transaction` | 127 |
-| mutation | `db.info.pop` | `command_transaction` | 140 |
-| mutation | `db.info.pop` | `command_transaction` | 141 |
-| mutation | `db.info.pop` | `command_transaction` | 143 |
+*No boundary-effect observations were captured in this static trace.*
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 338 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 339 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 339 |
-| external_call | `IterationService.get_by_id` | `select` | 339 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 341 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 342 |
-| unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 346 |
+| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 340 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 341 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 341 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 341 |
+| external_call | `IterationService.get_by_id` | `select` | 341 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 343 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 344 |
+| unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 349 |
 | external_call | `batch_update_tasks` | `HTTPException` | 246 |
 | step_limit | `batch_update_tasks` | `first 12 steps` | 0 |
 | truncated_flow | `batch_update_tasks` | `depth limit` | 0 |
