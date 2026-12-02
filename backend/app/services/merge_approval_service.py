@@ -23,13 +23,8 @@ from app.models.task_merge_approval import TaskMergeApproval
 from app.schemas.agent import AgentMergeApprovalReceipt
 from app.services.delivery_merge_gate import current_submission, merge_hold
 from app.services.execution_planning_window import task_context
-from app.utils.github_links import parse_github_url
+from app.utils.github_links import parse_github_url, pull_request_key
 from app.utils.time import utc_now
-
-
-def _commit_sha(url: Optional[str]) -> Optional[str]:
-    from app.services.github_reconciliation_service import _sha
-    return _sha(url)
 
 
 async def stale_reasons(db, task, approval: TaskMergeApproval) -> list[str]:
@@ -43,8 +38,9 @@ async def stale_reasons(db, task, approval: TaskMergeApproval) -> list[str]:
         reasons.append("evidence_changed")
     elif task_context(task) != approval.task_context_digest:
         reasons.append("task_context_changed")
-    _, submitted_sha = await current_submission(db, task.id)
-    if approval.commit_sha and submitted_sha and submitted_sha != approval.commit_sha:
+    submitted_key, submitted_sha = await current_submission(db, task.id)
+    # The approval covers exactly the submitted pull request and commit; any other submission is new work.
+    if (submitted_key, submitted_sha) != (pull_request_key(approval.pr_url), approval.commit_sha):
         reasons.append("submission_changed")
     return reasons
 
@@ -80,12 +76,12 @@ async def record_approval(db, *, task, assignment, actor, data, candidate, submi
     from app.services.identity_service import acting_principal_id
 
     candidate = candidate or {}
-    commit_url = candidate.get("commit_url") or (submitted_run.commit_url if submitted_run is not None else None)
-    pr_url = candidate.get("pr_url") or (submitted_run.pr_url if submitted_run is not None else None) or hold.get("pull_request")
+    # The approval names the delivery exactly as the merge check reads it: the newest submission's
+    # pull request and commit (None when the submission names no commit, which the check holds).
+    _, commit_sha = await current_submission(db, task.id)
+    pr_url = (hold.get("pull_request") or candidate.get("pr_url")
+              or (submitted_run.pr_url if submitted_run is not None else None))
     run_id = candidate.get("run_id") or (submitted_run.id if submitted_run is not None else None)
-    commit_sha = _commit_sha(commit_url)
-    if commit_sha is None:
-        _, commit_sha = await current_submission(db, task.id)
     # A repeated pass for the same candidate keeps the first approval.
     existing = await db.scalar(select(TaskMergeApproval).where(
         TaskMergeApproval.assignment_id == assignment.id, TaskMergeApproval.state == "pending",

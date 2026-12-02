@@ -218,10 +218,11 @@ independent acceptance count.
 
 ### Work delivered through a pull request
 
-When the latest submission names a pull request, or pull requests are linked to
-the task, the task closes only after WorkChord has a provider-confirmed merge of
-that pull request into the project's target branch (when a merge rule names
-one) whose head is the submitted commit. Until then the task stays Implemented,
+When the task's newest submission names a pull request, the task closes only
+after WorkChord has a provider-confirmed merge of that pull request into the
+project's target branch (when a merge rule names one) whose head is the
+submitted commit. A pull request that is only linked to the task does not hold
+it. Until then the task stays Implemented,
 and a person's status close, review acceptance or owner acceptance is refused
 with code `delivery_merge_pending` and a `merge_hold` that names the reason:
 `draft`, `open`, `closed_unmerged`, `unconfirmed`, `not_linked`,

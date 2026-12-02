@@ -84,6 +84,58 @@ async def test_work_without_a_pull_request_needs_no_merge(db_session, task_facto
     assert await merge_hold(db_session, task) is None
 
 
+@pytest.mark.parametrize("history", ["link-only", "newest-run-without-pull"])
+async def test_a_link_or_an_older_submission_never_holds_work_delivered_without_a_pull_request(
+    db_session, task_factory, actor_factory, history,
+):
+    project = await _project(db_session)
+    task, link = await _delivery(db_session, task_factory, actor_factory, project)
+    _observe(link, "closed")  # an abandoned pull request that stays linked for reference
+    if history == "link-only":
+        for run in (await db_session.scalars(select(AgentRun).where(AgentRun.task_id == task.id))).all():
+            await db_session.delete(run)
+    else:
+        db_session.add(AgentRun(task_id=task.id, actor_id=(await actor_factory()).id, status="succeeded",
+                                commit_url=f"{REPO}/commit/{SHA_B}"))
+    await db_session.flush()
+    assert await merge_hold(db_session, task) is None
+
+
+async def test_a_merge_of_a_submission_without_its_commit_stays_unconfirmed(db_session, task_factory, actor_factory):
+    project = await _project(db_session)
+    task, link = await _delivery(db_session, task_factory, actor_factory, project)
+    run = await db_session.scalar(select(AgentRun).where(AgentRun.task_id == task.id))
+    run.commit_url = None
+    _observe(link, "merged")
+    await db_session.flush()
+    hold = await merge_hold(db_session, task)
+    assert (hold["reason"], hold["submitted_sha"], hold["observed_head_sha"]) == ("unconfirmed", None, SHA_A)
+    assert "names no commit" in hold["message"]
+
+
+@databases
+async def test_a_bulk_close_reports_the_hold_for_each_task(db_session, db_session_factory, task_factory, actor_factory,
+                                                           monkeypatch):
+    project = await _project(db_session)
+    task, link = await _delivery(db_session, task_factory, actor_factory, project)
+    task.status = "resolved"
+    _observe(link, "open")
+    await db_session.commit()
+    task_id, version = task.id, task.version
+    monkeypatch.setattr(database, "async_session_maker", db_session_factory)
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://localhost") as browser:
+        for dry_run in (True, False):
+            response = await browser.post("/api/tasks/bulk-operations", json={
+                "task_ids": [task_id], "action": "change_status", "payload": {"status": "closed"},
+                "dry_run": dry_run, "expected_versions": {str(task_id): version}})
+            body = response.json() if dry_run else response.json()["detail"]
+            assert response.status_code == (200 if dry_run else 400), response.text
+            result, = body["results"]
+            assert result["outcome"] == "failed" and result["merge_hold"]["reason"] == "open"
+    await db_session.refresh(task)
+    assert task.status == "resolved"
+
+
 async def test_the_submitted_pull_request_is_the_delivery_and_must_be_linked(db_session, task_factory, actor_factory):
     project = await _project(db_session)
     task, link = await _delivery(db_session, task_factory, actor_factory, project)
@@ -382,12 +434,14 @@ async def test_owner_acceptance_waits_for_the_merge(managed_store):
     from app.authority import internal_authority
     from app.services.external_link_service import ExternalLinkService
 
-    factory, _, _, _ = managed_store
+    factory, scenario, _, _ = managed_store
     task_id, _, _ = await policy_scope(managed_store)
     async with factory() as db:
         with internal_authority(db):
             await ExternalLinkService(db).create_task_github_link(task_id, PR_URL, commit=False)
-        await db.commit()
+            db.add(AgentRun(task_id=task_id, actor_id=scenario.actors[0], status="succeeded",
+                            commit_url=f"{REPO}/commit/{SHA_A}", pr_url=PR_URL))
+            await db.commit()
     async with owner_client(managed_store) as owner:
         refused = await owner.post(f"/api/tasks/{task_id}/owner-acceptance", json=await acceptance_body(factory, task_id))
         assert refused.status_code == 409, refused.text
