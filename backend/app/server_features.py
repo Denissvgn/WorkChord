@@ -31,4 +31,8 @@ SERVER_FEATURES = (
     # agent_declare_review_harness_session; assignment reads return harness and
     # harness_sessions.
     "verification-harness-sessions-v1",
+    # POST /api/agent/me/runs/{run_id}/harness-sessions and MCP
+    # agent_declare_run_harness_session; run list and detail return harness and
+    # harness_sessions, and the run harness filters match any declared session.
+    "run-harness-sessions-v1",
 )

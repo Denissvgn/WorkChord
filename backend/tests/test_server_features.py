@@ -31,6 +31,10 @@ EVIDENCE = {
     and "agent_declare_review_harness_session" in {tool.name for tool in asyncio.run(mcp.list_tools())}
     and {"harness", "harness_sessions"} <= __import__("app.schemas.agent", fromlist=["AgentAssignmentReadItem"])
     .AgentAssignmentReadItem.model_fields.keys(),
+    "run-harness-sessions-v1": lambda: ("POST", "/api/agent/me/runs/{run_id}/harness-sessions") in routes()
+    and "agent_declare_run_harness_session" in {tool.name for tool in asyncio.run(mcp.list_tools())}
+    and {"harness", "harness_sessions"} <= __import__("app.schemas.agent_run_read", fromlist=["AgentRunReadItem"])
+    .AgentRunReadItem.model_fields.keys(),
 }
 
 

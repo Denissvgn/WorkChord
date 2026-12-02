@@ -458,7 +458,48 @@ class AgentRunEventResponse(BaseModel):
     created_at: datetime
 
 
-class AgentRunResponse(BaseModel):
+MAX_ASSIGNMENT_HARNESS_SESSIONS = 20
+MAX_RUN_HARNESS_SESSIONS = 20
+
+
+class AgentHarnessSession(BaseModel):
+    """A runtime's own session identifier, as the runtime supplied it: ``{kind, session_id}``.
+
+    The actor's declaration; WorkChord checks the shape and does not verify it.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    kind: str
+    session_id: str
+
+    @model_validator(mode="after")
+    def validate_identity(self):
+        check_harness_identity(self.kind, self.session_id, label="harness")
+        return self
+
+
+class _DeclaredHarnessSessions(BaseModel):
+    """``harness`` is the first declared session and ``harness_sessions`` all of them, in order.
+
+    Assignment and run reads always carry both (``harness`` is null before any
+    declaration). A response that did not read the declarations omits both
+    rather than reporting none.
+    """
+
+    harness: AgentHarnessSession | None = None
+    harness_sessions: list[AgentHarnessSession] | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_unread_harness_sessions(self, handler):
+        data = handler(self)
+        if self.harness_sessions is None and isinstance(data, dict):
+            data.pop("harness", None)
+            data.pop("harness_sessions", None)
+        return data
+
+
+class AgentRunResponse(_DeclaredHarnessSessions):
     """Agent run response."""
     execution_provenance: dict[str, Any] | None = None
     id: int
@@ -729,46 +770,6 @@ class ModelAwareAgentTaskAssignmentUpdate(BaseModel):
         if not re.fullmatch(r"[a-f0-9]{64}", normalized):
             raise ValueError("routing_preview_digest must be a SHA-256 digest")
         return normalized
-
-
-MAX_ASSIGNMENT_HARNESS_SESSIONS = 20
-
-
-class AgentHarnessSession(BaseModel):
-    """A runtime's own session identifier, as the runtime supplied it: ``{kind, session_id}``.
-
-    The actor's declaration; WorkChord checks the shape and does not verify it.
-    """
-
-    model_config = ConfigDict(extra="forbid")
-
-    kind: str
-    session_id: str
-
-    @model_validator(mode="after")
-    def validate_identity(self):
-        check_harness_identity(self.kind, self.session_id, label="harness")
-        return self
-
-
-class _DeclaredHarnessSessions(BaseModel):
-    """``harness`` is the first declared session and ``harness_sessions`` all of them, in order.
-
-    Assignment reads always carry both (``harness`` is null before any
-    declaration). A response that did not read the declarations omits both
-    rather than reporting none.
-    """
-
-    harness: AgentHarnessSession | None = None
-    harness_sessions: list[AgentHarnessSession] | None = None
-
-    @model_serializer(mode="wrap")
-    def _omit_unread_harness_sessions(self, handler):
-        data = handler(self)
-        if self.harness_sessions is None and isinstance(data, dict):
-            data.pop("harness", None)
-            data.pop("harness_sessions", None)
-        return data
 
 
 class AgentTaskAssignmentResponse(_DeclaredHarnessSessions):
@@ -1319,6 +1320,21 @@ class AgentReviewHarnessSessionResponse(BaseModel):
 
     assignment_id: int
     task_id: int
+    recorded: bool
+    harness: AgentHarnessSession
+    harness_sessions: list[AgentHarnessSession]
+
+
+class AgentRunHarnessSessionResponse(BaseModel):
+    """The sessions declared for one run, after a declaration.
+
+    ``harness`` is the first declared session, ``harness_sessions`` all of them
+    in order. ``recorded`` is false when the pair was already declared; the
+    order is unchanged.
+    """
+
+    run_id: int
+    task_id: int | None = None
     recorded: bool
     harness: AgentHarnessSession
     harness_sessions: list[AgentHarnessSession]

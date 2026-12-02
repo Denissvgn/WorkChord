@@ -930,8 +930,15 @@ class AgentWorkService:
         return snapshot
 
     @staticmethod
-    def run_response(run: AgentRun) -> AgentRunResponse:
+    def run_response(run: AgentRun, harness_sessions: list[tuple[str, str]] | None = None) -> AgentRunResponse:
+        """A run; ``harness_sessions`` are its declared sessions, when the caller read them."""
+        declared = None if harness_sessions is None else [
+            AgentHarnessSession.model_construct(kind=kind, session_id=session_id)
+            for kind, session_id in harness_sessions
+        ]
         return AgentRunResponse(
+            harness=declared[0] if declared else None,
+            harness_sessions=declared,
             execution_provenance=run.execution_provenance,
             id=run.id,
             task_id=run.task_id,
@@ -3812,7 +3819,11 @@ class AgentWorkService:
             .order_by(AgentRun.started_at.desc(), AgentRun.id.desc())
             .limit(limit)
         )
-        return [self.run_response(run) for run in result.scalars().all()]
+        runs = list(result.scalars().all())
+        from app.services.agent_run_read_service import run_harness_sessions
+
+        sessions = await run_harness_sessions(self.db, runs)
+        return [self.run_response(run, sessions[run.id]) for run in runs]
 
     async def list_recovery_tasks(
         self,

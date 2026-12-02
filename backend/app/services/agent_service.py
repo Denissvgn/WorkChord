@@ -15,6 +15,7 @@ from sqlalchemy.orm import selectinload
 from app.config import get_settings
 from app.models.agent import (
     AgentActor,
+    AgentHarnessSession as AgentHarnessSessionRow,
     AgentIdempotencyRecord,
     AgentModelBinding,
     AgentModelCatalogEntry,
@@ -31,9 +32,12 @@ from app.schemas.agent import (
     declared_harness,
     AgentActorCreate,
     AgentPipelineRecoveryTask,
+    AgentHarnessSession,
     AgentRunCreate,
     AgentRunEventCreate,
     AgentRunFinish,
+    AgentRunHarnessSessionResponse,
+    MAX_RUN_HARNESS_SESSIONS,
     AgentTaskCreate,
     AgentTaskPatch,
     SUPPORTED_AGENT_SCOPES,
@@ -1292,6 +1296,78 @@ class AgentService:
         await commit_or_flush(self.db)
         await self.db.refresh(event)
         return event
+
+    async def declare_run_harness_session(
+        self,
+        run_id: int,
+        actor: AgentActor,
+        session: AgentHarnessSession,
+    ) -> AgentRunHarnessSessionResponse:
+        """Record a runtime session the owning actor works in while its run is running.
+
+        A run that began without a session takes this one as its first. A pair
+        already declared is returned unchanged; a new pair, such as the session
+        of a resumed worker, is appended after the earlier ones. The run row
+        lock serializes the read, deduplication and append.
+        """
+        require_scope(actor, "runs:write")
+        if self.db.get_bind().dialect.name == "sqlite":
+            from app.authority import internal_authority
+
+            # SQLite ignores FOR UPDATE; this no-op write takes its write
+            # reservation. It changes nothing, and the scoped read below still
+            # decides whether the caller may see the run.
+            with internal_authority(self.db):
+                await self.db.execute(
+                    text("UPDATE agent_runs SET id = id WHERE id = :run_id"),
+                    {"run_id": run_id},
+                )
+        run = (await self.db.execute(
+            select(AgentRun)
+            .where(AgentRun.id == run_id)
+            .with_for_update()
+            .execution_options(populate_existing=True)
+        )).scalar_one_or_none()
+        if run is None:
+            raise LookupError("Run not found")
+        if run.actor_id != actor.id:
+            raise AgentPermissionError("Only the owning agent can declare this run's harness sessions.")
+        if run.status != "running":
+            raise AgentConflictError(f"Run is already terminal with status {run.status}.")
+        if run.assignment_id is None:
+            await self._validate_run_fence(run, actor)
+        else:
+            # The run's own claim must still be live; the session pair carries no fence.
+            task = await self.task_service.get_by_id(run.task_id) if run.task_id else None
+            if (task is None or task.claimed_by != actor.id or task.claim_generation != run.claim_generation
+                    or task.claim_expires_at is None or as_utc(task.claim_expires_at) <= as_utc(utc_now())):
+                raise AgentConflictError("The run's claim is no longer live.")
+        from app.services.agent_run_read_service import run_harness_sessions
+
+        declared = (await run_harness_sessions(self.db, [run]))[run.id]
+        pair = (session.kind, session.session_id)
+        recorded = pair not in declared
+        if recorded:
+            if len(declared) >= MAX_RUN_HARNESS_SESSIONS:
+                raise AgentConflictError(
+                    f"A run keeps at most {MAX_RUN_HARNESS_SESSIONS} harness sessions"
+                )
+            if not declared:
+                run.harness_kind, run.harness_session_id = pair
+            else:
+                self.db.add(AgentHarnessSessionRow(
+                    task_id=run.task_id, run_id=run.id, actor_id=actor.id, position=len(declared) + 1,
+                    harness_kind=session.kind, harness_session_id=session.session_id,
+                ))
+            await self.db.flush()
+            declared.append(pair)
+            await commit_or_flush(self.db)
+        sessions = [AgentHarnessSession.model_construct(kind=kind, session_id=session_id)
+                    for kind, session_id in declared]
+        return AgentRunHarnessSessionResponse(
+            run_id=run.id, task_id=run.task_id, recorded=recorded,
+            harness=sessions[0], harness_sessions=sessions,
+        )
 
     def _run_event_matches(
         self,

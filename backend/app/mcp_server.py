@@ -1344,6 +1344,27 @@ def create_mcp_server() -> FastMCP:
         )
 
     @mcp.tool(annotations=WRITE_TOOL)
+    async def agent_declare_run_harness_session(
+        run_id: int,
+        kind: str,
+        session_id: str,
+    ) -> dict[str, Any]:
+        """Declare the runtime-supplied {kind, session_id} this actor works in while its run is running.
+
+        A run that began without one takes it as its first session. Repeating a
+        pair changes nothing; a resumed worker declares its new session after the first.
+        """
+        return await _tool_call(
+            "runs:write",
+            lambda db, actor: mcp_agent_tools.declare_run_harness_session(
+                db,
+                actor,
+                run_id,
+                {"kind": kind, "session_id": session_id},
+            ),
+        )
+
+    @mcp.tool(annotations=WRITE_TOOL)
     async def agent_finish_run(run_id: int, payload: dict[str, Any]) -> dict[str, Any] | None:
         """Finish an agent run trace."""
         return await _tool_call(

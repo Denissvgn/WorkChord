@@ -24,6 +24,7 @@ from app.schemas.agent import (
     AgentCapabilitiesResponse,
     AgentHarnessSession,
     AgentReviewHarnessSessionResponse,
+    AgentRunHarnessSessionResponse,
     AgentReviewVerdict,
     AgentReviewVerdictResponse,
     AgentReviewQueueResponse,
@@ -122,7 +123,7 @@ from app.schemas.runtime_observation import (
 )
 from app.services.runtime_observation_service import RuntimeObservationService
 from app.schemas.agent_run_read import AgentRunReadItem
-from app.services.agent_run_read_service import AgentRunReadService
+from app.services.agent_run_read_service import AgentRunReadService, run_harness_sessions
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -1053,6 +1054,28 @@ async def attest_my_retained_output(
         _handle_agent_error(exc,structured=True)
 
 
+@router.post(
+    "/agent/me/runs/{run_id}/harness-sessions",
+    response_model=AgentRunHarnessSessionResponse,
+)
+async def declare_my_run_harness_session(
+    run_id: int,
+    data: AgentHarnessSession,
+    actor: Annotated[AgentActor, Depends(get_agent_actor)],
+    service: Annotated[AgentService, Depends(get_agent_service)],
+):
+    """Declare a runtime session this actor works in while its run is running.
+
+    Send the ``{kind, session_id}`` the runtime supplied. A run that began
+    without one takes it as its first session; repeating a pair changes
+    nothing; a resumed worker declares its new session, which follows the first.
+    """
+    try:
+        return await service.declare_run_harness_session(run_id, actor, data)
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
+
+
 @router.post("/agent/me/work/renew", response_model=AgentWorkBeginResponse)
 async def renew_my_agent_work(
     data: AgentWorkRenew,
@@ -1496,7 +1519,8 @@ def _run_response(service: AgentService, run) -> AgentRunResponse:
     )
 
 
-def _run_detail_response(service: AgentService, run) -> AgentRunDetailResponse:
+def _run_detail_response(service: AgentService, run,
+                         harness_sessions: list[tuple[str, str]] | None = None) -> AgentRunDetailResponse:
     events = [
         AgentRunEventResponse(
             id=evt.id,
@@ -1512,7 +1536,12 @@ def _run_detail_response(service: AgentService, run) -> AgentRunDetailResponse:
         )
         for evt in run.events
     ]
+    declared = None if harness_sessions is None else [
+        AgentHarnessSession.model_construct(kind=kind, session_id=session_id)
+        for kind, session_id in harness_sessions]
     return AgentRunDetailResponse(
+        harness=declared[0] if declared else None,
+        harness_sessions=declared,
         execution_provenance=run.execution_provenance,
         id=run.id,
         task_id=run.task_id,
@@ -1567,6 +1596,8 @@ async def list_agent_runs(
 
     People read on the pipeline's rule, operators read all, and an agent key
     needs ``planning:read``. Run events and logs stay with run detail.
+    ``harness_kind`` and ``harness_session_id`` match any session the run
+    declared; given together, they must match the same declaration.
     """
     if agent_api_key:
         actor = await get_agent_actor(service, agent_api_key)
@@ -1593,7 +1624,8 @@ async def get_agent_run_detail(
     run = await service.get_run(run_id)
     if not run:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Agent run not found")
-    return _run_detail_response(service, run)
+    sessions = await run_harness_sessions(service.db, [run])
+    return _run_detail_response(service, run, sessions[run.id])
 
 
 @router.get("/agent/runs/{run_id}/usage", response_model=ExecutionUsageResponse | None)

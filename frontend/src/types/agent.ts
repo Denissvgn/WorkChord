@@ -728,6 +728,11 @@ export interface AgentRun {
     started_at: string;
     ended_at?: string | null;
     heartbeat_at?: string | null;
+    /** First declared harness session on run detail and own-run reads, null before any declaration.
+     *  Absent from servers without the run-harness-sessions-v1 feature. */
+    harness?: AgentHarnessSession | null;
+    /** Every declared harness session in declaration order. */
+    harness_sessions?: AgentHarnessSession[];
     events?: AgentRunEvent[];
 }
 
