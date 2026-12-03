@@ -46,13 +46,16 @@ flowchart LR
     n1["get_task_bulk_operation_service (backend/app/routers/tasks.py)"]
     n2["run_task_bulk_operation (backend/app/routers/tasks.py)"]
     n3["test_bulk_blockers_are_computed_once_per_iteration (backend/tests/test_schedule_refusal_explanation.py)"]
+    n4["test_bulk_status_change_names_the_root_blocker (backend/tests/test_task_root_blocker.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
+    n4 --> n0
     click n0 "../modules/task_bulk_operation_service.md"
     click n1 "../modules/tasks.md"
     click n2 "../modules/tasks.md"
     click n3 "../modules/test_schedule_refusal_explanation.md"
+    click n4 "../modules/test_task_root_blocker.md"
 ```
 
 ### Summary
@@ -69,3 +72,4 @@ flowchart LR
 | `get_task_bulk_operation_service` | type_reference | [tasks](../modules/tasks.md) | — |
 | `run_task_bulk_operation` | type_reference | [tasks](../modules/tasks.md) | — |
 | `test_bulk_blockers_are_computed_once_per_iteration` | call | [test_schedule_refusal_explanation](../modules/test_schedule_refusal_explanation.md) | 1 |
+| `test_bulk_status_change_names_the_root_blocker` | call | [test_task_root_blocker](../modules/test_task_root_blocker.md) | 1 |

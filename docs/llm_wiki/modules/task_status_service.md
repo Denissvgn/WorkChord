@@ -37,6 +37,7 @@ For scheduled work, the forecast follows what happened: a start moves the task t
 | `app.services.task_brief_service` | `TaskBriefService`, `TaskBriefService` |
 | `app.services.task_hierarchy_service` | `TaskTreeIntegrityError` |
 | `app.services.task_reactivation_service` | `request_reactivation_check` |
+| `app.services.task_root_blocker_service` | `TaskRootBlockerService`, `root_blocker_suffix` |
 | `app.services.task_service` | `TaskService` |
 | `app.services.team_service` | `TeamService` |
 | `app.services.work_metrics` | `effective_work_flags`, `working_today`, `task_signals` |
@@ -68,7 +69,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (5) |
-| Outbound | `backend` (23) |
+| Outbound | `backend` (24) |
 
 ### External packages
 
@@ -76,7 +77,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 27 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 28 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

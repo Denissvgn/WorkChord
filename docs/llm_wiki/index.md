@@ -6,9 +6,9 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2069 | [Open section](#entities) |
-| Modules | 1323 | [Open section](#modules) |
-| Workflows | 299 | [Open section](#workflows) |
+| Entities | 2072 | [Open section](#entities) |
+| Modules | 1325 | [Open section](#modules) |
+| Workflows | 300 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 690 | [Open section](#entry-point-flows) |
 | Infrastructure | 13 | [Open section](#infrastructure) |
@@ -1281,6 +1281,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [TaskReviewMode](entities/TaskReviewMode.md)
 - [TaskReviewResponse](entities/TaskReviewResponse.md)
 - [TaskReviewWrite](entities/TaskReviewWrite.md)
+- [TaskRootBlockerService](entities/TaskRootBlockerService.md)
 - [TaskRoutingAssessmentCreate](entities/TaskRoutingAssessmentCreate.md)
 - [TaskRoutingAssessmentFields](entities/TaskRoutingAssessmentFields.md)
 - [TaskRoutingAssessmentHistory](entities/TaskRoutingAssessmentHistory.md)
@@ -1758,6 +1759,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [schemas_task_brief_CriterionProgress](entities/schemas_task_brief_CriterionProgress.md)
 - [schemas_task_brief_TaskBrief](entities/schemas_task_brief_TaskBrief.md)
 - [schemas_task_domain_RefusalNextStep](entities/schemas_task_domain_RefusalNextStep.md)
+- [schemas_task_domain_RootBlocker](entities/schemas_task_domain_RootBlocker.md)
 - [schemas_task_domain_TaskActionAvailability](entities/schemas_task_domain_TaskActionAvailability.md)
 - [schemas_task_postponement_ReactivationRequirementInput](entities/schemas_task_postponement_ReactivationRequirementInput.md)
 - [schemas_task_postponement_TaskPostponementRecord](entities/schemas_task_postponement_TaskPostponementRecord.md)
@@ -1979,6 +1981,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [types_task_ManualProvenanceWrite](entities/types_task_ManualProvenanceWrite.md)
 - [types_task_ReactivationRequirementInput](entities/types_task_ReactivationRequirementInput.md)
 - [types_task_RefusalNextStep](entities/types_task_RefusalNextStep.md)
+- [types_task_RootBlocker](entities/types_task_RootBlocker.md)
 - [types_task_RoutingCheck](entities/types_task_RoutingCheck.md)
 - [types_task_RoutingIssue](entities/types_task_RoutingIssue.md)
 - [types_task_RoutingReviewer](entities/types_task_RoutingReviewer.md)
@@ -3079,6 +3082,7 @@ Retained history; these declarations are absent from the selected source invento
 - [task_recovery_service](modules/task_recovery_service.md) - Version allocation shared by scheduled and project-backlog recovery.
 - [task_replacement_service](modules/task_replacement_service.md) - Record and read an audited disposition that names the task delivering another task's work.
 - [task_review_projection](modules/task_review_projection.md) - Read the current review and check the acting reviewer's work on the task.
+- [task_root_blocker_service](modules/task_root_blocker_service.md) - Find the task at the end of a dependency chain that is blocked for its own reason.
 - [task_routing](modules/task_routing.md) - Structured routing of one task: its first rung, escalation ladder and reviewer.
 - [task_routing_service](modules/task_routing_service.md) - Keep a task's structured routing consistent with its assignee and the project's review policy.
 - [task_service](modules/task_service.md) - Task service with business logic.
@@ -3305,6 +3309,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_task_reactivation](modules/test_task_reactivation.md) - Postponed work returns to its lifecycle by itself once every recorded requirement holds.
 - [test_task_replacement](modules/test_task_replacement.md) - A clean replacement of unattributable work: audited, counted once, and held when it carries unknown work.
 - [test_task_replacement_migration](modules/test_task_replacement_migration.md) - Clean-replacement dispositions migrate reversibly and an existing disposition is never dropped silently.
+- [test_task_root_blocker](modules/test_task_root_blocker.md) - A refused start names the first task in the dependency chain that is blocked for its own reason.
 - [test_task_routing_consistency](modules/test_task_routing_consistency.md) - A task's first rung, escalation and reviewer stay consistent with its assignee and review policy.
 - [test_task_supersession](modules/test_task_supersession.md) - An original superseded by work already closed or accepted: nothing reopens, and the deliverable counts once.
 - [test_task_supersession_migration](modules/test_task_supersession_migration.md) - Supersession dispositions migrate reversibly; existing replacements keep their basis and none is dropped silently.
@@ -3579,6 +3584,7 @@ Retained history; these declarations are absent from the selected source invento
 - [TaskBriefService_write_progress](workflows/TaskBriefService_write_progress.md) - entry: `task_brief_service.TaskBriefService.write_progress`
 - [TaskBulkOperationService__build_update](workflows/TaskBulkOperationService__build_update.md) - entry: `task_bulk_operation_service.TaskBulkOperationService._build_update`
 - [TaskBulkOperationService__run_for_task](workflows/TaskBulkOperationService__run_for_task.md) - entry: `task_bulk_operation_service.TaskBulkOperationService._run_for_task`
+- [TaskBulkOperationService__status_transition_error](workflows/TaskBulkOperationService__status_transition_error.md) - entry: `task_bulk_operation_service.TaskBulkOperationService._status_transition_error`
 - [TaskBulkOperationService_run](workflows/TaskBulkOperationService_run.md) - entry: `task_bulk_operation_service.TaskBulkOperationService.run`
 - [TaskDetailService_detail](workflows/TaskDetailService_detail.md) - entry: `task_detail_service.TaskDetailService.detail`
 - [TaskDetailService_lookup](workflows/TaskDetailService_lookup.md) - entry: `task_detail_service.TaskDetailService.lookup`
