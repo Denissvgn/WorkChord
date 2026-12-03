@@ -333,6 +333,7 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
                         </>}
                         {step === STEP_INDEX.connect && candidate && <>
                             <p className="text-sm">{t(`${P}.connectModel`, { model: modelSentence(candidate.member) })}</p>
+                            {!memberEntry(candidate.member) && <p className="text-sm text-content-secondary">{t(`${P}.modelUnresolved`)}</p>}
                             {!applied ? <p className="text-sm">{t(`${P}.connectIntro`, { name: announcedName(candidate.member) })}</p> : <>
                                 <ConnectionSteps manifest={candidate.manifest} member={candidate.member} memberStatus={memberStatus} connected={connected}
                                     checking={status.isFetching} onCheck={() => void status.refetch()} />

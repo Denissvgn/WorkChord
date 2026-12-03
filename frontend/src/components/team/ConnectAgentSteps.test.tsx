@@ -152,7 +152,33 @@ describe('Connect agent steps', () => {
         const view = renderWithProviders(<ConnectAgentSteps />);
         await view.user.click(await screen.findByRole('button', { name: 'Resume codex-worker-1' }));
         expect(await screen.findByText('It will use retired-model.')).toBeVisible();
+        expect(screen.getByText('The current model catalog does not list this key, so only the stable key is shown.')).toBeVisible();
         expect(screen.queryByText(/Catalog model/)).not.toBeInTheDocument();
+    });
+
+    it('shows a stored model key the catalog no longer lists on Review and the final step, with the note and no alias', async () => {
+        service.getModelCatalog.mockResolvedValueOnce([model]).mockResolvedValue([{ ...model, key: 'local-model', configured_model_alias: 'Local model' }]);
+        service.createModelCatalogEntry.mockResolvedValue({ result: { ...model, key: 'catalog-model' } } as never);
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        await screen.findByRole('radio', { name: 'Worker' });
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('radio', { name: 'Codex' }));
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.selectOptions(screen.getByRole('combobox', { name: 'Which model will it use?' }), 'catalog-model');
+        await view.user.click(screen.getByRole('button', { name: 'Add a model entry' }));
+        const drawer = screen.getByRole('dialog', { name: 'Add a model entry' });
+        fireEvent.change(within(drawer).getByLabelText(/Stable catalog key/), { target: { value: 'catalog-model' } });
+        fireEvent.change(within(drawer).getByLabelText(/Configured provider/), { target: { value: 'local' } });
+        fireEvent.change(within(drawer).getByLabelText(/Configured model alias/), { target: { value: 'Catalog model' } });
+        await view.user.click(within(drawer).getByRole('button', { name: 'Add a model entry' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+        await view.user.click(screen.getByRole('button', { name: 'Review change' }));
+        expect(await screen.findByText('catalog-model')).toBeVisible();
+        expect(screen.getByText('The current model catalog does not list this key, so only the stable key is shown.')).toBeVisible();
+        expect(screen.queryByText(/Catalog model/)).not.toBeInTheDocument();
+        await view.user.click(screen.getByRole('button', { name: 'Continue to connect' }));
+        expect(screen.getByText('It will use catalog-model.')).toBeVisible();
+        expect(screen.getByText('The current model catalog does not list this key, so only the stable key is shown.')).toBeVisible();
     });
 
     it('shows the picked alias, effort and provider on Review and the final step when the stable key keeps an older alias', async () => {
