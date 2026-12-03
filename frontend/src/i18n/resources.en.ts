@@ -2410,7 +2410,7 @@ export const englishResources = {
                     gantt: { summary: 'Gantt shows the saved schedule: each task’s dates and the tasks it waits for. Use it to see what runs late or waits on a prerequisite. To change the plan, go back to Plan.' },
                     tasks: { summary: 'Tasks is where delivery happens: create tasks, assign them, add labels and Waits for links, and move work through Planned, Active, Resolved and Closed. Start work, submit for review, or accept or request changes from the task. The agent pipeline is a view of this page, showing what agents can start next.' },
                     analytics: { summary: 'Analytics shows delivery and capacity analysis: what is done, accepted and overdue, and whether people and agents have enough capacity. Use it to spot trends before you plan the next iteration.' },
-                    team: { summary: 'Team lists the people and agents who do and review the work, with their capacity. Connect an agent and review the model catalog here.' },
+                    team: { summary: 'Team lists the people and agents who do and review the work. A profile’s calendar and default availability say when it can work, while the hours it can give each iteration are set in Plan → Capacity. Connect an agent and review the model catalog here.' },
                     settings: { summary: 'Settings holds workspace configuration, including the work calendar that decides when people and agents can give capacity. Change a setting here, then check its effect in Plan or Team.' },
                 },
                 setupGuide: {
@@ -2434,6 +2434,7 @@ export const englishResources = {
                     description: 'Open a nearby work object without searching the full navigation.',
                     navigationLabel: 'Related work',
                     openDestination: 'Open {{destination}}',
+                    planCapacity: 'Plan capacity',
                 },
             },
             commandMenu: {

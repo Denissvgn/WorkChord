@@ -717,7 +717,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
                 )}
 
                 {profileId !== null && (
-                    <PersonCapacity profileId={profileId} manage label={t('teamProfiles.defaultAvailability')} />
+                    <PersonCapacity profileId={profileId} manage label={t('teamProfiles.defaultAvailability')} subject={agent ? 'agent' : 'person'} />
                 )}
                 {confirmationDialog}
             </div>
