@@ -5539,3 +5539,19 @@ Refreshed against the 1.10.0 code. New and changed subjects: delivery prerequisi
 - Infrastructure moved: 0
 - Infrastructure removed: 0
 - Unsupported infrastructure YAML: 9
+
+## 2026-12-03
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:d4fc12164f8c8ce8f31515ae0c5c02bf848aa2bfdefc7d75c794148890c81b6c`
+- Pages created: 0
+- Pages updated: 0
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4317
+- Pages deprecated: 0
+- Semantic fields preserved: 0
+- Moved entities: none
