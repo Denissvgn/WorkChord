@@ -109,6 +109,16 @@ the merge went into the project's target branch when it names one, and the
 merged head is the submitted commit. The reviewer never opens, publishes or
 merges the pull request, and never closes the task by another route.
 
+Read the pull request's checks and review threads before you record a pass.
+Checks are green only as a completed, successful CI run for the exact head
+commit you reviewed. A pull request that shows no failing checks is not green,
+because the run can start minutes after the push: report a pending or missing
+run as pending and hold the verdict until it has completed, and never describe
+it as passing. Every review thread needs a fix or a reasoned reply and must be
+resolved; a thread that is still open is a Request changes finding that names
+the thread. When the pull request is stacked on another, check that its
+description says what it is stacked on, and review only the changes it owns.
+
 When the task changes no repository, accept an empty link list only with a
 stated reason in `delivery_trace.none` that fits the task's brief.
 

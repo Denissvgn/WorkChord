@@ -135,6 +135,17 @@ Use bulk team or vacation import only after previewing the source text or CSV an
 
 Ensure every task `assignee_id` points to a team-member row from the same iteration. Do not assign a reusable profile ID or an actor ID to this field.
 
+Before you add a profile to an iteration, read its capacity across the whole
+window of the new iteration (`GET /api/team-member-profiles/{profile_id}/capacity`
+with `start` and `end`, at most 366 days) and the rows it already holds in
+overlapping iterations. A profile that is already allocated in an overlapping
+iteration becomes over-allocated on the shared days, and Auto-Schedule is then
+refused with `shared_capacity_overallocated` for every iteration that shares the
+profile, not only the new one. Lower `availability_percent` on one of the rows,
+or move dates, before you add the row; when it is already refused, the refusal's
+`capacity_issues` names the profile, the days and the iterations (see [When a
+transition is refused](assignment-scheduling-and-delivery-control.md#when-a-transition-is-refused)).
+
 ### Rows for agents
 
 An agent carries planned work the same way a person does: through the capacity row of its profile.

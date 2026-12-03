@@ -9,6 +9,7 @@ Use this reference to route definition-ready work, create an ordered dispatch, s
 - [Dispatch exact actors](#dispatch-exact-actors)
 - [Order assigned work](#order-assigned-work)
 - [Schedule and re-read](#schedule-and-re-read)
+- [When a transition is refused](#when-a-transition-is-refused)
 - [Supervise delivery](#supervise-delivery)
 - [Stop work by postponing it](#stop-work-by-postponing-it)
 - [Coordinate a maintenance window](#coordinate-a-maintenance-window)
@@ -273,6 +274,73 @@ an externally relied-on scope/date/release commitment only as a last resort and
 only after the commitment owner approves it durably. Never trade away required
 acceptance, security verification, vacations, or dependency truth to make dates
 appear feasible.
+
+## When a Transition Is Refused
+
+A refused start names the nearest cause. Find the first cause before you act, so
+you fix the task that is actually stuck.
+
+1. **Find the root before acting.** Read the task's delivery dependencies
+   (`agent_list_delivery_dependencies`, `GET /api/tasks/{task_id}/delivery-dependencies`):
+   each edge gives `ready`, `reason` and, when it is held, `hold.next_owner` and
+   `hold.next_action`. Read its allowed actions (`agent_get_task_actions`,
+   `GET /api/tasks/{task_id}/actions`): each action lists its blockers by `code`.
+2. A refusal such as "dependency is not complete" names only the nearest task.
+   The `dependencies_incomplete` blocker of `start_manual` in the actions read
+   carries `root_blocker` (`task_id`, `title`, `code`, `message`, `next_action`),
+   and a refused status change appends the same task to its message as "Root
+   blocker: task ...". It is the first task along the dependency chain that is
+   blocked for its own reason: a canceled, blocked, postponed or deferred task, a
+   delivery hold, or missing dates (`execution_dates_missing`). Act on that task
+   first; do not read each task in the chain. When no task in the chain has its
+   own reason, the root is the incomplete task itself, with the code
+   `dependency_not_complete`.
+3. Fix the root with the step it names, then read the dependent task again. Do
+   not retry the refused change unchanged. A closed prerequisite whose acceptance
+   is stale is reopened with the command in its hold (see [Reopen a closed
+   prerequisite whose acceptance is stale](verification-rework-and-recovery.md#reopen-a-closed-prerequisite-whose-acceptance-is-stale)).
+
+### A task without execution dates
+
+A planned task without dates cannot be started by an agent or by the status
+route: the server answers that execution dates must be scheduled, and the agent's
+begin names `schedule_missing`. Dates are calculated, never written (see
+[Schedule and re-read](#schedule-and-re-read)), so give the task what the
+calculation needs and calculate again.
+
+1. Read the preview's `unscheduled` entry for the task and correct its reason:
+   an assignee on a row of the iteration, a positive `effort_hours`, capacity.
+2. Run Auto-Schedule for the task's iteration: `agent_preview_schedule`, then
+   `agent_apply_schedule`, as above. A person runs it from the plan, with
+   `POST /api/iterations/{iteration_id}/schedule`, which commits a baseline and
+   answers 409 while an input of the iteration is broken.
+3. When the 409 has the code `shared_capacity_overallocated`, a profile is
+   allocated beyond its available capacity on days that more than one iteration
+   shares. `capacity_issues` lists every issue found, not only the first. For this
+   code each issue carries `profile_id`, `profile_name`, `dates`, `date_ranges`
+   (consecutive overloaded days merged) and `iterations` (the iterations that
+   share that profile on those days, with their dates and
+   `availability_percent`); `hidden_iteration_count` counts iterations of
+   projects you cannot read. The agent preview and apply results list the same
+   `capacity_issues`. Reduce the allocation in one of those iterations or move
+   its dates, then run Auto-Schedule again. The refusal of the start itself may
+   name this blocker, with the profile, days and iterations, instead of
+   recommending Auto-Schedule. Read
+   `GET /api/team-member-profiles/{profile_id}/capacity` with `start` and `end`
+   when you need the hours for those days.
+4. A person can change a scheduling input of the task through the iteration batch
+   update (`POST /api/iterations/{iteration_id}/tasks/batch-update`, which needs
+   `expected_revision`; it has no agent tool). It calculates the schedule again
+   without committing a baseline, so it can place the task while Auto-Schedule is
+   refused for shared capacity. It recalculates every planned task of the
+   iteration, so other tasks can move: say so in the rationale and re-read the
+   plan afterwards. It takes inputs such as `assignee_id`, `effort_hours` and
+   `min_start_date`; it cannot write `start_date` or `end_date`.
+5. `start_manual` and `resolve_manual` skip the dates requirement, because
+   they record work a person executes and never reschedule anything. They need a
+   human identity (`human_execution_required` for an agent) and no live agent
+   assignment, so use them only to record work a person does or did; they are
+   not a way to start agent work.
 
 ## Supervise Delivery
 

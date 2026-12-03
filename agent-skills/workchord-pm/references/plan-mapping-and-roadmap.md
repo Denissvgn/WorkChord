@@ -138,7 +138,7 @@ Read the hold on the pipeline (`GET /api/agent/pipeline`, `agent_get_pipeline`):
 | Accepted, merged but the base branch or merge commit is not recorded | `prerequisite_merge_not_observed` | `merge_branch_unknown` | `pm`: run GitHub catch-up (`agent_run_github_catch_up`) on the predecessor to read the merge |
 | Accepted, merged into another recorded branch | `prerequisite_merge_not_observed` | `merged_on_other_branch` | `pm`: merge into the named branch, or change the edge's branch with `agent_retarget_delivery_dependency` |
 | Accepted, pull request closed unmerged | `prerequisite_merge_not_observed` | `closed_unmerged` | `pm`: reopen it, or record a task replacement |
-| Closed, but its acceptance no longer matches its current version | `prerequisite_acceptance_required` | `not_accepted` | `pm`: reopen it; it must be resubmitted and accepted again by the independent reviewer |
+| Closed, but its acceptance no longer matches its current version | `prerequisite_acceptance_required` | `not_accepted` | `pm`: link and catch up first; then send `hold.command` to reopen it (see [Reopen a closed prerequisite whose acceptance is stale](verification-rework-and-recovery.md#reopen-a-closed-prerequisite-whose-acceptance-is-stale)); it must be resubmitted and accepted again by the independent reviewer |
 | Canceled | `prerequisite_acceptance_required` | `not_accepted` | `pm`: record a replacement task |
 | Accepted, merged into the named branch with a merge commit | none | none | none: the task is released |
 

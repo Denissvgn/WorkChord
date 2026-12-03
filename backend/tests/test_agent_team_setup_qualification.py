@@ -945,7 +945,7 @@ async def test_mixed_verified_package_upgrade_preserves_unrelated_acknowledgemen
     assert delivery.catalog().catalog_version == expected_version
     old_worker = next(
         item for item in delivery.catalog().skills
-        if item.name == "workchord-worker" and item.version != "1.21.0"
+        if item.name == "workchord-worker" and item.version != "1.22.0"
     )
     old_digest = next(
         archive.sha256 for archive in old_worker.archives
@@ -991,7 +991,7 @@ async def test_mixed_verified_package_upgrade_preserves_unrelated_acknowledgemen
         archive.sha256 for archive in latest_worker.archives
         if archive.format == "tar.gz"
     )
-    assert latest_worker.version == "1.21.0"
+    assert latest_worker.version == "1.22.0"
     upgraded_payload = mixed.model_dump(mode="json")
     upgraded_payload["workers"][1]["skill_package"] = {
         "name": latest_worker.name, "version": latest_worker.version,
@@ -1146,7 +1146,7 @@ async def test_partial_apply_keeps_unapproved_pin_and_handoff_effective(
 
     latest = next(
         item for item in delivery.catalog().skills
-        if item.name == "workchord-worker" and item.version == "1.21.0"
+        if item.name == "workchord-worker" and item.version == "1.22.0"
     )
     latest_digest = next(item.sha256 for item in latest.archives if item.format == "tar.gz")
     proposed_payload = original.model_dump(mode="json")
@@ -1176,7 +1176,7 @@ async def test_partial_apply_keeps_unapproved_pin_and_handoff_effective(
     ))
     effective = AgentTeamMaster.model_validate_json(stored.manifest_payload)
     effective_by_key = {item.actor_key: item for item in effective.all_members}
-    assert effective_by_key[proposed.workers[0].actor_key].skill_package.version == "1.21.0"
+    assert effective_by_key[proposed.workers[0].actor_key].skill_package.version == "1.22.0"
     assert effective_by_key[proposed.workers[1].actor_key].skill_package.version == "1.19.0"
     status = await service.status(operator(), topology_key=proposed.topology_key)
     members = {item.actor_key: item for item in status.members}
