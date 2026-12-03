@@ -9,14 +9,14 @@
         {
           "format": "tar.gz",
           "path": "workchord-pm-1.22.0.tar.gz",
-          "sha256": "3714a5fc933c545c5f0684f655a9a82f9f35fa66c0f8db4e784f1d799b6b2c61",
+          "sha256": "eb66e4665c6a08bdb7a00f237e352d3e588996822887d5dbc16994c57b3a739a",
           "size": 297003
         },
         {
           "format": "zip",
           "path": "workchord-pm-1.22.0.zip",
-          "sha256": "27bd0e44dbe010f1176e34bb4fe027f7b4341dd69c5961cf1cc790fffc1e3058",
-          "size": 286471
+          "sha256": "55ffc34ea1c95edb0a649d8341dbfe7fb477eb91a5beac4dd6ce091ab6f90246",
+          "size": 286625
         }
       ],
       "entrypoint": "SKILL.md",
@@ -53,8 +53,8 @@
         },
         {
           "path": "references/runner-lifecycle.md",
-          "sha256": "780ba54cf96817981ac27c6459ab12bd11ea18772be28f38783d6c6810f5e1d9",
-          "size": 16475
+          "sha256": "a7aafc8fd365ccd505d0021ba0c5d6e7474980ea7328f3972d9ea874a19e1766",
+          "size": 16496
         },
         {
           "path": "references/system-map-and-authority.md",
@@ -68,8 +68,8 @@
         },
         {
           "path": "references/verification-rework-and-recovery.md",
-          "sha256": "5dc6217dcd3430337a69184c6b6c7602e86705d7190d15970e2dba2ac643528d",
-          "size": 53798
+          "sha256": "8132c69cbc620c686f3ccb3cd6c4c4df7fdad2012cb4e11fe2b3db4a483e293c",
+          "size": 53931
         },
         {
           "path": "references/workflow-and-names.md",
@@ -127,14 +127,14 @@
         {
           "format": "tar.gz",
           "path": "workchord-reviewer-1.9.0.tar.gz",
-          "sha256": "b78ee909508edbdfc75778a30fc0d7d4f5a6eaef7a07a796a703e9d54a64d22c",
+          "sha256": "b2f1e9dd09e52af0f0b149b0ec00726b4f06316716fa727058d7af1ea3a037a2",
           "size": 92188
         },
         {
           "format": "zip",
           "path": "workchord-reviewer-1.9.0.zip",
-          "sha256": "429199716856e4b2e4f466a71963d151ff5e462927f66c780f7ee9c375f04425",
-          "size": 87167
+          "sha256": "09e78de3facff2ea9a409d2743f18dff5e8b72e3c6099b0cd7e260c68ddb70cb",
+          "size": 87188
         }
       ],
       "entrypoint": "SKILL.md",
@@ -161,8 +161,8 @@
         },
         {
           "path": "references/runner-lifecycle.md",
-          "sha256": "780ba54cf96817981ac27c6459ab12bd11ea18772be28f38783d6c6810f5e1d9",
-          "size": 16475
+          "sha256": "a7aafc8fd365ccd505d0021ba0c5d6e7474980ea7328f3972d9ea874a19e1766",
+          "size": 16496
         },
         {
           "path": "references/workflow-and-names.md",
@@ -202,14 +202,14 @@
         {
           "format": "tar.gz",
           "path": "workchord-worker-1.21.0.tar.gz",
-          "sha256": "eec87f72a4dcd62d81b656fe665f5cc5f72d477a0cc44e1ff0256a6e9bf7e310",
+          "sha256": "501574a9aa938dbebe7dfdc17e9526cc9069796a94186a618814b2af9ca44285",
           "size": 133153
         },
         {
           "format": "zip",
           "path": "workchord-worker-1.21.0.zip",
-          "sha256": "7759c7b1e2cd3469e24c7daf089f1b2e973e092d795b6ecd6d24c378e109f6bc",
-          "size": 122707
+          "sha256": "24c5cb606e9706c068dd48583105ecde91a76747cac3dc8462e3814358134fc4",
+          "size": 122795
         }
       ],
       "entrypoint": "SKILL.md",
@@ -231,8 +231,8 @@
         },
         {
           "path": "references/claim-run-and-task-state.md",
-          "sha256": "8a1bb3e453c854156fb07540a82dcd5e560d292eec035548cdfabe191d656f95",
-          "size": 19066
+          "sha256": "7375902088c988efc369ec00e8e099af4b3731953c75f852cda7641050ed858b",
+          "size": 19133
         },
         {
           "path": "references/events-errors-and-recovery.md",
@@ -246,8 +246,8 @@
         },
         {
           "path": "references/runner-lifecycle.md",
-          "sha256": "780ba54cf96817981ac27c6459ab12bd11ea18772be28f38783d6c6810f5e1d9",
-          "size": 16475
+          "sha256": "a7aafc8fd365ccd505d0021ba0c5d6e7474980ea7328f3972d9ea874a19e1766",
+          "size": 16496
         },
         {
           "path": "references/task-context-and-scope.md",
@@ -295,5 +295,5 @@
       "version": "1.21.0"
     }
   ],
-  "source_revision": "sha256:8714926c1c1386f6185355e2e83842d9a2e825b91f298ed9a697da6e6495191a"
+  "source_revision": "sha256:4f551050f5986c1027b34dafc3fe68612f17586abc0197df469e3ad51c1594d9"
 }

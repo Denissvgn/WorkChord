@@ -56,8 +56,8 @@
       "id": "run-harness-session", "roles": ["worker"],
       "rest": {"method": "POST", "path": "/api/agent/me/runs/{run_id}/harness-sessions"}, "mcp": "agent_declare_run_harness_session",
       "scope_any": ["runs:write"], "advertised_by": "server_features",
-      "requires": ["run-harness-sessions-v1"], "when_missing": "fallback",
-      "fallback": "Add the same `harness` object to the payload of your next checkpoint event."
+      "requires": ["run-harness-sessions-v1"], "when_missing": "skip",
+      "fallback": "Skip it. A session identifier is recorded only from begin metadata, never from an event payload."
     },
     {
       "id": "complete-context", "roles": ["worker", "verifier"],

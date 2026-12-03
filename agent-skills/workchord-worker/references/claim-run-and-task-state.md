@@ -104,8 +104,9 @@ reports a different identifier, declare it on your running run:
 `POST /api/agent/me/runs/{run_id}/harness-sessions` with
 `{"kind": "<runtime name>", "session_id": "<the runtime's identifier>"}`, or MCP
 `agent_declare_run_harness_session(run_id, kind, session_id)`. Requires the
-`run-harness-sessions-v1` feature that `GET /api/auth/me` lists; without it, add the
-same `harness` object to the payload of your next checkpoint event. A run that began
+`run-harness-sessions-v1` feature that `GET /api/auth/me` lists. Without it, a
+session identifier can only be sent in begin metadata, so there is no way to add
+one later: skip it. Event payloads do not record a harness. A run that began
 without a session takes the first declaration as its `harness`; later ones are
 listed after it in `harness_sessions`. Repeating a pair changes nothing, and the
 response says `recorded: false`. Declare only while your run is running and your
