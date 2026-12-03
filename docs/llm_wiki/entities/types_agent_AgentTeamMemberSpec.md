@@ -45,6 +45,7 @@ flowchart LR
     n6["buildConnectedMember (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
     n7["credentialFilename (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
     n8["runtimeOfMember (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n9["frontend/src/features/agentTeamSetup/runtimeOfMember.test.ts"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -53,6 +54,7 @@ flowchart LR
     n6 --> n0
     n7 --> n0
     n8 --> n0
+    n9 --> n0
     click n0 "../modules/types_agent.md"
     click n1 "../modules/ConnectAgentSteps.test.md"
     click n2 "../modules/ConnectAgentSteps.md"
@@ -62,6 +64,7 @@ flowchart LR
     click n6 "../modules/connectAgent.md"
     click n7 "../modules/connectAgent.md"
     click n8 "../modules/connectAgent.md"
+    click n9 "../modules/runtimeOfMember.test.md"
 ```
 
 ### Summary
@@ -82,3 +85,4 @@ flowchart LR
 | `buildConnectedMember` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `credentialFilename` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `runtimeOfMember` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
+| `runtimeOfMember.test` | import | [runtimeOfMember.test](../modules/runtimeOfMember.test.md) | — |
