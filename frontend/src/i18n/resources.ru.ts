@@ -1273,6 +1273,7 @@ export const russianResources = {
                 noModel: 'Нет модели',
                 noCapabilities: 'Пока нет',
                 moreCapabilities: 'ещё {{count}}',
+                hiddenCapabilities: 'Скрытые компетенции: {{names}}',
                 openProfile: 'Открыть {{name}}',
                 adminKeyNote: 'Для моделей и состояния подключения нужен ключ администратора, поэтому они показаны как «Неизвестно».',
                 emptyTitle: 'В команде пока никого нет',

@@ -246,6 +246,44 @@ describe('capability edit controls', () => {
         await waitFor(() => expect(screen.queryByRole('form', { name: 'Capabilities' })).not.toBeInTheDocument());
         expect(screen.getByRole('button', { name: 'Edit Frontend' })).toHaveFocus();
     });
+
+    it('returns focus to the renamed capability after saving its edit', async () => {
+        const profile = profileFixture({
+            profile_kind: 'human',
+            skills: [skillFixture(1, 'Cryptography'), skillFixture(2, 'Frontend')] as TeamMemberProfile['skills'],
+        });
+        planningMock.readInitial.mockResolvedValue({ resource: profile, expected_revisions: { 1: 7 }, complete: true });
+        const { user } = renderDrawer(rowFor(profile));
+
+        await user.click(await screen.findByRole('button', { name: 'Edit Frontend' }));
+        const form = screen.getByRole('form', { name: 'Capabilities' });
+        const nameInput = within(form).getByRole('textbox', { name: /^Capability/ });
+        await user.clear(nameInput);
+        await user.type(nameInput, 'Frontend UI');
+        const renamed = {
+            ...profile,
+            skills: [skillFixture(1, 'Cryptography'), skillFixture(2, 'Frontend UI')] as TeamMemberProfile['skills'],
+        };
+        planningMock.readInitial.mockResolvedValue({ resource: renamed, expected_revisions: { 1: 8 }, complete: true });
+        await user.click(within(form).getByRole('button', { name: 'Save capability' }));
+
+        await waitFor(() => expect(screen.queryByRole('form', { name: 'Capabilities' })).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Edit Frontend UI' })).toHaveFocus());
+    });
+
+    it('sends focus to Add capability after adding a capability', async () => {
+        const profile = profileFixture({ profile_kind: 'human' });
+        planningMock.readInitial.mockResolvedValue({ resource: profile, expected_revisions: { 1: 7 }, complete: true });
+        teamServiceMock.createProfileSkill.mockResolvedValue({});
+        const { user } = renderDrawer(rowFor(profile));
+
+        await user.click(await screen.findByRole('button', { name: 'Add capability' }));
+        await user.type(screen.getByRole('textbox', { name: /^Capability/ }), 'Cryptography');
+        await user.click(within(screen.getByRole('form', { name: 'Capabilities' })).getByRole('button', { name: 'Add capability' }));
+
+        await waitFor(() => expect(screen.queryByRole('form', { name: 'Capabilities' })).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Add capability' })).toHaveFocus());
+    });
 });
 
 describe('profile drawer keeps its values and revisions together', () => {

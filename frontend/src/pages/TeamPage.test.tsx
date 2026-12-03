@@ -158,6 +158,8 @@ describe('Team page', () => {
         const row = within(rowFor('Ada Lovelace'));
         const summary = row.getByText('+2 more');
         expect(summary.tagName).toBe('SUMMARY');
+        expect(summary).toHaveTextContent('+2 more Hidden capabilities: Testing, Docs');
+        expect(summary.className).toContain('min-h-6');
         expect(summary.closest('details')).not.toHaveAttribute('open');
         summary.focus();
         expect(summary).toHaveFocus();

@@ -345,6 +345,8 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
     const [editingSkillId, setEditingSkillId] = useState<number | null>(null);
     const [skillFormOpen, setSkillFormOpen] = useState(false);
     const skillEditButtons = useRef(new Map<number, HTMLButtonElement>());
+    const addSkillButton = useRef<HTMLButtonElement>(null);
+    const focusAddSkillOnOpen = useRef(false);
     const [error, setError] = useState<string | null>(null);
     const { requestConfirmation, confirmationDialog } = useConfirmDialog();
     const context: ProfileContext = usePlanningObservation<TeamMemberProfile>();
@@ -410,9 +412,17 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
         setSkillForm(emptySkillForm);
         setEditingSkillId(null);
         setSkillFormOpen(false);
-        // Hand focus back to the capability whose edit form was open, so keyboard users stay on the intended item.
+        // Hand focus back to the capability whose edit form was open, or to Add capability after adding one,
+        // so keyboard users stay on the intended control.
         if (returnTo !== null) skillEditButtons.current.get(returnTo)?.focus();
+        else focusAddSkillOnOpen.current = true;
     };
+
+    useEffect(() => {
+        if (skillFormOpen || !focusAddSkillOnOpen.current) return;
+        focusAddSkillOnOpen.current = false;
+        addSkillButton.current?.focus();
+    }, [skillFormOpen]);
 
     const createSkillMutation = useMutation({
         mutationFn: ({ id, data }: { id: number; data: TeamMemberProfileSkillCreate }) => teamService.createProfileSkill(id, data, current!.expected_revisions),
@@ -658,7 +668,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
                         <div className="flex items-center justify-between gap-2">
                             <h3 id="team-drawer-capabilities" className="text-sm font-semibold text-content-primary">{t('teamProfiles.capabilities')}</h3>
                             {!skillFormOpen && (
-                                <Button type="button" size="sm" variant="secondary" onClick={() => setSkillFormOpen(true)}>
+                                <Button type="button" size="sm" variant="secondary" ref={addSkillButton} onClick={() => setSkillFormOpen(true)}>
                                     <Plus className="h-4 w-4" aria-hidden="true" />
                                     {t('teamProfiles.addSkill')}
                                 </Button>

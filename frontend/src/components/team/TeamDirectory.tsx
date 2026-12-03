@@ -168,8 +168,11 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
                                                     ))}
                                                     {chips.length > MAX_CHIPS && (
                                                         <details className="text-xs text-content-secondary">
-                                                            <summary className="cursor-pointer rounded-sm underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus">
-                                                                {t('teamPage.moreCapabilities', { count: chips.length - MAX_CHIPS })}
+                                                            <summary className="inline-flex min-h-6 cursor-pointer items-center rounded-sm px-1 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus">
+                                                                {t('teamPage.moreCapabilities', { count: chips.length - MAX_CHIPS })}{' '}
+                                                                <span className="sr-only">
+                                                                    {t('teamPage.hiddenCapabilities', { names: chips.slice(MAX_CHIPS).map(skill => skill.skill_name).join(', ') })}
+                                                                </span>
                                                             </summary>
                                                             <ul className="mt-1 space-y-0.5" data-testid="capability-overflow">
                                                                 {chips.slice(MAX_CHIPS).map(skill => (
