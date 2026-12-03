@@ -3933,7 +3933,7 @@ async def system_runtime_config_status(db: AsyncSession) -> dict[str, Any]:
 async def get_task_actions(db, actor, task_id):
     """Return the shared principal-specific command availability."""
     from app.services.task_domain_service import TaskDomainService
-    return (await TaskDomainService(db).allowed_actions(task_id)).model_dump(mode="json")
+    return (await TaskDomainService(db).allowed_actions(task_id, root_blocker=True)).model_dump(mode="json")
 
 
 async def get_task_detail(db, actor, task_id, limit=50):
