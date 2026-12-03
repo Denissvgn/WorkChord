@@ -125,8 +125,8 @@ describe('Connect agent steps', () => {
         const view = renderWithProviders(<ConnectAgentSteps origin={{ project: 'Interface review', iteration: 'Sprint 4' }} />);
         const header = await screen.findByRole('region', { name: 'Team this change applies to' });
         expect(header).toHaveTextContent('Team team · revision 7');
-        expect(header).toHaveTextContent('One team for the whole workspace, not for a single project. Members now: 0.');
-        expect(header).toHaveTextContent('Opened from Interface review · Sprint 4');
+        expect(header).toHaveTextContent('The team this page acts on, with its full roster. Members now: 0.');
+        expect(screen.getByText('Opened from Interface review · Sprint 4')).toBeVisible();
         await screen.findByRole('radio', { name: 'Worker' });
         await view.user.click(screen.getByRole('button', { name: 'Continue' }));
         await view.user.click(screen.getByRole('radio', { name: 'Codex' }));
@@ -134,10 +134,29 @@ describe('Connect agent steps', () => {
         await view.user.selectOptions(screen.getByRole('combobox', { name: 'Which model will it use?' }), 'catalog-model');
         await view.user.click(screen.getByRole('button', { name: 'Review change' }));
         await view.user.click(await screen.findByRole('button', { name: 'Continue to connect' }));
-        const confirm = await screen.findAllByRole('region', { name: 'Team this change applies to' });
-        expect(confirm).toHaveLength(2);
-        expect(confirm[1]).toHaveTextContent('Team team · revision 7');
+        const confirm = await screen.findByRole('region', { name: 'Team this change applies to' });
+        expect(confirm).toHaveTextContent('Team team · revision 7');
         expect(screen.getByRole('button', { name: 'Connect agent' })).toBeEnabled();
+    });
+
+    it('says no team is configured when the operator reads an empty topology', async () => {
+        service.getAgentTeamStatus.mockResolvedValue({ ...status, topology_key: null, topology_revision: null, topology_state: 'absent', caller_binding: 'operator', roster_scope: 'workspace' });
+        renderWithProviders(<ConnectAgentSteps />);
+        expect(await screen.findByText(/No team is configured yet/)).toBeVisible();
+    });
+
+    it('does not claim a missing team or a full roster for a key bound to a team or to none', async () => {
+        service.getAgentTeamStatus.mockResolvedValue({ ...status, topology_key: null, topology_revision: null, caller_binding: 'unbound', roster_scope: 'none', can_mutate: false });
+        const unbound = renderWithProviders(<ConnectAgentSteps origin={{ iteration: 'Sprint 4' }} />);
+        expect(await screen.findByText('This key is not bound to a team, so no team is shown.')).toBeVisible();
+        expect(screen.queryByText(/No team is configured yet/)).not.toBeInTheDocument();
+        expect(screen.getByText('Opened from Sprint 4')).toBeVisible();
+        unbound.unmount();
+        service.getAgentTeamStatus.mockResolvedValue({ ...status, caller_binding: 'bound', roster_scope: 'team', can_mutate: false });
+        renderWithProviders(<ConnectAgentSteps />);
+        const header = await screen.findByRole('region', { name: 'Team this change applies to' });
+        expect(header).toHaveTextContent('The team this key is bound to, with only its own members.');
+        expect(header).not.toHaveTextContent('full roster');
     });
 
     it('shows no origin line when Connect is opened from Team', async () => {

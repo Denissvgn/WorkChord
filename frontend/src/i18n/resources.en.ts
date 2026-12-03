@@ -2593,7 +2593,11 @@ export const englishResources = {
                         title: 'Team this change applies to',
                         topology: 'Team {{key}} · revision {{revision}}',
                         noTopology: 'No team is configured yet. Connecting starts one from the template.',
-                        scope: 'One team for the whole workspace, not for a single project. Members now: {{count}}.',
+                        unbound: 'This key is not bound to a team, so no team is shown.',
+                        scope: {
+                            workspace: 'The team this page acts on, with its full roster. Members now: {{count}}.',
+                            team: 'The team this key is bound to, with only its own members. Members now: {{count}}.',
+                        },
                         origin: 'Opened from {{place}}',
                     },
                     resumeTitle: 'Resume a waiting agent',
