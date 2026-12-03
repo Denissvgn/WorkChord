@@ -17,7 +17,7 @@ _Auto-generated from `PlanningConflict` in `backend/app/commands.py`._
 
 | Method | Signature | Decorators | Description |
 |--------|-----------|------------|-------------|
-| `__init__` | `(code, message)` | — | — |
+| `__init__` | `(code, message, capacity_issues = None)` | — | — |
 | `detail` | `()` | — | — |
 
 ## Relationships
@@ -128,4 +128,4 @@ flowchart LR
 | `CapacityAdjustmentService._change` | call | [capacity_adjustments](../modules/capacity_adjustments.md) | 7 |
 | `CapacityAdjustmentService._refuse_reducing_issued_work` | call | [capacity_adjustments](../modules/capacity_adjustments.md) | 1 |
 
-> References: showing 12 of 106 logical references; 94 omitted by the 12-row generated summary limit.
+> References: showing 12 of 107 logical references; 95 omitted by the 12-row generated summary limit.

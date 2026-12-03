@@ -21,6 +21,7 @@ A delivery prerequisite can require accepted code merged on a named branch; the 
 | `app.schemas.external_link` | `ExternalLinkUpdate` |
 | `app.schemas.request_source` | `RequestSourceCreate`, `RequestSourceLinkCreateRequest` |
 | `app.schemas.task_brief` | `BriefWrite`, `TaskBrief` |
+| `app.schemas.task_domain` | `TaskActionRequest` |
 | `app.services.agent_service` | `AgentService` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
 | `app.services.external_link_service` | `ExternalLinkService`, `ExternalLinkValidationError` |
@@ -30,6 +31,7 @@ A delivery prerequisite can require accepted code merged on a named branch; the 
 | `app.services.request_source_service` | `RequestSourceService` |
 | `app.services.task_brief_service` | `TaskBriefService` |
 | `app.services.task_context_revision_service` | `reserve_task_context_revision` |
+| `app.services.task_domain_service` | `TaskDomainService` |
 | `app.services.task_review_projection` | `current_verdict` |
 | `app.services.task_service` | `TaskService` |
 | `app.utils.github_links` | `parse_github_url` |
@@ -62,8 +64,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (1) |
-| Outbound | `backend` (28) |
+| Inbound | `backend` (2) |
+| Outbound | `backend` (30) |
 
 ### External packages
 
@@ -71,7 +73,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 29 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 32 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -89,6 +91,14 @@ flowchart LR
 | `test_merged_without_a_merge_commit_on_the_target_is_not_confirmed` | *(async)* `(delivery_store)` | — | — |
 | `test_canceled_prerequisite_is_replaced_by_the_pm` | *(async)* `(delivery_store)` | — | — |
 | `test_closed_prerequisite_with_stale_acceptance_is_reopened_by_the_pm` | *(async)* `(delivery_store)` | — | — |
+| `test_the_reopen_step_for_stale_acceptance_names_the_task_command` | *(async)* `(delivery_store, branch)` | `@pytest.mark.parametrize('branch', [None, 'main'])` | PUT /tasks/{id}/status cannot leave closed; the hold names the reopen command, which works as given. |
+| `follow_reopen` | *(async)* `(db, task_id, step)` | — | — |
+| `unlinked_accepted_submission` | *(async)* `(db, scenario, pr_url, linked = ())` | — | A closed task accepted on a submitted commit whose pull request was never linked. |
+| `test_linking_the_accepted_pull_request_after_closure_keeps_acceptance` | *(async)* `(delivery_store, github, submitted_pr, edit_only)` | `@pytest.mark.parametrize('submitted_pr', [True, False], ids=['names_pull_request', 'commit_only'])`, `@pytest.mark.parametrize('edit_only', [False, True], ids=['local', 'edit_only_agent'])` | — |
+| `test_a_linked_pull_request_with_other_code_makes_acceptance_stale_when_observed` | *(async)* `(delivery_store, github)` | — | — |
+| `test_linking_a_pull_request_the_accepted_evidence_does_not_name_makes_acceptance_stale` | *(async)* `(delivery_store, case)` | `@pytest.mark.parametrize('case', ['no_submission', 'commit_only_with_another_link', 'other_pull_request', 'commit_only_other_repository'])` | — |
+| `test_a_commit_only_submission_pairs_with_the_only_pull_request_of_its_repository` | *(async)* `(delivery_store)` | — | — |
+| `test_a_resolved_or_canceled_prerequisite_hold_names_its_owner_without_a_reopen_command` | *(async)* `(delivery_store, status)` | `@pytest.mark.parametrize('status', ['resolved', 'canceled'])` | — |
 | `accepted_with_pull_request` | *(async)* `(db, scenario)` | — | An accepted, closed prerequisite whose run submitted a commit for its one pull request. |
 | `record_merge` | *(async)* `(db, observer, github, task_id, head)` | — | — |
 | `preserved_events` | *(async)* `(db, task_id)` | — | — |

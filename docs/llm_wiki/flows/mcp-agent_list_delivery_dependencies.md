@@ -55,19 +55,19 @@ sequenceDiagram
     participant p13 as DeliveryDependencyService._accepted
     participant p14 as DeliveryDependencyService.strict_delivery_evidence
     participant p15 as DeliveryDependencyService._merge_evidence
-    participant p16 as has_current_acceptance
-    participant p17 as require_scope
-    participant p18 as AgentService.authenticate
-    participant p19 as require_identity_writes
-    participant p20 as process_reactivation_checks
-    participant p21 as DeliveryDependencyService.reconcile
-    participant p22 as delivering_leaves
-    participant p23 as worker_submission_receipt
+    participant p16 as DeliveryDependencyService._hold
+    participant p17 as has_current_acceptance
+    participant p18 as require_scope
+    participant p19 as AgentService.authenticate
+    participant p20 as require_identity_writes
+    participant p21 as process_reactivation_checks
+    participant p22 as DeliveryDependencyService.reconcile
+    participant p23 as delivering_leaves
     participant p24 as DiscussionService.enqueue
-    participant p25 as parse_github_url
-    participant p26 as GitHubReconciliationService._pull_links
-    participant p27 as current_link_observation
-    participant p28 as actor_has_scope
+    participant p25 as worker_submission_receipt
+    participant p26 as parse_github_url
+    participant p27 as GitHubReconciliationService._pull_links
+    participant p28 as current_link_observation
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -85,26 +85,26 @@ sequenceDiagram
     p6->>p13: DeliveryDependencyService._accepted
     p6->>p14: DeliveryDependencyService.strict_delivery_evidence
     p6->>p15: DeliveryDependencyService._merge_evidence
-    p13->>p16: has_current_acceptance
-    p11->>p17: require_scope
-    p9->>p18: AgentService.authenticate
-    p12->>p19: require_identity_writes
-    p8->>p20: process_reactivation_checks
-    p8->>p21: DeliveryDependencyService.reconcile
-    p13->>p22: delivering_leaves
-    p14->>p23: worker_submission_receipt
+    p6->>p16: DeliveryDependencyService._hold
+    p13->>p17: has_current_acceptance
+    p11->>p18: require_scope
+    p9->>p19: AgentService.authenticate
+    p12->>p20: require_identity_writes
+    p8->>p21: process_reactivation_checks
+    p8->>p22: DeliveryDependencyService.reconcile
+    p13->>p23: delivering_leaves
     p8->>p24: DiscussionService.enqueue
-    p14->>p25: parse_github_url
-    p14->>p26: GitHubReconciliationService._pull_links
-    p14->>p27: current_link_observation
-    p17->>p28: actor_has_scope
+    p14->>p25: worker_submission_receipt
+    p14->>p26: parse_github_url
+    p14->>p27: GitHubReconciliationService._pull_links
+    p14->>p28: current_link_observation
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 571 interactions; 541 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 575 interactions; 545 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 141 (140 omitted); unresolved 1 of 289 (288 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 141 (140 omitted); unresolved 1 of 290 (289 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -118,7 +118,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 141 groups; 133 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 142 groups; 134 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -131,9 +131,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 142; effect analysis evaluated: 96, partial: 3, unavailable: 43. Counts include steps omitted from the displayed trace.
+Source steps: 145; effect analysis evaluated: 99, partial: 3, unavailable: 43. Counts include steps omitted from the displayed trace.
 
-Collector observations for 99 source steps with known totals: observed: 512, emitted: 493, omitted: 19. Unavailable totals are excluded.
+Collector observations for 102 source steps with known totals: observed: 526, emitted: 507, omitted: 19. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

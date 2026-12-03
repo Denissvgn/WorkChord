@@ -218,25 +218,25 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | convert_triage_item_to_backlog | command_transaction | 392 | `command_transaction(service.db)` |
-| command_transaction | current_command | 108 | `current_command(db)` |
-| current_command | getattr (backend/app/commands.py:current_command) | 94 | `getattr(db, 'info', None)` |
-| current_command | isinstance (backend/app/commands.py:current_command) | 95 | `isinstance(info, dict)` |
-| current_command | info.get | 95 | `info.get('command')` |
-| command_transaction | RuntimeError (backend/app/commands.py:command_transaction) | 111 | `RuntimeError('A preview must own its rollback boundary')` |
-| command_transaction | CommandState | 118 | `CommandState(mode=mode)` |
-| command_transaction | RuntimeError (backend/app/commands.py:command_transaction) | 123 | `RuntimeError('A failed nested command cannot commit')` |
-| command_transaction | db.flush | 124 | `db.flush(data not statically known)` |
-| command_transaction | db.info.get (backend/app/commands.py:command_transaction) | 125 | `db.info.get('reactivation_checks')` |
-| command_transaction | process_reactivation_checks | 128 | `process_reactivation_checks(db)` |
+| command_transaction | current_command | 112 | `current_command(db)` |
+| current_command | getattr (backend/app/commands.py:current_command) | 98 | `getattr(db, 'info', None)` |
+| current_command | isinstance (backend/app/commands.py:current_command) | 99 | `isinstance(info, dict)` |
+| current_command | info.get | 99 | `info.get('command')` |
+| command_transaction | RuntimeError (backend/app/commands.py:command_transaction) | 115 | `RuntimeError('A preview must own its rollback boundary')` |
+| command_transaction | CommandState | 122 | `CommandState(mode=mode)` |
+| command_transaction | RuntimeError (backend/app/commands.py:command_transaction) | 127 | `RuntimeError('A failed nested command cannot commit')` |
+| command_transaction | db.flush | 128 | `db.flush(data not statically known)` |
+| command_transaction | db.info.get (backend/app/commands.py:command_transaction) | 129 | `db.info.get('reactivation_checks')` |
+| command_transaction | process_reactivation_checks | 132 | `process_reactivation_checks(db)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `db.info.pop` | `command_transaction` | 132 |
-| mutation | `db.info.pop` | `command_transaction` | 145 |
-| mutation | `db.info.pop` | `command_transaction` | 146 |
-| mutation | `db.info.pop` | `command_transaction` | 148 |
+| mutation | `db.info.pop` | `command_transaction` | 136 |
+| mutation | `db.info.pop` | `command_transaction` | 149 |
+| mutation | `db.info.pop` | `command_transaction` | 150 |
+| mutation | `db.info.pop` | `command_transaction` | 152 |
 | mutation | `db.info.pop` | `process_reactivation_checks` | 64 |
 | mutation | `db.info.pop` | `process_reactivation_checks` | 68 |
 
@@ -244,13 +244,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `current_command` | `getattr` | 94 |
-| external_call | `current_command` | `isinstance` | 95 |
-| unresolved_call | `current_command` | `info.get` | 95 |
-| external_call | `command_transaction` | `RuntimeError` | 111 |
-| external_call | `command_transaction` | `RuntimeError` | 123 |
-| unresolved_call | `command_transaction` | `db.flush` | 124 |
-| unresolved_call | `command_transaction` | `db.info.get` | 125 |
+| external_call | `current_command` | `getattr` | 98 |
+| external_call | `current_command` | `isinstance` | 99 |
+| unresolved_call | `current_command` | `info.get` | 99 |
+| external_call | `command_transaction` | `RuntimeError` | 115 |
+| external_call | `command_transaction` | `RuntimeError` | 127 |
+| unresolved_call | `command_transaction` | `db.flush` | 128 |
+| unresolved_call | `command_transaction` | `db.info.get` | 129 |
 | step_limit | `convert_triage_item_to_backlog` | `first 12 steps` | 0 |
 | truncated_flow | `convert_triage_item_to_backlog` | `depth limit` | 0 |
 

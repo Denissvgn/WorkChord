@@ -40,6 +40,7 @@ Progress availability follows open-leaf execution permission and excludes direct
 | `app.services.task_hierarchy_service` | `TaskTreeIntegrityError`, `TaskTreeIntegrityError` |
 | `app.services.task_postponement_service` | `postponement_actions` |
 | `app.services.task_replacement_service` | `replaced_by`, `SUPERSESSION`, `replacing` |
+| `app.services.task_root_blocker_service` | `TaskRootBlockerService` |
 | `app.services.task_service` | `TaskService` |
 | `app.services.work_metrics` | `effective_work_flags` |
 | `app.utils.time` | `utc_now`, `as_utc` |
@@ -65,8 +66,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (26) |
-| Outbound | `backend` (25) |
+| Inbound | `backend` (28) |
+| Outbound | `backend` (26) |
 
 ### External packages
 
@@ -74,7 +75,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 48 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 51 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

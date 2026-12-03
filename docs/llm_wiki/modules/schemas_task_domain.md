@@ -32,7 +32,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (17) |
+| Inbound | `backend` (18) |
 | Inbound | `scripts` (1) |
 
 ### External packages
@@ -41,7 +41,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -50,7 +50,8 @@ flowchart LR
 | [TaskAction](../entities/TaskAction.md) | Type alias | 7 | `Literal['start_manual', 'resolve_manual', 'block', 'unblock', 'cancel', 'reopen', 'commit', 'uncommit', 'hold_for_merge']` | — |
 | [TaskActionRequest](../entities/TaskActionRequest.md) | Pydantic model | 10 | `BaseModel` | — |
 | [RefusalNextStep](../entities/schemas_task_domain_RefusalNextStep.md) | Pydantic model | 30 | `BaseModel` | What a person or agent may do about a refusal, from the shared refusal catalogue. |
-| [TaskActionBlocker](../entities/TaskActionBlocker.md) | Pydantic model | 40 | `BaseModel` | — |
-| [TaskActionAvailability](../entities/schemas_task_domain_TaskActionAvailability.md) | Pydantic model | 46 | `BaseModel` | — |
-| [TaskActionsResponse](../entities/TaskActionsResponse.md) | Pydantic model | 52 | `BaseModel` | — |
-| [BacklogRestoreRequest](../entities/BacklogRestoreRequest.md) | Pydantic model | 61 | `BaseModel` | — |
+| [RootBlocker](../entities/schemas_task_domain_RootBlocker.md) | Pydantic model | 40 | `BaseModel` | The first task in a dependency chain that is blocked for its own reason. |
+| [TaskActionBlocker](../entities/TaskActionBlocker.md) | Pydantic model | 50 | `BaseModel` | — |
+| [TaskActionAvailability](../entities/schemas_task_domain_TaskActionAvailability.md) | Pydantic model | 57 | `BaseModel` | — |
+| [TaskActionsResponse](../entities/TaskActionsResponse.md) | Pydantic model | 63 | `BaseModel` | — |
+| [BacklogRestoreRequest](../entities/BacklogRestoreRequest.md) | Pydantic model | 72 | `BaseModel` | — |

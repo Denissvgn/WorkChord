@@ -40,7 +40,7 @@ Agents read GitHub reconciliation, run catch-up and retarget delivery prerequisi
 | `pytest` | `pytest` |
 | `sqlalchemy` | `select` |
 | `tests.support.merge` | `record_verified_merge` |
-| `tests.test_acceptance_attribution` | `historical_acceptance` |
+| `tests.test_acceptance_attribution` | `historical_acceptance`, `historical_acceptance` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
 | `tests.test_github_reconciliation` | `FakeGitHub`, `MERGE`, `REPO`, `SHA_A`, `SHA_B`, `_delivery_payload`, `github` |
 | `tests.test_managed_authority` | `client`, `managed_store` |
@@ -105,3 +105,7 @@ flowchart LR
 | `test_catch_up_records_the_missed_merge_and_releases_the_dependent` | *(async)* `(linked_team, managed_store, github, transport, monkeypatch)` | `@pytest.mark.parametrize('transport', ['rest', 'mcp'])` | — |
 | `test_catch_up_records_every_linked_pull_requests_own_observation` | *(async)* `(team, github, transport, monkeypatch)` | `@pytest.mark.parametrize('transport', ['rest', 'mcp'])` | — |
 | `test_catch_up_over_several_links_keeps_acceptance_only_for_the_submitted_heads` | *(async)* `(linked_team, managed_store, github, transport, case, monkeypatch)` | `@pytest.mark.parametrize('transport', ['rest', 'mcp'])`, `@pytest.mark.parametrize('case', ['heads_match', 'one_head_moved', 'late_submission', 'provider_error_and_match'])` | — |
+| `accepted_unlinked` | *(async)* `(managed_store)` | `@pytest.fixture` | A closed prerequisite accepted on a submitted pull request that was never linked to it. |
+| `_accepted` | *(async)* `(factory, task_id)` | — | — |
+| `test_linking_the_merged_pull_request_after_closure_keeps_the_dependent_released` | *(async)* `(accepted_unlinked, github, transport, monkeypatch)` | `@pytest.mark.parametrize('transport', ['rest', 'mcp'])` | — |
+| `test_the_stale_acceptance_hold_names_a_reopen_command_that_succeeds_verbatim` | *(async)* `(accepted_unlinked, transport, monkeypatch)` | `@pytest.mark.parametrize('transport', ['rest', 'mcp'])` | — |

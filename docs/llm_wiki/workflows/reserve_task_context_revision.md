@@ -5,10 +5,12 @@
 
 > Reserve the shared task version and append context evidence under its command owner.
 
-``preserve_acceptance`` is only for revisions that record an observation of
-already linked provider state (GitHub catch-up, refresh and webhooks): an
-acceptance current before the revision stays current after it, and the
-timeline records that. A predicate reads the accepted evidence only after
+``preserve_acceptance`` is only for revisions that record delivery evidence
+without changing the accepted work: an observation of already linked
+provider state (GitHub catch-up, refresh and webhooks), or linking the pull
+request the accepted evidence names. An acceptance current before the
+revision stays current after it, and the timeline records that with
+``preservation_reason``. A predicate reads the accepted evidence only after
 the task is locked. Every other context change leaves acceptance stale.
 
 ## Sequence

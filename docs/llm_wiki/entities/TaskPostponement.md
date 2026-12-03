@@ -52,8 +52,9 @@ flowchart LR
     n6["backend/tests/migrations/test_task_postponement_migration.py"]
     n7["backend/tests/test_task_postponement.py"]
     n8["backend/tests/test_task_reactivation.py"]
-    n9["_postponed (backend/tests/test_task_supersession.py)"]
-    n10["test_a_postponed_original_has_its_postponement_closed (backend/tests/test_task_supersession.py)"]
+    n9["test_stopped_dependencies_are_their_own_reason (backend/tests/test_task_root_blocker.py)"]
+    n10["_postponed (backend/tests/test_task_supersession.py)"]
+    n11["test_a_postponed_original_has_its_postponement_closed (backend/tests/test_task_supersession.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -64,6 +65,7 @@ flowchart LR
     n8 --> n0
     n9 --> n0
     n10 --> n0
+    n11 --> n0
     click n0 "../modules/models_task_postponement.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
@@ -73,8 +75,9 @@ flowchart LR
     click n6 "../modules/test_task_postponement_migration.md"
     click n7 "../modules/test_task_postponement.md"
     click n8 "../modules/test_task_reactivation.md"
-    click n9 "../modules/test_task_supersession.md"
+    click n9 "../modules/test_task_root_blocker.md"
     click n10 "../modules/test_task_supersession.md"
+    click n11 "../modules/test_task_supersession.md"
 ```
 
 ### Summary
@@ -100,5 +103,6 @@ flowchart LR
 | `test_task_postponement_migration` | import | [test_task_postponement_migration](../modules/test_task_postponement_migration.md) | — |
 | `test_task_postponement` | import | [test_task_postponement](../modules/test_task_postponement.md) | — |
 | `test_task_reactivation` | import | [test_task_reactivation](../modules/test_task_reactivation.md) | — |
+| `test_stopped_dependencies_are_their_own_reason` | call | [test_task_root_blocker](../modules/test_task_root_blocker.md) | 1 |
 | `_postponed` | call | [test_task_supersession](../modules/test_task_supersession.md) | 1 |
 | `test_a_postponed_original_has_its_postponement_closed` | call | [test_task_supersession](../modules/test_task_supersession.md) | 1 |
