@@ -13,7 +13,7 @@ Crash recovery and exact-candidate guards for local publication.
 | `__future__` | `annotations` |
 | `app.cli` | `iteration_publish` |
 | `app.cli.iteration_ci` | `project_ci_jobs`, `collect_qualification`, `digest`, `project_ci_contract`, `digest`, `digest` |
-| `app.cli.iteration_ci_jobs` | `PYTHON`, `CHECKOUT`, `PYTHON`, `UPLOAD` |
+| `app.cli.iteration_ci_jobs` | `PYTHON`, `WorkflowJob`, `execution_plan`, `execution_plan`, `execution_plan`, `CHECKOUT`, `PYTHON`, `UPLOAD` |
 | `app.cli.iteration_publish` | `Hold`, `WorkChordClient`, `publish`, `validate_ci_receipt`, `project_ci_contract`, `validate_provider_candidate`, `validate_provider_candidate`, `GitHubCli`, `GitHubCli`, `GitHubCli`, `project_ci_contract`, `WorkChordClient`, `WorkChordClient`, `WorkChordClient`, `CoordinatorReadbackClient`, `coordinator_readback`, `CoordinatorReadbackClient`, `coordinator_readback`, `coordinator_readback`, `coordinator_readback`, `GitHubCli`, `GitHubCli`, `GitHubCli`, `main` |
 | `app.config` | `get_settings` |
 | `app.main` | `app` |
@@ -39,7 +39,7 @@ Crash recovery and exact-candidate guards for local publication.
 | `tests.test_agent_discovery_report` | `WORKER_SCOPES`, `begin_as_worker`, `frozen_working_day` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
 | `types` | `SimpleNamespace` |
-| `yaml` | `yaml` |
+| `yaml` | `yaml`, `yaml` |
 
 ## Local dependency map
 
@@ -153,6 +153,10 @@ flowchart LR
 | `test_github_current_base_uses_exact_remote_ref_lookup` | `()` | — | — |
 | `test_internally_consistent_but_obsolete_ci_contract_holds` | `(tmp_path)` | — | — |
 | `test_ci_contract_selects_conditional_docs_and_full_jobs` | `(tmp_path)` | — | — |
+| `_committed_classifier_job` | `()` | — | — |
+| `test_local_plan_runs_the_committed_classifier_as_a_pull_request_without_a_token` | `()` | — | — |
+| `test_local_plan_refuses_unknown_classifier_job_shapes` | `(change, message)` | `@pytest.mark.parametrize(('change', 'message'), [(lambda job: job.update(permissions={'contents': 'write'}), 'Unsupported local CI job permissions'), (lambda job: job.update(permissions='read-all'), 'Unsupported local CI job permissions'), (lambda job: job.update(environment='production'), 'Unsupported local CI job configuration'), (lambda job: job['steps'][1]['env'].update(ACTOR='${{ github.actor }}'), 'Unsupported local CI expression')])` | — |
+| `test_local_plan_keeps_the_hosted_token_out_of_other_jobs` | `()` | — | — |
 | `test_expired_claim_lease_holds_before_provider_mutation` | `()` | — | — |
 | `test_worker_readback_requires_release_of_submitted_generation` | `(claim, released)` | `@pytest.mark.parametrize(('claim', 'released'), [(None, True), ({'task_id': 41, 'claim_generation': 5}, True), ({'task_id': 41, 'claim_generation': 4}, False), ({'task_id': 41, 'claim_generation': 3}, False), ({'task_id': 41}, False)])` | — |
 | `test_post_submit_readback_rejects_changed_live_task_and_run` | `()` | — | — |

@@ -34,6 +34,7 @@ export const ReleaseMoveForm = ({ release, onSuccess, onCancel }: ReleaseMoveFor
     const [reason, setReason] = useState('');
     const [error, setError] = useState<string | null>(null);
 
+    // feedback-policy: query loading,error,retry,empty - a failed destination list shows a retryable error and leaves the move disabled.
     const projectsQuery = useQuery({
         queryKey: ['projects', 'all'],
         queryFn: ({ signal }) => projectService.getAll({ signal }),
@@ -45,6 +46,7 @@ export const ReleaseMoveForm = ({ release, onSuccess, onCancel }: ReleaseMoveFor
         expected_project_id: release.project_id,
         unlink_task_ids: unlinkTaskIds,
     };
+    // feedback-policy: query loading,error,retry,empty - a failed check shows a retryable error and keeps the move disabled.
     const checkQuery = useQuery({
         queryKey: ['releaseMoveCheck', release.id, targetProjectId, unlinkTaskIds],
         queryFn: () => releaseService.checkMove(release.id, request),
@@ -59,6 +61,7 @@ export const ReleaseMoveForm = ({ release, onSuccess, onCancel }: ReleaseMoveFor
     const incompatible = check?.incompatible_tasks ?? [];
     const linkedElsewhere = release.tasks.filter(task => unlinkTaskIds.includes(task.id));
 
+    // feedback-policy: mutation pending,inline - the submit shows pending and a refusal appears inline.
     const moveMutation = useMutation({
         meta: { success: data => t('surfaces.releaseDetail.moveSucceeded', { name: (data as Release).name }) } satisfies MutationFeedbackMeta,
         mutationFn: () => releaseService.move(release.id, { ...request, reason: reason.trim() || null }),

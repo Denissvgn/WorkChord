@@ -182,7 +182,10 @@ def _check_assignment(client, submission, actor, body):
     current = item["assignment"]
     context = _response(client.get(f"agent/tasks/{submission['task_id']}/context",
                                    params={"assignment_id": current["id"]}))
-    if (context["assignment"] != current or context["task"]["version"] != item["task"]["version"]
+    # The queue also reports the verifier's declared runtime sessions, which the
+    # task context does not read. They describe the reviewer's runtime, not the assignment.
+    assigned = {key: value for key, value in current.items() if key not in {"harness", "harness_sessions"}}
+    if (context["assignment"] != assigned or context["task"]["version"] != item["task"]["version"]
             or current["actor_id"] != actor["id"] or current["purpose"] != "verification"
             or current["state"] not in {"queued", "accepted"}):
         raise Hold("The assigned reviewer context changed during the queue read")

@@ -661,6 +661,51 @@ def test_ci_contract_selects_conditional_docs_and_full_jobs(tmp_path):
                            "Browser and Android checks / Browser (managed)", "Source and build checks"]
 
 
+def _committed_classifier_job():
+    import yaml
+    from app.cli.iteration_ci_jobs import WorkflowJob
+
+    path = ".github/workflows/ci.yml"
+    workflow = yaml.safe_load((Path(__file__).resolve().parents[2] / path).read_text())
+    return WorkflowJob(path, "changes", workflow["jobs"]["changes"], {}, "changes")
+
+
+def test_local_plan_runs_the_committed_classifier_as_a_pull_request_without_a_token():
+    from app.cli.iteration_ci_jobs import execution_plan
+
+    spec = _committed_classifier_job()
+    assert spec.definition["permissions"] == {"contents": "read", "actions": "read"}
+    plan = execution_plan(spec, "b" * 40, "a" * 40, lambda _path: b"")
+    [classify] = [command for command in plan.commands if command.capture_scope]
+    env = dict(item.split("=", 1) for item in classify.argv[1:classify.argv.index("bash")])
+    assert env == {"EVENT_NAME": "pull_request", "BASE_SHA": "b" * 40, "HEAD_SHA": "a" * 40,
+                   "GITHUB_TOKEN": "", "GITHUB_WORKFLOW_REF": ""}
+
+
+@pytest.mark.parametrize(("change", "message"), [
+    (lambda job: job.update(permissions={"contents": "write"}), "Unsupported local CI job permissions"),
+    (lambda job: job.update(permissions="read-all"), "Unsupported local CI job permissions"),
+    (lambda job: job.update(environment="production"), "Unsupported local CI job configuration"),
+    (lambda job: job["steps"][1]["env"].update(ACTOR="${{ github.actor }}"), "Unsupported local CI expression"),
+])
+def test_local_plan_refuses_unknown_classifier_job_shapes(change, message):
+    from app.cli.iteration_ci_jobs import execution_plan
+
+    spec = _committed_classifier_job()
+    change(spec.definition)
+    with pytest.raises(Hold, match=message):
+        execution_plan(spec, "b" * 40, "a" * 40, lambda _path: b"")
+
+
+def test_local_plan_keeps_the_hosted_token_out_of_other_jobs():
+    from app.cli.iteration_ci_jobs import execution_plan
+
+    spec = _committed_classifier_job()
+    spec.top_level_id = spec.job_id = "docs"
+    with pytest.raises(Hold, match="Unsupported local CI expression .*github.token"):
+        execution_plan(spec, "b" * 40, "a" * 40, lambda _path: b"")
+
+
 def test_expired_claim_lease_holds_before_provider_mutation():
     from app.cli.iteration_publish import WorkChordClient
     def handler(request):
