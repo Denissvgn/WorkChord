@@ -1,4 +1,5 @@
 import i18n from '../i18n/i18n';
+import type { CapacityIssue } from '../types/gantt';
 import type { RefusalNextStep } from '../types/task';
 
 export type ApiErrorKind = 'response' | 'network' | 'unknown';
@@ -182,6 +183,14 @@ export const getApiNextStep = (error: unknown): RefusalNextStep | null => {
         authority: typeof step.authority === 'string' ? step.authority : '',
         ui_action: step.ui_action === 'record_provenance' || step.ui_action === 'accept_as_owner' ? step.ui_action : null,
     };
+};
+
+/** The capacity issues a refused schedule names, from its structured envelope; empty when it names none. */
+export const getApiCapacityIssues = (error: unknown): CapacityIssue[] => {
+    const data = asApiError(error).response?.data;
+    const detail = isRecord(data) && isRecord(data.detail) ? data.detail : data;
+    const issues = isRecord(detail) ? detail.capacity_issues : null;
+    return Array.isArray(issues) ? issues.filter((issue): issue is CapacityIssue => isRecord(issue) && typeof issue.code === 'string') : [];
 };
 
 export const getApiErrorStatus = (error: unknown) => (

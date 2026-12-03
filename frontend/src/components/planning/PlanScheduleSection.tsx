@@ -17,7 +17,9 @@ import type { Task } from '../../types/task';
 import type { TeamMember } from '../../types/team';
 import { formatDate } from '../../utils/formatDate';
 import { formatDecimal } from '../../utils/workNumbers';
-import { getApiErrorMessage, getApiErrorStatus } from '../../utils/apiError';
+import { getApiCapacityIssues, getApiErrorMessage, getApiErrorStatus } from '../../utils/apiError';
+import { CapacityIssueList } from './CapacityIssueList';
+import type { CapacityIssue } from '../../types/gantt';
 
 type ListedTask = Pick<Task, 'id' | 'start_date' | 'end_date' | 'is_deferred' | 'effective_is_deferred'> & { children?: ListedTask[] };
 
@@ -70,11 +72,12 @@ export const PlanScheduleSection = ({ iteration, members, gantt, tasks: iteratio
     const [preview, setPreview] = useState<SchedulePreviewResponse | null>(null);
     const [pending, setPending] = useState<'calculate' | 'apply' | null>(null);
     const [error, setError] = useState<string | null>(null);
+    const [refusedIssues, setRefusedIssues] = useState<CapacityIssue[]>([]);
     const [applied, setApplied] = useState(false);
     const refresh = () => Promise.all(['gantt', 'tasks', 'team', 'iterations', 'planning-navigation-summary', 'workload',
         'plan-schedule-workloads', 'projectSummary', 'projects'].map(key => client.invalidateQueries({ queryKey: [key] })));
     const calculate = async () => {
-        setPending('calculate'); setError(null); setPreview(null); setApplied(false);
+        setPending('calculate'); setError(null); setRefusedIssues([]); setPreview(null); setApplied(false);
         try {
             setPreview(await ganttService.previewSchedule(iteration.id, [], gantt?.iteration.revision ?? iteration.revision));
         } catch (cause) {
@@ -85,7 +88,7 @@ export const PlanScheduleSection = ({ iteration, members, gantt, tasks: iteratio
     };
     const apply = async () => {
         if (!preview) return;
-        setPending('apply'); setError(null);
+        setPending('apply'); setError(null); setRefusedIssues([]);
         try {
             const result = await ganttService.schedule(iteration.id, preview.input_revision, preview.input_planning_revision);
             if (!result.success) throw new Error(t('planSchedule.applyFailed'));
@@ -93,6 +96,7 @@ export const PlanScheduleSection = ({ iteration, members, gantt, tasks: iteratio
             await refresh();
         } catch (cause) {
             setError(getApiErrorMessage(cause, t('planSchedule.applyFailed')));
+            setRefusedIssues(getApiCapacityIssues(cause));
             setPreview(null);
             await refresh();
         } finally { setPending(null); }
@@ -131,6 +135,7 @@ export const PlanScheduleSection = ({ iteration, members, gantt, tasks: iteratio
             <ButtonLink  to={scopeLink(withPlanReturn('/gantt', 'schedule'))} variant="secondary">{t('planSchedule.openGantt')}</ButtonLink>
         </div>
         {error && <p role="alert" className="text-sm text-feedback-danger-foreground">{error}</p>}
+        <CapacityIssueList issues={refusedIssues.length ? refusedIssues : (preview?.schedule_result?.capacity_issues ?? [])} />
         {applied && <p role="status" className="text-sm text-content-secondary">{t('planSchedule.applied')}</p>}
         {showResult && <>
             <section className="plan-checkpoint-evidence" aria-label={t('planSchedule.result')}>

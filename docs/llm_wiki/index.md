@@ -6,9 +6,9 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2067 | [Open section](#entities) |
-| Modules | 1320 | [Open section](#modules) |
-| Workflows | 298 | [Open section](#workflows) |
+| Entities | 2069 | [Open section](#entities) |
+| Modules | 1323 | [Open section](#modules) |
+| Workflows | 299 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 690 | [Open section](#entry-point-flows) |
 | Infrastructure | 13 | [Open section](#infrastructure) |
@@ -299,6 +299,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [CapacityAdjustmentResult](entities/CapacityAdjustmentResult.md)
 - [CapacityAdjustmentService](entities/CapacityAdjustmentService.md)
 - [CapacityClaimBoundary](entities/CapacityClaimBoundary.md)
+- [CapacityIssue](entities/CapacityIssue.md)
+- [CapacityIssueIteration](entities/CapacityIssueIteration.md)
 - [CapacityService](entities/CapacityService.md)
 - [CapacityTransferCommand](entities/CapacityTransferCommand.md)
 - [CapacityTransferDay](entities/CapacityTransferDay.md)
@@ -2184,6 +2186,8 @@ Retained history; these declarations are absent from the selected source invento
 - [ButtonLink](modules/ButtonLink.md) - `frontend/src/components/common/ButtonLink.tsx`
 - [ButtonLink.test](modules/ButtonLink.test.md) - `frontend/src/components/common/ButtonLink.test.tsx`
 - [CalendarRedirect.test](modules/CalendarRedirect.test.md) - `frontend/src/navigation/CalendarRedirect.test.tsx`
+- [CapacityIssueList](modules/CapacityIssueList.md) - `frontend/src/components/planning/CapacityIssueList.tsx`
+- [CapacityIssueList.test](modules/CapacityIssueList.test.md) - `frontend/src/components/planning/CapacityIssueList.test.tsx`
 - [CapacitySection](modules/CapacitySection.md) - `frontend/src/components/capacity/CapacitySection.tsx`
 - [CapacitySection.test](modules/CapacitySection.test.md) - `frontend/src/components/capacity/CapacitySection.test.tsx`
 - [CapacityTable](modules/CapacityTable.md) - `frontend/src/components/capacity/CapacityTable.tsx`
@@ -3272,6 +3276,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_saved_dependency_order](modules/test_saved_dependency_order.md) - Saved dependency order: persisted dates that start a dependent before its prerequisite ends.
 - [test_saved_view_service](modules/test_saved_view_service.md) - Saved-view task filter normalization and matching behavior.
 - [test_schedule_follows_actual_dates](modules/test_schedule_follows_actual_dates.md) - Agents start work whose dependencies are done, and the plan's dates follow what happened.
+- [test_schedule_refusal_explanation](modules/test_schedule_refusal_explanation.md) - A refused Auto-Schedule or refused start names the profile, days and iterations in conflict.
 - [test_schedule_working_date](modules/test_schedule_working_date.md) - Forecasts respect the working date and readiness rejects stale saved dates.
 - [test_scheduler_dependencies](modules/test_scheduler_dependencies.md) - Dependency-ready scheduling across capacity rows and configured passes.
 - [test_scheduler_free_days](modules/test_scheduler_free_days.md) - Ready lower-ranked work uses an assignee's free days before higher-ranked work that waits.
@@ -3619,6 +3624,7 @@ Retained history; these declarations are absent from the selected source invento
 - [aggregate_metrics](workflows/aggregate_metrics.md) - entry: `work_metrics.aggregate_metrics`
 - [assert_postgresql_contract](workflows/assert_postgresql_contract.md) - entry: `transfer._assert_postgresql_contract`
 - [attest_retained_output](workflows/attest_retained_output.md) - entry: `retained_planning_output.attest_retained_output`
+- [auto_schedule_blockers](workflows/auto_schedule_blockers.md) - entry: `task_status_service.auto_schedule_blockers`
 - [batch_update_tasks](workflows/batch_update_tasks.md) - entry: `tasks.batch_update_tasks`
 - [bootstrap](workflows/bootstrap.md) - entry: `identity.bootstrap`
 - [build_examples](workflows/build_examples.md) - entry: `generate_mobile_contract_fixtures.build_examples`
