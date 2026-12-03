@@ -159,6 +159,8 @@ describe('Connect agent steps', () => {
             'Resume Backend Implementation Agent (workchord-backend-a) · Worker · Codex',
             'Resume Backend Implementation Agent (workchord-backend-b) · Worker · Claude Code',
         ]);
+        // A long label wraps, so the choice may grow past the fixed control height.
+        buttons.forEach(button => expect(button).toHaveClass('resume-choice'));
         // Keyboard: the choices are native buttons in the tab order and activate with Enter.
         buttons[1].focus();
         await view.user.keyboard('{Enter}');
@@ -172,6 +174,14 @@ describe('Connect agent steps', () => {
         service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(solo)] });
         renderWithProviders(<ConnectAgentSteps />);
         expect(await screen.findByRole('button', { name: 'Resume solo · Worker · Codex' })).toBeVisible();
+    });
+
+    it('leaves the runtime out of the resume label when it cannot be recognised', async () => {
+        const unknown: AgentTeamMemberSpec = { ...member('worker', 'mystery'), actor_name: 'mystery', runtime_ref: 'runtime://something-else/mystery' };
+        service.getAgentTeamStartingPoints.mockResolvedValue({ current: { ...structuredClone(current), workers: [unknown] }, template: structuredClone(current) });
+        service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(unknown)] });
+        renderWithProviders(<ConnectAgentSteps />);
+        expect(await screen.findByRole('button', { name: 'Resume mystery · Worker' })).toBeVisible();
     });
 
     it('offers no resume when every configured member is already acknowledged', async () => {

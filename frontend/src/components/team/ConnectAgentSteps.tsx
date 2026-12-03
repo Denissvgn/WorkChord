@@ -114,7 +114,7 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
         ?? member.display_name;
     /** The label that tells waiting actors apart, including actors that share a profile: name, stable actor name, role and runtime. */
     const memberLabel = (member: AgentTeamMemberSpec) => actorIdentityLabel({
-        displayName: announcedName(member), actorName: member.actor_name, role: t(`${P}.roles.${member.role}.name`), runtime: runtimeName(runtimeOfMember(member)),
+        displayName: announcedName(member), actorName: member.actor_name, role: t(`${P}.roles.${member.role}.name`), runtime: runtimeOfMember(member) === 'other' ? null : runtimeName(runtimeOfMember(member)),
     });
     const memberStatus = status.data?.members.find(member => member.actor_key === candidate?.member.actor_key);
     const connected = applied && !status.isError && isConnected(memberStatus);
@@ -252,7 +252,7 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
                         <h3 id="connect-resume-title" className="text-base font-semibold">{t(`${P}.resumeTitle`)}</h3>
                         <p className="text-sm text-content-secondary">{t(`${P}.resumeIntro`)}</p>
                         <div className="flex flex-wrap gap-3">
-                            {waiting.map(({ member }) => <Button key={member.actor_key} variant="secondary" disabled={busy}
+                            {waiting.map(({ member }) => <Button key={member.actor_key} variant="secondary" disabled={busy} className="resume-choice"
                                 onClick={() => resume(member)}>{t(`${P}.resume`, { name: memberLabel(member) })}</Button>)}
                         </div>
                     </section>}

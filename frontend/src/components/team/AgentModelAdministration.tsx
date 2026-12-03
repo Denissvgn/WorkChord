@@ -36,7 +36,7 @@ import { useToast } from '../feedback/toast';
 import { useConfirmDialog } from '../common/useConfirmDialog';
 import { ModelCatalog } from './ModelCatalog';
 import { ModelBindings } from './ModelBindings';
-import { actorIdentityLabel, directoryRoleOf } from './directoryModel';
+import { rosterActorLabel } from './directoryModel';
 import { Modal } from '../common/Modal';
 import { SlideOverDrawer } from '../ui/SlideOverDrawer';
 
@@ -405,10 +405,7 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
     });
 
     const actors = useMemo(() => rosterQuery.data ?? [], [rosterQuery.data]);
-    const actorLabel = (actor: AgentActorRosterItem) => {
-        const role = directoryRoleOf(actor.role);
-        return actorIdentityLabel({ displayName: actor.display_name, actorName: actor.name, role: role ? t(`teamPage.roles.${role}`) : actor.role });
-    };
+    const actorLabel = (actor: AgentActorRosterItem) => rosterActorLabel(actor, key => t(key));
     const catalog = useMemo(() => catalogQuery.data ?? [], [catalogQuery.data]);
     const bindings = useMemo(() => bindingsQuery.data ?? [], [bindingsQuery.data]);
     const catalogById = useMemo(

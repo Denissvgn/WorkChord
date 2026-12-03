@@ -99,6 +99,19 @@ export const actorIdentityLabel = ({ displayName, actorName: stableName, role, r
     return [name, role, runtime, model].filter(part => Boolean(part && part.trim())).join(' · ');
 };
 
+/**
+ * The identity label of a roster actor: its display name, stable actor name and role. With `translate` the role
+ * is shown in the interface language (a role the directory does not know keeps its server value); without it
+ * the label carries no role. Use this wherever a roster actor is named, so no surface composes its own.
+ */
+export const rosterActorLabel = (actor: AgentActorRosterItem, translate?: (key: string) => string) => {
+    const role = directoryRoleOf(actor.role);
+    return actorIdentityLabel({
+        displayName: actor.display_name, actorName: actor.name,
+        role: translate ? (role ? translate(`teamPage.roles.${role}`) : actor.role) : null,
+    });
+};
+
 const UNKNOWN_STATUS: AgentStatus = { model: undefined, connection: 'unknown' };
 
 /**
@@ -183,6 +196,6 @@ export const buildDirectory = (
             rosterState,
         };
     });
-    for (const entry of unlinked) rows.push(agentRow(`actor-${entry.actor.id}`, actorIdentityLabel({ displayName: entry.actor.display_name, actorName: entry.actor.name }), null, [entry]));
+    for (const entry of unlinked) rows.push(agentRow(`actor-${entry.actor.id}`, rosterActorLabel(entry.actor), null, [entry]));
     return rows.sort((a, b) => a.name.localeCompare(b.name));
 };

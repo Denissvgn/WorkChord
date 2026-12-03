@@ -352,6 +352,15 @@ describe('AgentModelAdministration', () => {
         await user.selectOptions(picker, within(picker).getByRole('option', { name: 'Project Manager (pm-two) · PM' }));
         expect(picker).toHaveValue('32');
         expect(within(picker).getByRole('option', { name: 'Solo (solo) · Worker' })).toBeInTheDocument();
+        await user.selectOptions(within(drawer).getByRole('combobox', { name: 'Catalog entry' }), '11');
+        await user.click(within(drawer).getByRole('button', { name: 'Create' }));
+        const dialog = screen.getByRole('dialog', { name: 'Audited change controls' });
+        await user.type(within(dialog).getByLabelText('Change rationale'), 'Bind the second manager');
+        await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+        await waitFor(() => expect(agentServiceMock.createModelBinding).toHaveBeenCalledWith(
+            expect.objectContaining({ actor_id: 32, model_catalog_id: 11 }),
+            expect.objectContaining({ rationale: 'Bind the second manager' }),
+        ));
     });
 
     it.each([
