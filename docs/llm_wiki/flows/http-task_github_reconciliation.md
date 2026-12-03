@@ -60,8 +60,8 @@ sequenceDiagram
     participant p24 as _submission_candidate
     participant p25 as get_settings
     participant p26 as _sha (backend/app/services/gith…reconciliation_service.py)
-    participant p27 as qualifying_acceptance
-    participant p28 as pull_request_key
+    participant p27 as _same_repository
+    participant p28 as qualifying_acceptance
     participant p29 as HTTPException
     participant p30 as exc.detail
     p0->>p1: GitHubReconciliationService.view
@@ -90,15 +90,15 @@ sequenceDiagram
     p23->>p24: _submission_candidate
     p19->>p25: get_settings
     p18->>p26: _sha (backend/app/services/gith…reconciliation_service.py)
-    p20->>p27: qualifying_acceptance
-    p16->>p28: pull_request_key
+    p18->>p27: _same_repository
+    p20->>p28: qualifying_acceptance
     p2-->>p29: HTTPException(409, detail=exc.detail(...))
     p2-->>p30: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 377 interactions; 347 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 382 interactions; 352 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 87 (86 omitted); unresolved 1 of 183 (182 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 88 (87 omitted); unresolved 1 of 185 (184 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -112,7 +112,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/authority.py:require_project` | 16 | [backend/app/authority.py](../modules/authority.md) | internal | 2 |
 | `backend/app/services/task_review_projection.py:has_current_acceptance` | 23 | - | external | 2 |
 | `backend/app/services/task_review_projection.py:has_current_acceptance` | 23 | - | unresolved | 2 |
-> Omission summary shows 8 of 107 groups; 99 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 111 groups; 103 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -125,9 +125,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 108; effect analysis evaluated: 90, partial: 3, unavailable: 15. Counts include steps omitted from the displayed trace.
+Source steps: 110; effect analysis evaluated: 92, partial: 3, unavailable: 15. Counts include steps omitted from the displayed trace.
 
-Collector observations for 93 source steps with known totals: observed: 582, emitted: 575, omitted: 7. Unavailable totals are excluded.
+Collector observations for 95 source steps with known totals: observed: 597, emitted: 590, omitted: 7. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -209,8 +209,8 @@ flowchart LR
 | domain_result | str | 60 | `str(exc)` |
 | domain_result | HTTPException | 62 | `HTTPException(404, detail='Task not found or inaccessible')` |
 | task_github_reconciliation | GitHubReconciliationService.view | 368 | `GitHubReconciliationService(db).view(task_id)` |
-| GitHubReconciliationService.view | GitHubReconciliationService._task | 212 | `self._task(task_id, 'read')` |
-| GitHubReconciliationService._task | self.db.scalar | 176 | `self.db.scalar(...)` |
+| GitHubReconciliationService.view | GitHubReconciliationService._task | 270 | `self._task(task_id, 'read')` |
+| GitHubReconciliationService._task | self.db.scalar | 234 | `self.db.scalar(...)` |
 
 ### Boundary effects
 
@@ -225,7 +225,7 @@ flowchart LR
 | external_call | `domain_result` | `HTTPException` | 58 |
 | external_call | `domain_result` | `HTTPException` | 60 |
 | external_call | `domain_result` | `HTTPException` | 62 |
-| unresolved_call | `GitHubReconciliationService._task` | `self.db.scalar` | 176 |
+| unresolved_call | `GitHubReconciliationService._task` | `self.db.scalar` | 234 |
 | step_limit | `task_github_reconciliation` | `first 12 steps` | 0 |
 | truncated_flow | `task_github_reconciliation` | `depth limit` | 0 |
 

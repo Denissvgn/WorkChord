@@ -18,7 +18,7 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2072,
+      "entities": 2073,
       "flows": 690,
       "guides": 0,
       "index": 1,
@@ -29,7 +29,7 @@
       "workflows": 300
     },
     "dependency_architecture": 2,
-    "total": 4404
+    "total": 4405
   },
   "dependency_pages": {
     "count": 2,
@@ -15667,7 +15667,7 @@
             "backend/app/refusal_next_steps.py",
             "backend/app/schemas/task_domain.py"
           ],
-          "step_count": 1191,
+          "step_count": 1195,
           "truncated": true
         }
       },
@@ -17233,7 +17233,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 90,
+              "line": 111,
               "step": "DeliveryDependencyService.projection",
               "step_index": 10,
               "target": "result.append"
@@ -17241,7 +17241,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 97,
+              "line": 118,
               "step": "DeliveryDependencyService.projection",
               "step_index": 10,
               "target": "entry.update"
@@ -17249,7 +17249,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 100,
+              "line": 121,
               "step": "DeliveryDependencyService.projection",
               "step_index": 10,
               "target": "result.append"
@@ -17257,7 +17257,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 105,
+              "line": 126,
               "step": "DeliveryDependencyService.projection",
               "step_index": 10,
               "target": "entry.update"
@@ -17265,7 +17265,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 106,
+              "line": 127,
               "step": "DeliveryDependencyService.projection",
               "step_index": 10,
               "target": "result.append"
@@ -17273,7 +17273,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 109,
+              "line": 130,
               "step": "DeliveryDependencyService.projection",
               "step_index": 10,
               "target": "entry.update"
@@ -17281,7 +17281,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 113,
+              "line": 138,
               "step": "DeliveryDependencyService.projection",
               "step_index": 10,
               "target": "entry.update"
@@ -17289,7 +17289,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 119,
+              "line": 144,
               "step": "DeliveryDependencyService.projection",
               "step_index": 10,
               "target": "result.append"
@@ -17328,13 +17328,13 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 57,
+              "line": 78,
               "step": "DeliveryDependencyService.projection",
               "target": "self.db.scalar"
             },
             {
               "kind": "unresolved_call",
-              "line": 57,
+              "line": 78,
               "step": "DeliveryDependencyService.projection",
               "target": "select(Task).where"
             },
@@ -17375,7 +17375,7 @@
             "backend/app/services/github_reconciliation_service.py",
             "backend/app/services/external_link_service.py"
           ],
-          "step_count": 312,
+          "step_count": 316,
           "truncated": true
         }
       },
@@ -21924,7 +21924,7 @@
             "backend/app/services/github_reconciliation_service.py",
             "backend/app/services/external_link_service.py"
           ],
-          "step_count": 325,
+          "step_count": 329,
           "truncated": true
         }
       },
@@ -27165,7 +27165,7 @@
             "backend/app/utils/url_policy.py",
             "backend/app/schemas/task_domain.py"
           ],
-          "step_count": 1832,
+          "step_count": 1836,
           "truncated": true
         }
       },
@@ -27602,7 +27602,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 206,
+              "line": 264,
               "step": "GitHubReconciliationService.catch_up",
               "step_index": 10,
               "target": "fetched.append"
@@ -27641,7 +27641,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 176,
+              "line": 234,
               "step": "GitHubReconciliationService._task",
               "target": "self.db.scalar"
             },
@@ -27686,7 +27686,7 @@
             "backend/app/services/merge_approval_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 406,
+          "step_count": 411,
           "truncated": true
         }
       },
@@ -27737,7 +27737,7 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 176,
+              "line": 234,
               "step": "GitHubReconciliationService._task",
               "target": "self.db.scalar"
             },
@@ -27781,7 +27781,7 @@
             "backend/app/services/merge_approval_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 378,
+          "step_count": 383,
           "truncated": true
         }
       },
@@ -35369,7 +35369,7 @@
             "backend/app/services/external_link_service.py",
             "backend/app/refusal_next_steps.py"
           ],
-          "step_count": 1073,
+          "step_count": 1074,
           "truncated": true
         }
       },
@@ -35649,7 +35649,7 @@
             "backend/app/services/merge_approval_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 592,
+          "step_count": 597,
           "truncated": true
         }
       },
@@ -36322,7 +36322,7 @@
             "backend/app/services/agent_routing_policy.py",
             "backend/app/services/work_metrics.py"
           ],
-          "step_count": 1070,
+          "step_count": 1074,
           "truncated": true
         }
       },
@@ -36527,7 +36527,7 @@
             "backend/app/refusal_next_steps.py",
             "backend/app/schemas/task_domain.py"
           ],
-          "step_count": 1386,
+          "step_count": 1390,
           "truncated": true
         }
       },
@@ -37700,7 +37700,7 @@
             "backend/app/services/github_reconciliation_service.py",
             "backend/app/services/external_link_service.py"
           ],
-          "step_count": 572,
+          "step_count": 576,
           "truncated": true
         }
       },
@@ -38688,7 +38688,7 @@
             "backend/app/services/agent_routing_policy.py",
             "backend/app/services/work_metrics.py"
           ],
-          "step_count": 1013,
+          "step_count": 1017,
           "truncated": true
         }
       },
@@ -40907,7 +40907,7 @@
             "backend/app/services/merge_approval_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 569,
+          "step_count": 570,
           "truncated": true
         }
       },
@@ -42711,7 +42711,7 @@
             "backend/app/services/external_link_service.py",
             "backend/app/refusal_next_steps.py"
           ],
-          "step_count": 1019,
+          "step_count": 1020,
           "truncated": true
         }
       },
@@ -55816,6 +55816,7 @@
         "entities/DeliveryObservation.md",
         "entities/DeliveryPrerequisite.md",
         "entities/DeliveryPrerequisiteHold.md",
+        "entities/DeliveryPrerequisiteHoldCommand.md",
         "entities/DeliveryRisk.md",
         "entities/DeliveryScenario.md",
         "entities/Dependency.md",
@@ -65886,6 +65887,18 @@
       "role": "semantic",
       "source_path": "frontend/src/types/github.ts",
       "title": "DeliveryPrerequisiteHold"
+    },
+    {
+      "canonical_path": "entities/DeliveryPrerequisiteHoldCommand.md",
+      "id": "DeliveryPrerequisiteHoldCommand",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/DeliveryPrerequisiteHoldCommand",
+      "outgoing_internal_links": [
+        "modules/types_github.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/github.ts",
+      "title": "DeliveryPrerequisiteHoldCommand"
     },
     {
       "canonical_path": "entities/DeliveryRisk.md",
@@ -81277,10 +81290,10 @@
         "modules/task_domain_service.md",
         "modules/test_acceptance_attribution.md",
         "modules/test_delivery_dependencies.md",
+        "modules/test_delivery_merge_prerequisites.md",
         "modules/test_delivery_metrics.md",
         "modules/test_effective_deferral.md",
-        "modules/test_execution_working_dates.md",
-        "modules/test_iteration_dispatch_merge_prerequisites.md"
+        "modules/test_execution_working_dates.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/task_domain.py",
@@ -81661,8 +81674,8 @@
         "modules/task_domain_service.md",
         "modules/test_acceptance_attribution.md",
         "modules/test_delivery_dependencies.md",
-        "modules/test_delivery_metrics.md",
-        "modules/test_effective_deferral.md"
+        "modules/test_delivery_merge_prerequisites.md",
+        "modules/test_delivery_metrics.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/services/task_domain_service.py",
@@ -98694,6 +98707,7 @@
         "modules/agent_team_setup_service.md",
         "modules/authority.md",
         "modules/commands.md",
+        "modules/delivery_dependency_service.md",
         "modules/delivery_merge_gate.md",
         "modules/refusal_next_steps.md",
         "modules/review_provenance.md",
@@ -109060,6 +109074,7 @@
       "outgoing_internal_links": [
         "entities/DeliveryPrerequisite.md",
         "entities/DeliveryPrerequisiteHold.md",
+        "entities/DeliveryPrerequisiteHoldCommand.md",
         "entities/GitHubReconciliation.md",
         "entities/types_github_GitHubAutomationEventType.md",
         "entities/types_github_GitHubAutomationOutcome.md",
@@ -131966,5 +131981,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:4bbe1a37f7b32d0829d934835ddab3c9456d3913020c925597bbbf42d3f5c5dd"
+  "source_hash": "sha256:83e8d4c92031e071071685867bc29ec0f807072063b735e7625ccc91579e25ba"
 }

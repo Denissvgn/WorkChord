@@ -767,14 +767,14 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [types_project](modules/types_project.md) | 29 | 3 |
 | [mcp_agent_tools](modules/mcp_agent_tools.md) | 28 | 71 |
 | [schemas_agent_planning](modules/schemas_agent_planning.md) | 28 | 0 |
-| [delivery_dependency_service](modules/delivery_dependency_service.md) | 28 | 19 |
+| [delivery_dependency_service](modules/delivery_dependency_service.md) | 28 | 20 |
+| [task_domain_service](modules/task_domain_service.md) | 28 | 26 |
 | [iterationService](modules/iterationService.md) | 28 | 3 |
 | [planningInputService](modules/planningInputService.md) | 28 | 1 |
 | [projectService](modules/projectService.md) | 28 | 5 |
 | [recovery](modules/recovery.md) | 27 | 3 |
 | [models_task_brief](modules/models_task_brief.md) | 27 | 2 |
 | [snapshot_service](modules/snapshot_service.md) | 27 | 24 |
-| [task_domain_service](modules/task_domain_service.md) | 27 | 26 |
 | [test_agent_team_setup_qualification](modules/test_agent_team_setup_qualification.md) | 27 | 18 |
 | [team_service](modules/team_service.md) | 25 | 16 |
 | [toast](modules/toast.md) | 25 | 0 |
@@ -794,16 +794,16 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [useAdminAccess](modules/useAdminAccess.md) | 21 | 2 |
 | [models_delivery_dependency](modules/models_delivery_dependency.md) | 20 | 3 |
 | [capacity_service](modules/capacity_service.md) | 20 | 15 |
-| [external_link_service](modules/external_link_service.md) | 20 | 9 |
+| [external_link_service](modules/external_link_service.md) | 20 | 10 |
 | [github_links](modules/github_links.md) | 20 | 0 |
 | [taskEditorContract](modules/taskEditorContract.md) | 20 | 2 |
 | [taskState](modules/taskState.md) | 20 | 1 |
 | [models_capacity](modules/models_capacity.md) | 19 | 2 |
 | [models_triage](modules/models_triage.md) | 19 | 7 |
 | [agent_team_setup](modules/agent_team_setup.md) | 19 | 1 |
+| [schemas_task_domain](modules/schemas_task_domain.md) | 19 | 0 |
 | [useDraftDismissal](modules/useDraftDismissal.md) | 19 | 0 |
 | [schemas_iteration](modules/schemas_iteration.md) | 18 | 2 |
-| [schemas_task_domain](modules/schemas_task_domain.md) | 18 | 0 |
 | [github_status_service](modules/github_status_service.md) | 18 | 14 |
 | [language_service](modules/language_service.md) | 18 | 2 |
 | [scheduler_service](modules/scheduler_service.md) | 18 | 20 |
@@ -833,6 +833,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [runtime_telemetry](modules/runtime_telemetry.md) | 13 | 0 |
 | [agent_model_catalog_service](modules/agent_model_catalog_service.md) | 13 | 7 |
 | [capacity_adjustments](modules/capacity_adjustments.md) | 13 | 14 |
+| [github_reconciliation_service](modules/github_reconciliation_service.md) | 13 | 16 |
 | [task_replacement_service](modules/task_replacement_service.md) | 13 | 21 |
 | [test_team_pm_recovery](modules/test_team_pm_recovery.md) | 13 | 17 |
 | [Checkbox](modules/Checkbox.md) | 13 | 0 |
@@ -843,7 +844,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [models_task_replacement](modules/models_task_replacement.md) | 12 | 3 |
 | [backlog_snapshot_service](modules/backlog_snapshot_service.md) | 12 | 15 |
 | [calendar_service](modules/calendar_service.md) | 12 | 8 |
-| [github_reconciliation_service](modules/github_reconciliation_service.md) | 12 | 16 |
 | [planning_input_context](modules/planning_input_context.md) | 12 | 11 |
 | [sql_semantics](modules/sql_semantics.md) | 12 | 0 |
 | [url_policy](modules/url_policy.md) | 12 | 1 |
@@ -866,6 +866,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [protectedQueries](modules/protectedQueries.md) | 11 | 1 |
 | [load_common](modules/load_common.md) | 11 | 1 |
 | [models_task_postponement](modules/models_task_postponement.md) | 10 | 2 |
+| [refusal_next_steps](modules/refusal_next_steps.md) | 10 | 0 |
 | [schemas_project](modules/schemas_project.md) | 10 | 3 |
 | [task_routing](modules/task_routing.md) | 10 | 0 |
 | [agent_planning_service](modules/agent_planning_service.md) | 10 | 31 |
@@ -881,7 +882,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [models___init__](modules/models___init__.md) | 9 | 39 |
 | [delivery_observation](modules/delivery_observation.md) | 9 | 6 |
 | [models_time_entry](modules/models_time_entry.md) | 9 | 2 |
-| [refusal_next_steps](modules/refusal_next_steps.md) | 9 | 0 |
 | [routers_task_domain](modules/routers_task_domain.md) | 9 | 35 |
 | [schemas_external_link](modules/schemas_external_link.md) | 9 | 1 |
 | [schemas_release](modules/schemas_release.md) | 9 | 1 |
@@ -1238,7 +1238,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [time_report_service](modules/time_report_service.md) | 2 | 5 |
 | [test_agent_runtime_recovery](modules/test_agent_runtime_recovery.md) | 2 | 12 |
 | [test_delivery_dependencies](modules/test_delivery_dependencies.md) | 2 | 14 |
-| [test_delivery_merge_prerequisites](modules/test_delivery_merge_prerequisites.md) | 2 | 28 |
+| [test_delivery_merge_prerequisites](modules/test_delivery_merge_prerequisites.md) | 2 | 30 |
 | [test_delivery_prerequisite_tools](modules/test_delivery_prerequisite_tools.md) | 2 | 25 |
 | [test_iteration_publish](modules/test_iteration_publish.md) | 2 | 9 |
 | [test_scheduler_dependencies](modules/test_scheduler_dependencies.md) | 2 | 8 |

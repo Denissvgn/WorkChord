@@ -55,7 +55,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (12) |
+| Inbound | `backend` (13) |
 | Outbound | `backend` (16) |
 
 ### External packages
@@ -70,16 +70,18 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [GitHubReconciliationService](../entities/GitHubReconciliationService.md) | 168 | — | Read and catch up the GitHub reconciliation of one task. |
+| [GitHubReconciliationService](../entities/GitHubReconciliationService.md) | 226 | — | Read and catch up the GitHub reconciliation of one task. |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `_sha` | `(url: Optional[str]) -> Optional[str]` | — | — |
+| `_same_repository` | `(commit_url: Optional[str], pull_key: Optional[str]) -> bool` | — | Whether a commit URL is in the repository of a pull request key (``owner/repo#n``, casefolded). |
 | `pull_state` | `(status: Optional[str]) -> str` | — | open, draft, merged, closed_unmerged, or unobserved. |
 | `pull_merge_matches` | `(state: str, base_ref: Optional[str], merge_sha: Optional[str], branch: str) -> bool` | — | A merge needs a recorded merge commit and the exact intended base ref. |
 | `_accepted_selection` | *(async)* `(db, task)` | — | Find the fulfilled assignment for the reviewer and resulting verdict revision. |
 | `observations_keep_acceptance` | *(async)* `(db, task: Task, observations: list[tuple[ExternalLink, dict]]) -> bool` | — | Compare the verified, locked PR rows to the evidence for the locked task. |
+| `linked_pull_keeps_acceptance` | *(async)* `(db, task: Task, url: str) -> bool` | — | Whether linking this pull request to the locked, accepted task records only delivery evidence. |
 | `_matches_reviewed_candidate` | *(async)* `(db, task, selection, link, head)` | — | — |
 | `_matches_submission` | *(async)* `(db, task, link, only_link, head, *, secondary = False)` | — | — |

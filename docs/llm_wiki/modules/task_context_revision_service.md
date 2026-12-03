@@ -64,4 +64,4 @@ flowchart LR
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `lock_task_context` | *(async)* `(db: AsyncSession, task_id: int) -> bool` | — | Lock the iteration before task context, including SQLite's writer reservation. |
-| `reserve_task_context_revision` | *(async)* `(db: AsyncSession, task_id: int, *, context_kind: str, action: str, details: dict[str, Any] \| None = None, preserve_acceptance: bool \| Callable[[Task], Awaitable[bool]] = False) -> int \| None` | — | Reserve the shared task version and append context evidence under its command owner. |
+| `reserve_task_context_revision` | *(async)* `(db: AsyncSession, task_id: int, *, context_kind: str, action: str, details: dict[str, Any] \| None = None, preserve_acceptance: bool \| Callable[[Task], Awaitable[bool]] = False, preservation_reason: str = 'A provider observation was recorded without changing the accepted work') -> int \| None` | — | Reserve the shared task version and append context evidence under its command owner. |

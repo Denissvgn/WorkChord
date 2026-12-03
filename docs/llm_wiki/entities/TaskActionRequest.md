@@ -53,12 +53,12 @@ flowchart LR
     n5["resolved_work (backend/tests/test_acceptance_attribution.py)"]
     n6["test_manual_handoff_and_reopened_work (backend/tests/test_acceptance_attribution.py)"]
     n7["test_dependency_requires_current_acceptance_and_blocks_manual_start (backend/tests/test_delivery_dependencies.py)"]
-    n8["accepted_work (backend/tests/test_delivery_metrics.py)"]
-    n9["test_observations_survive_hierarchy_moves_reopen_and_deletion (backend/tests/test_delivery_metrics.py)"]
-    n10["test_deep_ancestor_deferral_clearing_and_unscheduled_manual_freedom (backend/tests/test_effective_deferral.py)"]
-    n11["test_stale_session_cannot_ignore_a_committed_ancestor_deferral (backend/tests/test_effective_deferral.py)"]
-    n12["test_scheduled_agent_start_and_human_dates_reconcile (backend/tests/test_execution_working_dates.py)"]
-    n13["change_prerequisite (backend/tests/test_iteration_dispatch_merge_prerequisites.py)"]
+    n8["backend/tests/test_delivery_merge_prerequisites.py"]
+    n9["accepted_work (backend/tests/test_delivery_metrics.py)"]
+    n10["test_observations_survive_hierarchy_moves_reopen_and_deletion (backend/tests/test_delivery_metrics.py)"]
+    n11["test_deep_ancestor_deferral_clearing_and_unscheduled_manual_freedom (backend/tests/test_effective_deferral.py)"]
+    n12["test_stale_session_cannot_ignore_a_committed_ancestor_deferral (backend/tests/test_effective_deferral.py)"]
+    n13["test_scheduled_agent_start_and_human_dates_reconcile (backend/tests/test_execution_working_dates.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -79,12 +79,12 @@ flowchart LR
     click n5 "../modules/test_acceptance_attribution.md"
     click n6 "../modules/test_acceptance_attribution.md"
     click n7 "../modules/test_delivery_dependencies.md"
-    click n8 "../modules/test_delivery_metrics.md"
+    click n8 "../modules/test_delivery_merge_prerequisites.md"
     click n9 "../modules/test_delivery_metrics.md"
-    click n10 "../modules/test_effective_deferral.md"
+    click n10 "../modules/test_delivery_metrics.md"
     click n11 "../modules/test_effective_deferral.md"
-    click n12 "../modules/test_execution_working_dates.md"
-    click n13 "../modules/test_iteration_dispatch_merge_prerequisites.md"
+    click n12 "../modules/test_effective_deferral.md"
+    click n13 "../modules/test_execution_working_dates.md"
 ```
 
 ### Summary
@@ -109,11 +109,11 @@ flowchart LR
 | `resolved_work` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 2 |
 | `test_manual_handoff_and_reopened_work` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 1 |
 | `test_dependency_requires_current_acceptance_and_blocks_manual_start` | call | [test_delivery_dependencies](../modules/test_delivery_dependencies.md) | 1 |
+| `test_delivery_merge_prerequisites` | import | [test_delivery_merge_prerequisites](../modules/test_delivery_merge_prerequisites.md) | — |
 | `accepted_work` | call | [test_delivery_metrics](../modules/test_delivery_metrics.md) | 2 |
 | `test_observations_survive_hierarchy_moves_reopen_and_deletion` | call | [test_delivery_metrics](../modules/test_delivery_metrics.md) | 1 |
 | `test_deep_ancestor_deferral_clearing_and_unscheduled_manual_freedom` | call | [test_effective_deferral](../modules/test_effective_deferral.md) | 1 |
 | `test_stale_session_cannot_ignore_a_committed_ancestor_deferral` | call | [test_effective_deferral](../modules/test_effective_deferral.md) | 1 |
 | `test_scheduled_agent_start_and_human_dates_reconcile` | call | [test_execution_working_dates](../modules/test_execution_working_dates.md) | 1 |
-| `change_prerequisite` | call | [test_iteration_dispatch_merge_prerequisites](../modules/test_iteration_dispatch_merge_prerequisites.md) | 1 |
 
-> References: showing 12 of 27 logical references; 15 omitted by the 12-row generated summary limit.
+> References: showing 12 of 28 logical references; 16 omitted by the 12-row generated summary limit.

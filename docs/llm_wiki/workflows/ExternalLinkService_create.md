@@ -7,7 +7,8 @@
 
 An agdash session link with an external key is created once per entity:
 repeating it returns the existing link, so a retried publish never adds
-duplicates.
+duplicates. ``preserve_acceptance`` is passed to the task revision; only
+linking delivery evidence for the accepted work may set it.
 
 ## Sequence
 

@@ -93,11 +93,21 @@ export interface GitHubReconciliation {
     pull_requests: GitHubPullReconciliation[];
 }
 
+export interface DeliveryPrerequisiteHoldCommand {
+    rest: string;
+    mcp: string;
+    payload: { action: string; expected_version: number; reason: string };
+    mcp_arguments: { task_id: number; payload: { action: string; expected_version: number; reason: string } };
+    authority: string;
+}
+
 export interface DeliveryPrerequisiteHold {
     case: string;
     reason: string;
     next_owner: string;
     next_action: string;
+    /** The exact repair command, present when a closed prerequisite must be reopened. */
+    command?: DeliveryPrerequisiteHoldCommand;
 }
 
 export interface DeliveryPrerequisite {
