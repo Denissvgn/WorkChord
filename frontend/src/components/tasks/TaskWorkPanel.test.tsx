@@ -19,8 +19,9 @@ const task: Task = {
     brief: { ...emptyTaskBrief(), acceptance_criteria: [{ id: 'criterion', revision: 1, text: 'Inspect the result', verification: '' }] },
 };
 
+const onNavigate = vi.fn();
 const renderPanel = () => renderWithProviders(<TaskWorkPanel task={task} disabled={false} draftKey="workchord-draft:person:42"
-    onDirty={vi.fn()} onPending={vi.fn()} onUpdated={vi.fn()} onReload={vi.fn()} />);
+    onNavigate={onNavigate} onDirty={vi.fn()} onPending={vi.fn()} onUpdated={vi.fn()} onReload={vi.fn()} />);
 
 describe('criterion progress saves', () => {
     beforeEach(() => {
@@ -176,11 +177,13 @@ describe('unavailable actions', () => {
                 root_blocker: { task_id: 77, title: 'Integrate component', code: 'execution_dates_missing', message: 'This task has no scheduled execution dates.', next_action: 'Run Auto-Schedule.' },
             }] },
         ], claim_generation: 0, running_run_ids: [], live_assignment_ids: [] });
-        renderPanel();
+        const { user } = renderPanel();
         const link = await screen.findByRole('link', { name: /Integrate component/ });
         expect(link).toHaveAttribute('href', expect.stringContaining('/tasks?task=77'));
         expect(link.closest('li')).toHaveTextContent('execution_dates_missing');
         expect(link.closest('li')).toHaveTextContent('Run Auto-Schedule.');
+        await user.click(link);
+        expect(onNavigate).toHaveBeenCalledWith(77);
     });
 });
 

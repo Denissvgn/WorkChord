@@ -80,11 +80,13 @@ const restoreProgress = (stored: { version?: unknown; criteria?: unknown; base?:
     return conflict && Number.isInteger(stored.version) ? { criteria, version: stored.version as number, base: base ?? [] } : { criteria, version, base: initial };
 };
 
-export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, onUpdated, onReload, onEditBrief, offerDispatch = false }: {
+export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, onUpdated, onReload, onEditBrief, onNavigate, offerDispatch = false }: {
     task: Task; disabled: boolean; draftKey: string | null; onDirty: (dirty: boolean) => void;
     onPending: (pending: boolean) => void; onUpdated: (task: Task) => void; onReload: () => void;
     /** Opens the brief for editing, so a missing acceptance criterion can be added. */
     onEditBrief?: () => void;
+    /** Opens another task in place of following the link, as the context summary does. */
+    onNavigate?: (id: number) => void;
     /**
      * A connected agent has not been sent the task: it gets the task through dispatch, which the
      * task view's header offers, so manual Start work is not offered here.
@@ -362,7 +364,7 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
             <ul className="mt-2 space-y-2">{actions.data?.actions.filter(item => !item.allowed && item.action !== 'record_provenance').map(item => <li key={item.action}>
                 <span className="font-medium">{t(`domain.action_${item.action}`)}</span>: {item.blockers.map(blocker => blocker.message).join(' ')}
                 {item.blockers.flatMap(blocker => blocker.root_blocker ? [blocker.root_blocker] : []).slice(0, 1).map(root => <p key={root.task_id} className="mt-1">
-                    {t('domain.rootBlocker')} <Link className="text-action underline" to={scopeLink(`/tasks?task=${root.task_id}`)}>#{root.task_id} · {root.title}</Link>
+                    {t('domain.rootBlocker')} <Link className="text-action underline" to={scopeLink(`/tasks?task=${root.task_id}`)} onClick={event => { if (onNavigate) { event.preventDefault(); onNavigate(root.task_id); } }}>#{root.task_id} · {root.title}</Link>
                     {' '}({root.code}). {root.next_action}
                 </p>)}
                 {uniqueSteps(item.blockers.flatMap(blocker => blocker.next_step ? [blocker.next_step] : [])).filter(step => !(task.status === 'resolved' && shownSteps.some(shown => shown.kind === step.kind))).map(step => <RefusalNextStepNote key={step.kind} step={step} className="mt-1 space-y-1" />)}

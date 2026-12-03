@@ -289,7 +289,7 @@ class TaskBulkOperationService:
         elif data.action == "change_status":
             status_value = self._required_text(payload, "status")
             new_status = TaskStatus(status_value)
-            error = self._status_transition_error(task, new_status, ui_language)
+            error = await self._status_transition_error(task, new_status, ui_language)
             if error:
                 raise ValueError(error)
             if new_status == TaskStatus.CLOSED:
@@ -423,7 +423,7 @@ class TaskBulkOperationService:
             return None, top, warnings
         return top.team_member_id, top, warnings
 
-    def _status_transition_error(self, task: Task, new_status: TaskStatus, ui_language) -> Optional[str]:
+    async def _status_transition_error(self, task: Task, new_status: TaskStatus, ui_language) -> Optional[str]:
         new_value = new_status.value if hasattr(new_status, "value") else str(new_status)
         if task.status == new_value:
             return None
@@ -436,7 +436,9 @@ class TaskBulkOperationService:
             for dependency in task.dependencies or []:
                 dep_task = dependency.depends_on
                 if dep_task and dep_task.status not in {TaskStatus.RESOLVED.value, TaskStatus.CLOSED.value}:
-                    return incomplete_dependency_message(dep_task.title, dep_task.status, ui_language)
+                    from app.services.task_root_blocker_service import TaskRootBlockerService, root_blocker_suffix
+                    root = await TaskRootBlockerService(self.db).root_blocker(task.id, language=ui_language)
+                    return incomplete_dependency_message(dep_task.title, dep_task.status, ui_language) + (root_blocker_suffix(root, ui_language) if root else "")
         return None
 
     async def _load_found_tasks(self, task_ids: list[int]) -> dict[int, Task]:

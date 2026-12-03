@@ -229,7 +229,7 @@ class TaskDomainService:
         except TaskTreeIntegrityError as exc:
             raise PlanningConflict("task_ancestry_invalid", "Reload or repair this task's ancestry before executing work.") from exc
 
-    async def allowed_actions(self, task_id):
+    async def allowed_actions(self, task_id, *, root_blocker=False):
         task = await self._policy_task(task_id)
         if task is None:
             raise ValueError("Task not found or inaccessible")
@@ -241,7 +241,7 @@ class TaskDomainService:
         from app.services.delivery_dependency_service import DeliveryDependencyService
         dependencies_complete = not bool(await self.db.scalar(select(unavailable))) and await DeliveryDependencyService(self.db).ready(task.id)
         actions = action_projection(task, self.db.info.get("authority"), dependencies_complete=dependencies_complete, live_assignment=bool(assignments or runs))
-        if not dependencies_complete:
+        if root_blocker and not dependencies_complete:
             from app.services.task_root_blocker_service import TaskRootBlockerService
             root = await TaskRootBlockerService(self.db).root_blocker(task.id)
             for item in actions:
