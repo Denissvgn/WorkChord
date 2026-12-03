@@ -13,8 +13,8 @@ Crash recovery and exact-candidate guards for local publication.
 | `__future__` | `annotations` |
 | `app.cli` | `iteration_publish` |
 | `app.cli.iteration_ci` | `project_ci_jobs`, `collect_qualification`, `digest`, `project_ci_contract`, `digest`, `digest` |
-| `app.cli.iteration_ci_jobs` | `PYTHON`, `CHECKOUT`, `PYTHON`, `UPLOAD` |
-| `app.cli.iteration_publish` | `Hold`, `WorkChordClient`, `publish`, `validate_ci_receipt`, `project_ci_contract`, `validate_provider_candidate`, `validate_provider_candidate`, `GitHubCli`, `GitHubCli`, `GitHubCli`, `project_ci_contract`, `WorkChordClient`, `WorkChordClient`, `WorkChordClient`, `CoordinatorReadbackClient`, `coordinator_readback`, `coordinator_readback`, `coordinator_readback`, `coordinator_readback`, `GitHubCli`, `GitHubCli`, `GitHubCli`, `main` |
+| `app.cli.iteration_ci_jobs` | `PYTHON`, `WorkflowJob`, `execution_plan`, `execution_plan`, `execution_plan`, `CHECKOUT`, `PYTHON`, `UPLOAD` |
+| `app.cli.iteration_publish` | `Hold`, `WorkChordClient`, `publish`, `validate_ci_receipt`, `project_ci_contract`, `validate_provider_candidate`, `validate_provider_candidate`, `GitHubCli`, `GitHubCli`, `GitHubCli`, `project_ci_contract`, `WorkChordClient`, `WorkChordClient`, `WorkChordClient`, `CoordinatorReadbackClient`, `coordinator_readback`, `CoordinatorReadbackClient`, `coordinator_readback`, `coordinator_readback`, `coordinator_readback`, `GitHubCli`, `GitHubCli`, `GitHubCli`, `main` |
 | `app.config` | `get_settings` |
 | `app.main` | `app` |
 | `app.models.identity` | `Principal`, `WorkspaceAuthorityState`, `ProjectMembership` |
@@ -39,7 +39,7 @@ Crash recovery and exact-candidate guards for local publication.
 | `tests.test_agent_discovery_report` | `WORKER_SCOPES`, `begin_as_worker`, `frozen_working_day` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
 | `types` | `SimpleNamespace` |
-| `yaml` | `yaml` |
+| `yaml` | `yaml`, `yaml` |
 
 ## Local dependency map
 
@@ -57,6 +57,7 @@ flowchart LR
     n8["backend/tests/test_delivery_scenarios.py"]
     n9["backend/tests/test_iteration_publish.py"]
     n10["backend/tests/test_iteration_supervisor.py"]
+    n11["backend/tests/test_iteration_supervisor_prerequisites.py"]
     n0 --> n1
     n2 --> n0
     n2 --> n6
@@ -80,6 +81,10 @@ flowchart LR
     n10 --> n7
     n10 --> n8
     n10 --> n9
+    n11 --> n7
+    n11 --> n8
+    n11 --> n9
+    n11 --> n10
     click n0 "../modules/iteration_ci.md"
     click n1 "../modules/iteration_ci_jobs.md"
     click n2 "../modules/iteration_publish.md"
@@ -91,6 +96,7 @@ flowchart LR
     click n8 "../modules/test_delivery_scenarios.md"
     click n9 "../modules/test_iteration_publish.md"
     click n10 "../modules/test_iteration_supervisor.md"
+    click n11 "../modules/test_iteration_supervisor_prerequisites.md"
 ```
 
 ### Internal neighbors
@@ -98,6 +104,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | [test_iteration_supervisor](../modules/test_iteration_supervisor.md) |
+| Inbound | [test_iteration_supervisor_prerequisites](../modules/test_iteration_supervisor_prerequisites.md) |
 | Outbound | [iteration_ci](../modules/iteration_ci.md) |
 | Outbound | [iteration_ci_jobs](../modules/iteration_ci_jobs.md) |
 | Outbound | [iteration_publish](../modules/iteration_publish.md) |
@@ -146,6 +153,10 @@ flowchart LR
 | `test_github_current_base_uses_exact_remote_ref_lookup` | `()` | — | — |
 | `test_internally_consistent_but_obsolete_ci_contract_holds` | `(tmp_path)` | — | — |
 | `test_ci_contract_selects_conditional_docs_and_full_jobs` | `(tmp_path)` | — | — |
+| `_committed_classifier_job` | `()` | — | — |
+| `test_local_plan_runs_the_committed_classifier_as_a_pull_request_without_a_token` | `()` | — | — |
+| `test_local_plan_refuses_unknown_classifier_job_shapes` | `(change, message)` | `@pytest.mark.parametrize(('change', 'message'), [(lambda job: job.update(permissions={'contents': 'write'}), 'Unsupported local CI job permissions'), (lambda job: job.update(permissions='read-all'), 'Unsupported local CI job permissions'), (lambda job: job.update(environment='production'), 'Unsupported local CI job configuration'), (lambda job: job['steps'][1]['env'].update(ACTOR='${{ github.actor }}'), 'Unsupported local CI expression')])` | — |
+| `test_local_plan_keeps_the_hosted_token_out_of_other_jobs` | `()` | — | — |
 | `test_expired_claim_lease_holds_before_provider_mutation` | `()` | — | — |
 | `test_worker_readback_requires_release_of_submitted_generation` | `(claim, released)` | `@pytest.mark.parametrize(('claim', 'released'), [(None, True), ({'task_id': 41, 'claim_generation': 5}, True), ({'task_id': 41, 'claim_generation': 4}, False), ({'task_id': 41, 'claim_generation': 3}, False), ({'task_id': 41}, False)])` | — |
 | `test_post_submit_readback_rejects_changed_live_task_and_run` | `()` | — | — |
@@ -153,6 +164,7 @@ flowchart LR
 | `test_rest_client_uses_workchord_111_paths_headers_and_submit_schema` | `()` | — | — |
 | `test_worker_readback_uses_receipt_assignments_and_claims_not_forbidden_reads` | `()` | — | — |
 | `test_coordinator_readback_holds_when_current_task_is_rework_and_uses_admin_header` | `(tmp_path)` | — | — |
+| `test_coordinator_reads_a_long_task_history_through_every_page` | `()` | — | — |
 | `test_live_task_project_and_iteration_must_match_authorized_destination` | `()` | — | — |
 | `test_missing_or_replaced_journaled_pr_holds_without_mutation` | `(tmp_path, changed, lost_submit)` | `@pytest.mark.parametrize('changed', ['absent', 'replaced'])`, `@pytest.mark.parametrize('lost_submit', [True, False])` | — |
 | `test_ci_export_requires_independent_retained_receipt_and_exact_artifacts` | `(tmp_path)` | — | — |

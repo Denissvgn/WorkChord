@@ -92,9 +92,9 @@ sequenceDiagram
     p22-->>p30: _http_agent_key.get
 ```
 
-> Call sequence diagram shows 30 of 235 interactions; 205 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 236 interactions; 206 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 48 (47 omitted); unresolved 1 of 112 (111 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 48 (47 omitted); unresolved 1 of 113 (112 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -123,7 +123,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 76; effect analysis evaluated: 52, partial: 0, unavailable: 24. Counts include steps omitted from the displayed trace.
 
-Collector observations for 52 source steps with known totals: observed: 202, emitted: 202, omitted: 0. Unavailable totals are excluded.
+Collector observations for 52 source steps with known totals: observed: 203, emitted: 203, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -215,7 +215,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| workchord_pm_role | _skill_bundle_prompt | 2801 | `_skill_bundle_prompt('Read workchord://agent/capabilities, resolve its recommended PM skill version, then read workchord://skill-bundles/workchord-pm/{version}/SKILL.md. Follow that controller skill and its referenced files; do not infer authority from profile capability matches.')` |
+| workchord_pm_role | _skill_bundle_prompt | 3043 | `_skill_bundle_prompt('Read workchord://agent/capabilities, resolve its recommended PM skill version, then read workchord://skill-bundles/workchord-pm/{version}/SKILL.md. Follow that controller skill and its referenced files; do not infer authority from profile capability matches.')` |
 | _skill_bundle_prompt | _agent_context | 373 | `_agent_context(_skill_bundle_scope_requirement(...))` |
 | _agent_context | _current_agent_key | 279 | `_current_agent_key(data not statically known)` |
 | _current_agent_key | _http_agent_key.get | 206 | `_http_agent_key.get(data not statically known)` |
@@ -225,17 +225,17 @@ flowchart LR
 | _open_db_session | _session_factory | 187 | `_session_factory(data not statically known)` |
 | _open_db_session | hasattr | 188 | `hasattr(session_context, '__aenter__')` |
 | _agent_context | command_transaction | 283 | `command_transaction(db, mode=...)` |
-| command_transaction | current_command | 103 | `current_command(db)` |
+| command_transaction | current_command | 112 | `current_command(db)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
 | environment_read | `os.getenv` | `_current_agent_key` | 206 |
-| mutation | `db.info.pop` | `command_transaction` | 127 |
-| mutation | `db.info.pop` | `command_transaction` | 140 |
-| mutation | `db.info.pop` | `command_transaction` | 141 |
-| mutation | `db.info.pop` | `command_transaction` | 143 |
+| mutation | `db.info.pop` | `command_transaction` | 136 |
+| mutation | `db.info.pop` | `command_transaction` | 149 |
+| mutation | `db.info.pop` | `command_transaction` | 150 |
+| mutation | `db.info.pop` | `command_transaction` | 152 |
 
 ### Static analysis gaps
 

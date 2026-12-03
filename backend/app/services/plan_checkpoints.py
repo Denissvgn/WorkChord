@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from typing import Any
 
+AGENT_DEFINITION_CODE = "agent_definition_incomplete"
 PLAN_CHECKPOINT_IDS = ("iteration", "team", "work", "blockers", "schedule", "review")
 
 
@@ -21,6 +22,7 @@ def plan_checkpoints(
     tasks_without_effort: int,
     has_schedule: bool,
     tasks_agent_without_capacity: int = 0,
+    tasks_agent_definition_gaps: int = 0,
     risk_count: int,
     calendar_covers_iteration: bool = True,
     inverted_dependency_count: int = 0,
@@ -46,17 +48,21 @@ def plan_checkpoints(
     items.append(checkpoint("work", "todo", "no_tasks") if task_count == 0 else checkpoint("work", "done", tasks=task_count))
     if task_count == 0:
         items.append(checkpoint("blockers", "blocked", "add_work_first"))
-    elif tasks_without_assignee or tasks_without_effort or tasks_agent_without_capacity:
+    elif tasks_without_assignee or tasks_without_effort or tasks_agent_without_capacity or tasks_agent_definition_gaps:
         codes = [code for code, count in (
             ("unassigned_tasks", tasks_without_assignee),
             ("tasks_without_effort", tasks_without_effort),
             ("agent_working_no_capacity", tasks_agent_without_capacity),
+            (AGENT_DEFINITION_CODE, tasks_agent_definition_gaps),
         ) if count]
         items.append(checkpoint("blockers", "warn", *codes, unassigned_tasks=tasks_without_assignee,
-                                tasks_without_effort=tasks_without_effort, agent_working_no_capacity=tasks_agent_without_capacity))
+                                tasks_without_effort=tasks_without_effort, agent_working_no_capacity=tasks_agent_without_capacity,
+                                agent_definition_incomplete=tasks_agent_definition_gaps))
     else:
         items.append(checkpoint("blockers", "done"))
-    if not all(item["state"] == "done" for item in items):
+    # Unfinished agent definitions are work for the task editor, not a reason to hide a saved schedule.
+    definition_only = items[-1]["reason_codes"] == [AGENT_DEFINITION_CODE]
+    if not all(item["state"] == "done" for item in items[:-1] + ([] if definition_only else items[-1:])):
         items.append(checkpoint("schedule", "blocked", "complete_earlier_checkpoints"))
     elif not has_schedule:
         items.append(checkpoint("schedule", "todo", "schedule_not_built"))

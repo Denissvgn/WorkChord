@@ -268,6 +268,11 @@ class TaskResponse(TaskMetricSignals):
         default_factory=list,
         description="Delivery prerequisites not yet satisfied, each with reason, hold case and next owner. Filled on the agent pipeline and task context.",
     )
+    merge_hold: Optional[dict[str, Any]] = Field(
+        default=None,
+        description=("Why Implemented work cannot be accepted yet: its delivery pull request is not verified as merged into "
+                     "the intended target. Filled on the agent pipeline, task detail and a pass recorded as a merge approval."),
+    )
     version: int = 1
     claimed_by: Optional[TaskClaimedBy] = None
     claim_expires_at: Optional[datetime] = None
@@ -337,6 +342,10 @@ class TaskBulkOperationResult(BaseModel):
     task: Optional[TaskResponse] = None
     assignee_recommendation: Optional[AssigneeRecommendationResponse] = None
     routing_check: Optional[RoutingCheck] = None
+    merge_hold: Optional[dict[str, Any]] = Field(default=None, description=(
+        "Why closing this task waits for its delivery pull request's verified merge."))
+    refusal: Optional[dict[str, Any]] = Field(default=None, description=(
+        "The typed refusal of this task's change: its code, message, and the work that must be released first."))
 
 
 class TaskBulkOperationResponse(BaseModel):

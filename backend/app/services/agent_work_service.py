@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from app.commands import atomic_command, commit_or_flush, current_command
+from app.commands import PlanningConflict, atomic_command, commit_or_flush, current_command
 
 import base64
 import binascii
@@ -19,6 +19,7 @@ from sqlalchemy.orm import selectinload
 
 from app.models.agent import (
     AgentActor,
+    AgentHarnessSession as AgentHarnessSessionRow,
     AgentIdempotencyRecord,
     AgentModelBinding,
     AgentRun,
@@ -31,11 +32,15 @@ from app.models.iteration import Iteration
 from app.models.project import Project, ProjectUpdateEntry
 from app.models.team_member import TeamMember, TeamMemberProfile
 from app.models.triage import TriageItem
-from app.query_limits import CollectionLimitExceededError, MAX_BOUNDED_LIST_ITEMS
+from app.query_limits import CollectionLimitExceededError, MAX_BOUNDED_LIST_ITEMS, MAX_ITERATION_TREE_TASKS
 from app.schemas.agent import (
     declared_harness,
+    AgentMergeApprovalReceipt,
+    AgentMergeClose,
+    AgentMergeCloseResponse,
     AgentActorResponse,
     AgentActorRosterProfile,
+    AgentActorUpdate,
     AgentActorRosterProfileSkill,
     AgentDiscoveryTriageCreate,
     AgentDiscoveryTriageResponse,
@@ -51,9 +56,16 @@ from app.schemas.agent import (
     AgentReworkHandoff,
     AgentReviewQueueResponse,
     AgentRecoveryItem,
+    AgentActorDrain,
+    AgentActorDrainResponse,
+    AgentRecoveryRelease,
+    AgentRecoveryReleaseResponse,
     AgentRecoveryRequeue,
     AgentRecoveryRequeueResponse,
+    AgentReviewHarnessSessionResponse,
     AgentAssignmentActorSummary,
+    AgentHarnessSession,
+    MAX_ASSIGNMENT_HARNESS_SESSIONS,
     AgentAssignmentModelSummary,
     AgentAssignmentReadItem,
     AgentRunResponse,
@@ -143,12 +155,14 @@ RECOVERY_LIFECYCLE_EVENT_TYPES = (
     "agent.work_submitted",
     "agent.work_recovery_required",
     "agent.recovery_requeued",
+    "agent.recovery_released",
     "agent.verification_verdict",
 )
 PENDING_RECOVERY_SIGNAL_TYPES = {
     "agent.work_began",
     "agent.work_recovery_required",
     "agent.recovery_requeued",
+    "agent.recovery_released",
 }
 ROUTING_REVIEW_ORDER = {
     "none": 0,
@@ -156,6 +170,19 @@ ROUTING_REVIEW_ORDER = {
     "independent": 2,
     "specialist-independent": 3,
 }
+
+
+class AgentHeldWorkConflict(PlanningConflict):
+    """A typed refusal that names the work an actor or task still holds."""
+
+    def __init__(self, code: str, message: str, **context: Any):
+        self.context = context
+        super().__init__(code, message)
+
+    def detail(self):
+        return {**super().detail(), **self.context}
+
+
 def _json_loads(value: Optional[str], fallback: Any) -> Any:
     try:
         return json.loads(value) if value else fallback
@@ -362,13 +389,27 @@ class AgentWorkService:
             target_actor_id,
         )
 
+    async def _team_boundary(
+        self,
+        principal: AgentActor,
+    ) -> AgentTeamMembershipBoundary | None:
+        """Return the caller's team boundary without requiring any member to be ready."""
+        from app.services.agent_team_setup_service import AgentTeamSetupService
+
+        return await AgentTeamSetupService(self.db).membership_boundary(principal.id)
+
     @staticmethod
     def _require_dispatch_owners(
         boundary: AgentTeamMembershipBoundary | None, actor_ids: Iterable[int],
     ) -> None:
+        """Require every work owner to belong to the caller's team, ready or not.
+
+        Readiness is required to receive work, never to lose it, so a stale or
+        disabled member's work can still be cancelled or released.
+        """
         if boundary is None:
             return
-        outsiders = set(actor_ids) - boundary.member_actor_ids
+        outsiders = set(actor_ids) - (boundary.member_actor_ids | boundary.owner_actor_ids)
         if outsiders:
             from app.services.agent_team_setup_service import AgentTeamSetupConflictError
 
@@ -459,6 +500,7 @@ class AgentWorkService:
         *,
         model_binding: AgentModelBinding | None = None,
         binding_loaded: bool = False,
+        harness_sessions: list[AgentHarnessSession] | None = None,
     ) -> AgentTaskAssignmentResponse:
         binding_status = "not_selected"
         binding_stale_reasons: list[str] = []
@@ -488,6 +530,8 @@ class AgentWorkService:
                     "stale" if binding_stale_reasons else "current"
                 )
         return AgentTaskAssignmentResponse(
+            harness=harness_sessions[0] if harness_sessions else None,
+            harness_sessions=list(harness_sessions) if harness_sessions is not None else None,
             review_selection=assignment.review_selection,
             id=assignment.id,
             task_id=assignment.task_id,
@@ -923,8 +967,15 @@ class AgentWorkService:
         return snapshot
 
     @staticmethod
-    def run_response(run: AgentRun) -> AgentRunResponse:
+    def run_response(run: AgentRun, harness_sessions: list[tuple[str, str]] | None = None) -> AgentRunResponse:
+        """A run; ``harness_sessions`` are its declared sessions, when the caller read them."""
+        declared = None if harness_sessions is None else [
+            AgentHarnessSession.model_construct(kind=kind, session_id=session_id)
+            for kind, session_id in harness_sessions
+        ]
         return AgentRunResponse(
+            harness=declared[0] if declared else None,
+            harness_sessions=declared,
             execution_provenance=run.execution_provenance,
             id=run.id,
             task_id=run.task_id,
@@ -1417,6 +1468,7 @@ class AgentWorkService:
             bindings = {
                 binding.id: binding for binding in binding_result.scalars().all()
             }
+        sessions = await self.assignment_harness_sessions([item.id for item in assignments])
         return [
             self.assignment_response(
                 item,
@@ -1426,9 +1478,29 @@ class AgentWorkService:
                     else None
                 ),
                 binding_loaded=item.model_binding_id is not None,
+                harness_sessions=sessions.get(item.id, []),
             )
             for item in assignments
         ]
+
+    async def assignment_harness_sessions(
+        self, assignment_ids: Iterable[int]
+    ) -> dict[int, list[AgentHarnessSession]]:
+        """The declared harness sessions of each assignment, in declaration order."""
+        ids = sorted(set(assignment_ids))
+        if not ids:
+            return {}
+        rows = (await self.db.execute(
+            select(AgentHarnessSessionRow)
+            .where(AgentHarnessSessionRow.assignment_id.in_(ids))
+            .order_by(AgentHarnessSessionRow.assignment_id, AgentHarnessSessionRow.position)
+        )).scalars().all()
+        sessions: dict[int, list[AgentHarnessSession]] = {}
+        for row in rows:
+            sessions.setdefault(row.assignment_id, []).append(
+                AgentHarnessSession.model_construct(kind=row.harness_kind, session_id=row.harness_session_id)
+            )
+        return sessions
 
     async def list_assignments_page(
         self,
@@ -1541,14 +1613,20 @@ class AgentWorkService:
                 bindings = {binding.id: binding for binding in (await self.db.execute(
                     select(AgentModelBinding).options(selectinload(AgentModelBinding.model_catalog))
                     .where(AgentModelBinding.id.in_(binding_ids)))).scalars().all()}
+        # Declarations follow the assignment rows already in scope.
+        sessions = await self.assignment_harness_sessions([item.id for item in assignments])
         items = []
         for item in assignments:
             binding = bindings.get(item.model_binding_id) if item.model_binding_id is not None else None
-            full = self.assignment_response(item, model_binding=binding, binding_loaded=item.model_binding_id is not None)
+            full = self.assignment_response(item, model_binding=binding, binding_loaded=item.model_binding_id is not None,
+                                            harness_sessions=sessions.get(item.id, []))
             actor = actors.get(item.actor_id)
             catalog = binding.model_catalog if binding is not None else None
             items.append(AgentAssignmentReadItem(
-                **full.model_dump(exclude={"routing_snapshot", "reason", "reviewer_profile_id", "assigned_by_actor_id"}),
+                **full.model_dump(exclude={"routing_snapshot", "reason", "reviewer_profile_id", "assigned_by_actor_id",
+                                           "harness", "harness_sessions"}),
+                harness=full.harness,
+                harness_sessions=full.harness_sessions,
                 actor=AgentAssignmentActorSummary(id=actor.id, name=actor.name, display_name=actor.display_name,
                                                   role=actor.role) if actor is not None else None,
                 model=AgentAssignmentModelSummary(model_catalog_key=catalog.key, provider=catalog.provider,
@@ -1818,6 +1896,19 @@ class AgentWorkService:
         await commit_or_flush(self.db)
         return response
 
+    @staticmethod
+    def _assignment_update_only_removes_or_orders(
+        data: AgentTaskAssignmentUpdate | ModelAwareAgentTaskAssignmentUpdate,
+        assignment: AgentTaskAssignment,
+    ) -> bool:
+        """Whether an update keeps the owner and only cancels, reorders or defers the work."""
+        if data.actor_id is not None and data.actor_id != assignment.actor_id:
+            return False
+        if isinstance(data, ModelAwareAgentTaskAssignmentUpdate):
+            return False
+        fields = set(data.model_fields_set) - {"actor_id"}
+        return fields <= {"expected_queue_revision", "state", "reason", "queue_rank", "not_before"}
+
     @atomic_command
     async def update_assignment(
         self,
@@ -1920,10 +2011,16 @@ class AgentWorkService:
                         "Verification actor must be independent from the implementation actor"
                     )
             selected_actor = replacement
-        boundary = await self._require_team_dispatch_member(
-            principal,
-            selected_actor.id,
-        )
+        if self._assignment_update_only_removes_or_orders(data, assignment):
+            # Cancelling, reordering or deferring takes nothing new to the owner, so the
+            # owner only has to belong to the caller's team, even when stale or disabled.
+            boundary = await self._team_boundary(principal)
+            self._require_dispatch_owners(boundary, [assignment.actor_id])
+        else:
+            boundary = await self._require_team_dispatch_member(
+                principal,
+                selected_actor.id,
+            )
         if "reviewer_profile_id" in data.model_fields_set:
             await self._validate_assignment_context(
                 task,
@@ -2366,7 +2463,82 @@ class AgentWorkService:
         )
         if await self._read_actor_queue_revision(actor.id) != queue_revision:
             raise AgentConflictError("queue_changed_during_read")
+        # Attached after paging: a declaration does not invalidate a cursor.
+        sessions = await self.assignment_harness_sessions([item.assignment.id for item in page])
+        for item in page:
+            declared = sessions.get(item.assignment.id, [])
+            item.assignment.harness = declared[0] if declared else None
+            item.assignment.harness_sessions = declared
         return AgentReviewQueueResponse(items=page, pagination=pagination)
+
+    @atomic_command
+    async def declare_review_harness_session(
+        self,
+        actor: AgentActor,
+        assignment_id: int,
+        session: AgentHarnessSession,
+    ) -> AgentReviewHarnessSessionResponse:
+        """Record a runtime session the assigned verifier works in, before its verdict.
+
+        Only the actor the live verification assignment names may declare. A
+        pair already declared is returned unchanged; a new pair, such as the
+        session of a resumed review, is appended after the earlier ones.
+        """
+        self._require_any_scope(actor, "verification:write")
+        hint = await self._assignment_lock_hint(assignment_id)
+        if hint is None:
+            raise LookupError("Review assignment not found")
+        if hint[1] != actor.id:
+            raise AgentPermissionError("Review belongs to another actor")
+        task = await self._lock_task(hint[0])
+        if task is None:
+            raise LookupError("Review assignment not found")
+        principal = (await self._lock_actors([actor.id])).get(actor.id)
+        if principal is None:
+            raise AgentPermissionError("Review actor is missing")
+        self._require_any_scope(principal, "verification:write")
+        assignment = next(
+            (item for item in await self._lock_task_assignments(task.id) if item.id == assignment_id),
+            None,
+        )
+        if assignment is None or assignment.actor_id != principal.id:
+            raise AgentConflictError("Review assignment changed while acquiring row locks")
+        if assignment.purpose != "verification" or assignment.state not in LIVE_ASSIGNMENT_STATES:
+            raise AgentConflictError("Assignment is not active verification work")
+        try:
+            self._validate_assignment_actor(principal, "verification")
+        except ValueError as exc:
+            raise AgentConflictError("Review assignment actor is no longer eligible for verification") from exc
+        await self._require_team_dispatch_member(principal, assignment.actor_id)
+        rows = list((await self.db.execute(
+            select(AgentHarnessSessionRow)
+            .where(AgentHarnessSessionRow.assignment_id == assignment.id)
+            .order_by(AgentHarnessSessionRow.position)
+        )).scalars().all())
+        recorded = not any(
+            row.harness_kind == session.kind and row.harness_session_id == session.session_id for row in rows
+        )
+        if recorded:
+            if len(rows) >= MAX_ASSIGNMENT_HARNESS_SESSIONS:
+                raise AgentConflictError(
+                    f"An assignment keeps at most {MAX_ASSIGNMENT_HARNESS_SESSIONS} harness sessions"
+                )
+            row = AgentHarnessSessionRow(
+                task_id=task.id, assignment_id=assignment.id, actor_id=principal.id,
+                position=(rows[-1].position + 1) if rows else 1,
+                harness_kind=session.kind, harness_session_id=session.session_id,
+            )
+            self.db.add(row)
+            await self.db.flush()
+            rows.append(row)
+        declared = [
+            AgentHarnessSession.model_construct(kind=row.harness_kind, session_id=row.harness_session_id)
+            for row in rows
+        ]
+        return AgentReviewHarnessSessionResponse(
+            assignment_id=assignment.id, task_id=task.id, recorded=recorded,
+            harness=declared[0], harness_sessions=declared,
+        )
 
     async def get_task_context(
         self,
@@ -2483,6 +2655,9 @@ class AgentWorkService:
         context_task = self.task_service.task_to_response(task)
         from app.services.delivery_dependency_service import DeliveryDependencyService
         context_task.delivery_holds = await DeliveryDependencyService(self.db).holds(task.id)
+        if task.status == TaskStatus.RESOLVED.value:
+            from app.services.delivery_merge_gate import merge_hold
+            context_task.merge_hold = await merge_hold(self.db, task)
         return AgentTaskContextResponse(
             task=context_task,
             assignment=assignment_view,
@@ -2757,6 +2932,10 @@ class AgentWorkService:
             or decision.next is None
             or decision.next.assignment.id != assignment.id
         ):
+            from app.services.delivery_dependency_service import DeliveryDependencyService
+            holds = await DeliveryDependencyService(self.db).holds(task.id)
+            if holds:
+                raise AgentConflictError("Work is not start-ready: " + json.dumps(holds, sort_keys=True))
             raise AgentConflictError(
                 "Assignment is not the server-selected next work item"
             )
@@ -3246,15 +3425,6 @@ class AgentWorkService:
         await commit_or_flush(self.db)
         return response
 
-    async def _latest_submitted_run(self, task):
-        """Find the source worker under the task lock, before locking actor rows."""
-        return await self.db.scalar(select(AgentRun).join(AgentTaskAssignment).where(
-            AgentRun.task_id == task.id, AgentRun.status == "succeeded",
-            AgentRun.ended_at.is_not(None), AgentTaskAssignment.task_id == task.id,
-            AgentTaskAssignment.actor_id == AgentRun.actor_id,
-            AgentTaskAssignment.purpose == "execution", AgentTaskAssignment.state == "fulfilled",
-        ).order_by(AgentRun.ended_at.desc(), AgentRun.id.desc()).limit(1))
-
     @staticmethod
     def _reviewed_submission(task, run, submission, candidate, submission_sha256):
         if submission is None and candidate is None:
@@ -3331,10 +3501,11 @@ class AgentWorkService:
         hint = await self._assignment_lock_hint(data.assignment_id)
         if hint is None:
             raise ValueError("Review assignment or task not found")
-        if hint[1] != actor.id and not actor_has_scope(actor, "admin"):
+        if hint[1] != actor.id:
             raise AgentPermissionError("Review belongs to another actor")
         from app.services.review_provenance import (
-            compatibility_submission_candidate, observe_review_candidate, verify_verdict, worker_submission_receipt,
+            compatibility_submission_candidate, latest_submitted_run, observe_review_candidate,
+            require_recorded_candidate_head, verify_verdict, worker_submission_receipt,
         )
         observed_candidate = await observe_review_candidate(self.db, data.assignment_id, actor.id) if data.verdict == "pass" else None
         task = await self._lock_task(hint[0])
@@ -3344,7 +3515,7 @@ class AgentWorkService:
         if current_hint is None or current_hint[0] != task.id:
             raise AgentConflictError("Review assignment changed while acquiring task ownership")
         actor_ids = {actor.id, current_hint[1]}
-        submitted_run = await self._latest_submitted_run(task) if data.verdict == "reject" else None
+        submitted_run = await latest_submitted_run(self.db, task) if data.verdict == "reject" else None
         if submitted_run is not None:
             actor_ids.add(submitted_run.actor_id)
         locked_actors = await self._lock_actors(actor_ids)
@@ -3399,7 +3570,7 @@ class AgentWorkService:
                 "while enforcement is inactive",
                 assignment_id=assignment.id,
             )
-        if assignment.actor_id != actor.id and not actor_has_scope(actor, "admin"):
+        if assignment.actor_id != actor.id:
             raise AgentPermissionError("Review belongs to another actor")
         assignment_actor = locked_actors.get(assignment.actor_id)
         if assignment_actor is None:
@@ -3437,9 +3608,12 @@ class AgentWorkService:
         candidate = None
         if verified_review:
             candidate = await verify_verdict(self.db, task, task_assignments, assignment, actor, data, observed_candidate)
+        else:
+            await require_independent_profile(self.db, task_assignments, actor, assignment.reviewer_profile_id,
+                                              task_id=task.id)
         findings = self._review_findings(data.evidence)
-        if data.verdict == "pass" and (findings or data.reviewed_candidate_digest is not None):
-            submitted_run = await self._latest_submitted_run(task)
+        if data.verdict == "pass" and (not verified_review or findings or data.reviewed_candidate_digest is not None):
+            submitted_run = await latest_submitted_run(self.db, task)
         submission = None
         submission_sha256 = None
         if submitted_run is not None and (candidate is None or candidate.get("run_id") == submitted_run.id):
@@ -3449,6 +3623,8 @@ class AgentWorkService:
                 submission_sha256 = record.request_hash
                 if not verified_review:
                     candidate = await compatibility_submission_candidate(self.db, task, record, submission)
+                    if data.verdict == "pass" and candidate and candidate["pr_url"]:
+                        await require_recorded_candidate_head(self.db, task, candidate)
         candidate_digest = (candidate or {}).get("digest")
         if not verified_review and data.reviewed_candidate_digest is not None and data.reviewed_candidate_digest != candidate_digest:
             from app.services.agent_routing_service import AgentRoutingConflictError
@@ -3458,11 +3634,22 @@ class AgentWorkService:
             )
         from app.services.task_brief_service import TaskBriefService
         brief_service = TaskBriefService(self.db)
-        await brief_service.require_review(task, accepting=data.verdict == "pass")
+        merge_pending = None
+        if data.verdict == "pass":
+            from app.services.delivery_merge_gate import merge_hold
+            merge_pending = await merge_hold(self.db, task)
+        await brief_service.require_review(task, accepting=data.verdict == "pass", merge_gate=merge_pending is None)
         reviewed_submission = None
-        if findings or data.verdict == "reject":
+        if findings or data.verdict == "reject" or (not verified_review and candidate and candidate["pr_url"]):
             reviewed_submission = self._reviewed_submission(task, submitted_run, submission, candidate, submission_sha256)
             self._validate_review_findings(findings, reviewed_submission)
+        if merge_pending is not None:
+            # Every check passed except the merge: keep the pass as a non-closing approval.
+            return await self._record_merge_approval(
+                task=task, assignment=assignment, actor=actor, data=data, candidate=candidate,
+                submitted_run=submitted_run, hold=merge_pending, command=command,
+                idempotency_key=idempotency_key, request_payload=request_payload,
+            )
         source, budget = None, {}
         rework_worker: Optional[AgentActor] = None
         worker_id, rework_pm_id, mode = None, None, None
@@ -3498,7 +3685,6 @@ class AgentWorkService:
             budget = {"rejected_candidates": count, "failed_run_limit": limit}
             if count >= limit:
                 rework_reasons.append("rework_retry_budget_exhausted")
-            await brief_service.record_review(task, verdict="reject", reason=data.reason, evidence=json.dumps(data.evidence, ensure_ascii=False))
         new_status = TaskStatus.CLOSED if data.verdict == "pass" else TaskStatus.ACTIVE
         task, _, _ = await self.task_service.change_status(
             task.id,
@@ -3577,6 +3763,10 @@ class AgentWorkService:
                 "review_selection": assignment.review_selection,
                 "observed_model": data.observed_model,
                 "reviewed_candidate_digest": candidate_digest,
+                "reviewed_packet_sha256": data.reviewed_packet_sha256,
+                "reviewed_task_version": data.expected_task_version,
+                "brief_revision": task.brief_revision,
+                "artifact_revision": task.artifact_revision,
                 "reviewed_submission": reviewed_submission,
                 "rework_assignment_id": rework.id if rework else None,
                 "routing_selection_pending": bool(rework_snapshot and rework_snapshot["selection_pending"]),
@@ -3677,6 +3867,141 @@ class AgentWorkService:
         await commit_or_flush(self.db)
         return response
 
+    async def _record_merge_approval(self, *, task, assignment, actor, data, candidate, submitted_run, hold, command,
+                                     idempotency_key, request_payload) -> AgentReviewVerdictResponse:
+        """Keep a verified pass as a non-closing approval while the delivery merge is not verified."""
+        from app.services import merge_approval_service as approvals
+        from app.services.review_provenance import latest_submitted_run
+
+        if submitted_run is None:
+            submitted_run = await latest_submitted_run(self.db, task)
+        approval = await approvals.record_approval(
+            self.db, task=task, assignment=assignment, actor=actor, data=data, candidate=candidate,
+            submitted_run=submitted_run, hold=hold,
+        )
+        await self.task_service.record_task_event(
+            task.id, "agent.verification_approval",
+            approvals.approval_event(approval, hold, task_version=task.version, rationale=command.rationale),
+            actor_type="agent", actor_id=actor.id, correlation_id=command.correlation_id,
+            idempotency_key=idempotency_key,
+        )
+        response = AgentReviewVerdictResponse(
+            review_assignment=self.assignment_response(assignment),
+            task=self.task_service.task_to_response(task),
+            merge_approval=await approvals.receipt(self.db, task, approval),
+        )
+        response.task.merge_hold = hold
+        await self._record_idempotency(
+            actor, "verification.verdict", "assignment", assignment.id, idempotency_key, request_payload,
+            {"response": response.model_dump(mode="json")},
+        )
+        await commit_or_flush(self.db)
+        return response
+
+    async def get_merge_approval(self, actor: AgentActor, assignment_id: int) -> AgentMergeApprovalReceipt:
+        """Read this reviewer's latest merge approval for one review assignment."""
+        from app.services import merge_approval_service as approvals
+
+        self._require_any_scope(actor, "verification:read", "verification:write")
+        approval = await approvals.latest_for_assignment(self.db, assignment_id, actor.id)
+        task = await self.task_service.get_by_id(approval.task_id) if approval is not None else None
+        if approval is None or task is None:
+            raise LookupError("Merge approval not found")
+        return await approvals.receipt(self.db, task, approval)
+
+    @atomic_command
+    async def close_after_merge(
+        self, actor: AgentActor, data: AgentMergeClose, *, idempotency_key: str, rationale: str, correlation_id: str,
+    ) -> AgentMergeCloseResponse:
+        """Close a task from the reviewer's pending approval once the merge of that candidate is verified."""
+        from app.services import merge_approval_service as approvals
+        from app.services.delivery_merge_gate import require_merged_delivery
+        from app.models.task_merge_approval import TaskMergeApproval
+        from app.services.review_provenance import different_publisher_required
+
+        self._require_any_scope(actor, "verification:write")
+        idempotency_key = validate_idempotency_key(idempotency_key, required=True)
+        assert idempotency_key is not None
+        hint = await self._assignment_lock_hint(data.assignment_id)
+        if hint is None:
+            raise ValueError("Review assignment or task not found")
+        if hint[1] != actor.id:
+            raise AgentPermissionError("Review belongs to another actor")
+        task = await self._lock_task(hint[0])
+        if task is None:
+            raise ValueError("Review assignment or task not found")
+        locked_actors = await self._lock_actors({actor.id})
+        principal = locked_actors.get(actor.id)
+        if principal is None:
+            raise AgentPermissionError("Review actor is missing")
+        self._require_any_scope(principal, "verification:write")
+        actor = principal
+        assignment = next((item for item in await self._lock_task_assignments(task.id) if item.id == data.assignment_id), None)
+        if assignment is None or assignment.actor_id != actor.id or assignment.purpose != "verification":
+            raise AgentConflictError("Review assignment changed while acquiring row locks")
+        command, request_payload = self._audited_command_request(
+            data, idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id,
+        )
+        replay = await self._idempotent_replay(
+            actor, "verification.merge_close", "assignment", data.assignment_id, idempotency_key, request_payload,
+        )
+        if replay:
+            snapshot = replay.get("response")
+            if snapshot is not None:
+                return AgentMergeCloseResponse.model_validate(snapshot)
+            raise AgentConflictError("Idempotent merge close receipt is unavailable")
+        approval = await self.db.scalar(select(TaskMergeApproval).where(
+            TaskMergeApproval.id == data.approval_id, TaskMergeApproval.assignment_id == assignment.id,
+            TaskMergeApproval.actor_id == actor.id).with_for_update())
+        approval = approvals.require_redeemable(
+            approval, await approvals.stale_reasons(self.db, task, approval) if approval is not None else [])
+        if assignment.state not in LIVE_ASSIGNMENT_STATES:
+            raise AgentConflictError("Assignment is not active verification work")
+        await require_merged_delivery(self.db, task)
+        if await different_publisher_required(self.db, task.project_id):
+            # The approval verified this reviewer and candidate; only provider observations happened since.
+            current_command(self.db).verified_publishers.add(
+                (task.id, task.version, task.brief_revision, task.artifact_revision))
+        task, _, _ = await self.task_service.change_status(
+            task.id, TaskStatus.CLOSED, reason=approval.reason or "Verification pass after the verified merge",
+            review_evidence=json.dumps(approval.evidence, ensure_ascii=False), actor_type="agent", actor_id=actor.id,
+            correlation_id=command.correlation_id, expected_version=task.version, idempotency_key=idempotency_key,
+            commit=False,
+        )
+        if task is None:
+            raise AgentConflictError("Verification transition failed")
+        assignment.state = "fulfilled"
+        assignment.task_version = task.version
+        actor.queue_revision += 1
+        approval.state, approval.closed_task_version, approval.closed_at = "closed", task.version, utc_now()
+        await self.task_service.record_task_event(
+            task.id, "agent.verification_verdict",
+            {
+                "assignment_id": assignment.id, "verdict": "pass", "reason": approval.reason,
+                "evidence": approval.evidence, "review_selection": assignment.review_selection,
+                "observed_model": approval.observed_model, "reviewed_candidate_digest": approval.candidate_digest,
+                "reviewed_packet_sha256": approval.reviewed_packet_sha256,
+                "reviewed_task_version": approval.reviewed_task_version, "brief_revision": task.brief_revision,
+                "artifact_revision": task.artifact_revision, "merge_approval_id": approval.id,
+                "merged_commit_sha": approval.commit_sha, "task_version": task.version,
+                "rationale": command.rationale,
+            },
+            actor_type="agent", actor_id=actor.id, correlation_id=command.correlation_id,
+            idempotency_key=idempotency_key,
+        )
+        await self.db.flush()
+        response = AgentMergeCloseResponse(
+            review_assignment=self.assignment_response(assignment),
+            task=self.task_service.task_to_response(task),
+            merge_approval=await approvals.receipt(self.db, task, approval),
+        )
+        await self._record_idempotency(
+            actor, "verification.merge_close", "assignment", assignment.id, idempotency_key, request_payload,
+            {"response": response.model_dump(mode="json")},
+        )
+        await commit_or_flush(self.db)
+        return response
+
     async def list_my_claims(self, actor: AgentActor) -> list[dict[str, Any]]:
         """Return current claims owned by an actor."""
         self._require_any_scope(actor, "assignments:read", "tasks:read")
@@ -3703,7 +4028,40 @@ class AgentWorkService:
             .order_by(AgentRun.started_at.desc(), AgentRun.id.desc())
             .limit(limit)
         )
-        return [self.run_response(run) for run in result.scalars().all()]
+        runs = list(result.scalars().all())
+        from app.services.agent_run_read_service import run_harness_sessions
+
+        sessions = await run_harness_sessions(self.db, runs)
+        return [self.run_response(run, sessions[run.id]) for run in runs]
+
+    async def _recovery_ancestry(self, tasks: list[Task]) -> dict[int, Any]:
+        """Load the complete ancestry of recovery candidates in one bounded read.
+
+        Inherited deferral and optional policy must see every ancestor, including summary parents
+        that are not recovery candidates. Only identity and policy columns are read, and the
+        listing never returns these ancestors.
+        """
+        if not tasks:
+            return {}
+        table = Task.__table__
+        chain = (
+            select(table.c.id, table.c.parent_id)
+            .where(table.c.id.in_([task.id for task in tasks]))
+            .cte("recovery_ancestry", recursive=True)
+        )
+        chain = chain.union(
+            select(table.c.id, table.c.parent_id).join(chain, table.c.id == chain.c.parent_id)
+        )
+        rows = (
+            await self.db.execute(
+                select(table.c.id, table.c.parent_id, table.c.is_deferred, table.c.is_optional)
+                .where(table.c.id.in_(select(chain.c.id)))
+                .limit(MAX_ITERATION_TREE_TASKS + 1)
+            )
+        ).all()
+        if len(rows) > MAX_ITERATION_TREE_TASKS:
+            raise CollectionLimitExceededError("recovery task ancestry", MAX_ITERATION_TREE_TASKS)
+        return {row.id: row for row in rows}
 
     async def list_recovery_tasks(
         self,
@@ -3713,6 +4071,8 @@ class AgentWorkService:
         cursor: Optional[str] = None,
     ) -> AgentRecoveryListResponse:
         """Return typed active/resolved recovery diagnoses and ownership tuples."""
+        from app.services.work_metrics import effective_work_flags
+
         self._require_any_scope(actor, "recovery:read")
         self._validate_page_limit(limit)
         now = utc_now()
@@ -3762,7 +4122,6 @@ class AgentWorkService:
         )
         tasks = list(result.scalars().all())
         task_ids = [task.id for task in tasks]
-
         assignments_by_task: dict[int, list[AgentTaskAssignment]] = {}
         running_by_task: dict[int, list[AgentRun]] = {}
         recent_runs_by_task: dict[int, list[AgentRun]] = {}
@@ -3838,7 +4197,8 @@ class AgentWorkService:
                 recent_runs_by_task.setdefault(run.task_id, []).append(run)
 
         latest_events = await self.latest_recovery_events(task_ids)
-        recovery: list[AgentRecoveryItem] = []
+        # Candidates carry their fields until the page is chosen; only page tasks need ancestry.
+        recovery: list[tuple[Any, dict[str, Any]]] = []
         rework_read = ReworkReadCache()
         for task in tasks:
             live_assignments = assignments_by_task.get(task.id, [])
@@ -3947,9 +4307,13 @@ class AgentWorkService:
                     and pending_recovery_signal
                 ):
                     codes.append("pending_recovery_signal")
-                recovery.append(
-                    AgentRecoveryItem(
-                        task=self.task_service.task_to_response(task),
+                    latest = latest_events.get(task.id)
+                    if latest is not None and latest.event_type == "agent.recovery_released":
+                        # A PM released the work; it waits, unowned, until a runtime is ready to take it.
+                        codes.append("released_without_owner")
+                recovery.append((
+                    task,
+                    dict(
                         recovery_codes=sorted(set(codes)),
                         live_assignments=[
                             self.assignment_response(item) for item in live_assignments
@@ -3962,19 +4326,30 @@ class AgentWorkService:
                         claim_expires_at=task.claim_expires_at,
                         server_time=now,
                         rework_handoff=handoff,
-                    )
-                )
+                    ),
+                ))
         page, pagination = self._paginate_single_collection(
             kind="recovery",
             actor_id=actor.id,
             queue_revision=None,
             items=recovery,
-            records=[self._recovery_snapshot_record(item) for item in recovery],
+            records=[self._recovery_snapshot_record(task, fields) for task, fields in recovery],
             limit=limit,
             cursor=cursor,
-            key=self._recovery_item_key,
+            key=lambda entry: [entry[0].priority, entry[0].id],
         )
-        return AgentRecoveryListResponse(items=page, pagination=pagination)
+        ancestry = await self._recovery_ancestry([task for task, _ in page])
+        items = [
+            AgentRecoveryItem(
+                task=self.task_service.task_to_response(
+                    task,
+                    effective_flags=effective_work_flags(task, by_id=ancestry),
+                ),
+                **fields,
+            )
+            for task, fields in page
+        ]
+        return AgentRecoveryListResponse(items=items, pagination=pagination)
 
     async def _rework_recovery(self, task, queued, verdict, now, read):
         """Diagnose both blocked handbacks and rejected work whose queue entry was released."""
@@ -4011,6 +4386,68 @@ class AgentWorkService:
             mode = (await self._resolve_rework_mode(mode_actor) if mode_actor is not None
                     else self.rollout_service.status().effective_mode)
         return self._rework_disposition(worker_id, pm_id, mode, reasons, verdict.get("rework_budget") or {})
+
+    def _live_claim(
+        self,
+        task: Task,
+        locked_actors: dict[int, AgentActor],
+        now: datetime,
+    ) -> bool:
+        """Whether the task's claim is unexpired and held by an actor that may still execute."""
+        claim_actor = locked_actors.get(task.claimed_by) if task.claimed_by else None
+        claim_actor_compatible = False
+        if claim_actor is not None:
+            try:
+                self._validate_assignment_actor(claim_actor, "execution")
+            except ValueError:
+                logger.warning(
+                    "Recovery command found a claim owned by an incompatible actor",
+                    extra={"task_id": task.id, "actor_id": claim_actor.id},
+                    exc_info=True,
+                )
+            else:
+                claim_actor_compatible = True
+        return (
+            task.claimed_by is not None
+            and task.claim_id is not None
+            and task.claim_expires_at is not None
+            and as_utc(task.claim_expires_at) > as_utc(now)
+            and claim_actor_compatible
+        )
+
+    async def _healthy_execution(
+        self,
+        task: Task,
+        accepted_assignments: list[AgentTaskAssignment],
+        running_runs: list[AgentRun],
+        live_claim: bool,
+    ) -> bool:
+        """Whether one accepted assignment, one run and a live claim form current, uninterrupted ownership."""
+        healthy = (
+            task.status == TaskStatus.ACTIVE.value
+            and len(accepted_assignments) == 1
+            and len(running_runs) == 1
+            and live_claim
+            and accepted_assignments[0].actor_id == task.claimed_by
+            and running_runs[0].actor_id == task.claimed_by
+            and running_runs[0].assignment_id == accepted_assignments[0].id
+            and running_runs[0].claim_generation == task.claim_generation
+            and await window_authority_matches(self.db, task, accepted_assignments[0], lock=True)
+        )
+        return bool(healthy) and not (running_runs[0].execution_provenance or {}).get("interruption_checkpoint")
+
+    async def _end_recovered_run(self, task: Task, run: AgentRun, now: datetime, error: str) -> None:
+        """End a stale run with its server-recorded profile, as recovery does."""
+        from app.services.review_provenance import mark_server_interruption, record_server_end_profile
+
+        if ((run.execution_provenance or {}).get("different_publisher_required") or
+                await different_publisher_required(self.db, task.project_id)):
+            await mark_server_interruption(self.db, run)
+        await record_server_end_profile(self.db, run)
+        run.status = "canceled"
+        run.ended_at = now
+        run.heartbeat_at = now
+        run.error = error
 
     @atomic_command
     async def requeue_recovery(
@@ -4157,38 +4594,8 @@ class AgentWorkService:
             elif boundary is not None or not pending_recovery:
                 raise AgentConflictError("Task has no attributable execution ownership or history to recover")
         self._require_dispatch_owners(boundary, affected_owners)
-        claim_actor = locked_actors.get(task.claimed_by) if task.claimed_by else None
-        claim_actor_compatible = False
-        if claim_actor is not None:
-            try:
-                self._validate_assignment_actor(claim_actor, "execution")
-            except ValueError:
-                logger.warning(
-                    "Recovery command found a claim owned by an incompatible actor",
-                    extra={"task_id": task.id, "actor_id": claim_actor.id},
-                    exc_info=True,
-                )
-            else:
-                claim_actor_compatible = True
-        live_claim = (
-            task.claimed_by is not None
-            and task.claim_id is not None
-            and task.claim_expires_at is not None
-            and as_utc(task.claim_expires_at) > as_utc(now)
-            and claim_actor_compatible
-        )
-        healthy_execution = (
-            task.status == TaskStatus.ACTIVE.value
-            and len(accepted_assignments) == 1
-            and len(stale_runs) == 1
-            and live_claim
-            and accepted_assignments[0].actor_id == task.claimed_by
-            and stale_runs[0].actor_id == task.claimed_by
-            and stale_runs[0].assignment_id == accepted_assignments[0].id
-            and stale_runs[0].claim_generation == task.claim_generation
-            and await window_authority_matches(self.db, task, accepted_assignments[0], lock=True)
-        )
-        if healthy_execution and not (stale_runs[0].execution_provenance or {}).get("interruption_checkpoint"):
+        live_claim = self._live_claim(task, locked_actors, now)
+        if await self._healthy_execution(task, accepted_assignments, stale_runs, live_claim):
             raise AgentConflictError(
                 "Recovery cannot cancel a healthy accepted assignment, claim, and run"
             )
@@ -4248,15 +4655,7 @@ class AgentWorkService:
                 self._advance_dispatch_queue(principal, owner, boundary, scope="recovery:write")
 
         for run in stale_runs:
-            from app.services.review_provenance import mark_server_interruption, record_server_end_profile
-            if ((run.execution_provenance or {}).get("different_publisher_required") or
-                    await different_publisher_required(self.db, task.project_id)):
-                await mark_server_interruption(self.db, run)
-            await record_server_end_profile(self.db, run)
-            run.status = "canceled"
-            run.ended_at = now
-            run.heartbeat_at = now
-            run.error = f"Reconciled by PM recovery: {data.reason}"
+            await self._end_recovered_run(task, run, now, f"Reconciled by PM recovery: {data.reason}")
 
         if task.status == TaskStatus.RESOLVED.value:
             if data.return_for_evidence:
@@ -4377,6 +4776,464 @@ class AgentWorkService:
         )
         await commit_or_flush(self.db)
         return response
+
+    @atomic_command
+    async def release_recovery(
+        self,
+        principal: AgentActor,
+        task_id: int,
+        data: AgentRecoveryRelease,
+        *,
+        idempotency_key: str,
+        rationale: str,
+        correlation_id: str,
+    ) -> AgentRecoveryReleaseResponse:
+        """End stale execution ownership and leave the task active and unowned.
+
+        The release takes the same ownership fence as a requeue and refuses healthy
+        ownership, but gives the work to no one. Readiness is required to receive
+        work, never to lose it, so every owner only has to belong to the caller's
+        team, whether it is ready, stale or disabled.
+        """
+        self._require_any_scope(principal, "recovery:write")
+        idempotency_key = validate_idempotency_key(idempotency_key, required=True)
+        assert idempotency_key is not None
+        task = await self._lock_task(task_id)
+        if task is None:
+            raise ValueError("Task not found")
+        command, request_payload = self._audited_command_request(
+            data,
+            idempotency_key=idempotency_key,
+            rationale=rationale,
+            correlation_id=correlation_id,
+        )
+        replay = await self._idempotent_replay(
+            principal,
+            "recovery.release",
+            "task",
+            task_id,
+            idempotency_key,
+            request_payload,
+        )
+        if replay:
+            snapshot = replay.get("response")
+            if snapshot is not None:
+                response = AgentRecoveryReleaseResponse.model_validate(snapshot)
+                # The locked read reserves planning and iteration revisions.
+                await self.db.rollback()
+                return response
+            raise AgentConflictError("Idempotent recovery receipt is unavailable")
+        if task.status != TaskStatus.ACTIVE.value:
+            raise AgentConflictError(
+                "Recovery release requires an active task; reconcile resolved work with a requeue"
+            )
+        if task.version != data.expected_task_version:
+            raise TaskVersionConflictError(
+                data.expected_task_version,
+                self.task_service._metadata_from_task(task),
+            )
+        owner_ids = set((await self.db.scalars(select(AgentTaskAssignment.actor_id).where(
+            AgentTaskAssignment.task_id == task.id,
+            AgentTaskAssignment.state.in_(LIVE_ASSIGNMENT_STATES),
+        ))).all())
+        owner_ids.update((await self.db.scalars(select(AgentRun.actor_id).where(
+            AgentRun.task_id == task.id,
+            AgentRun.status == LIVE_RUN_STATE,
+        ))).all())
+        if task.claimed_by is not None:
+            owner_ids.add(task.claimed_by)
+        locked_actors = await self._lock_actors(owner_ids)
+        live_assignments = await self._lock_task_assignments(task.id, states=LIVE_ASSIGNMENT_STATES)
+        running = await self._lock_task_runs(task.id, status=LIVE_RUN_STATE)
+        if any(item.actor_id not in locked_actors for item in [*live_assignments, *running]):
+            raise AgentConflictError(
+                "Recovery ownership changed while acquiring canonical row locks"
+            )
+        if sorted(item.id for item in live_assignments) != sorted(data.expected_live_assignment_ids):
+            raise AgentConflictError(
+                "Recovery assignment ownership changed; refetch typed recovery state"
+            )
+        if sorted(run.id for run in running) != sorted(data.expected_running_run_ids):
+            raise AgentConflictError(
+                "Recovery run ownership changed; refetch typed recovery state"
+            )
+        if task.claim_generation != data.expected_claim_generation:
+            raise AgentConflictError(
+                "Recovery claim generation changed; refetch typed recovery state"
+            )
+        if any(item.purpose == "verification" for item in live_assignments):
+            raise AgentConflictError(
+                "Recovery cannot cancel live verification ownership; "
+                "PM must cancel or complete verification separately"
+            )
+        released_actor_ids = sorted(
+            {item.actor_id for item in live_assignments}
+            | {run.actor_id for run in running}
+            | ({task.claimed_by} if task.claimed_by is not None else set())
+        )
+        if not released_actor_ids:
+            raise AgentConflictError("Task has no live execution ownership to release")
+        boundary = await self._team_boundary(principal)
+        self._require_dispatch_owners(boundary, released_actor_ids)
+        now = utc_now()
+        accepted = [item for item in live_assignments if item.state == "accepted"]
+        if await self._healthy_execution(task, accepted, running, self._live_claim(task, locked_actors, now)):
+            raise AgentConflictError(
+                "Recovery cannot release a healthy accepted assignment, claim, and run"
+            )
+
+        cancelled_assignment_ids: list[int] = []
+        for assignment in live_assignments:
+            assignment.state = "cancelled"
+            assignment.reason = f"Released by PM recovery: {data.reason}"
+            cancelled_assignment_ids.append(assignment.id)
+        for owner_id in sorted({item.actor_id for item in live_assignments}):
+            self._advance_dispatch_queue(principal, locked_actors[owner_id], boundary, scope="recovery:write")
+        for run in running:
+            await self._end_recovered_run(task, run, now, f"Released by PM recovery: {data.reason}")
+        released_claim_actor_id = task.claimed_by
+        await self.task_service.reserve_task_version(task, task.version)
+        task.claimed_by = None
+        task.claim_expires_at = None
+        task.claim_id = None
+        await self.db.flush()
+        response = AgentRecoveryReleaseResponse(
+            task=self.task_service.task_to_response(task),
+            cancelled_assignment_ids=sorted(cancelled_assignment_ids),
+            cancelled_run_ids=sorted(run.id for run in running),
+            released_claim_actor_id=released_claim_actor_id,
+            released_actor_ids=released_actor_ids,
+        )
+        await self.task_service.record_task_event(
+            task.id,
+            "agent.recovery_released",
+            {
+                "task_id": task.id,
+                "cancelled_assignment_ids": response.cancelled_assignment_ids,
+                "cancelled_run_ids": response.cancelled_run_ids,
+                "released_claim_actor_id": released_claim_actor_id,
+                "released_actor_ids": released_actor_ids,
+                "task_version": task.version,
+                "reason": data.reason,
+                "rationale": command.rationale,
+            },
+            actor_type="agent",
+            actor_id=principal.id,
+            correlation_id=command.correlation_id,
+            idempotency_key=idempotency_key,
+        )
+        await self._record_idempotency(
+            principal,
+            "recovery.release",
+            "task",
+            task.id,
+            idempotency_key,
+            request_payload,
+            {"response": response.model_dump(mode="json")},
+        )
+        await commit_or_flush(self.db)
+        return response
+
+    async def _held_task_ids(self, actor_id: int) -> set[int]:
+        """Tasks on which an actor holds a live assignment, a running run or a claim."""
+        assignment_tasks = select(AgentTaskAssignment.task_id).where(
+            AgentTaskAssignment.actor_id == actor_id,
+            AgentTaskAssignment.state.in_(LIVE_ASSIGNMENT_STATES),
+        )
+        run_tasks = select(AgentRun.task_id).where(
+            AgentRun.actor_id == actor_id,
+            AgentRun.status == LIVE_RUN_STATE,
+        )
+        claim_tasks = select(Task.id).where(Task.claimed_by == actor_id)
+        rows = await self.db.scalars(assignment_tasks.union(run_tasks, claim_tasks))
+        return {int(task_id) for task_id in rows.all() if task_id is not None}
+
+    async def held_work(self, actor_id: int) -> dict[str, list[int]]:
+        """List the live assignments, running runs and claims an actor still holds."""
+        assignment_ids = await self.db.scalars(select(AgentTaskAssignment.id).where(
+            AgentTaskAssignment.actor_id == actor_id,
+            AgentTaskAssignment.state.in_(LIVE_ASSIGNMENT_STATES),
+        ).order_by(AgentTaskAssignment.id))
+        run_ids = await self.db.scalars(select(AgentRun.id).where(
+            AgentRun.actor_id == actor_id,
+            AgentRun.status == LIVE_RUN_STATE,
+        ).order_by(AgentRun.id))
+        claimed_task_ids = await self.db.scalars(
+            select(Task.id).where(Task.claimed_by == actor_id).order_by(Task.id)
+        )
+        return {
+            "assignment_ids": list(assignment_ids.all()),
+            "running_run_ids": list(run_ids.all()),
+            "claimed_task_ids": list(claimed_task_ids.all()),
+        }
+
+    async def _lock_actor_holdings(self, actor_id: int) -> tuple[AgentActor, dict[int, Task]]:
+        """Lock every task an actor holds work on, then the actor, in the canonical order."""
+        tasks: dict[int, Task] = {}
+        for task_id in sorted(await self._held_task_ids(actor_id)):
+            task = await self._lock_task(task_id)
+            if task is not None:
+                tasks[task_id] = task
+        actor = (await self._lock_actors([actor_id])).get(actor_id)
+        if actor is None:
+            raise LookupError("Agent actor not found")
+        return actor, tasks
+
+    async def _release_actor_holdings(
+        self,
+        principal: AgentActor,
+        actor: AgentActor,
+        tasks: dict[int, Task],
+        boundary: AgentTeamMembershipBoundary | None,
+        *,
+        reason: str,
+        release_healthy: bool,
+    ) -> AgentActorDrainResponse:
+        """Cancel an actor's live assignments, end its runs and clear its claims on locked tasks.
+
+        Without ``release_healthy`` a current, uninterrupted assignment, claim and run of
+        the actor is refused rather than released.
+        """
+        if await self._held_task_ids(actor.id) - set(tasks):
+            raise AgentConflictError(
+                "The actor received work while it was being drained; read its queue and repeat the drain"
+            )
+        now = utc_now()
+        cancelled_assignment_ids: list[int] = []
+        cancelled_run_ids: list[int] = []
+        released_claim_task_ids: list[int] = []
+        released: list[tuple[Task, list[AgentTaskAssignment], list[AgentRun], bool]] = []
+        healthy_tasks: list[int] = []
+        healthy_assignment_ids: list[int] = []
+        healthy_run_ids: list[int] = []
+        for task_id in sorted(tasks):
+            task = tasks[task_id]
+            # Read the task's whole live tuple, so health is judged exactly as a release judges it.
+            task_assignments = await self._lock_task_assignments(task_id, states=LIVE_ASSIGNMENT_STATES)
+            task_runs = await self._lock_task_runs(task_id, status=LIVE_RUN_STATE)
+            assignments = [item for item in task_assignments if item.actor_id == actor.id]
+            runs = [run for run in task_runs if run.actor_id == actor.id]
+            holds_claim = task.claimed_by == actor.id
+            if not release_healthy:
+                claim_holder = (
+                    await self.db.get(AgentActor, task.claimed_by)
+                    if task.claimed_by not in (None, actor.id) else None
+                )
+                holders = {actor.id: actor, **({claim_holder.id: claim_holder} if claim_holder else {})}
+                accepted_all = [item for item in task_assignments if item.state == "accepted"]
+                healthy_execution = await self._healthy_execution(
+                    task, accepted_all, task_runs, self._live_claim(task, holders, now),
+                )
+                involved = healthy_execution and (
+                    any(item.actor_id == actor.id for item in accepted_all)
+                    or bool(runs)
+                    or holds_claim
+                )
+                # Accepted verification is live review ownership, which a release also refuses.
+                verification = [
+                    item for item in assignments if item.purpose == "verification" and item.state == "accepted"
+                ]
+                if involved or verification:
+                    healthy_tasks.append(task.id)
+                    healthy_assignment_ids.extend(
+                        item.id for item in assignments
+                        if item.state == "accepted" and (involved or item.purpose == "verification")
+                    )
+                    if involved:
+                        healthy_run_ids.extend(run.id for run in runs)
+            released.append((task, assignments, runs, holds_claim))
+        if healthy_tasks:
+            raise AgentHeldWorkConflict(
+                "agent_actor_holds_healthy_work",
+                f"Actor {actor.id} holds a healthy accepted assignment, claim, and run, or live verification, "
+                "that a drain cannot end; wait for its lease to expire or finish the work first",
+                actor_id=actor.id,
+                task_ids=healthy_tasks,
+                assignment_ids=sorted(healthy_assignment_ids),
+                running_run_ids=sorted(healthy_run_ids),
+            )
+        for task, assignments, runs, holds_claim in released:
+            for assignment in assignments:
+                assignment.state = "cancelled"
+                assignment.reason = f"Drained from its actor: {reason}"
+                cancelled_assignment_ids.append(assignment.id)
+            for run in runs:
+                await self._end_recovered_run(task, run, now, f"Drained from its actor: {reason}")
+                cancelled_run_ids.append(run.id)
+            if holds_claim:
+                task.claimed_by = None
+                task.claim_expires_at = None
+                task.claim_id = None
+                released_claim_task_ids.append(task.id)
+            if runs or holds_claim or any(item.state == "accepted" for item in assignments):
+                await self.task_service.reserve_task_version(task, task.version)
+        if cancelled_assignment_ids or cancelled_run_ids or released_claim_task_ids:
+            self._advance_dispatch_queue(principal, actor, boundary, scope="recovery:write")
+        return AgentActorDrainResponse(
+            actor_id=actor.id,
+            queue_revision=actor.queue_revision,
+            cancelled_assignment_ids=sorted(cancelled_assignment_ids),
+            cancelled_run_ids=sorted(cancelled_run_ids),
+            released_claim_task_ids=sorted(released_claim_task_ids),
+            task_ids=sorted(tasks),
+        )
+
+    async def _record_drain(
+        self,
+        principal: AgentActor,
+        result: AgentActorDrainResponse,
+        *,
+        reason: str,
+        rationale: str | None,
+        correlation_id: str | None,
+        idempotency_key: str | None,
+        disabled: bool,
+    ) -> None:
+        """Record one audit event for the whole drain."""
+        await self.task_service.record_task_event(
+            None,
+            "agent.actor_drained",
+            {
+                **result.model_dump(mode="json"),
+                "reason": reason,
+                "rationale": rationale,
+                "disabled": disabled,
+            },
+            actor_type="agent",
+            actor_id=principal.id if principal.id > 0 else None,
+            correlation_id=correlation_id,
+            idempotency_key=idempotency_key,
+        )
+
+    @atomic_command
+    async def drain_actor(
+        self,
+        principal: AgentActor,
+        actor_id: int,
+        data: AgentActorDrain,
+        *,
+        idempotency_key: str,
+        rationale: str,
+        correlation_id: str,
+    ) -> AgentActorDrainResponse:
+        """Take every queued assignment, stale run and stale claim away from one team actor.
+
+        The drain is fenced by the actor's queue revision, so a worker that reconnects and
+        begins or accepts work after the PM read its queue gets a refusal. A healthy
+        assignment, claim and run of the actor is refused, not released.
+        """
+        self._require_any_scope(principal, "recovery:write")
+        idempotency_key = validate_idempotency_key(idempotency_key, required=True)
+        assert idempotency_key is not None
+        actor, tasks = await self._lock_actor_holdings(actor_id)
+        command, request_payload = self._audited_command_request(
+            data,
+            idempotency_key=idempotency_key,
+            rationale=rationale,
+            correlation_id=correlation_id,
+        )
+        replay = await self._idempotent_replay(
+            principal,
+            "actor.drain",
+            "actor",
+            actor_id,
+            idempotency_key,
+            request_payload,
+        )
+        if replay:
+            snapshot = replay.get("response")
+            if snapshot is not None:
+                response = AgentActorDrainResponse.model_validate(snapshot)
+                await self.db.rollback()
+                return response
+            raise AgentConflictError("Idempotent drain receipt is unavailable")
+        boundary = await self._team_boundary(principal)
+        self._require_dispatch_owners(boundary, [actor.id])
+        if actor.queue_revision != data.expected_queue_revision:
+            raise AgentConflictError(
+                f"Queue revision conflict: expected {data.expected_queue_revision}, "
+                f"current {actor.queue_revision}"
+            )
+        response = await self._release_actor_holdings(
+            principal, actor, tasks, boundary, reason=data.reason, release_healthy=False,
+        )
+        await self._record_drain(
+            principal,
+            response,
+            reason=data.reason,
+            rationale=command.rationale,
+            correlation_id=command.correlation_id,
+            idempotency_key=idempotency_key,
+            disabled=False,
+        )
+        await self._record_idempotency(
+            principal,
+            "actor.drain",
+            "actor",
+            actor_id,
+            idempotency_key,
+            request_payload,
+            {"response": response.model_dump(mode="json")},
+        )
+        await commit_or_flush(self.db)
+        return response
+
+    @atomic_command
+    async def update_actor(
+        self,
+        principal: AgentActor,
+        actor_id: int,
+        data: AgentActorUpdate,
+        *,
+        drain_held_work: bool = False,
+        reason: str = "The actor was disabled",
+    ) -> AgentActorResponse:
+        """Apply an administrative actor update in one transaction, never leaving a disabled actor holding work.
+
+        Disabling an actor, or disabling it again, while it holds live assignments, running
+        runs or claims is refused with that work listed, unless ``drain_held_work`` drains it
+        in the same transaction. A disabled actor can no longer authenticate, so even a live
+        lease is released. ``drain_held_work`` also drains an actor that is already disabled.
+        """
+        self._require_any_scope(principal, "admin")
+        actor, tasks = await self._lock_actor_holdings(actor_id)
+        if "profile_id" in data.model_fields_set and data.profile_id is not None:
+            if await self.db.get(TeamMemberProfile, data.profile_id) is None:
+                raise ValueError("Team member profile not found")
+        disabling = "enabled" in data.model_fields_set and data.enabled is False
+        stays_disabled = disabling or ("enabled" not in data.model_fields_set and not actor.enabled)
+        if disabling or (drain_held_work and stays_disabled):
+            held = await self.held_work(actor_id)
+            if any(held.values()):
+                if not drain_held_work:
+                    raise AgentHeldWorkConflict(
+                        "agent_actor_holds_work",
+                        "The actor still holds work. Drain it first, or disable it with drain_held_work=true to "
+                        "release the listed work in the same change.",
+                        actor_id=actor_id,
+                        **held,
+                    )
+                drained = await self._release_actor_holdings(
+                    principal, actor, tasks, None, reason=reason, release_healthy=True,
+                )
+                await self._record_drain(
+                    principal, drained, reason=reason, rationale=None, correlation_id=None,
+                    idempotency_key=None, disabled=True,
+                )
+        queue_policy_fields = {"enabled", "role", "profile_id", "scopes", "work_policy", "max_parallel_work"}
+        queue_policy_changed = False
+        for field_name in data.model_fields_set:
+            value = getattr(data, field_name)
+            stored_value = json.dumps(value) if field_name == "scopes" else value
+            if getattr(actor, field_name) != stored_value:
+                setattr(actor, field_name, stored_value)
+                if field_name == "enabled":
+                    actor.lifecycle_state = "active" if value else "disabled"
+                queue_policy_changed = queue_policy_changed or field_name in queue_policy_fields
+        if queue_policy_changed:
+            actor.queue_revision += 1
+        await commit_or_flush(self.db)
+        return self.actor_response(actor)
 
     @atomic_command
     async def create_project_update(
@@ -4867,9 +5724,12 @@ class AgentWorkService:
                 and task.claimed_by == assignment.actor_id
             ):
                 claim["claim_id"] = task.claim_id
+        task_view = self.task_service.task_to_response(task)
+        from app.services.delivery_dependency_service import DeliveryDependencyService
+        task_view.delivery_holds = await DeliveryDependencyService(self.db).holds(task.id)
         return AgentWorkItem(
             assignment=assignment_view,
-            task=self.task_service.task_to_response(task),
+            task=task_view,
             queue_position=position,
             selection_key=selection_key,
             selection_reason=(
@@ -5270,10 +6130,6 @@ class AgentWorkService:
         return [*item.selection_key, item.assignment.id]
 
     @staticmethod
-    def _recovery_item_key(item: AgentRecoveryItem) -> list[Any]:
-        return [item.task.priority, item.task.id]
-
-    @staticmethod
     def _work_snapshot_record(bucket: str, item: AgentWorkItem) -> dict[str, Any]:
         payload = item.model_dump(mode="json")
         claim = payload.get("claim")
@@ -5282,10 +6138,12 @@ class AgentWorkService:
         return {"bucket": bucket, "item": payload}
 
     @staticmethod
-    def _recovery_snapshot_record(item: AgentRecoveryItem) -> dict[str, Any]:
-        payload = item.model_dump(mode="json")
-        payload.pop("server_time", None)
-        return payload
+    def _recovery_snapshot_record(task: Any, fields: dict[str, Any]) -> dict[str, Any]:
+        """Snapshot a candidate from its identity and recovery fields, without hierarchy-derived flags."""
+        payload = AgentRecoveryItem.model_construct(task=None, **fields).model_dump(
+            mode="json", exclude={"task", "server_time"}
+        )
+        return {"task": {"id": task.id, "version": task.version, "priority": task.priority}, **payload}
 
     def _paginate_work_collections(
         self,

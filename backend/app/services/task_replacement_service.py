@@ -26,6 +26,7 @@ from app.models.agent import AgentRun, AgentTaskAssignment
 from app.models.delivery_dependency import DeliveryDependency
 from app.models.project import Project
 from app.models.release import Release, release_tasks
+from app.services.task_review_projection import has_current_acceptance
 from app.models.task import Task, TaskDependency
 from app.models.task_postponement import TaskPostponement, TaskReactivationRequirement
 from app.models.task_replacement import TaskReplacement
@@ -257,8 +258,7 @@ class TaskReplacementService:
         unattributed_carried = sorted({row["run_id"] for row in carried if not row["attributed"] and row["run_id"]})
         attempts = [_contributor(row) for row in original_history.contributors]
         candidate = replacement_history.candidate
-        accepted = (replacement.status == "closed" and replacement.accepted_at is not None
-                    and replacement.accepted_version == replacement.version)
+        accepted = await has_current_acceptance(self.db, replacement)
         snapshot = relation.original_snapshot or {}
         return {
             "id": relation.id, "project_id": relation.project_id, "disposition": relation.disposition,
@@ -405,8 +405,7 @@ class TaskReplacementService:
                     "canceled_before_decision": original.canceled_at is not None,
                     "canceled_reason_before_decision": original.canceled_reason,
                     "successor_status": successor.status, "successor_version": successor.version,
-                    "successor_accepted": successor.accepted_at is not None
-                    and successor.accepted_version == successor.version}
+                    "successor_accepted": await has_current_acceptance(self.db, successor)}
         relation = TaskReplacement(
             project_id=original.project_id, original_task_id=original.id, replacement_task_id=successor.id,
             disposition=SUPERSESSION, reason=data.reason, owner_decision=None, base_commit_url=None,

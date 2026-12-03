@@ -9,6 +9,13 @@ from typing import Literal, Optional
 from pydantic import BaseModel, Field, model_validator
 
 
+class IterationCreatePolicy(BaseModel):
+    """Proposed delivery policy for a read-only preview."""
+    require_merged_prerequisites: bool
+    prerequisite_repository: Optional[str] = Field(default=None, max_length=255)
+    prerequisite_branch: Optional[str] = Field(default=None, max_length=255)
+
+
 class IterationCreate(BaseModel):
     """Schema for creating an iteration."""
     name: str = Field(..., min_length=1, max_length=255)
@@ -18,6 +25,9 @@ class IterationCreate(BaseModel):
     start_date: date
     end_date: date
     manager_email: Optional[str] = Field(default=None, max_length=255)
+    require_merged_prerequisites: bool = False
+    prerequisite_repository: Optional[str] = Field(default=None, max_length=255)
+    prerequisite_branch: Optional[str] = Field(default=None, max_length=255)
 
 
 class IterationUpdate(PlanningInputRevisions):
@@ -29,6 +39,19 @@ class IterationUpdate(PlanningInputRevisions):
     start_date: Optional[date] = None
     end_date: Optional[date] = None
     manager_email: Optional[str] = Field(default=None, max_length=255)
+    require_merged_prerequisites: Optional[bool] = None
+    prerequisite_repository: Optional[str] = Field(default=None, max_length=255)
+    prerequisite_branch: Optional[str] = Field(default=None, max_length=255)
+
+    @model_validator(mode="after")
+    def validate_merge_policy(self):
+        if "require_merged_prerequisites" in self.model_fields_set and self.require_merged_prerequisites is None:
+            raise ValueError("require_merged_prerequisites cannot be null")
+        policy = {"require_merged_prerequisites", "prerequisite_repository", "prerequisite_branch"}
+        fields = self.model_fields_set - {"expected_revisions"}
+        if fields & policy and fields - policy:
+            raise ValueError("Update prerequisite policy separately from scheduling fields")
+        return self
 
 
 class IterationSeriesStop(BaseModel):
@@ -74,6 +97,7 @@ class IterationResponse(BaseModel):
     nominal_day_hours: float = 8
     """Schema for iteration response."""
     revision: int = 1
+    closed_on: date | None = None
 
     id: int
     name: str
@@ -85,6 +109,9 @@ class IterationResponse(BaseModel):
     start_date: date
     end_date: date
     manager_email: Optional[str] = None
+    require_merged_prerequisites: bool = False
+    prerequisite_repository: Optional[str] = None
+    prerequisite_branch: Optional[str] = None
     working_days: int = 0  # Computed field
 
     class Config:
@@ -137,8 +164,31 @@ class InvertedDependency(BaseModel):
     prerequisite_end_date: date
 
 
+class AgentDefinitionCriterion(BaseModel):
+    """One failed definition criterion, worded as the task's own readiness states it."""
+    key: str
+    label: str
+    reason: str
+
+
+class AgentDefinitionBlocker(BaseModel):
+    """A planned, agent-assigned task that does not pass the agent definition check."""
+    task_id: int
+    task_title: str
+    criteria: list[AgentDefinitionCriterion] = Field(default_factory=list)
+
+
+class IterationClosure(BaseModel):
+    revision: int
+    can_manage: bool
+    blocking_tasks: dict[str, int]
+    closed_on: date | None
+    released_hours: float | None
+
+
 class IterationPlanningReadinessSummary(BaseModel):
     """Compact planning inputs used by persistent navigation."""
+    closure: IterationClosure
     iteration_id: int
     calendar_name: str | None = None
     additional_calendar_ids: list[int] = Field(default_factory=list)
@@ -156,6 +206,10 @@ class IterationPlanningReadinessSummary(BaseModel):
     tasks_without_effort: int
     # Planned leaves an agent is working on that have no capacity row.
     tasks_agent_without_capacity: int = 0
+    # Planned leaves assigned to an agent row that fail the agent definition check (complete count),
+    # and a bounded list of them in task order.
+    tasks_agent_definition_gaps: int = 0
+    agent_definition_blockers: list[AgentDefinitionBlocker] = Field(default_factory=list)
     has_schedule: bool
     risk_count: int
     # Saved dependency pairs placed out of order; a schedule preview shows the corrected dates.

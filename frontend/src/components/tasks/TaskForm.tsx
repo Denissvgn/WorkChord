@@ -79,7 +79,11 @@ interface TaskFormProps {
     confirmUnsavedOnCancel?: boolean;
     /** A title carried over from quick capture; the new task starts with it, unsaved. */
     initialTitle?: string;
+    /** A field to bring into view and focus when the form opens, such as the one a readiness reason names. */
+    focusField?: TaskFormFocusField;
 }
+
+export type TaskFormFocusField = 'labels' | 'brief' | 'effort';
 
 export const TaskForm = ({
     iterationId: requestedIterationId,
@@ -97,9 +101,30 @@ export const TaskForm = ({
     onDiscardReady,
     confirmUnsavedOnCancel = true,
     initialTitle,
+    focusField,
 }: TaskFormProps) => {
     const { t, i18n } = useTranslation();
     const formId = useId();
+    useEffect(() => {
+        if (!focusField) return undefined;
+        // Options such as labels load after the form opens, so look again until the control exists.
+        let frame = 0;
+        let attempts = 0;
+        const focusControl = () => {
+            const target = document.querySelector<HTMLElement>(`[data-task-field="${focusField}"]`);
+            const control = target?.matches('input,textarea,select') ? target : target?.querySelector<HTMLElement>('input,textarea,select');
+            if (control) {
+                control.focus();
+                target?.scrollIntoView?.({ block: 'center' });
+            }
+            // Stop once the field holds focus; until then a control that appears or re-renders is tried again.
+            if (!(control && target?.contains(document.activeElement)) && attempts++ < 300) {
+                frame = window.requestAnimationFrame(focusControl);
+            }
+        };
+        focusControl();
+        return () => window.cancelAnimationFrame(frame);
+    }, [focusField]);
     const identity = useIdentity();
     const isActive = useActiveMount();
     const creationContext = usePlanningObservation<Iteration>();
@@ -672,7 +697,7 @@ export const TaskForm = ({
             </div>
     );
     const effortField = (
-                <div>
+                <div data-task-field="effort">
                     <Input
                         type="number"
                         label={t('surfaces.taskForm.effortHours')}
@@ -809,12 +834,14 @@ export const TaskForm = ({
                 </div>
     );
     const labelsField = (
+                <div data-task-field="labels">
                 <LabelSelector
                     label={t('surfaces.taskForm.tags')}
                     value={formData.tags ?? []}
                     onChange={tags => setFormData({ ...formData, tags })}
                     placeholder={t('surfaces.taskForm.newTag')}
                 />
+                </div>
     );
     const templateField = (
                 <div>
@@ -1125,8 +1152,8 @@ export const TaskForm = ({
                 <div><dt className="text-content-secondary">{t('workMetrics.actualAccept')}</dt><dd>{formatDateTime(currentTask.accepted_at, i18n.language)}</dd></div>
             </dl></details>}
 
-            {formData.brief ? <TaskBriefEditor value={formData.brief} disabled={briefBusy}
-                onChange={brief => setFormData(values => ({ ...values, brief }))} /> : <div className="space-y-3">
+            {formData.brief ? <div data-task-field="brief"><TaskBriefEditor value={formData.brief} disabled={briefBusy}
+                onChange={brief => setFormData(values => ({ ...values, brief }))} /></div> : <div className="space-y-3" data-task-field="brief">
                 <label htmlFor={`${formId}-description`} className="field-lbl">{t('surfaces.taskForm.description')}</label>
                 <textarea id={`${formId}-description`} className="input min-h-24 w-full" value={formData.description}
                     onChange={event => setFormData(values => ({ ...values, description: event.target.value }))} />
@@ -1153,7 +1180,7 @@ export const TaskForm = ({
                 {dateFields}
             </CollapsibleSection>
 
-            <CollapsibleSection title={t('assigneePicker.more')}>
+            <CollapsibleSection title={t('assigneePicker.more')} defaultOpen={focusField === 'labels'}>
                 {ownerField}
                 {mode === 'sandbox' && sandboxStatusField}
                 {dependenciesField}

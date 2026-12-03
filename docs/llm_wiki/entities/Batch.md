@@ -1,6 +1,6 @@
 # Batch
 
-**Location:** `frontend/src/components/planning/PlanBlockersSection.tsx:24`
+**Location:** `frontend/src/components/planning/PlanBlockersSection.tsx:25`
 **Kind:** Interface
 **Bases:** —
 **Module:** [PlanBlockersSection](../modules/PlanBlockersSection.md)

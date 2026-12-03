@@ -51,14 +51,14 @@ flowchart LR
     n3["task_command (backend/app/routers/task_domain.py)"]
     n4["TaskDomainService.command (backend/app/services/task_domain_service.py)"]
     n5["resolved_work (backend/tests/test_acceptance_attribution.py)"]
-    n6["test_dependency_requires_current_acceptance_and_blocks_manual_start (backend/tests/test_delivery_dependencies.py)"]
-    n7["accepted_work (backend/tests/test_delivery_metrics.py)"]
-    n8["test_observations_survive_hierarchy_moves_reopen_and_deletion (backend/tests/test_delivery_metrics.py)"]
-    n9["test_deep_ancestor_deferral_clearing_and_unscheduled_manual_freedom (backend/tests/test_effective_deferral.py)"]
-    n10["test_stale_session_cannot_ignore_a_committed_ancestor_deferral (backend/tests/test_effective_deferral.py)"]
-    n11["test_scheduled_agent_start_and_human_dates_reconcile (backend/tests/test_execution_working_dates.py)"]
-    n12["test_project_zone_drives_actual_manual_day_and_metric_day (backend/tests/test_project_working_timezone.py)"]
-    n13["test_backlog_manual_execution_independent_review_and_reopen (backend/tests/test_task_domain.py)"]
+    n6["test_manual_handoff_and_reopened_work (backend/tests/test_acceptance_attribution.py)"]
+    n7["backend/tests/test_agent_skill_routing_guidance.py"]
+    n8["test_dependency_requires_current_acceptance_and_blocks_manual_start (backend/tests/test_delivery_dependencies.py)"]
+    n9["backend/tests/test_delivery_merge_prerequisites.py"]
+    n10["accepted_work (backend/tests/test_delivery_metrics.py)"]
+    n11["test_observations_survive_hierarchy_moves_reopen_and_deletion (backend/tests/test_delivery_metrics.py)"]
+    n12["test_deep_ancestor_deferral_clearing_and_unscheduled_manual_freedom (backend/tests/test_effective_deferral.py)"]
+    n13["test_stale_session_cannot_ignore_a_committed_ancestor_deferral (backend/tests/test_effective_deferral.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -77,14 +77,14 @@ flowchart LR
     click n3 "../modules/routers_task_domain.md"
     click n4 "../modules/task_domain_service.md"
     click n5 "../modules/test_acceptance_attribution.md"
-    click n6 "../modules/test_delivery_dependencies.md"
-    click n7 "../modules/test_delivery_metrics.md"
-    click n8 "../modules/test_delivery_metrics.md"
-    click n9 "../modules/test_effective_deferral.md"
-    click n10 "../modules/test_effective_deferral.md"
-    click n11 "../modules/test_execution_working_dates.md"
-    click n12 "../modules/test_project_working_timezone.md"
-    click n13 "../modules/test_task_domain.md"
+    click n6 "../modules/test_acceptance_attribution.md"
+    click n7 "../modules/test_agent_skill_routing_guidance.md"
+    click n8 "../modules/test_delivery_dependencies.md"
+    click n9 "../modules/test_delivery_merge_prerequisites.md"
+    click n10 "../modules/test_delivery_metrics.md"
+    click n11 "../modules/test_delivery_metrics.md"
+    click n12 "../modules/test_effective_deferral.md"
+    click n13 "../modules/test_effective_deferral.md"
 ```
 
 ### Summary
@@ -107,13 +107,13 @@ flowchart LR
 | `task_command` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
 | `TaskDomainService.command` | type_reference | [task_domain_service](../modules/task_domain_service.md) | — |
 | `resolved_work` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 2 |
+| `test_manual_handoff_and_reopened_work` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 1 |
+| `test_agent_skill_routing_guidance` | import | [test_agent_skill_routing_guidance](../modules/test_agent_skill_routing_guidance.md) | — |
 | `test_dependency_requires_current_acceptance_and_blocks_manual_start` | call | [test_delivery_dependencies](../modules/test_delivery_dependencies.md) | 1 |
+| `test_delivery_merge_prerequisites` | import | [test_delivery_merge_prerequisites](../modules/test_delivery_merge_prerequisites.md) | — |
 | `accepted_work` | call | [test_delivery_metrics](../modules/test_delivery_metrics.md) | 2 |
 | `test_observations_survive_hierarchy_moves_reopen_and_deletion` | call | [test_delivery_metrics](../modules/test_delivery_metrics.md) | 1 |
 | `test_deep_ancestor_deferral_clearing_and_unscheduled_manual_freedom` | call | [test_effective_deferral](../modules/test_effective_deferral.md) | 1 |
 | `test_stale_session_cannot_ignore_a_committed_ancestor_deferral` | call | [test_effective_deferral](../modules/test_effective_deferral.md) | 1 |
-| `test_scheduled_agent_start_and_human_dates_reconcile` | call | [test_execution_working_dates](../modules/test_execution_working_dates.md) | 1 |
-| `test_project_zone_drives_actual_manual_day_and_metric_day` | call | [test_project_working_timezone](../modules/test_project_working_timezone.md) | 1 |
-| `test_backlog_manual_execution_independent_review_and_reopen` | call | [test_task_domain](../modules/test_task_domain.md) | 3 |
 
-> References: showing 12 of 21 logical references; 9 omitted by the 12-row generated summary limit.
+> References: showing 12 of 29 logical references; 17 omitted by the 12-row generated summary limit.

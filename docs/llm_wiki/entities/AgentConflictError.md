@@ -1,6 +1,6 @@
 # AgentConflictError
 
-**Location:** `backend/app/services/agent_service.py:72`
+**Location:** `backend/app/services/agent_service.py:76`
 **Kind:** Class
 **Bases:** `Exception`
 **Module:** [agent_service](../modules/agent_service.md)
@@ -31,14 +31,14 @@ flowchart LR
     n6["create_release_github_link (backend/app/mcp_agent_tools.py)"]
     n7["create_request_source_link (backend/app/mcp_agent_tools.py)"]
     n8["create_task_github_link (backend/app/mcp_agent_tools.py)"]
-    n9["backend/app/mcp_server.py"]
-    n10["backend/app/routers/agent.py"]
-    n11["backend/app/routers/agent_planning.py"]
-    n12["backend/app/services/agent_model_catalog_service.py"]
-    n13["AgentPlanningService._lock_schedule_task_set (backend/app/services/agent_planning_service.py)"]
-    n14["AgentPlanningService._replay (backend/app/services/agent_planning_service.py)"]
-    n15["AgentPlanningService._schedule_input_digest (backend/app/services/agent_planning_service.py)"]
-    n16["backend/app/services/agent_routing_service.py"]
+    n9["record_release_deployment (backend/app/mcp_agent_tools.py)"]
+    n10["backend/app/mcp_server.py"]
+    n11["backend/app/routers/agent.py"]
+    n12["backend/app/routers/agent_planning.py"]
+    n13["backend/app/services/agent_model_catalog_service.py"]
+    n14["AgentPlanningService._lock_schedule_task_set (backend/app/services/agent_planning_service.py)"]
+    n15["AgentPlanningService._replay (backend/app/services/agent_planning_service.py)"]
+    n16["AgentPlanningService._schedule_input_digest (backend/app/services/agent_planning_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -63,14 +63,14 @@ flowchart LR
     click n6 "../modules/mcp_agent_tools.md"
     click n7 "../modules/mcp_agent_tools.md"
     click n8 "../modules/mcp_agent_tools.md"
-    click n9 "../modules/mcp_server.md"
-    click n10 "../modules/routers_agent.md"
-    click n11 "../modules/routers_agent_planning.md"
-    click n12 "../modules/agent_model_catalog_service.md"
-    click n13 "../modules/agent_planning_service.md"
+    click n9 "../modules/mcp_agent_tools.md"
+    click n10 "../modules/mcp_server.md"
+    click n11 "../modules/routers_agent.md"
+    click n12 "../modules/routers_agent_planning.md"
+    click n13 "../modules/agent_model_catalog_service.md"
     click n14 "../modules/agent_planning_service.md"
     click n15 "../modules/agent_planning_service.md"
-    click n16 "../modules/agent_routing_service.md"
+    click n16 "../modules/agent_planning_service.md"
 ```
 
 ### Summary
@@ -96,6 +96,7 @@ flowchart LR
 | `create_release_github_link` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `create_request_source_link` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 3 |
 | `create_task_github_link` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
+| `record_release_deployment` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `mcp_server` | import | [mcp_server](../modules/mcp_server.md) | — |
 | `agent` | import | [routers_agent](../modules/routers_agent.md) | — |
 | `agent_planning` | import | [routers_agent_planning](../modules/routers_agent_planning.md) | — |
@@ -103,6 +104,5 @@ flowchart LR
 | `AgentPlanningService._lock_schedule_task_set` | call | [agent_planning_service](../modules/agent_planning_service.md) | 2 |
 | `AgentPlanningService._replay` | call | [agent_planning_service](../modules/agent_planning_service.md) | 2 |
 | `AgentPlanningService._schedule_input_digest` | call | [agent_planning_service](../modules/agent_planning_service.md) | 1 |
-| `agent_routing_service` | import | [agent_routing_service](../modules/agent_routing_service.md) | — |
 
-> References: showing 12 of 59 logical references; 47 omitted by the 12-row generated summary limit.
+> References: showing 12 of 67 logical references; 55 omitted by the 12-row generated summary limit.

@@ -1,6 +1,6 @@
 # GitHubStatusService
 
-**Location:** `backend/app/services/github_status_service.py:71`
+**Location:** `backend/app/services/github_status_service.py:73`
 **Kind:** Class
 **Bases:** —
 **Module:** [github_status_service](../modules/github_status_service.md)
@@ -40,13 +40,12 @@ Refresh cached GitHub pull request metadata for external links.
 | `verify_review_range` | *(async)* `(base, head, attributed_commits, *, failure_context = None)` | — | Verify every commit after the submitted immutable base. |
 | `verify_review_head` | *(async)* `(pr, expected_sha, attributed_commits, *, expected_repository = None, failure_context = None)` | — | Observe the exact PR candidate and flag additional, unbound authors. |
 | `_provider_error_message` | `(error: Exception) -> str` | — | Convert provider exceptions into a safe cached message. |
-| `_save_link` | *(async)* `(link: ExternalLink) -> ExternalLink` | — | Persist changed link fields. |
-| `_reserve_task_context_revision` | *(async)* `(link: ExternalLink, *, outcome: str, head_sha: Optional[str] = None) -> None` | — | Fence a task assignment before provider data dirties its linked context. |
 | `fetch_pull_request` | *(async)* `(link_id: int) -> Optional[FetchedPullRequest]` | — | Read one linked pull request from GitHub while holding no lock. |
 | `refresh_pull_request_status` | *(async)* `(link_id: int) -> Optional[ExternalLink]` | — | Refresh a GitHub PR link and cache status metadata. |
-| `_record_refreshed_pull_request` | *(async)* `(fetched: FetchedPullRequest) -> Optional[ExternalLink]` | `@atomic_command` | — |
-| `record_fetched_pull_requests` | *(async)* `(task_id: int, fetched: list[FetchedPullRequest]) -> None` | — | Record several already fetched links of one task under one task revision. |
-| `_apply_fetched_pull_request` | *(async)* `(fetched: FetchedPullRequest, *, reserved_task_id: Optional[int] = None) -> tuple[Optional[ExternalLink], bool]` | — | Save a fetched observation: reserve the task context, lock the link, then write. |
+| `apply_fetched_pull_request` | *(async)* `(fetched: FetchedPullRequest) -> Optional[ExternalLink]` | — | Apply a single completed fetch under the same locks used for task catch-up. |
+| `record_fetched_pull_requests` | *(async)* `(task_id: int, fetched: list[FetchedPullRequest]) -> None` | — | Apply a catch-up atomically under one task revision. |
+| `_record_fetched` | *(async)* `(task_id: Optional[int], fetched: list[FetchedPullRequest], *, batch: bool) -> list[ExternalLink]` | — | — |
+| `_apply_locked` | *(async)* `(link: ExternalLink, fetched: FetchedPullRequest) -> bool` | — | Apply the result to its locked row and report a fresh merge observation. |
 
 ## Relationships
 
@@ -54,17 +53,17 @@ Refresh cached GitHub pull request metadata for external links.
 ```mermaid
 flowchart LR
     n0["GitHubStatusService (backend/app/services/github_status_service.py)"]
-    n1["get_github_status_service (backend/app/routers/tasks.py)"]
-    n2["refresh_github_external_link (backend/app/routers/tasks.py)"]
-    n3["backend/app/services/github_reconciliation_service.py"]
-    n4["GitHubStatusService.from_runtime (backend/app/services/github_status_service.py)"]
-    n5["GitHubWebhookService.__init__ (backend/app/services/github_webhook_service.py)"]
-    n6["backend/app/services/manual_provenance_service.py"]
-    n7["backend/app/services/review_provenance.py"]
-    n8["_catch_up (backend/tests/database/test_github_closure_concurrency.py)"]
-    n9["backend/tests/test_delivery_merge_prerequisites.py"]
-    n10["backend/tests/test_github_reconciliation.py"]
-    n11["backend/tests/test_manual_provenance_record.py"]
+    n1["backend/app/cli/iteration_review.py"]
+    n2["get_github_status_service (backend/app/routers/tasks.py)"]
+    n3["refresh_github_external_link (backend/app/routers/tasks.py)"]
+    n4["backend/app/services/github_reconciliation_service.py"]
+    n5["GitHubStatusService.from_runtime (backend/app/services/github_status_service.py)"]
+    n6["GitHubWebhookService.__init__ (backend/app/services/github_webhook_service.py)"]
+    n7["backend/app/services/manual_provenance_service.py"]
+    n8["backend/app/services/review_provenance.py"]
+    n9["_catch_up (backend/tests/database/test_github_closure_concurrency.py)"]
+    n10["backend/tests/test_delivery_merge_prerequisites.py"]
+    n11["backend/tests/test_github_reconciliation.py"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -77,29 +76,30 @@ flowchart LR
     n10 --> n0
     n11 --> n0
     click n0 "../modules/github_status_service.md"
-    click n1 "../modules/tasks.md"
+    click n1 "../modules/iteration_review.md"
     click n2 "../modules/tasks.md"
-    click n3 "../modules/github_reconciliation_service.md"
-    click n4 "../modules/github_status_service.md"
-    click n5 "../modules/github_webhook_service.md"
-    click n6 "../modules/manual_provenance_service.md"
-    click n7 "../modules/review_provenance.md"
-    click n8 "../modules/test_github_closure_concurrency.md"
-    click n9 "../modules/test_delivery_merge_prerequisites.md"
-    click n10 "../modules/test_github_reconciliation.md"
-    click n11 "../modules/test_manual_provenance_record.md"
+    click n3 "../modules/tasks.md"
+    click n4 "../modules/github_reconciliation_service.md"
+    click n5 "../modules/github_status_service.md"
+    click n6 "../modules/github_webhook_service.md"
+    click n7 "../modules/manual_provenance_service.md"
+    click n8 "../modules/review_provenance.md"
+    click n9 "../modules/test_github_closure_concurrency.md"
+    click n10 "../modules/test_delivery_merge_prerequisites.md"
+    click n11 "../modules/test_github_reconciliation.md"
 ```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [github_status_service](../modules/github_status_service.md) | 30 | — |
+| [github_status_service](../modules/github_status_service.md) | 29 | — |
 
 ### References
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `iteration_review` | import | [iteration_review](../modules/iteration_review.md) | — |
 | `get_github_status_service` | type_reference | [tasks](../modules/tasks.md) | — |
 | `refresh_github_external_link` | type_reference | [tasks](../modules/tasks.md) | — |
 | `github_reconciliation_service` | import | [github_reconciliation_service](../modules/github_reconciliation_service.md) | — |
@@ -111,6 +111,5 @@ flowchart LR
 | `_catch_up` | call | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) | 1 |
 | `test_delivery_merge_prerequisites` | import | [test_delivery_merge_prerequisites](../modules/test_delivery_merge_prerequisites.md) | — |
 | `test_github_reconciliation` | import | [test_github_reconciliation](../modules/test_github_reconciliation.md) | — |
-| `test_manual_provenance_record` | import | [test_manual_provenance_record](../modules/test_manual_provenance_record.md) | — |
 
-> References: showing 12 of 18 logical references; 6 omitted by the 12-row generated summary limit.
+> References: showing 12 of 22 logical references; 10 omitted by the 12-row generated summary limit.

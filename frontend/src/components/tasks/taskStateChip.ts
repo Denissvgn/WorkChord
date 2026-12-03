@@ -4,10 +4,27 @@ import { isStoppedState, stateOf } from '../../utils/taskState';
 /** The one state a row names, chosen by priority: Blocked, Needs definition, Waits for n, Ready to start, In review. */
 export type TaskStateChip =
     | { kind: 'blocked' }
-    | { kind: 'needsDefinition' }
+    | { kind: 'needsDefinition'; taskId: number; reasons: DefinitionReason[] }
     | { kind: 'waits'; count: number }
     | { kind: 'ready' }
     | { kind: 'inReview' };
+
+/** The task link's parameter naming the editor field to open the full form at. */
+export const TASK_FIELD_PARAM = 'field';
+
+/** The editor field a definition reason is fixed in; null when no single field fixes it. */
+export type DefinitionField = 'labels' | 'brief' | 'effort';
+
+/** One failed definition criterion, worded by the server as the task's own readiness states it. */
+export interface DefinitionReason { key: string; label: string; reason: string; field: DefinitionField | null }
+
+const DEFINITION_FIELD: Readonly<Record<string, DefinitionField>> = { labels: 'labels', description: 'brief', effort_priority: 'effort' };
+const DEFINITION_KEYS = ['status', 'leaf', 'labels', 'description', 'effort_priority'];
+
+/** The failed definition criteria of a task, from the same readiness result the server reports. */
+export const definitionReasons = (task: Task): DefinitionReason[] => task.agent_readiness.criteria
+    .filter(item => !item.passed && DEFINITION_KEYS.includes(item.key))
+    .map(item => ({ key: item.key, label: item.label, reason: item.reason, field: DEFINITION_FIELD[item.key] ?? null }));
 
 export const isDone = (status: TaskStatus | undefined) => status === 'resolved' || status === 'closed';
 
@@ -17,7 +34,7 @@ export const taskStateChip = (task: Task, taskMap?: Map<number, Task>): TaskStat
     if (task.status === 'closed' || isStoppedState(stateOf(task))) return null;
     if (task.blocked_reason) return { kind: 'blocked' };
     const startReady = task.agent_readiness.start_ready ?? task.agent_readiness.is_ready;
-    if (task.status === 'planned' && !startReady && !task.agent_readiness.definition_ready) return { kind: 'needsDefinition' };
+    if (task.status === 'planned' && !startReady && !task.agent_readiness.definition_ready) return { kind: 'needsDefinition', taskId: task.id, reasons: definitionReasons(task) };
     if (task.status === 'planned' || task.status === 'active') {
         const waiting = startReady && task.status === 'planned' ? 0
             : task.dependencies.filter(id => !isDone(taskMap?.get(id)?.status)).length;

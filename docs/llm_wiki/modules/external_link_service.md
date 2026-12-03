@@ -18,6 +18,7 @@ Manual GitHub links for tasks and releases use normalized repository coordinates
 | `app.models.release` | `Release` |
 | `app.models.task` | `Task` |
 | `app.schemas.external_link` | `ExternalLinkCreate`, `ExternalLinkEntityType`, `ExternalLinkProvider`, `ExternalLinkResponse`, `ExternalLinkUpdate`, `TaskExternalLinkCreate`, `normalize_link_url` |
+| `app.services.github_reconciliation_service` | `linked_pull_keeps_acceptance` |
 | `app.services.outbound_webhook_service` | `emit_outbound_webhook_event` |
 | `app.services.task_context_revision_service` | `lock_task_context`, `reserve_task_context_revision` |
 | `app.utils.github_links` | `GitHubLinkError`, `ParsedGitHubLink`, `parse_github_url`, `pull_request_key` |
@@ -44,8 +45,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (13) |
-| Outbound | `backend` (9) |
+| Inbound | `backend` (20) |
+| Outbound | `backend` (10) |
 
 ### External packages
 
@@ -53,7 +54,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 29 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

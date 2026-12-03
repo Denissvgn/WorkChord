@@ -43,10 +43,13 @@ flowchart LR
     n0["AgentActorUpdate (backend/app/schemas/agent.py)"]
     n1["BaseModel"]
     n2["update_agent_actor (backend/app/routers/agent.py)"]
+    n3["AgentWorkService.update_actor (backend/app/services/agent_work_service.py)"]
     n0 --> n1
     n2 --> n0
+    n3 --> n0
     click n0 "../modules/schemas_agent.md"
     click n2 "../modules/routers_agent.md"
+    click n3 "../modules/agent_work_service.md"
 ```
 
 ### Summary
@@ -66,3 +69,4 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `update_agent_actor` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
+| `AgentWorkService.update_actor` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |

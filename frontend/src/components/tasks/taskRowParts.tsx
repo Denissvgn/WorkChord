@@ -3,6 +3,7 @@ import { Bot, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { AGENT_DISPATCH_LABEL_KEY } from '../../features/agentDispatch';
 import type { AgentDispatchState } from '../../features/agentDispatch';
+import { DefinitionReasonsChip } from './DefinitionReasonsChip';
 import type { TaskStateChip } from './taskStateChip';
 
 /** The fields a task row and a board card both show, so the two views name the same things the same way. */
@@ -25,6 +26,9 @@ const chipLabelKey = {
 /** The one state chip of a task; `className` adds visibility rules such as hiding it on narrow rows. */
 export const TaskStateChipBadge = ({ chip, className }: { chip: TaskStateChip; className?: string }) => {
     const { t } = useTranslation();
+    if (chip.kind === 'needsDefinition' && chip.reasons.length > 0) {
+        return <DefinitionReasonsChip taskId={chip.taskId} reasons={chip.reasons} className={className} />;
+    }
     return (
         <span className={clsx('shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-xs', chipClassName[chip.kind], className)}>
             {chip.kind === 'waits' ? t('taskList.dependsOnCount', { count: chip.count }) : t(chipLabelKey[chip.kind])}

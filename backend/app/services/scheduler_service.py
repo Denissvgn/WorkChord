@@ -446,10 +446,14 @@ class SchedulerService:
         planning_revision = await lock_planning(self.db, expected=expected_planning_revision)
         iteration_service = IterationService(self.db)
         await lock_iterations(self.db, [iteration_id], expected={iteration_id: expected_revision} if expected_revision is not None else None, require_expected=True, revision_field="expected_revision")
-        iteration = await iteration_service.get_by_id(iteration_id)
+        # The caller may hold this iteration from before the lock; a close committed meanwhile must be seen.
+        iteration = await iteration_service.get_by_id(iteration_id, refresh=True)
 
         if not iteration:
             return ScheduleResult(success=False, decisions=[])
+
+        if iteration.closed_on is not None:
+            raise PlanningConflict("iteration_closed", "This iteration is closed. Schedule work in an open iteration.")
 
         # Get all data
         all_tasks = await self.task_service.get_all_tasks(iteration_id)
@@ -461,7 +465,7 @@ class SchedulerService:
         capacity_issues = await CapacityService(self.db).schedule_issues(iteration, team_members)
         input_issues = [issue for issue in capacity_issues if issue["code"] != "committed_capacity_exceeded"]
         if commit_baseline and input_issues:
-            raise PlanningConflict(input_issues[0]["code"], input_issues[0]["message"])
+            raise PlanningConflict(input_issues[0]["code"], input_issues[0]["message"], input_issues)
         if any(issue["code"] in {"calendar_outside_year", "calendar_reconciliation_required"} for issue in input_issues):
             return ScheduleResult(success=False, planning_revision=planning_revision,
                                   capacity_issues=capacity_issues, workload_balanced=False)
@@ -499,7 +503,7 @@ class SchedulerService:
 
         # Postponed work keeps its last dates as history only: it occupies no capacity, is not placed,
         # and is never reported as kept, unscheduled or missing dates.
-        all_leaf_tasks = [t for t in all_tasks if not t.children and not t.is_summary and not self._holds_no_schedule(t) and not t.canceled_at and not t.blocked_reason]
+        all_leaf_tasks = [t for t in all_tasks if not t.children and not t.is_summary and not self._holds_no_schedule(t) and not t.canceled_at and t.status != TaskStatus.CLOSED.value and not t.blocked_reason]
 
         # Split into schedulable (PLANNED) and locked (non-PLANNED) tasks
         leaf_tasks = [t for t in all_leaf_tasks if t.status == TaskStatus.PLANNED.value]
@@ -913,7 +917,7 @@ class SchedulerService:
             await self.db.flush()
             committed_issues = await CapacityService(self.db).schedule_issues(iteration, team_members)
             if committed_issues:
-                raise PlanningConflict(committed_issues[0]["code"], committed_issues[0]["message"])
+                raise PlanningConflict(committed_issues[0]["code"], committed_issues[0]["message"], committed_issues)
 
         # Agent command adapters need the schedule and their exact receipt to
         # share one transaction. Existing callers retain commit-by-default.
@@ -1341,8 +1345,7 @@ class SchedulerService:
         """Keep new forecasts on or after the workspace's current working date."""
         from app.services.work_metrics import working_today
 
-        zone = iteration.project.timezone if iteration.project else iteration.calendar.timezone
-        return max(iteration.start_date, working_today(zone))
+        return max(iteration.start_date, working_today(iteration.working_timezone))
 
     async def _schedule_leaf_task(
         self,
@@ -1905,8 +1908,8 @@ class IncrementalScheduler:
 
         # Load iteration
         iteration_service = IterationService(self.db)
-        iteration = await iteration_service.get_by_id(iteration_id)
-        if not iteration:
+        iteration = await iteration_service.get_by_id(iteration_id, refresh=True)
+        if not iteration or iteration.closed_on is not None:
             return RescheduleResult(
                 affected_task_ids=list(affected_task_ids),
                 rescheduled_count=0,
@@ -1922,7 +1925,7 @@ class IncrementalScheduler:
         tasks: list[Task] = []
         for task_id in affected_task_ids:
             task = await self.task_service.get_by_id(task_id)
-            if task and task.status == TaskStatus.PLANNED.value and not self.scheduler._effective_flags(task)["effective_is_deferred"]:
+            if task and task.status == TaskStatus.PLANNED.value and not task.canceled_at and not self.scheduler._effective_flags(task)["effective_is_deferred"]:
                 task.start_date = None
                 task.end_date = None
                 tasks.append(task)
@@ -1944,6 +1947,8 @@ class IncrementalScheduler:
 
         # Track existing allocations for non-affected tasks
         for existing_task in all_tasks:
+            if existing_task.status == "closed" or existing_task.canceled_at:
+                continue
             if existing_task.id not in affected_task_ids and existing_task.start_date and not self.scheduler._holds_no_schedule(existing_task):
                 if existing_task.assignee_id and existing_task.assignee_id in member_schedules:
                     schedule = member_schedules[existing_task.assignee_id]

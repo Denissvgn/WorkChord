@@ -5,8 +5,15 @@ WorkChord, or relate an API state to what people see on screen. People, the PM,
 workers, and reviewers follow one workflow: capture, plan and assign, do,
 review, report. Use the names below in review evidence, reasons, and
 rationale, and keep API identifiers exactly as the live contract defines them.
-"Accept" makes a task Accepted (`closed`); "Request changes" returns it to a
-worker as rework (`active`).
+"Accept" makes a task Accepted (`closed`) once WorkChord has verified the merge
+of its pull request, or when the work has none; "Request changes" returns it to
+a worker as rework (`active`). Until the merge is verified, your pass is an
+approval and the task stays Implemented (`resolved`).
+
+The Closed row below describes the display label after a passing review and a
+verified merge. For a release report, check the current independent verdict and
+its evidence. A manual status closure leaves acceptance unknown. An owner
+override has its own receipt in review history.
 
 <!-- BEGIN GENERATED: WORKCHORD-SHARED-WORKFLOW-V1 -->
 **Generated shared workflow and names**
@@ -65,8 +72,8 @@ Task states:
 | --- | --- | --- |
 | Planned (`planned`) | — | Accepted into planning; work has not started. |
 | Active (`active`) | — | Someone is working on it, including rework. |
-| Resolved (`resolved`) | Implemented | Work is submitted with evidence and waits for review. |
-| Closed (`closed`) | Accepted | An independent reviewer accepted the evidence. |
+| Resolved (`resolved`) | Implemented | Work is submitted with evidence and waits for review, and for the merge of its pull request. |
+| Closed (`closed`) | Accepted | An independent reviewer accepted the evidence and, for work delivered by a pull request, WorkChord verified its merge. Closing by another route does not make work Accepted. |
 
 Actions, with the same names for people and agents:
 
@@ -76,7 +83,7 @@ Actions, with the same names for people and agents:
 | Report blocker | Marks the task blocked, with a reason. | Claim-fenced `agent.blocker` task event with blocker, impact, checks tried, and the owner or action needed; it marks the task blocked. |
 | Remove block | Clears the blocker. | The PM or a person removes it; workers never clear blockers. |
 | Submit for review | Active → Resolved (Implemented), with evidence per criterion. | Atomic submit with criterion progress and artifact links. |
-| Accept | Resolved → Closed (Accepted). | Typed review verdict that passes every criterion. |
+| Accept | Resolved → Closed (Accepted) once the pull request is verified as merged, or when the work has none. | Typed review verdict that passes every criterion. While the merge is not verified, the pass is kept as an approval and the task stays Resolved until the reviewer closes it after the merge. |
 | Request changes | Resolved → Active as rework, with the failed criteria and a named owner. | Typed review verdict that rejects, with the rework handoff. |
 | Reopen | Closed work becomes active again, with a recorded reason. | PM decision through the audited command. |
 

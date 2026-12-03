@@ -144,6 +144,9 @@ class AgentTeamMembershipBoundary:
     maximum_runtime_staleness_seconds: int | None = None
     topology_runtime_ready: bool = False
     topology_blocker_codes: tuple[str, ...] = ()
+    # Every actor bound to the topology, disabled members included. Work can be taken away from any of
+    # them; only runtime-ready members can be given work.
+    owner_actor_ids: frozenset[int] = frozenset()
 
 
 RUNTIME_READINESS_RULE = (
@@ -2159,6 +2162,26 @@ class AgentTeamSetupService:
                 "agent_team_member_revision_conflict",
                 "Managed member changed before disable",
             )
+        if record.actor_id is not None:
+            from app.services.agent_work_service import AgentWorkService
+
+            work_service = AgentWorkService(self.db)
+            # Assigning or beginning work locks the task and then the actor row. Holding
+            # the actor row until the disable commits means its holdings are read only
+            # after a concurrent hand-off has finished, and none can follow. No task
+            # lock is requested afterwards, so the shared lock order is kept.
+            await work_service._lock_actors((record.actor_id,))
+            held = await work_service.held_work(record.actor_id)
+            if any(held.values()):
+                # Disabling never strands work: the PM drains the member first.
+                raise AgentTeamSetupConflictError(
+                    "agent_team_member_holds_work",
+                    "Managed member still holds work; drain the actor, then apply the disable again",
+                    action_id=action.action_id,
+                    actor_key=action.actor_key,
+                    actor_id=record.actor_id,
+                    **held,
+                )
         before_revision = record.object_revision
         record.lifecycle_state = "disabled"
         record.object_revision += 1
@@ -3791,68 +3814,98 @@ class AgentTeamSetupService:
             )
         member.ack_attempt_count += 1
 
-    async def _increment_ack_attempt(
+    async def _account_ack_attempt(
         self,
-        member: AgentTeamTopologyMember,
-    ) -> None:
-        self._count_ack_attempt(member)
-        await commit_or_flush(self.db)
-
-    async def _refuse_foreign_runtime_instance(
-        self,
-        actor: AgentActor,
+        api_key: str,
         supplied_instance_id: str | None,
     ) -> None:
-        """Turn away an acknowledgement that returns an identity other than the issued one, and record it.
+        """Count this acknowledgement attempt against the limit, and turn away a foreign identity.
 
-        The request fails, and so does the transaction it runs in, which would
-        roll the record back. It is therefore written in its own short
-        session: the member row is locked, the refusal is counted against the
-        attempt limit and recorded, and that session commits. Nothing of the
-        request's own transaction is committed. This runs before the request
-        has written or locked anything, so the two sessions cannot wait on each
-        other.
+        A refused acknowledgement fails the request, and so the transaction it
+        runs in, which would roll a counter written there back and leave the
+        limit unreachable. Every attempt is therefore counted in its own short
+        session: the member row is locked, the attempt is counted (and a
+        returned identity other than the issued one is recorded as refused),
+        and that session commits. Nothing of the request's own transaction is
+        committed. The count belongs to the member row the authenticated actor
+        is bound to, so a replacement handoff, which binds a new actor and
+        starts from zero, is never held to an earlier handoff's count. This
+        runs before the request has written or locked anything, so the two
+        sessions cannot wait on each other, and concurrent attempts queue on
+        the member row lock and are counted once each.
+
+        The accounting session also authenticates the key itself, so it is the
+        only connection this request holds while it runs: the request session
+        has not queried yet. A pooled connection is never held while waiting
+        for a second one, so simultaneous acknowledgements cannot exhaust the
+        pool by each holding one and waiting for another.
         """
 
-        if supplied_instance_id is None:
-            return
+        from app.models.identity import Principal
+        from app.authority import internal_authority
         from app.services.identity_service import bind_verified_system
 
-        issued = await self.db.scalar(
-            select(AgentTeamTopologyMember.issued_runtime_instance_id).where(
-                AgentTeamTopologyMember.actor_id == actor.id
-            )
-        )
-        if issued is None or issued == supplied_instance_id:
-            return
         bind = self.db.bind
         engine = bind.engine if isinstance(bind, AsyncConnection) else bind
         actor_key = None
-        async with AsyncSession(engine, expire_on_commit=False) as refusal:
+        foreign = False
+        async with AsyncSession(engine, expire_on_commit=False) as accounting:
+            actor_service = AgentService(accounting)
+            actor = await actor_service.authenticate_onboarding(api_key)
+            if actor is None:
+                actor = await actor_service.authenticate(api_key, touch=False)
+            if actor is None:
+                # The request reports the invalid credential.
+                return
+            with internal_authority(accounting):
+                principal = await accounting.scalar(select(Principal).where(Principal.agent_actor_id == actor.id))
+            if principal is not None and not principal.enabled:
+                # The request reports the disabled principal; it is refused without counting.
+                return
             # The same verified system authority the request uses, so the write is audited like it.
             await bind_verified_system(
-                refusal,
+                accounting,
                 source="agent_onboarding",
-                reason=f"Refused a runtime instance identity for actor {actor.id}",
+                reason=f"Counted a runtime acknowledgement attempt for actor {actor.id}",
             )
-            member = await refusal.scalar(
+            member = await accounting.scalar(
                 select(AgentTeamTopologyMember)
                 .where(AgentTeamTopologyMember.actor_id == actor.id)
                 .with_for_update()
             )
-            if member is None or member.issued_runtime_instance_id == supplied_instance_id:
-                # The identity was reissued meanwhile and this is the current one.
+            if member is None:
+                # Not bound to a topology: the request reports that.
                 return
+            # A limit refusal changes nothing, so leaving the session rolls back nothing of value.
             self._count_ack_attempt(member)
-            member.rejected_runtime_instance_id = supplied_instance_id
-            member.rejected_runtime_instance_at = utc_now()
-            actor_key = member.actor_key
-            await refusal.commit()
-        raise AgentTeamSetupConflictError(
-            "agent_team_ack_runtime_instance_mismatch",
-            "Runtime instance identity does not match the handoff",
-            actor_key=actor_key,
-        )
+            issued = member.issued_runtime_instance_id
+            if (
+                supplied_instance_id is not None
+                and issued is not None
+                and issued != supplied_instance_id
+            ):
+                foreign = True
+                member.rejected_runtime_instance_id = supplied_instance_id
+                member.rejected_runtime_instance_at = utc_now()
+                actor_key = member.actor_key
+            if principal is None:
+                # Created here, under the member row lock, so concurrent first acknowledgements do not
+                # race to insert it, and committed here, so the request never holds a write of its own
+                # when it is refused. The count is flushed first so it is audited under the verified
+                # authority, not the internal one the principal is written under.
+                await accounting.flush()
+                with internal_authority(accounting):
+                    principal = await accounting.scalar(select(Principal).where(Principal.agent_actor_id == actor.id))
+                    if principal is None:
+                        accounting.add(Principal(kind="agent", display_name=actor.display_name, agent_actor_id=actor.id))
+                        await accounting.flush()
+            await accounting.commit()
+        if foreign:
+            raise AgentTeamSetupConflictError(
+                "agent_team_ack_runtime_instance_mismatch",
+                "Runtime instance identity does not match the handoff",
+                actor_key=actor_key,
+            )
 
     async def acknowledge_runtime(
         self,
@@ -3861,15 +3914,14 @@ class AgentTeamSetupService:
     ) -> AgentTeamRuntimeAcknowledgementResponse:
         """Accept only the exact restricted onboarding handoff acknowledgement."""
 
-        if acknowledgement.runtime_instance_id is not None and (
-            self.db.new or self.db.dirty or self.db.deleted
-        ):
-            # A refused identity is recorded in its own session (see _refuse_foreign_runtime_instance),
+        if self.db.new or self.db.dirty or self.db.deleted:
+            # Each attempt is counted in its own session (see _account_ack_attempt),
             # which needs the member row. A request session that had written or locked anything first would
             # hold that row's database lock while the refusal session waited for it, or on SQLite hold the
             # only write lock. Every query below flushes pending changes, so this is the last point where
             # they are visible: fail loudly if a caller changes that order.
             raise RuntimeError("Acknowledge a runtime before the request writes anything")
+        await self._account_ack_attempt(api_key, acknowledgement.runtime_instance_id)
         actor_service = AgentService(self.db)
         actor = await actor_service.authenticate_onboarding(api_key)
         if actor is None:
@@ -3885,11 +3937,32 @@ class AgentTeamSetupService:
             principal = await self.db.scalar(select(Principal).where(Principal.agent_actor_id == actor.id))
             if principal is not None and not principal.enabled:
                 raise AgentPermissionError("The onboarding principal is disabled")
-            await self._refuse_foreign_runtime_instance(actor, acknowledgement.runtime_instance_id)
-            if principal is None:
-                self.db.add(Principal(kind="agent", display_name=actor.display_name, agent_actor_id=actor.id))
-                await self.db.flush()
         await bind_verified_system(self.db, source="agent_onboarding", reason=f"Verified restricted runtime acknowledgement for actor {actor.id}")
+        if self.db.get_bind().dialect.name == "sqlite":
+            # SQLite takes no row lock, and a refused request has written nothing, so there is nothing
+            # to release; a savepoint would only open a transaction that keeps the file's shared lock.
+            return await self._acknowledge_runtime_locked(actor, acknowledgement)
+        # The member row lock and everything written under it sit in a savepoint. A refusal rolls the
+        # savepoint back, which releases the lock at once instead of when the caller ends the request
+        # transaction: a later attempt is counted in its own session and would otherwise wait on that
+        # lock for as long as the refused transaction stayed open.
+        savepoint = await self.db.begin_nested()
+        try:
+            response = await self._acknowledge_runtime_locked(actor, acknowledgement)
+        except BaseException:
+            if savepoint.is_active:
+                await savepoint.rollback()
+            raise
+        if savepoint.is_active:
+            # Still open when an owning command commits later; a standalone commit has ended it.
+            await savepoint.commit()
+        return response
+
+    async def _acknowledge_runtime_locked(
+        self,
+        actor: AgentActor,
+        acknowledgement: AgentTeamRuntimeAcknowledgement,
+    ) -> AgentTeamRuntimeAcknowledgementResponse:
         result = await self.db.execute(
             select(AgentTeamTopologyMember)
             .options(
@@ -3921,7 +3994,6 @@ class AgentTeamSetupService:
             raise AgentPermissionError(
                 "Onboarding identity is not bound to an agent-team topology"
             )
-        await self._increment_ack_attempt(member)
         # Name an outdated contract first: no handoff can be current for it.
         desired = load_stored_agent_team_member(member.desired_member_payload)
         if desired.role_rule_violation() is not None:
@@ -4164,6 +4236,9 @@ class AgentTeamSetupService:
             maximum_runtime_staleness_seconds=staleness,
             topology_runtime_ready=status.runtime_ready,
             topology_blocker_codes=tuple(status.blocker_codes),
+            owner_actor_ids=frozenset(
+                member.actor_id for member in topology.members if member.actor_id is not None
+            ),
         )
 
     async def require_dispatch_member(

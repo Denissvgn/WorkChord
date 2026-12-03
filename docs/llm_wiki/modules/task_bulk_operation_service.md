@@ -17,10 +17,14 @@ Bulk preview returns original task and iteration revisions. Apply validates thos
 | `app.models.task` | `Task`, `TaskStatus` |
 | `app.schemas.task` | `TaskBulkOperationRequest`, `TaskBulkOperationResponse`, `TaskBulkOperationResult`, `TaskResponse`, `TaskUpdate` |
 | `app.schemas.team` | `AssigneeRecommendationResponse` |
+| `app.services.agent_work_service` | `AgentHeldWorkConflict` |
 | `app.services.assignee_recommendation_service` | `AssigneeRecommendationService` |
+| `app.services.delivery_merge_gate` | `DeliveryMergePending`, `require_merged_delivery` |
 | `app.services.language_service` | `backend_error_message`, `incomplete_dependency_message`, `invalid_status_transition_message`, `localized`, `resolve_runtime_ui_language`, `task_requires_schedule_message` |
+| `app.services.task_root_blocker_service` | `TaskRootBlockerService`, `root_blocker_suffix` |
 | `app.services.task_routing_service` | `RoutingConsistencyConflict`, `check_routing`, `routing_check_for` |
 | `app.services.task_service` | `TaskService` |
+| `app.services.task_status_service` | `auto_schedule_blockers` |
 | `fastapi` | `HTTPException`, `status` |
 | `json` | `json` |
 | `sqlalchemy` | `select` |
@@ -32,77 +36,21 @@ Bulk preview returns original task and iteration revisions. Apply validates thos
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["backend/app/commands.py"]
-    n1["backend/app/models/iteration.py"]
-    n2["backend/app/models/task.py"]
-    n3["backend/app/routers/tasks.py"]
-    n4["backend/app/schemas/task.py"]
-    n5["backend/app/schemas/team.py"]
-    n6["backend/app/services/assignee_recommendation_service.py"]
-    n7["backend/app/services/language_service.py"]
-    n8["backend/app/services/task_bulk_operation_service.py"]
-    n9["backend/app/services/task_routing_service.py"]
-    n10["backend/app/services/task_service.py"]
+    n0["backend"]
+    n1["backend/app/services/task_bulk_operation_service.py"]
     n0 --> n1
-    n0 --> n2
-    n0 --> n10
-    n1 --> n2
-    n2 --> n1
-    n3 --> n0
-    n3 --> n1
-    n3 --> n2
-    n3 --> n4
-    n3 --> n5
-    n3 --> n6
-    n3 --> n7
-    n3 --> n8
-    n3 --> n10
-    n4 --> n5
-    n6 --> n2
-    n6 --> n5
-    n8 --> n0
-    n8 --> n1
-    n8 --> n2
-    n8 --> n4
-    n8 --> n5
-    n8 --> n6
-    n8 --> n7
-    n8 --> n9
-    n8 --> n10
-    n9 --> n0
-    n10 --> n0
-    n10 --> n1
-    n10 --> n2
-    n10 --> n4
-    n10 --> n7
-    n10 --> n9
-    click n0 "../modules/commands.md"
-    click n1 "../modules/models_iteration.md"
-    click n2 "../modules/models_task.md"
-    click n3 "../modules/tasks.md"
-    click n4 "../modules/schemas_task.md"
-    click n5 "../modules/schemas_team.md"
-    click n6 "../modules/assignee_recommendation_service.md"
-    click n7 "../modules/language_service.md"
-    click n8 "../modules/task_bulk_operation_service.md"
-    click n9 "../modules/task_routing_service.md"
-    click n10 "../modules/task_service.md"
+    n1 --> n0
+    click n1 "../modules/task_bulk_operation_service.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [tasks](../modules/tasks.md) |
-| Outbound | [commands](../modules/commands.md) |
-| Outbound | [models_iteration](../modules/models_iteration.md) |
-| Outbound | [models_task](../modules/models_task.md) |
-| Outbound | [schemas_task](../modules/schemas_task.md) |
-| Outbound | [schemas_team](../modules/schemas_team.md) |
-| Outbound | [assignee_recommendation_service](../modules/assignee_recommendation_service.md) |
-| Outbound | [language_service](../modules/language_service.md) |
-| Outbound | [task_routing_service](../modules/task_routing_service.md) |
-| Outbound | [task_service](../modules/task_service.md) |
+| Inbound | `backend` (3) |
+| Outbound | `backend` (13) |
 
 ### External packages
 
@@ -110,8 +58,10 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
+> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [TaskBulkOperationService](../entities/TaskBulkOperationService.md) | 34 | — | Validate, preview, and apply selected-task bulk operations. |
+| [TaskBulkOperationService](../entities/TaskBulkOperationService.md) | 36 | — | Validate, preview, and apply selected-task bulk operations. |

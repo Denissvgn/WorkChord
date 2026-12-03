@@ -16,7 +16,8 @@ the visible runs name are then read internally.
 3. `agent_run_read.AgentRunReadItem`
 4. `schemas_agent.AgentAssignmentActorSummary`
 5. `agent_run_read.AgentRunHarness`
-6. `execution_usage_service.ExecutionUsageService.response`
+6. `agent_run_read.AgentRunHarness`
+7. `execution_usage_service.ExecutionUsageService.response`
 
 ## Touches
 

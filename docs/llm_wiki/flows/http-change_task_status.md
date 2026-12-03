@@ -84,9 +84,9 @@ sequenceDiagram
     p0-->>p30: service.change_status(task_id=task_id, new_status=data.status, reason=data.reason, expected_version=data.expected_version)
 ```
 
-> Call sequence diagram shows 30 of 185 interactions; 155 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 186 interactions; 156 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 52 (51 omitted); unresolved 1 of 77 (76 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 52 (51 omitted); unresolved 1 of 78 (77 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -196,7 +196,7 @@ flowchart LR
 | change_task_status | HTTPException (backend/app/routers/tasks.py:change_task_status) | 931 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=...)` |
 | change_task_status | _localized_detail | 933 | `_localized_detail(db, str(...))` |
 | _localized_detail | resolve_runtime_ui_language | 66 | `resolve_runtime_ui_language(db)` |
-| resolve_runtime_ui_language | normalize_language | 406 | `normalize_language(default)` |
+| resolve_runtime_ui_language | normalize_language | 407 | `normalize_language(default)` |
 | normalize_language | str(…).strip().lower | 35 | `str(value or '').strip().lower(data not statically known)` |
 | normalize_language | str(…).strip (backend/app/services/lang…ice.py:normalize_language) | 35 | `str(value or '').strip(data not statically known)` |
 | normalize_language | str (backend/app/services/lang…ice.py:normalize_language) | 35 | `str(...)` |

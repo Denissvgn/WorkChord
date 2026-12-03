@@ -19,11 +19,12 @@ sequenceDiagram
     participant p5 as str
     participant p6 as service.task_to_response
     participant p7 as self.db.execute
-    participant p8 as select(…).options(…).where
-    participant p9 as select(…).options
-    participant p10 as select
-    participant p11 as selectinload
-    participant p12 as result.scalar_one_or_none
+    participant p8 as select(…).options(…).where(…).execution_options
+    participant p9 as select(…).options(…).where
+    participant p10 as select(…).options
+    participant p11 as select
+    participant p12 as selectinload
+    participant p13 as result.scalar_one_or_none
     p0->>p1: IterationService
     p0->>p2: IterationService.get_by_id
     p0-->>p3: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)
@@ -33,17 +34,18 @@ sequenceDiagram
     p0-->>p3: HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='Could not merge tasks. Ensure all tasks exist, belong to this iteration, and have no children.')
     p0-->>p6: service.task_to_response(parent_task, iteration.end_date)
     p2-->>p7: self.db.execute(...)
-    p2-->>p8: select(…).options(…).where(...)
-    p2-->>p9: select(…).options(selectinload(...), selectinload(...))
-    p2-->>p10: select(Iteration)
-    p2-->>p11: selectinload(Iteration.calendar)
-    p2-->>p11: selectinload(Iteration.project)
-    p2-->>p12: result.scalar_one_or_none
+    p2-->>p8: select(…).options(…).where(…).execution_options(populate_existing=refresh)
+    p2-->>p9: select(…).options(…).where(...)
+    p2-->>p10: select(…).options(selectinload(...), selectinload(...))
+    p2-->>p11: select(Iteration)
+    p2-->>p12: selectinload(Iteration.calendar)
+    p2-->>p12: selectinload(Iteration.project)
+    p2-->>p13: result.scalar_one_or_none
 ```
 
-> Call sequence diagram shows 15 of 15 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 16 of 16 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 7 of 7 (0 omitted); unresolved 6 of 6 (0 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 7 of 7 (0 omitted); unresolved 7 of 7 (0 omitted). These counts cover the captured static trace.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -67,6 +69,7 @@ Collector observations for 2 source steps with known totals: observed: 11, emitt
 | `IterationService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `IterationService.get_by_id` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `self.db.execute` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `select(…).options(…).where(…).execution_options` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select(…).options(…).where` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select(…).options` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -74,7 +77,6 @@ Collector observations for 2 source steps with known totals: observed: 11, emitt
 | `selectinload` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `result.scalar_one_or_none` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `service.merge_tasks` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -82,25 +84,25 @@ flowchart LR
     s2["2. IterationService"]
     s3["3. IterationService.get_by_id"]
     s4["4. self.db.execute"]
-    s5["5. select(…).options(…).where"]
-    s6["6. select(…).options"]
-    s7["7. select"]
-    s8["8. selectinload"]
+    s5["5. select(…).options(…).where(…).execution_options"]
+    s6["6. select(…).options(…).where"]
+    s7["7. select(…).options"]
+    s8["8. select"]
     s9["9. selectinload"]
-    s10["10. result.scalar_one_or_none"]
-    s11["11. HTTPException"]
-    s12["12. service.merge_tasks"]
+    s10["10. selectinload"]
+    s11["11. result.scalar_one_or_none"]
+    s12["12. HTTPException"]
     s1 -->|"IterationService(db)"| s2
     s1 -->|"IterationService.get_by_id(iteration_id)"| s3
     s3 -. "self.db.execute(...)" .-> s4
-    s3 -. "select(…).options(…).where(...)" .-> s5
-    s3 -. "select(…).options(selectinload(...), selectinload(...))" .-> s6
-    s3 -. "select(Iteration)" .-> s7
-    s3 -. "selectinload(Iteration.calendar)" .-> s8
-    s3 -. "selectinload(Iteration.project)" .-> s9
-    s3 -. "result.scalar_one_or_none(data not statically known)" .-> s10
-    s1 -. "HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)" .-> s11
-    s1 -. "service.merge_tasks(…)" .-> s12
+    s3 -. "select(…).options(…).where(…).execution_options(populate_existing=refresh)" .-> s5
+    s3 -. "select(…).options(…).where(...)" .-> s6
+    s3 -. "select(…).options(selectinload(...), selectinload(...))" .-> s7
+    s3 -. "select(Iteration)" .-> s8
+    s3 -. "selectinload(Iteration.calendar)" .-> s9
+    s3 -. "selectinload(Iteration.project)" .-> s10
+    s3 -. "result.scalar_one_or_none(data not statically known)" .-> s11
+    s1 -. "HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)" .-> s12
     click s1 "../modules/tasks.md"
     click s2 "../modules/iteration_service.md"
     click s3 "../modules/iteration_service.md"
@@ -112,8 +114,9 @@ flowchart LR
 |---|---|---|---|---|
 | `merge_tasks` | `iteration_id: int`, `data: TaskMerge`, `service: Annotated[TaskService, Depends(get_task_service)]`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]` | `status`, `status`, `status` | - | `service.task_to_response(...)` |
 | `IterationService` | - | - | - | - |
-| `IterationService.get_by_id` | `iteration_id: int` | `Iteration` | - | `result.scalar_one_or_none(...)` |
+| `IterationService.get_by_id` | `iteration_id: int`, `refresh: bool` | - | - | `result.scalar_one_or_none(...)` |
 | `self.db.execute` | - | - | - | - |
+| `select(…).options(…).where(…).execution_options` | - | - | - | - |
 | `select(…).options(…).where` | - | - | - | - |
 | `select(…).options` | - | - | - | - |
 | `select` | - | - | - | - |
@@ -121,7 +124,6 @@ flowchart LR
 | `selectinload` | - | - | - | - |
 | `result.scalar_one_or_none` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
-| `service.merge_tasks` | - | - | - | - |
 
 ### Call data
 
@@ -129,15 +131,15 @@ flowchart LR
 |---|---|---:|---|
 | merge_tasks | IterationService | 703 | `IterationService(db)` |
 | merge_tasks | IterationService.get_by_id | 704 | `iteration_service.get_by_id(iteration_id)` |
-| IterationService.get_by_id | self.db.execute | 338 | `self.db.execute(...)` |
-| IterationService.get_by_id | select(…).options(…).where | 339 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
-| IterationService.get_by_id | select(…).options | 339 | `select(Iteration).options(selectinload(...), selectinload(...))` |
-| IterationService.get_by_id | select | 339 | `select(Iteration)` |
-| IterationService.get_by_id | selectinload | 341 | `selectinload(Iteration.calendar)` |
-| IterationService.get_by_id | selectinload | 342 | `selectinload(Iteration.project)` |
-| IterationService.get_by_id | result.scalar_one_or_none | 346 | `result.scalar_one_or_none(data not statically known)` |
+| IterationService.get_by_id | self.db.execute | 343 | `self.db.execute(...)` |
+| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 344 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
+| IterationService.get_by_id | select(…).options(…).where | 344 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
+| IterationService.get_by_id | select(…).options | 344 | `select(Iteration).options(selectinload(...), selectinload(...))` |
+| IterationService.get_by_id | select | 344 | `select(Iteration)` |
+| IterationService.get_by_id | selectinload | 346 | `selectinload(Iteration.calendar)` |
+| IterationService.get_by_id | selectinload | 347 | `selectinload(Iteration.project)` |
+| IterationService.get_by_id | result.scalar_one_or_none | 352 | `result.scalar_one_or_none(data not statically known)` |
 | merge_tasks | HTTPException | 707 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| merge_tasks | service.merge_tasks | 713 | `service.merge_tasks(iteration_id=iteration_id, task_ids=data.task_ids, parent_title=data.parent_title, parent_description=data.parent_description, expected_revision=data.expected_revision)` |
 
 ### Boundary effects
 
@@ -147,15 +149,15 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 338 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 339 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 339 |
-| external_call | `IterationService.get_by_id` | `select` | 339 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 341 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 342 |
-| unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 346 |
+| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 343 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 344 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 344 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 344 |
+| external_call | `IterationService.get_by_id` | `select` | 344 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 346 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 347 |
+| unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 352 |
 | external_call | `merge_tasks` | `HTTPException` | 707 |
-| unresolved_call | `merge_tasks` | `service.merge_tasks` | 713 |
 | step_limit | `merge_tasks` | `first 12 steps` | 0 |
 
 ## Behavior

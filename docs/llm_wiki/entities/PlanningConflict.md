@@ -17,7 +17,7 @@ _Auto-generated from `PlanningConflict` in `backend/app/commands.py`._
 
 | Method | Signature | Decorators | Description |
 |--------|-----------|------------|-------------|
-| `__init__` | `(code, message)` | — | — |
+| `__init__` | `(code, message, capacity_issues = None)` | — | — |
 | `detail` | `()` | — | — |
 
 ## Relationships
@@ -27,23 +27,26 @@ _Auto-generated from `PlanningConflict` in `backend/app/commands.py`._
 flowchart LR
     n0["PlanningConflict (backend/app/commands.py)"]
     n1["RuntimeError"]
-    n2["ImportReviewRefused (backend/app/services/import_review_service.py)"]
-    n3["ProvenanceConflict (backend/app/services/manual_provenance_service.py)"]
-    n4["MissingCalendarYear (backend/app/services/scheduler_service.py)"]
-    n5["RoutingConsistencyConflict (backend/app/services/task_routing_service.py)"]
-    n6["TimeEntryVersionConflict (backend/app/services/time_entry_service.py)"]
-    n7["lock_iterations (backend/app/commands.py)"]
-    n8["lock_planning (backend/app/commands.py)"]
-    n9["planning_input_reservation (backend/app/commands.py)"]
-    n10["planning_conflict (backend/app/main.py)"]
-    n11["backend/app/mcp_server.py"]
-    n12["backend/app/services/agent_planning_service.py"]
-    n13["is_unused_allocation (backend/app/services/allocation_removal.py)"]
-    n14["reserve_iteration_annuals (backend/app/services/calendar_rules.py)"]
-    n15["CalendarService.delete (backend/app/services/calendar_service.py)"]
-    n16["CapacityAdjustmentService._change (backend/app/services/capacity_adjustments.py)"]
-    n17["CapacityAdjustmentService._refuse_reducing_issued_work (backend/app/services/capacity_adjustments.py)"]
-    n18["CapacityService.invalidate_profile (backend/app/services/capacity_service.py)"]
+    n2["AgentHeldWorkConflict (backend/app/services/agent_work_service.py)"]
+    n3["DeliveryMergePending (backend/app/services/delivery_merge_gate.py)"]
+    n4["ImportReviewRefused (backend/app/services/import_review_service.py)"]
+    n5["ProvenanceConflict (backend/app/services/manual_provenance_service.py)"]
+    n6["ReleaseRefusal (backend/app/services/release_service.py)"]
+    n7["MissingCalendarYear (backend/app/services/scheduler_service.py)"]
+    n8["RoutingConsistencyConflict (backend/app/services/task_routing_service.py)"]
+    n9["TimeEntryVersionConflict (backend/app/services/time_entry_service.py)"]
+    n10["lock_iterations (backend/app/commands.py)"]
+    n11["lock_planning (backend/app/commands.py)"]
+    n12["planning_input_reservation (backend/app/commands.py)"]
+    n13["planning_conflict (backend/app/main.py)"]
+    n14["backend/app/mcp_server.py"]
+    n15["backend/app/services/agent_planning_service.py"]
+    n16["backend/app/services/agent_work_service.py"]
+    n17["is_unused_allocation (backend/app/services/allocation_removal.py)"]
+    n18["reserve_iteration_annuals (backend/app/services/calendar_rules.py)"]
+    n19["CalendarService.delete (backend/app/services/calendar_service.py)"]
+    n20["CapacityAdjustmentService._change (backend/app/services/capacity_adjustments.py)"]
+    n21["CapacityAdjustmentService._refuse_reducing_issued_work (backend/app/services/capacity_adjustments.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -62,24 +65,30 @@ flowchart LR
     n16 --> n0
     n17 --> n0
     n18 --> n0
+    n19 --> n0
+    n20 --> n0
+    n21 --> n0
     click n0 "../modules/commands.md"
-    click n2 "../modules/import_review_service.md"
-    click n3 "../modules/manual_provenance_service.md"
-    click n4 "../modules/scheduler_service.md"
-    click n5 "../modules/task_routing_service.md"
-    click n6 "../modules/time_entry_service.md"
-    click n7 "../modules/commands.md"
-    click n8 "../modules/commands.md"
-    click n9 "../modules/commands.md"
-    click n10 "../modules/app_main.md"
-    click n11 "../modules/mcp_server.md"
-    click n12 "../modules/agent_planning_service.md"
-    click n13 "../modules/allocation_removal.md"
-    click n14 "../modules/calendar_rules.md"
-    click n15 "../modules/calendar_service.md"
-    click n16 "../modules/capacity_adjustments.md"
-    click n17 "../modules/capacity_adjustments.md"
-    click n18 "../modules/capacity_service.md"
+    click n2 "../modules/agent_work_service.md"
+    click n3 "../modules/delivery_merge_gate.md"
+    click n4 "../modules/import_review_service.md"
+    click n5 "../modules/manual_provenance_service.md"
+    click n6 "../modules/release_service.md"
+    click n7 "../modules/scheduler_service.md"
+    click n8 "../modules/task_routing_service.md"
+    click n9 "../modules/time_entry_service.md"
+    click n10 "../modules/commands.md"
+    click n11 "../modules/commands.md"
+    click n12 "../modules/commands.md"
+    click n13 "../modules/app_main.md"
+    click n14 "../modules/mcp_server.md"
+    click n15 "../modules/agent_planning_service.md"
+    click n16 "../modules/agent_work_service.md"
+    click n17 "../modules/allocation_removal.md"
+    click n18 "../modules/calendar_rules.md"
+    click n19 "../modules/calendar_service.md"
+    click n20 "../modules/capacity_adjustments.md"
+    click n21 "../modules/capacity_adjustments.md"
 ```
 
 ### Summary
@@ -93,8 +102,11 @@ flowchart LR
 | Kind | Entity | Module |
 |---|---|---|
 | Base | `RuntimeError` | — |
+| Subclass | `AgentHeldWorkConflict` | [agent_work_service](../modules/agent_work_service.md) |
+| Subclass | `DeliveryMergePending` | [delivery_merge_gate](../modules/delivery_merge_gate.md) |
 | Subclass | `ImportReviewRefused` | [import_review_service](../modules/import_review_service.md) |
 | Subclass | `ProvenanceConflict` | [manual_provenance_service](../modules/manual_provenance_service.md) |
+| Subclass | `ReleaseRefusal` | [release_service](../modules/release_service.md) |
 | Subclass | `MissingCalendarYear` | [scheduler_service](../modules/scheduler_service.md) |
 | Subclass | `RoutingConsistencyConflict` | [task_routing_service](../modules/task_routing_service.md) |
 | Subclass | `TimeEntryVersionConflict` | [time_entry_service](../modules/time_entry_service.md) |
@@ -109,11 +121,11 @@ flowchart LR
 | `planning_conflict` | type_reference | [app_main](../modules/app_main.md) | — |
 | `mcp_server` | import | [mcp_server](../modules/mcp_server.md) | — |
 | `agent_planning_service` | import | [agent_planning_service](../modules/agent_planning_service.md) | — |
+| `agent_work_service` | import | [agent_work_service](../modules/agent_work_service.md) | — |
 | `is_unused_allocation` | call | [allocation_removal](../modules/allocation_removal.md) | 1 |
 | `reserve_iteration_annuals` | call | [calendar_rules](../modules/calendar_rules.md) | 2 |
 | `CalendarService.delete` | call | [calendar_service](../modules/calendar_service.md) | 2 |
 | `CapacityAdjustmentService._change` | call | [capacity_adjustments](../modules/capacity_adjustments.md) | 7 |
 | `CapacityAdjustmentService._refuse_reducing_issued_work` | call | [capacity_adjustments](../modules/capacity_adjustments.md) | 1 |
-| `CapacityService.invalidate_profile` | call | [capacity_service](../modules/capacity_service.md) | 2 |
 
-> References: showing 12 of 100 logical references; 88 omitted by the 12-row generated summary limit.
+> References: showing 12 of 107 logical references; 95 omitted by the 12-row generated summary limit.

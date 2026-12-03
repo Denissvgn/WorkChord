@@ -39,7 +39,9 @@ flowchart LR
     n1["backend/app/cli/iteration_hooks.py"]
     n2["backend/app/cli/iteration_profiles.py"]
     n3["backend/app/cli/iteration_publish.py"]
-    n4["backend/tests/test_iteration_profiles.py"]
+    n4["backend/app/cli/iteration_watch.py"]
+    n5["backend/tests/test_iteration_profiles.py"]
+    n6["backend/tests/test_iteration_watch.py"]
     n0 --> n2
     n0 --> n3
     n1 --> n2
@@ -47,13 +49,20 @@ flowchart LR
     n3 --> n0
     n3 --> n1
     n3 --> n2
+    n3 --> n4
     n4 --> n2
-    n4 --> n3
+    n5 --> n2
+    n5 --> n3
+    n6 --> n2
+    n6 --> n3
+    n6 --> n4
     click n0 "../modules/iteration_dispatch.md"
     click n1 "../modules/iteration_hooks.md"
     click n2 "../modules/iteration_profiles.md"
     click n3 "../modules/iteration_publish.md"
-    click n4 "../modules/test_iteration_profiles.md"
+    click n4 "../modules/iteration_watch.md"
+    click n5 "../modules/test_iteration_profiles.md"
+    click n6 "../modules/test_iteration_watch.md"
 ```
 
 ### Internal neighbors
@@ -63,7 +72,9 @@ flowchart LR
 | Inbound | [iteration_dispatch](../modules/iteration_dispatch.md) |
 | Inbound | [iteration_hooks](../modules/iteration_hooks.md) |
 | Inbound | [iteration_publish](../modules/iteration_publish.md) |
+| Inbound | [iteration_watch](../modules/iteration_watch.md) |
 | Inbound | [test_iteration_profiles](../modules/test_iteration_profiles.md) |
+| Inbound | [test_iteration_watch](../modules/test_iteration_watch.md) |
 | Outbound | [iteration_hooks](../modules/iteration_hooks.md) |
 
 ## Classes
@@ -86,7 +97,7 @@ flowchart LR
 | `_safe_origin` | `(value: Any) -> bool` | — | — |
 | `_service_origin` | `(value: Any) -> bool` | — | — |
 | `_same_service_origin` | `(left: Any, right: Any) -> bool` | — | — |
-| `_get_json` | `(origin: str, path: str, key: str, *, timeout: float = 8) -> dict[str, Any] \| list[Any]` | — | — |
+| `_get_json` | `(origin: str, path: str, key: str, *, timeout: float = 8, header: str = 'X-Agent-API-Key') -> dict[str, Any] \| list[Any]` | — | — |
 | `_binding` | `(actor: dict[str, Any] \| None, key: str, alias: str) -> bool` | — | — |
 | `_capability_object` | `(value: Any) -> dict[str, Any] \| None` | — | Return only capability payloads with the typed shapes consumed below. |
 | `doctor` | `(profiles: dict[str, Any], *, probe_models: bool = False, http_get = _get_json, run = subprocess.run) -> dict[str, Any]` | — | — |

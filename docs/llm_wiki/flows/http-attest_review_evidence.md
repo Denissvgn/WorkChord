@@ -105,9 +105,9 @@ sequenceDiagram
     p1-->>p30: TypeAdapter(…).validate_python(payload)
 ```
 
-> Call sequence diagram shows 30 of 803 interactions; 773 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 804 interactions; 774 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 207 (206 omitted); unresolved 1 of 364 (363 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 207 (206 omitted); unresolved 1 of 365 (364 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -136,7 +136,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 233; effect analysis evaluated: 179, partial: 6, unavailable: 48. Counts include steps omitted from the displayed trace.
 
-Collector observations for 185 source steps with known totals: observed: 1036, emitted: 1003, omitted: 33. Unavailable totals are excluded.
+Collector observations for 185 source steps with known totals: observed: 1040, emitted: 1007, omitted: 33. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -223,9 +223,9 @@ flowchart LR
 | require_operator | AuthorityError | 94 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
 | record_review_evidence | is_admin_key_principal | 328 | `is_admin_key_principal(actor)` |
 | record_review_evidence | actor_has_scope | 332 | `actor_has_scope(actor, 'admin')` |
-| actor_has_scope | actor_scopes | 96 | `actor_scopes(actor)` |
-| actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 88 | `json.loads(actor.scopes)` |
-| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 91 | `isinstance(scopes, list)` |
+| actor_has_scope | actor_scopes | 100 | `actor_scopes(actor)` |
+| actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 92 | `json.loads(actor.scopes)` |
+| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 95 | `isinstance(scopes, list)` |
 | record_review_evidence | AuthorityError | 334 | `AuthorityError('operator_required', 'The authenticated workspace operator must attest review evidence.')` |
 | record_review_evidence | TypeAdapter(…).validate_python | 338 | `TypeAdapter(ReviewEvidenceCommand).validate_python(payload)` |
 
@@ -240,8 +240,8 @@ flowchart LR
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | unresolved_call | `require_operator` | `db.info.get` | 92 |
-| external_call | `actor_scopes` | `json.loads` | 88 |
-| external_call | `actor_scopes` | `isinstance` | 91 |
+| external_call | `actor_scopes` | `json.loads` | 92 |
+| external_call | `actor_scopes` | `isinstance` | 95 |
 | unresolved_call | `record_review_evidence` | `TypeAdapter(ReviewEvidenceCommand).validate_python` | 338 |
 | step_limit | `attest_review_evidence` | `first 12 steps` | 0 |
 | truncated_flow | `attest_review_evidence` | `depth limit` | 0 |

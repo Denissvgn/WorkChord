@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { Bot, UserRound } from 'lucide-react';
@@ -7,31 +8,33 @@ import { Button } from '../common/Button';
 import { QueryErrorState } from '../feedback/QueryState';
 import { taskService } from '../../services/taskService';
 import { teamService } from '../../services/teamService';
-import { labelService } from '../../services/labelService';
+import { assignmentOptions } from '../../features/planningMasters/assignmentOptions';
 import { iterationService } from '../../services/iterationService';
 import { planningIssueTasksHref, taskMatchesPlanningIssue } from '../../features/planningMasters/planningTaskIssues';
 import { useScopeLink } from '../../features/scope/useScopeLink';
 import type { Task, TaskBulkOperationRequest, TaskBulkOperationResponse } from '../../types/task';
-import type { TeamMember } from '../../types/team';
+import type { MemberWorkload, TeamMember } from '../../types/team';
 import { formatDecimal } from '../../utils/workNumbers';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { resultsNeedingRouting, routingChangeItems, routingNeedsResolution, type RoutingChangeItem } from '../../utils/routingCheck';
 import { RoutingResultsList } from '../tasks/RoutingCheckNotice';
 
 import { Select } from '../../components/common/Select';
-interface Props { iterationId: number; tasks: Task[]; members: TeamMember[]; unassignedCount: number; effortCount: number }
+interface Props { iterationId: number; iterationRevision?: number; tasks: Task[]; members: TeamMember[]; unassignedCount: number; effortCount: number; agentDefinition?: ReactNode }
 interface RowLoad { member: TeamMember; current: number; capacity: number; added: number; unknown: boolean }
 interface Batch { request: TaskBulkOperationRequest; response: TaskBulkOperationResponse; items: RoutingChangeItem[]; canKeep: boolean }
 const effortHours = (task: Task) => task.effort_hours ?? (task.effort_days ?? 0) * (task.nominal_day_hours ?? 8);
+const workloadSignature = (workloads: MemberWorkload[]) => workloads.map(workload => [workload.team_member_id, workload.allocated_hours, workload.allocated_days,
+    workload.capacity_hours, workload.capacity_days, workload.nominal_day_hours]);
 
-export const PlanBlockersSection = ({ iterationId, tasks, members, unassignedCount, effortCount }: Props) => {
+export const PlanBlockersSection = ({ iterationId, iterationRevision, tasks, members, unassignedCount, effortCount, agentDefinition }: Props) => {
     const { t, i18n } = useTranslation();
     const scopeLink = useScopeLink();
     const client = useQueryClient();
     const unassigned = useMemo(() => tasks.filter(task => taskMatchesPlanningIssue(task, 'unassigned')), [tasks]);
     const missingEffort = tasks.filter(task => taskMatchesPlanningIssue(task, 'missing-effort'));
     const [choices, setChoices] = useState<Record<string, number>>({});
-    const [preview, setPreview] = useState<{ signature: string; batches: Batch[]; loads: RowLoad[] } | null>(null);
+    const [preview, setPreview] = useState<{ signature: string; observedRevision?: number; batches: Batch[]; loads: RowLoad[] } | null>(null);
     const [pending, setPending] = useState(false);
     const [message, setMessage] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -39,16 +42,9 @@ export const PlanBlockersSection = ({ iterationId, tasks, members, unassignedCou
         await Promise.all(['tasks', 'planning-navigation-summary', 'plan-assignment', 'workload', 'gantt', 'projectSummary'].map(key => client.invalidateQueries({ queryKey: [key] })));
     };
     // feedback-policy: query loading,error,retry,empty - assignment controls wait for complete recommendations and workloads; errors offer retry.
-    const options = useQuery({ queryKey: ['plan-assignment', iterationId, unassigned.map(task => [task.id, task.version]), members.map(member => member.id)],
+    const query = assignmentOptions(iterationId, unassigned, members);
+    const options = useQuery({ ...query,
         enabled: unassigned.length > 0,
-        queryFn: async () => {
-            const [labels, recommendations, workloads] = await Promise.all([
-                labelService.getLabels({ group_key: 'capability', include_inactive: true }),
-                Promise.all(unassigned.map(async task => ({ id: task.id, rows: await taskService.getAssigneeRecommendations(task.id) }))),
-                Promise.all(members.map(member => teamService.getWorkload(member.id))),
-            ]);
-            return { labels, recommendations, workloads };
-        },
     });
     const groups = useMemo(() => {
         const byLabel = new Map<string, { key: string; label: string; tasks: Task[]; recommended?: number }>();
@@ -71,8 +67,28 @@ export const PlanBlockersSection = ({ iterationId, tasks, members, unassignedCou
     }, [unassigned, options.data, members, t]);
     const selectedRow = (group: typeof groups[number]) => choices[group.key] ?? group.recommended;
     const assignments = groups.map(group => ({ row: selectedRow(group), tasks: group.tasks }));
-    const signature = JSON.stringify([assignments.map(group => [group.row, group.tasks.map(task => [task.id, task.version])]), options.dataUpdatedAt]);
-    const currentPreview = preview?.signature === signature ? preview : null;
+    const assignmentSignature = assignments.map(group => [group.row, group.tasks.map(task => [task.id, task.version, effortHours(task)])]);
+    const assignmentIdentity = JSON.stringify([iterationId, assignmentSignature]);
+    const liveInputs = useRef({ assignmentIdentity, iterationRevision, generation: 0, execution: 0, mounted: true });
+    useLayoutEffect(() => {
+        const live = liveInputs.current;
+        if (live.assignmentIdentity !== assignmentIdentity || live.iterationRevision !== iterationRevision) {
+            live.generation++;
+            live.assignmentIdentity = assignmentIdentity;
+            live.iterationRevision = iterationRevision;
+        }
+    }, [assignmentIdentity, iterationRevision]);
+    useLayoutEffect(() => {
+        const live = liveInputs.current;
+        live.mounted = true;
+        return () => { live.mounted = false; };
+    }, []);
+    const signatureFor = (workloads: MemberWorkload[]) => JSON.stringify([assignmentSignature,
+        workloadSignature(workloads.filter(workload => assignments.some(group => group.row === workload.team_member_id)))]);
+    const signature = options.data && signatureFor(options.data.workloads);
+    const currentPreview = preview && preview.signature === signature && (preview.observedRevision === iterationRevision || preview.batches[0]?.response.input_revisions?.[iterationId] === iterationRevision) ? preview : null;
+    // Once observed inputs invalidate a preview, a later reversion cannot revive its dry run.
+    if (preview && !currentPreview) setPreview(null);
     const rowLoads = members.flatMap(member => {
         const assigned = assignments.filter(group => group.row === member.id).flatMap(group => group.tasks);
         if (!assigned.length) return [];
@@ -84,10 +100,16 @@ export const PlanBlockersSection = ({ iterationId, tasks, members, unassignedCou
     });
     const previewAssignments = async () => {
         setPending(true); setError(null); setMessage(null); setPreview(null);
+        const generation = liveInputs.current.generation;
+        const execution = ++liveInputs.current.execution;
+        const ownsExecution = () => liveInputs.current.mounted && liveInputs.current.execution === execution;
+        const isCurrent = () => ownsExecution() && liveInputs.current.generation === generation;
         try {
             const revision = (await iterationService.getById(iterationId)).revision;
-            if (revision === undefined) throw new Error(t('planWork.refreshRequired'));
+            if (!isCurrent()) return;
+            if (revision === undefined || (iterationRevision !== undefined && revision < iterationRevision)) throw new Error(t('planWork.refreshRequired'));
             const workloads = await Promise.all(rowLoads.map(load => teamService.getWorkload(load.member.id)));
+            if (!isCurrent()) return;
             const loads = rowLoads.map(load => {
                 const workload = workloads.find(row => row.team_member_id === load.member.id)!;
                 const day = workload.nominal_day_hours ?? 8;
@@ -100,6 +122,7 @@ export const PlanBlockersSection = ({ iterationId, tasks, members, unassignedCou
                 const request: TaskBulkOperationRequest = { task_ids: selected.map(task => task.id), action: 'set_assignee', payload: { assignee_id: load.member.id }, dry_run: true,
                     expected_versions: Object.fromEntries(selected.map(task => [task.id, task.version])), expected_revisions: { [iterationId]: revision } };
                 const response = await taskService.runBulkOperation(request);
+                if (!isCurrent()) return;
                 // A reviewer that no longer fits the new assignee is a choice to make in the preview, not a failure.
                 const settled = (result: TaskBulkOperationResponse['results'][number]) => result.outcome === 'would_update'
                     || (result.outcome === 'failed' && routingNeedsResolution(result.routing_check));
@@ -112,12 +135,25 @@ export const PlanBlockersSection = ({ iterationId, tasks, members, unassignedCou
                 const suggested = needing.length > 0
                     ? await taskService.runBulkOperation({ ...request, payload: { ...request.payload, routing_resolution: 'apply_suggestion' } })
                     : null;
+                if (!isCurrent()) return;
                 batches.push({ request, response, items: suggested ? routingChangeItems(needing, suggested.results) : [],
                     canKeep: needing.every(result => result.routing_check?.conflict_mode === 'warn') });
             }
-            setPreview({ signature, batches, loads });
-        } catch (err) { setError(getApiErrorMessage(err, t('planWork.refreshRequired'))); }
-        finally { setPending(false); }
+            if (!isCurrent()) return;
+            const initialWorkloads = options.data!.workloads;
+            const previewWorkloads = initialWorkloads.map(row => workloads.find(fresh => fresh.team_member_id === row.team_member_id) ?? row);
+            client.setQueryData<Awaited<ReturnType<typeof query.queryFn>>>(query.queryKey, current => {
+                if (!current || !isCurrent()) return current;
+                return { ...current, workloads: current.workloads.map(row => {
+                    const initial = initialWorkloads.find(item => item.team_member_id === row.team_member_id);
+                    const fresh = workloads.find(item => item.team_member_id === row.team_member_id);
+                    if (!initial || !fresh) return row;
+                    return JSON.stringify(workloadSignature([row])) === JSON.stringify(workloadSignature([initial])) ? fresh : row;
+                }) };
+            });
+            if (isCurrent()) setPreview({ signature: signatureFor(previewWorkloads), observedRevision: iterationRevision, batches, loads });
+        } catch (err) { if (isCurrent()) setError(getApiErrorMessage(err, t('planWork.refreshRequired'))); }
+        finally { if (ownsExecution()) setPending(false); }
     };
     const routingItems = currentPreview ? currentPreview.batches.flatMap(batch => batch.items) : [];
     const routingCanKeep = currentPreview ? currentPreview.batches.every(batch => batch.canKeep) : false;
@@ -196,6 +232,7 @@ export const PlanBlockersSection = ({ iterationId, tasks, members, unassignedCou
             {!missingEffort.length && <p className="text-content-secondary">{t('planWork.noEffortGaps')}</p>}
             <ul className="divide-y divide-border">{missingEffort.map(task => <EffortRow key={`${task.id}-${task.version}`} task={task} disabled={pending} onSaved={async () => { setPreview(null); await refresh(); }} />)}</ul>
         </section>
+        {agentDefinition}
     </div>;
 };
 

@@ -30,12 +30,12 @@ An uncovered year in a saved commitment leaves its proportional daily effort unc
 | `app.services.execution_planning_window` | `live_assignments` |
 | `app.services.snapshot_service` | `SnapshotService` |
 | `app.services.task_service` | `TaskService` |
-| `app.services.work_metrics` | `included_work_ids` |
+| `app.services.work_metrics` | `CURRENT_EFFORT_EXCLUDED_STATUSES`, `included_work_ids`, `working_today` |
 | `collections` | `defaultdict` |
 | `dataclasses` | `dataclass` |
 | `datetime` | `date`, `timedelta` |
 | `sqlalchemy` | `delete`, `select`, `update` |
-| `sqlalchemy.orm` | `selectinload`, `selectinload`, `selectinload` |
+| `sqlalchemy.orm` | `selectinload`, `selectinload`, `selectinload`, `selectinload` |
 
 ## Local dependency map
 
@@ -57,7 +57,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (17) |
+| Inbound | `backend` (19) |
 | Inbound | `scripts` (1) |
 | Outbound | `backend` (15) |
 
@@ -67,15 +67,15 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 32 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 34 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [CommitmentRate](../entities/CommitmentRate.md) | 37 | — | — |
-| [PeriodCommitments](../entities/PeriodCommitments.md) | 52 | — | Fold baseline rates at interval boundaries without expanding each task into daily rows. |
-| [CapacityService](../entities/CapacityService.md) | 126 | — | — |
+| [CommitmentRate](../entities/CommitmentRate.md) | 38 | — | — |
+| [PeriodCommitments](../entities/PeriodCommitments.md) | 53 | — | Fold baseline rates at interval boundaries without expanding each task into daily rows. |
+| [CapacityService](../entities/CapacityService.md) | 127 | — | — |
 
 ## Functions
 

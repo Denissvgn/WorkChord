@@ -11,13 +11,14 @@ _Auto-generated from `frontend/src/utils/apiError.ts`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../i18n/i18n` | `i18n` | — | compiler-dependent |
+| `../types/gantt` | `CapacityIssue` | Declaration | erased |
 | `../types/task` | `RefusalNextStep` | Declaration | erased |
 
 ## Module Signals
 
 | Signal | Values |
 |--------|--------|
-| Exports | `ApiErrorKind`, `ApiFieldError`, `NormalizedApiError`, `getApiErrorMessage`, `getApiErrorStatus`, `getApiFieldErrors`, `getApiNextStep`, `normalizeApiError` |
+| Exports | `ApiErrorKind`, `ApiFieldError`, `NormalizedApiError`, `getApiCapacityIssues`, `getApiErrorMessage`, `getApiErrorStatus`, `getApiFieldErrors`, `getApiNextStep`, `normalizeApiError` |
 
 ## Local dependency map
 
@@ -39,20 +40,20 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (78) |
-| Outbound | `frontend` (2) |
+| Inbound | `frontend` (82) |
+| Outbound | `frontend` (3) |
 
-> All 80 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 85 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ApiFieldError](../entities/ApiFieldError.md) | Interface | 6 | — | — |
-| [NormalizedApiError](../entities/NormalizedApiError.md) | Interface | 11 | — | — |
-| [ApiErrorShape](../entities/ApiErrorShape.md) | Interface | 20 | — | — |
-| [ApiErrorKind](../entities/ApiErrorKind.md) | Type alias | 4 | `'response' \| 'network' \| 'unknown'` | — |
-| [UnknownRecord](../entities/UnknownRecord.md) | Type alias | 29 | `Record<string, unknown>` | — |
+| [ApiFieldError](../entities/ApiFieldError.md) | Interface | 7 | — | — |
+| [NormalizedApiError](../entities/NormalizedApiError.md) | Interface | 12 | — | — |
+| [ApiErrorShape](../entities/ApiErrorShape.md) | Interface | 21 | — | — |
+| [ApiErrorKind](../entities/ApiErrorKind.md) | Type alias | 5 | `'response' \| 'network' \| 'unknown'` | — |
+| [UnknownRecord](../entities/UnknownRecord.md) | Type alias | 30 | `Record<string, unknown>` | — |
 
 ## Functions
 
@@ -61,5 +62,6 @@ flowchart LR
 | `normalizeApiError` | `(error: unknown, fallback: string) -> NormalizedApiError` | — | — |
 | `getApiErrorMessage` | `(error: unknown, fallback: string)` | — | — |
 | `getApiNextStep` | `(error: unknown) -> RefusalNextStep \| null` | — | The next step a refusal names, from its structured envelope; null when it names none. |
+| `getApiCapacityIssues` | `(error: unknown) -> CapacityIssue[]` | — | The capacity issues a refused schedule names, from its structured envelope; empty when it names none. |
 | `getApiErrorStatus` | `(error: unknown)` | — | — |
 | `getApiFieldErrors` | `(error: unknown, fallback: string)` | — | — |

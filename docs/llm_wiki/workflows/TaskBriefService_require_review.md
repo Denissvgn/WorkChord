@@ -1,9 +1,12 @@
 # TaskBriefService_require_review
 
 **Entry point:** `task_brief_service.TaskBriefService.require_review`
-**Modules involved:** [authority](../modules/authority.md), [autonomy_canonical](../modules/autonomy_canonical.md), [commands](../modules/commands.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), [review_provenance](../modules/review_provenance.md), [task_brief_service](../modules/task_brief_service.md), [task_replacement_service](../modules/task_replacement_service.md)
+**Modules involved:** [authority](../modules/authority.md), [autonomy_canonical](../modules/autonomy_canonical.md), [commands](../modules/commands.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), [delivery_merge_gate](../modules/delivery_merge_gate.md), [review_provenance](../modules/review_provenance.md), [task_brief_service](../modules/task_brief_service.md), [task_replacement_service](../modules/task_replacement_service.md), [task_review_projection](../modules/task_review_projection.md)
 
 > One independence and evidence boundary for human and assigned-agent review.
+
+Acceptance also needs a verified merge of the delivery pull request. Only the
+assigned verifier's non-closing approval checks everything else without it.
 
 ## Sequence
 
@@ -15,12 +18,14 @@
 5. `authority.AuthorityError`
 6. `commands.current_command`
 7. `authority.AuthorityError`
-8. `authority.AuthorityError`
-9. `delivery_dependency_service.DeliveryDependencyService.ready`
-10. `delivery_dependency_service.DeliveryDependencyService`
-11. `authority.AuthorityError`
-12. `autonomy_canonical.sha256_hex`
+8. `task_review_projection.acting_reviewer_contributed`
+9. `authority.AuthorityError`
+10. `delivery_dependency_service.DeliveryDependencyService.ready`
+11. `delivery_dependency_service.DeliveryDependencyService`
+12. `delivery_merge_gate.require_merged_delivery`
 13. `authority.AuthorityError`
+14. `autonomy_canonical.sha256_hex`
+15. `authority.AuthorityError`
 
 ## Touches
 
@@ -28,9 +33,11 @@
 - [autonomy_canonical](../modules/autonomy_canonical.md)
 - [commands](../modules/commands.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
+- [delivery_merge_gate](../modules/delivery_merge_gate.md)
 - [review_provenance](../modules/review_provenance.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_replacement_service](../modules/task_replacement_service.md)
+- [task_review_projection](../modules/task_review_projection.md)
 
 ## Behavior
 

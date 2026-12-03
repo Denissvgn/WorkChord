@@ -14,9 +14,12 @@ People, the PM, workers, and reviewers follow one workflow. As the reviewer you:
 
 1. **Review:** read My Work → To review, take one assigned review at a time, and
    check the submitted evidence against every acceptance criterion.
-2. **Decide:** choose **Accept** when every criterion passes, which makes the
-   task Accepted. Otherwise choose **Request changes** with the failed criteria,
-   which sends the task back to a worker as rework.
+2. **Decide:** choose **Accept** when every criterion passes, or **Request
+   changes** with the failed criteria, which sends the task back to a worker as
+   rework. Accept makes the task Accepted when WorkChord has verified the merge
+   of its delivery pull request, or when the delivery has no pull request. Until
+   the merge is verified, your pass is kept as an approval and the task stays
+   Implemented; you close it after the merge.
 
 Planning, assigning, doing the work, and recovery belong to the PM and the
 workers. Use the names in [workflow-and-names.md](references/workflow-and-names.md)
@@ -72,24 +75,55 @@ other secret in evidence, reasons, or rationale.
 1. Read My Work → To review. Take its first item; never pick a task from
    Tasks, a notification, or a label.
 2. Read the task's complete context with the review assignment ID.
-3. Build the review packet described in
+3. When your runtime gives you its own session identifier, declare it for the
+   exact verification assignment before you record a verdict:
+   `POST /api/agent/me/reviews/{assignment_id}/harness-sessions` with
+   `{"kind": "<runtime name, for example claude-code>", "session_id": "<the
+   runtime's identifier>"}`, or MCP `agent_declare_review_harness_session`. Use
+   only an identifier the runtime supplied; never a file path, a transcript
+   location or a credential, and never invent one. Declare once per session:
+   repeating a pair changes nothing. When you resume the review in a new
+   session, declare the new identifier too; it is listed after the first. Skip
+   the step when the runtime gives no identifier; the verdict does not require
+   it. It needs the `verification-harness-sessions-v1` feature that
+   `GET /api/auth/me` lists.
+4. Build the review packet described in
    [review-packet-and-verdict.md](references/review-packet-and-verdict.md):
    one result for every acceptance criterion, with evidence you checked.
-4. Stop and report to the PM, without a verdict, when the task is not
+5. Stop and report to the PM, without a verdict, when the task is not
    Implemented (`resolved`), a run is still active, the review assignment is
    stale, or you did any part of this work yourself. Being bound to the same
    profile as the task's assignee also counts as doing the work.
-5. Note where the plan around the task is incomplete: no assignee, no
+6. Note where the plan around the task is incomplete: no assignee, no
    calculated dates, or no milestone while sibling tasks have one. A plan gap
    never changes your verdict; name it for the PM in your result.
 
 ## Accept Or Request Changes
+
+Submit your decision through `POST /api/agent/me/reviews/verdict` or MCP
+`agent_submit_review_verdict` for the assignment and task revision you
+reviewed. Include the criterion evidence and, when selected, the candidate
+digest and observed model. Check the fulfilled assignment and resulting task
+in the receipt before reporting the verdict to the PM.
 
 - **Accept** only when every current criterion has completed progress and
   evidence you checked, the task's branch, commit, and pull-request links exist
   and match the diff you reviewed (or the task states why it changed no
   repository), and no unaccepted risk remains. Follow
   [Check The Delivery Trace](references/review-packet-and-verdict.md#check-the-delivery-trace).
+- **When the response carries `merge_approval`,** the task's delivery pull
+  request is not verified as merged. Your pass is recorded as a non-closing
+  approval and the task stays Implemented, so it is not accepted yet. Keep the
+  review assignment. Read the approval again with
+  `GET /api/agent/me/reviews/{assignment_id}/merge-approval` (MCP
+  `agent_get_merge_approval`) after the merge. When `close_ready` is `true`, close
+  the task once with `POST /api/agent/me/reviews/merge-close` (MCP
+  `agent_close_review_after_merge`) and `{assignment_id, approval_id}`, a new
+  idempotency key, a rationale and a correlation ID. When `state` is `stale`, the
+  task or its submission changed after your approval: review the current
+  submission again. Use these only when the server lists `merge-approval-receipt-v1`,
+  and follow
+  [Close After The Merge](references/review-packet-and-verdict.md#close-after-the-merge).
 - **Request changes** when any criterion fails, evidence is missing or cannot be
   trusted, the delivery trace is missing or does not match, or the work went
   outside its scope. Name each failed criterion, what
@@ -101,7 +135,8 @@ other secret in evidence, reasons, or rationale.
   Rework stays on the task's assignee; moving it to another capacity row is the
   PM's decision.
 - Never accept part of a task, close work by another route, or change scope,
-  priority, assignee, schedule, or queue order.
+  priority, assignee, schedule, or queue order. Another route to Closed, such
+  as a direct status change, is not your acceptance.
 
 ## Handle Failures Conservatively
 
@@ -123,8 +158,15 @@ Apply this control rule throughout:
 
 ```text
 read the review queue and complete context
+  -> declare the runtime session when the runtime supplies one
   -> check every criterion
   -> record one verdict with the current task version
   -> re-read the task and assignments from the response
+  -> when the response holds merge_approval, wait for the verified merge,
+     then close from that approval
   -> report the result and next owner
 ```
+
+<!-- BEGIN GENERATED: WORKCHORD-RUNNER-LIFECYCLE -->
+Before any runner operation, read the live capability response and follow [runner-lifecycle.md](references/runner-lifecycle.md). It fixes ownership, fallback, handoff, rework and evidence for one candidate, and the PM, worker and reviewer roles carry the same text.
+<!-- END GENERATED: WORKCHORD-RUNNER-LIFECYCLE -->

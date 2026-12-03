@@ -2,7 +2,7 @@
 
 **Entry point:** `agent_get_task_replacement` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [commands](../modules/commands.md), and 15 more
+**Modules touched:** [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [commands](../modules/commands.md), and 17 more
 
 **Complete modules touched:**
 
@@ -20,9 +20,11 @@
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
 - [query_limits](../modules/query_limits.md)
 - [review_provenance](../modules/review_provenance.md)
+- [task_acceptance](../modules/task_acceptance.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
 - [task_replacement_service](../modules/task_replacement_service.md)
+- [task_review_projection](../modules/task_review_projection.md)
 - [task_service](../modules/task_service.md)
 - [time](../modules/time.md)
 
@@ -56,12 +58,12 @@ sequenceDiagram
     participant p20 as attempt_history
     participant p21 as _contributor
     participant p22 as DeliveryDependencyService.reconcile
-    participant p23 as DiscussionService.enqueue
-    participant p24 as actor_has_scope
-    participant p25 as review_history
-    participant p26 as _assignments
-    participant p27 as ReactivationService.evaluate_waiting
-    participant p28 as commit_or_flush
+    participant p23 as has_current_acceptance
+    participant p24 as DiscussionService.enqueue
+    participant p25 as actor_has_scope
+    participant p26 as review_history
+    participant p27 as _assignments
+    participant p28 as ReactivationService.evaluate_waiting
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -86,19 +88,19 @@ sequenceDiagram
     p13->>p20: attempt_history
     p13->>p21: _contributor
     p7->>p22: DeliveryDependencyService.reconcile
-    p7->>p23: DiscussionService.enqueue
-    p15->>p24: actor_has_scope
-    p20->>p25: review_history
-    p20->>p26: _assignments
-    p19->>p27: ReactivationService.evaluate_waiting
-    p17->>p28: commit_or_flush
+    p13->>p23: has_current_acceptance
+    p7->>p24: DiscussionService.enqueue
+    p15->>p25: actor_has_scope
+    p20->>p26: review_history
+    p20->>p27: _assignments
+    p19->>p28: ReactivationService.evaluate_waiting
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 362 interactions; 332 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 377 interactions; 347 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 94 (93 omitted); unresolved 1 of 161 (160 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 99 (98 omitted); unresolved 1 of 167 (166 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -112,7 +114,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 109 groups; 101 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 116 groups; 108 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -125,9 +127,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 108; effect analysis evaluated: 76, partial: 3, unavailable: 29. Counts include steps omitted from the displayed trace.
+Source steps: 112; effect analysis evaluated: 80, partial: 3, unavailable: 29. Counts include steps omitted from the displayed trace.
 
-Collector observations for 79 source steps with known totals: observed: 351, emitted: 337, omitted: 14. Unavailable totals are excluded.
+Collector observations for 83 source steps with known totals: observed: 370, emitted: 355, omitted: 15. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -202,7 +204,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_get_task_replacement | _tool_call | 1675 | `_tool_call('planning:read', ...)` |
+| agent_get_task_replacement | _tool_call | 1784 | `_tool_call('planning:read', ...)` |
 | _tool_call | enforce_mcp_access | 337 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 528 | `Settings(data not statically known)` |

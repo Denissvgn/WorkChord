@@ -173,6 +173,7 @@ export const TaskFiltersBar = ({ iterationId, filters, onFiltersChange, agentFil
                 { value: 'any', label: t('taskFilters.planningIssueAny') },
                 { value: 'unassigned', label: t('taskFilters.planningIssueUnassigned') },
                 { value: 'missing-effort', label: t('taskFilters.planningIssueMissingEffort') },
+                { value: 'agent-definition', label: t('taskFilters.planningIssueAgentDefinition') },
                 { value: 'unscheduled', label: t('planSchedule.withoutDates') },
                 { value: 'at-risk', label: t('plan.page.atRisk') },
             ],

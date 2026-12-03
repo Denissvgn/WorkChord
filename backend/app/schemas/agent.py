@@ -4,7 +4,7 @@ import re
 from datetime import datetime
 from typing import Any, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator, model_serializer, model_validator
 
 from app.schemas.agent_routing import AgentModelBindingResponse
 from app.schemas.project import ProjectHealth, ProjectUpdateEntryResponse
@@ -458,7 +458,48 @@ class AgentRunEventResponse(BaseModel):
     created_at: datetime
 
 
-class AgentRunResponse(BaseModel):
+MAX_ASSIGNMENT_HARNESS_SESSIONS = 20
+MAX_RUN_HARNESS_SESSIONS = 20
+
+
+class AgentHarnessSession(BaseModel):
+    """A runtime's own session identifier, as the runtime supplied it: ``{kind, session_id}``.
+
+    The actor's declaration; WorkChord checks the shape and does not verify it.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    kind: str
+    session_id: str
+
+    @model_validator(mode="after")
+    def validate_identity(self):
+        check_harness_identity(self.kind, self.session_id, label="harness")
+        return self
+
+
+class _DeclaredHarnessSessions(BaseModel):
+    """``harness`` is the first declared session and ``harness_sessions`` all of them, in order.
+
+    Assignment and run reads always carry both (``harness`` is null before any
+    declaration). A response that did not read the declarations omits both
+    rather than reporting none.
+    """
+
+    harness: AgentHarnessSession | None = None
+    harness_sessions: list[AgentHarnessSession] | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_unread_harness_sessions(self, handler):
+        data = handler(self)
+        if self.harness_sessions is None and isinstance(data, dict):
+            data.pop("harness", None)
+            data.pop("harness_sessions", None)
+        return data
+
+
+class AgentRunResponse(_DeclaredHarnessSessions):
     """Agent run response."""
     execution_provenance: dict[str, Any] | None = None
     id: int
@@ -731,7 +772,7 @@ class ModelAwareAgentTaskAssignmentUpdate(BaseModel):
         return normalized
 
 
-class AgentTaskAssignmentResponse(BaseModel):
+class AgentTaskAssignmentResponse(_DeclaredHarnessSessions):
     """Durable agent task assignment response."""
 
     review_selection: dict[str, Any] | None = None
@@ -779,7 +820,7 @@ class AgentAssignmentModelSummary(BaseModel):
     configured_model_alias: str
 
 
-class AgentAssignmentReadItem(BaseModel):
+class AgentAssignmentReadItem(_DeclaredHarnessSessions):
     """An assignment as a person reads it: who holds which task, for what, and on which model.
 
     Routing evidence, the assigner's free-text reason and reviewer details stay
@@ -1271,6 +1312,61 @@ class AgentReviewVerdict(BaseModel):
         return self
 
 
+class AgentReviewHarnessSessionResponse(BaseModel):
+    """The sessions declared for one verification assignment, after a declaration.
+
+    ``recorded`` is false when the pair was already declared; the order is unchanged.
+    """
+
+    assignment_id: int
+    task_id: int
+    recorded: bool
+    harness: AgentHarnessSession
+    harness_sessions: list[AgentHarnessSession]
+
+
+class AgentRunHarnessSessionResponse(BaseModel):
+    """The sessions declared for one run, after a declaration.
+
+    ``harness`` is the first declared session, ``harness_sessions`` all of them
+    in order. ``recorded`` is false when the pair was already declared; the
+    order is unchanged.
+    """
+
+    run_id: int
+    task_id: int | None = None
+    recorded: bool
+    harness: AgentHarnessSession
+    harness_sessions: list[AgentHarnessSession]
+
+
+class AgentMergeApprovalReceipt(BaseModel):
+    """A non-closing independent approval of one exact submitted candidate, waiting for its merge."""
+
+    id: int
+    task_id: int
+    assignment_id: int
+    actor_id: int
+    state: Literal["pending", "closed", "stale"] = Field(description=(
+        "pending waits for a verified merge, closed closed the task, stale can never close it because the "
+        "task's context or submission changed after the approval."))
+    stale_reasons: list[str] = Field(default_factory=list)
+    close_ready: bool = Field(description="The reviewer can close the task from this receipt now.")
+    merge_hold: Optional[dict[str, Any]] = Field(default=None, description=(
+        "Why the delivery pull request does not count as merged yet; null once WorkChord verified the merge."))
+    reviewed_task_version: int
+    brief_revision: int
+    artifact_revision: int
+    run_id: Optional[int] = None
+    candidate_digest: Optional[str] = None
+    commit_sha: Optional[str] = None
+    pr_url: Optional[str] = None
+    hold_reason: str = Field(description="The merge hold recorded when the approval was made.")
+    closed_task_version: Optional[int] = None
+    created_at: datetime
+    closed_at: Optional[datetime] = None
+
+
 class AgentReviewVerdictResponse(BaseModel):
     """Verification result plus optional rework assignment."""
 
@@ -1278,6 +1374,23 @@ class AgentReviewVerdictResponse(BaseModel):
     task: TaskResponse
     rework_assignment: Optional[AgentTaskAssignmentResponse] = None
     rework_handoff: AgentReworkHandoff | None = Field(default=None, exclude_if=lambda value: value is None)
+    merge_approval: AgentMergeApprovalReceipt | None = Field(default=None, exclude_if=lambda value: value is None, description=(
+        "Present when a pass was recorded as a non-closing approval because the delivery pull request is not "
+        "verified as merged. The task stays Implemented; close it from this receipt after the merge."))
+
+
+class AgentMergeClose(BaseModel):
+    """Close a task from the reviewer's own pending merge approval once its merge is verified."""
+    model_config = ConfigDict(extra="forbid")
+
+    assignment_id: int
+    approval_id: int
+
+
+class AgentMergeCloseResponse(BaseModel):
+    review_assignment: AgentTaskAssignmentResponse
+    task: TaskResponse
+    merge_approval: AgentMergeApprovalReceipt
 
 
 class AgentRecoveryRequeue(BaseModel):
@@ -1346,6 +1459,46 @@ class AgentRecoveryRequeueResponse(BaseModel):
     assignment: AgentTaskAssignmentResponse
     cancelled_assignment_ids: list[int] = Field(default_factory=list)
     cancelled_run_ids: list[int] = Field(default_factory=list)
+
+
+class AgentRecoveryRelease(BaseModel):
+    """PM command to end stale execution ownership without giving the work to anyone."""
+    model_config = ConfigDict(extra="forbid")
+
+    expected_task_version: int = Field(..., ge=1)
+    expected_live_assignment_ids: list[int] = Field(..., max_length=20)
+    expected_running_run_ids: list[int] = Field(..., max_length=20)
+    expected_claim_generation: int = Field(..., ge=0)
+    reason: str = Field(..., min_length=1, max_length=MAX_AGENT_TEXT_LENGTH)
+
+
+class AgentRecoveryReleaseResponse(BaseModel):
+    """Authoritative result of a release: the task stays active and unowned."""
+
+    task: TaskResponse
+    cancelled_assignment_ids: list[int] = Field(default_factory=list)
+    cancelled_run_ids: list[int] = Field(default_factory=list)
+    released_claim_actor_id: Optional[int] = None
+    released_actor_ids: list[int] = Field(default_factory=list)
+
+
+class AgentActorDrain(BaseModel):
+    """PM command to take every queued assignment and stale run away from one actor."""
+    model_config = ConfigDict(extra="forbid")
+
+    expected_queue_revision: int = Field(..., ge=1)
+    reason: str = Field(..., min_length=1, max_length=MAX_AGENT_TEXT_LENGTH)
+
+
+class AgentActorDrainResponse(BaseModel):
+    """Every ownership a drain ended, by kind."""
+
+    actor_id: int
+    queue_revision: int
+    cancelled_assignment_ids: list[int] = Field(default_factory=list)
+    cancelled_run_ids: list[int] = Field(default_factory=list)
+    released_claim_task_ids: list[int] = Field(default_factory=list)
+    task_ids: list[int] = Field(default_factory=list)
 
 
 class AgentProjectUpdateCreate(BaseModel):

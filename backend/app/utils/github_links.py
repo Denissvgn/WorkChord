@@ -174,7 +174,7 @@ def require_github_link(raw_url: str, github_type: str) -> str:
 def pull_request_key(url: Optional[str]) -> Optional[str]:
     """Return the case-insensitive identity of a GitHub pull request URL."""
     try:
-        parsed = parse_github_url(url) if url else None
+        parsed = parse_github_url(url) if isinstance(url, str) else None
     except ValueError:
         return None
     return parsed.external_key.casefold() if parsed and parsed.github_type == "pull_request" else None

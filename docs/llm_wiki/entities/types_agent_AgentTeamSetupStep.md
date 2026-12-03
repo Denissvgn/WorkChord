@@ -1,6 +1,6 @@
 # AgentTeamSetupStep
 
-**Location:** `frontend/src/types/agent.ts:947`
+**Location:** `frontend/src/types/agent.ts:965`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)

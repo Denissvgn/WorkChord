@@ -104,7 +104,7 @@ describe('status control for withdrawn work', () => {
 describe('readiness chip', () => {
     it('is not shown for stopped work, whatever status it kept', () => {
         const unready = { ...base, status: 'planned', agent_readiness: { is_ready: false, definition_ready: false, blockers: [], warnings: [], criteria: [] } } as unknown as Task;
-        expect(taskStateChip(unready)).toEqual({ kind: 'needsDefinition' });
+        expect(taskStateChip(unready)).toMatchObject({ kind: 'needsDefinition' });
         for (const state of ['postponed', 'canceled', 'superseded'] as const) {
             expect(taskStateChip({ ...unready, displayed_state: state })).toBeNull();
         }

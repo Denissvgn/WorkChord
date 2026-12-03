@@ -1,6 +1,6 @@
 # AgentRun
 
-**Location:** `frontend/src/types/agent.ts:693`
+**Location:** `frontend/src/types/agent.ts:706`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)
@@ -37,6 +37,8 @@ _Auto-generated from `AgentRun` in `frontend/src/types/agent.ts`._
 | `started_at` | `string` | Yes | — | — |
 | `ended_at` | `string \| null` | No | — | — |
 | `heartbeat_at` | `string \| null` | No | — | — |
+| `harness` | `AgentHarnessSession \| null` | No | — | — |
+| `harness_sessions` | `AgentHarnessSession[]` | No | — | — |
 | `events` | `AgentRunEvent[]` | No | — | — |
 
 ## Methods
@@ -62,7 +64,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_agent](../modules/types_agent.md) | 0 | `actor_id`, `artifact_links`, `assignment_id`, `claim_generation`, `commit_url`, `configured_model_alias`, `ended_at`, `error`, `events`, `heartbeat_at`, `id`, `metadata` |
+| [types_agent](../modules/types_agent.md) | 0 | `actor_id`, `artifact_links`, `assignment_id`, `claim_generation`, `commit_url`, `configured_model_alias`, `ended_at`, `error`, `events`, `harness`, `harness_sessions`, `heartbeat_at` |
 
 ### References
 

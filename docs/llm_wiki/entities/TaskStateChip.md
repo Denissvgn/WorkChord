@@ -8,7 +8,7 @@
 
 ```typescript
 | { kind: 'blocked' }
-    | { kind: 'needsDefinition' }
+    | { kind: 'needsDefinition'; taskId: number; reasons: DefinitionReason[] }
     | { kind: 'waits'; count: number }
     | { kind: 'ready' }
     | { kind: 'inReview' }

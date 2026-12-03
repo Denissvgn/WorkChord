@@ -117,6 +117,8 @@ When renewal fails, expiry passes, or fencing is rejected:
 
 A claim can also end because the PM postponed the task (`task_postponed` and `execution_released` on the timeline). The assignment is cancelled, the run ends and the claim generation advances, so the same steps apply. Report the last confirmed state, then wait: postponed work is not offered again until its requirements are met and the PM dispatches it.
 
+A run, claim or assignment can also come back cancelled with "Released by PM recovery" or "Drained from its actor" in its reason. The PM took the work away from you, for example because your runtime was seen as disconnected. Stop work on it, make no further task-bound writes, and poll `agent_get_my_work` (`GET /api/agent/me/work`). The task stays active and unowned until the PM requeues it or issues a new assignment; do not begin it again on your own.
+
 Never claim a different task as a way to recover from lost ownership.
 
 ## Surface Inconsistent State

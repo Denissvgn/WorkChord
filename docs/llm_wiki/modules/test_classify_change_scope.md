@@ -11,12 +11,12 @@ Documentation-only classification skips CI only for unchecked documentation.
 | Source | Symbols |
 |--------|---------|
 | `classify_change_scope` | `scope` |
-| `os` | `os` |
+| `os` | `os`, `os`, `os` |
 | `pathlib` | `Path` |
 | `subprocess` | `subprocess` |
 | `sys` | `sys` |
 | `tempfile` | `tempfile` |
-| `unittest` | `unittest` |
+| `unittest` | `unittest`, `mock`, `mock` |
 
 ## Local dependency map
 
@@ -35,9 +35,12 @@ Documentation-only classification skips CI only for unchecked documentation.
 |-------|------|-------|-------------|
 | [PathRules](../entities/PathRules.md) | 22 | `unittest.TestCase` | — |
 | [GitClassification](../entities/GitClassification.md) | 54 | `unittest.TestCase` | — |
+| [PredecessorEvidence](../entities/PredecessorEvidence.md) | 134 | `unittest.TestCase` | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `_git` | `(cwd: Path, *args: str) -> str` | — | — |
+| `_run` | `(run_id = 1, **overrides)` | — | — |
+| `_jobs` | `(gate = 'success', full = 'success', docs = 'skipped')` | — | — |

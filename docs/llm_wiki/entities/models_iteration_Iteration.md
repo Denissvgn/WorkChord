@@ -18,6 +18,11 @@ Development iteration (sprint) model.
 | `revision` | `Mapped[int]` | `mapped_column(Integer, default=1, server_default='1', nullable=False)` | — |
 | `start_date` | `Mapped[date]` | `mapped_column(Date, nullable=False)` | — |
 | `end_date` | `Mapped[date]` | `mapped_column(Date, nullable=False)` | — |
+| `require_merged_prerequisites` | `Mapped[bool]` | `mapped_column(Boolean, nullable=False, default=False, server_default=false())` | — |
+| `prerequisite_repository` | `Mapped[Optional[str]]` | `mapped_column(String(255), nullable=True)` | — |
+| `prerequisite_branch` | `Mapped[Optional[str]]` | `mapped_column(String(255), nullable=True)` | — |
+| `closed_on` | `Mapped[date \| None]` | `mapped_column(Date)` | — |
+| `released_hours` | `Mapped[float \| None]` | *required* | — |
 | `manager_email` | `Mapped[Optional[str]]` | `mapped_column(String(255), nullable=True)` | — |
 | `calendar_id` | `Mapped[int]` | `mapped_column(Integer, ForeignKey('calendars.id'), nullable=False)` | — |
 | `project_id` | `Mapped[Optional[int]]` | `mapped_column(Integer, ForeignKey('projects.id', ondelete='SET NULL', use_alter=True), nullable=True, index=True)` | — |
@@ -30,7 +35,10 @@ Development iteration (sprint) model.
 
 ## Methods
 
-*No declared methods.*
+| Method | Signature | Decorators | Description |
+|--------|-----------|------------|-------------|
+| `working_timezone` | `() -> str` | `@property` | — |
+| `capacity_end_date` | `() -> date` | `@property` | Last date on which this iteration can reserve capacity. |
 
 ## Relationships
 
@@ -84,7 +92,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [models_iteration](../modules/models_iteration.md) | 0 | `additional_calendars`, `calendar`, `calendar_id`, `end_date`, `id`, `manager_email`, `name`, `plan_shares`, `project`, `project_id`, `revision`, `start_date` |
+| [models_iteration](../modules/models_iteration.md) | 2 | `additional_calendars`, `calendar`, `calendar_id`, `closed_on`, `end_date`, `id`, `manager_email`, `name`, `plan_shares`, `prerequisite_branch`, `prerequisite_repository`, `project` |
 
 ### Structure
 
@@ -109,4 +117,4 @@ flowchart LR
 | `AgentPlanningService.create_iteration` | type_reference | [agent_planning_service](../modules/agent_planning_service.md) | — |
 | `AgentPlanningService.update_iteration` | type_reference | [agent_planning_service](../modules/agent_planning_service.md) | — |
 
-> References: showing 12 of 146 logical references; 134 omitted by the 12-row generated summary limit.
+> References: showing 12 of 152 logical references; 140 omitted by the 12-row generated summary limit.

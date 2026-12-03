@@ -1,6 +1,6 @@
 # AgentAssignmentReadItem
 
-**Location:** `frontend/src/types/agent.ts:646`
+**Location:** `frontend/src/types/agent.ts:656`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)
@@ -29,6 +29,8 @@ An assignment as a person reads it, without routing evidence or the assigner's r
 | `model_binding_status` | `AgentModelBindingStatus` | Yes | — | — |
 | `model_binding_stale_reasons` | `string[]` | Yes | — | — |
 | `model` | `{ model_catalog_key: string; provider: string; configured_model_alias: string } \| null` | Yes | — | — |
+| `harness` | `AgentHarnessSession \| null` | No | — | — |
+| `harness_sessions` | `AgentHarnessSession[]` | No | — | — |
 | `created_at` | `string` | Yes | — | — |
 | `updated_at` | `string` | Yes | — | — |
 
@@ -58,7 +60,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_agent](../modules/types_agent.md) | 0 | `actor`, `actor_id`, `created_at`, `id`, `model`, `model_binding_id`, `model_binding_revision`, `model_binding_stale_reasons`, `model_binding_status`, `not_before`, `purpose`, `queue_class` |
+| [types_agent](../modules/types_agent.md) | 0 | `actor`, `actor_id`, `created_at`, `harness`, `harness_sessions`, `id`, `model`, `model_binding_id`, `model_binding_revision`, `model_binding_stale_reasons`, `model_binding_status`, `not_before` |
 
 ### References
 

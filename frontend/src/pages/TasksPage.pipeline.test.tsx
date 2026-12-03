@@ -124,6 +124,23 @@ describe('Tasks pipeline view', () => {
         expect(within(row).getByRole('button', { name: 'Recover' })).toBeInTheDocument();
     });
 
+    it('shows why Implemented work waits for its pull request merge before it can be accepted', async () => {
+        const waiting = task(63, {
+            status: 'resolved',
+            merge_hold: {
+                code: 'delivery_merge_pending', reason: 'open', external_key: 'example/project#39',
+                pull_request: 'https://github.com/example/project/pull/39',
+                message: 'Pull request example/project#39 is open and not merged yet.',
+            },
+        });
+        api.pipeline.mockResolvedValue({ ...pipeline(), verification_required: [waiting, task(64, { status: 'resolved' })] });
+        renderTasks('/tasks?layout=pipeline&project=all&iteration=1&stage=verification_required');
+        const row = (await screen.findByTestId('task-card-63')).closest('li')!;
+        expect(within(row).getByTestId('merge-hold-63')).toHaveTextContent(
+            'Stays Implemented until WorkChord verifies the merge of example/project#39: the pull request is open and not merged.');
+        expect(screen.queryByTestId('merge-hold-64')).not.toBeInTheDocument();
+    });
+
     it('filters pipeline work by project and iteration scope, Agent chip and text in the shared toolbar', async () => {
         api.pipeline.mockResolvedValue(pipeline(backlogTasks));
         const { user } = renderTasks('/tasks?layout=pipeline&project=all&iteration=backlog');

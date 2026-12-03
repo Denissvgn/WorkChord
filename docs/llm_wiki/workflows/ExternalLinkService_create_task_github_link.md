@@ -5,6 +5,11 @@
 
 > Parse and create a manual GitHub link for a task.
 
+Linking the pull request that a closed task's accepted evidence names is
+delivery evidence, not a change to the accepted work, so its acceptance
+stays current. Its head is compared with the reviewed commit when GitHub
+is first read for it; any other link leaves acceptance stale.
+
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->

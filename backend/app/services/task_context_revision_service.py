@@ -1,5 +1,6 @@
 """Atomic task-version fencing for relationship-backed execution context."""
 
+from collections.abc import Awaitable, Callable
 import json
 from typing import Any
 
@@ -30,14 +31,18 @@ async def reserve_task_context_revision(
     context_kind: str,
     action: str,
     details: dict[str, Any] | None = None,
-    preserve_acceptance: bool = False,
+    preserve_acceptance: bool | Callable[[Task], Awaitable[bool]] = False,
+    preservation_reason: str = "A provider observation was recorded without changing the accepted work",
 ) -> int | None:
     """Reserve the shared task version and append context evidence under its command owner.
 
-    ``preserve_acceptance`` is only for revisions that record an observation of
-    already linked provider state (GitHub catch-up, refresh and webhooks): an
-    acceptance current before the revision stays current after it, and the
-    timeline records that. Every other context change leaves acceptance stale.
+    ``preserve_acceptance`` is only for revisions that record delivery evidence
+    without changing the accepted work: an observation of already linked
+    provider state (GitHub catch-up, refresh and webhooks), or linking the pull
+    request the accepted evidence names. An acceptance current before the
+    revision stays current after it, and the timeline records that with
+    ``preservation_reason``. A predicate reads the accepted evidence only after
+    the task is locked. Every other context change leaves acceptance stale.
     """
     from app.services.task_service import TaskService, TaskVersionConflictError
     from app.services.snapshot_service import SnapshotService
@@ -49,7 +54,10 @@ async def reserve_task_context_revision(
             return None
         await SnapshotService(db).create_snapshot(task.iteration_id, "before_context_change")
         previous_version = task.version
-        accepted = preserve_acceptance and _acceptance_current(task)
+        from app.services.task_review_projection import has_current_acceptance
+        accepted = preserve_acceptance and await has_current_acceptance(db, task) and (
+            await preserve_acceptance(task) if callable(preserve_acceptance) else preserve_acceptance
+        )
         try:
             version = await TaskService(db).reserve_task_version(task, task.version)
         except TaskVersionConflictError as exc:
@@ -65,11 +73,6 @@ async def reserve_task_context_revision(
                              payload=json.dumps({
                                  "previous_version": previous_version, "current_version": version,
                                  "context_kind": context_kind, "action": action, "details": details or {},
-                                 "reason": "A provider observation was recorded without changing the accepted work",
+                                 "reason": preservation_reason,
                              }, ensure_ascii=False, default=str)))
         return version
-
-
-def _acceptance_current(task: Task) -> bool:
-    return (task.status == "closed" and task.canceled_at is None and task.accepted_at is not None
-            and task.accepted_by_principal_id is not None and task.accepted_version == task.version)

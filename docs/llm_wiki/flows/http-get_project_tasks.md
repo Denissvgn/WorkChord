@@ -93,9 +93,9 @@ sequenceDiagram
     p0-->>p30: service.get_tasks(project_id, status_filter)
 ```
 
-> Call sequence diagram shows 30 of 223 interactions; 193 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 224 interactions; 194 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 62 (61 omitted); unresolved 1 of 77 (76 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 63 (62 omitted); unresolved 1 of 77 (76 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -109,7 +109,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/language_service.py:normalize_language` | 11 | - | external | 1 |
 | `backend/app/services/system_settings_service.py:RuntimeSettingsService._definition` | 17 | - | unresolved | 1 |
 | `backend/app/services/system_settings_service.py:RuntimeSettingsService._definition` | 17 | [backend/app/services/system_settings_service.py](../modules/system_settings_service.md) | internal | 1 |
-> Omission summary shows 8 of 67 groups; 59 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 68 groups; 60 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -124,7 +124,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 85; effect analysis evaluated: 55, partial: 0, unavailable: 30. Counts include steps omitted from the displayed trace.
 
-Collector observations for 55 source steps with known totals: observed: 279, emitted: 279, omitted: 0. Unavailable totals are excluded.
+Collector observations for 55 source steps with known totals: observed: 281, emitted: 281, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -197,16 +197,16 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_project_tasks | validate_state_filter | 527 | `validate_state_filter(status_filter)` |
+| get_project_tasks | validate_state_filter | 681 | `validate_state_filter(status_filter)` |
 | validate_state_filter | ValueError (backend/app/services/task….py:validate_state_filter) | 28 | `ValueError(...)` |
 | validate_state_filter | ', '.join (backend/app/services/task….py:validate_state_filter) | 28 | `', '.join(DISPLAYED_STATES)` |
-| get_project_tasks | HTTPException | 529 | `HTTPException(status_code=422, detail=[...])` |
-| get_project_tasks | str (backend/app/routers/projects.py:get_project_tasks) | 529 | `str(exc)` |
-| get_project_tasks | service.get_tasks | 530 | `service.get_tasks(project_id, status_filter)` |
-| get_project_tasks | HTTPException | 532 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| get_project_tasks | _not_found_detail | 534 | `_not_found_detail(service, 'project', project_id)` |
-| _not_found_detail | resolve_runtime_ui_language | 73 | `resolve_runtime_ui_language(service.db)` |
-| resolve_runtime_ui_language | normalize_language | 406 | `normalize_language(default)` |
+| get_project_tasks | HTTPException | 683 | `HTTPException(status_code=422, detail=[...])` |
+| get_project_tasks | str (backend/app/routers/projects.py:get_project_tasks) | 683 | `str(exc)` |
+| get_project_tasks | service.get_tasks | 684 | `service.get_tasks(project_id, status_filter)` |
+| get_project_tasks | HTTPException | 686 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| get_project_tasks | _not_found_detail | 688 | `_not_found_detail(service, 'project', project_id)` |
+| _not_found_detail | resolve_runtime_ui_language | 82 | `resolve_runtime_ui_language(service.db)` |
+| resolve_runtime_ui_language | normalize_language | 407 | `normalize_language(default)` |
 | normalize_language | str(…).strip().lower | 35 | `str(value or '').strip().lower(data not statically known)` |
 
 ### Boundary effects
@@ -219,9 +219,9 @@ flowchart LR
 |---|---|---|---:|
 | external_call | `validate_state_filter` | `ValueError` | 28 |
 | unresolved_call | `validate_state_filter` | `', '.join` | 28 |
-| external_call | `get_project_tasks` | `HTTPException` | 529 |
-| unresolved_call | `get_project_tasks` | `service.get_tasks` | 530 |
-| external_call | `get_project_tasks` | `HTTPException` | 532 |
+| external_call | `get_project_tasks` | `HTTPException` | 683 |
+| unresolved_call | `get_project_tasks` | `service.get_tasks` | 684 |
+| external_call | `get_project_tasks` | `HTTPException` | 686 |
 | unresolved_call | `normalize_language` | `str(value or '').strip().lower` | 35 |
 | step_limit | `get_project_tasks` | `first 12 steps` | 0 |
 | truncated_flow | `get_project_tasks` | `depth limit` | 0 |

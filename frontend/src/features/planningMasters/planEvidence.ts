@@ -40,6 +40,7 @@ export const readinessWithServerCounts = (
     tasksWithoutAssignee: summary.tasks_without_assignee,
     tasksWithoutEffort: summary.tasks_without_effort,
     tasksAgentWithoutCapacity: summary.tasks_agent_without_capacity ?? readiness.tasksAgentWithoutCapacity,
+    tasksAgentDefinitionGaps: summary.tasks_agent_definition_gaps ?? readiness.tasksAgentDefinitionGaps,
     hasGanttSchedule: summary.has_schedule,
     riskCount: summary.risk_count,
 } : readiness);
@@ -114,7 +115,8 @@ export const checkpointEvidence = (
             href: planStepHref('team'),
             actionLabel: t('plan.master.addCapacityRows'),
         }] : [];
-        return [unassigned, missingEffort, ...agentRows, tasksInIteration];
+        const agentDefinition: EvidenceItem[] = (readiness.tasksAgentDefinitionGaps ?? 0) > 0 ? [issueRow('agent-definition', t('plan.master.agentDefinition'), readiness.tasksAgentDefinitionGaps ?? 0, 'plan.master.openAgentDefinitionTasks')] : [];
+        return [unassigned, missingEffort, ...agentRows, ...agentDefinition, tasksInIteration];
     }
     const savedSchedule: EvidenceItem = {
         label: t('plan.master.savedSchedule'),

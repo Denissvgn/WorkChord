@@ -138,6 +138,7 @@ async def test_absence_owner_permission_and_projection_redaction(db_session):
     from app.authority import Authority, AuthorityError
     from app.models.project import Project
     from app.models.identity import Principal
+    from app.models.task import Task
     person = Principal(kind="human", display_name="Sam")
     profile = TeamMemberProfile(display_name="Sam")
     first = await allocation(db_session, profile=profile)
@@ -145,6 +146,10 @@ async def test_absence_owner_permission_and_projection_redaction(db_session):
     second.iteration.calendar = first.iteration.calendar
     private = Project(name="Private project")
     second.iteration.project = private
+    private_task = Task(title="Private work", iteration_id=second.iteration_id, assignee_id=second.id,
+        status="resolved", effort_hours=4, nominal_day_hours=6,
+        baseline_start_date=date(2026, 9, 28), baseline_end_date=date(2026, 9, 28))
+    db_session.add(private_task)
     db_session.add(person)
     await db_session.commit()
     profile_id = profile.id
@@ -155,7 +160,17 @@ async def test_absence_owner_permission_and_projection_redaction(db_session):
     projection = await service.projection(profile_id, date(2026, 9, 28), date(2026, 9, 28))
     assert projection["days"][0]["private_busy_hours"] == 6
     assert projection["days"][0]["overallocated_hours"] == 6
+    assert projection["days"][0]["committed_effort_hours"] == 4
     assert "Private project" not in str(projection)
+    assert "Private work" not in str(projection)
+    db_session.info.pop("authority")
+    private_task.status = "closed"
+    await db_session.commit()
+    db_session.info["authority"] = Authority(principal_id=person.id, kind="human", workspace_role="member")
+    projection = await service.projection(profile_id, date(2026, 9, 28), date(2026, 9, 28))
+    assert projection["days"][0]["committed_effort_hours"] == 0
+    assert projection["days"][0]["private_busy_hours"] == 6
+    assert "Private project" not in str(projection) and "Private work" not in str(projection)
     assert (await db_session.scalars(select(ProfileAbsence))).all() == []
 
 

@@ -1,6 +1,6 @@
 # GitHubReconciliationResponse
 
-**Location:** `backend/app/schemas/github.py:169`
+**Location:** `backend/app/schemas/github.py:175`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_github](../modules/schemas_github.md)
@@ -19,6 +19,8 @@ What a task submitted against what GitHub shows now, and who acts next.
 | `replacement` | `Optional[GitHubReplacementRole]` | `replacement` | No | Yes | `None` | — | — | — |
 | `successor` | `Optional[GitHubSuccessor]` | `successor` | No | Yes | `None` | — | — | — |
 | `pull_requests` | `list[GitHubPullReconciliation]` | `pull_requests` | No | No | factory: `list` | — | — | — |
+| `merge_hold` | `Optional[dict[str, Any]]` | `merge_hold` | No | Yes | `None` | — | — | For Implemented work: why acceptance waits for the delivery pull request's verified merge; null when it may be accepted. |
+| `merge_approval` | `Optional[dict[str, Any]]` | `merge_approval` | No | Yes | `None` | — | — | The latest independent approval recorded while the merge was pending: its state, whether it can close the task now, and why not. |
 
 ## Methods
 
@@ -48,7 +50,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_github](../modules/schemas_github.md) | 0 | `accepted`, `pull_requests`, `replacement`, `successor`, `task_id`, `task_status` |
+| [schemas_github](../modules/schemas_github.md) | 0 | `accepted`, `merge_approval`, `merge_hold`, `pull_requests`, `replacement`, `successor`, `task_id`, `task_status` |
 
 ### Structure
 

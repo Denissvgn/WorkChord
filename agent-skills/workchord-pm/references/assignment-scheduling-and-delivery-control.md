@@ -9,6 +9,7 @@ Use this reference to route definition-ready work, create an ordered dispatch, s
 - [Dispatch exact actors](#dispatch-exact-actors)
 - [Order assigned work](#order-assigned-work)
 - [Schedule and re-read](#schedule-and-re-read)
+- [When a transition is refused](#when-a-transition-is-refused)
 - [Supervise delivery](#supervise-delivery)
 - [Stop work by postponing it](#stop-work-by-postponing-it)
 - [Coordinate a maintenance window](#coordinate-a-maintenance-window)
@@ -246,7 +247,7 @@ The server refuses to begin a task with `schedule_missing` when it has no dates.
 
 When the server advertises `schedule-follows-actuals-v1`, a calculated start date in the future does not hold work back:
 
-- An agent may begin a task as soon as every dependency is Implemented or Accepted, every delivery prerequisite is Accepted (and, when it names a `target_branch`, observed merged there), and the task is next in its queue. A merge-sensitive prerequisite is mapped as described in [plan-mapping-and-roadmap.md](plan-mapping-and-roadmap.md#map-a-prerequisite-that-needs-merged-code); the PM agent runs GitHub catch-up (`agent_run_github_catch_up`) on the prerequisite for a missing or unconfirmed merge observation, and retargets a wrong branch with `agent_retarget_delivery_dependency`, and a person with merge rights merges an accepted pull request.
+- An agent may begin a task as soon as every dependency is Implemented or Accepted, every delivery prerequisite is Accepted (and, when it names a `target_branch`, observed merged there; under an iteration's merged-prerequisite policy every prerequisite, including plain ordering links, is evaluated this way), and the task is next in its queue. A merge-sensitive prerequisite is mapped as described in [plan-mapping-and-roadmap.md](plan-mapping-and-roadmap.md#map-a-prerequisite-that-needs-merged-code); the PM agent runs GitHub catch-up (`agent_run_github_catch_up`) on the prerequisite for a missing or unconfirmed merge observation, and retargets a wrong branch with `agent_retarget_delivery_dependency`, and a person with merge rights merges an accepted pull request.
 - At the start, the server sets the task's start date to today and recalculates the planned work of the iteration. The tasks behind it, on its assignee's row and along its dependencies, move to the dates that now apply, earlier or later.
 - At submit, the server sets the task's end date to today and recalculates again, so the assignee's next task moves up.
 - Each moved task records why on its timeline. You do not preview or apply anything for these moves.
@@ -274,6 +275,77 @@ only after the commitment owner approves it durably. Never trade away required
 acceptance, security verification, vacations, or dependency truth to make dates
 appear feasible.
 
+## When a Transition Is Refused
+
+A refused start names the nearest cause. Find the first cause before you act, so
+you fix the task that is actually stuck.
+
+1. **Find the root before acting.** Read the task's delivery dependencies
+   (`agent_list_delivery_dependencies`, `GET /api/tasks/{task_id}/delivery-dependencies`):
+   each edge gives `ready`, `reason` and, when it is held, `hold.next_owner` and
+   `hold.next_action`. Read its allowed actions (`agent_get_task_actions`,
+   `GET /api/tasks/{task_id}/actions`): each action lists its blockers by `code`.
+2. A refusal such as "dependency is not complete" names only the nearest task.
+   The `dependencies_incomplete` blocker of `start_manual` in the actions read
+   carries `root_blocker` (`task_id`, `title`, `code`, `message`, `next_action`),
+   and a refused status change appends the same task to its message as "Root
+   blocker: task ...". It is the first task along the dependency chain that is
+   blocked for its own reason: a canceled, blocked, postponed or deferred task, a
+   delivery hold, or missing dates (`execution_dates_missing`). Act on that task
+   first; do not read each task in the chain. When no task in the chain has its
+   own reason, the root is the incomplete task itself, with the code
+   `dependency_not_complete`.
+3. Fix the root with the step it names, then read the dependent task again. Do
+   not retry the refused change unchanged. A closed prerequisite whose acceptance
+   is stale is reopened with the command in its hold (see [Reopen a closed
+   prerequisite whose acceptance is stale](verification-rework-and-recovery.md#reopen-a-closed-prerequisite-whose-acceptance-is-stale)).
+
+### A task without execution dates
+
+A planned task without dates cannot be started by an agent or by the status
+route: the server answers that execution dates must be scheduled, and the agent's
+begin names `schedule_missing`. Dates are calculated, never written (see
+[Schedule and re-read](#schedule-and-re-read)), so give the task what the
+calculation needs and calculate again.
+
+1. Read the preview's `unscheduled` entry for the task and correct its reason:
+   an assignee on a row of the iteration, a positive `effort_hours`, capacity.
+2. Run the schedule for the task's iteration: `agent_preview_schedule`, then
+   `agent_apply_schedule`, as above. The agent apply runs without a baseline: it
+   succeeds, writes the calculated dates and lists any `capacity_issues` in its
+   result, so read them after every apply. A person runs Auto-Schedule from the
+   plan with `POST /api/iterations/{iteration_id}/schedule`. Only that REST route
+   commits a baseline, and only it answers 409 while an input of the iteration is
+   broken.
+3. When that 409 has the code `shared_capacity_overallocated`, a profile is
+   allocated beyond its available capacity on days that more than one iteration
+   shares. `capacity_issues` lists every issue found, not only the first. For this
+   code each issue carries `profile_id`, `profile_name`, `dates`, `date_ranges`
+   (consecutive overloaded days merged) and `iterations` (the iterations that
+   share that profile on those days, with their dates and
+   `availability_percent`); `hidden_iteration_count` counts iterations of
+   projects you cannot read. The agent preview and apply results list the same
+   `capacity_issues` without refusing. Reduce the allocation in one of those
+   iterations or move its dates, then run Auto-Schedule again. The refusal of the
+   start itself may name this blocker, with the profile, days and iterations,
+   instead of recommending Auto-Schedule. Read
+   `GET /api/team-member-profiles/{profile_id}/capacity` with `start` and `end`
+   when you need the hours for those days.
+4. A person can change a scheduling input of the task through the iteration batch
+   update (`POST /api/iterations/{iteration_id}/tasks/batch-update`; send
+   `expected_revision`; it has no agent tool). It calculates the schedule again
+   without committing a baseline, so it can place the task while Auto-Schedule is
+   refused for shared capacity. It recalculates every planned task of the
+   iteration, so other tasks can move: say so in the rationale and re-read the
+   plan afterwards. It takes inputs such as `assignee_id`, `effort_hours` and
+   `min_start_date`. `start_date` and `end_date` sent to it are ignored without an
+   error, and the scheduler places the task.
+5. `start_manual` and `resolve_manual` skip the dates requirement, because
+   they record work a person executes and never reschedule anything. They need a
+   human identity (`human_execution_required` for an agent) and no live agent
+   assignment, so use them only to record work a person does or did; they are
+   not a way to start agent work.
+
 ## Supervise Delivery
 
 Use Tasks, Pipeline view as the delivery control view. `GET /api/agent/pipeline` places
@@ -297,6 +369,24 @@ Collect completed receipts immediately, even while all execution slots are
 busy. When a prerequisite clears, re-read the queue and dispatch eligible work
 as soon as its assigned worker has capacity.
 
+Where the iteration CLI is installed, use `workchord-iteration wait` as that
+watcher. Name every task, iteration, pull request, process and result file
+the next decision depends on in one call. Reuse one `--state` file for the
+same set of watches so a change between two calls is still reported. The
+result lists only the fields that changed. A timeout reports
+`"changed": false`; call the same command again without re-reading logs,
+queues or provider status in between. Do not sleep, print the time or poll a
+terminal to pass time.
+
+Read WorkChord state with `workchord-iteration api`, and select rows and
+fields with `--where` and `--fields` instead of loading a full list. The
+command only reads. Make every change through its authorized role endpoint.
+
+Keep the coordinator's working context small. Rely on recorded state, such
+as the journal, reservations and wait baseline, rather than on conversation
+history. Give a bounded job to a short-lived helper and keep only its
+summary. Start a separate question from a short brief of the current state.
+
 Before routing a submitted candidate for review, check that the reviewer can
 open its criterion evidence and delivery links. Supply the applicable project
 review policy, verification assignment type and authenticated contributor
@@ -316,7 +406,15 @@ For executing work:
 7. Page the complete verifier or recovery collection with its opaque cursor before choosing an intervention; restart on snapshot drift.
 8. Use explicit reassign, recovery, or rework actions when supported. To stop work that may resume, postpone the task (see [Stop Work by Postponing It](#stop-work-by-postponing-it)); cancel an assignment only to replace it, and cancel a task only when its work will never be done. Under supervised v0, stop additional dispatch and ask the human recovery owner to reconcile the separate claim, run, and task states.
 9. Re-read pipeline and affected task after intervention.
-10. After each merge, re-read the task and confirm it closed; if not, find the missing verdict or acceptance or the open prerequisite (see [Move Tasks Through Their Statuses](verification-rework-and-recovery.md#move-tasks-through-their-statuses)).
+10. After each merge, run GitHub catch-up, re-read the task and check its current verdict before reporting acceptance. A task whose reviewer holds a merge approval stays Implemented until the reviewer closes it; report it as waiting, and tell the reviewer when WorkChord records the merge. Follow up on a missing review or open prerequisite (see [Move Tasks Through Their Statuses](verification-rework-and-recovery.md#move-tasks-through-their-statuses) and [Wait for the merge before acceptance](verification-rework-and-recovery.md#wait-for-the-merge-before-acceptance)).
+
+### Dispatch dependents that need merged prerequisites
+
+When an iteration requires merged prerequisites (see [Require merged prerequisites for a whole iteration](plan-mapping-and-roadmap.md#require-merged-prerequisites-for-a-whole-iteration)), `workchord-iteration dispatch` starts a dependent only from the target base branch, and only after every prerequisite is independently accepted and its merge into that branch is verified and contained in the current base head. A stack approval is preparation only. A held lane shows `delivery_holds` and `next_owner`; do not retry until that owner resolves it.
+
+- Set `require_merged_prerequisites = true` under `[dispatch]` in the instance profile, so that a server without the policy holds dependent work instead of starting it. The command also holds when the iteration's `prerequisite_repository` is not the dispatch repository.
+- If consumption reports `Reconcile before launch`, or a resumed lane names `next_owner = "worker"`, the run is preserved. Pause it and reconcile with the prerequisite owner. Do not cancel it.
+- When authorizing publication for such a run, copy the lane's `source.prerequisite_merges` into the authorization as `prerequisite_merges`, and run the supervisor with `WORKCHORD_ADMIN_API_KEY` available in the coordinator's process, so that publication holds if the prerequisites change. A PM agent does not hold that credential; hand the step to the coordinator.
 
 Never edit worker-produced artifacts, finish the worker run, or transition active work merely to make the board look consistent. Treat push notifications as hints and refetch authoritative state before acting.
 

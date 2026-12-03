@@ -15,6 +15,7 @@ GITHUB_RECONCILIATION_FEATURE = "github-reconciliation-v1"
 DELIVERY_PREREQUISITE_BRANCHES_FEATURE = "delivery-prerequisite-branches-v1"
 RUNTIME_INSTANCE_IDENTITY_FEATURE = "runtime-instance-identity-v1"
 TASK_POSTPONEMENT_FEATURE = "agent-task-postponement-v1"
+MERGE_APPROVAL_RECEIPT_FEATURE = "merge-approval-receipt-v1"
 
 # Add a feature only after every REST/MCP read, mutation, validation, and
 # compatibility boundary behind it is live. In particular, the Wave 1 routing
@@ -60,6 +61,11 @@ AGENT_CONTRACT_FEATURES: tuple[str, ...] = (
     # commands' authority (the project's PM agent only); agent_get_task_postponement
     # reads the reason and each requirement's state. The owner decision is not an agent tool.
     TASK_POSTPONEMENT_FEATURE,
+    # A pass on work whose delivery pull request is not verified as merged keeps the task
+    # Implemented and returns merge_approval; agent_get_merge_approval reads it and
+    # agent_close_review_after_merge closes the task from it after the verified merge.
+    # Without this feature a pass either closed the task or was refused.
+    MERGE_APPROVAL_RECEIPT_FEATURE,
     SKILL_BUNDLES_FEATURE,
 )
 
