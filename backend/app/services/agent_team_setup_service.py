@@ -3888,6 +3888,17 @@ class AgentTeamSetupService:
                 member.rejected_runtime_instance_id = supplied_instance_id
                 member.rejected_runtime_instance_at = utc_now()
                 actor_key = member.actor_key
+            if principal is None:
+                # Created here, under the member row lock, so concurrent first acknowledgements do not
+                # race to insert it, and committed here, so the request never holds a write of its own
+                # when it is refused. The count is flushed first so it is audited under the verified
+                # authority, not the internal one the principal is written under.
+                await accounting.flush()
+                with internal_authority(accounting):
+                    principal = await accounting.scalar(select(Principal).where(Principal.agent_actor_id == actor.id))
+                    if principal is None:
+                        accounting.add(Principal(kind="agent", display_name=actor.display_name, agent_actor_id=actor.id))
+                        await accounting.flush()
             await accounting.commit()
         if foreign:
             raise AgentTeamSetupConflictError(
@@ -3927,6 +3938,31 @@ class AgentTeamSetupService:
             if principal is not None and not principal.enabled:
                 raise AgentPermissionError("The onboarding principal is disabled")
         await bind_verified_system(self.db, source="agent_onboarding", reason=f"Verified restricted runtime acknowledgement for actor {actor.id}")
+        if self.db.get_bind().dialect.name == "sqlite":
+            # SQLite takes no row lock, and a refused request has written nothing, so there is nothing
+            # to release; a savepoint would only open a transaction that keeps the file's shared lock.
+            return await self._acknowledge_runtime_locked(actor, acknowledgement)
+        # The member row lock and everything written under it sit in a savepoint. A refusal rolls the
+        # savepoint back, which releases the lock at once instead of when the caller ends the request
+        # transaction: a later attempt is counted in its own session and would otherwise wait on that
+        # lock for as long as the refused transaction stayed open.
+        savepoint = await self.db.begin_nested()
+        try:
+            response = await self._acknowledge_runtime_locked(actor, acknowledgement)
+        except BaseException:
+            if savepoint.is_active:
+                await savepoint.rollback()
+            raise
+        if savepoint.is_active:
+            # Still open when an owning command commits later; a standalone commit has ended it.
+            await savepoint.commit()
+        return response
+
+    async def _acknowledge_runtime_locked(
+        self,
+        actor: AgentActor,
+        acknowledgement: AgentTeamRuntimeAcknowledgement,
+    ) -> AgentTeamRuntimeAcknowledgementResponse:
         result = await self.db.execute(
             select(AgentTeamTopologyMember)
             .options(
@@ -3958,13 +3994,6 @@ class AgentTeamSetupService:
             raise AgentPermissionError(
                 "Onboarding identity is not bound to an agent-team topology"
             )
-        if principal is None:
-            # Created only under the member row lock, so concurrent first acknowledgements do not race to insert it.
-            with internal_authority(self.db):
-                principal = await self.db.scalar(select(Principal).where(Principal.agent_actor_id == actor.id))
-                if principal is None:
-                    self.db.add(Principal(kind="agent", display_name=actor.display_name, agent_actor_id=actor.id))
-                    await self.db.flush()
         # Name an outdated contract first: no handoff can be current for it.
         desired = load_stored_agent_team_member(member.desired_member_payload)
         if desired.role_rule_violation() is not None:
