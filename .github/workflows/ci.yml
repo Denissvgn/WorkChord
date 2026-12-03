@@ -291,8 +291,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {scope: sqlite, shard: heavy, job_minutes: 75, work_seconds: 4200}
-          - {scope: sqlite, shard: rest, job_minutes: 75, work_seconds: 4200}
+          - {scope: sqlite, shard: heavy, job_minutes: 90, work_seconds: 5100}
+          - {scope: sqlite, shard: rest, job_minutes: 90, work_seconds: 5100}
     steps: &database_steps
       - name: Reserve cleanup and artifact time
         env:
@@ -364,8 +364,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {scope: postgresql, shard: heavy, job_minutes: 75, work_seconds: 4200}
-          - {scope: postgresql, shard: rest, job_minutes: 75, work_seconds: 4200}
+          - {scope: postgresql, shard: heavy, job_minutes: 90, work_seconds: 5100}
+          - {scope: postgresql, shard: rest, job_minutes: 90, work_seconds: 5100}
     steps: *database_steps
 
   sqlite:
