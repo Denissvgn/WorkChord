@@ -34,9 +34,63 @@ const status = (
     accepted_assignments: 0, running_runs: 0, runtime_ready: true, availability: 'availability_unknown', blocker_codes: [], handoff: null,
 });
 const render = (memberStatus: AgentTeamMemberStatus | undefined) => renderWithProviders(
-    <ConnectionSteps manifest={manifest} member={worker} memberStatus={memberStatus} connected onCheck={() => {}} />,
+    <ConnectionSteps manifest={manifest} member={worker} memberStatus={memberStatus} onCheck={() => {}} />,
 );
 const facts = () => screen.getByText('Runtime instance').closest('div') as HTMLElement;
+const summary = () => screen.getByRole('status').closest('[data-connection-state]') as HTMLElement;
+
+describe('the connection state shown with the connection steps', () => {
+    const evidence = (acknowledgement: 'missing' | 'current' | 'stale', observation: AgentTeamMemberStatus['connection_state']) => ({
+        ...status(undefined, acknowledgement), package_acknowledged: acknowledgement !== 'missing', connection_state: observation,
+    });
+
+    it('says Connected for a current acknowledgement with observed runtime evidence, without a check button', () => {
+        render(evidence('current', 'observed'));
+        expect(screen.getByRole('status')).toHaveTextContent('Connected');
+        expect(summary()).toHaveAttribute('data-connection-state', 'connected');
+        expect(summary()).toHaveTextContent('does not show that it can take work now');
+        expect(screen.queryByRole('button', { name: 'Check connection' })).not.toBeInTheDocument();
+    });
+
+    it('names stale runtime evidence behind a current acknowledgement, and keeps the check', () => {
+        render(evidence('current', 'stale'));
+        expect(screen.getByRole('status')).toHaveTextContent('Acknowledged, runtime not seen recently');
+        expect(screen.getByRole('status')).not.toHaveTextContent('Waiting for the runtime acknowledgement');
+        expect(summary()).toHaveTextContent("within the team's freshness limit. Restart the runtime");
+        expect(screen.getByRole('button', { name: 'Check connection' })).toBeEnabled();
+    });
+
+    it('names missing runtime evidence behind a current acknowledgement', () => {
+        render(evidence('current', 'unobserved'));
+        expect(screen.getByRole('status')).toHaveTextContent('Acknowledged, runtime not seen yet');
+        expect(summary()).toHaveTextContent('Start the runtime, then check the connection.');
+    });
+
+    it('names a missing or stale acknowledgement by its own required action', () => {
+        render(evidence('missing', 'stale'));
+        expect(screen.getByRole('status')).toHaveTextContent('Waiting for the runtime acknowledgement');
+        expect(summary()).toHaveTextContent('acknowledge the package with its own key');
+    });
+
+    it('names an out-of-date acknowledgement whatever the runtime evidence', () => {
+        render(evidence('stale', 'observed'));
+        expect(screen.getByRole('status')).toHaveTextContent('Acknowledgement out of date');
+        expect(summary()).toHaveTextContent('have the runtime acknowledge again');
+    });
+
+    it('says Unknown when the team status could not be read', () => {
+        render(undefined);
+        expect(screen.getByRole('status')).toHaveTextContent('Unknown');
+        expect(summary()).toHaveAttribute('data-connection-state', 'unknown');
+    });
+
+    it('states a changed runtime identity beside the state, with its recovery', () => {
+        render(status(identity({ state: 'changed', acknowledged_instance_id: 'rti-second', previous_instance_id: 'rti-first', changed_at: '2026-11-26T10:00:00Z' })));
+        expect(summary().querySelector('[data-identity-condition="changed"]')).toHaveTextContent(
+            'Runtime identity changed: another runtime instance acknowledged this member. If you did not start it, stop it and resume the connection.',
+        );
+    });
+});
 
 describe('the runtime instance shown with the connection steps', () => {
     it('names the acknowledging runtime instance', () => {

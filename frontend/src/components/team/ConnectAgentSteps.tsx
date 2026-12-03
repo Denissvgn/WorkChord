@@ -6,7 +6,7 @@ import { agentService } from '../../services/agentService';
 import { teamService } from '../../services/teamService';
 import type { AgentModelCatalogCreate, AgentTeamMaster, AgentTeamMemberSpec, AgentTeamPlan, AgentTeamRole } from '../../types/agent';
 import {
-    AGENT_RUNTIMES, CONNECT_STEPS, RUNTIME_PRODUCT_NAMES, STEP_INDEX, applyOutcomeUnknown, buildConnectedMember, connectIssue, hasPM, isConnected,
+    AGENT_RUNTIMES, CONNECT_STEPS, RUNTIME_PRODUCT_NAMES, STEP_INDEX, applyOutcomeUnknown, buildConnectedMember, connectIssue, hasPM, memberConnection,
     replacesPendingPM, waitingMembers, type AgentRuntime, type ConnectIssue,
 } from '../../features/agentTeamSetup/connectAgent';
 import { assertAgentTeamMasterSecretFree } from '../../features/agentTeamSetup/manifest';
@@ -111,8 +111,8 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
     const announcedName = (member: AgentTeamMemberSpec) => (Array.isArray(profiles.data) ? profiles.data.find(item => item.seed_key === member.profile_key)?.display_name : undefined)
         ?? presets.data?.find(item => item.key === member.profile_key)?.display_name
         ?? member.display_name;
-    const memberStatus = status.data?.members.find(member => member.actor_key === candidate?.member.actor_key);
-    const connected = applied && !status.isError && isConnected(memberStatus);
+    // A failed status read leaves the member's state Unknown instead of showing the last one read.
+    const memberStatus = status.isError ? undefined : status.data?.members.find(member => member.actor_key === candidate?.member.actor_key);
     const reset = () => { setCandidate(null); setIssues([]); command.current = null; setUncertain(false); };
     const showIssues = (next: ConnectIssue[]) => { setIssues(next); setStep(Math.min(...next.map(issue => issue.step), STEP_INDEX.review)); };
     const requestIssues = (error: unknown): ConnectIssue[] => {
@@ -246,10 +246,15 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
                     {waiting.length > 0 && !candidate && <section aria-labelledby="connect-resume-title" className="max-w-3xl space-y-3 border-b border-border pb-5">
                         <h3 id="connect-resume-title" className="text-base font-semibold">{t(`${P}.resumeTitle`)}</h3>
                         <p className="text-sm text-content-secondary">{t(`${P}.resumeIntro`)}</p>
-                        <div className="flex flex-wrap gap-3">
-                            {waiting.map(({ member }) => <Button key={member.actor_key} variant="secondary" disabled={busy}
-                                onClick={() => resume(member)}>{t(`${P}.resume`, { name: announcedName(member) })}</Button>)}
-                        </div>
+                        <ul className="flex flex-wrap gap-3">
+                            {waiting.map(({ member, memberStatus: waitingStatus }) => <li key={member.actor_key} className="space-y-1">
+                                <Button variant="secondary" disabled={busy}
+                                    onClick={() => resume(member)}>{t(`${P}.resume`, { name: announcedName(member) })}</Button>
+                                <p className="text-xs text-content-secondary" data-connection-state={memberConnection(waitingStatus).state}>
+                                    {t(`agentTeamSetup.connectionState.states.${memberConnection(waitingStatus).state}`)}
+                                </p>
+                            </li>)}
+                        </ul>
                     </section>}
                     <ol aria-label={t(`${P}.stepsLabel`)} className="grid grid-cols-5 border-b border-border">
                         {CONNECT_STEPS.map((id, index) => <li key={id}>
@@ -311,7 +316,7 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
                         </>}
                         {step === STEP_INDEX.connect && candidate && <>
                             {!applied ? <p className="text-sm">{t(`${P}.connectIntro`, { name: announcedName(candidate.member) })}</p> : <>
-                                <ConnectionSteps manifest={candidate.manifest} member={candidate.member} memberStatus={memberStatus} connected={connected}
+                                <ConnectionSteps manifest={candidate.manifest} member={candidate.member} memberStatus={memberStatus}
                                     checking={status.isFetching} onCheck={() => void status.refetch()} />
                             </>}
                         </>}

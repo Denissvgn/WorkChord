@@ -1,13 +1,30 @@
-import type { AgentActorRosterItem, AgentModelBinding, ModelEffort } from '../../types/agent';
+import type { AgentActorRosterItem, AgentModelBinding, AgentTeamMemberStatus, AgentTeamStatus, ModelEffort } from '../../types/agent';
 import type { TeamMemberProfile, TeamMemberProfileSkill } from '../../types/team';
+import { memberConnection, type MemberConnection } from '../../features/agentTeamSetup/connectAgent';
 
 export type DirectoryKind = 'person' | 'agent';
 export type DirectoryRole = 'pm' | 'worker' | 'reviewer';
-/** Connected and Not connected are read from the roster; Unknown means the roster could not be read. */
-export type ConnectionState = 'connected' | 'not_connected' | 'unknown';
+/**
+ * Where only the roster is readable, an agent's last contact within `CONTACT_WINDOW_MS`: seen within it,
+ * not seen within it, never seen, or disabled. Last contact alone never says that an agent is connected
+ * or can take work.
+ */
+export type RosterContact = 'recent_contact' | 'no_recent_contact' | 'never_seen' | 'disabled';
 
-/** An agent counts as connected when it has been seen by the server this recently. */
-export const CONNECTED_WINDOW_MS = 15 * 60 * 1000;
+/**
+ * What a connection cell shows. `team`: the shared state from the server's team status, judged by the
+ * topology's freshness limit. `roster`: last contact, for an actor the team status does not cover or
+ * when that status cannot be read. `none`: a profile with no agent linked. `unknown`: the roster could
+ * not be read.
+ */
+export type DirectoryConnection =
+    | { basis: 'team'; member: MemberConnection }
+    | { basis: 'roster'; contact: RosterContact }
+    | { basis: 'none' }
+    | { basis: 'unknown' };
+
+/** The window last contact is judged by, only where the team status does not cover an agent. */
+export const CONTACT_WINDOW_MS = 15 * 60 * 1000;
 
 /** Loaded: the roster was read in this request. Loading: the first read is under way. Unavailable: no key, or the read failed. */
 export type RosterState = 'loaded' | 'loading' | 'unavailable';
@@ -16,8 +33,22 @@ export type RosterState = 'loaded' | 'loading' | 'unavailable';
 export interface AgentStatus {
     /** The default model; null when it has none, undefined when it is Unknown. */
     model: AgentModelBinding | null | undefined;
-    connection: ConnectionState;
+    connection: DirectoryConnection;
 }
+
+/** The translation key of a connection cell's label; team states share their words with Connect and the drawer. */
+export const connectionLabelKey = (connection: DirectoryConnection) => {
+    if (connection.basis === 'team') return `agentTeamSetup.connectionState.states.${connection.member.state}`;
+    if (connection.basis === 'roster') return `teamPage.connection.${connection.contact}`;
+    return connection.basis === 'none' ? 'teamPage.connection.no_actor' : 'teamPage.connection.unknown';
+};
+
+/** The server's team status, by actor id; null when it cannot be read, so every agent falls back to last contact. */
+export type TeamStatusIndex = ReadonlyMap<number, AgentTeamMemberStatus> | null;
+
+export const indexTeamStatus = (status: AgentTeamStatus | null | undefined): TeamStatusIndex => (
+    status ? new Map(status.members.flatMap(member => (member.actor_id == null ? [] : [[member.actor_id, member] as const]))) : null
+);
 
 /** One agent actor as read from the roster: a profile can have several, for example a Worker and a Reviewer. */
 export interface DirectoryActor {
@@ -36,7 +67,7 @@ export interface DirectoryRow {
     actors: DirectoryActor[];
     roles: DirectoryRole[];
     skills: TeamMemberProfileSkill[];
-    /** The first actor's model, and Connected when any of the row's actors is connected; null for people. */
+    /** The first actor's model and the connection of the actor nearest to working; null for people. */
     status: AgentStatus | null;
     /** Whether the roster behind every status on this row could be read. */
     rosterState: RosterState;
@@ -50,10 +81,28 @@ const inRoleOrder = (roles: (DirectoryRole | null | undefined)[]) => ROLE_ORDER.
 
 const rolePosition = (role: DirectoryRole | null) => (role ? ROLE_ORDER.indexOf(role) : ROLE_ORDER.length);
 
-const connectionOf = (actor: AgentActorRosterItem, now: number): Exclude<ConnectionState, 'unknown'> => {
-    if (!actor.enabled || actor.lifecycle_state === 'disabled' || !actor.last_seen_at) return 'not_connected';
+const rosterContact = (actor: AgentActorRosterItem, now: number): RosterContact => {
+    if (actor.lifecycle_state === 'disabled') return 'disabled';
+    if (!actor.last_seen_at) return 'never_seen';
     const seen = Date.parse(actor.last_seen_at);
-    return Number.isFinite(seen) && now - seen <= CONNECTED_WINDOW_MS ? 'connected' : 'not_connected';
+    return Number.isFinite(seen) && now - seen <= CONTACT_WINDOW_MS ? 'recent_contact' : 'no_recent_contact';
+};
+
+/** The team status when it covers this actor, otherwise the roster's last contact. */
+const connectionOf = (actor: AgentActorRosterItem, team: TeamStatusIndex, now: number): DirectoryConnection => {
+    const memberStatus = team?.get(actor.id);
+    return memberStatus ? { basis: 'team', member: memberConnection(memberStatus) } : { basis: 'roster', contact: rosterContact(actor, now) };
+};
+
+/** For a row with several actors, the connection nearest to working: connected first, then ordered by how little remains. */
+const CONNECTION_RANK: string[] = [
+    'connected', 'observation_stale', 'awaiting_observation', 'acknowledgement_stale', 'identity_stale', 'awaiting_acknowledgement',
+    'disabled', 'not_configured', 'unknown', 'recent_contact', 'no_recent_contact', 'never_seen',
+];
+const connectionRank = (connection: DirectoryConnection) => {
+    const key = connection.basis === 'team' ? connection.member.state : connection.basis === 'roster' ? connection.contact : connection.basis;
+    const index = CONNECTION_RANK.indexOf(key);
+    return index < 0 ? CONNECTION_RANK.length : index;
 };
 
 const defaultBinding = (actor: AgentActorRosterItem): AgentModelBinding | null => {
@@ -73,22 +122,25 @@ export const modelName = (binding: AgentModelBinding, effortLabel: (effort: Mode
 
 export const actorName = (actor: AgentActorRosterItem) => actor.display_name || actor.name;
 
-const UNKNOWN_STATUS: AgentStatus = { model: undefined, connection: 'unknown' };
+export const UNKNOWN_STATUS: AgentStatus = { model: undefined, connection: { basis: 'unknown' } };
 
 /**
- * The only place a model or connection is read from roster data. It says Unknown whenever the roster
- * is not loaded, so actors cached from an earlier read never show a state after a refresh fails.
+ * The only place a model or connection is read for the directory. The connection comes from the team
+ * status where it covers the actor, and from the roster's last contact otherwise. It says Unknown
+ * whenever the roster is not loaded, so actors cached from an earlier read never show a state after a
+ * refresh fails.
  */
-export const agentStatus = (actors: AgentActorRosterItem[], rosterState: RosterState, now: number): AgentStatus => {
+export const agentStatus = (actors: AgentActorRosterItem[], rosterState: RosterState, now: number, team: TeamStatusIndex = null): AgentStatus => {
     if (rosterState !== 'loaded') return UNKNOWN_STATUS;
+    const connections = actors.map(actor => connectionOf(actor, team, now)).sort((a, b) => connectionRank(a) - connectionRank(b));
     return {
         model: actors[0] ? defaultBinding(actors[0]) : null,
-        connection: actors.some(actor => connectionOf(actor, now) === 'connected') ? 'connected' : 'not_connected',
+        connection: connections[0] ?? { basis: 'none' },
     };
 };
 
 /** True when a status was read from the roster rather than left Unknown. */
-export const statusKnown = (status: AgentStatus | null): status is AgentStatus => status !== null && status.connection !== 'unknown';
+export const statusKnown = (status: AgentStatus | null): status is AgentStatus => status !== null && status.connection.basis !== 'unknown';
 
 /** The role that tells this actor apart within its row, or null when it has none or shares it with another actor. */
 export const distinctRole = (row: DirectoryRow, entry: DirectoryActor): DirectoryRole | null => (
@@ -97,10 +149,10 @@ export const distinctRole = (row: DirectoryRow, entry: DirectoryActor): Director
 
 const profileRoles = (profile: TeamMemberProfile) => inRoleOrder(profile.assignment_modes.map(mode => MODE_ROLES[mode]));
 
-const directoryActor = (actor: AgentActorRosterItem, rosterState: RosterState, now: number): DirectoryActor => ({
+const directoryActor = (actor: AgentActorRosterItem, rosterState: RosterState, now: number, team: TeamStatusIndex): DirectoryActor => ({
     actor,
     role: ACTOR_ROLES[actor.role] ?? null,
-    status: agentStatus([actor], rosterState, now),
+    status: agentStatus([actor], rosterState, now, team),
 });
 
 /**
@@ -113,12 +165,13 @@ export const buildDirectory = (
     roster: AgentActorRosterItem[],
     rosterState: RosterState,
     now: number = Date.now(),
+    team: TeamStatusIndex = null,
 ): DirectoryRow[] => {
     const profileIds = new Set(profiles.map(profile => profile.id));
     const actorsByProfile = new Map<number, DirectoryActor[]>();
     const unlinked: DirectoryActor[] = [];
     for (const actor of roster) {
-        const entry = directoryActor(actor, rosterState, now);
+        const entry = directoryActor(actor, rosterState, now, team);
         if (actor.profile_id != null && profileIds.has(actor.profile_id)) {
             actorsByProfile.set(actor.profile_id, [...(actorsByProfile.get(actor.profile_id) ?? []), entry]);
         } else {
@@ -137,7 +190,7 @@ export const buildDirectory = (
             actors,
             roles: actorRoles.length || !profile ? actorRoles : profileRoles(profile),
             skills: profile?.skills ?? [],
-            status: agentStatus(actors.map(entry => entry.actor), rosterState, now),
+            status: agentStatus(actors.map(entry => entry.actor), rosterState, now, team),
             rosterState,
         };
     };
