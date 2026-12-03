@@ -56,6 +56,8 @@ def test_release_archive_migration_keeps_releases_live_and_refuses_losing_histor
             before = db.execute(select(legacy).order_by(legacy.c.id)).mappings().all()
             for attempt in range(2):
                 command.upgrade(config, CURRENT)
+                # Keep the upgraded schema when a refused write below rolls its transaction back.
+                db.commit()
                 upgraded = Table("releases", MetaData(), autoload_with=db)
                 rows = db.execute(select(upgraded).order_by(upgraded.c.id)).mappings().all()
                 # Every existing release stays live, with every stored value unchanged.
