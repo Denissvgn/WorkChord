@@ -620,7 +620,10 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
                             {PROFILE_KINDS.map(kind => <option key={kind} value={kind}>{t(`teamProfiles.profileKinds.${kind}`)}</option>)}
                         </Select>
                         {profileId === null && (
-                            <p id="profile-kind-help" className="mt-1 text-xs text-content-tertiary">{t(`${newCopy}.guidance`)}</p>
+                            <>
+                                <p id="profile-kind-help" className="mt-1 text-xs text-content-tertiary">{t(`${newCopy}.guidance`)}</p>
+                                <p role="status" className="sr-only">{title}</p>
+                            </>
                         )}
                     </div>
                     <fieldset className="rounded-md border border-border-subtle p-3">

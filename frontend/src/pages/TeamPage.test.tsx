@@ -238,7 +238,7 @@ describe('Team page', () => {
         expect(screen.queryByText('Capability profiles')).not.toBeInTheDocument();
         expect(screen.queryByRole('note')).not.toBeInTheDocument();
         const header = within(screen.getByTestId('page-header'));
-        expect(header.getByRole('button', { name: 'Add person' })).toHaveClass('btn-primary');
+        expect(header.getByRole('button', { name: 'Add person or agent' })).toHaveClass('btn-primary');
         expect(header.getByRole('button', { name: 'Connect an agent' })).not.toHaveClass('btn-primary');
     });
 
@@ -258,7 +258,7 @@ describe('Team page', () => {
         expect(screen.getByRole('tabpanel')).not.toHaveTextContent('not on this page yet');
         expect(screen.queryByRole('table')).not.toBeInTheDocument();
         // The steps carry their own next action, so the header offers no competing actions here.
-        expect(within(screen.getByTestId('page-header')).queryByRole('button', { name: 'Add person' })).not.toBeInTheDocument();
+        expect(within(screen.getByTestId('page-header')).queryByRole('button', { name: 'Add person or agent' })).not.toBeInTheDocument();
         expect(within(screen.getByTestId('page-header')).queryByRole('button', { name: 'Connect an agent' })).not.toBeInTheDocument();
 
         // The admin key is asked for in place by the shared Unlock editing control.
@@ -278,7 +278,7 @@ describe('Team page', () => {
         expect(await screen.findByRole('tab', { name: 'Connect' })).toHaveAttribute('aria-selected', 'true');
     });
 
-    it('opens the drawer for a row, and for Add person', async () => {
+    it('opens the drawer for a row, and for Add person or agent', async () => {
         setAdminApiKey('operator-key');
         const { user } = renderTeam();
         await screen.findByRole('button', { name: 'Open Builder' });
@@ -291,7 +291,7 @@ describe('Team page', () => {
         await user.click(within(drawer).getByRole('button', { name: 'Close' }));
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
-        await user.click(screen.getByRole('button', { name: 'Add person' }));
+        await user.click(screen.getByRole('button', { name: 'Add person or agent' }));
         expect(await screen.findByRole('dialog', { name: 'Add person' })).toBeVisible();
     });
 
@@ -358,13 +358,13 @@ describe('Team page', () => {
         expect(screen.queryByRole('table')).not.toBeInTheDocument();
     });
 
-    it('returns focus to the empty state Add person when its drawer closes', async () => {
+    it('returns focus to the empty state Add person or agent when its drawer closes', async () => {
         services.team.getProfiles.mockResolvedValue([]);
         const { user } = renderTeam();
         await screen.findByText('No one on the team yet');
-        expect(within(screen.getByTestId('page-header')).queryByRole('button', { name: 'Add person' })).not.toBeInTheDocument();
+        expect(within(screen.getByTestId('page-header')).queryByRole('button', { name: 'Add person or agent' })).not.toBeInTheDocument();
 
-        const opener = within(screen.getByRole('tabpanel')).getByRole('button', { name: 'Add person' });
+        const opener = within(screen.getByRole('tabpanel')).getByRole('button', { name: 'Add person or agent' });
         await user.click(opener);
         await screen.findByRole('dialog', { name: 'Add person' });
         await user.keyboard('{Escape}');

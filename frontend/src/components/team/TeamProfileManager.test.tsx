@@ -121,9 +121,11 @@ describe('team profile drawer', () => {
         expect(screen.getByText(/does not connect a runtime/)).toBeVisible();
         expect(kindSelect).toHaveAccessibleDescription(/does not connect a runtime/);
         expect(screen.getByRole('button', { name: 'Create agent profile' })).toBeEnabled();
+        expect(screen.getByRole('status')).toHaveTextContent(/^Add agent profile$/);
 
         await user.selectOptions(kindSelect, 'hybrid');
         expect(screen.getByRole('dialog', { name: 'Add hybrid profile' })).toBeVisible();
+        expect(screen.getByRole('status')).toHaveTextContent(/^Add hybrid profile$/);
         expect(screen.getByText(/covers work by a person and an agent/)).toBeVisible();
         expect(screen.getByRole('button', { name: 'Create hybrid profile' })).toBeEnabled();
         expect(screen.queryByRole('button', { name: 'Create agent profile' })).not.toBeInTheDocument();
