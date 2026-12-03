@@ -144,9 +144,31 @@ export interface AssigneeIdleDays {
     gaps: IdleGap[];
 }
 
+/** An iteration that shares a person's capacity on the days in conflict. */
+export interface CapacityIssueIteration {
+    iteration_id: number;
+    name: string;
+    start_date: string;
+    end_date: string;
+    availability_percent: number;
+    is_current: boolean;
+}
+
+export interface CapacityIssue {
+    profile_id: number | null;
+    code: string;
+    message: string;
+    dates?: string[];
+    /** Present on shared-capacity conflicts: the person, the conflicting day ranges and who shares them. */
+    profile_name?: string | null;
+    date_ranges?: { start_date: string; end_date: string }[];
+    iterations?: CapacityIssueIteration[];
+    hidden_iteration_count?: number;
+}
+
 export interface ScheduleResult {
     planning_revision?: number;
-    capacity_issues?: { profile_id: number | null; code: string; message: string; dates?: string[] }[];
+    capacity_issues?: CapacityIssue[];
     success: boolean;
     decisions: SchedulingDecision[];
     workload_balanced: boolean;

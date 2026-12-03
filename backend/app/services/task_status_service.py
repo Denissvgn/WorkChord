@@ -155,7 +155,7 @@ class TaskStatusService:
             if not await DeliveryDependencyService(self.db).ready(task.id):
                 raise ValueError("Delivery prerequisites must be accepted before starting this work")
             if not manual_execution and (not task.start_date or not task.end_date):
-                raise ValueError(task_requires_schedule_message(ui_language))
+                raise ValueError(task_requires_schedule_message(ui_language, await self._auto_schedule_blockers(task)))
             for dependency in task.dependencies:
                 dependency_task = await self.task_service.get_by_id(
                     dependency.depends_on_id
@@ -534,6 +534,23 @@ class TaskStatusService:
             "new_start_date": dependent.start_date,
             "new_end_date": dependent.end_date,
         }
+
+    async def _auto_schedule_blockers(self, task: Task) -> list[dict]:
+        """Return why Auto-Schedule would currently be refused for the task's iteration, or nothing when it can run."""
+        from app.services.iteration_service import IterationService
+        iteration = await IterationService(self.db).get_by_id(task.iteration_id)
+        if iteration is None:
+            return []
+        if iteration.closed_on is not None:
+            return [{"code": "iteration_closed", "message": "the iteration is closed."}]
+        from app.services.capacity_service import CapacityService
+        from app.services.team_service import TeamService
+        members = await TeamService(self.db).get_by_iteration(iteration.id)
+        try:
+            issues = await CapacityService(self.db).schedule_issues(iteration, members)
+        except AuthorityError:
+            return []
+        return [issue for issue in issues if issue["code"] != "committed_capacity_exceeded"]
 
     async def get_status_history(self, task_id: int) -> list[Any]:
         """Get status change history for a task."""

@@ -463,13 +463,43 @@ def invalid_status_transition_message(old_status: str, new_status: str, language
     )
 
 
-def task_requires_schedule_message(language: LanguageCode = "en") -> str:
-    """Return the transition error shown when a planned task lacks scheduled dates."""
+def task_requires_schedule_message(language: LanguageCode = "en", blockers: list[dict] | None = None) -> str:
+    """Return the transition error shown when a planned task lacks scheduled dates.
+
+    ``blockers`` lists why Auto-Schedule would currently be refused (``{"code", "message", ...}``); when
+    present the text names them instead of recommending a step that would be refused.
+    """
+    if not blockers:
+        return localized(
+            language,
+            "Task cannot be transitioned until execution dates are scheduled. Run Auto-Schedule.",
+            "Задача не может быть переведена пока не спланированы сроки исполнения. Выполните Auto-Schedule.",
+        )
+    reasons_en = "; ".join(_schedule_blocker_text(item, "en") for item in blockers)
+    reasons_ru = "; ".join(_schedule_blocker_text(item, "ru") for item in blockers)
     return localized(
         language,
-        "Task cannot be transitioned until execution dates are scheduled. Run Auto-Schedule.",
-        "Задача не может быть переведена пока не спланированы сроки исполнения. Выполните Auto-Schedule.",
+        f"Task cannot be transitioned until execution dates are scheduled. Auto-Schedule is currently refused: {reasons_en}",
+        f"Задача не может быть переведена пока не спланированы сроки исполнения. Auto-Schedule сейчас отклоняется: {reasons_ru}",
     )
+
+
+def _schedule_blocker_text(issue: dict, language: LanguageCode) -> str:
+    """Describe one reason Auto-Schedule is refused in the UI language."""
+    if issue.get("code") == "shared_capacity_overallocated":
+        profile = issue.get("profile_name") or f"profile {issue.get('profile_id')}"
+        ranges = ", ".join(
+            row["start_date"] if row["start_date"] == row["end_date"] else f"{row['start_date']} to {row['end_date']}"
+            for row in issue.get("date_ranges") or []
+        )
+        names = ", ".join(row["name"] for row in issue.get("iterations") or [])
+        if language == "ru":
+            ranges = ranges.replace(" to ", " по ")
+            return (f"{profile} занят(а) более чем доступно ({ranges}); итерации с общей занятостью: {names}."
+                    if names else f"{profile} занят(а) более чем доступно ({ranges}).")
+        return (f"{profile} is allocated beyond available capacity on {ranges}; shared by iterations {names}."
+                if names else f"{profile} is allocated beyond available capacity on {ranges}.")
+    return str(issue.get("message") or issue.get("code") or "")
 
 
 def incomplete_dependency_message(

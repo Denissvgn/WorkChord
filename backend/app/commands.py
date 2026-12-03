@@ -54,13 +54,17 @@ class HierarchyScopeError(RuntimeError):
 
 
 class PlanningConflict(RuntimeError):
-    def __init__(self, code, message):
+    def __init__(self, code, message, capacity_issues=None):
         self.code = code
+        self.capacity_issues = capacity_issues
         super().__init__(message)
 
     def detail(self):
         from app.refusal_next_steps import with_next_step
-        return with_next_step({"code": self.code, "message": str(self)})
+        body = {"code": self.code, "message": str(self)}
+        if self.capacity_issues:
+            body["capacity_issues"] = self.capacity_issues
+        return with_next_step(body)
 
 
 async def lock_planning(db, *, expected=None, observe_only=False):
