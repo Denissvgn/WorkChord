@@ -1,7 +1,7 @@
 # AgentTeamSetupService_acknowledge_runtime
 
 **Entry point:** `agent_team_setup_service.AgentTeamSetupService.acknowledge_runtime`
-**Modules involved:** [agent_service](../modules/agent_service.md), [agent_team_setup](../modules/agent_team_setup.md), [agent_team_setup_service](../modules/agent_team_setup_service.md), [authority](../modules/authority.md), [commands](../modules/commands.md), [identity_service](../modules/identity_service.md), [models_identity](../modules/models_identity.md), [time](../modules/time.md)
+**Modules involved:** [agent_service](../modules/agent_service.md), [agent_team_setup_service](../modules/agent_team_setup_service.md), [authority](../modules/authority.md), [identity_service](../modules/identity_service.md)
 
 > Accept only the exact restricted onboarding handoff acknowledgement.
 
@@ -15,28 +15,13 @@
 5. `authority.internal_authority`
 6. `agent_service.AgentPermissionError`
 7. `identity_service.bind_verified_system`
-8. `agent_service.AgentPermissionError`
-9. `authority.internal_authority`
-10. `models_identity.Principal`
-11. `agent_team_setup.load_stored_agent_team_member`
-12. `commands.commit_or_flush`
-13. `agent_team_setup.AgentTeamRuntimeAcknowledgementResponse`
-14. `agent_team_setup.load_stored_agent_team_master`
-15. `time.utc_now`
-16. `time.utc_now`
-17. `commands.commit_or_flush`
-18. `agent_team_setup.AgentTeamRuntimeAcknowledgementResponse`
 
 ## Touches
 
 - [agent_service](../modules/agent_service.md)
-- [agent_team_setup](../modules/agent_team_setup.md)
 - [agent_team_setup_service](../modules/agent_team_setup_service.md)
 - [authority](../modules/authority.md)
-- [commands](../modules/commands.md)
 - [identity_service](../modules/identity_service.md)
-- [models_identity](../modules/models_identity.md)
-- [time](../modules/time.md)
 
 ## Behavior
 

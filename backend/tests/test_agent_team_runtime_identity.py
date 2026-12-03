@@ -709,3 +709,33 @@ async def test_concurrent_refused_attempts_are_counted_once_each(delivery_store)
         assert member.runtime_acknowledgement_digest is None
         assert member.runtime_acknowledged_at is None
         assert member.lifecycle_state != "runtime_ready"
+
+
+async def test_a_refused_acknowledgement_does_not_keep_the_member_row_locked(delivery_store) -> None:
+    factory, _, _ = delivery_store
+    async with factory() as db:
+        service, sink, handoff = await team(db)
+        key = sink.keys[WORKER]
+        refused = refused_acknowledgement(handoff)
+        db.info.pop("authority", None)
+        # The same session refuses twice without ending its transaction in between. A row lock kept by
+        # the first refusal would leave the second attempt's count waiting on it for good, so the wait
+        # is bounded here.
+        for attempt in (1, 2):
+            with pytest.raises(AgentTeamSetupConflictError) as conflict:
+                await asyncio.wait_for(service.acknowledge_runtime(key, refused), timeout=20)
+            assert conflict.value.code == "agent_team_ack_identity_mismatch"
+            assert await stored_attempts(db) == attempt
+        # Another request reaches the member while the refused one is still open.
+        async with factory() as other:
+            with pytest.raises(AgentTeamSetupConflictError):
+                await asyncio.wait_for(
+                    AgentTeamSetupService(other).acknowledge_runtime(key, refused), timeout=20
+                )
+        accepted = await asyncio.wait_for(
+            service.acknowledge_runtime(key, acknowledgement_for(handoff, identity=handoff.runtime_instance_id)),
+            timeout=20,
+        )
+        assert accepted.lifecycle_state == "runtime_ready"
+        assert await stored_attempts(db) == 4
+        assert (await worker_status(service)).runtime_identity.state == "current"
