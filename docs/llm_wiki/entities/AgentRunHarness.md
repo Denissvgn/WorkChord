@@ -7,7 +7,7 @@
 
 ## Description
 
-The harness session the actor declared at begin; never verified.
+A harness session the actor declared, at begin or later; never verified.
 
 ## Attributes
 
@@ -50,4 +50,4 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
-| `AgentRunReadService.list` | call | [agent_run_read_service](../modules/agent_run_read_service.md) | 1 |
+| `AgentRunReadService.list` | call | [agent_run_read_service](../modules/agent_run_read_service.md) | 2 |

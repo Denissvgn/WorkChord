@@ -1,6 +1,6 @@
 # AgentWorkService
 
-**Location:** `backend/app/services/agent_work_service.py:231`
+**Location:** `backend/app/services/agent_work_service.py:235`
 **Kind:** Class
 **Bases:** —
 **Module:** [agent_work_service](../modules/agent_work_service.md)
@@ -34,7 +34,7 @@ Coordinate PM dispatch and low-freedom worker lifecycle commands.
 | `_audited_command_request` | `(data: Any, *, idempotency_key: str, rationale: str, correlation_id: str, exclude_unset: bool = False) -> tuple[AgentPlanningCommandContext, dict[str, Any]]` | `@staticmethod` | Validate PM audit metadata and bind it into the exact request hash. |
 | `_require_any_scope` | `(actor: AgentActor, *scopes: str) -> None` | `@staticmethod` | — |
 | `actor_response` | `(actor: AgentActor) -> AgentActorResponse` | `@staticmethod` | — |
-| `assignment_response` | `(assignment: AgentTaskAssignment, *, model_binding: AgentModelBinding \| None = None, binding_loaded: bool = False) -> AgentTaskAssignmentResponse` | `@staticmethod` | — |
+| `assignment_response` | `(assignment: AgentTaskAssignment, *, model_binding: AgentModelBinding \| None = None, binding_loaded: bool = False, harness_sessions: list[AgentHarnessSession] \| None = None) -> AgentTaskAssignmentResponse` | `@staticmethod` | — |
 | `_serialize_routing_snapshot` | `(snapshot: dict[str, Any]) -> str` | `@staticmethod` | Use the same bounded canonical encoding validated by the schema. |
 | `_routing_snapshot` | `(assignment: AgentTaskAssignment) -> dict[str, Any]` | `@staticmethod` | — |
 | `_record_routing_selection` | *(async)* `(*, assignment: AgentTaskAssignment, routing_validation: Any, principal: AgentActor, correlation_id: str, idempotency_key: str) -> None` | — | Stage bounded selection and governed escalation evidence. |
@@ -50,7 +50,7 @@ Coordinate PM dispatch and low-freedom worker lifecycle commands.
 | `_is_model_aware_assignment` | `(assignment: AgentTaskAssignment) -> bool` | `@classmethod` | — |
 | `_failure_category` | `(evidence: Any) -> str` | `@staticmethod` | Recognize only explicit governed model-failure evidence. |
 | `_routing_lineage_snapshot` | `(*, task: Task, source_assignments: Iterable[AgentTaskAssignment], transition: str, provisional_actor_id: int, reason: str, evidence: Any = None) -> dict[str, Any]` | `@classmethod` | Build bounded pending-selection evidence without copying opaque payloads. |
-| `run_response` | `(run: AgentRun) -> AgentRunResponse` | `@staticmethod` | — |
+| `run_response` | `(run: AgentRun, harness_sessions: list[tuple[str, str]] \| None = None) -> AgentRunResponse` | `@staticmethod` | A run; ``harness_sessions`` are its declared sessions, when the caller read them. |
 | `_profile_roster_response` | `(profile: TeamMemberProfile) -> AgentActorRosterProfile` | `@staticmethod` | — |
 | `list_actor_roster` | *(async)* `(actor: AgentActor, *, include_disabled: bool = False) -> list[AgentActorRosterItem]` | — | Return bounded exact-actor/profile/binding evidence without key material. |
 | `_assignment_count` | *(async)* `(actor_id: int, state: str) -> int` | — | — |
@@ -66,6 +66,7 @@ Coordinate PM dispatch and low-freedom worker lifecycle commands.
 | `_rework_worker_blocker` | *(async)* `(worker: AgentActor \| None, project_id: int \| None) -> str \| None` | — | — |
 | `_validate_assignment_context` | *(async)* `(task: Task, *, team_member_id: Optional[int], reviewer_profile_id: Optional[int]) -> None` | — | Validate optional capacity and reviewer references against live records. |
 | `list_assignments` | *(async)* `(principal: AgentActor, *, task_id: Optional[int] = None, actor_id: Optional[int] = None, purpose: Optional[str] = None, state: Optional[str] = None, limit: int = 200, after_id: Optional[int] = None) -> list[AgentTaskAssignmentResponse]` | — | Return a secret-free durable assignment projection for restart-safe reads. |
+| `assignment_harness_sessions` | *(async)* `(assignment_ids: Iterable[int]) -> dict[int, list[AgentHarnessSession]]` | — | The declared harness sessions of each assignment, in declaration order. |
 | `list_assignments_page` | *(async)* `(principal: AgentActor, *, task_id: Optional[int] = None, actor_id: Optional[int] = None, purpose: Optional[str] = None, state: Optional[str] = None, limit: int = 200, cursor: Optional[str] = None) -> dict[str, Any]` | — | One page ordered by assignment id; every row present throughout is returned once. |
 | `list_assignments_for_people_page` | *(async)* `(*, task_id: Optional[int] = None, actor_id: Optional[int] = None, purpose: Optional[str] = None, state: Optional[str] = None, limit: int = 200, cursor: Optional[str] = None) -> dict[str, Any]` | — | One page ordered by assignment id; every row present throughout is returned once. |
 | `list_assignments_for_people` | *(async)* `(*, task_id: Optional[int] = None, actor_id: Optional[int] = None, purpose: Optional[str] = None, state: Optional[str] = None, limit: int = 200, after_id: Optional[int] = None) -> list[AgentAssignmentReadItem]` | — | List the assignments of the tasks this request's reader can see. |
@@ -74,6 +75,7 @@ Coordinate PM dispatch and low-freedom worker lifecycle commands.
 | `update_assignment` | *(async)* `(assignment_id: int, principal: AgentActor, data: AgentTaskAssignmentUpdate \| ModelAwareAgentTaskAssignmentUpdate, *, idempotency_key: Optional[str] = None, rationale: str, correlation_id: str) -> AgentTaskAssignmentResponse` | `@atomic_command` | Reassign, reorder, or cancel queued work. |
 | `get_work` | *(async)* `(actor: AgentActor, *, limit: int = 20, cursor: Optional[str] = None, _rework_read: ReworkReadCache \| None = None) -> AgentWorkDecisionResponse` | — | Return the authoritative resume/begin/wait/recovery decision. |
 | `get_reviews` | *(async)* `(actor: AgentActor, *, limit: int = 50, cursor: Optional[str] = None) -> AgentReviewQueueResponse` | — | Return the separate verifier-assignment queue. |
+| `declare_review_harness_session` | *(async)* `(actor: AgentActor, assignment_id: int, session: AgentHarnessSession) -> AgentReviewHarnessSessionResponse` | `@atomic_command` | Record a runtime session the assigned verifier works in, before its verdict. |
 | `get_task_context` | *(async)* `(actor: AgentActor, task_id: int, *, assignment_id: Optional[int] = None) -> AgentTaskContextResponse` | — | Return complete worker context with brief and dependency states. |
 | `begin` | *(async)* `(actor: AgentActor, data: AgentWorkBegin \| ModelAwareAgentWorkBegin, *, idempotency_key: str) -> AgentWorkBeginResponse` | `@atomic_command` | Atomically accept, fence, claim, run, and activate selected work. |
 | `submit` | *(async)* `(actor: AgentActor, data: AgentWorkSubmit, *, idempotency_key: str) -> AgentWorkTerminalResponse` | `@atomic_command` | Atomically finish, resolve, fulfill, and release assigned work. |
@@ -146,14 +148,14 @@ flowchart LR
     n2["close_review_after_merge (backend/app/mcp_agent_tools.py)"]
     n3["create_agent_assignment (backend/app/mcp_agent_tools.py)"]
     n4["create_agent_project_update (backend/app/mcp_agent_tools.py)"]
-    n5["drain_agent_actor (backend/app/mcp_agent_tools.py)"]
-    n6["fail_my_work (backend/app/mcp_agent_tools.py)"]
-    n7["get_agent_capabilities (backend/app/mcp_agent_tools.py)"]
-    n8["get_complete_task_context (backend/app/mcp_agent_tools.py)"]
-    n9["get_merge_approval (backend/app/mcp_agent_tools.py)"]
-    n10["get_my_reviews (backend/app/mcp_agent_tools.py)"]
-    n11["get_my_work (backend/app/mcp_agent_tools.py)"]
-    n12["list_agent_actor_roster (backend/app/mcp_agent_tools.py)"]
+    n5["declare_review_harness_session (backend/app/mcp_agent_tools.py)"]
+    n6["drain_agent_actor (backend/app/mcp_agent_tools.py)"]
+    n7["fail_my_work (backend/app/mcp_agent_tools.py)"]
+    n8["get_agent_capabilities (backend/app/mcp_agent_tools.py)"]
+    n9["get_complete_task_context (backend/app/mcp_agent_tools.py)"]
+    n10["get_merge_approval (backend/app/mcp_agent_tools.py)"]
+    n11["get_my_reviews (backend/app/mcp_agent_tools.py)"]
+    n12["get_my_work (backend/app/mcp_agent_tools.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -185,7 +187,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_work_service](../modules/agent_work_service.md) | 118 | — |
+| [agent_work_service](../modules/agent_work_service.md) | 120 | — |
 
 ### References
 
@@ -195,6 +197,7 @@ flowchart LR
 | `close_review_after_merge` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `create_agent_assignment` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `create_agent_project_update` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
+| `declare_review_harness_session` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `drain_agent_actor` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `fail_my_work` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `get_agent_capabilities` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
@@ -202,6 +205,5 @@ flowchart LR
 | `get_merge_approval` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `get_my_reviews` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `get_my_work` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
-| `list_agent_actor_roster` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 
-> References: showing 12 of 100 logical references; 88 omitted by the 12-row generated summary limit.
+> References: showing 12 of 102 logical references; 90 omitted by the 12-row generated summary limit.

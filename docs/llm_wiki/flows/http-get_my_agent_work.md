@@ -160,36 +160,36 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_my_agent_work | service.get_work | 922 | `service.get_work(actor, limit=limit, cursor=cursor)` |
-| get_my_agent_work | _handle_agent_error | 924 | `_handle_agent_error(exc, structured=True)` |
-| _handle_agent_error | isinstance | 337 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | str (backend/app/routers/agent.py:_handle_agent_error) | 339 | `str(exc)` |
-| _handle_agent_error | str (backend/app/routers/agent.py:_handle_agent_error) | 341 | `str(exc)` |
-| _handle_agent_error | HTTPException | 343 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
-| _handle_agent_error | isinstance | 344 | `isinstance(exc, AgentRoutingConflictError)` |
-| _handle_agent_error | HTTPException | 345 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_agent_error | exc.detail | 345 | `exc.detail(data not statically known)` |
-| _handle_agent_error | isinstance | 346 | `isinstance(exc, AgentTeamSetupConflictError)` |
-| _handle_agent_error | HTTPException | 347 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| get_my_agent_work | service.get_work | 925 | `service.get_work(actor, limit=limit, cursor=cursor)` |
+| get_my_agent_work | _handle_agent_error | 927 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance | 340 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | str (backend/app/routers/agent.py:_handle_agent_error) | 342 | `str(exc)` |
+| _handle_agent_error | str (backend/app/routers/agent.py:_handle_agent_error) | 344 | `str(exc)` |
+| _handle_agent_error | HTTPException | 346 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
+| _handle_agent_error | isinstance | 347 | `isinstance(exc, AgentRoutingConflictError)` |
+| _handle_agent_error | HTTPException | 348 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_agent_error | exc.detail | 348 | `exc.detail(data not statically known)` |
+| _handle_agent_error | isinstance | 349 | `isinstance(exc, AgentTeamSetupConflictError)` |
+| _handle_agent_error | HTTPException | 350 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `response.headers.update` | `get_my_agent_work` | 939 |
+| mutation | `response.headers.update` | `get_my_agent_work` | 942 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_my_agent_work` | `service.get_work` | 922 |
-| external_call | `_handle_agent_error` | `isinstance` | 337 |
-| external_call | `_handle_agent_error` | `HTTPException` | 343 |
-| external_call | `_handle_agent_error` | `isinstance` | 344 |
-| external_call | `_handle_agent_error` | `HTTPException` | 345 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 345 |
-| external_call | `_handle_agent_error` | `isinstance` | 346 |
-| external_call | `_handle_agent_error` | `HTTPException` | 347 |
+| unresolved_call | `get_my_agent_work` | `service.get_work` | 925 |
+| external_call | `_handle_agent_error` | `isinstance` | 340 |
+| external_call | `_handle_agent_error` | `HTTPException` | 346 |
+| external_call | `_handle_agent_error` | `isinstance` | 347 |
+| external_call | `_handle_agent_error` | `HTTPException` | 348 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 348 |
+| external_call | `_handle_agent_error` | `isinstance` | 349 |
+| external_call | `_handle_agent_error` | `HTTPException` | 350 |
 | step_limit | `get_my_agent_work` | `first 12 steps` | 0 |
 
 ## Behavior

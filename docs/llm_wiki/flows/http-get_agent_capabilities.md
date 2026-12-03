@@ -205,13 +205,13 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_agent_capabilities | AgentRoutingRolloutService.status | 422 | `AgentRoutingRolloutService().status(data not statically known)` |
+| get_agent_capabilities | AgentRoutingRolloutService.status | 425 | `AgentRoutingRolloutService().status(data not statically known)` |
 | AgentRoutingRolloutService.status | AgentRoutingRolloutMode | 253 | `AgentRoutingRolloutMode(self.settings.model_aware_routing_mode)` |
 | AgentRoutingRolloutService.status | AgentRoutingRolloutStatus | 258 | `AgentRoutingRolloutStatus(configured_mode=configured, effective_mode=AgentRoutingRolloutMode.OFF, feature_advertised=False, blocker_codes=(...), topology_readiness=readiness)` |
 | AgentRoutingRolloutService.status | AgentRoutingRolloutStatus | 266 | `AgentRoutingRolloutStatus(configured_mode=configured, effective_mode=AgentRoutingRolloutMode.OFF, feature_advertised=False, blocker_codes=(...), topology_readiness=readiness)` |
 | AgentRoutingRolloutService.status | AgentRoutingRolloutStatus | 273 | `AgentRoutingRolloutStatus(configured_mode=configured, effective_mode=configured, feature_advertised=True, blocker_codes=(...), topology_readiness=readiness)` |
-| get_agent_capabilities | AgentRoutingRolloutService | 422 | `AgentRoutingRolloutService(data not statically known)` |
-| get_agent_capabilities | AgentTeamSetupService.routing_readiness | 424 | `AgentTeamSetupService(service.db).routing_readiness(actor)` |
+| get_agent_capabilities | AgentRoutingRolloutService | 425 | `AgentRoutingRolloutService(data not statically known)` |
+| get_agent_capabilities | AgentTeamSetupService.routing_readiness | 427 | `AgentTeamSetupService(service.db).routing_readiness(actor)` |
 | AgentTeamSetupService.routing_readiness | AgentTeamSetupService.readiness_gate | 4367 | `self.readiness_gate(actor, observed_boundaries=observed_boundaries)` |
 | AgentTeamSetupService.readiness_gate | AgentTeamSetupService.membership_boundary | 4307 | `self.membership_boundary(principal.id)` |
 | AgentTeamSetupService.membership_boundary | self.db.execute (backend/app/services/agen…rvice.membership_boundary) | 4173 | `self.db.execute(...)` |
@@ -221,8 +221,8 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `features.extend` | `get_agent_capabilities` | 440 |
-| mutation | `features.append` | `get_agent_capabilities` | 457 |
+| mutation | `features.extend` | `get_agent_capabilities` | 443 |
+| mutation | `features.append` | `get_agent_capabilities` | 460 |
 
 ### Static analysis gaps
 

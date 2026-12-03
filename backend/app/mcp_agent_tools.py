@@ -2262,6 +2262,36 @@ async def get_my_reviews(
     return result.model_dump(mode="json")
 
 
+async def declare_review_harness_session(
+    db: AsyncSession,
+    actor: AgentActor,
+    assignment_id: int,
+    harness: dict[str, Any],
+) -> dict[str, Any]:
+    """MCP handler: declare the runtime session a verifier reviews in."""
+    from app.schemas.agent import AgentHarnessSession
+
+    result = await AgentWorkService(db).declare_review_harness_session(
+        actor, assignment_id, AgentHarnessSession.model_validate(harness)
+    )
+    return result.model_dump(mode="json")
+
+
+async def declare_run_harness_session(
+    db: AsyncSession,
+    actor: AgentActor,
+    run_id: int,
+    harness: dict[str, Any],
+) -> dict[str, Any]:
+    """MCP handler: declare a runtime session the owning actor works in while its run is running."""
+    from app.schemas.agent import AgentHarnessSession
+
+    result = await AgentService(db).declare_run_harness_session(
+        run_id, actor, AgentHarnessSession.model_validate(harness)
+    )
+    return result.model_dump(mode="json")
+
+
 async def submit_review_verdict(
     db: AsyncSession,
     actor: AgentActor,
@@ -2427,7 +2457,10 @@ async def get_agent_run_detail(
     run = await service.get_run(run_id)
     if run is None:
         return None
-    base = AgentWorkService.run_response(run).model_dump()
+    from app.services.agent_run_read_service import run_harness_sessions
+
+    sessions = await run_harness_sessions(db, [run])
+    base = AgentWorkService.run_response(run, sessions[run.id]).model_dump()
     events = [
         AgentRunEventResponse(
             id=event.id,

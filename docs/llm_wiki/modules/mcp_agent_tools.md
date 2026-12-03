@@ -21,7 +21,7 @@ the same audited command and read-model paths.
 | `app.mutation_versions` | `require_mutation_revision` |
 | `app.routers.gantt` | `get_gantt_data` |
 | `app.routers.task_domain` | `brief_history_page` |
-| `app.schemas.agent` | `AgentCapabilitiesResponse`, `AgentDiscoveryTriageCreate`, `AgentProjectUpdateCreate`, `AgentActorDrain`, `AgentRecoveryRelease`, `AgentRecoveryRequeue`, `AgentReviewVerdict`, `AgentRunDetailResponse`, `AgentRunCreate`, `AgentRunEventResponse`, `AgentRunEventCreate`, `AgentRunFinish`, `AgentTaskAssignmentCreate`, `AgentTaskAssignmentUpdate`, `AgentTaskCreate`, `AgentTaskPatch`, `AgentWorkBegin`, `AgentWorkRenew`, `AgentWorkSubmit`, `AgentWorkTerminal`, `ModelAwareAgentTaskAssignmentCreate`, `ModelAwareAgentTaskAssignmentUpdate`, `ModelAwareAgentWorkBegin`, `TaskClaimRequest`, `TaskEventCreate`, `AgentMergeClose` |
+| `app.schemas.agent` | `AgentCapabilitiesResponse`, `AgentDiscoveryTriageCreate`, `AgentProjectUpdateCreate`, `AgentActorDrain`, `AgentRecoveryRelease`, `AgentRecoveryRequeue`, `AgentReviewVerdict`, `AgentRunDetailResponse`, `AgentRunCreate`, `AgentRunEventResponse`, `AgentRunEventCreate`, `AgentRunFinish`, `AgentTaskAssignmentCreate`, `AgentTaskAssignmentUpdate`, `AgentTaskCreate`, `AgentTaskPatch`, `AgentWorkBegin`, `AgentWorkRenew`, `AgentWorkSubmit`, `AgentWorkTerminal`, `ModelAwareAgentTaskAssignmentCreate`, `ModelAwareAgentTaskAssignmentUpdate`, `ModelAwareAgentWorkBegin`, `TaskClaimRequest`, `TaskEventCreate`, `AgentHarnessSession`, `AgentHarnessSession`, `AgentMergeClose` |
 | `app.schemas.agent_planning` | `AgentPlanningCommandContext`, `AgentScheduleCommand` |
 | `app.schemas.agent_routing` | `AgentModelBindingCreate`, `AgentModelBindingDisable`, `AgentModelBindingUpdate`, `AgentModelCatalogCreate`, `AgentModelCatalogDisable`, `AgentModelCatalogUpdate`, `AgentRoutingPreviewCreate`, `TaskRoutingAssessmentCommand` |
 | `app.schemas.agent_skill_bundle` | `SkillBundleCatalogResponse`, `SkillBundleManifestResponse` |
@@ -50,6 +50,7 @@ the same audited command and read-model paths.
 | `app.services.agent_profile_catalog_service` | `AgentProfileCatalogService` |
 | `app.services.agent_routing_rollout` | `AgentRoutingRolloutService`, `AgentRoutingTopologyReadinessStatus` |
 | `app.services.agent_routing_service` | `AgentRoutingService` |
+| `app.services.agent_run_read_service` | `run_harness_sessions` |
 | `app.services.agent_service` | `AgentConflictError`, `AgentService`, `actor_has_scope`, `actor_scopes`, `validate_idempotency_key`, `require_scope`, `require_scope`, `require_scope`, `require_scope`, `require_scope`, `require_scope`, `actor_has_scope`, `AgentPermissionError` |
 | `app.services.agent_skill_bundle_service` | `AgentSkillBundleService`, `SkillBundleArtifactError`, `SkillBundleNotFoundError` |
 | `app.services.agent_team_setup_service` | `AgentTeamSetupService` |
@@ -118,8 +119,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (25) |
-| Outbound | `backend` (70) |
+| Inbound | `backend` (27) |
+| Outbound | `backend` (71) |
 
 ### External packages
 
@@ -127,7 +128,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 0 |
 
-> All 95 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 98 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -242,6 +243,8 @@ flowchart LR
 | `submit_my_work` | *(async)* `(db: AsyncSession, actor: AgentActor, payload: dict[str, Any], *, idempotency_key: str) -> dict[str, Any]` | — | MCP handler: atomically submit, resolve, fulfill, and release work. |
 | `fail_my_work` | *(async)* `(db: AsyncSession, actor: AgentActor, payload: dict[str, Any], *, idempotency_key: str) -> dict[str, Any]` | — | MCP handler: atomically fail/cancel work and signal recovery. |
 | `get_my_reviews` | *(async)* `(db: AsyncSession, actor: AgentActor, *, limit: int = 50, cursor: Optional[str] = None) -> dict[str, Any]` | — | MCP handler: return this actor's verification-purpose assignments. |
+| `declare_review_harness_session` | *(async)* `(db: AsyncSession, actor: AgentActor, assignment_id: int, harness: dict[str, Any]) -> dict[str, Any]` | — | MCP handler: declare the runtime session a verifier reviews in. |
+| `declare_run_harness_session` | *(async)* `(db: AsyncSession, actor: AgentActor, run_id: int, harness: dict[str, Any]) -> dict[str, Any]` | — | MCP handler: declare a runtime session the owning actor works in while its run is running. |
 | `submit_review_verdict` | *(async)* `(db: AsyncSession, actor: AgentActor, payload: dict[str, Any], *, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any]` | — | MCP handler: record an independent pass/reject verdict. |
 | `get_merge_approval` | *(async)* `(db: AsyncSession, actor: AgentActor, assignment_id: int) -> dict[str, Any]` | — | MCP handler: read this reviewer's latest merge approval for one review assignment. |
 | `close_review_after_merge` | *(async)* `(db: AsyncSession, actor: AgentActor, payload: dict[str, Any], *, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any]` | — | MCP handler: close the task from a pending merge approval once the merge is verified. |

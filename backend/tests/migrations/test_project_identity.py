@@ -115,6 +115,7 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         run_alembic_upgrade(backup=False, run_repairs=False)
         after_rows = database_rows(engine)
         assert after_rows.pop("agent_runtime_observations") == []
+        assert after_rows.pop("agent_harness_sessions") == []
         for table in ("iteration_annual_calendars", "profile_annual_calendars",
                       "maintenance_windows", "maintenance_window_receipts"):
             assert after_rows.pop(table) == []
@@ -192,6 +193,9 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         assert "ck_maintenance_window_receipts_kind" in after_catalog.pop("maintenance_window_receipts")["checks"]
         # A later revision adds the advisory runtime observation table.
         assert after_catalog.pop("agent_runtime_observations")["checks"] == ["ck_agent_runtime_observations_kind"]
+        # Later revisions keep the harness sessions declared for an assignment or a run.
+        assert after_catalog.pop("agent_harness_sessions")["checks"] == [
+            "ck_agent_harness_sessions_owner", "ck_agent_harness_sessions_position"]
         # A later revision records dated adjustments on capacity rows.
         assert after_catalog.pop("team_member_capacity_adjustments")["checks"] == [
             "ck_team_member_capacity_adjustments_dates", "ck_team_member_capacity_adjustments_percent"]
@@ -235,7 +239,8 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         # A later revision records release archive provenance and the history of release moves.
         assert after_catalog.pop("release_history_entries")["checks"] == ["ck_release_history_entries_kind"]
         assert after_catalog.pop("project_github_repositories")["checks"] == []
-        after_catalog.pop("task_merge_approvals")
+        # A later revision keeps non-closing merge approvals.
+        assert after_catalog.pop("task_merge_approvals")["columns"]["task_id"]["nullable"] is False
         release_catalog = after_catalog["releases"]
         for column in ("archived_at", "archive_reason", "archived_by_principal_id", "superseded_by_release_id"):
             assert release_catalog["columns"].pop(column)["nullable"] is True

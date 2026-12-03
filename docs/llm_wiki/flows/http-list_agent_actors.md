@@ -131,17 +131,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_agent_actors | service.list_actor_roster | 710 | `service.list_actor_roster(actor, include_disabled=include_disabled)` |
-| list_agent_actors | _handle_agent_error | 715 | `_handle_agent_error(exc, structured=True)` |
-| _handle_agent_error | isinstance | 337 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | str | 339 | `str(exc)` |
-| _handle_agent_error | str | 341 | `str(exc)` |
-| _handle_agent_error | HTTPException | 343 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
-| _handle_agent_error | isinstance | 344 | `isinstance(exc, AgentRoutingConflictError)` |
-| _handle_agent_error | HTTPException | 345 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_agent_error | exc.detail | 345 | `exc.detail(data not statically known)` |
-| _handle_agent_error | isinstance | 346 | `isinstance(exc, AgentTeamSetupConflictError)` |
-| _handle_agent_error | HTTPException | 347 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| list_agent_actors | service.list_actor_roster | 713 | `service.list_actor_roster(actor, include_disabled=include_disabled)` |
+| list_agent_actors | _handle_agent_error | 718 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance | 340 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | str | 342 | `str(exc)` |
+| _handle_agent_error | str | 344 | `str(exc)` |
+| _handle_agent_error | HTTPException | 346 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
+| _handle_agent_error | isinstance | 347 | `isinstance(exc, AgentRoutingConflictError)` |
+| _handle_agent_error | HTTPException | 348 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_agent_error | exc.detail | 348 | `exc.detail(data not statically known)` |
+| _handle_agent_error | isinstance | 349 | `isinstance(exc, AgentTeamSetupConflictError)` |
+| _handle_agent_error | HTTPException | 350 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
 
 ### Boundary effects
 
@@ -151,14 +151,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `list_agent_actors` | `service.list_actor_roster` | 710 |
-| external_call | `_handle_agent_error` | `isinstance` | 337 |
-| external_call | `_handle_agent_error` | `HTTPException` | 343 |
-| external_call | `_handle_agent_error` | `isinstance` | 344 |
-| external_call | `_handle_agent_error` | `HTTPException` | 345 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 345 |
-| external_call | `_handle_agent_error` | `isinstance` | 346 |
-| external_call | `_handle_agent_error` | `HTTPException` | 347 |
+| unresolved_call | `list_agent_actors` | `service.list_actor_roster` | 713 |
+| external_call | `_handle_agent_error` | `isinstance` | 340 |
+| external_call | `_handle_agent_error` | `HTTPException` | 346 |
+| external_call | `_handle_agent_error` | `isinstance` | 347 |
+| external_call | `_handle_agent_error` | `HTTPException` | 348 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 348 |
+| external_call | `_handle_agent_error` | `isinstance` | 349 |
+| external_call | `_handle_agent_error` | `HTTPException` | 350 |
 | step_limit | `list_agent_actors` | `first 12 steps` | 0 |
 
 ## Behavior

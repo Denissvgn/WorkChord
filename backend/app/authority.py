@@ -441,6 +441,11 @@ def authorize_domain_writes(session, _flush_context, _instances):
                 action = "review" if obj.purpose == "verification" else "execute"
             elif obj in session.new and obj.task_id in session.info.get("review_rework_tasks", set()):
                 action = "review"
+        if (protocol and table == "agent_harness_sessions" and obj in session.new
+                and obj.actor_id == authority.actor_id):
+            # The assigned verifier declares the runtime session of its own review;
+            # a run's owner declares the later sessions of its own run.
+            action = "review" if obj.assignment_id is not None else "execute"
         if protocol and table == "triage_items" and obj in session.new:
             announced = session.info.get("claim_bound_discovery") or {}
             if (announced.get("remaining", 0) > 0 and announced.get("actor_id") == authority.actor_id

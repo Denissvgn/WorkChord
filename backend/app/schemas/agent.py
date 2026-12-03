@@ -4,7 +4,7 @@ import re
 from datetime import datetime
 from typing import Any, Literal, Optional
 
-from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator, model_serializer, model_validator
 
 from app.schemas.agent_routing import AgentModelBindingResponse
 from app.schemas.project import ProjectHealth, ProjectUpdateEntryResponse
@@ -458,7 +458,48 @@ class AgentRunEventResponse(BaseModel):
     created_at: datetime
 
 
-class AgentRunResponse(BaseModel):
+MAX_ASSIGNMENT_HARNESS_SESSIONS = 20
+MAX_RUN_HARNESS_SESSIONS = 20
+
+
+class AgentHarnessSession(BaseModel):
+    """A runtime's own session identifier, as the runtime supplied it: ``{kind, session_id}``.
+
+    The actor's declaration; WorkChord checks the shape and does not verify it.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    kind: str
+    session_id: str
+
+    @model_validator(mode="after")
+    def validate_identity(self):
+        check_harness_identity(self.kind, self.session_id, label="harness")
+        return self
+
+
+class _DeclaredHarnessSessions(BaseModel):
+    """``harness`` is the first declared session and ``harness_sessions`` all of them, in order.
+
+    Assignment and run reads always carry both (``harness`` is null before any
+    declaration). A response that did not read the declarations omits both
+    rather than reporting none.
+    """
+
+    harness: AgentHarnessSession | None = None
+    harness_sessions: list[AgentHarnessSession] | None = None
+
+    @model_serializer(mode="wrap")
+    def _omit_unread_harness_sessions(self, handler):
+        data = handler(self)
+        if self.harness_sessions is None and isinstance(data, dict):
+            data.pop("harness", None)
+            data.pop("harness_sessions", None)
+        return data
+
+
+class AgentRunResponse(_DeclaredHarnessSessions):
     """Agent run response."""
     execution_provenance: dict[str, Any] | None = None
     id: int
@@ -731,7 +772,7 @@ class ModelAwareAgentTaskAssignmentUpdate(BaseModel):
         return normalized
 
 
-class AgentTaskAssignmentResponse(BaseModel):
+class AgentTaskAssignmentResponse(_DeclaredHarnessSessions):
     """Durable agent task assignment response."""
 
     review_selection: dict[str, Any] | None = None
@@ -779,7 +820,7 @@ class AgentAssignmentModelSummary(BaseModel):
     configured_model_alias: str
 
 
-class AgentAssignmentReadItem(BaseModel):
+class AgentAssignmentReadItem(_DeclaredHarnessSessions):
     """An assignment as a person reads it: who holds which task, for what, and on which model.
 
     Routing evidence, the assigner's free-text reason and reviewer details stay
@@ -1269,6 +1310,34 @@ class AgentReviewVerdict(BaseModel):
             raise ValueError("A rejection reason is required")
         _validate_bounded_json(self.evidence, label="Verification evidence")
         return self
+
+
+class AgentReviewHarnessSessionResponse(BaseModel):
+    """The sessions declared for one verification assignment, after a declaration.
+
+    ``recorded`` is false when the pair was already declared; the order is unchanged.
+    """
+
+    assignment_id: int
+    task_id: int
+    recorded: bool
+    harness: AgentHarnessSession
+    harness_sessions: list[AgentHarnessSession]
+
+
+class AgentRunHarnessSessionResponse(BaseModel):
+    """The sessions declared for one run, after a declaration.
+
+    ``harness`` is the first declared session, ``harness_sessions`` all of them
+    in order. ``recorded`` is false when the pair was already declared; the
+    order is unchanged.
+    """
+
+    run_id: int
+    task_id: int | None = None
+    recorded: bool
+    harness: AgentHarnessSession
+    harness_sessions: list[AgentHarnessSession]
 
 
 class AgentMergeApprovalReceipt(BaseModel):
