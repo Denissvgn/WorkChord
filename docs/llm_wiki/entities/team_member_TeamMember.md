@@ -113,4 +113,4 @@ flowchart LR
 | `AgentPlanningService.update_team_member` | type_reference | [agent_planning_service](../modules/agent_planning_service.md) | — |
 | `AgentRoutingService._capacity_inputs` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
 
-> References: showing 12 of 114 logical references; 102 omitted by the 12-row generated summary limit.
+> References: showing 12 of 115 logical references; 103 omitted by the 12-row generated summary limit.
