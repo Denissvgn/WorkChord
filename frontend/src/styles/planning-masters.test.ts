@@ -20,6 +20,17 @@ const cssRule = (selector: string) => {
 };
 
 describe('responsive shell contracts', () => {
+    it('switches the manifest editor and preview on the card width and lets its actions wrap', () => {
+        expect(cssRule('.wc .agent-team-master-card')).toContain('container-type: inline-size;');
+        expect(cssRule('.wc .agent-team-master-editor-grid')).toContain('grid-template-columns: minmax(0, 1fr);');
+        expect(planningMastersCss).toMatch(
+            /@container agent-manifest \(min-width: 50rem\) \{\s*\.wc \.agent-team-master-editor-grid \{\s*grid-template-columns: minmax\(0, 1fr\) minmax\(14rem, 18rem\);/,
+        );
+        expect(cssRule('.wc .agent-team-master-starts,\n.wc .agent-team-master-actions')).toContain('flex-wrap: wrap;');
+        expect(cssRule('.wc .agent-team-master-panel-copy')).toContain('flex: 1 1 20rem;');
+        expect(agentTeamMasterSource).not.toContain('lg:grid-cols-[minmax(0,1fr)_18rem]');
+    });
+
     it('places Work now beside Agents now and the figures on desktop and stacks them when narrow', () => {
         expect(cssRule('.wc .overview-grid')).toContain('grid-template-columns: minmax(0, 1.7fr) minmax(280px, 1fr);');
         const narrowStart = planningMastersCss.indexOf('@media (max-width: 900px) {\n  .wc .overview-grid');

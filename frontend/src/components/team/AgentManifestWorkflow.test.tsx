@@ -1024,6 +1024,21 @@ describe('AgentManifestWorkflow guided start', () => {
         agentServiceMock.getAgentTeamStartingPoints.mockResolvedValue({ current: null, template });
     });
 
+    it('lays the editor out by its own card width, with wrapping actions beside a preview that follows the editor', async () => {
+        renderWithProviders(<AgentManifestWorkflow />);
+        const editor = await screen.findByRole('textbox', { name: i18n.t('agentTeamSetup.secretFreeJson') });
+        const card = editor.closest('.agent-team-master-card');
+        expect(card).not.toBeNull();
+        const head = card!.querySelector('.agent-team-master-panel-head')!;
+        expect(head.querySelector('.agent-team-master-panel-copy')).toHaveTextContent(i18n.t('agentTeamSetup.masterTitle'));
+        const starts = head.querySelector('.agent-team-master-starts')!;
+        expect(within(starts as HTMLElement).getAllByRole('button')).toHaveLength(3);
+        const grid = editor.closest('.agent-team-master-editor-grid')!;
+        expect(grid.className).not.toMatch(/\blg:/);
+        expect(grid.lastElementChild).toHaveClass('agent-team-master-preview');
+        expect(grid.lastElementChild).toHaveTextContent(i18n.t('agentTeamSetup.preview.title'));
+    });
+
     it('starts from a catalog template, previews it, and points server field errors at their line', async () => {
         const user = userEvent.setup();
         renderWithProviders(<AgentManifestWorkflow />);

@@ -829,9 +829,9 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                         ) : (
                         <AdminAccessGate accessGranted={canMutate} headingLevel={3}>
                             <div className="col" style={{ gap: 16 }}>
-                            <section className="card card-pad">
+                            <section className="card card-pad agent-team-master-card">
                                 <div className="between agent-team-master-panel-head">
-                                    <div>
+                                    <div className="agent-team-master-panel-copy">
                                         <h3 className="wc-master-section-title">
                                             {t('agentTeamSetup.masterTitle')}
                                         </h3>
@@ -839,7 +839,7 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                                             {t('agentTeamSetup.masterHelp')}
                                         </p>
                                     </div>
-                                    <div className="row">
+                                    <div className="row agent-team-master-starts">
                                         <input
                                             ref={fileInput}
                                             type="file"
@@ -877,7 +877,7 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                                     </div>
                                 </div>
                                 {startingPoints.isError && <p className="muted" role="status" style={{ marginTop: 8 }}>{t('agentTeamSetup.start.unavailable')}</p>}
-                                <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]" style={{ marginTop: 14 }}>
+                                <div className="agent-team-master-editor-grid" style={{ marginTop: 14 }}>
                                 <div className="field">
                                     <label className="field-lbl" htmlFor="agent-team-master-editor">
                                         {t('agentTeamSetup.secretFreeJson')}
@@ -919,7 +919,7 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                                         </ul>
                                     )}
                                 </div>
-                                <AgentTeamManifestPreview text={editor} />
+                                <div className="agent-team-master-preview"><AgentTeamManifestPreview text={editor} /></div>
                                 </div>
                                 <div className="between agent-team-master-footer" style={{ marginTop: 12 }}>
                                     <div
