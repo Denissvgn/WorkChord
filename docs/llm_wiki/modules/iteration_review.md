@@ -33,6 +33,7 @@ flowchart LR
     n4["backend/app/schemas/agent.py"]
     n5["backend/app/services/github_status_service.py"]
     n6["backend/tests/test_iteration_review.py"]
+    n7["backend/tests/test_runner_lifecycle.py"]
     n1 --> n0
     n1 --> n2
     n1 --> n3
@@ -48,6 +49,9 @@ flowchart LR
     n6 --> n2
     n6 --> n3
     n6 --> n5
+    n7 --> n1
+    n7 --> n2
+    n7 --> n4
     click n0 "../modules/iteration_ci.md"
     click n1 "../modules/iteration_publish.md"
     click n2 "../modules/iteration_review.md"
@@ -55,6 +59,7 @@ flowchart LR
     click n4 "../modules/schemas_agent.md"
     click n5 "../modules/github_status_service.md"
     click n6 "../modules/test_iteration_review.md"
+    click n7 "../modules/test_runner_lifecycle.md"
 ```
 
 ### Internal neighbors
@@ -64,6 +69,7 @@ flowchart LR
 | Inbound | [iteration_publish](../modules/iteration_publish.md) |
 | Inbound | [iteration_supervisor](../modules/iteration_supervisor.md) |
 | Inbound | [test_iteration_review](../modules/test_iteration_review.md) |
+| Inbound | [test_runner_lifecycle](../modules/test_runner_lifecycle.md) |
 | Outbound | [iteration_ci](../modules/iteration_ci.md) |
 | Outbound | [iteration_publish](../modules/iteration_publish.md) |
 | Outbound | [schemas_agent](../modules/schemas_agent.md) |

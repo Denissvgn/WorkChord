@@ -35,6 +35,7 @@ flowchart LR
     n5["AgentWorkService.fail (backend/app/services/agent_work_service.py)"]
     n6["AgentWorkService.submit (backend/app/services/agent_work_service.py)"]
     n7["backend/app/services/review_provenance.py"]
+    n8["backend/tests/test_runner_lifecycle.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -42,6 +43,7 @@ flowchart LR
     n5 --> n0
     n6 --> n0
     n7 --> n0
+    n8 --> n0
     click n0 "../modules/schemas_agent.md"
     click n2 "../modules/routers_agent.md"
     click n3 "../modules/routers_agent.md"
@@ -49,6 +51,7 @@ flowchart LR
     click n5 "../modules/agent_work_service.md"
     click n6 "../modules/agent_work_service.md"
     click n7 "../modules/review_provenance.md"
+    click n8 "../modules/test_runner_lifecycle.md"
 ```
 
 ### Summary
@@ -74,3 +77,4 @@ flowchart LR
 | `AgentWorkService.fail` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |
 | `AgentWorkService.submit` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |
 | `review_provenance` | import | [review_provenance](../modules/review_provenance.md) | — |
+| `test_runner_lifecycle` | import | [test_runner_lifecycle](../modules/test_runner_lifecycle.md) | — |

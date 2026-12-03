@@ -114,6 +114,10 @@ All tools act only on WorkChord's own records and declare `openWorldHint: false`
 The declaration describes behavior; the actor key's scopes still decide what a
 call may do.
 
+Whatever the runtime, each role reads what the server advertises before it uses
+an operation and follows the fallback when one is missing. The shared rules are in
+[Agent role lifecycle for runners](runbooks/agent-role-lifecycle.md).
+
 Codex asks for approval before any MCP tool it must assume is destructive, and
 a tool that declares nothing is assumed destructive. `codex exec` has nobody to
 ask, so it refuses the call and reports `user cancelled MCP tool call` or

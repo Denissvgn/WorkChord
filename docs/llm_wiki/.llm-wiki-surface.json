@@ -19,17 +19,17 @@
       "api-contracts": 0,
       "dependencies": 1,
       "entities": 2067,
-      "flows": 689,
+      "flows": 690,
       "guides": 0,
       "index": 1,
       "infrastructure": 13,
       "load-order": 1,
       "log": 1,
-      "modules": 1318,
+      "modules": 1320,
       "workflows": 298
     },
     "dependency_architecture": 2,
-    "total": 4389
+    "total": 4392
   },
   "dependency_pages": {
     "count": 2,
@@ -49026,7 +49026,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 3783,
+              "line": 4052,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -49034,7 +49034,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 3788,
+              "line": 4059,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -49042,7 +49042,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 3791,
+              "line": 4064,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -49050,7 +49050,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 3794,
+              "line": 4067,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -49058,7 +49058,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 3797,
+              "line": 4070,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -49066,7 +49066,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 3803,
+              "line": 4073,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -49074,7 +49074,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 3806,
+              "line": 4079,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -49082,7 +49082,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 3809,
+              "line": 4082,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -49091,61 +49091,61 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 3774,
+              "line": 4043,
               "step": "main",
               "target": "_parser().parse_args"
             },
             {
               "kind": "external_call",
-              "line": 3693,
+              "line": 3957,
               "step": "_parser",
               "target": "argparse.ArgumentParser"
             },
             {
               "kind": "unresolved_call",
-              "line": 3694,
+              "line": 3958,
               "step": "_parser",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 3700,
+              "line": 3964,
               "step": "_parser",
               "target": "parser.add_subparsers"
             },
             {
               "kind": "unresolved_call",
-              "line": 3701,
+              "line": 3965,
               "step": "_parser",
               "target": "subparsers.add_parser"
             },
             {
               "kind": "unresolved_call",
-              "line": 3705,
+              "line": 3969,
               "step": "_parser",
               "target": "subparsers.add_parser"
             },
             {
               "kind": "unresolved_call",
-              "line": 3709,
+              "line": 3974,
               "step": "_parser",
               "target": "subparsers.add_parser"
             },
             {
               "kind": "unresolved_call",
-              "line": 3710,
+              "line": 3978,
               "step": "_parser",
               "target": "subparsers.add_parser"
             },
             {
               "kind": "unresolved_call",
-              "line": 3714,
+              "line": 3979,
               "step": "_parser",
               "target": "subparsers.add_parser"
             },
             {
               "kind": "unresolved_call",
-              "line": 3715,
+              "line": 3983,
               "step": "_parser",
               "target": "subparsers.add_parser"
             },
@@ -49171,7 +49171,7 @@
           "modules_touched": [
             "scripts/build_agent_skills.py"
           ],
-          "step_count": 1424,
+          "step_count": 1550,
           "truncated": true
         }
       },
@@ -52896,6 +52896,120 @@
         }
       },
       "id": "process-resilience",
+      "language": "python"
+    },
+    {
+      "category": "process",
+      "detector": "builtin",
+      "entry_point": {
+        "label": "role_lifecycle_example",
+        "source_path": "examples/integrations/role-lifecycle/role_lifecycle_example.py",
+        "symbol": "main"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [
+            {
+              "confidence": "unknown",
+              "kind": "environment_read",
+              "line": 128,
+              "step": "main",
+              "step_index": 1,
+              "target": "os.environ.get"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "filesystem_read",
+              "line": 133,
+              "step": "main",
+              "step_index": 1,
+              "target": "args.capabilities.read_text"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "output",
+              "line": 140,
+              "step": "main",
+              "step_index": 1,
+              "target": "print"
+            }
+          ],
+          "gaps": [
+            {
+              "kind": "external_call",
+              "line": 120,
+              "step": "main",
+              "target": "argparse.ArgumentParser"
+            },
+            {
+              "kind": "external_call",
+              "line": 120,
+              "step": "main",
+              "target": "__doc__.split"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 121,
+              "step": "main",
+              "target": "parser.add_argument"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 122,
+              "step": "main",
+              "target": "parser.add_mutually_exclusive_group"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 123,
+              "step": "main",
+              "target": "source.add_argument"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 124,
+              "step": "main",
+              "target": "source.add_argument"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 125,
+              "step": "main",
+              "target": "parser.add_argument"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 126,
+              "step": "main",
+              "target": "parser.parse_args"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 130,
+              "step": "main",
+              "target": "parser.error"
+            },
+            {
+              "kind": "step_limit",
+              "line": 0,
+              "step": "main",
+              "target": "first 12 steps"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": false
+        },
+        "flow": {
+          "modules_touched": [
+            "examples/integrations/role-lifecycle/role_lifecycle_example.py"
+          ],
+          "step_count": 58,
+          "truncated": false
+        }
+      },
+      "id": "process-role_lifecycle_example",
       "language": "python"
     },
     {
@@ -57989,6 +58103,7 @@
         "flows/process-qualify_iteration_job.md",
         "flows/process-record_release_deployment.md",
         "flows/process-resilience.md",
+        "flows/process-role_lifecycle_example.md",
         "flows/process-run.md",
         "flows/process-run_android_checks.md",
         "flows/process-run_disposable_checks.md",
@@ -58675,6 +58790,7 @@
         "modules/review_provenance.md",
         "modules/RoadmapView.md",
         "modules/RoadmapView.test.md",
+        "modules/role_lifecycle_example.md",
         "modules/RouteErrorBoundary.md",
         "modules/routeModules.md",
         "modules/routeRegistry.md",
@@ -59162,6 +59278,7 @@
         "modules/test_run_detail_execution_provenance.md",
         "modules/test_run_harness_session_migration.md",
         "modules/test_run_harness_sessions.md",
+        "modules/test_runner_lifecycle.md",
         "modules/test_runtime_boundaries.md",
         "modules/test_runtime_identity_migration.md",
         "modules/test_runtime_mutation_policy.md",
@@ -60775,7 +60892,8 @@
         "modules/agent_work_service.md",
         "modules/mcp_agent_tools.md",
         "modules/routers_agent.md",
-        "modules/schemas_agent.md"
+        "modules/schemas_agent.md",
+        "modules/test_runner_lifecycle.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/agent.py",
@@ -62688,7 +62806,7 @@
         "modules/test_agent_skill_routing_guidance.md",
         "modules/test_iteration_publish.md",
         "modules/test_review_provenance.md",
-        "modules/test_scoped_review_evidence.md"
+        "modules/test_runner_lifecycle.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/agent.py",
@@ -62719,7 +62837,8 @@
         "modules/agent_work_service.md",
         "modules/review_provenance.md",
         "modules/routers_agent.md",
-        "modules/schemas_agent.md"
+        "modules/schemas_agent.md",
+        "modules/test_runner_lifecycle.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/agent.py",
@@ -94127,7 +94246,8 @@
         "modules/iteration_review.md",
         "modules/iteration_supervisor.md",
         "modules/schemas_agent.md",
-        "modules/test_iteration_review.md"
+        "modules/test_iteration_review.md",
+        "modules/test_runner_lifecycle.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/cli/iteration_review.py",
@@ -98850,6 +98970,16 @@
       "title": "RoadmapView.test Module"
     },
     {
+      "canonical_path": "modules/role_lifecycle_example.md",
+      "id": "role_lifecycle_example",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/role_lifecycle_example",
+      "outgoing_internal_links": [],
+      "role": "semantic",
+      "source_path": "examples/integrations/role-lifecycle/role_lifecycle_example.py",
+      "title": "role_lifecycle_example Module"
+    },
+    {
       "canonical_path": "modules/RouteErrorBoundary.md",
       "id": "RouteErrorBoundary",
       "kind": "modules",
@@ -101384,6 +101514,7 @@
         "modules/test_postponement_agent_tools.md",
         "modules/test_review_harness_sessions.md",
         "modules/test_run_harness_sessions.md",
+        "modules/test_runner_lifecycle.md",
         "modules/test_server_features.md"
       ],
       "role": "semantic",
@@ -107045,6 +107176,26 @@
       "role": "semantic",
       "source_path": "backend/tests/test_run_harness_sessions.py",
       "title": "test_run_harness_sessions Module"
+    },
+    {
+      "canonical_path": "modules/test_runner_lifecycle.md",
+      "id": "test_runner_lifecycle",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_runner_lifecycle",
+      "outgoing_internal_links": [
+        "modules/agent_contract.md",
+        "modules/app_main.md",
+        "modules/delivery_merge_gate.md",
+        "modules/iteration_publish.md",
+        "modules/iteration_review.md",
+        "modules/mcp_server.md",
+        "modules/schemas_agent.md",
+        "modules/server_features.md",
+        "modules/test_runner_lifecycle.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_runner_lifecycle.py",
+      "title": "test_runner_lifecycle Module"
     },
     {
       "canonical_path": "modules/test_runtime_boundaries.md",
@@ -128366,6 +128517,18 @@
       "title": "resilience"
     },
     {
+      "canonical_path": "flows/process-role_lifecycle_example.md",
+      "id": "process-role_lifecycle_example",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/process-role_lifecycle_example",
+      "outgoing_internal_links": [
+        "modules/role_lifecycle_example.md"
+      ],
+      "role": "mixed",
+      "source_path": "examples/integrations/role-lifecycle/role_lifecycle_example.py",
+      "title": "role_lifecycle_example"
+    },
+    {
       "canonical_path": "flows/process-run.md",
       "id": "process-run",
       "kind": "flows",
@@ -129560,6 +129723,7 @@
         "modules/review_provenance.md",
         "modules/RoadmapView.md",
         "modules/RoadmapView.test.md",
+        "modules/role_lifecycle_example.md",
         "modules/RouteErrorBoundary.md",
         "modules/routeModules.md",
         "modules/routeRegistry.md",
@@ -130047,6 +130211,7 @@
         "modules/test_run_detail_execution_provenance.md",
         "modules/test_run_harness_session_migration.md",
         "modules/test_run_harness_sessions.md",
+        "modules/test_runner_lifecycle.md",
         "modules/test_runtime_boundaries.md",
         "modules/test_runtime_identity_migration.md",
         "modules/test_runtime_mutation_policy.md",
@@ -130889,6 +131054,7 @@
         "modules/review_provenance.md",
         "modules/RoadmapView.md",
         "modules/RoadmapView.test.md",
+        "modules/role_lifecycle_example.md",
         "modules/RouteErrorBoundary.md",
         "modules/routeModules.md",
         "modules/routeRegistry.md",
@@ -131376,6 +131542,7 @@
         "modules/test_run_detail_execution_provenance.md",
         "modules/test_run_harness_session_migration.md",
         "modules/test_run_harness_sessions.md",
+        "modules/test_runner_lifecycle.md",
         "modules/test_runtime_boundaries.md",
         "modules/test_runtime_identity_migration.md",
         "modules/test_runtime_mutation_policy.md",
@@ -131566,5 +131733,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:c1507d3e1d58b2a1ba4ebeeb0a4afcf0dbb149d143280635e90414c6f7f2842b"
+  "source_hash": "sha256:292deac9faf864b73c439caf52a92575ea13d4e4aae13b4a3a2b1c0900c5fbe5"
 }

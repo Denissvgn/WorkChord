@@ -91,6 +91,20 @@ WORKFLOW_VOCABULARY_LANGUAGES = ("en", "ru")
 ROLE_FEATURES_BEGIN = "<!-- BEGIN GENERATED: WORKCHORD-ROLE-FEATURES -->"
 ROLE_FEATURES_END = "<!-- END GENERATED: WORKCHORD-ROLE-FEATURES -->"
 
+RUNNER_LIFECYCLE_SCHEMA = "workchord-runner-lifecycle/v1"
+RUNNER_LIFECYCLE_SOURCE = "config/runner-lifecycle.json"
+RUNNER_LIFECYCLE_TEMPLATE = "config/runner-lifecycle.md"
+RUNNER_LIFECYCLE_REFERENCE = "references/runner-lifecycle.md"
+RUNNER_LIFECYCLE_OPERATIONS_MARKER = "<!-- WORKCHORD-RUNNER-OPERATIONS -->"
+RUNNER_LIFECYCLE_LINK_BEGIN = "<!-- BEGIN GENERATED: WORKCHORD-RUNNER-LIFECYCLE -->"
+RUNNER_LIFECYCLE_LINK_END = "<!-- END GENERATED: WORKCHORD-RUNNER-LIFECYCLE -->"
+RUNNER_LIFECYCLE_ADVERTISED_BY = {
+    "root": "always",
+    "agent_capabilities": "capability response",
+    "server_features": "`GET /api/auth/me`",
+}
+RUNNER_LIFECYCLE_WHEN_MISSING = ("stop", "fallback", "skip")
+
 
 def _contract_parameters(
     required: Iterable[str] = (), optional: Iterable[str] = ()
@@ -1538,6 +1552,246 @@ def _workflow_vocabulary_block(text: str, *, context: str) -> str:
     )
 
 
+def load_runner_lifecycle(
+    repository_root: Path = REPOSITORY_ROOT,
+) -> dict[str, Any]:
+    """Load the shared runner lifecycle contract and check it against the role metadata."""
+    path = repository_root / RUNNER_LIFECYCLE_SOURCE
+    try:
+        contract = json.loads(path.read_text(encoding="utf-8"))
+    except OSError as exc:
+        raise SkillPackError(f"Cannot read runner lifecycle contract {path}") from exc
+    except json.JSONDecodeError as exc:
+        raise SkillPackError(f"Invalid JSON in {path}: {exc}") from exc
+    if not isinstance(contract, dict) or contract.get("schema_version") != RUNNER_LIFECYCLE_SCHEMA:
+        raise SkillPackError("Runner lifecycle contract schema is unsupported")
+    if set(contract) != {"schema_version", "advertisements", "operations", "runner_commands"}:
+        raise SkillPackError(
+            "Runner lifecycle contract must contain exactly: "
+            "schema_version, advertisements, operations, runner_commands"
+        )
+    advertisements = contract["advertisements"]
+    if (
+        not isinstance(advertisements, dict)
+        or set(advertisements) != {"agent_capabilities", "server_features"}
+        or not all(isinstance(text, str) and text.strip() for text in advertisements.values())
+    ):
+        raise SkillPackError(
+            "Runner lifecycle advertisements must name agent_capabilities and server_features"
+        )
+    role_by_code = {meta["role"]: name for name, meta in ROLE_METADATA.items()}
+    seen: set[str] = set()
+    operations = contract["operations"]
+    if not isinstance(operations, list) or not operations:
+        raise SkillPackError("Runner lifecycle operations must be a non-empty list")
+    for index, operation in enumerate(operations):
+        where = f"runner lifecycle operations[{index}]"
+        if not isinstance(operation, dict) or set(operation) != {
+            "id", "roles", "rest", "mcp", "scope_any", "advertised_by",
+            "requires", "when_missing", "fallback",
+        }:
+            raise SkillPackError(f"{where} has unexpected or missing fields")
+        identifier = _require_text(operation["id"], field=f"{where}.id")
+        if identifier in seen or not SKILL_NAME_RE.match(identifier):
+            raise SkillPackError(f"{where} id {identifier!r} is invalid or repeated")
+        seen.add(identifier)
+        rest = operation["rest"]
+        if (
+            not isinstance(rest, dict)
+            or set(rest) != {"method", "path"}
+            or rest["method"] not in {"GET", "POST", "PATCH", "PUT", "DELETE"}
+            or not str(rest["path"]).startswith("/api/")
+        ):
+            raise SkillPackError(f"{where} needs a REST method and an /api/ path")
+        if operation["mcp"] is not None:
+            _require_text(operation["mcp"], field=f"{where}.mcp")
+        _require_text(operation["fallback"], field=f"{where}.fallback")
+        if operation["advertised_by"] not in RUNNER_LIFECYCLE_ADVERTISED_BY:
+            raise SkillPackError(f"{where} names an unknown advertisement")
+        if operation["when_missing"] not in RUNNER_LIFECYCLE_WHEN_MISSING:
+            raise SkillPackError(f"{where} names an unknown missing-operation rule")
+        for field in ("roles", "scope_any", "requires"):
+            value = operation[field]
+            if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+                raise SkillPackError(f"{where}.{field} must be a list of text")
+        if not operation["roles"] or set(operation["roles"]) - set(role_by_code):
+            raise SkillPackError(f"{where} names an unknown role")
+        if (operation["advertised_by"] == "root") != (not operation["requires"]):
+            raise SkillPackError(f"{where} must list features unless it is always available")
+        for role_code in operation["roles"]:
+            meta = ROLE_METADATA[role_by_code[role_code]]
+            granted = {*meta["required_scopes"], *meta["optional_scopes"]}
+            if operation["scope_any"] and not granted.intersection(operation["scope_any"]):
+                raise SkillPackError(
+                    f"{where} needs a scope the {role_code} role package does not declare"
+                )
+            required = set(meta["required_features"])
+            needs = set(operation["requires"])
+            if operation["when_missing"] == "stop" and not needs <= required:
+                raise SkillPackError(
+                    f"{where} stops without {sorted(needs - required)}, "
+                    f"which the {role_code} role package does not require"
+                )
+            if operation["when_missing"] != "stop" and needs & required:
+                raise SkillPackError(
+                    f"{where} has a fallback for a feature the {role_code} "
+                    "role package already requires"
+                )
+    commands = contract["runner_commands"]
+    if not isinstance(commands, list) or not all(isinstance(item, str) for item in commands):
+        raise SkillPackError("Runner lifecycle runner_commands must be a list of text")
+    return contract
+
+
+def render_runner_lifecycle_markdown(
+    repository_root: Path = REPOSITORY_ROOT,
+) -> str:
+    """Render the one shared lifecycle reference that every role package carries."""
+    contract = load_runner_lifecycle(repository_root)
+    template_path = repository_root / RUNNER_LIFECYCLE_TEMPLATE
+    try:
+        template = template_path.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise SkillPackError(f"Cannot read runner lifecycle template {template_path}") from exc
+    if template.count(RUNNER_LIFECYCLE_OPERATIONS_MARKER) != 1:
+        raise SkillPackError("Runner lifecycle template must contain one operations marker")
+    advertisements = contract["advertisements"]
+    lines = [
+        "## Operations And Permissions",
+        "",
+        "Capability response: " + advertisements["agent_capabilities"],
+        "",
+        "Server features: " + advertisements["server_features"],
+        "",
+        "| Operation | Roles | REST | MCP | Scope (any) | Needs | Advertised by | Without it |",
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    ]
+    for operation in contract["operations"]:
+        cells = (
+            f"`{operation['id']}`",
+            ", ".join(f"`{role}`" for role in operation["roles"]),
+            f"`{operation['rest']['method']} {operation['rest']['path']}`",
+            f"`{operation['mcp']}`" if operation["mcp"] else "none",
+            ", ".join(f"`{scope}`" for scope in operation["scope_any"]) or "none",
+            ", ".join(f"`{feature}`" for feature in operation["requires"]) or "none",
+            RUNNER_LIFECYCLE_ADVERTISED_BY[operation["advertised_by"]],
+            ("**Stop.** " if operation["when_missing"] == "stop" else "")
+            + operation["fallback"],
+        )
+        lines.append("| " + " | ".join(cells) + " |")
+    return template.replace(
+        RUNNER_LIFECYCLE_OPERATIONS_MARKER, "\n".join(lines), 1
+    )
+
+
+def render_runner_lifecycle_link() -> str:
+    """Render the SKILL.md block that points a role at the shared lifecycle reference."""
+    return "\n".join(
+        (
+            RUNNER_LIFECYCLE_LINK_BEGIN,
+            "Before any runner operation, read the live capability response and follow "
+            f"[runner-lifecycle.md]({RUNNER_LIFECYCLE_REFERENCE}). It fixes ownership, "
+            "fallback, handoff, rework and evidence for one candidate, and the PM, "
+            "worker and reviewer roles carry the same text.",
+            RUNNER_LIFECYCLE_LINK_END,
+        )
+    )
+
+
+def _runner_lifecycle_adopted(skills_dir: Path) -> dict[str, bool]:
+    adopted: dict[str, bool] = {}
+    for role_name in sorted(ROLE_METADATA):
+        role_dir = skills_dir / role_name
+        try:
+            skill = (role_dir / "SKILL.md").read_text(encoding="utf-8")
+        except OSError as exc:
+            raise SkillPackError(f"Cannot read {role_dir / 'SKILL.md'}") from exc
+        linked = RUNNER_LIFECYCLE_LINK_BEGIN in skill
+        if linked and _generated_block(
+            skill,
+            begin=RUNNER_LIFECYCLE_LINK_BEGIN,
+            end=RUNNER_LIFECYCLE_LINK_END,
+            label="runner-lifecycle",
+            context=f"{role_name}/SKILL.md",
+        ) != render_runner_lifecycle_link():
+            raise SkillPackError(
+                f"Runner lifecycle link drift in {role_name}/SKILL.md; run sync-generated"
+            )
+        if not linked and (role_dir / RUNNER_LIFECYCLE_REFERENCE).exists():
+            raise SkillPackError(
+                f"{role_name} carries {RUNNER_LIFECYCLE_REFERENCE} without linking it"
+            )
+        adopted[role_name] = linked
+    if len(set(adopted.values())) > 1:
+        raise SkillPackError(
+            "Runner lifecycle must be adopted by the PM, worker and reviewer roles together; "
+            "missing from " + ", ".join(name for name, linked in adopted.items() if not linked)
+        )
+    return adopted
+
+
+def _write_if_changed(path: Path, content: bytes) -> bool:
+    if path.exists() and path.read_bytes() == content:
+        return False
+    path.write_bytes(content)
+    return True
+
+
+def adopt_runner_lifecycle(
+    repository_root: Path = REPOSITORY_ROOT,
+    skills_dir: Path = DEFAULT_SKILLS_DIR,
+) -> list[Path]:
+    """Link the shared lifecycle reference from every role and write it.
+
+    Changing role bytes needs a new role version and a new frozen release, so this
+    is a separate step from sync-generated and is run when a package is cut.
+    """
+    _runner_lifecycle_adopted(skills_dir)
+    rendered = render_runner_lifecycle_markdown(repository_root).encode("utf-8")
+    link = render_runner_lifecycle_link()
+    updated: list[Path] = []
+    for role_name in sorted(ROLE_METADATA):
+        skill_path = skills_dir / role_name / "SKILL.md"
+        skill = skill_path.read_text(encoding="utf-8")
+        if RUNNER_LIFECYCLE_LINK_BEGIN not in skill:
+            skill_path.write_text(skill.rstrip("\n") + "\n\n" + link + "\n", encoding="utf-8")
+            updated.append(skill_path)
+        reference = skills_dir / role_name / RUNNER_LIFECYCLE_REFERENCE
+        if _write_if_changed(reference, rendered):
+            updated.append(reference)
+        adapter = skills_dir / role_name / "agents" / "openai.yaml"
+        if _write_if_changed(adapter, render_openai_adapter(skills_dir / role_name)):
+            updated.append(adapter)
+    return updated
+
+
+def validate_runner_lifecycle(
+    repository_root: Path = REPOSITORY_ROOT,
+    skills_dir: Path = DEFAULT_SKILLS_DIR,
+    *,
+    require_adopted: bool = False,
+) -> bool:
+    """Check the contract and, once adopted, that every role carries identical bytes."""
+    rendered = render_runner_lifecycle_markdown(repository_root)
+    adopted = _runner_lifecycle_adopted(skills_dir)
+    if not all(adopted.values()):
+        if require_adopted:
+            raise SkillPackError("Runner lifecycle is not adopted by every role")
+        return False
+    for role_name in sorted(ROLE_METADATA):
+        path = skills_dir / role_name / RUNNER_LIFECYCLE_REFERENCE
+        try:
+            observed = path.read_text(encoding="utf-8")
+        except OSError as exc:
+            raise SkillPackError(f"Cannot read {role_name}/{RUNNER_LIFECYCLE_REFERENCE}") from exc
+        if observed != rendered:
+            raise SkillPackError(
+                f"Runner lifecycle drift in {role_name}/{RUNNER_LIFECYCLE_REFERENCE}; "
+                "run sync-generated"
+            )
+    return True
+
+
 def render_openai_adapter(role_dir: Path) -> bytes:
     """Derive deterministic optional UI metadata from one portable SKILL.md."""
     skill_path = role_dir / "SKILL.md"
@@ -1631,6 +1885,15 @@ def sync_generated_skill_sources(
         if rendered != current:
             path.write_text(rendered, encoding="utf-8")
             updated.append(path)
+    if all(_runner_lifecycle_adopted(skills_dir).values()):
+        lifecycle = render_runner_lifecycle_markdown(repository_root)
+        for role_name in sorted(ROLE_METADATA):
+            path = skills_dir / role_name / RUNNER_LIFECYCLE_REFERENCE
+            if not path.exists() or path.read_text(encoding="utf-8") != lifecycle:
+                path.write_text(lifecycle, encoding="utf-8")
+                updated.append(path)
+    else:
+        load_runner_lifecycle(repository_root)
     for role_name in sorted(ROLE_METADATA):
         role_dir = skills_dir / role_name
         path = role_dir / "agents" / "openai.yaml"
@@ -1689,6 +1952,7 @@ def validate_generated_skill_sources(
             raise SkillPackError(f"Cannot read role-features target {path}") from exc
         if _role_features_block(text, context=context) != render_role_features_markdown(role_name):
             raise SkillPackError(f"Role feature list drift in {context}; run sync-generated")
+    validate_runner_lifecycle(repository_root, skills_dir)
     for role_name in sorted(ROLE_METADATA):
         role_dir = skills_dir / role_name
         path = role_dir / "agents" / "openai.yaml"
@@ -3703,6 +3967,11 @@ def _parser() -> argparse.ArgumentParser:
         help="Synchronize shared contract blocks and role openai.yaml adapters",
     )
     subparsers.add_parser(
+        "adopt-runner-lifecycle",
+        help="Link and write the shared runner lifecycle reference in every role "
+        "(changes role bytes; a role version bump, catalog write and freeze must follow)",
+    )
+    subparsers.add_parser(
         "contract-json",
         help="Print the canonical machine-readable assigned-work v1 contract",
     )
@@ -3781,6 +4050,13 @@ def main(argv: list[str] | None = None) -> int:
                 )
             updated = sync_generated_skill_sources(REPOSITORY_ROOT, skills_dir)
             print(f"Synchronized {len(updated)} generated skill source files")
+        elif args.command == "adopt-runner-lifecycle":
+            if skills_dir != DEFAULT_SKILLS_DIR.resolve():
+                raise SkillPackError(
+                    "adopt-runner-lifecycle operates only on the canonical repository skill sources"
+                )
+            updated = adopt_runner_lifecycle(REPOSITORY_ROOT, skills_dir)
+            print(f"Adopted the runner lifecycle in {len(updated)} skill source files")
         elif args.command == "contract-json":
             sys.stdout.buffer.write(_canonical_json(ASSIGNED_WORK_V1_CONTRACT))
         elif args.command == "generate":
