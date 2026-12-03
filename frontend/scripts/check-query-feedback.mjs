@@ -89,7 +89,7 @@ export const REVIEWED_HOOK_FINGERPRINTS = {
     'src/components/tasks/PagedTaskBrowser.tsx': '5e20eeaf74bec28f',
     'src/pages/MyWorkPage.tsx': '543b04a34d1181bd',
     'src/components/tasks/TaskDiscussion.tsx': '3eef4282f9fcb368',
-    'src/components/tasks/PersonCapacity.tsx': 'edf9b62851723e90',
+    'src/components/tasks/PersonCapacity.tsx': 'f73547c880d046e2',
     'src/components/tasks/DeliveryDependencies.tsx': '3c8655faae8b9e52',
     'src/components/tasks/BacklogPanel.tsx': 'b9aed1daacb99f0a',
     'src/components/layout/CommandMenu.tsx': '10199ff85ea7e8df',

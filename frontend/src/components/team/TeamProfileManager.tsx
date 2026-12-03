@@ -556,7 +556,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
             subtitle={row ? t(`teamPage.kinds.${row.kind}`) : t('teamProfiles.addPersonHint')}
             footer={(
                 <div className="space-y-2">
-                    <p id="team-drawer-footer-scope" className="text-xs text-content-tertiary">{t('teamProfiles.footerScope')}</p>
+                    {profileId !== null && <p id="team-drawer-footer-scope" className="text-xs text-content-tertiary">{t('teamProfiles.footerScope')}</p>}
                     <div className="flex justify-between gap-2">
                         {profileId !== null ? (
                             <Button type="button" variant="ghost" className="text-feedback-danger-foreground" onClick={() => void confirmProfileDelete()}>
@@ -565,7 +565,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
                             </Button>
                         ) : <span />}
                         <div className="flex gap-2">
-                            <Button type="button" variant="ghost" aria-describedby="team-drawer-footer-scope" onClick={onClose}>{t('actions.cancel')}</Button>
+                            <Button type="button" variant="ghost" aria-describedby={profileId !== null ? 'team-drawer-footer-scope' : undefined} onClick={onClose}>{t('actions.cancel')}</Button>
                             <Button type="submit" form={formId} disabled={saving}
                                 isLoading={createProfileMutation.isPending || updateProfileMutation.isPending}>
                                 {profileId !== null ? t('teamProfiles.save') : t('teamProfiles.create')}

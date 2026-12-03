@@ -307,6 +307,14 @@ describe('profile drawer says which changes save on their own', () => {
         expect(screen.getByRole('button', { name: 'Cancel' })).toHaveAccessibleDescription(/Cancel does not undo them/);
     });
 
+    it('does not describe the footer scope when adding a person, where no child sections exist', async () => {
+        renderDrawer(null);
+
+        expect(await screen.findByRole('textbox', { name: 'Display name' })).toBeVisible();
+        expect(screen.queryByText(/Cancel does not undo them/)).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Cancel' })).not.toHaveAttribute('aria-describedby');
+    });
+
     it('confirms a saved capability, and the outer Cancel leaves it saved while discarding the unsaved profile draft', async () => {
         const profile = profileFixture({ profile_kind: 'human' });
         const onClose = vi.fn();

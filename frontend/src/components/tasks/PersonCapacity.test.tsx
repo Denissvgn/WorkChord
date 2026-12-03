@@ -82,3 +82,29 @@ it('confirms a saved absence next to the absences it changed', async () => {
     await waitFor(() => expect(api.post).toHaveBeenCalledWith('/team-member-profiles/42/absences', { start_date: '2027-01-04', end_date: '2027-01-08' }));
     expect(await screen.findByText('Absence saved.')).toBeVisible();
 });
+
+it('drops the saved confirmation when a later removal fails', async () => {
+    let absences: { id: number; version: number; start_date: string; end_date: string }[] = [];
+    api.get.mockImplementation(async (path: string) => ({ data: path === '/calendars'
+        ? [{ id: 1, name: 'Current calendar', year: 2026, timezone: 'UTC' }]
+        : path.endsWith('/availability') ? { version: 1, calendar_id: 1, calendar_selection_required: false, allocation_calendar_conflicts: [], absences }
+        : { days: [], allocations: [], timezone: 'UTC' } }));
+    api.post.mockImplementation(async (_path: string, body: { start_date: string; end_date: string }) => {
+        absences = [{ id: 7, version: 1, ...body }];
+        return { data: {} };
+    });
+    api.put.mockRejectedValueOnce(new Error('Removal interrupted'));
+    const view = renderWithProviders(<PersonCapacity profileId={42} manage />);
+    await view.user.click(screen.getByText('My availability'));
+    fireEvent.change(await screen.findByLabelText('Absent from'), { target: { value: '2027-01-04' } });
+    fireEvent.change(screen.getByLabelText('Absent through'), { target: { value: '2027-01-08' } });
+    await view.user.click(screen.getByRole('button', { name: 'Add absence' }));
+    expect(await screen.findByText('Absence saved.')).toBeVisible();
+
+    await view.user.click(await screen.findByRole('button', { name: 'Remove' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not save. Your draft is still here.');
+    expect(screen.queryByText('Absence saved.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Absence removed.')).not.toBeInTheDocument();
+});
+
