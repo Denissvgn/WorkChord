@@ -50,15 +50,15 @@ flowchart LR
     n1["AgentTeamSetupModel (backend/app/schemas/agent_team_setup.py)"]
     n2["acknowledge_agent_team_runtime (backend/app/routers/agent.py)"]
     n3["reconcile_run_provenance (backend/app/routers/agent_catalog.py)"]
-    n4["AgentTeamSetupService.acknowledge_runtime (backend/app/services/agent_team_setup_service.py)"]
-    n5["backend/app/services/execution_reconciliation.py"]
-    n6["acknowledge_over_http (backend/tests/test_agent_team_runtime_identity.py)"]
-    n7["acknowledgement_for (backend/tests/test_agent_team_runtime_identity.py)"]
-    n8["refused_acknowledgement (backend/tests/test_agent_team_runtime_identity.py)"]
-    n9["test_fresh_apply_replay_onboarding_and_runtime_readiness (backend/tests/test_agent_team_setup.py)"]
-    n10["acknowledge_member (backend/tests/test_agent_team_setup_qualification.py)"]
-    n11["test_setup_scenario_03_runtime_handoff_failure_resumes_in_place (backend/tests/test_agent_team_setup_qualification.py)"]
-    n12["acknowledgement_for (backend/tests/test_agent_team_setup_stored_contract.py)"]
+    n4["AgentTeamSetupService._acknowledge_runtime_locked (backend/app/services/agent_team_setup_service.py)"]
+    n5["AgentTeamSetupService.acknowledge_runtime (backend/app/services/agent_team_setup_service.py)"]
+    n6["backend/app/services/execution_reconciliation.py"]
+    n7["acknowledge_over_http (backend/tests/test_agent_team_runtime_identity.py)"]
+    n8["acknowledgement_for (backend/tests/test_agent_team_runtime_identity.py)"]
+    n9["refused_acknowledgement (backend/tests/test_agent_team_runtime_identity.py)"]
+    n10["test_fresh_apply_replay_onboarding_and_runtime_readiness (backend/tests/test_agent_team_setup.py)"]
+    n11["acknowledge_member (backend/tests/test_agent_team_setup_qualification.py)"]
+    n12["test_setup_scenario_03_runtime_handoff_failure_resumes_in_place (backend/tests/test_agent_team_setup_qualification.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -76,14 +76,14 @@ flowchart LR
     click n2 "../modules/routers_agent.md"
     click n3 "../modules/agent_catalog.md"
     click n4 "../modules/agent_team_setup_service.md"
-    click n5 "../modules/execution_reconciliation.md"
-    click n6 "../modules/test_agent_team_runtime_identity.md"
+    click n5 "../modules/agent_team_setup_service.md"
+    click n6 "../modules/execution_reconciliation.md"
     click n7 "../modules/test_agent_team_runtime_identity.md"
     click n8 "../modules/test_agent_team_runtime_identity.md"
-    click n9 "../modules/test_agent_team_setup.md"
-    click n10 "../modules/test_agent_team_setup_qualification.md"
+    click n9 "../modules/test_agent_team_runtime_identity.md"
+    click n10 "../modules/test_agent_team_setup.md"
     click n11 "../modules/test_agent_team_setup_qualification.md"
-    click n12 "../modules/test_agent_team_setup_stored_contract.md"
+    click n12 "../modules/test_agent_team_setup_qualification.md"
 ```
 
 ### Summary
@@ -104,6 +104,7 @@ flowchart LR
 |---|---|---|---:|
 | `acknowledge_agent_team_runtime` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
 | `reconcile_run_provenance` | type_reference | [agent_catalog](../modules/agent_catalog.md) | — |
+| `AgentTeamSetupService._acknowledge_runtime_locked` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService.acknowledge_runtime` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `execution_reconciliation` | import | [execution_reconciliation](../modules/execution_reconciliation.md) | — |
 | `acknowledge_over_http` | type_reference | [test_agent_team_runtime_identity](../modules/test_agent_team_runtime_identity.md) | — |
@@ -113,6 +114,5 @@ flowchart LR
 | `test_fresh_apply_replay_onboarding_and_runtime_readiness` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 2 |
 | `acknowledge_member` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
 | `test_setup_scenario_03_runtime_handoff_failure_resumes_in_place` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
-| `acknowledgement_for` | call | [test_agent_team_setup_stored_contract](../modules/test_agent_team_setup_stored_contract.md) | 1 |
 
-> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.
+> References: showing 12 of 15 logical references; 3 omitted by the 12-row generated summary limit.
