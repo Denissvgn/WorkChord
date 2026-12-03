@@ -158,6 +158,7 @@ _DELETED_LABELS: dict[str, tuple[str, str, str]] = {
 
 _EXACT_BACKEND_MESSAGES: dict[str, str] = {
     "A triage item cannot be a duplicate of itself.": "Элемент Triage не может быть дубликатом самого себя.",
+    "This deployment is already recorded with different facts; a distinct deployment needs its own environment, revision or time.": "Это развертывание уже записано с другими данными; для другого развертывания укажите свою среду, ревизию или время.",
     "Automation already processed for this delivery": "Автоматизация уже обработана для этой доставки",
     "Cannot duplicate an invalid saved view": "Нельзя дублировать недействительное сохраненное представление",
     "Cannot retry delivery because its target was deleted": "Нельзя повторить доставку, потому что ее цель была удалена",

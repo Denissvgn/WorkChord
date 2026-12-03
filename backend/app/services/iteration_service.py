@@ -733,6 +733,8 @@ class IterationService:
         ) or 0)
         from app.services.dependency_order import inverted_saved_dependencies
         inverted = await inverted_saved_dependencies(self.db, iteration_id)
+        from app.services.agent_definition_gaps import agent_definition_gaps
+        definition_gap_count, definition_gaps = await agent_definition_gaps(self.db, iteration_id, included)
         inputs = dict(
             team_member_count=len(members),
             team_members_no_capacity=no_capacity,
@@ -740,6 +742,7 @@ class IterationService:
             tasks_without_assignee=int(task_row[1]),
             tasks_without_effort=int(task_row[2]),
             tasks_agent_without_capacity=int(task_row[5]),
+            tasks_agent_definition_gaps=definition_gap_count,
             has_schedule=task_count > 0 and unscheduled_count == 0,
             risk_count=int(task_row[4]) + overloaded_count + uncertain_count,
         )
@@ -760,6 +763,7 @@ class IterationService:
             planned_hours=round(float(task_row[6] or 0), 2),
             assigned_hours=round(float(sum(planned or 0 for _, planned, _ in member_effort)), 2),
             inverted_dependencies=inverted,
+            agent_definition_blockers=definition_gaps,
             checkpoints=checkpoints,
             checkpoints_done=sum(item["state"] == "done" for item in checkpoints),
             checkpoints_total=len(PLAN_CHECKPOINT_IDS),

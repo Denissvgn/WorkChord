@@ -20,11 +20,11 @@ Stored contracts are read with the stored-contract loaders, so a team stored und
 |--------|---------|
 | `__future__` | `annotations` |
 | `app.agent_contract` | `AGENT_CONTRACT_FEATURES`, `AGENT_TEAM_MASTER_FEATURE`, `MODEL_AWARE_ROUTING_FEATURE`, `RUNTIME_INSTANCE_IDENTITY_FEATURE` |
-| `app.authority` | `internal_authority`, `internal_authority` |
+| `app.authority` | `internal_authority`, `internal_authority`, `internal_authority` |
 | `app.commands` | `commit_or_flush` |
 | `app.config` | `get_settings` |
 | `app.models.agent` | `AgentActor`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRun`, `AgentTeamActionReceipt`, `AgentTeamApplyRun`, `AgentTeamManagedObject`, `AgentTeamTopology`, `AgentTeamTopologyMember`, `AgentTaskAssignment`, `TaskEvent`, `new_runtime_instance_id` |
-| `app.models.identity` | `Principal` |
+| `app.models.identity` | `Principal`, `Principal` |
 | `app.models.team_member` | `TeamMemberProfile` |
 | `app.refusal_next_steps` | `with_next_step` |
 | `app.schemas.agent_planning` | `AgentPlanningCommandContext` |

@@ -28,6 +28,7 @@ _Auto-generated from `TaskFormProps` in `frontend/src/components/tasks/TaskForm.
 | `onDiscardReady` | `(handler: (() => void) \| null) => void` | No | — | — |
 | `confirmUnsavedOnCancel` | `boolean` | No | — | — |
 | `initialTitle` | `string` | No | — | — |
+| `focusField` | `TaskFormFocusField` | No | — | — |
 
 ## Methods
 
@@ -49,7 +50,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [TaskForm](../modules/TaskForm.md) | 0 | `confirmUnsavedOnCancel`, `initialData`, `initialTitle`, `iterationId`, `mode`, `onCancel`, `onDirtyChange`, `onDiscardReady`, `onPendingChange`, `onSaveSandbox`, `onSuccess`, `parentId` |
+| [TaskForm](../modules/TaskForm.md) | 0 | `confirmUnsavedOnCancel`, `focusField`, `initialData`, `initialTitle`, `iterationId`, `mode`, `onCancel`, `onDirtyChange`, `onDiscardReady`, `onPendingChange`, `onSaveSandbox`, `onSuccess` |
 
 ### References
 

@@ -35,14 +35,17 @@ flowchart LR
     n0["AgentTeamRuntimeAcknowledgementResponse (backend/app/schemas/agent_team_setup.py)"]
     n1["AgentTeamSetupModel (backend/app/schemas/agent_team_setup.py)"]
     n2["acknowledge_agent_team_runtime (backend/app/routers/agent.py)"]
-    n3["AgentTeamSetupService.acknowledge_runtime (backend/app/services/agent_team_setup_service.py)"]
+    n3["AgentTeamSetupService._acknowledge_runtime_locked (backend/app/services/agent_team_setup_service.py)"]
+    n4["AgentTeamSetupService.acknowledge_runtime (backend/app/services/agent_team_setup_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
+    n4 --> n0
     click n0 "../modules/agent_team_setup.md"
     click n1 "../modules/agent_team_setup.md"
     click n2 "../modules/routers_agent.md"
     click n3 "../modules/agent_team_setup_service.md"
+    click n4 "../modules/agent_team_setup_service.md"
 ```
 
 ### Summary
@@ -62,5 +65,6 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `acknowledge_agent_team_runtime` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
-| `AgentTeamSetupService.acknowledge_runtime` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 2 |
+| `AgentTeamSetupService._acknowledge_runtime_locked` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 2 |
+| `AgentTeamSetupService._acknowledge_runtime_locked` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService.acknowledge_runtime` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |

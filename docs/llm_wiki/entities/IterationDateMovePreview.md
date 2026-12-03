@@ -1,6 +1,6 @@
 # IterationDateMovePreview
 
-**Location:** `backend/app/schemas/iteration.py:285`
+**Location:** `backend/app/schemas/iteration.py:303`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_iteration](../modules/schemas_iteration.md)

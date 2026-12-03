@@ -164,6 +164,20 @@ class InvertedDependency(BaseModel):
     prerequisite_end_date: date
 
 
+class AgentDefinitionCriterion(BaseModel):
+    """One failed definition criterion, worded as the task's own readiness states it."""
+    key: str
+    label: str
+    reason: str
+
+
+class AgentDefinitionBlocker(BaseModel):
+    """A planned, agent-assigned task that does not pass the agent definition check."""
+    task_id: int
+    task_title: str
+    criteria: list[AgentDefinitionCriterion] = Field(default_factory=list)
+
+
 class IterationClosure(BaseModel):
     revision: int
     can_manage: bool
@@ -192,6 +206,10 @@ class IterationPlanningReadinessSummary(BaseModel):
     tasks_without_effort: int
     # Planned leaves an agent is working on that have no capacity row.
     tasks_agent_without_capacity: int = 0
+    # Planned leaves assigned to an agent row that fail the agent definition check (complete count),
+    # and a bounded list of them in task order.
+    tasks_agent_definition_gaps: int = 0
+    agent_definition_blockers: list[AgentDefinitionBlocker] = Field(default_factory=list)
     has_schedule: bool
     risk_count: int
     # Saved dependency pairs placed out of order; a schedule preview shows the corrected dates.

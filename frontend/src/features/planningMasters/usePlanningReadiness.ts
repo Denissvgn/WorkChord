@@ -15,6 +15,7 @@ import type { PlanReadiness } from './masters';
 import {
     hasPositivePlanningEffort,
     isAgentWorkingWithoutCapacity,
+    hasAgentDefinitionGap,
     isPlanningLeafTask,
     taskMatchesPlanningIssue,
 } from './planningTaskIssues';
@@ -359,6 +360,7 @@ export const usePlanningReadiness = ({
         tasksWithoutAssignee: leafTasks.filter(task => taskMatchesPlanningIssue(task, 'unassigned')).length,
         tasksWithoutEffort: leafTasks.filter(task => taskMatchesPlanningIssue(task, 'missing-effort')).length,
         tasksAgentWithoutCapacity: leafTasks.filter(isAgentWorkingWithoutCapacity).length,
+        tasksAgentDefinitionGaps: leafTasks.filter(hasAgentDefinitionGap).length,
         hasGanttSchedule: hasSavedPlanningSchedule(tasks),
         ganttLastBuilt: '',
         riskCount: planningExceptionCount,

@@ -1,8 +1,8 @@
 # AgentAssignmentReadItem
 
-**Location:** `backend/app/schemas/agent.py:782`
+**Location:** `backend/app/schemas/agent.py:823`
 **Kind:** Pydantic model
-**Bases:** `BaseModel`
+**Bases:** `_DeclaredHarnessSessions`
 **Module:** [schemas_agent](../modules/schemas_agent.md)
 
 ## Description
@@ -45,13 +45,14 @@ with agent-key reads.
 ```mermaid
 flowchart LR
     n0["AgentAssignmentReadItem (backend/app/schemas/agent.py)"]
-    n1["BaseModel"]
+    n1["_DeclaredHarnessSessions (backend/app/schemas/agent.py)"]
     n2["list_agent_assignments (backend/app/routers/agent.py)"]
     n3["AgentWorkService.list_assignments_for_people (backend/app/services/agent_work_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
     click n0 "../modules/schemas_agent.md"
+    click n1 "../modules/schemas_agent.md"
     click n2 "../modules/routers_agent.md"
     click n3 "../modules/agent_work_service.md"
 ```
@@ -66,7 +67,7 @@ flowchart LR
 
 | Kind | Entity | Module |
 |---|---|---|
-| Base | `BaseModel` | — |
+| Base | `_DeclaredHarnessSessions` | [schemas_agent](../modules/schemas_agent.md) |
 
 ### References
 

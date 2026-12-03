@@ -38,7 +38,7 @@ flowchart LR
     n6["recover_principal (backend/app/routers/identity.py)"]
     n7["backend/app/routers/task_domain.py"]
     n8["AgentService.create_actor (backend/app/services/agent_service.py)"]
-    n9["AgentTeamSetupService.acknowledge_runtime (backend/app/services/agent_team_setup_service.py)"]
+    n9["AgentTeamSetupService._account_ack_attempt (backend/app/services/agent_team_setup_service.py)"]
     n10["backend/app/services/agent_work_service.py"]
     n11["backend/app/services/delivery_dependency_service.py"]
     n12["backend/app/services/discussion_service.py"]
@@ -95,10 +95,10 @@ flowchart LR
 | `recover_principal` | type_reference | [routers_identity](../modules/routers_identity.md) | — |
 | `task_domain` | import | [routers_task_domain](../modules/routers_task_domain.md) | — |
 | `AgentService.create_actor` | call | [agent_service](../modules/agent_service.md) | 1 |
-| `AgentTeamSetupService.acknowledge_runtime` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 |
+| `AgentTeamSetupService._account_ack_attempt` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 |
 | `agent_work_service` | import | [agent_work_service](../modules/agent_work_service.md) | — |
 | `delivery_dependency_service` | import | [delivery_dependency_service](../modules/delivery_dependency_service.md) | — |
 | `discussion_service` | import | [discussion_service](../modules/discussion_service.md) | — |
 | `execution_planning_window` | import | [execution_planning_window](../modules/execution_planning_window.md) | — |
 
-> References: showing 12 of 87 logical references; 75 omitted by the 12-row generated summary limit.
+> References: showing 12 of 91 logical references; 79 omitted by the 12-row generated summary limit.

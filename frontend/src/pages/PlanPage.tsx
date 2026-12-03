@@ -21,6 +21,7 @@ import { taskMatchesPlanningIssue } from '../features/planningMasters/planningTa
 import { teamService } from '../services/teamService';
 import type { Task } from '../types/task';
 import type { TeamMember } from '../types/team';
+import { PlanAgentDefinitionSection } from '../components/planning/PlanAgentDefinitionSection';
 import { PageHeader, PageLayout } from '../components/ui';
 import { NextStepEmptyState } from '../features/firstRun/NextStepEmptyState';
 import { useFirstRunProgress } from '../features/firstRun/useFirstRunProgress';
@@ -125,6 +126,9 @@ const checkpointResult = (
                 counts.agent_working_no_capacity
                     ? t('plan.status.agentWorkingNoCapacity', { count: counts.agent_working_no_capacity })
                     : null,
+                counts.agent_definition_incomplete
+                    ? t('plan.status.agentDefinitionIncomplete', { count: counts.agent_definition_incomplete })
+                    : null,
             ].filter(Boolean);
             return parts.length > 0 ? parts.join(' · ') : t('plan.page.state.attention');
         }
@@ -211,7 +215,9 @@ const CheckpointBody = ({
     if (section.id === 'blockers' && readiness.currentIteration) {
         return <PlanBlockersSection key={iterationId} iterationId={iterationId} iterationRevision={readiness.currentIteration.revision} tasks={readiness.allTasks} members={readiness.teamMembers}
             unassignedCount={section.counts.unassigned_tasks ?? readiness.planningSummary?.tasks_without_assignee ?? 0}
-            effortCount={section.counts.tasks_without_effort ?? readiness.planningSummary?.tasks_without_effort ?? 0} />;
+            effortCount={section.counts.tasks_without_effort ?? readiness.planningSummary?.tasks_without_effort ?? 0} 
+            agentDefinition={<PlanAgentDefinitionSection iterationId={iterationId} blockers={readiness.planningSummary?.agent_definition_blockers ?? []}
+                count={section.counts.agent_definition_incomplete ?? readiness.planningSummary?.tasks_agent_definition_gaps ?? 0} />} />;
     }
     if (section.id === 'schedule' && readiness.currentIteration) {
         return <PlanScheduleSection key={iterationId} iteration={readiness.currentIteration} members={readiness.teamMembers}

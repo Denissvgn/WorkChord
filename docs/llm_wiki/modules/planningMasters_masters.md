@@ -64,8 +64,8 @@ flowchart LR
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
 | [PlanReadiness](../entities/PlanReadiness.md) | Interface | 8 | — | — |
-| [PlanningRecoveryAction](../entities/PlanningRecoveryAction.md) | Interface | 41 | — | — |
-| [PlanningRecoveryKind](../entities/PlanningRecoveryKind.md) | Type alias | 31 | <pre><code>&#124; &#39;create&#45;period&#39;&#10;    &#124; &#39;add&#45;team&#39;&#10;    &#124; &#39;repair&#45;capacity&#39;&#10;    &#124; &#39;add&#45;work&#39;&#10;    &#124; &#39;repair&#45;assignee&#39;&#10;    &#124; &#39;repair&#45;effort&#39;&#10;    &#124; &#39;build&#45;schedule&#39;&#10;    &#124; &#39;review&#45;plan&#39;</code></pre> | — |
+| [PlanningRecoveryAction](../entities/PlanningRecoveryAction.md) | Interface | 42 | — | — |
+| [PlanningRecoveryKind](../entities/PlanningRecoveryKind.md) | Type alias | 32 | <pre><code>&#124; &#39;create&#45;period&#39;&#10;    &#124; &#39;add&#45;team&#39;&#10;    &#124; &#39;repair&#45;capacity&#39;&#10;    &#124; &#39;add&#45;work&#39;&#10;    &#124; &#39;repair&#45;assignee&#39;&#10;    &#124; &#39;repair&#45;effort&#39;&#10;    &#124; &#39;build&#45;schedule&#39;&#10;    &#124; &#39;review&#45;plan&#39;</code></pre> | — |
 
 ## Functions
 

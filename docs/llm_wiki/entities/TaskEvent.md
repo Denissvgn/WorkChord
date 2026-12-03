@@ -1,6 +1,6 @@
 # TaskEvent
 
-**Location:** `backend/app/models/agent.py:1049`
+**Location:** `backend/app/models/agent.py:1103`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_agent](../modules/models_agent.md)
@@ -102,4 +102,4 @@ flowchart LR
 | `AgentService.append_task_event` | type_reference | [agent_service](../modules/agent_service.md) | — |
 | `AgentService.create_actor` | call | [agent_service](../modules/agent_service.md) | 1 |
 
-> References: showing 12 of 83 logical references; 71 omitted by the 12-row generated summary limit.
+> References: showing 12 of 85 logical references; 73 omitted by the 12-row generated summary limit.

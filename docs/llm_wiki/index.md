@@ -6,11 +6,11 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2025 | [Open section](#entities) |
-| Modules | 1290 | [Open section](#modules) |
-| Workflows | 289 | [Open section](#workflows) |
+| Entities | 2067 | [Open section](#entities) |
+| Modules | 1318 | [Open section](#modules) |
+| Workflows | 298 | [Open section](#workflows) |
 | Guides | 0 | No pages |
-| Entry-point flows | 670 | [Open section](#entry-point-flows) |
+| Entry-point flows | 689 | [Open section](#entry-point-flows) |
 | Infrastructure | 13 | [Open section](#infrastructure) |
 | HTTP API contracts | 0 | No pages |
 | Dependency architecture | 2 | [Open section](#dependency-architecture) |
@@ -54,6 +54,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [AgentConnectModel](entities/AgentConnectModel.md)
 - [AgentConnectResponse](entities/AgentConnectResponse.md)
 - [AgentConnectRole](entities/AgentConnectRole.md)
+- [AgentDefinitionCriterion](entities/AgentDefinitionCriterion.md)
 - [AgentDependencyContext](entities/AgentDependencyContext.md)
 - [AgentDiscoveryTriageCreate](entities/AgentDiscoveryTriageCreate.md)
 - [AgentDiscoveryTriageResponse](entities/AgentDiscoveryTriageResponse.md)
@@ -99,6 +100,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [AgentRecoveryRequeue](entities/AgentRecoveryRequeue.md)
 - [AgentRecoveryRequeueResponse](entities/AgentRecoveryRequeueResponse.md)
 - [AgentRetainedOutputAttestation](entities/AgentRetainedOutputAttestation.md)
+- [AgentReviewHarnessSessionResponse](entities/AgentReviewHarnessSessionResponse.md)
 - [AgentReviewQueueResponse](entities/AgentReviewQueueResponse.md)
 - [AgentReviewVerdict](entities/AgentReviewVerdict.md)
 - [AgentReviewVerdictResponse](entities/AgentReviewVerdictResponse.md)
@@ -121,6 +123,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [AgentRunEventResponse](entities/AgentRunEventResponse.md)
 - [AgentRunFinish](entities/AgentRunFinish.md)
 - [AgentRunHarness](entities/AgentRunHarness.md)
+- [AgentRunHarnessSessionResponse](entities/AgentRunHarnessSessionResponse.md)
 - [AgentRunReadItem](entities/AgentRunReadItem.md)
 - [AgentRunReadService](entities/AgentRunReadService.md)
 - [AgentRunResponse](entities/AgentRunResponse.md)
@@ -305,6 +308,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [CapacityTransferSide](entities/CapacityTransferSide.md)
 - [CapacityTransferSource](entities/CapacityTransferSource.md)
 - [CapacityTransferWithdrawal](entities/CapacityTransferWithdrawal.md)
+- [Capture](entities/Capture.md)
 - [CapturingCredentialSink](entities/CapturingCredentialSink.md)
 - [CasAcceptance](entities/CasAcceptance.md)
 - [CatalogEntry](entities/CatalogEntry.md)
@@ -393,6 +397,9 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [DateRange](entities/DateRange.md)
 - [DatedAvailability](entities/DatedAvailability.md)
 - [DatedIteration](entities/DatedIteration.md)
+- [DeclaredHarnessSessions](entities/DeclaredHarnessSessions.md)
+- [DefinitionField](entities/DefinitionField.md)
+- [DefinitionReason](entities/DefinitionReason.md)
 - [DeliveryDatabase](entities/DeliveryDatabase.md)
 - [DeliveryDependency](entities/DeliveryDependency.md)
 - [DeliveryDependencyInput](entities/DeliveryDependencyInput.md)
@@ -826,6 +833,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [PostgresTestDatabase](entities/PostgresTestDatabase.md)
 - [PostgresTestDatabaseManager](entities/PostgresTestDatabaseManager.md)
 - [PostponementRelease](entities/PostponementRelease.md)
+- [PredecessorEvidence](entities/PredecessorEvidence.md)
 - [PreflightPredicateResult](entities/PreflightPredicateResult.md)
 - [Principal](entities/Principal.md)
 - [PrincipalProfileLink](entities/PrincipalProfileLink.md)
@@ -839,6 +847,10 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ProgramDecision](entities/ProgramDecision.md)
 - [ProgressWrite](entities/ProgressWrite.md)
 - [ProjectFormProps](entities/ProjectFormProps.md)
+- [ProjectGitHubRepositoriesUpdate](entities/ProjectGitHubRepositoriesUpdate.md)
+- [ProjectGitHubRepository](entities/ProjectGitHubRepository.md)
+- [ProjectGitHubRepositoryResponse](entities/ProjectGitHubRepositoryResponse.md)
+- [ProjectGitHubRepositoryService](entities/ProjectGitHubRepositoryService.md)
 - [ProjectIdentityError](entities/ProjectIdentityError.md)
 - [ProjectIterationsSectionProps](entities/ProjectIterationsSectionProps.md)
 - [ProjectMembership](entities/ProjectMembership.md)
@@ -900,16 +912,32 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ReasoningTier](entities/ReasoningTier.md)
 - [RecommendationContext](entities/RecommendationContext.md)
 - [ReconciliationClass](entities/ReconciliationClass.md)
+- [RecordRefused](entities/RecordRefused.md)
 - [Recorder](entities/Recorder.md)
 - [RedactionClass](entities/RedactionClass.md)
 - [RegistryModel](entities/RegistryModel.md)
+- [ReleaseAcceptanceDecision](entities/ReleaseAcceptanceDecision.md)
+- [ReleaseArchiveFormProps](entities/ReleaseArchiveFormProps.md)
 - [ReleaseCreate](entities/ReleaseCreate.md)
+- [ReleaseDeploymentConflictError](entities/ReleaseDeploymentConflictError.md)
+- [ReleaseDeploymentCreate](entities/ReleaseDeploymentCreate.md)
+- [ReleaseDeploymentRecordResult](entities/ReleaseDeploymentRecordResult.md)
+- [ReleaseDeploymentResponse](entities/ReleaseDeploymentResponse.md)
+- [ReleaseDeploymentService](entities/ReleaseDeploymentService.md)
 - [ReleaseFormProps](entities/ReleaseFormProps.md)
 - [ReleaseFormState](entities/ReleaseFormState.md)
 - [ReleaseForm_FlattenedTask](entities/ReleaseForm_FlattenedTask.md)
 - [ReleaseGitHub](entities/ReleaseGitHub.md)
+- [ReleaseHistoryEntryResponse](entities/ReleaseHistoryEntryResponse.md)
 - [ReleaseLimits](entities/ReleaseLimits.md)
+- [ReleaseMoveCheck](entities/ReleaseMoveCheck.md)
+- [ReleaseMoveCheckResponse](entities/ReleaseMoveCheckResponse.md)
+- [ReleaseMoveFormProps](entities/ReleaseMoveFormProps.md)
+- [ReleaseMoveIncompatibleTask](entities/ReleaseMoveIncompatibleTask.md)
+- [ReleaseMoveRefusal](entities/ReleaseMoveRefusal.md)
+- [ReleasePublicationResult](entities/ReleasePublicationResult.md)
 - [ReleaseQualificationContracts](entities/ReleaseQualificationContracts.md)
+- [ReleaseRefusal](entities/ReleaseRefusal.md)
 - [ReleaseResponse](entities/ReleaseResponse.md)
 - [ReleaseService](entities/ReleaseService.md)
 - [ReleaseUpdate](entities/ReleaseUpdate.md)
@@ -1212,6 +1240,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [TaskExternalLinkCreate](entities/TaskExternalLinkCreate.md)
 - [TaskFilters](entities/TaskFilters.md)
 - [TaskFiltersBarProps](entities/TaskFiltersBarProps.md)
+- [TaskFormFocusField](entities/TaskFormFocusField.md)
 - [TaskFormProps](entities/TaskFormProps.md)
 - [TaskFormalizeResponse](entities/TaskFormalizeResponse.md)
 - [TaskGroup](entities/TaskGroup.md)
@@ -1487,6 +1516,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [manual_provenance_ManualProvenanceWrite](entities/manual_provenance_ManualProvenanceWrite.md)
 - [modelRouting_AssessmentReasonCode](entities/modelRouting_AssessmentReasonCode.md)
 - [models_agent_AgentActor](entities/models_agent_AgentActor.md)
+- [models_agent_AgentHarnessSession](entities/models_agent_AgentHarnessSession.md)
 - [models_agent_AgentModelBinding](entities/models_agent_AgentModelBinding.md)
 - [models_agent_AgentModelCatalogEntry](entities/models_agent_AgentModelCatalogEntry.md)
 - [models_agent_AgentRun](entities/models_agent_AgentRun.md)
@@ -1516,6 +1546,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [models_project_ProjectStatus](entities/models_project_ProjectStatus.md)
 - [models_project_ProjectUpdateEntry](entities/models_project_ProjectUpdateEntry.md)
 - [models_release_Release](entities/models_release_Release.md)
+- [models_release_ReleaseDeployment](entities/models_release_ReleaseDeployment.md)
+- [models_release_ReleaseHistoryEntry](entities/models_release_ReleaseHistoryEntry.md)
 - [models_release_ReleaseStatus](entities/models_release_ReleaseStatus.md)
 - [models_request_source_RequestSource](entities/models_request_source_RequestSource.md)
 - [models_request_source_RequestSourceLink](entities/models_request_source_RequestSourceLink.md)
@@ -1578,6 +1610,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [schemas_agent_AgentAssignmentQueueClass](entities/schemas_agent_AgentAssignmentQueueClass.md)
 - [schemas_agent_AgentAssignmentReadItem](entities/schemas_agent_AgentAssignmentReadItem.md)
 - [schemas_agent_AgentAssignmentState](entities/schemas_agent_AgentAssignmentState.md)
+- [schemas_agent_AgentHarnessSession](entities/schemas_agent_AgentHarnessSession.md)
 - [schemas_agent_ModelAwareAgentTaskAssignmentCreate](entities/schemas_agent_ModelAwareAgentTaskAssignmentCreate.md)
 - [schemas_agent_ModelAwareAgentTaskAssignmentUpdate](entities/schemas_agent_ModelAwareAgentTaskAssignmentUpdate.md)
 - [schemas_agent_TaskTimelineItem](entities/schemas_agent_TaskTimelineItem.md)
@@ -1618,6 +1651,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [schemas_github_GitHubStatusAutomationResult](entities/schemas_github_GitHubStatusAutomationResult.md)
 - [schemas_github_GitHubStatusAutomationRuleCreate](entities/schemas_github_GitHubStatusAutomationRuleCreate.md)
 - [schemas_github_GitHubStatusAutomationRuleUpdate](entities/schemas_github_GitHubStatusAutomationRuleUpdate.md)
+- [schemas_iteration_AgentDefinitionBlocker](entities/schemas_iteration_AgentDefinitionBlocker.md)
 - [schemas_iteration_InvertedDependency](entities/schemas_iteration_InvertedDependency.md)
 - [schemas_iteration_IterationClosure](entities/schemas_iteration_IterationClosure.md)
 - [schemas_iteration_IterationCreate](entities/schemas_iteration_IterationCreate.md)
@@ -1663,7 +1697,9 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [schemas_project_ProjectUpdateEntryCreate](entities/schemas_project_ProjectUpdateEntryCreate.md)
 - [schemas_project_ProjectUpdateFreshness](entities/schemas_project_ProjectUpdateFreshness.md)
 - [schemas_project_RoadmapMilestonePage](entities/schemas_project_RoadmapMilestonePage.md)
+- [schemas_release_ReleaseArchiveRequest](entities/schemas_release_ReleaseArchiveRequest.md)
 - [schemas_release_ReleaseCreateRequest](entities/schemas_release_ReleaseCreateRequest.md)
+- [schemas_release_ReleaseMoveRequest](entities/schemas_release_ReleaseMoveRequest.md)
 - [schemas_release_ReleaseStatus](entities/schemas_release_ReleaseStatus.md)
 - [schemas_release_ReleaseTaskSummary](entities/schemas_release_ReleaseTaskSummary.md)
 - [schemas_release_ReleaseUpdateRequest](entities/schemas_release_ReleaseUpdateRequest.md)
@@ -1797,6 +1833,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [types_agent_AgentAssignmentQueueClass](entities/types_agent_AgentAssignmentQueueClass.md)
 - [types_agent_AgentAssignmentReadItem](entities/types_agent_AgentAssignmentReadItem.md)
 - [types_agent_AgentAssignmentState](entities/types_agent_AgentAssignmentState.md)
+- [types_agent_AgentHarnessSession](entities/types_agent_AgentHarnessSession.md)
 - [types_agent_AgentModelBinding](entities/types_agent_AgentModelBinding.md)
 - [types_agent_AgentModelBindingCreate](entities/types_agent_AgentModelBindingCreate.md)
 - [types_agent_AgentModelBindingDisable](entities/types_agent_AgentModelBindingDisable.md)
@@ -1877,6 +1914,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [types_github_GitHubStatusAutomationRule](entities/types_github_GitHubStatusAutomationRule.md)
 - [types_github_GitHubStatusAutomationRuleCreate](entities/types_github_GitHubStatusAutomationRuleCreate.md)
 - [types_github_GitHubStatusAutomationRuleUpdate](entities/types_github_GitHubStatusAutomationRuleUpdate.md)
+- [types_iteration_AgentDefinitionBlocker](entities/types_iteration_AgentDefinitionBlocker.md)
 - [types_iteration_Iteration](entities/types_iteration_Iteration.md)
 - [types_iteration_IterationClosure](entities/types_iteration_IterationClosure.md)
 - [types_iteration_IterationCreate](entities/types_iteration_IterationCreate.md)
@@ -1917,7 +1955,11 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [types_project_ProjectUpdateFreshness](entities/types_project_ProjectUpdateFreshness.md)
 - [types_project_RoadmapMilestonePage](entities/types_project_RoadmapMilestonePage.md)
 - [types_release_Release](entities/types_release_Release.md)
+- [types_release_ReleaseArchiveRequest](entities/types_release_ReleaseArchiveRequest.md)
 - [types_release_ReleaseCreateRequest](entities/types_release_ReleaseCreateRequest.md)
+- [types_release_ReleaseDeployment](entities/types_release_ReleaseDeployment.md)
+- [types_release_ReleaseHistoryEntry](entities/types_release_ReleaseHistoryEntry.md)
+- [types_release_ReleaseMoveRequest](entities/types_release_ReleaseMoveRequest.md)
 - [types_release_ReleaseStatus](entities/types_release_ReleaseStatus.md)
 - [types_release_ReleaseTaskSummary](entities/types_release_ReleaseTaskSummary.md)
 - [types_release_ReleaseUpdateRequest](entities/types_release_ReleaseUpdateRequest.md)
@@ -2088,6 +2130,11 @@ Retained history; these declarations are absent from the selected source invento
 - [20261128_0035_github_merge_rule_scope](modules/20261128_0035_github_merge_rule_scope.md) - Require a project and target branch for GitHub merge automation.
 - [20261128_0036_reviewed_task_version](modules/20261128_0036_reviewed_task_version.md) - Keep the reviewed task revision alongside the revision produced by the verdict.
 - [20261202_0036_iteration_closure](modules/20261202_0036_iteration_closure.md) - Record when an iteration released its remaining allocation.
+- [20261202_0040_release_move_archive](modules/20261202_0040_release_move_archive.md) - Record release archive provenance and the history of moves between projects.
+- [20261202_0041_release_deployments](modules/20261202_0041_release_deployments.md) - Record deployments of a release and the digest of their acceptance receipts.
+- [20261202_0042_assignment_harness_sessions](modules/20261202_0042_assignment_harness_sessions.md) - Keep the harness sessions an actor declares for an assignment, in order.
+- [20261202_0043_run_harness_sessions](modules/20261202_0043_run_harness_sessions.md) - Keep the harness sessions a run declares after its first, in order.
+- [20261202_0045_project_github_repositories](modules/20261202_0045_project_github_repositories.md) - Map GitHub repositories to projects so a published GitHub release can ship a release.
 - [20261202_0046_task_merge_approvals](modules/20261202_0046_task_merge_approvals.md) - Keep an independent approval while the delivery pull request waits to merge.
 - [20261202_0047_iteration_merge_policy](modules/20261202_0047_iteration_merge_policy.md) - Persist the optional iteration prerequisite delivery policy.
 - [AccessKeysSummary](modules/AccessKeysSummary.md) - `frontend/src/components/settings/AccessKeysSummary.tsx`
@@ -2158,6 +2205,8 @@ Retained history; these declarations are absent from the selected source invento
 - [CreateProjectModal](modules/CreateProjectModal.md) - `frontend/src/features/firstRun/CreateProjectModal.tsx`
 - [CreateTriageDrawer](modules/CreateTriageDrawer.md) - `frontend/src/components/triage/CreateTriageDrawer.tsx`
 - [CurrentTaskDrawer.test](modules/CurrentTaskDrawer.test.md) - `frontend/src/components/tasks/CurrentTaskDrawer.test.tsx`
+- [DefinitionReasonsChip](modules/DefinitionReasonsChip.md) - `frontend/src/components/tasks/DefinitionReasonsChip.tsx`
+- [DefinitionReasonsChip.test](modules/DefinitionReasonsChip.test.md) - `frontend/src/components/tasks/DefinitionReasonsChip.test.tsx`
 - [DeliveryAnalytics](modules/DeliveryAnalytics.md) - `frontend/src/components/analytics/DeliveryAnalytics.tsx`
 - [DeliveryAnalytics.test](modules/DeliveryAnalytics.test.md) - `frontend/src/components/analytics/DeliveryAnalytics.test.tsx`
 - [DeliveryDependencies](modules/DeliveryDependencies.md) - `frontend/src/components/tasks/DeliveryDependencies.tsx`
@@ -2264,6 +2313,7 @@ Retained history; these declarations are absent from the selected source invento
 - [PipelineTaskEvidence](modules/PipelineTaskEvidence.md) - `frontend/src/components/tasks/PipelineTaskEvidence.tsx`
 - [PipelineTaskEvidence.test](modules/PipelineTaskEvidence.test.md) - `frontend/src/pages/PipelineTaskEvidence.test.tsx`
 - [PipelineView](modules/PipelineView.md) - `frontend/src/components/tasks/PipelineView.tsx`
+- [PlanAgentDefinitionSection](modules/PlanAgentDefinitionSection.md) - `frontend/src/components/planning/PlanAgentDefinitionSection.tsx`
 - [PlanBlockersSection](modules/PlanBlockersSection.md) - `frontend/src/components/planning/PlanBlockersSection.tsx`
 - [PlanIterationCheckpoint](modules/PlanIterationCheckpoint.md) - `frontend/src/components/planning/PlanIterationCheckpoint.tsx`
 - [PlanIterationDrawers](modules/PlanIterationDrawers.md) - `frontend/src/components/planning/PlanIterationDrawers.tsx`
@@ -2297,6 +2347,7 @@ Retained history; these declarations are absent from the selected source invento
 - [ProjectReleaseDetailPage](modules/ProjectReleaseDetailPage.md) - `frontend/src/pages/ProjectReleaseDetailPage.tsx`
 - [ProjectReleaseDetailPage.test](modules/ProjectReleaseDetailPage.test.md) - `frontend/src/pages/ProjectReleaseDetailPage.test.tsx`
 - [ProjectReleasesTab](modules/ProjectReleasesTab.md) - `frontend/src/components/projects/ProjectReleasesTab.tsx`
+- [ProjectReleasesTab.test](modules/ProjectReleasesTab.test.md) - `frontend/src/components/projects/ProjectReleasesTab.test.tsx`
 - [ProjectRequestsTab](modules/ProjectRequestsTab.md) - `frontend/src/components/projects/ProjectRequestsTab.tsx`
 - [ProjectSummaryTab](modules/ProjectSummaryTab.md) - `frontend/src/components/projects/ProjectSummaryTab.tsx`
 - [ProjectTaskTree](modules/ProjectTaskTree.md) - `frontend/src/components/projects/ProjectTaskTree.tsx`
@@ -2312,7 +2363,10 @@ Retained history; these declarations are absent from the selected source invento
 - [QuickCapture.test](modules/QuickCapture.test.md) - `frontend/src/components/tasks/QuickCapture.test.tsx`
 - [ReadOnlyFieldset](modules/ReadOnlyFieldset.md) - `frontend/src/components/settings/ReadOnlyFieldset.tsx`
 - [RefusalNextStepNote](modules/RefusalNextStepNote.md) - `frontend/src/components/tasks/RefusalNextStepNote.tsx`
+- [ReleaseArchiveForm](modules/ReleaseArchiveForm.md) - `frontend/src/components/releases/ReleaseArchiveForm.tsx`
+- [ReleaseDeploymentHistory](modules/ReleaseDeploymentHistory.md) - `frontend/src/components/releases/ReleaseDeploymentHistory.tsx`
 - [ReleaseForm](modules/ReleaseForm.md) - `frontend/src/components/releases/ReleaseForm.tsx`
+- [ReleaseMoveForm](modules/ReleaseMoveForm.md) - `frontend/src/components/releases/ReleaseMoveForm.tsx`
 - [RequestSourceLinksPanel](modules/RequestSourceLinksPanel.md) - `frontend/src/components/requestSources/RequestSourceLinksPanel.tsx`
 - [RequestSourceLinksPanel.test](modules/RequestSourceLinksPanel.test.md) - `frontend/src/components/requestSources/RequestSourceLinksPanel.test.tsx`
 - [RoadmapView](modules/RoadmapView.md) - `frontend/src/components/projects/RoadmapView.tsx`
@@ -2382,6 +2436,7 @@ Retained history; these declarations are absent from the selected source invento
 - [TaskFiltersBar](modules/TaskFiltersBar.md) - `frontend/src/components/tasks/TaskFiltersBar.tsx`
 - [TaskFiltersBar.test](modules/TaskFiltersBar.test.md) - `frontend/src/components/tasks/TaskFiltersBar.test.tsx`
 - [TaskForm](modules/TaskForm.md) - `frontend/src/components/tasks/TaskForm.tsx`
+- [TaskForm.focusField.test](modules/TaskForm.focusField.test.md) - `frontend/src/components/tasks/TaskForm.focusField.test.tsx`
 - [TaskForm.test](modules/TaskForm.test.md) - `frontend/src/components/tasks/TaskForm.test.tsx`
 - [TaskFormSections.test](modules/TaskFormSections.test.md) - `frontend/src/components/tasks/TaskFormSections.test.tsx`
 - [TaskList](modules/TaskList.md) - `frontend/src/components/tasks/TaskList.tsx`
@@ -2488,6 +2543,7 @@ Retained history; these declarations are absent from the selected source invento
 - [agentTeamSetup_masters.test](modules/agentTeamSetup_masters.test.md) - `frontend/src/features/agentTeamSetup/masters.test.ts`
 - [agent_catalog](modules/agent_catalog.md) - Agent capability, profile, and operator-owned model catalog API.
 - [agent_contract](modules/agent_contract.md) - Shared capability handshake contract for REST and MCP projections.
+- [agent_definition_gaps](modules/agent_definition_gaps.md) - Planned agent work that does not yet pass the agent definition check.
 - [agent_key_file](modules/agent_key_file.md) - Read one agent API key from an owner-only file.
 - [agent_model_catalog_service](modules/agent_model_catalog_service.md) - Operator-owned model catalog, binding administration, and audit receipts.
 - [agent_planning_service](modules/agent_planning_service.md) - Safe PM setup commands for authenticated agent actors.
@@ -2812,6 +2868,7 @@ Retained history; these declarations are absent from the selected source invento
 - [projectService](modules/projectService.md) - `frontend/src/services/projectService.ts`
 - [projectStatusStyles](modules/projectStatusStyles.md) - `frontend/src/components/projects/projectStatusStyles.ts`
 - [projectStatusStyles.test](modules/projectStatusStyles.test.md) - `frontend/src/components/projects/projectStatusStyles.test.ts`
+- [project_github_repository_service](modules/project_github_repository_service.md) - Which GitHub repositories belong to which project.
 - [project_identity](modules/project_identity.md) - Read-only project identity qualification and retained allocation floors.
 - [project_service](modules/project_service.md) - Project service with CRUD and summary logic.
 - [projects](modules/projects.md) - Project API router.
@@ -2821,9 +2878,11 @@ Retained history; these declarations are absent from the selected source invento
 - [qualify](modules/qualify.md) - Freeze, assemble, sign, and verify PostgreSQL capacity qualification.
 - [qualify_iteration_job](modules/qualify_iteration_job.md) - Issue one selected workflow job receipt in a coordinator-owned disposable runner.
 - [query_limits](modules/query_limits.md) - Explicit response cardinality bounds for synchronous API surfaces.
+- [record_release_deployment](modules/record_release_deployment.md) - Record a verified self-hosted deployment on its WorkChord release.
 - [recovery](modules/recovery.md) - Transactional application recovery points and explicit schedule commitments.
 - [refusal_next_steps](modules/refusal_next_steps.md) - The legal next step for every verification and review refusal, kept in one place.
 - [releaseService](modules/releaseService.md) - `frontend/src/services/releaseService.ts`
+- [release_deployment_service](modules/release_deployment_service.md) - Record deployments of a release and the digest of their acceptance receipts.
 - [release_service](modules/release_service.md) - Release service for project-scoped shipping records.
 - [renderWithProviders](modules/renderWithProviders.md) - `frontend/src/test/renderWithProviders.tsx`
 - [renderWithProviders.test](modules/renderWithProviders.test.md) - `frontend/src/test/renderWithProviders.test.tsx`
@@ -3036,6 +3095,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_acceptance_attribution](modules/test_acceptance_attribution.md) - Every acceptance records who accepted it, so the work reads as accepted everywhere.
 - [test_agdash_link_provider](modules/test_agdash_link_provider.md) - agdash session links: a named provider, loopback display URLs for it alone, and no duplicates.
 - [test_agent_blocker_reason](modules/test_agent_blocker_reason.md) - An agent-reported blocker becomes the task's human-readable Blocked reason.
+- [test_agent_definition_gaps](modules/test_agent_definition_gaps.md) - Plan reports planned agent work that fails the agent definition check, from the task's own readiness rules.
 - [test_agent_discovery_report](modules/test_agent_discovery_report.md) - A worker with an accepted assignment can report out-of-scope work to triage, and nothing more.
 - [test_agent_key_delivery](modules/test_agent_key_delivery.md) - An operator can hand an agent its key without chat or an inherited shell.
 - [test_agent_model_catalog_api](modules/test_agent_model_catalog_api.md) - Focused Wave 2 model administration and actor-roster qualification.
@@ -3107,6 +3167,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_gantt_iteration_project](modules/test_gantt_iteration_project.md) - The Gantt projection names the project that owns its iteration, over REST and MCP.
 - [test_github_closure_concurrency](modules/test_github_closure_concurrency.md) - Concurrent webhook and catch-up observations record each closure and resolution once.
 - [test_github_reconciliation](modules/test_github_reconciliation.md) - A task's submitted commit is reconciled with its linked pull request as GitHub shows it now.
+- [test_github_release_publication](modules/test_github_release_publication.md) - A published GitHub release ships the one eligible WorkChord release its tag names, once.
 - [test_harness_session_metadata](modules/test_harness_session_metadata.md) - A worker may declare the harness session that ran it; the shape is checked, the value is not verified.
 - [test_human_work_queries](modules/test_human_work_queries.md) - Human ownership queries and exact-ID lookup respect project visibility.
 - [test_identity_lifecycle](modules/test_identity_lifecycle.md) - OIDC, native bearer, revocation, ownership and real MCP transport contracts.
@@ -3168,6 +3229,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_profile_capacity_migrations](modules/test_profile_capacity_migrations.md) - Preserve legacy absence identities and report conflicting person calendars.
 - [test_profile_identity](modules/test_profile_identity.md) - Person lifetime migration retains history and never rewinds numeric identities.
 - [test_profile_seed_key_binding](modules/test_profile_seed_key_binding.md) - Binding a seed key to an existing unkeyed planning profile keeps its history.
+- [test_project_github_repositories_migration](modules/test_project_github_repositories_migration.md) - The repository mapping table upgrades a populated database, enforces one project per repository, and rolls back.
 - [test_project_identity](modules/test_project_identity.md) - Project allocation floors, dependent preservation and transactional rebuilds.
 - [test_project_identity_scope](modules/test_project_identity_scope.md) - Ambiguous legacy identities stop before writes and never expose private records.
 - [test_project_review_policy](modules/test_project_review_policy.md) - Project editors can round-trip the current policy. Changes need an operator.
@@ -3175,11 +3237,17 @@ Retained history; these declarations are absent from the selected source invento
 - [test_project_working_timezone](modules/test_project_working_timezone.md) - Declared project working zones survive transport and drive local work dates.
 - [test_query_boundaries](modules/test_query_boundaries.md) - DBM-PERF-001 bounded graph and aggregate-summary tests.
 - [test_readiness_detail](modules/test_readiness_detail.md) - Managed readiness stays status-only unless the readiness-detail token matches.
+- [test_record_release_deployment](modules/test_record_release_deployment.md) - The self-hosted acceptance flow records only safe facts of an accepted deployment on its release.
 - [test_refusal_next_steps](modules/test_refusal_next_steps.md) - Every verification and review refusal names the legal next step, over REST, MCP and the task page.
 - [test_rehearsal_ownership](modules/test_rehearsal_ownership.md) - Isolation cannot adopt operator paths, names, architectures or unrelated resources.
+- [test_release_deployment_migration](modules/test_release_deployment_migration.md) - Release deployment history migrates reversibly on a populated store and never drops recorded events.
+- [test_release_deployments](modules/test_release_deployments.md) - A release keeps a history of its deployments, written over REST and MCP within its project.
 - [test_release_disconnected_work](modules/test_release_disconnected_work.md) - A PM takes work away from a stale or disabled team actor without postponing the task.
+- [test_release_move_archive](modules/test_release_move_archive.md) - A release moves between projects as one record, duplicates are archived with provenance, and automation selects exactly one eligible release by project and version.
+- [test_release_move_archive_migration](modules/test_release_move_archive_migration.md) - Release archive provenance and move history upgrade a populated database and roll back without loss.
 - [test_release_review_verdicts](modules/test_release_review_verdicts.md) - A release counts the current independent decisions on its linked work.
 - [test_replacement_carried_provenance](modules/test_replacement_carried_provenance.md) - A replacement's carried contributors stay out of independent review, and their history walk is bounded.
+- [test_review_harness_sessions](modules/test_review_harness_sessions.md) - An assigned verifier declares the runtime sessions of its review; assignment reads return them in order.
 - [test_review_provenance](modules/test_review_provenance.md) - Exercise independent publisher review through the atomic work commands.
 - [test_review_provenance_transports](modules/test_review_provenance_transports.md) - Exercise strict review, interruption and return through the registered worker and PM protocols.
 - [test_review_record_kind_migration](modules/test_review_record_kind_migration.md) - Review history gains a kind reversibly and never silently loses an owner override.
@@ -3192,6 +3260,8 @@ Retained history; these declarations are absent from the selected source invento
 - [test_routing_qualification_keys](modules/test_routing_qualification_keys.md) - The deployment's governed qualification key registry and the keys catalog entries hold.
 - [test_routing_qualification_keys_migration](modules/test_routing_qualification_keys_migration.md) - The qualification key upgrade keeps a populated catalog and never drops declared keys silently.
 - [test_run_detail_execution_provenance](modules/test_run_detail_execution_provenance.md) - Run detail returns the stored execution provenance through REST and MCP alike.
+- [test_run_harness_session_migration](modules/test_run_harness_session_migration.md) - Run harness sessions migrate onto existing runs: begin-time sessions stay first and later ones are indexed.
+- [test_run_harness_sessions](modules/test_run_harness_sessions.md) - A run's owner declares harness sessions after begin and on resume; run reads return and match every one.
 - [test_runtime_boundaries](modules/test_runtime_boundaries.md) - DBM-PERF-002 and DBM-MAINT-001 runtime-boundary tests.
 - [test_runtime_identity_migration](modules/test_runtime_identity_migration.md) - The runtime instance columns migrate reversibly and are never dropped silently.
 - [test_runtime_mutation_policy](modules/test_runtime_mutation_policy.md) - Runtime configuration preserves supplied conflicts in either rollout mode.
@@ -3360,11 +3430,14 @@ Retained history; these declarations are absent from the selected source invento
 - [AgentService_authenticate_bootstrap_key](workflows/AgentService_authenticate_bootstrap_key.md) - entry: `agent_service.AgentService.authenticate_bootstrap_key`
 - [AgentService_claim_task](workflows/AgentService_claim_task.md) - entry: `agent_service.AgentService.claim_task`
 - [AgentService_create_actor](workflows/AgentService_create_actor.md) - entry: `agent_service.AgentService.create_actor`
+- [AgentService_declare_run_harness_session](workflows/AgentService_declare_run_harness_session.md) - entry: `agent_service.AgentService.declare_run_harness_session`
 - [AgentService_finish_run](workflows/AgentService_finish_run.md) - entry: `agent_service.AgentService.finish_run`
 - [AgentService_get_pipeline](workflows/AgentService_get_pipeline.md) - entry: `agent_service.AgentService.get_pipeline`
 - [AgentService_renew_claim](workflows/AgentService_renew_claim.md) - entry: `agent_service.AgentService.renew_claim`
 - [AgentService_start_run](workflows/AgentService_start_run.md) - entry: `agent_service.AgentService.start_run`
 - [AgentTeamSetupService___init__](workflows/AgentTeamSetupService___init__.md) - entry: `agent_team_setup_service.AgentTeamSetupService.__init__`
+- [AgentTeamSetupService__account_ack_attempt](workflows/AgentTeamSetupService__account_ack_attempt.md) - entry: `agent_team_setup_service.AgentTeamSetupService._account_ack_attempt`
+- [AgentTeamSetupService__acknowledge_runtime_locked](workflows/AgentTeamSetupService__acknowledge_runtime_locked.md) - entry: `agent_team_setup_service.AgentTeamSetupService._acknowledge_runtime_locked`
 - [AgentTeamSetupService__apply_create_or_update](workflows/AgentTeamSetupService__apply_create_or_update.md) - entry: `agent_team_setup_service.AgentTeamSetupService._apply_create_or_update`
 - [AgentTeamSetupService__apply_disable](workflows/AgentTeamSetupService__apply_disable.md) - entry: `agent_team_setup_service.AgentTeamSetupService._apply_disable`
 - [AgentTeamSetupService__apply_identity_replacement](workflows/AgentTeamSetupService__apply_identity_replacement.md) - entry: `agent_team_setup_service.AgentTeamSetupService._apply_identity_replacement`
@@ -3384,6 +3457,7 @@ Retained history; these declarations are absent from the selected source invento
 - [AgentWorkService_close_after_merge](workflows/AgentWorkService_close_after_merge.md) - entry: `agent_work_service.AgentWorkService.close_after_merge`
 - [AgentWorkService_create_assignment](workflows/AgentWorkService_create_assignment.md) - entry: `agent_work_service.AgentWorkService.create_assignment`
 - [AgentWorkService_create_project_update](workflows/AgentWorkService_create_project_update.md) - entry: `agent_work_service.AgentWorkService.create_project_update`
+- [AgentWorkService_declare_review_harness_session](workflows/AgentWorkService_declare_review_harness_session.md) - entry: `agent_work_service.AgentWorkService.declare_review_harness_session`
 - [AgentWorkService_get_reviews](workflows/AgentWorkService_get_reviews.md) - entry: `agent_work_service.AgentWorkService.get_reviews`
 - [AgentWorkService_get_task_context](workflows/AgentWorkService_get_task_context.md) - entry: `agent_work_service.AgentWorkService.get_task_context`
 - [AgentWorkService_get_work](workflows/AgentWorkService_get_work.md) - entry: `agent_work_service.AgentWorkService.get_work`
@@ -3434,6 +3508,7 @@ Retained history; these declarations are absent from the selected source invento
 - [GitHubStatusService___init__](workflows/GitHubStatusService___init__.md) - entry: `github_status_service.GitHubStatusService.__init__`
 - [GitHubStatusService__record_fetched](workflows/GitHubStatusService__record_fetched.md) - entry: `github_status_service.GitHubStatusService._record_fetched`
 - [GitHubWebhookService___init__](workflows/GitHubWebhookService___init__.md) - entry: `github_webhook_service.GitHubWebhookService.__init__`
+- [GitHubWebhookService__process_release](workflows/GitHubWebhookService__process_release.md) - entry: `github_webhook_service.GitHubWebhookService._process_release`
 - [GitHubWebhookService_process](workflows/GitHubWebhookService_process.md) - entry: `github_webhook_service.GitHubWebhookService.process`
 - [HierarchyRepairService_audit](workflows/HierarchyRepairService_audit.md) - entry: `hierarchy_repair_service.HierarchyRepairService.audit`
 - [HierarchyRepairService_repair](workflows/HierarchyRepairService_repair.md) - entry: `hierarchy_repair_service.HierarchyRepairService.repair`
@@ -3467,6 +3542,7 @@ Retained history; these declarations are absent from the selected source invento
 - [OutboundWebhookService__enqueue_event_records](workflows/OutboundWebhookService__enqueue_event_records.md) - entry: `outbound_webhook_service.OutboundWebhookService._enqueue_event_records`
 - [OutboundWebhookService_retry_delivery](workflows/OutboundWebhookService_retry_delivery.md) - entry: `outbound_webhook_service.OutboundWebhookService.retry_delivery`
 - [PlanShareService_create](workflows/PlanShareService_create.md) - entry: `plan_share_service.PlanShareService.create`
+- [ProjectGitHubRepositoryService_replace_for_project](workflows/ProjectGitHubRepositoryService_replace_for_project.md) - entry: `project_github_repository_service.ProjectGitHubRepositoryService.replace_for_project`
 - [ProjectService__get_tasks_in_state](workflows/ProjectService__get_tasks_in_state.md) - entry: `project_service.ProjectService._get_tasks_in_state`
 - [ProjectService__portfolio_summaries](workflows/ProjectService__portfolio_summaries.md) - entry: `project_service.ProjectService._portfolio_summaries`
 - [ProjectService_create](workflows/ProjectService_create.md) - entry: `project_service.ProjectService.create`
@@ -3477,6 +3553,8 @@ Retained history; these declarations are absent from the selected source invento
 - [ProjectService_update](workflows/ProjectService_update.md) - entry: `project_service.ProjectService.update`
 - [ReactivationService__evaluate](workflows/ReactivationService__evaluate.md) - entry: `task_reactivation_service.ReactivationService._evaluate`
 - [ReactivationService_record_owner_decision](workflows/ReactivationService_record_owner_decision.md) - entry: `task_reactivation_service.ReactivationService.record_owner_decision`
+- [ReleaseDeploymentService_record](workflows/ReleaseDeploymentService_record.md) - entry: `release_deployment_service.ReleaseDeploymentService.record`
+- [ReleaseService_archive](workflows/ReleaseService_archive.md) - entry: `release_service.ReleaseService.archive`
 - [ReleaseService_create_for_project](workflows/ReleaseService_create_for_project.md) - entry: `release_service.ReleaseService.create_for_project`
 - [RequestSourceService_create_link](workflows/RequestSourceService_create_link.md) - entry: `request_source_service.RequestSourceService.create_link`
 - [RequestSourceService_unlink](workflows/RequestSourceService_unlink.md) - entry: `request_source_service.RequestSourceService.unlink`
@@ -3599,6 +3677,7 @@ Retained history; these declarations are absent from the selected source invento
 - [reconcile_window](workflows/reconcile_window.md) - entry: `planning_window_reconciliation.reconcile_window`
 - [record_approval](workflows/record_approval.md) - entry: `merge_approval_service.record_approval`
 - [record_post_copy_repairs](workflows/record_post_copy_repairs.md) - entry: `transfer.record_post_copy_repairs`
+- [record_release_deployment](workflows/record_release_deployment.md) - entry: `mcp_agent_tools.record_release_deployment`
 - [record_review_evidence](workflows/record_review_evidence.md) - entry: `review_evidence.record_review_evidence`
 - [record_routing_operational_event](workflows/record_routing_operational_event.md) - entry: `agent_routing_observability.record_routing_operational_event`
 - [recover_principal](workflows/recover_principal.md) - entry: `identity.recover_principal`
@@ -3657,6 +3736,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-apply_schedule](flows/http-apply_schedule.md) - entry: `apply_schedule`
 - [http-approve_native_connection](flows/http-approve_native_connection.md) - entry: `approve_native_connection`
 - [http-approve_routing_calibration_contract](flows/http-approve_routing_calibration_contract.md) - entry: `approve_routing_calibration_contract`
+- [http-archive_release](flows/http-archive_release.md) - entry: `archive_release`
 - [http-attest_my_retained_output](flows/http-attest_my_retained_output.md) - entry: `attest_my_retained_output`
 - [http-attest_review_evidence](flows/http-attest_review_evidence.md) - entry: `attest_review_evidence`
 - [http-audit_hierarchy](flows/http-audit_hierarchy.md) - entry: `audit_hierarchy`
@@ -3673,6 +3753,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-cancel_maintenance_window](flows/http-cancel_maintenance_window.md) - entry: `cancel_maintenance_window`
 - [http-capabilities](flows/http-capabilities.md) - entry: `capabilities`
 - [http-change_task_status](flows/http-change_task_status.md) - entry: `change_task_status`
+- [http-check_release_move](flows/http-check_release_move.md) - entry: `check_release_move`
 - [http-check_task_routing](flows/http-check_task_routing.md) - entry: `check_task_routing`
 - [http-choose_local_profile](flows/http-choose_local_profile.md) - entry: `choose_local_profile`
 - [http-claim_task](flows/http-claim_task.md) - entry: `claim_task`
@@ -3736,6 +3817,8 @@ Retained history; these declarations are absent from the selected source invento
 - [http-create_web_intake_item](flows/http-create_web_intake_item.md) - entry: `create_web_intake_item`
 - [http-current_task_review](flows/http-current_task_review.md) - entry: `current_task_review`
 - [http-dataset](flows/http-dataset.md) - entry: `dataset`
+- [http-declare_my_review_harness_session](flows/http-declare_my_review_harness_session.md) - entry: `declare_my_review_harness_session`
+- [http-declare_my_run_harness_session](flows/http-declare_my_run_harness_session.md) - entry: `declare_my_run_harness_session`
 - [http-declare_routing_qualification_key](flows/http-declare_routing_qualification_key.md) - entry: `declare_routing_qualification_key`
 - [http-decline_planning_triage_item](flows/http-decline_planning_triage_item.md) - entry: `decline_planning_triage_item`
 - [http-decline_triage_item](flows/http-decline_triage_item.md) - entry: `decline_triage_item`
@@ -3821,6 +3904,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-get_profile_skill_catalog](flows/http-get_profile_skill_catalog.md) - entry: `get_profile_skill_catalog`
 - [http-get_project](flows/http-get_project.md) - entry: `get_project`
 - [http-get_project_page](flows/http-get_project_page.md) - entry: `get_project_page`
+- [http-get_project_release_by_version](flows/http-get_project_release_by_version.md) - entry: `get_project_release_by_version`
 - [http-get_project_summary](flows/http-get_project_summary.md) - entry: `get_project_summary`
 - [http-get_project_tasks](flows/http-get_project_tasks.md) - entry: `get_project_tasks`
 - [http-get_release](flows/http-get_release.md) - entry: `get_release`
@@ -3887,6 +3971,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-list_outbound_webhook_deliveries](flows/http-list_outbound_webhook_deliveries.md) - entry: `list_outbound_webhook_deliveries`
 - [http-list_outbound_webhook_targets](flows/http-list_outbound_webhook_targets.md) - entry: `list_outbound_webhook_targets`
 - [http-list_principals](flows/http-list_principals.md) - entry: `list_principals`
+- [http-list_project_github_repositories](flows/http-list_project_github_repositories.md) - entry: `list_project_github_repositories`
 - [http-list_project_iterations](flows/http-list_project_iterations.md) - entry: `list_project_iterations`
 - [http-list_project_milestones](flows/http-list_project_milestones.md) - entry: `list_project_milestones`
 - [http-list_project_portfolio_summaries](flows/http-list_project_portfolio_summaries.md) - entry: `list_project_portfolio_summaries`
@@ -3894,6 +3979,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-list_project_updates](flows/http-list_project_updates.md) - entry: `list_project_updates`
 - [http-list_projects](flows/http-list_projects.md) - entry: `list_projects`
 - [http-list_ready_tasks](flows/http-list_ready_tasks.md) - entry: `list_ready_tasks`
+- [http-list_release_deployments](flows/http-list_release_deployments.md) - entry: `list_release_deployments`
 - [http-list_request_source_links](flows/http-list_request_source_links.md) - entry: `list_request_source_links`
 - [http-list_roadmap_milestones](flows/http-list_roadmap_milestones.md) - entry: `list_roadmap_milestones`
 - [http-list_routing_calibration_contracts](flows/http-list_routing_calibration_contracts.md) - entry: `list_routing_calibration_contracts`
@@ -3923,6 +4009,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-merge_tasks](flows/http-merge_tasks.md) - entry: `merge_tasks`
 - [http-metric_matches](flows/http-metric_matches.md) - entry: `metric_matches`
 - [http-metrics_endpoint](flows/http-metrics_endpoint.md) - entry: `metrics_endpoint`
+- [http-move_release](flows/http-move_release.md) - entry: `move_release`
 - [http-move_task](flows/http-move_task.md) - entry: `move_task`
 - [http-native_token](flows/http-native_token.md) - entry: `native_token`
 - [http-new_mutation](flows/http-new_mutation.md) - entry: `new_mutation`
@@ -3958,6 +4045,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-record_manual_provenance-agent_planning](flows/http-record_manual_provenance-agent_planning.md) - entry: `record_manual_provenance`
 - [http-record_manual_provenance-task_domain](flows/http-record_manual_provenance-task_domain.md) - entry: `record_manual_provenance`
 - [http-record_owner_decision](flows/http-record_owner_decision.md) - entry: `record_owner_decision`
+- [http-record_release_deployment](flows/http-record_release_deployment.md) - entry: `record_release_deployment`
 - [http-record_runtime_observation](flows/http-record_runtime_observation.md) - entry: `record_runtime_observation`
 - [http-record_task_progress](flows/http-record_task_progress.md) - entry: `record_task_progress`
 - [http-record_task_replacement-agent_planning](flows/http-record_task_replacement-agent_planning.md) - entry: `record_task_replacement`
@@ -3973,6 +4061,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-renew_task_claim](flows/http-renew_task_claim.md) - entry: `renew_task_claim`
 - [http-reorder_tasks](flows/http-reorder_tasks.md) - entry: `reorder_tasks`
 - [http-repair_hierarchy](flows/http-repair_hierarchy.md) - entry: `repair_hierarchy`
+- [http-replace_project_github_repositories](flows/http-replace_project_github_repositories.md) - entry: `replace_project_github_repositories`
 - [http-report](flows/http-report.md) - entry: `report`
 - [http-report_agent_discovery](flows/http-report_agent_discovery.md) - entry: `report_agent_discovery`
 - [http-requeue_agent_recovery_task](flows/http-requeue_agent_recovery_task.md) - entry: `requeue_agent_recovery_task`
@@ -4103,6 +4192,8 @@ Retained history; these declarations are absent from the selected source invento
 - [mcp-agent_create_team_member](flows/mcp-agent_create_team_member.md) - entry: `agent_create_team_member`
 - [mcp-agent_create_team_profile](flows/mcp-agent_create_team_profile.md) - entry: `agent_create_team_profile`
 - [mcp-agent_create_vacation](flows/mcp-agent_create_vacation.md) - entry: `agent_create_vacation`
+- [mcp-agent_declare_review_harness_session](flows/mcp-agent_declare_review_harness_session.md) - entry: `agent_declare_review_harness_session`
+- [mcp-agent_declare_run_harness_session](flows/mcp-agent_declare_run_harness_session.md) - entry: `agent_declare_run_harness_session`
 - [mcp-agent_delete_project_milestone](flows/mcp-agent_delete_project_milestone.md) - entry: `agent_delete_project_milestone`
 - [mcp-agent_disable_model_binding](flows/mcp-agent_disable_model_binding.md) - entry: `agent_disable_model_binding`
 - [mcp-agent_disable_model_catalog_entry](flows/mcp-agent_disable_model_catalog_entry.md) - entry: `agent_disable_model_catalog_entry`
@@ -4213,6 +4304,7 @@ Retained history; these declarations are absent from the selected source invento
 - [mcp-workchord_worker_role](flows/mcp-workchord_worker_role.md) - entry: `workchord_worker_role`
 - [mcp-workspace_accept_triage_item](flows/mcp-workspace_accept_triage_item.md) - entry: `workspace_accept_triage_item`
 - [mcp-workspace_apply_agent_profile_preset](flows/mcp-workspace_apply_agent_profile_preset.md) - entry: `workspace_apply_agent_profile_preset`
+- [mcp-workspace_archive_release](flows/mcp-workspace_archive_release.md) - entry: `workspace_archive_release`
 - [mcp-workspace_classify_triage_item](flows/mcp-workspace_classify_triage_item.md) - entry: `workspace_classify_triage_item`
 - [mcp-workspace_convert_triage_to_task](flows/mcp-workspace_convert_triage_to_task.md) - entry: `workspace_convert_triage_to_task`
 - [mcp-workspace_create_release_github_link](flows/mcp-workspace_create_release_github_link.md) - entry: `workspace_create_release_github_link`
@@ -4232,6 +4324,7 @@ Retained history; these declarations are absent from the selected source invento
 - [mcp-workspace_get_project_milestone](flows/mcp-workspace_get_project_milestone.md) - entry: `workspace_get_project_milestone`
 - [mcp-workspace_get_project_summary](flows/mcp-workspace_get_project_summary.md) - entry: `workspace_get_project_summary`
 - [mcp-workspace_get_release](flows/mcp-workspace_get_release.md) - entry: `workspace_get_release`
+- [mcp-workspace_get_release_by_version](flows/mcp-workspace_get_release_by_version.md) - entry: `workspace_get_release_by_version`
 - [mcp-workspace_get_team_member_capacity](flows/mcp-workspace_get_team_member_capacity.md) - entry: `workspace_get_team_member_capacity`
 - [mcp-workspace_get_team_member_profile](flows/mcp-workspace_get_team_member_profile.md) - entry: `workspace_get_team_member_profile`
 - [mcp-workspace_get_team_member_workload](flows/mcp-workspace_get_team_member_workload.md) - entry: `workspace_get_team_member_workload`
@@ -4245,6 +4338,7 @@ Retained history; these declarations are absent from the selected source invento
 - [mcp-workspace_list_project_tasks](flows/mcp-workspace_list_project_tasks.md) - entry: `workspace_list_project_tasks`
 - [mcp-workspace_list_project_updates](flows/mcp-workspace_list_project_updates.md) - entry: `workspace_list_project_updates`
 - [mcp-workspace_list_projects](flows/mcp-workspace_list_projects.md) - entry: `workspace_list_projects`
+- [mcp-workspace_list_release_deployments](flows/mcp-workspace_list_release_deployments.md) - entry: `workspace_list_release_deployments`
 - [mcp-workspace_list_releases](flows/mcp-workspace_list_releases.md) - entry: `workspace_list_releases`
 - [mcp-workspace_list_request_source_links](flows/mcp-workspace_list_request_source_links.md) - entry: `workspace_list_request_source_links`
 - [mcp-workspace_list_saved_views](flows/mcp-workspace_list_saved_views.md) - entry: `workspace_list_saved_views`
@@ -4253,6 +4347,9 @@ Retained history; these declarations are absent from the selected source invento
 - [mcp-workspace_list_templates](flows/mcp-workspace_list_templates.md) - entry: `workspace_list_templates`
 - [mcp-workspace_list_triage_items](flows/mcp-workspace_list_triage_items.md) - entry: `workspace_list_triage_items`
 - [mcp-workspace_mark_triage_item_duplicate](flows/mcp-workspace_mark_triage_item_duplicate.md) - entry: `workspace_mark_triage_item_duplicate`
+- [mcp-workspace_move_release](flows/mcp-workspace_move_release.md) - entry: `workspace_move_release`
+- [mcp-workspace_preview_release_move](flows/mcp-workspace_preview_release_move.md) - entry: `workspace_preview_release_move`
+- [mcp-workspace_record_release_deployment](flows/mcp-workspace_record_release_deployment.md) - entry: `workspace_record_release_deployment`
 - [mcp-workspace_search_request_sources](flows/mcp-workspace_search_request_sources.md) - entry: `workspace_search_request_sources`
 - [mcp-workspace_snooze_triage_item](flows/mcp-workspace_snooze_triage_item.md) - entry: `workspace_snooze_triage_item`
 - [mcp-workspace_unlink_request_source](flows/mcp-workspace_unlink_request_source.md) - entry: `workspace_unlink_request_source`
@@ -4292,6 +4389,7 @@ Retained history; these declarations are absent from the selected source invento
 - [process-postgres_runtime](flows/process-postgres_runtime.md) - entry: `main`
 - [process-qualify](flows/process-qualify.md) - entry: `main`
 - [process-qualify_iteration_job](flows/process-qualify_iteration_job.md) - entry: `main`
+- [process-record_release_deployment](flows/process-record_release_deployment.md) - entry: `main`
 - [process-resilience](flows/process-resilience.md) - entry: `main`
 - [process-run](flows/process-run.md) - entry: `main`
 - [process-run_android_checks](flows/process-run_android_checks.md) - entry: `main`

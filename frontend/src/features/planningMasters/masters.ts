@@ -20,6 +20,7 @@ export interface PlanReadiness {
     tasksWithoutEffort: number;
     /** Planned leaves an agent is working on that have no capacity row. */
     tasksAgentWithoutCapacity?: number;
+    tasksAgentDefinitionGaps?: number;
     /** Capacity rows whose profile is an agent. */
     teamAgentCount?: number;
     hasGanttSchedule: boolean;

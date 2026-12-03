@@ -1,6 +1,6 @@
 # AgentPipelineResponse
 
-**Location:** `backend/app/schemas/agent.py:553`
+**Location:** `backend/app/schemas/agent.py:594`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)

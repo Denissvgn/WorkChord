@@ -1,6 +1,6 @@
 # AgentPipelineRecoveryTask
 
-**Location:** `backend/app/schemas/agent.py:547`
+**Location:** `backend/app/schemas/agent.py:588`
 **Kind:** Class
 **Bases:** `TaskResponse`
 **Module:** [schemas_agent](../modules/schemas_agent.md)

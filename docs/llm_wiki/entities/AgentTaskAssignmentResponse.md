@@ -1,8 +1,8 @@
 # AgentTaskAssignmentResponse
 
-**Location:** `backend/app/schemas/agent.py:734`
+**Location:** `backend/app/schemas/agent.py:775`
 **Kind:** Pydantic model
-**Bases:** `BaseModel`
+**Bases:** `_DeclaredHarnessSessions`
 **Module:** [schemas_agent](../modules/schemas_agent.md)
 
 ## Description
@@ -45,7 +45,7 @@ Durable agent task assignment response.
 ```mermaid
 flowchart LR
     n0["AgentTaskAssignmentResponse (backend/app/schemas/agent.py)"]
-    n1["BaseModel"]
+    n1["_DeclaredHarnessSessions (backend/app/schemas/agent.py)"]
     n2["create_agent_assignment (backend/app/routers/agent.py)"]
     n3["list_agent_assignments (backend/app/routers/agent.py)"]
     n4["update_agent_assignment (backend/app/routers/agent.py)"]
@@ -55,6 +55,7 @@ flowchart LR
     n8["AgentWorkService.list_assignments (backend/app/services/agent_work_service.py)"]
     n9["AgentWorkService.update_assignment (backend/app/services/agent_work_service.py)"]
     n10["test_legacy_assignment_and_run_responses_remain_readable (backend/tests/test_agent_routing_data.py)"]
+    n11["test_an_older_verdict_payload_and_responses_without_declarations_are_unchanged (backend/tests/test_review_harness_sessions.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -65,7 +66,9 @@ flowchart LR
     n8 --> n0
     n9 --> n0
     n10 --> n0
+    n11 --> n0
     click n0 "../modules/schemas_agent.md"
+    click n1 "../modules/schemas_agent.md"
     click n2 "../modules/routers_agent.md"
     click n3 "../modules/routers_agent.md"
     click n4 "../modules/routers_agent.md"
@@ -75,6 +78,7 @@ flowchart LR
     click n8 "../modules/agent_work_service.md"
     click n9 "../modules/agent_work_service.md"
     click n10 "../modules/test_agent_routing_data.md"
+    click n11 "../modules/test_review_harness_sessions.md"
 ```
 
 ### Summary
@@ -87,7 +91,7 @@ flowchart LR
 
 | Kind | Entity | Module |
 |---|---|---|
-| Base | `BaseModel` | — |
+| Base | `_DeclaredHarnessSessions` | [schemas_agent](../modules/schemas_agent.md) |
 
 ### References
 
@@ -103,3 +107,4 @@ flowchart LR
 | `AgentWorkService.list_assignments` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |
 | `AgentWorkService.update_assignment` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |
 | `test_legacy_assignment_and_run_responses_remain_readable` | call | [test_agent_routing_data](../modules/test_agent_routing_data.md) | 1 |
+| `test_an_older_verdict_payload_and_responses_without_declarations_are_unchanged` | call | [test_review_harness_sessions](../modules/test_review_harness_sessions.md) | 1 |

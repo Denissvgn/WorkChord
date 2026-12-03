@@ -28,6 +28,7 @@ _Auto-generated from `frontend/src/components/planning/PlanBlockersSection.tsx`.
 | `../tasks/RoutingCheckNotice` | `RoutingResultsList` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery`, `useQueryClient` | — | compiler-dependent |
 | `lucide-react` | `Bot`, `UserRound` | — | compiler-dependent |
+| `react` | `ReactNode` | Declaration | erased |
 | `react` | `useLayoutEffect`, `useMemo`, `useRef`, `useState` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 | `react-router-dom` | `Link` | — | compiler-dependent |
@@ -73,12 +74,12 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Props](../entities/PlanBlockersSection_Props.md) | Interface | 22 | — | — |
-| [RowLoad](../entities/RowLoad.md) | Interface | 23 | — | — |
-| [Batch](../entities/Batch.md) | Interface | 24 | — | — |
+| [Props](../entities/PlanBlockersSection_Props.md) | Interface | 23 | — | — |
+| [RowLoad](../entities/RowLoad.md) | Interface | 24 | — | — |
+| [Batch](../entities/Batch.md) | Interface | 25 | — | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `PlanBlockersSection` | `({ iterationId, iterationRevision, tasks, members, unassignedCount, effortCount }: Props)` | — | — |
+| `PlanBlockersSection` | `({ iterationId, iterationRevision, tasks, members, unassignedCount, effortCount, agentDefinition }: Props)` | — | — |

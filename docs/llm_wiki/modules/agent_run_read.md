@@ -13,7 +13,7 @@ A run as a reader sees it: status, model, harness session and declared usage, wi
 | `app.schemas.agent` | `AgentAssignmentActorSummary` |
 | `app.schemas.execution_usage` | `ExecutionUsageResponse` |
 | `datetime` | `datetime` |
-| `pydantic` | `BaseModel` |
+| `pydantic` | `BaseModel`, `Field` |
 | `typing` | `Optional` |
 
 ## Local dependency map
@@ -60,5 +60,5 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [AgentRunHarness](../entities/AgentRunHarness.md) | 12 | `BaseModel` | The harness session the actor declared at begin; never verified. |
+| [AgentRunHarness](../entities/AgentRunHarness.md) | 12 | `BaseModel` | A harness session the actor declared, at begin or later; never verified. |
 | [AgentRunReadItem](../entities/AgentRunReadItem.md) | 19 | `BaseModel` | One run, for people, observers, operators and planning agents. |

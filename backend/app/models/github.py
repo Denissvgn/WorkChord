@@ -68,3 +68,27 @@ class GitHubStatusAutomationRule(Base):
         onupdate=utc_now,
         nullable=False,
     )
+
+
+class ProjectGitHubRepository(Base):
+    """A GitHub repository whose published releases ship this project's releases.
+
+    A repository belongs to at most one project, so a published release never has
+    to choose between projects.
+    """
+
+    __tablename__ = "project_github_repositories"
+    __table_args__ = (
+        Index("ix_project_github_repositories_project_id", "project_id"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    project_id: Mapped[int] = mapped_column(
+        ForeignKey("projects.id", name="fk_project_github_repositories_project", ondelete="CASCADE"),
+        nullable=False,
+    )
+    # As entered, for display.
+    repo_full_name: Mapped[str] = mapped_column(String(255), nullable=False)
+    # Case-folded identity: GitHub treats owner and repository names case-insensitively.
+    repo_key: Mapped[str] = mapped_column(String(255), nullable=False, unique=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now, nullable=False)

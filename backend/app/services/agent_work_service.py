@@ -19,6 +19,7 @@ from sqlalchemy.orm import selectinload
 
 from app.models.agent import (
     AgentActor,
+    AgentHarnessSession as AgentHarnessSessionRow,
     AgentIdempotencyRecord,
     AgentModelBinding,
     AgentRun,
@@ -61,7 +62,10 @@ from app.schemas.agent import (
     AgentRecoveryReleaseResponse,
     AgentRecoveryRequeue,
     AgentRecoveryRequeueResponse,
+    AgentReviewHarnessSessionResponse,
     AgentAssignmentActorSummary,
+    AgentHarnessSession,
+    MAX_ASSIGNMENT_HARNESS_SESSIONS,
     AgentAssignmentModelSummary,
     AgentAssignmentReadItem,
     AgentRunResponse,
@@ -496,6 +500,7 @@ class AgentWorkService:
         *,
         model_binding: AgentModelBinding | None = None,
         binding_loaded: bool = False,
+        harness_sessions: list[AgentHarnessSession] | None = None,
     ) -> AgentTaskAssignmentResponse:
         binding_status = "not_selected"
         binding_stale_reasons: list[str] = []
@@ -525,6 +530,8 @@ class AgentWorkService:
                     "stale" if binding_stale_reasons else "current"
                 )
         return AgentTaskAssignmentResponse(
+            harness=harness_sessions[0] if harness_sessions else None,
+            harness_sessions=list(harness_sessions) if harness_sessions is not None else None,
             review_selection=assignment.review_selection,
             id=assignment.id,
             task_id=assignment.task_id,
@@ -960,8 +967,15 @@ class AgentWorkService:
         return snapshot
 
     @staticmethod
-    def run_response(run: AgentRun) -> AgentRunResponse:
+    def run_response(run: AgentRun, harness_sessions: list[tuple[str, str]] | None = None) -> AgentRunResponse:
+        """A run; ``harness_sessions`` are its declared sessions, when the caller read them."""
+        declared = None if harness_sessions is None else [
+            AgentHarnessSession.model_construct(kind=kind, session_id=session_id)
+            for kind, session_id in harness_sessions
+        ]
         return AgentRunResponse(
+            harness=declared[0] if declared else None,
+            harness_sessions=declared,
             execution_provenance=run.execution_provenance,
             id=run.id,
             task_id=run.task_id,
@@ -1454,6 +1468,7 @@ class AgentWorkService:
             bindings = {
                 binding.id: binding for binding in binding_result.scalars().all()
             }
+        sessions = await self.assignment_harness_sessions([item.id for item in assignments])
         return [
             self.assignment_response(
                 item,
@@ -1463,9 +1478,29 @@ class AgentWorkService:
                     else None
                 ),
                 binding_loaded=item.model_binding_id is not None,
+                harness_sessions=sessions.get(item.id, []),
             )
             for item in assignments
         ]
+
+    async def assignment_harness_sessions(
+        self, assignment_ids: Iterable[int]
+    ) -> dict[int, list[AgentHarnessSession]]:
+        """The declared harness sessions of each assignment, in declaration order."""
+        ids = sorted(set(assignment_ids))
+        if not ids:
+            return {}
+        rows = (await self.db.execute(
+            select(AgentHarnessSessionRow)
+            .where(AgentHarnessSessionRow.assignment_id.in_(ids))
+            .order_by(AgentHarnessSessionRow.assignment_id, AgentHarnessSessionRow.position)
+        )).scalars().all()
+        sessions: dict[int, list[AgentHarnessSession]] = {}
+        for row in rows:
+            sessions.setdefault(row.assignment_id, []).append(
+                AgentHarnessSession.model_construct(kind=row.harness_kind, session_id=row.harness_session_id)
+            )
+        return sessions
 
     async def list_assignments_page(
         self,
@@ -1578,14 +1613,20 @@ class AgentWorkService:
                 bindings = {binding.id: binding for binding in (await self.db.execute(
                     select(AgentModelBinding).options(selectinload(AgentModelBinding.model_catalog))
                     .where(AgentModelBinding.id.in_(binding_ids)))).scalars().all()}
+        # Declarations follow the assignment rows already in scope.
+        sessions = await self.assignment_harness_sessions([item.id for item in assignments])
         items = []
         for item in assignments:
             binding = bindings.get(item.model_binding_id) if item.model_binding_id is not None else None
-            full = self.assignment_response(item, model_binding=binding, binding_loaded=item.model_binding_id is not None)
+            full = self.assignment_response(item, model_binding=binding, binding_loaded=item.model_binding_id is not None,
+                                            harness_sessions=sessions.get(item.id, []))
             actor = actors.get(item.actor_id)
             catalog = binding.model_catalog if binding is not None else None
             items.append(AgentAssignmentReadItem(
-                **full.model_dump(exclude={"routing_snapshot", "reason", "reviewer_profile_id", "assigned_by_actor_id"}),
+                **full.model_dump(exclude={"routing_snapshot", "reason", "reviewer_profile_id", "assigned_by_actor_id",
+                                           "harness", "harness_sessions"}),
+                harness=full.harness,
+                harness_sessions=full.harness_sessions,
                 actor=AgentAssignmentActorSummary(id=actor.id, name=actor.name, display_name=actor.display_name,
                                                   role=actor.role) if actor is not None else None,
                 model=AgentAssignmentModelSummary(model_catalog_key=catalog.key, provider=catalog.provider,
@@ -2422,7 +2463,82 @@ class AgentWorkService:
         )
         if await self._read_actor_queue_revision(actor.id) != queue_revision:
             raise AgentConflictError("queue_changed_during_read")
+        # Attached after paging: a declaration does not invalidate a cursor.
+        sessions = await self.assignment_harness_sessions([item.assignment.id for item in page])
+        for item in page:
+            declared = sessions.get(item.assignment.id, [])
+            item.assignment.harness = declared[0] if declared else None
+            item.assignment.harness_sessions = declared
         return AgentReviewQueueResponse(items=page, pagination=pagination)
+
+    @atomic_command
+    async def declare_review_harness_session(
+        self,
+        actor: AgentActor,
+        assignment_id: int,
+        session: AgentHarnessSession,
+    ) -> AgentReviewHarnessSessionResponse:
+        """Record a runtime session the assigned verifier works in, before its verdict.
+
+        Only the actor the live verification assignment names may declare. A
+        pair already declared is returned unchanged; a new pair, such as the
+        session of a resumed review, is appended after the earlier ones.
+        """
+        self._require_any_scope(actor, "verification:write")
+        hint = await self._assignment_lock_hint(assignment_id)
+        if hint is None:
+            raise LookupError("Review assignment not found")
+        if hint[1] != actor.id:
+            raise AgentPermissionError("Review belongs to another actor")
+        task = await self._lock_task(hint[0])
+        if task is None:
+            raise LookupError("Review assignment not found")
+        principal = (await self._lock_actors([actor.id])).get(actor.id)
+        if principal is None:
+            raise AgentPermissionError("Review actor is missing")
+        self._require_any_scope(principal, "verification:write")
+        assignment = next(
+            (item for item in await self._lock_task_assignments(task.id) if item.id == assignment_id),
+            None,
+        )
+        if assignment is None or assignment.actor_id != principal.id:
+            raise AgentConflictError("Review assignment changed while acquiring row locks")
+        if assignment.purpose != "verification" or assignment.state not in LIVE_ASSIGNMENT_STATES:
+            raise AgentConflictError("Assignment is not active verification work")
+        try:
+            self._validate_assignment_actor(principal, "verification")
+        except ValueError as exc:
+            raise AgentConflictError("Review assignment actor is no longer eligible for verification") from exc
+        await self._require_team_dispatch_member(principal, assignment.actor_id)
+        rows = list((await self.db.execute(
+            select(AgentHarnessSessionRow)
+            .where(AgentHarnessSessionRow.assignment_id == assignment.id)
+            .order_by(AgentHarnessSessionRow.position)
+        )).scalars().all())
+        recorded = not any(
+            row.harness_kind == session.kind and row.harness_session_id == session.session_id for row in rows
+        )
+        if recorded:
+            if len(rows) >= MAX_ASSIGNMENT_HARNESS_SESSIONS:
+                raise AgentConflictError(
+                    f"An assignment keeps at most {MAX_ASSIGNMENT_HARNESS_SESSIONS} harness sessions"
+                )
+            row = AgentHarnessSessionRow(
+                task_id=task.id, assignment_id=assignment.id, actor_id=principal.id,
+                position=(rows[-1].position + 1) if rows else 1,
+                harness_kind=session.kind, harness_session_id=session.session_id,
+            )
+            self.db.add(row)
+            await self.db.flush()
+            rows.append(row)
+        declared = [
+            AgentHarnessSession.model_construct(kind=row.harness_kind, session_id=row.harness_session_id)
+            for row in rows
+        ]
+        return AgentReviewHarnessSessionResponse(
+            assignment_id=assignment.id, task_id=task.id, recorded=recorded,
+            harness=declared[0], harness_sessions=declared,
+        )
 
     async def get_task_context(
         self,
@@ -3912,7 +4028,11 @@ class AgentWorkService:
             .order_by(AgentRun.started_at.desc(), AgentRun.id.desc())
             .limit(limit)
         )
-        return [self.run_response(run) for run in result.scalars().all()]
+        runs = list(result.scalars().all())
+        from app.services.agent_run_read_service import run_harness_sessions
+
+        sessions = await run_harness_sessions(self.db, runs)
+        return [self.run_response(run, sessions[run.id]) for run in runs]
 
     async def _recovery_ancestry(self, tasks: list[Task]) -> dict[int, Any]:
         """Load the complete ancestry of recovery candidates in one bounded read.

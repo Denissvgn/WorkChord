@@ -1,6 +1,6 @@
 # PlanningRecoveryKind
 
-**Location:** `frontend/src/features/planningMasters/masters.ts:31`
+**Location:** `frontend/src/features/planningMasters/masters.ts:32`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [planningMasters_masters](../modules/planningMasters_masters.md)

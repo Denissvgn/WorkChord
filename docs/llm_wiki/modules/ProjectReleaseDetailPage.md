@@ -11,26 +11,30 @@ _Auto-generated from `frontend/src/pages/ProjectReleaseDetailPage.tsx`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../components/common/Button` | `Button` | — | compiler-dependent |
+| `../components/common/DisabledReason` | `DisabledReason` | — | compiler-dependent |
 | `../components/common/useConfirmDialog` | `useConfirmDialog` | — | compiler-dependent |
 | `../components/feedback/QueryState` | `QueryErrorState` | — | compiler-dependent |
 | `../components/layout/Breadcrumbs` | `Breadcrumbs` | — | compiler-dependent |
+| `../components/releases/ReleaseArchiveForm` | `ReleaseArchiveForm` | — | compiler-dependent |
+| `../components/releases/ReleaseDeploymentHistory` | `ReleaseDeploymentHistory` | — | compiler-dependent |
 | `../components/releases/ReleaseForm` | `ReleaseForm` | — | compiler-dependent |
+| `../components/releases/ReleaseMoveForm` | `ReleaseMoveForm` | — | compiler-dependent |
 | `../components/tasks/WorkMetricsLine` | `WorkMetricsLine` | — | compiler-dependent |
 | `../components/ui` | `PageHeader`, `PageLayout`, `SlideOverDrawer` | — | compiler-dependent |
 | `../components/ui/tone` | `isDisplayedState`, `pillToneClassName`, `STATE_TONE`, `stateTextClassName`, `wcPillClass` | — | compiler-dependent |
 | `../features/mutationFeedback` | `MutationFeedbackMeta` | Declaration | erased |
 | `../services/projectService` | `projectService` | — | compiler-dependent |
 | `../services/releaseService` | `releaseService` | — | compiler-dependent |
-| `../types/release` | `Release`, `ReleaseStatus`, `ReleaseTaskSummary` | Declaration | erased |
+| `../types/release` | `Release`, `ReleaseHistoryEntry`, `ReleaseStatus`, `ReleaseTaskSummary` | Declaration | erased |
 | `../utils/apiError` | `getApiErrorMessage`, `getApiErrorStatus` | — | compiler-dependent |
 | `../utils/formatDate` | `formatDate`, `formatDateTime` | — | compiler-dependent |
 | `../utils/taskState` | `isEndedState` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation`, `useQuery`, `useQueryClient` | — | compiler-dependent |
 | `clsx` | `clsx` | — | compiler-dependent |
-| `lucide-react` | `CalendarDays`, `CheckCircle2`, `Clock`, `Edit`, `Package`, `Tag` | — | compiler-dependent |
-| `react` | `useState` | — | compiler-dependent |
+| `lucide-react` | `Archive`, `ArrowRightLeft`, `CalendarDays`, `CheckCircle2`, `Clock`, `Edit`, `History`, `Package`, `Tag` | — | compiler-dependent |
+| `react` | `useEffect`, `useState` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
-| `react-router-dom` | `useNavigate`, `useParams` | — | compiler-dependent |
+| `react-router-dom` | `Link`, `useNavigate`, `useParams` | — | compiler-dependent |
 
 ## Module Signals
 
@@ -60,7 +64,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (1) |
-| Outbound | `frontend` (15) |
+| Outbound | `frontend` (19) |
 
 ### External packages
 
@@ -68,4 +72,4 @@ flowchart LR
 |---|---:|---:|
 | typescript | 6 | 0 |
 
-> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

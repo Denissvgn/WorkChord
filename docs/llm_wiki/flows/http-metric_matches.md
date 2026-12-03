@@ -86,9 +86,9 @@ sequenceDiagram
     p0-->>p27: HTTPException(422, detail=[...])
 ```
 
-> Call sequence diagram shows 30 of 357 interactions; 327 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 363 interactions; 333 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 3 of 136 (133 omitted); unresolved 1 of 183 (182 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 3 of 139 (136 omitted); unresolved 1 of 186 (185 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -96,12 +96,12 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | --- | --- | --- | --- | --- |
 | `backend/app/services/release_service.py:ReleaseService.get_by_id` | 6 | - | unresolved | 4 |
 | `backend/app/services/release_service.py:ReleaseService.get_by_id` | 6 | - | external | 1 |
-| `backend/app/services/release_service.py:ReleaseService._release_options` | 11 | - | external | 1 |
-| `backend/app/services/release_service.py:ReleaseService._attach_work_metrics` | 14 | [backend/app/services/release_service.py](../modules/release_service.md) | internal | 1 |
-| `backend/app/services/work_metrics.py:scoped_metric_tasks` | 16 | - | external | 3 |
-| `backend/app/services/work_metrics.py:scoped_metric_tasks` | 16 | - | unresolved | 6 |
-| `backend/app/services/release_service.py:ReleaseService._attach_work_metrics` | 14 | [backend/app/services/work_metrics.py](../modules/services_work_metrics.md) | internal | 1 |
-| `backend/app/utils/time.py:utc_now` | 28 | - | external | 1 |
+| `backend/app/services/release_service.py:ReleaseService._release_options` | 11 | - | external | 3 |
+| `backend/app/services/release_service.py:ReleaseService._attach_work_metrics` | 16 | [backend/app/services/release_service.py](../modules/release_service.md) | internal | 1 |
+| `backend/app/services/work_metrics.py:scoped_metric_tasks` | 18 | - | external | 3 |
+| `backend/app/services/work_metrics.py:scoped_metric_tasks` | 18 | - | unresolved | 6 |
+| `backend/app/services/release_service.py:ReleaseService._attach_work_metrics` | 16 | [backend/app/services/work_metrics.py](../modules/services_work_metrics.md) | internal | 1 |
+| `backend/app/utils/time.py:utc_now` | 30 | - | external | 1 |
 > Omission summary shows 8 of 38 groups; 30 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
@@ -195,12 +195,12 @@ flowchart LR
 | metric_matches | HTTPException | 123 | `HTTPException(422, detail=[...])` |
 | metric_matches | ReleaseService | 127 | `ReleaseService(db)` |
 | metric_matches | ReleaseService.get_by_id | 128 | `releases.get_by_id(release_id)` |
-| ReleaseService.get_by_id | self.db.execute | 117 | `self.db.execute(...)` |
-| ReleaseService.get_by_id | select(…).options(…).where | 118 | `select(Release).options(*self._release_options()).where(...)` |
-| ReleaseService.get_by_id | select(…).options | 118 | `select(Release).options(...)` |
-| ReleaseService.get_by_id | select (backend/app/services/rele…:ReleaseService.get_by_id) | 118 | `select(Release)` |
-| ReleaseService.get_by_id | ReleaseService._release_options | 119 | `self._release_options(data not statically known)` |
-| ReleaseService._release_options | selectinload | 37 | `selectinload(Release.tasks)` |
+| ReleaseService.get_by_id | self.db.execute | 162 | `self.db.execute(...)` |
+| ReleaseService.get_by_id | select(…).options(…).where | 163 | `select(Release).options(*self._release_options()).where(...)` |
+| ReleaseService.get_by_id | select(…).options | 163 | `select(Release).options(...)` |
+| ReleaseService.get_by_id | select (backend/app/services/rele…:ReleaseService.get_by_id) | 163 | `select(Release)` |
+| ReleaseService.get_by_id | ReleaseService._release_options | 164 | `self._release_options(data not statically known)` |
+| ReleaseService._release_options | selectinload | 75 | `selectinload(Release.tasks)` |
 
 ### Boundary effects
 
@@ -213,11 +213,11 @@ flowchart LR
 | external_call | `metric_matches` | `HTTPException` | 121 |
 | external_call | `metric_matches` | `sum` | 122 |
 | external_call | `metric_matches` | `HTTPException` | 123 |
-| unresolved_call | `ReleaseService.get_by_id` | `self.db.execute` | 117 |
-| unresolved_call | `ReleaseService.get_by_id` | `select(Release).options(*self._release_options()).where` | 118 |
-| unresolved_call | `ReleaseService.get_by_id` | `select(Release).options` | 118 |
-| external_call | `ReleaseService.get_by_id` | `select` | 118 |
-| external_call | `ReleaseService._release_options` | `selectinload` | 37 |
+| unresolved_call | `ReleaseService.get_by_id` | `self.db.execute` | 162 |
+| unresolved_call | `ReleaseService.get_by_id` | `select(Release).options(*self._release_options()).where` | 163 |
+| unresolved_call | `ReleaseService.get_by_id` | `select(Release).options` | 163 |
+| external_call | `ReleaseService.get_by_id` | `select` | 163 |
+| external_call | `ReleaseService._release_options` | `selectinload` | 75 |
 | step_limit | `metric_matches` | `first 12 steps` | 0 |
 | truncated_flow | `metric_matches` | `depth limit` | 0 |
 

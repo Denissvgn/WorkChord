@@ -1,6 +1,6 @@
 # IterationPlanningReadinessSummary
 
-**Location:** `frontend/src/types/iteration.ts:98`
+**Location:** `frontend/src/types/iteration.ts:104`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_iteration](../modules/types_iteration.md)
@@ -27,6 +27,8 @@ _Auto-generated from `IterationPlanningReadinessSummary` in `frontend/src/types/
 | `tasks_without_assignee` | `number` | Yes | — | — |
 | `tasks_without_effort` | `number` | Yes | — | — |
 | `tasks_agent_without_capacity` | `number` | No | — | — |
+| `tasks_agent_definition_gaps` | `number` | No | — | — |
+| `agent_definition_blockers` | `AgentDefinitionBlocker[]` | No | — | — |
 | `team_agent_count` | `number` | No | — | — |
 | `has_schedule` | `boolean` | Yes | — | — |
 | `risk_count` | `number` | Yes | — | — |
@@ -82,7 +84,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_iteration](../modules/types_iteration.md) | 0 | `additional_calendar_ids`, `assigned_hours`, `calendar_name`, `checkpoints`, `checkpoints_done`, `checkpoints_total`, `closure`, `has_schedule`, `inverted_dependencies`, `iteration_id`, `missing_calendar_years`, `planned_hours` |
+| [types_iteration](../modules/types_iteration.md) | 0 | `additional_calendar_ids`, `agent_definition_blockers`, `assigned_hours`, `calendar_name`, `checkpoints`, `checkpoints_done`, `checkpoints_total`, `closure`, `has_schedule`, `inverted_dependencies`, `iteration_id`, `missing_calendar_years` |
 
 ### References
 

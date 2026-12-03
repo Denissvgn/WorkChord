@@ -131,7 +131,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 124; effect analysis evaluated: 84, partial: 2, unavailable: 38. Counts include steps omitted from the displayed trace.
 
-Collector observations for 86 source steps with known totals: observed: 428, emitted: 415, omitted: 13. Unavailable totals are excluded.
+Collector observations for 86 source steps with known totals: observed: 430, emitted: 417, omitted: 13. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -206,7 +206,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_apply_task_command | _tool_call | 1190 | `_tool_call('tasks:write', ...)` |
+| agent_apply_task_command | _tool_call | 1210 | `_tool_call('tasks:write', ...)` |
 | _tool_call | enforce_mcp_access | 337 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 528 | `Settings(data not statically known)` |

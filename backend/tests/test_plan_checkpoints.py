@@ -74,3 +74,20 @@ def test_agent_held_work_is_reported_apart_from_unassigned() -> None:
     assert items["blockers"]["state"] == "warn"
     assert items["blockers"]["reason_codes"] == ["agent_working_no_capacity"]
     assert items["blockers"]["counts"] == {"agent_working_no_capacity": 2}
+
+
+def test_unfinished_agent_definitions_are_counted_but_keep_a_saved_schedule() -> None:
+    items = {item["id"]: item for item in plan_checkpoints(**{**READY, "tasks_agent_definition_gaps": 3})}
+    assert items["blockers"]["state"] == "warn"
+    assert items["blockers"]["reason_codes"] == ["agent_definition_incomplete"]
+    assert items["blockers"]["counts"] == {"agent_definition_incomplete": 3}
+    # The saved schedule and the review stay readable; only the count of finished checkpoints drops.
+    assert items["schedule"]["state"] == "done"
+    assert items["review"]["state"] == "done"
+
+
+def test_agent_definition_gaps_do_not_hide_other_blockers_behind_the_schedule() -> None:
+    items = {item["id"]: item for item in plan_checkpoints(
+        **{**READY, "tasks_agent_definition_gaps": 1, "tasks_without_assignee": 2})}
+    assert items["blockers"]["reason_codes"] == ["unassigned_tasks", "agent_definition_incomplete"]
+    assert items["schedule"]["state"] == "blocked"

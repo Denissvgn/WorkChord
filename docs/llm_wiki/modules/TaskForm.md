@@ -71,7 +71,7 @@ An unresolved write freezes its submitted draft and every write target. Its pers
 
 | Signal | Values |
 |--------|--------|
-| Exports | `TaskForm` |
+| Exports | `TaskForm`, `TaskFormFocusField` |
 
 ## Local dependency map
 
@@ -93,7 +93,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (6) |
+| Inbound | `frontend` (7) |
 | Outbound | `frontend` (44) |
 
 ### External packages
@@ -102,16 +102,17 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 50 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 51 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
 | [TaskFormProps](../entities/TaskFormProps.md) | Interface | 65 | — | — |
+| [TaskFormFocusField](../entities/TaskFormFocusField.md) | Type alias | 86 | `'labels' \| 'brief' \| 'effort'` | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `TaskForm` | <pre><code>&#40;&#123;&#10;    iterationId&#58; requestedIterationId&#44;&#10;    initialData&#44;&#10;    parentId&#44;&#10;    parentPriority&#44;&#10;    parentProjectId&#44;&#10;    parentMilestoneId&#44;&#10;    onSuccess&#44;&#10;    onCancel&#44;&#10;    mode &#61; &#39;direct&#39;&#44;&#10;    onSaveSandbox&#44;&#10;    onDirtyChange&#44;&#10;    onPendingChange&#44;&#10;    onDiscardReady&#44;&#10;    confirmUnsavedOnCancel &#61; true&#44;&#10;    initialTitle&#44;&#10;&#125;&#58; TaskFormProps&#41;</code></pre> | — | — |
+| `TaskForm` | <pre><code>&#40;&#123;&#10;    iterationId&#58; requestedIterationId&#44;&#10;    initialData&#44;&#10;    parentId&#44;&#10;    parentPriority&#44;&#10;    parentProjectId&#44;&#10;    parentMilestoneId&#44;&#10;    onSuccess&#44;&#10;    onCancel&#44;&#10;    mode &#61; &#39;direct&#39;&#44;&#10;    onSaveSandbox&#44;&#10;    onDirtyChange&#44;&#10;    onPendingChange&#44;&#10;    onDiscardReady&#44;&#10;    confirmUnsavedOnCancel &#61; true&#44;&#10;    initialTitle&#44;&#10;    focusField&#44;&#10;&#125;&#58; TaskFormProps&#41;</code></pre> | — | — |

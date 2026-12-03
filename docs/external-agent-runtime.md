@@ -304,6 +304,25 @@ assignments. Like usage reports, the harness session is the actor's
 declaration: it lets an independent observer match a run to the session that
 performed it, and WorkChord stores it without verifying it.
 
+When the server advertises `run-harness-sessions-v1`, the run's owner can also
+declare a session while the run is running: `POST
+/api/agent/me/runs/{run_id}/harness-sessions` with `{"kind": "...",
+"session_id": "..."}` (agent key with `runs:write`), or the MCP tool
+`agent_declare_run_harness_session(run_id, kind, session_id)`. Use it when the
+runtime supplies the identifier only after begin, and again when the worker
+resumes under a new session. The same rules apply as at begin. A run that began
+without a session takes the first declaration as its `harness`; a repeated pair
+changes nothing (`recorded: false`); a new pair is added after the earlier ones,
+up to 20 per run. Only the actor that owns the run can declare, and only while
+the run is running and its claim is current: another actor gets 403, a finished
+run or a stale claim gets 409, and malformed or credential-shaped values get
+422. The response, run list (`GET /api/agent/runs`), run detail and the
+actor's own runs return `harness` (the first declared session) and
+`harness_sessions` (every declared session, in order). The `harness_kind` and
+`harness_session_id` filters of the run list match any declared session; given
+together, they match one declaration. Without the feature, send a resumed
+session in checkpoint event payloads, where it is kept but not searchable.
+
 ## Link the work to its code
 
 When the server advertises `work-delivery-links-v1`, a worker records where a
