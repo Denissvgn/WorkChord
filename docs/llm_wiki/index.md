@@ -8,7 +8,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 |---|---:|---|
 | Entities | 2044 | [Open section](#entities) |
 | Modules | 1300 | [Open section](#modules) |
-| Workflows | 293 | [Open section](#workflows) |
+| Workflows | 294 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 680 | [Open section](#entry-point-flows) |
 | Infrastructure | 13 | [Open section](#infrastructure) |
@@ -3395,6 +3395,7 @@ Retained history; these declarations are absent from the selected source invento
 - [AgentService_start_run](workflows/AgentService_start_run.md) - entry: `agent_service.AgentService.start_run`
 - [AgentTeamSetupService___init__](workflows/AgentTeamSetupService___init__.md) - entry: `agent_team_setup_service.AgentTeamSetupService.__init__`
 - [AgentTeamSetupService__account_ack_attempt](workflows/AgentTeamSetupService__account_ack_attempt.md) - entry: `agent_team_setup_service.AgentTeamSetupService._account_ack_attempt`
+- [AgentTeamSetupService__acknowledge_runtime_locked](workflows/AgentTeamSetupService__acknowledge_runtime_locked.md) - entry: `agent_team_setup_service.AgentTeamSetupService._acknowledge_runtime_locked`
 - [AgentTeamSetupService__apply_create_or_update](workflows/AgentTeamSetupService__apply_create_or_update.md) - entry: `agent_team_setup_service.AgentTeamSetupService._apply_create_or_update`
 - [AgentTeamSetupService__apply_disable](workflows/AgentTeamSetupService__apply_disable.md) - entry: `agent_team_setup_service.AgentTeamSetupService._apply_disable`
 - [AgentTeamSetupService__apply_identity_replacement](workflows/AgentTeamSetupService__apply_identity_replacement.md) - entry: `agent_team_setup_service.AgentTeamSetupService._apply_identity_replacement`
