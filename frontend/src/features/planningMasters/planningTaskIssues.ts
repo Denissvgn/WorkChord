@@ -13,6 +13,7 @@ const PLANNING_TASK_ISSUES = [
     'any',
     'unscheduled',
     'at-risk',
+    'agent-definition',
 ] as const;
 
 export type PlanningTaskIssue = typeof PLANNING_TASK_ISSUES[number];
@@ -69,10 +70,19 @@ export const hasDeliverySignal = (task: DeliveryFields) => (
     Boolean(task.is_overdue || task.is_delayed || isOutsideDateLimits(task))
 );
 
+/** A planned agent task whose own readiness says its definition is incomplete (the server's rule, one result). */
+export const hasAgentDefinitionGap = (task: Task) => (
+    isPlanningGapCandidate(task)
+    && task.assignee?.kind === 'agent'
+    && !task.blocked_reason
+    && task.agent_readiness?.definition_ready === false
+);
+
 export const taskMatchesPlanningIssue = (
     task: Task,
     issue: PlanningTaskIssue,
 ) => {
+    if (issue === 'agent-definition') return hasAgentDefinitionGap(task);
     if (issue === 'at-risk') return isPlanningLeafTask(task) && !isFinished(task) && hasDeliverySignal(task);
     if (!isPlanningGapCandidate(task)) return false;
     if (issue === 'unscheduled') return !task.start_date || !task.end_date;

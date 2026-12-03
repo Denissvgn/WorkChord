@@ -5444,6 +5444,22 @@ Refreshed against the 1.10.0 code. New and changed subjects: delivery prerequisi
 - Dependency pages initialized: 0
 - Surface policy updated: no
 
+## 2026-12-02
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:d39458540ea4757ededf0cd3ee24a3e2cafad60f065508fcfb7301471bb73129`
+- Pages created: 12
+- Pages updated: 95
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4238
+- Pages deprecated: 0
+- Semantic fields preserved: 8
+- Moved entities: none
+
 ## 2026-12-03
 
 ### Wiki sync
@@ -5451,11 +5467,11 @@ Refreshed against the 1.10.0 code. New and changed subjects: delivery prerequisi
 - Generator version: `6.1.1`
 - Source selection profile: none (default discovery)
 - Source selection fingerprint: none
-- Source snapshot digest: `sha256:5d712786d9754da65aaf231cdb4aecd9986d9c3ff55f4619482285a61a6a5704`
+- Source snapshot digest: `sha256:b4814965b65cafad3d44e08c3ed3a7fe0ad8fbdfad5788b0f9e535208209da84`
 - Pages created: 0
-- Pages updated: 9
+- Pages updated: 4
 - Pages metadata-only: 0
-- Pages skipped (unchanged): 4324
+- Pages skipped (unchanged): 4341
 - Pages deprecated: 0
 - Semantic fields preserved: 6
 - Moved entities: none
@@ -5592,11 +5608,36 @@ Refreshed against the 1.10.0 code. New and changed subjects: delivery prerequisi
 - Generator version: `6.1.1`
 - Source selection profile: none (default discovery)
 - Source selection fingerprint: none
-- Source snapshot digest: `sha256:c035a9eec2774f76b3c0148198829270f20aa05a28ed4a6146ae8e05d24ca9dd`
+- Source snapshot digest: `sha256:e354b21f13c0f83f10e7c9fed3cb708e205f21aab4ba415d68877e3001dcdf58`
+- Pages created: 0
+- Pages updated: 2
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4344
+- Pages deprecated: 0
+- Semantic fields preserved: 2
+- Moved entities: none
+- Flow pages initialized: 0 (none)
+- Workflow pages created: 0
+- Dependency pages initialized: 0
+- Surface policy updated: no
+- Infrastructure added: 0
+- Infrastructure changed: 1
+- Infrastructure moved: 0
+- Infrastructure removed: 0
+- Unsupported infrastructure YAML: 9
+
+## 2026-12-03
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:e613b307632beb64860fe3bebc8d7a4e35f7422eddecf9513f80848f3ec5d1e6`
 - Pages created: 0
 - Pages updated: 0
 - Pages metadata-only: 0
-- Pages skipped (unchanged): 4334
+- Pages skipped (unchanged): 4346
 - Pages deprecated: 0
 - Semantic fields preserved: 0
 - Moved entities: none

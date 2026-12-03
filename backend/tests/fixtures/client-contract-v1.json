@@ -2,6 +2,56 @@
   "api_version": "1.11.1",
   "components": {
     "schemas": {
+      "AgentDefinitionBlocker": {
+        "description": "A planned, agent-assigned task that does not pass the agent definition check.",
+        "properties": {
+          "criteria": {
+            "items": {
+              "$ref": "#/components/schemas/AgentDefinitionCriterion"
+            },
+            "title": "Criteria",
+            "type": "array"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "integer"
+          },
+          "task_title": {
+            "title": "Task Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "task_title"
+        ],
+        "title": "AgentDefinitionBlocker",
+        "type": "object"
+      },
+      "AgentDefinitionCriterion": {
+        "description": "One failed definition criterion, worded as the task's own readiness states it.",
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "reason"
+        ],
+        "title": "AgentDefinitionCriterion",
+        "type": "object"
+      },
       "AgentModelBindingCreate": {
         "additionalProperties": false,
         "description": "Create payload for an actor-model binding.",
@@ -2207,6 +2257,13 @@
             "title": "Additional Calendar Ids",
             "type": "array"
           },
+          "agent_definition_blockers": {
+            "items": {
+              "$ref": "#/components/schemas/AgentDefinitionBlocker"
+            },
+            "title": "Agent Definition Blockers",
+            "type": "array"
+          },
           "assigned_hours": {
             "default": 0.0,
             "title": "Assigned Hours",
@@ -2276,6 +2333,11 @@
           },
           "task_count": {
             "title": "Task Count",
+            "type": "integer"
+          },
+          "tasks_agent_definition_gaps": {
+            "default": 0,
+            "title": "Tasks Agent Definition Gaps",
             "type": "integer"
           },
           "tasks_agent_without_capacity": {

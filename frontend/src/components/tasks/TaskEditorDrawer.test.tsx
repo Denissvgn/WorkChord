@@ -10,8 +10,8 @@ vi.mock('./TaskContextSummary', () => ({ TaskContextSummary: () => null }));
 vi.mock('./TaskReadView', () => ({ TaskReadView: ({ task }: { task: { version: number } }) => (
     <div data-testid="editor-version">{task.version}</div>
 ) }));
-vi.mock('./TaskForm', () => ({ TaskForm: ({ initialData }: { initialData: { version: number } }) => (
-    <div data-testid="editor-version">{initialData.version}</div>
+vi.mock('./TaskForm', () => ({ TaskForm: ({ initialData, focusField }: { initialData: { version: number }; focusField?: string }) => (
+    <div data-testid="editor-version" data-focus-field={focusField ?? ''}>{initialData.version}</div>
 ) }));
 
 it('waits for the current read instead of initializing a reopened editor from another opening', async () => {
@@ -24,4 +24,16 @@ it('waits for the current read instead of initializing a reopened editor from an
     await act(async () => complete({ task: { id: 9, title: 'Deliverable', version: 3 },
         dependencies: { items: [] } } as unknown as TaskDetail));
     expect(await screen.findByTestId('editor-version')).toHaveTextContent('3');
+});
+
+it.each(['labels', 'brief', 'effort'])('opens the full form at the %s field a link names', async field => {
+    api.getDetail.mockResolvedValue({ task: { id: 9, title: 'Deliverable', version: 3 }, dependencies: { items: [] } } as unknown as TaskDetail);
+    renderWithProviders(<TaskEditorDrawer taskId={9} open onClose={() => undefined} />, { initialEntries: [`/tasks?task=9&field=${field}`] });
+    expect(await screen.findByTestId('editor-version')).toHaveAttribute('data-focus-field', field);
+});
+
+it('ignores an unknown field name', async () => {
+    api.getDetail.mockResolvedValue({ task: { id: 9, title: 'Deliverable', version: 3 }, dependencies: { items: [] } } as unknown as TaskDetail);
+    renderWithProviders(<TaskEditorDrawer taskId={9} open onClose={() => undefined} />, { initialEntries: ['/tasks?task=9&field=nonsense'] });
+    expect(await screen.findByTestId('editor-version')).not.toHaveAttribute('data-focus-field');
 });

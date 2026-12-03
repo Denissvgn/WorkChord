@@ -121,4 +121,4 @@ flowchart LR
 | `AgentRoutingService._task_global_blockers` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
 | `AgentRoutingService.validate_assignment_selection` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
 
-> References: showing 12 of 154 logical references; 142 omitted by the 12-row generated summary limit.
+> References: showing 12 of 155 logical references; 143 omitted by the 12-row generated summary limit.

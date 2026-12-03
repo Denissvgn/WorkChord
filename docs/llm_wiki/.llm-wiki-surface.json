@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2061,
+      "entities": 2067,
       "flows": 689,
       "guides": 0,
       "index": 1,
       "infrastructure": 13,
       "load-order": 1,
       "log": 1,
-      "modules": 1312,
+      "modules": 1318,
       "workflows": 298
     },
     "dependency_architecture": 2,
-    "total": 4377
+    "total": 4389
   },
   "dependency_pages": {
     "count": 2,
@@ -12009,10 +12009,14 @@
             "backend/app/services/capacity_adjustments.py",
             "backend/app/services/dependency_order.py",
             "backend/app/schemas/iteration.py",
+            "backend/app/services/agent_definition_gaps.py",
+            "backend/app/services/agent_readiness.py",
+            "backend/app/schemas/task.py",
+            "backend/app/services/task_brief_service.py",
             "backend/app/services/plan_checkpoints.py",
             "backend/app/config.py"
           ],
-          "step_count": 511,
+          "step_count": 610,
           "truncated": false
         }
       },
@@ -35735,9 +35739,12 @@
             "backend/app/services/capacity_adjustments.py",
             "backend/app/services/dependency_order.py",
             "backend/app/schemas/iteration.py",
+            "backend/app/services/agent_definition_gaps.py",
+            "backend/app/services/agent_readiness.py",
+            "backend/app/schemas/task.py",
             "backend/app/services/plan_checkpoints.py"
           ],
-          "step_count": 752,
+          "step_count": 851,
           "truncated": true
         }
       },
@@ -55316,6 +55323,7 @@
         "entities/AgentConnectModel.md",
         "entities/AgentConnectResponse.md",
         "entities/AgentConnectRole.md",
+        "entities/AgentDefinitionCriterion.md",
         "entities/AgentDependencyContext.md",
         "entities/AgentDiscoveryTriageCreate.md",
         "entities/AgentDiscoveryTriageResponse.md",
@@ -55664,6 +55672,8 @@
         "entities/DateMoveShortfall.md",
         "entities/DateRange.md",
         "entities/DeclaredHarnessSessions.md",
+        "entities/DefinitionField.md",
+        "entities/DefinitionReason.md",
         "entities/delivery_metrics_DeliveryQueueItem.md",
         "entities/delivery_metrics_DurationSamples.md",
         "entities/DeliveryDatabase.md",
@@ -56534,6 +56544,7 @@
         "entities/schemas_github_GitHubStatusAutomationResult.md",
         "entities/schemas_github_GitHubStatusAutomationRuleCreate.md",
         "entities/schemas_github_GitHubStatusAutomationRuleUpdate.md",
+        "entities/schemas_iteration_AgentDefinitionBlocker.md",
         "entities/schemas_iteration_InvertedDependency.md",
         "entities/schemas_iteration_IterationClosure.md",
         "entities/schemas_iteration_IterationCreate.md",
@@ -56843,6 +56854,7 @@
         "entities/TaskFilters.md",
         "entities/TaskFiltersBarProps.md",
         "entities/TaskFormalizeResponse.md",
+        "entities/TaskFormFocusField.md",
         "entities/TaskFormProps.md",
         "entities/TaskGroup.md",
         "entities/TaskHierarchyService.md",
@@ -57091,6 +57103,7 @@
         "entities/types_github_GitHubStatusAutomationRule.md",
         "entities/types_github_GitHubStatusAutomationRuleCreate.md",
         "entities/types_github_GitHubStatusAutomationRuleUpdate.md",
+        "entities/types_iteration_AgentDefinitionBlocker.md",
         "entities/types_iteration_Iteration.md",
         "entities/types_iteration_IterationClosure.md",
         "entities/types_iteration_IterationCreate.md",
@@ -58074,6 +58087,7 @@
         "modules/adminAccessService.md",
         "modules/agent_catalog.md",
         "modules/agent_contract.md",
+        "modules/agent_definition_gaps.md",
         "modules/agent_key_file.md",
         "modules/agent_model_catalog_service.md",
         "modules/agent_planning_service.md",
@@ -58243,6 +58257,8 @@
         "modules/database_runtime.md",
         "modules/database_shards.md",
         "modules/dateLocale.md",
+        "modules/DefinitionReasonsChip.md",
+        "modules/DefinitionReasonsChip.test.md",
         "modules/delivery.md",
         "modules/delivery_dependencies.md",
         "modules/delivery_dependency_service.md",
@@ -58538,6 +58554,7 @@
         "modules/plan_checkpoints.md",
         "modules/plan_share_service.md",
         "modules/plan_shares.md",
+        "modules/PlanAgentDefinitionSection.md",
         "modules/PlanBlockersSection.md",
         "modules/planCheckpoints.md",
         "modules/planCheckpoints.test.md",
@@ -58894,6 +58911,7 @@
         "modules/taskFilters.test.md",
         "modules/TaskFiltersBar.md",
         "modules/TaskFiltersBar.test.md",
+        "modules/TaskForm.focusField.test.md",
         "modules/TaskForm.md",
         "modules/TaskForm.test.md",
         "modules/TaskFormSections.test.md",
@@ -58977,6 +58995,7 @@
         "modules/test_acceptance_attribution.md",
         "modules/test_agdash_link_provider.md",
         "modules/test_agent_blocker_reason.md",
+        "modules/test_agent_definition_gaps.md",
         "modules/test_agent_discovery_report.md",
         "modules/test_agent_key_delivery.md",
         "modules/test_agent_model_catalog_api.md",
@@ -60580,6 +60599,19 @@
       "role": "semantic",
       "source_path": "backend/app/schemas/agent_connect.py",
       "title": "AgentConnectRole"
+    },
+    {
+      "canonical_path": "entities/AgentDefinitionCriterion.md",
+      "id": "AgentDefinitionCriterion",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/AgentDefinitionCriterion",
+      "outgoing_internal_links": [
+        "modules/agent_definition_gaps.md",
+        "modules/schemas_iteration.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/iteration.py",
+      "title": "AgentDefinitionCriterion"
     },
     {
       "canonical_path": "entities/AgentDependencyContext.md",
@@ -65399,6 +65431,33 @@
       "role": "semantic",
       "source_path": "backend/app/schemas/agent.py",
       "title": "_DeclaredHarnessSessions"
+    },
+    {
+      "canonical_path": "entities/DefinitionField.md",
+      "id": "DefinitionField",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/DefinitionField",
+      "outgoing_internal_links": [
+        "modules/DefinitionReasonsChip.md",
+        "modules/PlanAgentDefinitionSection.md",
+        "modules/taskStateChip.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/taskStateChip.ts",
+      "title": "DefinitionField"
+    },
+    {
+      "canonical_path": "entities/DefinitionReason.md",
+      "id": "DefinitionReason",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/DefinitionReason",
+      "outgoing_internal_links": [
+        "modules/DefinitionReasonsChip.md",
+        "modules/taskStateChip.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/taskStateChip.ts",
+      "title": "DefinitionReason"
     },
     {
       "canonical_path": "entities/delivery_metrics_DeliveryQueueItem.md",
@@ -70815,6 +70874,7 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/models_task_TaskStatus",
       "outgoing_internal_links": [
+        "modules/agent_definition_gaps.md",
         "modules/agent_readiness.md",
         "modules/agent_routing_service.md",
         "modules/agent_service.md",
@@ -70826,8 +70886,7 @@
         "modules/models_task.md",
         "modules/project_service.md",
         "modules/scheduler_service.md",
-        "modules/snapshots.md",
-        "modules/task_bulk_operation_service.md"
+        "modules/snapshots.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/models/task.py",
@@ -77226,6 +77285,19 @@
       "title": "GitHubStatusAutomationRuleUpdate"
     },
     {
+      "canonical_path": "entities/schemas_iteration_AgentDefinitionBlocker.md",
+      "id": "schemas_iteration_AgentDefinitionBlocker",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/schemas_iteration_AgentDefinitionBlocker",
+      "outgoing_internal_links": [
+        "modules/agent_definition_gaps.md",
+        "modules/schemas_iteration.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/iteration.py",
+      "title": "AgentDefinitionBlocker"
+    },
+    {
       "canonical_path": "entities/schemas_iteration_InvertedDependency.md",
       "id": "schemas_iteration_InvertedDependency",
       "kind": "entities",
@@ -81634,6 +81706,18 @@
       "title": "TaskFormalizeResponse"
     },
     {
+      "canonical_path": "entities/TaskFormFocusField.md",
+      "id": "TaskFormFocusField",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/TaskFormFocusField",
+      "outgoing_internal_links": [
+        "modules/TaskForm.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/TaskForm.tsx",
+      "title": "TaskFormFocusField"
+    },
+    {
       "canonical_path": "entities/TaskFormProps.md",
       "id": "TaskFormProps",
       "kind": "entities",
@@ -82719,6 +82803,7 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/team_member_TeamMember",
       "outgoing_internal_links": [
+        "modules/agent_definition_gaps.md",
         "modules/agent_planning_service.md",
         "modules/agent_routing_service.md",
         "modules/app_database.md",
@@ -85120,6 +85205,19 @@
       "role": "semantic",
       "source_path": "frontend/src/types/github.ts",
       "title": "GitHubStatusAutomationRuleUpdate"
+    },
+    {
+      "canonical_path": "entities/types_iteration_AgentDefinitionBlocker.md",
+      "id": "types_iteration_AgentDefinitionBlocker",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/types_iteration_AgentDefinitionBlocker",
+      "outgoing_internal_links": [
+        "modules/PlanAgentDefinitionSection.md",
+        "modules/types_iteration.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/iteration.ts",
+      "title": "AgentDefinitionBlocker"
     },
     {
       "canonical_path": "entities/types_iteration_Iteration.md",
@@ -88991,6 +89089,24 @@
       "title": "agent_contract Module"
     },
     {
+      "canonical_path": "modules/agent_definition_gaps.md",
+      "id": "agent_definition_gaps",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/agent_definition_gaps",
+      "outgoing_internal_links": [
+        "modules/agent_definition_gaps.md",
+        "modules/agent_readiness.md",
+        "modules/iteration_service.md",
+        "modules/models_task.md",
+        "modules/schemas_iteration.md",
+        "modules/team_member.md",
+        "modules/test_agent_definition_gaps.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/agent_definition_gaps.py",
+      "title": "agent_definition_gaps Module"
+    },
+    {
       "canonical_path": "modules/agent_key_file.md",
       "id": "agent_key_file",
       "kind": "modules",
@@ -89076,18 +89192,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/agent_readiness",
       "outgoing_internal_links": [
-        "modules/agent_readiness.md",
-        "modules/agent_routing_policy.md",
-        "modules/agent_service.md",
-        "modules/models_task.md",
-        "modules/schemas_task.md",
-        "modules/services_work_metrics.md",
-        "modules/task_brief_service.md",
-        "modules/task_service.md",
-        "modules/test_postponed_out_of_scheduling.md",
-        "modules/test_postponement_agent_tools.md",
-        "modules/test_unscheduled_tasks.md",
-        "modules/time.md"
+        "modules/agent_readiness.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/services/agent_readiness.py",
@@ -91789,6 +91894,41 @@
       "role": "semantic",
       "source_path": "frontend/src/i18n/dateLocale.ts",
       "title": "dateLocale Module"
+    },
+    {
+      "canonical_path": "modules/DefinitionReasonsChip.md",
+      "id": "DefinitionReasonsChip",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/DefinitionReasonsChip",
+      "outgoing_internal_links": [
+        "modules/Button.md",
+        "modules/DefinitionReasonsChip.md",
+        "modules/overviewTaskThread.md",
+        "modules/taskRowParts.md",
+        "modules/taskStateChip.md",
+        "modules/useScopeLink.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/DefinitionReasonsChip.tsx",
+      "title": "DefinitionReasonsChip Module"
+    },
+    {
+      "canonical_path": "modules/DefinitionReasonsChip.test.md",
+      "id": "DefinitionReasonsChip.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/DefinitionReasonsChip.test",
+      "outgoing_internal_links": [
+        "modules/DefinitionReasonsChip.test.md",
+        "modules/PlanAgentDefinitionSection.md",
+        "modules/planningTaskIssues.md",
+        "modules/renderWithProviders.md",
+        "modules/taskRowParts.md",
+        "modules/taskStateChip.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/DefinitionReasonsChip.test.tsx",
+      "title": "DefinitionReasonsChip.test Module"
     },
     {
       "canonical_path": "modules/delivery.md",
@@ -96409,9 +96549,11 @@
       "mcp_uri": "llm-wiki://modules/overviewTaskThread",
       "outgoing_internal_links": [
         "entities/OverviewTaskThreadSource.md",
+        "modules/DefinitionReasonsChip.md",
         "modules/OverviewPage.md",
         "modules/OverviewTaskReturnBar.md",
         "modules/overviewTaskThread.md",
+        "modules/PlanAgentDefinitionSection.md",
         "modules/scopedPages.test.md",
         "modules/TasksPage.md"
       ],
@@ -96739,6 +96881,25 @@
       "role": "semantic",
       "source_path": "backend/app/routers/plan_shares.py",
       "title": "plan_shares Module"
+    },
+    {
+      "canonical_path": "modules/PlanAgentDefinitionSection.md",
+      "id": "PlanAgentDefinitionSection",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/PlanAgentDefinitionSection",
+      "outgoing_internal_links": [
+        "modules/DefinitionReasonsChip.test.md",
+        "modules/overviewTaskThread.md",
+        "modules/PlanAgentDefinitionSection.md",
+        "modules/planningTaskIssues.md",
+        "modules/PlanPage.md",
+        "modules/taskStateChip.md",
+        "modules/types_iteration.md",
+        "modules/useScopeLink.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/planning/PlanAgentDefinitionSection.tsx",
+      "title": "PlanAgentDefinitionSection Module"
     },
     {
       "canonical_path": "modules/PlanBlockersSection.md",
@@ -100153,6 +100314,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/schemas_iteration",
       "outgoing_internal_links": [
+        "entities/AgentDefinitionCriterion.md",
         "entities/DateMoveBooking.md",
         "entities/DateMoveProfile.md",
         "entities/DateMoveShortfall.md",
@@ -100163,6 +100325,7 @@
         "entities/IterationPeriod.md",
         "entities/IterationProjectSummary.md",
         "entities/IterationResponse.md",
+        "entities/schemas_iteration_AgentDefinitionBlocker.md",
         "entities/schemas_iteration_InvertedDependency.md",
         "entities/schemas_iteration_IterationClosure.md",
         "entities/schemas_iteration_IterationCreate.md",
@@ -103068,11 +103231,28 @@
       "title": "TaskFiltersBar.test Module"
     },
     {
+      "canonical_path": "modules/TaskForm.focusField.test.md",
+      "id": "TaskForm.focusField.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/TaskForm.focusField.test",
+      "outgoing_internal_links": [
+        "modules/renderWithProviders.md",
+        "modules/taskEditorContract.md",
+        "modules/TaskForm.focusField.test.md",
+        "modules/TaskForm.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/TaskForm.focusField.test.tsx",
+      "title": "TaskForm.focusField.test Module"
+    },
+    {
       "canonical_path": "modules/TaskForm.md",
       "id": "TaskForm",
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/TaskForm",
       "outgoing_internal_links": [
+        "entities/TaskFormFocusField.md",
         "entities/TaskFormProps.md",
         "modules/TaskForm.md"
       ],
@@ -103573,6 +103753,8 @@
       "mcp_uri": "llm-wiki://modules/taskRowParts",
       "outgoing_internal_links": [
         "modules/agentDispatch.md",
+        "modules/DefinitionReasonsChip.md",
+        "modules/DefinitionReasonsChip.test.md",
         "modules/KanbanCard.md",
         "modules/TaskRow.md",
         "modules/taskRowParts.md",
@@ -103761,17 +103943,10 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/taskStateChip",
       "outgoing_internal_links": [
+        "entities/DefinitionField.md",
+        "entities/DefinitionReason.md",
         "entities/TaskStateChip.md",
-        "modules/KanbanCard.md",
-        "modules/MyWorkPage.md",
-        "modules/ProjectTaskTree.md",
-        "modules/StoppedWork.test.md",
-        "modules/TaskList.md",
-        "modules/TaskRow.md",
-        "modules/taskRowParts.md",
-        "modules/taskState.md",
-        "modules/taskStateChip.md",
-        "modules/types_task.md"
+        "modules/taskStateChip.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/components/tasks/taskStateChip.ts",
@@ -104448,6 +104623,26 @@
       "role": "semantic",
       "source_path": "backend/tests/test_agent_blocker_reason.py",
       "title": "test_agent_blocker_reason Module"
+    },
+    {
+      "canonical_path": "modules/test_agent_definition_gaps.md",
+      "id": "test_agent_definition_gaps",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_agent_definition_gaps",
+      "outgoing_internal_links": [
+        "modules/agent_definition_gaps.md",
+        "modules/agent_readiness.md",
+        "modules/iteration_service.md",
+        "modules/mcp_agent_tools.md",
+        "modules/models_agent.md",
+        "modules/models_task.md",
+        "modules/team_member.md",
+        "modules/test_agent_definition_gaps.md",
+        "modules/test_profile_capacity.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_agent_definition_gaps.py",
+      "title": "test_agent_definition_gaps Module"
     },
     {
       "canonical_path": "modules/test_agent_discovery_report.md",
@@ -108567,6 +108762,7 @@
       "mcp_uri": "llm-wiki://modules/types_iteration",
       "outgoing_internal_links": [
         "entities/IterationProject.md",
+        "entities/types_iteration_AgentDefinitionBlocker.md",
         "entities/types_iteration_Iteration.md",
         "entities/types_iteration_IterationClosure.md",
         "entities/types_iteration_IterationCreate.md",
@@ -112424,6 +112620,7 @@
       "kind": "workflows",
       "mcp_uri": "llm-wiki://workflows/IterationService_get_planning_readiness_summary",
       "outgoing_internal_links": [
+        "modules/agent_definition_gaps.md",
         "modules/calendar_rules.md",
         "modules/capacity_service.md",
         "modules/dependency_order.md",
@@ -117447,6 +117644,8 @@
       "kind": "flows",
       "mcp_uri": "llm-wiki://flows/http-get_iteration_plan_readiness",
       "outgoing_internal_links": [
+        "modules/agent_definition_gaps.md",
+        "modules/agent_readiness.md",
         "modules/agent_service.md",
         "modules/authority.md",
         "modules/calendar_rules.md",
@@ -117462,8 +117661,10 @@
         "modules/query_limits.md",
         "modules/routers_agent_planning.md",
         "modules/schemas_iteration.md",
+        "modules/schemas_task.md",
         "modules/schemas_team.md",
         "modules/services_work_metrics.md",
+        "modules/task_brief_service.md",
         "modules/team_service.md",
         "modules/time.md"
       ],
@@ -123026,6 +123227,8 @@
       "kind": "flows",
       "mcp_uri": "llm-wiki://flows/mcp-agent_get_iteration_plan_readiness",
       "outgoing_internal_links": [
+        "modules/agent_definition_gaps.md",
+        "modules/agent_readiness.md",
         "modules/agent_service.md",
         "modules/app_maintenance.md",
         "modules/authority.md",
@@ -123047,6 +123250,7 @@
         "modules/plan_checkpoints.md",
         "modules/query_limits.md",
         "modules/schemas_iteration.md",
+        "modules/schemas_task.md",
         "modules/schemas_team.md",
         "modules/services_work_metrics.md",
         "modules/task_brief_service.md",
@@ -128768,6 +128972,7 @@
         "modules/adminAccessService.md",
         "modules/agent_catalog.md",
         "modules/agent_contract.md",
+        "modules/agent_definition_gaps.md",
         "modules/agent_key_file.md",
         "modules/agent_model_catalog_service.md",
         "modules/agent_planning_service.md",
@@ -128937,6 +129142,8 @@
         "modules/database_runtime.md",
         "modules/database_shards.md",
         "modules/dateLocale.md",
+        "modules/DefinitionReasonsChip.md",
+        "modules/DefinitionReasonsChip.test.md",
         "modules/delivery.md",
         "modules/delivery_dependencies.md",
         "modules/delivery_dependency_service.md",
@@ -129232,6 +129439,7 @@
         "modules/plan_checkpoints.md",
         "modules/plan_share_service.md",
         "modules/plan_shares.md",
+        "modules/PlanAgentDefinitionSection.md",
         "modules/PlanBlockersSection.md",
         "modules/planCheckpoints.md",
         "modules/planCheckpoints.test.md",
@@ -129588,6 +129796,7 @@
         "modules/taskFilters.test.md",
         "modules/TaskFiltersBar.md",
         "modules/TaskFiltersBar.test.md",
+        "modules/TaskForm.focusField.test.md",
         "modules/TaskForm.md",
         "modules/TaskForm.test.md",
         "modules/TaskFormSections.test.md",
@@ -129671,6 +129880,7 @@
         "modules/test_acceptance_attribution.md",
         "modules/test_agdash_link_provider.md",
         "modules/test_agent_blocker_reason.md",
+        "modules/test_agent_definition_gaps.md",
         "modules/test_agent_discovery_report.md",
         "modules/test_agent_key_delivery.md",
         "modules/test_agent_model_catalog_api.md",
@@ -130091,6 +130301,7 @@
         "modules/adminAccessService.md",
         "modules/agent_catalog.md",
         "modules/agent_contract.md",
+        "modules/agent_definition_gaps.md",
         "modules/agent_key_file.md",
         "modules/agent_model_catalog_service.md",
         "modules/agent_planning_service.md",
@@ -130260,6 +130471,8 @@
         "modules/database_runtime.md",
         "modules/database_shards.md",
         "modules/dateLocale.md",
+        "modules/DefinitionReasonsChip.md",
+        "modules/DefinitionReasonsChip.test.md",
         "modules/delivery.md",
         "modules/delivery_dependencies.md",
         "modules/delivery_dependency_service.md",
@@ -130555,6 +130768,7 @@
         "modules/plan_checkpoints.md",
         "modules/plan_share_service.md",
         "modules/plan_shares.md",
+        "modules/PlanAgentDefinitionSection.md",
         "modules/PlanBlockersSection.md",
         "modules/planCheckpoints.md",
         "modules/planCheckpoints.test.md",
@@ -130911,6 +131125,7 @@
         "modules/taskFilters.test.md",
         "modules/TaskFiltersBar.md",
         "modules/TaskFiltersBar.test.md",
+        "modules/TaskForm.focusField.test.md",
         "modules/TaskForm.md",
         "modules/TaskForm.test.md",
         "modules/TaskFormSections.test.md",
@@ -130994,6 +131209,7 @@
         "modules/test_acceptance_attribution.md",
         "modules/test_agdash_link_provider.md",
         "modules/test_agent_blocker_reason.md",
+        "modules/test_agent_definition_gaps.md",
         "modules/test_agent_discovery_report.md",
         "modules/test_agent_key_delivery.md",
         "modules/test_agent_model_catalog_api.md",
@@ -131350,5 +131566,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:c8da5cb4576682b0bcd053708cf6b500dd2816f57397a9d38ecc4436a4499cd2"
+  "source_hash": "sha256:c1507d3e1d58b2a1ba4ebeeb0a4afcf0dbb149d143280635e90414c6f7f2842b"
 }

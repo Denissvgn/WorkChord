@@ -14,6 +14,7 @@ Plan opens the requested checkpoint for the selected iteration, or the first inc
 | `../components/common/Button` | `Button` | — | compiler-dependent |
 | `../components/common/ButtonLink` | `ButtonLink` | — | compiler-dependent |
 | `../components/feedback/QueryState` | `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
+| `../components/planning/PlanAgentDefinitionSection` | `PlanAgentDefinitionSection` | — | compiler-dependent |
 | `../components/planning/PlanBlockersSection` | `PlanBlockersSection` | — | compiler-dependent |
 | `../components/planning/PlanIterationCheckpoint` | `PlanIterationCheckpoint` | — | compiler-dependent |
 | `../components/planning/PlanIterationDrawers` | `PlanIterationDrawers` | — | compiler-dependent |
@@ -79,7 +80,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (5) |
-| Outbound | `frontend` (29) |
+| Outbound | `frontend` (30) |
 
 ### External packages
 
@@ -87,10 +88,10 @@ flowchart LR
 |---|---:|---:|
 | typescript | 7 | 0 |
 
-> All 34 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 35 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Readiness](../entities/Readiness.md) | Type alias | 49 | `ReturnType<typeof usePlanningReadiness>` | — |
+| [Readiness](../entities/Readiness.md) | Type alias | 50 | `ReturnType<typeof usePlanningReadiness>` | — |

@@ -16,6 +16,7 @@ import { TaskReadView } from './TaskReadView';
 import { useTaskViewSession } from './taskViewSession';
 import { useIdentity } from '../../features/identity/identityContext';
 import { useScopeLink } from '../../features/scope/useScopeLink';
+import { TASK_FIELD_PARAM } from './taskStateChip';
 
 type DrawerCopy = ReactNode | ((task: Task | null) => ReactNode);
 
@@ -131,7 +132,10 @@ const TaskEditorDrawerContent = ({
     );
     const resolvedIterationId = iterationId ?? editorTask?.iteration_id ?? null;
     // Direct mode opens read-first; "Edit all fields" switches to the full form.
-    const [editAll, setEditAll] = useState(mode === 'sandbox');
+    // A link that names a field (such as a readiness reason) opens the full form at that field.
+    const requestedField = params.get(TASK_FIELD_PARAM);
+    const focusField = (['labels', 'brief', 'effort'] as const).find(field => field === requestedField);
+    const [editAll, setEditAll] = useState(mode === 'sandbox' || focusField !== undefined);
     const identity = useIdentity();
     const draftScope = identity?.identity?.principal?.id ?? (identity?.identity?.mode === 'trusted_local' ? 'local' : null);
     const draftKey = draftScope === null || !editorTask ? null
@@ -181,7 +185,7 @@ const TaskEditorDrawerContent = ({
                     void refetch().then(result => { if (result.data && !result.isError) setOpeningSnapshot(result.data); })
                         .finally(() => guard.setPending(false));
                 })} onNavigate={id => guard.request(() => {
-                    const next = new URLSearchParams(params); next.set('task', String(id));
+                    const next = new URLSearchParams(params); next.set('task', String(id)); next.delete(TASK_FIELD_PARAM);
                     onClose(); navigate(scopeLink(`/tasks?${next}`));
                 })} />}
                 {editorTask && !editAll && (
@@ -193,7 +197,7 @@ const TaskEditorDrawerContent = ({
                         onSession={updateViewSession}
                         onTaskUpdated={latest => setOpeningSnapshot(latest)}
                         onOpenTask={id => guard.request(() => {
-                            const next = new URLSearchParams(params); next.set('task', String(id));
+                            const next = new URLSearchParams(params); next.set('task', String(id)); next.delete(TASK_FIELD_PARAM);
                             onClose(); navigate(scopeLink(`/tasks?${next}`));
                         })}
                         onEditAll={() => setEditAll(true)}
@@ -212,6 +216,7 @@ const TaskEditorDrawerContent = ({
                         key={editorTask.version}
                         iterationId={resolvedIterationId}
                         initialData={editorTask}
+                        focusField={focusField}
                         mode={mode}
                         onSaveSandbox={onSaveSandbox}
                         onDirtyChange={guard.setDirty}
