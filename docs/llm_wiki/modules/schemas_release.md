@@ -83,4 +83,4 @@ flowchart LR
 | [ReleaseArchiveRequest](../entities/schemas_release_ReleaseArchiveRequest.md) | Pydantic model | 113 | `BaseModel` | Archive a historical release, keeping its links and history. |
 | [ReleaseMoveIncompatibleTask](../entities/ReleaseMoveIncompatibleTask.md) | Pydantic model | 122 | `BaseModel` | A linked task that cannot stay linked once the release moves. |
 | [ReleaseMoveCheckResponse](../entities/ReleaseMoveCheckResponse.md) | Pydantic model | 130 | `BaseModel` | What a move would do, and every reason it would be refused, before anything changes. |
-| [ReleaseResponse](../entities/ReleaseResponse.md) | Class | 145 | `WorkMetricSummary` | Schema for release responses. |
+| [ReleaseResponse](../entities/ReleaseResponse.md) | Pydantic model | 145 | `WorkMetricSummary` | Schema for release responses. |
