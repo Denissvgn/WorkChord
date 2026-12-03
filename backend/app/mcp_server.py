@@ -2468,6 +2468,46 @@ def create_mcp_server() -> FastMCP:
         return await _tool_call("tasks:read", lambda db, actor: mcp_agent_tools.get_release(db, release_id))
 
     @mcp.tool(annotations=READ_ONLY_TOOL)
+    async def workspace_list_release_deployments(project_id: int, release_id: int) -> list[dict[str, Any]] | None:
+        """List a release's recorded deployments, newest first."""
+        return await _tool_call(
+            "tasks:read",
+            lambda db, actor: mcp_agent_tools.list_release_deployments(db, project_id, release_id),
+        )
+
+    @mcp.tool(annotations=WRITE_TOOL)
+    async def workspace_record_release_deployment(
+        project_id: int,
+        release_id: int,
+        environment: str,
+        source_revision: str,
+        deployed_at: str,
+        acceptance_decision: str,
+        receipt_digest: Optional[str] = None,
+        downtime_seconds: Optional[int] = None,
+        recovery_point_reference: Optional[str] = None,
+    ) -> dict[str, Any] | None:
+        """Record one deployment of a release with its acceptance decision and receipt digest.
+
+        The deployment's identity is its environment, source revision and deployed
+        time: repeating the same submission returns the recorded event with
+        created=false, and the same identity with different facts is refused.
+        """
+        payload = {
+            "environment": environment,
+            "source_revision": source_revision,
+            "deployed_at": deployed_at,
+            "acceptance_decision": acceptance_decision,
+            "receipt_digest": receipt_digest,
+            "downtime_seconds": downtime_seconds,
+            "recovery_point_reference": recovery_point_reference,
+        }
+        return await _tool_call(
+            AGENT_TASK_WRITE_SCOPES,
+            lambda db, actor: mcp_agent_tools.record_release_deployment(db, project_id, release_id, payload),
+        )
+
+    @mcp.tool(annotations=READ_ONLY_TOOL)
     async def workspace_get_release_by_version(project_id: int, version: str) -> dict[str, Any]:
         """Return the one eligible release for a project and version.
 

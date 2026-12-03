@@ -16,6 +16,7 @@ _Auto-generated from `frontend/src/pages/ProjectReleaseDetailPage.tsx`._
 | `../components/feedback/QueryState` | `QueryErrorState` | — | compiler-dependent |
 | `../components/layout/Breadcrumbs` | `Breadcrumbs` | — | compiler-dependent |
 | `../components/releases/ReleaseArchiveForm` | `ReleaseArchiveForm` | — | compiler-dependent |
+| `../components/releases/ReleaseDeploymentHistory` | `ReleaseDeploymentHistory` | — | compiler-dependent |
 | `../components/releases/ReleaseForm` | `ReleaseForm` | — | compiler-dependent |
 | `../components/releases/ReleaseMoveForm` | `ReleaseMoveForm` | — | compiler-dependent |
 | `../components/tasks/WorkMetricsLine` | `WorkMetricsLine` | — | compiler-dependent |
@@ -63,7 +64,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (1) |
-| Outbound | `frontend` (18) |
+| Outbound | `frontend` (19) |
 
 ### External packages
 
@@ -71,4 +72,4 @@ flowchart LR
 |---|---:|---:|
 | typescript | 6 | 0 |
 
-> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

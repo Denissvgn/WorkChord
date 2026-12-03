@@ -16,16 +16,17 @@ Project API router.
 | `app.schemas.common` | `MessageResponse` |
 | `app.schemas.iteration` | `IterationResponse` |
 | `app.schemas.project` | `InitiativeCreate`, `InitiativeResponse`, `InitiativeUpdate`, `ProjectCreate`, `ProjectMilestoneCreateRequest`, `ProjectMilestoneDeleteResponse`, `ProjectMilestoneResponse`, `ProjectMilestoneUpdate`, `ProjectPortfolioSummary`, `ProjectPortfolioPage`, `ProjectResponse`, `ProjectPage`, `ProjectSummary`, `ProjectUpdate`, `ProjectUpdateEntryCreate`, `ProjectUpdateEntryResponse`, `RoadmapMilestonePage` |
-| `app.schemas.release` | `ReleaseArchiveRequest`, `ReleaseCreateRequest`, `ReleaseMoveCheckResponse`, `ReleaseMoveRequest`, `ReleaseResponse`, `ReleaseUpdateRequest` |
+| `app.schemas.release` | `ReleaseArchiveRequest`, `ReleaseCreateRequest`, `ReleaseDeploymentCreate`, `ReleaseDeploymentResponse`, `ReleaseMoveCheckResponse`, `ReleaseMoveRequest`, `ReleaseResponse`, `ReleaseUpdateRequest` |
 | `app.schemas.task` | `TaskResponse` |
 | `app.services` | `session_service` |
 | `app.services.iteration_service` | `IterationService` |
 | `app.services.language_service` | `backend_error_message`, `entity_deleted_message`, `entity_not_found_message`, `resolve_runtime_ui_language`, `scoped_entity_not_found_message` |
 | `app.services.project_service` | `ProjectService` |
+| `app.services.release_deployment_service` | `ReleaseDeploymentConflictError`, `ReleaseDeploymentService` |
 | `app.services.release_service` | `ReleaseRefusal`, `ReleaseService` |
 | `app.services.task_display_state` | `validate_state_filter` |
 | `app.services.task_service` | `TaskService` |
-| `fastapi` | `APIRouter`, `Depends`, `HTTPException`, `Query`, `status` |
+| `fastapi` | `APIRouter`, `Depends`, `HTTPException`, `Query`, `Request`, `Response`, `status` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
 | `typing` | `Annotated`, `Any`, `Optional` |
 
@@ -48,7 +49,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (2) |
-| Outbound | `backend` (15) |
+| Outbound | `backend` (16) |
 
 ### External packages
 
@@ -56,7 +57,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -91,6 +92,9 @@ flowchart LR
 | `create_project_release` | *(async)* `(project_id: int, data: ReleaseCreateRequest, service: Annotated[ReleaseService, Depends(get_release_service)])` | `@router.post('/projects/{project_id}/releases', response_model=ReleaseResponse, status_code=status.HTTP_201_CREATED)` | Create a release for a project. |
 | `get_release` | *(async)* `(release_id: int, service: Annotated[ReleaseService, Depends(get_release_service)])` | `@router.get('/releases/{release_id}', response_model=ReleaseResponse)` | Get a release by ID. |
 | `update_release` | *(async)* `(release_id: int, data: ReleaseUpdateRequest, service: Annotated[ReleaseService, Depends(get_release_service)])` | `@router.put('/releases/{release_id}', response_model=ReleaseResponse)` | Update release metadata and task links. |
+| `get_release_deployment_service` | *(async)* `(db: Annotated[AsyncSession, Depends(get_db, scope='function')]) -> ReleaseDeploymentService` | — | Dependency for release deployment records. |
+| `list_release_deployments` | *(async)* `(project_id: int, release_id: int, service: Annotated[ReleaseDeploymentService, Depends(get_release_deployment_service)])` | `@router.get('/projects/{project_id}/releases/{release_id}/deployments', response_model=list[ReleaseDeploymentResponse])` | List a release's recorded deployments, newest first. |
+| `record_release_deployment` | *(async)* `(project_id: int, release_id: int, data: ReleaseDeploymentCreate, request: Request, response: Response, service: Annotated[ReleaseDeploymentService, Depends(get_release_deployment_service)])` | `@router.post('/projects/{project_id}/releases/{release_id}/deployments', response_model=ReleaseDeploymentResponse, status_code=status.HTTP_201_CREATED, responses={200: {'description': 'The deployment was already recorded with the same facts.'}})` | Record one deployment of a release; a repeated submission returns the recorded one. |
 | `_release_refusal` | `(exc: ReleaseRefusal) -> HTTPException` | — | — |
 | `get_project_release_by_version` | *(async)* `(project_id: int, service: Annotated[ReleaseService, Depends(get_release_service)], version: Annotated[str, Query(min_length=1, max_length=100)])` | `@router.get('/projects/{project_id}/releases/by-version', response_model=ReleaseResponse)` | Return the one eligible release with this version; archived and canceled releases never match. |
 | `check_release_move` | *(async)* `(release_id: int, service: Annotated[ReleaseService, Depends(get_release_service)], target_project_id: Annotated[int, Query(ge=1)], expected_project_id: Annotated[Optional[int], Query(ge=1)] = None, unlink_task_ids: Annotated[list[int], Query(max_length=500)] = [])` | `@router.get('/releases/{release_id}/move-check', response_model=ReleaseMoveCheckResponse)` | Report every reason a move would be refused, and the links it would need resolved, without changing anything. |

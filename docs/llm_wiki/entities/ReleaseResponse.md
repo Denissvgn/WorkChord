@@ -1,6 +1,6 @@
 # ReleaseResponse
 
-**Location:** `backend/app/schemas/release.py:145`
+**Location:** `backend/app/schemas/release.py:224`
 **Kind:** Class
 **Bases:** `WorkMetricSummary`
 **Module:** [schemas_release](../modules/schemas_release.md)
@@ -34,6 +34,7 @@ Schema for release responses.
 | `environment` | `Optional[str]` | `environment` | No | Yes | `None` | — | — | — |
 | `task_ids` | `list[int]` | `task_ids` | No | No | factory: `list` | — | — | — |
 | `tasks` | `list[ReleaseTaskSummary]` | `tasks` | No | No | factory: `list` | — | — | — |
+| `deployments` | `list[ReleaseDeploymentResponse]` | `deployments` | No | No | factory: `list` | — | — | — |
 | `created_at` | `datetime` | `created_at` | Yes | No | — | — | — | — |
 | `updated_at` | `datetime` | `updated_at` | Yes | No | — | — | — | — |
 | `archived_at` | `Optional[datetime]` | `archived_at` | No | Yes | `None` | — | — | — |
@@ -63,6 +64,7 @@ flowchart LR
     n8["move_release (backend/app/routers/projects.py)"]
     n9["update_release (backend/app/routers/projects.py)"]
     n10["backend/app/schemas/__init__.py"]
+    n11["backend/tests/test_server_features.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -73,6 +75,7 @@ flowchart LR
     n8 --> n0
     n9 --> n0
     n10 --> n0
+    n11 --> n0
     click n0 "../modules/schemas_release.md"
     click n1 "../modules/schemas_work_metrics.md"
     click n2 "../modules/mcp_agent_tools.md"
@@ -84,13 +87,14 @@ flowchart LR
     click n8 "../modules/projects.md"
     click n9 "../modules/projects.md"
     click n10 "../modules/schemas___init__.md"
+    click n11 "../modules/test_server_features.md"
 ```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_release](../modules/schemas_release.md) | 0 | `archive_reason`, `archived_at`, `archived_by_principal_id`, `completed_tasks`, `created_at`, `description`, `environment`, `history`, `id`, `is_eligible`, `name`, `overdue_tasks` |
+| [schemas_release](../modules/schemas_release.md) | 0 | `archive_reason`, `archived_at`, `archived_by_principal_id`, `completed_tasks`, `created_at`, `deployments`, `description`, `environment`, `history`, `id`, `is_eligible`, `name` |
 
 ### Structure
 
@@ -111,3 +115,4 @@ flowchart LR
 | `move_release` | type_reference | [projects](../modules/projects.md) | — |
 | `update_release` | type_reference | [projects](../modules/projects.md) | — |
 | `__init__` | import | [schemas___init__](../modules/schemas___init__.md) | — |
+| `test_server_features` | import | [test_server_features](../modules/test_server_features.md) | — |

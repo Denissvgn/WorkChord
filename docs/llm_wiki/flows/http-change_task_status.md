@@ -196,7 +196,7 @@ flowchart LR
 | change_task_status | HTTPException (backend/app/routers/tasks.py:change_task_status) | 931 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=...)` |
 | change_task_status | _localized_detail | 933 | `_localized_detail(db, str(...))` |
 | _localized_detail | resolve_runtime_ui_language | 66 | `resolve_runtime_ui_language(db)` |
-| resolve_runtime_ui_language | normalize_language | 406 | `normalize_language(default)` |
+| resolve_runtime_ui_language | normalize_language | 407 | `normalize_language(default)` |
 | normalize_language | str(…).strip().lower | 35 | `str(value or '').strip().lower(data not statically known)` |
 | normalize_language | str(…).strip (backend/app/services/lang…ice.py:normalize_language) | 35 | `str(value or '').strip(data not statically known)` |
 | normalize_language | str (backend/app/services/lang…ice.py:normalize_language) | 35 | `str(...)` |

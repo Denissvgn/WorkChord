@@ -1,6 +1,6 @@
 # ReleaseMoveIncompatibleTask
 
-**Location:** `backend/app/schemas/release.py:122`
+**Location:** `backend/app/schemas/release.py:201`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_release](../modules/schemas_release.md)

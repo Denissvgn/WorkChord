@@ -86,9 +86,9 @@ sequenceDiagram
     p0-->>p27: HTTPException(422, detail=[...])
 ```
 
-> Call sequence diagram shows 30 of 362 interactions; 332 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 363 interactions; 333 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 3 of 138 (135 omitted); unresolved 1 of 186 (185 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 3 of 139 (136 omitted); unresolved 1 of 186 (185 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -96,12 +96,12 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | --- | --- | --- | --- | --- |
 | `backend/app/services/release_service.py:ReleaseService.get_by_id` | 6 | - | unresolved | 4 |
 | `backend/app/services/release_service.py:ReleaseService.get_by_id` | 6 | - | external | 1 |
-| `backend/app/services/release_service.py:ReleaseService._release_options` | 11 | - | external | 2 |
-| `backend/app/services/release_service.py:ReleaseService._attach_work_metrics` | 15 | [backend/app/services/release_service.py](../modules/release_service.md) | internal | 1 |
-| `backend/app/services/work_metrics.py:scoped_metric_tasks` | 17 | - | external | 3 |
-| `backend/app/services/work_metrics.py:scoped_metric_tasks` | 17 | - | unresolved | 6 |
-| `backend/app/services/release_service.py:ReleaseService._attach_work_metrics` | 15 | [backend/app/services/work_metrics.py](../modules/services_work_metrics.md) | internal | 1 |
-| `backend/app/utils/time.py:utc_now` | 29 | - | external | 1 |
+| `backend/app/services/release_service.py:ReleaseService._release_options` | 11 | - | external | 3 |
+| `backend/app/services/release_service.py:ReleaseService._attach_work_metrics` | 16 | [backend/app/services/release_service.py](../modules/release_service.md) | internal | 1 |
+| `backend/app/services/work_metrics.py:scoped_metric_tasks` | 18 | - | external | 3 |
+| `backend/app/services/work_metrics.py:scoped_metric_tasks` | 18 | - | unresolved | 6 |
+| `backend/app/services/release_service.py:ReleaseService._attach_work_metrics` | 16 | [backend/app/services/work_metrics.py](../modules/services_work_metrics.md) | internal | 1 |
+| `backend/app/utils/time.py:utc_now` | 30 | - | external | 1 |
 > Omission summary shows 8 of 38 groups; 30 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 

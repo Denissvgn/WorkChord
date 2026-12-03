@@ -26,6 +26,28 @@ fi
 
 project_name="${WORKCHORD_COMPOSE_PROJECT:-workchord-server}"
 runtime_dir="${WORKCHORD_ACCEPTANCE_RUNTIME_DIR:-$repository_root/.runtime/autonomy}"
+
+# Optional: record the accepted deployment on its WorkChord release. Set the
+# release, its project and the API base; the agent key is read from
+# WORKCHORD_DEPLOYMENT_RECORD_API_KEY by the helper and never passed in argv.
+# The settings are checked now, before anything is deployed.
+record_deployment=false
+deployment_not_recorded_status=75
+if [ -n "${WORKCHORD_DEPLOYMENT_RELEASE_ID:-}" ]; then
+    record_deployment=true
+    deployment_environment="${WORKCHORD_DEPLOYMENT_ENVIRONMENT:-$project_name}"
+    recovery_point_reference="${WORKCHORD_RECOVERY_POINT_REFERENCE:-${WORKCHORD_MIGRATION_BACKUP_REFERENCE:-}}"
+    set -- \
+        --api-url "${WORKCHORD_DEPLOYMENT_RECORD_URL:?Set WORKCHORD_DEPLOYMENT_RECORD_URL to record the deployment}" \
+        --project-id "${WORKCHORD_DEPLOYMENT_PROJECT_ID:?Set WORKCHORD_DEPLOYMENT_PROJECT_ID to record the deployment}" \
+        --release-id "$WORKCHORD_DEPLOYMENT_RELEASE_ID" \
+        --environment "$deployment_environment"
+    if [ -n "$recovery_point_reference" ]; then
+        set -- "$@" --recovery-point-reference "$recovery_point_reference"
+    fi
+    python3 "$script_dir/record_release_deployment.py" "$@" --preflight
+    set --
+fi
 isolated=false
 if [ "$project_name" != "workchord-server" ] || [ "$runtime_dir" != "$repository_root/.runtime/autonomy" ]; then
     isolated=true
@@ -239,6 +261,7 @@ if [ "$isolated" = "true" ]; then
     python3 "$script_dir/isolated_rehearsal.py" images --runtime-root "$runtime_dir" <"$runtime_dir/images.txt"
 fi
 compose up --detach --wait --wait-timeout 180 postgres openbao evidence-store valkey
+downtime_started_at="$(date -u +%s)"
 compose stop frontend delivery-worker backend
 compose run --rm --no-deps database-bootstrap
 # An existing database needs the recovery point the operator verified first.
@@ -256,6 +279,8 @@ compose run --rm --no-deps evidence-store-accounts
 compose run --rm --no-deps evidence-store-bootstrap
 compose up --detach --wait --wait-timeout 240 --no-deps \
     backend delivery-worker frontend
+service_restored_at="$(date -u +%s)"
+deployed_at="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 pending_name="pending-${WORKCHORD_SOURCE_REVISION}-$$.json"
 pending_container_path="/var/lib/workchord/acceptance/$pending_name"
 pending_host_path="$report_dir/$pending_name"
@@ -266,6 +291,30 @@ compose run --rm --no-deps autonomy-acceptance \
     workchord-server-acceptance \
     --verify-receipt "$pending_container_path"
 mv "$pending_host_path" "$report_dir/latest.json"
+
+if [ "$record_deployment" = "true" ]; then
+    set -- \
+        --api-url "$WORKCHORD_DEPLOYMENT_RECORD_URL" \
+        --project-id "$WORKCHORD_DEPLOYMENT_PROJECT_ID" \
+        --release-id "$WORKCHORD_DEPLOYMENT_RELEASE_ID" \
+        --environment "$deployment_environment" \
+        --deployed-at "$deployed_at" \
+        --downtime-seconds "$((service_restored_at - downtime_started_at))" \
+        --expected-source-revision "$WORKCHORD_SOURCE_REVISION"
+    if [ -n "$recovery_point_reference" ]; then
+        set -- "$@" --recovery-point-reference "$recovery_point_reference"
+    fi
+    if ! python3 "$script_dir/record_release_deployment.py" \
+        --receipt "$report_dir/latest.json" "$@"; then
+        echo "The deployment was accepted but not recorded on release $WORKCHORD_DEPLOYMENT_RELEASE_ID." >&2
+        echo "Rerun record_release_deployment.py with --receipt $report_dir/latest.json and:" >&2
+        echo "  $*" >&2
+        echo "The same arguments record the same deployment once." >&2
+        # A distinct status: the deployment is running and accepted; only the
+        # record on the release is missing.
+        exit "$deployment_not_recorded_status"
+    fi
+fi
 
 echo "WorkChord is running at http://${WORKCHORD_HTTP_BIND}:${WORKCHORD_HTTP_PORT}"
 echo "Acceptance receipt: $report_dir/latest.json"

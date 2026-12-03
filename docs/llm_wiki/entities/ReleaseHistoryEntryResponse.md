@@ -1,6 +1,6 @@
 # ReleaseHistoryEntryResponse
 
-**Location:** `backend/app/schemas/release.py:83`
+**Location:** `backend/app/schemas/release.py:162`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_release](../modules/schemas_release.md)

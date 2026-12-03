@@ -1,6 +1,6 @@
 # Release
 
-**Location:** `frontend/src/types/release.ts:14`
+**Location:** `frontend/src/types/release.ts:33`
 **Kind:** Interface
 **Bases:** `WorkMetrics`
 **Module:** [types_release](../modules/types_release.md)
@@ -24,6 +24,7 @@ _Auto-generated from `Release` in `frontend/src/types/release.ts`._
 | `environment` | `string \| null` | No | — | — |
 | `task_ids` | `number[]` | Yes | — | — |
 | `tasks` | `ReleaseTaskSummary[]` | Yes | — | — |
+| `deployments` | `ReleaseDeployment[]` | No | — | — |
 | `created_at` | `string` | Yes | — | — |
 | `updated_at` | `string` | Yes | — | — |
 | `archived_at` | `string \| null` | No | — | — |
@@ -77,7 +78,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_release](../modules/types_release.md) | 0 | `archive_reason`, `archived_at`, `archived_by_principal_id`, `created_at`, `description`, `environment`, `history`, `id`, `is_eligible`, `name`, `project_id`, `shipped_at` |
+| [types_release](../modules/types_release.md) | 0 | `archive_reason`, `archived_at`, `archived_by_principal_id`, `created_at`, `deployments`, `description`, `environment`, `history`, `id`, `is_eligible`, `name`, `project_id` |
 
 ### Structure
 

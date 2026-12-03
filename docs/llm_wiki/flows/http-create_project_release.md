@@ -186,14 +186,14 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| create_project_release | service.create_for_project | 442 | `service.create_for_project(project_id, data)` |
-| create_project_release | _release_refusal | 444 | `_release_refusal(exc)` |
-| _release_refusal | HTTPException (backend/app/routers/projects.py:_release_refusal) | 500 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
-| _release_refusal | exc.detail | 500 | `exc.detail(data not statically known)` |
-| create_project_release | HTTPException (backend/app/routers/proje…py:create_project_release) | 446 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=...)` |
-| create_project_release | _localized_detail | 448 | `_localized_detail(service, str(...))` |
-| _localized_detail | resolve_runtime_ui_language | 71 | `resolve_runtime_ui_language(service.db)` |
-| resolve_runtime_ui_language | normalize_language | 406 | `normalize_language(default)` |
+| create_project_release | service.create_for_project | 448 | `service.create_for_project(project_id, data)` |
+| create_project_release | _release_refusal | 450 | `_release_refusal(exc)` |
+| _release_refusal | HTTPException (backend/app/routers/projects.py:_release_refusal) | 567 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
+| _release_refusal | exc.detail | 567 | `exc.detail(data not statically known)` |
+| create_project_release | HTTPException (backend/app/routers/proje…py:create_project_release) | 452 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=...)` |
+| create_project_release | _localized_detail | 454 | `_localized_detail(service, str(...))` |
+| _localized_detail | resolve_runtime_ui_language | 77 | `resolve_runtime_ui_language(service.db)` |
+| resolve_runtime_ui_language | normalize_language | 407 | `normalize_language(default)` |
 | normalize_language | str(…).strip().lower | 35 | `str(value or '').strip().lower(data not statically known)` |
 | normalize_language | str(…).strip (backend/app/services/lang…ice.py:normalize_language) | 35 | `str(value or '').strip(data not statically known)` |
 | normalize_language | str (backend/app/services/lang…ice.py:normalize_language) | 35 | `str(...)` |
@@ -206,10 +206,10 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `create_project_release` | `service.create_for_project` | 442 |
-| external_call | `_release_refusal` | `HTTPException` | 500 |
-| unresolved_call | `_release_refusal` | `exc.detail` | 500 |
-| external_call | `create_project_release` | `HTTPException` | 446 |
+| unresolved_call | `create_project_release` | `service.create_for_project` | 448 |
+| external_call | `_release_refusal` | `HTTPException` | 567 |
+| unresolved_call | `_release_refusal` | `exc.detail` | 567 |
+| external_call | `create_project_release` | `HTTPException` | 452 |
 | unresolved_call | `normalize_language` | `str(value or '').strip().lower` | 35 |
 | unresolved_call | `normalize_language` | `str(value or '').strip` | 35 |
 | step_limit | `create_project_release` | `first 12 steps` | 0 |

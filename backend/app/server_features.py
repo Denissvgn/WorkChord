@@ -27,6 +27,10 @@ SERVER_FEATURES = (
     # MCP tools agent_get_task_postponement, agent_postpone_task and agent_reactivate_task;
     # workspace_list_project_tasks takes a status filter that includes postponed.
     "postponement-agent-tools-v1",
+    # GET and POST /api/projects/{project_id}/releases/{release_id}/deployments,
+    # the release's deployments field, and the MCP tools
+    # workspace_record_release_deployment and workspace_list_release_deployments.
+    "release-deployments-v1",
     # A PM takes work away from a stale or disabled team actor without postponing it:
     # POST /api/agent/recovery/{task_id}/release and POST /api/agent/actors/{actor_id}/drain
     # (MCP agent_release_recovery, agent_drain_actor); cancelling a queued assignment needs only

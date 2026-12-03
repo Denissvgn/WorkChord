@@ -1,6 +1,6 @@
 # ReleaseMoveRequest
 
-**Location:** `frontend/src/types/release.ts:50`
+**Location:** `frontend/src/types/release.ts:71`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_release](../modules/types_release.md)

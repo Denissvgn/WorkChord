@@ -1,6 +1,6 @@
 # ReleaseMoveCheck
 
-**Location:** `frontend/src/types/release.ts:68`
+**Location:** `frontend/src/types/release.ts:89`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_release](../modules/types_release.md)

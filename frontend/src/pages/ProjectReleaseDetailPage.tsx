@@ -19,6 +19,7 @@ import { useConfirmDialog } from '../components/common/useConfirmDialog';
 import { QueryErrorState } from '../components/feedback/QueryState';
 import { WorkMetricsLine } from '../components/tasks/WorkMetricsLine';
 import { ReleaseForm } from '../components/releases/ReleaseForm';
+import { ReleaseDeploymentHistory } from '../components/releases/ReleaseDeploymentHistory';
 import { ReleaseArchiveForm } from '../components/releases/ReleaseArchiveForm';
 import { ReleaseMoveForm } from '../components/releases/ReleaseMoveForm';
 import { DisabledReason } from '../components/common/DisabledReason';
@@ -339,6 +340,15 @@ const ProjectReleaseDetailPage = () => {
                         </div>
                         <div className="card-pad">
                             <ReleaseTaskList tasks={release.tasks}/>
+                        </div>
+                    </div>
+                    <div className="card">
+                        <div className="card-head">
+                            <h2>{t('surfaces.releaseDetail.deployments')}</h2>
+                            <span className="sub">{t('surfaces.releaseDetail.deploymentCount', { count: release.deployments?.length ?? 0 })}</span>
+                        </div>
+                        <div className="card-pad">
+                            <ReleaseDeploymentHistory deployments={release.deployments ?? []}/>
                         </div>
                     </div>
                     {hasHistory && (

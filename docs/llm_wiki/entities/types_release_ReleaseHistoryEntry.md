@@ -1,6 +1,6 @@
 # ReleaseHistoryEntry
 
-**Location:** `frontend/src/types/release.ts:37`
+**Location:** `frontend/src/types/release.ts:58`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_release](../modules/types_release.md)

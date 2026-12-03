@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2044,
-      "flows": 680,
+      "entities": 2054,
+      "flows": 685,
       "guides": 0,
       "index": 1,
       "infrastructure": 13,
       "load-order": 1,
       "log": 1,
-      "modules": 1300,
-      "workflows": 294
+      "modules": 1307,
+      "workflows": 296
     },
     "dependency_architecture": 2,
-    "total": 4335
+    "total": 4359
   },
   "dependency_pages": {
     "count": 2,
@@ -1191,25 +1191,25 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 568,
+              "line": 635,
               "step": "archive_release",
               "target": "service.archive"
             },
             {
               "kind": "external_call",
-              "line": 500,
+              "line": 567,
               "step": "_release_refusal",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 500,
+              "line": 567,
               "step": "_release_refusal",
               "target": "exc.detail"
             },
             {
               "kind": "external_call",
-              "line": 572,
+              "line": 639,
               "step": "archive_release",
               "target": "HTTPException"
             },
@@ -2583,13 +2583,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 528,
+              "line": 595,
               "step": "check_release_move",
               "target": "service.check_move"
             },
             {
               "kind": "external_call",
-              "line": 534,
+              "line": 601,
               "step": "check_release_move",
               "target": "HTTPException"
             },
@@ -4720,13 +4720,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 152,
+              "line": 158,
               "step": "create_initiative",
               "target": "service.create_initiative"
             },
             {
               "kind": "external_call",
-              "line": 154,
+              "line": 160,
               "step": "create_initiative",
               "target": "HTTPException"
             },
@@ -5551,13 +5551,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 221,
+              "line": 227,
               "step": "create_project",
               "target": "service.create"
             },
             {
               "kind": "external_call",
-              "line": 223,
+              "line": 229,
               "step": "create_project",
               "target": "HTTPException"
             },
@@ -5709,13 +5709,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 339,
+              "line": 345,
               "step": "create_project_milestone",
               "target": "service.create_milestone"
             },
             {
               "kind": "external_call",
-              "line": 341,
+              "line": 347,
               "step": "create_project_milestone",
               "target": "HTTPException"
             },
@@ -5778,25 +5778,25 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 442,
+              "line": 448,
               "step": "create_project_release",
               "target": "service.create_for_project"
             },
             {
               "kind": "external_call",
-              "line": 500,
+              "line": 567,
               "step": "_release_refusal",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 500,
+              "line": 567,
               "step": "_release_refusal",
               "target": "exc.detail"
             },
             {
               "kind": "external_call",
-              "line": 446,
+              "line": 452,
               "step": "create_project_release",
               "target": "HTTPException"
             },
@@ -5859,13 +5859,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 279,
+              "line": 285,
               "step": "create_project_update",
               "target": "service.create_project_update"
             },
             {
               "kind": "external_call",
-              "line": 285,
+              "line": 291,
               "step": "create_project_update",
               "target": "HTTPException"
             },
@@ -7576,13 +7576,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 204,
+              "line": 210,
               "step": "delete_initiative",
               "target": "service.delete_initiative"
             },
             {
               "kind": "external_call",
-              "line": 206,
+              "line": 212,
               "step": "delete_initiative",
               "target": "HTTPException"
             },
@@ -7758,13 +7758,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 586,
+              "line": 653,
               "step": "delete_project",
               "target": "service.delete"
             },
             {
               "kind": "external_call",
-              "line": 588,
+              "line": 655,
               "step": "delete_project",
               "target": "HTTPException"
             },
@@ -7917,13 +7917,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 378,
+              "line": 384,
               "step": "delete_project_milestone",
               "target": "service.delete_milestone"
             },
             {
               "kind": "external_call",
-              "line": 380,
+              "line": 386,
               "step": "delete_project_milestone",
               "target": "HTTPException"
             },
@@ -11596,13 +11596,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 166,
+              "line": 172,
               "step": "get_initiative",
               "target": "service.get_initiative_by_id"
             },
             {
               "kind": "external_call",
-              "line": 168,
+              "line": 174,
               "step": "get_initiative",
               "target": "HTTPException"
             },
@@ -12728,7 +12728,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 94,
+              "line": 100,
               "step": "get_portfolio_summary_page",
               "target": "service.portfolio_page"
             }
@@ -12934,13 +12934,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 235,
+              "line": 241,
               "step": "get_project",
               "target": "service.get_by_id"
             },
             {
               "kind": "external_call",
-              "line": 237,
+              "line": 243,
               "step": "get_project",
               "target": "HTTPException"
             },
@@ -13003,7 +13003,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 101,
+              "line": 107,
               "step": "get_project_page",
               "target": "service.project_page"
             }
@@ -13038,19 +13038,19 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 514,
+              "line": 581,
               "step": "get_project_release_by_version",
               "target": "service.find_eligible_by_version"
             },
             {
               "kind": "external_call",
-              "line": 500,
+              "line": 567,
               "step": "_release_refusal",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 500,
+              "line": 567,
               "step": "_release_refusal",
               "target": "exc.detail"
             }
@@ -13085,13 +13085,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 634,
+              "line": 701,
               "step": "get_project_summary",
               "target": "service.get_summary"
             },
             {
               "kind": "external_call",
-              "line": 636,
+              "line": 703,
               "step": "get_project_summary",
               "target": "HTTPException"
             },
@@ -13166,19 +13166,19 @@
             },
             {
               "kind": "external_call",
-              "line": 616,
+              "line": 683,
               "step": "get_project_tasks",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 617,
+              "line": 684,
               "step": "get_project_tasks",
               "target": "service.get_tasks"
             },
             {
               "kind": "external_call",
-              "line": 619,
+              "line": 686,
               "step": "get_project_tasks",
               "target": "HTTPException"
             },
@@ -13246,13 +13246,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 465,
+              "line": 471,
               "step": "get_release",
               "target": "service.get_by_id"
             },
             {
               "kind": "external_call",
-              "line": 467,
+              "line": 473,
               "step": "get_release",
               "target": "HTTPException"
             },
@@ -17332,7 +17332,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 142,
+              "line": 148,
               "step": "list_initiatives",
               "target": "service.list_initiatives"
             }
@@ -17911,13 +17911,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 401,
+              "line": 407,
               "step": "list_project_iterations",
               "target": "service.list_iterations"
             },
             {
               "kind": "external_call",
-              "line": 403,
+              "line": 409,
               "step": "list_project_iterations",
               "target": "HTTPException"
             },
@@ -17985,13 +17985,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 319,
+              "line": 325,
               "step": "list_project_milestones",
               "target": "service.list_milestones"
             },
             {
               "kind": "external_call",
-              "line": 321,
+              "line": 327,
               "step": "list_project_milestones",
               "target": "HTTPException"
             },
@@ -18054,7 +18054,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 120,
+              "line": 126,
               "step": "list_project_portfolio_summaries",
               "target": "service.list_portfolio_summaries"
             }
@@ -18089,13 +18089,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 421,
+              "line": 427,
               "step": "list_project_releases",
               "target": "service.list_for_project"
             },
             {
               "kind": "external_call",
-              "line": 423,
+              "line": 429,
               "step": "list_project_releases",
               "target": "HTTPException"
             },
@@ -18158,13 +18158,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 301,
+              "line": 307,
               "step": "list_project_updates",
               "target": "service.list_project_updates"
             },
             {
               "kind": "external_call",
-              "line": 303,
+              "line": 309,
               "step": "list_project_updates",
               "target": "HTTPException"
             },
@@ -18227,7 +18227,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 109,
+              "line": 115,
               "step": "list_projects",
               "target": "service.list_projects"
             }
@@ -18335,6 +18335,75 @@
       "category": "http",
       "detector": "builtin",
       "entry_point": {
+        "label": "list_release_deployments",
+        "source_path": "backend/app/routers/projects.py",
+        "symbol": "list_release_deployments"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "unresolved_call",
+              "line": 522,
+              "step": "list_release_deployments",
+              "target": "service.list_for_release"
+            },
+            {
+              "kind": "external_call",
+              "line": 524,
+              "step": "list_release_deployments",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 35,
+              "step": "normalize_language",
+              "target": "str(value or '').strip().lower"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 35,
+              "step": "normalize_language",
+              "target": "str(value or '').strip"
+            },
+            {
+              "kind": "step_limit",
+              "line": 0,
+              "step": "list_release_deployments",
+              "target": "first 12 steps"
+            },
+            {
+              "kind": "truncated_flow",
+              "line": 0,
+              "step": "list_release_deployments",
+              "target": "depth limit"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": true
+        },
+        "flow": {
+          "modules_touched": [
+            "backend/app/routers/projects.py",
+            "backend/app/services/language_service.py",
+            "backend/app/services/system_settings_service.py",
+            "backend/app/utils/url_policy.py",
+            "backend/app/config.py"
+          ],
+          "step_count": 72,
+          "truncated": true
+        }
+      },
+      "id": "http-list_release_deployments",
+      "language": "python"
+    },
+    {
+      "category": "http",
+      "detector": "builtin",
+      "entry_point": {
         "label": "list_request_source_links",
         "source_path": "backend/app/routers/request_sources.py",
         "symbol": "list_request_source_links"
@@ -18392,7 +18461,7 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 130,
+              "line": 136,
               "step": "list_roadmap_milestones",
               "target": "service.list_portfolio_milestones"
             }
@@ -20208,7 +20277,7 @@
             "backend/app/commands.py",
             "backend/app/config.py"
           ],
-          "step_count": 363,
+          "step_count": 364,
           "truncated": true
         }
       },
@@ -20302,25 +20371,25 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 549,
+              "line": 616,
               "step": "move_release",
               "target": "service.move"
             },
             {
               "kind": "external_call",
-              "line": 500,
+              "line": 567,
               "step": "_release_refusal",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 500,
+              "line": 567,
               "step": "_release_refusal",
               "target": "exc.detail"
             },
             {
               "kind": "external_call",
-              "line": 553,
+              "line": 620,
               "step": "move_release",
               "target": "HTTPException"
             },
@@ -23019,6 +23088,81 @@
         }
       },
       "id": "http-record_owner_decision",
+      "language": "python"
+    },
+    {
+      "category": "http",
+      "detector": "builtin",
+      "entry_point": {
+        "label": "record_release_deployment",
+        "source_path": "backend/app/routers/projects.py",
+        "symbol": "record_release_deployment"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "external_call",
+              "line": 546,
+              "step": "record_release_deployment",
+              "target": "getattr"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 549,
+              "step": "record_release_deployment",
+              "target": "service.record"
+            },
+            {
+              "kind": "external_call",
+              "line": 551,
+              "step": "record_release_deployment",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 35,
+              "step": "normalize_language",
+              "target": "str(value or '').strip().lower"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 35,
+              "step": "normalize_language",
+              "target": "str(value or '').strip"
+            },
+            {
+              "kind": "step_limit",
+              "line": 0,
+              "step": "record_release_deployment",
+              "target": "first 12 steps"
+            },
+            {
+              "kind": "truncated_flow",
+              "line": 0,
+              "step": "record_release_deployment",
+              "target": "depth limit"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": true
+        },
+        "flow": {
+          "modules_touched": [
+            "backend/app/routers/projects.py",
+            "backend/app/services/language_service.py",
+            "backend/app/services/system_settings_service.py",
+            "backend/app/utils/url_policy.py",
+            "backend/app/config.py"
+          ],
+          "step_count": 167,
+          "truncated": true
+        }
+      },
+      "id": "http-record_release_deployment",
       "language": "python"
     },
     {
@@ -29254,13 +29398,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 183,
+              "line": 189,
               "step": "update_initiative",
               "target": "service.update_initiative"
             },
             {
               "kind": "external_call",
-              "line": 185,
+              "line": 191,
               "step": "update_initiative",
               "target": "HTTPException"
             },
@@ -29961,7 +30105,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 252,
+              "line": 258,
               "step": "update_project",
               "step_index": 1,
               "target": "service.update"
@@ -29970,7 +30114,7 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 254,
+              "line": 260,
               "step": "update_project",
               "target": "HTTPException"
             },
@@ -30122,13 +30266,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 359,
+              "line": 365,
               "step": "update_project_milestone",
               "target": "service.update_milestone"
             },
             {
               "kind": "external_call",
-              "line": 361,
+              "line": 367,
               "step": "update_project_milestone",
               "target": "HTTPException"
             },
@@ -30191,7 +30335,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 482,
+              "line": 488,
               "step": "update_release",
               "step_index": 1,
               "target": "service.update"
@@ -30200,19 +30344,19 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 500,
+              "line": 567,
               "step": "_release_refusal",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 500,
+              "line": 567,
               "step": "_release_refusal",
               "target": "exc.detail"
             },
             {
               "kind": "external_call",
-              "line": 486,
+              "line": 492,
               "step": "update_release",
               "target": "HTTPException"
             },
@@ -42675,7 +42819,7 @@
             "backend/app/services/task_display_state.py",
             "backend/app/models/task_acceptance.py"
           ],
-          "step_count": 559,
+          "step_count": 560,
           "truncated": true
         }
       },
@@ -45557,7 +45701,7 @@
             "backend/app/services/task_display_state.py",
             "backend/app/models/task_acceptance.py"
           ],
-          "step_count": 615,
+          "step_count": 616,
           "truncated": true
         }
       },
@@ -45647,7 +45791,7 @@
             "backend/app/services/task_display_state.py",
             "backend/app/models/task_acceptance.py"
           ],
-          "step_count": 531,
+          "step_count": 532,
           "truncated": true
         }
       },
@@ -46817,6 +46961,93 @@
       "category": "mcp",
       "detector": "builtin",
       "entry_point": {
+        "label": "workspace_list_release_deployments",
+        "source_path": "backend/app/mcp_server.py",
+        "symbol": "workspace_list_release_deployments"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "external_call",
+              "line": 100,
+              "step": "scope_requirement_is_mutating",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 101,
+              "step": "scope_requirement_is_mutating",
+              "target": "any"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 101,
+              "step": "scope_requirement_is_mutating",
+              "target": "scope.endswith"
+            },
+            {
+              "kind": "external_call",
+              "line": 102,
+              "step": "scope_requirement_is_mutating",
+              "target": "any"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 103,
+              "step": "scope_requirement_is_mutating",
+              "target": "scope.endswith"
+            },
+            {
+              "kind": "step_limit",
+              "line": 0,
+              "step": "workspace_list_release_deployments",
+              "target": "first 12 steps"
+            },
+            {
+              "kind": "truncated_flow",
+              "line": 0,
+              "step": "workspace_list_release_deployments",
+              "target": "depth limit"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": true
+        },
+        "flow": {
+          "modules_touched": [
+            "backend/app/mcp_server.py",
+            "backend/app/maintenance.py",
+            "backend/app/config.py",
+            "backend/app/commands.py",
+            "backend/app/services/task_reactivation_service.py",
+            "backend/app/authority.py",
+            "backend/app/services/delivery_dependency_service.py",
+            "backend/app/services/task_service.py",
+            "backend/app/services/task_brief_service.py",
+            "backend/app/services/discussion_service.py",
+            "backend/app/models/outbound_webhook.py",
+            "backend/app/services/identity_service.py",
+            "backend/app/services/agent_service.py",
+            "backend/app/utils/time.py",
+            "backend/app/models/identity.py",
+            "backend/app/mcp_agent_tools.py",
+            "backend/app/services/release_deployment_service.py"
+          ],
+          "step_count": 301,
+          "truncated": true
+        }
+      },
+      "id": "mcp-workspace_list_release_deployments",
+      "language": "python"
+    },
+    {
+      "category": "mcp",
+      "detector": "builtin",
+      "entry_point": {
         "label": "workspace_list_releases",
         "source_path": "backend/app/mcp_server.py",
         "symbol": "workspace_list_releases"
@@ -46897,7 +47128,7 @@
             "backend/app/services/task_display_state.py",
             "backend/app/models/task_acceptance.py"
           ],
-          "step_count": 631,
+          "step_count": 632,
           "truncated": true
         }
       },
@@ -47697,11 +47928,100 @@
             "backend/app/models/task_acceptance.py",
             "backend/app/schemas/release.py"
           ],
-          "step_count": 564,
+          "step_count": 565,
           "truncated": true
         }
       },
       "id": "mcp-workspace_preview_release_move",
+      "language": "python"
+    },
+    {
+      "category": "mcp",
+      "detector": "builtin",
+      "entry_point": {
+        "label": "workspace_record_release_deployment",
+        "source_path": "backend/app/mcp_server.py",
+        "symbol": "workspace_record_release_deployment"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "external_call",
+              "line": 100,
+              "step": "scope_requirement_is_mutating",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 101,
+              "step": "scope_requirement_is_mutating",
+              "target": "any"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 101,
+              "step": "scope_requirement_is_mutating",
+              "target": "scope.endswith"
+            },
+            {
+              "kind": "external_call",
+              "line": 102,
+              "step": "scope_requirement_is_mutating",
+              "target": "any"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 103,
+              "step": "scope_requirement_is_mutating",
+              "target": "scope.endswith"
+            },
+            {
+              "kind": "step_limit",
+              "line": 0,
+              "step": "workspace_record_release_deployment",
+              "target": "first 12 steps"
+            },
+            {
+              "kind": "truncated_flow",
+              "line": 0,
+              "step": "workspace_record_release_deployment",
+              "target": "depth limit"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": true
+        },
+        "flow": {
+          "modules_touched": [
+            "backend/app/mcp_server.py",
+            "backend/app/maintenance.py",
+            "backend/app/config.py",
+            "backend/app/commands.py",
+            "backend/app/services/task_reactivation_service.py",
+            "backend/app/authority.py",
+            "backend/app/services/delivery_dependency_service.py",
+            "backend/app/services/task_service.py",
+            "backend/app/services/task_brief_service.py",
+            "backend/app/services/discussion_service.py",
+            "backend/app/models/outbound_webhook.py",
+            "backend/app/services/identity_service.py",
+            "backend/app/services/agent_service.py",
+            "backend/app/utils/time.py",
+            "backend/app/models/identity.py",
+            "backend/app/mcp_agent_tools.py",
+            "backend/app/services/release_deployment_service.py",
+            "backend/app/models/release.py",
+            "backend/app/schemas/release.py"
+          ],
+          "step_count": 324,
+          "truncated": true
+        }
+      },
+      "id": "mcp-workspace_record_release_deployment",
       "language": "python"
     },
     {
@@ -51458,7 +51778,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 3083,
+              "line": 3123,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -51466,7 +51786,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 3086,
+              "line": 3126,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -51499,19 +51819,19 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 3070,
+              "line": 3110,
               "step": "main",
               "target": "argparse.ArgumentParser"
             },
             {
               "kind": "unresolved_call",
-              "line": 3071,
+              "line": 3111,
               "step": "main",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 3077,
+              "line": 3117,
               "step": "main",
               "target": "parser.parse_args"
             },
@@ -51936,6 +52256,158 @@
         }
       },
       "id": "process-qualify_iteration_job",
+      "language": "python"
+    },
+    {
+      "category": "process",
+      "detector": "builtin",
+      "entry_point": {
+        "label": "record_release_deployment",
+        "source_path": "scripts/server/record_release_deployment.py",
+        "symbol": "main"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [
+            {
+              "confidence": "unknown",
+              "kind": "output",
+              "line": 170,
+              "step": "main",
+              "step_index": 1,
+              "target": "print"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "filesystem_read",
+              "line": 177,
+              "step": "main",
+              "step_index": 1,
+              "target": "args.receipt.read_text"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "output",
+              "line": 187,
+              "step": "main",
+              "step_index": 1,
+              "target": "print"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "environment_read",
+              "line": 189,
+              "step": "main",
+              "step_index": 1,
+              "target": "os.environ.get"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "output",
+              "line": 194,
+              "step": "main",
+              "step_index": 1,
+              "target": "print"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "output",
+              "line": 197,
+              "step": "main",
+              "step_index": 1,
+              "target": "print"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "output",
+              "line": 200,
+              "step": "main",
+              "step_index": 1,
+              "target": "print"
+            }
+          ],
+          "gaps": [
+            {
+              "kind": "external_call",
+              "line": 130,
+              "step": "parser",
+              "target": "argparse.ArgumentParser"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 131,
+              "step": "parser",
+              "target": "argument_parser.add_argument"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 132,
+              "step": "parser",
+              "target": "argument_parser.add_argument"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 133,
+              "step": "parser",
+              "target": "argument_parser.add_argument"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 134,
+              "step": "parser",
+              "target": "argument_parser.add_argument"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 135,
+              "step": "parser",
+              "target": "argument_parser.add_argument"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 136,
+              "step": "parser",
+              "target": "argument_parser.add_argument"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 137,
+              "step": "parser",
+              "target": "argument_parser.add_argument"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 138,
+              "step": "parser",
+              "target": "argument_parser.add_argument"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 139,
+              "step": "parser",
+              "target": "argument_parser.add_argument"
+            },
+            {
+              "kind": "step_limit",
+              "line": 0,
+              "step": "main",
+              "target": "first 12 steps"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": false
+        },
+        "flow": {
+          "modules_touched": [
+            "scripts/server/record_release_deployment.py"
+          ],
+          "step_count": 90,
+          "truncated": false
+        }
+      },
+      "id": "process-record_release_deployment",
       "language": "python"
     },
     {
@@ -54717,6 +55189,7 @@
         "entities/CapacityTransferSide.md",
         "entities/CapacityTransferSource.md",
         "entities/CapacityTransferWithdrawal.md",
+        "entities/Capture.md",
         "entities/CapturingCredentialSink.md",
         "entities/CasAcceptance.md",
         "entities/CatalogEntry.md",
@@ -55189,6 +55662,7 @@
         "entities/models_project_ProjectStatus.md",
         "entities/models_project_ProjectUpdateEntry.md",
         "entities/models_release_Release.md",
+        "entities/models_release_ReleaseDeployment.md",
         "entities/models_release_ReleaseHistoryEntry.md",
         "entities/models_release_ReleaseStatus.md",
         "entities/models_request_source_RequestSource.md",
@@ -55411,11 +55885,18 @@
         "entities/RecommendationContext.md",
         "entities/ReconciliationClass.md",
         "entities/Recorder.md",
+        "entities/RecordRefused.md",
         "entities/RedactionClass.md",
         "entities/RefreshStatus.md",
         "entities/RegistryModel.md",
+        "entities/ReleaseAcceptanceDecision.md",
         "entities/ReleaseArchiveFormProps.md",
         "entities/ReleaseCreate.md",
+        "entities/ReleaseDeploymentConflictError.md",
+        "entities/ReleaseDeploymentCreate.md",
+        "entities/ReleaseDeploymentRecordResult.md",
+        "entities/ReleaseDeploymentResponse.md",
+        "entities/ReleaseDeploymentService.md",
         "entities/ReleaseForm_FlattenedTask.md",
         "entities/ReleaseFormProps.md",
         "entities/ReleaseFormState.md",
@@ -56264,6 +56745,7 @@
         "entities/types_release_Release.md",
         "entities/types_release_ReleaseArchiveRequest.md",
         "entities/types_release_ReleaseCreateRequest.md",
+        "entities/types_release_ReleaseDeployment.md",
         "entities/types_release_ReleaseHistoryEntry.md",
         "entities/types_release_ReleaseMoveRequest.md",
         "entities/types_release_ReleaseStatus.md",
@@ -56698,6 +57180,7 @@
         "flows/http-list_project_updates.md",
         "flows/http-list_projects.md",
         "flows/http-list_ready_tasks.md",
+        "flows/http-list_release_deployments.md",
         "flows/http-list_request_source_links.md",
         "flows/http-list_roadmap_milestones.md",
         "flows/http-list_routing_calibration_contracts.md",
@@ -56763,6 +57246,7 @@
         "flows/http-record_manual_provenance-agent_planning.md",
         "flows/http-record_manual_provenance-task_domain.md",
         "flows/http-record_owner_decision.md",
+        "flows/http-record_release_deployment.md",
         "flows/http-record_runtime_observation.md",
         "flows/http-record_task_progress.md",
         "flows/http-record_task_replacement-agent_planning.md",
@@ -57050,6 +57534,7 @@
         "flows/mcp-workspace_list_project_tasks.md",
         "flows/mcp-workspace_list_project_updates.md",
         "flows/mcp-workspace_list_projects.md",
+        "flows/mcp-workspace_list_release_deployments.md",
         "flows/mcp-workspace_list_releases.md",
         "flows/mcp-workspace_list_request_source_links.md",
         "flows/mcp-workspace_list_saved_views.md",
@@ -57060,6 +57545,7 @@
         "flows/mcp-workspace_mark_triage_item_duplicate.md",
         "flows/mcp-workspace_move_release.md",
         "flows/mcp-workspace_preview_release_move.md",
+        "flows/mcp-workspace_record_release_deployment.md",
         "flows/mcp-workspace_search_request_sources.md",
         "flows/mcp-workspace_snooze_triage_item.md",
         "flows/mcp-workspace_unlink_request_source.md",
@@ -57096,6 +57582,7 @@
         "flows/process-postgres_runtime.md",
         "flows/process-qualify.md",
         "flows/process-qualify_iteration_job.md",
+        "flows/process-record_release_deployment.md",
         "flows/process-resilience.md",
         "flows/process-run.md",
         "flows/process-run_android_checks.md",
@@ -57173,6 +57660,7 @@
         "modules/20261128_0036_reviewed_task_version.md",
         "modules/20261202_0036_iteration_closure.md",
         "modules/20261202_0040_release_move_archive.md",
+        "modules/20261202_0041_release_deployments.md",
         "modules/20261202_0045_project_github_repositories.md",
         "modules/20261202_0046_task_merge_approvals.md",
         "modules/20261202_0047_iteration_merge_policy.md",
@@ -57749,11 +58237,14 @@
         "modules/QuickCapture.md",
         "modules/QuickCapture.test.md",
         "modules/ReadOnlyFieldset.md",
+        "modules/record_release_deployment.md",
         "modules/recovery.md",
         "modules/refusal_next_steps.md",
         "modules/RefusalNextStepNote.md",
+        "modules/release_deployment_service.md",
         "modules/release_service.md",
         "modules/ReleaseArchiveForm.md",
+        "modules/ReleaseDeploymentHistory.md",
         "modules/ReleaseForm.md",
         "modules/ReleaseMoveForm.md",
         "modules/releaseService.md",
@@ -58233,8 +58724,11 @@
         "modules/test_project_working_timezone.md",
         "modules/test_query_boundaries.md",
         "modules/test_readiness_detail.md",
+        "modules/test_record_release_deployment.md",
         "modules/test_refusal_next_steps.md",
         "modules/test_rehearsal_ownership.md",
+        "modules/test_release_deployment_migration.md",
+        "modules/test_release_deployments.md",
         "modules/test_release_disconnected_work.md",
         "modules/test_release_move_archive.md",
         "modules/test_release_move_archive_migration.md",
@@ -58636,12 +59130,14 @@
         "workflows/reconcile_window.md",
         "workflows/record_approval.md",
         "workflows/record_post_copy_repairs.md",
+        "workflows/record_release_deployment.md",
         "workflows/record_review_evidence.md",
         "workflows/record_routing_operational_event.md",
         "workflows/recover_principal.md",
         "workflows/refuse_removing_transfer_row.md",
         "workflows/release.md",
         "workflows/release_execution.md",
+        "workflows/ReleaseDeploymentService_record.md",
         "workflows/ReleaseService_archive.md",
         "workflows/ReleaseService_create_for_project.md",
         "workflows/repair_sequences.md",
@@ -63297,6 +63793,18 @@
       "role": "semantic",
       "source_path": "backend/app/schemas/team.py",
       "title": "CapacityTransferWithdrawal"
+    },
+    {
+      "canonical_path": "entities/Capture.md",
+      "id": "Capture",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Capture",
+      "outgoing_internal_links": [
+        "modules/test_record_release_deployment.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_record_release_deployment.py",
+      "title": "Capture"
     },
     {
       "canonical_path": "entities/CapturingCredentialSink.md",
@@ -69613,11 +70121,28 @@
         "modules/models___init__.md",
         "modules/models_project.md",
         "modules/models_release.md",
+        "modules/release_deployment_service.md",
         "modules/release_service.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/models/release.py",
       "title": "Release"
+    },
+    {
+      "canonical_path": "entities/models_release_ReleaseDeployment.md",
+      "id": "models_release_ReleaseDeployment",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/models_release_ReleaseDeployment",
+      "outgoing_internal_links": [
+        "modules/app_database.md",
+        "modules/models___init__.md",
+        "modules/models_release.md",
+        "modules/release_deployment_service.md",
+        "modules/test_release_deployments.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/models/release.py",
+      "title": "ReleaseDeployment"
     },
     {
       "canonical_path": "entities/models_release_ReleaseHistoryEntry.md",
@@ -72704,6 +73229,18 @@
       "title": "Recorder"
     },
     {
+      "canonical_path": "entities/RecordRefused.md",
+      "id": "RecordRefused",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/RecordRefused",
+      "outgoing_internal_links": [
+        "modules/record_release_deployment.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/server/record_release_deployment.py",
+      "title": "RecordRefused"
+    },
+    {
       "canonical_path": "entities/RedactionClass.md",
       "id": "RedactionClass",
       "kind": "entities",
@@ -72742,6 +73279,18 @@
       "title": "_RegistryModel"
     },
     {
+      "canonical_path": "entities/ReleaseAcceptanceDecision.md",
+      "id": "ReleaseAcceptanceDecision",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ReleaseAcceptanceDecision",
+      "outgoing_internal_links": [
+        "modules/types_release.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/release.ts",
+      "title": "ReleaseAcceptanceDecision"
+    },
+    {
       "canonical_path": "entities/ReleaseArchiveFormProps.md",
       "id": "ReleaseArchiveFormProps",
       "kind": "entities",
@@ -72765,6 +73314,77 @@
       "role": "semantic",
       "source_path": "backend/app/schemas/release.py",
       "title": "ReleaseCreate"
+    },
+    {
+      "canonical_path": "entities/ReleaseDeploymentConflictError.md",
+      "id": "ReleaseDeploymentConflictError",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ReleaseDeploymentConflictError",
+      "outgoing_internal_links": [
+        "modules/mcp_agent_tools.md",
+        "modules/projects.md",
+        "modules/release_deployment_service.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/release_deployment_service.py",
+      "title": "ReleaseDeploymentConflictError"
+    },
+    {
+      "canonical_path": "entities/ReleaseDeploymentCreate.md",
+      "id": "ReleaseDeploymentCreate",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ReleaseDeploymentCreate",
+      "outgoing_internal_links": [
+        "modules/mcp_agent_tools.md",
+        "modules/projects.md",
+        "modules/release_deployment_service.md",
+        "modules/schemas_release.md",
+        "modules/test_release_deployments.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/release.py",
+      "title": "ReleaseDeploymentCreate"
+    },
+    {
+      "canonical_path": "entities/ReleaseDeploymentRecordResult.md",
+      "id": "ReleaseDeploymentRecordResult",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ReleaseDeploymentRecordResult",
+      "outgoing_internal_links": [
+        "modules/mcp_agent_tools.md",
+        "modules/schemas_release.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/release.py",
+      "title": "ReleaseDeploymentRecordResult"
+    },
+    {
+      "canonical_path": "entities/ReleaseDeploymentResponse.md",
+      "id": "ReleaseDeploymentResponse",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ReleaseDeploymentResponse",
+      "outgoing_internal_links": [
+        "modules/mcp_agent_tools.md",
+        "modules/projects.md",
+        "modules/schemas_release.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/release.py",
+      "title": "ReleaseDeploymentResponse"
+    },
+    {
+      "canonical_path": "entities/ReleaseDeploymentService.md",
+      "id": "ReleaseDeploymentService",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ReleaseDeploymentService",
+      "outgoing_internal_links": [
+        "modules/mcp_agent_tools.md",
+        "modules/projects.md",
+        "modules/release_deployment_service.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/release_deployment_service.py",
+      "title": "ReleaseDeploymentService"
     },
     {
       "canonical_path": "entities/ReleaseForm_FlattenedTask.md",
@@ -72953,7 +73573,8 @@
         "modules/projects.md",
         "modules/schemas___init__.md",
         "modules/schemas_release.md",
-        "modules/schemas_work_metrics.md"
+        "modules/schemas_work_metrics.md",
+        "modules/test_server_features.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/release.py",
@@ -84645,6 +85266,19 @@
       "title": "ReleaseCreateRequest"
     },
     {
+      "canonical_path": "entities/types_release_ReleaseDeployment.md",
+      "id": "types_release_ReleaseDeployment",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/types_release_ReleaseDeployment",
+      "outgoing_internal_links": [
+        "modules/ReleaseDeploymentHistory.md",
+        "modules/types_release.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/release.ts",
+      "title": "ReleaseDeployment"
+    },
+    {
       "canonical_path": "entities/types_release_ReleaseHistoryEntry.md",
       "id": "types_release_ReleaseHistoryEntry",
       "kind": "entities",
@@ -87538,6 +88172,16 @@
       "role": "semantic",
       "source_path": "backend/app/migrations/versions/20261202_0040_release_move_archive.py",
       "title": "20261202_0040_release_move_archive Module"
+    },
+    {
+      "canonical_path": "modules/20261202_0041_release_deployments.md",
+      "id": "20261202_0041_release_deployments",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/20261202_0041_release_deployments",
+      "outgoing_internal_links": [],
+      "role": "semantic",
+      "source_path": "backend/app/migrations/versions/20261202_0041_release_deployments.py",
+      "title": "20261202_0041_release_deployments Module"
     },
     {
       "canonical_path": "modules/20261202_0045_project_github_repositories.md",
@@ -94332,6 +94976,7 @@
       "mcp_uri": "llm-wiki://modules/models_release",
       "outgoing_internal_links": [
         "entities/models_release_Release.md",
+        "entities/models_release_ReleaseDeployment.md",
         "entities/models_release_ReleaseHistoryEntry.md",
         "entities/models_release_ReleaseStatus.md",
         "modules/models_release.md"
@@ -97084,6 +97729,18 @@
       "title": "ReadOnlyFieldset Module"
     },
     {
+      "canonical_path": "modules/record_release_deployment.md",
+      "id": "record_release_deployment",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/record_release_deployment",
+      "outgoing_internal_links": [
+        "entities/RecordRefused.md"
+      ],
+      "role": "semantic",
+      "source_path": "scripts/server/record_release_deployment.py",
+      "title": "record_release_deployment Module"
+    },
+    {
       "canonical_path": "modules/recovery.md",
       "id": "recovery",
       "kind": "modules",
@@ -97137,6 +97794,26 @@
       "title": "RefusalNextStepNote Module"
     },
     {
+      "canonical_path": "modules/release_deployment_service.md",
+      "id": "release_deployment_service",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/release_deployment_service",
+      "outgoing_internal_links": [
+        "entities/ReleaseDeploymentConflictError.md",
+        "entities/ReleaseDeploymentService.md",
+        "modules/authority.md",
+        "modules/commands.md",
+        "modules/mcp_agent_tools.md",
+        "modules/models_release.md",
+        "modules/projects.md",
+        "modules/release_deployment_service.md",
+        "modules/schemas_release.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/release_deployment_service.py",
+      "title": "release_deployment_service Module"
+    },
+    {
       "canonical_path": "modules/release_service.md",
       "id": "release_service",
       "kind": "modules",
@@ -97170,6 +97847,22 @@
       "role": "semantic",
       "source_path": "frontend/src/components/releases/ReleaseArchiveForm.tsx",
       "title": "ReleaseArchiveForm Module"
+    },
+    {
+      "canonical_path": "modules/ReleaseDeploymentHistory.md",
+      "id": "ReleaseDeploymentHistory",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/ReleaseDeploymentHistory",
+      "outgoing_internal_links": [
+        "modules/formatDate.md",
+        "modules/ProjectReleaseDetailPage.md",
+        "modules/ReleaseDeploymentHistory.md",
+        "modules/tone.md",
+        "modules/types_release.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/releases/ReleaseDeploymentHistory.tsx",
+      "title": "ReleaseDeploymentHistory Module"
     },
     {
       "canonical_path": "modules/ReleaseForm.md",
@@ -99109,6 +99802,9 @@
       "mcp_uri": "llm-wiki://modules/schemas_release",
       "outgoing_internal_links": [
         "entities/ReleaseCreate.md",
+        "entities/ReleaseDeploymentCreate.md",
+        "entities/ReleaseDeploymentRecordResult.md",
+        "entities/ReleaseDeploymentResponse.md",
         "entities/ReleaseHistoryEntryResponse.md",
         "entities/ReleaseMoveCheckResponse.md",
         "entities/ReleaseMoveIncompatibleTask.md",
@@ -99122,12 +99818,15 @@
         "entities/schemas_release_ReleaseUpdateRequest.md",
         "modules/mcp_agent_tools.md",
         "modules/projects.md",
+        "modules/release_deployment_service.md",
         "modules/release_service.md",
         "modules/schemas___init__.md",
         "modules/schemas_release.md",
         "modules/schemas_work_metrics.md",
         "modules/test_iteration_release.md",
-        "modules/test_release_move_archive.md"
+        "modules/test_release_deployments.md",
+        "modules/test_release_move_archive.md",
+        "modules/test_server_features.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/release.py",
@@ -105282,6 +105981,21 @@
       "title": "test_readiness_detail Module"
     },
     {
+      "canonical_path": "modules/test_record_release_deployment.md",
+      "id": "test_record_release_deployment",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_record_release_deployment",
+      "outgoing_internal_links": [
+        "entities/Capture.md",
+        "modules/test_delivery_scenarios.md",
+        "modules/test_managed_authority.md",
+        "modules/test_record_release_deployment.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_record_release_deployment.py",
+      "title": "test_record_release_deployment Module"
+    },
+    {
       "canonical_path": "modules/test_refusal_next_steps.md",
       "id": "test_refusal_next_steps",
       "kind": "modules",
@@ -105310,6 +106024,41 @@
       "role": "semantic",
       "source_path": "backend/tests/test_rehearsal_ownership.py",
       "title": "test_rehearsal_ownership Module"
+    },
+    {
+      "canonical_path": "modules/test_release_deployment_migration.md",
+      "id": "test_release_deployment_migration",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_release_deployment_migration",
+      "outgoing_internal_links": [
+        "modules/models_project.md",
+        "modules/test_release_deployment_migration.md",
+        "modules/upgrade_service.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/migrations/test_release_deployment_migration.py",
+      "title": "test_release_deployment_migration Module"
+    },
+    {
+      "canonical_path": "modules/test_release_deployments.md",
+      "id": "test_release_deployments",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_release_deployments",
+      "outgoing_internal_links": [
+        "modules/agent_service.md",
+        "modules/authority.md",
+        "modules/mcp_agent_tools.md",
+        "modules/mcp_server.md",
+        "modules/models_identity.md",
+        "modules/models_release.md",
+        "modules/schemas_release.md",
+        "modules/test_delivery_scenarios.md",
+        "modules/test_managed_authority.md",
+        "modules/test_release_deployments.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_release_deployments.py",
+      "title": "test_release_deployments Module"
     },
     {
       "canonical_path": "modules/test_release_disconnected_work.md",
@@ -105800,6 +106549,7 @@
         "modules/mcp_server.md",
         "modules/routers_identity.md",
         "modules/schemas_external_link.md",
+        "modules/schemas_release.md",
         "modules/server_features.md",
         "modules/test_delivery_scenarios.md",
         "modules/test_managed_authority.md",
@@ -107321,11 +108071,13 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/types_release",
       "outgoing_internal_links": [
+        "entities/ReleaseAcceptanceDecision.md",
         "entities/ReleaseMoveCheck.md",
         "entities/ReleaseMoveRefusal.md",
         "entities/types_release_Release.md",
         "entities/types_release_ReleaseArchiveRequest.md",
         "entities/types_release_ReleaseCreateRequest.md",
+        "entities/types_release_ReleaseDeployment.md",
         "entities/types_release_ReleaseHistoryEntry.md",
         "entities/types_release_ReleaseMoveRequest.md",
         "entities/types_release_ReleaseStatus.md",
@@ -107336,6 +108088,7 @@
         "modules/ProjectReleasesTab.md",
         "modules/ProjectReleasesTab.test.md",
         "modules/ReleaseArchiveForm.md",
+        "modules/ReleaseDeploymentHistory.md",
         "modules/ReleaseForm.md",
         "modules/ReleaseMoveForm.md",
         "modules/releaseService.md",
@@ -111975,6 +112728,21 @@
       "title": "record_post_copy_repairs"
     },
     {
+      "canonical_path": "workflows/record_release_deployment.md",
+      "id": "record_release_deployment",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/record_release_deployment",
+      "outgoing_internal_links": [
+        "modules/agent_service.md",
+        "modules/mcp_agent_tools.md",
+        "modules/release_deployment_service.md",
+        "modules/schemas_release.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/mcp_agent_tools.py",
+      "title": "record_release_deployment"
+    },
+    {
       "canonical_path": "workflows/record_review_evidence.md",
       "id": "record_review_evidence",
       "kind": "workflows",
@@ -112070,6 +112838,21 @@
       "role": "mixed",
       "source_path": "backend/app/services/task_domain_service.py",
       "title": "release_execution"
+    },
+    {
+      "canonical_path": "workflows/ReleaseDeploymentService_record.md",
+      "id": "ReleaseDeploymentService_record",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/ReleaseDeploymentService_record",
+      "outgoing_internal_links": [
+        "modules/authority.md",
+        "modules/commands.md",
+        "modules/models_release.md",
+        "modules/release_deployment_service.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/services/release_deployment_service.py",
+      "title": "ReleaseDeploymentService_record"
     },
     {
       "canonical_path": "workflows/ReleaseService_archive.md",
@@ -117467,6 +118250,22 @@
       "title": "list_ready_tasks"
     },
     {
+      "canonical_path": "flows/http-list_release_deployments.md",
+      "id": "http-list_release_deployments",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/http-list_release_deployments",
+      "outgoing_internal_links": [
+        "modules/config.md",
+        "modules/language_service.md",
+        "modules/projects.md",
+        "modules/system_settings_service.md",
+        "modules/url_policy.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/routers/projects.py",
+      "title": "list_release_deployments"
+    },
+    {
       "canonical_path": "flows/http-list_request_source_links.md",
       "id": "http-list_request_source_links",
       "kind": "flows",
@@ -118484,6 +119283,22 @@
       "role": "mixed",
       "source_path": "backend/app/routers/task_domain.py",
       "title": "record_owner_decision"
+    },
+    {
+      "canonical_path": "flows/http-record_release_deployment.md",
+      "id": "http-record_release_deployment",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/http-record_release_deployment",
+      "outgoing_internal_links": [
+        "modules/config.md",
+        "modules/language_service.md",
+        "modules/projects.md",
+        "modules/system_settings_service.md",
+        "modules/url_policy.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/routers/projects.py",
+      "title": "record_release_deployment"
     },
     {
       "canonical_path": "flows/http-record_runtime_observation.md",
@@ -125603,6 +126418,34 @@
       "title": "workspace_list_projects"
     },
     {
+      "canonical_path": "flows/mcp-workspace_list_release_deployments.md",
+      "id": "mcp-workspace_list_release_deployments",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/mcp-workspace_list_release_deployments",
+      "outgoing_internal_links": [
+        "modules/agent_service.md",
+        "modules/app_maintenance.md",
+        "modules/authority.md",
+        "modules/commands.md",
+        "modules/config.md",
+        "modules/delivery_dependency_service.md",
+        "modules/discussion_service.md",
+        "modules/identity_service.md",
+        "modules/mcp_agent_tools.md",
+        "modules/mcp_server.md",
+        "modules/models_identity.md",
+        "modules/models_outbound_webhook.md",
+        "modules/release_deployment_service.md",
+        "modules/task_brief_service.md",
+        "modules/task_reactivation_service.md",
+        "modules/task_service.md",
+        "modules/time.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/mcp_server.py",
+      "title": "workspace_list_release_deployments"
+    },
+    {
       "canonical_path": "flows/mcp-workspace_list_releases.md",
       "id": "mcp-workspace_list_releases",
       "kind": "flows",
@@ -125902,6 +126745,36 @@
       "role": "mixed",
       "source_path": "backend/app/mcp_server.py",
       "title": "workspace_preview_release_move"
+    },
+    {
+      "canonical_path": "flows/mcp-workspace_record_release_deployment.md",
+      "id": "mcp-workspace_record_release_deployment",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/mcp-workspace_record_release_deployment",
+      "outgoing_internal_links": [
+        "modules/agent_service.md",
+        "modules/app_maintenance.md",
+        "modules/authority.md",
+        "modules/commands.md",
+        "modules/config.md",
+        "modules/delivery_dependency_service.md",
+        "modules/discussion_service.md",
+        "modules/identity_service.md",
+        "modules/mcp_agent_tools.md",
+        "modules/mcp_server.md",
+        "modules/models_identity.md",
+        "modules/models_outbound_webhook.md",
+        "modules/models_release.md",
+        "modules/release_deployment_service.md",
+        "modules/schemas_release.md",
+        "modules/task_brief_service.md",
+        "modules/task_reactivation_service.md",
+        "modules/task_service.md",
+        "modules/time.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/mcp_server.py",
+      "title": "workspace_record_release_deployment"
     },
     {
       "canonical_path": "flows/mcp-workspace_search_request_sources.md",
@@ -126565,6 +127438,18 @@
       "title": "qualify_iteration_job"
     },
     {
+      "canonical_path": "flows/process-record_release_deployment.md",
+      "id": "process-record_release_deployment",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/process-record_release_deployment",
+      "outgoing_internal_links": [
+        "modules/record_release_deployment.md"
+      ],
+      "role": "mixed",
+      "source_path": "scripts/server/record_release_deployment.py",
+      "title": "record_release_deployment"
+    },
+    {
       "canonical_path": "flows/process-resilience.md",
       "id": "process-resilience",
       "kind": "flows",
@@ -127165,6 +128050,7 @@
         "modules/20261128_0036_reviewed_task_version.md",
         "modules/20261202_0036_iteration_closure.md",
         "modules/20261202_0040_release_move_archive.md",
+        "modules/20261202_0041_release_deployments.md",
         "modules/20261202_0045_project_github_repositories.md",
         "modules/20261202_0046_task_merge_approvals.md",
         "modules/20261202_0047_iteration_merge_policy.md",
@@ -127741,11 +128627,14 @@
         "modules/QuickCapture.md",
         "modules/QuickCapture.test.md",
         "modules/ReadOnlyFieldset.md",
+        "modules/record_release_deployment.md",
         "modules/recovery.md",
         "modules/refusal_next_steps.md",
         "modules/RefusalNextStepNote.md",
+        "modules/release_deployment_service.md",
         "modules/release_service.md",
         "modules/ReleaseArchiveForm.md",
+        "modules/ReleaseDeploymentHistory.md",
         "modules/ReleaseForm.md",
         "modules/ReleaseMoveForm.md",
         "modules/releaseService.md",
@@ -128225,8 +129114,11 @@
         "modules/test_project_working_timezone.md",
         "modules/test_query_boundaries.md",
         "modules/test_readiness_detail.md",
+        "modules/test_record_release_deployment.md",
         "modules/test_refusal_next_steps.md",
         "modules/test_rehearsal_ownership.md",
+        "modules/test_release_deployment_migration.md",
+        "modules/test_release_deployments.md",
         "modules/test_release_disconnected_work.md",
         "modules/test_release_move_archive.md",
         "modules/test_release_move_archive_migration.md",
@@ -128476,6 +129368,7 @@
         "modules/20261128_0036_reviewed_task_version.md",
         "modules/20261202_0036_iteration_closure.md",
         "modules/20261202_0040_release_move_archive.md",
+        "modules/20261202_0041_release_deployments.md",
         "modules/20261202_0045_project_github_repositories.md",
         "modules/20261202_0046_task_merge_approvals.md",
         "modules/20261202_0047_iteration_merge_policy.md",
@@ -129052,11 +129945,14 @@
         "modules/QuickCapture.md",
         "modules/QuickCapture.test.md",
         "modules/ReadOnlyFieldset.md",
+        "modules/record_release_deployment.md",
         "modules/recovery.md",
         "modules/refusal_next_steps.md",
         "modules/RefusalNextStepNote.md",
+        "modules/release_deployment_service.md",
         "modules/release_service.md",
         "modules/ReleaseArchiveForm.md",
+        "modules/ReleaseDeploymentHistory.md",
         "modules/ReleaseForm.md",
         "modules/ReleaseMoveForm.md",
         "modules/releaseService.md",
@@ -129536,8 +130432,11 @@
         "modules/test_project_working_timezone.md",
         "modules/test_query_boundaries.md",
         "modules/test_readiness_detail.md",
+        "modules/test_record_release_deployment.md",
         "modules/test_refusal_next_steps.md",
         "modules/test_rehearsal_ownership.md",
+        "modules/test_release_deployment_migration.md",
+        "modules/test_release_deployments.md",
         "modules/test_release_disconnected_work.md",
         "modules/test_release_move_archive.md",
         "modules/test_release_move_archive_migration.md",
@@ -129745,5 +130644,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:d7406f0e54cf36932730bae18fe1060cdad56a6013de50c050dd98415d938870"
+  "source_hash": "sha256:a7b8ef4fa8c1333b903ec3a63a6f788b31b67062c5b7a3105b4de1d17b972227"
 }

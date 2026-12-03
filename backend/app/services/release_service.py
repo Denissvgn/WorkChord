@@ -72,7 +72,7 @@ class ReleaseService:
 
     def _release_options(self) -> tuple:
         """Return release relationship loading options used by responses."""
-        return (selectinload(Release.tasks), selectinload(Release.history))
+        return (selectinload(Release.tasks), selectinload(Release.deployments), selectinload(Release.history))
 
     def _is_shipped(self, release: Release) -> bool:
         """Return whether a release is currently in shipped state."""

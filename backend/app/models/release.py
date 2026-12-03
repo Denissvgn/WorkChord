@@ -14,6 +14,7 @@ from sqlalchemy import (
     String,
     Table,
     Text,
+    UniqueConstraint,
     and_,
 )
 from sqlalchemy.orm import Mapped, foreign, mapped_column, relationship
@@ -136,6 +137,14 @@ class Release(Base):
         order_by="ExternalLink.created_at, ExternalLink.id",
         viewonly=True,
     )
+    deployments: Mapped[list["ReleaseDeployment"]] = relationship(
+        "ReleaseDeployment",
+        back_populates="release",
+        order_by="(ReleaseDeployment.deployed_at.desc(), ReleaseDeployment.id.desc())",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+
     history: Mapped[list["ReleaseHistoryEntry"]] = relationship(
         "ReleaseHistoryEntry",
         order_by="ReleaseHistoryEntry.created_at, ReleaseHistoryEntry.id",
@@ -152,6 +161,65 @@ class Release(Base):
     def task_ids(self) -> list[int]:
         """Return linked task IDs for response schemas and future service code."""
         return [task.id for task in self.tasks]
+
+
+class ReleaseDeployment(Base):
+    """One deployment of a release to one environment, with its acceptance summary.
+
+    The row holds safe facts only: an environment name, the deployed source
+    revision, times, an opaque recovery-point reference and the digest of the
+    acceptance receipt. Raw receipts, files and credentials never reach it.
+    ``deployment_key`` is derived from the environment, revision and deployed
+    time, so a retried submission of one deployment finds the same row.
+    """
+
+    __tablename__ = "release_deployments"
+    __table_args__ = (
+        UniqueConstraint("release_id", "deployment_key", name="uq_release_deployments_key"),
+        CheckConstraint(
+            "acceptance_decision IN ('accepted', 'blocked', 'not_run')",
+            name="ck_release_deployments_decision",
+        ),
+        CheckConstraint(
+            "(acceptance_decision = 'not_run' AND receipt_digest IS NULL)"
+            " OR (acceptance_decision <> 'not_run' AND receipt_digest IS NOT NULL)",
+            name="ck_release_deployments_receipt",
+        ),
+        CheckConstraint(
+            "downtime_seconds IS NULL OR downtime_seconds >= 0",
+            name="ck_release_deployments_downtime",
+        ),
+        Index("ix_release_deployments_release_time", "release_id", "deployed_at", "id"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    release_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("releases.id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    project_id: Mapped[int] = mapped_column(
+        Integer,
+        ForeignKey("projects.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    deployment_key: Mapped[str] = mapped_column(String(64), nullable=False)
+    environment: Mapped[str] = mapped_column(String(100), nullable=False)
+    source_revision: Mapped[str] = mapped_column(String(64), nullable=False)
+    deployed_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False)
+    downtime_seconds: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    recovery_point_reference: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    acceptance_decision: Mapped[str] = mapped_column(String(20), nullable=False)
+    receipt_digest: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    recorded_via: Mapped[str] = mapped_column(String(20), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        UTCDateTime(),
+        default=utc_now,
+        nullable=False,
+    )
+
+    release: Mapped["Release"] = relationship("Release", back_populates="deployments")
 
 
 RELEASE_HISTORY_KINDS = ("moved", "archived")
