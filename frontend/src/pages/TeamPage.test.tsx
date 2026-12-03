@@ -151,6 +151,24 @@ describe('Team page', () => {
         expect(row.getByText('+2 more')).toBeVisible();
     });
 
+    it('explains the partial roster while locked, unlocks in place and then drops the note', async () => {
+        const { user } = renderTeam();
+
+        await screen.findByRole('button', { name: 'Open Builder' });
+        const note = screen.getByText(/This list shows the people with profiles/);
+        expect(note).toBeVisible();
+        const unlock = screen.getByRole('button', { name: 'Unlock editing' });
+        await user.click(unlock);
+        expect(unlock).toHaveAttribute('aria-expanded', 'true');
+        expect(screen.getByLabelText(/Admin key/i)).toHaveAttribute('type', 'password');
+        expect(screen.getByRole('tab', { name: 'Members' })).toHaveAttribute('aria-selected', 'true');
+
+        act(() => { setAdminApiKey('operator-key'); });
+        await waitFor(() => expect(services.agent.getActorRoster).toHaveBeenCalled());
+        await waitFor(() => expect(screen.queryByText(/This list shows the people with profiles/)).not.toBeInTheDocument());
+        await waitFor(() => expect(within(rowFor('Idle Agent')).queryByText('Unknown')).not.toBeInTheDocument());
+    });
+
     it('stays readable without the admin key and shows Unknown, never 0 or an error', async () => {
         renderTeam();
 
@@ -163,7 +181,7 @@ describe('Team page', () => {
             expect(row.queryByText(/^0$/)).not.toBeInTheDocument();
             expect(row.queryByText('Not connected')).not.toBeInTheDocument();
         }
-        expect(screen.getByText(/need the admin key/)).toBeVisible();
+        expect(screen.getByText(/Agents and actors without a profile/)).toBeVisible();
         // People are still listed and readable.
         expect(within(rowFor('Ada Lovelace')).getByText('Person')).toBeVisible();
     });
@@ -214,7 +232,7 @@ describe('Team page', () => {
             expect(screen.queryByText(text)).not.toBeInTheDocument();
         }
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-        expect(screen.getByText(/need the admin key/)).toBeVisible();
+        expect(screen.getByText(/Agents and actors without a profile/)).toBeVisible();
 
         await user.click(screen.getByRole('button', { name: 'Open Builder' }));
         const drawer = within(await screen.findByRole('dialog', { name: 'Builder' }));
@@ -269,7 +287,7 @@ describe('Team page', () => {
 
         await user.click(screen.getByRole('tab', { name: 'Models' }));
         expect(screen.getByRole('tab', { name: 'Models' })).toHaveAttribute('aria-selected', 'true');
-        expect(within(screen.getByRole('tabpanel')).getByText('Models need the admin key')).toBeVisible();
+        expect(within(screen.getByRole('tabpanel')).getByText('Models are locked')).toBeVisible();
         expect(screen.getByRole('tabpanel')).not.toHaveTextContent('not on this page yet');
     });
 

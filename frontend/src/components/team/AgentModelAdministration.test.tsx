@@ -377,7 +377,7 @@ describe('AgentModelAdministration', () => {
 
             const { container } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
             const header = within(screen.getByTestId('page-header'));
-            const primary = await header.findByRole(action === 'unlock' ? 'link' : 'button', {
+            const primary = await header.findByRole('button', {
                 name: action === 'unlock' ? unlockLabel : action === 'retry' ? retryLabel : addLabel,
             });
             expect(primary).toHaveClass('btn-primary');
@@ -391,7 +391,10 @@ describe('AgentModelAdministration', () => {
                 expect(screen.getAllByRole('button', { name: retryLabel })).toHaveLength(1);
                 expect(screen.getByRole('alert')).toBeVisible();
             }
-            if (action === 'unlock') expect(primary).toHaveAttribute('href', '/settings?tab=access');
+            if (action === 'unlock') {
+                expect(primary).toHaveAttribute('aria-expanded', 'false');
+                expect(primary).not.toHaveAttribute('href');
+            }
         });
     });
 
@@ -451,13 +454,21 @@ describe('AgentModelAdministration', () => {
         expect(header.queryByRole('button', { name: 'More actions' })).not.toBeInTheDocument();
     });
 
-    it('shows one unlock primary when no agent key is saved', () => {
+    it('shows one unlock action, and unlocks in place, when no agent key is saved', async () => {
         agentAccessMock.useAgentAccess.mockReturnValue({ hasAgentKey: false });
-        const { container } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
+        const { container, user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
         expect(container.querySelectorAll('.btn-primary')).toHaveLength(1);
-        expect(within(screen.getByTestId('page-header')).getByRole('link', { name: 'Unlock editing' })).toHaveClass('btn-primary');
+        const unlock = within(screen.getByTestId('page-header')).getByRole('button', { name: 'Unlock editing' });
+        expect(unlock).toHaveClass('btn-primary');
+        expect(screen.getAllByRole('button', { name: 'Unlock editing' })).toHaveLength(1);
+        expect(screen.queryByRole('link', { name: 'Unlock editing' })).not.toBeInTheDocument();
         const emptyCard = container.querySelector('.inline-empty') as HTMLElement;
-        expect(within(emptyCard).getByRole('link', { name: 'Unlock editing' })).not.toHaveClass('btn-primary');
+        expect(emptyCard).toHaveTextContent('planning:read');
+        expect(emptyCard).toHaveTextContent('admin key');
+        await user.click(unlock);
+        expect(unlock).toHaveAttribute('aria-expanded', 'true');
+        expect(screen.getByLabelText(/Admin key/i)).toHaveAttribute('type', 'password');
+        expect(screen.getByRole('tab', { name: 'Models' })).toHaveAttribute('aria-selected', 'true');
     });
 
     it.each([
@@ -499,8 +510,10 @@ describe('AgentModelAdministration', () => {
         agentServiceMock.getModelBindings.mockResolvedValue([]);
         const { container } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
         const header = within(screen.getByTestId('page-header'));
-        expect(await header.findByRole('link', { name: 'Unlock editing' })).toHaveClass('btn-primary');
+        expect(await header.findByRole('button', { name: 'Unlock editing' })).toHaveClass('btn-primary');
         expect(container.querySelectorAll('.btn-primary')).toHaveLength(1);
+        expect(screen.getByText('You can view the catalog and the bindings. Changing them needs the admin key.')).toBeVisible();
+        expect(screen.getAllByRole('button', { name: 'Unlock editing' })).toHaveLength(1);
         expect(header.queryByRole('button', { name: 'More actions' })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: /^Edit / })).not.toBeInTheDocument();
     });

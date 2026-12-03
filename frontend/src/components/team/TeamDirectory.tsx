@@ -8,6 +8,7 @@ import { useAdminAccess } from '../../hooks/useAdminAccess';
 import { useAgentAccess } from '../../hooks/useAgentAccess';
 import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
 import { Button } from '../common/Button';
+import { AdminAccessPanel } from '../settings/AdminAccessPanel';
 import { Pill, TableFrame } from '../ui';
 import { NextStepEmptyState } from '../../features/firstRun/NextStepEmptyState';
 import type { PillTone } from '../ui';
@@ -59,6 +60,8 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
     const { hasAgentKey } = useAgentAccess();
     const canReadRoster = hasAdminAccess || hasAgentKey;
     const tick = useNow(CLOCK_TICK_MS);
+    // The admin key is asked for here, so unlocking keeps the operator on Members.
+    const [unlockOpen, setUnlockOpen] = useState(false);
 
     // feedback-policy: query loading,error,retry,empty
     const profilesQuery = useQuery({
@@ -87,7 +90,6 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
         [profilesQuery.data, rosterQuery.data, rosterState, now],
     );
     const drawerRow = drawer?.mode === 'edit' ? rows.find(row => row.key === drawer.key) ?? null : null;
-    const hasAgents = rows.some(row => row.kind === 'agent');
     const isEmpty = profilesQuery.isSuccess && rows.length === 0;
     useEffect(() => {
         onEmptyChange?.(isEmpty);
@@ -119,7 +121,17 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
 
     return (
         <div className="space-y-3">
-            {hasAgents && rosterState === 'unavailable' && <p className="text-sm text-content-secondary">{t('teamPage.adminKeyNote')}</p>}
+            {rosterState === 'unavailable' && (
+                <div className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <p className="text-sm text-content-secondary">{t('teamPage.rosterLockedNote')}</p>
+                        <Button type="button" variant="secondary" aria-expanded={unlockOpen} aria-controls="members-unlock-panel" onClick={() => setUnlockOpen(open => !open)}>
+                            {t('emptyStates.team.unlock')}
+                        </Button>
+                    </div>
+                    {unlockOpen && <div id="members-unlock-panel"><AdminAccessPanel headingLevel={3} /></div>}
+                </div>
+            )}
             {rows.length === 0 ? (
                 <NextStepEmptyState
                     title={t('teamPage.emptyTitle')}
