@@ -428,7 +428,6 @@
 }
 .wc .agent-team-master-panel-copy {
   flex: 1 1 20rem;
-  min-width: min(100%, 14rem);
 }
 .wc .agent-team-master-starts,
 .wc .agent-team-master-actions {
@@ -3213,6 +3212,10 @@
   .wc .agent-team-plan-action-layout {
     align-items: stretch;
     flex-direction: column;
+  }
+  /* Stacked column: the 20rem row basis would otherwise become a height. */
+  .wc .agent-team-master-panel-copy {
+    flex: 0 0 auto;
   }
   .wc .agent-team-master-panel-head > .row,
   .wc .agent-team-master-actions,

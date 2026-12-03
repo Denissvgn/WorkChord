@@ -29,6 +29,10 @@ describe('responsive shell contracts', () => {
         expect(cssRule('.wc .agent-team-master-starts,\n.wc .agent-team-master-actions')).toContain('flex-wrap: wrap;');
         expect(cssRule('.wc .agent-team-master-panel-copy')).toContain('flex: 1 1 20rem;');
         expect(agentTeamMasterSource).not.toContain('lg:grid-cols-[minmax(0,1fr)_18rem]');
+        const stacked = planningMastersCss.indexOf('.wc .agent-team-master-panel-copy {\n    flex: 0 0 auto;');
+        expect(stacked, 'stacked head must reset the row flex basis').toBeGreaterThan(
+            planningMastersCss.indexOf('@media (max-width: 768px) {'),
+        );
     });
 
     it('places Work now beside Agents now and the figures on desktop and stacks them when narrow', () => {
