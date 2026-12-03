@@ -1,6 +1,6 @@
 # CapacityService
 
-**Location:** `backend/app/services/capacity_service.py:126`
+**Location:** `backend/app/services/capacity_service.py:127`
 **Kind:** Class
 **Bases:** —
 **Module:** [capacity_service](../modules/capacity_service.md)
@@ -31,6 +31,7 @@ Owns person availability commands and date-bounded cross-project capacity projec
 | `projection` | *(async)* `(profile_id, start, end)` | — | — |
 | `_projection` | *(async)* `(profile_id, start, end)` | — | — |
 | `schedule_issues` | *(async)* `(iteration, members)` | — | Return aggregate constraints without exposing private work or changing existing plans. |
+| `_overallocation_context` | *(async)* `(profile_id, dates, iteration)` | — | Name the profile, the conflicting day ranges and the iterations that share the profile on them. |
 
 ## Relationships
 
@@ -81,7 +82,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [capacity_service](../modules/capacity_service.md) | 14 | — |
+| [capacity_service](../modules/capacity_service.md) | 15 | — |
 
 ### References
 
@@ -100,4 +101,4 @@ flowchart LR
 | `IterationDateMoveService._row_hours` | call | [iteration_date_move](../modules/iteration_date_move.md) | 1 |
 | `IterationDateMoveService.preview` | call | [iteration_date_move](../modules/iteration_date_move.md) | 1 |
 
-> References: showing 12 of 41 logical references; 29 omitted by the 12-row generated summary limit.
+> References: showing 12 of 43 logical references; 31 omitted by the 12-row generated summary limit.

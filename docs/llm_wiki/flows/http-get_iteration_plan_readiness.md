@@ -62,10 +62,10 @@ sequenceDiagram
     participant p22 as CapacityService._projection
     participant p23 as evaluate_agent_readiness
     participant p24 as TeamService._attach_assignee_profiles
-    participant p25 as CapacityService.require_visible
-    participant p26 as AnnualCalendars.for_iteration
-    participant p27 as _add_criterion
-    participant p28 as PeriodCommitments.for_day
+    participant p25 as CapacityService._overallocation_context
+    participant p26 as CapacityService.require_visible
+    participant p27 as AnnualCalendars.for_iteration
+    participant p28 as _add_criterion
     participant p29 as HTTPException (backend/app/routers/agent…_iteration_plan_readiness)
     participant p30 as exc.detail
     p0->>p1: require_scope
@@ -92,17 +92,17 @@ sequenceDiagram
     p10->>p22: CapacityService._projection
     p12->>p23: evaluate_agent_readiness
     p8->>p24: TeamService._attach_assignee_profiles
-    p22->>p25: CapacityService.require_visible
-    p16->>p26: AnnualCalendars.for_iteration
-    p23->>p27: _add_criterion
-    p22->>p28: PeriodCommitments.for_day
+    p10->>p25: CapacityService._overallocation_context
+    p22->>p26: CapacityService.require_visible
+    p16->>p27: AnnualCalendars.for_iteration
+    p23->>p28: _add_criterion
     p0-->>p29: HTTPException (backend/app/routers/agent…_iteration_plan_readiness)(status_code=status.HTTP_404_NOT_FOUND, detail='Iteration not found')
     p3-->>p30: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 609 interactions; 579 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 631 interactions; 601 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 222 (221 omitted); unresolved 1 of 269 (268 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 228 (227 omitted); unresolved 1 of 283 (282 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -116,7 +116,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/iteration_service.py:IterationService.get_by_id` | 10 | - | external | 3 |
 | `backend/app/services/work_metrics.py:working_today` | 19 | - | unresolved | 2 |
 | `backend/app/services/work_metrics.py:working_today` | 19 | [backend/app/utils/time.py](../modules/time.md) | internal | 2 |
-> Omission summary shows 8 of 119 groups; 111 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 122 groups; 114 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -127,9 +127,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 119; effect analysis evaluated: 87, partial: 3, unavailable: 29. Counts include steps omitted from the displayed trace.
+Source steps: 121; effect analysis evaluated: 89, partial: 3, unavailable: 29. Counts include steps omitted from the displayed trace.
 
-Collector observations for 90 source steps with known totals: observed: 475, emitted: 456, omitted: 19. Unavailable totals are excluded.
+Collector observations for 92 source steps with known totals: observed: 487, emitted: 468, omitted: 19. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
