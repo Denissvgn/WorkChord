@@ -92,6 +92,7 @@ Image defaults, variable expansion, and Docker's inheritance/reset rules also af
 | `COPY` | `agent-skills` | `/app/agent-skills` | — |
 | `COPY` | [`scripts/build_agent_skills.py`](../modules/build_agent_skills.md) | `/app/scripts/build_agent_skills.py` | — |
 | `COPY` | `config/workflow-vocabulary.json` | `/app/config/workflow-vocabulary.json` | — |
+| `COPY` | `config/runner-lifecycle.json`, `config/runner-lifecycle.md` | `/app/config/` | — |
 
 #### Labels
 

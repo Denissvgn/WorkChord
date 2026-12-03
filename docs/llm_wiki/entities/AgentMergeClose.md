@@ -36,14 +36,17 @@ flowchart LR
     n2["close_review_after_merge (backend/app/mcp_agent_tools.py)"]
     n3["close_my_review_after_merge (backend/app/routers/agent.py)"]
     n4["AgentWorkService.close_after_merge (backend/app/services/agent_work_service.py)"]
+    n5["backend/tests/test_runner_lifecycle.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
     n4 --> n0
+    n5 --> n0
     click n0 "../modules/schemas_agent.md"
     click n2 "../modules/mcp_agent_tools.md"
     click n3 "../modules/routers_agent.md"
     click n4 "../modules/agent_work_service.md"
+    click n5 "../modules/test_runner_lifecycle.md"
 ```
 
 ### Summary
@@ -65,3 +68,4 @@ flowchart LR
 | `close_review_after_merge` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `close_my_review_after_merge` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
 | `AgentWorkService.close_after_merge` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |
+| `test_runner_lifecycle` | import | [test_runner_lifecycle](../modules/test_runner_lifecycle.md) | — |

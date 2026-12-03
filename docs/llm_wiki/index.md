@@ -7,10 +7,10 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 | Surface | Count | Start here |
 |---|---:|---|
 | Entities | 2067 | [Open section](#entities) |
-| Modules | 1318 | [Open section](#modules) |
+| Modules | 1320 | [Open section](#modules) |
 | Workflows | 298 | [Open section](#workflows) |
 | Guides | 0 | No pages |
-| Entry-point flows | 689 | [Open section](#entry-point-flows) |
+| Entry-point flows | 690 | [Open section](#entry-point-flows) |
 | Infrastructure | 13 | [Open section](#infrastructure) |
 | HTTP API contracts | 0 | No pages |
 | Dependency architecture | 2 | [Open section](#dependency-architecture) |
@@ -2896,6 +2896,7 @@ Retained history; these declarations are absent from the selected source invento
 - [result](modules/result.md) - Build, validate, and evaluate machine-readable load result documents.
 - [retained_planning_output](modules/retained_planning_output.md) - Attribute an interrupted, checkpointed output without altering its historical lease or terminal result.
 - [review_provenance](modules/review_provenance.md) - Attribute task execution and bind independent review to its submitted candidate.
+- [role_lifecycle_example](modules/role_lifecycle_example.md) - Show which runner lifecycle operations a role may use on one WorkChord server.
 - [routeModules](modules/routeModules.md) - `frontend/src/navigation/routeModules.ts`
 - [routeRegistry](modules/routeRegistry.md) - `frontend/src/test/routeRegistry.ts`
 - [routers___init__](modules/routers___init__.md) - Routers package.
@@ -3262,6 +3263,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_run_detail_execution_provenance](modules/test_run_detail_execution_provenance.md) - Run detail returns the stored execution provenance through REST and MCP alike.
 - [test_run_harness_session_migration](modules/test_run_harness_session_migration.md) - Run harness sessions migrate onto existing runs: begin-time sessions stay first and later ones are indexed.
 - [test_run_harness_sessions](modules/test_run_harness_sessions.md) - A run's owner declares harness sessions after begin and on resume; run reads return and match every one.
+- [test_runner_lifecycle](modules/test_runner_lifecycle.md) - The shared runner lifecycle reference matches merged code and is built identically into every role.
 - [test_runtime_boundaries](modules/test_runtime_boundaries.md) - DBM-PERF-002 and DBM-MAINT-001 runtime-boundary tests.
 - [test_runtime_identity_migration](modules/test_runtime_identity_migration.md) - The runtime instance columns migrate reversibly and are never dropped silently.
 - [test_runtime_mutation_policy](modules/test_runtime_mutation_policy.md) - Runtime configuration preserves supplied conflicts in either rollout mode.
@@ -4391,6 +4393,7 @@ Retained history; these declarations are absent from the selected source invento
 - [process-qualify_iteration_job](flows/process-qualify_iteration_job.md) - entry: `main`
 - [process-record_release_deployment](flows/process-record_release_deployment.md) - entry: `main`
 - [process-resilience](flows/process-resilience.md) - entry: `main`
+- [process-role_lifecycle_example](flows/process-role_lifecycle_example.md) - entry: `main`
 - [process-run](flows/process-run.md) - entry: `main`
 - [process-run_android_checks](flows/process-run_android_checks.md) - entry: `main`
 - [process-run_disposable_checks](flows/process-run_disposable_checks.md) - entry: `main`
