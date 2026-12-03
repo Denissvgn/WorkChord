@@ -4,6 +4,8 @@ import type { ObservedRevisions } from '../../services/planningInputService';
 import { planningInputService } from '../../services/planningInputService';
 import type { Iteration } from '../../types/iteration';
 import { useEffect, useId, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useScopeLink } from '../../features/scope/useScopeLink';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { taskService } from '../../services/taskService';
@@ -90,6 +92,7 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
     offerDispatch?: boolean;
 }) => {
     const { t } = useTranslation();
+    const scopeLink = useScopeLink();
     const isActive = useActiveMount();
     const id = useId();
     const key = draftKey ? `${draftKey}:progress` : null;
@@ -358,6 +361,10 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
             <summary className="cursor-pointer">{t('domain.unavailableActions')}</summary>
             <ul className="mt-2 space-y-2">{actions.data?.actions.filter(item => !item.allowed && item.action !== 'record_provenance').map(item => <li key={item.action}>
                 <span className="font-medium">{t(`domain.action_${item.action}`)}</span>: {item.blockers.map(blocker => blocker.message).join(' ')}
+                {item.blockers.flatMap(blocker => blocker.root_blocker ? [blocker.root_blocker] : []).slice(0, 1).map(root => <p key={root.task_id} className="mt-1">
+                    {t('domain.rootBlocker')} <Link className="text-action underline" to={scopeLink(`/tasks?task=${root.task_id}`)}>#{root.task_id} · {root.title}</Link>
+                    {' '}({root.code}). {root.next_action}
+                </p>)}
                 {uniqueSteps(item.blockers.flatMap(blocker => blocker.next_step ? [blocker.next_step] : [])).filter(step => !(task.status === 'resolved' && shownSteps.some(shown => shown.kind === step.kind))).map(step => <RefusalNextStepNote key={step.kind} step={step} className="mt-1 space-y-1" />)}
             </li>)}</ul>
         </details>

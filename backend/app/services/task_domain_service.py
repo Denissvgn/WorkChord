@@ -241,6 +241,13 @@ class TaskDomainService:
         from app.services.delivery_dependency_service import DeliveryDependencyService
         dependencies_complete = not bool(await self.db.scalar(select(unavailable))) and await DeliveryDependencyService(self.db).ready(task.id)
         actions = action_projection(task, self.db.info.get("authority"), dependencies_complete=dependencies_complete, live_assignment=bool(assignments or runs))
+        if not dependencies_complete:
+            from app.services.task_root_blocker_service import TaskRootBlockerService
+            root = await TaskRootBlockerService(self.db).root_blocker(task.id)
+            for item in actions:
+                for blocker in item["blockers"]:
+                    if blocker["code"] == "dependencies_incomplete" and root is not None:
+                        blocker["root_blocker"] = root
         from app.services.task_replacement_service import replaced_by
         relation = await replaced_by(self.db, task.id)
         if relation is not None:

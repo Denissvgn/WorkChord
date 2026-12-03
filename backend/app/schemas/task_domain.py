@@ -37,10 +37,21 @@ class RefusalNextStep(BaseModel):
     ui_action: str | None = Field(default=None, description="The task page form that takes the step, when there is one.")
 
 
+class RootBlocker(BaseModel):
+    """The first task in a dependency chain that is blocked for its own reason."""
+
+    task_id: int
+    title: str
+    code: str
+    message: str
+    next_action: str
+
+
 class TaskActionBlocker(BaseModel):
     code: str
     message: str
     next_step: RefusalNextStep | None = None
+    root_blocker: RootBlocker | None = None
 
 
 class TaskActionAvailability(BaseModel):
