@@ -18,11 +18,17 @@ from app.main import app as main_app
 from app.mcp_server import mcp
 from app.routers import agent as agent_router
 from app.schemas.agent import (
+    AgentActorDrain,
+    AgentHarnessSession,
+    AgentMergeClose,
+    AgentRecoveryRelease,
     AgentWorkSubmit,
     ModelAwareAgentTaskAssignmentCreate,
     ModelAwareAgentTaskAssignmentUpdate,
     ModelAwareAgentWorkBegin,
 )
+from app.server_features import SERVER_FEATURES
+from app.services import delivery_merge_gate
 from app.schemas.agent_routing import (
     AgentRoutingPreviewCreate,
     TaskRoutingAssessmentCommand,
@@ -371,10 +377,10 @@ def test_role_versions_are_new_frozen_identities() -> None:
     }
     catalogs = {catalog["version"] for catalog in baseline["catalogs"]}
 
-    assert build_agent_skills.CATALOG_VERSION == "1.23.11"
-    assert build_agent_skills.ROLE_METADATA["workchord-pm"]["version"] == "1.21.11"
-    assert build_agent_skills.ROLE_METADATA["workchord-worker"]["version"] == "1.20.5"
-    assert build_agent_skills.ROLE_METADATA["workchord-reviewer"]["version"] == "1.8.8"
+    assert build_agent_skills.CATALOG_VERSION == "1.24.0"
+    assert build_agent_skills.ROLE_METADATA["workchord-pm"]["version"] == "1.22.0"
+    assert build_agent_skills.ROLE_METADATA["workchord-worker"]["version"] == "1.21.0"
+    assert build_agent_skills.ROLE_METADATA["workchord-reviewer"]["version"] == "1.9.0"
     assert ("workchord-pm", "1.3.0") in releases
     assert ("workchord-worker", "1.2.0") in releases
     assert "1.3.0" in catalogs
@@ -478,6 +484,10 @@ def test_role_versions_are_new_frozen_identities() -> None:
     assert ("workchord-pm", "1.21.11") in releases
     assert ("workchord-reviewer", "1.8.8") in releases
     assert "1.23.11" in catalogs
+    assert ("workchord-pm", "1.22.0") in releases
+    assert ("workchord-worker", "1.21.0") in releases
+    assert ("workchord-reviewer", "1.9.0") in releases
+    assert "1.24.0" in catalogs
     assert all("review-provenance-v1" in role["required_features"] for role in build_agent_skills.ROLE_METADATA.values())
     assert "review-provenance-v1" in agent_contract_features(include_skill_bundles=True)
 
@@ -496,3 +506,167 @@ def test_generated_usage_contract_matches_the_registered_schema() -> None:
     assert {field["name"]: field["required"] for field in fields} == {
         name: field.is_required() for name, field in ExecutionUsageWrite.model_fields.items()
     }
+
+
+REVIEW_AND_RELEASE_BODY_MODELS = {
+    model.__name__: model
+    for model in (AgentMergeClose, AgentHarnessSession, AgentRecoveryRelease, AgentActorDrain)
+}
+REVIEW_AND_RELEASE_OPERATIONS = (
+    "merge-approval",
+    "merge-close",
+    "review-harness-session",
+    "run-harness-session",
+    "recovery-release",
+    "actor-drain",
+)
+
+
+@pytest.mark.contract
+@pytest.mark.asyncio
+async def test_review_session_and_release_operations_match_live_rest_and_mcp() -> None:
+    capability_features = set(
+        agent_contract_features(include_skill_bundles=True, model_aware_routing_mode="enforced")
+    )
+    openapi_paths = main_app.openapi()["paths"]
+    live_tools = {tool.name: tool for tool in await mcp.list_tools()}
+    for operation_id in REVIEW_AND_RELEASE_OPERATIONS:
+        operation = _operation(operation_id)
+        rest = operation["rest"]
+        live_rest = openapi_paths[rest["path"]][rest["method"].lower()]
+        live_parameters = {
+            (parameter["in"], parameter["name"]): parameter["required"]
+            for parameter in live_rest.get("parameters", [])
+        }
+        for location, key in (
+            ("path", "path_parameters"),
+            ("query", "query_parameters"),
+            ("header", "header_parameters"),
+        ):
+            declared = {parameter["name"]: parameter["required"] for parameter in rest[key]}
+            live = {
+                name: required
+                for (where, name), required in live_parameters.items()
+                if where == location and name != "X-Agent-API-Key"
+            }
+            assert declared == live, (operation_id, location)
+        body = rest["body"]
+        if body is None:
+            assert "requestBody" not in live_rest, operation_id
+        else:
+            model = REVIEW_AND_RELEASE_BODY_MODELS[body["model"]]
+            assert {field["name"]: field["required"] for field in body["fields"]} == {
+                name: field.is_required() for name, field in model.model_fields.items()
+            }, operation_id
+            assert body["model"] in _schema_refs(live_rest["requestBody"]["content"]["application/json"]["schema"])
+        tool_schema = live_tools[operation["mcp"]["tool"]].inputSchema
+        live_required = set(tool_schema.get("required", []))
+        assert {
+            parameter["name"]: parameter["required"] for parameter in operation["mcp"]["parameters"]
+        } == {name: name in live_required for name in tool_schema["properties"]}, operation_id
+
+    # A feature that only GET /api/auth/me lists is declared as such, and nothing else is.
+    for operation in build_agent_skills.ASSIGNED_WORK_V1_CONTRACT["operations"]:
+        feature = operation.get("required_feature")
+        if feature is None:
+            continue
+        if operation.get("feature_source") == build_agent_skills.SERVER_FEATURE_SOURCE:
+            assert feature in SERVER_FEATURES and feature not in capability_features, operation["id"]
+        else:
+            assert feature in capability_features, operation["id"]
+
+
+ROLE_GUIDES = sorted(SKILLS_ROOT.glob("*/**/*.md"))
+# Refusal codes, contract fields and reason codes that read like tool names but are not tools.
+NOT_TOOL_NAMES = {
+    "agent_definition_blockers", "agent_definition_incomplete", "agent_protocol_required", "agent_readiness",
+    "agent_resource_not_found", "agent_team_ack_runtime_instance_mismatch",
+    "agent_team_ack_runtime_instance_missing", "agent_team_actor_outside_topology", "agent_working_no_capacity",
+}
+
+
+@pytest.mark.contract
+@pytest.mark.asyncio
+async def test_role_guidance_names_only_live_tools_routes_and_arguments() -> None:
+    live = {}
+    for path, methods in main_app.openapi()["paths"].items():
+        live.setdefault(re.sub(r"\{[^}]+\}", "{}", path), set()).update(method.upper() for method in methods)
+    tools = {tool.name: tool for tool in await mcp.list_tools()}
+    problems = []
+    for guide in ROLE_GUIDES:
+        text = guide.read_text(encoding="utf-8")
+        name = guide.relative_to(SKILLS_ROOT).as_posix()
+        for tool in set(re.findall(r"\b((?:agent|workspace|system)_[a-z0-9_]+)\b", text)) - NOT_TOOL_NAMES:
+            if tool not in tools:
+                problems.append(f"{name}: no tool {tool}")
+        for tool, arguments in re.findall(r"\b((?:agent|workspace)_[a-z0-9_]+)\(([^()]*)\)", text):
+            names = [part.strip().rstrip("?!") for part in arguments.split(",") if part.strip()]
+            if tool in tools and all(re.fullmatch(r"[a-z_]+", part) for part in names):
+                missing = set(names) - set(tools[tool].inputSchema["properties"])
+                if missing:
+                    problems.append(f"{name}: {tool} has no argument {sorted(missing)}")
+        for method, path in re.findall(
+            r"(?<![|])\b(GET|POST|PUT|PATCH|DELETE)\s+`?(/api/[A-Za-z0-9_\-/{}.]+)(?![\[|])", text
+        ):
+            path = path.split("?")[0].rstrip(".,;:)`")
+            if path.count("{") == path.count("}") and method not in live.get(re.sub(r"\{[^}]+\}", "{}", path), set()):
+                problems.append(f"{name}: no route {method} {path}")
+    assert not problems, problems
+
+
+@pytest.mark.contract
+def test_role_guidance_separates_a_held_approval_from_acceptance() -> None:
+    reviewer = {
+        path: _normalized(f"agent-skills/workchord-reviewer/{path}")
+        for path in ("SKILL.md", "references/api-and-mcp.md", "references/review-packet-and-verdict.md")
+    }
+    pm = _normalized("agent-skills/workchord-pm/references/verification-rework-and-recovery.md")
+    for text in (*reviewer.values(), pm):
+        # The pass is conditional on the verified merge, never unconditional.
+        assert "A pass returns `task.is_accepted=true`." not in text
+        assert "Review and close are one step" not in text
+        assert "merge_approval" in text and "agent_close_review_after_merge" in text
+    for hold in set(delivery_merge_gate._MESSAGES) - {"commit_unknown"}:
+        for text in (reviewer["references/api-and-mcp.md"], pm):
+            assert f"`{hold}`" in text, hold
+    for field in ("close_ready", "stale_reasons", "approval_id", "merge-approval-receipt-v1"):
+        assert field in reviewer["references/api-and-mcp.md"], field
+    assert "hold_for_merge" in pm and "delivery_merge_pending" in pm
+    assert "Do not report it as accepted" in pm and "direct closure is not acceptance" in _normalized(
+        "agent-skills/workchord-pm/SKILL.md"
+    )
+
+
+@pytest.mark.contract
+def test_role_guidance_states_the_session_and_recovery_limits_the_server_enforces() -> None:
+    from app.agent_contract import AGENT_CONTRACT_FEATURES
+    from app.schemas.agent import MAX_ASSIGNMENT_HARNESS_SESSIONS, MAX_RUN_HARNESS_SESSIONS
+
+    reviewer = _normalized("agent-skills/workchord-reviewer/references/api-and-mcp.md")
+    worker = _normalized("agent-skills/workchord-worker/references/claim-run-and-task-state.md")
+    assert f"at most {MAX_ASSIGNMENT_HARNESS_SESSIONS} sessions" in reviewer
+    assert f"at most {MAX_RUN_HARNESS_SESSIONS} sessions" in worker
+    assert "1 to 255 printable characters" in reviewer and "1 to 255 printable characters" in worker
+    # These four are listed by GET /api/auth/me only, and the guidance says where to read them.
+    for feature in ("agent-work-release-v1", "release-deployments-v1", "verification-harness-sessions-v1", "run-harness-sessions-v1"):
+        assert feature in SERVER_FEATURES and feature not in AGENT_CONTRACT_FEATURES
+    assert "GET /api/auth/me" in reviewer and "GET /api/auth/me" in worker
+
+
+# Keys the guidance asks an agent to send or read that no server module spells out.
+UNSPELLED_GUIDANCE_TOKENS = {"plan_gaps", "scheduled_start_future"}
+
+
+@pytest.mark.contract
+def test_role_guidance_refusal_codes_and_fields_exist_in_the_server() -> None:
+    source = "\n".join(
+        path.read_text(encoding="utf-8", errors="ignore")
+        for root in (REPOSITORY_ROOT / "backend" / "app", REPOSITORY_ROOT / "scripts")
+        for path in root.rglob("*.py")
+    )
+    unknown = {}
+    for guide in ROLE_GUIDES:
+        for token in set(re.findall(r"`([a-z][a-z0-9]*(?:_[a-z0-9]+)+)`", guide.read_text(encoding="utf-8"))):
+            if token not in source and token not in UNSPELLED_GUIDANCE_TOKENS:
+                unknown.setdefault(token, []).append(guide.relative_to(SKILLS_ROOT).as_posix())
+    assert not unknown, unknown

@@ -57,14 +57,14 @@ Validate and reproducibly package WorkChord role skills.
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [SkillPackError](../entities/SkillPackError.md) | 927 | `ValueError` | Raised when skill source, catalog, or archive validation fails. |
+| [SkillPackError](../entities/SkillPackError.md) | 1060 | `ValueError` | Raised when skill source, catalog, or archive validation fails. |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `_contract_parameters` | `(required: Iterable[str] = (), optional: Iterable[str] = ()) -> list[dict[str, Any]]` | — | Build an ordered, JSON-compatible operation-parameter declaration. |
-| `_assigned_work_operation` | `(operation_id: str, audience: str, method: str, path: str, tool: str, summary: str, *, body_model: str \| None = None, body_required: Iterable[str] = (), body_optional: Iterable[str] = (), path_required: Iterable[str] = (), query_optional: Iterable[str] = (), header_required: Iterable[str] = (), header_optional: Iterable[str] = (), tool_required: Iterable[str] = (), tool_optional: Iterable[str] = (), required_feature: str \| None = None) -> dict[str, Any]` | — | Build one canonical REST/Pydantic/MCP operation declaration. |
+| `_assigned_work_operation` | `(operation_id: str, audience: str, method: str, path: str, tool: str, summary: str, *, body_model: str \| None = None, body_required: Iterable[str] = (), body_optional: Iterable[str] = (), path_required: Iterable[str] = (), query_optional: Iterable[str] = (), header_required: Iterable[str] = (), header_optional: Iterable[str] = (), tool_required: Iterable[str] = (), tool_optional: Iterable[str] = (), required_feature: str \| None = None, feature_source: str \| None = None) -> dict[str, Any]` | — | Build one canonical REST/Pydantic/MCP operation declaration. |
 | `_sha256` | `(data: bytes) -> str` | — | — |
 | `_canonical_json` | `(value: Any) -> bytes` | — | — |
 | `_validate_relative_path` | `(path: str, *, context: str) -> PurePosixPath` | — | — |

@@ -53,6 +53,13 @@
       "fallback": "Stop the run and report the missing feature to the PM."
     },
     {
+      "id": "run-harness-session", "roles": ["worker"],
+      "rest": {"method": "POST", "path": "/api/agent/me/runs/{run_id}/harness-sessions"}, "mcp": "agent_declare_run_harness_session",
+      "scope_any": ["runs:write"], "advertised_by": "server_features",
+      "requires": ["run-harness-sessions-v1"], "when_missing": "skip",
+      "fallback": "Skip it. A session identifier is recorded only from begin metadata, never from an event payload."
+    },
+    {
       "id": "complete-context", "roles": ["worker", "verifier"],
       "rest": {"method": "GET", "path": "/api/agent/tasks/{task_id}/context"}, "mcp": "agent_get_complete_task_context",
       "scope_any": ["assignments:read", "tasks:read", "verification:read"], "advertised_by": "agent_capabilities",
@@ -65,6 +72,13 @@
       "scope_any": ["verification:read", "verification:write"], "advertised_by": "agent_capabilities",
       "requires": ["verification-v1"], "when_missing": "stop",
       "fallback": "Do not pick reviews yourself. Review only a task a PM or person hands over, and return findings as a report."
+    },
+    {
+      "id": "review-harness-session", "roles": ["verifier"],
+      "rest": {"method": "POST", "path": "/api/agent/me/reviews/{assignment_id}/harness-sessions"}, "mcp": "agent_declare_review_harness_session",
+      "scope_any": ["verification:write"], "advertised_by": "server_features",
+      "requires": ["verification-harness-sessions-v1"], "when_missing": "skip",
+      "fallback": "Skip it. The verdict does not need a declared session."
     },
     {
       "id": "review-verdict", "roles": ["verifier"],
@@ -114,6 +128,13 @@
       "scope_any": ["recovery:write"], "advertised_by": "server_features",
       "requires": ["agent-work-release-v1"], "when_missing": "fallback",
       "fallback": "Requeue the task with recovery-requeue instead, or leave it for the operator. Do not edit the run or claim."
+    },
+    {
+      "id": "actor-drain", "roles": ["pm"],
+      "rest": {"method": "POST", "path": "/api/agent/actors/{actor_id}/drain"}, "mcp": "agent_drain_actor",
+      "scope_any": ["recovery:write"], "advertised_by": "server_features",
+      "requires": ["agent-work-release-v1"], "when_missing": "fallback",
+      "fallback": "Cancel each queued assignment of the actor with `agent_update_assignment` and `state` `cancelled`, and leave its stale runs and claims for the operator. Do not edit the run or claim."
     },
     {
       "id": "github-reconciliation", "roles": ["pm"],

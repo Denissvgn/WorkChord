@@ -39,14 +39,17 @@ flowchart LR
     n2["release_agent_recovery (backend/app/mcp_agent_tools.py)"]
     n3["release_agent_recovery_task (backend/app/routers/agent.py)"]
     n4["AgentWorkService.release_recovery (backend/app/services/agent_work_service.py)"]
+    n5["backend/tests/test_agent_skill_routing_guidance.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
     n4 --> n0
+    n5 --> n0
     click n0 "../modules/schemas_agent.md"
     click n2 "../modules/mcp_agent_tools.md"
     click n3 "../modules/routers_agent.md"
     click n4 "../modules/agent_work_service.md"
+    click n5 "../modules/test_agent_skill_routing_guidance.md"
 ```
 
 ### Summary
@@ -68,3 +71,4 @@ flowchart LR
 | `release_agent_recovery` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `release_agent_recovery_task` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
 | `AgentWorkService.release_recovery` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |
+| `test_agent_skill_routing_guidance` | import | [test_agent_skill_routing_guidance](../modules/test_agent_skill_routing_guidance.md) | — |

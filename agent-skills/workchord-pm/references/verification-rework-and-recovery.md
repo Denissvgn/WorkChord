@@ -8,6 +8,7 @@ Use this reference to route resolved work to an independent reviewer, follow its
 - [Handle model evidence and escalation](#handle-model-evidence-and-escalation)
 - [Read the verdict](#read-the-verdict)
 - [Close work with its delivery trace](#close-work-with-its-delivery-trace)
+- [Close out a release](#close-out-a-release)
 - [Move tasks through their statuses](#move-tasks-through-their-statuses)
 - [Merge pull requests that share regenerated files](#merge-pull-requests-that-share-regenerated-files)
 - [Return work for rework](#return-work-for-rework)
@@ -16,6 +17,7 @@ Use this reference to route resolved work to an independent reviewer, follow its
 - [Record who executed work delivered outside recorded runs](#record-who-executed-work-delivered-outside-recorded-runs)
 - [Follow a verification refusal's next step](#follow-a-verification-refusals-next-step)
 - [Recover stale or inconsistent execution](#recover-stale-or-inconsistent-execution)
+- [Take work from disconnected or disabled agents](#take-work-from-disconnected-or-disabled-agents)
 - [Triage discoveries](#triage-discoveries)
 - [Publish project updates](#publish-project-updates)
 - [Complete the phase contract](#complete-the-phase-contract)
@@ -166,11 +168,15 @@ requirement during rework.
 
 The assigned reviewer sends Accept (`pass`) or Request changes (`reject`)
 through `POST /api/agent/me/reviews/verdict` or MCP `agent_submit_review_verdict`.
-Check the acceptance receipt against the assignment. Match `review_assignment.id`,
-`task_id`, `actor_id` and `state=fulfilled` to the independent reviewer and
-task. A pass returns `task.is_accepted=true`. A rejection returns the task to
-Active. Follow the returned `rework_assignment`, or inspect the reason codes
-in `rework_handoff` if the server holds rework.
+Check the receipt against the assignment. Match `review_assignment.id`,
+`task_id` and `actor_id` to the independent reviewer and task. The assignment is
+`state=fulfilled` after a closing verdict, and it stays live, with
+`merge_approval` in the response, after a pass held for the merge. A pass returns `task.is_accepted=true` only when the task's delivery has
+no pull request or WorkChord has verified the merge of its pull request. A pass
+for a pull request that is not verified as merged returns `merge_approval`
+instead; see [Wait for the merge before acceptance](#wait-for-the-merge-before-acceptance).
+A rejection returns the task to Active. Follow the returned `rework_assignment`,
+or inspect the reason codes in `rework_handoff` if the server holds rework.
 
 Read `GET /api/tasks/{task_id}/timeline` and locate `agent.verification_verdict`
 for that assignment and actor. Compare its `reviewed_task_version` to the
@@ -187,13 +193,81 @@ retains older decisions. Compare `accepted_tasks` and `acceptance_unknown_tasks`
 from `GET /api/releases/{release_id}` with the task IDs from
 `GET /api/tasks/metric-matches?release_id={release_id}&metric=accepted` or
 `metric=acceptance_unknown`. Direct closure leaves independent
-acceptance unknown. Report `kind=owner_override` separately.
+acceptance unknown, and a task whose pull request is not verified as merged is
+not counted accepted. Report `kind=owner_override` separately.
 
 When a person performs an independent review, use the task's Review action
 (`POST /api/tasks/{task_id}/review`) with the current task, brief and artifact
 revisions where the project permits human review.
 
 Do not close partially accepted work. Split follow-up work only when the original criterion can be truthfully accepted without it; otherwise the reviewer requests changes on the current task.
+
+### Wait for the merge before acceptance
+
+A task is Implemented (`resolved`) until its delivery is accepted, and work
+delivered by a pull request is accepted only after WorkChord verifies the merge.
+Acceptance needs two things for the exact submitted candidate: the independent
+reviewer's pass, and a merge that WorkChord verified from the provider. The merge
+counts when the linked pull request carries a provider-confirmed merge into the
+project's target branch (when it names one) at the submitted commit. A merge
+flag from GitHub alone, a merged branch or a green check does not count, and a
+merge never closes a task by itself.
+
+- A pass sent before the merge returns `merge_approval` and the task's
+  `merge_hold`. The task stays Implemented, the review assignment stays live and
+  nothing is accepted. Do not report it as accepted.
+- `merge_hold.reason` is one of `not_linked`, `draft`, `open`,
+  `closed_unmerged`, `unconfirmed`, `wrong_target`, `stale_head` or
+  `too_many_links`. Its `next_step` (`wait_for_delivery_merge`) says what to do and
+  carries the catch-up route and tool. Link the pull request for `not_linked`, mark
+  it ready or merge it for `draft` and `open`, have the worker submit again for
+  `stale_head` or for a submission that names no commit, and merge into the
+  project's target branch for `wrong_target`, and reopen and merge it, or record a
+  replacement task, for `closed_unmerged`. Once the pull request has merged, run
+  GitHub catch-up (`agent_run_github_catch_up`) and read
+  `agent_get_github_reconciliation`.
+- After the merge, run catch-up, then read the reconciliation. When `merge_hold`
+  is `null`, tell the reviewer that WorkChord recorded the merge. The reviewer
+  closes the task from its approval with `agent_close_review_after_merge`. You do
+  not close it, and you never record the verdict. When the approval is `stale`,
+  the submission changed and the reviewer reviews the current submission again.
+  When the queued verification is stale after the merge, see [Renew and read
+  review through the iteration CLI](#renew-and-read-review-through-the-iteration-cli).
+- Every acceptance route is refused with `delivery_merge_pending` while the merge
+  is not verified: an agent verdict, a person's Accept, a direct status closure
+  and an owner acceptance. A rejection is never held for the merge. Work that has
+  no pull request in its newest submission is not held.
+- Report acceptance only from the current review
+  (`GET /api/tasks/{task_id}/reviews/current` with `kind=review` and
+  `verdict=accept`) on a task that is closed. A task closed by a direct status
+  change or an owner override is not independently accepted; the first leaves
+  acceptance unknown and the second is an owner override.
+- Work that was closed before its pull request merged returns to Implemented with
+  the task command `hold_for_merge`: `POST /api/tasks/{task_id}/commands` with
+  `{"action": "hold_for_merge", "expected_version": <closed version>, "reason": ...}`.
+  It needs project manage permission and has no MCP tool, so hand it to a person
+  who has that permission. It keeps every progress, evidence and review record,
+  clears the current acceptance and records who had accepted which version.
+- On a server that does not list `merge-approval-receipt-v1`, the reviewer sends
+  no pass until you or the runner report that WorkChord recorded the merge.
+
+### Renew and read review through the iteration CLI
+
+Where the coordinator runs `workchord-iteration`, the reviewer records its
+assessment with `review` before the merge, and WorkChord keeps a passing assessment
+of the open, ready pull request as the pre-merge approval; the coordinator names the
+reviewer's journal as `review_journal` in the merge authorization. After WorkChord
+records the merge of a reviewed pull request, run
+`workchord-iteration review-renew --journal <run journal> --review-journal <reviewer journal>`
+if the reviewer's queued verification is stale, then
+`workchord-iteration review-status --journal <run journal> --review-journal <reviewer journal>`
+to confirm acceptance. Run both in your own process with the project PM credential,
+not the reviewer's or the coordinator's. `review-renew` reads the canonical
+candidate, then cancels and replaces only its stale verification assignment, and it
+holds until WorkChord records a matching provider observation: run GitHub catch-up
+once first. The reviewer resumes `review` with `--authorize-verdict`. A command that
+exits with status 2 is waiting for a review or a reconciliation, not refused. Read
+the result, never infer acceptance from the exit status alone.
 
 ## Close Work With Its Delivery Trace
 
@@ -227,6 +301,32 @@ request or its release tag
 the release's project update. A release without either link is not reported as
 shipped.
 
+## Close Out a Release
+
+Shipping a release is a set of separately authorized stages, not one action. A
+GitHub release publication and a recorded deployment each have their own record,
+and neither is the other.
+
+To close out a release with the portable iteration CLI, write a release plan and
+run `workchord-iteration release --journal <release journal> --plan <plan>`. Each
+stage (`cut`, `docs`, `tag`, `provider_release`, `deployment`, `cleanup`) needs its
+own recorded decision, passed with `--decision` (repeatable). Docs, tag, provider
+release and deployment decisions name the exact release commit, and a deployment
+decision names its attempt number, starting at 1. The command reads back the
+release, its required tasks, their merges and the final CI before the cut, then
+stops at the first unauthorized stage with exit status 2; run it again with the
+same journal and the next decision. `workchord-iteration release-status --journal
+<release journal>` shows where it stopped, without network access. A failed
+deployment leaves the release unshipped until a decision for the next attempt is
+recorded. The command runs in the coordinator's process with the operator's
+credential and an authenticated `gh`. A PM agent does not hold or request that
+credential: prepare the plan, hand over the decisions that need an owner, and read
+`release-status`.
+
+Record each deployment on the release with `workspace_record_release_deployment`
+and read them with `workspace_list_release_deployments`. See
+[api-and-mcp.md](api-and-mcp.md#manage-releases-and-their-deployments).
+
 ## Move Tasks Through Their Statuses
 
 A task moves `planned`, `active`, `resolved`, `closed`, and an agent never
@@ -234,16 +334,24 @@ writes those statuses through the REST status route: it is refused with
 `agent_protocol_required`, and an agent that is not the verifier is refused a
 close with `independent_review_required`. The worker's submit resolves the task.
 A person starts and resolves manual work with the manual-execution commands.
-Review and close are one step: a pass verdict moves `resolved` to `closed`, and
-owner acceptance closes it too. A direct status closure still needs review
-authority and the project's review checks. It leaves acceptance unknown. The release's accepted count
-requires a current independent verdict.
+A pass verdict moves `resolved` to `closed` in one step when the work has no
+pull request or WorkChord has verified its merge; otherwise the pass is kept as an
+approval, the task stays `resolved`, and the reviewer closes it after the merge
+(see [Wait for the merge before acceptance](#wait-for-the-merge-before-acceptance)).
+Owner acceptance closes it too. A direct status closure still needs review
+authority and the project's review checks, and it is refused with
+`delivery_merge_pending` while a pull request is not verified as merged. It leaves
+acceptance unknown. Closed is therefore not the same as accepted: the release's
+accepted count requires a current independent verdict.
 
 A task whose prerequisites are still open cannot start, so work begun early on
 an unmerged branch stays `planned` until they are resolved or, for delivery prerequisites,
-accepted. After a merge, check the WorkChord review for the submitted
-revision. If the task is awaiting review, confirm its verification owner.
-If the reviewer requested changes, follow the rework assignment.
+accepted. After a merge, run GitHub catch-up and check the WorkChord review for
+the submitted revision. If the task is awaiting review, confirm its verification
+owner. If the reviewer holds a merge approval, report that WorkChord recorded the
+merge so the reviewer can close it. If the reviewer requested changes, follow the
+rework assignment. Do not report the task accepted until it is closed from a
+current independent pass.
 
 ## Merge Pull Requests That Share Regenerated Files
 
@@ -314,16 +422,17 @@ URL. If the PR is `unobserved`, the observation is stale or the entry reports
 the recorded state. After merge, check for `state` of `merged` and a populated
 `merge_commit_sha` for each linked PR. An enabled project merge rule moves
 eligible Active work to Implemented after every linked PR has merged into the
-rule's target branch. The independent reviewer still records acceptance against
-the current delivery evidence.
+rule's target branch. That moves the task to Implemented, never to Accepted: the
+independent reviewer still records acceptance against the current delivery
+evidence, and closes a held approval after the merge.
 
 ### Read the GitHub reconciliation
 
-`GET /api/tasks/{task_id}/github-reconciliation` compares what each run submitted with what GitHub last showed for the task's linked pull requests. It is a read-through view of stored observations. Each pull request entry carries `state` (`open`, `draft`, `merged`, `closed_unmerged`, `unobserved`), the submitted and observed head SHA, `target_branch`, `checks`, `merged`, `merge_commit_sha`, `observed_at`, `review`, `differences`, `next_owner` and `next_action`. Differences include `never_observed`, `observation_failed`, `head_differs_from_submission`, `checks_not_observed_for_head`, `merged_without_acceptance`, `closed_without_merge` and `task_replaced`. `next_owner` is `pm`, `worker`, `reviewer` or `none`.
+`GET /api/tasks/{task_id}/github-reconciliation` compares what each run submitted with what GitHub last showed for the task's linked pull requests. It is a read-through view of stored observations. Each pull request entry carries `state` (`open`, `draft`, `merged`, `closed_unmerged`, `unobserved`), the submitted and observed head SHA, `target_branch`, `checks`, `merged`, `merge_commit_sha`, `observed_at`, `review`, `differences`, `next_owner` and `next_action`. Differences include `never_observed`, `observation_failed`, `head_differs_from_submission`, `checks_not_observed_for_head`, `merged_without_acceptance`, `closed_without_merge` and `task_replaced`. `next_owner` is `pm`, `worker`, `reviewer` or `none`. The view also carries `task_status`, `accepted`, `merge_hold` (the hold on a resolved task, `null` once the merge counts) and `merge_approval` (the task's latest approval receipt, or `null`). The PM reads this view for the reviewer, who cannot.
 
 The PM agent reads this view with `agent_get_github_reconciliation` and runs `agent_run_github_catch_up` (`POST /api/tasks/{task_id}/github-reconciliation/catch-up`), which reads the task's own pull requests from GitHub for events a deployment never received, then returns the same view. A person can run the same from the task page (**Run catch-up**, with edit access). Use it when an entry is `unobserved` or its checks are not observed for the current head. A catch-up reads up to 25 linked pull requests first and records the observations in one task-context revision; a provider error is cached per link and the call still succeeds. Acceptance is kept across an observed merge when the observed head equals the latest submitted commit; a head pushed after acceptance, or a missing head, makes it stale.
 
-When a merge has been observed and the task is awaiting review, the reconciliation shows `merged_without_acceptance`. The independent verdict on the current delivery is required before the task can be Accepted. If the head differs from the submitted commit, have the worker submit the current head before review.
+When a merge has been observed and the task is awaiting review, the reconciliation shows `merged_without_acceptance`. The independent verdict on the current delivery is required before the task can be Accepted: either a pass now that the merge is recorded, or the reviewer closing a pending approval. If the head differs from the submitted commit, have the worker submit the current head before review. The task's `merge_hold` and the reconciliation's `merge_hold` both clear only when the merge counts as described in [Wait for the merge before acceptance](#wait-for-the-merge-before-acceptance).
 
 ### Replace unattributable work
 
@@ -352,6 +461,8 @@ A verification refusal carries `next_step` (`kind`, `authority`, `message`, `com
 | `verified_publisher_review_required` | Assign an agent verifier (record provenance first for work with no recorded runs), or ask a signed-in owner or operator to accept as owner with a reason. |
 | `accountable_review_required` | Repeat with `X-Review-Override: true` and a written reason in `X-Command-Reason`, or have a person review. |
 | `independent_review_required` | Another reviewer, one who did not execute or submit the work, reviews it; an agent reviewer needs the verifier role. |
+| `delivery_merge_pending` | The delivery pull request is not verified as merged. Read `merge_hold` (`reason`, `pull_request`, `next_step`): link, ready or merge the pull request as its reason says, run GitHub catch-up and read again. A reviewer's pass is kept as an approval meanwhile. Never route around it with a status closure or an owner acceptance; both are refused too. |
+| `merge_approval_not_found`, `merge_approval_closed`, `merge_approval_stale` | The reviewer's close from its approval was refused. Read `merge_approval` in the GitHub reconciliation: `closed` means the task already closed from it, and `stale` (with `stale_reasons`) means the submission or context changed, so the reviewer reviews the current submission again. |
 | `manual_provenance_candidate_unverifiable` | Read `attribution_gap`. For `commit_attribution`, add `offending_sha` to `commit_urls`. For `coauthor_trailer`, the work cannot be attested; tell the owner. For `head_mismatch`, use the pull request's current head. |
 | `manual_provenance_pr_not_task_evidence` | Link the pull request to the task first. |
 | `manual_provenance_execution_recorded` | The task's runs or executing person already supply provenance; use execution reconciliation or a clean replacement. |
@@ -381,7 +492,7 @@ state tuple to the accountable recovery owner.
 | Active task with no live claim and no running run | Mark recovery-required; choose resume or reassign through an audited action, or postpone it when it must stop but may resume (`agent_postpone_task`); cancel only work that will never be done. Do not silently edit it to planned. |
 | Running run with expired or missing claim | Stop worker writes, preserve trace, terminate or reconcile the run, then create recovery work. |
 | Resolved task with a running run | Do not verify or close; reconcile the run and task evidence first. |
-| Disabled actor holding work | Stop dispatch, request operator identity action, and recover assignments/claims explicitly. |
+| Disabled or disconnected actor holding work | Stop dispatch, then take the work away as described in [Take work from disconnected or disabled agents](#take-work-from-disconnected-or-disabled-agents); ask the operator to disable an actor only after it holds no work. |
 | Multiple live claims or running runs for one task/actor | Return attention-required, freeze mutations, and escalate with all IDs and timestamps. |
 | Claim owner, assignment actor, and run actor disagree | Treat as split-brain ownership; do not choose one locally. |
 | Ambiguous timeout during close, rework, or recovery | Refetch task, assignment, review, claim, run, and idempotency result before retrying. |
@@ -426,6 +537,49 @@ exact retry; changing rationale or correlation creates a different audited
 request and must not replay the prior command.
 
 A worker's claim-fenced `agent.blocker` task event marks the task Blocked, with its reason and the worker's name in Activity; people see it in My Work → Blocked and the project's blocked count. Decide the response (clarify, fix the dependency, recover, or reassign), then remove the block with Remove block once the cause is resolved. When your deployment offers no agent operation for Remove block, ask a person to do it. Never mark work blocked with a label.
+
+## Take Work from Disconnected or Disabled Agents
+
+Readiness is needed to receive work, never to lose it. When an agent is
+disconnected, stale or disabled, take its work away without postponing the task.
+Every owner only has to belong to your team; it may be ready, stale or disabled.
+
+| What it holds | How to clear it |
+| --- | --- |
+| A queued assignment | Cancel it: `agent_update_assignment` with `state` `cancelled`, the current `expected_queue_revision` and a `reason`. This needs only team membership. |
+| A stale run, claim or accepted assignment on one task | Read its tuple from `agent_list_recovery_tasks`, then call `agent_release_recovery` (`POST /api/agent/recovery/{task_id}/release`) with `expected_task_version`, `expected_live_assignment_ids`, `expected_running_run_ids`, `expected_claim_generation` and a `reason`. Every call also takes an idempotency key, a rationale and a correlation ID. |
+| Everything one actor holds | Call `agent_drain_actor` (`POST /api/agent/actors/{actor_id}/drain`) with `expected_queue_revision` (the actor's current `queue_revision` from `agent_list_actor_roster`) and a `reason`. |
+
+A release cancels the live assignments, ends the running runs, clears the claim
+and advances the task version, and it leaves the task active and unowned. The task
+is then listed with `released_without_owner` among the `recovery_codes` of
+`agent_list_recovery_tasks`. Its response names `cancelled_assignment_ids`,
+`cancelled_run_ids`, `released_claim_actor_id` and `released_actor_ids`. A drain
+reports `cancelled_assignment_ids`, `cancelled_run_ids`, `released_claim_task_ids`
+and `task_ids`. Re-read the task or the actor from the response before you decide
+the next step.
+
+- A release needs an active task. Reconcile a resolved task with a requeue.
+- A healthy run with a fresh lease is refused, for a release and for a drain: wait
+  for the lease to expire. A live verification assignment is also refused for a
+  release; cancel or finish it separately.
+- A changed ownership tuple or queue revision is refused with a `409`. Read again
+  and decide.
+- When a runtime is ready, give the work out again with `agent_requeue_recovery` or
+  a new assignment.
+- Postpone a task only when the work itself should stop.
+- Before an operator disables an actor, drain it, or have the operator disable it
+  with `drain_held_work=true`. A disable of an actor that still holds work is
+  refused otherwise, with the work listed.
+- Before changing a task's assignee to another profile, cancel its queued
+  execution assignment. A queued assignment for an actor of another profile is
+  refused with `assignee_profile_mismatches_queued_assignment`.
+- The worker finds its run or claim cancelled with "Released by PM recovery" or
+  "Drained from its actor" and stops; it does not reconcile this itself.
+
+Both operations need the `recovery:write` scope and the `agent-work-release-v1`
+feature, which `GET /api/auth/me` lists. Without it, cancel queued assignments one
+by one and leave stale runs and claims for `agent_requeue_recovery` or the operator.
 
 ## Triage Discoveries
 
@@ -501,12 +655,15 @@ the human owner and state clearly that no durable update was written.
   freshness, and new rework/recovery ownership.
 - Leave every rejected or recovered task with one explicit next owner.
 - Leave every Accepted task with a commit or pull-request link or a stated
-  reason why none exists, and every shipped release with its merge pull-request
-  or tag link.
+  reason why none exists, a current independent pass and, for pull-request work, a
+  merge WorkChord verified; leave every task whose reviewer holds an approval
+  Implemented with the merge hold named and its next owner; and leave every shipped
+  release with its merge pull-request or tag link.
 
 **Evidence and stop rules**
 
 - Record the reviewer, verdict, status transition, project impact, and next owner.
+  Record an approval that waits for its merge as waiting, not as accepted.
 - Stop when independence is missing, model trust is mismatch, unreported, or
   unverifiable without accepted supervised handling, evidence conflicts, a run
   remains active, current versions are stale, durable rework/recovery is

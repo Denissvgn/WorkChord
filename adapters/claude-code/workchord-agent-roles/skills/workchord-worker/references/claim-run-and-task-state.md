@@ -97,9 +97,23 @@ Use a short lowercase runtime name for `kind`. Keep `trace_id` as your
 external run ID: one harness session can serve several assignments, and the
 idempotency keys below need an ID per execution attempt. Never guess, derive, or
 invent a session identifier, never send a file path or transcript location, and
-omit `harness` when the runtime does not give you an identifier. If a resumed
-session reports a different identifier, add the same `harness` object to the
-payload of your next checkpoint event. The value is your declaration so an
+omit `harness` when the runtime does not give you an identifier.
+
+If the runtime gives you its identifier only after begin, or a resumed session
+reports a different identifier, declare it on your running run:
+`POST /api/agent/me/runs/{run_id}/harness-sessions` with
+`{"kind": "<runtime name>", "session_id": "<the runtime's identifier>"}`, or MCP
+`agent_declare_run_harness_session(run_id, kind, session_id)`. Requires the
+`run-harness-sessions-v1` feature that `GET /api/auth/me` lists. Without it, a
+session identifier can only be sent in begin metadata, so there is no way to add
+one later: skip it. Event payloads do not record a harness. A run that began
+without a session takes the first declaration as its `harness`; later ones are
+listed after it in `harness_sessions`. Repeating a pair changes nothing, and the
+response says `recorded: false`. Declare only while your run is running and your
+claim is live, and never for another actor's run: the server refuses a terminal run
+(`409`), a run whose claim is no longer live (`409`) and another actor's run (`403`).
+A run keeps at most 20 sessions. `session_id` is 1 to 255 printable characters with
+no `/`, `\` or space, and holds no credential. The value is your declaration so an
 independent observer can match your run to its session; WorkChord does not
 verify it.
 
@@ -243,6 +257,13 @@ and return the outcome and evidence for each affected case in one submission.
 Accept only a response that consistently finishes the run, changes
 `active -> resolved`, fulfills the assignment, and releases the claim. Leave
 `resolved -> closed` to the independent verifier or accountable PM.
+
+A submitted task is Implemented, not accepted, and stays Implemented until its
+pull request is merged and the independent reviewer's pass is recorded. Do not
+merge the pull request yourself, ask for acceptance, or report the task as done
+because the run succeeded; the coordinator or a person publishes and merges it,
+and WorkChord records the merge it verified. If the task comes back as rework,
+you receive it as a new assignment through `/api/agent/me/work`.
 
 ### Fail Or Cancel
 

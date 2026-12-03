@@ -11,7 +11,9 @@ changes, and hand rework to an explicit owner.
 - [Check model evidence](#check-model-evidence)
 - [Probe beyond the diff](#probe-beyond-the-diff)
 - [Accept](#accept)
+- [Close after the merge](#close-after-the-merge)
 - [Request changes](#request-changes)
+- [Review through the iteration CLI](#review-through-the-iteration-cli)
 - [Stay present and follow a refusal's next step](#stay-present-and-follow-a-refusals-next-step)
 - [Stop rules](#stop-rules)
 
@@ -101,6 +103,12 @@ still unreviewed: review the submitted commit, then record your verdict. Later
 tasks may wait for the merge on a named branch; that gate reads your Accept
 together with the merge, so never accept earlier to release it.
 
+Acceptance of work delivered by a pull request needs both your pass for the
+exact submitted commit and a merge that WorkChord verified from the provider:
+the merge went into the project's target branch when it names one, and the
+merged head is the submitted commit. The reviewer never opens, publishes or
+merges the pull request, and never closes the task by another route.
+
 When the task changes no repository, accept an empty link list only with a
 stated reason in `delivery_trace.none` that fits the task's brief.
 
@@ -188,9 +196,52 @@ describes. Always look for:
 
 Accept (`verdict: "pass"`) only when every current criterion passes with
 evidence you checked, the delivery trace passes, and no unaccepted risk
-remains. Accept atomically makes
-the task Accepted (`closed`) and fulfills your review assignment. Re-read the
-task from the response and report the result.
+remains. What the pass does depends on the delivery:
+
+- When the newest submission names no pull request, or WorkChord has verified
+  the merge of its pull request, Accept atomically makes the task Accepted
+  (`closed`) and fulfills your review assignment.
+- When the submission names a pull request that is not verified as merged
+  (draft, open, closed without merging, never observed, merged into another
+  branch, merged at another head, or not linked), WorkChord checks everything
+  else and keeps your pass as a non-closing approval. The response carries
+  `merge_approval` and `task.merge_hold`, the task stays Implemented
+  (`resolved`) and your review assignment stays live. Nothing is accepted yet.
+
+Re-read the task from the response and report which of the two happened. Never
+describe an approval as an acceptance.
+
+On a server that does not list `merge-approval-receipt-v1`, send no pass for a
+pull request that is not verified as merged. Keep the assessment, wait until the
+PM or the runner reports that WorkChord recorded the merge, then send one
+verdict.
+
+## Close After The Merge
+
+Use this only after a verdict response carried `merge_approval`.
+
+1. Wait for WorkChord to record the merge. You cannot read the reconciliation, so
+   the PM or the runner reports it (`merge_hold` is `null`), or you read your
+   approval again: `GET /api/agent/me/reviews/{assignment_id}/merge-approval`
+   (MCP `agent_get_merge_approval`).
+2. When `close_ready` is `true`, close the task once with
+   `POST /api/agent/me/reviews/merge-close` (MCP `agent_close_review_after_merge`)
+   and `{assignment_id, approval_id}`, where `approval_id` is the receipt's `id`.
+   Send a new `Idempotency-Key`, an `X-Agent-Rationale` and an
+   `X-Correlation-ID` (MCP `idempotency_key`, `rationale`, `correlation_id`). The
+   closure records your accepted review for the exact delivery. Re-read the task
+   from the response and report it as Accepted.
+3. When `state` is `stale`, the task, its evidence or its submission changed after
+   your approval. It can never close the task. Review the current submission and
+   record a new verdict.
+4. When the close is refused (`merge_approval_not_found`, `merge_approval_closed`,
+   `merge_approval_stale` or `delivery_merge_pending`), re-read the approval and
+   report its `stale_reasons` or `merge_hold` to the PM. Do not retry the same
+   request unchanged.
+5. Report a merge that has not happened as a wait on the PM or the runner, not as
+   a failure of the work. A merge hold with the reason `stale_head` means the
+   merged head is not the commit you reviewed: ask for a new submission and review
+   it.
 
 ## Request Changes
 
@@ -233,6 +284,31 @@ Report out-of-scope findings and plan gaps to the PM in your final message so
 they can be captured in Triage or fixed in the plan; do not fold them into the
 failed criteria.
 
+## Review Through The Iteration CLI
+
+When the coordinator runs the portable iteration CLI, record your assessment
+with `workchord-iteration review --journal <run journal> --review-journal <your
+journal> --assessment <packet>` in your own process, with your own agent key,
+before the merge. The assessment names the exact candidate, your reviewer ID and
+a verdict packet with a result for every criterion and the delivery trace. Keep
+your journal separate from the coordinator's.
+
+- When WorkChord lists `merge-approval-receipt-v1`, a passing assessment of the
+  open, ready pull request is recorded by WorkChord as your non-closing approval.
+  The coordinator names your review journal as `review_journal` in the merge
+  authorization, which binds the merge to your review. After WorkChord records the
+  merge, resume the same command with `--authorize-verdict`; it closes the task
+  from the approval.
+- When the server lists no such feature, the assessment stays in your journal
+  until WorkChord records the merge. Then resume the same command with
+  `--authorize-verdict` to send the one verdict. Never send a passing verdict
+  before the merge.
+- If the command reports a stale verification fence, ask the PM to run
+  `review-renew` with the same journals. The PM reads acceptance with
+  `review-status`.
+- The command exits with status 2 while the review or the reconciliation is
+  pending. That is a wait, not a refusal.
+
 ## Stay Present And Follow A Refusal's Next Step
 
 A verifier is ready for a verification assignment only while it is present: poll your review queue within `maximum_runtime_staleness_seconds` of the last poll, and keep your own handoff acknowledged and your binding current. Only the verifier, and a caller that is itself not ready, need to be ready for a verification assignment; other team members' readiness does not block your review.
@@ -248,6 +324,8 @@ Stop without a verdict and report to the PM when:
 - model trust is `mismatch` or `unreported`;
 - evidence conflicts and you cannot resolve it by checking;
 - the rework owner is unknown or ineligible;
+- an approval is `stale`, or a close is refused, and the current submission has
+  not been reviewed again;
 - the server returns `401`, `403`, `independent_review_required`,
   `verification_actor_not_independent`, or
   `verification_profile_not_independent`.

@@ -106,7 +106,7 @@ Inspect assignment, task status, claim expiry, run state, recent progress, artif
 
 ### Phase 8: Verify, Rework, Close, and Report
 
-Create a verification assignment for an independent reviewer (the `verifier` role, guided by the `workchord-reviewer` skill). The reviewer checks every acceptance criterion and accepts the work or requests changes with an explicit rework owner. Read the verdict, confirm the next owner, and append project health, progress, risks, decisions, and next steps. Count a task as done only when it links to its commits or pull request, or states why none exists, and link each shipped release to its merge pull request or tag; follow [Close work with its delivery trace](references/verification-rework-and-recovery.md#close-work-with-its-delivery-trace). Keep project status and milestone status in step with the work, so Projects, Roadmap view stays true. When another task already delivered the work, record a supersession instead of reopening anything; when a refusal names a `next_step`, follow it instead of retrying or asking anyone to switch a policy off. Follow [verification-rework-and-recovery.md](references/verification-rework-and-recovery.md).
+Create a verification assignment for an independent reviewer (the `verifier` role, guided by the `workchord-reviewer` skill). The reviewer checks every acceptance criterion and accepts the work or requests changes with an explicit rework owner. Read the verdict, confirm the next owner, and append project health, progress, risks, decisions, and next steps. A task is Implemented until its delivery is accepted: work delivered by a pull request is accepted only after WorkChord verifies the merge, so a reviewer's pass before the merge is a held approval and the task is not accepted. Run GitHub catch-up after the merge, report that WorkChord recorded it, and let the reviewer close the task; direct closure is not acceptance. Take work away from a disconnected or disabled agent with release or drain, not by postponing it. Count a task as done only when it links to its commits or pull request, or states why none exists, and link each shipped release to its merge pull request or tag; follow [Close work with its delivery trace](references/verification-rework-and-recovery.md#close-work-with-its-delivery-trace). Keep project status and milestone status in step with the work, so Projects, Roadmap view stays true. When another task already delivered the work, record a supersession instead of reopening anything; when a refusal names a `next_step`, follow it instead of retrying or asking anyone to switch a policy off. Follow [verification-rework-and-recovery.md](references/verification-rework-and-recovery.md).
 
 ## Finish the Plan Before You Report It
 
@@ -132,7 +132,7 @@ When you find a plan that someone else loaded below 6 of 6, report its state the
 
 - Let the PM own scope, priority, dependencies, capacity ownership, actor dispatch, queue order, schedule, reviewer selection, recovery, and reporting.
 - Let the assigned worker own `planned -> active -> resolved` during a valid execution attempt.
-- Let an independent reviewer own `resolved -> closed` (Accept) or `resolved -> active` for rework (Request changes). A person may do the same in WorkChord; a PM agent never does.
+- Let an independent reviewer own `resolved -> closed` (Accept, once the delivery merge is verified) or `resolved -> active` for rework (Request changes). A person may do the same in WorkChord; a PM agent never does.
 - Treat `Task.assignee_id` (the assignee people see) as iteration capacity ownership, not authenticated actor assignment.
 - Treat a durable actor assignment as dispatch, not a claim.
 - Treat a claim as a temporary execution lease, not task status.
@@ -221,3 +221,7 @@ Treat a fault in WorkChord itself — a response that contradicts its documented
 Record the decision, changed object IDs, rationale, source links, recommendation evidence, readiness blockers, workload or schedule impact, verification results, recovery action, and next accountable owner through the audited command receipt, server-generated timeline, or project update. Keep secrets, private keys, full prompts, and large raw logs out of events and updates.
 
 Use [api-and-mcp.md](references/api-and-mcp.md) to map each operation to the live REST or MCP surface and to identify compatibility constraints on older supervised-v0 deployments.
+
+<!-- BEGIN GENERATED: WORKCHORD-RUNNER-LIFECYCLE -->
+Before any runner operation, read the live capability response and follow [runner-lifecycle.md](references/runner-lifecycle.md). It fixes ownership, fallback, handoff, rework and evidence for one candidate, and the PM, worker and reviewer roles carry the same text.
+<!-- END GENERATED: WORKCHORD-RUNNER-LIFECYCLE -->

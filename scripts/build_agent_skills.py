@@ -47,12 +47,15 @@ RELEASE_BASELINE_FILENAME = "release-baseline.json"
 CATALOG_SCHEMA = "workchord-agent-skills/v1"
 RELEASE_SCHEMA = "workchord-agent-skills-release/v1"
 RELEASE_BASELINE_SCHEMA = "workchord-agent-skills-baseline/v2"
-CATALOG_VERSION = "1.23.11"
+CATALOG_VERSION = "1.24.0"
 API_CONTRACT = "workchord-agent/v1"
 SERVER_COMPATIBILITY = ">=1.8.0,<2.0.0"
 MODEL_AWARE_ROUTING_FEATURE = "model-aware-routing-v1"
 AGENT_TEAM_MASTER_FEATURE = "agent-team-master-v1"
 REVIEW_PROVENANCE_FEATURE = "review-provenance-v1"
+MERGE_APPROVAL_FEATURE = "merge-approval-receipt-v1"
+# Features that only `GET /api/auth/me` lists; the capability response does not carry them.
+SERVER_FEATURE_SOURCE = "server_features"
 ARTIFACT_LICENSE = "MIT"
 NORMALIZED_FILE_MODE = 0o644
 
@@ -134,6 +137,7 @@ def _assigned_work_operation(
     tool_required: Iterable[str] = (),
     tool_optional: Iterable[str] = (),
     required_feature: str | None = None,
+    feature_source: str | None = None,
 ) -> dict[str, Any]:
     """Build one canonical REST/Pydantic/MCP operation declaration."""
     body = None
@@ -163,6 +167,8 @@ def _assigned_work_operation(
     }
     if required_feature is not None:
         operation["required_feature"] = required_feature
+    if feature_source is not None:
+        operation["feature_source"] = feature_source
     return operation
 
 
@@ -611,6 +617,23 @@ ASSIGNED_WORK_V1_CONTRACT: dict[str, Any] = {
             tool_required=("run_id", "payload"),
         ),
         _assigned_work_operation(
+            "run-harness-session",
+            "worker",
+            "POST",
+            "/api/agent/me/runs/{run_id}/harness-sessions",
+            "agent_declare_run_harness_session",
+            (
+                "Declare the runtime's own session identifier on a running run you "
+                "own; repeating a pair changes nothing."
+            ),
+            body_model="AgentHarnessSession",
+            body_required=("kind", "session_id"),
+            path_required=("run_id",),
+            tool_required=("run_id", "kind", "session_id"),
+            required_feature="run-harness-sessions-v1",
+            feature_source=SERVER_FEATURE_SOURCE,
+        ),
+        _assigned_work_operation(
             "discovery",
             "worker",
             "POST",
@@ -699,12 +722,33 @@ ASSIGNED_WORK_V1_CONTRACT: dict[str, Any] = {
             tool_optional=("limit", "cursor"),
         ),
         _assigned_work_operation(
+            "review-harness-session",
+            "verifier",
+            "POST",
+            "/api/agent/me/reviews/{assignment_id}/harness-sessions",
+            "agent_declare_review_harness_session",
+            (
+                "Declare the runtime's own session identifier for your live "
+                "verification assignment before the verdict; repeating a pair changes nothing."
+            ),
+            body_model="AgentHarnessSession",
+            body_required=("kind", "session_id"),
+            path_required=("assignment_id",),
+            tool_required=("assignment_id", "kind", "session_id"),
+            required_feature="verification-harness-sessions-v1",
+            feature_source=SERVER_FEATURE_SOURCE,
+        ),
+        _assigned_work_operation(
             "review-verdict",
             "verifier",
             "POST",
             "/api/agent/me/reviews/verdict",
             "agent_submit_review_verdict",
-            "Record pass/reject evidence and an optional ordered rework handoff.",
+            (
+                "Record pass/reject evidence and an optional ordered rework handoff. "
+                "A pass for work whose delivery pull request is not verified as merged "
+                "is kept as a non-closing approval and returns merge_approval."
+            ),
             body_model="AgentReviewVerdict",
             body_required=(
                 "assignment_id",
@@ -724,6 +768,39 @@ ASSIGNED_WORK_V1_CONTRACT: dict[str, Any] = {
                 "rationale",
                 "correlation_id",
             ),
+        ),
+        _assigned_work_operation(
+            "merge-approval",
+            "verifier",
+            "GET",
+            "/api/agent/me/reviews/{assignment_id}/merge-approval",
+            "agent_get_merge_approval",
+            "Read your latest non-closing approval for one review assignment and whether it can close the task.",
+            path_required=("assignment_id",),
+            tool_required=("assignment_id",),
+            required_feature=MERGE_APPROVAL_FEATURE,
+        ),
+        _assigned_work_operation(
+            "merge-close",
+            "verifier",
+            "POST",
+            "/api/agent/me/reviews/merge-close",
+            "agent_close_review_after_merge",
+            "Close the task from your pending approval once WorkChord has verified the merge of that exact candidate.",
+            body_model="AgentMergeClose",
+            body_required=("assignment_id", "approval_id"),
+            header_required=(
+                "Idempotency-Key",
+                "X-Agent-Rationale",
+                "X-Correlation-ID",
+            ),
+            tool_required=(
+                "payload",
+                "idempotency_key",
+                "rationale",
+                "correlation_id",
+            ),
+            required_feature=MERGE_APPROVAL_FEATURE,
         ),
         _assigned_work_operation(
             "recovery-list",
@@ -765,6 +842,62 @@ ASSIGNED_WORK_V1_CONTRACT: dict[str, Any] = {
                 "rationale",
                 "correlation_id",
             ),
+        ),
+        _assigned_work_operation(
+            "recovery-release",
+            "PM",
+            "POST",
+            "/api/agent/recovery/{task_id}/release",
+            "agent_release_recovery",
+            "End stale ownership and leave the task active and unowned.",
+            body_model="AgentRecoveryRelease",
+            body_required=(
+                "expected_task_version",
+                "expected_live_assignment_ids",
+                "expected_running_run_ids",
+                "expected_claim_generation",
+                "reason",
+            ),
+            path_required=("task_id",),
+            header_required=(
+                "Idempotency-Key",
+                "X-Agent-Rationale",
+                "X-Correlation-ID",
+            ),
+            tool_required=(
+                "task_id",
+                "payload",
+                "idempotency_key",
+                "rationale",
+                "correlation_id",
+            ),
+            required_feature="agent-work-release-v1",
+            feature_source=SERVER_FEATURE_SOURCE,
+        ),
+        _assigned_work_operation(
+            "actor-drain",
+            "PM",
+            "POST",
+            "/api/agent/actors/{actor_id}/drain",
+            "agent_drain_actor",
+            "Cancel one actor's queued assignments and release its stale runs and claims.",
+            body_model="AgentActorDrain",
+            body_required=("expected_queue_revision", "reason"),
+            path_required=("actor_id",),
+            header_required=(
+                "Idempotency-Key",
+                "X-Agent-Rationale",
+                "X-Correlation-ID",
+            ),
+            tool_required=(
+                "actor_id",
+                "payload",
+                "idempotency_key",
+                "rationale",
+                "correlation_id",
+            ),
+            required_feature="agent-work-release-v1",
+            feature_source=SERVER_FEATURE_SOURCE,
         ),
         _assigned_work_operation(
             "pipeline",
@@ -818,7 +951,7 @@ ASSIGNED_WORK_V1_CONTRACT: dict[str, Any] = {
 ROLE_METADATA: dict[str, dict[str, Any]] = {
     "workchord-pm": {
         "role": "pm",
-        "version": "1.21.11",
+        "version": "1.22.0",
         "required_features": [
             "agent-capabilities-v1",
             AGENT_TEAM_MASTER_FEATURE,
@@ -859,7 +992,7 @@ ROLE_METADATA: dict[str, dict[str, Any]] = {
     },
     "workchord-worker": {
         "role": "worker",
-        "version": "1.20.5",
+        "version": "1.21.0",
         "required_features": [
             "agent-capabilities-v1",
             AGENT_TEAM_MASTER_FEATURE,
@@ -887,7 +1020,7 @@ ROLE_METADATA: dict[str, dict[str, Any]] = {
     },
     "workchord-reviewer": {
         "role": "verifier",
-        "version": "1.8.8",
+        "version": "1.9.0",
         "required_features": [
             "agent-capabilities-v1",
             AGENT_TEAM_MASTER_FEATURE,
@@ -1218,8 +1351,10 @@ def render_assigned_work_contract_markdown() -> str:
             f"Canonical schema: `{ASSIGNED_WORK_CONTRACT_SCHEMA}`. This exact block is "
             "generated by `scripts/build_agent_skills.py sync-generated`; `!` marks a "
             "required input and `?` an optional input. A feature-gated row is usable "
-            "only when the live capability response advertises that exact feature "
-            "and the live operation metadata matches the row. For model-aware "
+            "only when that exact feature is advertised and the live operation "
+            "metadata matches the row: in the capability response `features`, or, "
+            "for a row marked as listed by `GET /api/auth/me`, in that response's "
+            "`features`. For model-aware "
             "routing, catalog, assessment, and preview rows require effective "
             "`shadow` or `enforced` mode; model-aware assignment and begin rows "
             "require effective `enforced` mode."
@@ -1236,6 +1371,11 @@ def render_assigned_work_contract_markdown() -> str:
                     f"`{operation['id']}`",
                     (
                         f"`{operation['required_feature']}`"
+                        + (
+                            " (listed by `GET /api/auth/me`)"
+                            if operation.get("feature_source") == SERVER_FEATURE_SOURCE
+                            else ""
+                        )
                         if operation.get("required_feature")
                         else "—"
                     ),
