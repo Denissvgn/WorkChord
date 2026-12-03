@@ -37,6 +37,16 @@ def _sha(url: Optional[str]) -> Optional[str]:
     return parsed.sha if parsed is not None and parsed.github_type == "commit" else None
 
 
+def _same_repository(commit_url: Optional[str], pull_key: Optional[str]) -> bool:
+    """Whether a commit URL is in the repository of a pull request key (``owner/repo#n``, casefolded)."""
+    try:
+        parsed = parse_github_url(commit_url) if isinstance(commit_url, str) else None
+    except GitHubLinkError:
+        return False
+    return (parsed is not None and parsed.github_type == "commit" and pull_key is not None
+            and parsed.repo_full_name.casefold() == pull_key.rsplit("#", 1)[0])
+
+
 def pull_state(status: Optional[str]) -> str:
     """open, draft, merged, closed_unmerged, or unobserved."""
     if status is None:
@@ -118,6 +128,54 @@ async def observations_keep_acceptance(db, task: Task, observations: list[tuple[
         if not await _matches_submission(db, task, link, only_link, head):
             return False
     return True
+
+
+async def linked_pull_keeps_acceptance(db, task: Task, url: str) -> bool:
+    """Whether linking this pull request to the locked, accepted task records only delivery evidence.
+
+    It does when the accepted evidence names the pull request: the reviewed
+    candidate, a submitted run or the accepted progress artifacts. A submission
+    that names a commit in the pull request's repository and no pull request
+    also qualifies while the task has no other pull request linked; a commit
+    whose repository cannot be read never does. The link carries no merge evidence until GitHub
+    is read for it, and that observation keeps acceptance only when the head is
+    the reviewed commit, so a pull request with other code still makes it stale.
+    """
+    key = pull_request_key(url)
+    if key is None or task.accepted_at is None:
+        return False
+    selection = await _accepted_selection(db, task)
+    secondary = selection is not None
+    if secondary:
+        candidate = selection.get("candidate") if isinstance(selection, dict) else None
+        if (not isinstance(candidate, dict) or candidate.get("task_id") != task.id
+                or candidate.get("brief_revision") != task.brief_revision
+                or candidate.get("artifact_revision") != task.artifact_revision):
+            return False
+        if pull_request_key(candidate.get("pr_url")) == key:
+            return True
+    unlinked = not await GitHubReconciliationService(db)._pull_links(task.id, limit=1)
+    runs = (await db.scalars(select(AgentRun).where(
+        AgentRun.task_id == task.id, func.coalesce(AgentRun.ended_at, AgentRun.started_at) <= task.accepted_at,
+    ).order_by(AgentRun.id).limit(MAX_BOUNDED_LIST_ITEMS + 1))).all()
+    if len(runs) > MAX_BOUNDED_LIST_ITEMS:
+        return False
+    submitted = [run for run in runs if _sha(run.commit_url)]
+    if any(pull_request_key(run.pr_url) == key for run in submitted):
+        return True
+    if not secondary and unlinked and any(pull_request_key(run.pr_url) is None and _same_repository(run.commit_url, key)
+                                          for run in submitted):
+        return True
+    progress = await db.scalar(select(TaskProgressRecord.payload).where(
+        TaskProgressRecord.task_id == task.id, TaskProgressRecord.brief_revision == task.brief_revision,
+        TaskProgressRecord.artifact_revision == task.artifact_revision))
+    artifacts = (progress or {}).get("artifacts") or []
+    if not any(_sha(item) for item in artifacts):
+        return False
+    pulls = {pull for item in artifacts if (pull := pull_request_key(item))}
+    if secondary:
+        return key in pulls
+    return pulls == {key} or (not pulls and unlinked and any(_same_repository(item, key) for item in artifacts))
 
 
 async def _matches_reviewed_candidate(db, task, selection, link, head):
@@ -255,7 +313,8 @@ class GitHubReconciliationService:
             if sha is None:
                 continue
             pull = pull_request_key(pr_url)
-            if pull != key and not (pull is None and only_link):
+            # A submission naming no pull request pairs with the only link only in the commit's own repository.
+            if pull != key and not (pull is None and only_link and _same_repository(commit_url, key)):
                 continue
             rows.append({
                 "run_id": run.id, "commit_sha": sha, "commit_url": commit_url, "pr_url": pr_url,

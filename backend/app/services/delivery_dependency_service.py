@@ -11,6 +11,27 @@ from app.models.delivery_dependency import DeliveryDependency
 from app.models.iteration import Iteration
 from app.models.project import ProjectMilestone
 from app.models.task import Task, TaskDependency
+from app.refusal_next_steps import AUTHORITY_TEAM_MANAGER
+
+
+def reopen_step(target, then=""):
+    """The project manager's repair for a closed prerequisite whose acceptance no longer matches its version.
+
+    ``PUT /api/tasks/{id}/status`` refuses every move out of closed; only the
+    audited task command ``reopen`` does it. The returned command is complete:
+    sent as it is, it reopens the task at the version the hold was read from.
+    """
+    payload = {"action": "reopen", "expected_version": target.version,
+               "reason": "Its acceptance no longer matches its current version; resubmit it for independent review."}
+    command = {"rest": f"POST /api/tasks/{target.id}/commands", "mcp": "agent_apply_task_command",
+               "mcp_arguments": {"task_id": target.id, "payload": payload}, "payload": payload,
+               "authority": AUTHORITY_TEAM_MANAGER}
+    action = (f"Reopen task {target.id}: its acceptance no longer matches its current version. Send the task command "
+              f"'reopen' with POST /api/tasks/{target.id}/commands (MCP: agent_apply_task_command) and expected_version "
+              f"{target.version}; PUT /api/tasks/{target.id}/status cannot move a closed task. A project manager sends it; "
+              f"an agent credential also needs the work:execute scope. It must then be resubmitted and accepted again "
+              f"by the independent reviewer{then}.")
+    return action, command
 
 
 class DeliveryDependencyService:
@@ -107,6 +128,10 @@ class DeliveryDependencyService:
                 continue
             if edge.target_branch is None:
                 entry.update(ready=accepted, reason=None if accepted else "prerequisite_acceptance_required")
+                if not accepted and kind == "task" and target.status == "closed" and not target.canceled_at and not target.is_summary:
+                    action, command = reopen_step(target)
+                    entry["hold"] = {"case": "not_accepted", "reason": "prerequisite_acceptance_required",
+                                     "next_owner": "pm", "next_action": action, "command": command}
             else:
                 merge = await self._merge_evidence(target, edge.target_branch)
                 ready = accepted and merge["verified"]
@@ -145,7 +170,11 @@ class DeliveryDependencyService:
                     "next_action": "Reconcile the current submission, independent acceptance and delivery evidence."}}
 
         if target.is_summary or not await self._accepted("task", target):
-            return hold("prerequisite_acceptance_required", "reviewer" if target.status == "resolved" else "pm")
+            decision = hold("prerequisite_acceptance_required", "reviewer" if target.status == "resolved" else "pm")
+            if not target.is_summary and target.status == "closed" and not target.canceled_at:
+                action, command = reopen_step(target, f", and its delivery evidence reconciled on {branch}" if branch else "")
+                decision["hold"].update(next_action=action, command=command)
+            return decision
         run = await self.db.scalar(select(AgentRun).join(AgentTaskAssignment).where(
             AgentRun.task_id == target.id, AgentRun.status == "succeeded", AgentRun.ended_at.is_not(None),
             AgentRun.claim_generation.is_not(None), AgentTaskAssignment.task_id == target.id,
@@ -272,6 +301,7 @@ class DeliveryDependencyService:
         """Name who acts next for a prerequisite that needs accepted code on a branch."""
         label = f"task {target.id}"
         state = merge["state"]
+        command = None
         if not accepted:
             canceled = getattr(target, "canceled_at", None) is not None
             # A submitted task waits on the independent reviewer. A closed task has no status transitions
@@ -286,8 +316,7 @@ class DeliveryDependencyService:
                 action = (f"Waiting on postponed {label} '{target.title}'. Reactivate it when its reactivation "
                           f"requirements are met; it must then be accepted and merged on {branch}.")
             elif target.status == "closed":
-                action = (f"Reopen {label}; its acceptance no longer matches its current version. It must be resubmitted "
-                    f"and accepted again by the independent reviewer, and its code merged on {branch}.")
+                action, command = reopen_step(target, f", and its code merged on {branch}")
             elif state == "merged_on_target":
                 action = f"Code for {label} is merged on {branch}; the independent reviewer must still accept it."
             elif owner == "reviewer":
@@ -303,7 +332,10 @@ class DeliveryDependencyService:
                 "merge_branch_unknown": f"The merge of the pull request for {label} into {branch} is not confirmed (base branch or merge commit not recorded); run GitHub catch-up for {label} to read it.",
                 "closed_unmerged": f"The pull request for {label} closed without merging; reopen it or record a replacement task.",
             }.get(state, f"No merge into {branch} is observed for {label}; link its pull request if missing, then run GitHub catch-up.")
-        return {"case": case, "reason": reason, "next_owner": owner, "next_action": action}
+        hold = {"case": case, "reason": reason, "next_owner": owner, "next_action": action}
+        if command is not None:
+            hold["command"] = command
+        return hold
 
     async def _accepted(self, kind, target):
         if kind == "task" and not target.is_summary:
