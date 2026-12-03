@@ -10151,13 +10151,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 4138,
+              "line": 4144,
               "step": "AgentTeamSetupService.membership_boundary",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 4139,
+              "line": 4145,
               "step": "AgentTeamSetupService.membership_boundary",
               "target": "select(AgentTeamTopology.topology_key).join(AgentTeamTopologyMember, AgentTeamTopologyMember.topology_id == AgentTeamTopology.id).where"
             },
@@ -52008,7 +52008,7 @@
             "backend/app/services/github_status_service.py",
             "backend/app/services/agent_service.py"
           ],
-          "step_count": 2644,
+          "step_count": 2651,
           "truncated": true
         }
       },
@@ -52632,7 +52632,7 @@
             "backend/app/cli/iteration_ci_jobs.py",
             "backend/app/cli/iteration_ci.py"
           ],
-          "step_count": 171,
+          "step_count": 177,
           "truncated": false
         }
       },
@@ -60660,6 +60660,7 @@
       "outgoing_internal_links": [
         "modules/agent_work_service.md",
         "modules/commands.md",
+        "modules/task_bulk_operation_service.md",
         "modules/task_service.md"
       ],
       "role": "semantic",
@@ -87923,7 +87924,8 @@
       "mcp_uri": "llm-wiki://entities/WorkflowJob",
       "outgoing_internal_links": [
         "modules/iteration_ci.md",
-        "modules/iteration_ci_jobs.md"
+        "modules/iteration_ci_jobs.md",
+        "modules/test_iteration_publish.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/cli/iteration_ci_jobs.py",
@@ -102220,18 +102222,7 @@
       "mcp_uri": "llm-wiki://modules/task_bulk_operation_service",
       "outgoing_internal_links": [
         "entities/TaskBulkOperationService.md",
-        "modules/assignee_recommendation_service.md",
-        "modules/commands.md",
-        "modules/delivery_merge_gate.md",
-        "modules/language_service.md",
-        "modules/models_iteration.md",
-        "modules/models_task.md",
-        "modules/schemas_task.md",
-        "modules/schemas_team.md",
-        "modules/task_bulk_operation_service.md",
-        "modules/task_routing_service.md",
-        "modules/task_service.md",
-        "modules/tasks.md"
+        "modules/task_bulk_operation_service.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/services/task_bulk_operation_service.py",
@@ -131346,5 +131337,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:83c77ee91a2d241f8cf5a560f8c4c529d9e9b7f919d8022510d0c2b54e7f9e05"
+  "source_hash": "sha256:f9fc66da07b8ad228f67c6ce6306fe2acf98560f009bb9b54423813506802cd1"
 }

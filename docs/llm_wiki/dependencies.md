@@ -739,10 +739,9 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [types_agent](modules/types_agent.md) | 44 | 1 |
 | [services_work_metrics](modules/services_work_metrics.md) | 43 | 10 |
 | [query_limits](modules/query_limits.md) | 42 | 0 |
+| [agent_work_service](modules/agent_work_service.md) | 42 | 45 |
 | [index](modules/index.md) | 42 | 0 |
-| [agent_work_service](modules/agent_work_service.md) | 41 | 44 |
 | [useScopeLink](modules/useScopeLink.md) | 41 | 3 |
-| [agent_work_service](modules/agent_work_service.md) | 40 | 45 |
 | [types_team](modules/types_team.md) | 40 | 0 |
 | [mcp_server](modules/mcp_server.md) | 39 | 23 |
 | [task_brief_service](modules/task_brief_service.md) | 35 | 17 |
