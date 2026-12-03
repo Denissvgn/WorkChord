@@ -1,6 +1,6 @@
 import { TaskAssigneeDisplay } from './TaskAssigneeDisplay';
 import { useTaskAssigneeDisplay } from './useTaskAssigneeDisplay';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -57,6 +57,17 @@ const reasonRequired = (error: unknown) => {
         || /\breason\b/i.test(normalized.message);
 };
 
+/** Sections that can hold an unsaved draft. Each reports its own flag, so one section cannot clear another's. */
+type DraftSection = 'work' | 'dependencies' | 'time' | 'discussion';
+/** Dirty flags for the task they were reported for; flags from another task never count. */
+type SectionDirty = { taskId: number; sections: Partial<Record<DraftSection, boolean>> };
+
+const withSectionDirty = (current: SectionDirty, taskId: number, section: DraftSection, dirty: boolean): SectionDirty => {
+    if (current.taskId !== taskId) return dirty ? { taskId, sections: { [section]: true } } : current;
+    if (Boolean(current.sections[section]) === dirty) return current;
+    return { taskId, sections: { ...current.sections, [section]: dirty } };
+};
+
 const BriefField = ({ label, value }: { label: string; value: string }) => (
     value.trim() ? (
         <div className="flex flex-col gap-1.5">
@@ -93,14 +104,24 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
     const part = parsePart(params.get(TASK_PART_PARAM));
     const [briefDraft, setBriefDraft] = useState<TaskBrief | null>(null);
     const [reasonDraft, setReasonDraft] = useState<string | null>(null);
-    const [sectionDirty, setSectionDirty] = useState(false);
+    const [sectionDirty, setSectionDirty] = useState<SectionDirty>({ taskId: task.id, sections: {} });
     // A saved reassignment replaces the control (it is keyed by version), so the new one takes focus back.
     const [refocusVersion, setRefocusVersion] = useState<number | null>(null);
     const [ownSession, ownUpdate] = useTaskViewSession(draftKey);
     const session = heldSession ?? ownSession;
     const updateSession = onHeldSession ?? ownUpdate;
     const editingBrief = briefDraft !== null;
-    const locked = editingBrief || sectionDirty;
+    const anySectionDirty = sectionDirty.taskId === task.id && Object.values(sectionDirty.sections).some(Boolean);
+    const locked = editingBrief || anySectionDirty;
+    // Stable per task, so a section's effects re-run only when the task changes, and its cleanup clears only its own flag.
+    const reportDirty = useMemo(() => {
+        const report = (section: DraftSection) => (dirty: boolean) => setSectionDirty(current => withSectionDirty(current, task.id, section, dirty));
+        return { work: report('work'), dependencies: report('dependencies'), time: report('time'), discussion: report('discussion') };
+    }, [task.id]);
+    // The drawer's close guard follows the aggregate of every section and the brief edit.
+    const dirtyForDrawer = editingBrief || anySectionDirty;
+    useEffect(() => { onDirty(dirtyForDrawer); }, [dirtyForDrawer, onDirty]);
+    useEffect(() => () => onDirty(false), [onDirty]);
 
     const setPart = (next: TaskViewPart) => {
         const nextParams = new URLSearchParams(params);
@@ -110,9 +131,7 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
     const startBriefEdit = () => {
         setPart('brief');
         setBriefDraft(task.brief ? structuredClone(task.brief) : { ...emptyTaskBrief(), context: task.description ?? '' });
-        onDirty(true);
     };
-    const markDirty = (dirty: boolean) => { setSectionDirty(dirty); onDirty(dirty || editingBrief); };
 
     // feedback-policy: mutation pending,inline
     const saveBrief = useMutation({
@@ -120,7 +139,6 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
         onMutate: () => onPending(true),
         onSuccess: latest => {
             setBriefDraft(null);
-            onDirty(false);
             onTaskUpdated(latest);
             void queryClient.invalidateQueries({ queryKey: ['tasks'] });
             toast.success(t('taskView.briefSaved', { title: latest.title }));
@@ -335,7 +353,7 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
                     <footer className="sticky bottom-0 -mx-4 flex items-center justify-between gap-3 border-t border-border bg-surface-card px-4 py-3 sm:-mx-6 sm:px-6">
                         <span className="text-sm text-content-secondary">{t('taskView.unsavedBrief')}</span>
                         <div className="flex gap-2">
-                            <Button type="button" variant="secondary" disabled={saveBrief.isPending} onClick={() => { setBriefDraft(null); onDirty(false); saveBrief.reset(); }}>{t('taskView.discard')}</Button>
+                            <Button type="button" variant="secondary" disabled={saveBrief.isPending} onClick={() => { setBriefDraft(null); saveBrief.reset(); }}>{t('taskView.discard')}</Button>
                             <Button type="submit" isLoading={saveBrief.isPending}>{t('taskView.saveBrief')}</Button>
                         </div>
                     </footer>
@@ -345,19 +363,19 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
             {part === 'work' && (
                 <section aria-label={t('taskView.partWork')} className="flex flex-col gap-5">
                     <TaskWorkPanel key={`${task.id}:${task.version}`} task={task} draftKey={draftKey} disabled={editingBrief}
-                        onEditBrief={startBriefEdit} onDirty={markDirty} onPending={onPending} onReload={onReload}
-                        offerDispatch={offerDispatch}
+                        onEditBrief={startBriefEdit} onDirty={reportDirty.work} onPending={onPending} onReload={onReload}
+                        offerDispatch={offerDispatch} onNavigate={onOpenTask}
                         onUpdated={onTaskUpdated} />
                     <GitHubReconciliationPanel task={task} session={session} onSession={updateSession} onTaskUpdated={onTaskUpdated} />
-                    <DeliveryDependencies task={task} disabled={editingBrief} draftKey={draftKey} session={session} onSession={updateSession} onDirty={markDirty} onPending={onPending} onUpdated={onTaskUpdated} />
-                    {task.project_id && <TimeEntriesPanel projectId={task.project_id} taskId={task.id} draftKey={draftKey} disabled={editingBrief}
-                        onDirty={markDirty} onPending={onPending} />}
+                    <DeliveryDependencies key={task.id} task={task} disabled={editingBrief} draftKey={draftKey} session={session} onSession={updateSession} onDirty={reportDirty.dependencies} onPending={onPending} onUpdated={onTaskUpdated} />
+                    {task.project_id && <TimeEntriesPanel key={task.id} projectId={task.project_id} taskId={task.id} draftKey={draftKey} disabled={editingBrief}
+                        onDirty={reportDirty.time} onPending={onPending} />}
                 </section>
             )}
 
             {part === 'activity' && (
                 <section aria-label={t('taskView.partActivity')} className="flex flex-col gap-5">
-                    <TaskDiscussion taskId={task.id} draftKey={draftKey} disabled={editingBrief} onDirty={markDirty} onPending={onPending} />
+                    <TaskDiscussion key={task.id} taskId={task.id} draftKey={draftKey} disabled={editingBrief} onDirty={reportDirty.discussion} onPending={onPending} />
                     <TaskTimelinePanel task={task} />
                 </section>
             )}

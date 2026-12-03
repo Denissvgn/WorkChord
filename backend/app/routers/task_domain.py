@@ -131,7 +131,7 @@ async def metric_matches(db: DB, metric: str = Query(max_length=40), project_id:
         project_id = release.project_id
         task_ids, _ = await releases.metric_task_ids(release)
         require_project(db, project_id)
-        return await aggregate_metrics(db, project_id=project_id, task_ids=task_ids, matching=metric, limit=limit, after_id=after_id)
+        return await aggregate_metrics(db, project_id=project_id, task_ids=task_ids, release_scope=True, matching=metric, limit=limit, after_id=after_id)
     if project_id is not None:
         require_project(db, project_id)
         project = await db.get(Project, project_id)
@@ -199,7 +199,6 @@ async def task_migration_diagnostics(db: DB, after_id: int = Query(default=0, ge
 @router.get("/tasks/review-queue", response_model=TaskReferencePage)
 async def task_review_queue(db: DB, limit: int = Query(default=50, ge=1, le=100), after_id: int = Query(default=0, ge=0),
                           project_id: int | None = Query(default=None, ge=1), iteration_id: int | None = Query(default=None, ge=1), backlog_only: bool = False):
-    from sqlalchemy import or_
     authority = db.info.get("authority")
     service = TaskDetailService(db)
     query = service.references().where(Task.status == "resolved", Task.canceled_at.is_(None), Task.is_summary.is_(False))
@@ -216,11 +215,8 @@ async def task_review_queue(db: DB, limit: int = Query(default=50, ge=1, le=100)
     if authority is not None:
         if not authority.local and not authority.operator:
             query = query.where(Task.project_id.in_([project_id for project_id in authority.projects if authority.allows(project_id, "review")]))
-        if authority.principal_id is not None:
-            query = query.where(or_(Task.executed_by_principal_id.is_(None), Task.executed_by_principal_id != authority.principal_id))
-            own_progress = select(TaskProgressRecord.id).where(TaskProgressRecord.original_task_id == Task.id,
-                TaskProgressRecord.artifact_revision == Task.artifact_revision, TaskProgressRecord.principal_id == authority.principal_id).exists()
-            query = query.where(~own_progress)
+        from app.services.task_review_projection import acting_reviewer_contributed
+        query = query.where(~(await acting_reviewer_contributed(db)))
     return await service.page(query, limit=limit, after_id=after_id)
 
 
@@ -240,7 +236,7 @@ async def create_backlog_task(project_id: int, data: TaskCreate, db: DB):
 
 @router.get("/tasks/{task_id}/actions", response_model=TaskActionsResponse)
 async def task_actions(task_id: int, db: DB):
-    return await domain_result(TaskDomainService(db).allowed_actions(task_id))
+    return await domain_result(TaskDomainService(db).allowed_actions(task_id, root_blocker=True))
 
 
 @router.post("/tasks/{task_id}/commands", response_model=TaskResponse)
@@ -305,10 +301,8 @@ async def task_reviews(task_id: int, db: DB, limit: int = Query(default=50, ge=1
 async def current_task_review(task_id: int, db: DB):
     detail = await domain_result(TaskDetailService(db).detail(task_id, limit=1))
     task = detail.task
-    review = await db.scalar(select(TaskReviewRecord).where(TaskReviewRecord.original_task_id == task_id,
-        TaskReviewRecord.task_version == task.version, TaskReviewRecord.brief_revision == task.brief_revision,
-        TaskReviewRecord.artifact_revision == task.artifact_revision).order_by(TaskReviewRecord.id.desc()).limit(1))
-    return {"task_version": task.version, "review": review}
+    from app.services.task_review_projection import current_verdict
+    return {"task_version": task.version, "review": await current_verdict(db, task_id, task.version)}
 
 
 async def brief_history_page(db, task_id, model, after_id, limit):

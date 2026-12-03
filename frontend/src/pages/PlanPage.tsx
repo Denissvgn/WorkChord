@@ -16,6 +16,12 @@ import { PlanScheduleSection } from '../components/planning/PlanScheduleSection'
 import { PlanReviewSection } from '../components/planning/PlanReviewSection';
 import { PlanWorkSection } from '../components/planning/PlanWorkSection';
 import { PlanBlockersSection } from '../components/planning/PlanBlockersSection';
+import { assignmentOptions } from '../features/planningMasters/assignmentOptions';
+import { taskMatchesPlanningIssue } from '../features/planningMasters/planningTaskIssues';
+import { teamService } from '../services/teamService';
+import type { Task } from '../types/task';
+import type { TeamMember } from '../types/team';
+import { PlanAgentDefinitionSection } from '../components/planning/PlanAgentDefinitionSection';
 import { PageHeader, PageLayout } from '../components/ui';
 import { NextStepEmptyState } from '../features/firstRun/NextStepEmptyState';
 import { useFirstRunProgress } from '../features/firstRun/useFirstRunProgress';
@@ -120,6 +126,9 @@ const checkpointResult = (
                 counts.agent_working_no_capacity
                     ? t('plan.status.agentWorkingNoCapacity', { count: counts.agent_working_no_capacity })
                     : null,
+                counts.agent_definition_incomplete
+                    ? t('plan.status.agentDefinitionIncomplete', { count: counts.agent_definition_incomplete })
+                    : null,
             ].filter(Boolean);
             return parts.length > 0 ? parts.join(' · ') : t('plan.page.state.attention');
         }
@@ -168,7 +177,7 @@ const CheckpointBody = ({
     }
 
     if (section.id === 'iteration') {
-        return <PlanIterationCheckpoint iteration={readiness.currentIteration} done={section.state === 'done'}
+        return <PlanIterationCheckpoint key={iterationId} closure={readiness.planningSummary?.closure} iteration={readiness.currentIteration} done={section.state === 'done'}
             calendarOutsideYear={section.reasonCodes.includes('calendar_outside_year')}
             readinessCalendarName={readiness.planningSummary?.calendar_name} />;
     }
@@ -204,9 +213,11 @@ const CheckpointBody = ({
             count={section.counts.tasks ?? readiness.planningSummary?.task_count ?? 0} />;
     }
     if (section.id === 'blockers' && readiness.currentIteration) {
-        return <PlanBlockersSection key={iterationId} iterationId={iterationId} tasks={readiness.allTasks} members={readiness.teamMembers}
+        return <PlanBlockersSection key={iterationId} iterationId={iterationId} iterationRevision={readiness.currentIteration.revision} tasks={readiness.allTasks} members={readiness.teamMembers}
             unassignedCount={section.counts.unassigned_tasks ?? readiness.planningSummary?.tasks_without_assignee ?? 0}
-            effortCount={section.counts.tasks_without_effort ?? readiness.planningSummary?.tasks_without_effort ?? 0} />;
+            effortCount={section.counts.tasks_without_effort ?? readiness.planningSummary?.tasks_without_effort ?? 0} 
+            agentDefinition={<PlanAgentDefinitionSection iterationId={iterationId} blockers={readiness.planningSummary?.agent_definition_blockers ?? []}
+                count={section.counts.agent_definition_incomplete ?? readiness.planningSummary?.tasks_agent_definition_gaps ?? 0} />} />;
     }
     if (section.id === 'schedule' && readiness.currentIteration) {
         return <PlanScheduleSection key={iterationId} iteration={readiness.currentIteration} members={readiness.teamMembers}
@@ -307,6 +318,7 @@ const PlanCheckpoints = () => {
     const setupProgress = useFirstRunProgress();
     const queryClient = useQueryClient();
     const [refreshStatus, setRefreshStatus] = useState<'idle' | 'success' | 'error'>('idle');
+    const [refreshing, setRefreshing] = useState(false);
     // Opening or closing a section by hand wins over the default for the rest of the visit to that
     // iteration; another iteration in scope starts again from its first incomplete checkpoint.
     const [openOverride, setOpenOverride] = useState<{ id: PlanningStepId | null; iterationId?: number } | null>(null);
@@ -340,6 +352,10 @@ const PlanCheckpoints = () => {
         : sections ? firstIncompleteCheckpoint(sections) : null;
     const override = openOverride && openOverride.iterationId === currentIteration?.id ? openOverride : null;
     const openId = override ? override.id : defaultOpen;
+    const activeCheckpoint = useRef({ id: openId, iterationId: currentIteration?.id });
+    useEffect(() => {
+        activeCheckpoint.current = { id: openId, iterationId: currentIteration?.id };
+    }, [openId, currentIteration?.id]);
 
     // Coming back from Tasks, Team or Gantt re-reads readiness; a section that is now done gives
     // way to the first incomplete one.
@@ -381,15 +397,38 @@ const PlanCheckpoints = () => {
     };
 
     const refresh = async () => {
-        if (isFetching) return;
+        if (isFetching || refreshing) return;
         setRefreshStatus('idle');
-        // The Schedule section's hours per assignee is read outside the readiness hook, so Refresh re-reads it too.
-        const workloads = queryClient.refetchQueries({ queryKey: ['plan-schedule-workloads'] }, { throwOnError: true })
-            .then(() => true, () => false);
-        const [results, workloadsRead] = await Promise.all([refetch(), workloads]);
-        const failed = !workloadsRead || results.some(result => result.status === 'rejected'
+        setRefreshing(true);
+        const results = await refetch();
+        let failed = results.some(result => result.status === 'rejected'
             || Boolean((result.value as { isError?: boolean } | undefined)?.isError));
+        if (!failed && currentIteration) {
+            const checkpoint = activeCheckpoint.current;
+            const members = queryClient.getQueryData<TeamMember[]>(['team', currentIteration.id]) ?? [];
+            const tasks = queryClient.getQueryData<Task[]>(['tasks', currentIteration.id]) ?? [];
+            const flatten = (items: Task[]): Task[] => items.flatMap(task => [task, ...flatten(task.children ?? [])]);
+            const unassigned = flatten(tasks).filter(task => taskMatchesPlanningIssue(task, 'unassigned'));
+            const reads: Promise<unknown>[] = [];
+            if (checkpoint.iterationId === currentIteration.id && checkpoint.id === 'blockers' && unassigned.length) {
+                reads.push(queryClient.fetchQuery({ ...assignmentOptions(currentIteration.id, unassigned, members), staleTime: 0 }));
+            }
+            if (checkpoint.iterationId === currentIteration.id && (checkpoint.id === 'schedule' || checkpoint.id === 'review')) {
+                reads.push(queryClient.fetchQuery({ queryKey: ['plan-schedule-workloads', currentIteration.id, members.map(member => member.id)],
+                    queryFn: () => Promise.all(members.map(member => teamService.getWorkload(member.id))), staleTime: 0 }));
+            }
+            const memberIds = new Set(members.map(member => member.id));
+            const [checkpointResults, workloadResult] = await Promise.all([
+                Promise.allSettled(reads),
+                Promise.allSettled([queryClient.refetchQueries({ type: 'active', predicate: query => query.queryKey[0] === 'workload'
+                    && typeof query.queryKey[1] === 'number' && memberIds.has(query.queryKey[1]) }, { throwOnError: true })]),
+            ]);
+            const stillActive = activeCheckpoint.current.id === checkpoint.id && activeCheckpoint.current.iterationId === checkpoint.iterationId;
+            failed = workloadResult.some(result => result.status === 'rejected')
+                || (stillActive && checkpointResults.some(result => result.status === 'rejected'));
+        }
         setRefreshStatus(failed ? 'error' : 'success');
+        setRefreshing(false);
     };
 
     // With no iteration there is no readiness to read: the page offers the one next step and shows no
@@ -417,9 +456,9 @@ const PlanCheckpoints = () => {
                 </span>
             )}
             secondaryActions={(
-                <Button variant="secondary" onClick={() => { void refresh(); }} disabled={isFetching} aria-busy={isFetching}>
-                    <RefreshCw aria-hidden="true" size={12} className={isFetching ? 'animate-spin' : undefined} />
-                    {isFetching ? t('actions.refreshing') : t('plan.hub.refresh')}
+                <Button variant="secondary" onClick={() => { void refresh(); }} disabled={isFetching || refreshing} aria-busy={isFetching || refreshing}>
+                    <RefreshCw aria-hidden="true" size={12} className={isFetching || refreshing ? 'animate-spin' : undefined} />
+                    {isFetching || refreshing ? t('actions.refreshing') : t('plan.hub.refresh')}
                 </Button>
             )}
         />

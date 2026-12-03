@@ -1,6 +1,6 @@
 # IterationPlanningReadinessSummary
 
-**Location:** `backend/app/schemas/iteration.py:140`
+**Location:** `backend/app/schemas/iteration.py:189`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_iteration](../modules/schemas_iteration.md)
@@ -13,6 +13,7 @@ Compact planning inputs used by persistent navigation.
 
 | Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
 |------|------|-----------|----------|----------|---------|-------------|-------------|----------|
+| `closure` | `IterationClosure` | `closure` | Yes | No | — | — | — | — |
 | `iteration_id` | `int` | `iteration_id` | Yes | No | — | — | — | — |
 | `calendar_name` | `str \| None` | `calendar_name` | No | Yes | `None` | — | — | — |
 | `additional_calendar_ids` | `list[int]` | `additional_calendar_ids` | No | No | factory: `list` | — | — | — |
@@ -27,6 +28,8 @@ Compact planning inputs used by persistent navigation.
 | `tasks_without_assignee` | `int` | `tasks_without_assignee` | Yes | No | — | — | — | — |
 | `tasks_without_effort` | `int` | `tasks_without_effort` | Yes | No | — | — | — | — |
 | `tasks_agent_without_capacity` | `int` | `tasks_agent_without_capacity` | No | No | `0` | — | — | — |
+| `tasks_agent_definition_gaps` | `int` | `tasks_agent_definition_gaps` | No | No | `0` | — | — | — |
+| `agent_definition_blockers` | `list[AgentDefinitionBlocker]` | `agent_definition_blockers` | No | No | factory: `list` | — | — | — |
 | `has_schedule` | `bool` | `has_schedule` | Yes | No | — | — | — | — |
 | `risk_count` | `int` | `risk_count` | Yes | No | — | — | — | — |
 | `inverted_dependencies` | `list[InvertedDependency]` | `inverted_dependencies` | No | No | factory: `list` | — | — | — |
@@ -65,7 +68,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_iteration](../modules/schemas_iteration.md) | 0 | `additional_calendar_ids`, `assigned_hours`, `calendar_name`, `checkpoints`, `checkpoints_done`, `checkpoints_total`, `has_schedule`, `inverted_dependencies`, `iteration_id`, `missing_calendar_years`, `planned_hours`, `risk_count` |
+| [schemas_iteration](../modules/schemas_iteration.md) | 0 | `additional_calendar_ids`, `agent_definition_blockers`, `assigned_hours`, `calendar_name`, `checkpoints`, `checkpoints_done`, `checkpoints_total`, `closure`, `has_schedule`, `inverted_dependencies`, `iteration_id`, `missing_calendar_years` |
 
 ### Structure
 

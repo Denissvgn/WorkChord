@@ -4,7 +4,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
-TaskAction = Literal["start_manual", "resolve_manual", "block", "unblock", "cancel", "reopen", "commit", "uncommit"]
+TaskAction = Literal["start_manual", "resolve_manual", "block", "unblock", "cancel", "reopen", "commit", "uncommit", "hold_for_merge"]
 
 
 class TaskActionRequest(BaseModel):
@@ -37,10 +37,21 @@ class RefusalNextStep(BaseModel):
     ui_action: str | None = Field(default=None, description="The task page form that takes the step, when there is one.")
 
 
+class RootBlocker(BaseModel):
+    """The first task in a dependency chain that is blocked for its own reason."""
+
+    task_id: int
+    title: str
+    code: str
+    message: str
+    next_action: str
+
+
 class TaskActionBlocker(BaseModel):
     code: str
     message: str
     next_step: RefusalNextStep | None = None
+    root_blocker: RootBlocker | None = None
 
 
 class TaskActionAvailability(BaseModel):

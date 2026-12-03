@@ -121,6 +121,10 @@ def execution_plan(spec, base, head, read_blob):
         "github.event.pull_request.head.sha || github.sha": head,
         **{f"matrix.{k}": str(v) for k, v in matrix.items()},
     }
+    if spec.top_level_id == "changes":
+        # The classifier reads earlier workflow runs only for a push. The local
+        # run is a pull request and holds no hosted credential.
+        variables.update({"github.token": "", "github.workflow_ref": ""})
 
     def expand(value):
         def value_of(match):
@@ -130,8 +134,14 @@ def execution_plan(spec, base, head, read_blob):
             return variables[expression]
         return re.sub(r"\$\{\{([^{}]+)\}\}", value_of, str(value))
 
-    if set(job) - {"name", "if", "needs", "runs-on", "timeout-minutes", "steps", "strategy", "outputs"}:
+    if set(job) - {"name", "if", "needs", "runs-on", "timeout-minutes", "steps", "strategy", "outputs",
+                      "permissions"}:
         raise Hold(f"Unsupported local CI job configuration in {path} for {key}")
+    # A read-only token grant changes nothing a local run can observe. A write
+    # grant means the job acts on the hosted repository, which has no local form.
+    grants = job.get("permissions", {})
+    if not isinstance(grants, dict) or any(level not in ("read", "none") for level in grants.values()):
+        raise Hold(f"Unsupported local CI job permissions in {path} for {key}")
     runner = job["runs-on"]
     identity = {"workflow": path, "job": key, "matrix": matrix, "runner": runner, "top_level_job": spec.top_level_id}
     plan = JobPlan(identity, 60 * int(expand(job.get("timeout-minutes", 360))))

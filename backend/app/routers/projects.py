@@ -1,7 +1,7 @@
 """Project API router."""
 from typing import Annotated, Any, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
@@ -29,7 +29,12 @@ from app.schemas.project import (
 )
 from app.query_limits import MAX_BOUNDED_LIST_ITEMS
 from app.schemas.release import (
+    ReleaseArchiveRequest,
     ReleaseCreateRequest,
+    ReleaseDeploymentCreate,
+    ReleaseDeploymentResponse,
+    ReleaseMoveCheckResponse,
+    ReleaseMoveRequest,
     ReleaseResponse,
     ReleaseUpdateRequest,
 )
@@ -44,7 +49,11 @@ from app.services.language_service import (
     scoped_entity_not_found_message,
 )
 from app.services.project_service import ProjectService
-from app.services.release_service import ReleaseService
+from app.services.release_deployment_service import (
+    ReleaseDeploymentConflictError,
+    ReleaseDeploymentService,
+)
+from app.services.release_service import ReleaseRefusal, ReleaseService
 from app.services.task_service import TaskService
 
 router = APIRouter()
@@ -437,6 +446,8 @@ async def create_project_release(
     """Create a release for a project."""
     try:
         release = await service.create_for_project(project_id, data)
+    except ReleaseRefusal as exc:
+        raise _release_refusal(exc) from exc
     except ValueError as e:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -475,6 +486,8 @@ async def update_release(
     """Update release metadata and task links."""
     try:
         release = await service.update(release_id, data)
+    except ReleaseRefusal as exc:
+        raise _release_refusal(exc) from exc
     except ValueError as e:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -482,6 +495,147 @@ async def update_release(
         )
 
     if not release:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=await _not_found_detail(service, "release", release_id),
+        )
+    return release
+
+
+async def get_release_deployment_service(
+    db: Annotated[AsyncSession, Depends(get_db, scope="function")]
+) -> ReleaseDeploymentService:
+    """Dependency for release deployment records."""
+    return ReleaseDeploymentService(db)
+
+
+@router.get(
+    "/projects/{project_id}/releases/{release_id}/deployments",
+    response_model=list[ReleaseDeploymentResponse],
+)
+async def list_release_deployments(
+    project_id: int,
+    release_id: int,
+    service: Annotated[ReleaseDeploymentService, Depends(get_release_deployment_service)],
+):
+    """List a release's recorded deployments, newest first."""
+    deployments = await service.list_for_release(project_id, release_id)
+    if deployments is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=await _scoped_not_found_detail(service, "release", release_id, "project", project_id),
+        )
+    return deployments
+
+
+@router.post(
+    "/projects/{project_id}/releases/{release_id}/deployments",
+    response_model=ReleaseDeploymentResponse,
+    status_code=status.HTTP_201_CREATED,
+    responses={200: {"description": "The deployment was already recorded with the same facts."}},
+)
+async def record_release_deployment(
+    project_id: int,
+    release_id: int,
+    data: ReleaseDeploymentCreate,
+    request: Request,
+    response: Response,
+    service: Annotated[ReleaseDeploymentService, Depends(get_release_deployment_service)],
+):
+    """Record one deployment of a release; a repeated submission returns the recorded one."""
+    authority = getattr(request.state, "authority", None)
+    recorded_via = "mcp" if authority is not None and authority.source == "mcp" else "rest"
+    try:
+        result = await service.record(project_id, release_id, data, recorded_via=recorded_via)
+    except ReleaseDeploymentConflictError as e:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=await _localized_detail(service, str(e)),
+        )
+    if result is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=await _scoped_not_found_detail(service, "release", release_id, "project", project_id),
+        )
+    deployment, created = result
+    if not created:
+        response.status_code = status.HTTP_200_OK
+    return deployment
+
+
+def _release_refusal(exc: ReleaseRefusal) -> HTTPException:
+    return HTTPException(status_code=exc.status, detail=exc.detail())
+
+
+@router.get(
+    "/projects/{project_id}/releases/by-version",
+    response_model=ReleaseResponse,
+)
+async def get_project_release_by_version(
+    project_id: int,
+    service: Annotated[ReleaseService, Depends(get_release_service)],
+    version: Annotated[str, Query(min_length=1, max_length=100)],
+):
+    """Return the one eligible release with this version; archived and canceled releases never match."""
+    try:
+        return await service.find_eligible_by_version(project_id, version)
+    except ReleaseRefusal as exc:
+        raise _release_refusal(exc) from exc
+
+
+@router.get("/releases/{release_id}/move-check", response_model=ReleaseMoveCheckResponse)
+async def check_release_move(
+    release_id: int,
+    service: Annotated[ReleaseService, Depends(get_release_service)],
+    target_project_id: Annotated[int, Query(ge=1)],
+    expected_project_id: Annotated[Optional[int], Query(ge=1)] = None,
+    unlink_task_ids: Annotated[list[int], Query(max_length=500)] = [],
+):
+    """Report every reason a move would be refused, and the links it would need resolved, without changing anything."""
+    check = await service.check_move(release_id, ReleaseMoveRequest(
+        target_project_id=target_project_id,
+        expected_project_id=expected_project_id,
+        unlink_task_ids=unlink_task_ids,
+    ))
+    if check is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=await _not_found_detail(service, "release", release_id),
+        )
+    return check
+
+
+@router.post("/releases/{release_id}/move", response_model=ReleaseResponse)
+async def move_release(
+    release_id: int,
+    data: ReleaseMoveRequest,
+    service: Annotated[ReleaseService, Depends(get_release_service)],
+):
+    """Move a release to another project, keeping its ID, dates, notes, links and history."""
+    try:
+        release = await service.move(release_id, data)
+    except ReleaseRefusal as exc:
+        raise _release_refusal(exc) from exc
+    if release is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=await _not_found_detail(service, "release", release_id),
+        )
+    return release
+
+
+@router.post("/releases/{release_id}/archive", response_model=ReleaseResponse)
+async def archive_release(
+    release_id: int,
+    data: ReleaseArchiveRequest,
+    service: Annotated[ReleaseService, Depends(get_release_service)],
+):
+    """Archive a historical release with a reason, keeping its links and history."""
+    try:
+        release = await service.archive(release_id, data)
+    except ReleaseRefusal as exc:
+        raise _release_refusal(exc) from exc
+    if release is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=await _not_found_detail(service, "release", release_id),

@@ -146,17 +146,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| start_agent_run | service.start_run | 1396 | `service.start_run(actor, data, idempotency_key)` |
-| start_agent_run | _handle_agent_error | 1398 | `_handle_agent_error(exc)` |
-| _handle_agent_error | isinstance | 330 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | str | 332 | `str(exc)` |
-| _handle_agent_error | str | 334 | `str(exc)` |
-| _handle_agent_error | HTTPException | 336 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
-| _handle_agent_error | isinstance | 337 | `isinstance(exc, AgentRoutingConflictError)` |
-| _handle_agent_error | HTTPException | 338 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_agent_error | exc.detail | 338 | `exc.detail(data not statically known)` |
-| _handle_agent_error | isinstance | 339 | `isinstance(exc, AgentTeamSetupConflictError)` |
-| _handle_agent_error | HTTPException | 340 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| start_agent_run | service.start_run | 1513 | `service.start_run(actor, data, idempotency_key)` |
+| start_agent_run | _handle_agent_error | 1515 | `_handle_agent_error(exc)` |
+| _handle_agent_error | isinstance | 340 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | str | 342 | `str(exc)` |
+| _handle_agent_error | str | 344 | `str(exc)` |
+| _handle_agent_error | HTTPException | 346 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
+| _handle_agent_error | isinstance | 347 | `isinstance(exc, AgentRoutingConflictError)` |
+| _handle_agent_error | HTTPException | 348 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_agent_error | exc.detail | 348 | `exc.detail(data not statically known)` |
+| _handle_agent_error | isinstance | 349 | `isinstance(exc, AgentTeamSetupConflictError)` |
+| _handle_agent_error | HTTPException | 350 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
 
 ### Boundary effects
 
@@ -166,14 +166,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `start_agent_run` | `service.start_run` | 1396 |
-| external_call | `_handle_agent_error` | `isinstance` | 330 |
-| external_call | `_handle_agent_error` | `HTTPException` | 336 |
-| external_call | `_handle_agent_error` | `isinstance` | 337 |
-| external_call | `_handle_agent_error` | `HTTPException` | 338 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 338 |
-| external_call | `_handle_agent_error` | `isinstance` | 339 |
-| external_call | `_handle_agent_error` | `HTTPException` | 340 |
+| unresolved_call | `start_agent_run` | `service.start_run` | 1513 |
+| external_call | `_handle_agent_error` | `isinstance` | 340 |
+| external_call | `_handle_agent_error` | `HTTPException` | 346 |
+| external_call | `_handle_agent_error` | `isinstance` | 347 |
+| external_call | `_handle_agent_error` | `HTTPException` | 348 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 348 |
+| external_call | `_handle_agent_error` | `isinstance` | 349 |
+| external_call | `_handle_agent_error` | `HTTPException` | 350 |
 | step_limit | `start_agent_run` | `first 12 steps` | 0 |
 
 ## Behavior

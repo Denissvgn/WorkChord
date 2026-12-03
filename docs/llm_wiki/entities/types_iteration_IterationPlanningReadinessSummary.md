@@ -1,6 +1,6 @@
 # IterationPlanningReadinessSummary
 
-**Location:** `frontend/src/types/iteration.ts:89`
+**Location:** `frontend/src/types/iteration.ts:104`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_iteration](../modules/types_iteration.md)
@@ -13,6 +13,7 @@ _Auto-generated from `IterationPlanningReadinessSummary` in `frontend/src/types/
 
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
+| `closure` | `IterationClosure` | No | — | — |
 | `iteration_id` | `number` | Yes | — | — |
 | `calendar_name` | `string \| null` | No | — | — |
 | `additional_calendar_ids` | `number[]` | No | — | — |
@@ -26,6 +27,8 @@ _Auto-generated from `IterationPlanningReadinessSummary` in `frontend/src/types/
 | `tasks_without_assignee` | `number` | Yes | — | — |
 | `tasks_without_effort` | `number` | Yes | — | — |
 | `tasks_agent_without_capacity` | `number` | No | — | — |
+| `tasks_agent_definition_gaps` | `number` | No | — | — |
+| `agent_definition_blockers` | `AgentDefinitionBlocker[]` | No | — | — |
 | `team_agent_count` | `number` | No | — | — |
 | `has_schedule` | `boolean` | Yes | — | — |
 | `risk_count` | `number` | Yes | — | — |
@@ -44,15 +47,16 @@ _Auto-generated from `IterationPlanningReadinessSummary` in `frontend/src/types/
 ```mermaid
 flowchart LR
     n0["IterationPlanningReadinessSummary (frontend/src/types/iteration.ts)"]
-    n1["frontend/src/features/planningMasters/planCheckpoints.test.ts"]
-    n2["planCheckpointSections (frontend/src/features/planningMasters/planCheckpoints.ts)"]
-    n3["readinessWithServerCounts (frontend/src/features/planningMasters/planEvidence.ts)"]
-    n4["frontend/src/features/planningMasters/planProgress.test.ts"]
-    n5["planProgress (frontend/src/features/planningMasters/usePlanningNavigationSummary.ts)"]
-    n6["frontend/src/pages/PlanIterations.test.tsx"]
-    n7["frontend/src/pages/PlanPage.test.tsx"]
-    n8["frontend/src/pages/PlanPage.tsx"]
-    n9["frontend/src/services/iterationService.ts"]
+    n1["frontend/src/components/planning/PlanIterationCheckpoint.tsx"]
+    n2["frontend/src/features/planningMasters/planCheckpoints.test.ts"]
+    n3["planCheckpointSections (frontend/src/features/planningMasters/planCheckpoints.ts)"]
+    n4["readinessWithServerCounts (frontend/src/features/planningMasters/planEvidence.ts)"]
+    n5["frontend/src/features/planningMasters/planProgress.test.ts"]
+    n6["planProgress (frontend/src/features/planningMasters/usePlanningNavigationSummary.ts)"]
+    n7["frontend/src/pages/PlanIterations.test.tsx"]
+    n8["frontend/src/pages/PlanPage.test.tsx"]
+    n9["frontend/src/pages/PlanPage.tsx"]
+    n10["frontend/src/services/iterationService.ts"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -62,28 +66,31 @@ flowchart LR
     n7 --> n0
     n8 --> n0
     n9 --> n0
+    n10 --> n0
     click n0 "../modules/types_iteration.md"
-    click n1 "../modules/planCheckpoints.test.md"
-    click n2 "../modules/planCheckpoints.md"
-    click n3 "../modules/planEvidence.md"
-    click n4 "../modules/planProgress.test.md"
-    click n5 "../modules/usePlanningNavigationSummary.md"
-    click n6 "../modules/PlanIterations.test.md"
-    click n7 "../modules/PlanPage.test.md"
-    click n8 "../modules/PlanPage.md"
-    click n9 "../modules/iterationService.md"
+    click n1 "../modules/PlanIterationCheckpoint.md"
+    click n2 "../modules/planCheckpoints.test.md"
+    click n3 "../modules/planCheckpoints.md"
+    click n4 "../modules/planEvidence.md"
+    click n5 "../modules/planProgress.test.md"
+    click n6 "../modules/usePlanningNavigationSummary.md"
+    click n7 "../modules/PlanIterations.test.md"
+    click n8 "../modules/PlanPage.test.md"
+    click n9 "../modules/PlanPage.md"
+    click n10 "../modules/iterationService.md"
 ```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_iteration](../modules/types_iteration.md) | 0 | `additional_calendar_ids`, `assigned_hours`, `calendar_name`, `checkpoints`, `checkpoints_done`, `checkpoints_total`, `has_schedule`, `inverted_dependencies`, `iteration_id`, `missing_calendar_years`, `planned_hours`, `risk_count` |
+| [types_iteration](../modules/types_iteration.md) | 0 | `additional_calendar_ids`, `agent_definition_blockers`, `assigned_hours`, `calendar_name`, `checkpoints`, `checkpoints_done`, `checkpoints_total`, `closure`, `has_schedule`, `inverted_dependencies`, `iteration_id`, `missing_calendar_years` |
 
 ### References
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `PlanIterationCheckpoint` | import | [PlanIterationCheckpoint](../modules/PlanIterationCheckpoint.md) | — |
 | `planCheckpoints.test` | import | [planCheckpoints.test](../modules/planCheckpoints.test.md) | — |
 | `planCheckpointSections` | type_reference | [planCheckpoints](../modules/planCheckpoints.md) | — |
 | `readinessWithServerCounts` | type_reference | [planEvidence](../modules/planEvidence.md) | — |

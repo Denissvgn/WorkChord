@@ -13,7 +13,7 @@ from sqlalchemy import select
 from app import mcp_server
 from app.authority import Authority, AuthorityError, internal_authority
 from app.config import get_settings
-from app.models.agent import AgentActor, TaskEvent
+from app.models.agent import AgentActor, AgentRun, TaskEvent
 from app.models.delivery_dependency import DeliveryDependency
 from app.models.external_link import ExternalLink
 from app.models.identity import Principal, ProjectMembership
@@ -27,8 +27,9 @@ from app.services.external_link_service import ExternalLinkService
 from app.services.identity_service import digest
 from app.services.task_brief_service import TaskBriefService
 from app.utils.time import utc_now
+from tests.support.merge import record_verified_merge
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401
-from tests.test_github_reconciliation import FakeGitHub, MERGE, REPO, SHA_A, _delivery_payload, github  # noqa: F401
+from tests.test_github_reconciliation import FakeGitHub, MERGE, REPO, SHA_A, SHA_B, _delivery_payload, github  # noqa: F401
 from tests.test_managed_authority import client, managed_store  # noqa: F401
 
 PM_KEY = "delivery-tools-pm-key"
@@ -58,7 +59,7 @@ async def _agent(db, key, name, *, scopes, memberships):
 
 
 @pytest.fixture
-async def team(managed_store):
+async def linked_team(managed_store):
     """The PM manages both projects; the others are refused for team scope, project role or credential scope."""
     factory, scenario, _, principal_ids = managed_store
     prerequisite, dependent = scenario.tasks["planned"], scenario.tasks["other_project"]
@@ -79,15 +80,58 @@ async def team(managed_store):
                            expires_at=utc_now() + timedelta(hours=1)))
         with internal_authority(db):
             link = await ExternalLinkService(db).create_task_github_link(prerequisite, f"{REPO}/pull/39", commit=False)
+        await db.commit()
+    return factory, prerequisite, dependent, link.id
+
+
+@pytest.fixture
+async def team(linked_team):
+    factory, prerequisite, _, _ = linked_team
+    async with factory() as db:
+        with internal_authority(db):
             reviewer = Principal(kind="human", display_name="Independent reviewer")
             db.add(reviewer)
             await db.flush()
             task = await db.get(Task, prerequisite)
-            task.status, task.accepted_at, task.accepted_version = "closed", utc_now(), task.version
-            task.accepted_by_principal_id = reviewer.id
+            from tests.test_acceptance_attribution import historical_acceptance
+            await historical_acceptance(db, task, reviewer.id)
         await db.commit()
-        link_id = link.id
-    return factory, prerequisite, dependent, link_id
+    return linked_team
+
+
+def _submitted_run(task_id, actor_id, number, sha):
+    return AgentRun(task_id=task_id, actor_id=actor_id, status="succeeded", started_at=utc_now(), ended_at=utc_now(),
+                    commit_url=f"{REPO}/commit/{sha}", pr_url=f"{REPO}/pull/{number}")
+
+
+async def _review_submissions(managed_store, prerequisite, heads):
+    factory, scenario, tokens, principals = managed_store
+    worker = scenario.actors[0]
+    async with factory() as db:
+        with internal_authority(db):
+            task = await db.get(Task, prerequisite)
+            db.add_all([_submitted_run(task.id, worker, number, sha) for number, sha in heads.items()])
+            task.status = "resolved"
+            task.resolved_at = utc_now()
+            task.executed_by_principal_id = await db.scalar(
+                select(Principal.id).where(Principal.agent_actor_id == worker))
+        # Pull request delivery is accepted only after its merge is verified.
+        await record_verified_merge(db, prerequisite)
+        await db.commit()
+    async with client(tokens[1], **{"Origin": "https://test", "X-CSRF-Token": "csrf-1"}) as reviewer:
+        result = await reviewer.post(f"/api/tasks/{prerequisite}/review", json={
+            "expected_version": task.version, "brief_revision": task.brief_revision,
+            "artifact_revision": task.artifact_revision,
+            "verdict": "accept", "reason": "Reviewed the submitted changes",
+            "evidence": "\n".join(f"{REPO}/pull/{number} at {sha}" for number, sha in heads.items()),
+        })
+        assert result.status_code == 200, result.text
+        current = await reviewer.get(f"/api/tasks/{prerequisite}/reviews/current")
+        assert current.status_code == 200, current.text
+        receipt = current.json()["review"]
+        assert (receipt["kind"], receipt["verdict"], receipt["principal_id"]) == ("review", "accept", principals[1])
+        assert receipt["reviewed_task_version"] == task.version and receipt["task_version"] == task.version + 1
+        return receipt
 
 
 async def _observe_merge(factory, link_id, base):
@@ -785,9 +829,11 @@ async def test_an_observer_session_reads_but_cannot_retarget_or_catch_up(team, g
 
 
 @pytest.mark.parametrize("transport", ["rest", "mcp"])
-async def test_catch_up_records_the_missed_merge_and_releases_the_dependent(team, github, transport, monkeypatch):
-    factory, prerequisite, dependent, _ = team
-    github.pull = github.payload("a" * 40, "2026-11-24T12:00:00Z", state="closed", merged_at="2026-11-24T12:00:00Z")
+async def test_catch_up_records_the_missed_merge_and_releases_the_dependent(
+        linked_team, managed_store, github, transport, monkeypatch):
+    factory, prerequisite, dependent, _ = linked_team
+    await _review_submissions(managed_store, prerequisite, {39: SHA_A})
+    github.pull = github.payload(SHA_A, "2026-11-24T12:00:00Z", state="closed", merged_at="2026-11-24T12:00:00Z")
     async with transport_api(transport, factory, monkeypatch) as call:
         ok, (edge,) = await _add(call, PM_KEY, dependent, prerequisite, await _version(factory, dependent), "main", "add")
         assert ok and not edge["ready"] and "catch-up" in edge["hold"]["next_action"]
@@ -868,27 +914,24 @@ async def test_catch_up_records_every_linked_pull_requests_own_observation(team,
 
 
 @pytest.mark.parametrize("transport", ["rest", "mcp"])
-@pytest.mark.parametrize("case", ["heads_match", "one_head_moved", "provider_error_and_match"])
+@pytest.mark.parametrize("case", ["heads_match", "one_head_moved", "late_submission", "provider_error_and_match"])
 async def test_catch_up_over_several_links_keeps_acceptance_only_for_the_submitted_heads(
-        team, github, transport, case, monkeypatch):
-    from app.models.agent import AgentActor, AgentRun
-
-    factory, prerequisite, dependent, _ = team
+        linked_team, managed_store, github, transport, case, monkeypatch):
+    factory, prerequisite, dependent, _ = linked_team
+    _, scenario, tokens, _ = managed_store
     merged_at = "2026-11-24T12:00:00Z"
-    submitted = {39: "a" * 40, 40: "b" * 40}
     async with factory() as db:
         with internal_authority(db):
             await ExternalLinkService(db).create_task_github_link(prerequisite, f"{REPO}/pull/40", commit=False)
-            actor = AgentActor(name="multi-link-worker", display_name="Worker", api_key_hash="multi-link-hash")
-            db.add(actor)
-            await db.flush()
-            for number, sha in submitted.items():
-                db.add(AgentRun(task_id=prerequisite, actor_id=actor.id, status="succeeded",
-                                commit_url=f"{REPO}/commit/{sha}", pr_url=f"{REPO}/pull/{number}"))
-            task = await db.get(Task, prerequisite)
-            task.accepted_version = task.version  # still accepted after the extra link and runs
         await db.commit()
-    heads = {39: submitted[39], 40: "f" * 40 if case == "one_head_moved" else submitted[40]}
+    reviewed = {39: SHA_A} if case == "late_submission" else {39: SHA_A, 40: SHA_B}
+    receipt = await _review_submissions(managed_store, prerequisite, reviewed)
+    if case == "late_submission":
+        async with factory() as db:
+            with internal_authority(db):
+                db.add(_submitted_run(prerequisite, scenario.actors[0], 40, SHA_B))
+                await db.commit()
+    heads = {39: SHA_A, 40: "f" * 40 if case == "one_head_moved" else SHA_B}
     github.pulls = {number: github.payload(head, merged_at, number=number, state="closed", merged_at=merged_at)
                     for number, head in heads.items()}
     if case == "provider_error_and_match":
@@ -910,11 +953,117 @@ async def test_catch_up_over_several_links_keeps_acceptance_only_for_the_submitt
                 TaskEvent.task_id == prerequisite,
                 TaskEvent.event_type == "acceptance_preserved_after_observation"))).all()
     assert task.version == version_before + 1
-    if case == "one_head_moved":
-        assert task.accepted_version != task.version and preserved == []
-        assert not after["ready"]
+    async with client(tokens[1]) as reviewer:
+        history = await reviewer.get(f"/api/tasks/{prerequisite}/reviews")
+        current = await reviewer.get(f"/api/tasks/{prerequisite}/reviews/current")
+    assert history.status_code == 200 and history.json() == [receipt]
+    remains_current = case in ("heads_match", "provider_error_and_match")
+    assert current.status_code == 200 and current.json() == {
+        "task_version": task.version, "review": receipt if remains_current else None}
+    first, second = view["pull_requests"]
+    assert first["state"] == "merged" and first["observed_head_sha"] == SHA_A
+    assert after["merge"]["verified"] and after["merge"]["state"] == "merged_on_target"
+    if not remains_current:
+        assert task.accepted_version == version_before and preserved == []
+        assert not view["accepted"] and not after["ready"] and after["hold"]["case"] == "not_accepted"
     else:
         assert task.accepted_version == task.version and len(preserved) == 1
-        assert [pull["state"] for pull in view["pull_requests"]][0] == "merged"
-    if case == "heads_match":
+        assert view["accepted"]
         assert after["ready"] and after["hold"] is None, json.dumps(after)
+    assert second["submitted_sha"] == SHA_B
+    if case == "provider_error_and_match":
+        assert second["observation_error"] == "GitHub returned 500"
+        # The merge verified before the review stays recorded; the failed read changes nothing.
+        assert second["state"] == "merged" and second["observed_head_sha"] == SHA_B
+    else:
+        assert second["state"] == "merged" and second["observed_head_sha"] == heads[40]
+
+
+REPAIR_KEY = "delivery-tools-repair-pm-key"
+
+
+@pytest.fixture
+async def accepted_unlinked(managed_store):
+    """A closed prerequisite accepted on a submitted pull request that was never linked to it."""
+    factory, scenario, _, _ = managed_store
+    prerequisite, dependent = scenario.tasks["planned"], scenario.tasks["other_project"]
+    async with factory() as db:
+        # Reopening returns the task to work, so an agent credential also needs work:execute.
+        scopes = ["planning:read", "planning:write", "tasks:read", "tasks:write", "work:execute"]
+        await _agent(db, REPAIR_KEY, "Repair PM", scopes=scopes,
+                     memberships={project: "manager" for project in scenario.projects})
+        with internal_authority(db):
+            db.add(_submitted_run(prerequisite, scenario.actors[0], 39, SHA_A))
+            await db.flush()
+            reviewer = Principal(kind="human", display_name="Independent reviewer")
+            db.add(reviewer)
+            await db.flush()
+            from tests.test_acceptance_attribution import historical_acceptance
+            await historical_acceptance(db, await db.get(Task, prerequisite), reviewer.id)
+    return factory, prerequisite, dependent
+
+
+async def _accepted(factory, task_id):
+    async with factory() as db:
+        with internal_authority(db):
+            task = await db.get(Task, task_id)
+            return task.accepted_version == task.version
+
+
+@pytest.mark.parametrize("transport", ["rest", "mcp"])
+async def test_linking_the_merged_pull_request_after_closure_keeps_the_dependent_released(
+        accepted_unlinked, github, transport, monkeypatch):
+    factory, prerequisite, dependent = accepted_unlinked
+    github.pull = github.payload(SHA_A, "2026-11-24T12:00:00Z", state="closed", merged_at="2026-11-24T12:00:00Z")
+    async with transport_api(transport, factory, monkeypatch) as call:
+        ok, (edge,) = await _add(call, REPAIR_KEY, dependent, prerequisite, await _version(factory, dependent), "main", "add")
+        assert ok and edge["reason"] == "prerequisite_merge_not_observed", edge
+        url = f"{REPO}/pull/39"
+        if transport == "rest":
+            ok, link = await call(REPAIR_KEY, None, "POST", f"/api/tasks/{prerequisite}/external-links/github",
+                                  body={"url": url})
+        else:
+            ok, link = await call(REPAIR_KEY, "workspace_create_task_github_link", "POST", "", arguments={
+                "task_id": prerequisite, "url": url, "idempotency_key": "late-link", "rationale": "Record the merged PR",
+                "correlation_id": "late-link"})
+        assert ok, link
+        assert await _accepted(factory, prerequisite)
+        ok, (linked,) = await _list(call, REPAIR_KEY, dependent)
+        assert ok and linked["reason"] == "prerequisite_merge_not_observed" and linked["hold"]["next_owner"] == "pm"
+        ok, view = await call(REPAIR_KEY, "agent_run_github_catch_up", "POST",
+                              f"/api/tasks/{prerequisite}/github-reconciliation/catch-up",
+                              arguments={"task_id": prerequisite})
+        assert ok and view["accepted"] and view["pull_requests"][0]["state"] == "merged", view
+        ok, (after,) = await _list(call, REPAIR_KEY, dependent)
+    assert ok and after["ready"] and after["hold"] is None, json.dumps(after)
+    assert await _accepted(factory, prerequisite)
+
+
+@pytest.mark.parametrize("transport", ["rest", "mcp"])
+async def test_the_stale_acceptance_hold_names_a_reopen_command_that_succeeds_verbatim(
+        accepted_unlinked, transport, monkeypatch):
+    factory, prerequisite, dependent = accepted_unlinked
+    async with factory() as db:
+        with internal_authority(db):
+            (await db.get(Task, prerequisite)).version += 1
+        await db.commit()
+    async with transport_api(transport, factory, monkeypatch) as call:
+        ok, (edge,) = await _add(call, REPAIR_KEY, dependent, prerequisite, await _version(factory, dependent), "main", "add")
+        assert ok and edge["reason"] == "prerequisite_acceptance_required", edge
+        command = edge["hold"]["command"]
+        assert command["rest"] in edge["hold"]["next_action"] and command["mcp"] in edge["hold"]["next_action"]
+        # The status route cannot leave closed, which is why the hold names the task command.
+        if transport == "rest":
+            ok, refused = await call(REPAIR_KEY, None, "PUT", f"/api/tasks/{prerequisite}/status", body={
+                "status": "active", "expected_version": command["payload"]["expected_version"], "reason": "Reopen"})
+            assert not ok, refused
+            method, path = command["rest"].split(" ", 1)
+            ok, reopened = await call(REPAIR_KEY, None, method, path, body=command["payload"])
+        else:
+            ok, reopened = await call(REPAIR_KEY, command["mcp"], "POST", "", arguments=command["mcp_arguments"])
+        assert ok, reopened
+    assert reopened["status"] == "active" and reopened["id"] == prerequisite
+    async with factory() as db:
+        with internal_authority(db):
+            task = await db.get(Task, prerequisite)
+            assert task.status == "active" and task.accepted_version is None

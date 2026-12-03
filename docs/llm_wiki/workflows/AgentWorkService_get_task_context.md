@@ -1,7 +1,7 @@
 # AgentWorkService_get_task_context
 
 **Entry point:** `agent_work_service.AgentWorkService.get_task_context`
-**Modules involved:** [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), [schemas_agent](../modules/schemas_agent.md), [time](../modules/time.md)
+**Modules involved:** [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), [delivery_merge_gate](../modules/delivery_merge_gate.md), [schemas_agent](../modules/schemas_agent.md), [time](../modules/time.md)
 
 > Return complete worker context with brief and dependency states.
 
@@ -21,13 +21,15 @@
 11. `agent_service.AgentService`
 12. `delivery_dependency_service.DeliveryDependencyService.holds`
 13. `delivery_dependency_service.DeliveryDependencyService`
-14. `schemas_agent.AgentTaskContextResponse`
+14. `delivery_merge_gate.merge_hold`
+15. `schemas_agent.AgentTaskContextResponse`
 
 ## Touches
 
 - [agent_service](../modules/agent_service.md)
 - [agent_work_service](../modules/agent_work_service.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
+- [delivery_merge_gate](../modules/delivery_merge_gate.md)
 - [schemas_agent](../modules/schemas_agent.md)
 - [time](../modules/time.md)
 

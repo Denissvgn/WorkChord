@@ -16,8 +16,8 @@ Iteration model.
 | `app.models.project` | `Project` |
 | `app.models.task` | `Task` |
 | `app.models.team_member` | `TeamMember` |
-| `datetime` | `date` |
-| `sqlalchemy` | `Date`, `ForeignKey`, `Integer`, `String` |
+| `datetime` | `date`, `timedelta` |
+| `sqlalchemy` | `Boolean`, `Date`, `ForeignKey`, `Integer`, `String`, `false` |
 | `sqlalchemy.orm` | `Mapped`, `mapped_column`, `relationship` |
 | `typing` | `TYPE_CHECKING`, `Optional` |
 
@@ -41,7 +41,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (102) |
+| Inbound | `backend` (105) |
 | Inbound | `scripts` (3) |
 | Outbound | `backend` (6) |
 
@@ -51,7 +51,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 106 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 109 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

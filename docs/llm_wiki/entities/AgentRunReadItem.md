@@ -24,6 +24,7 @@ which needs the admin key or an agent key.
 | `status` | `str` | `status` | Yes | No | — | — | — | — |
 | `trace_id` | `Optional[str]` | `trace_id` | No | Yes | `None` | — | — | — |
 | `harness` | `Optional[AgentRunHarness]` | `harness` | No | Yes | `None` | — | — | — |
+| `harness_sessions` | `list[AgentRunHarness]` | `harness_sessions` | No | No | factory: `list` | — | — | — |
 | `model` | `Optional[str]` | `model` | No | Yes | `None` | — | — | — |
 | `configured_model_alias` | `Optional[str]` | `configured_model_alias` | No | Yes | `None` | — | — | — |
 | `resolved_model_id` | `Optional[str]` | `resolved_model_id` | No | Yes | `None` | — | — | — |
@@ -58,7 +59,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_run_read](../modules/agent_run_read.md) | 0 | `actor`, `actor_id`, `assignment_id`, `configured_model_alias`, `ended_at`, `harness`, `heartbeat_at`, `id`, `model`, `model_trust_state`, `resolved_model_id`, `started_at` |
+| [agent_run_read](../modules/agent_run_read.md) | 0 | `actor`, `actor_id`, `assignment_id`, `configured_model_alias`, `ended_at`, `harness`, `harness_sessions`, `heartbeat_at`, `id`, `model`, `model_trust_state`, `resolved_model_id` |
 
 ### Structure
 

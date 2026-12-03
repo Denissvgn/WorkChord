@@ -4,6 +4,8 @@ import type { ObservedRevisions } from '../../services/planningInputService';
 import { planningInputService } from '../../services/planningInputService';
 import type { Iteration } from '../../types/iteration';
 import { useEffect, useId, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { useScopeLink } from '../../features/scope/useScopeLink';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { taskService } from '../../services/taskService';
@@ -78,11 +80,13 @@ const restoreProgress = (stored: { version?: unknown; criteria?: unknown; base?:
     return conflict && Number.isInteger(stored.version) ? { criteria, version: stored.version as number, base: base ?? [] } : { criteria, version, base: initial };
 };
 
-export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, onUpdated, onReload, onEditBrief, offerDispatch = false }: {
+export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, onUpdated, onReload, onEditBrief, onNavigate, offerDispatch = false }: {
     task: Task; disabled: boolean; draftKey: string | null; onDirty: (dirty: boolean) => void;
     onPending: (pending: boolean) => void; onUpdated: (task: Task) => void; onReload: () => void;
     /** Opens the brief for editing, so a missing acceptance criterion can be added. */
     onEditBrief?: () => void;
+    /** Opens another task in place of following the link, as the context summary does. */
+    onNavigate?: (id: number) => void;
     /**
      * A connected agent has not been sent the task: it gets the task through dispatch, which the
      * task view's header offers, so manual Start work is not offered here.
@@ -90,6 +94,7 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
     offerDispatch?: boolean;
 }) => {
     const { t } = useTranslation();
+    const scopeLink = useScopeLink();
     const isActive = useActiveMount();
     const id = useId();
     const key = draftKey ? `${draftKey}:progress` : null;
@@ -232,7 +237,7 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
     const provenanceAction = actions.data?.actions.find(item => item.action === 'record_provenance');
     const needsProvenance = task.status === 'resolved' && (needsOwnerAcceptance || offers('record_provenance'))
         && (Boolean(provenanceAction?.allowed) || (offers('record_provenance') && Boolean(provenanceAction?.blockers.some(blocker => blocker.code === 'provenance_recorder_required'))));
-    const manualActions = ['start_manual', 'resolve_manual', 'block', 'unblock', 'cancel', 'reopen', 'commit', 'uncommit']
+    const manualActions = ['start_manual', 'resolve_manual', 'block', 'unblock', 'cancel', 'reopen', 'hold_for_merge', 'commit', 'uncommit']
         .filter(item => !(offerDispatch && item === 'start_manual'))
         .filter(item => !(actingAsOperator && (item === 'start_manual' || item === 'resolve_manual')));
     const available = actions.data?.actions.filter(item => item.allowed && manualActions.includes(item.action)) ?? [];
@@ -358,6 +363,10 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
             <summary className="cursor-pointer">{t('domain.unavailableActions')}</summary>
             <ul className="mt-2 space-y-2">{actions.data?.actions.filter(item => !item.allowed && item.action !== 'record_provenance').map(item => <li key={item.action}>
                 <span className="font-medium">{t(`domain.action_${item.action}`)}</span>: {item.blockers.map(blocker => blocker.message).join(' ')}
+                {item.blockers.flatMap(blocker => blocker.root_blocker ? [blocker.root_blocker] : []).slice(0, 1).map(root => <p key={root.task_id} className="mt-1">
+                    {t('domain.rootBlocker')} <Link className="text-action underline" to={scopeLink(`/tasks?task=${root.task_id}`)} onClick={event => { if (onNavigate) { event.preventDefault(); onNavigate(root.task_id); } }}>#{root.task_id} · {root.title}</Link>
+                    {' '}({root.code}). {root.next_action}
+                </p>)}
                 {uniqueSteps(item.blockers.flatMap(blocker => blocker.next_step ? [blocker.next_step] : [])).filter(step => !(task.status === 'resolved' && shownSteps.some(shown => shown.kind === step.kind))).map(step => <RefusalNextStepNote key={step.kind} step={step} className="mt-1 space-y-1" />)}
             </li>)}</ul>
         </details>

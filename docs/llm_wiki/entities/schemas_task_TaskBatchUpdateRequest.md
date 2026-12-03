@@ -1,6 +1,6 @@
 # TaskBatchUpdateRequest
 
-**Location:** `backend/app/schemas/task.py:464`
+**Location:** `backend/app/schemas/task.py:473`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task](../modules/schemas_task.md)
@@ -29,10 +29,13 @@ flowchart LR
     n0["TaskBatchUpdateRequest (backend/app/schemas/task.py)"]
     n1["BaseModel"]
     n2["batch_update_tasks (backend/app/routers/tasks.py)"]
+    n3["backend/tests/test_agent_skill_routing_guidance.py"]
     n0 --> n1
     n2 --> n0
+    n3 --> n0
     click n0 "../modules/schemas_task.md"
     click n2 "../modules/tasks.md"
+    click n3 "../modules/test_agent_skill_routing_guidance.md"
 ```
 
 ### Summary
@@ -52,3 +55,4 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `batch_update_tasks` | type_reference | [tasks](../modules/tasks.md) | — |
+| `test_agent_skill_routing_guidance` | import | [test_agent_skill_routing_guidance](../modules/test_agent_skill_routing_guidance.md) | — |

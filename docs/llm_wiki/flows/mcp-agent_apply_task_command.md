@@ -100,9 +100,9 @@ sequenceDiagram
     p2-->>p30: TaskDomainService(…).command(task_id, TaskActionRequest.model_validate(...))
 ```
 
-> Call sequence diagram shows 30 of 427 interactions; 397 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 428 interactions; 398 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 117 (116 omitted); unresolved 1 of 187 (186 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 117 (116 omitted); unresolved 1 of 188 (187 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -131,7 +131,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 124; effect analysis evaluated: 84, partial: 2, unavailable: 38. Counts include steps omitted from the displayed trace.
 
-Collector observations for 86 source steps with known totals: observed: 427, emitted: 414, omitted: 13. Unavailable totals are excluded.
+Collector observations for 86 source steps with known totals: observed: 430, emitted: 417, omitted: 13. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -206,7 +206,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_apply_task_command | _tool_call | 1122 | `_tool_call('tasks:write', ...)` |
+| agent_apply_task_command | _tool_call | 1210 | `_tool_call('tasks:write', ...)` |
 | _tool_call | enforce_mcp_access | 337 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 528 | `Settings(data not statically known)` |

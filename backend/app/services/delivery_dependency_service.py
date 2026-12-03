@@ -1,14 +1,37 @@
 """Authorized delivery readiness, global cycles and downstream evidence invalidation."""
 
 from collections import defaultdict, deque
+import json
 
 from sqlalchemy import or_, select
 
 from app.authority import AuthorityError, internal_authority, require_project
 from app.commands import PlanningConflict, atomic_command, lock_planning
 from app.models.delivery_dependency import DeliveryDependency
+from app.models.iteration import Iteration
 from app.models.project import ProjectMilestone
 from app.models.task import Task, TaskDependency
+from app.refusal_next_steps import AUTHORITY_TEAM_MANAGER
+
+
+def reopen_step(target, then=""):
+    """The project manager's repair for a closed prerequisite whose acceptance no longer matches its version.
+
+    ``PUT /api/tasks/{id}/status`` refuses every move out of closed; only the
+    audited task command ``reopen`` does it. The returned command is complete:
+    sent as it is, it reopens the task at the version the hold was read from.
+    """
+    payload = {"action": "reopen", "expected_version": target.version,
+               "reason": "Its acceptance no longer matches its current version; resubmit it for independent review."}
+    command = {"rest": f"POST /api/tasks/{target.id}/commands", "mcp": "agent_apply_task_command",
+               "mcp_arguments": {"task_id": target.id, "payload": payload}, "payload": payload,
+               "authority": AUTHORITY_TEAM_MANAGER}
+    action = (f"Reopen task {target.id}: its acceptance no longer matches its current version. Send the task command "
+              f"'reopen' with POST /api/tasks/{target.id}/commands (MCP: agent_apply_task_command) and expected_version "
+              f"{target.version}; PUT /api/tasks/{target.id}/status cannot move a closed task. A project manager sends it; "
+              f"an agent credential also needs the work:execute scope. It must then be resubmitted and accepted again "
+              f"by the independent reviewer{then}.")
+    return action, command
 
 
 class DeliveryDependencyService:
@@ -51,13 +74,28 @@ class DeliveryDependencyService:
         if remaining:
             raise PlanningConflict("delivery_dependency_cycle", "This change would create a delivery dependency cycle.")
 
-    async def projection(self, task_id):
+    async def projection(self, task_id, *, proposed_policy=None):
         task = await self.db.scalar(select(Task).where(Task.id == task_id))
         if task is None:
             raise ValueError("Task not found or inaccessible")
         require_project(self.db, task.project_id)
         edges = (await self.db.scalars(select(DeliveryDependency).where(DeliveryDependency.task_id == task_id)
             .order_by(DeliveryDependency.id))).all()
+        iteration = await self.db.get(Iteration, task.iteration_id) if task.iteration_id else None
+        strict = bool(iteration and iteration.require_merged_prerequisites)
+        repository = iteration.prerequisite_repository if iteration else None
+        default_branch = iteration.prerequisite_branch if iteration else None
+        if proposed_policy is not None:
+            strict = proposed_policy.require_merged_prerequisites
+            repository = proposed_policy.prerequisite_repository
+            default_branch = proposed_policy.prerequisite_branch
+        if strict:
+            # Project ordinary links as delivery prerequisites without changing the stored graph.
+            represented = {edge.prerequisite_task_id for edge in edges if edge.prerequisite_task_id}
+            ordinary = (await self.db.scalars(select(TaskDependency).where(TaskDependency.task_id == task_id)
+                .order_by(TaskDependency.id))).all()
+            edges = list(edges) + [DeliveryDependency(id=-edge.id, task_id=task_id,
+                prerequisite_task_id=edge.depends_on_id) for edge in ordinary if edge.depends_on_id not in represented]
         authority = self.db.info.get("authority")
         result = []
         for edge in edges:
@@ -65,6 +103,9 @@ class DeliveryDependencyService:
             model = Task if kind == "task" else ProjectMilestone
             target_id = edge.prerequisite_task_id or edge.prerequisite_milestone_id
             target = await self.db.scalar(select(model).where(model.id == target_id))
+            if target is not None:
+                # Refresh scalar evidence without expiring relationships already used by scheduling.
+                await self.db.refresh(target, attribute_names=[column.key for column in model.__mapper__.column_attrs])
             visible = target is not None and (authority is None or authority.allows(target.project_id, "read"))
             if not visible:
                 result.append({"id": edge.id, "kind": kind, "ready": False, "reason": "prerequisite_unavailable"})
@@ -73,8 +114,24 @@ class DeliveryDependencyService:
             entry = {"id": edge.id, "kind": kind, "target_id": target.id,
                 "title": target.title if kind == "task" else target.name,
                 "target_branch": edge.target_branch, "merge": None, "hold": None}
+            if strict and kind == "milestone":
+                entry.update(ready=False, reason="prerequisite_classification_required", hold={
+                    "case": "prerequisite_classification_required", "reason": "prerequisite_classification_required",
+                    "next_owner": "pm", "next_action": "Review the milestone's delivering tasks and record their delivery prerequisites."})
+                result.append(entry)
+                continue
+            if strict and kind == "task":
+                branch = edge.target_branch or default_branch
+                decision = await self.strict_delivery_evidence(target, branch, repository)
+                entry.update(decision, target_branch=branch)
+                result.append(entry)
+                continue
             if edge.target_branch is None:
                 entry.update(ready=accepted, reason=None if accepted else "prerequisite_acceptance_required")
+                if not accepted and kind == "task" and target.status == "closed" and not target.canceled_at and not target.is_summary:
+                    action, command = reopen_step(target)
+                    entry["hold"] = {"case": "not_accepted", "reason": "prerequisite_acceptance_required",
+                                     "next_owner": "pm", "next_action": action, "command": command}
             else:
                 merge = await self._merge_evidence(target, edge.target_branch)
                 ready = accepted and merge["verified"]
@@ -90,6 +147,127 @@ class DeliveryDependencyService:
     async def holds(self, task_id):
         """Prerequisites that keep a task from starting, each with its reason and next owner."""
         return [item for item in await self.projection(task_id) if not item["ready"]]
+
+    async def strict_delivery_evidence(self, target, branch, repository=None):
+        """Decide one visible leaf's delivery from its current submission and review.
+
+        A missing branch requires a review explicitly naming a submitted non-PR
+        artifact in JSON evidence as ``non_pr_deliverable``. Callers must not use
+        this decision for a hidden prerequisite.
+        """
+        from app.models.agent import AgentRun, AgentTaskAssignment, TaskEvent
+        from app.models.identity import Principal, PrincipalProfileLink
+        from app.models.task_brief import TaskReviewRecord
+        from app.services.review_provenance import worker_submission_receipt
+        from app.utils.github_links import GitHubLinkError, parse_github_url
+        from app.utils.time import as_utc
+
+        require_project(self.db, target.project_id, "read")
+
+        def hold(reason, owner="pm"):
+            return {"ready": False, "reason": reason, "hold": {"case": reason,
+                    "reason": reason, "next_owner": owner,
+                    "next_action": "Reconcile the current submission, independent acceptance and delivery evidence."}}
+
+        if target.is_summary or not await self._accepted("task", target):
+            decision = hold("prerequisite_acceptance_required", "reviewer" if target.status == "resolved" else "pm")
+            if not target.is_summary and target.status == "closed" and not target.canceled_at:
+                action, command = reopen_step(target, f", and its delivery evidence reconciled on {branch}" if branch else "")
+                decision["hold"].update(next_action=action, command=command)
+            return decision
+        run = await self.db.scalar(select(AgentRun).join(AgentTaskAssignment).where(
+            AgentRun.task_id == target.id, AgentRun.status == "succeeded", AgentRun.ended_at.is_not(None),
+            AgentRun.claim_generation.is_not(None), AgentTaskAssignment.task_id == target.id,
+            AgentTaskAssignment.actor_id == AgentRun.actor_id, AgentTaskAssignment.purpose == "execution",
+            AgentTaskAssignment.state == "fulfilled").order_by(AgentRun.ended_at.desc(), AgentRun.id.desc()).limit(1))
+        if run is None:
+            return hold("submission_evidence_missing")
+        receipt = await worker_submission_receipt(self.db, target, run)
+        if receipt is None:
+            return hold("submission_evidence_missing")
+        submitted = receipt[1]["run"]
+        reviewer = await self.db.get(Principal, target.accepted_by_principal_id)
+        reviewer_profile = await self.db.scalar(select(PrincipalProfileLink.profile_id).where(
+            PrincipalProfileLink.principal_id == target.accepted_by_principal_id))
+        from app.models.agent import AgentActor
+        executor = await self.db.get(AgentActor, run.actor_id)
+        reviewer_actor = await self.db.get(AgentActor, reviewer.agent_actor_id) if reviewer and reviewer.agent_actor_id else None
+        version = target.version
+        preservations = (await self.db.scalars(select(TaskEvent).where(
+            TaskEvent.task_id == target.id, TaskEvent.actor_type == "system",
+            TaskEvent.event_type == "acceptance_preserved_after_observation").order_by(TaskEvent.id.desc()))).all()
+        for event in preservations:
+            try:
+                preservation = json.loads(event.payload)
+                if preservation.get("current_version") == version and preservation.get("previous_version") == version - 1:
+                    version -= 1
+            except (TypeError, ValueError, AttributeError):
+                continue
+        review = await self.db.scalar(select(TaskReviewRecord).where(
+            TaskReviewRecord.task_id == target.id, TaskReviewRecord.task_version == version,
+            TaskReviewRecord.brief_revision == target.brief_revision,
+            TaskReviewRecord.artifact_revision == target.artifact_revision,
+            TaskReviewRecord.principal_id == target.accepted_by_principal_id,
+            TaskReviewRecord.verdict == "accept").order_by(TaskReviewRecord.id.desc()).limit(1))
+        if (reviewer is None or executor is None or reviewer.agent_actor_id == run.actor_id
+                or (executor.profile_id is not None and reviewer_profile == executor.profile_id)
+                or (executor.profile_id is not None and reviewer_actor is not None and reviewer_actor.profile_id == executor.profile_id)
+                or review is None or review.kind != "review" or as_utc(review.created_at) < as_utc(run.ended_at)):
+            return hold("independent_acceptance_required")
+        if not submitted.get("pr_url") and not submitted.get("commit_url"):
+            try:
+                evidence = json.loads(review.evidence)
+                artifact = evidence.get("non_pr_deliverable")
+            except (TypeError, ValueError, AttributeError):
+                artifact = None
+            artifacts = submitted.get("artifact_links") or []
+            if (not isinstance(artifacts, list) or not isinstance(artifact, str) or not artifact.strip() or artifact not in artifacts
+                    or submitted.get("pr_url") or submitted.get("commit_url")):
+                return hold("non_pr_deliverable_evidence_required")
+            for url in artifacts:
+                try:
+                    if parse_github_url(url).github_type in {"pull_request", "commit", "branch"}:
+                        return hold("non_pr_deliverable_evidence_required")
+                except (GitHubLinkError, TypeError, ValueError):
+                    continue
+            return {"ready": True, "reason": None, "hold": None, "evidence_kind": "non_pr"}
+        if not branch:
+            return hold("prerequisite_branch_required")
+        if not repository:
+            return hold("prerequisite_repository_required")
+        try:
+            pr = parse_github_url(submitted.get("pr_url"))
+            commit = parse_github_url(submitted.get("commit_url"))
+            if (pr.github_type != "pull_request" or commit.github_type != "commit"
+                    or pr.repo_full_name.casefold() != commit.repo_full_name.casefold()
+                    or pr.repo_full_name.casefold() != repository.casefold()):
+                return hold("submission_identity_mismatch")
+        except (GitHubLinkError, TypeError, ValueError):
+            return hold("submission_identity_missing")
+        from app.services.github_reconciliation_service import GitHubReconciliationService
+        links = await GitHubReconciliationService(self.db)._pull_links(target.id)
+        matches = [link for link in links if (link.external_key or "").casefold() == pr.external_key.casefold()
+                   and link.url.casefold() == pr.url.casefold()]
+        if len(matches) != 1:
+            return hold("submission_identity_mismatch")
+        link = matches[0]
+        from app.services.external_link_service import current_link_observation
+        status, meta = current_link_observation(link)
+        # Only a provider refresh or webhook writes this observation; editing or
+        # rebinding the link clears it, so caller-supplied metadata never qualifies.
+        observed = link.github_merge_observation if isinstance(link.github_merge_observation, dict) else {}
+        merge_sha = observed.get("merge_commit_sha")
+        if (observed.get("external_key") == pr.external_key.casefold() and observed.get("base_ref") == branch
+                and isinstance(merge_sha, str) and merge_sha
+                and status == "merged" and meta.get("base_ref") == branch
+                and meta.get("head_sha") == commit.sha and meta.get("merge_commit_sha") == merge_sha
+                and not meta.get("status_refresh_error")):
+            # Name the verified merge so a dispatcher can confirm its checkout contains it.
+            return {"ready": True, "reason": None, "hold": None, "evidence_kind": "provider_merge",
+                    "merge": {"verified": True, "state": "merged_on_target", "target_branch": branch,
+                              "repository": pr.repo_full_name, "pr_url": pr.url, "head_sha": commit.sha,
+                              "merge_commit_sha": merge_sha}}
+        return hold("provider_merge_not_confirmed")
 
     async def _merge_evidence(self, target, branch):
         """Read stored pull request observations only; this never calls GitHub."""
@@ -123,6 +301,7 @@ class DeliveryDependencyService:
         """Name who acts next for a prerequisite that needs accepted code on a branch."""
         label = f"task {target.id}"
         state = merge["state"]
+        command = None
         if not accepted:
             canceled = getattr(target, "canceled_at", None) is not None
             # A submitted task waits on the independent reviewer. A closed task has no status transitions
@@ -137,8 +316,7 @@ class DeliveryDependencyService:
                 action = (f"Waiting on postponed {label} '{target.title}'. Reactivate it when its reactivation "
                           f"requirements are met; it must then be accepted and merged on {branch}.")
             elif target.status == "closed":
-                action = (f"Reopen {label}; its acceptance no longer matches its current version. It must be resubmitted "
-                    f"and accepted again by the independent reviewer, and its code merged on {branch}.")
+                action, command = reopen_step(target, f", and its code merged on {branch}")
             elif state == "merged_on_target":
                 action = f"Code for {label} is merged on {branch}; the independent reviewer must still accept it."
             elif owner == "reviewer":
@@ -154,11 +332,15 @@ class DeliveryDependencyService:
                 "merge_branch_unknown": f"The merge of the pull request for {label} into {branch} is not confirmed (base branch or merge commit not recorded); run GitHub catch-up for {label} to read it.",
                 "closed_unmerged": f"The pull request for {label} closed without merging; reopen it or record a replacement task.",
             }.get(state, f"No merge into {branch} is observed for {label}; link its pull request if missing, then run GitHub catch-up.")
-        return {"case": case, "reason": reason, "next_owner": owner, "next_action": action}
+        hold = {"case": case, "reason": reason, "next_owner": owner, "next_action": action}
+        if command is not None:
+            hold["command"] = command
+        return hold
 
     async def _accepted(self, kind, target):
         if kind == "task" and not target.is_summary:
-            return target.status == "closed" and target.canceled_at is None and target.accepted_at is not None and target.accepted_by_principal_id is not None and target.accepted_version == target.version
+            from app.services.task_review_projection import has_current_acceptance
+            return await has_current_acceptance(self.db, target)
         if kind == "milestone" and target.status != "completed":
             return False
         if kind == "task" and target.canceled_at:
@@ -353,6 +535,9 @@ class DeliveryDependencyService:
         try:
             with internal_authority(self.db):
                 for task in (await self.db.scalars(select(Task).where(Task.id.in_(affected)).order_by(Task.id))).all():
+                    iteration = await self.db.get(Iteration, task.iteration_id) if task.iteration_id else None
+                    if iteration and iteration.require_merged_prerequisites:
+                        continue
                     await TaskService(self.db).reserve_task_version(task, task.version)
                     clear_execution_evidence(task)
                     # A changed prerequisite ends any planning-only fence on the dependent.

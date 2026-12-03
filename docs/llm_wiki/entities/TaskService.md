@@ -35,6 +35,7 @@ Backlog project changes require edit permission in both scopes. Project locks ar
 | `_milestone_project_id` | *(async)* `(milestone_id: int) -> Optional[int]` | — | Return the project owning a milestone, or None when missing. |
 | `_require_milestone_compatible` | *(async)* `(milestone_id: Optional[int], project_id: Optional[int]) -> None` | — | Validate that a milestone belongs to the task's effective project. |
 | `require_iteration_assignee` | *(async)* `(assignee_id: Optional[int], iteration_id: int) -> None` | — | Validate that an executable task assignee belongs to the task iteration. |
+| `_require_queued_execution_follows_assignee` | *(async)* `(task: Task, assignee_id: int) -> None` | — | Refuse a new capacity owner whose profile differs from an actor still queued to execute the task. |
 | `_milestone_matches_project` | *(async)* `(milestone_id: Optional[int], project_id: Optional[int]) -> bool` | — | Return whether an existing milestone assignment remains compatible. |
 | `_cascade_project_to_children` | *(async)* `(parent_id: int, project_id: Optional[int], actor_type: str = 'user', actor_id: Optional[int] = None) -> list[int]` | — | Cascade a project assignment to all descendants. |
 | `record_task_event` | *(async)* `(task_id: Optional[int], event_type: str, payload: Optional[dict] = None, actor_type: str = 'user', actor_id: Optional[int] = None, trace_id: Optional[str] = None, span_id: Optional[str] = None, correlation_id: Optional[str] = None, idempotency_key: Optional[str] = None) -> TaskEvent` | — | Append an audit event for a task mutation or checkpoint. |
@@ -72,7 +73,7 @@ Backlog project changes require edit permission in both scopes. Project locks ar
 | `get_tasks_as_text` | *(async)* `(iteration_id: int) -> str` | — | Delegate editable task text serialization to TaskImportService. |
 | `bulk_update_tasks_from_text` | *(async)* `(iteration_id: int, text: str, destination: TaskImportDestination = 'tasks', *, expected_revision: int \| None = None) -> tuple[list[Task], list[TriageItem]]` | `@atomic_command` | Delegate bulk text edits to TaskImportService. |
 | `status_service` | `()` | `@property` | Return the focused status collaborator behind this facade. |
-| `change_status` | *(async)* `(task_id: int, new_status: TaskStatus \| str, reason: Optional[str] = None, actor_type: str = 'user', actor_id: Optional[int] = None, trace_id: Optional[str] = None, span_id: Optional[str] = None, correlation_id: Optional[str] = None, idempotency_key: Optional[str] = None, expected_version: Optional[int] = None, commit: bool = True, reserve_version: bool = True, manual_execution: bool = False, review_evidence: str = '', review_rework: bool = False) -> tuple[Optional[Task], list[dict], bool]` | `@atomic_command` | Delegate status transitions to TaskStatusService. |
+| `change_status` | *(async)* `(task_id: int, new_status: TaskStatus \| str, reason: Optional[str] = None, actor_type: str = 'user', actor_id: Optional[int] = None, trace_id: Optional[str] = None, span_id: Optional[str] = None, correlation_id: Optional[str] = None, idempotency_key: Optional[str] = None, expected_version: Optional[int] = None, commit: bool = True, reserve_version: bool = True, manual_execution: bool = False, review_evidence: str \| None = None, review_rework: bool = False) -> tuple[Optional[Task], list[dict], bool]` | `@atomic_command` | Delegate status transitions to TaskStatusService. |
 | `_update_parent_status` | *(async)* `(parent_id: int) -> None` | — | Compatibility seam for parent reconciliation. |
 | `_cascade_update_dependents` | *(async)* `(source_task: Task, original_end_date: date, reason: str) -> list[dict]` | — | Compatibility seam for dependent date cascade. |
 | `get_status_history` | *(async)* `(task_id: int) -> list[Any]` | — | Delegate task status history reads. |
@@ -129,7 +130,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [task_service](../modules/task_service.md) | 58 | — |
+| [task_service](../modules/task_service.md) | 59 | — |
 
 ### References
 
@@ -148,4 +149,4 @@ flowchart LR
 | `_import_task_record` | type_reference | [export](../modules/export.md) | — |
 | `_process_import` | call | [export](../modules/export.md) | 1 |
 
-> References: showing 12 of 179 logical references; 167 omitted by the 12-row generated summary limit.
+> References: showing 12 of 193 logical references; 181 omitted by the 12-row generated summary limit.

@@ -91,9 +91,9 @@ sequenceDiagram
     p3-->>p30: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 191 interactions; 161 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 192 interactions; 162 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 56 (55 omitted); unresolved 1 of 78 (77 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 57 (56 omitted); unresolved 1 of 78 (77 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -107,7 +107,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_brief_service.py:TaskBriefService._owner_accept` | 17 | [backend/app/commands.py](../modules/commands.md) | internal | 2 |
 | `backend/app/commands.py:current_command` | 18 | - | external | 2 |
 | `backend/app/commands.py:current_command` | 18 | - | unresolved | 1 |
-> Omission summary shows 8 of 53 groups; 45 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 54 groups; 46 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -122,7 +122,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 58; effect analysis evaluated: 41, partial: 0, unavailable: 17. Counts include steps omitted from the displayed trace.
 
-Collector observations for 41 source steps with known totals: observed: 226, emitted: 226, omitted: 0. Unavailable totals are excluded.
+Collector observations for 41 source steps with known totals: observed: 228, emitted: 228, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -194,7 +194,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| owner_accept_task | domain_result | 294 | `domain_result(...)` |
+| owner_accept_task | domain_result | 290 | `domain_result(...)` |
 | domain_result | HTTPException | 56 | `HTTPException(409, detail=exc.detail(...))` |
 | domain_result | exc.detail | 56 | `exc.detail(data not statically known)` |
 | domain_result | HTTPException | 58 | `HTTPException(404, detail=str(...))` |
@@ -202,8 +202,8 @@ flowchart LR
 | domain_result | HTTPException | 60 | `HTTPException(422, detail=[...])` |
 | domain_result | str (backend/app/routers/task_domain.py:domain_result) | 60 | `str(exc)` |
 | domain_result | HTTPException | 62 | `HTTPException(404, detail='Task not found or inaccessible')` |
-| owner_accept_task | TaskBriefService.owner_accept | 294 | `TaskBriefService(db).owner_accept(task_id, data)` |
-| TaskBriefService.owner_accept | require_owner_override | 472 | `require_owner_override(self.db)` |
+| owner_accept_task | TaskBriefService.owner_accept | 290 | `TaskBriefService(db).owner_accept(task_id, data)` |
+| TaskBriefService.owner_accept | require_owner_override | 486 | `require_owner_override(self.db)` |
 | require_owner_override | db.info.get | 103 | `db.info.get('authority')` |
 
 ### Boundary effects

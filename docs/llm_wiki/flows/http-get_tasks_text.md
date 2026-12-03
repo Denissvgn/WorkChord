@@ -82,22 +82,22 @@ sequenceDiagram
     p4-->>p29: self.db.execute (backend/app/services/iter…terationService.get_by_id)(...)
 ```
 
-> Call sequence diagram shows 30 of 174 interactions; 144 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 175 interactions; 145 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 3 of 50 (47 omitted); unresolved 2 of 74 (72 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 3 of 50 (47 omitted); unresolved 2 of 75 (73 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/services/iteration_service.py:IterationService.get_by_id` | 3 | - | unresolved | 3 |
+| `backend/app/services/iteration_service.py:IterationService.get_by_id` | 3 | - | unresolved | 4 |
 | `backend/app/services/iteration_service.py:IterationService.get_by_id` | 3 | - | external | 3 |
-| `backend/app/services/language_service.py:normalize_language` | 14 | - | unresolved | 2 |
-| `backend/app/services/language_service.py:normalize_language` | 14 | - | external | 1 |
-| `backend/app/services/system_settings_service.py:RuntimeSettingsService._definition` | 20 | - | unresolved | 1 |
-| `backend/app/services/system_settings_service.py:RuntimeSettingsService._row` | 23 | - | unresolved | 3 |
-| `backend/app/services/system_settings_service.py:RuntimeSettingsService._row` | 23 | - | external | 1 |
-| `backend/app/services/system_settings_service.py:RuntimeSettingsService._decrypt_secret` | 28 | - | unresolved | 3 |
+| `backend/app/services/language_service.py:normalize_language` | 15 | - | unresolved | 2 |
+| `backend/app/services/language_service.py:normalize_language` | 15 | - | external | 1 |
+| `backend/app/services/system_settings_service.py:RuntimeSettingsService._definition` | 21 | - | unresolved | 1 |
+| `backend/app/services/system_settings_service.py:RuntimeSettingsService._row` | 24 | - | unresolved | 3 |
+| `backend/app/services/system_settings_service.py:RuntimeSettingsService._row` | 24 | - | external | 1 |
+| `backend/app/services/system_settings_service.py:RuntimeSettingsService._decrypt_secret` | 29 | - | unresolved | 3 |
 > Omission summary shows 8 of 29 groups; 21 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
@@ -125,6 +125,7 @@ Collector observations for 32 source steps with known totals: observed: 163, emi
 | `IterationService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `IterationService.get_by_id` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `self.db.execute (backend/app/services/iter…terationService.get_by_id)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `select(…).options(…).where(…).execution_options` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select(…).options(…).where` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select(…).options` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select (backend/app/services/iter…terationService.get_by_id)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -132,7 +133,6 @@ Collector observations for 32 source steps with known totals: observed: 163, emi
 | `selectinload` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `result.scalar_one_or_none (backend/app/services/iter…terationService.get_by_id)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `_not_found_detail` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
 
 ```mermaid
 flowchart LR
@@ -140,29 +140,28 @@ flowchart LR
     s2["2. IterationService"]
     s3["3. IterationService.get_by_id"]
     s4["4. self.db.execute (backend/app/services/iter…terationService.get_by_id)"]
-    s5["5. select(…).options(…).where"]
-    s6["6. select(…).options"]
-    s7["7. select (backend/app/services/iter…terationService.get_by_id)"]
-    s8["8. selectinload"]
+    s5["5. select(…).options(…).where(…).execution_options"]
+    s6["6. select(…).options(…).where"]
+    s7["7. select(…).options"]
+    s8["8. select (backend/app/services/iter…terationService.get_by_id)"]
     s9["9. selectinload"]
-    s10["10. result.scalar_one_or_none (backend/app/services/iter…terationService.get_by_id)"]
-    s11["11. HTTPException"]
-    s12["12. _not_found_detail"]
+    s10["10. selectinload"]
+    s11["11. result.scalar_one_or_none (backend/app/services/iter…terationService.get_by_id)"]
+    s12["12. HTTPException"]
     s1 -->|"IterationService(db)"| s2
     s1 -->|"IterationService.get_by_id(iteration_id)"| s3
     s3 -. "self.db.execute (backend/app/services/iter…terationService.get_by_id)(...)" .-> s4
-    s3 -. "select(…).options(…).where(...)" .-> s5
-    s3 -. "select(…).options(selectinload(...), selectinload(...))" .-> s6
-    s3 -. "select (backend/app/services/iter…terationService.get_by_id)(Iteration)" .-> s7
-    s3 -. "selectinload(Iteration.calendar)" .-> s8
-    s3 -. "selectinload(Iteration.project)" .-> s9
-    s3 -. "result.scalar_one_or_none (backend/app/services/iter…terationService.get_by_id)(data not statically known)" .-> s10
-    s1 -. "HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)" .-> s11
-    s1 -->|"_not_found_detail(db, 'iteration', iteration_id)"| s12
+    s3 -. "select(…).options(…).where(…).execution_options(populate_existing=refresh)" .-> s5
+    s3 -. "select(…).options(…).where(...)" .-> s6
+    s3 -. "select(…).options(selectinload(...), selectinload(...))" .-> s7
+    s3 -. "select (backend/app/services/iter…terationService.get_by_id)(Iteration)" .-> s8
+    s3 -. "selectinload(Iteration.calendar)" .-> s9
+    s3 -. "selectinload(Iteration.project)" .-> s10
+    s3 -. "result.scalar_one_or_none (backend/app/services/iter…terationService.get_by_id)(data not statically known)" .-> s11
+    s1 -. "HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)" .-> s12
     click s1 "../modules/tasks.md"
     click s2 "../modules/iteration_service.md"
     click s3 "../modules/iteration_service.md"
-    click s12 "../modules/tasks.md"
 ```
 
 ### Step data
@@ -171,8 +170,9 @@ flowchart LR
 |---|---|---|---|---|
 | `get_tasks_text` | `iteration_id: int`, `service: Annotated[TaskService, Depends(get_task_service)]`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]` | `status`, `status` | - | `...` |
 | `IterationService` | - | - | - | - |
-| `IterationService.get_by_id` | `iteration_id: int` | `Iteration` | - | `result.scalar_one_or_none(...)` |
+| `IterationService.get_by_id` | `iteration_id: int`, `refresh: bool` | - | - | `result.scalar_one_or_none(...)` |
 | `self.db.execute (backend/app/services/iter…terationService.get_by_id)` | - | - | - | - |
+| `select(…).options(…).where(…).execution_options` | - | - | - | - |
 | `select(…).options(…).where` | - | - | - | - |
 | `select(…).options` | - | - | - | - |
 | `select (backend/app/services/iter…terationService.get_by_id)` | - | - | - | - |
@@ -180,7 +180,6 @@ flowchart LR
 | `selectinload` | - | - | - | - |
 | `result.scalar_one_or_none (backend/app/services/iter…terationService.get_by_id)` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
-| `_not_found_detail` | `db: AsyncSession`, `entity: str`, `entity_id: int` | - | - | `entity_not_found_message(...)` |
 
 ### Call data
 
@@ -188,15 +187,15 @@ flowchart LR
 |---|---|---:|---|
 | get_tasks_text | IterationService | 822 | `IterationService(db)` |
 | get_tasks_text | IterationService.get_by_id | 823 | `iteration_service.get_by_id(iteration_id)` |
-| IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 338 | `self.db.execute(...)` |
-| IterationService.get_by_id | select(…).options(…).where | 339 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
-| IterationService.get_by_id | select(…).options | 339 | `select(Iteration).options(selectinload(...), selectinload(...))` |
-| IterationService.get_by_id | select (backend/app/services/iter…terationService.get_by_id) | 339 | `select(Iteration)` |
-| IterationService.get_by_id | selectinload | 341 | `selectinload(Iteration.calendar)` |
-| IterationService.get_by_id | selectinload | 342 | `selectinload(Iteration.project)` |
-| IterationService.get_by_id | result.scalar_one_or_none (backend/app/services/iter…terationService.get_by_id) | 346 | `result.scalar_one_or_none(data not statically known)` |
+| IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 343 | `self.db.execute(...)` |
+| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 344 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
+| IterationService.get_by_id | select(…).options(…).where | 344 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
+| IterationService.get_by_id | select(…).options | 344 | `select(Iteration).options(selectinload(...), selectinload(...))` |
+| IterationService.get_by_id | select (backend/app/services/iter…terationService.get_by_id) | 344 | `select(Iteration)` |
+| IterationService.get_by_id | selectinload | 346 | `selectinload(Iteration.calendar)` |
+| IterationService.get_by_id | selectinload | 347 | `selectinload(Iteration.project)` |
+| IterationService.get_by_id | result.scalar_one_or_none (backend/app/services/iter…terationService.get_by_id) | 352 | `result.scalar_one_or_none(data not statically known)` |
 | get_tasks_text | HTTPException | 826 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| get_tasks_text | _not_found_detail | 828 | `_not_found_detail(db, 'iteration', iteration_id)` |
 
 ### Boundary effects
 
@@ -206,13 +205,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 338 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 339 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 339 |
-| external_call | `IterationService.get_by_id` | `select` | 339 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 341 |
-| external_call | `IterationService.get_by_id` | `selectinload` | 342 |
-| unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 346 |
+| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 343 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 344 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 344 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 344 |
+| external_call | `IterationService.get_by_id` | `select` | 344 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 346 |
+| external_call | `IterationService.get_by_id` | `selectinload` | 347 |
+| unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 352 |
 | external_call | `get_tasks_text` | `HTTPException` | 826 |
 | step_limit | `get_tasks_text` | `first 12 steps` | 0 |
 | truncated_flow | `get_tasks_text` | `depth limit` | 0 |

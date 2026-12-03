@@ -25,8 +25,8 @@ Service for generic external links and task-scoped link operations. An `agdash` 
 | `list_task_links` | *(async)* `(task_id: int) -> Optional[Sequence[ExternalLink]]` | — | List persisted external links for a task. |
 | `iter_task_pull_links` | *(async)* `(*, task_id: Optional[int] = None) -> AsyncIterator[tuple[ExternalLink, str]]` | — | Stream persisted task PR links and their identities from the canonical URL parser. |
 | `get_by_id` | *(async)* `(link_id: int, *, for_update: bool = False) -> Optional[ExternalLink]` | — | Get an external link by ID. |
-| `create` | *(async)* `(data: ExternalLinkCreate, *, commit: bool = True) -> ExternalLink` | — | Create a generic external link. |
-| `create_task_link` | *(async)* `(task_id: int, data: TaskExternalLinkCreate, *, commit: bool = True) -> Optional[ExternalLink]` | — | Create an external link for a task. |
+| `create` | *(async)* `(data: ExternalLinkCreate, *, commit: bool = True, preserve_acceptance: Any = False) -> ExternalLink` | — | Create a generic external link. |
+| `create_task_link` | *(async)* `(task_id: int, data: TaskExternalLinkCreate, *, commit: bool = True, preserve_acceptance: Any = False) -> Optional[ExternalLink]` | — | Create an external link for a task. |
 | `github_link_exists` | *(async)* `(task_id: int, parsed: ParsedGitHubLink, *, entity_type: str = ModelExternalLinkEntityType.TASK.value) -> bool` | — | Return whether the normalized GitHub link already exists for an entity. |
 | `_emit_github_created` | *(async)* `(link: ExternalLink, parsed: ParsedGitHubLink) -> None` | — | — |
 | `create_release_github_link` | *(async)* `(release_id: int, url: str, *, commit: bool = True) -> Optional[ExternalLink]` | — | Parse and link a GitHub pull request, commit, branch, or tag to a release. |
@@ -105,4 +105,4 @@ flowchart LR
 | `refresh_github_external_link` | type_reference | [tasks](../modules/tasks.md) | — |
 | `update_external_link` | type_reference | [tasks](../modules/tasks.md) | — |
 
-> References: showing 12 of 35 logical references; 23 omitted by the 12-row generated summary limit.
+> References: showing 12 of 49 logical references; 37 omitted by the 12-row generated summary limit.

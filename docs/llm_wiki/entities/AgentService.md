@@ -1,6 +1,6 @@
 # AgentService
 
-**Location:** `backend/app/services/agent_service.py:138`
+**Location:** `backend/app/services/agent_service.py:142`
 **Kind:** Class
 **Bases:** —
 **Module:** [agent_service](../modules/agent_service.md)
@@ -39,6 +39,7 @@ Service for agent authentication, task control, and run tracing.
 | `_task_event_matches` | `(event: TaskEvent, data: TaskEventCreate) -> bool` | — | Compare the persisted, non-secret task-event request fields. |
 | `start_run` | *(async)* `(actor: AgentActor, data: AgentRunCreate, idempotency_key: Optional[str] = None) -> AgentRun` | — | Start an agent run. |
 | `append_run_event` | *(async)* `(run_id: int, actor: AgentActor, data: AgentRunEventCreate) -> Optional[AgentRunEvent]` | — | Append an event to an agent run. |
+| `declare_run_harness_session` | *(async)* `(run_id: int, actor: AgentActor, session: AgentHarnessSession) -> AgentRunHarnessSessionResponse` | — | Record a runtime session the owning actor works in while its run is running. |
 | `_run_event_matches` | `(event: AgentRunEvent, run: AgentRun, data: AgentRunEventCreate) -> bool` | — | Compare a replay request with the already persisted event payload. |
 | `finish_run` | *(async)* `(run_id: int, actor: AgentActor, data: AgentRunFinish) -> Optional[AgentRun]` | — | Finish an agent run and attach final trace metadata. |
 | `_validate_task_fence` | `(task: Task, actor: AgentActor, claim_id: Optional[str], claim_generation: Optional[int]) -> None` | `@staticmethod` | Reject execution writes that do not own the current live fence. |
@@ -62,13 +63,13 @@ flowchart LR
     n3["append_task_event (backend/app/mcp_agent_tools.py)"]
     n4["claim_task (backend/app/mcp_agent_tools.py)"]
     n5["create_task (backend/app/mcp_agent_tools.py)"]
-    n6["finish_agent_run (backend/app/mcp_agent_tools.py)"]
-    n7["get_agent_pipeline (backend/app/mcp_agent_tools.py)"]
-    n8["get_agent_run_detail (backend/app/mcp_agent_tools.py)"]
-    n9["get_task (backend/app/mcp_agent_tools.py)"]
-    n10["get_task_context (backend/app/mcp_agent_tools.py)"]
-    n11["list_ready_tasks (backend/app/mcp_agent_tools.py)"]
-    n12["release_task (backend/app/mcp_agent_tools.py)"]
+    n6["declare_run_harness_session (backend/app/mcp_agent_tools.py)"]
+    n7["finish_agent_run (backend/app/mcp_agent_tools.py)"]
+    n8["get_agent_pipeline (backend/app/mcp_agent_tools.py)"]
+    n9["get_agent_run_detail (backend/app/mcp_agent_tools.py)"]
+    n10["get_task (backend/app/mcp_agent_tools.py)"]
+    n11["get_task_context (backend/app/mcp_agent_tools.py)"]
+    n12["list_ready_tasks (backend/app/mcp_agent_tools.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -100,7 +101,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_service](../modules/agent_service.md) | 33 | — |
+| [agent_service](../modules/agent_service.md) | 34 | — |
 
 ### References
 
@@ -111,12 +112,12 @@ flowchart LR
 | `append_task_event` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `claim_task` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `create_task` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
+| `declare_run_harness_session` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `finish_agent_run` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `get_agent_pipeline` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `get_agent_run_detail` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `get_task` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `get_task_context` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `list_ready_tasks` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
-| `release_task` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 
-> References: showing 12 of 64 logical references; 52 omitted by the 12-row generated summary limit.
+> References: showing 12 of 70 logical references; 58 omitted by the 12-row generated summary limit.

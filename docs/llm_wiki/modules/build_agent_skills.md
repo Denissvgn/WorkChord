@@ -57,14 +57,14 @@ Validate and reproducibly package WorkChord role skills.
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [SkillPackError](../entities/SkillPackError.md) | 913 | `ValueError` | Raised when skill source, catalog, or archive validation fails. |
+| [SkillPackError](../entities/SkillPackError.md) | 1060 | `ValueError` | Raised when skill source, catalog, or archive validation fails. |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `_contract_parameters` | `(required: Iterable[str] = (), optional: Iterable[str] = ()) -> list[dict[str, Any]]` | — | Build an ordered, JSON-compatible operation-parameter declaration. |
-| `_assigned_work_operation` | `(operation_id: str, audience: str, method: str, path: str, tool: str, summary: str, *, body_model: str \| None = None, body_required: Iterable[str] = (), body_optional: Iterable[str] = (), path_required: Iterable[str] = (), query_optional: Iterable[str] = (), header_required: Iterable[str] = (), header_optional: Iterable[str] = (), tool_required: Iterable[str] = (), tool_optional: Iterable[str] = (), required_feature: str \| None = None) -> dict[str, Any]` | — | Build one canonical REST/Pydantic/MCP operation declaration. |
+| `_assigned_work_operation` | `(operation_id: str, audience: str, method: str, path: str, tool: str, summary: str, *, body_model: str \| None = None, body_required: Iterable[str] = (), body_optional: Iterable[str] = (), path_required: Iterable[str] = (), query_optional: Iterable[str] = (), header_required: Iterable[str] = (), header_optional: Iterable[str] = (), tool_required: Iterable[str] = (), tool_optional: Iterable[str] = (), required_feature: str \| None = None, feature_source: str \| None = None) -> dict[str, Any]` | — | Build one canonical REST/Pydantic/MCP operation declaration. |
 | `_sha256` | `(data: bytes) -> str` | — | — |
 | `_canonical_json` | `(value: Any) -> bytes` | — | — |
 | `_validate_relative_path` | `(path: str, *, context: str) -> PurePosixPath` | — | — |
@@ -91,6 +91,13 @@ Validate and reproducibly package WorkChord role skills.
 | `render_role_features_markdown` | `(role_name: str) -> str` | — | Render one role's required live features from its package metadata. |
 | `_role_features_block` | `(text: str, *, context: str) -> str` | — | — |
 | `_workflow_vocabulary_block` | `(text: str, *, context: str) -> str` | — | — |
+| `load_runner_lifecycle` | `(repository_root: Path = REPOSITORY_ROOT) -> dict[str, Any]` | — | Load the shared runner lifecycle contract and check it against the role metadata. |
+| `render_runner_lifecycle_markdown` | `(repository_root: Path = REPOSITORY_ROOT) -> str` | — | Render the one shared lifecycle reference that every role package carries. |
+| `render_runner_lifecycle_link` | `() -> str` | — | Render the SKILL.md block that points a role at the shared lifecycle reference. |
+| `_runner_lifecycle_adopted` | `(skills_dir: Path) -> dict[str, bool]` | — | — |
+| `_write_if_changed` | `(path: Path, content: bytes) -> bool` | — | — |
+| `adopt_runner_lifecycle` | `(repository_root: Path = REPOSITORY_ROOT, skills_dir: Path = DEFAULT_SKILLS_DIR) -> list[Path]` | — | Link the shared lifecycle reference from every role and write it. |
+| `validate_runner_lifecycle` | `(repository_root: Path = REPOSITORY_ROOT, skills_dir: Path = DEFAULT_SKILLS_DIR, *, require_adopted: bool = False) -> bool` | — | Check the contract and, once adopted, that every role carries identical bytes. |
 | `render_openai_adapter` | `(role_dir: Path) -> bytes` | — | Derive deterministic optional UI metadata from one portable SKILL.md. |
 | `sync_generated_skill_sources` | `(repository_root: Path = REPOSITORY_ROOT, skills_dir: Path = DEFAULT_SKILLS_DIR) -> list[Path]` | — | Synchronize shared references and optional adapters from canonical sources. |
 | `validate_generated_skill_sources` | `(repository_root: Path = REPOSITORY_ROOT, skills_dir: Path = DEFAULT_SKILLS_DIR) -> None` | — | Fail when generated role/manual blocks or adapters drift from their sources. |

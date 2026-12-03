@@ -187,13 +187,13 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| delete_github_status_automation_rule | service.delete_rule | 126 | `service.delete_rule(rule_id)` |
-| delete_github_status_automation_rule | resolve_runtime_ui_language | 128 | `resolve_runtime_ui_language(service.db)` |
-| resolve_runtime_ui_language | normalize_language | 406 | `normalize_language(default)` |
+| delete_github_status_automation_rule | service.delete_rule | 172 | `service.delete_rule(rule_id)` |
+| delete_github_status_automation_rule | resolve_runtime_ui_language | 174 | `resolve_runtime_ui_language(service.db)` |
+| resolve_runtime_ui_language | normalize_language | 407 | `normalize_language(default)` |
 | normalize_language | str(…).strip().lower | 35 | `str(value or '').strip().lower(data not statically known)` |
 | normalize_language | str(…).strip (backend/app/services/lang…vice.py:normalize_language) | 35 | `str(value or '').strip(data not statically known)` |
 | normalize_language | str (backend/app/services/lang…vice.py:normalize_language) | 35 | `str(...)` |
-| resolve_runtime_ui_language | RuntimeSettingsService.get_app_settings | 411 | `RuntimeSettingsService(db).get_app_settings(data not statically known)` |
+| resolve_runtime_ui_language | RuntimeSettingsService.get_app_settings | 412 | `RuntimeSettingsService(db).get_app_settings(data not statically known)` |
 | RuntimeSettingsService.get_app_settings | RuntimeSettingsService.resolve | 337 | `self.resolve('app.ui_language')` |
 | RuntimeSettingsService.resolve | RuntimeSettingsService._definition | 284 | `self._definition(key)` |
 | RuntimeSettingsService._definition | SETTING_DEFINITIONS.get | 154 | `SETTING_DEFINITIONS.get(key)` |
@@ -207,7 +207,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `delete_github_status_automation_rule` | `service.delete_rule` | 126 |
+| unresolved_call | `delete_github_status_automation_rule` | `service.delete_rule` | 172 |
 | unresolved_call | `normalize_language` | `str(value or '').strip().lower` | 35 |
 | unresolved_call | `normalize_language` | `str(value or '').strip` | 35 |
 | unresolved_call | `RuntimeSettingsService._definition` | `SETTING_DEFINITIONS.get` | 154 |

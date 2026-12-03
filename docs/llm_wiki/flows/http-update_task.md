@@ -22,11 +22,12 @@ sequenceDiagram
     participant p8 as HTTPException (backend/app/routers/tasks…aise_task_version_conflict)
     participant p9 as self.db.execute
     participant p10 as exc.detail
-    participant p11 as select(…).options(…).where
-    participant p12 as select(…).options
-    participant p13 as select
-    participant p14 as selectinload
-    participant p15 as result.scalar_one_or_none
+    participant p11 as select(…).options(…).where(…).execution_options
+    participant p12 as select(…).options(…).where
+    participant p13 as select(…).options
+    participant p14 as select
+    participant p15 as selectinload
+    participant p16 as result.scalar_one_or_none
     p0-->>p1: service.update(task_id, data)
     p0->>p2: _raise_task_version_conflict
     p0-->>p3: HTTPException (backend/app/routers/tasks.py:update_task)(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))
@@ -38,17 +39,18 @@ sequenceDiagram
     p2-->>p8: HTTPException (backend/app/routers/tasks…aise_task_version_conflict)(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
     p6-->>p9: self.db.execute(...)
     p2-->>p10: exc.detail
-    p6-->>p11: select(…).options(…).where(...)
-    p6-->>p12: select(…).options(selectinload(...), selectinload(...))
-    p6-->>p13: select(Iteration)
-    p6-->>p14: selectinload(Iteration.calendar)
-    p6-->>p14: selectinload(Iteration.project)
-    p6-->>p15: result.scalar_one_or_none
+    p6-->>p11: select(…).options(…).where(…).execution_options(populate_existing=refresh)
+    p6-->>p12: select(…).options(…).where(...)
+    p6-->>p13: select(…).options(selectinload(...), selectinload(...))
+    p6-->>p14: select(Iteration)
+    p6-->>p15: selectinload(Iteration.calendar)
+    p6-->>p15: selectinload(Iteration.project)
+    p6-->>p16: result.scalar_one_or_none
 ```
 
-> Call sequence diagram shows 17 of 17 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 18 of 18 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 7 of 7 (0 omitted); unresolved 7 of 7 (0 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 7 of 7 (0 omitted); unresolved 8 of 8 (0 omitted). These counts cover the captured static trace.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -79,7 +81,7 @@ Collector observations for 3 source steps with known totals: observed: 14, emitt
 | `IterationService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `IterationService.get_by_id` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `self.db.execute` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `select(…).options(…).where` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `select(…).options(…).where(…).execution_options` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -94,7 +96,7 @@ flowchart LR
     s9["9. IterationService"]
     s10["10. IterationService.get_by_id"]
     s11["11. self.db.execute"]
-    s12["12. select(…).options(…).where"]
+    s12["12. select(…).options(…).where(…).execution_options"]
     s1 -. "service.update(task_id, data)" .-> s2
     s1 -->|"_raise_task_version_conflict(exc)"| s3
     s3 -. "HTTPException (backend/app/routers/tasks…aise_task_version_conflict)(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))" .-> s4
@@ -105,7 +107,7 @@ flowchart LR
     s1 -->|"IterationService(db)"| s9
     s1 -->|"IterationService.get_by_id(task.iteration_id)"| s10
     s10 -. "self.db.execute(...)" .-> s11
-    s10 -. "select(…).options(…).where(...)" .-> s12
+    s10 -. "select(…).options(…).where(…).execution_options(populate_existing=refresh)" .-> s12
     b0["mutation service.update"]
     s1 -. "mutation service.update" .-> b0
     click s1 "../modules/tasks.md"
@@ -129,9 +131,9 @@ flowchart LR
 | `str` | - | - | - | - |
 | `HTTPException (backend/app/routers/tasks.py:update_task)` | - | - | - | - |
 | `IterationService` | - | - | - | - |
-| `IterationService.get_by_id` | `iteration_id: int` | `Iteration` | - | `result.scalar_one_or_none(...)` |
+| `IterationService.get_by_id` | `iteration_id: int`, `refresh: bool` | - | - | `result.scalar_one_or_none(...)` |
 | `self.db.execute` | - | - | - | - |
-| `select(…).options(…).where` | - | - | - | - |
+| `select(…).options(…).where(…).execution_options` | - | - | - | - |
 
 ### Call data
 
@@ -146,8 +148,8 @@ flowchart LR
 | update_task | HTTPException (backend/app/routers/tasks.py:update_task) | 343 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
 | update_task | IterationService | 348 | `IterationService(db)` |
 | update_task | IterationService.get_by_id | 349 | `iteration_service.get_by_id(task.iteration_id)` |
-| IterationService.get_by_id | self.db.execute | 338 | `self.db.execute(...)` |
-| IterationService.get_by_id | select(…).options(…).where | 339 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
+| IterationService.get_by_id | self.db.execute | 343 | `self.db.execute(...)` |
+| IterationService.get_by_id | select(…).options(…).where(…).execution_options | 344 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
 
 ### Boundary effects
 
@@ -163,8 +165,8 @@ flowchart LR
 | unresolved_call | `_raise_task_version_conflict` | `exc.detail` | 61 |
 | external_call | `update_task` | `HTTPException` | 338 |
 | external_call | `update_task` | `HTTPException` | 343 |
-| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 338 |
-| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 339 |
+| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 343 |
+| unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 344 |
 | step_limit | `update_task` | `first 12 steps` | 0 |
 
 ## Behavior

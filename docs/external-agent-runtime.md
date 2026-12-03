@@ -114,6 +114,10 @@ All tools act only on WorkChord's own records and declare `openWorldHint: false`
 The declaration describes behavior; the actor key's scopes still decide what a
 call may do.
 
+Whatever the runtime, each role reads what the server advertises before it uses
+an operation and follows the fallback when one is missing. The shared rules are in
+[Agent role lifecycle for runners](runbooks/agent-role-lifecycle.md).
+
 Codex asks for approval before any MCP tool it must assume is destructive, and
 a tool that declares nothing is assumed destructive. `codex exec` has nobody to
 ask, so it refuses the call and reports `user cancelled MCP tool call` or
@@ -184,6 +188,71 @@ makes the fresh rework/routing decision. In supervised routing, provisional
 lineage remains blocked until an explicit supervised exact reassignment.
 The worker resumes only from a fresh authoritative work decision.
 
+## Record and confirm a release review
+
+The assigned reviewer reads `agent_get_my_reviews`, then loads
+`agent_get_complete_task_context` with the task and verification assignment IDs.
+Check each criterion against the submitted task version, brief and artifact
+revisions, and the exact commit or other submitted artifact.
+
+Submit `pass` (accept) or `reject` (request changes) through
+`POST /api/agent/me/reviews/verdict` or MCP `agent_submit_review_verdict`.
+Use the assigned reviewer's identity, `assignment_id`, `expected_task_version`,
+criterion evidence and, for rejection, a reason. For a model-bound review,
+include the observed model and reviewed candidate digest. For a scoped evidence
+packet, also acknowledge its SHA-256. Retain the idempotency key, rationale and
+correlation ID so an interrupted request can be replayed exactly.
+
+Before reporting independent acceptance, the release coordinator checks that
+the receipt's `review_assignment` is fulfilled by the assigned actor for this
+task. Open `GET /api/tasks/{task_id}/reviews/current` and confirm the current
+projection contains a `review` with kind `review` and verdict `accept`. Match
+its `reviewed_task_version`, brief revision and artifact revision to the
+submission. The task timeline's `agent.verification_verdict` event identifies
+the assignment, reviewer and decision. A later observation of the same commit
+can advance the projection version while retaining the original verdict.
+Older review rows can have an empty `reviewed_task_version`. For these rows,
+WorkChord checks the fulfilled assignment, its matching verdict receipt and
+the task timeline before counting acceptance.
+
+Repository approvals and reviewer reports document the repository review.
+A direct status closure leaves independent acceptance unknown. An owner
+override remains visible in review history and contributes zero to the release's
+independent acceptance count.
+
+### Work delivered through a pull request
+
+When the task's newest submission names a pull request, the task closes only
+after WorkChord has a provider-confirmed merge of that pull request into the
+project's target branch (when a merge rule names one) whose head is the
+submitted commit. A pull request that is only linked to the task does not hold
+it. Until then the task stays Implemented,
+and a person's status close, review acceptance or owner acceptance is refused
+with code `delivery_merge_pending` and a `merge_hold` that names the reason:
+`draft`, `open`, `closed_unmerged`, `unconfirmed`, `not_linked`,
+`wrong_target` or `stale_head`. Rejections are never held.
+
+Servers that list `merge-approval-receipt-v1` (agent contract features and
+`GET /api/auth/me`) keep the assigned reviewer's `pass` as a non-closing
+approval instead of refusing it. The verdict response carries `merge_approval`:
+the approval ID, the reviewed commit and task version, `state`, `close_ready`
+and the current `merge_hold`. The review assignment stays open. Read the
+receipt again with `GET /api/agent/me/reviews/{assignment_id}/merge-approval`
+or MCP `agent_get_merge_approval`. Once `close_ready` is true, close the task
+with `POST /api/agent/me/reviews/merge-close` or MCP
+`agent_close_review_after_merge`, sending `assignment_id` and `approval_id`
+with the usual idempotency key, rationale and correlation ID. That closure
+records the accepted review and the `agent.verification_verdict` event, once.
+A receipt whose task changed after the approval (new evidence, a new
+submission, another status) has `state: stale` and can never close the task;
+review the current submission again. A server without the feature either
+closes on the verdict or refuses it.
+
+A task closed before its pull request merged can return to Implemented with
+the task command `hold_for_merge` (`POST /api/tasks/{task_id}/commands`, manage
+permission). It keeps progress, execution attribution and review history, and
+its `task_hold_for_merge` event records who had accepted which version.
+
 ## Handle interruptions and conflicts
 
 Preserve the logical request and idempotency key after an ambiguous response.
@@ -234,6 +303,25 @@ stays the worker's per-attempt run ID, because one session can serve several
 assignments. Like usage reports, the harness session is the actor's
 declaration: it lets an independent observer match a run to the session that
 performed it, and WorkChord stores it without verifying it.
+
+When the server advertises `run-harness-sessions-v1`, the run's owner can also
+declare a session while the run is running: `POST
+/api/agent/me/runs/{run_id}/harness-sessions` with `{"kind": "...",
+"session_id": "..."}` (agent key with `runs:write`), or the MCP tool
+`agent_declare_run_harness_session(run_id, kind, session_id)`. Use it when the
+runtime supplies the identifier only after begin, and again when the worker
+resumes under a new session. The same rules apply as at begin. A run that began
+without a session takes the first declaration as its `harness`; a repeated pair
+changes nothing (`recorded: false`); a new pair is added after the earlier ones,
+up to 20 per run. Only the actor that owns the run can declare, and only while
+the run is running and its claim is current: another actor gets 403, a finished
+run or a stale claim gets 409, and malformed or credential-shaped values get
+422. The response, run list (`GET /api/agent/runs`), run detail and the
+actor's own runs return `harness` (the first declared session) and
+`harness_sessions` (every declared session, in order). The `harness_kind` and
+`harness_session_id` filters of the run list match any declared session; given
+together, they match one declaration. Without the feature, send a resumed
+session in checkpoint event payloads, where it is kept but not searchable.
 
 ## Link the work to its code
 

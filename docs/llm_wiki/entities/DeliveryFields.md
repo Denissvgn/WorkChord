@@ -1,6 +1,6 @@
 # DeliveryFields
 
-**Location:** `frontend/src/features/planningMasters/planningTaskIssues.ts:57`
+**Location:** `frontend/src/features/planningMasters/planningTaskIssues.ts:58`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [planningTaskIssues](../modules/planningTaskIssues.md)

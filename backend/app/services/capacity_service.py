@@ -5,6 +5,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 
 from sqlalchemy import delete, select, update
+from sqlalchemy.orm import selectinload
 
 from app.authority import AuthorityError, internal_authority
 from app.commands import PlanningConflict, atomic_command, lock_iterations, lock_planning
@@ -176,9 +177,11 @@ class CapacityService:
             own = AnnualCalendars.for_iteration(period)
             for other in others:
                 coverage = AnnualCalendars.for_iteration(other)
-                first = max(other.start_date, period.start_date).year
-                last = min(other.end_date, period.end_date).year
-                if any(agreed_calendar((own, coverage), year)[2] for year in range(first, last + 1)):
+                start = max(other.start_date, period.start_date)
+                end = min(other.capacity_end_date, period.capacity_end_date)
+                if end < start:
+                    continue
+                if any(agreed_calendar((own, coverage), year)[2] for year in range(start.year, end.year + 1)):
                     return "legacy_allocation", True
             return "legacy_allocation", False
 
@@ -335,7 +338,7 @@ class CapacityService:
         await self.require_visible(profile_id)
         from sqlalchemy.orm import selectinload
         from app.models.task import Task
-        from app.services.work_metrics import included_work_ids
+        from app.services.work_metrics import CURRENT_EFFORT_EXCLUDED_STATUSES, included_work_ids
         authority = self.db.info.get("authority")
         with internal_authority(self.db):
             revision = await self.db.scalar(select(PlanningState.revision).where(PlanningState.id == 1)) or 0
@@ -354,9 +357,11 @@ class CapacityService:
                 select(ProfileAbsence.start_date, ProfileAbsence.end_date).where(
                     ProfileAbsence.profile_id == profile_id, ProfileAbsence.deleted.is_(False)))).all())
             included = await included_work_ids(self.db, {member.iteration_id for member in members})
-            tasks = list((await self.db.execute(select(Task.id, Task.assignee_id, Task.baseline_start_date, Task.baseline_end_date, Task.effort_hours).where(Task.assignee_id.in_([m.id for m in members]),
-                # Postponed work keeps its baseline as history but commits no capacity.
-                Task.id.in_(included), Task.status.notin_(("closed", "postponed"))))).all())
+            open_member_ids = [member.id for member in members if member.iteration.closed_on is None]
+            tasks = list((await self.db.execute(select(
+                Task.id, Task.assignee_id, Task.baseline_start_date, Task.baseline_end_date, Task.effort_hours,
+            ).where(Task.assignee_id.in_(open_member_ids), Task.id.in_(included),
+                    Task.status.notin_(CURRENT_EFFORT_EXCLUDED_STATUSES)))).all())
             from app.services.capacity_adjustments import load_dated_availability
             dated = await load_dated_availability(self.db, [m.id for m in members])
             commitments = PeriodCommitments(tasks, members, member_coverages, start, end, dated)
@@ -364,7 +369,7 @@ class CapacityService:
             result = []
             day = start
             while day <= end:
-                scheduled = [m for m in members if m.iteration.start_date <= day <= m.iteration.end_date]
+                scheduled = [m for m in members if m.iteration.start_date <= day <= m.iteration.capacity_end_date]
                 absent = any(a <= day <= b for a, b in ranges)
                 dated_coverage = profile_coverage
                 if profile_coverage is not None:
@@ -418,7 +423,12 @@ class CapacityService:
 
     async def schedule_issues(self, iteration, members):
         """Return aggregate constraints without exposing private work or changing existing plans."""
+        from app.services.work_metrics import working_today
+
         issues = []
+        # For an ongoing iteration, a past overlap cannot constrain work scheduled from today.
+        today = working_today(iteration.working_timezone)
+        start = today if iteration.start_date <= today <= iteration.end_date else iteration.start_date
         missing = AnnualCalendars.for_iteration(iteration).missing_years(iteration.start_date, iteration.end_date)
         if missing:
             issues.append({"profile_id": None, "code": "calendar_outside_year", "missing_calendar_years": missing,
@@ -437,7 +447,7 @@ class CapacityService:
                     issues.append({"profile_id":profile_id,"code":"calendar_reconciliation_required",
                         "missing_calendar_years":missing_years,"message":"Select a person calendar covering this plan before committing."})
                 continue
-            projection = await self._projection(profile_id, iteration.start_date, iteration.end_date)
+            projection = await self._projection(profile_id, start, iteration.end_date)
             if projection["calendar_uncertain"] or projection["outside_calendar_year"]:
                 issues.append({"profile_id": profile_id, "code": "calendar_reconciliation_required",
                     "missing_calendar_years": projection["missing_calendar_years"],
@@ -454,5 +464,45 @@ class CapacityService:
             dates = [str(row["date"]) for row in projection["days"] if row["overallocated_hours"] and row["overallocated_hours"] > .000001]
             if dates:
                 issues.append({"profile_id": profile_id, "code": "shared_capacity_overallocated", "dates": dates,
+                    **await self._overallocation_context(profile_id, dates, iteration),
                     "message": "Reduce overlapping allocations or change the plan dates before committing."})
         return issues
+
+    async def _overallocation_context(self, profile_id, dates, iteration):
+        """Name the profile, the conflicting day ranges and the iterations that share the profile on them.
+
+        Iterations of projects the caller cannot read are counted, never named.
+        """
+        days = [date.fromisoformat(value) for value in dates]
+        ranges = []
+        for day in days:
+            if ranges and (day - ranges[-1][1]).days == 1:
+                ranges[-1][1] = day
+            else:
+                ranges.append([day, day])
+        authority = self.db.info.get("authority")
+        with internal_authority(self.db):
+            profile = await self.db.get(TeamMemberProfile, profile_id)
+            rows = list((await self.db.scalars(select(TeamMember).join(Iteration).where(
+                TeamMember.profile_id == profile_id, Iteration.start_date <= days[-1], Iteration.end_date >= days[0])
+                .options(selectinload(TeamMember.iteration)))).all())
+        shared, hidden = {}, 0
+        for row in rows:
+            other = row.iteration
+            if not any(other.start_date <= day <= other.capacity_end_date for day in days):
+                continue
+            if other.id != iteration.id and authority and not (
+                    authority.operator or authority.local or authority.allows(other.project_id, "read")):
+                hidden += 1
+                continue
+            if row.availability_percent <= 0 and other.id != iteration.id:
+                continue
+            shared[other.id] = {"iteration_id": other.id, "name": other.name, "start_date": other.start_date.isoformat(),
+                "end_date": other.capacity_end_date.isoformat(), "availability_percent": row.availability_percent,
+                "is_current": other.id == iteration.id}
+        context = {"profile_name": profile.display_name if profile else None,
+            "date_ranges": [{"start_date": a.isoformat(), "end_date": b.isoformat()} for a, b in ranges],
+            "iterations": sorted(shared.values(), key=lambda item: (item["start_date"], item["iteration_id"]))}
+        if hidden:
+            context["hidden_iteration_count"] = hidden
+        return context

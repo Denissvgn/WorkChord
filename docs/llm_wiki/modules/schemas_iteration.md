@@ -34,7 +34,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (17) |
+| Inbound | `backend` (18) |
 | Outbound | `backend` (2) |
 
 ### External packages
@@ -43,27 +43,31 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [IterationCreate](../entities/schemas_iteration_IterationCreate.md) | 12 | `BaseModel` | Schema for creating an iteration. |
-| [IterationUpdate](../entities/schemas_iteration_IterationUpdate.md) | 23 | `PlanningInputRevisions` | Schema for updating an iteration. |
-| [IterationSeriesStop](../entities/schemas_iteration_IterationSeriesStop.md) | 34 | `BaseModel` | Stop rule for generating a back-to-back iteration series. |
-| [IterationSeriesCreate](../entities/schemas_iteration_IterationSeriesCreate.md) | 50 | `BaseModel` | Schema for creating multiple back-to-back iterations. |
-| [IterationProjectSummary](../entities/IterationProjectSummary.md) | 62 | `BaseModel` | Compact project identity embedded in iteration responses. |
-| [IterationResponse](../entities/IterationResponse.md) | 73 | `BaseModel` | — |
-| [IterationSeriesResponse](../entities/schemas_iteration_IterationSeriesResponse.md) | 94 | `BaseModel` | Response returned after creating an iteration series. |
-| [IterationSummary](../entities/schemas_iteration_IterationSummary.md) | 99 | `WorkMetricSummary` | Summary statistics for an iteration. |
-| [PlanCheckpoint](../entities/schemas_iteration_PlanCheckpoint.md) | 122 | `BaseModel` | One of the six plan checkpoints, in the order people and the PM work them. |
-| [InvertedDependency](../entities/schemas_iteration_InvertedDependency.md) | 130 | `BaseModel` | A saved dependency whose dates start the dependent on or before its prerequisite's last day. |
-| [IterationPlanningReadinessSummary](../entities/schemas_iteration_IterationPlanningReadinessSummary.md) | 140 | `BaseModel` | Compact planning inputs used by persistent navigation. |
-| [IterationPage](../entities/IterationPage.md) | 168 | `BaseModel` | — |
-| [IterationDateMoveRequest](../entities/IterationDateMoveRequest.md) | 176 | `PlanningInputRevisions` | A proposed iteration start, end and calendar to check against shared capacity. |
-| [IterationPeriod](../entities/IterationPeriod.md) | 201 | `BaseModel` | An iteration's dates and annual calendars. |
-| [DateMoveBooking](../entities/DateMoveBooking.md) | 212 | `BaseModel` | Hours one other iteration books from the same person on one date. |
-| [DateMoveShortfall](../entities/DateMoveShortfall.md) | 220 | `BaseModel` | One person and date where the proposed period requests more than the person has. |
-| [DateMoveProfile](../entities/DateMoveProfile.md) | 237 | `BaseModel` | How the proposed period fits one person of the iteration team. |
-| [IterationDateMovePreview](../entities/IterationDateMovePreview.md) | 249 | `BaseModel` | Shared capacity for a proposed iteration period. Nothing is saved. |
+| [IterationCreatePolicy](../entities/IterationCreatePolicy.md) | 12 | `BaseModel` | Proposed delivery policy for a read-only preview. |
+| [IterationCreate](../entities/schemas_iteration_IterationCreate.md) | 19 | `BaseModel` | Schema for creating an iteration. |
+| [IterationUpdate](../entities/schemas_iteration_IterationUpdate.md) | 33 | `PlanningInputRevisions` | Schema for updating an iteration. |
+| [IterationSeriesStop](../entities/schemas_iteration_IterationSeriesStop.md) | 57 | `BaseModel` | Stop rule for generating a back-to-back iteration series. |
+| [IterationSeriesCreate](../entities/schemas_iteration_IterationSeriesCreate.md) | 73 | `BaseModel` | Schema for creating multiple back-to-back iterations. |
+| [IterationProjectSummary](../entities/IterationProjectSummary.md) | 85 | `BaseModel` | Compact project identity embedded in iteration responses. |
+| [IterationResponse](../entities/IterationResponse.md) | 96 | `BaseModel` | — |
+| [IterationSeriesResponse](../entities/schemas_iteration_IterationSeriesResponse.md) | 121 | `BaseModel` | Response returned after creating an iteration series. |
+| [IterationSummary](../entities/schemas_iteration_IterationSummary.md) | 126 | `WorkMetricSummary` | Summary statistics for an iteration. |
+| [PlanCheckpoint](../entities/schemas_iteration_PlanCheckpoint.md) | 149 | `BaseModel` | One of the six plan checkpoints, in the order people and the PM work them. |
+| [InvertedDependency](../entities/schemas_iteration_InvertedDependency.md) | 157 | `BaseModel` | A saved dependency whose dates start the dependent on or before its prerequisite's last day. |
+| [AgentDefinitionCriterion](../entities/AgentDefinitionCriterion.md) | 167 | `BaseModel` | One failed definition criterion, worded as the task's own readiness states it. |
+| [AgentDefinitionBlocker](../entities/schemas_iteration_AgentDefinitionBlocker.md) | 174 | `BaseModel` | A planned, agent-assigned task that does not pass the agent definition check. |
+| [IterationClosure](../entities/schemas_iteration_IterationClosure.md) | 181 | `BaseModel` | — |
+| [IterationPlanningReadinessSummary](../entities/schemas_iteration_IterationPlanningReadinessSummary.md) | 189 | `BaseModel` | Compact planning inputs used by persistent navigation. |
+| [IterationPage](../entities/IterationPage.md) | 222 | `BaseModel` | — |
+| [IterationDateMoveRequest](../entities/IterationDateMoveRequest.md) | 230 | `PlanningInputRevisions` | A proposed iteration start, end and calendar to check against shared capacity. |
+| [IterationPeriod](../entities/IterationPeriod.md) | 255 | `BaseModel` | An iteration's dates and annual calendars. |
+| [DateMoveBooking](../entities/DateMoveBooking.md) | 266 | `BaseModel` | Hours one other iteration books from the same person on one date. |
+| [DateMoveShortfall](../entities/DateMoveShortfall.md) | 274 | `BaseModel` | One person and date where the proposed period requests more than the person has. |
+| [DateMoveProfile](../entities/DateMoveProfile.md) | 291 | `BaseModel` | How the proposed period fits one person of the iteration team. |
+| [IterationDateMovePreview](../entities/IterationDateMovePreview.md) | 303 | `BaseModel` | Shared capacity for a proposed iteration period. Nothing is saved. |

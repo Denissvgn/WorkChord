@@ -21,6 +21,7 @@ In direct mode the drawer opens `TaskReadView` (Brief, Work & review, Activity) 
 | `./TaskForm` | `TaskForm` | — | compiler-dependent |
 | `./TaskReadView` | `TaskReadView` | — | compiler-dependent |
 | `./taskEditorSnapshot` | `readTaskEditorSnapshot`, `keepNewestTaskSnapshot` | — | compiler-dependent |
+| `./taskStateChip` | `TASK_FIELD_PARAM` | — | compiler-dependent |
 | `./taskViewSession` | `useTaskViewSession` | — | compiler-dependent |
 | `./useDraftDismissal` | `useDraftDismissal` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery` | — | compiler-dependent |
@@ -57,7 +58,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (7) |
-| Outbound | `frontend` (12) |
+| Outbound | `frontend` (13) |
 
 ### External packages
 
@@ -65,13 +66,13 @@ flowchart LR
 |---|---:|---:|
 | typescript | 5 | 0 |
 
-> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [DrawerCopy](../entities/DrawerCopy.md) | Type alias | 20 | `ReactNode \| ((task: Task \| null) => ReactNode)` | — |
+| [DrawerCopy](../entities/DrawerCopy.md) | Type alias | 21 | `ReactNode \| ((task: Task \| null) => ReactNode)` | — |
 
 ## Functions
 

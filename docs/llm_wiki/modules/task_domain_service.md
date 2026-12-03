@@ -26,12 +26,13 @@ Progress availability follows open-leaf execution permission and excludes direct
 | `app.models.identity` | `Principal`, `PrincipalProfileLink`, `ProjectMembership`, `WorkspaceMembership` |
 | `app.models.iteration` | `Iteration` |
 | `app.models.task` | `Task`, `TaskDependency` |
-| `app.models.task_status_log` | `TaskStatusLog` |
+| `app.models.task_status_log` | `TaskStatusLog`, `TaskStatusLog` |
 | `app.models.team_member` | `TeamMemberProfile` |
 | `app.refusal_next_steps` | `next_step_for` |
 | `app.schemas.task_domain` | `TaskActionsResponse`, `TaskActionRequest` |
 | `app.services.agent_work_service` | `AgentWorkService` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
+| `app.services.delivery_merge_gate` | `DeliveryMergePending`, `merge_hold` |
 | `app.services.manual_provenance_service` | `provenance_blockers` |
 | `app.services.review_provenance` | `different_publisher_required`, `mark_server_interruption`, `record_server_end_profile` |
 | `app.services.snapshot_service` | `SnapshotService` |
@@ -39,6 +40,7 @@ Progress availability follows open-leaf execution permission and excludes direct
 | `app.services.task_hierarchy_service` | `TaskTreeIntegrityError`, `TaskTreeIntegrityError` |
 | `app.services.task_postponement_service` | `postponement_actions` |
 | `app.services.task_replacement_service` | `replaced_by`, `SUPERSESSION`, `replacing` |
+| `app.services.task_root_blocker_service` | `TaskRootBlockerService` |
 | `app.services.task_service` | `TaskService` |
 | `app.services.work_metrics` | `effective_work_flags` |
 | `app.utils.time` | `utc_now`, `as_utc` |
@@ -64,8 +66,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (23) |
-| Outbound | `backend` (24) |
+| Inbound | `backend` (28) |
+| Outbound | `backend` (26) |
 
 ### External packages
 
@@ -73,13 +75,13 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 44 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 51 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [TaskDomainService](../entities/TaskDomainService.md) | 207 | — | — |
+| [TaskDomainService](../entities/TaskDomainService.md) | 208 | — | — |
 
 ## Functions
 

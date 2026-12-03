@@ -26,6 +26,7 @@ _Auto-generated from `PlanReadiness` in `frontend/src/features/planningMasters/m
 | `tasksWithoutAssignee` | `number` | Yes | — | — |
 | `tasksWithoutEffort` | `number` | Yes | — | — |
 | `tasksAgentWithoutCapacity` | `number` | No | — | — |
+| `tasksAgentDefinitionGaps` | `number` | No | — | — |
 | `teamAgentCount` | `number` | No | — | — |
 | `hasGanttSchedule` | `boolean` | Yes | — | — |
 | `ganttLastBuilt` | `string` | Yes | — | — |
@@ -67,7 +68,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [planningMasters_masters](../modules/planningMasters_masters.md) | 0 | `currentIterationDays`, `currentIterationEnd`, `currentIterationName`, `currentIterationStart`, `ganttLastBuilt`, `hasCurrentIteration`, `hasGanttSchedule`, `inboxCount`, `iterationCount`, `riskCount`, `taskCount`, `tasksAgentWithoutCapacity` |
+| [planningMasters_masters](../modules/planningMasters_masters.md) | 0 | `currentIterationDays`, `currentIterationEnd`, `currentIterationName`, `currentIterationStart`, `ganttLastBuilt`, `hasCurrentIteration`, `hasGanttSchedule`, `inboxCount`, `iterationCount`, `riskCount`, `taskCount`, `tasksAgentDefinitionGaps` |
 
 ### References
 

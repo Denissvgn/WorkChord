@@ -66,6 +66,14 @@ acceptance, and for prerequisites that are still open; then resolve that in
 WorkChord. A pull request that merged before its review was recorded is the usual
 cause.
 
+## Where it fits in the role lifecycle
+
+The queue is the runner's merge step. The reviewer records the pass for the exact
+candidate, WorkChord records the merge it verified from GitHub, and the reviewer or
+the PM acts on that record. The queue prepares branches and merges, and writes nothing to WorkChord. What each role does when the
+server does not advertise a capability is in
+[Agent role lifecycle for runners](../../../docs/runbooks/agent-role-lifecycle.md).
+
 ## Safety rules
 
 - Never force-pushes, never deletes or resets a remote branch, never closes a pull

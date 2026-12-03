@@ -1,8 +1,8 @@
 """GitHub integration schemas."""
 from datetime import datetime
-from typing import Annotated, Literal, Optional
+from typing import Annotated, Any, Literal, Optional
 
-from pydantic import AfterValidator, BaseModel, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 from app.utils.github_links import normalize_target_branch
 
@@ -88,6 +88,12 @@ class GitHubWebhookResponse(BaseModel):
     triage_item_id: Optional[int] = None
     ignored_reason: Optional[str] = None
     automation_results: list[GitHubStatusAutomationResult] = Field(default_factory=list)
+    # A published GitHub release: the project and release it resolved to, and
+    # for a refused match the releases that were candidates.
+    project_id: Optional[int] = None
+    release_id: Optional[int] = None
+    release_shipped: Optional[bool] = None
+    candidate_release_ids: list[int] = Field(default_factory=list)
 
 
 class GitHubSubmissionReview(BaseModel):
@@ -175,3 +181,26 @@ class GitHubReconciliationResponse(BaseModel):
     replacement: Optional[GitHubReplacementRole] = None
     successor: Optional[GitHubSuccessor] = None
     pull_requests: list[GitHubPullReconciliation] = Field(default_factory=list)
+    merge_hold: Optional[dict[str, Any]] = Field(default=None, description=(
+        "For Implemented work: why acceptance waits for the delivery pull request's verified merge; null when it may be accepted."))
+    merge_approval: Optional[dict[str, Any]] = Field(default=None, description=(
+        "The latest independent approval recorded while the merge was pending: its state, whether it can close the task "
+        "now, and why not."))
+
+
+class ProjectGitHubRepositoriesUpdate(BaseModel):
+    """The complete set of GitHub repositories whose published releases ship a project's releases."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    repositories: list[str] = Field(default_factory=list, max_length=50)
+
+
+class ProjectGitHubRepositoryResponse(BaseModel):
+    """One repository mapped to a project."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    project_id: int
+    repo_full_name: str

@@ -1,7 +1,7 @@
 # IterationService_get_planning_readiness_summary
 
 **Entry point:** `iteration_service.IterationService.get_planning_readiness_summary`
-**Modules involved:** [calendar_rules](../modules/calendar_rules.md), [capacity_service](../modules/capacity_service.md), [dependency_order](../modules/dependency_order.md), [iteration_service](../modules/iteration_service.md), [plan_checkpoints](../modules/plan_checkpoints.md), [schemas_iteration](../modules/schemas_iteration.md), [services_work_metrics](../modules/services_work_metrics.md), [team_service](../modules/team_service.md)
+**Modules involved:** [agent_definition_gaps](../modules/agent_definition_gaps.md), [calendar_rules](../modules/calendar_rules.md), [capacity_service](../modules/capacity_service.md), [dependency_order](../modules/dependency_order.md), [iteration_service](../modules/iteration_service.md), [plan_checkpoints](../modules/plan_checkpoints.md), [schemas_iteration](../modules/schemas_iteration.md), [services_work_metrics](../modules/services_work_metrics.md), [team_service](../modules/team_service.md)
 
 > Return bounded aggregate planning inputs without loading task graphs.
 
@@ -17,12 +17,14 @@
 7. `capacity_service.CapacityService.schedule_issues`
 8. `capacity_service.CapacityService`
 9. `dependency_order.inverted_saved_dependencies`
-10. `calendar_rules.AnnualCalendars.for_iteration`
-11. `plan_checkpoints.plan_checkpoints`
-12. `schemas_iteration.IterationPlanningReadinessSummary`
+10. `agent_definition_gaps.agent_definition_gaps`
+11. `calendar_rules.AnnualCalendars.for_iteration`
+12. `plan_checkpoints.plan_checkpoints`
+13. `schemas_iteration.IterationPlanningReadinessSummary`
 
 ## Touches
 
+- [agent_definition_gaps](../modules/agent_definition_gaps.md)
 - [calendar_rules](../modules/calendar_rules.md)
 - [capacity_service](../modules/capacity_service.md)
 - [dependency_order](../modules/dependency_order.md)

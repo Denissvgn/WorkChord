@@ -10,10 +10,10 @@ from sqlalchemy.engine import make_url
 
 from app.models.calendar import Calendar
 from app.models.identity import Principal, CommandAudit
-from app.models.iteration import Iteration
 from app.models.recovery import ApplicationSnapshot
 from app.models.team_member import TeamMember
 from app.services.upgrade_service import alembic_config
+from tests.support.legacy_iteration import insert_legacy_iteration
 
 
 @pytest.mark.parametrize("dialect", [pytest.param("sqlite", marks=pytest.mark.sqlite),
@@ -28,8 +28,8 @@ def test_lifetimes_backfill_and_retained_ids_are_never_reallocated(dialect, requ
         legacy = Table("team_members", MetaData(), autoload_with=engine)
         with engine.begin() as db:
             db.execute(Calendar.__table__.insert().values(id=1, name="Calendar", year=2026))
-            db.execute(Iteration.__table__.insert().values(id=1, name="Plan", calendar_id=1,
-                start_date=date(2026, 1, 1), end_date=date(2026, 1, 31)))
+            insert_legacy_iteration(db, id=1, name="Plan", calendar_id=1,
+                start_date=date(2026, 1, 1), end_date=date(2026, 1, 31))
             db.execute(legacy.insert().values(id=2, name="Live allocation", position="Engineer", iteration_id=1, availability_percent=100, professionalism_coefficient=1, operational_utilization=20))
             db.execute(Principal.__table__.insert().values(id=1, kind="human", display_name="Owner"))
             db.execute(CommandAudit.__table__.insert().values(principal_id=1, action="team_members:edit",

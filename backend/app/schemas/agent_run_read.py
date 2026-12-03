@@ -3,14 +3,14 @@
 from datetime import datetime
 from typing import Optional
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from app.schemas.agent import AgentAssignmentActorSummary
 from app.schemas.execution_usage import ExecutionUsageResponse
 
 
 class AgentRunHarness(BaseModel):
-    """The harness session the actor declared at begin; never verified."""
+    """A harness session the actor declared, at begin or later; never verified."""
 
     kind: str
     session_id: str
@@ -30,7 +30,9 @@ class AgentRunReadItem(BaseModel):
     actor: Optional[AgentAssignmentActorSummary] = None
     status: str
     trace_id: Optional[str] = None
+    # The first declared session, and every declared session in declaration order.
     harness: Optional[AgentRunHarness] = None
+    harness_sessions: list[AgentRunHarness] = Field(default_factory=list)
     model: Optional[str] = None
     configured_model_alias: Optional[str] = None
     resolved_model_id: Optional[str] = None

@@ -1016,6 +1016,60 @@ class AgentTaskAssignment(Base):
     )
 
 
+class AgentHarnessSession(Base):
+    """A runtime session an actor declared for its work, in declaration order.
+
+    The actor's own declaration of ``{kind, session_id}``: WorkChord checks the
+    shape and stores it, and does not verify it. A row names either the
+    verification assignment or the run it was declared for, never both.
+
+    For an assignment, ``position`` counts from 1, so the first row is the
+    primary session and later rows are resumed sessions. For a run, the first
+    declared session stays in the run's own ``harness_kind`` and
+    ``harness_session_id`` columns (declared at begin or later), and rows hold
+    the sessions declared after it, from ``position`` 2. task_id makes reads
+    follow the task read scope.
+    """
+
+    __tablename__ = "agent_harness_sessions"
+    __table_args__ = (
+        UniqueConstraint(
+            "assignment_id", "harness_kind", "harness_session_id",
+            name="uq_agent_harness_sessions_assignment_pair",
+        ),
+        UniqueConstraint("assignment_id", "position", name="uq_agent_harness_sessions_assignment_position"),
+        UniqueConstraint(
+            "run_id", "harness_kind", "harness_session_id",
+            name="uq_agent_harness_sessions_run_pair",
+        ),
+        UniqueConstraint("run_id", "position", name="uq_agent_harness_sessions_run_position"),
+        CheckConstraint("position >= 1", name="ck_agent_harness_sessions_position"),
+        CheckConstraint(
+            "(assignment_id IS NULL AND run_id IS NOT NULL) OR (assignment_id IS NOT NULL AND run_id IS NULL)",
+            name="ck_agent_harness_sessions_owner",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    task_id: Mapped[Optional[int]] = mapped_column(
+        Integer, ForeignKey("tasks.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    assignment_id: Mapped[Optional[int]] = mapped_column(
+        Integer, ForeignKey("agent_task_assignments.id", ondelete="CASCADE"), nullable=True, index=True
+    )
+    run_id: Mapped[Optional[int]] = mapped_column(
+        Integer, ForeignKey("agent_runs.id", ondelete="CASCADE", name="fk_agent_harness_sessions_run_id"),
+        nullable=True, index=True,
+    )
+    actor_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("agent_actors.id", ondelete="CASCADE"), nullable=False
+    )
+    position: Mapped[int] = mapped_column(Integer, nullable=False)
+    harness_kind: Mapped[str] = mapped_column(String(40), nullable=False)
+    harness_session_id: Mapped[str] = mapped_column(String(255), nullable=False, index=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now, nullable=False)
+
+
 class AgentIdempotencyRecord(Base):
     """Replay-safe record for agent and PM mutations."""
 
@@ -1167,8 +1221,9 @@ class AgentRun(Base):
     model: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     tool_name: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     run_metadata: Mapped[str] = mapped_column(Text, default="{}", nullable=False)
-    # The harness session the actor declared at begin (metadata.harness), kept
-    # in columns so a reader can find a run by session. A declaration, never verified.
+    # The first harness session the actor declared, at begin (metadata.harness)
+    # or later, kept in columns so a reader can find a run by session. Later
+    # sessions are in agent_harness_sessions. A declaration, never verified.
     harness_kind: Mapped[Optional[str]] = mapped_column(String(40), nullable=True)
     harness_session_id: Mapped[Optional[str]] = mapped_column(String(255), nullable=True, index=True)
     artifact_links: Mapped[str] = mapped_column(Text, default="[]", nullable=False)

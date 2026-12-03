@@ -17,7 +17,7 @@ Release model for shipped-work tracking.
 | `app.utils.time` | `UTCDateTime`, `utc_now` |
 | `datetime` | `date`, `datetime` |
 | `enum` | `Enum` |
-| `sqlalchemy` | `CheckConstraint`, `Column`, `Date`, `ForeignKey`, `Index`, `Integer`, `String`, `Table`, `Text`, `and_` |
+| `sqlalchemy` | `JSON`, `CheckConstraint`, `Column`, `Date`, `ForeignKey`, `Index`, `Integer`, `String`, `Table`, `Text`, `UniqueConstraint`, `and_` |
 | `sqlalchemy.orm` | `Mapped`, `foreign`, `mapped_column`, `relationship` |
 | `typing` | `TYPE_CHECKING`, `Optional` |
 
@@ -39,7 +39,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (11) |
+| Inbound | `backend` (21) |
 | Outbound | `backend` (5) |
 
 ### External packages
@@ -48,11 +48,13 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 25 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ReleaseStatus](../entities/models_release_ReleaseStatus.md) | Enum | 29 | `str`, `Enum` | Release lifecycle independent of task status. |
-| [Release](../entities/models_release_Release.md) | Class | 60 | `Base` | Lightweight shipping record scoped to one project. |
+| [ReleaseStatus](../entities/models_release_ReleaseStatus.md) | Enum | 31 | `str`, `Enum` | Release lifecycle independent of task status. |
+| [Release](../entities/models_release_Release.md) | Class | 62 | `Base` | Lightweight shipping record scoped to one project. |
+| [ReleaseDeployment](../entities/models_release_ReleaseDeployment.md) | Class | 166 | `Base` | One deployment of a release to one environment, with its acceptance summary. |
+| [ReleaseHistoryEntry](../entities/models_release_ReleaseHistoryEntry.md) | Class | 228 | `Base` | One recorded change to where a release lives or whether it is still eligible. |

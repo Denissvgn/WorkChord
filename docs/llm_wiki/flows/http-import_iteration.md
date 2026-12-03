@@ -2,7 +2,7 @@
 
 **Entry point:** `import_iteration` (`http`)
 **Source:** [export](../modules/export.md)
-**Modules touched:** [allocation_removal](../modules/allocation_removal.md), [authority](../modules/authority.md), [calendar_rules](../modules/calendar_rules.md), [capacity_transfers](../modules/capacity_transfers.md), and 26 more
+**Modules touched:** [allocation_removal](../modules/allocation_removal.md), [authority](../modules/authority.md), [calendar_rules](../modules/calendar_rules.md), [capacity_transfers](../modules/capacity_transfers.md), and 28 more
 
 **Complete modules touched:**
 
@@ -16,11 +16,13 @@
 - [discussion_service](../modules/discussion_service.md)
 - [execution_planning_window](../modules/execution_planning_window.md)
 - [export](../modules/export.md)
+- [github_links](../modules/github_links.md)
 - [import_parser](../modules/import_parser.md)
 - [import_planning_service](../modules/import_planning_service.md)
 - [import_review_service](../modules/import_review_service.md)
 - [iteration_service](../modules/iteration_service.md)
 - [models_agent](../modules/models_agent.md)
+- [models_delivery_dependency](../modules/models_delivery_dependency.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
 - [models_task](../modules/models_task.md)
 - [mutation_versions](../modules/mutation_versions.md)
@@ -107,9 +109,9 @@ sequenceDiagram
     p3-->>p30: file.read(...)
 ```
 
-> Call sequence diagram shows 30 of 805 interactions; 775 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 867 interactions; 837 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 244 (243 omitted); unresolved 1 of 374 (373 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 272 (271 omitted); unresolved 1 of 404 (403 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -117,13 +119,13 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | --- | --- | --- | --- | --- |
 | `backend/app/routers/export.py:_read_json_upload` | 2 | - | external | 7 |
 | `backend/app/routers/export.py:_read_json_upload` | 2 | - | unresolved | 1 |
-| `backend/app/services/iteration_service.py:IterationService.get_by_id` | 13 | - | unresolved | 4 |
+| `backend/app/services/iteration_service.py:IterationService.get_by_id` | 13 | - | unresolved | 5 |
 | `backend/app/services/iteration_service.py:IterationService.get_by_id` | 13 | - | external | 3 |
-| `backend/app/routers/export.py:_validate_import_data` | 22 | - | unresolved | 2 |
-| `backend/app/routers/export.py:_validate_import_data` | 22 | - | external | 9 |
-| `backend/app/routers/export.py:_validate_import_data` | 22 | [backend/app/routers/export.py](../modules/export.md) | internal | 1 |
-| `backend/app/routers/export.py:_validate_import_task_tree` | 26 | - | unresolved | 3 |
-> Omission summary shows 8 of 174 groups; 166 further groups are not expanded here. Counts above include all omitted interactions.
+| `backend/app/routers/export.py:_validate_import_data` | 23 | - | unresolved | 5 |
+| `backend/app/routers/export.py:_validate_import_data` | 23 | - | external | 15 |
+| `backend/app/routers/export.py:_validate_import_data` | 23 | [backend/app/routers/export.py](../modules/export.md) | internal | 1 |
+| `backend/app/routers/export.py:_validate_import_task_tree` | 27 | - | unresolved | 4 |
+> Omission summary shows 8 of 180 groups; 172 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -136,9 +138,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 188; effect analysis evaluated: 120, partial: 8, unavailable: 60. Counts include steps omitted from the displayed trace.
+Source steps: 192; effect analysis evaluated: 123, partial: 8, unavailable: 61. Counts include steps omitted from the displayed trace.
 
-Collector observations for 128 source steps with known totals: observed: 687, emitted: 655, omitted: 32. Unavailable totals are excluded.
+Collector observations for 131 source steps with known totals: observed: 707, emitted: 674, omitted: 33. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -210,17 +212,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| import_iteration | _read_json_upload | 441 | `_read_json_upload(file)` |
-| _read_json_upload | file.read | 38 | `file.read(...)` |
-| _read_json_upload | len (backend/app/routers/export.py:_read_json_upload) | 39 | `len(content)` |
-| _read_json_upload | HTTPException (backend/app/routers/export.py:_read_json_upload) | 40 | `HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail='Import file is too large')` |
-| _read_json_upload | json.loads | 45 | `json.loads(content.decode(...))` |
-| _read_json_upload | content.decode | 45 | `content.decode('utf-8')` |
-| _read_json_upload | HTTPException (backend/app/routers/export.py:_read_json_upload) | 47 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=...)` |
-| _read_json_upload | str (backend/app/routers/export.py:_read_json_upload) | 49 | `str(e)` |
-| _read_json_upload | isinstance (backend/app/routers/export.py:_read_json_upload) | 51 | `isinstance(data, dict)` |
-| _read_json_upload | HTTPException (backend/app/routers/export.py:_read_json_upload) | 52 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='Import file must contain a JSON object')` |
-| import_iteration | IterationService | 443 | `IterationService(db)` |
+| import_iteration | _read_json_upload | 514 | `_read_json_upload(file)` |
+| _read_json_upload | file.read | 39 | `file.read(...)` |
+| _read_json_upload | len (backend/app/routers/export.py:_read_json_upload) | 40 | `len(content)` |
+| _read_json_upload | HTTPException (backend/app/routers/export.py:_read_json_upload) | 41 | `HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail='Import file is too large')` |
+| _read_json_upload | json.loads | 46 | `json.loads(content.decode(...))` |
+| _read_json_upload | content.decode | 46 | `content.decode('utf-8')` |
+| _read_json_upload | HTTPException (backend/app/routers/export.py:_read_json_upload) | 48 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=...)` |
+| _read_json_upload | str (backend/app/routers/export.py:_read_json_upload) | 50 | `str(e)` |
+| _read_json_upload | isinstance (backend/app/routers/export.py:_read_json_upload) | 52 | `isinstance(data, dict)` |
+| _read_json_upload | HTTPException (backend/app/routers/export.py:_read_json_upload) | 53 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='Import file must contain a JSON object')` |
+| import_iteration | IterationService | 516 | `IterationService(db)` |
 
 ### Boundary effects
 
@@ -230,13 +232,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `_read_json_upload` | `file.read` | 38 |
-| external_call | `_read_json_upload` | `HTTPException` | 40 |
-| external_call | `_read_json_upload` | `json.loads` | 45 |
-| unresolved_call | `_read_json_upload` | `content.decode` | 45 |
-| external_call | `_read_json_upload` | `HTTPException` | 47 |
-| external_call | `_read_json_upload` | `isinstance` | 51 |
-| external_call | `_read_json_upload` | `HTTPException` | 52 |
+| unresolved_call | `_read_json_upload` | `file.read` | 39 |
+| external_call | `_read_json_upload` | `HTTPException` | 41 |
+| external_call | `_read_json_upload` | `json.loads` | 46 |
+| unresolved_call | `_read_json_upload` | `content.decode` | 46 |
+| external_call | `_read_json_upload` | `HTTPException` | 48 |
+| external_call | `_read_json_upload` | `isinstance` | 52 |
+| external_call | `_read_json_upload` | `HTTPException` | 53 |
 | step_limit | `import_iteration` | `first 12 steps` | 0 |
 | truncated_flow | `import_iteration` | `depth limit` | 0 |
 

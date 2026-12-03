@@ -1,6 +1,6 @@
 # PlanningTaskIssue
 
-**Location:** `frontend/src/features/planningMasters/planningTaskIssues.ts:18`
+**Location:** `frontend/src/features/planningMasters/planningTaskIssues.ts:19`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [planningTaskIssues](../modules/planningTaskIssues.md)

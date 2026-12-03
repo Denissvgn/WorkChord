@@ -88,9 +88,9 @@ sequenceDiagram
     p0-->>p30: TaskService(…).create(None, data.model_copy(...))
 ```
 
-> Call sequence diagram shows 30 of 162 interactions; 132 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 163 interactions; 133 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 51 (50 omitted); unresolved 1 of 65 (64 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 52 (51 omitted); unresolved 1 of 65 (64 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -104,7 +104,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_service.py:TaskService.task_to_response` | 14 | - | unresolved | 10 |
 | `backend/app/services/task_service.py:TaskService.task_to_response` | 14 | - | external | 5 |
 | `backend/app/services/work_metrics.py:working_today` | 24 | - | unresolved | 2 |
-> Omission summary shows 8 of 40 groups; 32 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 41 groups; 33 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -119,7 +119,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 47; effect analysis evaluated: 34, partial: 0, unavailable: 13. Counts include steps omitted from the displayed trace.
 
-Collector observations for 34 source steps with known totals: observed: 197, emitted: 197, omitted: 0. Unavailable totals are excluded.
+Collector observations for 34 source steps with known totals: observed: 199, emitted: 199, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -190,8 +190,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| create_backlog_task | HTTPException (backend/app/routers/task_…in.py:create_backlog_task) | 236 | `HTTPException(422, detail=[...])` |
-| create_backlog_task | domain_result | 237 | `domain_result(...)` |
+| create_backlog_task | HTTPException (backend/app/routers/task_…in.py:create_backlog_task) | 232 | `HTTPException(422, detail=[...])` |
+| create_backlog_task | domain_result | 233 | `domain_result(...)` |
 | domain_result | HTTPException (backend/app/routers/task_domain.py:domain_result) | 56 | `HTTPException(409, detail=exc.detail(...))` |
 | domain_result | exc.detail | 56 | `exc.detail(data not statically known)` |
 | domain_result | HTTPException (backend/app/routers/task_domain.py:domain_result) | 58 | `HTTPException(404, detail=str(...))` |
@@ -199,8 +199,8 @@ flowchart LR
 | domain_result | HTTPException (backend/app/routers/task_domain.py:domain_result) | 60 | `HTTPException(422, detail=[...])` |
 | domain_result | str (backend/app/routers/task_domain.py:domain_result) | 60 | `str(exc)` |
 | domain_result | HTTPException (backend/app/routers/task_domain.py:domain_result) | 62 | `HTTPException(404, detail='Task not found or inaccessible')` |
-| create_backlog_task | TaskService(…).create | 237 | `TaskService(db).create(None, data.model_copy(...))` |
-| create_backlog_task | TaskService | 237 | `TaskService(db)` |
+| create_backlog_task | TaskService(…).create | 233 | `TaskService(db).create(None, data.model_copy(...))` |
+| create_backlog_task | TaskService | 233 | `TaskService(db)` |
 
 ### Boundary effects
 
@@ -210,13 +210,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `create_backlog_task` | `HTTPException` | 236 |
+| external_call | `create_backlog_task` | `HTTPException` | 232 |
 | external_call | `domain_result` | `HTTPException` | 56 |
 | unresolved_call | `domain_result` | `exc.detail` | 56 |
 | external_call | `domain_result` | `HTTPException` | 58 |
 | external_call | `domain_result` | `HTTPException` | 60 |
 | external_call | `domain_result` | `HTTPException` | 62 |
-| unresolved_call | `create_backlog_task` | `TaskService(db).create` | 237 |
+| unresolved_call | `create_backlog_task` | `TaskService(db).create` | 233 |
 | step_limit | `create_backlog_task` | `first 12 steps` | 0 |
 | truncated_flow | `create_backlog_task` | `depth limit` | 0 |
 

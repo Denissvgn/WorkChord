@@ -92,9 +92,9 @@ sequenceDiagram
     p0-->>p30: attest_retained_output(db, actor, run_id, AgentRetainedOutputAttestation.model_validate(...), idempotency_key=idempotency_key)
 ```
 
-> Call sequence diagram shows 30 of 282 interactions; 252 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 283 interactions; 253 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 76 (75 omitted); unresolved 1 of 128 (127 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 76 (75 omitted); unresolved 1 of 129 (128 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -123,7 +123,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 79; effect analysis evaluated: 52, partial: 2, unavailable: 25. Counts include steps omitted from the displayed trace.
 
-Collector observations for 54 source steps with known totals: observed: 243, emitted: 230, omitted: 13. Unavailable totals are excluded.
+Collector observations for 54 source steps with known totals: observed: 244, emitted: 231, omitted: 13. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -198,7 +198,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_attest_retained_planning_output | _tool_call | 992 | `_tool_call('work:execute', ...)` |
+| agent_attest_retained_planning_output | _tool_call | 1036 | `_tool_call('work:execute', ...)` |
 | _tool_call | enforce_mcp_access | 337 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 528 | `Settings(data not statically known)` |

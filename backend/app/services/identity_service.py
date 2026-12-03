@@ -17,7 +17,7 @@ from app.authority import Authority, AuthorityError, internal_authority, require
 from app.commands import atomic_command, commit_or_flush
 from app.config import get_settings
 from app.maintenance import MaintenanceModeError
-from app.models.identity import (Principal, IdentitySubject, WorkspaceMembership, WorkspaceAuthorityState,
+from app.models.identity import (LOCAL_PROFILE_ISSUER, Principal, IdentitySubject, WorkspaceMembership, WorkspaceAuthorityState,
     ProjectMembership, PrincipalProfileLink, OIDCLoginAttempt, OwnershipTransfer, CommandAudit)
 from app.models.user_session import UserSession
 from app.utils.time import utc_now, as_utc
@@ -63,10 +63,9 @@ async def local_work_profile(db, profile_id):
 
 # A local person profile's own principal is keyed by this issuer, which no sign-in
 # provider uses, so it can never be signed in to and never takes the profile's link.
-LOCAL_PROFILE_ISSUER = "urn:workchord:local-profile"
 
 
-async def acting_principal_id(db):
+async def acting_principal_id(db, *, create=True):
     """The principal a command is recorded under.
 
     A trusted-local session that chose a person profile has no principal of its own;
@@ -83,10 +82,11 @@ async def acting_principal_id(db):
     lookup = select(IdentitySubject.principal_id).where(IdentitySubject.issuer == LOCAL_PROFILE_ISSUER,
                                                         IdentitySubject.subject == str(profile.id))
     # The caller's own pending changes are authorized as the caller, never inside the identity boundary.
-    await db.flush()
+    if create:
+        await db.flush()
     with internal_authority(db):
         principal_id = await db.scalar(lookup)
-        if principal_id is not None:
+        if principal_id is not None or not create:
             return principal_id
         require_identity_writes()
         try:

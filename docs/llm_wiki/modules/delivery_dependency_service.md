@@ -12,17 +12,26 @@ Owns typed task/milestone delivery prerequisites, distinct from local schedule d
 |--------|---------|
 | `app.authority` | `AuthorityError`, `internal_authority`, `require_project` |
 | `app.commands` | `PlanningConflict`, `atomic_command`, `lock_planning` |
+| `app.models.agent` | `AgentRun`, `AgentTaskAssignment`, `TaskEvent`, `AgentActor` |
 | `app.models.delivery_dependency` | `DeliveryDependency` |
+| `app.models.identity` | `Principal`, `PrincipalProfileLink` |
+| `app.models.iteration` | `Iteration` |
 | `app.models.project` | `ProjectMilestone` |
 | `app.models.task` | `Task`, `TaskDependency` |
+| `app.models.task_brief` | `TaskReviewRecord` |
 | `app.models.task_replacement` | `TaskReplacement` |
-| `app.services.external_link_service` | `current_link_observation` |
-| `app.services.github_reconciliation_service` | `GitHubReconciliationService`, `pull_merge_matches`, `pull_state` |
+| `app.refusal_next_steps` | `AUTHORITY_TEAM_MANAGER` |
+| `app.services.external_link_service` | `current_link_observation`, `current_link_observation` |
+| `app.services.github_reconciliation_service` | `GitHubReconciliationService`, `GitHubReconciliationService`, `pull_merge_matches`, `pull_state` |
+| `app.services.review_provenance` | `worker_submission_receipt` |
 | `app.services.task_brief_service` | `clear_execution_evidence`, `clear_execution_evidence`, `clear_execution_evidence`, `clear_execution_evidence` |
 | `app.services.task_replacement_service` | `delivering_leaves` |
+| `app.services.task_review_projection` | `has_current_acceptance` |
 | `app.services.task_service` | `TaskService`, `TaskService`, `TaskService`, `TaskService`, `TaskService` |
-| `app.utils.github_links` | `normalize_target_branch` |
+| `app.utils.github_links` | `GitHubLinkError`, `parse_github_url`, `normalize_target_branch` |
+| `app.utils.time` | `as_utc` |
 | `collections` | `defaultdict`, `deque` |
+| `json` | `json` |
 | `sqlalchemy` | `or_`, `select` |
 
 ## Local dependency map
@@ -43,8 +52,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (22) |
-| Outbound | `backend` (12) |
+| Inbound | `backend` (30) |
+| Outbound | `backend` (20) |
 
 ### External packages
 
@@ -52,10 +61,16 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 30 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 46 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [DeliveryDependencyService](../entities/DeliveryDependencyService.md) | 14 | — | — |
+| [DeliveryDependencyService](../entities/DeliveryDependencyService.md) | 37 | — | — |
+
+## Functions
+
+| Function | Signature | Decorators | Description |
+|----------|-----------|------------|-------------|
+| `reopen_step` | `(target, then = '')` | — | The project manager's repair for a closed prerequisite whose acceptance no longer matches its version. |

@@ -192,15 +192,15 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| update_project | service.update | 249 | `service.update(project_id, data)` |
-| update_project | HTTPException | 251 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=...)` |
-| update_project | _localized_detail | 253 | `_localized_detail(service, str(...))` |
-| _localized_detail | resolve_runtime_ui_language | 68 | `resolve_runtime_ui_language(service.db)` |
-| resolve_runtime_ui_language | normalize_language | 406 | `normalize_language(default)` |
+| update_project | service.update | 258 | `service.update(project_id, data)` |
+| update_project | HTTPException | 260 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=...)` |
+| update_project | _localized_detail | 262 | `_localized_detail(service, str(...))` |
+| _localized_detail | resolve_runtime_ui_language | 77 | `resolve_runtime_ui_language(service.db)` |
+| resolve_runtime_ui_language | normalize_language | 407 | `normalize_language(default)` |
 | normalize_language | str(…).strip().lower | 35 | `str(value or '').strip().lower(data not statically known)` |
 | normalize_language | str(…).strip (backend/app/services/lang…ice.py:normalize_language) | 35 | `str(value or '').strip(data not statically known)` |
 | normalize_language | str (backend/app/services/lang…ice.py:normalize_language) | 35 | `str(...)` |
-| resolve_runtime_ui_language | RuntimeSettingsService.get_app_settings | 411 | `RuntimeSettingsService(db).get_app_settings(data not statically known)` |
+| resolve_runtime_ui_language | RuntimeSettingsService.get_app_settings | 412 | `RuntimeSettingsService(db).get_app_settings(data not statically known)` |
 | RuntimeSettingsService.get_app_settings | RuntimeSettingsService.resolve | 337 | `self.resolve('app.ui_language')` |
 | RuntimeSettingsService.resolve | RuntimeSettingsService._definition | 284 | `self._definition(key)` |
 
@@ -208,13 +208,13 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `service.update` | `update_project` | 249 |
+| mutation | `service.update` | `update_project` | 258 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `update_project` | `HTTPException` | 251 |
+| external_call | `update_project` | `HTTPException` | 260 |
 | unresolved_call | `normalize_language` | `str(value or '').strip().lower` | 35 |
 | unresolved_call | `normalize_language` | `str(value or '').strip` | 35 |
 | step_limit | `update_project` | `first 12 steps` | 0 |

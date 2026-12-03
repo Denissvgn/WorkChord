@@ -22,11 +22,12 @@ sequenceDiagram
     participant p8 as HTTPException (backend/app/routers/tasks…aise_task_version_conflict)
     participant p9 as self.db.execute
     participant p10 as exc.detail
-    participant p11 as select(…).options(…).where
-    participant p12 as select(…).options
-    participant p13 as select
-    participant p14 as selectinload
-    participant p15 as result.scalar_one_or_none
+    participant p11 as select(…).options(…).where(…).execution_options
+    participant p12 as select(…).options(…).where
+    participant p13 as select(…).options
+    participant p14 as select
+    participant p15 as selectinload
+    participant p16 as result.scalar_one_or_none
     p0-->>p1: service.move_task(…)
     p0->>p2: _raise_task_version_conflict
     p0-->>p3: str(e)
@@ -39,17 +40,18 @@ sequenceDiagram
     p2-->>p8: HTTPException (backend/app/routers/tasks…aise_task_version_conflict)(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
     p6-->>p9: self.db.execute(...)
     p2-->>p10: exc.detail
-    p6-->>p11: select(…).options(…).where(...)
-    p6-->>p12: select(…).options(selectinload(...), selectinload(...))
-    p6-->>p13: select(Iteration)
-    p6-->>p14: selectinload(Iteration.calendar)
-    p6-->>p14: selectinload(Iteration.project)
-    p6-->>p15: result.scalar_one_or_none
+    p6-->>p11: select(…).options(…).where(…).execution_options(populate_existing=refresh)
+    p6-->>p12: select(…).options(…).where(...)
+    p6-->>p13: select(…).options(selectinload(...), selectinload(...))
+    p6-->>p14: select(Iteration)
+    p6-->>p15: selectinload(Iteration.calendar)
+    p6-->>p15: selectinload(Iteration.project)
+    p6-->>p16: result.scalar_one_or_none
 ```
 
-> Call sequence diagram shows 18 of 18 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 19 of 19 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 8 of 8 (0 omitted); unresolved 7 of 7 (0 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 8 of 8 (0 omitted); unresolved 8 of 8 (0 omitted). These counts cover the captured static trace.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -127,7 +129,7 @@ flowchart LR
 | `HTTPException (backend/app/routers/tasks.py:move_task)` | - | - | - | - |
 | `HTTPException (backend/app/routers/tasks.py:move_task)` | - | - | - | - |
 | `IterationService` | - | - | - | - |
-| `IterationService.get_by_id` | `iteration_id: int` | `Iteration` | - | `result.scalar_one_or_none(...)` |
+| `IterationService.get_by_id` | `iteration_id: int`, `refresh: bool` | - | - | `result.scalar_one_or_none(...)` |
 | `self.db.execute` | - | - | - | - |
 
 ### Call data
@@ -144,7 +146,7 @@ flowchart LR
 | move_task | HTTPException (backend/app/routers/tasks.py:move_task) | 384 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
 | move_task | IterationService | 389 | `IterationService(db)` |
 | move_task | IterationService.get_by_id | 390 | `iteration_service.get_by_id(task.iteration_id)` |
-| IterationService.get_by_id | self.db.execute | 338 | `self.db.execute(...)` |
+| IterationService.get_by_id | self.db.execute | 343 | `self.db.execute(...)` |
 
 ### Boundary effects
 
@@ -160,7 +162,7 @@ flowchart LR
 | external_call | `move_task` | `HTTPException` | 375 |
 | external_call | `move_task` | `HTTPException` | 379 |
 | external_call | `move_task` | `HTTPException` | 384 |
-| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 338 |
+| unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 343 |
 | step_limit | `move_task` | `first 12 steps` | 0 |
 
 ## Behavior

@@ -12,8 +12,8 @@ GitHub integration schemas.
 |--------|---------|
 | `app.utils.github_links` | `normalize_target_branch` |
 | `datetime` | `datetime` |
-| `pydantic` | `AfterValidator`, `BaseModel`, `Field` |
-| `typing` | `Annotated`, `Literal`, `Optional` |
+| `pydantic` | `AfterValidator`, `BaseModel`, `ConfigDict`, `Field` |
+| `typing` | `Annotated`, `Any`, `Literal`, `Optional` |
 
 ## Local dependency map
 
@@ -98,11 +98,13 @@ flowchart LR
 | [GitHubStatusAutomationRuleResponse](../entities/GitHubStatusAutomationRuleResponse.md) | Pydantic model | 57 | `GitHubStatusAutomationRuleBase` | Response for one GitHub status automation rule. |
 | [GitHubStatusAutomationResult](../entities/schemas_github_GitHubStatusAutomationResult.md) | Pydantic model | 68 | `BaseModel` | Result of applying one GitHub status automation rule. |
 | [GitHubWebhookResponse](../entities/GitHubWebhookResponse.md) | Pydantic model | 79 | `BaseModel` | Response returned after receiving a GitHub webhook delivery. |
-| [GitHubSubmissionReview](../entities/GitHubSubmissionReview.md) | Pydantic model | 93 | `BaseModel` | One review assignment bound to a submitted commit. |
-| [GitHubPullSubmission](../entities/schemas_github_GitHubPullSubmission.md) | Pydantic model | 101 | `BaseModel` | One run's submitted commit for a pull request, with the review that saw it. |
-| [GitHubPullChecks](../entities/GitHubPullChecks.md) | Pydantic model | 112 | `BaseModel` | Checks GitHub reported for the observed head commit. |
-| [GitHubPullReview](../entities/GitHubPullReview.md) | Pydantic model | 121 | `BaseModel` | The WorkChord review state of the task, decided only by the independent reviewer. |
-| [GitHubPullReconciliation](../entities/schemas_github_GitHubPullReconciliation.md) | Pydantic model | 128 | `BaseModel` | A linked pull request compared with what the task submitted. |
-| [GitHubReplacementRole](../entities/GitHubReplacementRole.md) | Pydantic model | 153 | `BaseModel` | The replacement disposition the task takes part in. |
-| [GitHubSuccessor](../entities/GitHubSuccessor.md) | Pydantic model | 161 | `BaseModel` | The task that replaced this one, with its own pull requests. |
-| [GitHubReconciliationResponse](../entities/GitHubReconciliationResponse.md) | Pydantic model | 169 | `BaseModel` | What a task submitted against what GitHub shows now, and who acts next. |
+| [GitHubSubmissionReview](../entities/GitHubSubmissionReview.md) | Pydantic model | 99 | `BaseModel` | One review assignment bound to a submitted commit. |
+| [GitHubPullSubmission](../entities/schemas_github_GitHubPullSubmission.md) | Pydantic model | 107 | `BaseModel` | One run's submitted commit for a pull request, with the review that saw it. |
+| [GitHubPullChecks](../entities/GitHubPullChecks.md) | Pydantic model | 118 | `BaseModel` | Checks GitHub reported for the observed head commit. |
+| [GitHubPullReview](../entities/GitHubPullReview.md) | Pydantic model | 127 | `BaseModel` | The WorkChord review state of the task, decided only by the independent reviewer. |
+| [GitHubPullReconciliation](../entities/schemas_github_GitHubPullReconciliation.md) | Pydantic model | 134 | `BaseModel` | A linked pull request compared with what the task submitted. |
+| [GitHubReplacementRole](../entities/GitHubReplacementRole.md) | Pydantic model | 159 | `BaseModel` | The replacement disposition the task takes part in. |
+| [GitHubSuccessor](../entities/GitHubSuccessor.md) | Pydantic model | 167 | `BaseModel` | The task that replaced this one, with its own pull requests. |
+| [GitHubReconciliationResponse](../entities/GitHubReconciliationResponse.md) | Pydantic model | 175 | `BaseModel` | What a task submitted against what GitHub shows now, and who acts next. |
+| [ProjectGitHubRepositoriesUpdate](../entities/ProjectGitHubRepositoriesUpdate.md) | Pydantic model | 191 | `BaseModel` | The complete set of GitHub repositories whose published releases ship a project's releases. |
+| [ProjectGitHubRepositoryResponse](../entities/ProjectGitHubRepositoryResponse.md) | Pydantic model | 199 | `BaseModel` | One repository mapped to a project. |

@@ -95,7 +95,7 @@ class TaskStatusService:
         commit: bool = True,
         reserve_version: bool = True,
         manual_execution: bool = False,
-        review_evidence: str = "",
+        review_evidence: str | None = None,
         review_rework: bool = False,
     ) -> tuple[Optional[Task], list[dict], bool]:
         """Apply one valid direct transition and reconcile its ancestor chain."""
@@ -155,7 +155,7 @@ class TaskStatusService:
             if not await DeliveryDependencyService(self.db).ready(task.id):
                 raise ValueError("Delivery prerequisites must be accepted before starting this work")
             if not manual_execution and (not task.start_date or not task.end_date):
-                raise ValueError(task_requires_schedule_message(ui_language))
+                raise ValueError(task_requires_schedule_message(ui_language, await self._auto_schedule_blockers(task)))
             for dependency in task.dependencies:
                 dependency_task = await self.task_service.get_by_id(
                     dependency.depends_on_id
@@ -164,16 +164,19 @@ class TaskStatusService:
                     TaskStatus.RESOLVED.value,
                     TaskStatus.CLOSED.value,
                 }):
-                    raise ValueError(
-                        incomplete_dependency_message(
-                            dependency_task.title,
-                            dependency_task.status,
-                            ui_language,
-                        )
+                    from app.services.task_root_blocker_service import TaskRootBlockerService, root_blocker_suffix
+                    message = incomplete_dependency_message(
+                        dependency_task.title,
+                        dependency_task.status,
+                        ui_language,
                     )
+                    root = await TaskRootBlockerService(self.db).root_blocker(task.id, language=ui_language)
+                    raise ValueError(message + (root_blocker_suffix(root, ui_language) if root else ""))
 
         from app.services.snapshot_service import SnapshotService
         await SnapshotService(self.db).create_snapshot(task.iteration_id, "before_status_change")
+        reviewed_version = task.version
+        accepting = new_status_value == "closed" and review_evidence is not None
         updated, cascade_updates, notification_sent = await self._apply_transition(
             task,
             new_status_value,
@@ -187,10 +190,14 @@ class TaskStatusService:
             expected_version=expected_version,
             automatic=False,
             reserve_version=reserve_version,
+            accepting=accepting,
         )
-        if new_status_value == "closed":
+        if accepting or review_rework:
             from app.services.task_brief_service import TaskBriefService
-            await TaskBriefService(self.db).record_review(updated, verdict="accept", reason=reason or "Independent status review", evidence=review_evidence)
+            await TaskBriefService(self.db).record_review(
+                updated, reviewed_task_version=reviewed_version, verdict="accept" if accepting else "reject",
+                reason=reason, evidence=review_evidence,
+            )
         if updated.parent_id is not None:
             await self.reconcile_parent_chain(
                 updated.parent_id,
@@ -220,6 +227,7 @@ class TaskStatusService:
         automatic: bool,
         reserve_version: bool = True,
         postponement: bool = False,
+        accepting: bool = False,
     ) -> tuple[Task, list[dict], bool]:
         """Run the shared mutation, audit, delivery, and notification semantics."""
         old_status = task.status
@@ -238,7 +246,10 @@ class TaskStatusService:
                     await self.db.scalar(select(Calendar.timezone).join(Iteration, Iteration.calendar_id == Calendar.id).where(Iteration.id == task.iteration_id)))
         today, now = working_today(timezone), utc_now()
         original_end_date = task.end_date
-        authority = self.db.info.get("authority")
+        from app.services.identity_service import acting_principal_id
+        principal_id = None
+        if not automatic and not postponement and (new_status in {"active", "resolved"} or accepting):
+            principal_id = await acting_principal_id(self.db)
         if automatic:
             self.db.info.setdefault("derived_rollups", set()).add(task.id)
             task.is_summary = True
@@ -258,7 +269,7 @@ class TaskStatusService:
                     task.end_date += timedelta(days=(today - task.start_date).days)
                 task.start_date = today
             if task.id not in self.db.info.get("review_rework_tasks", set()):
-                task.executed_by_principal_id = getattr(authority, "principal_id", None)
+                task.executed_by_principal_id = principal_id
         elif new_status == TaskStatus.RESOLVED.value:
             task.resolved_at = now
             if task.execution_mode != "manual" and task.start_date and task.end_date and task.end_date != today:
@@ -266,19 +277,18 @@ class TaskStatusService:
                 task.end_date = max(task.start_date, today)
             # A provider confirms delivery and has no role in executing the work.
             if actor_type != "github":
-                task.executed_by_principal_id = getattr(authority, "principal_id", None) or task.executed_by_principal_id
+                task.executed_by_principal_id = principal_id or task.executed_by_principal_id
             task.accepted_at = task.accepted_by_principal_id = task.accepted_version = None
         elif new_status == TaskStatus.CLOSED.value:
-            from app.services.identity_service import acting_principal_id
-            acceptor = await acting_principal_id(self.db)
             task.actual_end_date = today
-            task.accepted_at = now
-            task.accepted_by_principal_id = acceptor
+            task.accepted_at = now if accepting else None
+            task.accepted_by_principal_id = principal_id
+            task.accepted_version = None
 
         task.status = new_status
         if reserve_version:
             await self.task_service.reserve_task_version(task, expected_version)
-        if new_status == "closed" and not automatic:
+        if accepting:
             task.accepted_version = task.version
 
         cascade_updates: list[dict] = []
@@ -526,6 +536,10 @@ class TaskStatusService:
             "new_end_date": dependent.end_date,
         }
 
+    async def _auto_schedule_blockers(self, task: Task) -> list[dict]:
+        """Return why Auto-Schedule would currently be refused for the task's iteration, or nothing when it can run."""
+        return await auto_schedule_blockers(self.db, task.iteration_id)
+
     async def get_status_history(self, task_id: int) -> list[Any]:
         """Get status change history for a task."""
         result = await self.db.execute(
@@ -591,3 +605,26 @@ class TaskStatusService:
             {"from_status": from_status, "to_status": to_status, "count": count}
             for from_status, to_status, count in result.all()
         ]
+
+
+async def auto_schedule_blockers(db: AsyncSession, iteration_id: int) -> list[dict]:
+    """Return why Auto-Schedule would currently be refused for an iteration, or nothing when it can run.
+
+    Explaining a refusal never replaces it with another error: when the capacity projection itself is refused
+    (hidden or missing profile, changed planning input) the blockers are unknown and the plain refusal stands.
+    """
+    from app.commands import PlanningConflict
+    from app.services.iteration_service import IterationService
+    iteration = await IterationService(db).get_by_id(iteration_id)
+    if iteration is None:
+        return []
+    if iteration.closed_on is not None:
+        return [{"code": "iteration_closed", "message": "the iteration is closed."}]
+    from app.services.capacity_service import CapacityService
+    from app.services.team_service import TeamService
+    members = await TeamService(db).get_by_iteration(iteration.id)
+    try:
+        issues = await CapacityService(db).schedule_issues(iteration, members)
+    except (AuthorityError, PlanningConflict):
+        return []
+    return [issue for issue in issues if issue["code"] != "committed_capacity_exceeded"]

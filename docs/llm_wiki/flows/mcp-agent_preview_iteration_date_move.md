@@ -94,9 +94,9 @@ sequenceDiagram
     p2-->>p30: IterationDateMoveService(…).preview(iteration_id, IterationDateMoveRequest.model_validate(...))
 ```
 
-> Call sequence diagram shows 30 of 287 interactions; 257 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 288 interactions; 258 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 76 (75 omitted); unresolved 1 of 130 (129 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 76 (75 omitted); unresolved 1 of 131 (130 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -125,7 +125,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 82; effect analysis evaluated: 54, partial: 2, unavailable: 26. Counts include steps omitted from the displayed trace.
 
-Collector observations for 56 source steps with known totals: observed: 249, emitted: 236, omitted: 13. Unavailable totals are excluded.
+Collector observations for 56 source steps with known totals: observed: 250, emitted: 237, omitted: 13. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -200,7 +200,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_preview_iteration_date_move | _tool_call | 1900 | `_tool_call('planning:write', ..., preview=True)` |
+| agent_preview_iteration_date_move | _tool_call | 2009 | `_tool_call('planning:write', ..., preview=True)` |
 | _tool_call | enforce_mcp_access | 337 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 528 | `Settings(data not statically known)` |

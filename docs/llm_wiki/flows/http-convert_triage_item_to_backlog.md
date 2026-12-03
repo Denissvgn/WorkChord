@@ -94,9 +94,9 @@ sequenceDiagram
     p0-->>p30: service.convert_to_task(triage_item_id, data)
 ```
 
-> Call sequence diagram shows 30 of 411 interactions; 381 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 412 interactions; 382 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 98 (97 omitted); unresolved 1 of 201 (200 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 98 (97 omitted); unresolved 1 of 202 (201 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -125,7 +125,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 113; effect analysis evaluated: 74, partial: 0, unavailable: 39. Counts include steps omitted from the displayed trace.
 
-Collector observations for 74 source steps with known totals: observed: 301, emitted: 301, omitted: 0. Unavailable totals are excluded.
+Collector observations for 74 source steps with known totals: observed: 305, emitted: 305, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -218,25 +218,25 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | convert_triage_item_to_backlog | command_transaction | 392 | `command_transaction(service.db)` |
-| command_transaction | current_command | 103 | `current_command(db)` |
-| current_command | getattr (backend/app/commands.py:current_command) | 89 | `getattr(db, 'info', None)` |
-| current_command | isinstance (backend/app/commands.py:current_command) | 90 | `isinstance(info, dict)` |
-| current_command | info.get | 90 | `info.get('command')` |
-| command_transaction | RuntimeError (backend/app/commands.py:command_transaction) | 106 | `RuntimeError('A preview must own its rollback boundary')` |
-| command_transaction | CommandState | 113 | `CommandState(mode=mode)` |
-| command_transaction | RuntimeError (backend/app/commands.py:command_transaction) | 118 | `RuntimeError('A failed nested command cannot commit')` |
-| command_transaction | db.flush | 119 | `db.flush(data not statically known)` |
-| command_transaction | db.info.get (backend/app/commands.py:command_transaction) | 120 | `db.info.get('reactivation_checks')` |
-| command_transaction | process_reactivation_checks | 123 | `process_reactivation_checks(db)` |
+| command_transaction | current_command | 112 | `current_command(db)` |
+| current_command | getattr (backend/app/commands.py:current_command) | 98 | `getattr(db, 'info', None)` |
+| current_command | isinstance (backend/app/commands.py:current_command) | 99 | `isinstance(info, dict)` |
+| current_command | info.get | 99 | `info.get('command')` |
+| command_transaction | RuntimeError (backend/app/commands.py:command_transaction) | 115 | `RuntimeError('A preview must own its rollback boundary')` |
+| command_transaction | CommandState | 122 | `CommandState(mode=mode)` |
+| command_transaction | RuntimeError (backend/app/commands.py:command_transaction) | 127 | `RuntimeError('A failed nested command cannot commit')` |
+| command_transaction | db.flush | 128 | `db.flush(data not statically known)` |
+| command_transaction | db.info.get (backend/app/commands.py:command_transaction) | 129 | `db.info.get('reactivation_checks')` |
+| command_transaction | process_reactivation_checks | 132 | `process_reactivation_checks(db)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `db.info.pop` | `command_transaction` | 127 |
-| mutation | `db.info.pop` | `command_transaction` | 140 |
-| mutation | `db.info.pop` | `command_transaction` | 141 |
-| mutation | `db.info.pop` | `command_transaction` | 143 |
+| mutation | `db.info.pop` | `command_transaction` | 136 |
+| mutation | `db.info.pop` | `command_transaction` | 149 |
+| mutation | `db.info.pop` | `command_transaction` | 150 |
+| mutation | `db.info.pop` | `command_transaction` | 152 |
 | mutation | `db.info.pop` | `process_reactivation_checks` | 64 |
 | mutation | `db.info.pop` | `process_reactivation_checks` | 68 |
 
@@ -244,13 +244,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `current_command` | `getattr` | 89 |
-| external_call | `current_command` | `isinstance` | 90 |
-| unresolved_call | `current_command` | `info.get` | 90 |
-| external_call | `command_transaction` | `RuntimeError` | 106 |
-| external_call | `command_transaction` | `RuntimeError` | 118 |
-| unresolved_call | `command_transaction` | `db.flush` | 119 |
-| unresolved_call | `command_transaction` | `db.info.get` | 120 |
+| external_call | `current_command` | `getattr` | 98 |
+| external_call | `current_command` | `isinstance` | 99 |
+| unresolved_call | `current_command` | `info.get` | 99 |
+| external_call | `command_transaction` | `RuntimeError` | 115 |
+| external_call | `command_transaction` | `RuntimeError` | 127 |
+| unresolved_call | `command_transaction` | `db.flush` | 128 |
+| unresolved_call | `command_transaction` | `db.info.get` | 129 |
 | step_limit | `convert_triage_item_to_backlog` | `first 12 steps` | 0 |
 | truncated_flow | `convert_triage_item_to_backlog` | `depth limit` | 0 |
 

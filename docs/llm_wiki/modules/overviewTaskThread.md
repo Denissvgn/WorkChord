@@ -19,21 +19,27 @@ _Auto-generated from `frontend/src/features/overview/overviewTaskThread.ts`._
 ```mermaid
 flowchart LR
     n0["frontend/src/components/overview/OverviewTaskReturnBar.tsx"]
-    n1["frontend/src/features/overview/overviewTaskThread.ts"]
-    n2["frontend/src/features/scope/scopedPages.test.tsx"]
-    n3["frontend/src/pages/OverviewPage.tsx"]
-    n4["frontend/src/pages/TasksPage.tsx"]
-    n0 --> n1
-    n2 --> n1
-    n2 --> n4
-    n3 --> n1
-    n4 --> n0
-    n4 --> n1
+    n1["frontend/src/components/planning/PlanAgentDefinitionSection.tsx"]
+    n2["frontend/src/components/tasks/DefinitionReasonsChip.tsx"]
+    n3["frontend/src/features/overview/overviewTaskThread.ts"]
+    n4["frontend/src/features/scope/scopedPages.test.tsx"]
+    n5["frontend/src/pages/OverviewPage.tsx"]
+    n6["frontend/src/pages/TasksPage.tsx"]
+    n0 --> n3
+    n1 --> n3
+    n2 --> n3
+    n4 --> n3
+    n4 --> n6
+    n5 --> n3
+    n6 --> n0
+    n6 --> n3
     click n0 "../modules/OverviewTaskReturnBar.md"
-    click n1 "../modules/overviewTaskThread.md"
-    click n2 "../modules/scopedPages.test.md"
-    click n3 "../modules/OverviewPage.md"
-    click n4 "../modules/TasksPage.md"
+    click n1 "../modules/PlanAgentDefinitionSection.md"
+    click n2 "../modules/DefinitionReasonsChip.md"
+    click n3 "../modules/overviewTaskThread.md"
+    click n4 "../modules/scopedPages.test.md"
+    click n5 "../modules/OverviewPage.md"
+    click n6 "../modules/TasksPage.md"
 ```
 
 ### Internal neighbors
@@ -41,6 +47,8 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | [OverviewTaskReturnBar](../modules/OverviewTaskReturnBar.md) |
+| Inbound | [PlanAgentDefinitionSection](../modules/PlanAgentDefinitionSection.md) |
+| Inbound | [DefinitionReasonsChip](../modules/DefinitionReasonsChip.md) |
 | Inbound | [scopedPages.test](../modules/scopedPages.test.md) |
 | Inbound | [OverviewPage](../modules/OverviewPage.md) |
 | Inbound | [TasksPage](../modules/TasksPage.md) |

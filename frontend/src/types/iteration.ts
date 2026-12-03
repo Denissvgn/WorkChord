@@ -10,6 +10,7 @@ export interface IterationProject {
 export interface Iteration {
     nominal_day_hours?: number;
     revision?: number;
+    closed_on?: string | null;
     id: number;
     name: string;
     calendar_id: number;
@@ -86,7 +87,22 @@ export interface IterationSummary extends WorkMetrics {
     remaining_working_days?: number | null;
 }
 
+export interface AgentDefinitionBlocker {
+    task_id: number;
+    task_title: string;
+    criteria: Array<{ key: string; label: string; reason: string }>;
+}
+
+export interface IterationClosure {
+    revision: number;
+    can_manage: boolean;
+    blocking_tasks: Record<string, number>;
+    closed_on: string | null;
+    released_hours: number | null;
+}
+
 export interface IterationPlanningReadinessSummary {
+    closure?: IterationClosure;
     iteration_id: number;
     calendar_name?: string | null;
     additional_calendar_ids?: number[];
@@ -101,6 +117,9 @@ export interface IterationPlanningReadinessSummary {
     tasks_without_assignee: number;
     tasks_without_effort: number;
     tasks_agent_without_capacity?: number;
+    /** Planned agent tasks that fail the agent definition check: the complete count, and a bounded list. */
+    tasks_agent_definition_gaps?: number;
+    agent_definition_blockers?: AgentDefinitionBlocker[];
     team_agent_count?: number;
     has_schedule: boolean;
     risk_count: number;

@@ -18,7 +18,7 @@ Shared person capacity, calendar arithmetic and private availability boundaries.
 | `app.models.identity` | `Principal` |
 | `app.models.iteration` | `Iteration` |
 | `app.models.project` | `Project` |
-| `app.models.task` | `Task`, `Task`, `Task` |
+| `app.models.task` | `Task`, `Task`, `Task`, `Task` |
 | `app.models.team_member` | `TeamMember`, `TeamMemberProfile`, `Vacation` |
 | `app.schemas.calendar` | `CalendarCreate` |
 | `app.schemas.team` | `VacationCreate`, `VacationUpdate`, `TeamMemberUpdate` |
@@ -53,7 +53,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (3) |
+| Inbound | `backend` (4) |
 | Outbound | `backend` (17) |
 
 ### External packages
@@ -62,7 +62,7 @@ flowchart LR
 |---|---:|---:|
 | python | 4 | 2 |
 
-> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

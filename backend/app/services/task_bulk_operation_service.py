@@ -10,6 +10,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.models.iteration import Iteration
 from app.models.task import Task, TaskStatus
+from app.services.agent_work_service import AgentHeldWorkConflict
+from app.services.delivery_merge_gate import DeliveryMergePending, require_merged_delivery
 from app.schemas.task import (
     TaskBulkOperationRequest,
     TaskBulkOperationResponse,
@@ -39,6 +41,7 @@ class TaskBulkOperationService:
         self.task_service = TaskService(db)
         self.recommendation_service = AssigneeRecommendationService(db)
         self.routing_checks: dict[int, Any] = {}
+        self._schedule_blockers: dict[int, list[dict]] = {}
 
     @atomic_command
     async def run(self, data: TaskBulkOperationRequest) -> TaskBulkOperationResponse:
@@ -111,6 +114,18 @@ class TaskBulkOperationService:
                     outcome="failed",
                     error=backend_error_message(str(exc), ui_language),
                     routing_check=exc.check,
+                )
+            except DeliveryMergePending as exc:
+                if not data.dry_run:
+                    await self.db.rollback()
+                result = TaskBulkOperationResult(
+                    task_id=task_id, outcome="failed", error=str(exc), merge_hold=exc.hold,
+                )
+            except AgentHeldWorkConflict as exc:
+                if not data.dry_run:
+                    await self.db.rollback()
+                result = TaskBulkOperationResult(
+                    task_id=task_id, outcome="failed", error=str(exc), refusal=exc.detail(),
                 )
             except ValueError as exc:
                 await self.db.rollback()
@@ -275,9 +290,12 @@ class TaskBulkOperationService:
         elif data.action == "change_status":
             status_value = self._required_text(payload, "status")
             new_status = TaskStatus(status_value)
-            error = self._status_transition_error(task, new_status, ui_language)
+            error = await self._status_transition_error(task, new_status, ui_language)
             if error:
                 raise ValueError(error)
+            if new_status == TaskStatus.CLOSED:
+                # The preview reports the same merge hold that the close would.
+                await require_merged_delivery(self.db, task)
             update_data["status"] = new_status
         else:
             raise ValueError(f"Unsupported bulk action: {data.action}")
@@ -351,6 +369,10 @@ class TaskBulkOperationService:
                 update_data.get("assignee_id"),
                 task.iteration_id,
             )
+            assignee_id = update_data.get("assignee_id")
+            if assignee_id is not None and assignee_id != task.assignee_id:
+                # The preview refuses exactly what the update would refuse.
+                await self.task_service._require_queued_execution_follows_assignee(task, assignee_id)
 
     def _changes_for_update(self, task: Task, update: TaskUpdate) -> dict[str, Any]:
         changes: dict[str, Any] = {}
@@ -402,7 +424,7 @@ class TaskBulkOperationService:
             return None, top, warnings
         return top.team_member_id, top, warnings
 
-    def _status_transition_error(self, task: Task, new_status: TaskStatus, ui_language) -> Optional[str]:
+    async def _status_transition_error(self, task: Task, new_status: TaskStatus, ui_language) -> Optional[str]:
         new_value = new_status.value if hasattr(new_status, "value") else str(new_status)
         if task.status == new_value:
             return None
@@ -411,11 +433,16 @@ class TaskBulkOperationService:
             return invalid_status_transition_message(task.status, new_value, ui_language)
         if task.status == TaskStatus.PLANNED.value:
             if not task.start_date or not task.end_date:
-                return task_requires_schedule_message(ui_language)
+                from app.services.task_status_service import auto_schedule_blockers
+                if task.iteration_id not in self._schedule_blockers:
+                    self._schedule_blockers[task.iteration_id] = await auto_schedule_blockers(self.db, task.iteration_id)
+                return task_requires_schedule_message(ui_language, self._schedule_blockers[task.iteration_id])
             for dependency in task.dependencies or []:
                 dep_task = dependency.depends_on
                 if dep_task and dep_task.status not in {TaskStatus.RESOLVED.value, TaskStatus.CLOSED.value}:
-                    return incomplete_dependency_message(dep_task.title, dep_task.status, ui_language)
+                    from app.services.task_root_blocker_service import TaskRootBlockerService, root_blocker_suffix
+                    root = await TaskRootBlockerService(self.db).root_blocker(task.id, language=ui_language)
+                    return incomplete_dependency_message(dep_task.title, dep_task.status, ui_language) + (root_blocker_suffix(root, ui_language) if root else "")
         return None
 
     async def _load_found_tasks(self, task_ids: list[int]) -> dict[int, Task]:

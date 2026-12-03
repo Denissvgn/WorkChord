@@ -1,6 +1,6 @@
 # AgentWorkSubmit
 
-**Location:** `backend/app/schemas/agent.py:1145`
+**Location:** `backend/app/schemas/agent.py:1186`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)
@@ -75,7 +75,7 @@ flowchart LR
     n10["backend/tests/test_agent_skill_routing_guidance.py"]
     n11["backend/tests/test_iteration_publish.py"]
     n12["test_supervised_execution_and_exact_independent_review (backend/tests/test_review_provenance.py)"]
-    n13["test_scoped_source_packet_from_submission_through_verdict (backend/tests/test_scoped_review_evidence.py)"]
+    n13["backend/tests/test_runner_lifecycle.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -101,7 +101,7 @@ flowchart LR
     click n10 "../modules/test_agent_skill_routing_guidance.md"
     click n11 "../modules/test_iteration_publish.md"
     click n12 "../modules/test_review_provenance.md"
-    click n13 "../modules/test_scoped_review_evidence.md"
+    click n13 "../modules/test_runner_lifecycle.md"
 ```
 
 ### Summary
@@ -131,6 +131,6 @@ flowchart LR
 | `test_agent_skill_routing_guidance` | import | [test_agent_skill_routing_guidance](../modules/test_agent_skill_routing_guidance.md) | — |
 | `test_iteration_publish` | import | [test_iteration_publish](../modules/test_iteration_publish.md) | — |
 | `test_supervised_execution_and_exact_independent_review` | call | [test_review_provenance](../modules/test_review_provenance.md) | 1 |
-| `test_scoped_source_packet_from_submission_through_verdict` | call | [test_scoped_review_evidence](../modules/test_scoped_review_evidence.md) | 1 |
+| `test_runner_lifecycle` | import | [test_runner_lifecycle](../modules/test_runner_lifecycle.md) | — |
 
-> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.
+> References: showing 12 of 15 logical references; 3 omitted by the 12-row generated summary limit.

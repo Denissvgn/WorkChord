@@ -1,6 +1,6 @@
 # AgentTaskAssignmentCreate
 
-**Location:** `backend/app/schemas/agent.py:583`
+**Location:** `backend/app/schemas/agent.py:624`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)
@@ -54,18 +54,18 @@ PM command to dispatch a task to an exact actor.
 flowchart LR
     n0["AgentTaskAssignmentCreate (backend/app/schemas/agent.py)"]
     n1["BaseModel"]
-    n2["backend/app/mcp_agent_tools.py"]
-    n3["create_agent_assignment (backend/app/routers/agent.py)"]
-    n4["AgentTaskAssignmentCreate.validate_assignment_intent (backend/app/schemas/agent.py)"]
-    n5["ModelAwareAgentTaskAssignmentCreate.validate_assignment_intent (backend/app/schemas/agent.py)"]
-    n6["AgentWorkService.create_assignment (backend/app/services/agent_work_service.py)"]
-    n7["backend/tests/support/runtime_peer.py"]
-    n8["backend/tests/test_agent_model_catalog_api.py"]
-    n9["test_assignment_intent_table_is_closed (backend/tests/test_agent_routing_contract.py)"]
-    n10["test_at_limit_routing_snapshot_uses_the_validated_persistence_encoding (backend/tests/test_agent_routing_contract.py)"]
-    n11["test_routing_packets_share_the_agent_snapshot_byte_limit (backend/tests/test_agent_routing_contract.py)"]
-    n12["test_routing_snapshot_rejects_non_json_native_evidence (backend/tests/test_agent_routing_contract.py)"]
-    n13["test_supervised_assignment_cannot_author_server_routing_snapshots (backend/tests/test_agent_routing_contract.py)"]
+    n2["backend/app/cli/iteration_review.py"]
+    n3["backend/app/mcp_agent_tools.py"]
+    n4["create_agent_assignment (backend/app/routers/agent.py)"]
+    n5["AgentTaskAssignmentCreate.validate_assignment_intent (backend/app/schemas/agent.py)"]
+    n6["ModelAwareAgentTaskAssignmentCreate.validate_assignment_intent (backend/app/schemas/agent.py)"]
+    n7["AgentWorkService.create_assignment (backend/app/services/agent_work_service.py)"]
+    n8["backend/tests/support/runtime_peer.py"]
+    n9["backend/tests/test_agent_model_catalog_api.py"]
+    n10["test_assignment_intent_table_is_closed (backend/tests/test_agent_routing_contract.py)"]
+    n11["test_at_limit_routing_snapshot_uses_the_validated_persistence_encoding (backend/tests/test_agent_routing_contract.py)"]
+    n12["test_routing_packets_share_the_agent_snapshot_byte_limit (backend/tests/test_agent_routing_contract.py)"]
+    n13["test_routing_snapshot_rejects_non_json_native_evidence (backend/tests/test_agent_routing_contract.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -80,14 +80,14 @@ flowchart LR
     n12 --> n0
     n13 --> n0
     click n0 "../modules/schemas_agent.md"
-    click n2 "../modules/mcp_agent_tools.md"
-    click n3 "../modules/routers_agent.md"
-    click n4 "../modules/schemas_agent.md"
+    click n2 "../modules/iteration_review.md"
+    click n3 "../modules/mcp_agent_tools.md"
+    click n4 "../modules/routers_agent.md"
     click n5 "../modules/schemas_agent.md"
-    click n6 "../modules/agent_work_service.md"
-    click n7 "../modules/runtime_peer.md"
-    click n8 "../modules/test_agent_model_catalog_api.md"
-    click n9 "../modules/test_agent_routing_contract.md"
+    click n6 "../modules/schemas_agent.md"
+    click n7 "../modules/agent_work_service.md"
+    click n8 "../modules/runtime_peer.md"
+    click n9 "../modules/test_agent_model_catalog_api.md"
     click n10 "../modules/test_agent_routing_contract.md"
     click n11 "../modules/test_agent_routing_contract.md"
     click n12 "../modules/test_agent_routing_contract.md"
@@ -110,6 +110,7 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `iteration_review` | import | [iteration_review](../modules/iteration_review.md) | — |
 | `mcp_agent_tools` | import | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `create_agent_assignment` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
 | `AgentTaskAssignmentCreate.validate_assignment_intent` | type_reference | [schemas_agent](../modules/schemas_agent.md) | — |
@@ -121,6 +122,5 @@ flowchart LR
 | `test_at_limit_routing_snapshot_uses_the_validated_persistence_encoding` | call | [test_agent_routing_contract](../modules/test_agent_routing_contract.md) | 1 |
 | `test_routing_packets_share_the_agent_snapshot_byte_limit` | call | [test_agent_routing_contract](../modules/test_agent_routing_contract.md) | 1 |
 | `test_routing_snapshot_rejects_non_json_native_evidence` | call | [test_agent_routing_contract](../modules/test_agent_routing_contract.md) | 1 |
-| `test_supervised_assignment_cannot_author_server_routing_snapshots` | call | [test_agent_routing_contract](../modules/test_agent_routing_contract.md) | 1 |
 
-> References: showing 12 of 25 logical references; 13 omitted by the 12-row generated summary limit.
+> References: showing 12 of 26 logical references; 14 omitted by the 12-row generated summary limit.

@@ -153,6 +153,9 @@ def _scope_conditions(authority):
             condition = task_condition
         elif name == "task_dependencies":
             condition = and_(c.task_id.in_(task_ids), c.depends_on_id.in_(task_ids))
+        elif name == "release_history_entries":
+            releases = tables["releases"]
+            condition = c.release_id.in_(select(releases.c.id).where(releases.c.project_id.in_(projects)))
         elif name == "saved_views":
             condition = or_(c.owner_principal_id == authority.principal_id if authority.principal_id is not None else false(),
                             c.created_by_session_id == authority.session_id if authority.session_id is not None else false(),
@@ -438,6 +441,11 @@ def authorize_domain_writes(session, _flush_context, _instances):
                 action = "review" if obj.purpose == "verification" else "execute"
             elif obj in session.new and obj.task_id in session.info.get("review_rework_tasks", set()):
                 action = "review"
+        if (protocol and table == "agent_harness_sessions" and obj in session.new
+                and obj.actor_id == authority.actor_id):
+            # The assigned verifier declares the runtime session of its own review;
+            # a run's owner declares the later sessions of its own run.
+            action = "review" if obj.assignment_id is not None else "execute"
         if protocol and table == "triage_items" and obj in session.new:
             announced = session.info.get("claim_bound_discovery") or {}
             if (announced.get("remaining", 0) > 0 and announced.get("actor_id") == authority.actor_id
@@ -446,7 +454,7 @@ def authorize_domain_writes(session, _flush_context, _instances):
                     and obj.iteration_hint_id == announced.get("iteration_hint_id")):
                 announced["remaining"] -= 1
                 action = "execute"
-        derived = table in {"task_comments", "task_comment_revisions", "task_brief_revisions", "task_progress_records", "task_review_records", "task_status_logs", "task_events", "outbound_webhook_events", "outbound_webhook_deliveries", "application_snapshots", "task_routing_assessments", "agent_run_events"}
+        derived = table in {"task_comments", "task_comment_revisions", "task_brief_revisions", "task_progress_records", "task_review_records", "task_merge_approvals", "task_status_logs", "task_events", "outbound_webhook_events", "outbound_webhook_deliveries", "application_snapshots", "task_routing_assessments", "agent_run_events"}
         if derived and not authority.allows(project_id, action):
             action = "execute" if authority.allows(project_id, "execute") else "review"
         if isinstance(obj, Task):
@@ -484,7 +492,7 @@ def authorize_domain_writes(session, _flush_context, _instances):
                     action = "manage"
             if history.has_changes() and obj.status == "closed" and not rollup:
                 action = "review"
-                if authority.kind == "system" and obj.accepted_at is not None and (not authority.review_override or not authority.reason):
+                if authority.kind == "system" and (not authority.review_override or not authority.reason):
                     raise AuthorityError("accountable_review_required", "System acceptance requires an explicit operator override and reason.")
                 if authority.kind == "agent" and authority.actor_role != "verifier":
                     raise AuthorityError("independent_review_required", "Execution cannot accept its own work.")
@@ -510,6 +518,11 @@ def authorize_domain_writes(session, _flush_context, _instances):
         if isinstance(obj, Task) and inspect(obj).attrs.project_id.history.deleted:
             for old in inspect(obj).attrs.project_id.history.deleted:
                 if not authority.allows(old, "edit"):
+                    raise AuthorityError()
+        if table == "releases" and obj not in session.new and inspect(obj).attrs.project_id.history.deleted:
+            # A release leaves one project for another only with management authority in both.
+            for old in inspect(obj).attrs.project_id.history.deleted:
+                if not authority.allows(old, "manage") or not authority.allows(obj.project_id, "manage"):
                     raise AuthorityError()
         if isinstance(obj, Task):
             session.info.setdefault("command_task_projects", {})[obj.id] = obj.project_id

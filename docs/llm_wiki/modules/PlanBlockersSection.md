@@ -11,14 +11,14 @@ _Auto-generated from `frontend/src/components/planning/PlanBlockersSection.tsx`.
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../components/common/Select` | `Select` | — | compiler-dependent |
+| `../../features/planningMasters/assignmentOptions` | `assignmentOptions` | — | compiler-dependent |
 | `../../features/planningMasters/planningTaskIssues` | `planningIssueTasksHref`, `taskMatchesPlanningIssue` | — | compiler-dependent |
 | `../../features/scope/useScopeLink` | `useScopeLink` | — | compiler-dependent |
 | `../../services/iterationService` | `iterationService` | — | compiler-dependent |
-| `../../services/labelService` | `labelService` | — | compiler-dependent |
 | `../../services/taskService` | `taskService` | — | compiler-dependent |
 | `../../services/teamService` | `teamService` | — | compiler-dependent |
 | `../../types/task` | `Task`, `TaskBulkOperationRequest`, `TaskBulkOperationResponse` | Declaration | erased |
-| `../../types/team` | `TeamMember` | Declaration | erased |
+| `../../types/team` | `MemberWorkload`, `TeamMember` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
 | `../../utils/routingCheck` | `RoutingChangeItem` | Specifier | compiler-dependent |
 | `../../utils/routingCheck` | `resultsNeedingRouting`, `routingChangeItems`, `routingNeedsResolution` | — | compiler-dependent |
@@ -28,7 +28,8 @@ _Auto-generated from `frontend/src/components/planning/PlanBlockersSection.tsx`.
 | `../tasks/RoutingCheckNotice` | `RoutingResultsList` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery`, `useQueryClient` | — | compiler-dependent |
 | `lucide-react` | `Bot`, `UserRound` | — | compiler-dependent |
-| `react` | `useMemo`, `useState` | — | compiler-dependent |
+| `react` | `ReactNode` | Declaration | erased |
+| `react` | `useLayoutEffect`, `useMemo`, `useRef`, `useState` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 | `react-router-dom` | `Link` | — | compiler-dependent |
 
@@ -73,12 +74,12 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Props](../entities/PlanBlockersSection_Props.md) | Interface | 22 | — | — |
-| [RowLoad](../entities/RowLoad.md) | Interface | 23 | — | — |
-| [Batch](../entities/Batch.md) | Interface | 24 | — | — |
+| [Props](../entities/PlanBlockersSection_Props.md) | Interface | 23 | — | — |
+| [RowLoad](../entities/RowLoad.md) | Interface | 24 | — | — |
+| [Batch](../entities/Batch.md) | Interface | 25 | — | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `PlanBlockersSection` | `({ iterationId, tasks, members, unassignedCount, effortCount }: Props)` | — | — |
+| `PlanBlockersSection` | `({ iterationId, iterationRevision, tasks, members, unassignedCount, effortCount, agentDefinition }: Props)` | — | — |

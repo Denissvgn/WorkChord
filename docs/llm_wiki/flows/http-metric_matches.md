@@ -2,7 +2,7 @@
 
 **Entry point:** `metric_matches` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [authority](../modules/authority.md), [commands](../modules/commands.md), [config](../modules/config.md), [query_limits](../modules/query_limits.md), and 5 more
+**Modules touched:** [authority](../modules/authority.md), [commands](../modules/commands.md), [config](../modules/config.md), [query_limits](../modules/query_limits.md), and 6 more
 
 **Complete modules touched:**
 
@@ -13,6 +13,7 @@
 - [release_service](../modules/release_service.md)
 - [routers_task_domain](../modules/routers_task_domain.md)
 - [services_work_metrics](../modules/services_work_metrics.md)
+- [task_acceptance](../modules/task_acceptance.md)
 - [task_display_state](../modules/task_display_state.md)
 - [time](../modules/time.md)
 
@@ -34,23 +35,25 @@ sequenceDiagram
     participant p8 as scoped_metric_tasks
     participant p9 as working_today
     participant p10 as state_clause
-    participant p11 as displayed_state_expression
-    participant p12 as AuthorityError
-    participant p13 as ReleaseService._release_options
-    participant p14 as Settings
-    participant p15 as utc_now
-    participant p16 as _scope_conditions
-    participant p17 as HierarchyScopeError
-    participant p18 as validate_state_filter
-    participant p19 as as_utc
-    participant p20 as withdrawn_by_successor
-    participant p21 as CollectionLimitExceededError
-    participant p22 as HTTPException
-    participant p23 as db.get
-    participant p24 as sum (backend/app/routers/task_domain.py:metric_matches)
-    participant p25 as self.db.execute
-    participant p26 as db.info.get (backend/app/authority.py:require_project)
-    participant p27 as select(…).options(…).where
+    participant p11 as acceptance_exists
+    participant p12 as displayed_state_expression
+    participant p13 as qualifying_acceptance
+    participant p14 as AuthorityError
+    participant p15 as ReleaseService._release_options
+    participant p16 as Settings
+    participant p17 as utc_now
+    participant p18 as _scope_conditions
+    participant p19 as HierarchyScopeError
+    participant p20 as validate_state_filter
+    participant p21 as current_acceptance
+    participant p22 as as_utc
+    participant p23 as withdrawn_by_successor
+    participant p24 as CollectionLimitExceededError
+    participant p25 as _independent_verdict
+    participant p26 as _accepted_episode
+    participant p27 as HTTPException
+    participant p28 as db.get
+    participant p29 as sum (backend/app/routers/task_domain.py:metric_matches)
     p0->>p1: ReleaseService.get_by_id
     p0->>p2: require_project
     p0->>p3: ReleaseService
@@ -61,46 +64,48 @@ sequenceDiagram
     p4->>p8: scoped_metric_tasks
     p5->>p9: working_today
     p5->>p10: state_clause
-    p5->>p11: displayed_state_expression
-    p2->>p12: AuthorityError
-    p1->>p13: ReleaseService._release_options
-    p6->>p14: Settings
-    p5->>p15: utc_now
-    p5->>p16: _scope_conditions
-    p5->>p17: HierarchyScopeError
-    p10->>p18: validate_state_filter
-    p9->>p19: as_utc
-    p11->>p20: withdrawn_by_successor
-    p8->>p21: CollectionLimitExceededError
-    p0-->>p22: HTTPException(422, detail=[...])
-    p0-->>p23: db.get(Project, project_id)
-    p0-->>p24: sum (backend/app/routers/task_domain.py:metric_matches)(...)
-    p0-->>p22: HTTPException(422, detail=[...])
-    p0-->>p22: HTTPException(404, detail='Release not found')
-    p0-->>p22: HTTPException(404, detail='Project not found')
-    p1-->>p25: self.db.execute(...)
-    p2-->>p26: db.info.get (backend/app/authority.py:require_project)('authority')
-    p1-->>p27: select(…).options(…).where(...)
+    p5->>p11: acceptance_exists
+    p5->>p12: displayed_state_expression
+    p11->>p13: qualifying_acceptance
+    p2->>p14: AuthorityError
+    p1->>p15: ReleaseService._release_options
+    p6->>p16: Settings
+    p5->>p17: utc_now
+    p5->>p18: _scope_conditions
+    p5->>p19: HierarchyScopeError
+    p10->>p20: validate_state_filter
+    p11->>p21: current_acceptance
+    p9->>p22: as_utc
+    p12->>p23: withdrawn_by_successor
+    p8->>p24: CollectionLimitExceededError
+    p13->>p25: _independent_verdict
+    p13->>p26: _accepted_episode
+    p0-->>p27: HTTPException(422, detail=[...])
+    p0-->>p28: db.get(Project, project_id)
+    p0-->>p29: sum (backend/app/routers/task_domain.py:metric_matches)(...)
+    p0-->>p27: HTTPException(422, detail=[...])
 ```
 
-> Call sequence diagram shows 30 of 346 interactions; 316 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 363 interactions; 333 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 5 of 133 (128 omitted); unresolved 4 of 180 (176 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 3 of 139 (136 omitted); unresolved 1 of 186 (185 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/services/release_service.py:ReleaseService.get_by_id` | 6 | - | unresolved | 2 |
+| `backend/app/services/release_service.py:ReleaseService.get_by_id` | 6 | - | unresolved | 4 |
 | `backend/app/services/release_service.py:ReleaseService.get_by_id` | 6 | - | external | 1 |
-| `backend/app/services/release_service.py:ReleaseService._release_options` | 11 | - | external | 1 |
-| `backend/app/services/release_service.py:ReleaseService._attach_work_metrics` | 14 | [backend/app/services/release_service.py](../modules/release_service.md) | internal | 1 |
-| `backend/app/services/work_metrics.py:scoped_metric_tasks` | 16 | - | external | 3 |
-| `backend/app/services/work_metrics.py:scoped_metric_tasks` | 16 | - | unresolved | 6 |
-| `backend/app/services/release_service.py:ReleaseService._attach_work_metrics` | 14 | [backend/app/services/work_metrics.py](../modules/services_work_metrics.md) | internal | 1 |
-| `backend/app/utils/time.py:utc_now` | 28 | - | external | 1 |
-> Omission summary shows 8 of 32 groups; 24 further groups are not expanded here. Counts above include all omitted interactions.
+| `backend/app/services/release_service.py:ReleaseService._release_options` | 11 | - | external | 3 |
+| `backend/app/services/release_service.py:ReleaseService._attach_work_metrics` | 16 | [backend/app/services/release_service.py](../modules/release_service.md) | internal | 1 |
+| `backend/app/services/work_metrics.py:scoped_metric_tasks` | 18 | - | external | 3 |
+| `backend/app/services/work_metrics.py:scoped_metric_tasks` | 18 | - | unresolved | 6 |
+| `backend/app/services/release_service.py:ReleaseService._attach_work_metrics` | 16 | [backend/app/services/work_metrics.py](../modules/services_work_metrics.md) | internal | 1 |
+| `backend/app/utils/time.py:utc_now` | 30 | - | external | 1 |
+> Omission summary shows 8 of 38 groups; 30 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
+
+> Trace truncated at the depth limit; deeper calls are omitted.
 
 ## Data flow
 
@@ -110,9 +115,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 34; effect analysis evaluated: 25, partial: 3, unavailable: 6. Counts include steps omitted from the displayed trace.
+Source steps: 39; effect analysis evaluated: 30, partial: 3, unavailable: 6. Counts include steps omitted from the displayed trace.
 
-Collector observations for 28 source steps with known totals: observed: 182, emitted: 173, omitted: 9. Unavailable totals are excluded.
+Collector observations for 33 source steps with known totals: observed: 206, emitted: 194, omitted: 12. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -190,12 +195,12 @@ flowchart LR
 | metric_matches | HTTPException | 123 | `HTTPException(422, detail=[...])` |
 | metric_matches | ReleaseService | 127 | `ReleaseService(db)` |
 | metric_matches | ReleaseService.get_by_id | 128 | `releases.get_by_id(release_id)` |
-| ReleaseService.get_by_id | self.db.execute | 117 | `self.db.execute(...)` |
-| ReleaseService.get_by_id | select(…).options(…).where | 118 | `select(Release).options(*self._release_options()).where(...)` |
-| ReleaseService.get_by_id | select(…).options | 118 | `select(Release).options(...)` |
-| ReleaseService.get_by_id | select (backend/app/services/rele…:ReleaseService.get_by_id) | 118 | `select(Release)` |
-| ReleaseService.get_by_id | ReleaseService._release_options | 119 | `self._release_options(data not statically known)` |
-| ReleaseService._release_options | selectinload | 37 | `selectinload(Release.tasks)` |
+| ReleaseService.get_by_id | self.db.execute | 162 | `self.db.execute(...)` |
+| ReleaseService.get_by_id | select(…).options(…).where | 163 | `select(Release).options(*self._release_options()).where(...)` |
+| ReleaseService.get_by_id | select(…).options | 163 | `select(Release).options(...)` |
+| ReleaseService.get_by_id | select (backend/app/services/rele…:ReleaseService.get_by_id) | 163 | `select(Release)` |
+| ReleaseService.get_by_id | ReleaseService._release_options | 164 | `self._release_options(data not statically known)` |
+| ReleaseService._release_options | selectinload | 75 | `selectinload(Release.tasks)` |
 
 ### Boundary effects
 
@@ -208,12 +213,13 @@ flowchart LR
 | external_call | `metric_matches` | `HTTPException` | 121 |
 | external_call | `metric_matches` | `sum` | 122 |
 | external_call | `metric_matches` | `HTTPException` | 123 |
-| unresolved_call | `ReleaseService.get_by_id` | `self.db.execute` | 117 |
-| unresolved_call | `ReleaseService.get_by_id` | `select(Release).options(*self._release_options()).where` | 118 |
-| unresolved_call | `ReleaseService.get_by_id` | `select(Release).options` | 118 |
-| external_call | `ReleaseService.get_by_id` | `select` | 118 |
-| external_call | `ReleaseService._release_options` | `selectinload` | 37 |
+| unresolved_call | `ReleaseService.get_by_id` | `self.db.execute` | 162 |
+| unresolved_call | `ReleaseService.get_by_id` | `select(Release).options(*self._release_options()).where` | 163 |
+| unresolved_call | `ReleaseService.get_by_id` | `select(Release).options` | 163 |
+| external_call | `ReleaseService.get_by_id` | `select` | 163 |
+| external_call | `ReleaseService._release_options` | `selectinload` | 75 |
 | step_limit | `metric_matches` | `first 12 steps` | 0 |
+| truncated_flow | `metric_matches` | `depth limit` | 0 |
 
 ## Behavior
 
