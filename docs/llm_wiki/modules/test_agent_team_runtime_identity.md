@@ -161,3 +161,4 @@ flowchart LR
 | `test_refused_acknowledgements_over_http_are_counted_until_the_limit` | *(async)* `(db_session: AsyncSession) -> None` | — | — |
 | `test_the_limit_belongs_to_the_current_handoff` | *(async)* `(db_session: AsyncSession) -> None` | — | — |
 | `test_concurrent_refused_attempts_are_counted_once_each` | *(async)* `(delivery_store) -> None` | — | — |
+| `test_a_refused_acknowledgement_does_not_keep_the_member_row_locked` | *(async)* `(delivery_store) -> None` | — | — |
