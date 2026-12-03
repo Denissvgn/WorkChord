@@ -207,6 +207,120 @@ async def test_closed_prerequisite_with_stale_acceptance_is_reopened_by_the_pm(d
         item = await hold(db, second.id)
         assert item["reason"] == "prerequisite_acceptance_required" and item["hold"]["case"] == "not_accepted"
         assert item["hold"]["next_owner"] == "pm" and "Reopen" in item["hold"]["next_action"]
+        await follow_reopen(db, first.id, item["hold"])
+
+
+@pytest.mark.parametrize("branch", [None, "main"])
+async def test_the_reopen_step_for_stale_acceptance_names_the_task_command(delivery_store, branch):
+    """PUT /tasks/{id}/status cannot leave closed; the hold names the reopen command, which works as given."""
+    factory, scenario, _ = delivery_store
+    async with factory() as db:
+        first, second = await pair(db, scenario)
+        await accept(db, first)
+        first.version += 1
+        await db.commit()
+        await DeliveryDependencyService(db).add(second.id, "task", first.id, second.version, branch)
+        item = await hold(db, second.id)
+        assert not item["ready"] and item["reason"] == "prerequisite_acceptance_required"
+        step = item["hold"]
+        assert step["case"] == "not_accepted" and step["next_owner"] == "pm"
+        assert f"POST /api/tasks/{first.id}/commands" in step["next_action"] and "'reopen'" in step["next_action"]
+        assert step["command"]["rest"] == f"POST /api/tasks/{first.id}/commands"
+        assert step["command"]["mcp"] == "agent_apply_task_command"
+        assert step["command"]["mcp_arguments"] == {"task_id": first.id, "payload": step["command"]["payload"]}
+        await follow_reopen(db, first.id, step)
+
+
+async def follow_reopen(db, task_id, step):
+    from app.schemas.task_domain import TaskActionRequest
+    from app.services.task_domain_service import TaskDomainService
+    payload = step["command"]["payload"]
+    assert payload["action"] == "reopen" and payload["expected_version"] == (await db.get(Task, task_id)).version
+    reopened = await TaskDomainService(db).command(task_id, TaskActionRequest.model_validate(payload))
+    await db.commit()
+    assert reopened.status == "active" and reopened.accepted_version is None
+
+
+async def unlinked_accepted_submission(db, scenario, pr_url, linked=()):
+    """A closed task accepted on a submitted commit whose pull request was never linked."""
+    first, second = await pair(db, scenario)
+    for url in linked:
+        await ExternalLinkService(db).create_task_github_link(first.id, url, commit=False)
+    actor = AgentActor(name=f"worker-{first.id}", display_name="Worker", api_key_hash=f"hash-{first.id}")
+    db.add(actor)
+    await db.flush()
+    db.add(AgentRun(task_id=first.id, actor_id=actor.id, status="succeeded",
+                    commit_url=f"{REPO}/commit/{SUBMITTED}", pr_url=pr_url))
+    await db.commit()
+    await accept(db, first)
+    await DeliveryDependencyService(db).add(second.id, "task", first.id, second.version, "main")
+    return first.id, second.id
+
+
+@pytest.mark.parametrize("submitted_pr", [True, False], ids=["names_pull_request", "commit_only"])
+@pytest.mark.parametrize("edit_only", [False, True], ids=["local", "edit_only_agent"])
+async def test_linking_the_accepted_pull_request_after_closure_keeps_acceptance(
+        delivery_store, github, submitted_pr, edit_only):
+    factory, scenario, _ = delivery_store
+    async with factory() as db:
+        first_id, second_id = await unlinked_accepted_submission(db, scenario, f"{REPO}/pull/39" if submitted_pr else None)
+        first = await db.get(Task, first_id)
+        accepted_version, project_id = first.version, first.project_id
+    async with factory() as db:
+        if edit_only:
+            edit_only_agent(db, project_id)
+        await ExternalLinkService(db).create_task_github_link(first_id, f"{REPO}/pull/39")
+    async with factory() as db:
+        first = await db.get(Task, first_id)
+        assert first.version == accepted_version + 1 and first.accepted_version == first.version
+        (event,) = await preserved_events(db, first_id)
+        payload = json.loads(event.payload)
+        assert (payload["previous_version"], payload["current_version"], payload["action"]) == (
+            accepted_version, first.version, "create")
+        assert "linked" in payload["reason"]
+        item = await hold(db, second_id)
+        # The link alone is no merge evidence: the dependent waits for catch-up, not for acceptance.
+        assert item["reason"] == "prerequisite_merge_not_observed" and item["hold"]["next_owner"] == "pm"
+        await record_merge(db, "catch_up", github, first_id, SUBMITTED)
+    async with factory() as db:
+        first = await db.get(Task, first_id)
+        assert first.accepted_version == first.version and len(await preserved_events(db, first_id)) == 2
+        item = await hold(db, second_id)
+        assert item["ready"] and item["hold"] is None and item["merge"]["state"] == "merged_on_target"
+        assert (await GitHubReconciliationService(db).view(first_id))["accepted"]
+
+
+async def test_a_linked_pull_request_with_other_code_makes_acceptance_stale_when_observed(delivery_store, github):
+    factory, scenario, _ = delivery_store
+    async with factory() as db:
+        first_id, second_id = await unlinked_accepted_submission(db, scenario, None)
+        await ExternalLinkService(db).create_task_github_link(first_id, f"{REPO}/pull/39")
+        await record_merge(db, "catch_up", github, first_id, PUSHED_AFTER_ACCEPTANCE)
+    async with factory() as db:
+        first = await db.get(Task, first_id)
+        assert first.accepted_version == first.version - 1 and len(await preserved_events(db, first_id)) == 1
+        item = await hold(db, second_id)
+        assert not item["ready"] and item["hold"]["case"] == "not_accepted" and item["hold"]["command"]
+
+
+@pytest.mark.parametrize("case", ["no_submission", "commit_only_with_another_link", "other_pull_request"])
+async def test_linking_a_pull_request_the_accepted_evidence_does_not_name_makes_acceptance_stale(delivery_store, case):
+    factory, scenario, _ = delivery_store
+    async with factory() as db:
+        if case == "no_submission":
+            first, second = await pair(db, scenario)
+            await accept(db, first)
+            await DeliveryDependencyService(db).add(second.id, "task", first.id, second.version, "main")
+            first_id, second_id = first.id, second.id
+        else:
+            first_id, second_id = await unlinked_accepted_submission(
+                db, scenario, f"{REPO}/pull/38" if case == "other_pull_request" else None,
+                linked=[f"{REPO}/pull/38"] if case == "commit_only_with_another_link" else ())
+        await ExternalLinkService(db).create_task_github_link(first_id, f"{REPO}/pull/39")
+    async with factory() as db:
+        first = await db.get(Task, first_id)
+        assert first.accepted_version != first.version and await preserved_events(db, first_id) == []
+        assert (await hold(db, second_id))["hold"]["case"] == "not_accepted"
 
 
 SUBMITTED = "a" * 40

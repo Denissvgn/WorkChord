@@ -155,12 +155,14 @@ class ExternalLinkService:
         data: ExternalLinkCreate,
         *,
         commit: bool = True,
+        preserve_acceptance: Any = False,
     ) -> ExternalLink:
         """Create a generic external link.
 
         An agdash session link with an external key is created once per entity:
         repeating it returns the existing link, so a retried publish never adds
-        duplicates.
+        duplicates. ``preserve_acceptance`` is passed to the task revision; only
+        linking delivery evidence for the accepted work may set it.
         """
         entity_type = self._enum_value(data.entity_type)
         provider = self._enum_value(data.provider)
@@ -179,6 +181,8 @@ class ExternalLinkService:
                 data.entity_id,
                 context_kind="external_link",
                 action="create",
+                preserve_acceptance=preserve_acceptance,
+                preservation_reason="The pull request of the accepted work was linked without changing the accepted work",
             )
         link = ExternalLink(
             entity_type=entity_type,
@@ -223,6 +227,7 @@ class ExternalLinkService:
         data: TaskExternalLinkCreate,
         *,
         commit: bool = True,
+        preserve_acceptance: Any = False,
     ) -> Optional[ExternalLink]:
         """Create an external link for a task."""
         if not await self.task_exists(task_id):
@@ -240,6 +245,7 @@ class ExternalLinkService:
                 metadata_json=data.metadata_json,
             ),
             commit=commit,
+            preserve_acceptance=preserve_acceptance,
         )
 
     async def github_link_exists(
@@ -402,7 +408,13 @@ class ExternalLinkService:
         *,
         commit: bool = True,
     ) -> Optional[ExternalLink]:
-        """Parse and create a manual GitHub link for a task."""
+        """Parse and create a manual GitHub link for a task.
+
+        Linking the pull request that a closed task's accepted evidence names is
+        delivery evidence, not a change to the accepted work, so its acceptance
+        stays current. Its head is compared with the reviewed commit when GitHub
+        is first read for it; any other link leaves acceptance stale.
+        """
         if not await lock_task_context(self.db, task_id):
             return None
         task = await self.db.get(Task, task_id, populate_existing=True)
@@ -412,6 +424,10 @@ class ExternalLinkService:
         parsed = self.parse_github_url(url)
         if await self.github_link_exists(task_id, parsed):
             raise ExternalLinkConflictError("GitHub link already exists for this task")
+        preserve_acceptance: Any = False
+        if parsed.github_type == "pull_request":
+            from app.services.github_reconciliation_service import linked_pull_keeps_acceptance
+            preserve_acceptance = lambda locked: linked_pull_keeps_acceptance(self.db, locked, parsed.url)  # noqa: E731
 
         try:
             link = await self.create_task_link(
@@ -425,6 +441,7 @@ class ExternalLinkService:
                     metadata_json=parsed.metadata_json,
                 ),
                 commit=False,
+                preserve_acceptance=preserve_acceptance,
             )
             if link is None:
                 return None

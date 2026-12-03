@@ -32,13 +32,16 @@ async def reserve_task_context_revision(
     action: str,
     details: dict[str, Any] | None = None,
     preserve_acceptance: bool | Callable[[Task], Awaitable[bool]] = False,
+    preservation_reason: str = "A provider observation was recorded without changing the accepted work",
 ) -> int | None:
     """Reserve the shared task version and append context evidence under its command owner.
 
-    ``preserve_acceptance`` is only for revisions that record an observation of
-    already linked provider state (GitHub catch-up, refresh and webhooks): an
-    acceptance current before the revision stays current after it, and the
-    timeline records that. A predicate reads the accepted evidence only after
+    ``preserve_acceptance`` is only for revisions that record delivery evidence
+    without changing the accepted work: an observation of already linked
+    provider state (GitHub catch-up, refresh and webhooks), or linking the pull
+    request the accepted evidence names. An acceptance current before the
+    revision stays current after it, and the timeline records that with
+    ``preservation_reason``. A predicate reads the accepted evidence only after
     the task is locked. Every other context change leaves acceptance stale.
     """
     from app.services.task_service import TaskService, TaskVersionConflictError
@@ -70,6 +73,6 @@ async def reserve_task_context_revision(
                              payload=json.dumps({
                                  "previous_version": previous_version, "current_version": version,
                                  "context_kind": context_kind, "action": action, "details": details or {},
-                                 "reason": "A provider observation was recorded without changing the accepted work",
+                                 "reason": preservation_reason,
                              }, ensure_ascii=False, default=str)))
         return version

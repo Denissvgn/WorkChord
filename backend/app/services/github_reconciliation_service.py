@@ -120,6 +120,48 @@ async def observations_keep_acceptance(db, task: Task, observations: list[tuple[
     return True
 
 
+async def linked_pull_keeps_acceptance(db, task: Task, url: str) -> bool:
+    """Whether linking this pull request to the locked, accepted task records only delivery evidence.
+
+    It does when the accepted evidence names the pull request: the reviewed
+    candidate, a submitted run or the accepted progress artifacts. A submission
+    that names a commit and no pull request also qualifies while the task has no
+    other pull request linked. The link carries no merge evidence until GitHub
+    is read for it, and that observation keeps acceptance only when the head is
+    the reviewed commit, so a pull request with other code still makes it stale.
+    """
+    key = pull_request_key(url)
+    if key is None or task.accepted_at is None:
+        return False
+    selection = await _accepted_selection(db, task)
+    secondary = selection is not None
+    if secondary:
+        candidate = selection.get("candidate") if isinstance(selection, dict) else None
+        if (not isinstance(candidate, dict) or candidate.get("task_id") != task.id
+                or candidate.get("brief_revision") != task.brief_revision
+                or candidate.get("artifact_revision") != task.artifact_revision):
+            return False
+        if pull_request_key(candidate.get("pr_url")) == key:
+            return True
+    unlinked = not await GitHubReconciliationService(db)._pull_links(task.id, limit=1)
+    runs = (await db.scalars(select(AgentRun).where(
+        AgentRun.task_id == task.id, func.coalesce(AgentRun.ended_at, AgentRun.started_at) <= task.accepted_at,
+    ).order_by(AgentRun.id).limit(MAX_BOUNDED_LIST_ITEMS + 1))).all()
+    if len(runs) > MAX_BOUNDED_LIST_ITEMS:
+        return False
+    named = [pull_request_key(run.pr_url) for run in runs if _sha(run.commit_url)]
+    if key in named or (not secondary and unlinked and None in named):
+        return True
+    progress = await db.scalar(select(TaskProgressRecord.payload).where(
+        TaskProgressRecord.task_id == task.id, TaskProgressRecord.brief_revision == task.brief_revision,
+        TaskProgressRecord.artifact_revision == task.artifact_revision))
+    artifacts = (progress or {}).get("artifacts") or []
+    if not any(_sha(item) for item in artifacts):
+        return False
+    pulls = {pull for item in artifacts if (pull := pull_request_key(item))}
+    return key in pulls if secondary else pulls == {key} or (not pulls and unlinked)
+
+
 async def _matches_reviewed_candidate(db, task, selection, link, head):
     candidate = selection.get("candidate") if isinstance(selection, dict) else None
     if (not isinstance(candidate, dict) or candidate.get("task_id") != task.id
