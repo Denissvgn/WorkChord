@@ -38,10 +38,10 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (16) |
+| Inbound | `backend` (18) |
 | Outbound | `backend` (2) |
 
-> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -69,7 +69,8 @@ flowchart LR
 | `resolve_runtime_ui_language` | *(async)* `(db: Any = None, default: LanguageCode \| None = None) -> LanguageCode` | — | Resolve the runtime UI language from DB-backed settings, then environment/default. |
 | `task_status_label` | `(status: str, language: LanguageCode = 'en') -> str` | — | Return a user-facing label for a task status while preserving unknown enum values. |
 | `invalid_status_transition_message` | `(old_status: str, new_status: str, language: LanguageCode = 'en') -> str` | — | Return the existing status-transition validation detail shape in the UI language. |
-| `task_requires_schedule_message` | `(language: LanguageCode = 'en') -> str` | — | Return the transition error shown when a planned task lacks scheduled dates. |
+| `task_requires_schedule_message` | `(language: LanguageCode = 'en', blockers: list[dict] \| None = None) -> str` | — | Return the transition error shown when a planned task lacks scheduled dates. |
+| `_schedule_blocker_text` | `(issue: dict, language: LanguageCode) -> str` | — | Describe one reason Auto-Schedule is refused in the UI language. |
 | `incomplete_dependency_message` | `(dependency_title: str, dependency_status: str, language: LanguageCode = 'en') -> str` | — | Return the transition error shown when a dependency blocks activation. |
 | `automatic_child_status_reason` | `(language: LanguageCode = 'en') -> str` | — | Return the audit reason for automatic parent status updates. |
 | `notification_status_change_subject` | `(task_id: int, old_status: str, new_status: str, language: LanguageCode = 'en') -> str` | — | Return a localized status-change email subject. |

@@ -20,13 +20,17 @@ Contract coverage for MAR-SKILL-001, MAR-SKILL-002, and MAR-PKG-001.
 | `app.schemas.agent_routing` | `AgentRoutingPreviewCreate`, `TaskRoutingAssessmentCommand` |
 | `app.schemas.agent_team_setup` | `ROLE_PACKAGE_COMPATIBILITY`, `ROLE_SCOPE_PRESETS` |
 | `app.schemas.execution_usage` | `ExecutionUsageWrite` |
+| `app.schemas.task` | `TaskBatchUpdateRequest`, `TaskUpdate` |
+| `app.schemas.task_domain` | `RootBlocker`, `TaskAction`, `TaskActionBlocker`, `TaskActionRequest` |
 | `app.server_features` | `SERVER_FEATURES` |
 | `app.services` | `delivery_merge_gate` |
+| `app.services.delivery_dependency_service` | `reopen_step` |
 | `json` | `json` |
 | `pathlib` | `Path` |
 | `pytest` | `pytest` |
 | `re` | `re` |
 | `scripts` | `build_agent_skills` |
+| `typing` | `get_args` |
 | `zipfile` | `ZipFile` |
 
 ## Local dependency map
@@ -34,78 +38,27 @@ Contract coverage for MAR-SKILL-001, MAR-SKILL-002, and MAR-PKG-001.
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["backend/app/agent_contract.py"]
-    n1["backend/app/main.py"]
-    n2["backend/app/mcp_agent_tools.py"]
-    n3["backend/app/mcp_server.py"]
-    n4["backend/app/routers/agent.py"]
-    n5["backend/app/schemas/agent.py"]
-    n6["backend/app/schemas/agent_routing.py"]
-    n7["backend/app/schemas/agent_team_setup.py"]
-    n8["backend/app/schemas/execution_usage.py"]
-    n9["backend/app/server_features.py"]
-    n10["backend/app/services/delivery_merge_gate.py"]
-    n11["backend/tests/test_agent_skill_routing_guidance.py"]
-    n1 --> n3
-    n1 --> n4
-    n2 --> n0
-    n2 --> n5
-    n2 --> n6
-    n2 --> n8
-    n3 --> n2
-    n3 --> n5
-    n4 --> n0
-    n4 --> n5
-    n4 --> n6
-    n4 --> n7
-    n4 --> n8
-    n5 --> n6
-    n11 --> n0
-    n11 --> n1
-    n11 --> n2
-    n11 --> n3
-    n11 --> n4
-    n11 --> n5
-    n11 --> n6
-    n11 --> n7
-    n11 --> n8
-    n11 --> n9
-    n11 --> n10
-    click n0 "../modules/agent_contract.md"
-    click n1 "../modules/app_main.md"
-    click n2 "../modules/mcp_agent_tools.md"
-    click n3 "../modules/mcp_server.md"
-    click n4 "../modules/routers_agent.md"
-    click n5 "../modules/schemas_agent.md"
-    click n6 "../modules/agent_routing.md"
-    click n7 "../modules/agent_team_setup.md"
-    click n8 "../modules/schemas_execution_usage.md"
-    click n9 "../modules/server_features.md"
-    click n10 "../modules/delivery_merge_gate.md"
-    click n11 "../modules/test_agent_skill_routing_guidance.md"
+    n0["backend"]
+    n1["backend/tests/test_agent_skill_routing_guidance.py"]
+    n1 --> n0
+    click n1 "../modules/test_agent_skill_routing_guidance.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Outbound | [agent_contract](../modules/agent_contract.md) |
-| Outbound | [app_main](../modules/app_main.md) |
-| Outbound | [mcp_agent_tools](../modules/mcp_agent_tools.md) |
-| Outbound | [mcp_server](../modules/mcp_server.md) |
-| Outbound | [routers_agent](../modules/routers_agent.md) |
-| Outbound | [schemas_agent](../modules/schemas_agent.md) |
-| Outbound | [agent_routing](../modules/agent_routing.md) |
-| Outbound | [agent_team_setup](../modules/agent_team_setup.md) |
-| Outbound | [schemas_execution_usage](../modules/schemas_execution_usage.md) |
-| Outbound | [server_features](../modules/server_features.md) |
-| Outbound | [delivery_merge_gate](../modules/delivery_merge_gate.md) |
+| Outbound | `backend` (14) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
 | python | 2 | 2 |
+
+> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -133,3 +86,4 @@ flowchart LR
 | `test_role_guidance_separates_a_held_approval_from_acceptance` | `() -> None` | `@pytest.mark.contract` | — |
 | `test_role_guidance_states_the_session_and_recovery_limits_the_server_enforces` | `() -> None` | `@pytest.mark.contract` | — |
 | `test_role_guidance_refusal_codes_and_fields_exist_in_the_server` | `() -> None` | `@pytest.mark.contract` | — |
+| `test_close_out_and_refusal_guidance_matches_the_server` | *(async)* `() -> None` | `@pytest.mark.contract`, `@pytest.mark.asyncio` | The reopen command, the root blocker and the capacity refusal fields are what the PM guidance names. |

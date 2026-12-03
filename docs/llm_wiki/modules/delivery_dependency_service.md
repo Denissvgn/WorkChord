@@ -20,6 +20,7 @@ Owns typed task/milestone delivery prerequisites, distinct from local schedule d
 | `app.models.task` | `Task`, `TaskDependency` |
 | `app.models.task_brief` | `TaskReviewRecord` |
 | `app.models.task_replacement` | `TaskReplacement` |
+| `app.refusal_next_steps` | `AUTHORITY_TEAM_MANAGER` |
 | `app.services.external_link_service` | `current_link_observation`, `current_link_observation` |
 | `app.services.github_reconciliation_service` | `GitHubReconciliationService`, `GitHubReconciliationService`, `pull_merge_matches`, `pull_state` |
 | `app.services.review_provenance` | `worker_submission_receipt` |
@@ -51,8 +52,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (26) |
-| Outbound | `backend` (19) |
+| Inbound | `backend` (30) |
+| Outbound | `backend` (20) |
 
 ### External packages
 
@@ -60,10 +61,16 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 41 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 46 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [DeliveryDependencyService](../entities/DeliveryDependencyService.md) | 16 | — | — |
+| [DeliveryDependencyService](../entities/DeliveryDependencyService.md) | 37 | — | — |
+
+## Functions
+
+| Function | Signature | Decorators | Description |
+|----------|-----------|------------|-------------|
+| `reopen_step` | `(target, then = '')` | — | The project manager's repair for a closed prerequisite whose acceptance no longer matches its version. |

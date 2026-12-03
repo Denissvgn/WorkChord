@@ -97,9 +97,9 @@ sequenceDiagram
     p2-->>p30: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 405 interactions; 375 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 410 interactions; 380 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 88 (87 omitted); unresolved 1 of 178 (177 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 89 (88 omitted); unresolved 1 of 180 (179 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -113,7 +113,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/authority.py:require_project` | 16 | [backend/app/authority.py](../modules/authority.md) | internal | 2 |
 | `backend/app/services/github_reconciliation_service.py:GitHubReconciliationService._pull_links` | 23 | - | external | 2 |
 | `backend/app/services/external_link_service.py:ExternalLinkService.iter_task_pull_links` | 25 | - | unresolved | 7 |
-> Omission summary shows 8 of 118 groups; 110 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 121 groups; 113 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -126,9 +126,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 140; effect analysis evaluated: 103, partial: 3, unavailable: 34. Counts include steps omitted from the displayed trace.
+Source steps: 142; effect analysis evaluated: 105, partial: 3, unavailable: 34. Counts include steps omitted from the displayed trace.
 
-Collector observations for 106 source steps with known totals: observed: 625, emitted: 618, omitted: 7. Unavailable totals are excluded.
+Collector observations for 108 source steps with known totals: observed: 640, emitted: 633, omitted: 7. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -214,14 +214,14 @@ flowchart LR
 | domain_result | str (backend/app/routers/task_domain.py:domain_result) | 60 | `str(exc)` |
 | domain_result | HTTPException | 62 | `HTTPException(404, detail='Task not found or inaccessible')` |
 | task_github_catch_up | GitHubReconciliationService.catch_up | 381 | `GitHubReconciliationService(db).catch_up(task_id)` |
-| GitHubReconciliationService.catch_up | GitHubReconciliationService._task | 193 | `self._task(task_id, 'edit')` |
-| GitHubReconciliationService._task | self.db.scalar | 176 | `self.db.scalar(...)` |
+| GitHubReconciliationService.catch_up | GitHubReconciliationService._task | 251 | `self._task(task_id, 'edit')` |
+| GitHubReconciliationService._task | self.db.scalar | 234 | `self.db.scalar(...)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `fetched.append` | `GitHubReconciliationService.catch_up` | 206 |
+| mutation | `fetched.append` | `GitHubReconciliationService.catch_up` | 264 |
 
 ### Static analysis gaps
 
@@ -232,7 +232,7 @@ flowchart LR
 | external_call | `domain_result` | `HTTPException` | 58 |
 | external_call | `domain_result` | `HTTPException` | 60 |
 | external_call | `domain_result` | `HTTPException` | 62 |
-| unresolved_call | `GitHubReconciliationService._task` | `self.db.scalar` | 176 |
+| unresolved_call | `GitHubReconciliationService._task` | `self.db.scalar` | 234 |
 | step_limit | `task_github_catch_up` | `first 12 steps` | 0 |
 | truncated_flow | `task_github_catch_up` | `depth limit` | 0 |
 

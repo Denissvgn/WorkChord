@@ -2,7 +2,7 @@
 
 **Entry point:** `task_actions` (`http`)
 **Source:** [routers_task_domain](../modules/routers_task_domain.md)
-**Modules touched:** [agent_planning_service](../modules/agent_planning_service.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 39 more
+**Modules touched:** [agent_planning_service](../modules/agent_planning_service.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 42 more
 
 **Complete modules touched:**
 
@@ -27,6 +27,7 @@
 - [github_links](../modules/github_links.md)
 - [github_reconciliation_service](../modules/github_reconciliation_service.md)
 - [identity_service](../modules/identity_service.md)
+- [language_service](../modules/language_service.md)
 - [manual_provenance_service](../modules/manual_provenance_service.md)
 - [models_delivery_dependency](../modules/models_delivery_dependency.md)
 - [models_identity](../modules/models_identity.md)
@@ -39,12 +40,14 @@
 - [services_work_metrics](../modules/services_work_metrics.md)
 - [snapshot_service](../modules/snapshot_service.md)
 - [sql_semantics](../modules/sql_semantics.md)
+- [system_settings_service](../modules/system_settings_service.md)
 - [task_acceptance](../modules/task_acceptance.md)
 - [task_brief_service](../modules/task_brief_service.md)
 - [task_domain_service](../modules/task_domain_service.md)
 - [task_postponement_service](../modules/task_postponement_service.md)
 - [task_replacement_service](../modules/task_replacement_service.md)
 - [task_review_projection](../modules/task_review_projection.md)
+- [task_root_blocker_service](../modules/task_root_blocker_service.md)
 - [task_service](../modules/task_service.md)
 - [time](../modules/time.md)
 - [url_policy](../modules/url_policy.md)
@@ -63,28 +66,28 @@ sequenceDiagram
     participant p4 as TaskDomainService._policy_task
     participant p5 as DeliveryDependencyService.ready
     participant p6 as action_projection
-    participant p7 as replaced_by
-    participant p8 as replacing
-    participant p9 as TaskBriefService.require_review
-    participant p10 as TaskDomainService._hold_for_merge_availability
-    participant p11 as postponement_actions
-    participant p12 as AgentWorkService._start_blockers
-    participant p13 as provenance_blockers
-    participant p14 as next_step_for
-    participant p15 as window_authority_matches
-    participant p16 as require_provenance_recorder
-    participant p17 as DeliveryDependencyService.projection
-    participant p18 as require_acceptable
-    participant p19 as different_publisher_required
-    participant p20 as recovery_attestation_hint
-    participant p21 as ManualProvenanceService._require_no_recorded_execution
-    participant p22 as AgentWorkService._resolve_rework_mode
-    participant p23 as AgentWorkService._supervised_handoff
-    participant p24 as acting_reviewer_contributed
-    participant p25 as AgentWorkService._selection_pending
-    participant p26 as AgentWorkService._is_model_aware_assignment
-    participant p27 as AgentWorkService._rework_worker_blocker
-    participant p28 as require_merged_delivery
+    participant p7 as TaskRootBlockerService.root_blocker
+    participant p8 as replaced_by
+    participant p9 as replacing
+    participant p10 as TaskBriefService.require_review
+    participant p11 as TaskDomainService._hold_for_merge_availability
+    participant p12 as postponement_actions
+    participant p13 as AgentWorkService._start_blockers
+    participant p14 as provenance_blockers
+    participant p15 as next_step_for
+    participant p16 as resolve_runtime_ui_language
+    participant p17 as window_authority_matches
+    participant p18 as require_provenance_recorder
+    participant p19 as DeliveryDependencyService.projection
+    participant p20 as require_acceptable
+    participant p21 as different_publisher_required
+    participant p22 as TaskRootBlockerService._walk
+    participant p23 as recovery_attestation_hint
+    participant p24 as ManualProvenanceService._require_no_recorded_execution
+    participant p25 as AgentWorkService._resolve_rework_mode
+    participant p26 as AgentWorkService._supervised_handoff
+    participant p27 as acting_reviewer_contributed
+    participant p28 as AgentWorkService._selection_pending
     participant p29 as HTTPException
     participant p30 as exc.detail
     p0->>p1: TaskDomainService.allowed_actions
@@ -93,35 +96,35 @@ sequenceDiagram
     p1->>p4: TaskDomainService._policy_task
     p1->>p5: DeliveryDependencyService.ready
     p1->>p6: action_projection
-    p1->>p7: replaced_by
-    p1->>p8: replacing
-    p1->>p9: TaskBriefService.require_review
-    p1->>p10: TaskDomainService._hold_for_merge_availability
-    p1->>p11: postponement_actions
-    p1->>p12: AgentWorkService._start_blockers
-    p1->>p13: provenance_blockers
-    p1->>p14: next_step_for
-    p12->>p15: window_authority_matches
-    p13->>p16: require_provenance_recorder
-    p5->>p17: DeliveryDependencyService.projection
-    p9->>p18: require_acceptable
-    p9->>p19: different_publisher_required
-    p12->>p20: recovery_attestation_hint
-    p13->>p21: ManualProvenanceService._require_no_recorded_execution
-    p12->>p22: AgentWorkService._resolve_rework_mode
-    p12->>p23: AgentWorkService._supervised_handoff
-    p9->>p24: acting_reviewer_contributed
-    p12->>p25: AgentWorkService._selection_pending
-    p12->>p26: AgentWorkService._is_model_aware_assignment
-    p12->>p27: AgentWorkService._rework_worker_blocker
-    p9->>p28: require_merged_delivery
+    p1->>p7: TaskRootBlockerService.root_blocker
+    p1->>p8: replaced_by
+    p1->>p9: replacing
+    p1->>p10: TaskBriefService.require_review
+    p1->>p11: TaskDomainService._hold_for_merge_availability
+    p1->>p12: postponement_actions
+    p1->>p13: AgentWorkService._start_blockers
+    p1->>p14: provenance_blockers
+    p1->>p15: next_step_for
+    p7->>p16: resolve_runtime_ui_language
+    p13->>p17: window_authority_matches
+    p14->>p18: require_provenance_recorder
+    p5->>p19: DeliveryDependencyService.projection
+    p10->>p20: require_acceptable
+    p10->>p21: different_publisher_required
+    p7->>p22: TaskRootBlockerService._walk
+    p13->>p23: recovery_attestation_hint
+    p14->>p24: ManualProvenanceService._require_no_recorded_execution
+    p13->>p25: AgentWorkService._resolve_rework_mode
+    p13->>p26: AgentWorkService._supervised_handoff
+    p10->>p27: acting_reviewer_contributed
+    p13->>p28: AgentWorkService._selection_pending
     p2-->>p29: HTTPException(409, detail=exc.detail(...))
     p2-->>p30: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 1732 interactions; 1702 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1835 interactions; 1805 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 456 (455 omitted); unresolved 1 of 890 (889 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 467 (466 omitted); unresolved 1 of 925 (924 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -135,7 +138,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_domain_service.py:TaskDomainService.ownership` | 15 | - | unresolved | 11 |
 | `backend/app/services/task_domain_service.py:TaskDomainService.ownership` | 15 | - | external | 4 |
 | `backend/app/services/task_domain_service.py:TaskDomainService.allowed_actions` | 10 | - | unresolved | 31 |
-> Omission summary shows 8 of 326 groups; 318 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 362 groups; 354 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -148,9 +151,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 387; effect analysis evaluated: 293, partial: 12, unavailable: 82. Counts include steps omitted from the displayed trace.
+Source steps: 444; effect analysis evaluated: 346, partial: 13, unavailable: 85. Counts include steps omitted from the displayed trace.
 
-Collector observations for 305 source steps with known totals: observed: 1881, emitted: 1793, omitted: 88. Unavailable totals are excluded.
+Collector observations for 359 source steps with known totals: observed: 2140, emitted: 2050, omitted: 90. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -167,7 +170,7 @@ Collector observations for 305 source steps with known totals: observed: 1881, e
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `str (backend/app/routers/task_domain.py:domain_result)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `TaskDomainService.allowed_actions` | `available` | `partial` | `available` | `28` | `24` | `4` |
+| `TaskDomainService.allowed_actions` | `available` | `partial` | `available` | `30` | `25` | `5` |
 | `TaskDomainService._policy_task` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `self.tasks.get_by_id (backend/app/services/task…omainService._policy_task)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
@@ -193,7 +196,7 @@ flowchart LR
     s2 -. "HTTPException(422, detail=[...])" .-> s7
     s2 -. "str (backend/app/routers/task_domain.py:domain_result)(exc)" .-> s8
     s2 -. "HTTPException(404, detail='Task not found or inaccessible')" .-> s9
-    s1 -->|"TaskDomainService.allowed_actions(task_id)"| s10
+    s1 -->|"TaskDomainService.allowed_actions(task_id, root_blocker=True)"| s10
     s10 -->|"TaskDomainService._policy_task(task_id)"| s11
     s11 -. "self.tasks.get_by_id (backend/app/services/task…omainService._policy_task)(task_id)" .-> s12
     b0["mutation actions.append"]
@@ -240,7 +243,7 @@ flowchart LR
 | `HTTPException` | - | - | - | - |
 | `str (backend/app/routers/task_domain.py:domain_result)` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
-| `TaskDomainService.allowed_actions` | `task_id` | `self.db`, `self.db`, `DeliveryMergePending`, `AuthorityError`, `AuthorityError`, `self.db` | `reopen[...]`, `cancel[...]`, `accept_action[...]`, `availability[...]`, `availability[...]`, `availability[...]`, `availability[...]`, `blocker[...]` | `TaskActionsResponse(...)` |
+| `TaskDomainService.allowed_actions` | `task_id`, `root_blocker` | `self.db`, `self.db`, `DeliveryMergePending`, `AuthorityError`, `AuthorityError`, `self.db` | `blocker[...]`, `reopen[...]`, `cancel[...]`, `accept_action[...]`, `availability[...]`, `availability[...]`, `availability[...]`, `availability[...]` | `TaskActionsResponse(...)` |
 | `TaskDomainService._policy_task` | `task_id` | - | - | `...` |
 | `self.tasks.get_by_id (backend/app/services/task…omainService._policy_task)` | - | - | - | - |
 
@@ -256,7 +259,7 @@ flowchart LR
 | domain_result | HTTPException | 60 | `HTTPException(422, detail=[...])` |
 | domain_result | str (backend/app/routers/task_domain.py:domain_result) | 60 | `str(exc)` |
 | domain_result | HTTPException | 62 | `HTTPException(404, detail='Task not found or inaccessible')` |
-| task_actions | TaskDomainService.allowed_actions | 239 | `TaskDomainService(db).allowed_actions(task_id)` |
+| task_actions | TaskDomainService.allowed_actions | 239 | `TaskDomainService(db).allowed_actions(task_id, root_blocker=True)` |
 | TaskDomainService.allowed_actions | TaskDomainService._policy_task | 233 | `self._policy_task(task_id)` |
 | TaskDomainService._policy_task | self.tasks.get_by_id (backend/app/services/task…omainService._policy_task) | 228 | `self.tasks.get_by_id(task_id)` |
 
@@ -264,14 +267,14 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `actions.append` | `TaskDomainService.allowed_actions` | 276 |
-| mutation | `actions.append` | `TaskDomainService.allowed_actions` | 277 |
-| mutation | `progress_blockers.append` | `TaskDomainService.allowed_actions` | 280 |
-| mutation | `progress_blockers.append` | `TaskDomainService.allowed_actions` | 282 |
-| mutation | `progress_blockers.append` | `TaskDomainService.allowed_actions` | 284 |
-| mutation | `actions.append` | `TaskDomainService.allowed_actions` | 285 |
-| mutation | `actions.extend` | `TaskDomainService.allowed_actions` | 289 |
-| mutation | `start_codes.append` | `TaskDomainService.allowed_actions` | 297 |
+| mutation | `actions.append` | `TaskDomainService.allowed_actions` | 283 |
+| mutation | `actions.append` | `TaskDomainService.allowed_actions` | 284 |
+| mutation | `progress_blockers.append` | `TaskDomainService.allowed_actions` | 287 |
+| mutation | `progress_blockers.append` | `TaskDomainService.allowed_actions` | 289 |
+| mutation | `progress_blockers.append` | `TaskDomainService.allowed_actions` | 291 |
+| mutation | `actions.append` | `TaskDomainService.allowed_actions` | 292 |
+| mutation | `actions.extend` | `TaskDomainService.allowed_actions` | 296 |
+| mutation | `start_codes.append` | `TaskDomainService.allowed_actions` | 304 |
 
 ### Static analysis gaps
 

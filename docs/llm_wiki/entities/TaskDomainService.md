@@ -21,7 +21,7 @@ _Auto-generated from `TaskDomainService` in `backend/app/services/task_domain_se
 | `tasks` | `()` | `@property` | — |
 | `ownership` | *(async)* `(task_id, *, lock = False)` | — | — |
 | `_policy_task` | *(async)* `(task_id)` | — | — |
-| `allowed_actions` | *(async)* `(task_id)` | — | — |
+| `allowed_actions` | *(async)* `(task_id, *, root_blocker = False)` | — | — |
 | `command` | *(async)* `(task_id: int, data: TaskActionRequest)` | `@atomic_command` | — |
 | `_hold_for_merge_availability` | *(async)* `(task, authority)` | — | Closed work whose delivery pull request is not verified as merged can return to Implemented. |
 | `_hold_for_merge` | *(async)* `(task, data)` | — | Return prematurely closed work to Implemented without rewriting its history. |
@@ -43,9 +43,9 @@ flowchart LR
     n7["resolved_work (backend/tests/test_acceptance_attribution.py)"]
     n8["test_manual_handoff_and_reopened_work (backend/tests/test_acceptance_attribution.py)"]
     n9["test_dependency_requires_current_acceptance_and_blocks_manual_start (backend/tests/test_delivery_dependencies.py)"]
-    n10["accepted_work (backend/tests/test_delivery_metrics.py)"]
-    n11["test_observations_survive_hierarchy_moves_reopen_and_deletion (backend/tests/test_delivery_metrics.py)"]
-    n12["test_deep_ancestor_deferral_clearing_and_unscheduled_manual_freedom (backend/tests/test_effective_deferral.py)"]
+    n10["follow_reopen (backend/tests/test_delivery_merge_prerequisites.py)"]
+    n11["accepted_work (backend/tests/test_delivery_metrics.py)"]
+    n12["test_observations_survive_hierarchy_moves_reopen_and_deletion (backend/tests/test_delivery_metrics.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -68,9 +68,9 @@ flowchart LR
     click n7 "../modules/test_acceptance_attribution.md"
     click n8 "../modules/test_acceptance_attribution.md"
     click n9 "../modules/test_delivery_dependencies.md"
-    click n10 "../modules/test_delivery_metrics.md"
+    click n10 "../modules/test_delivery_merge_prerequisites.md"
     click n11 "../modules/test_delivery_metrics.md"
-    click n12 "../modules/test_effective_deferral.md"
+    click n12 "../modules/test_delivery_metrics.md"
 ```
 
 ### Summary
@@ -92,8 +92,8 @@ flowchart LR
 | `resolved_work` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 2 |
 | `test_manual_handoff_and_reopened_work` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 1 |
 | `test_dependency_requires_current_acceptance_and_blocks_manual_start` | call | [test_delivery_dependencies](../modules/test_delivery_dependencies.md) | 2 |
+| `follow_reopen` | call | [test_delivery_merge_prerequisites](../modules/test_delivery_merge_prerequisites.md) | 1 |
 | `accepted_work` | call | [test_delivery_metrics](../modules/test_delivery_metrics.md) | 2 |
 | `test_observations_survive_hierarchy_moves_reopen_and_deletion` | call | [test_delivery_metrics](../modules/test_delivery_metrics.md) | 1 |
-| `test_deep_ancestor_deferral_clearing_and_unscheduled_manual_freedom` | call | [test_effective_deferral](../modules/test_effective_deferral.md) | 2 |
 
-> References: showing 12 of 37 logical references; 25 omitted by the 12-row generated summary limit.
+> References: showing 12 of 40 logical references; 28 omitted by the 12-row generated summary limit.

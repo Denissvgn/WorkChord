@@ -1,6 +1,6 @@
 # ListedTask
 
-**Location:** `frontend/src/components/planning/PlanScheduleSection.tsx:22`
+**Location:** `frontend/src/components/planning/PlanScheduleSection.tsx:24`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [PlanScheduleSection](../modules/PlanScheduleSection.md)

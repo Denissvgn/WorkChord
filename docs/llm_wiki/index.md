@@ -6,9 +6,9 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2067 | [Open section](#entities) |
-| Modules | 1320 | [Open section](#modules) |
-| Workflows | 298 | [Open section](#workflows) |
+| Entities | 2073 | [Open section](#entities) |
+| Modules | 1326 | [Open section](#modules) |
+| Workflows | 300 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 690 | [Open section](#entry-point-flows) |
 | Infrastructure | 13 | [Open section](#infrastructure) |
@@ -299,6 +299,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [CapacityAdjustmentResult](entities/CapacityAdjustmentResult.md)
 - [CapacityAdjustmentService](entities/CapacityAdjustmentService.md)
 - [CapacityClaimBoundary](entities/CapacityClaimBoundary.md)
+- [CapacityIssue](entities/CapacityIssue.md)
+- [CapacityIssueIteration](entities/CapacityIssueIteration.md)
 - [CapacityService](entities/CapacityService.md)
 - [CapacityTransferCommand](entities/CapacityTransferCommand.md)
 - [CapacityTransferDay](entities/CapacityTransferDay.md)
@@ -413,6 +415,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [DeliveryObservation](entities/DeliveryObservation.md)
 - [DeliveryPrerequisite](entities/DeliveryPrerequisite.md)
 - [DeliveryPrerequisiteHold](entities/DeliveryPrerequisiteHold.md)
+- [DeliveryPrerequisiteHoldCommand](entities/DeliveryPrerequisiteHoldCommand.md)
 - [DeliveryRisk](entities/DeliveryRisk.md)
 - [DeliveryScenario](entities/DeliveryScenario.md)
 - [Dependency](entities/Dependency.md)
@@ -1279,6 +1282,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [TaskReviewMode](entities/TaskReviewMode.md)
 - [TaskReviewResponse](entities/TaskReviewResponse.md)
 - [TaskReviewWrite](entities/TaskReviewWrite.md)
+- [TaskRootBlockerService](entities/TaskRootBlockerService.md)
 - [TaskRoutingAssessmentCreate](entities/TaskRoutingAssessmentCreate.md)
 - [TaskRoutingAssessmentFields](entities/TaskRoutingAssessmentFields.md)
 - [TaskRoutingAssessmentHistory](entities/TaskRoutingAssessmentHistory.md)
@@ -1756,6 +1760,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [schemas_task_brief_CriterionProgress](entities/schemas_task_brief_CriterionProgress.md)
 - [schemas_task_brief_TaskBrief](entities/schemas_task_brief_TaskBrief.md)
 - [schemas_task_domain_RefusalNextStep](entities/schemas_task_domain_RefusalNextStep.md)
+- [schemas_task_domain_RootBlocker](entities/schemas_task_domain_RootBlocker.md)
 - [schemas_task_domain_TaskActionAvailability](entities/schemas_task_domain_TaskActionAvailability.md)
 - [schemas_task_postponement_ReactivationRequirementInput](entities/schemas_task_postponement_ReactivationRequirementInput.md)
 - [schemas_task_postponement_TaskPostponementRecord](entities/schemas_task_postponement_TaskPostponementRecord.md)
@@ -1977,6 +1982,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [types_task_ManualProvenanceWrite](entities/types_task_ManualProvenanceWrite.md)
 - [types_task_ReactivationRequirementInput](entities/types_task_ReactivationRequirementInput.md)
 - [types_task_RefusalNextStep](entities/types_task_RefusalNextStep.md)
+- [types_task_RootBlocker](entities/types_task_RootBlocker.md)
 - [types_task_RoutingCheck](entities/types_task_RoutingCheck.md)
 - [types_task_RoutingIssue](entities/types_task_RoutingIssue.md)
 - [types_task_RoutingReviewer](entities/types_task_RoutingReviewer.md)
@@ -2184,6 +2190,8 @@ Retained history; these declarations are absent from the selected source invento
 - [ButtonLink](modules/ButtonLink.md) - `frontend/src/components/common/ButtonLink.tsx`
 - [ButtonLink.test](modules/ButtonLink.test.md) - `frontend/src/components/common/ButtonLink.test.tsx`
 - [CalendarRedirect.test](modules/CalendarRedirect.test.md) - `frontend/src/navigation/CalendarRedirect.test.tsx`
+- [CapacityIssueList](modules/CapacityIssueList.md) - `frontend/src/components/planning/CapacityIssueList.tsx`
+- [CapacityIssueList.test](modules/CapacityIssueList.test.md) - `frontend/src/components/planning/CapacityIssueList.test.tsx`
 - [CapacitySection](modules/CapacitySection.md) - `frontend/src/components/capacity/CapacitySection.tsx`
 - [CapacitySection.test](modules/CapacitySection.test.md) - `frontend/src/components/capacity/CapacitySection.test.tsx`
 - [CapacityTable](modules/CapacityTable.md) - `frontend/src/components/capacity/CapacityTable.tsx`
@@ -3075,6 +3083,7 @@ Retained history; these declarations are absent from the selected source invento
 - [task_recovery_service](modules/task_recovery_service.md) - Version allocation shared by scheduled and project-backlog recovery.
 - [task_replacement_service](modules/task_replacement_service.md) - Record and read an audited disposition that names the task delivering another task's work.
 - [task_review_projection](modules/task_review_projection.md) - Read the current review and check the acting reviewer's work on the task.
+- [task_root_blocker_service](modules/task_root_blocker_service.md) - Find the task at the end of a dependency chain that is blocked for its own reason.
 - [task_routing](modules/task_routing.md) - Structured routing of one task: its first rung, escalation ladder and reviewer.
 - [task_routing_service](modules/task_routing_service.md) - Keep a task's structured routing consistent with its assignee and the project's review policy.
 - [task_service](modules/task_service.md) - Task service with business logic.
@@ -3252,6 +3261,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_review_provenance](modules/test_review_provenance.md) - Exercise independent publisher review through the atomic work commands.
 - [test_review_provenance_transports](modules/test_review_provenance_transports.md) - Exercise strict review, interruption and return through the registered worker and PM protocols.
 - [test_review_record_kind_migration](modules/test_review_record_kind_migration.md) - Review history gains a kind reversibly and never silently loses an owner override.
+- [test_role_guidance_walkthrough](modules/test_role_guidance_walkthrough.md) - A PM that sends only the calls the PM role guidance names gets past the two refusals it describes.
 - [test_routing_calibration_contracts](modules/test_routing_calibration_contracts.md) - Calibration contracts: submitted, approved and read under deployment-operator authority.
 - [test_routing_calibration_contracts_migration](modules/test_routing_calibration_contracts_migration.md) - The calibration contract upgrade adds governed tables and never drops a submitted contract.
 - [test_routing_evidence](modules/test_routing_evidence.md) - Keep CI evidence inventories aligned with the checked-in implementation.
@@ -3272,6 +3282,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_saved_dependency_order](modules/test_saved_dependency_order.md) - Saved dependency order: persisted dates that start a dependent before its prerequisite ends.
 - [test_saved_view_service](modules/test_saved_view_service.md) - Saved-view task filter normalization and matching behavior.
 - [test_schedule_follows_actual_dates](modules/test_schedule_follows_actual_dates.md) - Agents start work whose dependencies are done, and the plan's dates follow what happened.
+- [test_schedule_refusal_explanation](modules/test_schedule_refusal_explanation.md) - A refused Auto-Schedule or refused start names the profile, days and iterations in conflict.
 - [test_schedule_working_date](modules/test_schedule_working_date.md) - Forecasts respect the working date and readiness rejects stale saved dates.
 - [test_scheduler_dependencies](modules/test_scheduler_dependencies.md) - Dependency-ready scheduling across capacity rows and configured passes.
 - [test_scheduler_free_days](modules/test_scheduler_free_days.md) - Ready lower-ranked work uses an assignee's free days before higher-ranked work that waits.
@@ -3300,6 +3311,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_task_reactivation](modules/test_task_reactivation.md) - Postponed work returns to its lifecycle by itself once every recorded requirement holds.
 - [test_task_replacement](modules/test_task_replacement.md) - A clean replacement of unattributable work: audited, counted once, and held when it carries unknown work.
 - [test_task_replacement_migration](modules/test_task_replacement_migration.md) - Clean-replacement dispositions migrate reversibly and an existing disposition is never dropped silently.
+- [test_task_root_blocker](modules/test_task_root_blocker.md) - A refused start names the first task in the dependency chain that is blocked for its own reason.
 - [test_task_routing_consistency](modules/test_task_routing_consistency.md) - A task's first rung, escalation and reviewer stay consistent with its assignee and review policy.
 - [test_task_supersession](modules/test_task_supersession.md) - An original superseded by work already closed or accepted: nothing reopens, and the deliverable counts once.
 - [test_task_supersession_migration](modules/test_task_supersession_migration.md) - Supersession dispositions migrate reversibly; existing replacements keep their basis and none is dropped silently.
@@ -3574,6 +3586,7 @@ Retained history; these declarations are absent from the selected source invento
 - [TaskBriefService_write_progress](workflows/TaskBriefService_write_progress.md) - entry: `task_brief_service.TaskBriefService.write_progress`
 - [TaskBulkOperationService__build_update](workflows/TaskBulkOperationService__build_update.md) - entry: `task_bulk_operation_service.TaskBulkOperationService._build_update`
 - [TaskBulkOperationService__run_for_task](workflows/TaskBulkOperationService__run_for_task.md) - entry: `task_bulk_operation_service.TaskBulkOperationService._run_for_task`
+- [TaskBulkOperationService__status_transition_error](workflows/TaskBulkOperationService__status_transition_error.md) - entry: `task_bulk_operation_service.TaskBulkOperationService._status_transition_error`
 - [TaskBulkOperationService_run](workflows/TaskBulkOperationService_run.md) - entry: `task_bulk_operation_service.TaskBulkOperationService.run`
 - [TaskDetailService_detail](workflows/TaskDetailService_detail.md) - entry: `task_detail_service.TaskDetailService.detail`
 - [TaskDetailService_lookup](workflows/TaskDetailService_lookup.md) - entry: `task_detail_service.TaskDetailService.lookup`
@@ -3619,6 +3632,7 @@ Retained history; these declarations are absent from the selected source invento
 - [aggregate_metrics](workflows/aggregate_metrics.md) - entry: `work_metrics.aggregate_metrics`
 - [assert_postgresql_contract](workflows/assert_postgresql_contract.md) - entry: `transfer._assert_postgresql_contract`
 - [attest_retained_output](workflows/attest_retained_output.md) - entry: `retained_planning_output.attest_retained_output`
+- [auto_schedule_blockers](workflows/auto_schedule_blockers.md) - entry: `task_status_service.auto_schedule_blockers`
 - [batch_update_tasks](workflows/batch_update_tasks.md) - entry: `tasks.batch_update_tasks`
 - [bootstrap](workflows/bootstrap.md) - entry: `identity.bootstrap`
 - [build_examples](workflows/build_examples.md) - entry: `generate_mobile_contract_fixtures.build_examples`
