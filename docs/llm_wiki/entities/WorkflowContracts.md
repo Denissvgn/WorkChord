@@ -23,6 +23,7 @@ _Auto-generated from `WorkflowContracts` in `scripts/ci/tests/test_native_runtim
 | `test_deployment_acceptance_remains_explicit_and_checks_twice` | `()` | — | — |
 | `test_all_workflow_and_composite_scripts_parse_as_bash` | `()` | — | — |
 | `test_workflow_split_and_required_gate_cover_every_job` | `()` | — | — |
+| `test_scope_job_reads_actions_and_names_match_the_classifier` | `()` | — | — |
 | `test_only_pull_request_runs_are_cancelled_by_newer_runs` | `()` | — | — |
 | `test_runners_reserve_time_before_toolchain_setup` | `()` | — | — |
 
@@ -41,7 +42,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [test_native_runtimes](../modules/test_native_runtimes.md) | 8 | — |
+| [test_native_runtimes](../modules/test_native_runtimes.md) | 9 | — |
 
 ### Structure
 
