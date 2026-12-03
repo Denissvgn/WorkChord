@@ -446,15 +446,16 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
         setEditorIssues([]);
         setMissingSection(null);
         pendingWorkflowFocus.current = null;
-        toast.success(t('agentTeamSetup.start.replaced'), { actionLabel: t('feedback.undo'), durationMs: 10000, onAction: () => {
-            setEditor(previous);
-            setValidation(null);
-            setPlan(null);
-            setLastReceipt(null);
-            setLocalError(null);
-            setEditorIssues([]);
-            setMissingSection(null);
-        } });
+        toast.success(t('agentTeamSetup.start.replaced'), { actionLabel: t('feedback.undo'), durationMs: 10000, onAction: () => restoreEditor(previous) });
+    };
+    const restoreEditor = (text: string) => {
+        setEditor(text);
+        setValidation(null);
+        setPlan(null);
+        setLastReceipt(null);
+        setLocalError(null);
+        setEditorIssues([]);
+        setMissingSection(null);
     };
     // Steps that are written in the manifest open the section they describe.
     const STEP_SECTIONS: Partial<Record<string, string>> = {
@@ -475,7 +476,15 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
     const addMissingSection = () => {
         if (!missingSection) return;
         const next = addManifestSection(editor, missingSection);
-        if (next === null) { setMissingSection(null); return; }
+        if (next === null) {
+            setMissingSection(null);
+            setLocalError(t('agentTeamSetup.sectionNotAddable', { section: missingSection.split('.').pop() }));
+            return;
+        }
+        const previous = editor;
+        toast.success(t('agentTeamSetup.sectionAdded', { section: missingSection.split('.').pop() }), {
+            actionLabel: t('feedback.undo'), durationMs: 10000, onAction: () => restoreEditor(previous),
+        });
         setEditor(next);
         setValidation(null);
         setPlan(null);
@@ -496,7 +505,7 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
         }, 0);
     };
     const draftStatus = validation
-        ? 'valid'
+        ? validation.valid === true ? 'valid' : 'invalid'
         : editorIssues.length > 0 || localError
             ? 'invalid'
             : editor === STARTER_MANIFEST ? 'starter' : 'unvalidated';
@@ -758,6 +767,7 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                         <h2 id="agent-team-mobile-readiness-title">
                             {t('agentTeamSetup.readinessTitle')}
                         </h2>
+                        <p className="agent-team-mobile-context-progress">{t('agentTeamSetup.appliedTopology')}</p>
                         <div className="agent-team-mobile-context-head">
                             <div>
                                 <h3>

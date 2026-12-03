@@ -1027,7 +1027,7 @@ describe('AgentManifestWorkflow applied team versus draft', () => {
         const user = userEvent.setup();
         renderWithProviders(<AgentManifestWorkflow />);
         const editor = await editorBox();
-        expect(screen.getByText(i18n.t('agentTeamSetup.appliedTopology'))).toBeInTheDocument();
+        expect(screen.getAllByText(i18n.t('agentTeamSetup.appliedTopology')).length).toBeGreaterThanOrEqual(1);
         expect(screen.getByText(draftLine('starter'))).toBeInTheDocument();
 
         await user.type(editor, ' ');
@@ -1044,6 +1044,52 @@ describe('AgentManifestWorkflow applied team versus draft', () => {
         expect(await screen.findByText(new RegExp(`${draftLine('valid')} · .*${'c'.repeat(64)}`))).toBeInTheDocument();
         await user.type(editor, ' ');
         expect(screen.getByText(draftLine('unvalidated'))).toBeInTheDocument();
+    });
+
+    it('reports a validation response that is not valid as having problems', async () => {
+        const user = userEvent.setup();
+        agentServiceMock.validateAgentTeamMaster.mockResolvedValue({ schema_version: 'agent-team-validation-v1', valid: false,
+            manifest_digest: 'd'.repeat(64), normalized_manifest: {}, blocker_codes: ['credential_sink_unavailable'] });
+        renderWithProviders(<AgentManifestWorkflow />);
+        await editorBox();
+        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
+        expect(await screen.findByText(new RegExp(draftLine('invalid')))).toBeInTheDocument();
+        expect(screen.queryByText(draftLine('valid'), { exact: false })).toBeNull();
+    });
+
+    it('undoing a replacement clears validation, plan and issues', async () => {
+        const user = userEvent.setup();
+        agentServiceMock.getAgentTeamStartingPoints.mockResolvedValue({ current: null, template: { schema_version: 'agent-team-master-v1', workers: [] } });
+        agentServiceMock.validateAgentTeamMaster.mockResolvedValue({ schema_version: 'agent-team-validation-v1', valid: true,
+            manifest_digest: 'e'.repeat(64), normalized_manifest: {}, blocker_codes: [] });
+        renderWithProviders(<AgentManifestWorkflow />);
+        await editorBox();
+        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
+        expect(await screen.findByText(new RegExp('e'.repeat(64)))).toBeInTheDocument();
+        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.start.template') }));
+        expect(screen.getByText(draftLine('unvalidated'))).toBeInTheDocument();
+        await user.click(await screen.findByRole('button', { name: i18n.t('feedback.undo') }));
+        expect(await screen.findByText(draftLine('starter'))).toBeInTheDocument();
+        expect(screen.queryByText(new RegExp('e'.repeat(64)))).toBeNull();
+    });
+
+    it('offers undo after adding a section and explains when it cannot be added', async () => {
+        const user = userEvent.setup();
+        renderWithProviders(<AgentManifestWorkflow />);
+        const editor = await editorBox() as HTMLTextAreaElement;
+        const original = editor.value;
+        const workers = shortcuts().find(button => /Workers/i.test(button.getAttribute('aria-label') ?? ''))!;
+        await user.click(workers);
+        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.addSection', { section: 'workers' }) }));
+        await user.click(await screen.findByRole('button', { name: i18n.t('feedback.undo') }));
+        expect(editor.value).toBe(original);
+
+        fireEvent.change(editor, { target: { value: '{ "controller": null }' } });
+        const bindings = shortcuts().find(button => /bind|model/i.test(button.getAttribute('aria-label') ?? ''))!;
+        await user.click(bindings);
+        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.addSection', { section: 'model_binding_keys' }) }));
+        expect(await screen.findByText(i18n.t('agentTeamSetup.sectionNotAddable', { section: 'model_binding_keys' }))).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: i18n.t('agentTeamSetup.addSection', { section: 'model_binding_keys' }) })).toBeNull();
     });
 
     it('explains a missing section, adds it, and focuses it', async () => {

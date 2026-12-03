@@ -2649,6 +2649,8 @@ export const englishResources = {
                 appliedTopology: 'Applied team on the server (not the draft below)',
                 sectionMissing: 'This draft has no "{{section}}" section yet.',
                 addSection: 'Add "{{section}}" section',
+                sectionAdded: 'Added the "{{section}}" section to the draft.',
+                sectionNotAddable: 'The "{{section}}" section could not be added because its parent in the draft is not an object. Fix that part of the JSON first.',
                 notValidated: 'Not validated',
                 validate: 'Validate',
                 validating: 'Validating…',

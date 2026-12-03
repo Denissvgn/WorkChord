@@ -114,6 +114,8 @@ export const agentTeamSetupRussian = {
     appliedTopology: 'Применённая команда на сервере (не черновик ниже)',
     sectionMissing: 'В этом черновике ещё нет раздела «{{section}}».',
     addSection: 'Добавить раздел «{{section}}»',
+    sectionAdded: 'Раздел «{{section}}» добавлен в черновик.',
+    sectionNotAddable: 'Раздел «{{section}}» не удалось добавить: его родитель в черновике не является объектом. Сначала исправьте эту часть JSON.',
     notValidated: 'Не проверено',
     validate: 'Проверить',
     validating: 'Проверка…',
