@@ -484,22 +484,41 @@ def task_requires_schedule_message(language: LanguageCode = "en", blockers: list
     )
 
 
+_SCHEDULE_BLOCKER_TEXT = {
+    "iteration_closed": ("the iteration is closed.", "итерация закрыта."),
+    "calendar_outside_year": ("an annual calendar is missing for a year of the iteration.",
+                              "для года итерации не выбран годовой календарь."),
+    "calendar_reconciliation_required": ("a person calendar covering the plan is missing.",
+                                         "не выбран календарь человека, покрывающий план."),
+    "capacity_profile_required": ("an allocation is not linked to a durable profile.",
+                                  "распределение не связано с постоянным профилем."),
+    "commitment_calendar_coverage_missing": ("a saved commitment has an unknown distribution.",
+                                             "у сохранённого обязательства неизвестно распределение."),
+}
+
+
 def _schedule_blocker_text(issue: dict, language: LanguageCode) -> str:
     """Describe one reason Auto-Schedule is refused in the UI language."""
-    if issue.get("code") == "shared_capacity_overallocated":
-        profile = issue.get("profile_name") or f"profile {issue.get('profile_id')}"
-        ranges = ", ".join(
-            row["start_date"] if row["start_date"] == row["end_date"] else f"{row['start_date']} to {row['end_date']}"
-            for row in issue.get("date_ranges") or []
-        )
+    ru = language == "ru"
+    code = issue.get("code")
+    if code == "shared_capacity_overallocated":
+        profile = issue.get("profile_name") or (f"профиль {issue.get('profile_id')}" if ru else f"profile {issue.get('profile_id')}")
+
+        def span(row):
+            if row["start_date"] == row["end_date"]:
+                return row["start_date"]
+            return f"с {row['start_date']} по {row['end_date']}" if ru else f"{row['start_date']} to {row['end_date']}"
+
+        ranges = ", ".join(span(row) for row in issue.get("date_ranges") or [])
         names = ", ".join(row["name"] for row in issue.get("iterations") or [])
-        if language == "ru":
-            ranges = ranges.replace(" to ", " по ")
+        if ru:
             return (f"{profile} занят(а) более чем доступно ({ranges}); итерации с общей занятостью: {names}."
                     if names else f"{profile} занят(а) более чем доступно ({ranges}).")
         return (f"{profile} is allocated beyond available capacity on {ranges}; shared by iterations {names}."
                 if names else f"{profile} is allocated beyond available capacity on {ranges}.")
-    return str(issue.get("message") or issue.get("code") or "")
+    if code in _SCHEDULE_BLOCKER_TEXT:
+        return _SCHEDULE_BLOCKER_TEXT[code][1 if ru else 0]
+    return str(issue.get("message") or code or "")
 
 
 def incomplete_dependency_message(

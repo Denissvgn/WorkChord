@@ -537,20 +537,7 @@ class TaskStatusService:
 
     async def _auto_schedule_blockers(self, task: Task) -> list[dict]:
         """Return why Auto-Schedule would currently be refused for the task's iteration, or nothing when it can run."""
-        from app.services.iteration_service import IterationService
-        iteration = await IterationService(self.db).get_by_id(task.iteration_id)
-        if iteration is None:
-            return []
-        if iteration.closed_on is not None:
-            return [{"code": "iteration_closed", "message": "the iteration is closed."}]
-        from app.services.capacity_service import CapacityService
-        from app.services.team_service import TeamService
-        members = await TeamService(self.db).get_by_iteration(iteration.id)
-        try:
-            issues = await CapacityService(self.db).schedule_issues(iteration, members)
-        except AuthorityError:
-            return []
-        return [issue for issue in issues if issue["code"] != "committed_capacity_exceeded"]
+        return await auto_schedule_blockers(self.db, task.iteration_id)
 
     async def get_status_history(self, task_id: int) -> list[Any]:
         """Get status change history for a task."""
@@ -617,3 +604,26 @@ class TaskStatusService:
             {"from_status": from_status, "to_status": to_status, "count": count}
             for from_status, to_status, count in result.all()
         ]
+
+
+async def auto_schedule_blockers(db: AsyncSession, iteration_id: int) -> list[dict]:
+    """Return why Auto-Schedule would currently be refused for an iteration, or nothing when it can run.
+
+    Explaining a refusal never replaces it with another error: when the capacity projection itself is refused
+    (hidden or missing profile, changed planning input) the blockers are unknown and the plain refusal stands.
+    """
+    from app.commands import PlanningConflict
+    from app.services.iteration_service import IterationService
+    iteration = await IterationService(db).get_by_id(iteration_id)
+    if iteration is None:
+        return []
+    if iteration.closed_on is not None:
+        return [{"code": "iteration_closed", "message": "the iteration is closed."}]
+    from app.services.capacity_service import CapacityService
+    from app.services.team_service import TeamService
+    members = await TeamService(db).get_by_iteration(iteration.id)
+    try:
+        issues = await CapacityService(db).schedule_issues(iteration, members)
+    except (AuthorityError, PlanningConflict):
+        return []
+    return [issue for issue in issues if issue["code"] != "committed_capacity_exceeded"]

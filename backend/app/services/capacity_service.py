@@ -495,6 +495,8 @@ class CapacityService:
                     authority.operator or authority.local or authority.allows(other.project_id, "read")):
                 hidden += 1
                 continue
+            if row.availability_percent <= 0 and other.id != iteration.id:
+                continue
             shared[other.id] = {"iteration_id": other.id, "name": other.name, "start_date": other.start_date.isoformat(),
                 "end_date": other.capacity_end_date.isoformat(), "availability_percent": row.availability_percent,
                 "is_current": other.id == iteration.id}

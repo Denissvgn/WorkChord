@@ -41,6 +41,7 @@ class TaskBulkOperationService:
         self.task_service = TaskService(db)
         self.recommendation_service = AssigneeRecommendationService(db)
         self.routing_checks: dict[int, Any] = {}
+        self._schedule_blockers: dict[int, list[dict]] = {}
 
     @atomic_command
     async def run(self, data: TaskBulkOperationRequest) -> TaskBulkOperationResponse:
@@ -289,7 +290,7 @@ class TaskBulkOperationService:
         elif data.action == "change_status":
             status_value = self._required_text(payload, "status")
             new_status = TaskStatus(status_value)
-            error = self._status_transition_error(task, new_status, ui_language)
+            error = await self._status_transition_error(task, new_status, ui_language)
             if error:
                 raise ValueError(error)
             if new_status == TaskStatus.CLOSED:
@@ -423,7 +424,7 @@ class TaskBulkOperationService:
             return None, top, warnings
         return top.team_member_id, top, warnings
 
-    def _status_transition_error(self, task: Task, new_status: TaskStatus, ui_language) -> Optional[str]:
+    async def _status_transition_error(self, task: Task, new_status: TaskStatus, ui_language) -> Optional[str]:
         new_value = new_status.value if hasattr(new_status, "value") else str(new_status)
         if task.status == new_value:
             return None
@@ -432,7 +433,10 @@ class TaskBulkOperationService:
             return invalid_status_transition_message(task.status, new_value, ui_language)
         if task.status == TaskStatus.PLANNED.value:
             if not task.start_date or not task.end_date:
-                return task_requires_schedule_message(ui_language)
+                from app.services.task_status_service import auto_schedule_blockers
+                if task.iteration_id not in self._schedule_blockers:
+                    self._schedule_blockers[task.iteration_id] = await auto_schedule_blockers(self.db, task.iteration_id)
+                return task_requires_schedule_message(ui_language, self._schedule_blockers[task.iteration_id])
             for dependency in task.dependencies or []:
                 dep_task = dependency.depends_on
                 if dep_task and dep_task.status not in {TaskStatus.RESOLVED.value, TaskStatus.CLOSED.value}:
