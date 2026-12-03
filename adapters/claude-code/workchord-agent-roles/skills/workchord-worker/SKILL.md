@@ -140,6 +140,12 @@ Read [claim-run-and-task-state.md](references/claim-run-and-task-state.md).
   required model evidence, or switch models unilaterally. Effective `off` or
   `shadow`, a stale binding, mismatch, unavailable assigned runtime, or unknown
   required field is `attention_required`, not permission to continue.
+- When the runtime supplies its session identifier only after begin, or you
+  resume under a new session identifier, declare it on your running run
+  (`agent_declare_run_harness_session` or
+  `POST /api/agent/me/runs/{run_id}/harness-sessions`) when `GET /api/auth/me`
+  lists `run-harness-sessions-v1`. See
+  [claim-run-and-task-state.md](references/claim-run-and-task-state.md#record-the-harness-session).
 - Name the branch `wc-<task-id>-<short-slug>` and record it at begin, as in
   [Record Where The Code Went](references/claim-run-and-task-state.md#record-where-the-code-went).
 - Replace cached assignment, task version, claim/fence, expiry, and run values
@@ -218,3 +224,7 @@ read authoritative state
   -> re-read affected state
   -> record evidence or escalation
 ```
+
+<!-- BEGIN GENERATED: WORKCHORD-RUNNER-LIFECYCLE -->
+Before any runner operation, read the live capability response and follow [runner-lifecycle.md](references/runner-lifecycle.md). It fixes ownership, fallback, handoff, rework and evidence for one candidate, and the PM, worker and reviewer roles carry the same text.
+<!-- END GENERATED: WORKCHORD-RUNNER-LIFECYCLE -->

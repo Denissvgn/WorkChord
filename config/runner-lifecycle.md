@@ -41,7 +41,7 @@ same rules.
 | Open, publish and merge the pull request | The runner's coordinator or a person, never the reviewer | WorkChord records the merge it verified from the provider |
 | Read the merge and catch up | PM, with `github-reconciliation` and `github-catch-up` | `merge_hold` is `null` |
 | Rework | The task's assignee, unless the receipt names the PM | A new submission of the same task |
-| Stale or disconnected work | PM, with `recovery-list` and `recovery-requeue` | The task is active again under a named owner |
+| Stale or disconnected work | PM, with `recovery-list`, then `recovery-requeue`, `recovery-release` or `actor-drain` | The task is active again under a named owner, or active and unowned until a runtime is ready |
 
 Every reply names the next owner. Hand over by recording the operation, not by a
 comment, a label or a message. Never take a step owned by another role, even when
@@ -90,6 +90,14 @@ Rules for both paths:
 - `merge-close` is refused with `merge_approval_not_found`, `merge_approval_closed`,
   `merge_approval_stale` or `delivery_merge_pending`. Re-read the receipt and act
   on its `stale_reasons` or `merge_hold`; do not retry unchanged.
+- Accepted means the independent pass and the verified merge. A task closed by
+  another route is not accepted. A direct status closure, a person's Accept and an
+  owner override are refused with `delivery_merge_pending` while the pull request
+  is not verified as merged, and a direct closure records no independent review. Report
+  acceptance only from the current review (`GET /api/tasks/{task_id}/reviews/current`
+  with `kind` `review` and `verdict` `accept`). Work that was closed before its merge
+  returns to Implemented with the task command `hold_for_merge`, which needs project
+  manage permission.
 
 ## Rework
 
@@ -116,6 +124,12 @@ Rules for both paths:
   `observed_model` when the review selection asks for them.
 - The delivery trace links the task to its branch, commits and pull request, and
   the key `WC-<task-id>` goes both ways.
+- When the runtime gives you its own session identifier, declare it once for your
+  step: the worker on its running run (`run-harness-session`), the reviewer on its
+  verification assignment (`review-harness-session`), as `{kind, session_id}`. Send
+  only an identifier the runtime supplied, never a path, a transcript location or a
+  credential, and never an invented value. A resumed session declares its new
+  identifier after the first. WorkChord records the declaration and does not verify it.
 - Evidence holds no key, full prompt or other secret.
 - A receipt, not a log line, is the proof that a step happened. Quote the
   assignment, task version and approval IDs from it.

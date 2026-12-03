@@ -116,7 +116,16 @@ When the dependent task's brief needs the predecessor's changed sources on a nam
 - The PM agent records it with `agent_add_delivery_dependency` (`POST /api/tasks/{task_id}/delivery-dependencies`), payload `{kind: "task", target_id: <predecessor task ID>, expected_version: <dependent task version>, target_branch: "<branch>"}`, plus an idempotency key, a rationale and a correlation ID. A person (project manager or workspace operator) can do the same on the task page. `agent_list_delivery_dependencies` (`GET /api/tasks/{task_id}/delivery-dependencies`) reads the edges with their IDs.
 - The PM agent changes or clears the branch of an existing edge with `agent_retarget_delivery_dependency` (`PATCH /api/tasks/{task_id}/delivery-dependencies/{edge_id}` with `{expected_version, target_branch}`; `null` keeps only the Accepted gate). A person does the same on the task page.
 - Without `target_branch`, the edge waits for the predecessor to be Accepted. With it, the edge also waits for a merge into that branch. `target_branch` applies to a leaf task prerequisite, not to a milestone or a summary task.
-- A merge never accepts a task. Acceptance stays with the independent reviewer's verdict; the merge is evidence read beside it.
+- A merge never accepts a task. Acceptance stays with the independent reviewer's verdict; the merge is evidence read beside it, and for pull-request work acceptance also waits for WorkChord to verify the merge (see [Wait for the merge before acceptance](verification-rework-and-recovery.md#wait-for-the-merge-before-acceptance)).
+
+### Require merged prerequisites for a whole iteration
+
+An iteration can require merged prerequisites with `require_merged_prerequisites`, together with `prerequisite_repository` (`owner/name`) and `prerequisite_branch`. When it is set, every prerequisite of the iteration's tasks, including plain ordering links between tasks, is evaluated as a delivery prerequisite: it must be independently accepted and, for code, merged by GitHub into the iteration's `prerequisite_repository` and `prerequisite_branch` (or the edge's own `target_branch`) before dependent work can begin. A milestone prerequisite holds with `prerequisite_classification_required` until its delivering tasks are recorded as delivery prerequisites.
+
+- Only a provider-observed merge of the exact pull request and head commit the work submitted counts. The worker submits the pull request URL and the head commit URL with its work.
+- For work with no pull request, the accepting reviewer names one submitted artifact as `non_pr_deliverable` in the review evidence. Without it the prerequisite holds with `non_pr_deliverable_evidence_required`.
+- A begin refused with `Work is not start-ready` lists each blocked prerequisite with its reason and next owner. Reasons include `provider_merge_not_confirmed`, `independent_acceptance_required`, `prerequisite_acceptance_required`, `submission_evidence_missing`, `submission_identity_mismatch`, `prerequisite_branch_required` and `prerequisite_repository_required`. Do not retry the begin until that owner resolves the hold.
+- Preview the effect of a policy before you enable it with `POST /api/iterations/{iteration_id}/prerequisite-policy/preview`, which takes the proposed policy fields, changes nothing and lists each task's prerequisites with their decision. There is no MCP tool for it, and the policy fields are updated apart from the scheduling fields.
 
 Read the hold on the pipeline (`GET /api/agent/pipeline`, `agent_get_pipeline`): each task there has `delivery_holds`, one entry per unsatisfied prerequisite with `reason`, `merge` (the observed pull requests and their target branches), and `hold` with `case`, `next_owner` and `next_action`. The task's execution context shows the same list, and its blocker codes name `delivery_prerequisite_unavailable`, plus `delivery_merge_not_observed` while the merge is the missing piece. Such a task waits in `assigned_waiting` and never appears in `start_ready` while a hold remains. Read these entries, not the iteration's dependency list alone, before you report a task start-ready.
 
@@ -178,6 +187,7 @@ Read these values and put them in your report. A plan passes when every row hold
 | Agent rows | Agent roster and iteration team | Every agent you will dispatch is bound to a profile that has a row |
 | Assignees | `plan-readiness` | `tasks_without_assignee` is `0` |
 | Estimates | `plan-readiness` | `tasks_without_effort` is `0` |
+| Agent definitions | `plan-readiness` | `tasks_agent_definition_gaps` is `0` and `agent_definition_blockers` is empty |
 | Milestone links | Tasks | Every task of a plan phase has that `milestone_id` |
 | Dependencies | Tasks | The edges equal the source plan's |
 | Schedule | Schedule preview | `unscheduled` is empty, or each entry has a recorded reason and owner |
@@ -185,6 +195,12 @@ Read these values and put them in your report. A plan passes when every row hold
 | Gantt | Gantt | Every planned leaf has dates; no leaf is dated without an assignee |
 
 Report the result as numbers: tasks, assigned, scheduled, milestones, calculated end, and "n of 6". When a row fails, name it, the count, and the person who must act.
+
+### Fix unfinished agent definitions
+
+The Blockers checkpoint (`blockers`) carries the reason code `agent_definition_incomplete`, with `counts.agent_definition_incomplete`, when a planned leaf task that sits on an agent's capacity row does not pass the agent definition check. The readiness response (`GET /api/agent/planning/iterations/{iteration_id}/readiness`, `agent_get_iteration_plan_readiness`) then also carries `tasks_agent_definition_gaps` (the complete count) and `agent_definition_blockers[]`, a sample of at most 20 tasks. Each entry has `task_id`, `task_title` and `criteria[]` of `key`, `label` and `reason`. The keys are `status`, `leaf`, `labels`, `description` and `effort_priority`; schedule, dependency, claim and runtime criteria never appear here.
+
+Fix the named labels or brief fields before you treat the plan as complete. A missing `agent` label is fixed by adding that label to the task. Re-read readiness after each batch, because the list is a sample and the count is not. Tasks assigned to people, deferred work, and tasks with a recorded blocker are not evaluated. A schedule that is already saved stays visible while only definition gaps remain; do not use that to report the plan as finished.
 
 ## Shortcuts That Leave the Plan Unreadable
 
