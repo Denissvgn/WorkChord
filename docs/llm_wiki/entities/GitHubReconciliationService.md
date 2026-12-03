@@ -1,6 +1,6 @@
 # GitHubReconciliationService
 
-**Location:** `backend/app/services/github_reconciliation_service.py:168`
+**Location:** `backend/app/services/github_reconciliation_service.py:226`
 **Kind:** Class
 **Bases:** —
 **Module:** [github_reconciliation_service](../modules/github_reconciliation_service.md)
@@ -40,10 +40,10 @@ flowchart LR
     n6["DeliveryDependencyService.strict_delivery_evidence (backend/app/services/delivery_dependency_service.py)"]
     n7["merge_hold (backend/app/services/delivery_merge_gate.py)"]
     n8["_matches_submission (backend/app/services/github_reconciliation_service.py)"]
-    n9["observations_keep_acceptance (backend/app/services/github_reconciliation_service.py)"]
-    n10["GitHubStatusAutomationService.apply_merge_rules (backend/app/services/github_status_automation_service.py)"]
-    n11["test_batch_catch_up_racing_second_link_webhook_resolves_once (backend/tests/database/test_github_closure_concurrency.py)"]
-    n12["test_retargeted_pull_uses_its_own_observations (backend/tests/database/test_github_closure_concurrency.py)"]
+    n9["linked_pull_keeps_acceptance (backend/app/services/github_reconciliation_service.py)"]
+    n10["observations_keep_acceptance (backend/app/services/github_reconciliation_service.py)"]
+    n11["GitHubStatusAutomationService.apply_merge_rules (backend/app/services/github_status_automation_service.py)"]
+    n12["test_batch_catch_up_racing_second_link_webhook_resolves_once (backend/tests/database/test_github_closure_concurrency.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -66,8 +66,8 @@ flowchart LR
     click n7 "../modules/delivery_merge_gate.md"
     click n8 "../modules/github_reconciliation_service.md"
     click n9 "../modules/github_reconciliation_service.md"
-    click n10 "../modules/github_status_automation_service.md"
-    click n11 "../modules/test_github_closure_concurrency.md"
+    click n10 "../modules/github_reconciliation_service.md"
+    click n11 "../modules/github_status_automation_service.md"
     click n12 "../modules/test_github_closure_concurrency.md"
 ```
 
@@ -89,9 +89,9 @@ flowchart LR
 | `DeliveryDependencyService.strict_delivery_evidence` | call | [delivery_dependency_service](../modules/delivery_dependency_service.md) | 1 |
 | `merge_hold` | call | [delivery_merge_gate](../modules/delivery_merge_gate.md) | 1 |
 | `_matches_submission` | call | [github_reconciliation_service](../modules/github_reconciliation_service.md) | 1 |
+| `linked_pull_keeps_acceptance` | call | [github_reconciliation_service](../modules/github_reconciliation_service.md) | 1 |
 | `observations_keep_acceptance` | call | [github_reconciliation_service](../modules/github_reconciliation_service.md) | 1 |
 | `GitHubStatusAutomationService.apply_merge_rules` | call | [github_status_automation_service](../modules/github_status_automation_service.md) | 1 |
 | `test_batch_catch_up_racing_second_link_webhook_resolves_once` | call | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) | 1 |
-| `test_retargeted_pull_uses_its_own_observations` | call | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) | 2 |
 
-> References: showing 12 of 40 logical references; 28 omitted by the 12-row generated summary limit.
+> References: showing 12 of 44 logical references; 32 omitted by the 12-row generated summary limit.

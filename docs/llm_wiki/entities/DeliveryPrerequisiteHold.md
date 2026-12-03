@@ -1,6 +1,6 @@
 # DeliveryPrerequisiteHold
 
-**Location:** `frontend/src/types/github.ts:96`
+**Location:** `frontend/src/types/github.ts:104`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_github](../modules/types_github.md)
@@ -17,6 +17,7 @@ Why a prerequisite keeps its task from starting: a case (not_accepted, open_pull
 | `reason` | `string` | Yes | — | — |
 | `next_owner` | `string` | Yes | — | — |
 | `next_action` | `string` | Yes | — | — |
+| `command` | `DeliveryPrerequisiteHoldCommand` | No | — | — |
 
 ## Methods
 
@@ -31,4 +32,4 @@ Why a prerequisite keeps its task from starting: a case (not_accepted, open_pull
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_github](../modules/types_github.md) | 0 | `case`, `next_action`, `next_owner`, `reason` |
+| [types_github](../modules/types_github.md) | 0 | `case`, `command`, `next_action`, `next_owner`, `reason` |

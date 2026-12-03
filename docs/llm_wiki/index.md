@@ -6,7 +6,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2072 | [Open section](#entities) |
+| Entities | 2073 | [Open section](#entities) |
 | Modules | 1325 | [Open section](#modules) |
 | Workflows | 300 | [Open section](#workflows) |
 | Guides | 0 | No pages |
@@ -415,6 +415,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [DeliveryObservation](entities/DeliveryObservation.md)
 - [DeliveryPrerequisite](entities/DeliveryPrerequisite.md)
 - [DeliveryPrerequisiteHold](entities/DeliveryPrerequisiteHold.md)
+- [DeliveryPrerequisiteHoldCommand](entities/DeliveryPrerequisiteHoldCommand.md)
 - [DeliveryRisk](entities/DeliveryRisk.md)
 - [DeliveryScenario](entities/DeliveryScenario.md)
 - [Dependency](entities/Dependency.md)
