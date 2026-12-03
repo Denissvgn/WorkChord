@@ -199,37 +199,37 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | get_profile_capacity | CapacityService.projection | 60 | `CapacityService(db).projection(profile_id, start, end)` |
-| CapacityService.projection | PlanningConflict | 333 | `PlanningConflict('capacity_range_invalid', 'Choose an inclusive date range of at most 366 days.')` |
-| CapacityService.projection | CapacityService._projection | 334 | `self._projection(profile_id, start, end)` |
-| CapacityService._projection | CapacityService.require_visible | 337 | `self.require_visible(profile_id)` |
-| CapacityService.require_visible | self.db.info.get (backend/app/services/capa…tyService.require_visible) | 140 | `self.db.info.get('authority')` |
-| CapacityService.require_visible | self.db.scalar (backend/app/services/capa…tyService.require_visible) | 142 | `self.db.scalar(...)` |
-| CapacityService.require_visible | select(…).where(…).limit (backend/app/services/capa…ervice.require_visible, 1) | 142 | `select(TeamMember.id).where(TeamMember.profile_id == profile_id).limit(1)` |
-| CapacityService.require_visible | select(…).where (backend/app/services/capa…ervice.require_visible, 1) | 142 | `select(TeamMember.id).where(...)` |
-| CapacityService.require_visible | select (backend/app/services/capa…tyService.require_visible) | 142 | `select(TeamMember.id)` |
-| CapacityService.require_visible | self.db.scalar (backend/app/services/capa…tyService.require_visible) | 145 | `self.db.scalar(...)` |
-| CapacityService.require_visible | select(…).where(…).limit (backend/app/services/capa…tyService.require_visible) | 145 | `select(Task.id).where(Task.owner_profile_id == profile_id).limit(1)` |
+| CapacityService.projection | PlanningConflict | 334 | `PlanningConflict('capacity_range_invalid', 'Choose an inclusive date range of at most 366 days.')` |
+| CapacityService.projection | CapacityService._projection | 335 | `self._projection(profile_id, start, end)` |
+| CapacityService._projection | CapacityService.require_visible | 338 | `self.require_visible(profile_id)` |
+| CapacityService.require_visible | self.db.info.get (backend/app/services/capa…tyService.require_visible) | 141 | `self.db.info.get('authority')` |
+| CapacityService.require_visible | self.db.scalar (backend/app/services/capa…tyService.require_visible) | 143 | `self.db.scalar(...)` |
+| CapacityService.require_visible | select(…).where(…).limit (backend/app/services/capa…ervice.require_visible, 1) | 143 | `select(TeamMember.id).where(TeamMember.profile_id == profile_id).limit(1)` |
+| CapacityService.require_visible | select(…).where (backend/app/services/capa…ervice.require_visible, 1) | 143 | `select(TeamMember.id).where(...)` |
+| CapacityService.require_visible | select (backend/app/services/capa…tyService.require_visible) | 143 | `select(TeamMember.id)` |
+| CapacityService.require_visible | self.db.scalar (backend/app/services/capa…tyService.require_visible) | 146 | `self.db.scalar(...)` |
+| CapacityService.require_visible | select(…).where(…).limit (backend/app/services/capa…tyService.require_visible) | 146 | `select(Task.id).where(Task.owner_profile_id == profile_id).limit(1)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `missing_years.add` | `CapacityService._projection` | 387 |
-| mutation | `observed_zones.add` | `CapacityService._projection` | 390 |
-| mutation | `observed_years.add` | `CapacityService._projection` | 391 |
-| mutation | `result.append` | `CapacityService._projection` | 402 |
+| mutation | `missing_years.add` | `CapacityService._projection` | 388 |
+| mutation | `observed_zones.add` | `CapacityService._projection` | 391 |
+| mutation | `observed_years.add` | `CapacityService._projection` | 392 |
+| mutation | `result.append` | `CapacityService._projection` | 403 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `CapacityService.require_visible` | `self.db.info.get` | 140 |
-| unresolved_call | `CapacityService.require_visible` | `self.db.scalar` | 142 |
-| unresolved_call | `CapacityService.require_visible` | `select(TeamMember.id).where(TeamMember.profile_id == profile_id).limit` | 142 |
-| unresolved_call | `CapacityService.require_visible` | `select(TeamMember.id).where` | 142 |
-| external_call | `CapacityService.require_visible` | `select` | 142 |
-| unresolved_call | `CapacityService.require_visible` | `self.db.scalar` | 145 |
-| unresolved_call | `CapacityService.require_visible` | `select(Task.id).where(Task.owner_profile_id == profile_id).limit` | 145 |
+| unresolved_call | `CapacityService.require_visible` | `self.db.info.get` | 141 |
+| unresolved_call | `CapacityService.require_visible` | `self.db.scalar` | 143 |
+| unresolved_call | `CapacityService.require_visible` | `select(TeamMember.id).where(TeamMember.profile_id == profile_id).limit` | 143 |
+| unresolved_call | `CapacityService.require_visible` | `select(TeamMember.id).where` | 143 |
+| external_call | `CapacityService.require_visible` | `select` | 143 |
+| unresolved_call | `CapacityService.require_visible` | `self.db.scalar` | 146 |
+| unresolved_call | `CapacityService.require_visible` | `select(Task.id).where(Task.owner_profile_id == profile_id).limit` | 146 |
 | step_limit | `get_profile_capacity` | `first 12 steps` | 0 |
 
 ## Behavior

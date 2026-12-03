@@ -465,7 +465,7 @@ class SchedulerService:
         capacity_issues = await CapacityService(self.db).schedule_issues(iteration, team_members)
         input_issues = [issue for issue in capacity_issues if issue["code"] != "committed_capacity_exceeded"]
         if commit_baseline and input_issues:
-            raise PlanningConflict(input_issues[0]["code"], input_issues[0]["message"])
+            raise PlanningConflict(input_issues[0]["code"], input_issues[0]["message"], input_issues)
         if any(issue["code"] in {"calendar_outside_year", "calendar_reconciliation_required"} for issue in input_issues):
             return ScheduleResult(success=False, planning_revision=planning_revision,
                                   capacity_issues=capacity_issues, workload_balanced=False)
@@ -917,7 +917,7 @@ class SchedulerService:
             await self.db.flush()
             committed_issues = await CapacityService(self.db).schedule_issues(iteration, team_members)
             if committed_issues:
-                raise PlanningConflict(committed_issues[0]["code"], committed_issues[0]["message"])
+                raise PlanningConflict(committed_issues[0]["code"], committed_issues[0]["message"], committed_issues)
 
         # Agent command adapters need the schedule and their exact receipt to
         # share one transaction. Existing callers retain commit-by-default.

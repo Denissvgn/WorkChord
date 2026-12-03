@@ -146,12 +146,12 @@ flowchart LR
 | revoke_session (backend/app/services/session_service.py) | utc_now | 232 | `utc_now(data not statically known)` |
 | utc_now | datetime.now | 13 | `datetime.now(UTC)` |
 | revoke_session (backend/app/services/session_service.py) | commit_or_flush | 233 | `commit_or_flush(db)` |
-| commit_or_flush | current_command | 100 | `current_command(db)` |
-| current_command | getattr | 94 | `getattr(db, 'info', None)` |
-| current_command | isinstance | 95 | `isinstance(info, dict)` |
-| current_command | info.get | 95 | `info.get('command')` |
-| commit_or_flush | db.flush | 101 | `db.flush(data not statically known)` |
-| commit_or_flush | db.commit | 103 | `db.commit(data not statically known)` |
+| commit_or_flush | current_command | 104 | `current_command(db)` |
+| current_command | getattr | 98 | `getattr(db, 'info', None)` |
+| current_command | isinstance | 99 | `isinstance(info, dict)` |
+| current_command | info.get | 99 | `info.get('command')` |
+| commit_or_flush | db.flush | 105 | `db.flush(data not statically known)` |
+| commit_or_flush | db.commit | 107 | `db.commit(data not statically known)` |
 | revoke_session (backend/app/services/session_service.py) | _cookie_options | 234 | `_cookie_options(data not statically known)` |
 
 ### Boundary effects
@@ -163,11 +163,11 @@ flowchart LR
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | external_call | `utc_now` | `datetime.now` | 13 |
-| external_call | `current_command` | `getattr` | 94 |
-| external_call | `current_command` | `isinstance` | 95 |
-| unresolved_call | `current_command` | `info.get` | 95 |
-| unresolved_call | `commit_or_flush` | `db.flush` | 101 |
-| unresolved_call | `commit_or_flush` | `db.commit` | 103 |
+| external_call | `current_command` | `getattr` | 98 |
+| external_call | `current_command` | `isinstance` | 99 |
+| unresolved_call | `current_command` | `info.get` | 99 |
+| unresolved_call | `commit_or_flush` | `db.flush` | 105 |
+| unresolved_call | `commit_or_flush` | `db.commit` | 107 |
 | step_limit | `revoke_session` | `first 12 steps` | 0 |
 
 ## Behavior

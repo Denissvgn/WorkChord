@@ -28,14 +28,14 @@ flowchart LR
     n2["GitHubStatusAutomationService._render_reason (backend/app/services/github_status_automation_service.py)"]
     n3["GitHubWebhookService._event_payload (backend/app/services/github_webhook_service.py)"]
     n4["GitHubWebhookService._observe_link (backend/app/services/github_webhook_service.py)"]
-    n5["automatic_child_status_reason (backend/app/services/language_service.py)"]
-    n6["backend_error_message (backend/app/services/language_service.py)"]
-    n7["detect_language_from_text (backend/app/services/language_service.py)"]
-    n8["entity_deleted_message (backend/app/services/language_service.py)"]
-    n9["entity_not_found_message (backend/app/services/language_service.py)"]
-    n10["incomplete_dependency_message (backend/app/services/language_service.py)"]
-    n11["invalid_status_transition_message (backend/app/services/language_service.py)"]
-    n12["language_instruction (backend/app/services/language_service.py)"]
+    n5["_schedule_blocker_text (backend/app/services/language_service.py)"]
+    n6["automatic_child_status_reason (backend/app/services/language_service.py)"]
+    n7["backend_error_message (backend/app/services/language_service.py)"]
+    n8["detect_language_from_text (backend/app/services/language_service.py)"]
+    n9["entity_deleted_message (backend/app/services/language_service.py)"]
+    n10["entity_not_found_message (backend/app/services/language_service.py)"]
+    n11["incomplete_dependency_message (backend/app/services/language_service.py)"]
+    n12["invalid_status_transition_message (backend/app/services/language_service.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -77,6 +77,7 @@ flowchart LR
 | `GitHubStatusAutomationService._render_reason` | type_reference | [github_status_automation_service](../modules/github_status_automation_service.md) | — |
 | `GitHubWebhookService._event_payload` | type_reference | [github_webhook_service](../modules/github_webhook_service.md) | — |
 | `GitHubWebhookService._observe_link` | type_reference | [github_webhook_service](../modules/github_webhook_service.md) | — |
+| `_schedule_blocker_text` | type_reference | [language_service](../modules/language_service.md) | — |
 | `automatic_child_status_reason` | type_reference | [language_service](../modules/language_service.md) | — |
 | `backend_error_message` | type_reference | [language_service](../modules/language_service.md) | — |
 | `detect_language_from_text` | type_reference | [language_service](../modules/language_service.md) | — |
@@ -84,6 +85,5 @@ flowchart LR
 | `entity_not_found_message` | type_reference | [language_service](../modules/language_service.md) | — |
 | `incomplete_dependency_message` | type_reference | [language_service](../modules/language_service.md) | — |
 | `invalid_status_transition_message` | type_reference | [language_service](../modules/language_service.md) | — |
-| `language_instruction` | type_reference | [language_service](../modules/language_service.md) | — |
 
-> References: showing 12 of 42 logical references; 30 omitted by the 12-row generated summary limit.
+> References: showing 12 of 43 logical references; 31 omitted by the 12-row generated summary limit.

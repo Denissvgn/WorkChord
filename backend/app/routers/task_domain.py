@@ -236,7 +236,7 @@ async def create_backlog_task(project_id: int, data: TaskCreate, db: DB):
 
 @router.get("/tasks/{task_id}/actions", response_model=TaskActionsResponse)
 async def task_actions(task_id: int, db: DB):
-    return await domain_result(TaskDomainService(db).allowed_actions(task_id))
+    return await domain_result(TaskDomainService(db).allowed_actions(task_id, root_blocker=True))
 
 
 @router.post("/tasks/{task_id}/commands", response_model=TaskResponse)

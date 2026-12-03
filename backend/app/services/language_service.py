@@ -463,13 +463,62 @@ def invalid_status_transition_message(old_status: str, new_status: str, language
     )
 
 
-def task_requires_schedule_message(language: LanguageCode = "en") -> str:
-    """Return the transition error shown when a planned task lacks scheduled dates."""
+def task_requires_schedule_message(language: LanguageCode = "en", blockers: list[dict] | None = None) -> str:
+    """Return the transition error shown when a planned task lacks scheduled dates.
+
+    ``blockers`` lists why Auto-Schedule would currently be refused (``{"code", "message", ...}``); when
+    present the text names them instead of recommending a step that would be refused.
+    """
+    if not blockers:
+        return localized(
+            language,
+            "Task cannot be transitioned until execution dates are scheduled. Run Auto-Schedule.",
+            "Задача не может быть переведена пока не спланированы сроки исполнения. Выполните Auto-Schedule.",
+        )
+    reasons_en = "; ".join(_schedule_blocker_text(item, "en") for item in blockers)
+    reasons_ru = "; ".join(_schedule_blocker_text(item, "ru") for item in blockers)
     return localized(
         language,
-        "Task cannot be transitioned until execution dates are scheduled. Run Auto-Schedule.",
-        "Задача не может быть переведена пока не спланированы сроки исполнения. Выполните Auto-Schedule.",
+        f"Task cannot be transitioned until execution dates are scheduled. Auto-Schedule is currently refused: {reasons_en}",
+        f"Задача не может быть переведена пока не спланированы сроки исполнения. Auto-Schedule сейчас отклоняется: {reasons_ru}",
     )
+
+
+_SCHEDULE_BLOCKER_TEXT = {
+    "iteration_closed": ("the iteration is closed.", "итерация закрыта."),
+    "calendar_outside_year": ("an annual calendar is missing for a year of the iteration.",
+                              "для года итерации не выбран годовой календарь."),
+    "calendar_reconciliation_required": ("a person calendar covering the plan is missing.",
+                                         "не выбран календарь человека, покрывающий план."),
+    "capacity_profile_required": ("an allocation is not linked to a durable profile.",
+                                  "распределение не связано с постоянным профилем."),
+    "commitment_calendar_coverage_missing": ("a saved commitment has an unknown distribution.",
+                                             "у сохранённого обязательства неизвестно распределение."),
+}
+
+
+def _schedule_blocker_text(issue: dict, language: LanguageCode) -> str:
+    """Describe one reason Auto-Schedule is refused in the UI language."""
+    ru = language == "ru"
+    code = issue.get("code")
+    if code == "shared_capacity_overallocated":
+        profile = issue.get("profile_name") or (f"профиль {issue.get('profile_id')}" if ru else f"profile {issue.get('profile_id')}")
+
+        def span(row):
+            if row["start_date"] == row["end_date"]:
+                return row["start_date"]
+            return f"с {row['start_date']} по {row['end_date']}" if ru else f"{row['start_date']} to {row['end_date']}"
+
+        ranges = ", ".join(span(row) for row in issue.get("date_ranges") or [])
+        names = ", ".join(row["name"] for row in issue.get("iterations") or [])
+        if ru:
+            return (f"{profile} занят(а) более чем доступно ({ranges}); итерации с общей занятостью: {names}."
+                    if names else f"{profile} занят(а) более чем доступно ({ranges}).")
+        return (f"{profile} is allocated beyond available capacity on {ranges}; shared by iterations {names}."
+                if names else f"{profile} is allocated beyond available capacity on {ranges}.")
+    if code in _SCHEDULE_BLOCKER_TEXT:
+        return _SCHEDULE_BLOCKER_TEXT[code][1 if ru else 0]
+    return str(issue.get("message") or code or "")
 
 
 def incomplete_dependency_message(

@@ -1,6 +1,6 @@
 # ScheduleResult
 
-**Location:** `frontend/src/types/gantt.ts:147`
+**Location:** `frontend/src/types/gantt.ts:169`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_gantt](../modules/types_gantt.md)
@@ -14,7 +14,7 @@ _Auto-generated from `ScheduleResult` in `frontend/src/types/gantt.ts`._
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
 | `planning_revision` | `number` | No | — | — |
-| `capacity_issues` | `{ profile_id: number \| null; code: string; message: string; dates?: string[] }[]` | No | — | — |
+| `capacity_issues` | `CapacityIssue[]` | No | — | — |
 | `success` | `boolean` | Yes | — | — |
 | `decisions` | `SchedulingDecision[]` | Yes | — | — |
 | `workload_balanced` | `boolean` | Yes | — | — |

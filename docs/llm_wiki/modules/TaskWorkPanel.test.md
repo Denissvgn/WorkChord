@@ -17,14 +17,14 @@ _Auto-generated from `frontend/src/components/tasks/TaskWorkPanel.test.tsx`._
 | `./taskEditorContract` | `emptyTaskBrief` | — | compiler-dependent |
 | `@testing-library/react` | `screen`, `waitFor` | — | compiler-dependent |
 | `vitest` | `afterEach`, `beforeEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
-| Unresolved `dynamic-import` | — (line 309; deferred) | — | unclassified |
+| Unresolved `dynamic-import` | — (line 326; deferred) | — | unclassified |
 
 ## Module Signals
 
 | Signal | Values |
 |--------|--------|
-| Constants | `service`, `task` |
-| Module calls | `service = hoisted`, `mock`, `mock`, `describe`, `it`, `describe`, `describe`, `describe`, `it` |
+| Constants | `service`, `task`, `onNavigate` |
+| Module calls | `service = hoisted`, `mock`, `mock`, `onNavigate = fn`, `describe`, `it`, `describe`, `describe`, `describe`, `it` |
 
 ## Local dependency map
 

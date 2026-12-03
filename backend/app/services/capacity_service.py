@@ -5,6 +5,7 @@ from collections import defaultdict
 from dataclasses import dataclass
 
 from sqlalchemy import delete, select, update
+from sqlalchemy.orm import selectinload
 
 from app.authority import AuthorityError, internal_authority
 from app.commands import PlanningConflict, atomic_command, lock_iterations, lock_planning
@@ -463,5 +464,45 @@ class CapacityService:
             dates = [str(row["date"]) for row in projection["days"] if row["overallocated_hours"] and row["overallocated_hours"] > .000001]
             if dates:
                 issues.append({"profile_id": profile_id, "code": "shared_capacity_overallocated", "dates": dates,
+                    **await self._overallocation_context(profile_id, dates, iteration),
                     "message": "Reduce overlapping allocations or change the plan dates before committing."})
         return issues
+
+    async def _overallocation_context(self, profile_id, dates, iteration):
+        """Name the profile, the conflicting day ranges and the iterations that share the profile on them.
+
+        Iterations of projects the caller cannot read are counted, never named.
+        """
+        days = [date.fromisoformat(value) for value in dates]
+        ranges = []
+        for day in days:
+            if ranges and (day - ranges[-1][1]).days == 1:
+                ranges[-1][1] = day
+            else:
+                ranges.append([day, day])
+        authority = self.db.info.get("authority")
+        with internal_authority(self.db):
+            profile = await self.db.get(TeamMemberProfile, profile_id)
+            rows = list((await self.db.scalars(select(TeamMember).join(Iteration).where(
+                TeamMember.profile_id == profile_id, Iteration.start_date <= days[-1], Iteration.end_date >= days[0])
+                .options(selectinload(TeamMember.iteration)))).all())
+        shared, hidden = {}, 0
+        for row in rows:
+            other = row.iteration
+            if not any(other.start_date <= day <= other.capacity_end_date for day in days):
+                continue
+            if other.id != iteration.id and authority and not (
+                    authority.operator or authority.local or authority.allows(other.project_id, "read")):
+                hidden += 1
+                continue
+            if row.availability_percent <= 0 and other.id != iteration.id:
+                continue
+            shared[other.id] = {"iteration_id": other.id, "name": other.name, "start_date": other.start_date.isoformat(),
+                "end_date": other.capacity_end_date.isoformat(), "availability_percent": row.availability_percent,
+                "is_current": other.id == iteration.id}
+        context = {"profile_name": profile.display_name if profile else None,
+            "date_ranges": [{"start_date": a.isoformat(), "end_date": b.isoformat()} for a, b in ranges],
+            "iterations": sorted(shared.values(), key=lambda item: (item["start_date"], item["iteration_id"]))}
+        if hidden:
+            context["hidden_iteration_count"] = hidden
+        return context

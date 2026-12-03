@@ -19,15 +19,17 @@ For scheduled work, the forecast follows what happened: a start moves the task t
 | Source | Symbols |
 |--------|---------|
 | `app.authority` | `AuthorityError`, `require_project`, `internal_authority` |
-| `app.commands` | `atomic_command`, `command_transaction`, `commit_or_flush`, `lock_iterations`, `PlanningConflict`, `current_command`, `current_command` |
+| `app.commands` | `atomic_command`, `command_transaction`, `commit_or_flush`, `lock_iterations`, `PlanningConflict`, `current_command`, `current_command`, `PlanningConflict` |
 | `app.models.calendar` | `Calendar` |
 | `app.models.iteration` | `Iteration` |
 | `app.models.project` | `Project` |
 | `app.models.task` | `Task`, `TaskDependency`, `TaskStatus` |
 | `app.models.task_status_log` | `TaskStatusLog` |
 | `app.query_limits` | `CollectionLimitExceededError`, `MAX_BOUNDED_LIST_ITEMS` |
+| `app.services.capacity_service` | `CapacityService` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
 | `app.services.identity_service` | `acting_principal_id` |
+| `app.services.iteration_service` | `IterationService` |
 | `app.services.language_service` | `automatic_child_status_reason`, `incomplete_dependency_message`, `resolve_runtime_ui_language`, `task_requires_schedule_message` |
 | `app.services.outbound_webhook_service` | `OutboundWebhookService` |
 | `app.services.scheduler_service` | `rebind_queued_assignments` |
@@ -35,7 +37,9 @@ For scheduled work, the forecast follows what happened: a start moves the task t
 | `app.services.task_brief_service` | `TaskBriefService`, `TaskBriefService` |
 | `app.services.task_hierarchy_service` | `TaskTreeIntegrityError` |
 | `app.services.task_reactivation_service` | `request_reactivation_check` |
+| `app.services.task_root_blocker_service` | `TaskRootBlockerService`, `root_blocker_suffix` |
 | `app.services.task_service` | `TaskService` |
+| `app.services.team_service` | `TeamService` |
 | `app.services.work_metrics` | `effective_work_flags`, `working_today`, `task_signals` |
 | `app.utils.time` | `utc_now` |
 | `collections` | `deque` |
@@ -64,8 +68,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (3) |
-| Outbound | `backend` (20) |
+| Inbound | `backend` (5) |
+| Outbound | `backend` (24) |
 
 ### External packages
 
@@ -73,10 +77,16 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 28 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
 | [TaskStatusService](../entities/TaskStatusService.md) | 31 | — | Own status transitions, dependent cascades, and parent reconciliation. |
+
+## Functions
+
+| Function | Signature | Decorators | Description |
+|----------|-----------|------------|-------------|
+| `auto_schedule_blockers` | *(async)* `(db: AsyncSession, iteration_id: int) -> list[dict]` | — | Return why Auto-Schedule would currently be refused for an iteration, or nothing when it can run. |

@@ -594,7 +594,9 @@ export interface RefusalNextStep {
     /** The task page form that takes the step, when it has one. */
     ui_action: 'record_provenance' | 'accept_as_owner' | null;
 }
-export interface TaskActionAvailability { action: string; allowed: boolean; blockers: { code: string; message: string; next_step?: RefusalNextStep | null }[] }
+/** The first task in a dependency chain that is blocked for its own reason. */
+export interface RootBlocker { task_id: number; title: string; code: string; message: string; next_action: string }
+export interface TaskActionAvailability { action: string; allowed: boolean; blockers: { code: string; message: string; next_step?: RefusalNextStep | null; root_blocker?: RootBlocker | null }[] }
 /** The executor of work that was delivered outside recorded runs. */
 export interface ManualProvenanceExecutor { kind: 'human' | 'agent'; principal_id?: number; actor_id?: number; model_binding_id?: number }
 export interface ManualProvenanceWrite {

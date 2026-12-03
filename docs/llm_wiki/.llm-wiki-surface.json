@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2067,
+      "entities": 2072,
       "flows": 690,
       "guides": 0,
       "index": 1,
       "infrastructure": 13,
       "load-order": 1,
       "log": 1,
-      "modules": 1320,
-      "workflows": 298
+      "modules": 1325,
+      "workflows": 300
     },
     "dependency_architecture": 2,
-    "total": 4392
+    "total": 4404
   },
   "dependency_pages": {
     "count": 2,
@@ -2757,7 +2757,7 @@
             },
             {
               "kind": "external_call",
-              "line": 94,
+              "line": 98,
               "step": "current_command",
               "target": "getattr"
             },
@@ -3656,7 +3656,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 132,
+              "line": 136,
               "step": "command_transaction",
               "step_index": 2,
               "target": "db.info.pop"
@@ -3664,7 +3664,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 145,
+              "line": 149,
               "step": "command_transaction",
               "step_index": 2,
               "target": "db.info.pop"
@@ -3672,7 +3672,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 146,
+              "line": 150,
               "step": "command_transaction",
               "step_index": 2,
               "target": "db.info.pop"
@@ -3680,7 +3680,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 148,
+              "line": 152,
               "step": "command_transaction",
               "step_index": 2,
               "target": "db.info.pop"
@@ -3705,43 +3705,43 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 94,
+              "line": 98,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 95,
+              "line": 99,
               "step": "current_command",
               "target": "isinstance"
             },
             {
               "kind": "unresolved_call",
-              "line": 95,
+              "line": 99,
               "step": "current_command",
               "target": "info.get"
             },
             {
               "kind": "external_call",
-              "line": 111,
+              "line": 115,
               "step": "command_transaction",
               "target": "RuntimeError"
             },
             {
               "kind": "external_call",
-              "line": 123,
+              "line": 127,
               "step": "command_transaction",
               "target": "RuntimeError"
             },
             {
               "kind": "unresolved_call",
-              "line": 124,
+              "line": 128,
               "step": "command_transaction",
               "target": "db.flush"
             },
             {
               "kind": "unresolved_call",
-              "line": 125,
+              "line": 129,
               "step": "command_transaction",
               "target": "db.info.get"
             },
@@ -3948,13 +3948,13 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 131,
+              "line": 132,
               "step": "CapacityService.require_owner",
               "target": "self.db.info.get"
             },
             {
               "kind": "unresolved_call",
-              "line": 140,
+              "line": 141,
               "step": "CapacityService.require_visible",
               "target": "self.db.info.get"
             },
@@ -11156,25 +11156,25 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 131,
+              "line": 132,
               "step": "CapacityService.require_owner",
               "target": "self.db.info.get"
             },
             {
               "kind": "unresolved_call",
-              "line": 140,
+              "line": 141,
               "step": "CapacityService.require_visible",
               "target": "self.db.info.get"
             },
             {
               "kind": "unresolved_call",
-              "line": 142,
+              "line": 143,
               "step": "CapacityService.require_visible",
               "target": "self.db.scalar"
             },
             {
               "kind": "unresolved_call",
-              "line": 142,
+              "line": 143,
               "step": "CapacityService.require_visible",
               "target": "select(TeamMember.id).where(TeamMember.profile_id == profile_id).limit"
             },
@@ -12016,7 +12016,7 @@
             "backend/app/services/plan_checkpoints.py",
             "backend/app/config.py"
           ],
-          "step_count": 610,
+          "step_count": 632,
           "truncated": false
         }
       },
@@ -12970,7 +12970,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 387,
+              "line": 388,
               "step": "CapacityService._projection",
               "step_index": 4,
               "target": "missing_years.add"
@@ -12978,7 +12978,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 390,
+              "line": 391,
               "step": "CapacityService._projection",
               "step_index": 4,
               "target": "observed_zones.add"
@@ -12986,7 +12986,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 391,
+              "line": 392,
               "step": "CapacityService._projection",
               "step_index": 4,
               "target": "observed_years.add"
@@ -12994,7 +12994,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 402,
+              "line": 403,
               "step": "CapacityService._projection",
               "step_index": 4,
               "target": "result.append"
@@ -13003,43 +13003,43 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 140,
+              "line": 141,
               "step": "CapacityService.require_visible",
               "target": "self.db.info.get"
             },
             {
               "kind": "unresolved_call",
-              "line": 142,
+              "line": 143,
               "step": "CapacityService.require_visible",
               "target": "self.db.scalar"
             },
             {
               "kind": "unresolved_call",
-              "line": 142,
+              "line": 143,
               "step": "CapacityService.require_visible",
               "target": "select(TeamMember.id).where(TeamMember.profile_id == profile_id).limit"
             },
             {
               "kind": "unresolved_call",
-              "line": 142,
+              "line": 143,
               "step": "CapacityService.require_visible",
               "target": "select(TeamMember.id).where"
             },
             {
               "kind": "external_call",
-              "line": 142,
+              "line": 143,
               "step": "CapacityService.require_visible",
               "target": "select"
             },
             {
               "kind": "unresolved_call",
-              "line": 145,
+              "line": 146,
               "step": "CapacityService.require_visible",
               "target": "self.db.scalar"
             },
             {
               "kind": "unresolved_call",
-              "line": 145,
+              "line": 146,
               "step": "CapacityService.require_visible",
               "target": "select(Task.id).where(Task.owner_profile_id == profile_id).limit"
             },
@@ -15644,6 +15644,9 @@
             "backend/app/services/github_reconciliation_service.py",
             "backend/app/services/external_link_service.py",
             "backend/app/services/work_metrics.py",
+            "backend/app/services/task_root_blocker_service.py",
+            "backend/app/services/language_service.py",
+            "backend/app/services/system_settings_service.py",
             "backend/app/services/task_brief_service.py",
             "backend/app/models/identity.py",
             "backend/app/services/delivery_merge_gate.py",
@@ -15664,7 +15667,7 @@
             "backend/app/refusal_next_steps.py",
             "backend/app/schemas/task_domain.py"
           ],
-          "step_count": 1120,
+          "step_count": 1191,
           "truncated": true
         }
       },
@@ -24369,19 +24372,19 @@
             },
             {
               "kind": "external_call",
-              "line": 94,
+              "line": 98,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 95,
+              "line": 99,
               "step": "current_command",
               "target": "isinstance"
             },
             {
               "kind": "unresolved_call",
-              "line": 95,
+              "line": 99,
               "step": "current_command",
               "target": "info.get"
             }
@@ -25763,31 +25766,31 @@
             },
             {
               "kind": "external_call",
-              "line": 94,
+              "line": 98,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 95,
+              "line": 99,
               "step": "current_command",
               "target": "isinstance"
             },
             {
               "kind": "unresolved_call",
-              "line": 95,
+              "line": 99,
               "step": "current_command",
               "target": "info.get"
             },
             {
               "kind": "unresolved_call",
-              "line": 101,
+              "line": 105,
               "step": "commit_or_flush",
               "target": "db.flush"
             },
             {
               "kind": "unresolved_call",
-              "line": 103,
+              "line": 107,
               "step": "commit_or_flush",
               "target": "db.commit"
             },
@@ -26997,34 +27000,10 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 276,
+              "line": 283,
               "step": "TaskDomainService.allowed_actions",
               "step_index": 10,
               "target": "actions.append"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 277,
-              "step": "TaskDomainService.allowed_actions",
-              "step_index": 10,
-              "target": "actions.append"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 280,
-              "step": "TaskDomainService.allowed_actions",
-              "step_index": 10,
-              "target": "progress_blockers.append"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 282,
-              "step": "TaskDomainService.allowed_actions",
-              "step_index": 10,
-              "target": "progress_blockers.append"
             },
             {
               "confidence": "unknown",
@@ -27032,15 +27011,15 @@
               "line": 284,
               "step": "TaskDomainService.allowed_actions",
               "step_index": 10,
-              "target": "progress_blockers.append"
+              "target": "actions.append"
             },
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 285,
+              "line": 287,
               "step": "TaskDomainService.allowed_actions",
               "step_index": 10,
-              "target": "actions.append"
+              "target": "progress_blockers.append"
             },
             {
               "confidence": "unknown",
@@ -27048,12 +27027,36 @@
               "line": 289,
               "step": "TaskDomainService.allowed_actions",
               "step_index": 10,
+              "target": "progress_blockers.append"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
+              "line": 291,
+              "step": "TaskDomainService.allowed_actions",
+              "step_index": 10,
+              "target": "progress_blockers.append"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
+              "line": 292,
+              "step": "TaskDomainService.allowed_actions",
+              "step_index": 10,
+              "target": "actions.append"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
+              "line": 296,
+              "step": "TaskDomainService.allowed_actions",
+              "step_index": 10,
               "target": "actions.extend"
             },
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 297,
+              "line": 304,
               "step": "TaskDomainService.allowed_actions",
               "step_index": 10,
               "target": "start_codes.append"
@@ -27134,6 +27137,10 @@
             "backend/app/services/github_reconciliation_service.py",
             "backend/app/services/external_link_service.py",
             "backend/app/services/work_metrics.py",
+            "backend/app/services/task_root_blocker_service.py",
+            "backend/app/services/language_service.py",
+            "backend/app/services/system_settings_service.py",
+            "backend/app/services/task_postponement_service.py",
             "backend/app/services/task_brief_service.py",
             "backend/app/services/identity_service.py",
             "backend/app/maintenance.py",
@@ -27142,7 +27149,6 @@
             "backend/app/services/delivery_merge_gate.py",
             "backend/app/refusal_next_steps.py",
             "backend/app/autonomy/canonical.py",
-            "backend/app/services/task_postponement_service.py",
             "backend/app/services/agent_work_service.py",
             "backend/app/services/retained_planning_output.py",
             "backend/app/services/execution_reconciliation.py",
@@ -27159,7 +27165,7 @@
             "backend/app/utils/url_policy.py",
             "backend/app/schemas/task_domain.py"
           ],
-          "step_count": 1733,
+          "step_count": 1832,
           "truncated": true
         }
       },
@@ -28907,13 +28913,13 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 131,
+              "line": 132,
               "step": "CapacityService.require_owner",
               "target": "self.db.info.get"
             },
             {
               "kind": "unresolved_call",
-              "line": 140,
+              "line": 141,
               "step": "CapacityService.require_visible",
               "target": "self.db.info.get"
             },
@@ -35744,7 +35750,7 @@
             "backend/app/schemas/task.py",
             "backend/app/services/plan_checkpoints.py"
           ],
-          "step_count": 851,
+          "step_count": 873,
           "truncated": true
         }
       },
@@ -36499,6 +36505,9 @@
             "backend/app/services/github_reconciliation_service.py",
             "backend/app/services/external_link_service.py",
             "backend/app/services/work_metrics.py",
+            "backend/app/services/task_root_blocker_service.py",
+            "backend/app/services/language_service.py",
+            "backend/app/services/system_settings_service.py",
             "backend/app/models/task_acceptance.py",
             "backend/app/sql_semantics.py",
             "backend/app/services/delivery_merge_gate.py",
@@ -36518,7 +36527,7 @@
             "backend/app/refusal_next_steps.py",
             "backend/app/schemas/task_domain.py"
           ],
-          "step_count": 1315,
+          "step_count": 1386,
           "truncated": true
         }
       },
@@ -43762,7 +43771,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 132,
+              "line": 136,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -43770,7 +43779,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 145,
+              "line": 149,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -43778,7 +43787,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 146,
+              "line": 150,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -43786,7 +43795,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 148,
+              "line": 152,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -43870,7 +43879,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 132,
+              "line": 136,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -43878,7 +43887,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 145,
+              "line": 149,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -43886,7 +43895,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 146,
+              "line": 150,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -43894,7 +43903,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 148,
+              "line": 152,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -43978,7 +43987,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 132,
+              "line": 136,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -43986,7 +43995,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 145,
+              "line": 149,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -43994,7 +44003,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 146,
+              "line": 150,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -44002,7 +44011,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 148,
+              "line": 152,
               "step": "command_transaction",
               "step_index": 11,
               "target": "db.info.pop"
@@ -53440,7 +53449,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 132,
+              "line": 136,
               "step": "command_transaction",
               "step_index": 9,
               "target": "db.info.pop"
@@ -53448,7 +53457,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 145,
+              "line": 149,
               "step": "command_transaction",
               "step_index": 9,
               "target": "db.info.pop"
@@ -53456,7 +53465,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 146,
+              "line": 150,
               "step": "command_transaction",
               "step_index": 9,
               "target": "db.info.pop"
@@ -53464,7 +53473,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 148,
+              "line": 152,
               "step": "command_transaction",
               "step_index": 9,
               "target": "db.info.pop"
@@ -53509,13 +53518,13 @@
             },
             {
               "kind": "external_call",
-              "line": 94,
+              "line": 98,
               "step": "current_command",
               "target": "getattr"
             },
             {
               "kind": "external_call",
-              "line": 95,
+              "line": 99,
               "step": "current_command",
               "target": "isinstance"
             },
@@ -55685,6 +55694,8 @@
         "entities/CapacityAdjustmentService.md",
         "entities/CapacityClaimBoundary.md",
         "entities/CapacityException.md",
+        "entities/CapacityIssue.md",
+        "entities/CapacityIssueIteration.md",
         "entities/CapacityService.md",
         "entities/CapacityTransferCommand.md",
         "entities/CapacityTransferDay.md",
@@ -56738,6 +56749,7 @@
         "entities/schemas_task_brief_TaskBrief.md",
         "entities/schemas_task_CascadeUpdateInfo.md",
         "entities/schemas_task_domain_RefusalNextStep.md",
+        "entities/schemas_task_domain_RootBlocker.md",
         "entities/schemas_task_domain_TaskActionAvailability.md",
         "entities/schemas_task_postponement_ReactivationRequirementInput.md",
         "entities/schemas_task_postponement_TaskPostponementRecord.md",
@@ -57006,6 +57018,7 @@
         "entities/TaskReviewMode.md",
         "entities/TaskReviewResponse.md",
         "entities/TaskReviewWrite.md",
+        "entities/TaskRootBlockerService.md",
         "entities/TaskRoutingAssessmentCreate.md",
         "entities/TaskRoutingAssessmentFields.md",
         "entities/TaskRoutingAssessmentHistory.md",
@@ -57280,6 +57293,7 @@
         "entities/types_task_ManualProvenanceWrite.md",
         "entities/types_task_ReactivationRequirementInput.md",
         "entities/types_task_RefusalNextStep.md",
+        "entities/types_task_RootBlocker.md",
         "entities/types_task_RoutingCheck.md",
         "entities/types_task_RoutingIssue.md",
         "entities/types_task_RoutingReviewer.md",
@@ -58312,6 +58326,8 @@
         "modules/capacity_adjustments.md",
         "modules/capacity_service.md",
         "modules/capacity_transfers.md",
+        "modules/CapacityIssueList.md",
+        "modules/CapacityIssueList.test.md",
         "modules/capacityMutations.md",
         "modules/CapacitySection.md",
         "modules/CapacitySection.test.md",
@@ -58990,6 +59006,7 @@
         "modules/task_recovery_service.md",
         "modules/task_replacement_service.md",
         "modules/task_review_projection.md",
+        "modules/task_root_blocker_service.md",
         "modules/task_routing.md",
         "modules/task_routing_service.md",
         "modules/task_service.md",
@@ -59287,6 +59304,7 @@
         "modules/test_saved_dependency_order.md",
         "modules/test_saved_view_service.md",
         "modules/test_schedule_follows_actual_dates.md",
+        "modules/test_schedule_refusal_explanation.md",
         "modules/test_schedule_working_date.md",
         "modules/test_scheduler_dependencies.md",
         "modules/test_scheduler_free_days.md",
@@ -59315,6 +59333,7 @@
         "modules/test_task_reactivation.md",
         "modules/test_task_replacement.md",
         "modules/test_task_replacement_migration.md",
+        "modules/test_task_root_blocker.md",
         "modules/test_task_routing_consistency.md",
         "modules/test_task_supersession.md",
         "modules/test_task_supersession_migration.md",
@@ -59521,6 +59540,7 @@
         "workflows/aggregate_metrics.md",
         "workflows/assert_postgresql_contract.md",
         "workflows/attest_retained_output.md",
+        "workflows/auto_schedule_blockers.md",
         "workflows/AutonomyWorkPackageService__append_event.md",
         "workflows/AutonomyWorkPackageService__lease_transition.md",
         "workflows/AutonomyWorkPackageService_activate_requirements.md",
@@ -59713,6 +59733,7 @@
         "workflows/TaskBriefService_write_progress.md",
         "workflows/TaskBulkOperationService__build_update.md",
         "workflows/TaskBulkOperationService__run_for_task.md",
+        "workflows/TaskBulkOperationService__status_transition_error.md",
         "workflows/TaskBulkOperationService_run.md",
         "workflows/TaskDetailService_detail.md",
         "workflows/TaskDetailService_lookup.md",
@@ -64248,6 +64269,33 @@
       "role": "semantic",
       "source_path": null,
       "title": "CapacityException"
+    },
+    {
+      "canonical_path": "entities/CapacityIssue.md",
+      "id": "CapacityIssue",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/CapacityIssue",
+      "outgoing_internal_links": [
+        "modules/apiError.md",
+        "modules/CapacityIssueList.md",
+        "modules/PlanScheduleSection.md",
+        "modules/types_gantt.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/gantt.ts",
+      "title": "CapacityIssue"
+    },
+    {
+      "canonical_path": "entities/CapacityIssueIteration.md",
+      "id": "CapacityIssueIteration",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/CapacityIssueIteration",
+      "outgoing_internal_links": [
+        "modules/types_gantt.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/gantt.ts",
+      "title": "CapacityIssueIteration"
     },
     {
       "canonical_path": "entities/CapacityService.md",
@@ -78581,6 +78629,18 @@
       "title": "RefusalNextStep"
     },
     {
+      "canonical_path": "entities/schemas_task_domain_RootBlocker.md",
+      "id": "schemas_task_domain_RootBlocker",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/schemas_task_domain_RootBlocker",
+      "outgoing_internal_links": [
+        "modules/schemas_task_domain.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/task_domain.py",
+      "title": "RootBlocker"
+    },
+    {
       "canonical_path": "entities/schemas_task_domain_TaskActionAvailability.md",
       "id": "schemas_task_domain_TaskActionAvailability",
       "kind": "entities",
@@ -81308,7 +81368,9 @@
       "mcp_uri": "llm-wiki://entities/TaskBulkOperationService",
       "outgoing_internal_links": [
         "modules/task_bulk_operation_service.md",
-        "modules/tasks.md"
+        "modules/tasks.md",
+        "modules/test_schedule_refusal_explanation.md",
+        "modules/test_task_root_blocker.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/services/task_bulk_operation_service.py",
@@ -82116,6 +82178,7 @@
         "modules/test_task_postponement.md",
         "modules/test_task_postponement_migration.md",
         "modules/test_task_reactivation.md",
+        "modules/test_task_root_blocker.md",
         "modules/test_task_supersession.md"
       ],
       "role": "semantic",
@@ -82233,9 +82296,11 @@
         "modules/task_postponement_service.md",
         "modules/task_reactivation_service.md",
         "modules/task_replacement_service.md",
+        "modules/task_root_blocker_service.md",
         "modules/test_task_postponement.md",
         "modules/test_task_postponement_migration.md",
         "modules/test_task_reactivation.md",
+        "modules/test_task_root_blocker.md",
         "modules/test_task_supersession.md"
       ],
       "role": "semantic",
@@ -82392,6 +82457,22 @@
       "role": "semantic",
       "source_path": "backend/app/schemas/task_brief.py",
       "title": "TaskReviewWrite"
+    },
+    {
+      "canonical_path": "entities/TaskRootBlockerService.md",
+      "id": "TaskRootBlockerService",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/TaskRootBlockerService",
+      "outgoing_internal_links": [
+        "modules/task_bulk_operation_service.md",
+        "modules/task_domain_service.md",
+        "modules/task_root_blocker_service.md",
+        "modules/task_status_service.md",
+        "modules/test_task_root_blocker.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/task_root_blocker_service.py",
+      "title": "TaskRootBlockerService"
     },
     {
       "canonical_path": "entities/TaskRoutingAssessmentCreate.md",
@@ -86257,6 +86338,18 @@
       "role": "semantic",
       "source_path": "frontend/src/types/task.ts",
       "title": "RefusalNextStep"
+    },
+    {
+      "canonical_path": "entities/types_task_RootBlocker.md",
+      "id": "types_task_RootBlocker",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/types_task_RootBlocker",
+      "outgoing_internal_links": [
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/task.ts",
+      "title": "RootBlocker"
     },
     {
       "canonical_path": "entities/types_task_RoutingCheck.md",
@@ -91060,6 +91153,37 @@
       "role": "semantic",
       "source_path": "backend/app/services/capacity_transfers.py",
       "title": "capacity_transfers Module"
+    },
+    {
+      "canonical_path": "modules/CapacityIssueList.md",
+      "id": "CapacityIssueList",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/CapacityIssueList",
+      "outgoing_internal_links": [
+        "modules/CapacityIssueList.md",
+        "modules/CapacityIssueList.test.md",
+        "modules/formatDate.md",
+        "modules/PlanScheduleSection.md",
+        "modules/types_gantt.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/planning/CapacityIssueList.tsx",
+      "title": "CapacityIssueList Module"
+    },
+    {
+      "canonical_path": "modules/CapacityIssueList.test.md",
+      "id": "CapacityIssueList.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/CapacityIssueList.test",
+      "outgoing_internal_links": [
+        "modules/apiError.md",
+        "modules/CapacityIssueList.md",
+        "modules/CapacityIssueList.test.md",
+        "modules/renderWithProviders.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/planning/CapacityIssueList.test.tsx",
+      "title": "CapacityIssueList.test Module"
     },
     {
       "canonical_path": "modules/capacityMutations.md",
@@ -95943,17 +96067,7 @@
       "outgoing_internal_links": [
         "entities/TaskPostponement.md",
         "entities/TaskReactivationRequirement.md",
-        "modules/app_database.md",
-        "modules/models___init__.md",
-        "modules/models_task_postponement.md",
-        "modules/task_postponement_service.md",
-        "modules/task_reactivation_service.md",
-        "modules/task_replacement_service.md",
-        "modules/test_task_postponement.md",
-        "modules/test_task_postponement_migration.md",
-        "modules/test_task_reactivation.md",
-        "modules/test_task_supersession.md",
-        "modules/time.md"
+        "modules/models_task_postponement.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/models/task_postponement.py",
@@ -100968,6 +101082,7 @@
       "outgoing_internal_links": [
         "entities/BacklogRestoreRequest.md",
         "entities/schemas_task_domain_RefusalNextStep.md",
+        "entities/schemas_task_domain_RootBlocker.md",
         "entities/schemas_task_domain_TaskActionAvailability.md",
         "entities/TaskAction.md",
         "entities/TaskActionBlocker.md",
@@ -102744,6 +102859,28 @@
       "role": "semantic",
       "source_path": "backend/app/services/task_review_projection.py",
       "title": "task_review_projection Module"
+    },
+    {
+      "canonical_path": "modules/task_root_blocker_service.md",
+      "id": "task_root_blocker_service",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/task_root_blocker_service",
+      "outgoing_internal_links": [
+        "entities/TaskRootBlockerService.md",
+        "modules/delivery_dependency_service.md",
+        "modules/language_service.md",
+        "modules/models_task.md",
+        "modules/models_task_postponement.md",
+        "modules/task_bulk_operation_service.md",
+        "modules/task_domain_service.md",
+        "modules/task_postponement_service.md",
+        "modules/task_root_blocker_service.md",
+        "modules/task_status_service.md",
+        "modules/test_task_root_blocker.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/task_root_blocker_service.py",
+      "title": "task_root_blocker_service Module"
     },
     {
       "canonical_path": "modules/task_routing.md",
@@ -107344,6 +107481,18 @@
       "title": "test_schedule_follows_actual_dates Module"
     },
     {
+      "canonical_path": "modules/test_schedule_refusal_explanation.md",
+      "id": "test_schedule_refusal_explanation",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_schedule_refusal_explanation",
+      "outgoing_internal_links": [
+        "modules/test_schedule_refusal_explanation.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_schedule_refusal_explanation.py",
+      "title": "test_schedule_refusal_explanation Module"
+    },
+    {
       "canonical_path": "modules/test_schedule_working_date.md",
       "id": "test_schedule_working_date",
       "kind": "modules",
@@ -107774,6 +107923,29 @@
       "role": "semantic",
       "source_path": "backend/tests/migrations/test_task_replacement_migration.py",
       "title": "test_task_replacement_migration Module"
+    },
+    {
+      "canonical_path": "modules/test_task_root_blocker.md",
+      "id": "test_task_root_blocker",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_task_root_blocker",
+      "outgoing_internal_links": [
+        "modules/delivery_dependency_service.md",
+        "modules/models_task.md",
+        "modules/models_task_postponement.md",
+        "modules/schemas_task.md",
+        "modules/task_bulk_operation_service.md",
+        "modules/task_domain_service.md",
+        "modules/task_root_blocker_service.md",
+        "modules/task_service.md",
+        "modules/test_delivery_merge_prerequisites.md",
+        "modules/test_delivery_scenarios.md",
+        "modules/test_task_root_blocker.md",
+        "modules/time.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_task_root_blocker.py",
+      "title": "test_task_root_blocker Module"
     },
     {
       "canonical_path": "modules/test_task_routing_consistency.md",
@@ -108852,6 +109024,8 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/types_gantt",
       "outgoing_internal_links": [
+        "entities/CapacityIssue.md",
+        "entities/CapacityIssueIteration.md",
         "entities/ExplainScheduleDetailLevel.md",
         "entities/types_gantt_AssigneeIdleDays.md",
         "entities/types_gantt_DateRule.md",
@@ -109067,6 +109241,7 @@
         "entities/types_task_ManualProvenanceWrite.md",
         "entities/types_task_ReactivationRequirementInput.md",
         "entities/types_task_RefusalNextStep.md",
+        "entities/types_task_RootBlocker.md",
         "entities/types_task_RoutingCheck.md",
         "entities/types_task_RoutingIssue.md",
         "entities/types_task_RoutingReviewer.md",
@@ -111394,6 +111569,21 @@
       "role": "mixed",
       "source_path": "backend/app/services/retained_planning_output.py",
       "title": "attest_retained_output"
+    },
+    {
+      "canonical_path": "workflows/auto_schedule_blockers.md",
+      "id": "auto_schedule_blockers",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/auto_schedule_blockers",
+      "outgoing_internal_links": [
+        "modules/capacity_service.md",
+        "modules/iteration_service.md",
+        "modules/task_status_service.md",
+        "modules/team_service.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/services/task_status_service.py",
+      "title": "auto_schedule_blockers"
     },
     {
       "canonical_path": "workflows/AutonomyWorkPackageService__append_event.md",
@@ -114475,6 +114665,21 @@
       "title": "TaskBulkOperationService__run_for_task"
     },
     {
+      "canonical_path": "workflows/TaskBulkOperationService__status_transition_error.md",
+      "id": "TaskBulkOperationService__status_transition_error",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/TaskBulkOperationService__status_transition_error",
+      "outgoing_internal_links": [
+        "modules/language_service.md",
+        "modules/task_bulk_operation_service.md",
+        "modules/task_root_blocker_service.md",
+        "modules/task_status_service.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/services/task_bulk_operation_service.py",
+      "title": "TaskBulkOperationService__status_transition_error"
+    },
+    {
       "canonical_path": "workflows/TaskBulkOperationService_run.md",
       "id": "TaskBulkOperationService_run",
       "kind": "workflows",
@@ -114570,6 +114775,7 @@
         "modules/task_domain_service.md",
         "modules/task_postponement_service.md",
         "modules/task_replacement_service.md",
+        "modules/task_root_blocker_service.md",
         "modules/time.md"
       ],
       "role": "mixed",
@@ -114933,6 +115139,7 @@
         "modules/services_work_metrics.md",
         "modules/snapshot_service.md",
         "modules/task_brief_service.md",
+        "modules/task_root_blocker_service.md",
         "modules/task_status_service.md"
       ],
       "role": "mixed",
@@ -118581,6 +118788,7 @@
         "modules/github_links.md",
         "modules/github_reconciliation_service.md",
         "modules/identity_service.md",
+        "modules/language_service.md",
         "modules/manual_provenance_service.md",
         "modules/models_delivery_dependency.md",
         "modules/models_identity.md",
@@ -118592,6 +118800,7 @@
         "modules/schemas_task_domain.md",
         "modules/services_work_metrics.md",
         "modules/sql_semantics.md",
+        "modules/system_settings_service.md",
         "modules/task_acceptance.md",
         "modules/task_brief_service.md",
         "modules/task_detail.md",
@@ -118601,6 +118810,7 @@
         "modules/task_postponement_service.md",
         "modules/task_replacement_service.md",
         "modules/task_review_projection.md",
+        "modules/task_root_blocker_service.md",
         "modules/task_service.md",
         "modules/time.md",
         "modules/url_policy.md"
@@ -121007,6 +121217,7 @@
         "modules/github_links.md",
         "modules/github_reconciliation_service.md",
         "modules/identity_service.md",
+        "modules/language_service.md",
         "modules/manual_provenance_service.md",
         "modules/models_delivery_dependency.md",
         "modules/models_identity.md",
@@ -121019,12 +121230,14 @@
         "modules/services_work_metrics.md",
         "modules/snapshot_service.md",
         "modules/sql_semantics.md",
+        "modules/system_settings_service.md",
         "modules/task_acceptance.md",
         "modules/task_brief_service.md",
         "modules/task_domain_service.md",
         "modules/task_postponement_service.md",
         "modules/task_replacement_service.md",
         "modules/task_review_projection.md",
+        "modules/task_root_blocker_service.md",
         "modules/task_service.md",
         "modules/time.md",
         "modules/url_policy.md"
@@ -123695,6 +123908,7 @@
         "modules/github_links.md",
         "modules/github_reconciliation_service.md",
         "modules/identity_service.md",
+        "modules/language_service.md",
         "modules/manual_provenance_service.md",
         "modules/mcp_agent_tools.md",
         "modules/mcp_server.md",
@@ -123708,6 +123922,7 @@
         "modules/schemas_task_domain.md",
         "modules/services_work_metrics.md",
         "modules/sql_semantics.md",
+        "modules/system_settings_service.md",
         "modules/task_acceptance.md",
         "modules/task_brief_service.md",
         "modules/task_domain_service.md",
@@ -123715,6 +123930,7 @@
         "modules/task_reactivation_service.md",
         "modules/task_replacement_service.md",
         "modules/task_review_projection.md",
+        "modules/task_root_blocker_service.md",
         "modules/task_service.md",
         "modules/time.md",
         "modules/url_policy.md"
@@ -129252,6 +129468,8 @@
         "modules/capacity_adjustments.md",
         "modules/capacity_service.md",
         "modules/capacity_transfers.md",
+        "modules/CapacityIssueList.md",
+        "modules/CapacityIssueList.test.md",
         "modules/capacityMutations.md",
         "modules/CapacitySection.md",
         "modules/CapacitySection.test.md",
@@ -129930,6 +130148,7 @@
         "modules/task_recovery_service.md",
         "modules/task_replacement_service.md",
         "modules/task_review_projection.md",
+        "modules/task_root_blocker_service.md",
         "modules/task_routing.md",
         "modules/task_routing_service.md",
         "modules/task_service.md",
@@ -130227,6 +130446,7 @@
         "modules/test_saved_dependency_order.md",
         "modules/test_saved_view_service.md",
         "modules/test_schedule_follows_actual_dates.md",
+        "modules/test_schedule_refusal_explanation.md",
         "modules/test_schedule_working_date.md",
         "modules/test_scheduler_dependencies.md",
         "modules/test_scheduler_free_days.md",
@@ -130255,6 +130475,7 @@
         "modules/test_task_reactivation.md",
         "modules/test_task_replacement.md",
         "modules/test_task_replacement_migration.md",
+        "modules/test_task_root_blocker.md",
         "modules/test_task_routing_consistency.md",
         "modules/test_task_supersession.md",
         "modules/test_task_supersession_migration.md",
@@ -130583,6 +130804,8 @@
         "modules/capacity_adjustments.md",
         "modules/capacity_service.md",
         "modules/capacity_transfers.md",
+        "modules/CapacityIssueList.md",
+        "modules/CapacityIssueList.test.md",
         "modules/capacityMutations.md",
         "modules/CapacitySection.md",
         "modules/CapacitySection.test.md",
@@ -131261,6 +131484,7 @@
         "modules/task_recovery_service.md",
         "modules/task_replacement_service.md",
         "modules/task_review_projection.md",
+        "modules/task_root_blocker_service.md",
         "modules/task_routing.md",
         "modules/task_routing_service.md",
         "modules/task_service.md",
@@ -131558,6 +131782,7 @@
         "modules/test_saved_dependency_order.md",
         "modules/test_saved_view_service.md",
         "modules/test_schedule_follows_actual_dates.md",
+        "modules/test_schedule_refusal_explanation.md",
         "modules/test_schedule_working_date.md",
         "modules/test_scheduler_dependencies.md",
         "modules/test_scheduler_free_days.md",
@@ -131586,6 +131811,7 @@
         "modules/test_task_reactivation.md",
         "modules/test_task_replacement.md",
         "modules/test_task_replacement_migration.md",
+        "modules/test_task_root_blocker.md",
         "modules/test_task_routing_consistency.md",
         "modules/test_task_supersession.md",
         "modules/test_task_supersession_migration.md",
@@ -131740,5 +131966,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:d6fea6e3f6b20df4f2078fd93db876a52385040013ec4333005e26b68a5f39d1"
+  "source_hash": "sha256:4bbe1a37f7b32d0829d934835ddab3c9456d3913020c925597bbbf42d3f5c5dd"
 }
