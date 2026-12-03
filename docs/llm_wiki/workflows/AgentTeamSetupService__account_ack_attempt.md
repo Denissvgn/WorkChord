@@ -1,7 +1,7 @@
 # AgentTeamSetupService__account_ack_attempt
 
 **Entry point:** `agent_team_setup_service.AgentTeamSetupService._account_ack_attempt`
-**Modules involved:** [agent_service](../modules/agent_service.md), [agent_team_setup_service](../modules/agent_team_setup_service.md), [authority](../modules/authority.md), [identity_service](../modules/identity_service.md), [time](../modules/time.md)
+**Modules involved:** [agent_service](../modules/agent_service.md), [agent_team_setup_service](../modules/agent_team_setup_service.md), [authority](../modules/authority.md), [identity_service](../modules/identity_service.md), [models_identity](../modules/models_identity.md), [time](../modules/time.md)
 
 > Count this acknowledgement attempt against the limit, and turn away a foreign identity.
 
@@ -33,6 +33,8 @@ pool by each holding one and waiting for another.
 4. `authority.internal_authority`
 5. `identity_service.bind_verified_system`
 6. `time.utc_now`
+7. `authority.internal_authority`
+8. `models_identity.Principal`
 
 ## Touches
 
@@ -40,6 +42,7 @@ pool by each holding one and waiting for another.
 - [agent_team_setup_service](../modules/agent_team_setup_service.md)
 - [authority](../modules/authority.md)
 - [identity_service](../modules/identity_service.md)
+- [models_identity](../modules/models_identity.md)
 - [time](../modules/time.md)
 
 ## Behavior
