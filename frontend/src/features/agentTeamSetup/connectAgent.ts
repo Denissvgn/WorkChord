@@ -33,10 +33,21 @@ export const replacesPendingPM = (current: AgentTeamMaster | null, status: Agent
     current?.controller && isPending(current.controller.actor_key, status),
 );
 
-/** The runtime a member was connected on, read from the runtime reference the server keeps with it. */
+/** Runtime segments as they were stored, including spellings from before the current names, mapped to the runtime they meant. */
+const runtimeSpellings = new Map<string, AgentRuntime>([
+    ['claude-code', 'claude-code'], ['claude_code', 'claude-code'],
+    ['codex', 'codex'], ['antigravity', 'antigravity'],
+    ['pi', 'pi'], ['pi_lab', 'pi'],
+]);
+
+/**
+ * The runtime a member was connected on, read from the runtime reference the server keeps with it. A reference
+ * without a runtime segment (the server template writes `runtime://<actor key>`) and an unknown spelling take the
+ * manual path, `other`.
+ */
 export const runtimeOfMember = (member: AgentTeamMemberSpec): AgentRuntime => {
-    const runtime = /^runtime:\/\/([^/]+)\//.exec(member.runtime_ref)?.[1];
-    return AGENT_RUNTIMES.find(value => value === runtime) ?? 'other';
+    const segment = /^runtime:\/\/([^/]+)\//.exec(member.runtime_ref)?.[1];
+    return (segment && runtimeSpellings.get(segment.toLowerCase())) || 'other';
 };
 
 /** Whether the server has seen this member's runtime acknowledge its package and reach the team. */

@@ -18,7 +18,7 @@ export const agentTeamSetupRussian = {
         },
         pmTaken: 'В этой команде уже есть менеджер проекта. В команде может быть только один менеджер проекта.',
         runtimeQuestion: 'Где будет работать агент?',
-        runtimes: { pi: 'Pi с локальной моделью', other: 'Другой' },
+        runtimes: { pi: 'Pi с локальной моделью', other: 'Другой (ручная настройка)' },
         modelQuestion: 'Какую модель он будет использовать?',
         chooseModel: 'Выберите модель из каталога',
         modelOption: '{{name}} · {{provider}}',

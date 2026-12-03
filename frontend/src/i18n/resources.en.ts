@@ -2555,7 +2555,7 @@ export const englishResources = {
                     },
                     pmTaken: 'This team already has a PM. A team has one PM.',
                     runtimeQuestion: 'Where will the agent run?',
-                    runtimes: { pi: 'Pi with a local model', other: 'Other' },
+                    runtimes: { pi: 'Pi with a local model', other: 'Other (manual setup)' },
                     modelQuestion: 'Which model will it use?',
                     chooseModel: 'Choose a catalog model',
                     modelOption: '{{name}} · {{provider}}',
