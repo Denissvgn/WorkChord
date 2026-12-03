@@ -78,21 +78,21 @@ flowchart LR
 | [TaskBulkOutcome](../entities/schemas_task_TaskBulkOutcome.md) | Type alias | 322 | `Literal['updated', 'deleted', 'skipped', 'failed', 'would_update', 'would_delete']` | — |
 | [TaskBulkOperationRequest](../entities/schemas_task_TaskBulkOperationRequest.md) | Pydantic model | 325 | `BaseModel` | Request schema for selected-task bulk operations. |
 | [TaskBulkOperationResult](../entities/schemas_task_TaskBulkOperationResult.md) | Pydantic model | 335 | `BaseModel` | Per-task result returned by a selected-task bulk operation. |
-| [TaskBulkOperationResponse](../entities/schemas_task_TaskBulkOperationResponse.md) | Pydantic model | 349 | `BaseModel` | Response for selected-task bulk operations. |
-| [TaskImportDestination](../entities/schemas_task_TaskImportDestination.md) | Type alias | 360 | `Literal['tasks', 'triage', 'auto']` | — |
-| [TasksImportRequest](../entities/schemas_task_TasksImportRequest.md) | Pydantic model | 363 | `BaseModel` | Request for importing tasks from text. |
-| [TaskTextContext](../entities/schemas_task_TaskTextContext.md) | Pydantic model | 378 | `BaseModel` | One text editing base and its observed iteration revision. |
-| [TaskImportTriageItemResponse](../entities/TaskImportTriageItemResponse.md) | Pydantic model | 385 | `BaseModel` | Triage item shape returned by task import endpoints. |
-| [TasksImportResponse](../entities/schemas_task_TasksImportResponse.md) | Pydantic model | 410 | `BaseModel` | Response for task import. |
-| [TaskStatusChange](../entities/TaskStatusChange.md) | Pydantic model | 419 | `BaseModel` | Request for changing task status. |
-| [TaskStatusLogResponse](../entities/TaskStatusLogResponse.md) | Pydantic model | 426 | `BaseModel` | Response for task status log entry. |
-| [TaskStatusStats](../entities/schemas_task_TaskStatusStats.md) | Pydantic model | 439 | `BaseModel` | Response for status transition statistics (aggregated). |
-| [CascadeUpdateInfo](../entities/schemas_task_CascadeUpdateInfo.md) | Pydantic model | 446 | `BaseModel` | Information about cascading date updates. |
-| [TaskStatusChangeResponse](../entities/schemas_task_TaskStatusChangeResponse.md) | Pydantic model | 456 | `BaseModel` | Response for status change with cascade info. |
-| [TaskBatchUpdateItem](../entities/schemas_task_TaskBatchUpdateItem.md) | Pydantic model | 463 | `BaseModel` | Schema for a single task update item in a batch. |
-| [TaskBatchUpdateRequest](../entities/schemas_task_TaskBatchUpdateRequest.md) | Pydantic model | 471 | `BaseModel` | Schema for updating multiple tasks in a single request. |
-| [TaskBatchUpdateResponseItem](../entities/schemas_task_TaskBatchUpdateResponseItem.md) | Pydantic model | 478 | `BaseModel` | Schema for a single task update response inside a batch response. |
-| [TaskBatchUpdateResponse](../entities/schemas_task_TaskBatchUpdateResponse.md) | Pydantic model | 485 | `BaseModel` | Response schema for a batch task update. |
+| [TaskBulkOperationResponse](../entities/schemas_task_TaskBulkOperationResponse.md) | Pydantic model | 351 | `BaseModel` | Response for selected-task bulk operations. |
+| [TaskImportDestination](../entities/schemas_task_TaskImportDestination.md) | Type alias | 362 | `Literal['tasks', 'triage', 'auto']` | — |
+| [TasksImportRequest](../entities/schemas_task_TasksImportRequest.md) | Pydantic model | 365 | `BaseModel` | Request for importing tasks from text. |
+| [TaskTextContext](../entities/schemas_task_TaskTextContext.md) | Pydantic model | 380 | `BaseModel` | One text editing base and its observed iteration revision. |
+| [TaskImportTriageItemResponse](../entities/TaskImportTriageItemResponse.md) | Pydantic model | 387 | `BaseModel` | Triage item shape returned by task import endpoints. |
+| [TasksImportResponse](../entities/schemas_task_TasksImportResponse.md) | Pydantic model | 412 | `BaseModel` | Response for task import. |
+| [TaskStatusChange](../entities/TaskStatusChange.md) | Pydantic model | 421 | `BaseModel` | Request for changing task status. |
+| [TaskStatusLogResponse](../entities/TaskStatusLogResponse.md) | Pydantic model | 428 | `BaseModel` | Response for task status log entry. |
+| [TaskStatusStats](../entities/schemas_task_TaskStatusStats.md) | Pydantic model | 441 | `BaseModel` | Response for status transition statistics (aggregated). |
+| [CascadeUpdateInfo](../entities/schemas_task_CascadeUpdateInfo.md) | Pydantic model | 448 | `BaseModel` | Information about cascading date updates. |
+| [TaskStatusChangeResponse](../entities/schemas_task_TaskStatusChangeResponse.md) | Pydantic model | 458 | `BaseModel` | Response for status change with cascade info. |
+| [TaskBatchUpdateItem](../entities/schemas_task_TaskBatchUpdateItem.md) | Pydantic model | 465 | `BaseModel` | Schema for a single task update item in a batch. |
+| [TaskBatchUpdateRequest](../entities/schemas_task_TaskBatchUpdateRequest.md) | Pydantic model | 473 | `BaseModel` | Schema for updating multiple tasks in a single request. |
+| [TaskBatchUpdateResponseItem](../entities/schemas_task_TaskBatchUpdateResponseItem.md) | Pydantic model | 480 | `BaseModel` | Schema for a single task update response inside a batch response. |
+| [TaskBatchUpdateResponse](../entities/schemas_task_TaskBatchUpdateResponse.md) | Pydantic model | 487 | `BaseModel` | Response schema for a batch task update. |
 
 ## Functions
 

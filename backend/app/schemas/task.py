@@ -344,6 +344,8 @@ class TaskBulkOperationResult(BaseModel):
     routing_check: Optional[RoutingCheck] = None
     merge_hold: Optional[dict[str, Any]] = Field(default=None, description=(
         "Why closing this task waits for its delivery pull request's verified merge."))
+    refusal: Optional[dict[str, Any]] = Field(default=None, description=(
+        "The typed refusal of this task's change: its code, message, and the work that must be released first."))
 
 
 class TaskBulkOperationResponse(BaseModel):

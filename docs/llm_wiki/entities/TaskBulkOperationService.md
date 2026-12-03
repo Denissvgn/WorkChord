@@ -1,6 +1,6 @@
 # TaskBulkOperationService
 
-**Location:** `backend/app/services/task_bulk_operation_service.py:35`
+**Location:** `backend/app/services/task_bulk_operation_service.py:36`
 **Kind:** Class
 **Bases:** —
 **Module:** [task_bulk_operation_service](../modules/task_bulk_operation_service.md)

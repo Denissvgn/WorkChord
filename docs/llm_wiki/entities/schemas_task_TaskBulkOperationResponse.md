@@ -1,6 +1,6 @@
 # TaskBulkOperationResponse
 
-**Location:** `backend/app/schemas/task.py:349`
+**Location:** `backend/app/schemas/task.py:351`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task](../modules/schemas_task.md)
