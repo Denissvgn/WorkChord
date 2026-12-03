@@ -303,9 +303,12 @@ async def test_a_linked_pull_request_with_other_code_makes_acceptance_stale_when
         assert not item["ready"] and item["hold"]["case"] == "not_accepted" and item["hold"]["command"]
 
 
-@pytest.mark.parametrize("case", ["no_submission", "commit_only_with_another_link", "other_pull_request"])
+@pytest.mark.parametrize("case", ["no_submission", "commit_only_with_another_link", "other_pull_request",
+                                  "commit_only_other_repository"])
 async def test_linking_a_pull_request_the_accepted_evidence_does_not_name_makes_acceptance_stale(delivery_store, case):
     factory, scenario, _ = delivery_store
+    linked_url = ("https://github.com/example/elsewhere/pull/39" if case == "commit_only_other_repository"
+                  else f"{REPO}/pull/39")
     async with factory() as db:
         if case == "no_submission":
             first, second = await pair(db, scenario)
@@ -316,11 +319,44 @@ async def test_linking_a_pull_request_the_accepted_evidence_does_not_name_makes_
             first_id, second_id = await unlinked_accepted_submission(
                 db, scenario, f"{REPO}/pull/38" if case == "other_pull_request" else None,
                 linked=[f"{REPO}/pull/38"] if case == "commit_only_with_another_link" else ())
-        await ExternalLinkService(db).create_task_github_link(first_id, f"{REPO}/pull/39")
+        await ExternalLinkService(db).create_task_github_link(first_id, linked_url)
     async with factory() as db:
         first = await db.get(Task, first_id)
         assert first.accepted_version != first.version and await preserved_events(db, first_id) == []
         assert (await hold(db, second_id))["hold"]["case"] == "not_accepted"
+        if case == "commit_only_other_repository":
+            # A commit-only submission pairs with the only link solely in its own repository.
+            (pull,) = (await GitHubReconciliationService(db).view(first_id))["pull_requests"]
+            assert pull["submitted_sha"] is None and pull["submissions"] == []
+
+
+async def test_a_commit_only_submission_pairs_with_the_only_pull_request_of_its_repository(delivery_store):
+    factory, scenario, _ = delivery_store
+    async with factory() as db:
+        first_id, _ = await unlinked_accepted_submission(db, scenario, None)
+        await ExternalLinkService(db).create_task_github_link(first_id, f"{REPO}/pull/39")
+        (pull,) = (await GitHubReconciliationService(db).view(first_id))["pull_requests"]
+        assert pull["submitted_sha"] == SUBMITTED
+
+
+@pytest.mark.parametrize("status", ["resolved", "canceled"])
+async def test_a_resolved_or_canceled_prerequisite_hold_names_its_owner_without_a_reopen_command(delivery_store, status):
+    factory, scenario, _ = delivery_store
+    async with factory() as db:
+        first, second = await pair(db, scenario)
+        if status == "resolved":
+            first.status = "resolved"
+        else:
+            await accept(db, first)
+            first.canceled_at = utc_now()
+        await db.commit()
+        await DeliveryDependencyService(db).add(second.id, "task", first.id, second.version, "main")
+        step = (await hold(db, second.id))["hold"]
+        assert "command" not in step
+        if status == "resolved":
+            assert step["next_owner"] == "reviewer" and "Review and accept" in step["next_action"]
+        else:
+            assert step["next_owner"] == "pm" and "replacement" in step["next_action"]
 
 
 SUBMITTED = "a" * 40
