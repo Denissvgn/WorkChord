@@ -219,6 +219,35 @@ describe('profile conflict observation', () => {
 });
 
 
+describe('capability edit controls', () => {
+    const skillFixture = (id: number, name: string) => ({
+        id, profile_id: 42, skill_key: name.toLowerCase(), skill_name: name, category: null, level: 3, interest: 3,
+        is_weakness: false, keywords_json: [], notes: null, created_at: '', updated_at: '',
+    });
+
+    beforeEach(() => {
+        vi.clearAllMocks();
+        teamServiceMock.updateProfileSkill.mockResolvedValue({});
+    });
+
+    it('names every capability edit button after its capability and returns focus to that capability on cancel', async () => {
+        const profile = profileFixture({
+            profile_kind: 'human',
+            skills: [skillFixture(1, 'Cryptography'), skillFixture(2, 'Frontend'), skillFixture(3, 'Design'), skillFixture(4, 'Testing')] as TeamMemberProfile['skills'],
+        });
+        planningMock.readInitial.mockResolvedValue({ resource: profile, expected_revisions: { 1: 7 }, complete: true });
+        const { user } = renderDrawer(rowFor(profile));
+
+        expect(await screen.findByRole('button', { name: 'Edit Testing' })).toBeVisible();
+        expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Edit Frontend' }));
+        await user.click(within(screen.getByRole('form', { name: 'Capabilities' })).getByRole('button', { name: 'Cancel' }));
+
+        await waitFor(() => expect(screen.queryByRole('form', { name: 'Capabilities' })).not.toBeInTheDocument());
+        expect(screen.getByRole('button', { name: 'Edit Frontend' })).toHaveFocus();
+    });
+});
+
 describe('profile drawer keeps its values and revisions together', () => {
     beforeEach(() => {
         vi.clearAllMocks();
