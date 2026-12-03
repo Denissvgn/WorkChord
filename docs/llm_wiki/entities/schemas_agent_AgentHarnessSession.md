@@ -50,8 +50,9 @@ flowchart LR
     n6["AgentWorkService.assignment_harness_sessions (backend/app/services/agent_work_service.py)"]
     n7["AgentWorkService.assignment_response (backend/app/services/agent_work_service.py)"]
     n8["AgentWorkService.declare_review_harness_session (backend/app/services/agent_work_service.py)"]
-    n9["test_a_session_declared_after_begin_takes_the_same_shape (backend/tests/test_harness_session_metadata.py)"]
-    n10["backend/tests/test_review_harness_sessions.py"]
+    n9["backend/tests/test_agent_skill_routing_guidance.py"]
+    n10["test_a_session_declared_after_begin_takes_the_same_shape (backend/tests/test_harness_session_metadata.py)"]
+    n11["backend/tests/test_review_harness_sessions.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -62,6 +63,7 @@ flowchart LR
     n8 --> n0
     n9 --> n0
     n10 --> n0
+    n11 --> n0
     click n0 "../modules/schemas_agent.md"
     click n2 "../modules/mcp_agent_tools.md"
     click n3 "../modules/routers_agent.md"
@@ -70,8 +72,9 @@ flowchart LR
     click n6 "../modules/agent_work_service.md"
     click n7 "../modules/agent_work_service.md"
     click n8 "../modules/agent_work_service.md"
-    click n9 "../modules/test_harness_session_metadata.md"
-    click n10 "../modules/test_review_harness_sessions.md"
+    click n9 "../modules/test_agent_skill_routing_guidance.md"
+    click n10 "../modules/test_harness_session_metadata.md"
+    click n11 "../modules/test_review_harness_sessions.md"
 ```
 
 ### Summary
@@ -97,5 +100,6 @@ flowchart LR
 | `AgentWorkService.assignment_harness_sessions` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |
 | `AgentWorkService.assignment_response` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |
 | `AgentWorkService.declare_review_harness_session` | type_reference | [agent_work_service](../modules/agent_work_service.md) | — |
+| `test_agent_skill_routing_guidance` | import | [test_agent_skill_routing_guidance](../modules/test_agent_skill_routing_guidance.md) | — |
 | `test_a_session_declared_after_begin_takes_the_same_shape` | call | [test_harness_session_metadata](../modules/test_harness_session_metadata.md) | 1 |
 | `test_review_harness_sessions` | import | [test_review_harness_sessions](../modules/test_review_harness_sessions.md) | — |

@@ -853,6 +853,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [types_label](modules/types_label.md) | 12 | 0 |
 | [savedView](modules/savedView.md) | 12 | 0 |
 | [routers_agent](modules/routers_agent.md) | 11 | 32 |
+| [delivery_merge_gate](modules/delivery_merge_gate.md) | 11 | 8 |
 | [system_settings_service](modules/system_settings_service.md) | 11 | 5 |
 | [triage_service](modules/triage_service.md) | 11 | 20 |
 | [test_agent_routing_service](modules/test_agent_routing_service.md) | 11 | 19 |
@@ -866,7 +867,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [task_routing](modules/task_routing.md) | 10 | 0 |
 | [agent_planning_service](modules/agent_planning_service.md) | 10 | 31 |
 | [agent_skill_bundle_service](modules/agent_skill_bundle_service.md) | 10 | 2 |
-| [delivery_merge_gate](modules/delivery_merge_gate.md) | 10 | 8 |
 | [CollapsibleSection](modules/CollapsibleSection.md) | 10 | 0 |
 | [Textarea](modules/Textarea.md) | 10 | 1 |
 | [ScopeBar](modules/ScopeBar.md) | 10 | 8 |
@@ -899,6 +899,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [mutation_versions](modules/mutation_versions.md) | 8 | 2 |
 | [schemas_execution_usage](modules/schemas_execution_usage.md) | 8 | 0 |
 | [schemas_github](modules/schemas_github.md) | 8 | 1 |
+| [server_features](modules/server_features.md) | 8 | 0 |
 | [task_context_revision_service](modules/task_context_revision_service.md) | 8 | 6 |
 | [task_reactivation_service](modules/task_reactivation_service.md) | 8 | 13 |
 | [task_review_projection](modules/task_review_projection.md) | 8 | 4 |
@@ -920,7 +921,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [export](modules/export.md) | 7 | 17 |
 | [agent_skill_bundle](modules/agent_skill_bundle.md) | 7 | 0 |
 | [schemas_work_metrics](modules/schemas_work_metrics.md) | 7 | 0 |
-| [server_features](modules/server_features.md) | 7 | 0 |
 | [agent_readiness](modules/agent_readiness.md) | 7 | 6 |
 | [capacity_transfers](modules/capacity_transfers.md) | 7 | 12 |
 | [execution_usage_service](modules/execution_usage_service.md) | 7 | 14 |
@@ -1628,7 +1628,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_agent_routing_rollout](modules/test_agent_routing_rollout.md) | 0 | 15 |
 | [test_agent_routing_wave3_contract](modules/test_agent_routing_wave3_contract.md) | 0 | 2 |
 | [test_agent_run_trust_compatibility](modules/test_agent_run_trust_compatibility.md) | 0 | 4 |
-| [test_agent_skill_routing_guidance](modules/test_agent_skill_routing_guidance.md) | 0 | 9 |
+| [test_agent_skill_routing_guidance](modules/test_agent_skill_routing_guidance.md) | 0 | 11 |
 | [test_agent_team_runtime_identity](modules/test_agent_team_runtime_identity.md) | 0 | 11 |
 | [test_agent_team_setup_cli](modules/test_agent_team_setup_cli.md) | 0 | 0 |
 | [test_agent_work_routing_lineage](modules/test_agent_work_routing_lineage.md) | 0 | 8 |
