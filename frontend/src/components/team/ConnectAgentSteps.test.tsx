@@ -121,6 +121,31 @@ beforeEach(() => {
 afterEach(() => { vi.restoreAllMocks(); });
 
 describe('Connect agent steps', () => {
+    it('names the team and its scope at entry, apart from where Connect was opened, and again before the final confirmation', async () => {
+        const view = renderWithProviders(<ConnectAgentSteps origin={{ project: 'Interface review', iteration: 'Sprint 4' }} />);
+        const header = await screen.findByRole('region', { name: 'Team this change applies to' });
+        expect(header).toHaveTextContent('Team team · revision 7');
+        expect(header).toHaveTextContent('One team for the whole workspace, not for a single project. Members now: 0.');
+        expect(header).toHaveTextContent('Opened from Interface review · Sprint 4');
+        await screen.findByRole('radio', { name: 'Worker' });
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('radio', { name: 'Codex' }));
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.selectOptions(screen.getByRole('combobox', { name: 'Which model will it use?' }), 'catalog-model');
+        await view.user.click(screen.getByRole('button', { name: 'Review change' }));
+        await view.user.click(await screen.findByRole('button', { name: 'Continue to connect' }));
+        const confirm = await screen.findAllByRole('region', { name: 'Team this change applies to' });
+        expect(confirm).toHaveLength(2);
+        expect(confirm[1]).toHaveTextContent('Team team · revision 7');
+        expect(screen.getByRole('button', { name: 'Connect agent' })).toBeEnabled();
+    });
+
+    it('shows no origin line when Connect is opened from Team', async () => {
+        renderWithProviders(<ConnectAgentSteps />);
+        const header = await screen.findByRole('region', { name: 'Team this change applies to' });
+        expect(header).not.toHaveTextContent('Opened from');
+    });
+
     it('offers to resume an agent that waits for its runtime after Connect was left and reopened, without creating it again', async () => {
         const waitingSpec: AgentTeamMemberSpec = { ...member('worker', 'codex-worker-1'), runtime_ref: 'runtime://codex/codex-worker-1' };
         service.getAgentTeamStartingPoints.mockResolvedValue({
