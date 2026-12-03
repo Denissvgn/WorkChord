@@ -7,7 +7,7 @@ import { teamService } from '../../services/teamService';
 import type { AgentModelCatalogCreate, AgentTeamMaster, AgentTeamMemberSpec, AgentTeamPlan, AgentTeamRole } from '../../types/agent';
 import {
     AGENT_RUNTIMES, CONNECT_STEPS, RUNTIME_PRODUCT_NAMES, STEP_INDEX, applyOutcomeUnknown, buildConnectedMember, connectIssue, hasPM, isConnected,
-    replacesPendingPM, waitingMembers, type AgentRuntime, type ConnectIssue,
+    replacesPendingPM, runtimeOfMember, waitingMembers, type AgentRuntime, type ConnectIssue,
 } from '../../features/agentTeamSetup/connectAgent';
 import { assertAgentTeamMasterSecretFree } from '../../features/agentTeamSetup/manifest';
 import { useAdminAccess } from '../../hooks/useAdminAccess';
@@ -21,6 +21,7 @@ import { SharedUnlockContext } from '../settings/sharedUnlock';
 import { InlineEmptyState } from '../ui/InlineEmptyState';
 import AgentManifestWorkflow from './AgentManifestWorkflow';
 import { ConnectionSteps } from './ConnectionSteps';
+import { actorIdentityLabel } from './directoryModel';
 
 /** A member the Connect steps are working on. A resumed member has no plan: it already exists and only waits for its runtime. */
 type Candidate = { manifest: AgentTeamMaster; member: AgentTeamMemberSpec; plan?: AgentTeamPlan };
@@ -111,6 +112,10 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
     const announcedName = (member: AgentTeamMemberSpec) => (Array.isArray(profiles.data) ? profiles.data.find(item => item.seed_key === member.profile_key)?.display_name : undefined)
         ?? presets.data?.find(item => item.key === member.profile_key)?.display_name
         ?? member.display_name;
+    /** The label that tells waiting actors apart, including actors that share a profile: name, stable actor name, role and runtime. */
+    const memberLabel = (member: AgentTeamMemberSpec) => actorIdentityLabel({
+        displayName: announcedName(member), actorName: member.actor_name, role: t(`${P}.roles.${member.role}.name`), runtime: runtimeName(runtimeOfMember(member)),
+    });
     const memberStatus = status.data?.members.find(member => member.actor_key === candidate?.member.actor_key);
     const connected = applied && !status.isError && isConnected(memberStatus);
     const reset = () => { setCandidate(null); setIssues([]); command.current = null; setUncertain(false); };
@@ -248,7 +253,7 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
                         <p className="text-sm text-content-secondary">{t(`${P}.resumeIntro`)}</p>
                         <div className="flex flex-wrap gap-3">
                             {waiting.map(({ member }) => <Button key={member.actor_key} variant="secondary" disabled={busy}
-                                onClick={() => resume(member)}>{t(`${P}.resume`, { name: announcedName(member) })}</Button>)}
+                                onClick={() => resume(member)}>{t(`${P}.resume`, { name: memberLabel(member) })}</Button>)}
                         </div>
                     </section>}
                     <ol aria-label={t(`${P}.stepsLabel`)} className="grid grid-cols-5 border-b border-border">

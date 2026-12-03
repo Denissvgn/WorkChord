@@ -13,7 +13,7 @@ import { NextStepEmptyState } from '../../features/firstRun/NextStepEmptyState';
 import type { PillTone } from '../ui';
 import { TeamProfileManager } from './TeamProfileManager';
 import {
-    actorName, buildDirectory, distinctRole, modelName,
+    actorIdentityLabel, buildDirectory, distinctRole, modelName,
     type AgentStatus, type ConnectionState, type DirectoryActor, type DirectoryRow, type RosterState,
 } from './directoryModel';
 
@@ -97,10 +97,12 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
     if (profilesQuery.isLoading) return <QueryLoadingState />;
     if (profilesQuery.isError) return <QueryErrorState error={profilesQuery.error} onRetry={() => void profilesQuery.refetch()} />;
 
-    // A row with several actors names each one by its role, or by its own name when the role is missing or shared.
+    // A row with several actors names each one by its role, or by its full identity when the role is missing or shared.
     const actorLabel = (row: DirectoryRow, entry: DirectoryActor) => {
         const role = distinctRole(row, entry);
-        return role ? t(`teamPage.roles.${role}`) : actorName(entry.actor);
+        return role ? t(`teamPage.roles.${role}`) : actorIdentityLabel({
+            displayName: entry.actor.display_name, actorName: entry.actor.name, role: entry.role ? t(`teamPage.roles.${entry.role}`) : null,
+        });
     };
 
     // Every model and connection cell is drawn from an AgentStatus, which is Unknown unless the roster was read.

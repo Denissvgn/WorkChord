@@ -73,6 +73,32 @@ export const modelName = (binding: AgentModelBinding, effortLabel: (effort: Mode
 
 export const actorName = (actor: AgentActorRosterItem) => actor.display_name || actor.name;
 
+/** The directory role of a server actor role (`pm`, `worker`, `verifier`), or null for a role the directory does not show. */
+export const directoryRoleOf = (role: string): DirectoryRole | null => ACTOR_ROLES[role] ?? null;
+
+/** What an actor identity label is made of; the caller passes role, runtime and model already translated. */
+export interface ActorIdentity {
+    displayName?: string | null;
+    /** The stable actor name: `name` in the roster, `actor_name` in the manifest. */
+    actorName?: string | null;
+    role?: string | null;
+    runtime?: string | null;
+    model?: string | null;
+}
+
+/**
+ * The one label that names an actor wherever an operator picks or reads one: the display name, the stable
+ * actor name in parentheses when it differs, then role, runtime and model where they are known, joined by
+ * " · ". Actors that share a profile or a display name stay apart through the stable actor name. Every
+ * surface that lists actors builds its label here, so the same actor reads the same everywhere.
+ */
+export const actorIdentityLabel = ({ displayName, actorName: stableName, role, runtime, model }: ActorIdentity) => {
+    const display = displayName?.trim() || '';
+    const stable = stableName?.trim() || '';
+    const name = display && stable && display !== stable ? `${display} (${stable})` : display || stable;
+    return [name, role, runtime, model].filter(part => Boolean(part && part.trim())).join(' · ');
+};
+
 const UNKNOWN_STATUS: AgentStatus = { model: undefined, connection: 'unknown' };
 
 /**
@@ -157,6 +183,6 @@ export const buildDirectory = (
             rosterState,
         };
     });
-    for (const entry of unlinked) rows.push(agentRow(`actor-${entry.actor.id}`, actorName(entry.actor), null, [entry]));
+    for (const entry of unlinked) rows.push(agentRow(`actor-${entry.actor.id}`, actorIdentityLabel({ displayName: entry.actor.display_name, actorName: entry.actor.name }), null, [entry]));
     return rows.sort((a, b) => a.name.localeCompare(b.name));
 };
