@@ -290,6 +290,44 @@ describe('profile drawer keeps its values and revisions together', () => {
     });
 });
 
+describe('profile drawer says which changes save on their own', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        teamServiceMock.updateProfile.mockImplementation(async (_id: number, data: TeamMemberProfileUpdate) => profileFixture(data));
+        teamServiceMock.createProfileSkill.mockResolvedValue({});
+    });
+
+    it('labels the footer as profile-only and each child section as saving on its own', async () => {
+        renderDrawer(rowFor(profileFixture({ profile_kind: 'human' })));
+
+        expect(await screen.findByText('Saved with the Save button at the bottom of this drawer.')).toBeVisible();
+        expect(screen.getByText('Each capability is saved when you add, edit or delete it.')).toBeVisible();
+        expect(screen.getByText(/not with the profile Save/)).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Cancel' })).toHaveAccessibleDescription(/Save and Cancel apply to the profile fields above only/);
+        expect(screen.getByRole('button', { name: 'Cancel' })).toHaveAccessibleDescription(/Cancel does not undo them/);
+    });
+
+    it('confirms a saved capability, and the outer Cancel leaves it saved while discarding the unsaved profile draft', async () => {
+        const profile = profileFixture({ profile_kind: 'human' });
+        const onClose = vi.fn();
+        planningMock.readInitial.mockResolvedValue({ resource: profile, expected_revisions: { 1: 7 }, complete: true });
+        const { user } = renderDrawer(rowFor(profile), { onClose });
+
+        await user.click(await screen.findByRole('button', { name: 'Add capability' }));
+        await user.type(screen.getByRole('textbox', { name: /^Capability/ }), 'Cryptography');
+        await user.click(within(screen.getByRole('form', { name: 'Capabilities' })).getByRole('button', { name: 'Add capability' }));
+
+        expect(await screen.findByText('Capability saved.')).toBeVisible();
+        await user.type(screen.getByRole('textbox', { name: 'Headline' }), ' unsaved draft');
+        await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+        expect(onClose).toHaveBeenCalledTimes(1);
+        expect(teamServiceMock.createProfileSkill).toHaveBeenCalledTimes(1);
+        expect(teamServiceMock.updateProfile).not.toHaveBeenCalled();
+        expect(screen.getByText('Capability saved.')).toBeVisible();
+    });
+});
+
 describe('agent without a profile', () => {
     const profilelessActor = (): AgentActorRosterItem => ({ ...actorFixture(), id: 11, name: 'review-bot', display_name: 'Review Bot', role: 'verifier', profile_id: null });
     const profilelessRow = () => buildDirectory([], [profilelessActor()], 'loaded', Date.parse('2026-07-28T10:05:00Z'))[0];

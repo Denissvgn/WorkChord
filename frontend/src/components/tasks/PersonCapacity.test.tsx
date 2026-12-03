@@ -1,13 +1,13 @@
-import { act, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { PersonCapacity } from './PersonCapacity';
 
-const api = vi.hoisted(() => ({ get: vi.fn(), put: vi.fn() }));
+const api = vi.hoisted(() => ({ get: vi.fn(), put: vi.fn(), post: vi.fn() }));
 vi.mock('../../services/api', () => ({ default: api }));
 
 beforeEach(() => {
-    api.get.mockReset(); api.put.mockReset();
+    api.get.mockReset(); api.put.mockReset(); api.post.mockReset();
     api.get.mockImplementation(async (path: string) => ({ data: path === '/calendars'
         ? [{ id: 1, name: 'Current calendar', year: 2026 }, { id: 2, name: 'Draft calendar', year: 2026 }]
         : path.endsWith('/availability') ? { version: 1, calendar_id: 1, calendar_selection_required: false, allocation_calendar_conflicts: [], absences: [] }
@@ -69,4 +69,16 @@ it('keeps the selected year on a failed save and retries with the observed profi
         calendar_id: 1, additional_calendar_ids: [3], expected_version: 1,
     });
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+});
+
+it('confirms a saved absence next to the absences it changed', async () => {
+    api.post.mockResolvedValue({ data: {} });
+    const view = renderWithProviders(<PersonCapacity profileId={42} manage />);
+    await view.user.click(screen.getByText('My availability'));
+    fireEvent.change(await screen.findByLabelText('Absent from'), { target: { value: '2027-01-04' } });
+    fireEvent.change(screen.getByLabelText('Absent through'), { target: { value: '2027-01-08' } });
+    await view.user.click(screen.getByRole('button', { name: 'Add absence' }));
+
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith('/team-member-profiles/42/absences', { start_date: '2027-01-04', end_date: '2027-01-08' }));
+    expect(await screen.findByText('Absence saved.')).toBeVisible();
 });

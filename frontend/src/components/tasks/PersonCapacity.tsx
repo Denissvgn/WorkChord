@@ -32,6 +32,7 @@ export const PersonCapacity = ({ profileId, startDate, endDate, manage = false, 
     const [absenceStart, setAbsenceStart] = useState('');
     const [absenceEnd, setAbsenceEnd] = useState('');
     const [editing, setEditing] = useState<Absence | null>(null);
+    const [saved, setSaved] = useState<string | null>(null);
     // feedback-policy: query loading,error,retry,empty - scoped results keep explicit loading, retry and empty feedback.
     const capacity = useQuery({ queryKey: ['profile-capacity', profileId, start, end], enabled: expanded && Boolean(start && end),
         queryFn: async () => (await api.get<Capacity>(`/team-member-profiles/${profileId}/capacity`, { params: { start, end } })).data });
@@ -50,7 +51,7 @@ export const PersonCapacity = ({ profileId, startDate, endDate, manage = false, 
             calendar_id: primaryId, expected_version: calendarVersion,
             ...(annualIds !== null ? { additional_calendar_ids: annualIds } : {}),
         }),
-        onSuccess: async () => { setCalendar(''); setCalendarVersion(null); setAnnualIds(null); await refresh(); },
+        onSuccess: async () => { setCalendar(''); setCalendarVersion(null); setAnnualIds(null); setSaved(t('teamwork.calendarSaved')); await refresh(); },
         onError: async error => { if ((error as { response?: { status?: number } }).response?.status === 409) await availability.refetch(); },
     });
     // feedback-policy: mutation pending,inline - disable repeat writes and retain the draft on failure.
@@ -59,7 +60,7 @@ export const PersonCapacity = ({ profileId, startDate, endDate, manage = false, 
         const body = { start_date: removed?.start_date ?? absenceStart, end_date: removed?.end_date ?? absenceEnd };
         return current ? api.put(`/team-member-profiles/${profileId}/absences/${current.id}`, { ...body, expected_version: current.version, deleted: Boolean(removed) })
             : api.post(`/team-member-profiles/${profileId}/absences`, body);
-    }, onSuccess: async () => { setEditing(null); setAbsenceStart(''); setAbsenceEnd(''); await refresh(); } });
+    }, onSuccess: async (_data, removed) => { setEditing(null); setAbsenceStart(''); setAbsenceEnd(''); setSaved(t(removed ? 'teamwork.absenceRemoved' : 'teamwork.absenceSaved')); await refresh(); } });
 
     const pending = selectCalendar.isPending || absence.isPending;
     const calendarChanged = calendarVersion !== null && availability.data?.version !== calendarVersion;
@@ -106,6 +107,7 @@ export const PersonCapacity = ({ profileId, startDate, endDate, manage = false, 
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2"><label className="text-sm" htmlFor={`${id}-absence-start`}>{t('teamwork.absenceFrom')}<input id={`${id}-absence-start`} type="date" className="input w-full" value={absenceStart} disabled={pending} onChange={event => setAbsenceStart(event.target.value)} /></label><label className="text-sm" htmlFor={`${id}-absence-end`}>{t('teamwork.absenceTo')}<input id={`${id}-absence-end`} type="date" className="input w-full" value={absenceEnd} disabled={pending} onChange={event => setAbsenceEnd(event.target.value)} /></label></div>
                 <Button type="button" size="sm" disabled={!absenceStart || !absenceEnd || absenceEnd < absenceStart || pending} onClick={() => absence.mutate(undefined)}>{t(editing ? 'teamwork.updateAbsence' : 'teamwork.addAbsence')}</Button>
             </>}
+            {saved && <p role="status" className="text-sm text-content-secondary">{saved}</p>}
             {(absence.isError || selectCalendar.isError) && <p role="alert" className="text-sm text-feedback-danger-foreground">{getApiErrorMessage(absence.error ?? selectCalendar.error, t('teamwork.saveFailed'))}</p>}
         </>}
     </details>;

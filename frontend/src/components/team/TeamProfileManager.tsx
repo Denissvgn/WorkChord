@@ -344,6 +344,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
     const [skillForm, setSkillForm] = useState<TeamMemberProfileSkillCreate>(emptySkillForm);
     const [editingSkillId, setEditingSkillId] = useState<number | null>(null);
     const [skillFormOpen, setSkillFormOpen] = useState(false);
+    const [skillSaved, setSkillSaved] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const { requestConfirmation, confirmationDialog } = useConfirmDialog();
     const context: ProfileContext = usePlanningObservation<TeamMemberProfile>();
@@ -415,6 +416,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
         onSuccess: async (_data, variables) => {
             await invalidate();
             void refresh(variables.id, 'capability');
+            setSkillSaved(t('teamProfiles.capabilitySaved'));
             closeSkillForm();
         },
         onError: err => setError(getApiErrorMessage(err, t('teamProfiles.failedSaveSkill'))),
@@ -425,6 +427,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
         onSuccess: async (_data, variables) => {
             await invalidate();
             void refresh(variables.id, 'capability');
+            setSkillSaved(t('teamProfiles.capabilitySaved'));
             closeSkillForm();
         },
         onError: err => setError(getApiErrorMessage(err, t('teamProfiles.failedSaveSkill'))),
@@ -435,6 +438,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
         onSuccess: async (_data, variables) => {
             await invalidate();
             void refresh(variables.id, 'capability');
+            setSkillSaved(t('teamProfiles.capabilityDeleted'));
         },
         onError: err => setError(getApiErrorMessage(err, t('teamProfiles.failedDeleteSkill'))),
     });
@@ -482,6 +486,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
         event.preventDefault();
         if (profileId === null || !current || context.loading) return;
         setError(null);
+        setSkillSaved(null);
         const skillName = skillForm.skill_name.trim();
         const data = {
             ...skillForm,
@@ -496,6 +501,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
     };
 
     const editSkill = (skill: TeamMemberProfileSkill) => {
+        setSkillSaved(null);
         setEditingSkillId(skill.id);
         setSkillFormOpen(true);
         setSkillForm({
@@ -522,6 +528,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
 
     const confirmSkillDelete = async (skill: TeamMemberProfileSkill) => {
         if (profileId === null) return;
+        setSkillSaved(null);
         try {
             const observed = await planningInputService.readInitial<TeamMemberProfile>('profile', profileId);
             const current = observed.resource.skills.find(item => item.id === skill.id);
@@ -548,19 +555,22 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
             title={title}
             subtitle={row ? t(`teamPage.kinds.${row.kind}`) : t('teamProfiles.addPersonHint')}
             footer={(
-                <div className="flex justify-between gap-2">
-                    {profileId !== null ? (
-                        <Button type="button" variant="ghost" className="text-feedback-danger-foreground" onClick={() => void confirmProfileDelete()}>
-                            <Trash2 className="h-4 w-4" aria-hidden="true" />
-                            {t('actions.delete')}
-                        </Button>
-                    ) : <span />}
-                    <div className="flex gap-2">
-                        <Button type="button" variant="ghost" onClick={onClose}>{t('actions.cancel')}</Button>
-                        <Button type="submit" form={formId} disabled={saving}
-                            isLoading={createProfileMutation.isPending || updateProfileMutation.isPending}>
-                            {profileId !== null ? t('teamProfiles.save') : t('teamProfiles.create')}
-                        </Button>
+                <div className="space-y-2">
+                    <p id="team-drawer-footer-scope" className="text-xs text-content-tertiary">{t('teamProfiles.footerScope')}</p>
+                    <div className="flex justify-between gap-2">
+                        {profileId !== null ? (
+                            <Button type="button" variant="ghost" className="text-feedback-danger-foreground" onClick={() => void confirmProfileDelete()}>
+                                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                                {t('actions.delete')}
+                            </Button>
+                        ) : <span />}
+                        <div className="flex gap-2">
+                            <Button type="button" variant="ghost" aria-describedby="team-drawer-footer-scope" onClick={onClose}>{t('actions.cancel')}</Button>
+                            <Button type="submit" form={formId} disabled={saving}
+                                isLoading={createProfileMutation.isPending || updateProfileMutation.isPending}>
+                                {profileId !== null ? t('teamProfiles.save') : t('teamProfiles.create')}
+                            </Button>
+                        </div>
                     </div>
                 </div>
             )}
@@ -585,6 +595,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
 
                 <form id={formId} onSubmit={submitProfile} className="space-y-3" aria-label={t('teamProfiles.profile')}>
                     <h3 className="text-sm font-semibold text-content-primary">{t('teamProfiles.profile')}</h3>
+                    {profileId !== null && <p className="-mt-2 text-xs text-content-tertiary">{t('teamProfiles.profileSavesWithFooter')}</p>}
                     <Input
                         id="profile-seed-key"
                         aria-describedby="profile-seed-key-help"
@@ -654,12 +665,14 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
                         <div className="flex items-center justify-between gap-2">
                             <h3 id="team-drawer-capabilities" className="text-sm font-semibold text-content-primary">{t('teamProfiles.capabilities')}</h3>
                             {!skillFormOpen && (
-                                <Button type="button" size="sm" variant="secondary" onClick={() => setSkillFormOpen(true)}>
+                                <Button type="button" size="sm" variant="secondary" onClick={() => { setSkillSaved(null); setSkillFormOpen(true); }}>
                                     <Plus className="h-4 w-4" aria-hidden="true" />
                                     {t('teamProfiles.addSkill')}
                                 </Button>
                             )}
                         </div>
+                        <p className="-mt-1 text-xs text-content-tertiary">{t('teamProfiles.capabilitiesSaveImmediately')}</p>
+                        {skillSaved && <p role="status" className="text-sm text-content-secondary">{skillSaved}</p>}
                         {skillFormOpen && (
                             <form onSubmit={submitSkill} className="space-y-2 rounded-md border border-border-subtle bg-surface-muted p-3" aria-label={t('teamProfiles.capabilities')}>
                                 <Input label={t('teamProfiles.skill')} value={skillForm.skill_name} onChange={event => setSkillForm({ ...skillForm, skill_name: event.target.value })} placeholder={t('teamProfiles.skillPlaceholder')} required />
@@ -717,7 +730,10 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
                 )}
 
                 {profileId !== null && (
-                    <PersonCapacity profileId={profileId} manage label={t('teamProfiles.defaultAvailability')} />
+                    <div className="space-y-2">
+                        <p className="text-xs text-content-tertiary">{t('teamProfiles.calendarSavesImmediately')}</p>
+                        <PersonCapacity profileId={profileId} manage label={t('teamProfiles.defaultAvailability')} />
+                    </div>
                 )}
                 {confirmationDialog}
             </div>
