@@ -139,9 +139,11 @@ Before you add a profile to an iteration, read its capacity across the whole
 window of the new iteration (`GET /api/team-member-profiles/{profile_id}/capacity`
 with `start` and `end`, at most 366 days) and the rows it already holds in
 overlapping iterations. A profile that is already allocated in an overlapping
-iteration becomes over-allocated on the shared days, and Auto-Schedule is then
-refused with `shared_capacity_overallocated` for every iteration that shares the
-profile, not only the new one. Lower `availability_percent` on one of the rows,
+iteration becomes over-allocated on the shared days. The baseline Auto-Schedule
+(`POST /api/iterations/{iteration_id}/schedule`) is then refused with
+`shared_capacity_overallocated` for every iteration that shares the profile, not
+only the new one; the agent schedule apply still succeeds and lists the same
+`capacity_issues` in its result. Lower `availability_percent` on one of the rows,
 or move dates, before you add the row; when it is already refused, the refusal's
 `capacity_issues` names the profile, the days and the iterations (see [When a
 transition is refused](assignment-scheduling-and-delivery-control.md#when-a-transition-is-refused)).

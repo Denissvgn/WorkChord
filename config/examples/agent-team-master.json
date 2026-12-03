@@ -17,7 +17,7 @@
     "scope_preset": "pm-v1",
     "skill_package": {
       "name": "workchord-pm",
-      "sha256": "cb54f47ddb6d6f71cc45829f2c50754d76b9817dc4d67bcb0656c425f187e0a2",
+      "sha256": "3543cabd3d3faf0d70ecc01e223511bc5211a7973892f8d9ce043e1f5221c6b2",
       "version": "1.23.0"
     }
   },

@@ -9,14 +9,14 @@
         {
           "format": "tar.gz",
           "path": "workchord-pm-1.23.0.tar.gz",
-          "sha256": "cb54f47ddb6d6f71cc45829f2c50754d76b9817dc4d67bcb0656c425f187e0a2",
+          "sha256": "3543cabd3d3faf0d70ecc01e223511bc5211a7973892f8d9ce043e1f5221c6b2",
           "size": 307243
         },
         {
           "format": "zip",
           "path": "workchord-pm-1.23.0.zip",
-          "sha256": "8c4baeb323fd83c8f80266d66d306a74f541e7ca81d2f58666dd43e48d8be3d6",
-          "size": 298562
+          "sha256": "e9652473ced2e190bb9e28c9ade83357af7bbedc9a2356883eef12c3da7fbe90",
+          "size": 299176
         }
       ],
       "entrypoint": "SKILL.md",
@@ -38,8 +38,8 @@
         },
         {
           "path": "references/assignment-scheduling-and-delivery-control.md",
-          "sha256": "8988b543cfc2e6c89ba14acb5ae5b50056dfb3f2f94a2f0bffcdb5fb7d7d580f",
-          "size": 41566
+          "sha256": "c5ce1db9cd7826ba7102f8481e5b23fb2d187cb02420ccf1a596ff6c5abf6119",
+          "size": 41843
         },
         {
           "path": "references/intake-planning-and-task-briefs.md",
@@ -63,13 +63,13 @@
         },
         {
           "path": "references/team-capacity-and-calendar.md",
-          "sha256": "c37d5b5308b41dd5950ad740f198a5d2461073992cffd48b0377ea1a45c34e5a",
-          "size": 21204
+          "sha256": "0f92c305b83df9006a4a484b17e38e878b2678e72b0f45bcafed06a6d817d6cc",
+          "size": 21354
         },
         {
           "path": "references/verification-rework-and-recovery.md",
-          "sha256": "ace4862f1f52656deddf11158eeff2d2bf8d9143dd1ca7e56c2b87369d8d44d9",
-          "size": 59599
+          "sha256": "c761add80d7df6c4e349f8216dec788b64d2404cc79e25164701c2a3e5af708d",
+          "size": 59786
         },
         {
           "path": "references/workflow-and-names.md",
@@ -295,5 +295,5 @@
       "version": "1.22.0"
     }
   ],
-  "source_revision": "sha256:69e0526b78373c2f4c0a70647712d2a9b8e0988978307ef1e2282cd41b7198ec"
+  "source_revision": "sha256:5241513c592889dafa293901de69db38a614498d25466309600e7c7776cf675c"
 }

@@ -714,7 +714,7 @@ async def test_close_out_and_refusal_guidance_matches_the_server() -> None:
     # The batch update takes an iteration revision and cannot write dates, as the guidance says.
     assert "expected_revision" in TaskBatchUpdateRequest.model_fields
     assert not {"start_date", "end_date"} & set(TaskUpdate.model_fields)
-    assert "it cannot write `start_date` or `end_date`" in pm
+    assert "`start_date` and `end_date` sent to it are ignored without an error" in pm
 
     # The capacity refusal carries the fields the guidance lists, and the routes it names exist.
     source = (REPOSITORY_ROOT / "backend" / "app" / "services" / "capacity_service.py").read_text(encoding="utf-8")

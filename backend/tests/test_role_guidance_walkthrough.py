@@ -11,7 +11,6 @@ import httpx
 
 from app.main import app
 from app.models.task import Task, TaskDependency
-from app.models.team_member import TeamMember
 from app.services.delivery_dependency_service import DeliveryDependencyService
 from app.services.task_service import TaskService
 from app.schemas.task import TaskCreate
@@ -80,7 +79,9 @@ async def test_a_pm_reopens_the_closed_prerequisite_whose_acceptance_is_stale(de
         assert task.accepted_version is None
 
 
-async def test_a_pm_reads_the_shared_capacity_refusal_for_an_undated_task_and_clears_it(delivery_store):
+async def test_a_pm_reads_the_shared_capacity_refusal_for_an_undated_task_and_clears_it(delivery_store, monkeypatch):
+    # Run the calculation on the first day of the seeded iterations, as the fixture does for tasks.
+    monkeypatch.setattr("app.services.work_metrics.working_today", lambda *_: date(2026, 1, 5))
     factory, scenario, _ = delivery_store
     task_id, iteration = scenario.tasks["nested"], scenario.iterations[0]
     async with _client() as api:
@@ -102,16 +103,21 @@ async def test_a_pm_reads_the_shared_capacity_refusal_for_an_undated_task_and_cl
         assert {row["iteration_id"] for row in issue["iterations"]} == set(scenario.iterations)
 
         # Reduce the allocation in one of the iterations it names, then run Auto-Schedule again.
+        reduced = await api.put(f"/api/team-members/{scenario.capacity_rows[1]}", json={"availability_percent": 0})
+        assert reduced.status_code == 200, reduced.text
         async with factory() as db:
-            (await db.get(TeamMember, scenario.capacity_rows[1])).availability_percent = 0
+            # The seeded work already fills the first days; leave room so only the shared allocation was in the way.
+            for key in ("planned", "active", "resolved", "closed_urgent", "closed_low"):
+                row = await db.get(Task, scenario.tasks[key])
+                row.effort_days, row.effort_hours = 0.1, 0.8
             await db.commit()
         again = await api.post(f"/api/iterations/{iteration}/schedule")
-        # The shared-capacity refusal is gone. The seeded iteration lies before the wall-clock date, so the
-        # calculation is still refused, now for a different reason that names its own correction.
-        if again.status_code == 409:
-            assert again.json()["detail"]["code"] != "shared_capacity_overallocated"
-        else:
-            assert again.status_code == 200, again.text
+        assert again.status_code == 200, again.text
+        dated = (await api.get(f"/api/tasks/{task_id}")).json()
+        assert dated["start_date"] and dated["end_date"]
+        started = await api.put(f"/api/tasks/{task_id}/status", json={
+            "status": "active", "expected_version": dated["version"], "reason": "Start"})
+        assert started.status_code == 200, started.text
 
 
 async def test_the_guidance_states_the_walked_steps_in_the_roles_that_own_them():

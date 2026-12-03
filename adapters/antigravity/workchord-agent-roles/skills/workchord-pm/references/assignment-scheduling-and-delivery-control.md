@@ -310,11 +310,14 @@ calculation needs and calculate again.
 
 1. Read the preview's `unscheduled` entry for the task and correct its reason:
    an assignee on a row of the iteration, a positive `effort_hours`, capacity.
-2. Run Auto-Schedule for the task's iteration: `agent_preview_schedule`, then
-   `agent_apply_schedule`, as above. A person runs it from the plan, with
-   `POST /api/iterations/{iteration_id}/schedule`, which commits a baseline and
-   answers 409 while an input of the iteration is broken.
-3. When the 409 has the code `shared_capacity_overallocated`, a profile is
+2. Run the schedule for the task's iteration: `agent_preview_schedule`, then
+   `agent_apply_schedule`, as above. The agent apply runs without a baseline: it
+   succeeds, writes the calculated dates and lists any `capacity_issues` in its
+   result, so read them after every apply. A person runs Auto-Schedule from the
+   plan with `POST /api/iterations/{iteration_id}/schedule`. Only that REST route
+   commits a baseline, and only it answers 409 while an input of the iteration is
+   broken.
+3. When that 409 has the code `shared_capacity_overallocated`, a profile is
    allocated beyond its available capacity on days that more than one iteration
    shares. `capacity_issues` lists every issue found, not only the first. For this
    code each issue carries `profile_id`, `profile_name`, `dates`, `date_ranges`
@@ -322,20 +325,21 @@ calculation needs and calculate again.
    share that profile on those days, with their dates and
    `availability_percent`); `hidden_iteration_count` counts iterations of
    projects you cannot read. The agent preview and apply results list the same
-   `capacity_issues`. Reduce the allocation in one of those iterations or move
-   its dates, then run Auto-Schedule again. The refusal of the start itself may
-   name this blocker, with the profile, days and iterations, instead of
-   recommending Auto-Schedule. Read
+   `capacity_issues` without refusing. Reduce the allocation in one of those
+   iterations or move its dates, then run Auto-Schedule again. The refusal of the
+   start itself may name this blocker, with the profile, days and iterations,
+   instead of recommending Auto-Schedule. Read
    `GET /api/team-member-profiles/{profile_id}/capacity` with `start` and `end`
    when you need the hours for those days.
 4. A person can change a scheduling input of the task through the iteration batch
-   update (`POST /api/iterations/{iteration_id}/tasks/batch-update`, which needs
+   update (`POST /api/iterations/{iteration_id}/tasks/batch-update`; send
    `expected_revision`; it has no agent tool). It calculates the schedule again
    without committing a baseline, so it can place the task while Auto-Schedule is
    refused for shared capacity. It recalculates every planned task of the
    iteration, so other tasks can move: say so in the rationale and re-read the
    plan afterwards. It takes inputs such as `assignee_id`, `effort_hours` and
-   `min_start_date`; it cannot write `start_date` or `end_date`.
+   `min_start_date`. `start_date` and `end_date` sent to it are ignored without an
+   error, and the scheduler places the task.
 5. `start_manual` and `resolve_manual` skip the dates requirement, because
    they record work a person executes and never reschedule anything. They need a
    human identity (`human_execution_required` for an agent) and no live agent

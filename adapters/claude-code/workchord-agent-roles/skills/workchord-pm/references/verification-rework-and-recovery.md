@@ -325,9 +325,11 @@ catch-up, and only then decide whether anything needs reopening.
 ### One pull request, several tasks
 
 When one pull request delivers more than one task, link it to each of them,
-including a task whose branch was merged into another task's branch. Do this
-when the pull request opens or at the latest when it merges, and run catch-up
-for each task. A task with no link to the merged pull request has no merge for
+including a task whose branch was merged into another task's branch. A link
+changes the task version, so add it only while no execution run is active on that
+task: a link during an active run makes the worker's submit fail as a scope
+change. Link each task after its worker has submitted, and before the merge at
+the latest, and run catch-up for each task. A task with no link to the merged pull request has no merge for
 WorkChord to verify, so it stays held for the merge and so does every task that
 waits for it.
 
