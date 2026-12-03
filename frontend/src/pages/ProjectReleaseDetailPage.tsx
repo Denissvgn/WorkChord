@@ -174,6 +174,7 @@ const ProjectReleaseDetailPage = () => {
     }, [release, projectEnabled, numericProjectId, navigate]);
 
     const hasHistory = (release?.history?.length ?? 0) > 0;
+    // feedback-policy: query loading,error,retry,empty - project names only label history rows; until they load, or if the lookup fails, each row shows a numbered fallback.
     const { data: projects } = useQuery({
         queryKey: ['projects', 'all'],
         queryFn: ({ signal }) => projectService.getAll({ signal }),

@@ -413,6 +413,85 @@ async def test_team_setup_refuses_to_disable_a_member_that_holds_work(
     assert await db_session.scalar(select(AgentActor.enabled).where(AgentActor.id == worker_id)) is True
 
 
+def without_first_worker(team):
+    """The team's manifest with its first worker removed, which team setup applies as a disable."""
+    from app.schemas.agent_team_setup import AgentTeamMaster
+
+    removed = team.manifest.workers[0]
+    payload = team.manifest.model_dump(mode="json")
+    payload["workers"] = [item for item in payload["workers"] if item["actor_key"] != removed.actor_key]
+    payload["readiness_policy"]["minimum_execution_workers"] = 1
+    return removed, AgentTeamMaster.model_validate(payload)
+
+
+@pytest.mark.sqlite
+async def test_team_setup_locks_the_member_actor_before_reading_its_held_work(db_session, monkeypatch):
+    from app.services.agent_work_service import AgentWorkService
+    from tests.test_agent_team_setup_qualification import apply_manifest
+
+    team = await provision_ready_topology(db_session)
+    removed, manifest = without_first_worker(team)
+    worker_id = team.actors[removed.actor_key].id
+    await db_session.commit()
+    steps = []
+    lock_actors, held_work = AgentWorkService._lock_actors, AgentWorkService.held_work
+
+    async def recording_lock(self, actor_ids):
+        steps.append(("lock", sorted(actor_ids)))
+        return await lock_actors(self, actor_ids)
+
+    async def recording_read(self, actor_id):
+        steps.append(("read", actor_id))
+        return await held_work(self, actor_id)
+
+    monkeypatch.setattr(AgentWorkService, "_lock_actors", recording_lock)
+    monkeypatch.setattr(AgentWorkService, "held_work", recording_read)
+    await apply_manifest(team.service, manifest, expected_revision=1, key="disable-idle-member", confirm_required=True)
+    assert steps == [("lock", [worker_id]), ("read", worker_id)]
+    actor = await db_session.get(AgentActor, worker_id, populate_existing=True)
+    assert (actor.enabled, actor.lifecycle_state) == (False, "disabled")
+
+
+@pytest.mark.parametrize("db_session_factory", [
+    pytest.param("postgresql", marks=[pytest.mark.postgresql, pytest.mark.allow_network]),
+], indirect=True)
+async def test_team_setup_disable_waits_for_an_uncommitted_assignment_and_then_refuses(
+    db_session, db_session_factory, team_member_factory, task_factory,
+):
+    import asyncio
+
+    from tests.test_agent_team_setup_qualification import apply_manifest
+
+    team = await provision_ready_topology(db_session)
+    removed, manifest = without_first_worker(team)
+    worker_id = team.actors[removed.actor_key].id
+    task = (await routing_base(db_session, topology=team, actor_key=removed.actor_key,
+                               team_member_factory=team_member_factory, task_factory=task_factory,
+                               title="Assigned while disabling")).task
+    task_id, task_version = task.id, task.version
+    await db_session.commit()
+    async with db_session_factory() as dispatch:
+        # An assignment in flight holds its task and then its actor, and is not yet visible to others.
+        await dispatch.execute(select(Task.id).where(Task.id == task_id).with_for_update())
+        await dispatch.execute(select(AgentActor.id).where(AgentActor.id == worker_id).with_for_update())
+        queued = AgentTaskAssignment(task_id=task_id, actor_id=worker_id, task_version=task_version, state="queued",
+                                     purpose="execution")
+        dispatch.add(queued)
+        await dispatch.flush()
+        disable = asyncio.create_task(apply_manifest(
+            team.service, manifest, expected_revision=1, key="disable-during-assignment", confirm_required=True))
+        finished, _ = await asyncio.wait({disable}, timeout=1)
+        assert not finished
+        await dispatch.commit()
+    with pytest.raises(AgentTeamSetupConflictError) as refused:
+        await disable
+    assert refused.value.code == "agent_team_member_holds_work"
+    assert refused.value.context["assignment_ids"] == [queued.id]
+    await db_session.rollback()
+    async with db_session_factory() as db:
+        assert await db.scalar(select(AgentActor.enabled).where(AgentActor.id == worker_id)) is True
+
+
 @DATABASES
 async def test_assignee_change_refuses_a_queued_assignment_of_another_profile(
     db_session, db_session_factory, team_member_factory, task_factory, monkeypatch,
@@ -441,6 +520,53 @@ async def test_assignee_change_refuses_a_queued_assignment_of_another_profile(
     assert detail["code"] == "assignee_profile_mismatches_queued_assignment"
     assert detail["assignment_ids"] == [queued.id] and detail["actor_ids"] == [worker.id]
     assert detail["assignee_profile_id"] == verifier.profile_id
+    async with db_session_factory() as db:
+        current = await db.get(Task, task.id)
+        assert (current.assignee_id, current.version) == (base.member.id, task.version)
+        assert (await db.get(AgentTaskAssignment, queued.id)).state == "queued"
+
+
+@DATABASES
+async def test_bulk_assignee_preview_refuses_a_queued_assignment_of_another_profile_as_the_apply_does(
+    db_session, db_session_factory, team_member_factory, task_factory, monkeypatch,
+):
+    from app.models.iteration import Iteration
+
+    team = await provision_ready_topology(db_session)
+    worker_key = team.manifest.workers[0].actor_key
+    worker = team.actors[worker_key]
+    verifier = team.actors[team.manifest.verifiers[0].actor_key]
+    base = await routing_base(db_session, topology=team, actor_key=worker_key, team_member_factory=team_member_factory,
+                              task_factory=task_factory, title="Reassign capacity in bulk")
+    task = base.task
+    iteration = await db_session.get(Iteration, task.iteration_id)
+    foreign = await team_member_factory(profile=verifier.profile, iteration=iteration)
+    same_profile = await team_member_factory(profile=worker.profile, iteration=iteration)
+    queued = AgentTaskAssignment(task_id=task.id, actor_id=worker.id, task_version=task.version, state="queued",
+                                 purpose="execution", team_member_id=base.member.id)
+    db_session.add(queued)
+    await db_session.commit()
+    monkeypatch.setattr(database, "async_session_maker", db_session_factory)
+
+    def reassign(assignee_id, dry_run):
+        return {"task_ids": [task.id], "action": "set_assignee", "payload": {"assignee_id": assignee_id},
+                "dry_run": dry_run, "expected_versions": {str(task.id): task.version},
+                "expected_revisions": {str(iteration.id): iteration.revision}}
+
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+        for dry_run in (True, False):
+            response = await client.post("/api/tasks/bulk-operations", json=reassign(foreign.id, dry_run))
+            assert response.status_code == (200 if dry_run else 400), response.text
+            result, = (response.json() if dry_run else response.json()["detail"])["results"]
+            assert result["outcome"] == "failed" and "Cancel the listed assignments" in result["error"]
+            refusal = result["refusal"]
+            assert refusal["code"] == "assignee_profile_mismatches_queued_assignment"
+            assert refusal["assignment_ids"] == [queued.id] and refusal["actor_ids"] == [worker.id]
+        # A new assignee of the queued actor's own profile still previews as a change.
+        allowed = await client.post("/api/tasks/bulk-operations", json=reassign(same_profile.id, True))
+        assert allowed.status_code == 200, allowed.text
+        result, = allowed.json()["results"]
+        assert result["outcome"] == "would_update" and result["refusal"] is None
     async with db_session_factory() as db:
         current = await db.get(Task, task.id)
         assert (current.assignee_id, current.version) == (base.member.id, task.version)
