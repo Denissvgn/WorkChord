@@ -237,6 +237,7 @@ export const englishResources = {
                 "reviewEvidenceTooLong": "The review notes are too long. Shorten them to save the review.",
                 "reworkOwner": "Rework goes to {{name}}, the task's assignee. Change the assignee first to send it to someone else.",
                 "reworkOwnerNone": "The task has no assignee, so set one before requesting changes.",
+                "rootBlocker": "Root blocker:",
                 "unavailableActions": "Why other actions are unavailable",
                 "action_start_manual": "Start work",
                 "action_resolve_manual": "Submit for review",

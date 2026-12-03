@@ -164,13 +164,14 @@ class TaskStatusService:
                     TaskStatus.RESOLVED.value,
                     TaskStatus.CLOSED.value,
                 }):
-                    raise ValueError(
-                        incomplete_dependency_message(
-                            dependency_task.title,
-                            dependency_task.status,
-                            ui_language,
-                        )
+                    from app.services.task_root_blocker_service import TaskRootBlockerService, root_blocker_suffix
+                    message = incomplete_dependency_message(
+                        dependency_task.title,
+                        dependency_task.status,
+                        ui_language,
                     )
+                    root = await TaskRootBlockerService(self.db).root_blocker(task.id, language=ui_language)
+                    raise ValueError(message + (root_blocker_suffix(root, ui_language) if root else ""))
 
         from app.services.snapshot_service import SnapshotService
         await SnapshotService(self.db).create_snapshot(task.iteration_id, "before_status_change")

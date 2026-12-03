@@ -364,7 +364,7 @@ export const TaskReadView = ({ task, draftKey, session: heldSession, onSession: 
                 <section aria-label={t('taskView.partWork')} className="flex flex-col gap-5">
                     <TaskWorkPanel key={`${task.id}:${task.version}`} task={task} draftKey={draftKey} disabled={editingBrief}
                         onEditBrief={startBriefEdit} onDirty={reportDirty.work} onPending={onPending} onReload={onReload}
-                        offerDispatch={offerDispatch}
+                        offerDispatch={offerDispatch} onNavigate={onOpenTask}
                         onUpdated={onTaskUpdated} />
                     <GitHubReconciliationPanel task={task} session={session} onSession={updateSession} onTaskUpdated={onTaskUpdated} />
                     <DeliveryDependencies key={task.id} task={task} disabled={editingBrief} draftKey={draftKey} session={session} onSession={updateSession} onDirty={reportDirty.dependencies} onPending={onPending} onUpdated={onTaskUpdated} />

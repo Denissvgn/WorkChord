@@ -4352,6 +4352,40 @@
           "title": "RefusalNextStep",
           "type": "object"
         },
+        "RootBlocker": {
+          "description": "The first task in a dependency chain that is blocked for its own reason.",
+          "properties": {
+            "code": {
+              "title": "Code",
+              "type": "string"
+            },
+            "message": {
+              "title": "Message",
+              "type": "string"
+            },
+            "next_action": {
+              "title": "Next Action",
+              "type": "string"
+            },
+            "task_id": {
+              "title": "Task Id",
+              "type": "integer"
+            },
+            "title": {
+              "title": "Title",
+              "type": "string"
+            }
+          },
+          "required": [
+            "task_id",
+            "title",
+            "code",
+            "message",
+            "next_action"
+          ],
+          "title": "RootBlocker",
+          "type": "object"
+        },
         "RoutingCalibrationContractApprove": {
           "additionalProperties": false,
           "description": "Approve the current submitted terms, named by revision and digest.\n\n``approved_as`` is the declared approver the caller approves as; it must\nequal the terms' ``approver``. The authenticated principal is recorded\nseparately as ``approved_by``.",
@@ -5705,6 +5739,16 @@
               "anyOf": [
                 {
                   "$ref": "#/components/schemas/RefusalNextStep"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "root_blocker": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/RootBlocker"
                 },
                 {
                   "type": "null"
@@ -15512,7 +15556,8 @@
             {
               "code": "dependencies_incomplete",
               "message": "The prerequisite is not accepted",
-              "next_step": null
+              "next_step": null,
+              "root_blocker": null
             }
           ]
         },

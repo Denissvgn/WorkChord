@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2069,
+      "entities": 2072,
       "flows": 690,
       "guides": 0,
       "index": 1,
       "infrastructure": 13,
       "load-order": 1,
       "log": 1,
-      "modules": 1323,
-      "workflows": 299
+      "modules": 1325,
+      "workflows": 300
     },
     "dependency_architecture": 2,
-    "total": 4398
+    "total": 4404
   },
   "dependency_pages": {
     "count": 2,
@@ -15644,6 +15644,9 @@
             "backend/app/services/github_reconciliation_service.py",
             "backend/app/services/external_link_service.py",
             "backend/app/services/work_metrics.py",
+            "backend/app/services/task_root_blocker_service.py",
+            "backend/app/services/language_service.py",
+            "backend/app/services/system_settings_service.py",
             "backend/app/services/task_brief_service.py",
             "backend/app/models/identity.py",
             "backend/app/services/delivery_merge_gate.py",
@@ -15664,7 +15667,7 @@
             "backend/app/refusal_next_steps.py",
             "backend/app/schemas/task_domain.py"
           ],
-          "step_count": 1120,
+          "step_count": 1191,
           "truncated": true
         }
       },
@@ -26997,34 +27000,10 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 276,
+              "line": 283,
               "step": "TaskDomainService.allowed_actions",
               "step_index": 10,
               "target": "actions.append"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 277,
-              "step": "TaskDomainService.allowed_actions",
-              "step_index": 10,
-              "target": "actions.append"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 280,
-              "step": "TaskDomainService.allowed_actions",
-              "step_index": 10,
-              "target": "progress_blockers.append"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "mutation",
-              "line": 282,
-              "step": "TaskDomainService.allowed_actions",
-              "step_index": 10,
-              "target": "progress_blockers.append"
             },
             {
               "confidence": "unknown",
@@ -27032,15 +27011,15 @@
               "line": 284,
               "step": "TaskDomainService.allowed_actions",
               "step_index": 10,
-              "target": "progress_blockers.append"
+              "target": "actions.append"
             },
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 285,
+              "line": 287,
               "step": "TaskDomainService.allowed_actions",
               "step_index": 10,
-              "target": "actions.append"
+              "target": "progress_blockers.append"
             },
             {
               "confidence": "unknown",
@@ -27048,12 +27027,36 @@
               "line": 289,
               "step": "TaskDomainService.allowed_actions",
               "step_index": 10,
+              "target": "progress_blockers.append"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
+              "line": 291,
+              "step": "TaskDomainService.allowed_actions",
+              "step_index": 10,
+              "target": "progress_blockers.append"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
+              "line": 292,
+              "step": "TaskDomainService.allowed_actions",
+              "step_index": 10,
+              "target": "actions.append"
+            },
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
+              "line": 296,
+              "step": "TaskDomainService.allowed_actions",
+              "step_index": 10,
               "target": "actions.extend"
             },
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 297,
+              "line": 304,
               "step": "TaskDomainService.allowed_actions",
               "step_index": 10,
               "target": "start_codes.append"
@@ -27134,6 +27137,10 @@
             "backend/app/services/github_reconciliation_service.py",
             "backend/app/services/external_link_service.py",
             "backend/app/services/work_metrics.py",
+            "backend/app/services/task_root_blocker_service.py",
+            "backend/app/services/language_service.py",
+            "backend/app/services/system_settings_service.py",
+            "backend/app/services/task_postponement_service.py",
             "backend/app/services/task_brief_service.py",
             "backend/app/services/identity_service.py",
             "backend/app/maintenance.py",
@@ -27142,7 +27149,6 @@
             "backend/app/services/delivery_merge_gate.py",
             "backend/app/refusal_next_steps.py",
             "backend/app/autonomy/canonical.py",
-            "backend/app/services/task_postponement_service.py",
             "backend/app/services/agent_work_service.py",
             "backend/app/services/retained_planning_output.py",
             "backend/app/services/execution_reconciliation.py",
@@ -27159,7 +27165,7 @@
             "backend/app/utils/url_policy.py",
             "backend/app/schemas/task_domain.py"
           ],
-          "step_count": 1733,
+          "step_count": 1832,
           "truncated": true
         }
       },
@@ -36499,6 +36505,9 @@
             "backend/app/services/github_reconciliation_service.py",
             "backend/app/services/external_link_service.py",
             "backend/app/services/work_metrics.py",
+            "backend/app/services/task_root_blocker_service.py",
+            "backend/app/services/language_service.py",
+            "backend/app/services/system_settings_service.py",
             "backend/app/models/task_acceptance.py",
             "backend/app/sql_semantics.py",
             "backend/app/services/delivery_merge_gate.py",
@@ -36518,7 +36527,7 @@
             "backend/app/refusal_next_steps.py",
             "backend/app/schemas/task_domain.py"
           ],
-          "step_count": 1315,
+          "step_count": 1386,
           "truncated": true
         }
       },
@@ -56740,6 +56749,7 @@
         "entities/schemas_task_brief_TaskBrief.md",
         "entities/schemas_task_CascadeUpdateInfo.md",
         "entities/schemas_task_domain_RefusalNextStep.md",
+        "entities/schemas_task_domain_RootBlocker.md",
         "entities/schemas_task_domain_TaskActionAvailability.md",
         "entities/schemas_task_postponement_ReactivationRequirementInput.md",
         "entities/schemas_task_postponement_TaskPostponementRecord.md",
@@ -57008,6 +57018,7 @@
         "entities/TaskReviewMode.md",
         "entities/TaskReviewResponse.md",
         "entities/TaskReviewWrite.md",
+        "entities/TaskRootBlockerService.md",
         "entities/TaskRoutingAssessmentCreate.md",
         "entities/TaskRoutingAssessmentFields.md",
         "entities/TaskRoutingAssessmentHistory.md",
@@ -57282,6 +57293,7 @@
         "entities/types_task_ManualProvenanceWrite.md",
         "entities/types_task_ReactivationRequirementInput.md",
         "entities/types_task_RefusalNextStep.md",
+        "entities/types_task_RootBlocker.md",
         "entities/types_task_RoutingCheck.md",
         "entities/types_task_RoutingIssue.md",
         "entities/types_task_RoutingReviewer.md",
@@ -58994,6 +59006,7 @@
         "modules/task_recovery_service.md",
         "modules/task_replacement_service.md",
         "modules/task_review_projection.md",
+        "modules/task_root_blocker_service.md",
         "modules/task_routing.md",
         "modules/task_routing_service.md",
         "modules/task_service.md",
@@ -59320,6 +59333,7 @@
         "modules/test_task_reactivation.md",
         "modules/test_task_replacement.md",
         "modules/test_task_replacement_migration.md",
+        "modules/test_task_root_blocker.md",
         "modules/test_task_routing_consistency.md",
         "modules/test_task_supersession.md",
         "modules/test_task_supersession_migration.md",
@@ -59719,6 +59733,7 @@
         "workflows/TaskBriefService_write_progress.md",
         "workflows/TaskBulkOperationService__build_update.md",
         "workflows/TaskBulkOperationService__run_for_task.md",
+        "workflows/TaskBulkOperationService__status_transition_error.md",
         "workflows/TaskBulkOperationService_run.md",
         "workflows/TaskDetailService_detail.md",
         "workflows/TaskDetailService_lookup.md",
@@ -78614,6 +78629,18 @@
       "title": "RefusalNextStep"
     },
     {
+      "canonical_path": "entities/schemas_task_domain_RootBlocker.md",
+      "id": "schemas_task_domain_RootBlocker",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/schemas_task_domain_RootBlocker",
+      "outgoing_internal_links": [
+        "modules/schemas_task_domain.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/task_domain.py",
+      "title": "RootBlocker"
+    },
+    {
       "canonical_path": "entities/schemas_task_domain_TaskActionAvailability.md",
       "id": "schemas_task_domain_TaskActionAvailability",
       "kind": "entities",
@@ -81342,7 +81369,8 @@
       "outgoing_internal_links": [
         "modules/task_bulk_operation_service.md",
         "modules/tasks.md",
-        "modules/test_schedule_refusal_explanation.md"
+        "modules/test_schedule_refusal_explanation.md",
+        "modules/test_task_root_blocker.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/services/task_bulk_operation_service.py",
@@ -82150,6 +82178,7 @@
         "modules/test_task_postponement.md",
         "modules/test_task_postponement_migration.md",
         "modules/test_task_reactivation.md",
+        "modules/test_task_root_blocker.md",
         "modules/test_task_supersession.md"
       ],
       "role": "semantic",
@@ -82267,9 +82296,11 @@
         "modules/task_postponement_service.md",
         "modules/task_reactivation_service.md",
         "modules/task_replacement_service.md",
+        "modules/task_root_blocker_service.md",
         "modules/test_task_postponement.md",
         "modules/test_task_postponement_migration.md",
         "modules/test_task_reactivation.md",
+        "modules/test_task_root_blocker.md",
         "modules/test_task_supersession.md"
       ],
       "role": "semantic",
@@ -82426,6 +82457,22 @@
       "role": "semantic",
       "source_path": "backend/app/schemas/task_brief.py",
       "title": "TaskReviewWrite"
+    },
+    {
+      "canonical_path": "entities/TaskRootBlockerService.md",
+      "id": "TaskRootBlockerService",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/TaskRootBlockerService",
+      "outgoing_internal_links": [
+        "modules/task_bulk_operation_service.md",
+        "modules/task_domain_service.md",
+        "modules/task_root_blocker_service.md",
+        "modules/task_status_service.md",
+        "modules/test_task_root_blocker.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/task_root_blocker_service.py",
+      "title": "TaskRootBlockerService"
     },
     {
       "canonical_path": "entities/TaskRoutingAssessmentCreate.md",
@@ -86291,6 +86338,18 @@
       "role": "semantic",
       "source_path": "frontend/src/types/task.ts",
       "title": "RefusalNextStep"
+    },
+    {
+      "canonical_path": "entities/types_task_RootBlocker.md",
+      "id": "types_task_RootBlocker",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/types_task_RootBlocker",
+      "outgoing_internal_links": [
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/task.ts",
+      "title": "RootBlocker"
     },
     {
       "canonical_path": "entities/types_task_RoutingCheck.md",
@@ -96008,17 +96067,7 @@
       "outgoing_internal_links": [
         "entities/TaskPostponement.md",
         "entities/TaskReactivationRequirement.md",
-        "modules/app_database.md",
-        "modules/models___init__.md",
-        "modules/models_task_postponement.md",
-        "modules/task_postponement_service.md",
-        "modules/task_reactivation_service.md",
-        "modules/task_replacement_service.md",
-        "modules/test_task_postponement.md",
-        "modules/test_task_postponement_migration.md",
-        "modules/test_task_reactivation.md",
-        "modules/test_task_supersession.md",
-        "modules/time.md"
+        "modules/models_task_postponement.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/models/task_postponement.py",
@@ -101033,6 +101082,7 @@
       "outgoing_internal_links": [
         "entities/BacklogRestoreRequest.md",
         "entities/schemas_task_domain_RefusalNextStep.md",
+        "entities/schemas_task_domain_RootBlocker.md",
         "entities/schemas_task_domain_TaskActionAvailability.md",
         "entities/TaskAction.md",
         "entities/TaskActionBlocker.md",
@@ -102809,6 +102859,28 @@
       "role": "semantic",
       "source_path": "backend/app/services/task_review_projection.py",
       "title": "task_review_projection Module"
+    },
+    {
+      "canonical_path": "modules/task_root_blocker_service.md",
+      "id": "task_root_blocker_service",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/task_root_blocker_service",
+      "outgoing_internal_links": [
+        "entities/TaskRootBlockerService.md",
+        "modules/delivery_dependency_service.md",
+        "modules/language_service.md",
+        "modules/models_task.md",
+        "modules/models_task_postponement.md",
+        "modules/task_bulk_operation_service.md",
+        "modules/task_domain_service.md",
+        "modules/task_postponement_service.md",
+        "modules/task_root_blocker_service.md",
+        "modules/task_status_service.md",
+        "modules/test_task_root_blocker.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/task_root_blocker_service.py",
+      "title": "task_root_blocker_service Module"
     },
     {
       "canonical_path": "modules/task_routing.md",
@@ -107853,6 +107925,29 @@
       "title": "test_task_replacement_migration Module"
     },
     {
+      "canonical_path": "modules/test_task_root_blocker.md",
+      "id": "test_task_root_blocker",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_task_root_blocker",
+      "outgoing_internal_links": [
+        "modules/delivery_dependency_service.md",
+        "modules/models_task.md",
+        "modules/models_task_postponement.md",
+        "modules/schemas_task.md",
+        "modules/task_bulk_operation_service.md",
+        "modules/task_domain_service.md",
+        "modules/task_root_blocker_service.md",
+        "modules/task_service.md",
+        "modules/test_delivery_merge_prerequisites.md",
+        "modules/test_delivery_scenarios.md",
+        "modules/test_task_root_blocker.md",
+        "modules/time.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_task_root_blocker.py",
+      "title": "test_task_root_blocker Module"
+    },
+    {
       "canonical_path": "modules/test_task_routing_consistency.md",
       "id": "test_task_routing_consistency",
       "kind": "modules",
@@ -109146,6 +109241,7 @@
         "entities/types_task_ManualProvenanceWrite.md",
         "entities/types_task_ReactivationRequirementInput.md",
         "entities/types_task_RefusalNextStep.md",
+        "entities/types_task_RootBlocker.md",
         "entities/types_task_RoutingCheck.md",
         "entities/types_task_RoutingIssue.md",
         "entities/types_task_RoutingReviewer.md",
@@ -114569,6 +114665,21 @@
       "title": "TaskBulkOperationService__run_for_task"
     },
     {
+      "canonical_path": "workflows/TaskBulkOperationService__status_transition_error.md",
+      "id": "TaskBulkOperationService__status_transition_error",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/TaskBulkOperationService__status_transition_error",
+      "outgoing_internal_links": [
+        "modules/language_service.md",
+        "modules/task_bulk_operation_service.md",
+        "modules/task_root_blocker_service.md",
+        "modules/task_status_service.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/services/task_bulk_operation_service.py",
+      "title": "TaskBulkOperationService__status_transition_error"
+    },
+    {
       "canonical_path": "workflows/TaskBulkOperationService_run.md",
       "id": "TaskBulkOperationService_run",
       "kind": "workflows",
@@ -114664,6 +114775,7 @@
         "modules/task_domain_service.md",
         "modules/task_postponement_service.md",
         "modules/task_replacement_service.md",
+        "modules/task_root_blocker_service.md",
         "modules/time.md"
       ],
       "role": "mixed",
@@ -115027,6 +115139,7 @@
         "modules/services_work_metrics.md",
         "modules/snapshot_service.md",
         "modules/task_brief_service.md",
+        "modules/task_root_blocker_service.md",
         "modules/task_status_service.md"
       ],
       "role": "mixed",
@@ -118675,6 +118788,7 @@
         "modules/github_links.md",
         "modules/github_reconciliation_service.md",
         "modules/identity_service.md",
+        "modules/language_service.md",
         "modules/manual_provenance_service.md",
         "modules/models_delivery_dependency.md",
         "modules/models_identity.md",
@@ -118686,6 +118800,7 @@
         "modules/schemas_task_domain.md",
         "modules/services_work_metrics.md",
         "modules/sql_semantics.md",
+        "modules/system_settings_service.md",
         "modules/task_acceptance.md",
         "modules/task_brief_service.md",
         "modules/task_detail.md",
@@ -118695,6 +118810,7 @@
         "modules/task_postponement_service.md",
         "modules/task_replacement_service.md",
         "modules/task_review_projection.md",
+        "modules/task_root_blocker_service.md",
         "modules/task_service.md",
         "modules/time.md",
         "modules/url_policy.md"
@@ -121101,6 +121217,7 @@
         "modules/github_links.md",
         "modules/github_reconciliation_service.md",
         "modules/identity_service.md",
+        "modules/language_service.md",
         "modules/manual_provenance_service.md",
         "modules/models_delivery_dependency.md",
         "modules/models_identity.md",
@@ -121113,12 +121230,14 @@
         "modules/services_work_metrics.md",
         "modules/snapshot_service.md",
         "modules/sql_semantics.md",
+        "modules/system_settings_service.md",
         "modules/task_acceptance.md",
         "modules/task_brief_service.md",
         "modules/task_domain_service.md",
         "modules/task_postponement_service.md",
         "modules/task_replacement_service.md",
         "modules/task_review_projection.md",
+        "modules/task_root_blocker_service.md",
         "modules/task_service.md",
         "modules/time.md",
         "modules/url_policy.md"
@@ -123789,6 +123908,7 @@
         "modules/github_links.md",
         "modules/github_reconciliation_service.md",
         "modules/identity_service.md",
+        "modules/language_service.md",
         "modules/manual_provenance_service.md",
         "modules/mcp_agent_tools.md",
         "modules/mcp_server.md",
@@ -123802,6 +123922,7 @@
         "modules/schemas_task_domain.md",
         "modules/services_work_metrics.md",
         "modules/sql_semantics.md",
+        "modules/system_settings_service.md",
         "modules/task_acceptance.md",
         "modules/task_brief_service.md",
         "modules/task_domain_service.md",
@@ -123809,6 +123930,7 @@
         "modules/task_reactivation_service.md",
         "modules/task_replacement_service.md",
         "modules/task_review_projection.md",
+        "modules/task_root_blocker_service.md",
         "modules/task_service.md",
         "modules/time.md",
         "modules/url_policy.md"
@@ -130026,6 +130148,7 @@
         "modules/task_recovery_service.md",
         "modules/task_replacement_service.md",
         "modules/task_review_projection.md",
+        "modules/task_root_blocker_service.md",
         "modules/task_routing.md",
         "modules/task_routing_service.md",
         "modules/task_service.md",
@@ -130352,6 +130475,7 @@
         "modules/test_task_reactivation.md",
         "modules/test_task_replacement.md",
         "modules/test_task_replacement_migration.md",
+        "modules/test_task_root_blocker.md",
         "modules/test_task_routing_consistency.md",
         "modules/test_task_supersession.md",
         "modules/test_task_supersession_migration.md",
@@ -131360,6 +131484,7 @@
         "modules/task_recovery_service.md",
         "modules/task_replacement_service.md",
         "modules/task_review_projection.md",
+        "modules/task_root_blocker_service.md",
         "modules/task_routing.md",
         "modules/task_routing_service.md",
         "modules/task_service.md",
@@ -131686,6 +131811,7 @@
         "modules/test_task_reactivation.md",
         "modules/test_task_replacement.md",
         "modules/test_task_replacement_migration.md",
+        "modules/test_task_root_blocker.md",
         "modules/test_task_routing_consistency.md",
         "modules/test_task_supersession.md",
         "modules/test_task_supersession_migration.md",
@@ -131840,5 +131966,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:d8f3324fea1ad516abe695c722b5b1ff86a089b01abd80dfea928bb8bcb6a105"
+  "source_hash": "sha256:4bbe1a37f7b32d0829d934835ddab3c9456d3913020c925597bbbf42d3f5c5dd"
 }

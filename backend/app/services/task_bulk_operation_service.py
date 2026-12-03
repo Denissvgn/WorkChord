@@ -440,7 +440,9 @@ class TaskBulkOperationService:
             for dependency in task.dependencies or []:
                 dep_task = dependency.depends_on
                 if dep_task and dep_task.status not in {TaskStatus.RESOLVED.value, TaskStatus.CLOSED.value}:
-                    return incomplete_dependency_message(dep_task.title, dep_task.status, ui_language)
+                    from app.services.task_root_blocker_service import TaskRootBlockerService, root_blocker_suffix
+                    root = await TaskRootBlockerService(self.db).root_blocker(task.id, language=ui_language)
+                    return incomplete_dependency_message(dep_task.title, dep_task.status, ui_language) + (root_blocker_suffix(root, ui_language) if root else "")
         return None
 
     async def _load_found_tasks(self, task_ids: list[int]) -> dict[int, Task]:

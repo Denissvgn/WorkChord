@@ -21,7 +21,7 @@ _Auto-generated from `TaskDomainService` in `backend/app/services/task_domain_se
 | `tasks` | `()` | `@property` | — |
 | `ownership` | *(async)* `(task_id, *, lock = False)` | — | — |
 | `_policy_task` | *(async)* `(task_id)` | — | — |
-| `allowed_actions` | *(async)* `(task_id)` | — | — |
+| `allowed_actions` | *(async)* `(task_id, *, root_blocker = False)` | — | — |
 | `command` | *(async)* `(task_id: int, data: TaskActionRequest)` | `@atomic_command` | — |
 | `_hold_for_merge_availability` | *(async)* `(task, authority)` | — | Closed work whose delivery pull request is not verified as merged can return to Implemented. |
 | `_hold_for_merge` | *(async)* `(task, data)` | — | Return prematurely closed work to Implemented without rewriting its history. |
@@ -96,4 +96,4 @@ flowchart LR
 | `test_observations_survive_hierarchy_moves_reopen_and_deletion` | call | [test_delivery_metrics](../modules/test_delivery_metrics.md) | 1 |
 | `test_deep_ancestor_deferral_clearing_and_unscheduled_manual_freedom` | call | [test_effective_deferral](../modules/test_effective_deferral.md) | 2 |
 
-> References: showing 12 of 37 logical references; 25 omitted by the 12-row generated summary limit.
+> References: showing 12 of 39 logical references; 27 omitted by the 12-row generated summary limit.
