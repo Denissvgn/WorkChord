@@ -25,12 +25,14 @@ const useCredentialFilename = (member: AgentTeamMemberSpec) => {
  * What the Connect steps show once a member exists: the credential file, the skill package, the runtime
  * snippet, the handoff and the shared connection state. Connect and the agent's drawer render this same view.
  */
-export const ConnectionSteps = ({ manifest, member, memberStatus, checking = false, onCheck }: {
+export const ConnectionSteps = ({ manifest, member, memberStatus, checking = false, reading = false, onCheck }: {
     manifest: AgentTeamMaster;
     member: AgentTeamMemberSpec;
     /** The member's entry in the team status; undefined when the status could not be read. */
     memberStatus: AgentTeamMemberStatus | undefined;
     checking?: boolean;
+    /** The status is being read for a member it does not include yet, as right after the member was created. */
+    reading?: boolean;
     onCheck: () => void;
 }) => {
     const { t } = useTranslation();
@@ -41,7 +43,9 @@ export const ConnectionSteps = ({ manifest, member, memberStatus, checking = fal
     const connected = connection.state === 'connected';
 
     return <>
-        <MemberConnectionSummary connection={connection} announce />
+        {reading && !memberStatus
+            ? <p role="status" className="font-medium" data-connection-state="reading">{t('agentTeamSetup.connectionState.reading')}</p>
+            : <MemberConnectionSummary connection={connection} announce />}
         <dl className="space-y-3 text-sm">
             <div><dt className="text-content-secondary">{t(`${P}.sinkRef`)}</dt><dd className="break-all font-mono">{manifest.credential_sink_ref}</dd></div>
             <div><dt className="text-content-secondary">{t(`${P}.sinkFile`)}</dt><dd className="break-all font-mono">{filename ?? ''}</dd></div>

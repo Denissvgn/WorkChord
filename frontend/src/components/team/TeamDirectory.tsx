@@ -124,9 +124,9 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
     const connectionPill = (status: AgentStatus) => (
         <span data-connection-basis={status.connection.basis}>
             <Pill tone={connectionTone(status.connection)}>{t(connectionLabelKey(status.connection))}</Pill>
-            {status.connection.basis === 'team' && status.connection.member.identity && (
-                <span className="mt-1 block text-xs text-content-secondary" data-identity-condition={status.connection.member.identity}>
-                    {t(`agentTeamSetup.connectionState.identityShort.${status.connection.member.identity}`)}
+            {status.identity && (
+                <span className="mt-1 block text-xs text-content-secondary" data-identity-condition={status.identity}>
+                    {t(`agentTeamSetup.connectionState.identityShort.${status.identity}`)}
                 </span>
             )}
         </span>

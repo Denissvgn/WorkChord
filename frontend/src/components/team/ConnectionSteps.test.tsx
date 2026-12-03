@@ -87,8 +87,22 @@ describe('the connection state shown with the connection steps', () => {
     it('states a changed runtime identity beside the state, with its recovery', () => {
         render(status(identity({ state: 'changed', acknowledged_instance_id: 'rti-second', previous_instance_id: 'rti-first', changed_at: '2026-11-26T10:00:00Z' })));
         expect(summary().querySelector('[data-identity-condition="changed"]')).toHaveTextContent(
-            'Runtime identity changed: another runtime instance acknowledged this member. If you did not start it, stop it and resume the connection.',
+            'Runtime identity changed: another runtime instance acknowledged this member since an earlier one did. The server keeps this record; if you did not start the new instance, find out who did.',
         );
+        expect(screen.getByRole('status')).toHaveTextContent('Connected');
+    });
+
+    it('names a refused runtime as its own state that is not connected, and keeps the check', () => {
+        render(status(identity({ state: 'current', acknowledged_instance_id: 'rti-first', refused_instance_id: 'rti-other', refused_at: '2026-11-26T10:00:00Z' })));
+        expect(screen.getByRole('status')).toHaveTextContent('Another runtime was refused');
+        expect(summary()).toHaveTextContent('recent contact may have come from that runtime');
+        expect(screen.getByRole('button', { name: 'Check connection' })).toBeEnabled();
+    });
+
+    it('says the status is being read, not Unknown, while a just-created member is not in it yet', () => {
+        renderWithProviders(<ConnectionSteps manifest={manifest} member={worker} memberStatus={undefined} reading onCheck={() => {}} />);
+        expect(screen.getByRole('status')).toHaveTextContent('Reading the team status…');
+        expect(screen.queryByText('Unknown')).not.toBeInTheDocument();
     });
 });
 

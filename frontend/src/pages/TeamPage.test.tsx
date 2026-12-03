@@ -376,6 +376,31 @@ describe('Team page', () => {
             expect(drawer.getByText('Acknowledged, runtime not seen recently')).toBeVisible();
         });
 
+        it('reads the team status again after a passing failure, but not after a refused key', async () => {
+            vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+            services.agent.getActorRoster.mockResolvedValue([actor({})]);
+            services.agent.getAgentTeamStatus
+                .mockRejectedValueOnce({ response: { status: 503, data: { detail: 'Unavailable' } } })
+                .mockResolvedValue(teamStatus([memberStatus({ connection_state: 'stale' })]));
+            renderTeam();
+
+            await waitFor(() => expect(within(rowFor('Builder')).getByText(RECENT)).toBeVisible());
+            await act(async () => { await vi.advanceTimersByTimeAsync(30_000); });
+            await waitFor(() => expect(within(rowFor('Builder')).getByText('Acknowledged, runtime not seen recently')).toBeVisible());
+        });
+
+        it('stops reading the team status once the key is refused', async () => {
+            vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+            services.agent.getActorRoster.mockResolvedValue([actor({})]);
+            services.agent.getAgentTeamStatus.mockRejectedValue({ response: { status: 403, data: { detail: 'Forbidden' } } });
+            renderTeam();
+
+            await waitFor(() => expect(within(rowFor('Builder')).getByText(RECENT)).toBeVisible());
+            const reads = services.agent.getAgentTeamStatus.mock.calls.length;
+            await act(async () => { await vi.advanceTimersByTimeAsync(90_000); });
+            expect(services.agent.getAgentTeamStatus.mock.calls.length).toBe(reads);
+        });
+
         it('shows a changed runtime identity in the row and, with its recovery, in the drawer', async () => {
             services.agent.getActorRoster.mockResolvedValue([actor({})]);
             services.agent.getAgentTeamStatus.mockResolvedValue(teamStatus([memberStatus({

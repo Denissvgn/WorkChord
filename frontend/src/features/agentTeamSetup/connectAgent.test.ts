@@ -33,6 +33,8 @@ describe('memberConnection', () => {
         ['unknown', undefined, 'check', false],
         ['not_configured', member({ configured: false, actor_id: null }), 'connect', false],
         ['disabled', member({ lifecycle_state: 'disabled', enabled: false }), 'advanced', false],
+        ['disabled', member({ enabled: false }), 'advanced', false],
+        ['identity_refused', member({ runtime_identity: identity({ refused_instance_id: 'rti-x', refused_at: '2026-12-01T00:00:00Z' }) }), 'resume', true],
         ['awaiting_acknowledgement', member(waiting), 'resume', true],
         ['acknowledgement_stale', member({ acknowledgement_state: 'stale' }), 'resume', true],
         ['identity_stale', member({ acknowledgement_state: 'stale', runtime_identity: identity({ state: 'stale', acknowledged_instance_id: 'rti-0' }) }), 'resume', true],
@@ -42,6 +44,10 @@ describe('memberConnection', () => {
     ] as const)('reads %s with its next action', (state, status, action, resumable) => {
         expect(memberConnection(status)).toMatchObject({ state, action, resumable });
         expect(isConnected(status)).toBe(state === 'connected');
+    });
+
+    it('does not call a member waiting for its first acknowledgement disabled, though its agent is not enabled yet', () => {
+        expect(memberConnection(member({ ...waiting, enabled: false })).state).toBe('awaiting_acknowledgement');
     });
 
     it('never calls a member connected on an acknowledgement for another package, whatever the observation', () => {
@@ -60,8 +66,9 @@ describe('memberConnection', () => {
         expect(memberConnection(member({ runtime_identity: identity({ state: 'changed', previous_instance_id: 'rti-0', changed_at: '2026-12-01T00:00:00Z' }) })))
             .toMatchObject({ state: 'connected', identity: 'changed' });
         expect(memberConnection(member({ acknowledgement_state: 'stale', runtime_identity: identity({ state: 'stale', acknowledged_instance_id: 'rti-0' }) })).identity).toBe('stale');
+        // A refused runtime used this member's key, so its recent observation does not make the member connected.
         expect(memberConnection(member({ runtime_identity: identity({ refused_instance_id: 'rti-x', refused_at: '2026-12-01T00:00:00Z' }) })))
-            .toMatchObject({ state: 'connected', identity: 'refused' });
+            .toMatchObject({ state: 'identity_refused', action: 'resume', resumable: true, identity: 'refused' });
         expect(memberConnection(member({ configured: false, runtime_identity: identity({ refused_instance_id: 'rti-x' }) })).identity).toBeNull();
     });
 });

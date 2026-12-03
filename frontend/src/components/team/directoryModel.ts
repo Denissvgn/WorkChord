@@ -1,6 +1,6 @@
 import type { AgentActorRosterItem, AgentModelBinding, AgentTeamMemberStatus, AgentTeamStatus, ModelEffort } from '../../types/agent';
 import type { TeamMemberProfile, TeamMemberProfileSkill } from '../../types/team';
-import { memberConnection, type MemberConnection } from '../../features/agentTeamSetup/connectAgent';
+import { memberConnection, type MemberConnection, type RuntimeIdentityCondition } from '../../features/agentTeamSetup/connectAgent';
 
 export type DirectoryKind = 'person' | 'agent';
 export type DirectoryRole = 'pm' | 'worker' | 'reviewer';
@@ -34,6 +34,8 @@ export interface AgentStatus {
     /** The default model; null when it has none, undefined when it is Unknown. */
     model: AgentModelBinding | null | undefined;
     connection: DirectoryConnection;
+    /** A runtime identity condition of any actor behind this status, so a row never hides one behind another actor's state. */
+    identity: RuntimeIdentityCondition | null;
 }
 
 /** The translation key of a connection cell's label; team states share their words with Connect and the drawer. */
@@ -82,7 +84,7 @@ const inRoleOrder = (roles: (DirectoryRole | null | undefined)[]) => ROLE_ORDER.
 const rolePosition = (role: DirectoryRole | null) => (role ? ROLE_ORDER.indexOf(role) : ROLE_ORDER.length);
 
 const rosterContact = (actor: AgentActorRosterItem, now: number): RosterContact => {
-    if (actor.lifecycle_state === 'disabled') return 'disabled';
+    if (!actor.enabled || actor.lifecycle_state === 'disabled') return 'disabled';
     if (!actor.last_seen_at) return 'never_seen';
     const seen = Date.parse(actor.last_seen_at);
     return Number.isFinite(seen) && now - seen <= CONTACT_WINDOW_MS ? 'recent_contact' : 'no_recent_contact';
@@ -96,7 +98,7 @@ const connectionOf = (actor: AgentActorRosterItem, team: TeamStatusIndex, now: n
 
 /** For a row with several actors, the connection nearest to working: connected first, then ordered by how little remains. */
 const CONNECTION_RANK: string[] = [
-    'connected', 'observation_stale', 'awaiting_observation', 'acknowledgement_stale', 'identity_stale', 'awaiting_acknowledgement',
+    'connected', 'observation_stale', 'awaiting_observation', 'acknowledgement_stale', 'identity_stale', 'identity_refused', 'awaiting_acknowledgement',
     'disabled', 'not_configured', 'unknown', 'recent_contact', 'no_recent_contact', 'never_seen',
 ];
 const connectionRank = (connection: DirectoryConnection) => {
@@ -122,7 +124,7 @@ export const modelName = (binding: AgentModelBinding, effortLabel: (effort: Mode
 
 export const actorName = (actor: AgentActorRosterItem) => actor.display_name || actor.name;
 
-export const UNKNOWN_STATUS: AgentStatus = { model: undefined, connection: { basis: 'unknown' } };
+export const UNKNOWN_STATUS: AgentStatus = { model: undefined, connection: { basis: 'unknown' }, identity: null };
 
 /**
  * The only place a model or connection is read for the directory. The connection comes from the team
@@ -136,6 +138,7 @@ export const agentStatus = (actors: AgentActorRosterItem[], rosterState: RosterS
     return {
         model: actors[0] ? defaultBinding(actors[0]) : null,
         connection: connections[0] ?? { basis: 'none' },
+        identity: connections.flatMap(connection => (connection.basis === 'team' && connection.member.identity ? [connection.member.identity] : []))[0] ?? null,
     };
 };
 

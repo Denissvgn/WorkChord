@@ -44,7 +44,7 @@ describe('team directory model', () => {
             [9, 'worker', 'claude-sonnet-5-5', { basis: 'roster', contact: 'recent_contact' }],
             [10, 'reviewer', 'claude-opus-5-5', { basis: 'roster', contact: 'never_seen' }],
         ]);
-        expect(row.status).toEqual({ model: row.actors[0].status.model, connection: { basis: 'roster', contact: 'recent_contact' } });
+        expect(row.status).toEqual({ model: row.actors[0].status.model, connection: { basis: 'roster', contact: 'recent_contact' }, identity: null });
     });
 
     it('keeps two actors with the same role on one profile', () => {
@@ -88,7 +88,7 @@ describe('team directory model', () => {
         expect(agentStatus([actor({})], 'loaded', NOW).connection).toEqual({ basis: 'roster', contact: 'recent_contact' });
         expect(agentStatus([actor({})], 'unavailable', NOW)).toEqual(UNKNOWN_STATUS);
         // A profile with no agent says so, rather than that an agent is not connected.
-        expect(agentStatus([], 'loaded', NOW)).toEqual({ model: null, connection: { basis: 'none' } });
+        expect(agentStatus([], 'loaded', NOW)).toEqual({ model: null, connection: { basis: 'none' }, identity: null });
     });
 
     it('judges last contact by its own window only where the team status does not cover the actor, and never calls it connected', () => {
@@ -97,12 +97,14 @@ describe('team directory model', () => {
         expect(agentStatus([actor({ last_seen_at: at(16) })], 'loaded', NOW).connection).toEqual({ basis: 'roster', contact: 'no_recent_contact' });
         expect(agentStatus([actor({ last_seen_at: null })], 'loaded', NOW).connection).toEqual({ basis: 'roster', contact: 'never_seen' });
         expect(agentStatus([actor({ lifecycle_state: 'disabled', enabled: false })], 'loaded', NOW).connection).toEqual({ basis: 'roster', contact: 'disabled' });
+        // A recently seen actor that is not enabled is not shown as seen recently.
+        expect(agentStatus([actor({ enabled: false, lifecycle_state: 'active', last_seen_at: at(1) })], 'loaded', NOW).connection).toEqual({ basis: 'roster', contact: 'disabled' });
         expect(connectionLabelKey({ basis: 'roster', contact: 'recent_contact' })).toBe('teamPage.connection.recent_contact');
     });
 
     it('takes the shared team state for an actor the team status covers, even when its last contact is recent', () => {
         const memberStatus = (overrides: Partial<AgentTeamMemberStatus>) => ({
-            actor_id: 9, configured: true, lifecycle_state: 'runtime_ready', package_acknowledged: true, acknowledgement_state: 'current',
+            actor_id: 9, configured: true, enabled: true, lifecycle_state: 'runtime_ready', package_acknowledged: true, acknowledgement_state: 'current',
             connection_state: 'observed', ...overrides,
         } as AgentTeamMemberStatus);
         const team = (status: AgentTeamMemberStatus) => indexTeamStatus({ members: [status] } as AgentTeamStatus);
@@ -116,12 +118,28 @@ describe('team directory model', () => {
         expect(waiting).toMatchObject({ basis: 'team', member: { state: 'awaiting_acknowledgement', action: 'resume' } });
         // An actor outside the topology keeps its last contact.
         expect(agentStatus([actor({ id: 44 })], 'loaded', NOW, team(memberStatus({}))).connection.basis).toBe('roster');
+        // An acknowledged member whose agent was turned off is disabled, however recently it was observed.
+        expect(agentStatus([actor({})], 'loaded', NOW, team(memberStatus({ enabled: false }))).connection)
+            .toMatchObject({ basis: 'team', member: { state: 'disabled', action: 'advanced' } });
+    });
+
+    it('shows a runtime identity condition when any actor of a row has one, not only the actor nearest to working', () => {
+        const team = indexTeamStatus({ members: [
+            { actor_id: 9, configured: true, enabled: true, lifecycle_state: 'runtime_ready', package_acknowledged: true, acknowledgement_state: 'current', connection_state: 'observed' },
+            {
+                actor_id: 10, configured: true, enabled: true, lifecycle_state: 'runtime_ready', package_acknowledged: true, acknowledgement_state: 'current', connection_state: 'stale',
+                runtime_identity: { state: 'changed', expected_instance_id: 'rti-2', acknowledged_instance_id: 'rti-2', previous_instance_id: 'rti-1', changed_at: '2026-12-01T00:00:00Z', refused_instance_id: null, refused_at: null },
+            },
+        ] } as unknown as AgentTeamStatus);
+        const [row] = buildDirectory([profile({})], [actor({ id: 10, role: 'verifier' }), actor({})], 'loaded', NOW, team);
+        expect(row.status).toMatchObject({ connection: { basis: 'team', member: { state: 'connected', identity: null } }, identity: 'changed' });
+        expect(row.actors.map(entry => entry.status.identity)).toEqual([null, 'changed']);
     });
 
     it('shows the actor nearest to working on a row with several actors', () => {
         const team = indexTeamStatus({ members: [
-            { actor_id: 9, configured: true, lifecycle_state: 'runtime_ready', package_acknowledged: true, acknowledgement_state: 'current', connection_state: 'observed' },
-            { actor_id: 10, configured: true, lifecycle_state: 'configured', package_acknowledged: false, acknowledgement_state: 'missing', connection_state: 'unobserved' },
+            { actor_id: 9, configured: true, enabled: true, lifecycle_state: 'runtime_ready', package_acknowledged: true, acknowledgement_state: 'current', connection_state: 'observed' },
+            { actor_id: 10, configured: true, enabled: false, lifecycle_state: 'configured', package_acknowledged: false, acknowledgement_state: 'missing', connection_state: 'unobserved' },
         ] } as unknown as AgentTeamStatus);
         const [row] = buildDirectory([profile({})], [actor({ id: 10, role: 'verifier' }), actor({})], 'loaded', NOW, team);
         expect(row.status?.connection).toMatchObject({ basis: 'team', member: { state: 'connected' } });

@@ -317,7 +317,8 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
                         {step === STEP_INDEX.connect && candidate && <>
                             {!applied ? <p className="text-sm">{t(`${P}.connectIntro`, { name: announcedName(candidate.member) })}</p> : <>
                                 <ConnectionSteps manifest={candidate.manifest} member={candidate.member} memberStatus={memberStatus}
-                                    checking={status.isFetching} onCheck={() => void status.refetch()} />
+                                    checking={status.isFetching} reading={!status.isError && (status.isFetching || busy)}
+                                    onCheck={() => void status.refetch()} />
                             </>}
                         </>}
                         {stepIssues.map(issue => <div key={`${issue.reason}-${issue.code}`} role="alert" className="space-y-2 text-sm text-feedback-danger-foreground">

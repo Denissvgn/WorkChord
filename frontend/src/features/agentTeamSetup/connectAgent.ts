@@ -43,7 +43,12 @@ export const runtimeOfMember = (member: AgentTeamMemberSpec): AgentRuntime => {
  * The one reading of a team member's connection, in the order a person has to act on it:
  * - `unknown`: the team status does not include this member, so nothing is known.
  * - `not_configured`: declared in the topology, but the member was never created.
- * - `disabled`: the server disabled the member; its handoff cannot be resumed as it is.
+ * - `disabled`: the server disabled the member, or its actor is not enabled after a current acknowledgement
+ *   (a member waiting for its first acknowledgement is not enabled yet, so that alone is not disabled);
+ *   its handoff cannot be resumed as it is.
+ * - `identity_refused`: the server refused a runtime that returned another identity. That runtime used this
+ *   member's key, so a recent observation may be its own; the member is not connected until the runtime
+ *   with the current handoff acknowledges again, which clears the refusal.
  * - `identity_stale`: a runtime acknowledged with an earlier handoff identity.
  * - `awaiting_acknowledgement`: created, and no runtime has acknowledged its package.
  * - `acknowledgement_stale`: an acknowledgement exists but no longer matches the member.
@@ -53,13 +58,16 @@ export const runtimeOfMember = (member: AgentTeamMemberSpec): AgentRuntime => {
  * - `connected`: the current package is acknowledged and the runtime was seen within that limit.
  */
 export type MemberConnectionState =
-    | 'unknown' | 'not_configured' | 'disabled' | 'identity_stale' | 'awaiting_acknowledgement'
+    | 'unknown' | 'not_configured' | 'disabled' | 'identity_refused' | 'identity_stale' | 'awaiting_acknowledgement'
     | 'acknowledgement_stale' | 'awaiting_observation' | 'observation_stale' | 'connected';
 
 /** What to do next: start Connect, resume the handoff, check again after starting the runtime, review in Advanced, or nothing. */
 export type MemberConnectionAction = 'connect' | 'resume' | 'check' | 'advanced' | 'none';
 
-/** A runtime identity condition with its own recovery: acknowledged under an earlier identity, replaced by another instance, or an instance refused. */
+/**
+ * A runtime identity condition shown beside the state: acknowledged under an earlier identity, replaced by another
+ * instance (a record the server keeps, which no action clears), or an instance refused.
+ */
 export type RuntimeIdentityCondition = 'stale' | 'changed' | 'refused';
 
 export interface MemberConnection {
@@ -72,11 +80,11 @@ export interface MemberConnection {
 }
 
 const NEXT_ACTION: Record<MemberConnectionState, MemberConnectionAction> = {
-    unknown: 'check', not_configured: 'connect', disabled: 'advanced', identity_stale: 'resume', awaiting_acknowledgement: 'resume',
-    acknowledgement_stale: 'resume', awaiting_observation: 'check', observation_stale: 'check', connected: 'none',
+    unknown: 'check', not_configured: 'connect', disabled: 'advanced', identity_refused: 'resume', identity_stale: 'resume',
+    awaiting_acknowledgement: 'resume', acknowledgement_stale: 'resume', awaiting_observation: 'check', observation_stale: 'check', connected: 'none',
 };
 const RESUMABLE = new Set<MemberConnectionState>([
-    'identity_stale', 'awaiting_acknowledgement', 'acknowledgement_stale', 'awaiting_observation', 'observation_stale',
+    'identity_refused', 'identity_stale', 'awaiting_acknowledgement', 'acknowledgement_stale', 'awaiting_observation', 'observation_stale',
 ]);
 
 const identityCondition = (memberStatus: AgentTeamMemberStatus): RuntimeIdentityCondition | null => {
@@ -91,9 +99,12 @@ const connectionState = (memberStatus: AgentTeamMemberStatus | undefined): Membe
     if (!memberStatus) return 'unknown';
     if (!memberStatus.configured) return 'not_configured';
     if (memberStatus.lifecycle_state === 'disabled') return 'disabled';
+    if (memberStatus.runtime_identity?.refused_instance_id) return 'identity_refused';
     if (memberStatus.runtime_identity?.state === 'stale') return 'identity_stale';
     if (memberStatus.acknowledgement_state === 'stale') return 'acknowledgement_stale';
     if (!memberStatus.package_acknowledged || memberStatus.acknowledgement_state !== 'current') return 'awaiting_acknowledgement';
+    // A current acknowledgement enables the actor, so a disabled actor after it was turned off since.
+    if (!memberStatus.enabled) return 'disabled';
     if (memberStatus.connection_state === 'unobserved') return 'awaiting_observation';
     if (memberStatus.connection_state === 'stale') return 'observation_stale';
     return 'connected';

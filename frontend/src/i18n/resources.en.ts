@@ -2711,10 +2711,12 @@ export const englishResources = {
                 acknowledgement: 'Handoff acknowledgement',
                 acknowledgementStates: { missing: 'Not acknowledged', current: 'Current revisions acknowledged', stale: 'Stale acknowledgement', unknown: 'Not confirmed by this server' },
                 connectionState: {
+                    reading: 'Reading the team status…',
                     states: {
                         unknown: 'Unknown',
                         not_configured: 'Not created yet',
                         disabled: 'Disabled',
+                        identity_refused: 'Another runtime was refused',
                         identity_stale: 'Acknowledged under an earlier identity',
                         awaiting_acknowledgement: 'Waiting for the runtime acknowledgement',
                         acknowledgement_stale: 'Acknowledgement out of date',
@@ -2725,7 +2727,8 @@ export const englishResources = {
                     next: {
                         unknown: 'The team status does not include this agent. Check the connection again.',
                         not_configured: 'The team declares this member, but it was never created. Connect it from Team → Connect.',
-                        disabled: 'The server disabled this member, so its connection cannot be resumed. Review it in Advanced setup.',
+                        disabled: 'This member or its agent is disabled, so its connection cannot be resumed. Review it in Advanced setup.',
+                        identity_refused: "The server refused a runtime that used this member's key with another identity, so recent contact may have come from that runtime. Resume the connection and have the runtime with the current handoff acknowledge again.",
                         identity_stale: 'A runtime acknowledged with an earlier handoff. Resume the connection and restart the runtime with the current handoff.',
                         awaiting_acknowledgement: 'Resume the connection, start the runtime with its snippet, and have it acknowledge the package with its own key.',
                         acknowledgement_stale: 'The member changed after its runtime acknowledged. Resume the connection and have the runtime acknowledge again.',
@@ -2735,7 +2738,7 @@ export const englishResources = {
                     },
                     identity: {
                         stale: 'Runtime identity: acknowledged under an earlier identity. Restart the runtime with the current handoff.',
-                        changed: 'Runtime identity changed: another runtime instance acknowledged this member. If you did not start it, stop it and resume the connection.',
+                        changed: 'Runtime identity changed: another runtime instance acknowledged this member since an earlier one did. The server keeps this record; if you did not start the new instance, find out who did.',
                         refused: 'Runtime identity refused: a runtime with another identity tried to acknowledge. If it is yours, restart it with the current handoff; otherwise find and stop it.',
                     },
                     identityShort: {

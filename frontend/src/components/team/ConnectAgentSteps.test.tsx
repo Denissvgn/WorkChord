@@ -152,6 +152,17 @@ describe('Connect agent steps', () => {
         expect(screen.queryByRole('button', { name: /^Resume / })).not.toBeInTheDocument();
     });
 
+    it('says the team status is being read, not Unknown, while the new member is not in it yet', async () => {
+        const view = await toReview();
+        await view.user.click(await screen.findByRole('button', { name: 'Continue to connect' }));
+        // The read after apply has not answered yet, and the cached status does not include the new member.
+        service.getAgentTeamStatus.mockReturnValue(new Promise(() => {}));
+        await view.user.click(screen.getByRole('button', { name: 'Connect agent' }));
+        expect(await screen.findByText('Reading the team status…', { selector: '[role="status"]' })).toBeVisible();
+        expect(screen.queryByText('Unknown')).not.toBeInTheDocument();
+        expect(screen.queryByText(/does not include this agent/)).not.toBeInTheDocument();
+    });
+
     it.each([
         ['stale', 'Acknowledged, runtime not seen recently'],
         ['unobserved', 'Acknowledged, runtime not seen yet'],
