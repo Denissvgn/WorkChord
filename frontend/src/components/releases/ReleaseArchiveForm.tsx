@@ -28,6 +28,7 @@ export const ReleaseArchiveForm = ({ release, onSuccess, onCancel }: ReleaseArch
     const supersededId = supersededBy.trim() ? Number(supersededBy) : null;
     const supersededInvalid = supersededId !== null && (!Number.isInteger(supersededId) || supersededId <= 0 || supersededId === release.id);
 
+    // feedback-policy: mutation pending,inline - the submit shows pending and a refusal appears inline.
     const archiveMutation = useMutation({
         meta: { success: data => t('surfaces.releaseDetail.archiveSucceeded', { name: (data as Release).name }) } satisfies MutationFeedbackMeta,
         mutationFn: () => releaseService.archive(release.id, { reason: reason.trim(), superseded_by_release_id: supersededId }),
