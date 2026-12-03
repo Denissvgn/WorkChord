@@ -36,11 +36,11 @@ flowchart LR
     n6["frontend/src/components/projects/InitiativeForm.tsx"]
     n7["frontend/src/components/projects/ProjectForm.tsx"]
     n8["frontend/src/components/projects/SetDatesPopover.tsx"]
-    n9["frontend/src/components/releases/ReleaseForm.tsx"]
-    n10["frontend/src/components/settings/TemplateLabelSettings.tsx"]
-    n11["frontend/src/components/tasks/DeliveryDependencies.tsx"]
-    n12["frontend/src/components/tasks/ImportTasksModal.tsx"]
-    n13["frontend/src/components/tasks/KanbanBoard/KanbanBoard.tsx"]
+    n9["frontend/src/components/releases/ReleaseArchiveForm.tsx"]
+    n10["frontend/src/components/releases/ReleaseForm.tsx"]
+    n11["frontend/src/components/releases/ReleaseMoveForm.tsx"]
+    n12["frontend/src/components/settings/TemplateLabelSettings.tsx"]
+    n13["frontend/src/components/tasks/DeliveryDependencies.tsx"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -62,11 +62,11 @@ flowchart LR
     click n6 "../modules/InitiativeForm.md"
     click n7 "../modules/ProjectForm.md"
     click n8 "../modules/SetDatesPopover.md"
-    click n9 "../modules/ReleaseForm.md"
-    click n10 "../modules/TemplateLabelSettings.md"
-    click n11 "../modules/DeliveryDependencies.md"
-    click n12 "../modules/ImportTasksModal.md"
-    click n13 "../modules/KanbanBoard.md"
+    click n9 "../modules/ReleaseArchiveForm.md"
+    click n10 "../modules/ReleaseForm.md"
+    click n11 "../modules/ReleaseMoveForm.md"
+    click n12 "../modules/TemplateLabelSettings.md"
+    click n13 "../modules/DeliveryDependencies.md"
 ```
 
 ### Summary
@@ -92,10 +92,10 @@ flowchart LR
 | `InitiativeForm` | import | [InitiativeForm](../modules/InitiativeForm.md) | — |
 | `ProjectForm` | import | [ProjectForm](../modules/ProjectForm.md) | — |
 | `SetDatesPopover` | import | [SetDatesPopover](../modules/SetDatesPopover.md) | — |
+| `ReleaseArchiveForm` | import | [ReleaseArchiveForm](../modules/ReleaseArchiveForm.md) | — |
 | `ReleaseForm` | import | [ReleaseForm](../modules/ReleaseForm.md) | — |
+| `ReleaseMoveForm` | import | [ReleaseMoveForm](../modules/ReleaseMoveForm.md) | — |
 | `TemplateLabelSettings` | import | [TemplateLabelSettings](../modules/TemplateLabelSettings.md) | — |
 | `DeliveryDependencies` | import | [DeliveryDependencies](../modules/DeliveryDependencies.md) | — |
-| `ImportTasksModal` | import | [ImportTasksModal](../modules/ImportTasksModal.md) | — |
-| `KanbanBoard` | import | [KanbanBoard](../modules/KanbanBoard.md) | — |
 
-> References: showing 12 of 33 logical references; 21 omitted by the 12-row generated summary limit.
+> References: showing 12 of 35 logical references; 23 omitted by the 12-row generated summary limit.

@@ -16,13 +16,13 @@ Project API router.
 | `app.schemas.common` | `MessageResponse` |
 | `app.schemas.iteration` | `IterationResponse` |
 | `app.schemas.project` | `InitiativeCreate`, `InitiativeResponse`, `InitiativeUpdate`, `ProjectCreate`, `ProjectMilestoneCreateRequest`, `ProjectMilestoneDeleteResponse`, `ProjectMilestoneResponse`, `ProjectMilestoneUpdate`, `ProjectPortfolioSummary`, `ProjectPortfolioPage`, `ProjectResponse`, `ProjectPage`, `ProjectSummary`, `ProjectUpdate`, `ProjectUpdateEntryCreate`, `ProjectUpdateEntryResponse`, `RoadmapMilestonePage` |
-| `app.schemas.release` | `ReleaseCreateRequest`, `ReleaseResponse`, `ReleaseUpdateRequest` |
+| `app.schemas.release` | `ReleaseArchiveRequest`, `ReleaseCreateRequest`, `ReleaseMoveCheckResponse`, `ReleaseMoveRequest`, `ReleaseResponse`, `ReleaseUpdateRequest` |
 | `app.schemas.task` | `TaskResponse` |
 | `app.services` | `session_service` |
 | `app.services.iteration_service` | `IterationService` |
 | `app.services.language_service` | `backend_error_message`, `entity_deleted_message`, `entity_not_found_message`, `resolve_runtime_ui_language`, `scoped_entity_not_found_message` |
 | `app.services.project_service` | `ProjectService` |
-| `app.services.release_service` | `ReleaseService` |
+| `app.services.release_service` | `ReleaseRefusal`, `ReleaseService` |
 | `app.services.task_display_state` | `validate_state_filter` |
 | `app.services.task_service` | `TaskService` |
 | `fastapi` | `APIRouter`, `Depends`, `HTTPException`, `Query`, `status` |
@@ -91,6 +91,11 @@ flowchart LR
 | `create_project_release` | *(async)* `(project_id: int, data: ReleaseCreateRequest, service: Annotated[ReleaseService, Depends(get_release_service)])` | `@router.post('/projects/{project_id}/releases', response_model=ReleaseResponse, status_code=status.HTTP_201_CREATED)` | Create a release for a project. |
 | `get_release` | *(async)* `(release_id: int, service: Annotated[ReleaseService, Depends(get_release_service)])` | `@router.get('/releases/{release_id}', response_model=ReleaseResponse)` | Get a release by ID. |
 | `update_release` | *(async)* `(release_id: int, data: ReleaseUpdateRequest, service: Annotated[ReleaseService, Depends(get_release_service)])` | `@router.put('/releases/{release_id}', response_model=ReleaseResponse)` | Update release metadata and task links. |
+| `_release_refusal` | `(exc: ReleaseRefusal) -> HTTPException` | — | — |
+| `get_project_release_by_version` | *(async)* `(project_id: int, service: Annotated[ReleaseService, Depends(get_release_service)], version: Annotated[str, Query(min_length=1, max_length=100)])` | `@router.get('/projects/{project_id}/releases/by-version', response_model=ReleaseResponse)` | Return the one eligible release with this version; archived and canceled releases never match. |
+| `check_release_move` | *(async)* `(release_id: int, service: Annotated[ReleaseService, Depends(get_release_service)], target_project_id: Annotated[int, Query(ge=1)], expected_project_id: Annotated[Optional[int], Query(ge=1)] = None, unlink_task_ids: Annotated[list[int], Query(max_length=500)] = [])` | `@router.get('/releases/{release_id}/move-check', response_model=ReleaseMoveCheckResponse)` | Report every reason a move would be refused, and the links it would need resolved, without changing anything. |
+| `move_release` | *(async)* `(release_id: int, data: ReleaseMoveRequest, service: Annotated[ReleaseService, Depends(get_release_service)])` | `@router.post('/releases/{release_id}/move', response_model=ReleaseResponse)` | Move a release to another project, keeping its ID, dates, notes, links and history. |
+| `archive_release` | *(async)* `(release_id: int, data: ReleaseArchiveRequest, service: Annotated[ReleaseService, Depends(get_release_service)])` | `@router.post('/releases/{release_id}/archive', response_model=ReleaseResponse)` | Archive a historical release with a reason, keeping its links and history. |
 | `delete_project` | *(async)* `(project_id: int, service: Annotated[ProjectService, Depends(get_project_service)], detach_tasks: bool = Query(False))` | `@router.delete('/projects/{project_id}', response_model=MessageResponse)` | Delete a project, optionally detaching linked tasks first. |
 | `get_project_tasks` | *(async)* `(project_id: int, service: Annotated[ProjectService, Depends(get_project_service)], status_filter: Annotated[Optional[str], Query(alias='status', description='A displayed state: planned, active, resolved, closed, postponed, canceled or superseded. With it the response is a flat list of the tasks at any depth shown in that state, not the tree roots.')] = None)` | `@router.get('/projects/{project_id}/tasks', response_model=list[TaskResponse])` | Get linked project task tree roots, or the tasks shown in one state. |
 | `get_project_summary` | *(async)* `(project_id: int, service: Annotated[ProjectService, Depends(get_project_service)])` | `@router.get('/projects/{project_id}/summary', response_model=ProjectSummary)` | Get project summary metrics. |

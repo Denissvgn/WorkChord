@@ -49,17 +49,17 @@ flowchart LR
     n0["AgentActor (backend/app/models/agent.py)"]
     n1["Base (backend/app/database.py)"]
     n2["_mutate_triage_item (backend/app/mcp_agent_tools.py)"]
-    n3["_stage_context_command_audit_event (backend/app/mcp_agent_tools.py)"]
-    n4["_stage_triage_command_audit_event (backend/app/mcp_agent_tools.py)"]
-    n5["accept_triage_item (backend/app/mcp_agent_tools.py)"]
-    n6["add_delivery_dependency (backend/app/mcp_agent_tools.py)"]
-    n7["append_run_event (backend/app/mcp_agent_tools.py)"]
-    n8["append_task_event (backend/app/mcp_agent_tools.py)"]
-    n9["apply_agent_profile_preset (backend/app/mcp_agent_tools.py)"]
-    n10["apply_capacity_adjustment (backend/app/mcp_agent_tools.py)"]
-    n11["apply_capacity_transfer (backend/app/mcp_agent_tools.py)"]
-    n12["apply_planning_schedule (backend/app/mcp_agent_tools.py)"]
-    n13["begin_my_work (backend/app/mcp_agent_tools.py)"]
+    n3["_release_command (backend/app/mcp_agent_tools.py)"]
+    n4["_stage_context_command_audit_event (backend/app/mcp_agent_tools.py)"]
+    n5["_stage_triage_command_audit_event (backend/app/mcp_agent_tools.py)"]
+    n6["accept_triage_item (backend/app/mcp_agent_tools.py)"]
+    n7["add_delivery_dependency (backend/app/mcp_agent_tools.py)"]
+    n8["append_run_event (backend/app/mcp_agent_tools.py)"]
+    n9["append_task_event (backend/app/mcp_agent_tools.py)"]
+    n10["apply_agent_profile_preset (backend/app/mcp_agent_tools.py)"]
+    n11["apply_capacity_adjustment (backend/app/mcp_agent_tools.py)"]
+    n12["apply_capacity_transfer (backend/app/mcp_agent_tools.py)"]
+    n13["apply_planning_schedule (backend/app/mcp_agent_tools.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -106,6 +106,7 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `_mutate_triage_item` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
+| `_release_command` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `_stage_context_command_audit_event` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `_stage_triage_command_audit_event` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `accept_triage_item` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
@@ -116,6 +117,5 @@ flowchart LR
 | `apply_capacity_adjustment` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `apply_capacity_transfer` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `apply_planning_schedule` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
-| `begin_my_work` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 
-> References: showing 12 of 532 logical references; 520 omitted by the 12-row generated summary limit.
+> References: showing 12 of 536 logical references; 524 omitted by the 12-row generated summary limit.

@@ -1,6 +1,6 @@
 # GitHubReconciliationResponse
 
-**Location:** `backend/app/schemas/github.py:169`
+**Location:** `backend/app/schemas/github.py:175`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_github](../modules/schemas_github.md)

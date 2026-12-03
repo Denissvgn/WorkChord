@@ -1,12 +1,15 @@
-import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import {
+    Archive,
+    ArrowRightLeft,
     CalendarDays,
     CheckCircle2,
     Clock,
     Edit,
+    History,
     Package,
     Tag,
 } from 'lucide-react';
@@ -16,13 +19,16 @@ import { useConfirmDialog } from '../components/common/useConfirmDialog';
 import { QueryErrorState } from '../components/feedback/QueryState';
 import { WorkMetricsLine } from '../components/tasks/WorkMetricsLine';
 import { ReleaseForm } from '../components/releases/ReleaseForm';
+import { ReleaseArchiveForm } from '../components/releases/ReleaseArchiveForm';
+import { ReleaseMoveForm } from '../components/releases/ReleaseMoveForm';
+import { DisabledReason } from '../components/common/DisabledReason';
 import { PageHeader, PageLayout, SlideOverDrawer } from '../components/ui';
 import { projectService } from '../services/projectService';
 import { releaseService } from '../services/releaseService';
 import { getApiErrorMessage, getApiErrorStatus } from '../utils/apiError';
 import { formatDate, formatDateTime } from '../utils/formatDate';
 import { isEndedState } from '../utils/taskState';
-import type { Release, ReleaseStatus, ReleaseTaskSummary } from '../types/release';
+import type { Release, ReleaseHistoryEntry, ReleaseStatus, ReleaseTaskSummary } from '../types/release';
 import { isDisplayedState, pillToneClassName, STATE_TONE, stateTextClassName, wcPillClass } from '../components/ui/tone';
 import { Breadcrumbs } from '../components/layout/Breadcrumbs';
 import type { MutationFeedbackMeta } from '../features/mutationFeedback';
@@ -97,6 +103,34 @@ const ReleaseTaskList = ({ tasks }: { tasks: ReleaseTaskSummary[] }) => {
     );
 };
 
+/** The project of the release that superseded this one, as recorded when it was archived. */
+const supersededProjectId = (release: Release) => {
+    const archived = [...(release.history ?? [])].reverse().find(entry => entry.kind === 'archived');
+    const recorded = archived?.details?.superseded_by_project_id;
+    return typeof recorded === 'number' ? recorded : release.project_id;
+};
+
+const ReleaseHistoryList = ({ entries, projectName }: { entries: ReleaseHistoryEntry[]; projectName: (id?: number | null) => string }) => {
+    const { t } = useTranslation();
+    return (
+        <ol className="divide-y divide-border-subtle rounded-lg border border-border">
+            {entries.map(entry => (
+                <li key={entry.id} className="px-4 py-3 text-sm">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-medium text-content-primary">
+                            {entry.kind === 'moved'
+                                ? t('surfaces.releaseDetail.historyMoved', { from: projectName(entry.from_project_id), to: projectName(entry.to_project_id) })
+                                : t('surfaces.releaseDetail.historyArchived', { project: projectName(entry.from_project_id) })}
+                        </span>
+                        <span className="text-xs text-content-secondary">{formatDateTime(entry.created_at)}</span>
+                    </div>
+                    {entry.reason && <p className="mt-1 whitespace-pre-wrap text-content-secondary">{entry.reason}</p>}
+                </li>
+            ))}
+        </ol>
+    );
+};
+
 const ProjectReleaseDetailPage = () => {
     const { projectId, releaseId } = useParams();
     const navigate = useNavigate();
@@ -105,6 +139,8 @@ const ProjectReleaseDetailPage = () => {
     const numericProjectId = Number(projectId);
     const numericReleaseId = Number(releaseId);
     const [isEditing, setIsEditing] = useState(false);
+    const [isMoving, setIsMoving] = useState(false);
+    const [isArchiving, setIsArchiving] = useState(false);
     const [shipError, setShipError] = useState<string | null>(null);
     const { requestConfirmation, confirmationDialog } = useConfirmDialog();
 
@@ -128,6 +164,24 @@ const ProjectReleaseDetailPage = () => {
         queryFn: () => releaseService.getById(numericReleaseId),
         enabled: releaseEnabled,
     });
+
+    // A moved release keeps its ID: an old link opens it under the project it now belongs to.
+    useEffect(() => {
+        if (release && projectEnabled && release.project_id && release.project_id !== numericProjectId) {
+            navigate(`/projects/${release.project_id}/releases/${release.id}`, { replace: true });
+        }
+    }, [release, projectEnabled, numericProjectId, navigate]);
+
+    const hasHistory = (release?.history?.length ?? 0) > 0;
+    // feedback-policy: query loading,error,retry,empty - project names only label history rows; until they load, or if the lookup fails, each row shows a numbered fallback.
+    const { data: projects } = useQuery({
+        queryKey: ['projects', 'all'],
+        queryFn: ({ signal }) => projectService.getAll({ signal }),
+        enabled: hasHistory,
+    });
+    const projectName = (id?: number | null) => (
+        projects?.find(candidate => candidate.id === id)?.name ?? t('surfaces.releaseDetail.projectNumber', { id })
+    );
 
     const markShippedMutation = useMutation({
         meta: { success: data => t('feedback.releaseShipped', { name: (data as Release).name }) } satisfies MutationFeedbackMeta,
@@ -250,6 +304,22 @@ const ProjectReleaseDetailPage = () => {
             <WorkMetricsLine metrics={release} scope={numericReleaseId > 0 ? { release_id: numericReleaseId } : null} />
             {/* Release facts are metadata, not metrics: the status pill above and the metadata card below carry them, not KPI tiles. */}
 
+            {release.archived_at && (
+                <div role="status" className="rounded-md border border-border bg-surface-muted p-3 text-sm text-content-secondary" data-testid="release-archived-banner">
+                    <p className="font-medium text-content-primary">
+                        {t('surfaces.releaseDetail.archivedBanner', { date: formatDateTime(release.archived_at) })}
+                    </p>
+                    {release.archive_reason && <p className="mt-1 whitespace-pre-wrap">{release.archive_reason}</p>}
+                    {release.superseded_by_release_id && (
+                        <p className="mt-1">
+                            <Link className="font-medium text-action" to={`/projects/${supersededProjectId(release)}/releases/${release.superseded_by_release_id}`}>
+                                {t('surfaces.releaseDetail.supersededBy', { id: release.superseded_by_release_id })}
+                            </Link>
+                        </p>
+                    )}
+                </div>
+            )}
+
             {shipError && (
                 <div className="flex items-start justify-between gap-3 rounded-md bg-feedback-danger-muted p-3 text-sm text-feedback-danger-foreground">
                     <span>{shipError}</span>
@@ -271,6 +341,16 @@ const ProjectReleaseDetailPage = () => {
                             <ReleaseTaskList tasks={release.tasks}/>
                         </div>
                     </div>
+                    {hasHistory && (
+                        <div className="card">
+                            <div className="card-head">
+                                <h2><History aria-hidden="true" className="mr-1 inline h-4 w-4"/>{t('surfaces.releaseDetail.history')}</h2>
+                            </div>
+                            <div className="card-pad">
+                                <ReleaseHistoryList entries={release.history ?? []} projectName={projectName}/>
+                            </div>
+                        </div>
+                    )}
                 </div>
                 <aside className="sticky-rail" aria-label={t('surfaces.releaseDetail.factsLabel')}>
                     <div className="card">
@@ -292,6 +372,23 @@ const ProjectReleaseDetailPage = () => {
                             {t('surfaces.releaseDetail.editLinkedTasks')}
                         </Button>
                     </div>
+                    <div className="card card-pad">
+                        <h2 style={{fontSize:12.5, fontWeight:600, margin:'0 0 8px'}}>{t('surfaces.releaseDetail.placementTitle')}</h2>
+                        <p className="muted" style={{fontSize:12, marginBottom:12}}>
+                            {t('surfaces.releaseDetail.placementHelp')}
+                        </p>
+                        <div style={{display:'flex', flexDirection:'column', gap:8}}>
+                            <Button style={{width:'100%'}} variant="secondary" disabled={Boolean(release.archived_at)} onClick={() => setIsMoving(true)}>
+                                <ArrowRightLeft aria-hidden="true" className="h-4 w-4"/> {t('surfaces.releaseDetail.moveToProject')}
+                            </Button>
+                            {!release.archived_at && (
+                                <Button style={{width:'100%'}} variant="secondary" onClick={() => setIsArchiving(true)}>
+                                    <Archive aria-hidden="true" className="h-4 w-4"/> {t('surfaces.releaseDetail.archiveRelease')}
+                                </Button>
+                            )}
+                            <DisabledReason reason={release.archived_at && t('surfaces.releaseDetail.archivedCannotMove')} />
+                        </div>
+                    </div>
                 </aside>
             </div>
 
@@ -302,6 +399,27 @@ const ProjectReleaseDetailPage = () => {
                         initialData={release as Release}
                         onSuccess={() => setIsEditing(false)}
                         onCancel={() => setIsEditing(false)}
+                    />
+                )}</div>
+            </SlideOverDrawer>
+            <SlideOverDrawer open={isMoving} title={t('surfaces.releaseDetail.moveRelease')} closeLabel={t('actions.close')} onClose={() => setIsMoving(false)} className="max-w-2xl">
+                <div className="p-5">{isMoving && (
+                    <ReleaseMoveForm
+                        release={release}
+                        onSuccess={moved => {
+                            setIsMoving(false);
+                            navigate(`/projects/${moved.project_id}/releases/${moved.id}`);
+                        }}
+                        onCancel={() => setIsMoving(false)}
+                    />
+                )}</div>
+            </SlideOverDrawer>
+            <SlideOverDrawer open={isArchiving} title={t('surfaces.releaseDetail.archiveRelease')} closeLabel={t('actions.close')} onClose={() => setIsArchiving(false)} className="max-w-2xl">
+                <div className="p-5">{isArchiving && (
+                    <ReleaseArchiveForm
+                        release={release}
+                        onSuccess={() => setIsArchiving(false)}
+                        onCancel={() => setIsArchiving(false)}
                     />
                 )}</div>
             </SlideOverDrawer>

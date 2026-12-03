@@ -32,7 +32,7 @@ the same audited command and read-model paths.
 | `app.schemas.label` | `LabelGroupResponse`, `LabelResponse` |
 | `app.schemas.manual_provenance` | `ManualProvenanceWrite` |
 | `app.schemas.project` | `ProjectCreate`, `ProjectMilestoneCreateRequest`, `ProjectMilestoneResponse`, `ProjectMilestoneUpdate`, `ProjectResponse`, `ProjectUpdate`, `ProjectUpdateEntryResponse` |
-| `app.schemas.release` | `ReleaseResponse` |
+| `app.schemas.release` | `ReleaseArchiveRequest`, `ReleaseMoveCheckResponse`, `ReleaseMoveRequest`, `ReleaseResponse` |
 | `app.schemas.request_source` | `RequestSourceLinkCreateRequest`, `RequestSourceLinkWithSourceResponse`, `RequestSourceResponse` |
 | `app.schemas.saved_view` | `SavedViewType` |
 | `app.schemas.system_settings` | `SystemSettingsResponse` |
@@ -97,7 +97,7 @@ the same audited command and read-model paths.
 | `sqlalchemy.exc` | `IntegrityError`, `OperationalError` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
 | `tomllib` | `tomllib` |
-| `typing` | `Any`, `Optional`, `Sequence` |
+| `typing` | `Any`, `Callable`, `Optional`, `Sequence` |
 
 ## Local dependency map
 
@@ -117,7 +117,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (23) |
+| Inbound | `backend` (24) |
 | Outbound | `backend` (69) |
 
 ### External packages
@@ -126,7 +126,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 0 |
 
-> All 92 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 93 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -285,6 +285,11 @@ flowchart LR
 | `convert_triage_to_task` | *(async)* `(db: AsyncSession, actor: AgentActor, triage_item_id: int, payload: dict[str, Any], *, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any] \| None` | — | MCP handler: idempotently convert one locked triage item to one task. |
 | `list_releases_for_project` | *(async)* `(db: AsyncSession, project_id: int) -> list[dict[str, Any]] \| None` | — | MCP handler: list releases for a project. |
 | `get_release` | *(async)* `(db: AsyncSession, release_id: int) -> dict[str, Any] \| None` | — | MCP handler: get a release. |
+| `find_release_by_version` | *(async)* `(db: AsyncSession, project_id: int, version: str) -> dict[str, Any]` | — | MCP handler: the one eligible release for a project and version, refused like REST otherwise. |
+| `check_release_move` | *(async)* `(db: AsyncSession, release_id: int, target_project_id: int, *, unlink_task_ids: list[int] \| None = None, expected_project_id: int \| None = None) -> dict[str, Any] \| None` | — | MCP handler: report every reason a release move would be refused, without changing anything. |
+| `_release_command` | *(async)* `(db: AsyncSession, actor: AgentActor, release_id: int, *, operation: str, payload: dict[str, Any], mutate: Callable[[ReleaseService], Any], idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any] \| None` | — | Apply one release command once per idempotency key with an exact receipt. |
+| `move_release` | *(async)* `(db: AsyncSession, actor: AgentActor, release_id: int, target_project_id: int, *, unlink_task_ids: list[int] \| None = None, expected_project_id: int \| None = None, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any] \| None` | — | MCP handler: move a release, with its ID and history, to another project. |
+| `archive_release` | *(async)* `(db: AsyncSession, actor: AgentActor, release_id: int, reason: str, *, superseded_by_release_id: int \| None = None, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any] \| None` | — | MCP handler: archive a historical release with provenance. |
 | `list_label_groups` | *(async)* `(db: AsyncSession, include_inactive: bool = False) -> list[dict[str, Any]]` | — | MCP handler: list label groups. |
 | `list_labels` | *(async)* `(db: AsyncSession, group_id: Optional[int] = None, group_key: Optional[str] = None, include_inactive: bool = False) -> list[dict[str, Any]]` | — | MCP handler: list labels. |
 | `list_templates` | *(async)* `(db: AsyncSession, template_type: Optional[str] = None, include_inactive: bool = False) -> list[dict[str, Any]]` | — | MCP handler: list work templates. |
