@@ -91,7 +91,7 @@ describe('team profile drawer', () => {
         await user.selectOptions(screen.getByRole('combobox', { name: 'Profile kind' }), 'agent');
         await user.click(screen.getByRole('checkbox', { name: 'Execution' }));
         await user.click(screen.getByRole('checkbox', { name: 'Verification' }));
-        await user.click(screen.getByRole('button', { name: 'Create' }));
+        await user.click(screen.getByRole('button', { name: 'Create agent profile' }));
 
         await waitFor(() => expect(teamServiceMock.createProfile).toHaveBeenCalledWith({
             seed_key: 'frontend-specialist',
@@ -105,6 +105,28 @@ describe('team profile drawer', () => {
             assignment_modes: ['execution', 'verification'],
         }));
         await waitFor(() => expect(onCreated).toHaveBeenCalledWith(101));
+    });
+
+    it('describes the chosen profile kind in the title, subtitle, guidance and create action', async () => {
+        const { user } = renderDrawer(null);
+        const kindSelect = screen.getByRole('combobox', { name: 'Profile kind' });
+
+        expect(screen.getByRole('dialog', { name: 'Add person' })).toBeVisible();
+        expect(screen.getByText('A new person on the team')).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Add person' })).toBeEnabled();
+
+        await user.selectOptions(kindSelect, 'agent');
+        expect(screen.getByRole('dialog', { name: 'Add agent profile' })).toBeVisible();
+        expect(screen.getByText('Describes what an agent can do and when it is available')).toBeVisible();
+        expect(screen.getByText(/does not connect a runtime/)).toBeVisible();
+        expect(kindSelect).toHaveAccessibleDescription(/does not connect a runtime/);
+        expect(screen.getByRole('button', { name: 'Create agent profile' })).toBeEnabled();
+
+        await user.selectOptions(kindSelect, 'hybrid');
+        expect(screen.getByRole('dialog', { name: 'Add hybrid profile' })).toBeVisible();
+        expect(screen.getByText(/covers work by a person and an agent/)).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Create hybrid profile' })).toBeEnabled();
+        expect(screen.queryByRole('button', { name: 'Create agent profile' })).not.toBeInTheDocument();
     });
 
     it('omits immutable seed key from updates while preserving kind and modes', async () => {
@@ -188,7 +210,7 @@ describe('team profile drawer', () => {
         const { user } = renderDrawer(null);
 
         await user.type(screen.getByRole('textbox', { name: 'Display name' }), 'Unavailable Worker');
-        await user.click(screen.getByRole('button', { name: 'Create' }));
+        await user.click(screen.getByRole('button', { name: 'Add person' }));
 
         expect(await screen.findByRole('alert')).toHaveTextContent('Profile save failed.');
     });

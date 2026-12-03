@@ -538,7 +538,8 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
     };
 
     const formId = 'team-profile-form';
-    const title = row ? row.name : t('teamProfiles.addPerson');
+    const newCopy = `teamProfiles.newProfile.${profileForm.profile_kind}`;
+    const title = row ? row.name : t(`${newCopy}.title`);
 
     return (
         <SlideOverDrawer
@@ -546,7 +547,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
             onClose={onClose}
             fallbackFocusRef={fallbackFocusRef}
             title={title}
-            subtitle={row ? t(`teamPage.kinds.${row.kind}`) : t('teamProfiles.addPersonHint')}
+            subtitle={row ? t(`teamPage.kinds.${row.kind}`) : t(`${newCopy}.subtitle`)}
             footer={(
                 <div className="flex justify-between gap-2">
                     {profileId !== null ? (
@@ -559,7 +560,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
                         <Button type="button" variant="ghost" onClick={onClose}>{t('actions.cancel')}</Button>
                         <Button type="submit" form={formId} disabled={saving}
                             isLoading={createProfileMutation.isPending || updateProfileMutation.isPending}>
-                            {profileId !== null ? t('teamProfiles.save') : t('teamProfiles.create')}
+                            {profileId !== null ? t('teamProfiles.save') : t(`${newCopy}.action`)}
                         </Button>
                     </div>
                 </div>
@@ -612,11 +613,15 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
                         <Select
                             id="profile-kind"
                             className="input"
+                            aria-describedby={profileId === null ? 'profile-kind-help' : undefined}
                             value={profileForm.profile_kind}
                             onChange={event => setProfileForm({ ...profileForm, profile_kind: event.target.value as TeamMemberProfileKind })}
                         >
                             {PROFILE_KINDS.map(kind => <option key={kind} value={kind}>{t(`teamProfiles.profileKinds.${kind}`)}</option>)}
                         </Select>
+                        {profileId === null && (
+                            <p id="profile-kind-help" className="mt-1 text-xs text-content-tertiary">{t(`${newCopy}.guidance`)}</p>
+                        )}
                     </div>
                     <fieldset className="rounded-md border border-border-subtle p-3">
                         <legend className="px-1 text-sm font-medium text-content-primary">{t('teamProfiles.assignmentModes')}</legend>

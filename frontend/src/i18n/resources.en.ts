@@ -1365,8 +1365,26 @@ export const englishResources = {
                 modelBinding: 'Model binding',
                 defaultModel: 'default',
                 lastSeen: 'Last seen',
-                addPerson: 'Add person',
-                addPersonHint: 'A new person on the team',
+                newProfile: {
+                    human: {
+                        title: 'Add person',
+                        subtitle: 'A new person on the team',
+                        action: 'Add person',
+                        guidance: 'A person joins the team without a runtime. The profile sets capabilities and default availability for planning.',
+                    },
+                    agent: {
+                        title: 'Add agent profile',
+                        subtitle: 'Describes what an agent can do and when it is available',
+                        action: 'Create agent profile',
+                        guidance: 'An agent profile does not connect a runtime. Connect the agent separately under Connect an agent.',
+                    },
+                    hybrid: {
+                        title: 'Add hybrid profile',
+                        subtitle: 'Covers work done by a person and an agent together',
+                        action: 'Create hybrid profile',
+                        guidance: 'A hybrid profile covers work by a person and an agent. It does not connect a runtime; connect the agent separately under Connect an agent.',
+                    },
+                },
                 agentDispatchNote: 'An agent receives work only while it is connected, has a matching role and a current model, and has capacity in the iteration.',
                 noProfileYet: 'This agent has no profile yet. A profile holds its capabilities and default availability.',
                 createLinkProfile: 'Create and link profile',
