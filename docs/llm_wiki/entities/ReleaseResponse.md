@@ -17,32 +17,32 @@ Schema for release responses.
 
 ## Attributes
 
-| Name | Type | Default | Description |
-|------|------|---------|-------------|
-| `total_tasks` | `int` | `0` | — |
-| `completed_tasks` | `int` | `0` | — |
-| `overdue_tasks` | `int` | `0` | — |
-| `target_overflow_tasks` | `int` | `0` | — |
-| `id` | `int` | *required* | — |
-| `project_id` | `int` | *required* | — |
-| `name` | `str` | *required* | — |
-| `description` | `Optional[str]` | `None` | — |
-| `status` | `str` | *required* | — |
-| `target_date` | `Optional[date]` | `None` | — |
-| `shipped_at` | `Optional[datetime]` | `None` | — |
-| `version` | `Optional[str]` | `None` | — |
-| `environment` | `Optional[str]` | `None` | — |
-| `task_ids` | `list[int]` | *required* | — |
-| `tasks` | `list[ReleaseTaskSummary]` | *required* | — |
-| `deployments` | `list[ReleaseDeploymentResponse]` | *required* | — |
-| `created_at` | `datetime` | *required* | — |
-| `updated_at` | `datetime` | *required* | — |
-| `archived_at` | `Optional[datetime]` | `None` | — |
-| `archive_reason` | `Optional[str]` | `None` | — |
-| `archived_by_principal_id` | `Optional[int]` | `None` | — |
-| `superseded_by_release_id` | `Optional[int]` | `None` | — |
-| `is_eligible` | `bool` | `True` | — |
-| `history` | `list[ReleaseHistoryEntryResponse]` | *required* | — |
+| Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
+|------|------|-----------|----------|----------|---------|-------------|-------------|----------|
+| `total_tasks` | `int` | `total_tasks` | No | No | `0` | — | — | — |
+| `completed_tasks` | `int` | `completed_tasks` | No | No | `0` | — | — | — |
+| `overdue_tasks` | `int` | `overdue_tasks` | No | No | `0` | — | — | — |
+| `target_overflow_tasks` | `int` | `target_overflow_tasks` | No | No | `0` | — | — | — |
+| `id` | `int` | `id` | Yes | No | — | — | — | — |
+| `project_id` | `int` | `project_id` | Yes | No | — | — | — | — |
+| `name` | `str` | `name` | Yes | No | — | — | — | — |
+| `description` | `Optional[str]` | `description` | No | Yes | `None` | — | — | — |
+| `status` | `str` | `status` | Yes | No | — | — | — | — |
+| `target_date` | `Optional[date]` | `target_date` | No | Yes | `None` | — | — | — |
+| `shipped_at` | `Optional[datetime]` | `shipped_at` | No | Yes | `None` | — | — | — |
+| `version` | `Optional[str]` | `version` | No | Yes | `None` | — | — | — |
+| `environment` | `Optional[str]` | `environment` | No | Yes | `None` | — | — | — |
+| `task_ids` | `list[int]` | `task_ids` | No | No | factory: `list` | — | — | — |
+| `tasks` | `list[ReleaseTaskSummary]` | `tasks` | No | No | factory: `list` | — | — | — |
+| `deployments` | `list[ReleaseDeploymentResponse]` | `deployments` | No | No | factory: `list` | — | — | — |
+| `created_at` | `datetime` | `created_at` | Yes | No | — | — | — | — |
+| `updated_at` | `datetime` | `updated_at` | Yes | No | — | — | — | — |
+| `archived_at` | `Optional[datetime]` | `archived_at` | No | Yes | `None` | — | — | — |
+| `archive_reason` | `Optional[str]` | `archive_reason` | No | Yes | `None` | — | — | — |
+| `archived_by_principal_id` | `Optional[int]` | `archived_by_principal_id` | No | Yes | `None` | — | — | — |
+| `superseded_by_release_id` | `Optional[int]` | `superseded_by_release_id` | No | Yes | `None` | — | — | — |
+| `is_eligible` | `bool` | `is_eligible` | No | No | `True` | — | — | — |
+| `history` | `list[ReleaseHistoryEntryResponse]` | `history` | No | No | factory: `list` | — | — | — |
 
 ## Methods
 
