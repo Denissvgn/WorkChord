@@ -103,4 +103,4 @@ flowchart LR
 | `AgentService.get_pipeline` | call | [agent_service](../modules/agent_service.md) | 1 |
 | `AgentWorkService._start_blockers` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 
-> References: showing 12 of 61 logical references; 49 omitted by the 12-row generated summary limit.
+> References: showing 12 of 62 logical references; 50 omitted by the 12-row generated summary limit.

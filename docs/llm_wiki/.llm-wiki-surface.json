@@ -25,11 +25,11 @@
       "infrastructure": 13,
       "load-order": 1,
       "log": 1,
-      "modules": 1325,
+      "modules": 1326,
       "workflows": 300
     },
     "dependency_architecture": 2,
-    "total": 4405
+    "total": 4406
   },
   "dependency_pages": {
     "count": 2,
@@ -59285,6 +59285,7 @@
         "modules/test_review_provenance.md",
         "modules/test_review_provenance_transports.md",
         "modules/test_review_record_kind_migration.md",
+        "modules/test_role_guidance_walkthrough.md",
         "modules/test_routing_calibration_contracts.md",
         "modules/test_routing_calibration_contracts_migration.md",
         "modules/test_routing_evidence.md",
@@ -78647,7 +78648,8 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/schemas_task_domain_RootBlocker",
       "outgoing_internal_links": [
-        "modules/schemas_task_domain.md"
+        "modules/schemas_task_domain.md",
+        "modules/test_agent_skill_routing_guidance.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/task_domain.py",
@@ -78770,7 +78772,8 @@
       "mcp_uri": "llm-wiki://entities/schemas_task_TaskBatchUpdateRequest",
       "outgoing_internal_links": [
         "modules/schemas_task.md",
-        "modules/tasks.md"
+        "modules/tasks.md",
+        "modules/test_agent_skill_routing_guidance.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/task.py",
@@ -81260,7 +81263,8 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/TaskAction",
       "outgoing_internal_links": [
-        "modules/schemas_task_domain.md"
+        "modules/schemas_task_domain.md",
+        "modules/test_agent_skill_routing_guidance.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/task_domain.py",
@@ -81272,7 +81276,8 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/TaskActionBlocker",
       "outgoing_internal_links": [
-        "modules/schemas_task_domain.md"
+        "modules/schemas_task_domain.md",
+        "modules/test_agent_skill_routing_guidance.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/task_domain.py",
@@ -81289,11 +81294,11 @@
         "modules/schemas_task_domain.md",
         "modules/task_domain_service.md",
         "modules/test_acceptance_attribution.md",
+        "modules/test_agent_skill_routing_guidance.md",
         "modules/test_delivery_dependencies.md",
         "modules/test_delivery_merge_prerequisites.md",
         "modules/test_delivery_metrics.md",
-        "modules/test_effective_deferral.md",
-        "modules/test_execution_working_dates.md"
+        "modules/test_effective_deferral.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/task_domain.py",
@@ -105167,17 +105172,6 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/test_agent_skill_routing_guidance",
       "outgoing_internal_links": [
-        "modules/agent_contract.md",
-        "modules/agent_routing.md",
-        "modules/agent_team_setup.md",
-        "modules/app_main.md",
-        "modules/delivery_merge_gate.md",
-        "modules/mcp_agent_tools.md",
-        "modules/mcp_server.md",
-        "modules/routers_agent.md",
-        "modules/schemas_agent.md",
-        "modules/schemas_execution_usage.md",
-        "modules/server_features.md",
         "modules/test_agent_skill_routing_guidance.md"
       ],
       "role": "semantic",
@@ -107192,6 +107186,25 @@
       "role": "semantic",
       "source_path": "backend/tests/migrations/test_review_record_kind_migration.py",
       "title": "test_review_record_kind_migration Module"
+    },
+    {
+      "canonical_path": "modules/test_role_guidance_walkthrough.md",
+      "id": "test_role_guidance_walkthrough",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_role_guidance_walkthrough",
+      "outgoing_internal_links": [
+        "modules/app_main.md",
+        "modules/delivery_dependency_service.md",
+        "modules/models_task.md",
+        "modules/schemas_task.md",
+        "modules/task_service.md",
+        "modules/test_delivery_scenarios.md",
+        "modules/test_role_guidance_walkthrough.md",
+        "modules/time.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_role_guidance_walkthrough.py",
+      "title": "test_role_guidance_walkthrough Module"
     },
     {
       "canonical_path": "modules/test_routing_calibration_contracts.md",
@@ -130441,6 +130454,7 @@
         "modules/test_review_provenance.md",
         "modules/test_review_provenance_transports.md",
         "modules/test_review_record_kind_migration.md",
+        "modules/test_role_guidance_walkthrough.md",
         "modules/test_routing_calibration_contracts.md",
         "modules/test_routing_calibration_contracts_migration.md",
         "modules/test_routing_evidence.md",
@@ -131777,6 +131791,7 @@
         "modules/test_review_provenance.md",
         "modules/test_review_provenance_transports.md",
         "modules/test_review_record_kind_migration.md",
+        "modules/test_role_guidance_walkthrough.md",
         "modules/test_routing_calibration_contracts.md",
         "modules/test_routing_calibration_contracts_migration.md",
         "modules/test_routing_evidence.md",
@@ -131981,5 +131996,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:83e8d4c92031e071071685867bc29ec0f807072063b735e7625ccc91579e25ba"
+  "source_hash": "sha256:c6ec4ee63ccd66d6058dc30778de8d51979dd0f4919a4450aa4a51d075fac863"
 }

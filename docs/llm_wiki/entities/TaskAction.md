@@ -21,10 +21,23 @@ _Auto-generated from `TaskAction` in `backend/app/schemas/task_domain.py`._
 ## Relationships
 
 <!-- Auto-generated relationship summary. Do not edit by hand. -->
-*No generated relationships detected.*
+```mermaid
+flowchart LR
+    n0["TaskAction (backend/app/schemas/task_domain.py)"]
+    n1["backend/tests/test_agent_skill_routing_guidance.py"]
+    n1 --> n0
+    click n0 "../modules/schemas_task_domain.md"
+    click n1 "../modules/test_agent_skill_routing_guidance.md"
+```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
 | [schemas_task_domain](../modules/schemas_task_domain.md) | 0 | — |
+
+### References
+
+| Reference | Kind | Source | Call sites |
+|---|---|---|---:|
+| `test_agent_skill_routing_guidance` | import | [test_agent_skill_routing_guidance](../modules/test_agent_skill_routing_guidance.md) | — |

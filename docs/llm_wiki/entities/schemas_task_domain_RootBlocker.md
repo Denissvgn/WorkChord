@@ -30,8 +30,11 @@ The first task in a dependency chain that is blocked for its own reason.
 flowchart LR
     n0["RootBlocker (backend/app/schemas/task_domain.py)"]
     n1["BaseModel"]
+    n2["backend/tests/test_agent_skill_routing_guidance.py"]
     n0 --> n1
+    n2 --> n0
     click n0 "../modules/schemas_task_domain.md"
+    click n2 "../modules/test_agent_skill_routing_guidance.md"
 ```
 
 ### Summary
@@ -45,3 +48,9 @@ flowchart LR
 | Kind | Entity | Module |
 |---|---|---|
 | Base | `BaseModel` | — |
+
+### References
+
+| Reference | Kind | Source | Call sites |
+|---|---|---|---:|
+| `test_agent_skill_routing_guidance` | import | [test_agent_skill_routing_guidance](../modules/test_agent_skill_routing_guidance.md) | — |
