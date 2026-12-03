@@ -32,6 +32,7 @@ const agentServiceMock = vi.hoisted(() => ({
     disableModelBinding: vi.fn(),
 }));
 
+vi.mock('../../services/adminAccessService', () => ({ verifyAdminApiKey: vi.fn().mockResolvedValue(undefined) }));
 vi.mock('../../hooks/useAgentAccess', () => agentAccessMock);
 vi.mock('../../hooks/useAdminAccess', () => adminAccessMock);
 vi.mock('../../services/agentService', () => ({
@@ -346,9 +347,9 @@ describe('AgentModelAdministration', () => {
     });
 
     describe.each([
-        ['en', 'Add a model', 'Unlock editing', 'Retry'],
-        ['ru', 'Добавить модель', 'Открыть редактирование', 'Повторить'],
-    ])('unavailable next steps in %s', (language, addLabel, unlockLabel, retryLabel) => {
+        ['en', 'Add a model', 'Unlock editing', 'Retry', 'Open Settings → Access'],
+        ['ru', 'Добавить модель', 'Открыть редактирование', 'Повторить', 'Открыть Настройки → Доступ'],
+    ])('unavailable next steps in %s', (language, addLabel, unlockLabel, retryLabel, removeKeyLabel) => {
         it.each([
             ['checking access', 'loading'],
             ['access error', 'retry'],
@@ -377,8 +378,10 @@ describe('AgentModelAdministration', () => {
 
             const { container } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
             const header = within(screen.getByTestId('page-header'));
-            const primary = await header.findByRole('button', {
-                name: action === 'unlock' ? unlockLabel : action === 'retry' ? retryLabel : addLabel,
+            // An agent key that cannot read the catalog outranks the admin key, so it is sent to Settings to be removed.
+            const agentKeyBlocked = state === 'access denied';
+            const primary = await header.findByRole(agentKeyBlocked ? 'link' : 'button', {
+                name: agentKeyBlocked ? removeKeyLabel : action === 'unlock' ? unlockLabel : action === 'retry' ? retryLabel : addLabel,
             });
             expect(primary).toHaveClass('btn-primary');
             expect(primary.parentElement).toHaveClass('wc-page-primary');
@@ -391,7 +394,8 @@ describe('AgentModelAdministration', () => {
                 expect(screen.getAllByRole('button', { name: retryLabel })).toHaveLength(1);
                 expect(screen.getByRole('alert')).toBeVisible();
             }
-            if (action === 'unlock') {
+            if (agentKeyBlocked) expect(primary).toHaveAttribute('href', '/settings?tab=access');
+            else if (action === 'unlock') {
                 expect(primary).toHaveAttribute('aria-expanded', 'false');
                 expect(primary).not.toHaveAttribute('href');
             }
@@ -471,6 +475,23 @@ describe('AgentModelAdministration', () => {
         expect(screen.getByRole('tab', { name: 'Models' })).toHaveAttribute('aria-selected', 'true');
     });
 
+    it('closes the unlock panel, announces the result and returns focus to the tab after unlocking', async () => {
+        agentAccessMock.useAgentAccess.mockReturnValue({ hasAgentKey: false });
+        const { user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
+        const unlock = within(screen.getByTestId('page-header')).getByRole('button', { name: 'Unlock editing' });
+        await user.click(unlock);
+        expect(screen.getByLabelText(/Admin key/i)).toBeVisible();
+
+        await user.type(screen.getByLabelText(/Admin key/i), 'operator-key');
+        adminAccessMock.useAdminAccess.mockReturnValue({ hasAdminKey: true });
+        await user.click(screen.getByRole('button', { name: 'Save key' }));
+        await waitFor(() => expect(screen.queryByLabelText(/Admin key/i)).not.toBeInTheDocument());
+        expect(await screen.findByText(/Key accepted/)).toBeVisible();
+        expect(screen.getByRole('tab', { name: 'Models' })).toHaveFocus();
+        expect(await within(screen.getByTestId('page-header')).findByRole('button', { name: 'Add a binding' })).toBeVisible();
+        expect(screen.getByRole('tab', { name: 'Models' })).toHaveAttribute('aria-selected', 'true');
+    });
+
     it.each([
         ['en', 'Add a model', 'More actions', 'New model', 'New binding', 'Create catalog entry', 'Create model binding'],
         ['ru', 'Добавить модель', 'Другие действия', 'Новая модель', 'Новая привязка', 'Создать запись каталога', 'Создать привязку модели'],
@@ -510,10 +531,13 @@ describe('AgentModelAdministration', () => {
         agentServiceMock.getModelBindings.mockResolvedValue([]);
         const { container } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
         const header = within(screen.getByTestId('page-header'));
-        expect(await header.findByRole('button', { name: 'Unlock editing' })).toHaveClass('btn-primary');
+        // The saved agent key outranks the admin key, so no in-place unlock is offered: the reader is told to remove it.
+        const removeKey = await header.findByRole('link', { name: 'Open Settings → Access' });
+        expect(removeKey).toHaveClass('btn-primary');
+        expect(removeKey).toHaveAttribute('href', '/settings?tab=access');
         expect(container.querySelectorAll('.btn-primary')).toHaveLength(1);
-        expect(screen.getByText('You can view the catalog and the bindings. Changing them needs the admin key.')).toBeVisible();
-        expect(screen.getAllByRole('button', { name: 'Unlock editing' })).toHaveLength(1);
+        expect(screen.getByText(/uses an agent key, which takes precedence over the admin key here/)).toBeVisible();
+        expect(screen.queryByRole('button', { name: 'Unlock editing' })).not.toBeInTheDocument();
         expect(header.queryByRole('button', { name: 'More actions' })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: /^Edit / })).not.toBeInTheDocument();
     });

@@ -8,6 +8,7 @@ import {
     X,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { ButtonLink } from '../common/ButtonLink';
 import { AdminAccessPanel } from '../settings/AdminAccessPanel';
 import { useAgentAccess } from '../../hooks/useAgentAccess';
 import { useAdminAccess } from '../../hooks/useAdminAccess';
@@ -228,6 +229,13 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
         enabled: hasModelKey && canRead,
         retry: protectedQueryRetry,
     });
+
+    // A successful unlock closes the panel, which would drop focus, so the result is announced and focus returns to the tab.
+    const keyAccepted = () => {
+        setUnlockOpen(false);
+        toast.success(t('settings.adminAccessAccepted'));
+        document.getElementById('team-tab-models')?.focus();
+    };
 
     const refreshEvidence = (clearConflict = true) => {
         if (clearConflict) {
@@ -615,7 +623,10 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
     }, [rosterFailed, retryRoster, catalogFailed, retryCatalog, bindingsFailed, retryBindings]);
 
     const headerActions = useMemo<ModelHeaderActions>(() => {
-        const unlockAction = (
+        // A saved agent key outranks the admin key on agent requests, so entering the admin key here cannot lift it.
+        const unlockAction = hasAgentKey ? (
+            <ButtonLink variant="primary" to="/settings?tab=access">{t('modelAdministration.removeAgentKey')}</ButtonLink>
+        ) : (
             <Button type="button" variant="primary" aria-expanded={unlockOpen} aria-controls="models-unlock-panel" onClick={() => setUnlockOpen(open => !open)}>
                 {t('emptyStates.team.unlock')}
             </Button>
@@ -658,7 +669,7 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
             ] : [],
         };
     }, [hasModelKey, accessLoading, accessFailed, accessFetching, retryAccess,
-        canRead, canAdminister, evidenceError, evidenceLoading, evidenceRetrying, retryFailedEvidence,
+        hasAgentKey, canRead, canAdminister, evidenceError, evidenceLoading, evidenceRetrying, retryFailedEvidence,
         catalog.length, createBinding, createCatalog, isMutating, unlockOpen, t]);
 
     useEffect(() => {
@@ -667,7 +678,8 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
 
     useEffect(() => () => onHeaderActionsChange?.(null), [onHeaderActionsChange]);
 
-    const unlockPanel = unlockOpen && <div id="models-unlock-panel"><AdminAccessPanel headingLevel={3} /></div>;
+    const unlockPanel = unlockOpen && !hasAgentKey && <div id="models-unlock-panel"><AdminAccessPanel headingLevel={3} onAccepted={keyAccepted} /></div>;
+    const agentKeyNote = <p className="text-sm text-content-secondary">{t('modelAdministration.agentKeyNote')}</p>;
     // The page header carries the unlock action; a card repeats it only when there is no header.
     const cardUnlock = onHeaderActionsChange ? undefined : (
         <Button type="button" aria-expanded={unlockOpen} aria-controls="models-unlock-panel" onClick={() => setUnlockOpen(open => !open)}>
@@ -701,10 +713,13 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
 
     if (!canRead) {
         return withUnlockPanel(
-            <QueryErrorState
-                message={t('modelAdministration.readScopeRequired')}
-                title={t('modelAdministration.accessDenied')}
-            />,
+            <>
+                <QueryErrorState
+                    message={t('modelAdministration.readScopeRequired')}
+                    title={t('modelAdministration.accessDenied')}
+                />
+                {hasAgentKey && agentKeyNote}
+            </>,
         );
     }
 
@@ -787,7 +802,8 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
     return (
         <div className="space-y-5">
             {unlockPanel}
-            {!canAdminister && <p className="text-sm text-content-secondary">{t('modelAdministration.readerNote')}</p>}
+            {!canAdminister && (hasAgentKey ? agentKeyNote
+                : <p className="text-sm text-content-secondary">{t('modelAdministration.readerNote')}</p>)}
             {!catalogDrawerOpen && !bindingDrawerOpen && conflictNotice}
 
             <section aria-label={catalog.length === 0 ? t('modelAdministration.modelCatalog') : undefined} aria-labelledby={catalog.length > 0 ? "catalog-heading" : undefined}>

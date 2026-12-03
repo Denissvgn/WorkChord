@@ -8,6 +8,8 @@ import { useAdminAccess } from '../../hooks/useAdminAccess';
 import { useAgentAccess } from '../../hooks/useAgentAccess';
 import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
 import { Button } from '../common/Button';
+import { ButtonLink } from '../common/ButtonLink';
+import { useToast } from '../feedback/toast';
 import { AdminAccessPanel } from '../settings/AdminAccessPanel';
 import { Pill, TableFrame } from '../ui';
 import { NextStepEmptyState } from '../../features/firstRun/NextStepEmptyState';
@@ -59,6 +61,7 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
     const { hasAdminAccess } = useAdminAccess();
     const { hasAgentKey } = useAgentAccess();
     const canReadRoster = hasAdminAccess || hasAgentKey;
+    const toast = useToast();
     const tick = useNow(CLOCK_TICK_MS);
     // The admin key is asked for here, so unlocking keeps the operator on Members.
     const [unlockOpen, setUnlockOpen] = useState(false);
@@ -84,6 +87,13 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
     // Only a successful read counts: after a failed refresh the cached roster is stale and every state is Unknown.
     const rosterState: RosterState = !canReadRoster || rosterQuery.isError ? 'unavailable'
         : rosterQuery.isSuccess ? 'loaded' : 'loading';
+
+    // A successful unlock removes the note that held focus, so the result is announced and focus returns to the tab.
+    const keyAccepted = () => {
+        setUnlockOpen(false);
+        toast.success(t('settings.adminAccessAccepted'));
+        document.getElementById('team-tab-members')?.focus();
+    };
 
     const rows = useMemo(
         () => buildDirectory(profilesQuery.data ?? [], rosterQuery.data ?? [], rosterState, now),
@@ -124,12 +134,16 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
             {rosterState === 'unavailable' && (
                 <div className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                        <p className="text-sm text-content-secondary">{t('teamPage.rosterLockedNote')}</p>
-                        <Button type="button" variant="secondary" aria-expanded={unlockOpen} aria-controls="members-unlock-panel" onClick={() => setUnlockOpen(open => !open)}>
-                            {t('emptyStates.team.unlock')}
-                        </Button>
+                        <p className="text-sm text-content-secondary">{t(hasAgentKey ? 'teamPage.rosterAgentKeyNote' : 'teamPage.rosterLockedNote')}</p>
+                        {hasAgentKey ? (
+                            <ButtonLink variant="secondary" to="/settings?tab=access">{t('modelAdministration.removeAgentKey')}</ButtonLink>
+                        ) : (
+                            <Button type="button" variant="secondary" aria-expanded={unlockOpen} aria-controls="members-unlock-panel" onClick={() => setUnlockOpen(open => !open)}>
+                                {t('emptyStates.team.unlock')}
+                            </Button>
+                        )}
                     </div>
-                    {unlockOpen && <div id="members-unlock-panel"><AdminAccessPanel headingLevel={3} /></div>}
+                    {unlockOpen && !hasAgentKey && <div id="members-unlock-panel"><AdminAccessPanel headingLevel={3} onAccepted={keyAccepted} /></div>}
                 </div>
             )}
             {rows.length === 0 ? (
