@@ -10,6 +10,7 @@ Use this reference to route resolved work to an independent reviewer, follow its
 - [Close work with its delivery trace](#close-work-with-its-delivery-trace)
 - [Close out a release](#close-out-a-release)
 - [Move tasks through their statuses](#move-tasks-through-their-statuses)
+- [Gate every merge on the head's CI run](#gate-every-merge-on-the-heads-ci-run)
 - [Merge pull requests that share regenerated files](#merge-pull-requests-that-share-regenerated-files)
 - [Return work for rework](#return-work-for-rework)
 - [Reconcile the pull request and replace unattributable work](#reconcile-the-pull-request-and-replace-unattributable-work)
@@ -291,7 +292,73 @@ commit or pull request in the repository by its `WC-<task-id>` key (the
 and link it with `workspace_create_task_github_link`; when you cannot find it,
 report the gap in the project update instead of inventing a link. Add a link
 yourself only while no execution run is active on the task: a link changes the
-task version, and the worker's submit then fails as a scope change.
+task version, and the worker's submit then fails as a scope change. Link the
+pull request of finished work before the task closes, as described next.
+
+### Link before you close
+
+1. Link the delivery pull request to the task with
+   `workspace_create_task_github_link` (`POST /api/tasks/{task_id}/external-links/github`).
+2. Run GitHub catch-up (`agent_run_github_catch_up`) and read the reconciliation
+   (`agent_get_github_reconciliation`). The pull request's entry must show
+   `state` `merged` into the project's target branch (`target_branch`) with a
+   populated `merge_commit_sha`, and `merge_hold` must be `null`.
+3. Only then does the task close, and only from the reviewer's pass or its
+   approval (see [Wait for the merge before
+   acceptance](#wait-for-the-merge-before-acceptance)). Do not close, or report
+   as closed, work whose link shows an open, draft or unobserved pull request.
+
+Every link changes the task version. Linking after the task is closed keeps its
+acceptance current only when the pull request is one the accepted work already
+names: the reviewed candidate's pull request, a pull request that a run
+submitted before acceptance or the accepted progress artifacts name, or the only
+pull request in the repository of a submitted commit that named none. It needs
+project edit permission. A pull request the accepted evidence does not name, a
+link made through the generic external-link route and a task whose acceptance
+has no submission evidence still make acceptance stale, and a task that depends
+on it is held with `prerequisite_acceptance_required` until it is accepted
+again. A new link carries no merge evidence until GitHub is read for it:
+catch-up then keeps acceptance only when the observed head is the reviewed
+commit, so a pull request with other code makes it stale. Link first, run
+catch-up, and only then decide whether anything needs reopening.
+
+### One pull request, several tasks
+
+When one pull request delivers more than one task, link it to each of them,
+including a task whose branch was merged into another task's branch. A link
+changes the task version, so add it only while no execution run is active on that
+task: a link during an active run makes the worker's submit fail as a scope
+change. Link each task after its worker has submitted, and before the merge at
+the latest, and run catch-up for each task. A task with no link to the merged pull request has no merge for
+WorkChord to verify, so it stays held for the merge and so does every task that
+waits for it.
+
+### Reopen a closed prerequisite whose acceptance is stale
+
+A delivery hold with the reason `prerequisite_acceptance_required` on a closed
+prerequisite means its acceptance no longer matches its current version. Read the
+hold on the dependent task (`agent_list_delivery_dependencies`,
+`GET /api/tasks/{task_id}/delivery-dependencies`, or `delivery_holds` on the
+pipeline). Link and catch up first, as above: a late link of the accepted pull
+request needs no reopen. When the hold still stands:
+
+1. `PUT /api/tasks/{task_id}/status` cannot move a closed task and is refused.
+   Follow `hold.command` exactly: send `hold.command.payload` to
+   `POST /api/tasks/{task_id}/commands` (MCP `agent_apply_task_command` with
+   `hold.command.mcp_arguments`). The payload is the task command `reopen` at the
+   `expected_version` the hold was read at, with a `reason`. Read the hold again
+   when the task's version has changed.
+2. Reopening needs project manage permission, and an agent credential also needs
+   `work:execute`. When you hold only one of them, hand the command to a person
+   who has both. It clears the task's acceptance and returns it to `active`.
+3. Resubmit the work, have the independent reviewer accept it again, and wait for
+   the merge to count (see [Wait for the merge before
+   acceptance](#wait-for-the-merge-before-acceptance)). A person who reopened
+   already delivered work can resolve it with the `resolve_manual` task command.
+4. Re-read the dependent task's delivery dependencies after each step until every
+   edge shows `ready` `true`. A hold for a resolved prerequisite (its reviewer
+   accepts it) or a canceled one (record a replacement) names its own next owner
+   and carries no `command`; reopening does not clear them.
 
 When a release ships, link the release to the code it shipped: its merge pull
 request or its release tag
@@ -352,6 +419,35 @@ owner. If the reviewer holds a merge approval, report that WorkChord recorded th
 merge so the reviewer can close it. If the reviewer requested changes, follow the
 rework assignment. Do not report the task accepted until it is closed from a
 current independent pass.
+
+## Gate Every Merge on the Head's CI Run
+
+A pull request is green only when it has a completed, successful CI run for its
+exact head commit. A pull request that shows no failing checks is not green: the
+run can start minutes after the push, so an empty or pending list means no
+verdict yet. Read the head SHA of the pull request, find the run for that SHA,
+and wait until it has completed successfully. A push after the run replaces the
+head and starts the gate again.
+
+- Re-read the pull request's review threads immediately before you merge, not
+  when you last looked. Every thread needs a fix or a reasoned reply and must be
+  resolved. A thread opened after your last read blocks the merge until it is
+  answered.
+- Do not delete the head branch until its CI run has finished; the run is the
+  evidence that the merged head was green.
+- Report a merge that happened before the run existed as a gap, and do not
+  describe it as green.
+
+### Stacked pull requests
+
+Stack pull requests only when each branch contains its predecessor's final head.
+Merge them in order, bottom first, with merge commits. A completed green run
+stays valid while the pull request's head is unchanged and the pull request is
+mergeable, so the pull request behind a merged one needs no new run unless its
+head changed. Put a fix in the earliest pull request that owns the file, then
+update the pull requests behind it so each still contains its predecessor's final
+head. Say in each description what it is stacked on, so a reviewer does not read
+the predecessor's changes as out of scope.
 
 ## Merge Pull Requests That Share Regenerated Files
 

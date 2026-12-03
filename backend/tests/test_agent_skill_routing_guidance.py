@@ -377,10 +377,10 @@ def test_role_versions_are_new_frozen_identities() -> None:
     }
     catalogs = {catalog["version"] for catalog in baseline["catalogs"]}
 
-    assert build_agent_skills.CATALOG_VERSION == "1.24.0"
-    assert build_agent_skills.ROLE_METADATA["workchord-pm"]["version"] == "1.22.0"
-    assert build_agent_skills.ROLE_METADATA["workchord-worker"]["version"] == "1.21.0"
-    assert build_agent_skills.ROLE_METADATA["workchord-reviewer"]["version"] == "1.9.0"
+    assert build_agent_skills.CATALOG_VERSION == "1.25.0"
+    assert build_agent_skills.ROLE_METADATA["workchord-pm"]["version"] == "1.23.0"
+    assert build_agent_skills.ROLE_METADATA["workchord-worker"]["version"] == "1.22.0"
+    assert build_agent_skills.ROLE_METADATA["workchord-reviewer"]["version"] == "1.10.0"
     assert ("workchord-pm", "1.3.0") in releases
     assert ("workchord-worker", "1.2.0") in releases
     assert "1.3.0" in catalogs
@@ -488,6 +488,10 @@ def test_role_versions_are_new_frozen_identities() -> None:
     assert ("workchord-worker", "1.21.0") in releases
     assert ("workchord-reviewer", "1.9.0") in releases
     assert "1.24.0" in catalogs
+    assert ("workchord-pm", "1.23.0") in releases
+    assert ("workchord-worker", "1.22.0") in releases
+    assert ("workchord-reviewer", "1.10.0") in releases
+    assert "1.25.0" in catalogs
     assert all("review-provenance-v1" in role["required_features"] for role in build_agent_skills.ROLE_METADATA.values())
     assert "review-provenance-v1" in agent_contract_features(include_skill_bundles=True)
 
@@ -670,3 +674,52 @@ def test_role_guidance_refusal_codes_and_fields_exist_in_the_server() -> None:
             if token not in source and token not in UNSPELLED_GUIDANCE_TOKENS:
                 unknown.setdefault(token, []).append(guide.relative_to(SKILLS_ROOT).as_posix())
     assert not unknown, unknown
+
+
+@pytest.mark.contract
+@pytest.mark.asyncio
+async def test_close_out_and_refusal_guidance_matches_the_server() -> None:
+    """The reopen command, the root blocker and the capacity refusal fields are what the PM guidance names."""
+    from typing import get_args
+
+    from app.schemas.task import TaskBatchUpdateRequest, TaskUpdate
+    from app.schemas.task_domain import RootBlocker, TaskAction, TaskActionBlocker, TaskActionRequest
+    from app.services.delivery_dependency_service import reopen_step
+
+    pm = _normalized("agent-skills/workchord-pm/references/assignment-scheduling-and-delivery-control.md")
+    recovery = _normalized("agent-skills/workchord-pm/references/verification-rework-and-recovery.md")
+    api = _normalized("agent-skills/workchord-pm/references/api-and-mcp.md")
+
+    # `reopen` is a task command and takes the payload the hold carries; the guidance names the same tools.
+    assert "reopen" in get_args(TaskAction) and {"expected_version", "reason"} <= set(TaskActionRequest.model_fields)
+    task = type("Held", (), {"id": 7, "version": 3})()
+    action, command = reopen_step(task)
+    assert set(command) == {"rest", "mcp", "mcp_arguments", "payload", "authority"}
+    assert command["rest"] == "POST /api/tasks/7/commands" and command["mcp"] == "agent_apply_task_command"
+    assert "work:execute" in action and "PUT /api/tasks/7/status cannot move a closed task" in action
+    tools = {tool.name: tool for tool in await mcp.list_tools()}
+    assert set(tools["agent_apply_task_command"].inputSchema["properties"]) == {"task_id", "payload"}
+    for text in (recovery, api):
+        assert "agent_apply_task_command" in text and "work:execute" in text
+    for field in ("hold.command.payload", "hold.command.mcp_arguments", "expected_version"):
+        assert field in recovery, field
+
+    # The root blocker is carried by the actions read exactly as the guidance lists it.
+    assert set(RootBlocker.model_fields) == {"task_id", "title", "code", "message", "next_action"}
+    assert "root_blocker" in TaskActionBlocker.model_fields
+    for field in (*RootBlocker.model_fields, "root_blocker", "dependencies_incomplete", "dependency_not_complete",
+                  "execution_dates_missing"):
+        assert field in pm, field
+
+    # The batch update takes an iteration revision and cannot write dates, as the guidance says.
+    assert "expected_revision" in TaskBatchUpdateRequest.model_fields
+    assert not {"start_date", "end_date"} & set(TaskUpdate.model_fields)
+    assert "`start_date` and `end_date` sent to it are ignored without an error" in pm
+
+    # The capacity refusal carries the fields the guidance lists, and the routes it names exist.
+    source = (REPOSITORY_ROOT / "backend" / "app" / "services" / "capacity_service.py").read_text(encoding="utf-8")
+    for field in ("profile_name", "date_ranges", "iterations", "hidden_iteration_count"):
+        assert f'"{field}"' in source and f"`{field}`" in pm, field
+    live = set(main_app.openapi()["paths"])
+    assert "/api/team-member-profiles/{profile_id}/capacity" in live
+    assert "/api/iterations/{iteration_id}/tasks/batch-update" in live

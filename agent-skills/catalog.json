@@ -1,6 +1,6 @@
 {
   "api_contract": "workchord-agent/v1",
-  "catalog_version": "1.24.0",
+  "catalog_version": "1.25.0",
   "schema_version": "workchord-agent-skills/v1",
   "skills": [
     {
@@ -8,15 +8,15 @@
       "archives": [
         {
           "format": "tar.gz",
-          "path": "workchord-pm-1.22.0.tar.gz",
-          "sha256": "eb66e4665c6a08bdb7a00f237e352d3e588996822887d5dbc16994c57b3a739a",
-          "size": 297003
+          "path": "workchord-pm-1.23.0.tar.gz",
+          "sha256": "3543cabd3d3faf0d70ecc01e223511bc5211a7973892f8d9ce043e1f5221c6b2",
+          "size": 307243
         },
         {
           "format": "zip",
-          "path": "workchord-pm-1.22.0.zip",
-          "sha256": "55ffc34ea1c95edb0a649d8341dbfe7fb477eb91a5beac4dd6ce091ab6f90246",
-          "size": 286625
+          "path": "workchord-pm-1.23.0.zip",
+          "sha256": "e9652473ced2e190bb9e28c9ade83357af7bbedc9a2356883eef12c3da7fbe90",
+          "size": 299176
         }
       ],
       "entrypoint": "SKILL.md",
@@ -33,13 +33,13 @@
         },
         {
           "path": "references/api-and-mcp.md",
-          "sha256": "ca554602ce5375c327d6d5b0b5c4af8a0e72dd271e3c29a2f06dc74a78307680",
-          "size": 62809
+          "sha256": "38d6d3f87c99dda19884c6b7c565a7866e42e2651ab813d06dfd271a769ddca2",
+          "size": 63527
         },
         {
           "path": "references/assignment-scheduling-and-delivery-control.md",
-          "sha256": "3fa4de799f6c485e4cb744b9e116ae5b67cdc594cbce5d46b720af9a78035613",
-          "size": 37037
+          "sha256": "c5ce1db9cd7826ba7102f8481e5b23fb2d187cb02420ccf1a596ff6c5abf6119",
+          "size": 41843
         },
         {
           "path": "references/intake-planning-and-task-briefs.md",
@@ -48,8 +48,8 @@
         },
         {
           "path": "references/plan-mapping-and-roadmap.md",
-          "sha256": "5a0bc4dd534adca984c3c29ba0a1635e958e107b845bc145fbed41b403ce47e1",
-          "size": 29842
+          "sha256": "afd87b629ea4c2d261162f1a1c26f77ad98f065e373351e536e4cb00c2693711",
+          "size": 30050
         },
         {
           "path": "references/runner-lifecycle.md",
@@ -63,13 +63,13 @@
         },
         {
           "path": "references/team-capacity-and-calendar.md",
-          "sha256": "041352e8681dd8e05a9748e3a24aa0190de768365faa3d413e2d1b493215c80e",
-          "size": 20390
+          "sha256": "0f92c305b83df9006a4a484b17e38e878b2678e72b0f45bcafed06a6d817d6cc",
+          "size": 21354
         },
         {
           "path": "references/verification-rework-and-recovery.md",
-          "sha256": "8132c69cbc620c686f3ccb3cd6c4c4df7fdad2012cb4e11fe2b3db4a483e293c",
-          "size": 53931
+          "sha256": "c761add80d7df6c4e349f8216dec788b64d2404cc79e25164701c2a3e5af708d",
+          "size": 59786
         },
         {
           "path": "references/workflow-and-names.md",
@@ -119,22 +119,22 @@
       ],
       "role": "pm",
       "server_compatibility": ">=1.8.0,<2.0.0",
-      "version": "1.22.0"
+      "version": "1.23.0"
     },
     {
       "api_contract": "workchord-agent/v1",
       "archives": [
         {
           "format": "tar.gz",
-          "path": "workchord-reviewer-1.9.0.tar.gz",
-          "sha256": "b2f1e9dd09e52af0f0b149b0ec00726b4f06316716fa727058d7af1ea3a037a2",
+          "path": "workchord-reviewer-1.10.0.tar.gz",
+          "sha256": "efef6d40f5f8ced4342400aebab0fb730baf1ad0eb6e355a1a54f5741acace79",
           "size": 92188
         },
         {
           "format": "zip",
-          "path": "workchord-reviewer-1.9.0.zip",
-          "sha256": "09e78de3facff2ea9a409d2743f18dff5e8b72e3c6099b0cd7e260c68ddb70cb",
-          "size": 87188
+          "path": "workchord-reviewer-1.10.0.zip",
+          "sha256": "f5109fde59e9aa536acfac6ca15568de0b56714bf771d75a8f7ba499b2524446",
+          "size": 87882
         }
       ],
       "entrypoint": "SKILL.md",
@@ -156,8 +156,8 @@
         },
         {
           "path": "references/review-packet-and-verdict.md",
-          "sha256": "573e32f30c4f50c78da0dd9c9fb5f602e72ca18a40d8c1d7dbc432bbb14bc5dc",
-          "size": 19573
+          "sha256": "750c85219fa44558b04e1c131e7bc03178fb107b4a85da8ae55baccb6f509e08",
+          "size": 20267
         },
         {
           "path": "references/runner-lifecycle.md",
@@ -194,22 +194,22 @@
       ],
       "role": "verifier",
       "server_compatibility": ">=1.8.0,<2.0.0",
-      "version": "1.9.0"
+      "version": "1.10.0"
     },
     {
       "api_contract": "workchord-agent/v1",
       "archives": [
         {
           "format": "tar.gz",
-          "path": "workchord-worker-1.21.0.tar.gz",
-          "sha256": "501574a9aa938dbebe7dfdc17e9526cc9069796a94186a618814b2af9ca44285",
+          "path": "workchord-worker-1.22.0.tar.gz",
+          "sha256": "2f01ef85eca9cb078580201b9ef6fbd0546b463479d6a4ddf0622e8e7d3f267a",
           "size": 133153
         },
         {
           "format": "zip",
-          "path": "workchord-worker-1.21.0.zip",
-          "sha256": "24c5cb606e9706c068dd48583105ecde91a76747cac3dc8462e3814358134fc4",
-          "size": 122795
+          "path": "workchord-worker-1.22.0.zip",
+          "sha256": "47ef0c3d8e25ab25d0582aac7cbfe7f9a2f295d835227b4d4e3a9a0ecd18c2d5",
+          "size": 124066
         }
       ],
       "entrypoint": "SKILL.md",
@@ -231,8 +231,8 @@
         },
         {
           "path": "references/claim-run-and-task-state.md",
-          "sha256": "7375902088c988efc369ec00e8e099af4b3731953c75f852cda7641050ed858b",
-          "size": 19133
+          "sha256": "3de1a15e3381458316a09747f13d58666400ebbb6e611102c67e7efedc267a2c",
+          "size": 20404
         },
         {
           "path": "references/events-errors-and-recovery.md",
@@ -292,8 +292,8 @@
       ],
       "role": "worker",
       "server_compatibility": ">=1.8.0,<2.0.0",
-      "version": "1.21.0"
+      "version": "1.22.0"
     }
   ],
-  "source_revision": "sha256:4f551050f5986c1027b34dafc3fe68612f17586abc0197df469e3ad51c1594d9"
+  "source_revision": "sha256:5241513c592889dafa293901de69db38a614498d25466309600e7c7776cf675c"
 }

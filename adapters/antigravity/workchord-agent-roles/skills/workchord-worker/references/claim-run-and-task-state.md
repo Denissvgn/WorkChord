@@ -221,7 +221,12 @@ Before you submit:
   regeneration, and commit what they change;
 - when a migration depends on one that is not merged, commit the real
   `down_revision` of the unmerged migration, and point at a local chain only
-  uncommitted, for your own run.
+  uncommitted, for your own run;
+- run every test that touches the database on PostgreSQL as well as SQLite, and
+  record both results. Two kinds of failure appear only on PostgreSQL: a refused
+  request that keeps a row lock in an open transaction, and a rollback that also
+  undoes a schema change made on the same connection. A test that passes on
+  SQLite alone does not show either is absent.
 
 Send one final report, not a series of partial ones.
 
@@ -264,6 +269,22 @@ merge the pull request yourself, ask for acceptance, or report the task as done
 because the run succeeded; the coordinator or a person publishes and merges it,
 and WorkChord records the merge it verified. If the task comes back as rework,
 you receive it as a new assignment through `/api/agent/me/work`.
+
+### Leave nothing behind
+
+Clean up what the run created, and only that.
+
+- Never park work in a stash; push a branch instead, so the work survives the
+  session and the coordinator can see it.
+- Remove the scratch files and containers you created before you submit, naming
+  each one explicitly. Do not remove anything you did not create, and never remove
+  by pattern or by a wildcard that could match another run's files.
+- Keep the task's worktree and branch until the merge is confirmed and the head
+  commit's CI run has finished. The task context or the coordinator tells you
+  when both have happened; the submission is not that confirmation. Then remove
+  the worktree, delete the merged branch locally and on the remote, and remove
+  what is left. When you will not learn that, name the worktree, branch, scratch
+  files and containers in the submission, so that the coordinator can remove them.
 
 ### Fail Or Cancel
 
