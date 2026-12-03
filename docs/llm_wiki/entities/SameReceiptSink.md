@@ -1,6 +1,6 @@
 # SameReceiptSink
 
-**Location:** `backend/tests/test_agent_team_runtime_identity.py:42`
+**Location:** `backend/tests/test_agent_team_runtime_identity.py:44`
 **Kind:** Class
 **Bases:** `CapturingCredentialSink`
 **Module:** [test_agent_team_runtime_identity](../modules/test_agent_team_runtime_identity.md)

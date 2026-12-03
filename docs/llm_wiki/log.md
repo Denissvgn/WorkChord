@@ -5346,11 +5346,72 @@ Refreshed against the 1.10.0 code. New and changed subjects: delivery prerequisi
 - Generator version: `6.1.1`
 - Source selection profile: none (default discovery)
 - Source selection fingerprint: none
-- Source snapshot digest: `sha256:d53913b45ee4be75c5fa0eb6863127e1b559fd9f1ec8b0f4bf225374f5041ca9`
-- Pages created: 0
-- Pages updated: 29
+- Source snapshot digest: `sha256:aaf7bc8c59913eaf0855e026c5698c98650770a0f91b64ced71da9e6a18e39ee`
+- Pages created: 1
+- Pages updated: 14
 - Pages metadata-only: 0
-- Pages skipped (unchanged): 4219
+- Pages skipped (unchanged): 4234
+- Pages deprecated: 0
+- Semantic fields preserved: 2
+- Moved entities: none
+- Flow pages initialized: 0 (none)
+- Workflow pages created: 1
+- Dependency pages initialized: 0
+- Surface policy updated: no
+
+## 2026-12-03
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:a33dfbed359eed8430a4c3574b6e097659c71c17cd1110c393f209a2af861a6b`
+- Pages created: 0
+- Pages updated: 1
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4248
 - Pages deprecated: 0
 - Semantic fields preserved: 4
 - Moved entities: none
+
+## 2026-12-03
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:75de6bcfd791fc2a7cfbd4578b4215e343768ad4853ea27910226dbb5df8a6e5`
+- Pages created: 0
+- Pages updated: 0
+- Pages metadata-only: 2
+- Pages skipped (unchanged): 4247
+- Pages deprecated: 0
+- Semantic fields preserved: 1
+- Moved entities: none
+
+## 2026-12-03
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:db79830ec9466ae07a19f187dfa71363b71e016049fe9efd24b16c64e3ed9808`
+- Pages created: 1
+- Pages updated: 12
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4238
+- Pages deprecated: 0
+- Semantic fields preserved: 2
+- Moved entities: none
+- Flow pages initialized: 0 (none)
+- Workflow pages created: 1
+- Dependency pages initialized: 0
+- Surface policy updated: no
+- Infrastructure added: 0
+- Infrastructure changed: 1
+- Infrastructure moved: 0
+- Infrastructure removed: 0
+- Unsupported infrastructure YAML: 9

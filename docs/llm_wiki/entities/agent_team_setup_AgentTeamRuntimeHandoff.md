@@ -53,18 +53,21 @@ flowchart LR
     n2["AgentTeamRuntimeHandoff.validate_handoff (backend/app/schemas/agent_team_setup.py)"]
     n3["AgentTeamSetupService._handoff (backend/app/services/agent_team_setup_service.py)"]
     n4["acknowledgement_for (backend/tests/test_agent_team_runtime_identity.py)"]
-    n5["acknowledgement_for (backend/tests/test_agent_team_setup_stored_contract.py)"]
+    n5["refused_acknowledgement (backend/tests/test_agent_team_runtime_identity.py)"]
+    n6["acknowledgement_for (backend/tests/test_agent_team_setup_stored_contract.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
     n4 --> n0
     n5 --> n0
+    n6 --> n0
     click n0 "../modules/agent_team_setup.md"
     click n1 "../modules/agent_team_setup.md"
     click n2 "../modules/agent_team_setup.md"
     click n3 "../modules/agent_team_setup_service.md"
     click n4 "../modules/test_agent_team_runtime_identity.md"
-    click n5 "../modules/test_agent_team_setup_stored_contract.md"
+    click n5 "../modules/test_agent_team_runtime_identity.md"
+    click n6 "../modules/test_agent_team_setup_stored_contract.md"
 ```
 
 ### Summary
@@ -87,4 +90,5 @@ flowchart LR
 | `AgentTeamSetupService._handoff` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 |
 | `AgentTeamSetupService._handoff` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `acknowledgement_for` | type_reference | [test_agent_team_runtime_identity](../modules/test_agent_team_runtime_identity.md) | — |
+| `refused_acknowledgement` | type_reference | [test_agent_team_runtime_identity](../modules/test_agent_team_runtime_identity.md) | — |
 | `acknowledgement_for` | type_reference | [test_agent_team_setup_stored_contract](../modules/test_agent_team_setup_stored_contract.md) | — |

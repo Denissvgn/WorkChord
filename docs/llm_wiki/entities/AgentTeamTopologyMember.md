@@ -68,13 +68,13 @@ flowchart LR
     n4["AgentTeamSetupService._apply_create_or_update (backend/app/services/agent_team_setup_service.py)"]
     n5["AgentTeamSetupService._count_ack_attempt (backend/app/services/agent_team_setup_service.py)"]
     n6["AgentTeamSetupService._handoff (backend/app/services/agent_team_setup_service.py)"]
-    n7["AgentTeamSetupService._increment_ack_attempt (backend/app/services/agent_team_setup_service.py)"]
-    n8["AgentTeamSetupService._member_record (backend/app/services/agent_team_setup_service.py)"]
-    n9["AgentTeamSetupService._runtime_identity_status (backend/app/services/agent_team_setup_service.py)"]
-    n10["AgentTeamSetupService._set_member_contract (backend/app/services/agent_team_setup_service.py)"]
-    n11["backend/app/services/execution_planning_window.py"]
-    n12["backend/app/services/execution_reconciliation.py"]
-    n13["backend/app/services/review_provenance.py"]
+    n7["AgentTeamSetupService._member_record (backend/app/services/agent_team_setup_service.py)"]
+    n8["AgentTeamSetupService._runtime_identity_status (backend/app/services/agent_team_setup_service.py)"]
+    n9["AgentTeamSetupService._set_member_contract (backend/app/services/agent_team_setup_service.py)"]
+    n10["backend/app/services/execution_planning_window.py"]
+    n11["backend/app/services/execution_reconciliation.py"]
+    n12["backend/app/services/review_provenance.py"]
+    n13["backend/tests/migrations/test_runtime_identity_migration.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -98,10 +98,10 @@ flowchart LR
     click n7 "../modules/agent_team_setup_service.md"
     click n8 "../modules/agent_team_setup_service.md"
     click n9 "../modules/agent_team_setup_service.md"
-    click n10 "../modules/agent_team_setup_service.md"
-    click n11 "../modules/execution_planning_window.md"
-    click n12 "../modules/execution_reconciliation.md"
-    click n13 "../modules/review_provenance.md"
+    click n10 "../modules/execution_planning_window.md"
+    click n11 "../modules/execution_reconciliation.md"
+    click n12 "../modules/review_provenance.md"
+    click n13 "../modules/test_runtime_identity_migration.md"
 ```
 
 ### Summary
@@ -125,12 +125,12 @@ flowchart LR
 | `AgentTeamSetupService._apply_create_or_update` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 2 |
 | `AgentTeamSetupService._count_ack_attempt` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._handoff` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
-| `AgentTeamSetupService._increment_ack_attempt` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._member_record` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._runtime_identity_status` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._set_member_contract` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `execution_planning_window` | import | [execution_planning_window](../modules/execution_planning_window.md) | — |
 | `execution_reconciliation` | import | [execution_reconciliation](../modules/execution_reconciliation.md) | — |
 | `review_provenance` | import | [review_provenance](../modules/review_provenance.md) | — |
+| `test_runtime_identity_migration` | import | [test_runtime_identity_migration](../modules/test_runtime_identity_migration.md) | — |
 
-> References: showing 12 of 23 logical references; 11 omitted by the 12-row generated summary limit.
+> References: showing 12 of 22 logical references; 10 omitted by the 12-row generated summary limit.

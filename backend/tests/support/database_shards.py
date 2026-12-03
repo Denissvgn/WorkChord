@@ -8,10 +8,14 @@ from pathlib import Path
 import pytest
 
 
+# Sized so each half stays well inside the job budget on the slower database.
 HEAVY_FILES = {
     "test_iteration_supervisor.py",
     "test_supervised_shadow_rework.py",
     "test_execution_planning_window.py",
+    "test_iteration_dispatch.py",
+    "test_iteration_review.py",
+    "test_planning_only_edit_fence.py",
 }
 
 
