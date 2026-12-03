@@ -58,6 +58,52 @@ const errorMessage = (error: unknown): string => {
     return error instanceof Error ? error.message : String(error);
 };
 
+/**
+ * Why a dry run was refused before planning. A draft for another topology cannot be
+ * fixed by refreshing, only by naming the team; a revision change is fixed by reading
+ * the team again. Each keeps the editor text it was found for.
+ */
+type PlanConflict =
+    | { kind: 'identity'; editor: string; draftKey: string; teamKey: string | null }
+    | { kind: 'revision'; editor: string; expected: number | null; current: number | null };
+
+const planConflictFrom = (error: unknown, editor: string): PlanConflict | null => {
+    if (!axios.isAxiosError(error)) return null;
+    const detail: unknown = error.response?.data?.detail;
+    if (!detail || typeof detail !== 'object') return null;
+    const fields = detail as Record<string, unknown>;
+    const text = (value: unknown) => (typeof value === 'string' ? value : null);
+    const count = (value: unknown) => (typeof value === 'number' ? value : null);
+    if (fields.code === 'agent_team_topology_identity_mismatch') {
+        const configured = Array.isArray(fields.configured_topology_keys) ? fields.configured_topology_keys : [];
+        return {
+            kind: 'identity',
+            editor,
+            draftKey: text(fields.draft_topology_key) ?? '',
+            teamKey: text(fields.expected_topology_key) ?? (configured.length === 1 ? text(configured[0]) : null),
+        };
+    }
+    if (fields.code === 'agent_team_topology_revision_conflict') {
+        return {
+            kind: 'revision',
+            editor,
+            expected: count(fields.expected_topology_revision),
+            current: count(fields.current_topology_revision),
+        };
+    }
+    return null;
+};
+
+const withTopologyKey = (editor: string, topologyKey: string): string | null => {
+    try {
+        const parsed: unknown = JSON.parse(editor);
+        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return null;
+        return `${JSON.stringify({ ...parsed, topology_key: topologyKey }, null, 2)}\n`;
+    } catch {
+        return null;
+    }
+};
+
 const actionCanApply = (action: AgentTeamPlanAction): boolean => ![
     'blocked',
     'no_change',
@@ -183,6 +229,7 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
     const [plan, setPlan] = useState<AgentTeamPlan | null>(null);
     const [lastReceipt, setLastReceipt] = useState<AgentTeamApplyResponse | null>(null);
     const [localError, setLocalError] = useState<string | null>(null);
+    const [planConflict, setPlanConflict] = useState<PlanConflict | null>(null);
     // The reason is the person's own words; nothing is prefilled.
     const [rationale, setRationale] = useState('');
     const rationaleReady = rationale.trim().length >= 8;
@@ -258,30 +305,38 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
         },
     });
 
-    // feedback-policy: mutation pending,inline
+    // feedback-policy: mutation pending,inline - identity and revision refusals get their own recovery panel.
     const planMutation = useMutation({
-        mutationFn: ({
+        mutationFn: async ({
             manifest,
         }: {
+            editor: string;
             focusToken: number;
             manifest: AgentTeamMaster;
-        }) => (
-            agentService.planAgentTeamMaster(
+        }) => {
+            // Read the team again so the dry run is bound to its current key and revision.
+            const fresh = await readiness.refetch();
+            const team = fresh.data ?? readiness.status;
+            return agentService.planAgentTeamMaster(
                 manifest,
-                readiness.status?.topology_revision ?? 0,
-            )
-        ),
+                team?.topology_revision ?? 0,
+                team?.topology_key ?? null,
+            );
+        },
         onSuccess: (result, variables) => {
             if (pendingWorkflowFocus.current?.token !== variables.focusToken) return;
             setPlan(result);
             setConfirmations({});
             setLastReceipt(null);
             setLocalError(null);
+            setPlanConflict(null);
             settleWorkflowFocus(variables.focusToken);
         },
         onError: (error, variables) => {
             cancelWorkflowFocus(variables.focusToken);
-            setLocalError(errorMessage(error));
+            const conflict = planConflictFrom(error, variables.editor);
+            setPlanConflict(conflict);
+            setLocalError(conflict ? null : errorMessage(error));
         },
         onSettled: () => {
             commandInFlight.current = false;
@@ -470,8 +525,18 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                 'plan',
                 origin ?? captureFocusOrigin(),
             );
-            planMutation.mutate({ manifest, focusToken });
+            planMutation.mutate({ manifest, focusToken, editor });
         }
+    };
+    // A refused dry run's recovery applies only to the draft it was refused for.
+    const activePlanConflict = planConflict?.editor === editor ? planConflict : null;
+    const adaptDraftToTeam = (teamKey: string) => {
+        const adapted = withTopologyKey(editor, teamKey);
+        if (adapted === null) return;
+        setPlanConflict(null);
+        replaceEditor(adapted);
+        // The recovery panel closes; keep the operator in the draft they now validate again.
+        window.setTimeout(() => editorRef.current?.focus(), 0);
     };
     const handleApply = (
         action: AgentTeamPlanAction,
@@ -670,6 +735,57 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                                     {localError}
                                 </div>
                             </div>
+                        </div>
+                    </div>
+                )}
+
+                {activePlanConflict && (
+                    <div className="card card-pad" role="alert" style={{ borderColor: 'var(--blocked-line)' }}>
+                        <div className="row" style={{ alignItems: 'flex-start' }}>
+                            <CircleAlert size={17} aria-hidden="true" style={{ color: 'var(--blocked)' }} />
+                            {activePlanConflict.kind === 'identity' ? (
+                                <div className="col" style={{ gap: 8 }}>
+                                    <h2 className="wc-state-heading">{t('agentTeamSetup.planConflict.identityTitle')}</h2>
+                                    <p className="muted" style={{ margin: 0 }}>
+                                        {activePlanConflict.teamKey
+                                            ? t('agentTeamSetup.planConflict.identityBody', { draft: activePlanConflict.draftKey, team: activePlanConflict.teamKey })
+                                            : t('agentTeamSetup.planConflict.identityNoTeamBody', { draft: activePlanConflict.draftKey })}
+                                    </p>
+                                    {activePlanConflict.teamKey && (
+                                        <div className="row wrap">
+                                            <Button
+                                                type="button"
+                                                variant="secondary"
+                                                disabled={busy}
+                                                onClick={() => adaptDraftToTeam(activePlanConflict.teamKey as string)}
+                                            >
+                                                {t('agentTeamSetup.planConflict.useTeamKey', { team: activePlanConflict.teamKey })}
+                                            </Button>
+                                            <span className="muted">{t('agentTeamSetup.planConflict.identityNext')}</span>
+                                        </div>
+                                    )}
+                                </div>
+                            ) : (
+                                <div className="col" style={{ gap: 8 }}>
+                                    <h2 className="wc-state-heading">{t('agentTeamSetup.planConflict.revisionTitle')}</h2>
+                                    <p className="muted" style={{ margin: 0 }}>
+                                        {t('agentTeamSetup.planConflict.revisionBody', {
+                                            expected: activePlanConflict.expected ?? '—',
+                                            current: activePlanConflict.current ?? '—',
+                                        })}
+                                    </p>
+                                    <div className="row wrap">
+                                        <Button
+                                            type="button"
+                                            variant="secondary"
+                                            disabled={busy || validation?.valid !== true}
+                                            onClick={event => handlePlan(event.currentTarget)}
+                                        >
+                                            {t('agentTeamSetup.planConflict.retryPlan')}
+                                        </Button>
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     </div>
                 )}
