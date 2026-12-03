@@ -1013,6 +1013,65 @@ describe('AgentManifestWorkflow authority and readiness', () => {
     });
 });
 
+describe('AgentManifestWorkflow applied team versus draft', () => {
+    beforeEach(() => {
+        useAdminAccessMock.mockReturnValue({ hasAdminKey: true });
+        agentServiceMock.getAgentTeamStatus.mockResolvedValue({ ...statusFixture, can_mutate: true });
+        agentServiceMock.getAgentTeamStartingPoints.mockResolvedValue({ current: null, template: null });
+    });
+    const editorBox = () => screen.findByRole('textbox', { name: i18n.t('agentTeamSetup.secretFreeJson') });
+    const draftLine = (status: string) => `${i18n.t('agentTeamSetup.draftLabel')}: ${i18n.t(`agentTeamSetup.draftStatus.${status}`)}`;
+    const shortcuts = () => screen.getAllByRole('button', { name: /^Open the .* section in the manifest$/ });
+
+    it('names the applied team in the rail and labels the draft state in the editor', async () => {
+        const user = userEvent.setup();
+        renderWithProviders(<AgentManifestWorkflow />);
+        const editor = await editorBox();
+        expect(screen.getByText(i18n.t('agentTeamSetup.appliedTopology'))).toBeInTheDocument();
+        expect(screen.getByText(draftLine('starter'))).toBeInTheDocument();
+
+        await user.type(editor, ' ');
+        expect(screen.getByText(draftLine('unvalidated'))).toBeInTheDocument();
+
+        fireEvent.change(editor, { target: { value: '{ "workers": ' } });
+        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
+        expect(await screen.findByText(draftLine('invalid'))).toBeInTheDocument();
+
+        agentServiceMock.validateAgentTeamMaster.mockResolvedValue({ schema_version: 'agent-team-validation-v1', valid: true,
+            manifest_digest: 'c'.repeat(64), normalized_manifest: {}, blocker_codes: [] });
+        fireEvent.change(editor, { target: { value: '{ "schema_version": "agent-team-master-v1", "workers": [] }' } });
+        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
+        expect(await screen.findByText(new RegExp(`${draftLine('valid')} · .*${'c'.repeat(64)}`))).toBeInTheDocument();
+        await user.type(editor, ' ');
+        expect(screen.getByText(draftLine('unvalidated'))).toBeInTheDocument();
+    });
+
+    it('explains a missing section, adds it, and focuses it', async () => {
+        const user = userEvent.setup();
+        renderWithProviders(<AgentManifestWorkflow />);
+        const editor = await editorBox() as HTMLTextAreaElement;
+        const shortcut = shortcuts().find(button => /Workers/i.test(button.getAttribute('aria-label') ?? ''))!;
+        await user.click(shortcut);
+        expect(await screen.findByText(i18n.t('agentTeamSetup.sectionMissing', { section: 'workers' }))).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.addSection', { section: 'workers' }) }));
+        expect(JSON.parse(editor.value).workers).toEqual([]);
+        await waitFor(() => expect(editor).toHaveFocus());
+        expect(editor.value.slice(editor.selectionStart, editor.selectionEnd)).toContain('"workers"');
+        expect(screen.queryByText(i18n.t('agentTeamSetup.sectionMissing', { section: 'workers' }))).not.toBeInTheDocument();
+        await user.click(shortcut);
+        expect(editor).toHaveFocus();
+    });
+
+    it('points at the syntax problem when the draft cannot be read', async () => {
+        const user = userEvent.setup();
+        renderWithProviders(<AgentManifestWorkflow />);
+        const editor = await editorBox();
+        fireEvent.change(editor, { target: { value: '{ "schema_version": ' } });
+        await user.click(shortcuts()[1]);
+        expect(await screen.findByRole('alert')).toBeInTheDocument();
+    });
+});
+
 describe('AgentManifestWorkflow guided start', () => {
     const template = { schema_version: 'agent-team-master-v1', topology_key: 'default-agent-team',
         controller: { actor_key: 'primary-pm', display_name: 'Primary Planning Controller', role: 'pm' },
