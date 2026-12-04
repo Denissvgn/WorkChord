@@ -135,7 +135,8 @@ const REASONING_TIER_BANDS = { 1: 'routine', 2: 'standard', 3: 'advanced' } as c
 
 /**
  * A reasoning tier with its governed band name, such as "Routine (1)". The number stays the stored value;
- * the caller translates the band name from the task routing bands.
+ * the caller translates the band name from the model administration tier names, which agree with the
+ * masculine "reasoning tier" noun in each language.
  */
 export const reasoningTierLabel = (tier: ReasoningTier, bandLabel: (band: 'routine' | 'standard' | 'advanced') => string) => (
     `${bandLabel(REASONING_TIER_BANDS[tier])} (${tier})`

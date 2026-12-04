@@ -441,7 +441,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin }: { showTitle?: bo
                 <Input label={t('modelAdministration.provider')} value={draft.provider} onChange={event => setDraft({ ...draft, provider: event.target.value })} required />
                 <Input label={t('modelAdministration.configuredAlias')} value={draft.configured_model_alias} onChange={event => setDraft({ ...draft, configured_model_alias: event.target.value })} required />
                 <Select label={t('modelAdministration.reasoningTier')} value={draft.reasoning_tier} onChange={event => setDraft({ ...draft, reasoning_tier: Number(event.target.value) as 1 | 2 | 3 })}>
-                    {REASONING_TIERS.map(tier => <option key={tier} value={tier}>{reasoningTierLabel(tier, band => t(`taskRouting.bands.${band}`))}</option>)}
+                    {REASONING_TIERS.map(tier => <option key={tier} value={tier}>{reasoningTierLabel(tier, band => t(`modelAdministration.reasoningTierNames.${band}`))}</option>)}
                 </Select>
                 <Select label={t('modelAdministration.effort')} aria-describedby="connect-model-effort-hint" value={draft.effort} onChange={event => setDraft({ ...draft, effort: event.target.value as ModelEffort })}>
                     {MODEL_EFFORT_LEVELS.map(level => <option key={level} value={level}>{t(`modelAdministration.effort_${level}`)}</option>)}

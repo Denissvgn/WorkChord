@@ -2301,6 +2301,7 @@ export const englishResources = {
                 effort_high: 'High',
                 effort_xhigh: 'Extra high',
                 effort_max: 'Max',
+                reasoningTierNames: { routine: 'Routine', standard: 'Standard', advanced: 'Advanced' },
                 localFirst: 'Local or free model',
                 localFirstHint: 'Preferred over a hosted model of equal adequacy. It never overrides a capability, schedule or adequacy check.',
                 latencyTier: 'Latency tier',

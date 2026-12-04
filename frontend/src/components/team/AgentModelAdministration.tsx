@@ -97,7 +97,6 @@ interface ConflictResolution {
     currentRevision: number;
 }
 
-
 const EMPTY_CATALOG_FORM: CatalogForm = {
     id: null,
     revision: null,
@@ -854,7 +853,7 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
                                     <label className="field">
                                         <span className="field-lbl">{t('modelAdministration.reasoningTier')}</span>
                                         <Select className="input" value={catalogForm.reasoningTier} onChange={event => setCatalogForm({ ...catalogForm, reasoningTier: Number(event.target.value) as 1 | 2 | 3 })}>
-                                            {REASONING_TIERS.map(tier => <option key={tier} value={tier}>{reasoningTierLabel(tier, band => t(`taskRouting.bands.${band}`))}</option>)}
+                                            {REASONING_TIERS.map(tier => <option key={tier} value={tier}>{reasoningTierLabel(tier, band => t(`modelAdministration.reasoningTierNames.${band}`))}</option>)}
                                         </Select>
                                     </label>
                                     <label className="field">
