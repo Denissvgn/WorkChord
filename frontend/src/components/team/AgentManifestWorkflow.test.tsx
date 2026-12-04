@@ -1190,6 +1190,62 @@ describe('AgentManifestWorkflow guided start', () => {
             ['update-a', 'update-b'], expect.objectContaining({ rationale: 'Roll out the reviewed workers' })));
     });
 
+    const planWith = (operations: Array<[string, string, string]>) => ({
+        schema_version: 'agent-team-reconciliation-plan-v1', topology_key: 'default-agent-team',
+        expected_topology_revision: 4, manifest_digest: 'b'.repeat(64), plan_digest: 'c'.repeat(64), blocker_codes: [],
+        actions: operations.map(([id, operation, actor]) => ({
+            action_id: id, action_digest: 'd'.repeat(64), reconciliation_class: operation === 'no_change' ? 'no_change' : 'safe_update',
+            operation, actor_key: actor, target_actor_id: 9, expected_object_revision: 2, expected_actor_revision: 4,
+            before: null, after: null, preconditions: {}, blocker_code: null,
+            requires_explicit_confirmation: false, authority_change: false,
+        })),
+    });
+    const openPlan = async (plan: ReturnType<typeof planWith>) => {
+        const user = userEvent.setup();
+        agentServiceMock.validateAgentTeamMaster.mockResolvedValue({ schema_version: 'agent-team-validation-v1', valid: true,
+            manifest_digest: 'b'.repeat(64), normalized_manifest: template, blocker_codes: [] });
+        agentServiceMock.planAgentTeamMaster.mockResolvedValue(plan);
+        renderWithProviders(<AgentManifestWorkflow />);
+        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.start.template') }));
+        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
+        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.dryRun') }));
+        return user;
+    };
+
+    it('states that nothing needs applying and folds unchanged members into a disclosure', async () => {
+        const user = await openPlan(planWith([['keep-a', 'no_change', 'backend-worker'], ['keep-b', 'no_change', 'frontend-worker']]));
+        expect(await screen.findByText(/Nothing needs applying: all 2 members/)).toBeInTheDocument();
+        expect(screen.queryByRole('textbox', { name: i18n.t('agentTeamSetup.rationale') })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /Apply/ })).not.toBeInTheDocument();
+        const summary = screen.getByText('Unchanged members: 2');
+        const details = summary.closest('details');
+        expect(summary.querySelector('svg')).not.toBeNull();
+        expect(details).not.toHaveAttribute('open');
+        await user.click(summary);
+        expect(details).toHaveAttribute('open');
+        expect(within(details as HTMLElement).getByText('backend-worker', { selector: 'div' })).toBeInTheDocument();
+        expect(within(details as HTMLElement).getByText('keep-b')).toBeInTheDocument();
+    });
+
+    it('says nothing can be applied when every action is blocked', async () => {
+        await openPlan(planWith([['block-a', 'blocked', 'backend-worker']]));
+        expect(await screen.findByText(i18n.t('agentTeamSetup.nothingApplicable'))).toBeInTheDocument();
+        expect(screen.queryByRole('textbox', { name: i18n.t('agentTeamSetup.rationale') })).not.toBeInTheDocument();
+    });
+
+    it('lists the changed member first and keeps unchanged evidence on demand', async () => {
+        await openPlan(planWith([['keep-a', 'no_change', 'backend-worker'], ['update-b', 'update_member', 'frontend-worker']]));
+        const apply = await screen.findByRole('button', { name: /^Apply .*\(update-b\)$/ });
+        expect(apply).toBeInTheDocument();
+        expect(screen.getByRole('textbox', { name: i18n.t('agentTeamSetup.rationale') })).toBeInTheDocument();
+        expect(screen.queryByText(/Nothing needs applying/)).not.toBeInTheDocument();
+        const disclosure = screen.getByText('Unchanged members: 1').closest('details') as HTMLElement;
+        expect(disclosure).not.toHaveAttribute('open');
+        expect(within(disclosure).queryByRole('button')).not.toBeInTheDocument();
+        expect(within(disclosure).getByText('keep-a')).toBeInTheDocument();
+        expect(apply.compareDocumentPosition(disclosure) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
     const refusal = (detail: Record<string, unknown>) => new AxiosError('Conflict', '409', undefined, undefined,
         { status: 409, data: { detail } } as never);
     const planFor = (topologyKey: string, revision: number) => ({ schema_version: 'agent-team-reconciliation-plan-v1', topology_key: topologyKey,

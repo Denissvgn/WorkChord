@@ -1771,7 +1771,7 @@ TypeScript binding imports are possible startup constraints: their emission depe
 | [iterationStore](modules/iterationStore.md) | `useIterationStore = assign` |
 | [themeStore](modules/themeStore.md) | `useThemeStore = create<ThemeState>()` |
 | [colorRoles.test](modules/colorRoles.test.md) | `css = readFileSync`, `describe` |
-| [planning-masters.test](modules/planning-masters.test.md) | `planningMastersCss = readFileSync`, `agentTeamMasterSource = readFileSync`, `describe` |
+| [planning-masters.test](modules/planning-masters.test.md) | `planningMastersCss = readFileSync`, `agentTeamMasterSource = readFileSync`, `describe`, `describe` |
 | [accessibilityInvariants.test](modules/accessibilityInvariants.test.md) | `afterEach`, `describe`, `BARE_ROUTES = Set`, `describe` |
 | [ganttChrome.test](modules/ganttChrome.test.md) | `services = hoisted`, `mock`, `mock`, `it` |
 | [lintRules.test](modules/lintRules.test.md) | `eslint = ESLint`, `describe` |

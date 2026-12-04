@@ -615,6 +615,11 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
     };
     // Safe updates need no confirmation and change no authority, so they can go together.
     const safeActions = (plan?.actions ?? []).filter(action => actionCanApply(action) && !action.requires_explicit_confirmation && !action.authority_change);
+    // Actions that change nothing lead to a summary instead of a card each.
+    const planActions = plan?.actions ?? [];
+    const actionableActions = planActions.filter(action => action.operation !== 'no_change');
+    const unchangedActions = planActions.filter(action => action.operation === 'no_change');
+    const planNeedsRationale = planActions.some(actionCanApply);
     const handleApplySafe = (origin: HTMLElement | null) => {
         if (busy || commandInFlight.current || !plan) return;
         const manifest = currentManifest();
@@ -678,6 +683,126 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
     const operationLabel = (operation: string) => {
         const key = AGENT_TEAM_OPERATION_KEYS[operation];
         return key ? t(key) : operation;
+    };
+
+    const renderPlanAction = (action: AgentTeamPlanAction) => {
+        const index = planActions.indexOf(action);
+                                            const actionHeadingId = `agent-team-plan-action-${index}`;
+                                            const actionLabel = operationLabel(action.operation);
+                                            const actionHeading = t(
+                                                'agentTeamSetup.actionHeadingFor',
+                                                {
+                                                    action: actionLabel,
+                                                    actionId: action.action_id,
+                                                    actor: action.actor_key,
+                                                },
+                                            );
+                                            const actionApplying = (
+                                                applyMutation.isPending
+                                                && applyMutation.variables?.action.action_id
+                                                    === action.action_id
+                                            );
+                                            return (
+                                            <section
+                                                key={action.action_id}
+                                                className="agent-team-plan-action"
+                                                aria-labelledby={actionHeadingId}
+                                            >
+                                                <div className="between agent-team-plan-action-layout">
+                                                    <div>
+                                                        <h4
+                                                            id={actionHeadingId}
+                                                            className="agent-team-plan-action-title"
+                                                        >
+                                                            {actionHeading}
+                                                        </h4>
+                                                        <div className="row wrap">
+                                                            <strong className="mono agent-team-action-id">
+                                                                {action.action_id}
+                                                            </strong>
+                                                            <span className="pill agent-team-technical-pill">
+                                                                {t(AGENT_TEAM_RECONCILIATION_KEYS[
+                                                                    action.reconciliation_class
+                                                                ])}
+                                                            </span>
+                                                            {action.authority_change && (
+                                                                <span className="pill warn">
+                                                                    {t('agentTeamSetup.authorityChange')}
+                                                                </span>
+                                                            )}
+                                                        </div>
+                                                        <div
+                                                            className="muted mono agent-team-technical-line"
+                                                            style={{ marginTop: 5 }}
+                                                        >
+                                                            {action.actor_key}
+                                                        </div>
+                                                        {action.blocker_code && (
+                                                            <div className="mono" style={{ color: 'var(--blocked)', marginTop: 5 }}>
+                                                                {action.blocker_code}
+                                                            </div>
+                                                        )}
+                                                    </div>
+                                                    {action.operation !== 'no_change' && (
+<div className="col agent-team-plan-action-controls">
+                                                        {action.requires_explicit_confirmation && (
+                                                            <label className="row agent-team-action-confirmation">
+                                                                <input
+                                                                    type="checkbox"
+                                                                    checked={Boolean(confirmations[action.action_id])}
+                                                                    disabled={busy}
+                                                                    onChange={event => setConfirmations(current => ({
+                                                                        ...current,
+                                                                        [action.action_id]: event.target.checked,
+                                                                    }))}
+                                                                />
+                                                                {t('agentTeamSetup.confirmActionFor', {
+                                                                    action: actionLabel,
+                                                                    actionId: action.action_id,
+                                                                    actor: action.actor_key,
+                                                                })}
+                                                            </label>
+                                                        )}
+                                                        <Button
+                                                            type="button"
+
+                                                            aria-busy={actionApplying || undefined}
+                                                            aria-label={t('agentTeamSetup.applyActionFor', {
+                                                                action: actionLabel,
+                                                                actionId: action.action_id,
+                                                                actor: action.actor_key,
+                                                            })}
+                                                            disabled={
+                                                                applyMutation.isPending
+                                                                || applySafeMutation.isPending
+                                                                || !rationaleReady
+                                                                || !actionCanApply(action)
+                                                                || (
+                                                                    action.requires_explicit_confirmation
+                                                                    && !confirmations[action.action_id]
+                                                                )
+                                                            }
+                                                            onClick={event => handleApply(
+                                                                action,
+                                                                event.currentTarget,
+                                                            )}
+                                                         variant="secondary">
+                                                            {actionApplying && (
+                                                                <LoaderCircle
+                                                                    size={13}
+                                                                    className="animate-spin"
+                                                                    aria-hidden="true"
+                                                                />
+                                                            )}
+                                                            {actionApplying
+                                                                ? t('agentTeamSetup.applying')
+                                                                : t('agentTeamSetup.applyAction')}
+                                                        </Button>
+                                                    </div>
+)}
+                                                </div>
+                                            </section>
+                                            );
     };
 
     return (
@@ -1177,7 +1302,7 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                                         <span className="pill">{plan.actions.length}</span>
                                     </div>
                                     <div className="card-pad col">
-                                        {plan.actions.length > 0 ? (
+                                        {planNeedsRationale && (
                                             <div className="field">
                                                 <label className="field-lbl" htmlFor="agent-team-rationale">
                                                     {t('agentTeamSetup.rationale')}
@@ -1193,9 +1318,17 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                                                 />
                                                 <div id="agent-team-rationale-hint" className="field-hint">{t('agentTeamSetup.rationaleHint')}</div>
                                             </div>
-                                        ) : (
+                                        )}
+                                        {actionableActions.length === 0 && (
                                             <p className="muted agent-team-no-actions" role="status">
-                                                {t('agentTeamSetup.noActions')}
+                                                {unchangedActions.length > 0
+                                                    ? t('agentTeamSetup.nothingToApply', { count: unchangedActions.length })
+                                                    : t('agentTeamSetup.noActions')}
+                                            </p>
+                                        )}
+                                        {actionableActions.length > 0 && !planNeedsRationale && (
+                                            <p className="muted agent-team-no-actions" role="status">
+                                                {t('agentTeamSetup.nothingApplicable')}
                                             </p>
                                         )}
                                         {safeActions.length > 1 && (
@@ -1211,122 +1344,18 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                                                 </Button>
                                             </div>
                                         )}
-                                        {plan.actions.map((action, index) => {
-                                            const actionHeadingId = `agent-team-plan-action-${index}`;
-                                            const actionLabel = operationLabel(action.operation);
-                                            const actionHeading = t(
-                                                'agentTeamSetup.actionHeadingFor',
-                                                {
-                                                    action: actionLabel,
-                                                    actionId: action.action_id,
-                                                    actor: action.actor_key,
-                                                },
-                                            );
-                                            const actionApplying = (
-                                                applyMutation.isPending
-                                                && applyMutation.variables?.action.action_id
-                                                    === action.action_id
-                                            );
-                                            return (
-                                            <section
-                                                key={action.action_id}
-                                                className="agent-team-plan-action"
-                                                aria-labelledby={actionHeadingId}
-                                            >
-                                                <div className="between agent-team-plan-action-layout">
-                                                    <div>
-                                                        <h4
-                                                            id={actionHeadingId}
-                                                            className="agent-team-plan-action-title"
-                                                        >
-                                                            {actionHeading}
-                                                        </h4>
-                                                        <div className="row wrap">
-                                                            <strong className="mono agent-team-action-id">
-                                                                {action.action_id}
-                                                            </strong>
-                                                            <span className="pill agent-team-technical-pill">
-                                                                {t(AGENT_TEAM_RECONCILIATION_KEYS[
-                                                                    action.reconciliation_class
-                                                                ])}
-                                                            </span>
-                                                            {action.authority_change && (
-                                                                <span className="pill warn">
-                                                                    {t('agentTeamSetup.authorityChange')}
-                                                                </span>
-                                                            )}
-                                                        </div>
-                                                        <div
-                                                            className="muted mono agent-team-technical-line"
-                                                            style={{ marginTop: 5 }}
-                                                        >
-                                                            {action.actor_key}
-                                                        </div>
-                                                        {action.blocker_code && (
-                                                            <div className="mono" style={{ color: 'var(--blocked)', marginTop: 5 }}>
-                                                                {action.blocker_code}
-                                                            </div>
-                                                        )}
-                                                    </div>
-                                                    <div className="col agent-team-plan-action-controls">
-                                                        {action.requires_explicit_confirmation && (
-                                                            <label className="row agent-team-action-confirmation">
-                                                                <input
-                                                                    type="checkbox"
-                                                                    checked={Boolean(confirmations[action.action_id])}
-                                                                    disabled={busy}
-                                                                    onChange={event => setConfirmations(current => ({
-                                                                        ...current,
-                                                                        [action.action_id]: event.target.checked,
-                                                                    }))}
-                                                                />
-                                                                {t('agentTeamSetup.confirmActionFor', {
-                                                                    action: actionLabel,
-                                                                    actionId: action.action_id,
-                                                                    actor: action.actor_key,
-                                                                })}
-                                                            </label>
-                                                        )}
-                                                        <Button
-                                                            type="button"
-
-                                                            aria-busy={actionApplying || undefined}
-                                                            aria-label={t('agentTeamSetup.applyActionFor', {
-                                                                action: actionLabel,
-                                                                actionId: action.action_id,
-                                                                actor: action.actor_key,
-                                                            })}
-                                                            disabled={
-                                                                applyMutation.isPending
-                                                                || applySafeMutation.isPending
-                                                                || !rationaleReady
-                                                                || !actionCanApply(action)
-                                                                || (
-                                                                    action.requires_explicit_confirmation
-                                                                    && !confirmations[action.action_id]
-                                                                )
-                                                            }
-                                                            onClick={event => handleApply(
-                                                                action,
-                                                                event.currentTarget,
-                                                            )}
-                                                         variant="secondary">
-                                                            {actionApplying && (
-                                                                <LoaderCircle
-                                                                    size={13}
-                                                                    className="animate-spin"
-                                                                    aria-hidden="true"
-                                                                />
-                                                            )}
-                                                            {actionApplying
-                                                                ? t('agentTeamSetup.applying')
-                                                                : t('agentTeamSetup.applyAction')}
-                                                        </Button>
-                                                    </div>
+                                        {actionableActions.map(renderPlanAction)}
+                                        {unchangedActions.length > 0 && (
+                                            <details className="agent-team-unchanged">
+                                                <summary className="agent-team-unchanged-summary">
+                                                    {t('agentTeamSetup.unchangedSummary', { count: unchangedActions.length })}
+                                                    <ChevronDown size={15} aria-hidden="true" />
+                                                </summary>
+                                                <div className="col agent-team-unchanged-list">
+                                                    {unchangedActions.map(renderPlanAction)}
                                                 </div>
-                                            </section>
-                                            );
-                                        })}
+                                            </details>
+                                        )}
                                     </div>
                                 </section>
                             )}

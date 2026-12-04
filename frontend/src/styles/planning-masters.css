@@ -482,6 +482,23 @@
 .wc .agent-team-no-actions {
   margin: 0;
 }
+.wc .agent-team-unchanged-summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+.wc .agent-team-unchanged-summary::-webkit-details-marker { display: none; }
+.wc .agent-team-unchanged-summary > svg { flex: none; transition: transform 160ms ease-out; }
+.wc .agent-team-unchanged[open] > .agent-team-unchanged-summary > svg { transform: rotate(180deg); }
+.wc .agent-team-unchanged-list {
+  gap: 10px;
+  min-width: 0;
+}
 .wc .agent-team-receipts {
   display: flex;
   min-width: 0;

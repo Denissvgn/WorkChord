@@ -272,3 +272,10 @@ describe('responsive shell contracts', () => {
         expect(coarseRules).toContain('min-height: 44px;');
     });
 });
+
+describe('unchanged members disclosure', () => {
+    it('hides the native marker and rotates a chevron while open', () => {
+        expect(cssRule('.wc .agent-team-unchanged-summary')).toContain('list-style: none;');
+        expect(planningMastersCss).toContain('.wc .agent-team-unchanged[open] > .agent-team-unchanged-summary > svg { transform: rotate(180deg); }');
+    });
+});
