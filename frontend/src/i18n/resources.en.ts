@@ -2654,6 +2654,18 @@ export const englishResources = {
                     handoffDetail: 'The complete handoff, including the server startup instructions, for troubleshooting.',
                     handoff: 'Runtime handoff',
                     checkConnection: 'Check connection',
+                    checkResult: {
+                        checking: 'Checking the connection…',
+                        waiting: 'Checked at {{time}}: still waiting. {{state}}.',
+                        connected: 'Checked at {{time}}: connected.',
+                        failed: 'The check failed at {{time}}. The team status could not be read, so the connection is unknown. Check again.',
+                    },
+                    checkTimes: {
+                        serverCheck: 'Last server check: {{time}}',
+                        notChecked: 'Last server check: not yet',
+                        runtimeContact: 'Last runtime contact: {{time}}',
+                        noRuntimeContact: 'Last runtime contact: none recorded',
+                    },
                     teamSummary: {
                         title: 'Team this change applies to',
                         topology: 'Team {{key}} · revision {{revision}}',
