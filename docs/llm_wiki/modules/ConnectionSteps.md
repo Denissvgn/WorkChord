@@ -10,7 +10,7 @@ _Auto-generated from `frontend/src/components/team/ConnectionSteps.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
-| `../../features/agentTeamSetup/connectAgent` | `RUNTIME_PRODUCT_NAMES`, `credentialFilename`, `memberConnection`, `runtimeOfMember`, `runtimeSnippet` | — | compiler-dependent |
+| `../../features/agentTeamSetup/connectAgent` | `REPO_BLOB_URL`, `RUNTIME_PRODUCT_NAMES`, `SETUP_GUIDE_URL`, `credentialFilename`, `memberConnection`, `runtimeAdapterFolder`, `runtimeOfMember`, `runtimeSnippet` | — | compiler-dependent |
 | `../../types/agent` | `AgentTeamMaster`, `AgentTeamMemberSpec`, `AgentTeamMemberStatus` | Declaration | erased |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `./ConnectionState` | `MemberConnectionSummary` | — | compiler-dependent |
@@ -23,7 +23,7 @@ _Auto-generated from `frontend/src/components/team/ConnectionSteps.tsx`._
 | Signal | Values |
 |--------|--------|
 | Exports | `ConnectionSteps` |
-| Constants | `P` |
+| Constants | `P`, `GUIDE_START`, `GUIDE_INSTANCE` |
 
 ## Local dependency map
 
