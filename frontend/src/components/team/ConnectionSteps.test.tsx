@@ -169,7 +169,7 @@ describe('the runtime setup shown for a member', () => {
     it('renders the Claude Code snippet for a member stored under the claude_code spelling', async () => {
         renderWithProviders(
             <ConnectionSteps manifest={manifest} member={{ ...worker, runtime_ref: 'runtime://claude_code/backend-worker' }}
-                memberStatus={undefined} connected onCheck={() => {}} />,
+                memberStatus={undefined} onCheck={() => {}} />,
         );
         expect(screen.getByText('Claude Code configuration')).toBeVisible();
         expect(await screen.findByText(/claude --plugin-dir/)).toBeInTheDocument();
@@ -178,7 +178,7 @@ describe('the runtime setup shown for a member', () => {
     it('shows the manual setup label visibly for a template member with no runtime segment', () => {
         renderWithProviders(
             <ConnectionSteps manifest={manifest} member={{ ...worker, runtime_ref: 'runtime://backend-worker' }}
-                memberStatus={undefined} connected onCheck={() => {}} />,
+                memberStatus={undefined} onCheck={() => {}} />,
         );
         expect(screen.getByText('Manual setup')).toBeVisible();
         expect(screen.queryByText(/configuration$/)).not.toBeInTheDocument();
