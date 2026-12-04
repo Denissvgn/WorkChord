@@ -1,6 +1,6 @@
 # DirectoryKind
 
-**Location:** `frontend/src/components/team/directoryModel.ts:4`
+**Location:** `frontend/src/components/team/directoryModel.ts:5`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [directoryModel](../modules/directoryModel.md)

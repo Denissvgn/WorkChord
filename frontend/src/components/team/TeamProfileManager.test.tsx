@@ -290,6 +290,52 @@ describe('profile drawer keeps its values and revisions together', () => {
     });
 });
 
+describe('profile drawer says which changes save on their own', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        teamServiceMock.updateProfile.mockImplementation(async (_id: number, data: TeamMemberProfileUpdate) => profileFixture(data));
+        teamServiceMock.createProfileSkill.mockResolvedValue({});
+    });
+
+    it('labels the footer as profile-only and each child section as saving on its own', async () => {
+        renderDrawer(rowFor(profileFixture({ profile_kind: 'human' })));
+
+        expect(await screen.findByText('Saved with the Save button at the bottom of this drawer.')).toBeVisible();
+        expect(screen.getByText('Each capability is saved when you add, edit or delete it.')).toBeVisible();
+        expect(screen.getByText(/not with the profile Save/)).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Cancel' })).toHaveAccessibleDescription(/Save and Cancel apply to the profile fields above only/);
+        expect(screen.getByRole('button', { name: 'Cancel' })).toHaveAccessibleDescription(/Cancel does not undo them/);
+    });
+
+    it('does not describe the footer scope when adding a person, where no child sections exist', async () => {
+        renderDrawer(null);
+
+        expect(await screen.findByRole('textbox', { name: 'Display name' })).toBeVisible();
+        expect(screen.queryByText(/Cancel does not undo them/)).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Cancel' })).not.toHaveAttribute('aria-describedby');
+    });
+
+    it('confirms a saved capability, and the outer Cancel leaves it saved while discarding the unsaved profile draft', async () => {
+        const profile = profileFixture({ profile_kind: 'human' });
+        const onClose = vi.fn();
+        planningMock.readInitial.mockResolvedValue({ resource: profile, expected_revisions: { 1: 7 }, complete: true });
+        const { user } = renderDrawer(rowFor(profile), { onClose });
+
+        await user.click(await screen.findByRole('button', { name: 'Add capability' }));
+        await user.type(screen.getByRole('textbox', { name: /^Capability/ }), 'Cryptography');
+        await user.click(within(screen.getByRole('form', { name: 'Capabilities' })).getByRole('button', { name: 'Add capability' }));
+
+        expect(await screen.findByText('Capability saved.')).toBeVisible();
+        await user.type(screen.getByRole('textbox', { name: 'Headline' }), ' unsaved draft');
+        await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+        expect(onClose).toHaveBeenCalledTimes(1);
+        expect(teamServiceMock.createProfileSkill).toHaveBeenCalledTimes(1);
+        expect(teamServiceMock.updateProfile).not.toHaveBeenCalled();
+        expect(screen.getByText('Capability saved.')).toBeVisible();
+    });
+});
+
 describe('agent without a profile', () => {
     const profilelessActor = (): AgentActorRosterItem => ({ ...actorFixture(), id: 11, name: 'review-bot', display_name: 'Review Bot', role: 'verifier', profile_id: null });
     const profilelessRow = () => buildDirectory([], [profilelessActor()], 'loaded', Date.parse('2026-07-28T10:05:00Z'))[0];
@@ -398,7 +444,24 @@ describe('agent without a profile', () => {
             expect(screen.getByText('Skill package to install').nextElementSibling).toHaveTextContent('workchord-worker 1.8.0');
             expect(screen.getByLabelText('Codex configuration')).toHaveTextContent(`"$WORKCHORD_CREDENTIAL_DIR/${filename}"`);
             expect(screen.getByText('Runtime handoff')).toBeVisible();
-            expect(screen.getByText('Waiting for the runtime acknowledgement…')).toBeVisible();
+            expect(screen.getByText('Waiting for the runtime acknowledgement', { selector: '[role="status"]' })).toBeVisible();
+            expect(screen.getByRole('button', { name: 'Check connection' })).toBeVisible();
+        });
+
+        it.each([
+            ['stale', 'Acknowledged, runtime not seen recently', "within the team's freshness limit"],
+            ['unobserved', 'Acknowledged, runtime not seen yet', 'has not seen the runtime yet'],
+        ] as const)('keeps the steps for a current acknowledgement with %s runtime evidence, and names what remains', async (evidence, label, next) => {
+            agentServiceMock.getAgentTeamStatus.mockResolvedValue(teamStatus([{
+                ...waitingStatus(), package_acknowledged: true, acknowledgement_state: 'current', connection_state: evidence,
+            }]));
+            const actor: AgentActorRosterItem = { ...actorFixture(), name: 'workchord-codex-worker-1', profile_id: 77 };
+            renderDrawer(rowFor(profileFixture({ id: 77, display_name: 'Codex Worker 1' }), [actor]));
+
+            expect(await screen.findByRole('heading', { name: 'Connection steps' })).toBeVisible();
+            const state = screen.getByText(label, { selector: '[role="status"]' });
+            expect(state.closest('[data-connection-state]')).toHaveTextContent(next);
+            expect(screen.queryByText(/Waiting for the runtime acknowledgement/)).not.toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Check connection' })).toBeVisible();
         });
 

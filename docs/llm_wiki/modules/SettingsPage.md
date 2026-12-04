@@ -36,7 +36,7 @@ _Auto-generated from `frontend/src/pages/SettingsPage.tsx`._
 | `../hooks/useSingleKeyShortcutPreference` | `useSingleKeyShortcutPreference` | — | compiler-dependent |
 | `../store/themeStore` | `useThemeStore` | — | compiler-dependent |
 | `lucide-react` | `LucideIcon` | Declaration | erased |
-| `lucide-react` | `Activity`, `ArrowRight`, `BadgeCheck`, `Building2`, `CalendarClock`, `CalendarDays`, `Check`, `Github`, `Globe2`, `Inbox`, `KeyRound`, `Keyboard`, `LockKeyhole`, `Mail`, `Monitor`, `Palette`, `Search`, `ServerCog`, `Sparkles`, `Tags`, `Webhook` | — | compiler-dependent |
+| `lucide-react` | `Activity`, `ArrowRight`, `BadgeCheck`, `Building2`, `CalendarClock`, `CalendarDays`, `Check`, `GitPullRequest`, `Globe2`, `Inbox`, `KeyRound`, `Keyboard`, `LockKeyhole`, `Mail`, `Monitor`, `Palette`, `Search`, `ServerCog`, `Sparkles`, `Tags`, `Webhook` | — | compiler-dependent |
 | `react` | `KeyboardEvent`, `ReactNode` | Declaration | erased |
 | `react` | `useEffect`, `useId`, `useMemo`, `useState` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |

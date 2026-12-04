@@ -18,8 +18,9 @@ _Auto-generated from `frontend/src/features/agentTeamSetup/connectAgent.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Exports | `AGENT_RUNTIMES`, `AgentRuntime`, `CONNECT_STEPS`, `ConnectIssue`, `RUNTIME_PRODUCT_NAMES`, `STEP_INDEX`, `applyOutcomeUnknown`, `buildConnectedMember`, `connectIssue`, `credentialFilename`, `hasPM`, `isConnected`, `replacesPendingPM`, `runtimeOfMember`, `runtimeSnippet`, `waitingMembers` |
-| Constants | `AGENT_RUNTIMES`, `RUNTIME_PRODUCT_NAMES`, `runtimeRecordNames`, `roleRecordNames`, `CONNECT_STEPS`, `STEP_INDEX` |
+| Exports | `AGENT_RUNTIMES`, `AgentRuntime`, `CONNECT_STEPS`, `ConnectIssue`, `MemberConnection`, `MemberConnectionAction`, `MemberConnectionState`, `RUNTIME_PRODUCT_NAMES`, `RuntimeIdentityCondition`, `STEP_INDEX`, `applyOutcomeUnknown`, `buildConnectedMember`, `connectIssue`, `credentialFilename`, `hasPM`, `isConnected`, `memberConnection`, `replacesPendingPM`, `runtimeOfMember`, `runtimeSnippet`, `waitingMembers` |
+| Constants | `AGENT_RUNTIMES`, `RUNTIME_PRODUCT_NAMES`, `runtimeRecordNames`, `roleRecordNames`, `runtimeSpellings`, `NEXT_ACTION`, `RESUMABLE`, `CONNECT_STEPS`, `STEP_INDEX` |
+| Module calls | `runtimeSpellings = Map`, `RESUMABLE = Set` |
 
 ## Local dependency map
 
@@ -30,37 +31,47 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 flowchart LR
     n0["frontend/src/components/team/ConnectAgentSteps.test.tsx"]
     n1["frontend/src/components/team/ConnectAgentSteps.tsx"]
-    n2["frontend/src/components/team/ConnectionSteps.tsx"]
-    n3["frontend/src/components/team/TeamProfileManager.tsx"]
-    n4["frontend/src/features/agentTeamSetup/connectAgent.ts"]
-    n5["frontend/src/features/agentTeamSetup/manifest.ts"]
-    n6["frontend/src/features/agentTeamSetup/useWaitingAgents.ts"]
-    n7["frontend/src/types/agent.ts"]
+    n2["frontend/src/components/team/ConnectionState.tsx"]
+    n3["frontend/src/components/team/ConnectionSteps.tsx"]
+    n4["frontend/src/components/team/directoryModel.ts"]
+    n5["frontend/src/features/agentTeamSetup/connectAgent.test.ts"]
+    n6["frontend/src/features/agentTeamSetup/connectAgent.ts"]
+    n7["frontend/src/features/agentTeamSetup/manifest.ts"]
+    n8["frontend/src/features/agentTeamSetup/runtimeOfMember.test.ts"]
+    n9["frontend/src/features/agentTeamSetup/useWaitingAgents.ts"]
+    n10["frontend/src/types/agent.ts"]
     n0 --> n1
-    n0 --> n4
-    n0 --> n7
-    n1 --> n2
-    n1 --> n4
-    n1 --> n5
+    n0 --> n6
+    n0 --> n10
+    n1 --> n3
+    n1 --> n6
     n1 --> n7
-    n2 --> n4
-    n2 --> n7
+    n1 --> n10
+    n2 --> n6
     n3 --> n2
-    n3 --> n4
     n3 --> n6
-    n3 --> n7
-    n4 --> n5
-    n4 --> n7
-    n5 --> n7
-    n6 --> n4
+    n3 --> n10
+    n4 --> n6
+    n4 --> n10
+    n5 --> n6
+    n5 --> n10
+    n6 --> n7
+    n6 --> n10
+    n7 --> n10
+    n8 --> n6
+    n8 --> n10
+    n9 --> n6
     click n0 "../modules/ConnectAgentSteps.test.md"
     click n1 "../modules/ConnectAgentSteps.md"
-    click n2 "../modules/ConnectionSteps.md"
-    click n3 "../modules/TeamProfileManager.md"
-    click n4 "../modules/connectAgent.md"
-    click n5 "../modules/agentTeamSetup_manifest.md"
-    click n6 "../modules/useWaitingAgents.md"
-    click n7 "../modules/types_agent.md"
+    click n2 "../modules/ConnectionState.md"
+    click n3 "../modules/ConnectionSteps.md"
+    click n4 "../modules/directoryModel.md"
+    click n5 "../modules/connectAgent.test.md"
+    click n6 "../modules/connectAgent.md"
+    click n7 "../modules/agentTeamSetup_manifest.md"
+    click n8 "../modules/runtimeOfMember.test.md"
+    click n9 "../modules/useWaitingAgents.md"
+    click n10 "../modules/types_agent.md"
 ```
 
 ### Internal neighbors
@@ -69,8 +80,11 @@ flowchart LR
 |---|---|
 | Inbound | [ConnectAgentSteps.test](../modules/ConnectAgentSteps.test.md) |
 | Inbound | [ConnectAgentSteps](../modules/ConnectAgentSteps.md) |
+| Inbound | [ConnectionState](../modules/ConnectionState.md) |
 | Inbound | [ConnectionSteps](../modules/ConnectionSteps.md) |
-| Inbound | [TeamProfileManager](../modules/TeamProfileManager.md) |
+| Inbound | [directoryModel](../modules/directoryModel.md) |
+| Inbound | [connectAgent.test](../modules/connectAgent.test.md) |
+| Inbound | [runtimeOfMember.test](../modules/runtimeOfMember.test.md) |
 | Inbound | [useWaitingAgents](../modules/useWaitingAgents.md) |
 | Outbound | [agentTeamSetup_manifest](../modules/agentTeamSetup_manifest.md) |
 | Outbound | [types_agent](../modules/types_agent.md) |
@@ -85,9 +99,13 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ConnectIssue](../entities/ConnectIssue.md) | Interface | 154 | — | — |
+| [MemberConnection](../entities/MemberConnection.md) | Interface | 84 | — | — |
+| [ConnectIssue](../entities/ConnectIssue.md) | Interface | 252 | — | — |
 | [AgentRuntime](../entities/AgentRuntime.md) | Type alias | 6 | `(typeof AGENT_RUNTIMES)[number]` | — |
-| [ConnectIssueReason](../entities/ConnectIssueReason.md) | Type alias | 152 | <pre><code>&#39;role&#39; &#124; &#39;runtime&#39; &#124; &#39;model&#39; &#124; &#39;sink&#39; &#124; &#39;teamChanged&#39; &#124; &#39;unavailable&#39; &#124; &#39;other&#39;&#10;    &#124; &#39;applyUnconfirmed&#39; &#124; &#39;deliveryUncertain&#39;</code></pre> | — |
+| [MemberConnectionState](../entities/MemberConnectionState.md) | Type alias | 71 | <pre><code>&#124; &#39;unknown&#39; &#124; &#39;not&#95;configured&#39; &#124; &#39;disabled&#39; &#124; &#39;identity&#95;refused&#39; &#124; &#39;identity&#95;stale&#39; &#124; &#39;awaiting&#95;acknowledgement&#39;&#10;    &#124; &#39;acknowledgement&#95;stale&#39; &#124; &#39;awaiting&#95;observation&#39; &#124; &#39;observation&#95;stale&#39; &#124; &#39;connected&#39;</code></pre> | The one reading of a team member's connection, in the order a person has to act on it: |
+| [MemberConnectionAction](../entities/MemberConnectionAction.md) | Type alias | 76 | `'connect' \| 'resume' \| 'check' \| 'advanced' \| 'none'` | What to do next: start Connect, resume the handoff, check again after starting the runtime, review in Advanced, or nothing. |
+| [RuntimeIdentityCondition](../entities/RuntimeIdentityCondition.md) | Type alias | 82 | `'stale' \| 'changed' \| 'refused'` | A runtime identity condition shown beside the state: acknowledged under an earlier identity, replaced by another |
+| [ConnectIssueReason](../entities/ConnectIssueReason.md) | Type alias | 250 | <pre><code>&#39;role&#39; &#124; &#39;runtime&#39; &#124; &#39;model&#39; &#124; &#39;sink&#39; &#124; &#39;teamChanged&#39; &#124; &#39;unavailable&#39; &#124; &#39;other&#39;&#10;    &#124; &#39;applyUnconfirmed&#39; &#124; &#39;deliveryUncertain&#39;</code></pre> | — |
 
 ## Functions
 
@@ -100,6 +118,7 @@ flowchart LR
 | `applyOutcomeUnknown` | `(error: unknown) -> boolean` | — | Whether a failed apply request may still have been carried out. Without a server |
 | `hasPM` | `(current: AgentTeamMaster \| null, status: AgentTeamStatus)` | — | The manifest allows one PM, so PM is offered only while the team has none. A PM |
 | `replacesPendingPM` | `(current: AgentTeamMaster \| null, status: AgentTeamStatus)` | — | True when connecting a PM replaces a declared PM that was never configured. |
-| `runtimeOfMember` | `(member: AgentTeamMemberSpec) -> AgentRuntime` | — | The runtime a member was connected on, read from the runtime reference the server keeps with it. |
-| `isConnected` | `(memberStatus: AgentTeamMemberStatus \| undefined)` | — | Whether the server has seen this member's runtime acknowledge its package and reach the team. |
-| `waitingMembers` | `(current: AgentTeamMaster \| null, status: AgentTeamStatus)` | — | Configured members that still wait for their runtime to acknowledge the package. They are read from the |
+| `runtimeOfMember` | `(member: AgentTeamMemberSpec) -> AgentRuntime` | — | The runtime a member was connected on, read from the runtime reference the server keeps with it. A reference |
+| `memberConnection` | `(memberStatus: AgentTeamMemberStatus \| undefined) -> MemberConnection` | — | The shared connection state of one team member, read from the server's team status alone. The server |
+| `isConnected` | `(memberStatus: AgentTeamMemberStatus \| undefined)` | — | Whether the server has seen this member's runtime acknowledge its current package and reach the team in time. |
+| `waitingMembers` | `(current: AgentTeamMaster \| null, status: AgentTeamStatus)` | — | Configured members whose connection can be resumed: no current acknowledgement yet, or a current one whose |
