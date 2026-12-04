@@ -20,7 +20,7 @@ import {
     stateTone,
 } from '../../features/agentTeamSetup/masters';
 import { parseAgentTeamMasterEditor } from '../../features/agentTeamSetup/manifest';
-import { fieldIssues, lineForPath, lineRange, pathIssue, syntaxIssue } from '../../features/agentTeamSetup/manifestLocations';
+import { addManifestSection, fieldIssues, lineForExactPath, lineRange, pathIssue, syntaxIssue } from '../../features/agentTeamSetup/manifestLocations';
 import type { EditorIssue } from '../../features/agentTeamSetup/manifestLocations';
 import { AgentTeamManifestPreview } from '../../components/settings/AgentTeamManifestPreview';
 import { useToast } from '../../components/feedback/toast';
@@ -212,6 +212,8 @@ const newCommandId = (prefix: string): string => (
         : `${prefix}-${Date.now().toString(36)}`
 );
 
+const STARTER_MANIFEST = '{\n  "schema_version": "agent-team-master-v1"\n}\n';
+
 const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => {
     const { i18n, t } = useTranslation();
     const queryClient = useQueryClient();
@@ -224,7 +226,8 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
     const pendingWorkflowFocus = useRef<WorkflowFocusIntent | null>(null);
     const pendingStatusRecoveryFocus = useRef<HTMLElement | null>(null);
     const commandInFlight = useRef(false);
-    const [editor, setEditor] = useState('{\n  "schema_version": "agent-team-master-v1"\n}\n');
+    const [editor, setEditor] = useState(STARTER_MANIFEST);
+    const [missingSection, setMissingSection] = useState<string | null>(null);
     const [validation, setValidation] = useState<AgentTeamValidation | null>(null);
     const [plan, setPlan] = useState<AgentTeamPlan | null>(null);
     const [lastReceipt, setLastReceipt] = useState<AgentTeamApplyResponse | null>(null);
@@ -496,8 +499,18 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
         setLastReceipt(null);
         setLocalError(null);
         setEditorIssues([]);
+        setMissingSection(null);
         pendingWorkflowFocus.current = null;
-        toast.success(t('agentTeamSetup.start.replaced'), { actionLabel: t('feedback.undo'), durationMs: 10000, onAction: () => setEditor(previous) });
+        toast.success(t('agentTeamSetup.start.replaced'), { actionLabel: t('feedback.undo'), durationMs: 10000, onAction: () => restoreEditor(previous) });
+    };
+    const restoreEditor = (text: string) => {
+        setEditor(text);
+        setValidation(null);
+        setPlan(null);
+        setLastReceipt(null);
+        setLocalError(null);
+        setEditorIssues([]);
+        setMissingSection(null);
     };
     // Steps that are written in the manifest open the section they describe.
     const STEP_SECTIONS: Partial<Record<string, string>> = {
@@ -505,9 +518,52 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
     };
     const openStepSection = (stepId: string) => {
         const path = STEP_SECTIONS[stepId];
-        const line = path ? lineForPath(editor, path) : null;
-        if (line !== null) goToLine(line);
+        if (!path) return;
+        const line = lineForExactPath(editor, path);
+        if (line !== null) {
+            setMissingSection(null);
+            goToLine(line);
+            return;
+        }
+        // The draft has no such section: say so and offer to add it, or point at the JSON problem.
+        setMissingSection(currentManifest() ? path : null);
     };
+    const addMissingSection = () => {
+        if (!missingSection) return;
+        const next = addManifestSection(editor, missingSection);
+        if (next === null) {
+            setMissingSection(null);
+            setLocalError(t('agentTeamSetup.sectionNotAddable', { section: missingSection.split('.').pop() }));
+            return;
+        }
+        const previous = editor;
+        toast.success(t('agentTeamSetup.sectionAdded', { section: missingSection.split('.').pop() }), {
+            actionLabel: t('feedback.undo'), durationMs: 10000, onAction: () => restoreEditor(previous),
+        });
+        setEditor(next);
+        setValidation(null);
+        setPlan(null);
+        setLastReceipt(null);
+        setLocalError(null);
+        setEditorIssues([]);
+        pendingWorkflowFocus.current = null;
+        const line = lineForExactPath(next, missingSection);
+        setMissingSection(null);
+        if (line === null) return;
+        // The textarea shows the new text after the next render.
+        window.setTimeout(() => {
+            const target = editorRef.current;
+            if (!target) return;
+            const [start, end] = lineRange(next, line);
+            target.focus();
+            target.setSelectionRange(start, end);
+        }, 0);
+    };
+    const draftStatus = validation
+        ? validation.valid === true ? 'valid' : 'invalid'
+        : editorIssues.length > 0 || localError
+            ? 'invalid'
+            : editor === STARTER_MANIFEST ? 'starter' : 'unvalidated';
     const handleValidate = () => {
         if (busy || commandInFlight.current) return;
         const manifest = currentManifest();
@@ -952,6 +1008,7 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                         <h2 id="agent-team-mobile-readiness-title">
                             {t('agentTeamSetup.readinessTitle')}
                         </h2>
+                        <p className="agent-team-mobile-context-progress">{t('agentTeamSetup.appliedTopology')}</p>
                         <div className="agent-team-mobile-context-head">
                             <div>
                                 <h3>
@@ -1021,6 +1078,7 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                             >
                                 {t('agentTeamSetup.readinessTitle')}
                             </h2>
+                            <p className="wc-master-rail-progress-text">{t('agentTeamSetup.appliedTopology')}</p>
                             {readiness.status && confirmedProgress && progressText ? (
                                 <>
                                     <p className="wc-master-rail-progress-text" aria-hidden="true">
@@ -1070,9 +1128,9 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                         ) : (
                         <AdminAccessGate accessGranted={canMutate} headingLevel={3}>
                             <div className="col" style={{ gap: 16 }}>
-                            <section className="card card-pad">
+                            <section className="card card-pad agent-team-master-card">
                                 <div className="between agent-team-master-panel-head">
-                                    <div>
+                                    <div className="agent-team-master-panel-copy">
                                         <h3 className="wc-master-section-title">
                                             {t('agentTeamSetup.masterTitle')}
                                         </h3>
@@ -1080,7 +1138,7 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                                             {t('agentTeamSetup.masterHelp')}
                                         </p>
                                     </div>
-                                    <div className="row">
+                                    <div className="row agent-team-master-starts">
                                         <input
                                             ref={fileInput}
                                             type="file"
@@ -1118,7 +1176,7 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                                     </div>
                                 </div>
                                 {startingPoints.isError && <p className="muted" role="status" style={{ marginTop: 8 }}>{t('agentTeamSetup.start.unavailable')}</p>}
-                                <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]" style={{ marginTop: 14 }}>
+                                <div className="agent-team-master-editor-grid" style={{ marginTop: 14 }}>
                                 <div className="field">
                                     <label className="field-lbl" htmlFor="agent-team-master-editor">
                                         {t('agentTeamSetup.secretFreeJson')}
@@ -1139,6 +1197,7 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                                             setLastReceipt(null);
                                             setLocalError(null);
                                             setEditorIssues([]);
+                                            setMissingSection(null);
                                             pendingWorkflowFocus.current = null;
                                         }}
                                     />
@@ -1146,6 +1205,14 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                                         <KeyRound size={12} aria-hidden="true" />{' '}
                                         {t('agentTeamSetup.noSecrets')}
                                     </div>
+                                    {missingSection && (
+                                        <div role="status" className="mt-2 flex flex-wrap items-center gap-2 text-sm">
+                                            <span>{t('agentTeamSetup.sectionMissing', { section: missingSection.split('.').pop() })}</span>
+                                            <Button type="button" variant="secondary" onClick={addMissingSection}>
+                                                {t('agentTeamSetup.addSection', { section: missingSection.split('.').pop() })}
+                                            </Button>
+                                        </div>
+                                    )}
                                     {editorIssues.length > 0 && (
                                         <ul id="agent-team-editor-issues" role="alert" className="mt-2 space-y-1 text-sm text-feedback-danger-foreground">
                                             {editorIssues.map((issue, index) => (
@@ -1160,16 +1227,17 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                                         </ul>
                                     )}
                                 </div>
-                                <AgentTeamManifestPreview text={editor} />
+                                <div className="agent-team-master-preview"><AgentTeamManifestPreview text={editor} /></div>
                                 </div>
                                 <div className="between agent-team-master-footer" style={{ marginTop: 12 }}>
                                     <div
                                         className="mono muted agent-team-technical-line"
                                         aria-live="polite"
                                     >
+                                        {`${t('agentTeamSetup.draftLabel')}: ${t(`agentTeamSetup.draftStatus.${draftStatus}`)}`}
                                         {validation?.manifest_digest
-                                            ? `${t('agentTeamSetup.digest')}: ${validation.manifest_digest}`
-                                            : t('agentTeamSetup.notValidated')}
+                                            ? ` · ${t('agentTeamSetup.digest')}: ${validation.manifest_digest}`
+                                            : ''}
                                     </div>
                                     <div className="row agent-team-master-actions">
                                         <Button

@@ -64,6 +64,14 @@ describe('destination help', () => {
         expect(getHelpContext('/plan/master').destination.id).toBe('plan');
     });
 
+    it('links the Team help to Plan capacity, where iteration hours are set, in English and Russian', () => {
+        const link = getHelpContext('/team').relatedLinks.find(item => item.to === '/plan?step=team');
+        expect(link).toBeDefined();
+        for (const language of ['en', 'ru'] as const) {
+            expect(textAt(language, link!.labelKey).trim(), `${language} ${link!.labelKey}`).not.toBe('');
+        }
+    });
+
     it('defines every glossary term shown in the vocabulary source, in English and Russian', () => {
         const shownTerms = [...new Set(DESTINATIONS.flatMap(destination => getHelpContext(destination.path).glossary))];
         expect(shownTerms.length).toBeGreaterThan(0);

@@ -91,7 +91,7 @@ describe('team profile drawer', () => {
         await user.selectOptions(screen.getByRole('combobox', { name: 'Profile kind' }), 'agent');
         await user.click(screen.getByRole('checkbox', { name: 'Execution' }));
         await user.click(screen.getByRole('checkbox', { name: 'Verification' }));
-        await user.click(screen.getByRole('button', { name: 'Create' }));
+        await user.click(screen.getByRole('button', { name: 'Create agent profile' }));
 
         await waitFor(() => expect(teamServiceMock.createProfile).toHaveBeenCalledWith({
             seed_key: 'frontend-specialist',
@@ -105,6 +105,30 @@ describe('team profile drawer', () => {
             assignment_modes: ['execution', 'verification'],
         }));
         await waitFor(() => expect(onCreated).toHaveBeenCalledWith(101));
+    });
+
+    it('describes the chosen profile kind in the title, subtitle, guidance and create action', async () => {
+        const { user } = renderDrawer(null);
+        const kindSelect = screen.getByRole('combobox', { name: 'Profile kind' });
+
+        expect(screen.getByRole('dialog', { name: 'Add person' })).toBeVisible();
+        expect(screen.getByText('A new person on the team')).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Add person' })).toBeEnabled();
+
+        await user.selectOptions(kindSelect, 'agent');
+        expect(screen.getByRole('dialog', { name: 'Add agent profile' })).toBeVisible();
+        expect(screen.getByText('Describes what an agent can do and when it is available')).toBeVisible();
+        expect(screen.getByText(/does not connect a runtime/)).toBeVisible();
+        expect(kindSelect).toHaveAccessibleDescription(/does not connect a runtime/);
+        expect(screen.getByRole('button', { name: 'Create agent profile' })).toBeEnabled();
+        expect(screen.getByRole('status')).toHaveTextContent(/^Add agent profile$/);
+
+        await user.selectOptions(kindSelect, 'hybrid');
+        expect(screen.getByRole('dialog', { name: 'Add hybrid profile' })).toBeVisible();
+        expect(screen.getByRole('status')).toHaveTextContent(/^Add hybrid profile$/);
+        expect(screen.getByText(/covers work by a person and an agent/)).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Create hybrid profile' })).toBeEnabled();
+        expect(screen.queryByRole('button', { name: 'Create agent profile' })).not.toBeInTheDocument();
     });
 
     it('omits immutable seed key from updates while preserving kind and modes', async () => {
@@ -188,7 +212,7 @@ describe('team profile drawer', () => {
         const { user } = renderDrawer(null);
 
         await user.type(screen.getByRole('textbox', { name: 'Display name' }), 'Unavailable Worker');
-        await user.click(screen.getByRole('button', { name: 'Create' }));
+        await user.click(screen.getByRole('button', { name: 'Add person' }));
 
         expect(await screen.findByRole('alert')).toHaveTextContent('Profile save failed.');
     });
@@ -218,6 +242,73 @@ describe('profile conflict observation', () => {
     });
 });
 
+
+describe('capability edit controls', () => {
+    const skillFixture = (id: number, name: string) => ({
+        id, profile_id: 42, skill_key: name.toLowerCase(), skill_name: name, category: null, level: 3, interest: 3,
+        is_weakness: false, keywords_json: [], notes: null, created_at: '', updated_at: '',
+    });
+
+    beforeEach(() => {
+        vi.clearAllMocks();
+        teamServiceMock.updateProfileSkill.mockResolvedValue({});
+    });
+
+    it('names every capability edit button after its capability and returns focus to that capability on cancel', async () => {
+        const profile = profileFixture({
+            profile_kind: 'human',
+            skills: [skillFixture(1, 'Cryptography'), skillFixture(2, 'Frontend'), skillFixture(3, 'Design'), skillFixture(4, 'Testing')] as TeamMemberProfile['skills'],
+        });
+        planningMock.readInitial.mockResolvedValue({ resource: profile, expected_revisions: { 1: 7 }, complete: true });
+        const { user } = renderDrawer(rowFor(profile));
+
+        expect(await screen.findByRole('button', { name: 'Edit Testing' })).toBeVisible();
+        expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Edit Frontend' }));
+        await user.click(within(screen.getByRole('form', { name: 'Capabilities' })).getByRole('button', { name: 'Cancel' }));
+
+        await waitFor(() => expect(screen.queryByRole('form', { name: 'Capabilities' })).not.toBeInTheDocument());
+        expect(screen.getByRole('button', { name: 'Edit Frontend' })).toHaveFocus();
+    });
+
+    it('returns focus to the renamed capability after saving its edit', async () => {
+        const profile = profileFixture({
+            profile_kind: 'human',
+            skills: [skillFixture(1, 'Cryptography'), skillFixture(2, 'Frontend')] as TeamMemberProfile['skills'],
+        });
+        planningMock.readInitial.mockResolvedValue({ resource: profile, expected_revisions: { 1: 7 }, complete: true });
+        const { user } = renderDrawer(rowFor(profile));
+
+        await user.click(await screen.findByRole('button', { name: 'Edit Frontend' }));
+        const form = screen.getByRole('form', { name: 'Capabilities' });
+        const nameInput = within(form).getByRole('textbox', { name: /^Capability/ });
+        await user.clear(nameInput);
+        await user.type(nameInput, 'Frontend UI');
+        const renamed = {
+            ...profile,
+            skills: [skillFixture(1, 'Cryptography'), skillFixture(2, 'Frontend UI')] as TeamMemberProfile['skills'],
+        };
+        planningMock.readInitial.mockResolvedValue({ resource: renamed, expected_revisions: { 1: 8 }, complete: true });
+        await user.click(within(form).getByRole('button', { name: 'Save capability' }));
+
+        await waitFor(() => expect(screen.queryByRole('form', { name: 'Capabilities' })).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Edit Frontend UI' })).toHaveFocus());
+    });
+
+    it('sends focus to Add capability after adding a capability', async () => {
+        const profile = profileFixture({ profile_kind: 'human' });
+        planningMock.readInitial.mockResolvedValue({ resource: profile, expected_revisions: { 1: 7 }, complete: true });
+        teamServiceMock.createProfileSkill.mockResolvedValue({});
+        const { user } = renderDrawer(rowFor(profile));
+
+        await user.click(await screen.findByRole('button', { name: 'Add capability' }));
+        await user.type(screen.getByRole('textbox', { name: /^Capability/ }), 'Cryptography');
+        await user.click(within(screen.getByRole('form', { name: 'Capabilities' })).getByRole('button', { name: 'Add capability' }));
+
+        await waitFor(() => expect(screen.queryByRole('form', { name: 'Capabilities' })).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.getByRole('button', { name: 'Add capability' })).toHaveFocus());
+    });
+});
 
 describe('profile drawer keeps its values and revisions together', () => {
     beforeEach(() => {
@@ -287,6 +378,52 @@ describe('profile drawer keeps its values and revisions together', () => {
         await user.click(screen.getByRole('button', { name: 'Save' }));
         await waitFor(() => expect(teamServiceMock.updateProfile).toHaveBeenCalledTimes(1));
         expect(teamServiceMock.updateProfile.mock.lastCall?.[2]).toEqual({ 1: 7 });
+    });
+});
+
+describe('profile drawer says which changes save on their own', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        teamServiceMock.updateProfile.mockImplementation(async (_id: number, data: TeamMemberProfileUpdate) => profileFixture(data));
+        teamServiceMock.createProfileSkill.mockResolvedValue({});
+    });
+
+    it('labels the footer as profile-only and each child section as saving on its own', async () => {
+        renderDrawer(rowFor(profileFixture({ profile_kind: 'human' })));
+
+        expect(await screen.findByText('Saved with the Save button at the bottom of this drawer.')).toBeVisible();
+        expect(screen.getByText('Each capability is saved when you add, edit or delete it.')).toBeVisible();
+        expect(screen.getByText(/not with the profile Save/)).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Cancel' })).toHaveAccessibleDescription(/Save and Cancel apply to the profile fields above only/);
+        expect(screen.getByRole('button', { name: 'Cancel' })).toHaveAccessibleDescription(/Cancel does not undo them/);
+    });
+
+    it('does not describe the footer scope when adding a person, where no child sections exist', async () => {
+        renderDrawer(null);
+
+        expect(await screen.findByRole('textbox', { name: 'Display name' })).toBeVisible();
+        expect(screen.queryByText(/Cancel does not undo them/)).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Cancel' })).not.toHaveAttribute('aria-describedby');
+    });
+
+    it('confirms a saved capability, and the outer Cancel leaves it saved while discarding the unsaved profile draft', async () => {
+        const profile = profileFixture({ profile_kind: 'human' });
+        const onClose = vi.fn();
+        planningMock.readInitial.mockResolvedValue({ resource: profile, expected_revisions: { 1: 7 }, complete: true });
+        const { user } = renderDrawer(rowFor(profile), { onClose });
+
+        await user.click(await screen.findByRole('button', { name: 'Add capability' }));
+        await user.type(screen.getByRole('textbox', { name: /^Capability/ }), 'Cryptography');
+        await user.click(within(screen.getByRole('form', { name: 'Capabilities' })).getByRole('button', { name: 'Add capability' }));
+
+        expect(await screen.findByText('Capability saved.')).toBeVisible();
+        await user.type(screen.getByRole('textbox', { name: 'Headline' }), ' unsaved draft');
+        await user.click(screen.getByRole('button', { name: 'Cancel' }));
+
+        expect(onClose).toHaveBeenCalledTimes(1);
+        expect(teamServiceMock.createProfileSkill).toHaveBeenCalledTimes(1);
+        expect(teamServiceMock.updateProfile).not.toHaveBeenCalled();
+        expect(screen.getByText('Capability saved.')).toBeVisible();
     });
 });
 
@@ -398,7 +535,24 @@ describe('agent without a profile', () => {
             expect(screen.getByText('Skill package to install').nextElementSibling).toHaveTextContent('workchord-worker 1.8.0');
             expect(screen.getByLabelText('Codex configuration')).toHaveTextContent(`"$WORKCHORD_CREDENTIAL_DIR/${filename}"`);
             expect(screen.getByText('Runtime handoff')).toBeVisible();
-            expect(screen.getByText('Waiting for the runtime acknowledgement…')).toBeVisible();
+            expect(screen.getByText('Waiting for the runtime acknowledgement', { selector: '[role="status"]' })).toBeVisible();
+            expect(screen.getByRole('button', { name: 'Check connection' })).toBeVisible();
+        });
+
+        it.each([
+            ['stale', 'Acknowledged, runtime not seen recently', "within the team's freshness limit"],
+            ['unobserved', 'Acknowledged, runtime not seen yet', 'has not seen the runtime yet'],
+        ] as const)('keeps the steps for a current acknowledgement with %s runtime evidence, and names what remains', async (evidence, label, next) => {
+            agentServiceMock.getAgentTeamStatus.mockResolvedValue(teamStatus([{
+                ...waitingStatus(), package_acknowledged: true, acknowledgement_state: 'current', connection_state: evidence,
+            }]));
+            const actor: AgentActorRosterItem = { ...actorFixture(), name: 'workchord-codex-worker-1', profile_id: 77 };
+            renderDrawer(rowFor(profileFixture({ id: 77, display_name: 'Codex Worker 1' }), [actor]));
+
+            expect(await screen.findByRole('heading', { name: 'Connection steps' })).toBeVisible();
+            const state = screen.getByText(label, { selector: '[role="status"]' });
+            expect(state.closest('[data-connection-state]')).toHaveTextContent(next);
+            expect(screen.queryByText(/Waiting for the runtime acknowledgement/)).not.toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Check connection' })).toBeVisible();
         });
 
