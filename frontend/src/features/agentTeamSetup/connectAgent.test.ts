@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type {
     AgentTeamMaster, AgentTeamMemberSpec, AgentTeamMemberStatus, AgentTeamRuntimeIdentityStatus, AgentTeamStatus,
 } from '../../types/agent';
-import { STEP_INDEX, connectIssue, isConnected, memberConnection, waitingMembers } from './connectAgent';
+import { STEP_INDEX, connectIssue, isConnected, memberConnection, recoveryMembers, waitingMembers } from './connectAgent';
 
 const spec = (key: string): AgentTeamMemberSpec => ({
     actor_key: key, actor_name: `workchord-${key}`, display_name: key, role: 'worker', scope_preset: 'worker-v1', profile_key: 'worker-profile',
@@ -32,6 +32,11 @@ describe('memberConnection', () => {
     it.each([
         ['unknown', undefined, 'check', false],
         ['not_configured', member({ configured: false, actor_id: null }), 'connect', false],
+        ['delivery_unconfirmed', member({ ...waiting, lifecycle_state: 'disabled', enabled: false, credential_delivery_state: 'uncertain' }), 'advanced', false],
+        ['delivery_unconfirmed', member({ ...waiting, lifecycle_state: 'onboarding', credential_delivery_state: 'uncertain' }), 'advanced', false],
+        ['delivery_unconfirmed', member({ ...waiting, lifecycle_state: 'configured', credential_delivery_state: 'pending' }), 'advanced', false],
+        ['delivery_unconfirmed', member({ credential_delivery_state: 'uncertain', runtime_identity: identity({ refused_instance_id: 'rti-x' }) }), 'advanced', false],
+        ['awaiting_acknowledgement', member({ ...waiting, credential_delivery_state: 'not_required' }), 'resume', true],
         ['disabled', member({ lifecycle_state: 'disabled', enabled: false }), 'advanced', false],
         ['disabled', member({ enabled: false }), 'advanced', false],
         ['identity_refused', member({ runtime_identity: identity({ refused_instance_id: 'rti-x', refused_at: '2026-12-01T00:00:00Z' }) }), 'resume', true],
@@ -91,6 +96,18 @@ describe('waitingMembers', () => {
 
     it('offers nothing without a topology', () => {
         expect(waitingMembers(null, status([member(waiting)]))).toEqual([]);
+    });
+
+    it('leaves out a member whose key delivery was not confirmed, which recovery lists instead', () => {
+        const members = status([
+            member({ actor_key: 'w1', ...waiting }),
+            member({ actor_key: 'w2', ...waiting, credential_delivery_state: 'uncertain' }),
+            member({ actor_key: 'w3', ...waiting, lifecycle_state: 'disabled', credential_delivery_state: 'uncertain' }),
+            member({ actor_key: 'v1', lifecycle_state: 'disabled', enabled: false }),
+        ]);
+        expect(waitingMembers(manifest, members).map(entry => entry.member.actor_key)).toEqual(['w1']);
+        expect(recoveryMembers(manifest, members).map(entry => entry.member.actor_key)).toEqual(['w2', 'w3', 'v1']);
+        expect(recoveryMembers(null, members)).toEqual([]);
     });
 });
 

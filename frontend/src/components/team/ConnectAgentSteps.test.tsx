@@ -785,8 +785,9 @@ describe('Connect agent steps', () => {
         const view = await toConnect();
         const connectStep = await screen.findByRole('region', { name: '5. Connect' });
         const alert = within(connectStep).getByRole('alert');
+        expect(alert).toHaveTextContent('Key delivery not confirmed');
         expect(alert).toHaveTextContent('could not confirm that it wrote the key to the credential folder');
-        expect(alert).toHaveTextContent('Retrying will not change that.');
+        expect(alert).toHaveTextContent('Retrying, waiting or checking the connection again will not change that.');
         expect(within(alert).getByText('credential_delivery_uncertain')).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Retry connection' })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Connect agent' })).not.toBeInTheDocument();
@@ -797,6 +798,86 @@ describe('Connect agent steps', () => {
         await view.user.click(within(alert).getByRole('button', { name: 'Open advanced setup' }));
         expect(screen.queryByRole('list', { name: 'Connection steps' })).not.toBeInTheDocument();
         expect(await screen.findByRole('complementary', { name: i18n.t('agentTeamSetup.readinessTitle') })).toBeInTheDocument();
+    });
+
+    describe('a member whose key delivery the server could not confirm', () => {
+        const blockedSpec: AgentTeamMemberSpec = { ...member('worker', 'codex-worker-1'), runtime_ref: 'runtime://codex/codex-worker-1' };
+        const waitingSpec: AgentTeamMemberSpec = { ...member('worker', 'codex-worker-2'), runtime_ref: 'runtime://codex/codex-worker-2' };
+        const blockedLabel = 'codex-worker-1 (workchord-codex-worker-1) · Worker · Codex';
+        // The persisted state the server keeps after an unconfirmed delivery: disabled, delivery uncertain, never acknowledged.
+        const blockedStatus = (overrides: Partial<AgentTeamMemberStatus> = {}) => memberStatus(blockedSpec, {
+            lifecycle_state: 'disabled', enabled: false, credential_delivery_state: 'uncertain',
+            blocker_codes: ['credential_delivery_uncertain', 'role_package_not_acknowledged', 'actor_not_active'], ...overrides,
+        });
+        const prepare = (overrides: Partial<AgentTeamMemberStatus> = {}) => {
+            service.getAgentTeamStartingPoints.mockResolvedValue({
+                current: { ...structuredClone(current), workers: [...current.workers, blockedSpec, waitingSpec] }, template: structuredClone(current),
+            });
+            service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [blockedStatus(overrides), memberStatus(waitingSpec, { lifecycle_state: 'onboarding', enabled: false })] });
+        };
+        const Host = () => {
+            const [params, setParams] = useSearchParams();
+            return <>
+                <output data-testid="address">{params.get('actor') ?? 'none'}</output>
+                <ConnectAgentSteps selectedActor={params.get('actor')} onSelectActor={(key, options) => setParams(key ? { tab: 'connect', actor: key } : { tab: 'connect' }, { replace: options?.replace })} />
+            </>;
+        };
+
+        it.each([
+            ['a disabled member with an uncertain delivery', {}],
+            ['a member that is not disabled yet', { lifecycle_state: 'onboarding' as const }],
+            ['a member whose delivery never completed', { credential_delivery_state: 'pending' as const, lifecycle_state: 'configured' as const }],
+        ])('offers %s the recovery in Advanced on return, not a handoff to resume', async (_name, overrides) => {
+            prepare(overrides);
+            const view = renderWithProviders(<ConnectAgentSteps />);
+            const recovery = await screen.findByRole('region', { name: 'Agents that need recovery' });
+            expect(within(recovery).getByText(blockedLabel)).toBeVisible();
+            expect(within(recovery).getByText('Key delivery not confirmed')).toBeVisible();
+            expect(recovery).toHaveTextContent('Retrying, waiting or checking the connection again will not change that.');
+            expect(recovery).toHaveTextContent('run the dry run and confirm the credential replacement it offers for this member');
+            expect(screen.queryByRole('button', { name: `Resume ${blockedLabel}` })).not.toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: 'Check connection' })).not.toBeInTheDocument();
+            // An ordinary waiting actor keeps its normal flow beside it.
+            await view.user.click(screen.getByRole('button', { name: 'Resume codex-worker-2 (workchord-codex-worker-2) · Worker · Codex' }));
+            expect(await screen.findByText('Waiting for the runtime acknowledgement', { selector: '[role="status"]' })).toBeVisible();
+            expect(screen.getByRole('button', { name: 'Check connection' })).toBeVisible();
+            expect(screen.queryByRole('region', { name: 'Agents that need recovery' })).not.toBeInTheDocument();
+        });
+
+        it('opens Advanced from the recovery entry', async () => {
+            prepare();
+            const view = renderWithProviders(<ConnectAgentSteps />);
+            const recovery = await screen.findByRole('region', { name: 'Agents that need recovery' });
+            await view.user.click(within(recovery).getByRole('button', { name: 'Open advanced setup' }));
+            expect(await screen.findByRole('complementary', { name: i18n.t('agentTeamSetup.readinessTitle') })).toBeInTheDocument();
+        });
+
+        it('shows the same cause and recovery as the immediate failure', async () => {
+            service.applyAgentTeamAction.mockResolvedValueOnce(blockedReceipt('credential_delivery_uncertain'));
+            const first = await toConnect();
+            const immediate = within(await screen.findByRole('region', { name: '5. Connect' })).getByRole('alert').querySelector('[data-connection-state]');
+            expect(immediate).toHaveAttribute('data-connection-state', 'delivery_unconfirmed');
+            const immediateText = immediate!.textContent;
+            first.unmount();
+
+            prepare();
+            renderWithProviders(<ConnectAgentSteps />);
+            const recovery = await screen.findByRole('region', { name: 'Agents that need recovery' });
+            const resumed = recovery.querySelector('[data-connection-state]');
+            expect(resumed).toHaveAttribute('data-connection-state', 'delivery_unconfirmed');
+            expect(resumed!.textContent).toBe(immediateText);
+            expect(within(recovery).getByRole('button', { name: 'Open advanced setup' })).toBeVisible();
+        });
+
+        it('turns an address that names the member into its recovery entry instead of a handoff', async () => {
+            prepare();
+            renderWithProviders(<Host />, { initialEntries: ['/team?tab=connect&actor=codex-worker-1'] });
+            const entry = await screen.findByText(blockedLabel);
+            await waitFor(() => expect(entry).toHaveFocus());
+            expect(screen.getByTestId('address')).toHaveTextContent('none');
+            expect(screen.queryByText('Credential file')).not.toBeInTheDocument();
+            expect(screen.queryByText(/no longer waiting to be connected/)).not.toBeInTheDocument();
+        });
     });
 
     it('lets the guided flow connect a PM that the team declares but never configured', async () => {

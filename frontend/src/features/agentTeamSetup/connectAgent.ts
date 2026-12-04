@@ -54,6 +54,9 @@ export const runtimeOfMember = (member: AgentTeamMemberSpec): AgentRuntime => {
  * The one reading of a team member's connection, in the order a person has to act on it:
  * - `unknown`: the team status does not include this member, so nothing is known.
  * - `not_configured`: declared in the topology, but the member was never created.
+ * - `delivery_unconfirmed`: the member was created, but the server never confirmed that it wrote the member's key to
+ *   the credential folder (delivery `uncertain` or still `pending`), and it keeps such a member disabled. Waiting,
+ *   checking again or retrying cannot change that; only the operator's credential recovery in Advanced does.
  * - `disabled`: the server disabled the member, or its actor is not enabled after a current acknowledgement
  *   (a member waiting for its first acknowledgement is not enabled yet, so that alone is not disabled);
  *   its handoff cannot be resumed as it is.
@@ -69,10 +72,10 @@ export const runtimeOfMember = (member: AgentTeamMemberSpec): AgentRuntime => {
  * - `connected`: the current package is acknowledged and the runtime was seen within that limit.
  */
 export type MemberConnectionState =
-    | 'unknown' | 'not_configured' | 'disabled' | 'identity_refused' | 'identity_stale' | 'awaiting_acknowledgement'
+    | 'unknown' | 'not_configured' | 'delivery_unconfirmed' | 'disabled' | 'identity_refused' | 'identity_stale' | 'awaiting_acknowledgement'
     | 'acknowledgement_stale' | 'awaiting_observation' | 'observation_stale' | 'connected';
 
-/** What to do next: start Connect, resume the handoff, check again after starting the runtime, review in Advanced, or nothing. */
+/** What to do next: start Connect, resume the handoff, check again after starting the runtime, recover or review in Advanced, or nothing. */
 export type MemberConnectionAction = 'connect' | 'resume' | 'check' | 'advanced' | 'none';
 
 /**
@@ -91,7 +94,7 @@ export interface MemberConnection {
 }
 
 const NEXT_ACTION: Record<MemberConnectionState, MemberConnectionAction> = {
-    unknown: 'check', not_configured: 'connect', disabled: 'advanced', identity_refused: 'resume', identity_stale: 'resume',
+    unknown: 'check', not_configured: 'connect', delivery_unconfirmed: 'advanced', disabled: 'advanced', identity_refused: 'resume', identity_stale: 'resume',
     awaiting_acknowledgement: 'resume', acknowledgement_stale: 'resume', awaiting_observation: 'check', observation_stale: 'check', connected: 'none',
 };
 const RESUMABLE = new Set<MemberConnectionState>([
@@ -109,6 +112,8 @@ const identityCondition = (memberStatus: AgentTeamMemberStatus): RuntimeIdentity
 const connectionState = (memberStatus: AgentTeamMemberStatus | undefined): MemberConnectionState => {
     if (!memberStatus) return 'unknown';
     if (!memberStatus.configured) return 'not_configured';
+    // The persisted delivery outcome comes first: it is why the server disabled the member, and only recovery clears it.
+    if (memberStatus.credential_delivery_state === 'uncertain' || memberStatus.credential_delivery_state === 'pending') return 'delivery_unconfirmed';
     if (memberStatus.lifecycle_state === 'disabled') return 'disabled';
     if (memberStatus.runtime_identity?.refused_instance_id) return 'identity_refused';
     if (memberStatus.runtime_identity?.state === 'stale') return 'identity_stale';
@@ -151,6 +156,19 @@ export const waitingMembers = (current: AgentTeamMaster | null, status: AgentTea
     return teamMembers(current).flatMap(member => {
         const memberStatus = status.members.find(item => item.actor_key === member.actor_key);
         if (!memberStatus || !memberConnection(memberStatus).resumable) return [];
+        return [{ member, memberStatus }];
+    });
+};
+
+/**
+ * Configured members that need the operator in Advanced before they can connect: an unconfirmed key delivery, or a
+ * disabled member or agent. Their handoff is not resumed, because waiting or checking again cannot clear the condition.
+ */
+export const recoveryMembers = (current: AgentTeamMaster | null, status: AgentTeamStatus) => {
+    if (!current) return [];
+    return teamMembers(current).flatMap(member => {
+        const memberStatus = status.members.find(item => item.actor_key === member.actor_key);
+        if (!memberStatus || memberConnection(memberStatus).action !== 'advanced') return [];
         return [{ member, memberStatus }];
     });
 };

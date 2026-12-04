@@ -100,6 +100,19 @@ describe('the connection state shown with the connection steps', () => {
         expect(screen.getByRole('button', { name: 'Check connection' })).toBeEnabled();
     });
 
+    it('names an unconfirmed key delivery with its recovery and offers no check, whatever else the status says', () => {
+        render({
+            ...status(undefined, 'missing'), package_acknowledged: false, lifecycle_state: 'disabled', enabled: false,
+            credential_delivery_state: 'uncertain', connection_state: 'unobserved', blocker_codes: ['credential_delivery_uncertain', 'actor_not_active'],
+        });
+        expect(screen.getByRole('status')).toHaveTextContent('Key delivery not confirmed');
+        expect(summary()).toHaveAttribute('data-connection-state', 'delivery_unconfirmed');
+        expect(summary()).toHaveTextContent('Retrying, waiting or checking the connection again will not change that.');
+        expect(summary()).toHaveTextContent('open Advanced setup');
+        expect(screen.queryByRole('button', { name: 'Check connection' })).not.toBeInTheDocument();
+        expect(screen.queryByText(/Then check the connection here/)).not.toBeInTheDocument();
+    });
+
     it('says the status is being read, not Unknown, while a just-created member is not in it yet', () => {
         renderWithProviders(<ConnectionSteps manifest={manifest} member={worker} memberStatus={undefined} reading onCheck={() => {}} />);
         expect(screen.getByRole('status')).toHaveTextContent('Reading the team status…');

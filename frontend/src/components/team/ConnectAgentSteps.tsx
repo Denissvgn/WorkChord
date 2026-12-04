@@ -7,7 +7,7 @@ import { teamService } from '../../services/teamService';
 import type { AgentModelCatalogCreate, AgentModelCatalogEntry, AgentTeamMaster, AgentTeamMemberSpec, AgentTeamPlan, AgentTeamRole, ModelEffort } from '../../types/agent';
 import {
     AGENT_RUNTIMES, CONNECT_STEPS, RUNTIME_PRODUCT_NAMES, SETUP_GUIDE_URL, STEP_INDEX, applyOutcomeUnknown, buildConnectedMember, connectIssue, hasPM, memberConnection,
-    replacesPendingPM, runtimeOfMember, waitingMembers, type AgentRuntime, type ConnectIssue,
+    recoveryMembers, replacesPendingPM, runtimeOfMember, waitingMembers, type AgentRuntime, type ConnectIssue, type MemberConnection,
 } from '../../features/agentTeamSetup/connectAgent';
 import { assertAgentTeamMasterSecretFree } from '../../features/agentTeamSetup/manifest';
 import { useAdminAccess } from '../../hooks/useAdminAccess';
@@ -21,6 +21,7 @@ import { SharedUnlockContext } from '../settings/sharedUnlock';
 import { InlineEmptyState } from '../ui/InlineEmptyState';
 import AgentManifestWorkflow from './AgentManifestWorkflow';
 import { ConnectionSteps } from './ConnectionSteps';
+import { MemberConnectionSummary } from './ConnectionState';
 import { formatDateTime } from '../../utils/formatDate';
 import { actorIdentityLabel, catalogModelName } from './directoryModel';
 
@@ -60,6 +61,8 @@ const serverReason = (error: unknown): { message: string | null; code: string | 
     return { message: text(detail?.message), code: code ? (status ? `${code} (${status})` : code) : null };
 };
 const PREREQUISITES_URL = `${SETUP_GUIDE_URL}#prerequisites`;
+/** An unconfirmed key delivery as the apply receipt reports it, in the words the member's persisted state is shown with later. */
+const DELIVERY_UNCONFIRMED: MemberConnection = { state: 'delivery_unconfirmed', action: 'advanced', resumable: false, identity: null };
 
 /** Where Connect was opened from, shown apart from the team it would change. */
 export type ConnectOrigin = { project?: string | null; iteration?: string | null };
@@ -105,7 +108,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
     const handledKey = useRef<string | null>(null);
     // The actor whose handoff was left last, and whether focus still has to return to the waiting list.
     const returnedFrom = useRef<string | null>(null);
-    const choiceRefs = useRef(new Map<string, HTMLButtonElement>());
+    const choiceRefs = useRef(new Map<string, HTMLElement>());
     const waitingHeading = useRef<HTMLHeadingElement>(null);
     // An address named an actor that no longer waits; it is dropped and the operator is told where to go instead.
     const [gone, setGone] = useState(false);
@@ -241,6 +244,8 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                 if (code === 'credential_delivery_uncertain') {
                     setUncertain(false); setDeliveryBlocked(true);
                     setIssues([{ step: STEP_INDEX.connect, reason: 'deliveryUncertain', code }]);
+                    // The member now exists disabled; reading the status again shows it the same way in Members and on return.
+                    void status.refetch();
                 } else reviewAgain([connectIssue(code)]);
                 return;
             }
@@ -273,6 +278,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
     const editStep = (index: number) => { if (!locked && !busy) setStep(index); };
     const stepIssues = issues.filter(issue => issue.step === step);
     const waiting = points.data && status.data ? waitingMembers(points.data.current, status.data) : [];
+    const recovery = points.data && status.data && !status.isError ? recoveryMembers(points.data.current, status.data) : [];
     // Leaving Connect discards the local steps, so a member that still waits is offered back from the team's own status.
     /** `replace` rewrites the current history entry: it cleans up an address that named an actor that no longer waits, so Back is not trapped by it. */
     const select = (key: string | null, replace = false) => { handledKey.current = key; setLocalActor(key); onSelectActor?.(key, { replace }); };
@@ -300,6 +306,8 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
         const match = waiting.find(item => item.member.actor_key === selectedKey);
         if (match && openHandoff(match.member)) return;
         if (applied) closeHandoff(previous);
+        // An actor that needs recovery has no handoff to resume: the address is cleared and focus goes to its recovery entry.
+        if (recovery.some(item => item.member.actor_key === selectedKey)) { returnedFrom.current = selectedKey; select(null, true); return; }
         setGone(true); select(null, true);
         // eslint-disable-next-line react-hooks/exhaustive-deps -- reacts to the selection and to the data becoming readable only
     }, [ready, selectedKey]);
@@ -373,6 +381,20 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                                 </p>
                             </li>)}
                         </ul>
+                    </section>}
+                    {recovery.length > 0 && !candidate && <section aria-labelledby="connect-recovery-title" className="max-w-3xl space-y-3 border-b border-border pb-5">
+                        <h3 id="connect-recovery-title" className="text-base font-semibold">{t(`${P}.recoveryTitle`)}</h3>
+                        <p className="text-sm text-content-secondary">{t(`${P}.recoveryIntro`)}</p>
+                        <ul className="space-y-3">
+                            {recovery.map(({ member, memberStatus: blockedStatus }) => <li key={member.actor_key} className="space-y-1 text-sm">
+                                <p tabIndex={-1} className="font-semibold"
+                                    ref={element => { if (element) choiceRefs.current.set(member.actor_key, element); else choiceRefs.current.delete(member.actor_key); }}>
+                                    {memberLabel(member)}
+                                </p>
+                                <MemberConnectionSummary connection={memberConnection(blockedStatus)} />
+                            </li>)}
+                        </ul>
+                        <Button variant="secondary" disabled={busy} onClick={() => setAdvanced(true)}>{t(`${P}.openAdvanced`)}</Button>
                     </section>}
                     <ol aria-label={t(`${P}.stepsLabel`)} className="grid grid-cols-5 border-b border-border">
                         {CONNECT_STEPS.map((id, index) => <li key={id}>
@@ -463,7 +485,9 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                             </>}
                         </>}
                         {stepIssues.map(issue => <div key={`${issue.reason}-${issue.code}`} role="alert" className="space-y-2 text-sm text-feedback-danger-foreground">
-                            <p>{t(`${P}.issues.${issue.reason}`)}</p>
+                            {issue.reason === 'deliveryUncertain'
+                                ? <MemberConnectionSummary connection={DELIVERY_UNCONFIRMED} />
+                                : <p>{t(`${P}.issues.${issue.reason}`)}</p>}
                             <details><summary className="cursor-pointer">{t(`${P}.serverCode`)}</summary><code>{issue.code}</code></details>
                             {issue.reason === 'sink' && <p><a href={PREREQUISITES_URL} target="_blank" rel="noreferrer" className="underline">{t(`${P}.issues.sinkGuide`)}</a></p>}
                             {issue.reason === 'deliveryUncertain' && (
