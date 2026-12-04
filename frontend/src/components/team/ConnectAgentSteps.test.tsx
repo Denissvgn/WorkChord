@@ -164,7 +164,7 @@ describe('Connect agent steps', () => {
         // Keyboard: the choices are native buttons in the tab order and activate with Enter.
         buttons[1].focus();
         await view.user.keyboard('{Enter}');
-        expect(await screen.findByText('Waiting for the runtime acknowledgement…')).toBeVisible();
+        expect(await screen.findByText('Waiting for the runtime acknowledgement', { selector: '[role="status"]' })).toBeVisible();
         expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent('workchord-backend-b'.replace('workchord-', ''));
     });
 
@@ -216,7 +216,7 @@ describe('Connect agent steps', () => {
             configured: true, package_acknowledged: true, acknowledgement_state: 'current', connection_state: evidence,
         })] });
         const { user } = renderWithProviders(<ConnectAgentSteps />);
-        const resume = await screen.findByRole('button', { name: 'Resume codex-worker-1' });
+        const resume = await screen.findByRole('button', { name: 'Resume codex-worker-1 (workchord-codex-worker-1) · Worker · Codex' });
         expect(resume.closest('li')).toHaveTextContent(label);
 
         await user.click(resume);
