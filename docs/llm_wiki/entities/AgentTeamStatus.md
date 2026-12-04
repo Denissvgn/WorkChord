@@ -39,14 +39,16 @@ flowchart LR
     n0["AgentTeamStatus (frontend/src/types/agent.ts)"]
     n1["frontend/src/components/team/AgentManifestWorkflow.test.tsx"]
     n2["frontend/src/components/team/ConnectAgentSteps.test.tsx"]
-    n3["frontend/src/components/team/TeamProfileManager.test.tsx"]
-    n4["buildConnectedMember (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n5["hasPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n6["replacesPendingPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n7["waitingMembers (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n8["frontend/src/features/agentTeamSetup/statusScopes.test.ts"]
-    n9["deriveAgentTeamStatusScopes (frontend/src/features/agentTeamSetup/statusScopes.ts)"]
-    n10["frontend/src/services/agentService.ts"]
+    n3["frontend/src/components/team/directoryModel.test.ts"]
+    n4["indexTeamStatus (frontend/src/components/team/directoryModel.ts)"]
+    n5["frontend/src/components/team/TeamProfileManager.test.tsx"]
+    n6["frontend/src/features/agentTeamSetup/connectAgent.test.ts"]
+    n7["buildConnectedMember (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n8["hasPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n9["replacesPendingPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n10["waitingMembers (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n11["frontend/src/features/agentTeamSetup/statusScopes.test.ts"]
+    n12["deriveAgentTeamStatusScopes (frontend/src/features/agentTeamSetup/statusScopes.ts)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -57,17 +59,21 @@ flowchart LR
     n8 --> n0
     n9 --> n0
     n10 --> n0
+    n11 --> n0
+    n12 --> n0
     click n0 "../modules/types_agent.md"
     click n1 "../modules/AgentManifestWorkflow.test.md"
     click n2 "../modules/ConnectAgentSteps.test.md"
-    click n3 "../modules/TeamProfileManager.test.md"
-    click n4 "../modules/connectAgent.md"
-    click n5 "../modules/connectAgent.md"
-    click n6 "../modules/connectAgent.md"
+    click n3 "../modules/directoryModel.test.md"
+    click n4 "../modules/directoryModel.md"
+    click n5 "../modules/TeamProfileManager.test.md"
+    click n6 "../modules/connectAgent.test.md"
     click n7 "../modules/connectAgent.md"
-    click n8 "../modules/statusScopes.test.md"
-    click n9 "../modules/statusScopes.md"
-    click n10 "../modules/agentService.md"
+    click n8 "../modules/connectAgent.md"
+    click n9 "../modules/connectAgent.md"
+    click n10 "../modules/connectAgent.md"
+    click n11 "../modules/statusScopes.test.md"
+    click n12 "../modules/statusScopes.md"
 ```
 
 ### Summary
@@ -82,11 +88,15 @@ flowchart LR
 |---|---|---|---:|
 | `AgentManifestWorkflow.test` | import | [AgentManifestWorkflow.test](../modules/AgentManifestWorkflow.test.md) | — |
 | `ConnectAgentSteps.test` | import | [ConnectAgentSteps.test](../modules/ConnectAgentSteps.test.md) | — |
+| `directoryModel.test` | import | [directoryModel.test](../modules/directoryModel.test.md) | — |
+| `indexTeamStatus` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
 | `TeamProfileManager.test` | import | [TeamProfileManager.test](../modules/TeamProfileManager.test.md) | — |
+| `connectAgent.test` | import | [connectAgent.test](../modules/connectAgent.test.md) | — |
 | `buildConnectedMember` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `hasPM` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `replacesPendingPM` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `waitingMembers` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `statusScopes.test` | import | [statusScopes.test](../modules/statusScopes.test.md) | — |
 | `deriveAgentTeamStatusScopes` | type_reference | [statusScopes](../modules/statusScopes.md) | — |
-| `agentService` | import | [agentService](../modules/agentService.md) | — |
+
+> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.

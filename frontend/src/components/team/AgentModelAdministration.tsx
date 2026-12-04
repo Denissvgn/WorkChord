@@ -14,6 +14,7 @@ import { useAgentAccess } from '../../hooks/useAgentAccess';
 import { useAdminAccess } from '../../hooks/useAdminAccess';
 import { agentService } from '../../services/agentService';
 import type {
+    AgentActorRosterItem,
     AgentModelBinding,
     AgentModelBindingCreate,
     AgentModelCatalogCreate,
@@ -36,6 +37,7 @@ import { useToast } from '../feedback/toast';
 import { useConfirmDialog } from '../common/useConfirmDialog';
 import { ModelCatalog } from './ModelCatalog';
 import { ModelBindings } from './ModelBindings';
+import { rosterActorLabel } from './directoryModel';
 import { Modal } from '../common/Modal';
 import { SlideOverDrawer } from '../ui/SlideOverDrawer';
 
@@ -413,6 +415,7 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
     });
 
     const actors = useMemo(() => rosterQuery.data ?? [], [rosterQuery.data]);
+    const actorLabel = (actor: AgentActorRosterItem) => rosterActorLabel(actor, key => t(key));
     const catalog = useMemo(() => catalogQuery.data ?? [], [catalogQuery.data]);
     const bindings = useMemo(() => bindingsQuery.data ?? [], [bindingsQuery.data]);
     const catalogById = useMemo(
@@ -934,7 +937,7 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
                             ) : cardUnlock}
                         />
                     ) : (
-                        <ModelBindings bindings={bindings} actorNames={new Map(actors.map(actor => [actor.id, actor.display_name]))} catalog={catalogById} canAdminister={canAdminister} busy={isMutating} onEdit={editBinding} onToggle={binding => askReason(() => binding.enabled ? disableBindingMutation.mutate(binding) : enableBindingMutation.mutate(binding))} />
+                        <ModelBindings bindings={bindings} actorNames={new Map(actors.map(actor => [actor.id, actorLabel(actor)]))} catalog={catalogById} canAdminister={canAdminister} busy={isMutating} onEdit={editBinding} onToggle={binding => askReason(() => binding.enabled ? disableBindingMutation.mutate(binding) : enableBindingMutation.mutate(binding))} />
                     )}
                 </div>
 
@@ -956,7 +959,7 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
                                     </span>
                                     <Select className="input" value={bindingForm.actorId ?? ''} onChange={event => setBindingForm({ ...bindingForm, actorId: Number(event.target.value) || null })} disabled={Boolean(bindingForm.id)} required>
                                         <option value="">{t('modelAdministration.selectActor')}</option>
-                                        {actors.map(actor => <option key={actor.id} value={actor.id}>{actor.display_name} ({actor.role})</option>)}
+                                        {actors.map(actor => <option key={actor.id} value={actor.id}>{actorLabel(actor)}</option>)}
                                     </Select>
                                 </label>
                                 <label className="field">

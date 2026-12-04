@@ -1,6 +1,6 @@
 # AgentStatus
 
-**Location:** `frontend/src/components/team/directoryModel.ts:16`
+**Location:** `frontend/src/components/team/directoryModel.ts:33`
 **Kind:** Interface
 **Bases:** —
 **Module:** [directoryModel](../modules/directoryModel.md)
@@ -14,7 +14,8 @@ What an agent's model and connection cells show.
 | Name | Type | Required | Default | Description |
 |------|------|----------|---------|-------------|
 | `model` | `AgentModelBinding \| null \| undefined` | Yes | — | — |
-| `connection` | `ConnectionState` | Yes | — | — |
+| `connection` | `DirectoryConnection` | Yes | — | — |
+| `identity` | `RuntimeIdentityCondition \| null` | Yes | — | — |
 
 ## Methods
 
@@ -45,7 +46,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [directoryModel](../modules/directoryModel.md) | 0 | `connection`, `model` |
+| [directoryModel](../modules/directoryModel.md) | 0 | `connection`, `identity`, `model` |
 
 ### References
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { AgentActorRosterItem, AgentModelBinding, ModelEffort } from '../../types/agent';
+import type { AgentActorRosterItem, AgentModelBinding, AgentTeamMemberStatus, AgentTeamStatus, ModelEffort } from '../../types/agent';
 import type { TeamMemberProfile } from '../../types/team';
-import { agentStatus, buildDirectory, modelName, statusKnown } from './directoryModel';
+import { UNKNOWN_STATUS, actorIdentityLabel, agentStatus, buildDirectory, catalogModelName, connectionLabelKey, indexTeamStatus, modelName, statusKnown } from './directoryModel';
 
 const NOW = Date.parse('2026-07-28T10:05:00Z');
 
@@ -41,10 +41,10 @@ describe('team directory model', () => {
         expect(row.kind).toBe('agent');
         expect(row.roles).toEqual(['worker', 'reviewer']);
         expect(row.actors.map(entry => [entry.actor.id, entry.role, entry.status.model?.model_catalog?.configured_model_alias, entry.status.connection])).toEqual([
-            [9, 'worker', 'claude-sonnet-5-5', 'connected'],
-            [10, 'reviewer', 'claude-opus-5-5', 'not_connected'],
+            [9, 'worker', 'claude-sonnet-5-5', { basis: 'roster', contact: 'recent_contact' }],
+            [10, 'reviewer', 'claude-opus-5-5', { basis: 'roster', contact: 'never_seen' }],
         ]);
-        expect(row.status).toEqual({ model: row.actors[0].status.model, connection: 'connected' });
+        expect(row.status).toEqual({ model: row.actors[0].status.model, connection: { basis: 'roster', contact: 'recent_contact' }, identity: null });
     });
 
     it('keeps two actors with the same role on one profile', () => {
@@ -65,7 +65,7 @@ describe('team directory model', () => {
     it('says Unknown for an agent when the roster cannot be read', () => {
         const [row] = buildDirectory([profile({ assignment_modes: ['execution'] })], [], 'unavailable', NOW);
         expect(row.actors).toEqual([]);
-        expect(row.status).toEqual({ model: undefined, connection: 'unknown' });
+        expect(row.status).toEqual(UNKNOWN_STATUS);
         expect(row.roles).toEqual(['worker']);
     });
 
@@ -77,17 +77,73 @@ describe('team directory model', () => {
             expect(rows.map(row => row.actors.length)).toEqual([1, 2]);
             for (const row of rows) {
                 expect(row.rosterState).toBe(state);
-                expect(row.status).toEqual({ model: undefined, connection: 'unknown' });
+                expect(row.status).toEqual(UNKNOWN_STATUS);
                 expect(statusKnown(row.status)).toBe(false);
-                for (const entry of row.actors) expect(entry.status).toEqual({ model: undefined, connection: 'unknown' });
+                for (const entry of row.actors) expect(entry.status).toEqual(UNKNOWN_STATUS);
             }
         }
     });
 
     it('reads the model and connection only through agentStatus', () => {
-        expect(agentStatus([actor({})], 'loaded', NOW).connection).toBe('connected');
-        expect(agentStatus([actor({})], 'unavailable', NOW)).toEqual({ model: undefined, connection: 'unknown' });
-        expect(agentStatus([], 'loaded', NOW)).toEqual({ model: null, connection: 'not_connected' });
+        expect(agentStatus([actor({})], 'loaded', NOW).connection).toEqual({ basis: 'roster', contact: 'recent_contact' });
+        expect(agentStatus([actor({})], 'unavailable', NOW)).toEqual(UNKNOWN_STATUS);
+        // A profile with no agent says so, rather than that an agent is not connected.
+        expect(agentStatus([], 'loaded', NOW)).toEqual({ model: null, connection: { basis: 'none' }, identity: null });
+    });
+
+    it('judges last contact by its own window only where the team status does not cover the actor, and never calls it connected', () => {
+        const at = (minutesAgo: number) => new Date(NOW - minutesAgo * 60_000).toISOString();
+        expect(agentStatus([actor({ last_seen_at: at(14) })], 'loaded', NOW).connection).toEqual({ basis: 'roster', contact: 'recent_contact' });
+        expect(agentStatus([actor({ last_seen_at: at(16) })], 'loaded', NOW).connection).toEqual({ basis: 'roster', contact: 'no_recent_contact' });
+        expect(agentStatus([actor({ last_seen_at: null })], 'loaded', NOW).connection).toEqual({ basis: 'roster', contact: 'never_seen' });
+        expect(agentStatus([actor({ lifecycle_state: 'disabled', enabled: false })], 'loaded', NOW).connection).toEqual({ basis: 'roster', contact: 'disabled' });
+        // A recently seen actor that is not enabled is not shown as seen recently.
+        expect(agentStatus([actor({ enabled: false, lifecycle_state: 'active', last_seen_at: at(1) })], 'loaded', NOW).connection).toEqual({ basis: 'roster', contact: 'disabled' });
+        expect(connectionLabelKey({ basis: 'roster', contact: 'recent_contact' })).toBe('teamPage.connection.recent_contact');
+    });
+
+    it('takes the shared team state for an actor the team status covers, even when its last contact is recent', () => {
+        const memberStatus = (overrides: Partial<AgentTeamMemberStatus>) => ({
+            actor_id: 9, configured: true, enabled: true, lifecycle_state: 'runtime_ready', package_acknowledged: true, acknowledgement_state: 'current',
+            connection_state: 'observed', ...overrides,
+        } as AgentTeamMemberStatus);
+        const team = (status: AgentTeamMemberStatus) => indexTeamStatus({ members: [status] } as AgentTeamStatus);
+        // Ten minutes is inside the fifteen-minute window, but the topology's five-minute limit has passed.
+        const tenMinutesAgo = actor({ last_seen_at: new Date(NOW - 10 * 60_000).toISOString() });
+        const stale = agentStatus([tenMinutesAgo], 'loaded', NOW, team(memberStatus({ connection_state: 'stale' }))).connection;
+        expect(stale).toMatchObject({ basis: 'team', member: { state: 'observation_stale', resumable: true } });
+        expect(connectionLabelKey(stale)).toBe('agentTeamSetup.connectionState.states.observation_stale');
+        const waiting = agentStatus([actor({ enabled: false, lifecycle_state: 'onboarding', last_seen_at: null })], 'loaded', NOW,
+            team(memberStatus({ package_acknowledged: false, acknowledgement_state: 'missing', connection_state: 'unobserved' }))).connection;
+        expect(waiting).toMatchObject({ basis: 'team', member: { state: 'awaiting_acknowledgement', action: 'resume' } });
+        // An actor outside the topology keeps its last contact.
+        expect(agentStatus([actor({ id: 44 })], 'loaded', NOW, team(memberStatus({}))).connection.basis).toBe('roster');
+        // An acknowledged member whose agent was turned off is disabled, however recently it was observed.
+        expect(agentStatus([actor({})], 'loaded', NOW, team(memberStatus({ enabled: false }))).connection)
+            .toMatchObject({ basis: 'team', member: { state: 'disabled', action: 'advanced' } });
+    });
+
+    it('shows a runtime identity condition when any actor of a row has one, not only the actor nearest to working', () => {
+        const team = indexTeamStatus({ members: [
+            { actor_id: 9, configured: true, enabled: true, lifecycle_state: 'runtime_ready', package_acknowledged: true, acknowledgement_state: 'current', connection_state: 'observed' },
+            {
+                actor_id: 10, configured: true, enabled: true, lifecycle_state: 'runtime_ready', package_acknowledged: true, acknowledgement_state: 'current', connection_state: 'stale',
+                runtime_identity: { state: 'changed', expected_instance_id: 'rti-2', acknowledged_instance_id: 'rti-2', previous_instance_id: 'rti-1', changed_at: '2026-12-01T00:00:00Z', refused_instance_id: null, refused_at: null },
+            },
+        ] } as unknown as AgentTeamStatus);
+        const [row] = buildDirectory([profile({})], [actor({ id: 10, role: 'verifier' }), actor({})], 'loaded', NOW, team);
+        expect(row.status).toMatchObject({ connection: { basis: 'team', member: { state: 'connected', identity: null } }, identity: 'changed' });
+        expect(row.actors.map(entry => entry.status.identity)).toEqual([null, 'changed']);
+    });
+
+    it('shows the actor nearest to working on a row with several actors', () => {
+        const team = indexTeamStatus({ members: [
+            { actor_id: 9, configured: true, enabled: true, lifecycle_state: 'runtime_ready', package_acknowledged: true, acknowledgement_state: 'current', connection_state: 'observed' },
+            { actor_id: 10, configured: true, enabled: false, lifecycle_state: 'configured', package_acknowledged: false, acknowledgement_state: 'missing', connection_state: 'unobserved' },
+        ] } as unknown as AgentTeamStatus);
+        const [row] = buildDirectory([profile({})], [actor({ id: 10, role: 'verifier' }), actor({})], 'loaded', NOW, team);
+        expect(row.status?.connection).toMatchObject({ basis: 'team', member: { state: 'connected' } });
+        expect(row.actors.map(entry => entry.status.connection.basis === 'team' && entry.status.connection.member.state)).toEqual(['connected', 'awaiting_acknowledgement']);
     });
 
     it('names two catalog entries for one runtime model by their recorded effort, in the label the caller gives', () => {
@@ -99,5 +155,26 @@ describe('team directory model', () => {
         expect(modelName(withEffort('high'), label)).toBe('shared-runtime (Высокое)');
         expect(modelName(withEffort('xhigh'), label)).toBe('shared-runtime (Очень высокое)');
         expect(modelName(withEffort('unknown'), label)).toBe('shared-runtime');
+    });
+
+    it('names a catalog entry for the picker and Review the same way as a binding, and keeps the alias when no effort is recorded', () => {
+        const label = (effort: ModelEffort) => `effort:${effort}`;
+        const entry = { configured_model_alias: 'gpt-6.2-sol', effort: 'medium' as ModelEffort };
+        expect(catalogModelName(entry, label)).toBe('gpt-6.2-sol (effort:medium)');
+        expect(catalogModelName({ ...entry, effort: 'unknown' }, label)).toBe('gpt-6.2-sol');
+    });
+});
+
+describe('actorIdentityLabel', () => {
+    it('joins display name, stable actor name, role, runtime and model, skipping what is missing', () => {
+        expect(actorIdentityLabel({ displayName: 'Backend Agent', actorName: 'backend-2', role: 'Worker', runtime: 'Codex', model: 'gpt-5' }))
+            .toBe('Backend Agent (backend-2) · Worker · Codex · gpt-5');
+        expect(actorIdentityLabel({ displayName: 'Backend Agent', actorName: 'backend-2' })).toBe('Backend Agent (backend-2)');
+    });
+
+    it('does not repeat a name that is the same as the display name, and falls back to either one', () => {
+        expect(actorIdentityLabel({ displayName: 'solo', actorName: 'solo', role: 'PM' })).toBe('solo · PM');
+        expect(actorIdentityLabel({ displayName: '', actorName: 'only-name' })).toBe('only-name');
+        expect(actorIdentityLabel({ displayName: 'Only Display', actorName: null })).toBe('Only Display');
     });
 });

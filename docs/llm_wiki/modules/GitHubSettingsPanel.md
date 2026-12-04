@@ -28,7 +28,7 @@ _Auto-generated from `frontend/src/components/settings/GitHubSettingsPanel.tsx`.
 | `./SettingsUnsavedBar` | `SettingsUnsavedBar` | — | compiler-dependent |
 | `./sharedUnlock` | `useSettingsReadOnly` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation`, `useQuery`, `useQueryClient` | — | compiler-dependent |
-| `lucide-react` | `Edit2`, `Eye`, `Github`, `Loader2`, `Plus`, `Save`, `Trash2`, `X` | — | compiler-dependent |
+| `lucide-react` | `Edit2`, `Eye`, `GitPullRequest`, `Loader2`, `Plus`, `Save`, `Trash2`, `X` | — | compiler-dependent |
 | `react` | `useId`, `useMemo`, `useState` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 
