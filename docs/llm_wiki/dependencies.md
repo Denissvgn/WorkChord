@@ -390,6 +390,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [ConnectAgentSteps](modules/ConnectAgentSteps.md) | [types_agent](modules/types_agent.md) |
 | [ConnectionState](modules/ConnectionState.md) | [connectAgent](modules/connectAgent.md) |
 | [ConnectionSteps.test](modules/ConnectionSteps.test.md) | [types_agent](modules/types_agent.md) |
+| [ConnectionSteps](modules/ConnectionSteps.md) | [connectAgent](modules/connectAgent.md) |
 | [ConnectionSteps](modules/ConnectionSteps.md) | [types_agent](modules/types_agent.md) |
 | [ImportTeamModal.test](modules/ImportTeamModal.test.md) | [types_team](modules/types_team.md) |
 | [ImportTeamModal](modules/ImportTeamModal.md) | [mutationFeedback](modules/mutationFeedback.md) |
@@ -736,7 +737,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [apiError](modules/apiError.md) | 82 | 3 |
 | [i18n](modules/i18n.md) | 74 | 1 |
 | [agent_service](modules/agent_service.md) | 73 | 24 |
-| [formatDate](modules/formatDate.md) | 58 | 1 |
+| [formatDate](modules/formatDate.md) | 60 | 1 |
 | [identity_service](modules/identity_service.md) | 57 | 10 |
 | [Select](modules/Select.md) | 53 | 1 |
 | [taskService](modules/taskService.md) | 52 | 3 |
@@ -1167,7 +1168,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [taskRowParts](modules/taskRowParts.md) | 3 | 3 |
 | [useTaskSelection](modules/useTaskSelection.md) | 3 | 0 |
 | [ConnectAgentSteps](modules/ConnectAgentSteps.md) | 3 | 17 |
-| [ConnectionSteps](modules/ConnectionSteps.md) | 3 | 5 |
+| [ConnectionSteps](modules/ConnectionSteps.md) | 3 | 6 |
 | [StatusPill](modules/StatusPill.md) | 3 | 2 |
 | [SegmentedControl](modules/SegmentedControl.md) | 3 | 0 |
 | [sampleProject](modules/sampleProject.md) | 3 | 9 |
@@ -1875,7 +1876,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [AgentManifestWorkflow.test](modules/AgentManifestWorkflow.test.md) | 0 | 5 |
 | [AgentModelAdministration.test](modules/AgentModelAdministration.test.md) | 0 | 5 |
 | [ConnectAgentSteps.test](modules/ConnectAgentSteps.test.md) | 0 | 9 |
-| [ConnectionSteps.test](modules/ConnectionSteps.test.md) | 0 | 3 |
+| [ConnectionSteps.test](modules/ConnectionSteps.test.md) | 0 | 4 |
 | [ImportTeamModal.test](modules/ImportTeamModal.test.md) | 0 | 3 |
 | [TeamProfileManager.test](modules/TeamProfileManager.test.md) | 0 | 6 |
 | [directoryModel.test](modules/directoryModel.test.md) | 0 | 3 |

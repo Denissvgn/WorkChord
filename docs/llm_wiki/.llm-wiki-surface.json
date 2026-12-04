@@ -18,7 +18,7 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2084,
+      "entities": 2086,
       "flows": 690,
       "guides": 0,
       "index": 1,
@@ -29,7 +29,7 @@
       "workflows": 300
     },
     "dependency_architecture": 2,
-    "total": 4420
+    "total": 4422
   },
   "dependency_pages": {
     "count": 2,
@@ -55717,6 +55717,8 @@
         "entities/CharterVerifier.md",
         "entities/CheckboxProps.md",
         "entities/CheckoutAttachmentFailed.md",
+        "entities/CheckOutcome.md",
+        "entities/CheckResult.md",
         "entities/CircularDependencyException.md",
         "entities/ClassificationPanelProps.md",
         "entities/Clock.md",
@@ -64596,6 +64598,30 @@
       "title": "CheckoutAttachmentFailed"
     },
     {
+      "canonical_path": "entities/CheckOutcome.md",
+      "id": "CheckOutcome",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/CheckOutcome",
+      "outgoing_internal_links": [
+        "modules/ConnectionSteps.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/ConnectionSteps.tsx",
+      "title": "CheckOutcome"
+    },
+    {
+      "canonical_path": "entities/CheckResult.md",
+      "id": "CheckResult",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/CheckResult",
+      "outgoing_internal_links": [
+        "modules/ConnectionSteps.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/ConnectionSteps.tsx",
+      "title": "CheckResult"
+    },
+    {
       "canonical_path": "entities/CircularDependencyException.md",
       "id": "CircularDependencyException",
       "kind": "entities",
@@ -69952,7 +69978,8 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/MemberConnectionState",
       "outgoing_internal_links": [
-        "modules/connectAgent.md"
+        "modules/connectAgent.md",
+        "modules/ConnectionSteps.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/features/agentTeamSetup/connectAgent.ts",
@@ -84762,6 +84789,7 @@
         "modules/ConnectionSteps.md",
         "modules/ConnectionSteps.test.md",
         "modules/runtimeOfMember.test.md",
+        "modules/TeamProfileManager.md",
         "modules/TeamProfileManager.test.md",
         "modules/types_agent.md"
       ],
@@ -92017,12 +92045,15 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/ConnectionSteps",
       "outgoing_internal_links": [
+        "entities/CheckOutcome.md",
+        "entities/CheckResult.md",
         "modules/Button.md",
         "modules/connectAgent.md",
         "modules/ConnectAgentSteps.md",
         "modules/ConnectionState.md",
         "modules/ConnectionSteps.md",
         "modules/ConnectionSteps.test.md",
+        "modules/formatDate.md",
         "modules/RuntimeIdentity.md",
         "modules/TeamProfileManager.md",
         "modules/types_agent.md"
@@ -92039,6 +92070,7 @@
       "outgoing_internal_links": [
         "modules/ConnectionSteps.md",
         "modules/ConnectionSteps.test.md",
+        "modules/formatDate.md",
         "modules/renderWithProviders.md",
         "modules/types_agent.md"
       ],
@@ -132203,5 +132235,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:ba8fe6353bcd94720dfeb9d9ef184580fa43ac943428c60bdcfd3197061b8ac4"
+  "source_hash": "sha256:5a4686ca0b9a4ebea2f1f8d631e2189eae2c3bba9a0c88172ddae25ad92bb2bd"
 }

@@ -6,7 +6,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2084 | [Open section](#entities) |
+| Entities | 2086 | [Open section](#entities) |
 | Modules | 1329 | [Open section](#modules) |
 | Workflows | 300 | [Open section](#workflows) |
 | Guides | 0 | No pages |
@@ -320,6 +320,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [CharterVerificationError](entities/CharterVerificationError.md)
 - [CharterVerificationReceipt](entities/CharterVerificationReceipt.md)
 - [CharterVerifier](entities/CharterVerifier.md)
+- [CheckOutcome](entities/CheckOutcome.md)
+- [CheckResult](entities/CheckResult.md)
 - [CheckboxProps](entities/CheckboxProps.md)
 - [CheckoutAttachmentFailed](entities/CheckoutAttachmentFailed.md)
 - [CircularDependencyException](entities/CircularDependencyException.md)
