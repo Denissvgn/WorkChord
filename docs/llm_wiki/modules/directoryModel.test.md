@@ -12,7 +12,7 @@ _Auto-generated from `frontend/src/components/team/directoryModel.test.ts`._
 |--------|---------|-----------|------------------|
 | `../../types/agent` | `AgentActorRosterItem`, `AgentModelBinding`, `AgentTeamMemberStatus`, `AgentTeamStatus`, `ModelEffort` | Declaration | erased |
 | `../../types/team` | `TeamMemberProfile` | Declaration | erased |
-| `./directoryModel` | `UNKNOWN_STATUS`, `agentStatus`, `buildDirectory`, `connectionLabelKey`, `indexTeamStatus`, `modelName`, `statusKnown` | — | compiler-dependent |
+| `./directoryModel` | `UNKNOWN_STATUS`, `actorIdentityLabel`, `agentStatus`, `buildDirectory`, `catalogModelName`, `connectionLabelKey`, `indexTeamStatus`, `modelName`, `statusKnown` | — | compiler-dependent |
 | `vitest` | `describe`, `expect`, `it` | — | compiler-dependent |
 
 ## Module Signals
@@ -20,7 +20,7 @@ _Auto-generated from `frontend/src/components/team/directoryModel.test.ts`._
 | Signal | Values |
 |--------|--------|
 | Constants | `NOW` |
-| Module calls | `NOW = parse`, `describe` |
+| Module calls | `NOW = parse`, `describe`, `describe` |
 
 ## Local dependency map
 
