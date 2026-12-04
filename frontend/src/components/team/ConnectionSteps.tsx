@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AgentTeamMaster, AgentTeamMemberSpec, AgentTeamMemberStatus } from '../../types/agent';
-import { REPO_BLOB_URL, RUNTIME_PRODUCT_NAMES, SETUP_GUIDE_URL, credentialFilename, runtimeAdapterFolder, runtimeOfMember, runtimeSnippet } from '../../features/agentTeamSetup/connectAgent';
+import { REPO_BLOB_URL, RUNTIME_PRODUCT_NAMES, SETUP_GUIDE_URL, credentialFilename, memberConnection, runtimeAdapterFolder, runtimeOfMember, runtimeSnippet } from '../../features/agentTeamSetup/connectAgent';
 import { Button } from '../common/Button';
+import { MemberConnectionSummary } from './ConnectionState';
 import { RuntimeIdentity } from './RuntimeIdentity';
 
 const P = 'agentTeamSetup.connect';
@@ -28,14 +29,16 @@ const useCredentialFilename = (member: AgentTeamMemberSpec) => {
 
 /**
  * What the Connect steps show once a member exists: the credential file, the skill package, the runtime
- * snippet, the handoff and the acknowledgement state. Connect and the agent's drawer render this same view.
+ * snippet, the handoff and the shared connection state. Connect and the agent's drawer render this same view.
  */
-export const ConnectionSteps = ({ manifest, member, memberStatus, connected, checking = false, onCheck }: {
+export const ConnectionSteps = ({ manifest, member, memberStatus, checking = false, reading = false, onCheck }: {
     manifest: AgentTeamMaster;
     member: AgentTeamMemberSpec;
+    /** The member's entry in the team status; undefined when the status could not be read. */
     memberStatus: AgentTeamMemberStatus | undefined;
-    connected: boolean;
     checking?: boolean;
+    /** The status is being read for a member it does not include yet, as right after the member was created. */
+    reading?: boolean;
     onCheck: () => void;
 }) => {
     const { t } = useTranslation();
@@ -44,9 +47,13 @@ export const ConnectionSteps = ({ manifest, member, memberStatus, connected, che
     const snippetTitle = runtime === 'other' ? t(`${P}.manualSetup`) : t(`${P}.snippetLabel`, { runtime: runtimeName });
     const filename = useCredentialFilename(member);
     const adapter = runtimeAdapterFolder(runtime);
+    const connection = memberConnection(memberStatus);
+    const connected = connection.state === 'connected';
 
     return <>
-        <p role="status" className="font-medium">{connected ? t(`${P}.connected`) : t(`${P}.waiting`)}</p>
+        {reading && !memberStatus
+            ? <p role="status" className="font-medium" data-connection-state="reading">{t('agentTeamSetup.connectionState.reading')}</p>
+            : <MemberConnectionSummary connection={connection} announce />}
         <dl className="space-y-3 text-sm">
             <div><dt className="text-content-secondary">{t(`${P}.sinkRef`)}</dt><dd className="break-all font-mono">{manifest.credential_sink_ref}</dd></div>
             <div><dt className="text-content-secondary">{t(`${P}.sinkFile`)}</dt><dd className="break-all font-mono">{filename ?? ''}</dd></div>

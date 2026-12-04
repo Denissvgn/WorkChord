@@ -42,10 +42,11 @@ flowchart LR
     n3["frontend/src/components/team/ConnectionSteps.test.tsx"]
     n4["ConnectionSteps (frontend/src/components/team/ConnectionSteps.tsx)"]
     n5["frontend/src/components/team/TeamProfileManager.test.tsx"]
-    n6["buildConnectedMember (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n7["credentialFilename (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n8["runtimeOfMember (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n9["frontend/src/features/agentTeamSetup/runtimeOfMember.test.ts"]
+    n6["frontend/src/features/agentTeamSetup/connectAgent.test.ts"]
+    n7["buildConnectedMember (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n8["credentialFilename (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n9["runtimeOfMember (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n10["frontend/src/features/agentTeamSetup/runtimeOfMember.test.ts"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -55,16 +56,18 @@ flowchart LR
     n7 --> n0
     n8 --> n0
     n9 --> n0
+    n10 --> n0
     click n0 "../modules/types_agent.md"
     click n1 "../modules/ConnectAgentSteps.test.md"
     click n2 "../modules/ConnectAgentSteps.md"
     click n3 "../modules/ConnectionSteps.test.md"
     click n4 "../modules/ConnectionSteps.md"
     click n5 "../modules/TeamProfileManager.test.md"
-    click n6 "../modules/connectAgent.md"
+    click n6 "../modules/connectAgent.test.md"
     click n7 "../modules/connectAgent.md"
     click n8 "../modules/connectAgent.md"
-    click n9 "../modules/runtimeOfMember.test.md"
+    click n9 "../modules/connectAgent.md"
+    click n10 "../modules/runtimeOfMember.test.md"
 ```
 
 ### Summary
@@ -82,6 +85,7 @@ flowchart LR
 | `ConnectionSteps.test` | import | [ConnectionSteps.test](../modules/ConnectionSteps.test.md) | — |
 | `ConnectionSteps` | type_reference | [ConnectionSteps](../modules/ConnectionSteps.md) | — |
 | `TeamProfileManager.test` | import | [TeamProfileManager.test](../modules/TeamProfileManager.test.md) | — |
+| `connectAgent.test` | import | [connectAgent.test](../modules/connectAgent.test.md) | — |
 | `buildConnectedMember` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `credentialFilename` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `runtimeOfMember` | type_reference | [connectAgent](../modules/connectAgent.md) | — |

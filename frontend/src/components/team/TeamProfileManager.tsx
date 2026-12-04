@@ -26,10 +26,10 @@ import type {
 } from '../../types/team';
 import { feedbackMessage } from '../../features/mutationFeedback';
 import type { MutationFeedbackMeta } from '../../features/mutationFeedback';
-import { actorName, modelName, statusKnown, type AgentStatus, type DirectoryActor, type DirectoryRow } from './directoryModel';
-import { isConnected } from '../../features/agentTeamSetup/connectAgent';
+import { UNKNOWN_STATUS, actorName, connectionLabelKey, modelName, statusKnown, type AgentStatus, type DirectoryActor, type DirectoryRow } from './directoryModel';
 import { useWaitingAgents } from '../../features/agentTeamSetup/useWaitingAgents';
 import { ConnectionSteps } from './ConnectionSteps';
+import { MemberConnectionSummary } from './ConnectionState';
 import type { AgentActorRosterItem } from '../../types/agent';
 
 import { Select } from '../../components/common/Select';
@@ -131,7 +131,7 @@ const AgentSection = ({ row }: { row: DirectoryRow }) => {
             <h3 id="team-drawer-agent" className="text-sm font-semibold text-content-primary">{t('teamProfiles.modelBinding')}</h3>
             <p className="text-sm text-content-secondary">{t('teamProfiles.agentDispatchNote')}</p>
             {!readable && (
-                <StatusList status={row.status ?? { model: undefined, connection: 'unknown' }} />
+                <StatusList status={row.status ?? UNKNOWN_STATUS} />
             )}
             {readable && row.actors.length === 1 && <ActorBinding entry={row.actors[0]} />}
             {readable && row.actors.length > 1 && row.actors.map(entry => {
@@ -163,19 +163,28 @@ const WaitingConnection = ({ row }: { row: DirectoryRow }) => {
     return (
         <section aria-labelledby="team-drawer-connection" className="space-y-3 border-t border-border pt-4">
             <h3 id="team-drawer-connection" className="text-sm font-semibold text-content-primary">{t('agentTeamSetup.connect.drawerTitle')}</h3>
-            <ConnectionSteps manifest={manifest} member={entry.member} memberStatus={entry.memberStatus} connected={isConnected(entry.memberStatus)}
+            <ConnectionSteps manifest={manifest} member={entry.member} memberStatus={status.isError ? undefined : entry.memberStatus}
                 checking={status.isFetching} onCheck={() => void status.refetch()} />
         </section>
     );
 };
 
-/** A connection and a model as the status says; Unknown when the roster could not be read. */
+/**
+ * A connection and a model as the status says: the shared team state with what remains to do, or last contact
+ * and its time basis where the team status does not cover the agent; Unknown when the roster could not be read.
+ */
 const StatusList = ({ status, lastSeenAt }: { status: AgentStatus; lastSeenAt?: string | null }) => {
     const { t, i18n } = useTranslation();
+    const { connection } = status;
     return (
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
             <dt className="text-content-secondary">{t('teamPage.columns.connection')}</dt>
-            <dd>{t(`teamPage.connection.${status.connection}`)}</dd>
+            <dd data-connection-basis={connection.basis}>
+                {/* A resumable member's next step and identity condition are stated once, with its connection steps below. */}
+                {connection.basis === 'team' && !connection.member.resumable
+                    ? <MemberConnectionSummary connection={connection.member} /> : t(connectionLabelKey(connection))}
+                {connection.basis === 'roster' && <span className="block text-xs text-content-secondary">{t('teamPage.lastContactNote')}</span>}
+            </dd>
             {lastSeenAt && statusKnown(status) && (
                 <>
                     <dt className="text-content-secondary">{t('teamProfiles.lastSeen')}</dt>

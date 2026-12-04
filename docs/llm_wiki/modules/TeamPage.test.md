@@ -10,10 +10,10 @@ _Auto-generated from `frontend/src/pages/TeamPage.test.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
-| `../components/team/directoryModel` | `CONNECTED_WINDOW_MS` | — | compiler-dependent |
+| `../components/team/directoryModel` | `CONTACT_WINDOW_MS` | — | compiler-dependent |
 | `../test/pageChrome` | `expectPageChrome` | — | compiler-dependent |
 | `../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
-| `../types/agent` | `AgentActorRosterItem`, `AgentModelBinding` | Declaration | erased |
+| `../types/agent` | `AgentActorRosterItem`, `AgentModelBinding`, `AgentTeamMemberStatus`, `AgentTeamStatus` | Declaration | erased |
 | `../types/team` | `TeamMemberProfile`, `TeamMemberProfileSkill` | Declaration | erased |
 | `../utils/adminAccess` | `clearAdminApiKey`, `setAdminApiKey` | — | compiler-dependent |
 | `./TeamPage` | `TeamPage` | — | compiler-dependent |
@@ -24,7 +24,7 @@ _Auto-generated from `frontend/src/pages/TeamPage.test.tsx`._
 
 | Signal | Values |
 |--------|--------|
-| Constants | `services`, `binding`, `PEOPLE` |
+| Constants | `services`, `binding`, `PEOPLE`, `RECENT`, `NOT_RECENT`, `NEVER` |
 | Module calls | `services = hoisted`, `mock`, `mock`, `mock`, `describe` |
 
 ## Local dependency map
