@@ -325,6 +325,9 @@ describe('Connect agent steps', () => {
             const entry = await screen.findByTestId('connect-entry');
             const start = within(entry).getByRole('button', { name: 'Connect a new agent' });
             const toggle = within(entry).getByRole('button', { name: /^Existing agents waiting: resume one \(10\)$/ });
+            // On a narrow screen both entry controls are at least 44px tall; the toggle also wraps its label.
+            expect(start).toHaveClass('max-sm:min-h-11', 'max-sm:h-auto');
+            expect(toggle).toHaveClass('max-sm:min-h-11', 'max-sm:h-auto', 'max-sm:whitespace-normal');
             const list = screen.getByTestId('connect-resume-list');
             const section = list.closest('section')!;
             const stepHeading = screen.getByRole('heading', { name: /^1\. / });
@@ -393,7 +396,8 @@ describe('Connect agent steps', () => {
             expect(screen.queryByText('Replace the connection you are setting up?')).not.toBeInTheDocument();
             await view.user.click(screen.getByRole('button', { name: /^Resume Waiting 1 / }));
             await view.user.click(screen.getByRole('button', { name: 'Discard answers and resume' }));
-            await view.user.click(await screen.findByRole('button', { name: 'Back to waiting agents' }));
+            expect(await screen.findByRole('button', { name: 'Back to waiting agents' })).toHaveClass('max-sm:min-h-11', 'max-sm:h-auto');
+            await view.user.click(screen.getByRole('button', { name: 'Back to waiting agents' }));
             await view.user.click(screen.getByRole('button', { name: 'Connect a new agent' }));
             await view.user.click(screen.getByRole('button', { name: 'Continue' }));
             expect(screen.getByRole('radio', { name: 'Codex' })).toBeChecked();

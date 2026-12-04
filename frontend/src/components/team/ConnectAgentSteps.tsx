@@ -416,7 +416,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                 {available && !advanced && <>
                     {gone && !candidate && <p role="status" className="max-w-3xl text-sm">{t(`${P}.actorGone`)}</p>}
                     {waiting.length > 0 && !candidate && <div role="group" aria-label={t(`${P}.entryLabel`)} className="flex max-w-3xl flex-wrap gap-3" data-testid="connect-entry">
-                        <Button disabled={busy} onClick={startNew}>{t(`${P}.newConnection`)}</Button>
+                        <Button className="max-sm:h-auto max-sm:min-h-11" disabled={busy} onClick={startNew}>{t(`${P}.newConnection`)}</Button>
                         <Button variant="secondary" className="max-sm:h-auto max-sm:min-h-11 max-sm:whitespace-normal max-sm:py-2 max-sm:text-left" aria-expanded={listOpen} aria-controls="connect-resume-section" onClick={toggleList}>
                             {t(`${P}.resumeExisting`, { count: waiting.length })}
                         </Button>
