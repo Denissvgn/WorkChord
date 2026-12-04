@@ -6,8 +6,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2073 | [Open section](#entities) |
-| Modules | 1327 | [Open section](#modules) |
+| Entities | 2080 | [Open section](#entities) |
+| Modules | 1329 | [Open section](#modules) |
 | Workflows | 300 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 690 | [Open section](#entry-point-flows) |
@@ -351,7 +351,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ConnectIssue](entities/ConnectIssue.md)
 - [ConnectIssueReason](entities/ConnectIssueReason.md)
 - [ConnectionDetails](entities/ConnectionDetails.md)
-- [ConnectionState](entities/ConnectionState.md)
 - [ConstraintsPanel_Props](entities/ConstraintsPanel_Props.md)
 - [ConstraintsSchema](entities/ConstraintsSchema.md)
 - [Context](entities/Context.md)
@@ -433,6 +432,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [DifficultyBand](entities/DifficultyBand.md)
 - [DifficultyScore](entities/DifficultyScore.md)
 - [DirectoryActor](entities/DirectoryActor.md)
+- [DirectoryConnection](entities/DirectoryConnection.md)
 - [DirectoryKind](entities/DirectoryKind.md)
 - [DirectoryRole](entities/DirectoryRole.md)
 - [DirectoryRow](entities/DirectoryRow.md)
@@ -698,6 +698,9 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [MappedModelFactory](entities/MappedModelFactory.md)
 - [MasterProgressProps](entities/MasterProgressProps.md)
 - [Member](entities/Member.md)
+- [MemberConnection](entities/MemberConnection.md)
+- [MemberConnectionAction](entities/MemberConnectionAction.md)
+- [MemberConnectionState](entities/MemberConnectionState.md)
 - [MemberSchedule](entities/MemberSchedule.md)
 - [MembershipChange](entities/MembershipChange.md)
 - [MemoryAttemptBackend](entities/MemoryAttemptBackend.md)
@@ -993,6 +996,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [RoadmapMarker](entities/RoadmapMarker.md)
 - [RoadmapRow](entities/RoadmapRow.md)
 - [RolePackageContract](entities/RolePackageContract.md)
+- [RosterContact](entities/RosterContact.md)
 - [RosterState](entities/RosterState.md)
 - [RouteErrorBoundary](entities/RouteErrorBoundary.md)
 - [RouteErrorBoundaryProps](entities/RouteErrorBoundaryProps.md)
@@ -1056,6 +1060,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [RuntimeConfigPart](entities/RuntimeConfigPart.md)
 - [RuntimeContract](entities/RuntimeContract.md)
 - [RuntimeErrors](entities/RuntimeErrors.md)
+- [RuntimeIdentityCondition](entities/RuntimeIdentityCondition.md)
 - [RuntimeObservationService](entities/RuntimeObservationService.md)
 - [RuntimeReadinessState](entities/RuntimeReadinessState.md)
 - [RuntimeSecretField](entities/RuntimeSecretField.md)
@@ -1338,6 +1343,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [TeamMemberUpdate](entities/TeamMemberUpdate.md)
 - [TeamProfileManagerProps](entities/TeamProfileManagerProps.md)
 - [TeamService](entities/TeamService.md)
+- [TeamStatusIndex](entities/TeamStatusIndex.md)
 - [TeamTab](entities/TeamTab.md)
 - [TemplateFormState](entities/TemplateFormState.md)
 - [TemplateListParams](entities/TemplateListParams.md)
@@ -2069,6 +2075,7 @@ Retained history; these declarations are absent from the selected source invento
 
 - [AttentionItem](entities/AttentionItem.md)
 - [CapacityException](entities/CapacityException.md)
+- [ConnectionState](entities/ConnectionState.md)
 - [ConvertTriageModalProps](entities/ConvertTriageModalProps.md)
 - [CreateTriageModalProps](entities/CreateTriageModalProps.md)
 - [DirectQueryFeedback](entities/DirectQueryFeedback.md)
@@ -2204,6 +2211,7 @@ Retained history; these declarations are absent from the selected source invento
 - [ConnectAgentSteps.test](modules/ConnectAgentSteps.test.md) - `frontend/src/components/team/ConnectAgentSteps.test.tsx`
 - [ConnectedReadersPanel](modules/ConnectedReadersPanel.md) - `frontend/src/components/settings/ConnectedReadersPanel.tsx`
 - [ConnectedReadersPanel.test](modules/ConnectedReadersPanel.test.md) - `frontend/src/components/settings/ConnectedReadersPanel.test.tsx`
+- [ConnectionState](modules/ConnectionState.md) - `frontend/src/components/team/ConnectionState.tsx`
 - [ConnectionSteps](modules/ConnectionSteps.md) - `frontend/src/components/team/ConnectionSteps.tsx`
 - [ConnectionSteps.test](modules/ConnectionSteps.test.md) - `frontend/src/components/team/ConnectionSteps.test.tsx`
 - [ConstraintsPanel](modules/ConstraintsPanel.md) - `frontend/src/components/settings/ConstraintsPanel.tsx`
@@ -2639,6 +2647,7 @@ Retained history; these declarations are absent from the selected source invento
 - [config](modules/config.md) - `backend/app/config.py`
 - [conftest](modules/conftest.md) - Shared isolated SQLite and PostgreSQL lifecycle fixtures.
 - [connectAgent](modules/connectAgent.md) - `frontend/src/features/agentTeamSetup/connectAgent.ts`
+- [connectAgent.test](modules/connectAgent.test.md) - `frontend/src/features/agentTeamSetup/connectAgent.test.ts`
 - [contracts___init__](modules/contracts___init__.md) - Versioned autonomy contracts.
 - [copyText](modules/copyText.md) - `frontend/src/utils/copyText.ts`
 - [create_agent_actor](modules/create_agent_actor.md) - Provision a WorkChord AgentActor through the REST Agent API.

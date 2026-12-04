@@ -39,12 +39,12 @@ flowchart LR
     n4["frontend/src/components/team/ConnectionSteps.test.tsx"]
     n5["ConnectionSteps (frontend/src/components/team/ConnectionSteps.tsx)"]
     n6["frontend/src/components/team/TeamProfileManager.test.tsx"]
-    n7["buildConnectedMember (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n8["hasPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n9["replacesPendingPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n10["waitingMembers (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n11["parseAgentTeamMasterEditor (frontend/src/features/agentTeamSetup/manifest.ts)"]
-    n12["frontend/src/features/agentTeamSetup/masters.test.ts"]
+    n7["frontend/src/features/agentTeamSetup/connectAgent.test.ts"]
+    n8["buildConnectedMember (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n9["hasPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n10["replacesPendingPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n11["waitingMembers (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n12["parseAgentTeamMasterEditor (frontend/src/features/agentTeamSetup/manifest.ts)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -64,12 +64,12 @@ flowchart LR
     click n4 "../modules/ConnectionSteps.test.md"
     click n5 "../modules/ConnectionSteps.md"
     click n6 "../modules/TeamProfileManager.test.md"
-    click n7 "../modules/connectAgent.md"
+    click n7 "../modules/connectAgent.test.md"
     click n8 "../modules/connectAgent.md"
     click n9 "../modules/connectAgent.md"
     click n10 "../modules/connectAgent.md"
-    click n11 "../modules/agentTeamSetup_manifest.md"
-    click n12 "../modules/agentTeamSetup_masters.test.md"
+    click n11 "../modules/connectAgent.md"
+    click n12 "../modules/agentTeamSetup_manifest.md"
 ```
 
 ### Summary
@@ -88,11 +88,11 @@ flowchart LR
 | `ConnectionSteps.test` | import | [ConnectionSteps.test](../modules/ConnectionSteps.test.md) | — |
 | `ConnectionSteps` | type_reference | [ConnectionSteps](../modules/ConnectionSteps.md) | — |
 | `TeamProfileManager.test` | import | [TeamProfileManager.test](../modules/TeamProfileManager.test.md) | — |
+| `connectAgent.test` | import | [connectAgent.test](../modules/connectAgent.test.md) | — |
 | `buildConnectedMember` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `hasPM` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `replacesPendingPM` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `waitingMembers` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `parseAgentTeamMasterEditor` | type_reference | [agentTeamSetup_manifest](../modules/agentTeamSetup_manifest.md) | — |
-| `masters.test` | import | [agentTeamSetup_masters.test](../modules/agentTeamSetup_masters.test.md) | — |
 
-> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.
+> References: showing 12 of 15 logical references; 3 omitted by the 12-row generated summary limit.

@@ -12,15 +12,22 @@ import { Pill, TableFrame } from '../ui';
 import { NextStepEmptyState } from '../../features/firstRun/NextStepEmptyState';
 import type { PillTone } from '../ui';
 import { TeamProfileManager } from './TeamProfileManager';
+import { useWaitingAgents } from '../../features/agentTeamSetup/useWaitingAgents';
 import {
-    actorName, buildDirectory, distinctRole, modelName,
-    type AgentStatus, type ConnectionState, type DirectoryActor, type DirectoryRow, type RosterState,
+    actorName, buildDirectory, connectionLabelKey, distinctRole, indexTeamStatus, modelName,
+    type AgentStatus, type DirectoryActor, type DirectoryConnection, type DirectoryRow, type RosterState,
 } from './directoryModel';
 
 const MAX_CHIPS = 3;
-/** How often connection ages are recomputed and the roster is read again while the page is open. */
+/** How often connection ages are recomputed and the roster and team status are read again while the page is open. */
 const CLOCK_TICK_MS = 30_000;
-const CONNECTION_TONE: Record<ConnectionState, PillTone> = { connected: 'green', not_connected: 'gray', unknown: 'yellow' };
+const connectionTone = (connection: DirectoryConnection): PillTone => {
+    if (connection.basis === 'unknown') return 'yellow';
+    if (connection.basis !== 'team') return 'gray';
+    const { state } = connection.member;
+    if (state === 'connected') return 'green';
+    return state === 'disabled' || state === 'not_configured' || state === 'unknown' ? 'gray' : 'yellow';
+};
 
 /** The skills worth showing first: strengths by level, weaknesses last. */
 const chipSkills = (row: DirectoryRow) => [...row.skills]
@@ -76,16 +83,22 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
         // Connection is judged by when the server last saw each agent, so the roster is read again while the page is open.
         refetchInterval: query => (refusedStatus(query.state.error) ? false : CLOCK_TICK_MS),
     });
+    // The team status gives the shared connection state; it needs the admin key, and without it every agent shows its last contact.
+    const { status: teamStatusQuery } = useWaitingAgents(hasAdminAccess, { refetchInterval: CLOCK_TICK_MS });
+    const teamStatus = teamStatusQuery.isError ? null : teamStatusQuery.data ?? null;
+    const teamPending = hasAdminAccess && teamStatusQuery.isPending;
     // One clock for every connection age, in the rows and the drawer: it moves on each tick and with each roster read.
     const now = Math.max(tick, rosterQuery.dataUpdatedAt);
     // Only a successful read counts: after a failed refresh the cached roster is stale and every state is Unknown.
+    // While the first team status read is under way the rows wait for it, so they do not flip from last contact to the team state.
     const rosterState: RosterState = !canReadRoster || rosterQuery.isError ? 'unavailable'
-        : rosterQuery.isSuccess ? 'loaded' : 'loading';
+        : rosterQuery.isSuccess && !teamPending ? 'loaded' : 'loading';
 
     const rows = useMemo(
-        () => buildDirectory(profilesQuery.data ?? [], rosterQuery.data ?? [], rosterState, now),
-        [profilesQuery.data, rosterQuery.data, rosterState, now],
+        () => buildDirectory(profilesQuery.data ?? [], rosterQuery.data ?? [], rosterState, now, indexTeamStatus(teamStatus)),
+        [profilesQuery.data, rosterQuery.data, rosterState, now, teamStatus],
     );
+    const lastContactShown = rows.some(row => row.actors.some(entry => entry.status.connection.basis === 'roster'));
     const drawerRow = drawer?.mode === 'edit' ? rows.find(row => row.key === drawer.key) ?? null : null;
     const hasAgents = rows.some(row => row.kind === 'agent');
     const isEmpty = profilesQuery.isSuccess && rows.length === 0;
@@ -109,7 +122,14 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
             : status.model ? modelName(status.model, effort => t(`modelAdministration.effort_${effort}`)) : <span className="text-content-secondary">{t('teamPage.noModel')}</span>
     );
     const connectionPill = (status: AgentStatus) => (
-        <Pill tone={CONNECTION_TONE[status.connection]}>{t(`teamPage.connection.${status.connection}`)}</Pill>
+        <span data-connection-basis={status.connection.basis}>
+            <Pill tone={connectionTone(status.connection)}>{t(connectionLabelKey(status.connection))}</Pill>
+            {status.identity && (
+                <span className="mt-1 block text-xs text-content-secondary" data-identity-condition={status.identity}>
+                    {t(`agentTeamSetup.connectionState.identityShort.${status.identity}`)}
+                </span>
+            )}
+        </span>
     );
     const statusCell = (row: DirectoryRow, render: (status: AgentStatus) => ReactNode) => (
         row.status === null ? <span className="text-content-tertiary">—</span>
@@ -210,6 +230,7 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
                     </table>
                 </TableFrame>
             )}
+            {lastContactShown && <p className="text-sm text-content-secondary" data-testid="last-contact-note">{t('teamPage.lastContactNote')}</p>}
             {drawer && (drawer.mode === 'add' || drawerRow) && (
                 <TeamProfileManager
                     key={drawer.mode === 'add' ? 'add' : drawer.key}
