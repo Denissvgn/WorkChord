@@ -17,7 +17,10 @@ _Auto-generated from `frontend/src/components/team/TeamDirectory.tsx`._
 | `../../services/agentService` | `agentService` | — | compiler-dependent |
 | `../../services/teamService` | `teamService` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
+| `../common/ButtonLink` | `ButtonLink` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
+| `../feedback/toast` | `useToast` | — | compiler-dependent |
+| `../settings/AdminAccessPanel` | `AdminAccessPanel` | — | compiler-dependent |
 | `../ui` | `PillTone` | Declaration | erased |
 | `../ui` | `Pill`, `TableFrame` | — | compiler-dependent |
 | `./TeamProfileManager` | `TeamProfileManager` | — | compiler-dependent |
@@ -57,7 +60,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (1) |
-| Outbound | `frontend` (11) |
+| Outbound | `frontend` (14) |
 
 ### External packages
 
@@ -65,13 +68,13 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [DrawerTarget](../entities/DrawerTarget.md) | Type alias | 51 | `{ mode: 'add' } \| { mode: 'edit'; key: string } \| null` | — |
+| [DrawerTarget](../entities/DrawerTarget.md) | Type alias | 54 | `{ mode: 'add' } \| { mode: 'edit'; key: string } \| null` | — |
 
 ## Functions
 
