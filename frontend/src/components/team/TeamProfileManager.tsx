@@ -271,12 +271,15 @@ const ObservedProfileDrawer = ({ row, profileId, onClose, onCreated, fallbackFoc
 };
 
 /**
- * The profiles an agent without one can be linked to: agent and hybrid profiles, and any profile another agent
- * already uses. A person's profile is not offered, so an agent is never folded into a person's capacity.
+ * The profiles an agent without one can be linked to: those routing can give it work through. That is an agent or
+ * hybrid profile with automation on and the assignment mode of the agent's role; when the role has no known mode,
+ * any mode at all. A person's profile is never offered, even when another agent already uses it.
  */
-const reusableProfiles = (directory: DirectoryRow[]) => directory
+const reusableProfiles = (directory: DirectoryRow[], mode: TeamMemberAssignmentMode | undefined) => directory
     .filter((entry): entry is DirectoryRow & { profile: TeamMemberProfile } => entry.profile !== null
-        && (entry.actors.length > 0 || entry.profile.profile_kind !== 'human'))
+        && (entry.profile.profile_kind === 'agent' || entry.profile.profile_kind === 'hybrid')
+        && entry.profile.automation_enabled
+        && (mode ? entry.profile.assignment_modes.includes(mode) : entry.profile.assignment_modes.length > 0))
     .sort((a, b) => a.name.localeCompare(b.name) || a.profile.id - b.profile.id);
 
 /** The choice for an agent without a profile: an existing profile by id, or a new profile created for it. */
@@ -293,15 +296,32 @@ const AgentWithoutProfileDrawer = ({ row, directory = [], onClose, onCreated, fa
     const invalidate = useInvalidateTeam();
     const [error, setError] = useState<string | null>(null);
     // If linking fails after the profile exists, a retry links it instead of creating a second one.
-    const [createdProfileId, setCreatedProfileId] = useState<number | null>(null);
+    const [createdProfile, setCreatedProfile] = useState<{ id: number; name: string } | null>(null);
+    const createdProfileId = createdProfile?.id ?? null;
     const actor: AgentActorRosterItem | null = row.actors[0]?.actor ?? null;
-    const reusable = reusableProfiles(directory);
+    const roleMode = actor ? MODE_FOR_ROLE[actor.role] : undefined;
+    const reusable = reusableProfiles(directory, roleMode);
     const [picked, setPicked] = useState<ProfileChoice | null>(null);
     // With nothing to reuse, creating a profile is the only path. A profile created by an earlier attempt holds the choice.
     const choice: ProfileChoice | null = createdProfileId !== null || reusable.length === 0 ? { kind: 'new' } : picked;
     const chosenRow = choice?.kind === 'existing' ? reusable.find(entry => entry.profile.id === choice.profileId) ?? null : null;
     const actorLabel = actor ? rosterActorLabel(actor, key => t(key)) : row.name;
     const newProfileName = actor ? actorName(actor).trim() : row.name;
+
+    // A picked profile, or a created profile that is not linked yet, is not dropped silently on Close or Escape.
+    const guard = useDraftDismissal(onClose);
+    const { setDirty } = guard;
+    const [linked, setLinked] = useState(false);
+    const unsaved = !linked && ((reusable.length > 0 && picked !== null) || createdProfileId !== null);
+    useEffect(() => { setDirty(unsaved); }, [setDirty, unsaved]);
+
+    // Why a save stopped, and what it left behind: nothing, or the profile an earlier attempt created and could not link.
+    const stopped = (reason: string, { cause, next }: { cause?: unknown; next?: string } = {}) => new LinkStoppedError([
+        reason,
+        createdProfile ? t('teamProfiles.createdProfileUnlinked', { profile: createdProfile.name }) : t('teamProfiles.nothingChanged'),
+        next ?? '',
+        cause === undefined ? '' : getApiErrorMessage(cause, ''),
+    ].filter(Boolean).join(' '));
 
     // Pending shows on the save button and locks the choice; every failure, including a stop before anything
     // changed, is stated inline above the drawer content.
@@ -314,26 +334,26 @@ const AgentWithoutProfileDrawer = ({ row, directory = [], onClose, onCreated, fa
             try {
                 roster = await agentService.getActorRoster(true);
             } catch (cause) {
-                throw new LinkStoppedError(`${t('teamProfiles.linkCheckFailed')} ${getApiErrorMessage(cause, '')}`.trim());
+                throw stopped(t('teamProfiles.linkCheckFailed'), { cause });
             }
             const current = roster.find(item => item.id === actor.id);
-            if (!current) throw new LinkStoppedError(t('teamProfiles.linkActorGone', { agent: actorLabel }));
+            if (!current) throw stopped(t('teamProfiles.linkActorGone', { agent: actorLabel }));
             const intended = target.kind === 'existing' ? target.profileId : createdProfileId;
             if (current.profile_id != null) {
                 if (current.profile_id === intended) return current.profile_id;
-                throw new LinkStoppedError(t('teamProfiles.linkConflict', { agent: actorLabel }));
+                throw stopped(t('teamProfiles.linkConflict', { agent: actorLabel }), { next: t('teamProfiles.linkConflictNext') });
             }
             if (target.kind === 'existing') {
                 try {
                     await agentService.linkActorProfile(actor.id, target.profileId);
                 } catch (cause) {
-                    throw new LinkStoppedError(`${t('teamProfiles.failedLinkExisting')} ${getApiErrorMessage(cause, '')}`.trim());
+                    throw stopped(t('teamProfiles.failedLinkExisting'), { cause });
                 }
                 return target.profileId;
             }
             let profileId = createdProfileId;
             if (profileId === null) {
-                const mode = MODE_FOR_ROLE[actor.role];
+                const mode = roleMode;
                 const profile = await teamService.createProfile({
                     ...emptyProfileForm,
                     seed_key: null,
@@ -346,7 +366,7 @@ const AgentWithoutProfileDrawer = ({ row, directory = [], onClose, onCreated, fa
                     assignment_modes: mode ? [mode] : [],
                 });
                 profileId = profile.id;
-                setCreatedProfileId(profileId);
+                setCreatedProfile({ id: profile.id, name: profile.display_name });
             }
             try {
                 await agentService.linkActorProfile(actor.id, profileId);
@@ -356,6 +376,9 @@ const AgentWithoutProfileDrawer = ({ row, directory = [], onClose, onCreated, fa
             return profileId;
         },
         onSuccess: async profileId => {
+            // The agent is linked, so moving on to its profile leaves nothing unsaved behind.
+            setDirty(false);
+            setLinked(true);
             await invalidate();
             onCreated(profileId);
         },
@@ -372,8 +395,9 @@ const AgentWithoutProfileDrawer = ({ row, directory = [], onClose, onCreated, fa
     const ready = choice !== null && (choice.kind === 'new' || chosenRow !== null);
 
     return (
-        <SlideOverDrawer open onClose={onClose} title={row.name} subtitle={t(`teamPage.kinds.${row.kind}`)} fallbackFocusRef={fallbackFocusRef}
-            footer={<div className="flex justify-end"><Button type="button" variant="ghost" onClick={onClose}>{t('actions.close')}</Button></div>}>
+        <>
+        <SlideOverDrawer open onClose={guard.requestClose} title={row.name} subtitle={t(`teamPage.kinds.${row.kind}`)} fallbackFocusRef={fallbackFocusRef}
+            footer={<div className="flex justify-end"><Button type="button" variant="ghost" onClick={guard.requestClose}>{t('actions.close')}</Button></div>}>
             <div className="space-y-6 p-5">
                 {error && <div className="rounded-md bg-feedback-danger-muted p-3 text-sm text-feedback-danger-foreground" role="alert">{error}</div>}
                 <AgentSection row={row} />
@@ -424,6 +448,10 @@ const AgentWithoutProfileDrawer = ({ row, directory = [], onClose, onCreated, fa
                                     : chosenRow.actors.length > 0 ? t('teamProfiles.linkEffectShared', { agent: actorLabel, profile: chosenRow.name, agents: usersOf(chosenRow) })
                                         : t('teamProfiles.linkEffectUnused', { agent: actorLabel, profile: chosenRow.name })}
                             </p>
+                            {chosenRow?.profile.profile_kind === 'hybrid' && (
+                                <p className="text-sm text-content-secondary">{t('teamProfiles.linkEffectHybrid', { agent: actorLabel, profile: chosenRow.name })}</p>
+                            )}
+                            {chosenRow && !roleMode && <p className="text-sm text-content-secondary">{t('teamProfiles.linkRoutingUnconfirmed')}</p>}
                             <p className="text-sm text-content-secondary">{t('teamProfiles.linkEffectNothingRemoved', { agent: actorLabel })}</p>
                         </div>
                     )}
@@ -440,6 +468,8 @@ const AgentWithoutProfileDrawer = ({ row, directory = [], onClose, onCreated, fa
                 </section>
             </div>
         </SlideOverDrawer>
+        <DraftDismissalDialog guard={guard} title={t('teamProfiles.unsavedTitle')} />
+        </>
     );
 };
 
@@ -447,7 +477,7 @@ class LinkProfileError extends Error {
     constructor(cause: unknown) { super('Linking the profile failed', { cause }); }
 }
 
-/** Linking stopped before anything was changed for this agent; the message says why. */
+/** Linking stopped before the agent was linked; the message says why and what, if anything, was left behind. */
 class LinkStoppedError extends Error {}
 
 interface ProfileDrawerProps {
