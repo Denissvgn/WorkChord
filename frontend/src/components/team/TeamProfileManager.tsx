@@ -173,14 +173,17 @@ const WaitingConnection = ({ row }: { row: DirectoryRow }) => {
         : choices.length === 1 ? { actorId: choices[0].entry.actor.id, member: choices[0].member } : null;
     if (!manifest || (choices.length === 0 && !kept)) return null;
     const openEntry = open ? row.actors.find(actor => actor.actor.id === open.actorId) : undefined;
+    // An open actor that is no longer waiting (its check found it connected) stays in the selector beside the actors that still wait.
+    const options = open && openEntry && !choices.some(choice => choice.entry.actor.id === open.actorId)
+        ? [...choices, { entry: openEntry, member: open.member }].sort((a, b) => row.actors.indexOf(a.entry) - row.actors.indexOf(b.entry)) : choices;
     const memberStatus = open && !status.isError ? status.data?.members.find(item => item.actor_id === open.actorId) : undefined;
     const label = (actor: AgentActorRosterItem) => rosterActorLabel(actor, key => t(key));
     return (
         <section aria-labelledby="team-drawer-connection" className="space-y-3 border-t border-border pt-4">
             <h3 id="team-drawer-connection" className="text-sm font-semibold text-content-primary">{t('agentTeamSetup.connect.drawerTitle')}</h3>
-            {choices.length > 1 && (
+            {options.length > 1 && (
                 <div role="group" aria-label={t('agentTeamSetup.connect.drawerChoose')} className="flex flex-wrap gap-2">
-                    {choices.map(choice => (
+                    {options.map(choice => (
                         <Button key={choice.entry.actor.id} size="sm" variant={open?.actorId === choice.entry.actor.id ? 'primary' : 'secondary'}
                             aria-pressed={open?.actorId === choice.entry.actor.id}
                             onClick={() => setChosen({ actorId: choice.entry.actor.id, member: choice.member })}>
@@ -189,10 +192,10 @@ const WaitingConnection = ({ row }: { row: DirectoryRow }) => {
                     ))}
                 </div>
             )}
-            {choices.length > 1 && !open && <p className="text-sm text-content-secondary">{t('agentTeamSetup.connect.drawerChooseHint')}</p>}
+            {options.length > 1 && !open && <p className="text-sm text-content-secondary">{t('agentTeamSetup.connect.drawerChooseHint')}</p>}
             {open && (
                 <div key={open.actorId} className="space-y-3">
-                    {choices.length > 1 && openEntry && <p className="text-sm font-medium text-content-primary">{label(openEntry.actor)}</p>}
+                    {options.length > 1 && openEntry && <p className="text-sm font-medium text-content-primary">{label(openEntry.actor)}</p>}
                     <ConnectionSteps manifest={manifest} member={open.member} memberStatus={memberStatus}
                         checking={status.isFetching} checkedAt={Math.max(status.dataUpdatedAt, status.errorUpdatedAt) || undefined} checkFailed={status.isError}
                         onCheck={() => { setChosen({ actorId: open.actorId, member: open.member }); void status.refetch(); }} />
