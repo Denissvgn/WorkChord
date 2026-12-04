@@ -1637,7 +1637,7 @@ TypeScript binding imports are possible startup constraints: their emission depe
 | [taskDraftStorage.test](modules/taskDraftStorage.test.md) | `it` |
 | [useDraftDismissal.test](modules/useDraftDismissal.test.md) | `it`, `describe`, `it` |
 | [useSavedViewManager](modules/useSavedViewManager.md) | `t = bind` |
-| [AgentManifestWorkflow.test](modules/AgentManifestWorkflow.test.md) | `agentServiceMock = hoisted`, `useAdminAccessMock = hoisted`, `mock`, `mock`, `describe`, `describe` |
+| [AgentManifestWorkflow.test](modules/AgentManifestWorkflow.test.md) | `agentServiceMock = hoisted`, `useAdminAccessMock = hoisted`, `mock`, `mock`, `describe`, `describe`, `describe` |
 | [AgentModelAdministration.test](modules/AgentModelAdministration.test.md) | `agentAccessMock = hoisted`, `adminAccessMock = hoisted`, `agentServiceMock = hoisted`, `mock`, `mock`, `mock`, `describe` |
 | [ConnectAgentSteps.test](modules/ConnectAgentSteps.test.md) | `mock`, `mock`, `mock`, `service = mocked`, `teams = mocked`, `beforeEach`, `afterEach`, `describe` |
 | [ConnectionSteps.test](modules/ConnectionSteps.test.md) | `describe`, `describe`, `describe` |
@@ -1658,7 +1658,7 @@ TypeScript binding imports are possible startup constraints: their emission depe
 | [connectAgent.test](modules/connectAgent.test.md) | `describe`, `describe` |
 | [connectAgent](modules/connectAgent.md) | `runtimeSpellings = Map`, `RESUMABLE = Set` |
 | [agentTeamSetup_manifest](modules/agentTeamSetup_manifest.md) | `SECRET_FIELDS = Set` |
-| [manifestLocations.test](modules/manifestLocations.test.md) | `describe` |
+| [manifestLocations.test](modules/manifestLocations.test.md) | `describe`, `describe` |
 | [agentTeamSetup_masters.test](modules/agentTeamSetup_masters.test.md) | `describe` |
 | [agentTeamSetup_masters](modules/agentTeamSetup_masters.md) | `AGENT_TEAM_STEP_DEFINITIONS = map` |
 | [runtimeOfMember.test](modules/runtimeOfMember.test.md) | `describe` |
