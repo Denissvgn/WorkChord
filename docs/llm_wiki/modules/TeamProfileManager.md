@@ -37,7 +37,7 @@ Profile and skill writes send the original complete observed revisions. Deletion
 | `@tanstack/react-query` | `useMutation`, `useQueryClient` | — | compiler-dependent |
 | `lucide-react` | `Plus`, `Trash2` | — | compiler-dependent |
 | `react` | `RefObject` | Specifier | compiler-dependent |
-| `react` | `useCallback`, `useEffect`, `useState` | — | compiler-dependent |
+| `react` | `useCallback`, `useEffect`, `useRef`, `useState` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 
 ## Module Signals

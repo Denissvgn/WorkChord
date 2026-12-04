@@ -171,6 +171,25 @@ describe('Team page', () => {
         expect(row.getByText('+2 more')).toBeVisible();
     });
 
+    it('reveals the hidden capability names from the counter by keyboard and touch, not only on hover', async () => {
+        const { user } = renderTeam();
+        await screen.findByRole('button', { name: 'Open Ada Lovelace' });
+
+        const row = within(rowFor('Ada Lovelace'));
+        const summary = row.getByText('+2 more');
+        expect(summary.tagName).toBe('SUMMARY');
+        expect(summary).toHaveTextContent('+2 more Hidden capabilities: Testing, Docs');
+        expect(summary.className).toContain('min-h-6');
+        expect(summary.closest('details')).not.toHaveAttribute('open');
+        summary.focus();
+        expect(summary).toHaveFocus();
+        await user.click(summary);
+
+        expect(summary.closest('details')).toHaveAttribute('open');
+        expect(row.getByTestId('capability-overflow')).toHaveTextContent('Testing');
+        expect(row.getByTestId('capability-overflow')).toHaveTextContent('Docs');
+    });
+
     it('stays readable without the admin key and shows Unknown, never 0 or an error', async () => {
         renderTeam();
 

@@ -180,18 +180,28 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
                                         </td>
                                         <td className="px-3 py-3">
                                             {chips.length === 0 ? <span className="text-content-tertiary">{t('teamPage.noCapabilities')}</span> : (
-                                                <span className="flex flex-wrap items-center gap-1">
+                                                <div className="flex flex-wrap items-center gap-1">
                                                     {chips.slice(0, MAX_CHIPS).map(skill => (
                                                         <span key={skill.id} data-testid="capability-chip">
                                                             <Pill tone={skill.is_weakness ? 'yellow' : 'gray'}>{skill.skill_name}</Pill>
                                                         </span>
                                                     ))}
                                                     {chips.length > MAX_CHIPS && (
-                                                        <span className="text-xs text-content-secondary" title={chips.slice(MAX_CHIPS).map(skill => skill.skill_name).join(', ')}>
-                                                            {t('teamPage.moreCapabilities', { count: chips.length - MAX_CHIPS })}
-                                                        </span>
+                                                        <details className="text-xs text-content-secondary">
+                                                            <summary className="inline-flex min-h-6 cursor-pointer items-center rounded-sm px-1 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus">
+                                                                {t('teamPage.moreCapabilities', { count: chips.length - MAX_CHIPS })}{' '}
+                                                                <span className="sr-only">
+                                                                    {t('teamPage.hiddenCapabilities', { names: chips.slice(MAX_CHIPS).map(skill => skill.skill_name).join(', ') })}
+                                                                </span>
+                                                            </summary>
+                                                            <ul className="mt-1 space-y-0.5" data-testid="capability-overflow">
+                                                                {chips.slice(MAX_CHIPS).map(skill => (
+                                                                    <li key={skill.id}>{skill.skill_name}</li>
+                                                                ))}
+                                                            </ul>
+                                                        </details>
                                                     )}
-                                                </span>
+                                                </div>
                                             )}
                                         </td>
                                         {row.actors.length > 1 && row.rosterState !== 'loading' ? (

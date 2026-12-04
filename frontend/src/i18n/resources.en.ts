@@ -1240,6 +1240,7 @@ export const englishResources = {
                 noModel: 'No model',
                 noCapabilities: 'None yet',
                 moreCapabilities: '+{{count}} more',
+                hiddenCapabilities: 'Hidden capabilities: {{names}}',
                 openProfile: 'Open {{name}}',
                 adminKeyNote: 'Models and connection states need the admin key, so they show as Unknown.',
                 emptyTitle: 'No one on the team yet',

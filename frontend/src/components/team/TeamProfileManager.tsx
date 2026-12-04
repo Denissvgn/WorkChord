@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Plus, Trash2 } from 'lucide-react';
@@ -352,6 +352,9 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
     const [skillForm, setSkillForm] = useState<TeamMemberProfileSkillCreate>(emptySkillForm);
     const [editingSkillId, setEditingSkillId] = useState<number | null>(null);
     const [skillFormOpen, setSkillFormOpen] = useState(false);
+    const skillEditButtons = useRef(new Map<number, HTMLButtonElement>());
+    const addSkillButton = useRef<HTMLButtonElement>(null);
+    const focusAddSkillOnOpen = useRef(false);
     const [skillSaved, setSkillSaved] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const { requestConfirmation, confirmationDialog } = useConfirmDialog();
@@ -414,10 +417,21 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
     });
 
     const closeSkillForm = () => {
+        const returnTo = editingSkillId;
         setSkillForm(emptySkillForm);
         setEditingSkillId(null);
         setSkillFormOpen(false);
+        // Hand focus back to the capability whose edit form was open, or to Add capability after adding one,
+        // so keyboard users stay on the intended control.
+        if (returnTo !== null) skillEditButtons.current.get(returnTo)?.focus();
+        else focusAddSkillOnOpen.current = true;
     };
+
+    useEffect(() => {
+        if (skillFormOpen || !focusAddSkillOnOpen.current) return;
+        focusAddSkillOnOpen.current = false;
+        addSkillButton.current?.focus();
+    }, [skillFormOpen]);
 
     const createSkillMutation = useMutation({
         mutationFn: ({ id, data }: { id: number; data: TeamMemberProfileSkillCreate }) => teamService.createProfileSkill(id, data, current!.expected_revisions),
@@ -673,7 +687,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
                         <div className="flex items-center justify-between gap-2">
                             <h3 id="team-drawer-capabilities" className="text-sm font-semibold text-content-primary">{t('teamProfiles.capabilities')}</h3>
                             {!skillFormOpen && (
-                                <Button type="button" size="sm" variant="secondary" onClick={() => { setSkillSaved(null); setSkillFormOpen(true); }}>
+                                <Button type="button" size="sm" variant="secondary" ref={addSkillButton} onClick={() => { setSkillSaved(null); setSkillFormOpen(true); }}>
                                     <Plus className="h-4 w-4" aria-hidden="true" />
                                     {t('teamProfiles.addSkill')}
                                 </Button>
@@ -724,7 +738,9 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
                                         <div className="text-xs text-content-secondary">{summaryLine(skill)}</div>
                                     </div>
                                     <div className="flex gap-1">
-                                        <Button type="button" size="sm" variant="ghost" onClick={() => editSkill(skill)}>{t('actions.edit')}</Button>
+                                        <Button type="button" size="sm" variant="ghost" aria-label={`${t('actions.edit')} ${skill.skill_name}`}
+                                            ref={node => { if (node) skillEditButtons.current.set(skill.id, node); else skillEditButtons.current.delete(skill.id); }}
+                                            onClick={() => editSkill(skill)}>{t('actions.edit')}</Button>
                                         <Button type="button" size="sm" variant="ghost" className="text-feedback-danger-foreground"
                                             aria-label={`${t('actions.delete')} ${skill.skill_name}`} onClick={() => void confirmSkillDelete(skill)}>
                                             <Trash2 className="h-4 w-4" aria-hidden="true" />
