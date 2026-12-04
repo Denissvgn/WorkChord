@@ -107,7 +107,7 @@ const connectionOf = (actor: AgentActorRosterItem, team: TeamStatusIndex, now: n
 /** For a row with several actors, the connection nearest to working: connected first, then ordered by how little remains. */
 const CONNECTION_RANK: string[] = [
     'connected', 'observation_stale', 'awaiting_observation', 'acknowledgement_stale', 'identity_stale', 'identity_refused', 'awaiting_acknowledgement',
-    'disabled', 'not_configured', 'unknown', 'recent_contact', 'no_recent_contact', 'never_seen',
+    'delivery_unconfirmed', 'disabled', 'not_configured', 'unknown', 'recent_contact', 'no_recent_contact', 'never_seen',
 ];
 const connectionRank = (connection: DirectoryConnection) => {
     const key = connection.basis === 'team' ? connection.member.state : connection.basis === 'roster' ? connection.contact : connection.basis;
