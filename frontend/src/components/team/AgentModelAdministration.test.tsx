@@ -179,7 +179,7 @@ describe('AgentModelAdministration', () => {
         expect(await screen.findByRole('heading', { name: 'Model catalog' })).toBeVisible();
         expect(screen.getAllByRole('table')).toHaveLength(2);
         expect(screen.getAllByText('Balanced Code').length).toBeGreaterThan(0);
-        expect(screen.getByText('Worker Alpha')).toBeVisible();
+        expect(screen.getByText('Worker Alpha (worker-alpha) · Worker')).toBeVisible();
         expect(screen.getByText('private-code')).toBeVisible();
         expect(screen.queryByLabelText('Change rationale')).not.toBeInTheDocument();
 
@@ -313,7 +313,7 @@ describe('AgentModelAdministration', () => {
         agentServiceMock.createModelBinding.mockResolvedValue({});
         const { user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
         expect(await screen.findByRole('heading', { name: 'Model catalog' })).toBeVisible();
-        expect(screen.getByText('Worker Alpha')).toBeVisible();
+        expect(screen.getByText('Worker Alpha (worker-alpha) · Worker')).toBeVisible();
         expect(agentServiceMock.getCapabilities).not.toHaveBeenCalled();
         expect(agentServiceMock.getModelCatalog).toHaveBeenCalledWith(true);
         expect(agentServiceMock.getModelBindings).toHaveBeenCalledWith({ includeDisabled: true });
@@ -328,6 +328,38 @@ describe('AgentModelAdministration', () => {
         await waitFor(() => expect(agentServiceMock.createModelBinding).toHaveBeenCalledWith(
             expect.objectContaining({ actor_id: 2, model_catalog_id: 11 }),
             expect.objectContaining({ rationale: 'Connect the worker model' }),
+        ));
+    });
+
+    it('tells actors with the same display name and role apart in the picker and the bindings table', async () => {
+        agentAccessMock.useAgentAccess.mockReturnValue({ hasAgentKey: false });
+        adminAccessMock.useAdminAccess.mockReturnValue({ hasAdminKey: true });
+        const twin = (id: number, name: string) => rosterFixture({ id, name, display_name: 'Project Manager', role: 'pm' });
+        agentServiceMock.getActorRoster.mockResolvedValue([twin(31, 'pm-one'), twin(32, 'pm-two'), rosterFixture({ id: 33, name: 'solo', display_name: 'Solo', role: 'worker' })]);
+        agentServiceMock.getModelBindings.mockResolvedValue([bindingFixture({ id: 91, actor_id: 32 })]);
+        agentServiceMock.createModelBinding.mockResolvedValue({});
+        const { user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
+        expect(await screen.findByText('Project Manager (pm-two) · PM')).toBeVisible();
+        expect(screen.getByRole('button', { name: /^Edit binding for Project Manager \(pm-two\) · PM/ })).toBeVisible();
+
+        await user.click(within(screen.getByTestId('page-header')).getByRole('button', { name: 'Add a binding' }));
+        const drawer = screen.getByRole('dialog', { name: 'Create model binding' });
+        const picker = within(drawer).getByRole('combobox', { name: 'Actor' });
+        expect(within(picker).getAllByRole('option').map(option => option.textContent)).toEqual([
+            'Select an actor…', 'Project Manager (pm-one) · PM', 'Project Manager (pm-two) · PM', 'Solo (solo) · Worker',
+        ]);
+        // Keyboard selection by the accessible option name picks the stable actor behind the label.
+        await user.selectOptions(picker, within(picker).getByRole('option', { name: 'Project Manager (pm-two) · PM' }));
+        expect(picker).toHaveValue('32');
+        expect(within(picker).getByRole('option', { name: 'Solo (solo) · Worker' })).toBeInTheDocument();
+        await user.selectOptions(within(drawer).getByRole('combobox', { name: 'Catalog entry' }), '11');
+        await user.click(within(drawer).getByRole('button', { name: 'Create' }));
+        const dialog = screen.getByRole('dialog', { name: 'Audited change controls' });
+        await user.type(within(dialog).getByLabelText('Change rationale'), 'Bind the second manager');
+        await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+        await waitFor(() => expect(agentServiceMock.createModelBinding).toHaveBeenCalledWith(
+            expect.objectContaining({ actor_id: 32, model_catalog_id: 11 }),
+            expect.objectContaining({ rationale: 'Bind the second manager' }),
         ));
     });
 

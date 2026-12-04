@@ -93,7 +93,7 @@ async function connect() {
     const view = await toReview();
     await view.user.click(await screen.findByRole('button', { name: 'Continue to connect' }));
     await view.user.click(screen.getByRole('button', { name: 'Connect agent' }));
-    await screen.findByText('Waiting for the runtime acknowledgement…');
+    await screen.findByText('Skill package to install');
     return view;
 }
 
@@ -128,13 +128,13 @@ describe('Connect agent steps', () => {
         });
         service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(waitingSpec, { configured: true })] });
         const first = renderWithProviders(<ConnectAgentSteps />);
-        await first.user.click(await screen.findByRole('button', { name: 'Resume codex-worker-1' }));
+        await first.user.click(await screen.findByRole('button', { name: 'Resume codex-worker-1 (workchord-codex-worker-1) · Worker · Codex' }));
         first.unmount();
 
         const reopened = renderWithProviders(<ConnectAgentSteps />);
-        const resume = await reopened.findByRole('button', { name: 'Resume codex-worker-1' });
+        const resume = await reopened.findByRole('button', { name: 'Resume codex-worker-1 (workchord-codex-worker-1) · Worker · Codex' });
         await reopened.user.click(resume);
-        expect(await screen.findByText('Waiting for the runtime acknowledgement…')).toBeVisible();
+        expect(await screen.findByText('Waiting for the runtime acknowledgement', { selector: '[role="status"]' })).toBeVisible();
         const filename = `${createHash('sha256').update('private-sink/codex-worker-1').digest('hex').slice(0, 24)}-codex-worker-1.json`;
         await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent(filename));
         expect(screen.getByText('Skill package to install').nextElementSibling).toHaveTextContent('workchord-worker 1.8.0');
@@ -212,6 +212,47 @@ describe('Connect agent steps', () => {
         expect(screen.getByText('It will use gpt-6.2-sol (High) · OpenAI.')).toBeVisible();
     });
 
+    it('gives every waiting actor that shares a profile its own accessible resume choice and opens that actor', async () => {
+        const waitingSpec = (key: string, runtime: string): AgentTeamMemberSpec => ({ ...member('worker', key), display_name: 'Backend Implementation Agent', profile_key: 'shared-profile', runtime_ref: `runtime://${runtime}/${key}` });
+        const alpha = waitingSpec('backend-a', 'codex');
+        const beta = waitingSpec('backend-b', 'claude-code');
+        service.getAgentTeamStartingPoints.mockResolvedValue({
+            current: { ...structuredClone(current), workers: [alpha, beta] }, template: structuredClone(current),
+        });
+        service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(alpha), memberStatus(beta)] });
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        const buttons = await screen.findAllByRole('button', { name: /^Resume / });
+        const names = buttons.map(button => button.textContent);
+        expect(new Set(names).size).toBe(2);
+        expect(names).toEqual([
+            'Resume Backend Implementation Agent (workchord-backend-a) · Worker · Codex',
+            'Resume Backend Implementation Agent (workchord-backend-b) · Worker · Claude Code',
+        ]);
+        // A long label wraps, so the choice may grow past the fixed control height.
+        buttons.forEach(button => expect(button).toHaveClass('resume-choice'));
+        // Keyboard: the choices are native buttons in the tab order and activate with Enter.
+        buttons[1].focus();
+        await view.user.keyboard('{Enter}');
+        expect(await screen.findByText('Waiting for the runtime acknowledgement', { selector: '[role="status"]' })).toBeVisible();
+        expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent('workchord-backend-b'.replace('workchord-', ''));
+    });
+
+    it('keeps a unique-name resume choice short of repeating the display name', async () => {
+        const solo: AgentTeamMemberSpec = { ...member('worker', 'solo'), actor_name: 'solo', runtime_ref: 'runtime://codex/solo' };
+        service.getAgentTeamStartingPoints.mockResolvedValue({ current: { ...structuredClone(current), workers: [solo] }, template: structuredClone(current) });
+        service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(solo)] });
+        renderWithProviders(<ConnectAgentSteps />);
+        expect(await screen.findByRole('button', { name: 'Resume solo · Worker · Codex' })).toBeVisible();
+    });
+
+    it('leaves the runtime out of the resume label when it cannot be recognised', async () => {
+        const unknown: AgentTeamMemberSpec = { ...member('worker', 'mystery'), actor_name: 'mystery', runtime_ref: 'runtime://something-else/mystery' };
+        service.getAgentTeamStartingPoints.mockResolvedValue({ current: { ...structuredClone(current), workers: [unknown] }, template: structuredClone(current) });
+        service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(unknown)] });
+        renderWithProviders(<ConnectAgentSteps />);
+        expect(await screen.findByRole('button', { name: 'Resume mystery · Worker' })).toBeVisible();
+    });
+
     it('offers no resume when every configured member is already acknowledged', async () => {
         service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(current.workers[0], {
             configured: true, package_acknowledged: true, acknowledgement_state: 'current', connection_state: 'observed',
@@ -219,6 +260,39 @@ describe('Connect agent steps', () => {
         renderWithProviders(<ConnectAgentSteps />);
         await screen.findByRole('radio', { name: 'Worker' });
         expect(screen.queryByRole('button', { name: /^Resume / })).not.toBeInTheDocument();
+    });
+
+    it('says the team status is being read, not Unknown, while the new member is not in it yet', async () => {
+        const view = await toReview();
+        await view.user.click(await screen.findByRole('button', { name: 'Continue to connect' }));
+        // The read after apply has not answered yet, and the cached status does not include the new member.
+        service.getAgentTeamStatus.mockReturnValue(new Promise(() => {}));
+        await view.user.click(screen.getByRole('button', { name: 'Connect agent' }));
+        expect(await screen.findByText('Reading the team status…', { selector: '[role="status"]' })).toBeVisible();
+        expect(screen.queryByText('Unknown')).not.toBeInTheDocument();
+        expect(screen.queryByText(/does not include this agent/)).not.toBeInTheDocument();
+    });
+
+    it.each([
+        ['stale', 'Acknowledged, runtime not seen recently'],
+        ['unobserved', 'Acknowledged, runtime not seen yet'],
+    ] as const)('offers to resume a current acknowledgement with %s runtime evidence and names what remains', async (evidence, label) => {
+        const waitingSpec: AgentTeamMemberSpec = { ...member('worker', 'codex-worker-1'), runtime_ref: 'runtime://codex/codex-worker-1' };
+        service.getAgentTeamStartingPoints.mockResolvedValue({
+            current: { ...structuredClone(current), workers: [...current.workers, waitingSpec] }, template: structuredClone(current),
+        });
+        service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(waitingSpec, {
+            configured: true, package_acknowledged: true, acknowledgement_state: 'current', connection_state: evidence,
+        })] });
+        const { user } = renderWithProviders(<ConnectAgentSteps />);
+        const resume = await screen.findByRole('button', { name: 'Resume codex-worker-1 (workchord-codex-worker-1) · Worker · Codex' });
+        expect(resume.closest('li')).toHaveTextContent(label);
+
+        await user.click(resume);
+        const state = await screen.findByText(label, { selector: '[role="status"]' });
+        expect(state.closest('[data-connection-state]')).toHaveTextContent('check the connection');
+        expect(screen.queryByText(/Waiting for the runtime acknowledgement/)).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Check connection' })).toBeEnabled();
     });
 
     it('shows the server reason and code when the team cannot be loaded', async () => {
@@ -373,7 +447,7 @@ describe('Connect agent steps', () => {
         await view.user.click(screen.getByRole('button', { name: 'Connect agent' }));
         expect(await screen.findByRole('alert')).toHaveTextContent('Retry this same request to get its receipt');
         await view.user.click(screen.getByRole('button', { name: 'Retry connection' }));
-        await screen.findByText('Waiting for the runtime acknowledgement…');
+        await screen.findByText('Skill package to install');
         expect(service.applyAgentTeamAction).toHaveBeenCalledTimes(2);
         expect(service.applyAgentTeamAction.mock.calls[0]).toEqual(service.applyAgentTeamAction.mock.calls[1]);
         expect(screen.queryByRole('button', { name: 'Back' })).not.toBeInTheDocument();
@@ -402,7 +476,7 @@ describe('Connect agent steps', () => {
         expect(service.getAgentTeamStatus.mock.calls.length).toBeGreaterThan(reads);
         expect(service.planAgentTeamMaster).toHaveBeenLastCalledWith(expect.anything(), 8);
         await view.user.click(screen.getByRole('button', { name: 'Connect agent' }));
-        await screen.findByText('Waiting for the runtime acknowledgement…');
+        await screen.findByText('Skill package to install');
         expect(service.applyAgentTeamAction).toHaveBeenCalledTimes(2);
         const [first, second] = service.applyAgentTeamAction.mock.calls;
         expect(second[1]).toMatchObject({ expected_topology_revision: 8, plan_digest: 'd'.repeat(64) });
@@ -469,7 +543,7 @@ describe('Connect agent steps', () => {
         expect(sent.verifiers).toEqual(current.verifiers);
         await view.user.click(screen.getByRole('button', { name: 'Continue to connect' }));
         await view.user.click(screen.getByRole('button', { name: 'Connect agent' }));
-        await screen.findByText('Waiting for the runtime acknowledgement…');
+        await screen.findByText('Skill package to install');
         expect(service.applyAgentTeamAction).toHaveBeenCalledWith(sent, expect.anything(), 'create-new', true, expect.any(Object));
     });
 

@@ -6,8 +6,8 @@ import { agentService } from '../../services/agentService';
 import { teamService } from '../../services/teamService';
 import type { AgentModelCatalogCreate, AgentModelCatalogEntry, AgentTeamMaster, AgentTeamMemberSpec, AgentTeamPlan, AgentTeamRole, ModelEffort } from '../../types/agent';
 import {
-    AGENT_RUNTIMES, CONNECT_STEPS, RUNTIME_PRODUCT_NAMES, STEP_INDEX, applyOutcomeUnknown, buildConnectedMember, connectIssue, hasPM, isConnected,
-    replacesPendingPM, waitingMembers, type AgentRuntime, type ConnectIssue,
+    AGENT_RUNTIMES, CONNECT_STEPS, RUNTIME_PRODUCT_NAMES, STEP_INDEX, applyOutcomeUnknown, buildConnectedMember, connectIssue, hasPM, memberConnection,
+    replacesPendingPM, runtimeOfMember, waitingMembers, type AgentRuntime, type ConnectIssue,
 } from '../../features/agentTeamSetup/connectAgent';
 import { assertAgentTeamMasterSecretFree } from '../../features/agentTeamSetup/manifest';
 import { useAdminAccess } from '../../hooks/useAdminAccess';
@@ -21,7 +21,7 @@ import { SharedUnlockContext } from '../settings/sharedUnlock';
 import { InlineEmptyState } from '../ui/InlineEmptyState';
 import AgentManifestWorkflow from './AgentManifestWorkflow';
 import { ConnectionSteps } from './ConnectionSteps';
-import { catalogModelName } from './directoryModel';
+import { actorIdentityLabel, catalogModelName } from './directoryModel';
 
 /** A member the Connect steps are working on. A resumed member has no plan: it already exists and only waits for its runtime. */
 type Candidate = { manifest: AgentTeamMaster; member: AgentTeamMemberSpec; plan?: AgentTeamPlan };
@@ -133,8 +133,12 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
             <span className="block text-xs font-normal text-content-secondary">{t(`${P}.modelKey`, { key: entry.key })}</span>
         </>;
     };
-    const memberStatus = status.data?.members.find(member => member.actor_key === candidate?.member.actor_key);
-    const connected = applied && !status.isError && isConnected(memberStatus);
+    /** The label that tells waiting actors apart, including actors that share a profile: name, stable actor name, role and runtime. */
+    const memberLabel = (member: AgentTeamMemberSpec) => actorIdentityLabel({
+        displayName: announcedName(member), actorName: member.actor_name, role: t(`${P}.roles.${member.role}.name`), runtime: runtimeOfMember(member) === 'other' ? null : runtimeName(runtimeOfMember(member)),
+    });
+    // A failed status read leaves the member's state Unknown instead of showing the last one read.
+    const memberStatus = status.isError ? undefined : status.data?.members.find(member => member.actor_key === candidate?.member.actor_key);
     const reset = () => { setCandidate(null); setIssues([]); command.current = null; setUncertain(false); };
     const showIssues = (next: ConnectIssue[]) => { setIssues(next); setStep(Math.min(...next.map(issue => issue.step), STEP_INDEX.review)); };
     const requestIssues = (error: unknown): ConnectIssue[] => {
@@ -268,10 +272,15 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
                     {waiting.length > 0 && !candidate && <section aria-labelledby="connect-resume-title" className="max-w-3xl space-y-3 border-b border-border pb-5">
                         <h3 id="connect-resume-title" className="text-base font-semibold">{t(`${P}.resumeTitle`)}</h3>
                         <p className="text-sm text-content-secondary">{t(`${P}.resumeIntro`)}</p>
-                        <div className="flex flex-wrap gap-3">
-                            {waiting.map(({ member }) => <Button key={member.actor_key} variant="secondary" disabled={busy}
-                                onClick={() => resume(member)}>{t(`${P}.resume`, { name: announcedName(member) })}</Button>)}
-                        </div>
+                        <ul className="flex flex-wrap gap-3">
+                            {waiting.map(({ member, memberStatus: waitingStatus }) => <li key={member.actor_key} className="space-y-1">
+                                <Button variant="secondary" disabled={busy} className="resume-choice"
+                                    onClick={() => resume(member)}>{t(`${P}.resume`, { name: memberLabel(member) })}</Button>
+                                <p className="text-xs text-content-secondary" data-connection-state={memberConnection(waitingStatus).state}>
+                                    {t(`agentTeamSetup.connectionState.states.${memberConnection(waitingStatus).state}`)}
+                                </p>
+                            </li>)}
+                        </ul>
                     </section>}
                     <ol aria-label={t(`${P}.stepsLabel`)} className="grid grid-cols-5 border-b border-border">
                         {CONNECT_STEPS.map((id, index) => <li key={id}>
@@ -335,8 +344,9 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
                             <p className="text-sm">{t(`${P}.connectModel`, { model: modelSentence(candidate.member) })}</p>
                             {!memberEntry(candidate.member) && <p className="text-sm text-content-secondary">{t(`${P}.modelUnresolved`)}</p>}
                             {!applied ? <p className="text-sm">{t(`${P}.connectIntro`, { name: announcedName(candidate.member) })}</p> : <>
-                                <ConnectionSteps manifest={candidate.manifest} member={candidate.member} memberStatus={memberStatus} connected={connected}
-                                    checking={status.isFetching} onCheck={() => void status.refetch()} />
+                                <ConnectionSteps manifest={candidate.manifest} member={candidate.member} memberStatus={memberStatus}
+                                    checking={status.isFetching} reading={!status.isError && (status.isFetching || busy)}
+                                    onCheck={() => void status.refetch()} />
                             </>}
                         </>}
                         {stepIssues.map(issue => <div key={`${issue.reason}-${issue.code}`} role="alert" className="space-y-2 text-sm text-feedback-danger-foreground">
