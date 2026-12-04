@@ -229,7 +229,8 @@ describe('the intended model in the handoff', () => {
 
     /** The configuration text of the start step, once the credential file name is ready. */
     const snippet = async () => {
-        const code = steps()[2].querySelector('code') as HTMLElement;
+        // The start step also shows the connectivity check; the configuration is its last code block.
+        const code = Array.from(steps()[2].querySelectorAll('pre code')).at(-1) as HTMLElement;
         await waitFor(() => expect(code.textContent).toContain('AGENT_API_KEY'));
         return code.textContent ?? '';
     };
