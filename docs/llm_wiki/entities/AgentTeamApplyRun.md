@@ -61,7 +61,7 @@ flowchart LR
     n10["AgentTeamSetupService._record_action_receipt (backend/app/services/agent_team_setup_service.py)"]
     n11["AgentTeamSetupService._replay_apply (backend/app/services/agent_team_setup_service.py)"]
     n12["AgentTeamSetupService.apply (backend/app/services/agent_team_setup_service.py)"]
-    n13["backend/tests/test_agent_team_setup_qualification.py"]
+    n13["backend/tests/test_agent_team_setup.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -88,7 +88,7 @@ flowchart LR
     click n10 "../modules/agent_team_setup_service.md"
     click n11 "../modules/agent_team_setup_service.md"
     click n12 "../modules/agent_team_setup_service.md"
-    click n13 "../modules/test_agent_team_setup_qualification.md"
+    click n13 "../modules/test_agent_team_setup.md"
 ```
 
 ### Summary
@@ -118,4 +118,6 @@ flowchart LR
 | `AgentTeamSetupService._record_action_receipt` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._replay_apply` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService.apply` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 |
-| `test_agent_team_setup_qualification` | import | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | — |
+| `test_agent_team_setup` | import | [test_agent_team_setup](../modules/test_agent_team_setup.md) | — |
+
+> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.

@@ -18,7 +18,7 @@ Contract and service coverage for portable agent-team setup.
 | `app.database` | `get_db` |
 | `app.main` | `app` |
 | `app.mcp_server` | `mcp` |
-| `app.models.agent` | `AgentActor`, `AgentModelCatalogEntry`, `AgentModelBinding`, `AgentTeamTopologyMember` |
+| `app.models.agent` | `AgentActor`, `AgentModelCatalogEntry`, `AgentModelBinding`, `AgentTeamTopologyMember`, `AgentTeamApplyRun`, `AgentTeamTopology`, `AgentTeamApplyRun` |
 | `app.models.identity` | `Principal`, `Principal`, `WorkspaceMembership` |
 | `app.schemas.agent_planning` | `AgentPlanningCommandContext` |
 | `app.schemas.agent_team_setup` | `MAX_AGENT_TEAM_MANIFEST_BYTES`, `AgentTeamApplyRequest`, `AgentTeamCurrentMember`, `AgentTeamCurrentSnapshot`, `AgentTeamManifestRequest`, `AgentTeamMaster`, `AgentTeamPlanRequest`, `AgentTeamReconciliationClass`, `AgentTeamRuntimeAcknowledgement`, `parse_agent_team_master`, `reconcile_agent_team_master` |
@@ -91,6 +91,12 @@ flowchart LR
 | `test_topologies_share_catalog_and_profile_references_not_identities` | *(async)* `(db_session: AsyncSession) -> None` | `@pytest.mark.asyncio` | — |
 | `test_revision_bound_acknowledgement_with_database_scenarios` | *(async)* `(delivery_store, onboarding_access_mode)` | — | — |
 | `test_starting_points_offer_a_valid_catalog_filled_template_and_the_applied_manifest` | *(async)* `(db_session: AsyncSession) -> None` | — | — |
+| `_named_team` | *(async)* `(db_session: AsyncSession, key: str)` | — | Apply the example as a team whose topology is not named like the template. |
+| `_assert_dry_run_changed_nothing` | *(async)* `(db_session: AsyncSession, topology, runs: int) -> None` | — | — |
+| `test_plan_for_the_configured_team_key_uses_its_current_revision` | *(async)* `(db_session: AsyncSession) -> None` | — | — |
+| `test_plan_for_another_topology_key_is_an_identity_mismatch_not_a_stale_revision` | *(async)* `(db_session: AsyncSession) -> None` | — | — |
+| `test_plan_after_a_real_revision_change_is_a_revision_conflict` | *(async)* `(db_session: AsyncSession) -> None` | — | — |
+| `test_template_on_a_configured_team_names_that_team` | *(async)* `(db_session: AsyncSession) -> None` | — | — |
 | `db_session_factory` | *(async)* `(request, db_session_factory)` | `@pytest.fixture` | — |
 | `_apply_example` | *(async)* `(db_session: AsyncSession, payload: dict[str, Any], key: str)` | — | — |
 | `test_declared_tool_tags_are_optional_validated_and_digest_neutral` | `() -> None` | `@pytest.mark.contract` | — |

@@ -1596,7 +1596,7 @@ TypeScript binding imports are possible startup constraints: their emission depe
 | [KanbanColumn.test](modules/KanbanColumn.test.md) | `mock`, `mock`, `describe`, `describe` |
 | [MetricCount.test](modules/MetricCount.test.md) | `service = hoisted`, `mock`, `describe` |
 | [PagedTaskBrowser.test](modules/PagedTaskBrowser.test.md) | `lookup = hoisted`, `mock`, `mock`, `beforeEach`, `it`, `it` |
-| [PersonCapacity.test](modules/PersonCapacity.test.md) | `api = hoisted`, `mock`, `beforeEach`, `it`, `it` |
+| [PersonCapacity.test](modules/PersonCapacity.test.md) | `api = hoisted`, `mock`, `beforeEach`, `it`, `it`, `it`, `it` |
 | [PipelineTaskEvidence](modules/PipelineTaskEvidence.md) | `RUN_STATUSES = Set`, `MODEL_TRUST_STATES = Set` |
 | [PipelineView](modules/PipelineView.md) | `HUMAN_GATED_STAGES = Set` |
 | [QuickCapture.test](modules/QuickCapture.test.md) | `services = hoisted`, `mock`, `mock`, `mock`, `beforeEach`, `it`, `it`, `it`, `it` |
@@ -1637,13 +1637,13 @@ TypeScript binding imports are possible startup constraints: their emission depe
 | [taskDraftStorage.test](modules/taskDraftStorage.test.md) | `it` |
 | [useDraftDismissal.test](modules/useDraftDismissal.test.md) | `it`, `describe`, `it` |
 | [useSavedViewManager](modules/useSavedViewManager.md) | `t = bind` |
-| [AgentManifestWorkflow.test](modules/AgentManifestWorkflow.test.md) | `agentServiceMock = hoisted`, `useAdminAccessMock = hoisted`, `mock`, `mock`, `describe`, `describe` |
-| [AgentModelAdministration.test](modules/AgentModelAdministration.test.md) | `agentAccessMock = hoisted`, `adminAccessMock = hoisted`, `agentServiceMock = hoisted`, `mock`, `mock`, `mock`, `describe` |
+| [AgentManifestWorkflow.test](modules/AgentManifestWorkflow.test.md) | `agentServiceMock = hoisted`, `useAdminAccessMock = hoisted`, `mock`, `mock`, `describe`, `describe`, `describe` |
+| [AgentModelAdministration.test](modules/AgentModelAdministration.test.md) | `agentAccessMock = hoisted`, `adminAccessMock = hoisted`, `agentServiceMock = hoisted`, `mock`, `mock`, `mock`, `mock`, `describe` |
 | [ConnectAgentSteps.test](modules/ConnectAgentSteps.test.md) | `mock`, `mock`, `mock`, `service = mocked`, `teams = mocked`, `beforeEach`, `afterEach`, `describe` |
 | [ConnectionSteps.test](modules/ConnectionSteps.test.md) | `describe`, `describe`, `describe` |
 | [ImportTeamModal.test](modules/ImportTeamModal.test.md) | `planningMock = hoisted`, `mock`, `teamServiceMock = hoisted`, `mock`, `describe` |
-| [TeamProfileManager.test](modules/TeamProfileManager.test.md) | `teamServiceMock = hoisted`, `planningMock = hoisted`, `agentServiceMock = hoisted`, `mock`, `mock`, `mock`, `describe`, `describe`, `describe`, `describe` |
-| [directoryModel.test](modules/directoryModel.test.md) | `NOW = parse`, `describe` |
+| [TeamProfileManager.test](modules/TeamProfileManager.test.md) | `teamServiceMock = hoisted`, `planningMock = hoisted`, `agentServiceMock = hoisted`, `mock`, `mock`, `mock`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe` |
+| [directoryModel.test](modules/directoryModel.test.md) | `NOW = parse`, `describe`, `describe` |
 | [TriageList.test](modules/TriageList.test.md) | `describe` |
 | [triageUtils](modules/triageUtils.md) | `t = bind` |
 | [FilterBar.test](modules/FilterBar.test.md) | `describe` |
@@ -1655,10 +1655,10 @@ TypeScript binding imports are possible startup constraints: their emission depe
 | [ViewSwitch.test](modules/ViewSwitch.test.md) | `describe` |
 | [tone.test](modules/tone.test.md) | `describe` |
 | [agentDispatch.test](modules/agentDispatch.test.md) | `describe` |
-| [connectAgent.test](modules/connectAgent.test.md) | `describe`, `describe` |
+| [connectAgent.test](modules/connectAgent.test.md) | `describe`, `describe`, `describe` |
 | [connectAgent](modules/connectAgent.md) | `runtimeSpellings = Map`, `RESUMABLE = Set` |
 | [agentTeamSetup_manifest](modules/agentTeamSetup_manifest.md) | `SECRET_FIELDS = Set` |
-| [manifestLocations.test](modules/manifestLocations.test.md) | `describe` |
+| [manifestLocations.test](modules/manifestLocations.test.md) | `describe`, `describe` |
 | [agentTeamSetup_masters.test](modules/agentTeamSetup_masters.test.md) | `describe` |
 | [agentTeamSetup_masters](modules/agentTeamSetup_masters.md) | `AGENT_TEAM_STEP_DEFINITIONS = map` |
 | [runtimeOfMember.test](modules/runtimeOfMember.test.md) | `describe` |
@@ -1754,7 +1754,7 @@ TypeScript binding imports are possible startup constraints: their emission depe
 | [TasksPage.pipeline.test](modules/TasksPage.pipeline.test.md) | `api = hoisted`, `access = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `describe` |
 | [TasksPage.test](modules/TasksPage.test.md) | `iterationServiceMock = hoisted`, `workScopeMock = hoisted`, `savedViewServiceMock = hoisted`, `taskServiceMock = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `describe` |
 | [TasksPage.toolbar.test](modules/TasksPage.toolbar.test.md) | `workScopeMock = hoisted`, `iterationServiceMock = hoisted`, `taskServiceMock = hoisted`, `savedViewServiceMock = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `css = readFileSync`, `describe`, `passStyles = Map`, `describe` |
-| [TeamPage.test](modules/TeamPage.test.md) | `services = hoisted`, `mock`, `mock`, `mock`, `describe` |
+| [TeamPage.test](modules/TeamPage.test.md) | `services = hoisted`, `mock`, `mock`, `mock`, `mock`, `describe` |
 | [TeamPage.transport.test](modules/TeamPage.transport.test.md) | `services = hoisted`, `mock`, `mock`, `describe` |
 | [TriagePage.test](modules/TriagePage.test.md) | `api = hoisted`, `mock`, `beforeEach`, `describe`, `describe`, `describe` |
 | [destinationEmptyStates.test](modules/destinationEmptyStates.test.md) | `beforeEach`, `afterEach`, `describe` |
