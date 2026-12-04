@@ -71,6 +71,31 @@ it('keeps the selected year on a failed save and retries with the observed profi
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
 });
 
+it('uses agent calendar wording for an agent default availability and links to Plan capacity', async () => {
+    const view = renderWithProviders(<PersonCapacity profileId={42} manage label="Default availability" subject="agent" />);
+    await view.user.click(screen.getByText('Default availability'));
+    expect(await screen.findByText('Agent calendar')).toBeVisible();
+    expect(screen.queryByText('Person calendar')).not.toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Select the agent’s calendar and reconcile conflicting allocation calendars.' })).toBeInTheDocument();
+    expect(screen.getByText(/Iteration hours are set separately\./)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Open Plan capacity' })).toHaveAttribute('href', expect.stringContaining('/plan?step=team'));
+});
+
+it('keeps person calendar wording for a person default availability', async () => {
+    const view = renderWithProviders(<PersonCapacity profileId={42} manage label="Default availability" subject="person" />);
+    await view.user.click(screen.getByText('Default availability'));
+    expect(await screen.findByText('Person calendar')).toBeVisible();
+    expect(screen.queryByText('Agent calendar')).not.toBeInTheDocument();
+    expect(screen.getByRole('option', { name: 'Select the person’s calendar and reconcile conflicting allocation calendars.' })).toBeInTheDocument();
+});
+
+it('labels capacity generically where the profile kind is not known, such as the task owner', async () => {
+    renderWithProviders(<PersonCapacity profileId={42} />);
+    expect(screen.getByText('Capacity')).toBeVisible();
+    expect(screen.queryByText('Person capacity')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Open Plan capacity' })).not.toBeInTheDocument();
+});
+
 it('confirms a saved absence next to the absences it changed', async () => {
     api.post.mockResolvedValue({ data: {} });
     const view = renderWithProviders(<PersonCapacity profileId={42} manage />);
@@ -107,4 +132,3 @@ it('drops the saved confirmation when a later removal fails', async () => {
     expect(screen.queryByText('Absence saved.')).not.toBeInTheDocument();
     expect(screen.queryByText('Absence removed.')).not.toBeInTheDocument();
 });
-
