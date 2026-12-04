@@ -12,7 +12,7 @@ _Auto-generated from `frontend/src/components/tasks/PersonCapacity.test.tsx`._
 |--------|---------|-----------|------------------|
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `./PersonCapacity` | `PersonCapacity` | — | compiler-dependent |
-| `@testing-library/react` | `act`, `screen`, `waitFor` | — | compiler-dependent |
+| `@testing-library/react` | `act`, `fireEvent`, `screen`, `waitFor` | — | compiler-dependent |
 | `vitest` | `beforeEach`, `expect`, `it`, `vi` | — | compiler-dependent |
 
 ## Module Signals
@@ -20,7 +20,7 @@ _Auto-generated from `frontend/src/components/tasks/PersonCapacity.test.tsx`._
 | Signal | Values |
 |--------|--------|
 | Constants | `api` |
-| Module calls | `api = hoisted`, `mock`, `beforeEach`, `it`, `it` |
+| Module calls | `api = hoisted`, `mock`, `beforeEach`, `it`, `it`, `it`, `it` |
 
 ## Local dependency map
 

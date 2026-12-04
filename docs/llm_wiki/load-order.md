@@ -1596,7 +1596,7 @@ TypeScript binding imports are possible startup constraints: their emission depe
 | [KanbanColumn.test](modules/KanbanColumn.test.md) | `mock`, `mock`, `describe`, `describe` |
 | [MetricCount.test](modules/MetricCount.test.md) | `service = hoisted`, `mock`, `describe` |
 | [PagedTaskBrowser.test](modules/PagedTaskBrowser.test.md) | `lookup = hoisted`, `mock`, `mock`, `beforeEach`, `it`, `it` |
-| [PersonCapacity.test](modules/PersonCapacity.test.md) | `api = hoisted`, `mock`, `beforeEach`, `it`, `it` |
+| [PersonCapacity.test](modules/PersonCapacity.test.md) | `api = hoisted`, `mock`, `beforeEach`, `it`, `it`, `it`, `it` |
 | [PipelineTaskEvidence](modules/PipelineTaskEvidence.md) | `RUN_STATUSES = Set`, `MODEL_TRUST_STATES = Set` |
 | [PipelineView](modules/PipelineView.md) | `HUMAN_GATED_STAGES = Set` |
 | [QuickCapture.test](modules/QuickCapture.test.md) | `services = hoisted`, `mock`, `mock`, `mock`, `beforeEach`, `it`, `it`, `it`, `it` |
@@ -1642,8 +1642,8 @@ TypeScript binding imports are possible startup constraints: their emission depe
 | [ConnectAgentSteps.test](modules/ConnectAgentSteps.test.md) | `mock`, `mock`, `mock`, `service = mocked`, `teams = mocked`, `beforeEach`, `afterEach`, `describe` |
 | [ConnectionSteps.test](modules/ConnectionSteps.test.md) | `describe`, `describe`, `describe` |
 | [ImportTeamModal.test](modules/ImportTeamModal.test.md) | `planningMock = hoisted`, `mock`, `teamServiceMock = hoisted`, `mock`, `describe` |
-| [TeamProfileManager.test](modules/TeamProfileManager.test.md) | `teamServiceMock = hoisted`, `planningMock = hoisted`, `agentServiceMock = hoisted`, `mock`, `mock`, `mock`, `describe`, `describe`, `describe`, `describe` |
-| [directoryModel.test](modules/directoryModel.test.md) | `NOW = parse`, `describe` |
+| [TeamProfileManager.test](modules/TeamProfileManager.test.md) | `teamServiceMock = hoisted`, `planningMock = hoisted`, `agentServiceMock = hoisted`, `mock`, `mock`, `mock`, `describe`, `describe`, `describe`, `describe`, `describe` |
+| [directoryModel.test](modules/directoryModel.test.md) | `NOW = parse`, `describe`, `describe` |
 | [TriageList.test](modules/TriageList.test.md) | `describe` |
 | [triageUtils](modules/triageUtils.md) | `t = bind` |
 | [FilterBar.test](modules/FilterBar.test.md) | `describe` |
