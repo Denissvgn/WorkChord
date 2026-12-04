@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { AxiosError } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '../../test/renderWithProviders';
@@ -281,6 +282,109 @@ describe('Connect agent steps', () => {
         expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent('workchord-backend-b'.replace('workchord-', ''));
     });
 
+    describe('returning to the waiting list', () => {
+        const waitingSpec = (key: string): AgentTeamMemberSpec => ({ ...member('worker', key), display_name: 'Backend Agent', profile_key: 'shared-profile' });
+        const alpha = waitingSpec('backend-a');
+        const beta = waitingSpec('backend-b');
+        const alphaChoice = 'Resume Backend Agent (workchord-backend-a) · Worker';
+        const betaChoice = 'Resume Backend Agent (workchord-backend-b) · Worker';
+        const Host = () => {
+            const [params, setParams] = useSearchParams();
+            const navigate = useNavigate();
+            const location = useLocation();
+            return <>
+                <button type="button" onClick={() => navigate(-1)}>history back</button>
+                <button type="button" onClick={() => navigate(1)}>history forward</button>
+                <output data-testid="path">{location.pathname}</output>
+                <output data-testid="address">{params.get('actor') ?? 'none'}</output>
+                <ConnectAgentSteps selectedActor={params.get('actor')} onSelectActor={(key, options) => setParams(key ? { tab: 'connect', actor: key } : { tab: 'connect' }, { replace: options?.replace })} />
+            </>;
+        };
+        const prepare = (waiting = [alpha, beta]) => {
+            service.getAgentTeamStartingPoints.mockResolvedValue({ current: { ...structuredClone(current), workers: [alpha, beta] }, template: structuredClone(current) });
+            service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [alpha, beta].map(spec => waiting.includes(spec) ? memberStatus(spec) : memberStatus(spec, {
+                acknowledgement_state: 'current', package_acknowledged: true, connection_state: 'observed', runtime_ready: true,
+            })) });
+        };
+
+        it('goes back to the list with focus on the actor just left, and opens the other actor from there', async () => {
+            prepare();
+            const view = renderWithProviders(<Host />, { initialEntries: ['/team?tab=connect'] });
+            await view.user.click(await screen.findByRole('button', { name: betaChoice }));
+            expect(screen.getByTestId('address')).toHaveTextContent('backend-b');
+            await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent('backend-b'));
+
+            await view.user.click(screen.getByRole('button', { name: 'Back to waiting agents' }));
+            expect(screen.getByTestId('address')).toHaveTextContent('none');
+            expect(screen.getByRole('button', { name: betaChoice })).toHaveFocus();
+            expect(screen.queryByText('Credential file')).not.toBeInTheDocument();
+
+            await view.user.click(screen.getByRole('button', { name: alphaChoice }));
+            await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent('backend-a'));
+        });
+
+        it('opens the same actor again after a reload and follows Back and Forward between the list and each handoff', async () => {
+            prepare();
+            const reloaded = renderWithProviders(<Host />, { initialEntries: ['/team?tab=connect&actor=backend-b'] });
+            expect(await screen.findByText('Credential file')).toBeVisible();
+            await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent('backend-b'));
+            reloaded.unmount();
+
+            const view = renderWithProviders(<Host />, { initialEntries: ['/team?tab=connect'] });
+            await view.user.click(await screen.findByRole('button', { name: alphaChoice }));
+            await view.user.click(screen.getByRole('button', { name: 'Back to waiting agents' }));
+            await view.user.click(screen.getByRole('button', { name: betaChoice }));
+            await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent('backend-b'));
+
+            await view.user.click(screen.getByRole('button', { name: 'history back' }));
+            expect(await screen.findByRole('button', { name: betaChoice })).toBeVisible();
+            expect(screen.queryByText('Credential file')).not.toBeInTheDocument();
+            await view.user.click(screen.getByRole('button', { name: 'history back' }));
+            expect(await screen.findByText('Credential file')).toBeVisible();
+            await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent('backend-a'));
+            await view.user.click(screen.getByRole('button', { name: 'history forward' }));
+            await view.user.click(screen.getByRole('button', { name: 'history forward' }));
+            expect(await screen.findByText('Credential file')).toBeVisible();
+            await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent('backend-b'));
+        });
+
+        it('never opens another actor when the saved one is no longer waiting or is unknown', async () => {
+            prepare([alpha]);
+            renderWithProviders(<Host />, { initialEntries: ['/team?tab=connect&actor=backend-b'] });
+            expect(await screen.findByText('That agent is no longer waiting to be connected. Choose another agent from the list, or connect a new one.')).toBeVisible();
+            expect(screen.queryByText('Credential file')).not.toBeInTheDocument();
+            expect(screen.getByTestId('address')).toHaveTextContent('none');
+            expect(screen.getByRole('button', { name: alphaChoice })).toBeVisible();
+        });
+
+        it('does not trap Back when the address names an actor that no longer waits', async () => {
+            prepare([alpha]);
+            const view = renderWithProviders(<Host />, { initialEntries: ['/elsewhere', '/team?tab=connect&actor=backend-b'] });
+            expect(await screen.findByText(/no longer waiting to be connected/)).toBeVisible();
+            expect(screen.getByTestId('address')).toHaveTextContent('none');
+            await view.user.click(screen.getByRole('button', { name: 'history back' }));
+            expect(screen.getByTestId('path')).toHaveTextContent('/elsewhere');
+        });
+
+        it('replaces only the stale entry when Forward lands on an actor that stopped waiting', async () => {
+            prepare([alpha]);
+            const view = renderWithProviders(<Host />, { initialEntries: ['/team?tab=connect', '/team?tab=connect&actor=backend-b', '/elsewhere'] });
+            await view.user.click(screen.getByRole('button', { name: 'history back' }));
+            expect(await screen.findByText(/no longer waiting to be connected/)).toBeVisible();
+            expect(screen.getByTestId('address')).toHaveTextContent('none');
+            await view.user.click(screen.getByRole('button', { name: 'history forward' }));
+            expect(screen.getByTestId('path')).toHaveTextContent('/elsewhere');
+        });
+
+        it('keeps the selection in its own state when the host gives no address', async () => {
+            prepare();
+            const view = renderWithProviders(<ConnectAgentSteps />);
+            await view.user.click(await screen.findByRole('button', { name: alphaChoice }));
+            await view.user.click(screen.getByRole('button', { name: 'Back to waiting agents' }));
+            expect(screen.getByRole('button', { name: alphaChoice })).toHaveFocus();
+        });
+    });
+
     it('keeps a unique-name resume choice short of repeating the display name', async () => {
         const solo: AgentTeamMemberSpec = { ...member('worker', 'solo'), actor_name: 'solo', runtime_ref: 'runtime://codex/solo' };
         service.getAgentTeamStartingPoints.mockResolvedValue({ current: { ...structuredClone(current), workers: [solo] }, template: structuredClone(current) });
@@ -337,6 +441,29 @@ describe('Connect agent steps', () => {
         expect(state.closest('[data-connection-state]')).toHaveTextContent('check the connection');
         expect(screen.queryByText(/Waiting for the runtime acknowledgement/)).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Check connection' })).toBeEnabled();
+    });
+
+    it('reports each check of a still-waiting member with its own result, and names the last server check', async () => {
+        const waitingSpec: AgentTeamMemberSpec = { ...member('worker', 'codex-worker-1'), runtime_ref: 'runtime://codex/codex-worker-1' };
+        service.getAgentTeamStartingPoints.mockResolvedValue({
+            current: { ...structuredClone(current), workers: [...current.workers, waitingSpec] }, template: structuredClone(current),
+        });
+        service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(waitingSpec, {
+            configured: true, package_acknowledged: true, acknowledgement_state: 'current', connection_state: 'unobserved',
+        })] });
+        const { user } = renderWithProviders(<ConnectAgentSteps />);
+        await user.click(await screen.findByRole('button', { name: 'Resume codex-worker-1 (workchord-codex-worker-1) · Worker · Codex' }));
+
+        const result = () => screen.findByText(/^Checked at .*: still waiting\./, { selector: '[role="status"][data-check-seq]' });
+        await user.click(await screen.findByRole('button', { name: 'Check connection' }));
+        expect((await result()).getAttribute('data-check-seq')).toBe('1');
+        expect(screen.getByText(/^Last server check: /)).toBeInTheDocument();
+        expect(screen.getByText('Last runtime contact: none recorded')).toBeInTheDocument();
+
+        const reads = service.getAgentTeamStatus.mock.calls.length;
+        await user.click(screen.getByRole('button', { name: 'Check connection' }));
+        await waitFor(() => expect(service.getAgentTeamStatus.mock.calls.length).toBeGreaterThan(reads));
+        await waitFor(() => expect((screen.getByText(/^Checked at .*: still waiting\./, { selector: '[role="status"][data-check-seq]' })).getAttribute('data-check-seq')).toBe('2'));
     });
 
     it('shows the server reason and code when the team cannot be loaded', async () => {
