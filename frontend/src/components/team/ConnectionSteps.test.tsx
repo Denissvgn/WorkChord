@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import type {
@@ -182,5 +182,36 @@ describe('the runtime setup shown for a member', () => {
         );
         expect(screen.getByText('Manual setup')).toBeVisible();
         expect(screen.queryByText(/configuration$/)).not.toBeInTheDocument();
+    });
+});
+
+describe('the ordered startup steps', () => {
+    const handoff = { runtime_instance_id: 'rti-expected', startup_instructions: ['Load the exact immutable role package.'], skill_package: worker.skill_package };
+    const withHandoff = () => ({ ...status(identity()), handoff } as unknown as AgentTeamMemberStatus);
+
+    it('lists the steps in order, names the runtime host and links the package folder and the guide', () => {
+        render(withHandoff());
+        const steps = within(screen.getByRole('list', { name: 'Startup steps for Backend worker' })).getAllByRole('listitem');
+        expect(steps).toHaveLength(5);
+        expect(steps[1]).toHaveTextContent('Install the role package (on the runtime host)');
+        expect(steps[1]).toHaveTextContent('workchord-worker 1.8.0');
+        expect(within(steps[1]).getByRole('link', { name: 'Role adapter for Codex' }))
+            .toHaveAttribute('href', expect.stringContaining('adapters/codex/workchord-agent-roles'));
+        expect(within(steps[1]).getByRole('link', { name: 'Startup and acknowledgement guide' }))
+            .toHaveAttribute('href', expect.stringContaining('docs/agent-team-setup.md#start-and-acknowledge-runtimes'));
+        expect(steps[3]).toHaveTextContent('return the runtime instance identifier from the handoff unchanged');
+        expect(steps[3]).toHaveTextContent('rti-expected');
+        expect(steps[4]).not.toHaveTextContent('on the runtime host');
+    });
+
+    it('keeps the technical handoff as an optional detail', () => {
+        render(withHandoff());
+        expect(screen.getByText('Runtime handoff')).toBeInTheDocument();
+        expect(screen.getByText(/Load the exact immutable role package/)).not.toBeVisible();
+    });
+
+    it('names the adapter folder that the snippet shows', () => {
+        render(withHandoff());
+        expect(screen.getByRole('link', { name: 'Role adapter for Codex' })).toBeVisible();
     });
 });

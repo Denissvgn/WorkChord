@@ -6,7 +6,7 @@ import { agentService } from '../../services/agentService';
 import { teamService } from '../../services/teamService';
 import type { AgentModelCatalogCreate, AgentModelCatalogEntry, AgentTeamMaster, AgentTeamMemberSpec, AgentTeamPlan, AgentTeamRole, ModelEffort } from '../../types/agent';
 import {
-    AGENT_RUNTIMES, CONNECT_STEPS, RUNTIME_PRODUCT_NAMES, STEP_INDEX, applyOutcomeUnknown, buildConnectedMember, connectIssue, hasPM, memberConnection,
+    AGENT_RUNTIMES, CONNECT_STEPS, RUNTIME_PRODUCT_NAMES, SETUP_GUIDE_URL, STEP_INDEX, applyOutcomeUnknown, buildConnectedMember, connectIssue, hasPM, memberConnection,
     replacesPendingPM, runtimeOfMember, waitingMembers, type AgentRuntime, type ConnectIssue,
 } from '../../features/agentTeamSetup/connectAgent';
 import { assertAgentTeamMasterSecretFree } from '../../features/agentTeamSetup/manifest';
@@ -58,7 +58,7 @@ const serverReason = (error: unknown): { message: string | null; code: string | 
     const status = axios.isAxiosError(error) ? error.response?.status : undefined;
     return { message: text(detail?.message), code: code ? (status ? `${code} (${status})` : code) : null };
 };
-const SETUP_GUIDE_URL = 'https://github.com/Denissvgn/WorkChord/blob/main/docs/agent-team-setup.md#prerequisites';
+const PREREQUISITES_URL = `${SETUP_GUIDE_URL}#prerequisites`;
 
 /** Where Connect was opened from, shown apart from the team it would change. */
 export type ConnectOrigin = { project?: string | null; iteration?: string | null };
@@ -375,7 +375,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin }: { showTitle?: bo
                         {stepIssues.map(issue => <div key={`${issue.reason}-${issue.code}`} role="alert" className="space-y-2 text-sm text-feedback-danger-foreground">
                             <p>{t(`${P}.issues.${issue.reason}`)}</p>
                             <details><summary className="cursor-pointer">{t(`${P}.serverCode`)}</summary><code>{issue.code}</code></details>
-                            {issue.reason === 'sink' && <p><a href={SETUP_GUIDE_URL} target="_blank" rel="noreferrer" className="underline">{t(`${P}.issues.sinkGuide`)}</a></p>}
+                            {issue.reason === 'sink' && <p><a href={PREREQUISITES_URL} target="_blank" rel="noreferrer" className="underline">{t(`${P}.issues.sinkGuide`)}</a></p>}
                             {issue.reason === 'deliveryUncertain' && (
                                 <Button variant="secondary" onClick={() => setAdvanced(true)}>{t(`${P}.openAdvanced`)}</Button>
                             )}
