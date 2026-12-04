@@ -68,6 +68,9 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
     const [role, setRole] = useState<AgentTeamRole>('worker');
     const [runtime, setRuntime] = useState<AgentRuntime>('codex');
     const [model, setModel] = useState('');
+    // A choice made for another runtime is not carried over silently: it waits here until the operator keeps it on purpose.
+    const [dropped, setDropped] = useState<{ key: string; from: AgentRuntime } | null>(null);
+    const [custom, setCustom] = useState(false);
     const [candidate, setCandidate] = useState<Candidate | null>(null);
     const [issues, setIssues] = useState<ConnectIssue[]>([]);
     const [busy, setBusy] = useState(false);
@@ -113,6 +116,18 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
         ?? member.display_name;
     const memberStatus = status.data?.members.find(member => member.actor_key === candidate?.member.actor_key);
     const connected = applied && !status.isError && isConnected(memberStatus);
+    const changeRuntime = (next: AgentRuntime) => {
+        if (model) setDropped({ key: model, from: runtime });
+        setRuntime(next); setModel(''); setCustom(false); reset();
+    };
+    const chooseModel = (key: string) => { setModel(key); setDropped(null); setCustom(false); reset(); };
+    const keepDropped = () => { if (!dropped) return; setModel(dropped.key); setCustom(true); setDropped(null); reset(); };
+    const droppedEntry = dropped && !model ? catalog.data?.find(entry => entry.key === dropped.key && entry.enabled) : undefined;
+    const customEntry = custom ? catalog.data?.find(entry => entry.key === model) : undefined;
+    /** Only what the catalog records: its provider and whether it is local-first. It records no runtime compatibility. */
+    const compatibility = (entry: { local_first: boolean; provider: string }) => runtime === 'pi'
+        ? t(`${P}.${entry.local_first ? 'compatLocal' : 'compatHostedForPi'}`, { provider: entry.provider })
+        : t(`${P}.compatUnrecorded`, { runtime: runtimeName(runtime) });
     const reset = () => { setCandidate(null); setIssues([]); command.current = null; setUncertain(false); };
     const showIssues = (next: ConnectIssue[]) => { setIssues(next); setStep(Math.min(...next.map(issue => issue.step), STEP_INDEX.review)); };
     const requestIssues = (error: unknown): ConnectIssue[] => {
@@ -279,18 +294,26 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
                         {step === STEP_INDEX.runtime && <fieldset className="space-y-3">
                             <legend className="mb-3 text-sm">{t(`${P}.runtimeQuestion`)}</legend>
                             {AGENT_RUNTIMES.map(value => <label key={value} htmlFor={`runtime-${value}`} className="flex cursor-pointer items-center gap-3 py-2 text-sm">
-                                <input id={`runtime-${value}`} type="radio" name="agent-runtime" checked={runtime === value} disabled={busy} onChange={() => { setRuntime(value); reset(); }} />
+                                <input id={`runtime-${value}`} type="radio" name="agent-runtime" checked={runtime === value} disabled={busy} onChange={() => changeRuntime(value)} />
                                 {runtimeName(value)}
                             </label>)}
                         </fieldset>}
                         {step === STEP_INDEX.model && <div className="space-y-3">
-                            <Select label={t(`${P}.modelQuestion`)} value={model} disabled={busy} onChange={event => { setModel(event.target.value); reset(); }}
+                            <Select label={t(`${P}.modelQuestion`)} value={model} disabled={busy} onChange={event => chooseModel(event.target.value)}
                                 help={runtime === 'pi' ? t(`${P}.piModelNote`) : undefined}>
                                 <option value="">{t(`${P}.chooseModel`)}</option>
                                 {catalog.data.filter(entry => entry.enabled).map(entry => <option key={entry.key} value={entry.key}>
                                     {t(`${P}.modelOption`, { name: entry.configured_model_alias, provider: entry.provider })}
                                 </option>)}
                             </Select>
+                            {droppedEntry && dropped && <div role="status" className="space-y-2 text-sm">
+                                <p>{t(`${P}.droppedModel`, { name: droppedEntry.configured_model_alias, from: runtimeName(dropped.from), runtime: runtimeName(runtime) })}</p>
+                                <p className="text-content-secondary">{compatibility(droppedEntry)}</p>
+                                <Button variant="secondary" disabled={busy} onClick={keepDropped}>
+                                    {t(`${P}.keepModel`, { name: droppedEntry.configured_model_alias, runtime: runtimeName(runtime) })}
+                                </Button>
+                            </div>}
+                            {customEntry && <p className="text-sm text-content-secondary">{t(`${P}.customNote`, { name: customEntry.configured_model_alias })} {compatibility(customEntry)}</p>}
                             {!catalog.data.some(entry => entry.enabled) && <p className="text-sm">{t(`${P}.noModels`)}</p>}
                             <Button variant="secondary" disabled={busy} onClick={() => setAdding(true)}>{t(`${P}.addModel`)}</Button>
                         </div>}
@@ -299,6 +322,7 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
                             <dl className="divide-y divide-border text-sm">{([
                                 ['member', announcedName(candidate.member)], ['role', t(`${P}.roles.${role}.name`)], ['runtime', runtimeName(runtime)],
                                 ['profile', candidate.member.profile_key], ['model', candidate.member.default_model_binding_key],
+                                ...(custom ? [['configuration', t(`${P}.customReview`)] as const] : []),
                                 ['package', t(`${P}.packageName`, { name: candidate.member.skill_package.name, version: candidate.member.skill_package.version })],
                             ] as const).map(([label, value]) => <div key={label} className="grid grid-cols-[160px_1fr] gap-4 py-3">
                                 <dt className="text-content-secondary">{t(`${P}.reviewList.${label}`)}</dt><dd className="wrap-break-word font-medium">{value}</dd>
