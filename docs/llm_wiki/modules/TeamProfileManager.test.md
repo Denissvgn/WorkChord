@@ -26,7 +26,7 @@ _Auto-generated from `frontend/src/components/team/TeamProfileManager.test.tsx`.
 | Signal | Values |
 |--------|--------|
 | Constants | `teamServiceMock`, `planningMock`, `agentServiceMock` |
-| Module calls | `teamServiceMock = hoisted`, `planningMock = hoisted`, `agentServiceMock = hoisted`, `mock`, `mock`, `mock`, `describe`, `describe`, `describe`, `describe` |
+| Module calls | `teamServiceMock = hoisted`, `planningMock = hoisted`, `agentServiceMock = hoisted`, `mock`, `mock`, `mock`, `describe`, `describe`, `describe`, `describe`, `describe` |
 
 ## Local dependency map
 
