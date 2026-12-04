@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AgentTeamMaster, AgentTeamMemberSpec, AgentTeamMemberStatus } from '../../types/agent';
-import { REPO_BLOB_URL, RUNTIME_PRODUCT_NAMES, SETUP_GUIDE_URL, credentialFilename, memberConnection, runtimeAdapterFolder, runtimeOfMember, runtimeSnippet } from '../../features/agentTeamSetup/connectAgent';
+import { REPO_BLOB_URL, RUNTIME_PRODUCT_NAMES, SETUP_GUIDE_URL, credentialFilename, memberConnection, runtimeAdapterFolder, runtimeOfMember, runtimeSnippet, type MemberConnectionState } from '../../features/agentTeamSetup/connectAgent';
+import { formatDateTime, formatDateTimeWithSeconds } from '../../utils/formatDate';
 import { Button } from '../common/Button';
 import { MemberConnectionSummary } from './ConnectionState';
 import { RuntimeIdentity } from './RuntimeIdentity';
@@ -27,11 +28,48 @@ const useCredentialFilename = (member: AgentTeamMemberSpec) => {
     return named && named.ref === ref && named.key === key ? named.filename : null;
 };
 
+type CheckOutcome = 'waiting' | 'connected' | 'failed';
+/** The last check that completed, as the page reports it: when, and what it observed. */
+interface CheckResult { seq: number; outcome: CheckOutcome; state: MemberConnectionState; at: number; manual: boolean }
+
+/**
+ * Result feedback for Check connection. A check the person asked for always reports its result; a background
+ * poll reports one only when its outcome or state changed, so an unchanged result is not announced again.
+ * `checkedAt` is the time the last server read completed, successful or not; `checking` is true while a read is
+ * in flight. A read that finishes before its in-flight state was seen still completes the request, because
+ * its completion time moved.
+ */
+const useCheckFeedback = (checking: boolean, checkedAt: number | undefined, failed: boolean, state: MemberConnectionState) => {
+    const [asked, setAsked] = useState(false);
+    const [result, setResult] = useState<CheckResult | null>(null);
+    const askedRef = useRef(false);
+    const baseline = useRef<number | undefined>(undefined);
+    const sawChecking = useRef(false);
+
+    useEffect(() => {
+        if (checking) { sawChecking.current = true; return; }
+        const completed = sawChecking.current || (askedRef.current && checkedAt !== baseline.current);
+        if (!completed) return;
+        const manual = askedRef.current;
+        sawChecking.current = false;
+        askedRef.current = false;
+        setAsked(false);
+        const outcome: CheckOutcome = failed ? 'failed' : state === 'connected' ? 'connected' : 'waiting';
+        setResult(previous => {
+            if (!manual && previous && previous.outcome === outcome && previous.state === state) return previous;
+            return { seq: (previous?.seq ?? 0) + 1, outcome, state, at: checkedAt ?? Date.now(), manual };
+        });
+    }, [checking, checkedAt, failed, state]);
+
+    const request = () => { askedRef.current = true; baseline.current = checkedAt; setAsked(true); };
+    return { request, asked, result };
+};
+
 /**
  * What the Connect steps show once a member exists: the credential file, the skill package, the runtime
  * snippet, the handoff and the shared connection state. Connect and the agent's drawer render this same view.
  */
-export const ConnectionSteps = ({ manifest, member, memberStatus, checking = false, reading = false, onCheck }: {
+export const ConnectionSteps = ({ manifest, member, memberStatus, checking = false, reading = false, checkedAt, checkFailed = false, onCheck }: {
     manifest: AgentTeamMaster;
     member: AgentTeamMemberSpec;
     /** The member's entry in the team status; undefined when the status could not be read. */
@@ -39,9 +77,13 @@ export const ConnectionSteps = ({ manifest, member, memberStatus, checking = fal
     checking?: boolean;
     /** The status is being read for a member it does not include yet, as right after the member was created. */
     reading?: boolean;
+    /** When the last server read completed, in milliseconds; the last server check, not the runtime's own contact. */
+    checkedAt?: number;
+    /** The last server read failed. */
+    checkFailed?: boolean;
     onCheck: () => void;
 }) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     const runtime = runtimeOfMember(member);
     const runtimeName = RUNTIME_PRODUCT_NAMES[runtime] ?? t(`${P}.runtimes.${runtime}`);
     const snippetTitle = runtime === 'other' ? t(`${P}.manualSetup`) : t(`${P}.snippetLabel`, { runtime: runtimeName });
@@ -49,6 +91,20 @@ export const ConnectionSteps = ({ manifest, member, memberStatus, checking = fal
     const adapter = runtimeAdapterFolder(runtime);
     const connection = memberConnection(memberStatus);
     const connected = connection.state === 'connected';
+    const feedback = useCheckFeedback(checking, checkedAt, checkFailed, connection.state);
+    const liveChecking = feedback.asked && checking;
+    const { result } = feedback;
+    const liveRef = useRef<HTMLParagraphElement>(null);
+    // A check that found the member connected removes its button, so the focus moves to the result it left.
+    useEffect(() => {
+        if (result?.manual && connected) liveRef.current?.focus();
+    }, [result, connected]);
+    const resultText = (checked: CheckResult) => {
+        const time = formatDateTimeWithSeconds(new Date(checked.at), i18n.language);
+        if (checked.outcome === 'failed') return t(`${P}.checkResult.failed`, { time });
+        if (checked.outcome === 'connected') return t(`${P}.checkResult.connected`, { time });
+        return t(`${P}.checkResult.waiting`, { time, state: t(`agentTeamSetup.connectionState.states.${checked.state}`) });
+    };
 
     return <>
         {reading && !memberStatus
@@ -94,6 +150,18 @@ export const ConnectionSteps = ({ manifest, member, memberStatus, checking = fal
             <li>
                 <p className="font-medium">{t(`${P}.startup.afterTitle`)}</p>
                 <p>{t(`${P}.afterNote`)}</p>
+                {(liveChecking || result) && <p ref={liveRef} tabIndex={-1} role="status" className="font-medium" data-check-seq={result?.seq}>
+                    {liveChecking || !result ? t(`${P}.checkResult.checking`) : resultText(result)}
+                </p>}
+                <div className="space-y-1 text-sm text-content-secondary">
+                    <p>{checkedAt === undefined
+                        ? t(`${P}.checkTimes.notChecked`)
+                        : t(`${P}.checkTimes.serverCheck`, { time: formatDateTimeWithSeconds(new Date(checkedAt), i18n.language) })}</p>
+                    {memberStatus && <p>{memberStatus.last_seen_at
+                        ? t(`${P}.checkTimes.runtimeContact`, { time: formatDateTime(memberStatus.last_seen_at, i18n.language) })
+                        : t(`${P}.checkTimes.noRuntimeContact`)}</p>}
+                </div>
+                {!connected && <Button variant="secondary" disabled={checking} onClick={() => { feedback.request(); onCheck(); }}>{t(`${P}.checkConnection`)}</Button>}
             </li>
         </ol>
         {memberStatus?.handoff && <details>
@@ -101,6 +169,5 @@ export const ConnectionSteps = ({ manifest, member, memberStatus, checking = fal
             <p className="mt-2 text-xs text-content-secondary">{t(`${P}.handoffDetail`)}</p>
             <pre className="mt-2 overflow-x-auto rounded-md border border-border p-3 text-xs">{JSON.stringify(memberStatus.handoff, null, 2)}</pre>
         </details>}
-        {!connected && <Button variant="secondary" disabled={checking} onClick={onCheck}>{t(`${P}.checkConnection`)}</Button>}
     </>;
 };
