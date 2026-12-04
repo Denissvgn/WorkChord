@@ -15,14 +15,18 @@ describe('copyText', () => {
         vi.stubGlobal('navigator', {});
         const exec = vi.fn().mockReturnValue(true);
         Object.defineProperty(document, 'execCommand', { value: exec, configurable: true });
+        // Browsers focus a field when it is selected; jsdom does not, so make it do the same.
+        const select = vi.spyOn(HTMLTextAreaElement.prototype, 'select').mockImplementation(function (this: HTMLTextAreaElement) { this.focus(); });
         const button = document.createElement('button');
         document.body.appendChild(button);
         button.focus();
         expect(await copyText('abc')).toBe(true);
         expect(exec).toHaveBeenCalledWith('copy');
+        expect(select).toHaveBeenCalled();
         expect(document.activeElement).toBe(button);
         expect(document.querySelector('textarea')).toBeNull();
         button.remove();
+        select.mockRestore();
     });
 
     it('reports false when the fallback cannot copy', async () => {
