@@ -1380,6 +1380,12 @@ export const englishResources = {
                 createLinkProfile: 'Create and link profile',
                 linkProfileNeedsAdminKey: 'Creating a profile for an agent needs the admin key.',
                 failedLinkProfile: 'The profile was created but could not be linked to the agent. Try again to link it.',
+                footerScope: 'Save and Cancel apply to the profile fields above only. Capabilities, working calendar and absences are already saved when you change them, so Cancel does not undo them.',
+                profileSavesWithFooter: 'Saved with the Save button at the bottom of this drawer.',
+                capabilitiesSaveImmediately: 'Each capability is saved when you add, edit or delete it.',
+                capabilitySaved: 'Capability saved.',
+                capabilityDeleted: 'Capability deleted.',
+                calendarSavesImmediately: 'Working calendar and absence changes are saved with their own buttons, not with the profile Save.',
             },
             teamVacations: {
                 title: 'Manage vacations',

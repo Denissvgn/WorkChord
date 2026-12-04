@@ -32,6 +32,7 @@ export const PersonCapacity = ({ profileId, startDate, endDate, manage = false, 
     const [absenceStart, setAbsenceStart] = useState('');
     const [absenceEnd, setAbsenceEnd] = useState('');
     const [editing, setEditing] = useState<Absence | null>(null);
+    const [saved, setSaved] = useState<string | null>(null);
     // feedback-policy: query loading,error,retry,empty - scoped results keep explicit loading, retry and empty feedback.
     const capacity = useQuery({ queryKey: ['profile-capacity', profileId, start, end], enabled: expanded && Boolean(start && end),
         queryFn: async () => (await api.get<Capacity>(`/team-member-profiles/${profileId}/capacity`, { params: { start, end } })).data });
@@ -50,7 +51,8 @@ export const PersonCapacity = ({ profileId, startDate, endDate, manage = false, 
             calendar_id: primaryId, expected_version: calendarVersion,
             ...(annualIds !== null ? { additional_calendar_ids: annualIds } : {}),
         }),
-        onSuccess: async () => { setCalendar(''); setCalendarVersion(null); setAnnualIds(null); await refresh(); },
+        onMutate: () => setSaved(null),
+        onSuccess: async () => { setCalendar(''); setCalendarVersion(null); setAnnualIds(null); setSaved(t('teamwork.calendarSaved')); await refresh(); },
         onError: async error => { if ((error as { response?: { status?: number } }).response?.status === 409) await availability.refetch(); },
     });
     // feedback-policy: mutation pending,inline - disable repeat writes and retain the draft on failure.
@@ -59,7 +61,7 @@ export const PersonCapacity = ({ profileId, startDate, endDate, manage = false, 
         const body = { start_date: removed?.start_date ?? absenceStart, end_date: removed?.end_date ?? absenceEnd };
         return current ? api.put(`/team-member-profiles/${profileId}/absences/${current.id}`, { ...body, expected_version: current.version, deleted: Boolean(removed) })
             : api.post(`/team-member-profiles/${profileId}/absences`, body);
-    }, onSuccess: async () => { setEditing(null); setAbsenceStart(''); setAbsenceEnd(''); await refresh(); } });
+    }, onMutate: () => setSaved(null), onSuccess: async (_data, removed) => { setEditing(null); setAbsenceStart(''); setAbsenceEnd(''); setSaved(t(removed ? 'teamwork.absenceRemoved' : 'teamwork.absenceSaved')); await refresh(); } });
 
     const pending = selectCalendar.isPending || absence.isPending;
     const calendarChanged = calendarVersion !== null && availability.data?.version !== calendarVersion;
@@ -90,22 +92,24 @@ export const PersonCapacity = ({ profileId, startDate, endDate, manage = false, 
                 {(availability.data.calendar_selection_required || availability.data.allocation_calendar_conflicts.length > 0) && <p className="text-sm text-feedback-warning-foreground">{t('teamwork.chooseCalendar')}</p>}
                 <label className="field-lbl" htmlFor={`${id}-calendar`}>{t('teamwork.personCalendar')}</label>
                 <Select id={`${id}-calendar`} className="input w-full" value={calendar || availability.data.calendar_id || ''} disabled={pending} onChange={event => {
+                    setSaved(null);
                     if (calendarVersion === null) setCalendarVersion(availability.data!.version);
                     const next = calendars.data?.find(row => row.id === Number(event.target.value));
                     if (next && selectedAnnual.length) setAnnualIds(selectedAnnual.filter(value => calendars.data?.some(row => row.id === value && row.year !== next.year && row.timezone === next.timezone)));
                     setCalendar(event.target.value);
                 }}><option value="">{t('teamwork.chooseCalendar')}</option>{calendars.data?.map(item => <option key={item.id} value={item.id}>{item.name} · {item.year} · {item.timezone ?? t('teamwork.unknownCalendar')}</option>)}</Select>
                 <AnnualCalendarFields calendars={calendars.data ?? []} primary={primary} startDate={start} endDate={end} selected={selectedAnnual}
-                    disabled={pending} onChange={ids => { if (calendarVersion === null) setCalendarVersion(availability.data!.version); setAnnualIds(ids); }} />
+                    disabled={pending} onChange={ids => { setSaved(null); if (calendarVersion === null) setCalendarVersion(availability.data!.version); setAnnualIds(ids); }} />
                 <Button type="button" size="sm" variant="secondary" disabled={!primaryId || calendarVersion === null || calendarChanged || pending} onClick={() => selectCalendar.mutate()}>{t('teamwork.saveCalendar')}</Button>
                 {calendarChanged && <div role="status" className="space-y-2 text-sm text-feedback-warning-foreground"><p>{t('taskEditor.conflictTitle')}</p><p>{calendars.data?.find(item => item.id === availability.data?.calendar_id)?.name ?? t('teamwork.chooseCalendar')}</p><Button type="button" size="sm" variant="secondary" disabled={pending} onClick={() => setCalendarVersion(availability.data!.version)}>{t('taskEditor.keepDraftWithCurrentVersion')}</Button></div>}
                 <h4 className="pt-3 font-medium">{t('teamwork.absences')}</h4>
                 <ul className="space-y-2">{availability.data.absences.map(item => <li key={item.id} className="flex flex-wrap items-center gap-2 text-sm"><span>{item.start_date} – {item.end_date}</span>
                     <Button type="button" size="sm" variant="ghost" disabled={pending} onClick={() => { setEditing(item); setAbsenceStart(item.start_date); setAbsenceEnd(item.end_date); }}>{t('teamwork.edit')}</Button>
                     <Button type="button" size="sm" variant="ghost" disabled={pending} onClick={() => absence.mutate(item)}>{t('teamwork.remove')}</Button></li>)}</ul>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2"><label className="text-sm" htmlFor={`${id}-absence-start`}>{t('teamwork.absenceFrom')}<input id={`${id}-absence-start`} type="date" className="input w-full" value={absenceStart} disabled={pending} onChange={event => setAbsenceStart(event.target.value)} /></label><label className="text-sm" htmlFor={`${id}-absence-end`}>{t('teamwork.absenceTo')}<input id={`${id}-absence-end`} type="date" className="input w-full" value={absenceEnd} disabled={pending} onChange={event => setAbsenceEnd(event.target.value)} /></label></div>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2"><label className="text-sm" htmlFor={`${id}-absence-start`}>{t('teamwork.absenceFrom')}<input id={`${id}-absence-start`} type="date" className="input w-full" value={absenceStart} disabled={pending} onChange={event => { setSaved(null); setAbsenceStart(event.target.value); }} /></label><label className="text-sm" htmlFor={`${id}-absence-end`}>{t('teamwork.absenceTo')}<input id={`${id}-absence-end`} type="date" className="input w-full" value={absenceEnd} disabled={pending} onChange={event => { setSaved(null); setAbsenceEnd(event.target.value); }} /></label></div>
                 <Button type="button" size="sm" disabled={!absenceStart || !absenceEnd || absenceEnd < absenceStart || pending} onClick={() => absence.mutate(undefined)}>{t(editing ? 'teamwork.updateAbsence' : 'teamwork.addAbsence')}</Button>
             </>}
+            {saved && <p role="status" className="text-sm text-content-secondary">{saved}</p>}
             {(absence.isError || selectCalendar.isError) && <p role="alert" className="text-sm text-feedback-danger-foreground">{getApiErrorMessage(absence.error ?? selectCalendar.error, t('teamwork.saveFailed'))}</p>}
         </>}
     </details>;
