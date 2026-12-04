@@ -28,7 +28,7 @@ import type {
 } from '../../types/team';
 import { feedbackMessage } from '../../features/mutationFeedback';
 import type { MutationFeedbackMeta } from '../../features/mutationFeedback';
-import { UNKNOWN_STATUS, connectionLabelKey, modelName, rosterActorLabel, statusKnown, type AgentStatus, type DirectoryActor, type DirectoryRow } from './directoryModel';
+import { UNKNOWN_STATUS, actorName, connectionLabelKey, modelName, rosterActorLabel, statusKnown, type AgentStatus, type DirectoryActor, type DirectoryRow } from './directoryModel';
 import { useWaitingAgents } from '../../features/agentTeamSetup/useWaitingAgents';
 import { ConnectionSteps } from './ConnectionSteps';
 import { MemberConnectionSummary } from './ConnectionState';
@@ -98,6 +98,8 @@ interface TeamProfileManagerProps {
     onCreated: (profileId: number) => void;
     /** Where focus goes on close when the control that opened the drawer is gone. */
     fallbackFocusRef?: RefObject<HTMLElement | null>;
+    /** Every row of the directory, so an agent without a profile can be offered the profiles it may share. */
+    directory?: DirectoryRow[];
 }
 
 type ObservedProfile = ObservedPlanningInput<TeamMemberProfile>;
@@ -268,8 +270,24 @@ const ObservedProfileDrawer = ({ row, profileId, onClose, onCreated, fallbackFoc
     );
 };
 
-/** An agent that has no profile yet: say so, and offer to create its profile and link it to the agent. */
-const AgentWithoutProfileDrawer = ({ row, onClose, onCreated, fallbackFocusRef }: TeamProfileManagerProps & { row: DirectoryRow }) => {
+/**
+ * The profiles an agent without one can be linked to: agent and hybrid profiles, and any profile another agent
+ * already uses. A person's profile is not offered, so an agent is never folded into a person's capacity.
+ */
+const reusableProfiles = (directory: DirectoryRow[]) => directory
+    .filter((entry): entry is DirectoryRow & { profile: TeamMemberProfile } => entry.profile !== null
+        && (entry.actors.length > 0 || entry.profile.profile_kind !== 'human'))
+    .sort((a, b) => a.name.localeCompare(b.name) || a.profile.id - b.profile.id);
+
+/** The choice for an agent without a profile: an existing profile by id, or a new profile created for it. */
+type ProfileChoice = { kind: 'existing'; profileId: number } | { kind: 'new' };
+
+/**
+ * An agent that has no profile yet: say so, and offer the reusable profiles it can share as well as a new
+ * profile of its own. Before saving, the drawer names the exact agent and profile and says which agents
+ * already use that profile; their links are never changed.
+ */
+const AgentWithoutProfileDrawer = ({ row, directory = [], onClose, onCreated, fallbackFocusRef }: TeamProfileManagerProps & { row: DirectoryRow }) => {
     const { t } = useTranslation();
     const { hasAdminAccess } = useAdminAccess();
     const invalidate = useInvalidateTeam();
@@ -277,17 +295,49 @@ const AgentWithoutProfileDrawer = ({ row, onClose, onCreated, fallbackFocusRef }
     // If linking fails after the profile exists, a retry links it instead of creating a second one.
     const [createdProfileId, setCreatedProfileId] = useState<number | null>(null);
     const actor: AgentActorRosterItem | null = row.actors[0]?.actor ?? null;
+    const reusable = reusableProfiles(directory);
+    const [picked, setPicked] = useState<ProfileChoice | null>(null);
+    // With nothing to reuse, creating a profile is the only path. A profile created by an earlier attempt holds the choice.
+    const choice: ProfileChoice | null = createdProfileId !== null || reusable.length === 0 ? { kind: 'new' } : picked;
+    const chosenRow = choice?.kind === 'existing' ? reusable.find(entry => entry.profile.id === choice.profileId) ?? null : null;
+    const actorLabel = actor ? rosterActorLabel(actor, key => t(key)) : row.name;
+    const newProfileName = actor ? actorName(actor).trim() : row.name;
 
+    // Pending shows on the save button and locks the choice; every failure, including a stop before anything
+    // changed, is stated inline above the drawer content.
+    // feedback-policy: mutation pending,inline
     const linkMutation = useMutation({
-        mutationFn: async () => {
+        mutationFn: async (target: ProfileChoice) => {
             if (!actor) throw new Error('Agent not found');
+            // The roster is read again first: an agent that was linked or removed meanwhile is left as it is.
+            let roster: AgentActorRosterItem[];
+            try {
+                roster = await agentService.getActorRoster(true);
+            } catch (cause) {
+                throw new LinkStoppedError(`${t('teamProfiles.linkCheckFailed')} ${getApiErrorMessage(cause, '')}`.trim());
+            }
+            const current = roster.find(item => item.id === actor.id);
+            if (!current) throw new LinkStoppedError(t('teamProfiles.linkActorGone', { agent: actorLabel }));
+            const intended = target.kind === 'existing' ? target.profileId : createdProfileId;
+            if (current.profile_id != null) {
+                if (current.profile_id === intended) return current.profile_id;
+                throw new LinkStoppedError(t('teamProfiles.linkConflict', { agent: actorLabel }));
+            }
+            if (target.kind === 'existing') {
+                try {
+                    await agentService.linkActorProfile(actor.id, target.profileId);
+                } catch (cause) {
+                    throw new LinkStoppedError(`${t('teamProfiles.failedLinkExisting')} ${getApiErrorMessage(cause, '')}`.trim());
+                }
+                return target.profileId;
+            }
             let profileId = createdProfileId;
             if (profileId === null) {
                 const mode = MODE_FOR_ROLE[actor.role];
                 const profile = await teamService.createProfile({
                     ...emptyProfileForm,
                     seed_key: null,
-                    display_name: (actor.display_name || actor.name).trim(),
+                    display_name: newProfileName,
                     email: null,
                     headline: null,
                     summary: null,
@@ -311,8 +361,15 @@ const AgentWithoutProfileDrawer = ({ row, onClose, onCreated, fallbackFocusRef }
         },
         onError: err => setError(err instanceof LinkProfileError
             ? `${t('teamProfiles.failedLinkProfile')} ${getApiErrorMessage(err.cause, '')}`.trim()
-            : getApiErrorMessage(err, t('teamProfiles.failedSaveProfile'))),
+            : err instanceof LinkStoppedError ? err.message : getApiErrorMessage(err, t('teamProfiles.failedSaveProfile'))),
     });
+
+    // The agents that already use a profile, named the same way as everywhere else on the Team page.
+    const usersOf = (entry: DirectoryRow) => entry.actors.map(other => rosterActorLabel(other.actor, key => t(key))).join('; ');
+    const choiceBusy = linkMutation.isPending || createdProfileId !== null;
+    const pick = (next: ProfileChoice | null) => { setError(null); setPicked(next); };
+    // An existing profile that left the directory since it was picked can no longer be described, so it cannot be saved.
+    const ready = choice !== null && (choice.kind === 'new' || chosenRow !== null);
 
     return (
         <SlideOverDrawer open onClose={onClose} title={row.name} subtitle={t(`teamPage.kinds.${row.kind}`)} fallbackFocusRef={fallbackFocusRef}
@@ -320,15 +377,66 @@ const AgentWithoutProfileDrawer = ({ row, onClose, onCreated, fallbackFocusRef }
             <div className="space-y-6 p-5">
                 {error && <div className="rounded-md bg-feedback-danger-muted p-3 text-sm text-feedback-danger-foreground" role="alert">{error}</div>}
                 <AgentSection row={row} />
-                <section aria-labelledby="team-drawer-no-profile" className="space-y-2">
+                <section aria-labelledby="team-drawer-no-profile" className="space-y-3">
                     <h3 id="team-drawer-no-profile" className="text-sm font-semibold text-content-primary">{t('teamProfiles.profile')}</h3>
                     <p className="text-sm text-content-secondary">{t('teamProfiles.noProfileYet')}</p>
                     {!hasAdminAccess && <p className="text-sm text-content-secondary">{t('teamProfiles.linkProfileNeedsAdminKey')}</p>}
-                    <Button type="button" variant="secondary" disabled={!hasAdminAccess || !actor} isLoading={linkMutation.isPending}
-                        onClick={() => { setError(null); linkMutation.mutate(); }}>
-                        <Plus className="h-4 w-4" aria-hidden="true" />
-                        {t('teamProfiles.createLinkProfile')}
-                    </Button>
+                    {reusable.length > 0 && (
+                        <fieldset className="space-y-2 rounded-md border border-border-subtle p-3" disabled={choiceBusy || !hasAdminAccess || !actor}>
+                            <legend className="px-1 text-sm font-medium text-content-primary">{t('teamProfiles.chooseProfileFor', { agent: actorLabel })}</legend>
+                            {reusable.map(entry => (
+                                <div key={entry.profile.id} className="text-sm">
+                                    <label className="flex items-center gap-2 font-medium text-content-primary">
+                                        <input type="radio" name="team-drawer-profile-choice" className="h-4 w-4 border-border-strong text-action focus:ring-focus"
+                                            aria-describedby={`team-drawer-profile-${entry.profile.id}-users`}
+                                            checked={choice?.kind === 'existing' && choice.profileId === entry.profile.id}
+                                            onChange={() => pick({ kind: 'existing', profileId: entry.profile.id })} />
+                                        {entry.name}
+                                    </label>
+                                    <p id={`team-drawer-profile-${entry.profile.id}-users`} className="pl-6 text-content-secondary">
+                                        {entry.actors.length > 0 ? t('teamProfiles.profileUsedBy', { agents: usersOf(entry) }) : t('teamProfiles.profileUnused')}
+                                    </p>
+                                </div>
+                            ))}
+                            <div className="border-t border-border pt-2 text-sm">
+                                <label className="flex items-center gap-2 font-medium text-content-primary">
+                                    <input type="radio" name="team-drawer-profile-choice" className="h-4 w-4 border-border-strong text-action focus:ring-focus"
+                                        aria-describedby="team-drawer-profile-new-hint"
+                                        checked={choice?.kind === 'new'} onChange={() => pick({ kind: 'new' })} />
+                                    {t('teamProfiles.newProfileOption')}
+                                </label>
+                                <p id="team-drawer-profile-new-hint" className="pl-6 text-content-secondary">{t('teamProfiles.newProfileOptionHint', { name: newProfileName })}</p>
+                            </div>
+                        </fieldset>
+                    )}
+                    {ready && actor && (
+                        <div className="space-y-2 rounded-md border border-border-subtle p-3" role="group" aria-label={t('teamProfiles.linkReview')}>
+                            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+                                <dt className="text-content-secondary">{t('teamProfiles.linkReviewAgent')}</dt>
+                                <dd className="text-content-primary">{actorLabel}</dd>
+                                <dt className="text-content-secondary">{t('teamProfiles.linkReviewProfile')}</dt>
+                                <dd className="text-content-primary">
+                                    {chosenRow ? chosenRow.name : t('teamProfiles.linkReviewNewProfile', { name: newProfileName })}
+                                </dd>
+                            </dl>
+                            <p className="text-sm text-content-secondary">
+                                {chosenRow === null ? t('teamProfiles.linkEffectNew', { agent: actorLabel, name: newProfileName })
+                                    : chosenRow.actors.length > 0 ? t('teamProfiles.linkEffectShared', { agent: actorLabel, profile: chosenRow.name, agents: usersOf(chosenRow) })
+                                        : t('teamProfiles.linkEffectUnused', { agent: actorLabel, profile: chosenRow.name })}
+                            </p>
+                            <p className="text-sm text-content-secondary">{t('teamProfiles.linkEffectNothingRemoved', { agent: actorLabel })}</p>
+                        </div>
+                    )}
+                    <div className="flex flex-wrap gap-2">
+                        <Button type="button" variant="secondary" disabled={!hasAdminAccess || !actor || !ready} isLoading={linkMutation.isPending}
+                            onClick={() => { if (!choice) return; setError(null); linkMutation.mutate(choice); }}>
+                            {choice?.kind !== 'existing' && <Plus className="h-4 w-4" aria-hidden="true" />}
+                            {choice?.kind === 'existing' ? t('teamProfiles.linkExistingProfile') : t('teamProfiles.createLinkProfile')}
+                        </Button>
+                        {reusable.length > 0 && picked !== null && !choiceBusy && (
+                            <Button type="button" variant="ghost" onClick={() => pick(null)}>{t('teamProfiles.clearProfileChoice')}</Button>
+                        )}
+                    </div>
                 </section>
             </div>
         </SlideOverDrawer>
@@ -338,6 +446,9 @@ const AgentWithoutProfileDrawer = ({ row, onClose, onCreated, fallbackFocusRef }
 class LinkProfileError extends Error {
     constructor(cause: unknown) { super('Linking the profile failed', { cause }); }
 }
+
+/** Linking stopped before anything was changed for this agent; the message says why. */
+class LinkStoppedError extends Error {}
 
 interface ProfileDrawerProps {
     row: DirectoryRow | null;
