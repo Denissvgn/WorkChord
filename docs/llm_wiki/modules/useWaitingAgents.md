@@ -18,32 +18,37 @@ _Auto-generated from `frontend/src/features/agentTeamSetup/useWaitingAgents.ts`.
 
 | Signal | Values |
 |--------|--------|
-| Exports | `useWaitingAgents` |
+| Exports | `refusedRead`, `useWaitingAgents` |
 
 ## Local dependency map
 
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["frontend/src/components/team/TeamProfileManager.tsx"]
-    n1["frontend/src/features/agentTeamSetup/connectAgent.ts"]
-    n2["frontend/src/features/agentTeamSetup/useWaitingAgents.ts"]
-    n3["frontend/src/services/agentService.ts"]
+    n0["frontend/src/components/team/TeamDirectory.tsx"]
+    n1["frontend/src/components/team/TeamProfileManager.tsx"]
+    n2["frontend/src/features/agentTeamSetup/connectAgent.ts"]
+    n3["frontend/src/features/agentTeamSetup/useWaitingAgents.ts"]
+    n4["frontend/src/services/agentService.ts"]
     n0 --> n1
-    n0 --> n2
     n0 --> n3
-    n2 --> n1
-    n2 --> n3
-    click n0 "../modules/TeamProfileManager.md"
-    click n1 "../modules/connectAgent.md"
-    click n2 "../modules/useWaitingAgents.md"
-    click n3 "../modules/agentService.md"
+    n0 --> n4
+    n1 --> n3
+    n1 --> n4
+    n3 --> n2
+    n3 --> n4
+    click n0 "../modules/TeamDirectory.md"
+    click n1 "../modules/TeamProfileManager.md"
+    click n2 "../modules/connectAgent.md"
+    click n3 "../modules/useWaitingAgents.md"
+    click n4 "../modules/agentService.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Inbound | [TeamDirectory](../modules/TeamDirectory.md) |
 | Inbound | [TeamProfileManager](../modules/TeamProfileManager.md) |
 | Outbound | [connectAgent](../modules/connectAgent.md) |
 | Outbound | [agentService](../modules/agentService.md) |
@@ -58,4 +63,5 @@ flowchart LR
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `useWaitingAgents` | `(enabled: boolean)` | — | The team status and topology the Connect steps read, under the same query keys, so a drawer and the |
+| `refusedRead` | `(error: unknown)` | — | A read refused for its credential (401 or 403), which reading again will not change. |
+| `useWaitingAgents` | `(enabled: boolean, { refetchInterval }: { refetchInterval?: number } = {})` | — | The team status and topology the Connect steps read, under the same query keys, so a drawer and the |

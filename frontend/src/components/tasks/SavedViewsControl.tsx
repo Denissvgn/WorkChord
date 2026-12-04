@@ -86,7 +86,7 @@ export const SavedViewPicker = ({ manager, label }: { manager: SavedViewManager;
     ];
 
     const handleItemKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>, index: number) => {
-        let next: number | null = null;
+        let next: number;
         if (event.key === 'ArrowDown') next = (index + 1) % items.length;
         else if (event.key === 'ArrowUp') next = (index - 1 + items.length) % items.length;
         else if (event.key === 'Home') next = 0;
