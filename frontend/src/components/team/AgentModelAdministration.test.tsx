@@ -209,6 +209,86 @@ describe('AgentModelAdministration', () => {
         await waitFor(() => expect(agentServiceMock.updateModelBinding).toHaveBeenCalledWith(21, expect.objectContaining({ tool_tags: ['shell'], expected_revision: 4 }), expect.objectContaining({ rationale: 'Update binding' })));
     });
 
+    describe('narrow screens', () => {
+        const mockTwins = () => {
+            const first = catalogFixture({ id: 11, key: 'balanced-code', configured_model_alias: 'Balanced Code', effort: 'high' });
+            const second = catalogFixture({ id: 12, key: 'balanced-code-2', configured_model_alias: 'Balanced Code', effort: 'high' });
+            agentServiceMock.getModelCatalog.mockResolvedValue([first, second]);
+            agentServiceMock.getActorRoster.mockResolvedValue([
+                rosterFixture(),
+                rosterFixture({ id: 3, name: 'worker-beta', display_name: 'Worker Beta' }),
+            ]);
+            agentServiceMock.getModelBindings.mockResolvedValue([
+                bindingFixture({ id: 21, actor_id: 2, model_catalog_id: 11, model_catalog_key: 'balanced-code', model_catalog: first }),
+                bindingFixture({ id: 22, actor_id: 3, model_catalog_id: 12, model_catalog_key: 'balanced-code-2', model_catalog: second }),
+            ]);
+        };
+
+        it('pins the identity cell of every catalog and binding row beside a keyboard-scrollable table', async () => {
+            mockTwins();
+            renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
+            await screen.findByRole('heading', { name: 'Model catalog' });
+            const [catalogTable, bindingsTable] = screen.getAllByRole('table');
+            for (const table of [catalogTable, bindingsTable]) {
+                const scroller = table.parentElement as HTMLElement;
+                expect(scroller).toHaveClass('overflow-x-auto');
+                expect(scroller).toHaveAttribute('tabindex', '0');
+                expect(scroller).toHaveAccessibleName(table === catalogTable ? 'Model catalog table' : 'Actor model bindings table');
+                for (const row of within(table).getAllByRole('row')) {
+                    const pinned = row.firstElementChild as HTMLElement;
+                    // sticky left-0 keeps the first cell at the scroller's left edge; the opaque background hides what scrolls under it.
+                    expect(pinned).toHaveClass('sticky', 'left-0', 'bg-surface-card', 'max-w-[9rem]');
+                }
+            }
+            expect(within(catalogTable).getAllByRole('rowheader').map(cell => cell.textContent)).toEqual(['Balanced Codebalanced-code', 'Balanced Codebalanced-code-2']);
+            expect(within(bindingsTable).getAllByRole('rowheader').map(cell => cell.textContent)).toEqual([
+                'Worker Alpha (worker-alpha) · WorkerBalanced Code (High)',
+                'Worker Beta (worker-beta) · WorkerBalanced Code (High)',
+            ]);
+        });
+
+        it('stacks the actions, and edges the pinned cell, so nothing stays under it', async () => {
+            mockTwins();
+            renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
+            await screen.findByRole('heading', { name: 'Model catalog' });
+            for (const table of screen.getAllByRole('table')) {
+                const group = within(table).getAllByRole('button', { name: /^Edit/ })[0].parentElement as HTMLElement;
+                expect(group).toHaveClass('flex-col', 'sm:flex-row');
+                expect(within(table).getAllByRole('rowheader')[0]).toHaveClass('border-r', 'border-border');
+            }
+        });
+
+        it('shows the key once when a binding\'s catalog entry is missing', async () => {
+            mockTwins();
+            agentServiceMock.getModelBindings.mockResolvedValue([
+                bindingFixture({ id: 23, model_catalog_id: 99, model_catalog_key: 'ghost-key', model_catalog: undefined }),
+            ]);
+            renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
+            expect(await screen.findByRole('button', { name: 'Edit binding for Worker Alpha (worker-alpha) · Worker using ghost-key' })).toBeVisible();
+        });
+
+        it('names the exact row in every action and carries it into the confirmation from the keyboard', async () => {
+            mockTwins();
+            const { user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
+            await screen.findByRole('heading', { name: 'Model catalog' });
+            const second = await screen.findByRole('button', { name: 'Disable model catalog entry Balanced Code (High) · balanced-code-2' });
+            expect(screen.getByRole('button', { name: 'Edit model catalog entry Balanced Code (High) · balanced-code' })).toBeVisible();
+            second.focus();
+            await user.keyboard('{Enter}');
+            let dialog = await screen.findByRole('dialog', { name: /Disable/ });
+            expect(within(dialog).getByText(/balanced-code-2/)).toBeVisible();
+            await user.keyboard('{Escape}');
+
+            const binding = await screen.findByRole('button', { name: 'Disable binding for Worker Beta (worker-beta) · Worker using Balanced Code (High) · balanced-code-2' });
+            expect(screen.getByRole('button', { name: 'Edit binding for Worker Alpha (worker-alpha) · Worker using Balanced Code (High) · balanced-code' })).toBeVisible();
+            binding.focus();
+            await user.keyboard(' ');
+            dialog = await screen.findByRole('dialog', { name: /Disable/ });
+            expect(within(dialog).getByText(/Worker Beta \(worker-beta\)/)).toBeVisible();
+            expect(within(dialog).getByText(/balanced-code-2/)).toBeVisible();
+        });
+    });
+
     it('lets Escape close only the audited confirmation over a dirty draft, and saves without an unsaved-changes prompt', async () => {
         const { user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
         await screen.findByRole('heading', { name: 'Model catalog' });
@@ -495,7 +575,7 @@ describe('AgentModelAdministration', () => {
         const { user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
         await screen.findByRole('heading', { name: 'Model catalog' });
 
-        const [first] = screen.getAllByRole('button', { name: 'Disable model catalog entry Balanced Code' });
+        const first = screen.getByRole('button', { name: 'Disable model catalog entry Balanced Code (High) · balanced-code' });
         await user.click(first);
         const dialog = screen.getByRole('dialog', { name: 'Disable this model catalog entry?' });
         // The target is named before any rationale is typed: the name with its effort, and the stable key.
@@ -609,7 +689,7 @@ describe('AgentModelAdministration', () => {
         agentServiceMock.disableModelCatalogEntry.mockResolvedValue({});
         agentServiceMock.getModelBindings.mockResolvedValue([bindingFixture({ live_assignment_count: 2 })]);
         const { user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
-        await user.click(await screen.findByRole('button', { name: 'Отключить запись каталога модели Balanced Code' }));
+        await user.click(await screen.findByRole('button', { name: 'Отключить запись каталога модели Balanced Code · balanced-code' }));
         const dialog = screen.getByRole('dialog', { name: 'Отключить эту запись каталога моделей?' });
         expect(dialog).toHaveTextContent('Ключ каталога: balanced-code');
         expect(within(dialog).getByText(/^На этой записи выполняются 2 назначения/)).toBeVisible();
