@@ -399,6 +399,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin }: { showTitle?: bo
                             </> : <>
                                 <ConnectionSteps manifest={candidate.manifest} member={candidate.member} memberStatus={memberStatus}
                                     checking={status.isFetching} reading={!status.isError && (status.isFetching || busy)}
+                                    checkedAt={Math.max(status.dataUpdatedAt, status.errorUpdatedAt) || undefined} checkFailed={status.isError}
                                     onCheck={() => void status.refetch()} />
                             </>}
                         </>}

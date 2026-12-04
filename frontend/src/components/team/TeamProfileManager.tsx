@@ -163,7 +163,8 @@ const WaitingConnection = ({ row }: { row: DirectoryRow }) => {
         <section aria-labelledby="team-drawer-connection" className="space-y-3 border-t border-border pt-4">
             <h3 id="team-drawer-connection" className="text-sm font-semibold text-content-primary">{t('agentTeamSetup.connect.drawerTitle')}</h3>
             <ConnectionSteps manifest={manifest} member={entry.member} memberStatus={status.isError ? undefined : entry.memberStatus}
-                checking={status.isFetching} onCheck={() => void status.refetch()} />
+                checking={status.isFetching} checkedAt={Math.max(status.dataUpdatedAt, status.errorUpdatedAt) || undefined} checkFailed={status.isError}
+                onCheck={() => void status.refetch()} />
         </section>
     );
 };
