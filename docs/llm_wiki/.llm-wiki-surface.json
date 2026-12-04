@@ -25,11 +25,11 @@
       "infrastructure": 13,
       "load-order": 1,
       "log": 1,
-      "modules": 1326,
+      "modules": 1327,
       "workflows": 300
     },
     "dependency_architecture": 2,
-    "total": 4406
+    "total": 4407
   },
   "dependency_pages": {
     "count": 2,
@@ -58844,6 +58844,7 @@
         "modules/RuntimeConfigSettings.md",
         "modules/RuntimeConfigSettings.test.md",
         "modules/RuntimeIdentity.md",
+        "modules/runtimeOfMember.test.md",
         "modules/russianNames.test.md",
         "modules/safeUrl.md",
         "modules/sampleProject.fixture.md",
@@ -84609,6 +84610,7 @@
         "modules/ConnectAgentSteps.test.md",
         "modules/ConnectionSteps.md",
         "modules/ConnectionSteps.test.md",
+        "modules/runtimeOfMember.test.md",
         "modules/TeamProfileManager.test.md",
         "modules/types_agent.md"
       ],
@@ -91735,6 +91737,7 @@
         "modules/ConnectAgentSteps.md",
         "modules/ConnectAgentSteps.test.md",
         "modules/ConnectionSteps.md",
+        "modules/runtimeOfMember.test.md",
         "modules/TeamProfileManager.md",
         "modules/types_agent.md",
         "modules/useWaitingAgents.md"
@@ -99726,6 +99729,20 @@
       "role": "semantic",
       "source_path": "frontend/src/components/team/RuntimeIdentity.tsx",
       "title": "RuntimeIdentity Module"
+    },
+    {
+      "canonical_path": "modules/runtimeOfMember.test.md",
+      "id": "runtimeOfMember.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/runtimeOfMember.test",
+      "outgoing_internal_links": [
+        "modules/connectAgent.md",
+        "modules/runtimeOfMember.test.md",
+        "modules/types_agent.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/features/agentTeamSetup/runtimeOfMember.test.ts",
+      "title": "runtimeOfMember.test Module"
     },
     {
       "canonical_path": "modules/russianNames.test.md",
@@ -130013,6 +130030,7 @@
         "modules/RuntimeConfigSettings.md",
         "modules/RuntimeConfigSettings.test.md",
         "modules/RuntimeIdentity.md",
+        "modules/runtimeOfMember.test.md",
         "modules/russianNames.test.md",
         "modules/safeUrl.md",
         "modules/sampleProject.fixture.md",
@@ -131350,6 +131368,7 @@
         "modules/RuntimeConfigSettings.md",
         "modules/RuntimeConfigSettings.test.md",
         "modules/RuntimeIdentity.md",
+        "modules/runtimeOfMember.test.md",
         "modules/russianNames.test.md",
         "modules/safeUrl.md",
         "modules/sampleProject.fixture.md",
@@ -131996,5 +132015,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:c6ec4ee63ccd66d6058dc30778de8d51979dd0f4919a4450aa4a51d075fac863"
+  "source_hash": "sha256:f81e94b2b0e7c63acf5cb26a6e4f6e017c7e67b480efdee0f52f04bf4a1e3d20"
 }
