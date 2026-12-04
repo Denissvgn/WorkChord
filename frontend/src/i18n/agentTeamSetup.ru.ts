@@ -109,6 +109,8 @@ export const agentTeamSetupRussian = {
         actorGone: 'Этот агент больше не ожидает подключения. Выберите другого агента из списка или подключите нового.',
         resume: 'Продолжить: {{name}}',
         drawerTitle: 'Шаги подключения',
+        drawerChoose: 'Агенты, ожидающие подключения',
+        drawerChooseHint: 'Выберите агента, чтобы увидеть шаги его подключения.',
         serverCode: 'Код сервера',
         serverReason: 'Причина от сервера: {{reason}}',
         issues: {
