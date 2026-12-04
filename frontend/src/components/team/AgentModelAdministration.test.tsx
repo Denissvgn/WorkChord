@@ -412,11 +412,15 @@ describe('AgentModelAdministration', () => {
             const header = within(screen.getByTestId('page-header'));
             // An agent key that cannot read the catalog outranks the admin key, so it is sent to Settings to be removed.
             const agentKeyBlocked = state === 'access denied';
-            const primary = await header.findByRole(agentKeyBlocked ? 'link' : 'button', {
+            // Without any key the locked card carries the one unlock action instead of the header.
+            const lockedCard = state === 'no key';
+            const scope = lockedCard ? within(await waitFor(() => container.querySelector('.inline-empty') as HTMLElement)) : header;
+            const primary = await scope.findByRole(agentKeyBlocked ? 'link' : 'button', {
                 name: agentKeyBlocked ? removeKeyLabel : action === 'unlock' ? unlockLabel : action === 'retry' ? retryLabel : addLabel,
             });
             expect(primary).toHaveClass('btn-primary');
-            expect(primary.parentElement).toHaveClass('wc-page-primary');
+            if (lockedCard) expect(header.queryByRole('button', { name: unlockLabel })).not.toBeInTheDocument();
+            else expect(primary.parentElement).toHaveClass('wc-page-primary');
             expect(container.querySelectorAll('.btn-primary')).toHaveLength(1);
             expect(screen.queryByRole('menu')).not.toBeInTheDocument();
             expect(screen.getByTestId('page-header').querySelector('.wc-page-overflow')).toBeNull();
@@ -494,11 +498,13 @@ describe('AgentModelAdministration', () => {
         agentAccessMock.useAgentAccess.mockReturnValue({ hasAgentKey: false });
         const { container, user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
         expect(container.querySelectorAll('.btn-primary')).toHaveLength(1);
-        const unlock = within(screen.getByTestId('page-header')).getByRole('button', { name: 'Unlock editing' });
+        // The locked card carries the one unlock action; the header does not repeat it.
+        const emptyCard = container.querySelector('.inline-empty') as HTMLElement;
+        const unlock = within(emptyCard).getByRole('button', { name: 'Unlock editing' });
         expect(unlock).toHaveClass('btn-primary');
         expect(screen.getAllByRole('button', { name: 'Unlock editing' })).toHaveLength(1);
+        expect(within(screen.getByTestId('page-header')).queryByRole('button', { name: 'Unlock editing' })).not.toBeInTheDocument();
         expect(screen.queryByRole('link', { name: 'Unlock editing' })).not.toBeInTheDocument();
-        const emptyCard = container.querySelector('.inline-empty') as HTMLElement;
         expect(emptyCard).toHaveTextContent('planning:read');
         expect(emptyCard).toHaveTextContent('admin key');
         await user.click(unlock);
@@ -509,8 +515,8 @@ describe('AgentModelAdministration', () => {
 
     it('closes the unlock panel, announces the result and returns focus to the tab after unlocking', async () => {
         agentAccessMock.useAgentAccess.mockReturnValue({ hasAgentKey: false });
-        const { user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
-        const unlock = within(screen.getByTestId('page-header')).getByRole('button', { name: 'Unlock editing' });
+        const { container, user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
+        const unlock = within(container.querySelector('.inline-empty') as HTMLElement).getByRole('button', { name: 'Unlock editing' });
         await user.click(unlock);
         expect(screen.getByLabelText(/Admin key/i)).toBeVisible();
 

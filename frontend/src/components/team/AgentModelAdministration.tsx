@@ -635,7 +635,8 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
             </Button>
         );
         const loadingAction = <Button type="button" disabled>{t('modelAdministration.addModel')}</Button>;
-        if (!hasModelKey) return { primaryAction: unlockAction, overflowItems: [] };
+        // Without any key the locked card carries the one unlock action, so the header shows none.
+        if (!hasModelKey) return { primaryAction: null, overflowItems: [] };
         if (accessLoading) return { primaryAction: loadingAction, overflowItems: [] };
         if (accessFailed) {
             return {
@@ -696,7 +697,11 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
             <InlineEmptyState
                 title={t('emptyStates.team.modelsTitle')}
                 description={t('emptyStates.team.modelsBody')}
-                actions={cardUnlock}
+                actions={
+                    <Button type="button" variant="primary" aria-expanded={unlockOpen} aria-controls="models-unlock-panel" onClick={() => setUnlockOpen(open => !open)}>
+                        {t('emptyStates.team.unlock')}
+                    </Button>
+                }
             />,
         );
     }
