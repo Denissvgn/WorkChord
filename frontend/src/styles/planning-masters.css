@@ -449,6 +449,17 @@
 .wc .agent-team-no-actions {
   margin: 0;
 }
+.wc .agent-team-unchanged-summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+}
+.wc .agent-team-unchanged-list {
+  gap: 10px;
+  min-width: 0;
+}
 .wc .agent-team-receipts {
   display: flex;
   min-width: 0;
