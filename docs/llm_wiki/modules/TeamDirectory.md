@@ -22,7 +22,7 @@ _Auto-generated from `frontend/src/components/team/TeamDirectory.tsx`._
 | `../ui` | `Pill`, `TableFrame` | — | compiler-dependent |
 | `./TeamProfileManager` | `TeamProfileManager` | — | compiler-dependent |
 | `./directoryModel` | `AgentStatus`, `DirectoryActor`, `DirectoryConnection`, `DirectoryRow`, `RosterState` | Specifier | compiler-dependent |
-| `./directoryModel` | `actorName`, `buildDirectory`, `connectionLabelKey`, `distinctRole`, `indexTeamStatus`, `modelName` | — | compiler-dependent |
+| `./directoryModel` | `buildDirectory`, `connectionLabelKey`, `distinctRole`, `indexTeamStatus`, `modelName`, `rosterActorLabel` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery` | — | compiler-dependent |
 | `lucide-react` | `Bot`, `User` | — | compiler-dependent |
 | `react` | `ReactNode`, `RefObject` | Specifier | compiler-dependent |

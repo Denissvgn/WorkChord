@@ -1643,7 +1643,7 @@ TypeScript binding imports are possible startup constraints: their emission depe
 | [ConnectionSteps.test](modules/ConnectionSteps.test.md) | `describe`, `describe`, `describe` |
 | [ImportTeamModal.test](modules/ImportTeamModal.test.md) | `planningMock = hoisted`, `mock`, `teamServiceMock = hoisted`, `mock`, `describe` |
 | [TeamProfileManager.test](modules/TeamProfileManager.test.md) | `teamServiceMock = hoisted`, `planningMock = hoisted`, `agentServiceMock = hoisted`, `mock`, `mock`, `mock`, `describe`, `describe`, `describe`, `describe` |
-| [directoryModel.test](modules/directoryModel.test.md) | `NOW = parse`, `describe` |
+| [directoryModel.test](modules/directoryModel.test.md) | `NOW = parse`, `describe`, `describe` |
 | [TriageList.test](modules/TriageList.test.md) | `describe` |
 | [triageUtils](modules/triageUtils.md) | `t = bind` |
 | [FilterBar.test](modules/FilterBar.test.md) | `describe` |
