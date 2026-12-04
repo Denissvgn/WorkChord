@@ -819,6 +819,14 @@ class AgentTeamValidateResponse(AgentTeamSetupModel):
 class AgentTeamPlanRequest(AgentTeamSetupModel):
     manifest: AgentTeamMaster
     expected_topology_revision: int = Field(ge=0)
+    # The team the caller means to change, when it has one in mind. A draft that
+    # names another topology is refused as an identity mismatch, not as a stale
+    # revision: refreshing cannot fix it, only the draft's topology_key can.
+    expected_topology_key: str | None = Field(
+        default=None,
+        pattern=STABLE_KEY_PATTERN,
+        max_length=100,
+    )
 
 
 class AgentTeamApplyRequest(AgentTeamSetupModel):

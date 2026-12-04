@@ -6,8 +6,8 @@ import { agentService } from '../../services/agentService';
 import { teamService } from '../../services/teamService';
 import type { AgentModelCatalogCreate, AgentModelCatalogEntry, AgentTeamMaster, AgentTeamMemberSpec, AgentTeamPlan, AgentTeamRole, ModelEffort } from '../../types/agent';
 import {
-    AGENT_RUNTIMES, CONNECT_STEPS, RUNTIME_PRODUCT_NAMES, STEP_INDEX, applyOutcomeUnknown, buildConnectedMember, connectIssue, hasPM, isConnected,
-    replacesPendingPM, waitingMembers, type AgentRuntime, type ConnectIssue,
+    AGENT_RUNTIMES, CONNECT_STEPS, RUNTIME_PRODUCT_NAMES, STEP_INDEX, applyOutcomeUnknown, buildConnectedMember, connectIssue, hasPM, memberConnection,
+    replacesPendingPM, runtimeOfMember, waitingMembers, type AgentRuntime, type ConnectIssue,
 } from '../../features/agentTeamSetup/connectAgent';
 import { assertAgentTeamMasterSecretFree } from '../../features/agentTeamSetup/manifest';
 import { useAdminAccess } from '../../hooks/useAdminAccess';
@@ -21,7 +21,7 @@ import { SharedUnlockContext } from '../settings/sharedUnlock';
 import { InlineEmptyState } from '../ui/InlineEmptyState';
 import AgentManifestWorkflow from './AgentManifestWorkflow';
 import { ConnectionSteps } from './ConnectionSteps';
-import { catalogModelName } from './directoryModel';
+import { actorIdentityLabel, catalogModelName } from './directoryModel';
 
 /** A member the Connect steps are working on. A resumed member has no plan: it already exists and only waits for its runtime. */
 type Candidate = { manifest: AgentTeamMaster; member: AgentTeamMemberSpec; plan?: AgentTeamPlan };
@@ -60,7 +60,10 @@ const serverReason = (error: unknown): { message: string | null; code: string | 
 };
 const SETUP_GUIDE_URL = 'https://github.com/Denissvgn/WorkChord/blob/main/docs/agent-team-setup.md#prerequisites';
 
-export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean }) => {
+/** Where Connect was opened from, shown apart from the team it would change. */
+export type ConnectOrigin = { project?: string | null; iteration?: string | null };
+
+export const ConnectAgentSteps = ({ showTitle = true, origin }: { showTitle?: boolean; origin?: ConnectOrigin }) => {
     const { t } = useTranslation();
     const { hasAdminKey } = useAdminAccess();
     const [unlock, setUnlock] = useState(false);
@@ -134,8 +137,12 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
             <span className="block text-xs font-normal text-content-secondary">{t(`${P}.modelKey`, { key: entry.key })}</span>
         </>;
     };
-    const memberStatus = status.data?.members.find(member => member.actor_key === candidate?.member.actor_key);
-    const connected = applied && !status.isError && isConnected(memberStatus);
+    /** The label that tells waiting actors apart, including actors that share a profile: name, stable actor name, role and runtime. */
+    const memberLabel = (member: AgentTeamMemberSpec) => actorIdentityLabel({
+        displayName: announcedName(member), actorName: member.actor_name, role: t(`${P}.roles.${member.role}.name`), runtime: runtimeOfMember(member) === 'other' ? null : runtimeName(runtimeOfMember(member)),
+    });
+    // A failed status read leaves the member's state Unknown instead of showing the last one read.
+    const memberStatus = status.isError ? undefined : status.data?.members.find(member => member.actor_key === candidate?.member.actor_key);
     const reset = () => { setCandidate(null); setIssues([]); command.current = null; setUncertain(false); };
     const showIssues = (next: ConnectIssue[]) => { setIssues(next); setStep(Math.min(...next.map(issue => issue.step), STEP_INDEX.review)); };
     const requestIssues = (error: unknown): ConnectIssue[] => {
@@ -233,6 +240,19 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
         setCandidate({ manifest: points.data.current, member });
     };
 
+    // What the status read covers depends on who asks: the operator sees the workspace roster, a bound key only its own team, an unbound key none.
+    const rosterScope = status.data?.roster_scope ?? 'workspace';
+    const teamSummary = (id: string) => status.data ? <section aria-labelledby={id} className="max-w-3xl space-y-1 rounded-md border border-border p-3 text-sm">
+        <h3 id={id} className="font-semibold">{t(`${P}.teamSummary.title`)}</h3>
+        <p className="font-medium wrap-break-word">{status.data.topology_key
+            ? t(`${P}.teamSummary.topology`, { key: status.data.topology_key, revision: status.data.topology_revision ?? '—' })
+            : t(`${P}.teamSummary.${rosterScope === 'none' ? 'unbound' : 'noTopology'}`)}</p>
+        {rosterScope !== 'none' && <p className="text-content-secondary">{t(`${P}.teamSummary.scope.${rosterScope}`, { count: status.data.members.length })}</p>}
+    </section> : null;
+    const originLine = hasAdminKey && !advanced && (origin?.project || origin?.iteration)
+        ? <p className="text-sm text-content-secondary wrap-break-word">{t(`${P}.teamSummary.origin`, { place: [origin.project, origin.iteration].filter(Boolean).join(' · ') })}</p> : null;
+    const confirming = step === STEP_INDEX.connect && !applied && Boolean(candidate);
+
     return <SharedUnlockContext.Provider value={{ noteId: 'connect-unlock-note' }}>
         <div className="space-y-6">
             <div className="flex items-start justify-between gap-4">
@@ -246,6 +266,8 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
                     </Button>
                 )}
             </div>
+            {originLine}
+            {hasAdminKey && !advanced && !confirming && teamSummary('connect-team-header')}
             {unlock && <div id="connect-unlock-panel"><AdminAccessPanel headingLevel={3} /></div>}
             {!hasAdminKey ? <InlineEmptyState
                 title={t('emptyStates.team.connectTitle')}
@@ -269,10 +291,15 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
                     {waiting.length > 0 && !candidate && <section aria-labelledby="connect-resume-title" className="max-w-3xl space-y-3 border-b border-border pb-5">
                         <h3 id="connect-resume-title" className="text-base font-semibold">{t(`${P}.resumeTitle`)}</h3>
                         <p className="text-sm text-content-secondary">{t(`${P}.resumeIntro`)}</p>
-                        <div className="flex flex-wrap gap-3">
-                            {waiting.map(({ member }) => <Button key={member.actor_key} variant="secondary" disabled={busy}
-                                onClick={() => resume(member)}>{t(`${P}.resume`, { name: announcedName(member) })}</Button>)}
-                        </div>
+                        <ul className="flex flex-wrap gap-3">
+                            {waiting.map(({ member, memberStatus: waitingStatus }) => <li key={member.actor_key} className="space-y-1">
+                                <Button variant="secondary" disabled={busy} className="resume-choice"
+                                    onClick={() => resume(member)}>{t(`${P}.resume`, { name: memberLabel(member) })}</Button>
+                                <p className="text-xs text-content-secondary" data-connection-state={memberConnection(waitingStatus).state}>
+                                    {t(`agentTeamSetup.connectionState.states.${memberConnection(waitingStatus).state}`)}
+                                </p>
+                            </li>)}
+                        </ul>
                     </section>}
                     <ol aria-label={t(`${P}.stepsLabel`)} className="grid grid-cols-5 border-b border-border">
                         {CONNECT_STEPS.map((id, index) => <li key={id}>
@@ -336,9 +363,13 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
                         {step === STEP_INDEX.connect && candidate && <>
                             <p className="text-sm">{t(`${P}.connectModel`, { model: modelSentence(candidate.member) })}</p>
                             {!memberEntry(candidate.member) && <p className="text-sm text-content-secondary">{t(`${P}.modelUnresolved`)}</p>}
-                            {!applied ? <p className="text-sm">{t(`${P}.connectIntro`, { name: announcedName(candidate.member) })}</p> : <>
-                                <ConnectionSteps manifest={candidate.manifest} member={candidate.member} memberStatus={memberStatus} connected={connected}
-                                    checking={status.isFetching} onCheck={() => void status.refetch()} />
+                            {!applied ? <>
+                                {teamSummary('connect-team-confirm')}
+                                <p className="text-sm">{t(`${P}.connectIntro`, { name: announcedName(candidate.member) })}</p>
+                            </> : <>
+                                <ConnectionSteps manifest={candidate.manifest} member={candidate.member} memberStatus={memberStatus}
+                                    checking={status.isFetching} reading={!status.isError && (status.isFetching || busy)}
+                                    onCheck={() => void status.refetch()} />
                             </>}
                         </>}
                         {stepIssues.map(issue => <div key={`${issue.reason}-${issue.code}`} role="alert" className="space-y-2 text-sm text-feedback-danger-foreground">

@@ -3,6 +3,7 @@ import {
     getDestinationForPath,
     type DestinationId,
 } from './destinations';
+import { planStepHref } from '../features/planningMasters/planningReturn';
 import {
     metadataForPath,
     type RouteModuleKey,
@@ -21,10 +22,22 @@ type HelpRelatedLink = {
     defaultLabel: string;
 };
 
+// Links to a page section rather than a destination. Each one is named in the catalogs as `contextHelp.related.<key>`.
+const SECTION_LINKS = {
+    planCapacity: {
+        to: planStepHref('team'),
+        labelKey: 'contextHelp.related.planCapacity',
+        defaultLabel: 'Plan capacity',
+    },
+} satisfies Record<string, HelpRelatedLink>;
+
+type SectionLinkKey = keyof typeof SECTION_LINKS;
+
 type DestinationHelp = {
     /** The text is `contextHelp.destinations.<id>.summary` in both catalogs. */
     glossary: readonly GlossaryTerm[];
     related: readonly DestinationId[];
+    sections?: readonly SectionLinkKey[];
 };
 
 const DESTINATION_HELP: Record<DestinationId, DestinationHelp> = {
@@ -36,7 +49,7 @@ const DESTINATION_HELP: Record<DestinationId, DestinationHelp> = {
     gantt: { glossary: ['waits_for', 'earliest_start', 'due_by'], related: ['plan', 'tasks'] },
     tasks: { glossary: ['assignee', 'reviewer', 'waits_for'], related: ['my_work', 'triage'] },
     analytics: { glossary: ['capacity', 'iteration'], related: ['tasks', 'team'] },
-    team: { glossary: ['assignee', 'capacity'], related: ['analytics', 'settings'] },
+    team: { glossary: ['assignee', 'capacity'], related: ['analytics', 'settings'], sections: ['planCapacity'] },
     settings: { glossary: ['iteration', 'capacity'], related: ['team', 'plan'] },
 };
 
@@ -79,7 +92,10 @@ export const getHelpContext = (pathname: string) => {
         summaryKey: `contextHelp.destinations.${destination.id}.summary`,
         workflow: WORKFLOW_BY_ROUTE[route.key],
         glossary: help.glossary,
-        relatedLinks: help.related.map(relatedLinkFor),
+        relatedLinks: [
+            ...help.related.map(relatedLinkFor),
+            ...(help.sections ?? []).map(key => SECTION_LINKS[key]),
+        ],
         setupGuide: SETUP_GUIDE_ENTRY,
     };
 };

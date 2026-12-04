@@ -73,7 +73,7 @@ export const OverflowMenu = ({
         const currentPosition = navigableIndexes.indexOf(index);
         if (currentPosition < 0) return;
 
-        let nextIndex: number | null = null;
+        let nextIndex: number;
         if (event.key === 'ArrowDown') {
             nextIndex = navigableIndexes[(currentPosition + 1) % navigableIndexes.length];
         } else if (event.key === 'ArrowUp') {

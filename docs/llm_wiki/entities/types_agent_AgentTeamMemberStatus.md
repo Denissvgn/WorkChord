@@ -57,19 +57,34 @@ flowchart LR
     n1["frontend/src/components/team/ConnectAgentSteps.test.tsx"]
     n2["frontend/src/components/team/ConnectionSteps.test.tsx"]
     n3["ConnectionSteps (frontend/src/components/team/ConnectionSteps.tsx)"]
-    n4["frontend/src/components/team/TeamProfileManager.test.tsx"]
-    n5["isConnected (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n4["frontend/src/components/team/directoryModel.test.ts"]
+    n5["frontend/src/components/team/directoryModel.ts"]
+    n6["frontend/src/components/team/TeamProfileManager.test.tsx"]
+    n7["frontend/src/features/agentTeamSetup/connectAgent.test.ts"]
+    n8["isConnected (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n9["memberConnection (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n10["frontend/src/pages/TeamPage.test.tsx"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
     n4 --> n0
     n5 --> n0
+    n6 --> n0
+    n7 --> n0
+    n8 --> n0
+    n9 --> n0
+    n10 --> n0
     click n0 "../modules/types_agent.md"
     click n1 "../modules/ConnectAgentSteps.test.md"
     click n2 "../modules/ConnectionSteps.test.md"
     click n3 "../modules/ConnectionSteps.md"
-    click n4 "../modules/TeamProfileManager.test.md"
-    click n5 "../modules/connectAgent.md"
+    click n4 "../modules/directoryModel.test.md"
+    click n5 "../modules/directoryModel.md"
+    click n6 "../modules/TeamProfileManager.test.md"
+    click n7 "../modules/connectAgent.test.md"
+    click n8 "../modules/connectAgent.md"
+    click n9 "../modules/connectAgent.md"
+    click n10 "../modules/TeamPage.test.md"
 ```
 
 ### Summary
@@ -85,5 +100,10 @@ flowchart LR
 | `ConnectAgentSteps.test` | import | [ConnectAgentSteps.test](../modules/ConnectAgentSteps.test.md) | — |
 | `ConnectionSteps.test` | import | [ConnectionSteps.test](../modules/ConnectionSteps.test.md) | — |
 | `ConnectionSteps` | type_reference | [ConnectionSteps](../modules/ConnectionSteps.md) | — |
+| `directoryModel.test` | import | [directoryModel.test](../modules/directoryModel.test.md) | — |
+| `directoryModel` | import | [directoryModel](../modules/directoryModel.md) | — |
 | `TeamProfileManager.test` | import | [TeamProfileManager.test](../modules/TeamProfileManager.test.md) | — |
+| `connectAgent.test` | import | [connectAgent.test](../modules/connectAgent.test.md) | — |
 | `isConnected` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
+| `memberConnection` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
+| `TeamPage.test` | import | [TeamPage.test](../modules/TeamPage.test.md) | — |

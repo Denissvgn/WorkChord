@@ -1,6 +1,6 @@
 # RosterState
 
-**Location:** `frontend/src/components/team/directoryModel.ts:13`
+**Location:** `frontend/src/components/team/directoryModel.ts:30`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [directoryModel](../modules/directoryModel.md)

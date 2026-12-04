@@ -15,10 +15,13 @@ import { protectedQueryKeys } from './protectedQueryKeys';
 export const AdminAccessPanel = ({
     headingLevel = 2,
     saveVariant = 'primary',
+    onAccepted,
 }: {
     headingLevel?: 2 | 3;
     /** Secondary when the page around the panel already leads with a primary action. */
     saveVariant?: 'primary' | 'secondary';
+    /** Called once the server has accepted a saved key, for a host that closes the panel and moves focus. */
+    onAccepted?: () => void;
 }) => {
     const { t } = useTranslation();
     const queryClient = useQueryClient();
@@ -59,6 +62,7 @@ export const AdminAccessPanel = ({
             setDraftKey('');
             setMessage({ type: 'success', text: t('settings.adminAccessAccepted') });
             refreshProtectedQueries();
+            onAccepted?.();
         } catch (cause) {
             const status = getApiErrorStatus(cause);
             if (status === 401 || status === 403 || status === 503) {
