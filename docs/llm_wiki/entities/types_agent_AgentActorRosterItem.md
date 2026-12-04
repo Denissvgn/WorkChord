@@ -35,15 +35,15 @@ flowchart LR
     n2["frontend/src/components/agent/RoutingCandidateComparison.tsx"]
     n3["frontend/src/components/agent/TaskRoutingPanel.test.tsx"]
     n4["frontend/src/components/team/AgentModelAdministration.test.tsx"]
-    n5["frontend/src/components/team/directoryModel.test.ts"]
-    n6["actorName (frontend/src/components/team/directoryModel.ts)"]
-    n7["agentStatus (frontend/src/components/team/directoryModel.ts)"]
-    n8["buildDirectory (frontend/src/components/team/directoryModel.ts)"]
-    n9["frontend/src/components/team/TeamProfileManager.test.tsx"]
-    n10["frontend/src/components/team/TeamProfileManager.tsx"]
-    n11["frontend/src/pages/TeamPage.test.tsx"]
-    n12["frontend/src/services/agentService.ts"]
-    n13["frontend/src/test/fixtures/modelAwareRouting.ts"]
+    n5["frontend/src/components/team/AgentModelAdministration.tsx"]
+    n6["frontend/src/components/team/directoryModel.test.ts"]
+    n7["actorName (frontend/src/components/team/directoryModel.ts)"]
+    n8["agentStatus (frontend/src/components/team/directoryModel.ts)"]
+    n9["buildDirectory (frontend/src/components/team/directoryModel.ts)"]
+    n10["rosterActorLabel (frontend/src/components/team/directoryModel.ts)"]
+    n11["frontend/src/components/team/TeamProfileManager.test.tsx"]
+    n12["frontend/src/components/team/TeamProfileManager.tsx"]
+    n13["frontend/src/pages/TeamPage.test.tsx"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -62,15 +62,15 @@ flowchart LR
     click n2 "../modules/RoutingCandidateComparison.md"
     click n3 "../modules/TaskRoutingPanel.test.md"
     click n4 "../modules/AgentModelAdministration.test.md"
-    click n5 "../modules/directoryModel.test.md"
-    click n6 "../modules/directoryModel.md"
+    click n5 "../modules/AgentModelAdministration.md"
+    click n6 "../modules/directoryModel.test.md"
     click n7 "../modules/directoryModel.md"
     click n8 "../modules/directoryModel.md"
-    click n9 "../modules/TeamProfileManager.test.md"
-    click n10 "../modules/TeamProfileManager.md"
-    click n11 "../modules/TeamPage.test.md"
-    click n12 "../modules/agentService.md"
-    click n13 "../modules/modelAwareRouting.md"
+    click n9 "../modules/directoryModel.md"
+    click n10 "../modules/directoryModel.md"
+    click n11 "../modules/TeamProfileManager.test.md"
+    click n12 "../modules/TeamProfileManager.md"
+    click n13 "../modules/TeamPage.test.md"
 ```
 
 ### Summary
@@ -92,12 +92,14 @@ flowchart LR
 | `RoutingCandidateComparison` | import | [RoutingCandidateComparison](../modules/RoutingCandidateComparison.md) | — |
 | `TaskRoutingPanel.test` | import | [TaskRoutingPanel.test](../modules/TaskRoutingPanel.test.md) | — |
 | `AgentModelAdministration.test` | import | [AgentModelAdministration.test](../modules/AgentModelAdministration.test.md) | — |
+| `AgentModelAdministration` | import | [AgentModelAdministration](../modules/AgentModelAdministration.md) | — |
 | `directoryModel.test` | import | [directoryModel.test](../modules/directoryModel.test.md) | — |
 | `actorName` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
 | `agentStatus` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
 | `buildDirectory` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
+| `rosterActorLabel` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
 | `TeamProfileManager.test` | import | [TeamProfileManager.test](../modules/TeamProfileManager.test.md) | — |
 | `TeamProfileManager` | import | [TeamProfileManager](../modules/TeamProfileManager.md) | — |
 | `TeamPage.test` | import | [TeamPage.test](../modules/TeamPage.test.md) | — |
-| `agentService` | import | [agentService](../modules/agentService.md) | — |
-| `modelAwareRouting` | import | [modelAwareRouting](../modules/modelAwareRouting.md) | — |
+
+> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.

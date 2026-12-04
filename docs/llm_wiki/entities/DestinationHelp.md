@@ -1,6 +1,6 @@
 # DestinationHelp
 
-**Location:** `frontend/src/navigation/helpContexts.ts:24`
+**Location:** `frontend/src/navigation/helpContexts.ts:36`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [helpContexts](../modules/helpContexts.md)
@@ -11,6 +11,7 @@
     /** The text is `contextHelp.destinations.<id>.summary` in both catalogs. */
     glossary: readonly GlossaryTerm[];
     related: readonly DestinationId[];
+    sections?: readonly SectionLinkKey[];
 }
 ```
 
