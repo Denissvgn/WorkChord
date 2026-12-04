@@ -13,7 +13,7 @@ import type {
 import { ConnectAgentSteps } from './ConnectAgentSteps';
 import i18n from '../../i18n/i18n';
 import { AGENT_TEAM_STEP_DEFINITIONS } from '../../features/agentTeamSetup/masters';
-import { hasPM, runtimeSnippet } from '../../features/agentTeamSetup/connectAgent';
+import { currentPM, hasPM, runtimeSnippet } from '../../features/agentTeamSetup/connectAgent';
 
 vi.mock('../../services/agentService', () => ({ agentService: {
     getAgentTeamStatus: vi.fn(), getAgentTeamStartingPoints: vi.fn(), getModelCatalog: vi.fn(), createModelCatalogEntry: vi.fn(),
@@ -785,8 +785,9 @@ describe('Connect agent steps', () => {
         const view = await toConnect();
         const connectStep = await screen.findByRole('region', { name: '5. Connect' });
         const alert = within(connectStep).getByRole('alert');
-        expect(alert).toHaveTextContent('could not confirm that it wrote the key to the credential folder');
-        expect(alert).toHaveTextContent('Retrying will not change that.');
+        expect(alert).toHaveTextContent('Key delivery not confirmed');
+        expect(alert).toHaveTextContent('its key file was not confirmed as written to the credential folder');
+        expect(alert).toHaveTextContent('Retrying, waiting or checking the connection again will not change that.');
         expect(within(alert).getByText('credential_delivery_uncertain')).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Retry connection' })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Connect agent' })).not.toBeInTheDocument();
@@ -799,6 +800,112 @@ describe('Connect agent steps', () => {
         expect(await screen.findByRole('complementary', { name: i18n.t('agentTeamSetup.readinessTitle') })).toBeInTheDocument();
     });
 
+    describe('a member whose key delivery the server could not confirm', () => {
+        const blockedSpec: AgentTeamMemberSpec = { ...member('worker', 'codex-worker-1'), runtime_ref: 'runtime://codex/codex-worker-1' };
+        const waitingSpec: AgentTeamMemberSpec = { ...member('worker', 'codex-worker-2'), runtime_ref: 'runtime://codex/codex-worker-2' };
+        const blockedLabel = 'codex-worker-1 (workchord-codex-worker-1) · Worker · Codex';
+        // The persisted state the server keeps after an unconfirmed delivery: disabled, delivery uncertain, never acknowledged.
+        const blockedStatus = (overrides: Partial<AgentTeamMemberStatus> = {}) => memberStatus(blockedSpec, {
+            lifecycle_state: 'disabled', enabled: false, credential_delivery_state: 'uncertain',
+            blocker_codes: ['credential_delivery_uncertain', 'role_package_not_acknowledged', 'actor_not_active'], ...overrides,
+        });
+        const prepare = (overrides: Partial<AgentTeamMemberStatus> = {}) => {
+            service.getAgentTeamStartingPoints.mockResolvedValue({
+                current: { ...structuredClone(current), workers: [...current.workers, blockedSpec, waitingSpec] }, template: structuredClone(current),
+            });
+            service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [blockedStatus(overrides), memberStatus(waitingSpec, { lifecycle_state: 'onboarding', enabled: false })] });
+        };
+        const Host = () => {
+            const [params, setParams] = useSearchParams();
+            return <>
+                <output data-testid="address">{params.get('actor') ?? 'none'}</output>
+                <ConnectAgentSteps selectedActor={params.get('actor')} onSelectActor={(key, options) => setParams(key ? { tab: 'connect', actor: key } : { tab: 'connect' }, { replace: options?.replace })} />
+            </>;
+        };
+        const HistoryBack = () => {
+            const navigate = useNavigate();
+            const location = useLocation();
+            return <><button type="button" onClick={() => navigate(-1)}>history back</button><output data-testid="path">{location.pathname}</output></>;
+        };
+
+        it.each([
+            ['a disabled member with an uncertain delivery', {}],
+            ['a member that is not disabled yet', { lifecycle_state: 'onboarding' as const }],
+            ['a member whose delivery never completed', { credential_delivery_state: 'pending' as const, lifecycle_state: 'configured' as const }],
+        ])('offers %s the recovery in Advanced on return, not a handoff to resume', async (_name, overrides) => {
+            prepare(overrides);
+            const view = renderWithProviders(<ConnectAgentSteps />);
+            const recovery = await screen.findByRole('region', { name: 'Agents that need recovery' });
+            expect(within(recovery).getByText(blockedLabel)).toBeVisible();
+            expect(within(recovery).getByText('Key delivery not confirmed')).toBeVisible();
+            expect(recovery).toHaveTextContent('Retrying, waiting or checking the connection again will not change that.');
+            expect(recovery).toHaveTextContent('run the dry run and confirm the credential replacement it offers for this member');
+            expect(screen.queryByRole('button', { name: `Resume ${blockedLabel}` })).not.toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: 'Check connection' })).not.toBeInTheDocument();
+            // An ordinary waiting actor keeps its normal flow beside it.
+            await view.user.click(screen.getByRole('button', { name: 'Resume codex-worker-2 (workchord-codex-worker-2) · Worker · Codex' }));
+            expect(await screen.findByText('Waiting for the runtime acknowledgement', { selector: '[role="status"]' })).toBeVisible();
+            expect(screen.getByRole('button', { name: 'Check connection' })).toBeVisible();
+            expect(screen.queryByRole('region', { name: 'Agents that need recovery' })).not.toBeInTheDocument();
+        });
+
+        it('opens Advanced from the recovery entry', async () => {
+            prepare();
+            const view = renderWithProviders(<ConnectAgentSteps />);
+            const recovery = await screen.findByRole('region', { name: 'Agents that need recovery' });
+            await view.user.click(within(recovery).getByRole('button', { name: 'Open advanced setup' }));
+            expect(await screen.findByRole('complementary', { name: i18n.t('agentTeamSetup.readinessTitle') })).toBeInTheDocument();
+        });
+
+        it('shows the same cause and recovery as the immediate failure', async () => {
+            service.applyAgentTeamAction.mockResolvedValueOnce(blockedReceipt('credential_delivery_uncertain'));
+            const first = await toConnect();
+            const immediate = within(await screen.findByRole('region', { name: '5. Connect' })).getByRole('alert').querySelector('[data-connection-state]');
+            expect(immediate).toHaveAttribute('data-connection-state', 'delivery_unconfirmed');
+            const immediateText = immediate!.textContent;
+            first.unmount();
+
+            prepare();
+            renderWithProviders(<ConnectAgentSteps />);
+            const recovery = await screen.findByRole('region', { name: 'Agents that need recovery' });
+            const resumed = recovery.querySelector('[data-connection-state]');
+            expect(resumed).toHaveAttribute('data-connection-state', 'delivery_unconfirmed');
+            expect(resumed!.textContent).toBe(immediateText);
+            expect(within(recovery).getByRole('button', { name: 'Open advanced setup' })).toBeVisible();
+        });
+
+        it('does not list a member that is only disabled, and opens no handoff for an address that names it', async () => {
+            const retiredSpec: AgentTeamMemberSpec = { ...member('worker', 'codex-worker-3'), runtime_ref: 'runtime://codex/codex-worker-3' };
+            service.getAgentTeamStartingPoints.mockResolvedValue({
+                current: { ...structuredClone(current), workers: [...current.workers, retiredSpec, waitingSpec] }, template: structuredClone(current),
+            });
+            service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [
+                memberStatus(retiredSpec, { lifecycle_state: 'disabled', enabled: false, package_acknowledged: true, acknowledgement_state: 'current' }),
+                memberStatus(waitingSpec, { lifecycle_state: 'onboarding', enabled: false }),
+            ] });
+            const view = renderWithProviders(<><Host /><HistoryBack /></>, { initialEntries: ['/elsewhere', '/team?tab=connect&actor=codex-worker-3'] });
+            expect(await screen.findByText(/no longer waiting to be connected/)).toBeVisible();
+            expect(screen.getByTestId('address')).toHaveTextContent('none');
+            expect(screen.queryByText('Credential file')).not.toBeInTheDocument();
+            expect(screen.queryByRole('region', { name: 'Agents that need recovery' })).not.toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: /^Resume codex-worker-3/ })).not.toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Resume codex-worker-2 (workchord-codex-worker-2) · Worker · Codex' })).toBeVisible();
+            // The address was replaced, so Back leaves Connect instead of returning to the disabled member.
+            await view.user.click(screen.getByRole('button', { name: 'history back' }));
+            expect(screen.getByTestId('path')).toHaveTextContent('/elsewhere');
+        });
+
+        it('turns an address that names the member into its recovery entry instead of a handoff', async () => {
+            prepare();
+            renderWithProviders(<Host />, { initialEntries: ['/team?tab=connect&actor=codex-worker-1'] });
+            const entry = await screen.findByText(blockedLabel);
+            await waitFor(() => expect(entry).toHaveFocus());
+            expect(screen.getByTestId('address')).toHaveTextContent('none');
+            expect(screen.queryByText('Credential file')).not.toBeInTheDocument();
+            expect(screen.queryByText(/no longer waiting to be connected/)).not.toBeInTheDocument();
+        });
+    });
+
     it('lets the guided flow connect a PM that the team declares but never configured', async () => {
         const configured = memberStatus(current.workers[0]);
         service.getAgentTeamStatus.mockResolvedValue({
@@ -807,7 +914,7 @@ describe('Connect agent steps', () => {
         service.planAgentTeamMaster.mockImplementation(async manifest => planFor(manifest, manifest.controller.actor_key));
         const view = renderWithProviders(<ConnectAgentSteps />);
         await view.user.click(await screen.findByRole('radio', { name: 'PM' }));
-        expect(screen.queryByText('This team already has a PM. A team has one PM.')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('pm-unavailable')).not.toBeInTheDocument();
         await view.user.click(screen.getByRole('button', { name: 'Continue' }));
         await view.user.click(screen.getByRole('radio', { name: 'Codex' }));
         await view.user.click(screen.getByRole('button', { name: 'Continue' }));
@@ -831,6 +938,21 @@ describe('Connect agent steps', () => {
         expect(hasPM(current, status)).toBe(true);
         expect(hasPM(null, status)).toBe(false);
         expect(hasPM(null, { ...status, members: [memberStatus(current.controller)] })).toBe(true);
+    });
+
+    it('names the PM the team already has when PM is not offered', async () => {
+        renderWithProviders(<ConnectAgentSteps />);
+        expect(await screen.findByRole('radio', { name: 'Worker' })).toBeVisible();
+        expect(screen.queryByRole('radio', { name: 'PM' })).not.toBeInTheDocument();
+        expect(screen.getByTestId('pm-unavailable')).toHaveTextContent(`This team already has a PM: ${current.controller.display_name} (${current.controller.actor_name})`);
+    });
+
+    it('reads the current PM from the status first, then from a manifest controller that is not pending', () => {
+        expect(currentPM(null, status)).toBeNull();
+        expect(currentPM(current, { ...status, members: [memberStatus(current.controller, { configured: false })] })).toBeNull();
+        expect(currentPM(current, status)).toEqual({ displayName: current.controller.display_name, actorName: current.controller.actor_name });
+        expect(currentPM(null, { ...status, members: [memberStatus(current.controller, { display_name: 'Lead', actor_name: 'lead' })] }))
+            .toEqual({ displayName: 'Lead', actorName: 'lead' });
     });
 
     it('offers PM only while the team has no PM and adds a catalog entry in a drawer', async () => {
@@ -871,6 +993,33 @@ describe('Connect agent steps', () => {
         await view.user.click(within(drawer).getByRole('button', { name: 'Save to workspace catalog' }));
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
         expect(screen.getByRole('status')).toHaveTextContent('Saved “local-model” to the workspace catalog. It stays in Team › Models even if you cancel this connection.');
+    });
+
+    it('names the reasoning tiers and offers the same Effort choices as Models in the drawer', async () => {
+        service.getModelCatalog.mockResolvedValue([]);
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        await screen.findByRole('radio', { name: 'Worker' });
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('button', { name: 'Add a model entry' }));
+        const drawer = screen.getByRole('dialog', { name: 'Add a model entry' });
+        const tier = within(drawer).getByRole('combobox', { name: /Reasoning tier/ });
+        expect(within(tier).getAllByRole('option').map(option => option.textContent)).toEqual(['Routine (1)', 'Standard (2)', 'Advanced (3)']);
+        const effort = within(drawer).getByRole('combobox', { name: /Effort/ });
+        expect(effort).toHaveValue('unknown');
+        expect(within(effort).getAllByRole('option').map(option => option.getAttribute('value'))).toEqual(
+            ['unknown', 'low', 'medium', 'high', 'xhigh', 'max'],
+        );
+        fireEvent.change(within(drawer).getByLabelText(/Stable catalog key/), { target: { value: 'local-model' } });
+        fireEvent.change(within(drawer).getByLabelText(/Configured provider/), { target: { value: 'local' } });
+        fireEvent.change(within(drawer).getByLabelText(/Configured model alias/), { target: { value: 'Local model' } });
+        fireEvent.change(tier, { target: { value: '3' } });
+        fireEvent.change(effort, { target: { value: 'high' } });
+        service.createModelCatalogEntry.mockResolvedValue({ result: { ...model, key: 'local-model' } } as never);
+        service.getModelCatalog.mockResolvedValue([{ ...model, key: 'local-model' }]);
+        await view.user.click(within(drawer).getByRole('button', { name: 'Save to workspace catalog' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+        expect(service.createModelCatalogEntry).toHaveBeenCalledWith(expect.objectContaining({ reasoning_tier: 3, effort: 'high' }), expect.any(Object));
     });
 
     it('creates no catalog entry when the drawer is canceled', async () => {

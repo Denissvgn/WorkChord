@@ -13,7 +13,7 @@ import type {
 import { createTestQueryClient, renderWithProviders } from '../../test/renderWithProviders';
 import { ToastProvider } from '../feedback/ToastProvider';
 import { TeamProfileManager } from './TeamProfileManager';
-import { buildDirectory, type DirectoryRow } from './directoryModel';
+import { buildDirectory, indexTeamStatus, type DirectoryRow } from './directoryModel';
 import { clearAdminApiKey, setAdminApiKey } from '../../utils/adminAccess';
 
 const teamServiceMock = vi.hoisted(() => ({
@@ -685,6 +685,26 @@ describe('agent without a profile', () => {
             const result = await screen.findByText(/^Checked at .*: connected\.$/, { selector: '[role="status"]' });
             expect(result).toHaveFocus();
             expect(screen.getByRole('heading', { name: 'Connection steps' })).toBeVisible();
+            expect(screen.queryByRole('button', { name: 'Check connection' })).not.toBeInTheDocument();
+        });
+
+        it('shows an agent whose key delivery was not confirmed with its cause and recovery, without connection steps or a check', async () => {
+            // The persisted state the server keeps after an unconfirmed delivery: disabled, delivery uncertain, never acknowledged.
+            const blocked = teamStatus([{
+                ...waitingStatus(), lifecycle_state: 'disabled', enabled: false, credential_delivery_state: 'uncertain',
+                blocker_codes: ['credential_delivery_uncertain', 'role_package_not_acknowledged', 'actor_not_active'],
+            }]);
+            agentServiceMock.getAgentTeamStatus.mockResolvedValue(blocked);
+            const actor: AgentActorRosterItem = { ...actorFixture(), id: 9, name: 'workchord-codex-worker-1', profile_id: 77, enabled: false, lifecycle_state: 'disabled' };
+            const row = buildDirectory([profileFixture({ id: 77, display_name: 'Codex Worker 1' })], [actor], 'loaded', Date.parse('2026-07-28T10:05:00Z'), indexTeamStatus(blocked))[0];
+            renderDrawer(row);
+
+            const state = await screen.findByText('Key delivery not confirmed');
+            expect(state.closest('[data-connection-state]')).toHaveAttribute('data-connection-state', 'delivery_unconfirmed');
+            expect(state.closest('[data-connection-state]')).toHaveTextContent('Retrying, waiting or checking the connection again will not change that.');
+            expect(state.closest('[data-connection-state]')).toHaveTextContent('In Team → Connect, open Advanced setup');
+            await waitFor(() => expect(agentServiceMock.getAgentTeamStatus).toHaveBeenCalled());
+            expect(screen.queryByRole('heading', { name: 'Connection steps' })).not.toBeInTheDocument();
             expect(screen.queryByRole('button', { name: 'Check connection' })).not.toBeInTheDocument();
         });
 

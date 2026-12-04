@@ -100,6 +100,19 @@ describe('the connection state shown with the connection steps', () => {
         expect(screen.getByRole('button', { name: 'Check connection' })).toBeEnabled();
     });
 
+    it('names an unconfirmed key delivery with its recovery and offers no check, whatever else the status says', () => {
+        render({
+            ...status(undefined, 'missing'), package_acknowledged: false, lifecycle_state: 'disabled', enabled: false,
+            credential_delivery_state: 'uncertain', connection_state: 'unobserved', blocker_codes: ['credential_delivery_uncertain', 'actor_not_active'],
+        });
+        expect(screen.getByRole('status')).toHaveTextContent('Key delivery not confirmed');
+        expect(summary()).toHaveAttribute('data-connection-state', 'delivery_unconfirmed');
+        expect(summary()).toHaveTextContent('Retrying, waiting or checking the connection again will not change that.');
+        expect(summary()).toHaveTextContent('open Advanced setup');
+        expect(screen.queryByRole('button', { name: 'Check connection' })).not.toBeInTheDocument();
+        expect(screen.queryByText(/Then check the connection here/)).not.toBeInTheDocument();
+    });
+
     it('says the status is being read, not Unknown, while a just-created member is not in it yet', () => {
         renderWithProviders(<ConnectionSteps manifest={manifest} member={worker} memberStatus={undefined} reading onCheck={() => {}} />);
         expect(screen.getByRole('status')).toHaveTextContent('Reading the team status…');
@@ -214,6 +227,44 @@ describe('the ordered startup steps', () => {
     it('names the adapter folder that the snippet shows', () => {
         render(withHandoff());
         expect(screen.getByRole('link', { name: 'Role adapter for Codex' })).toBeVisible();
+    });
+});
+
+describe('the server address shown before starting the runtime', () => {
+    const startStep = (server: string) => {
+        renderWithProviders(<ConnectionSteps manifest={{ ...manifest, server_url: server }} member={worker} memberStatus={undefined} onCheck={() => {}} />);
+        return within(screen.getByRole('list', { name: 'Startup steps for Backend worker' })).getAllByRole('listitem')[2];
+    };
+
+    it('says a loopback address works only beside the server and explains the remote-host case before the configuration', async () => {
+        const step = startStep('http://127.0.0.1:8480');
+        expect(step).toHaveTextContent('works only on the machine that runs this WorkChord server: http://127.0.0.1:8480');
+        expect(step).toHaveTextContent('On another machine, a loopback address names that machine itself');
+        expect(step).toHaveTextContent('replace this address in WORKCHORD_BASE_URL');
+        const address = step.querySelector('[data-server-address]') as HTMLElement;
+        expect(address).toHaveAttribute('data-server-address', 'loopback');
+        const snippet = within(step).getByLabelText('Codex configuration');
+        expect(address.compareDocumentPosition(snippet) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(within(step).getByLabelText('Connectivity check')).toHaveTextContent("curl -fsS 'http://127.0.0.1:8480/health'");
+        expect(await within(step).findByText(/WORKCHORD_BASE_URL='http:\/\/127\.0\.0\.1:8480'/)).toBeInTheDocument();
+    });
+
+    it('names an approved host as the server for every allowed runtime host, with a keyless check', () => {
+        const step = startStep('https://workchord.example');
+        expect(step.querySelector('[data-server-address]')).toHaveAttribute('data-server-address', 'named');
+        expect(step).toHaveTextContent('This configuration reaches WorkChord at: https://workchord.example');
+        expect(step).toHaveTextContent('Use this address unchanged on any runtime host, on this machine or another');
+        expect(step).not.toHaveTextContent('loopback address names that machine itself');
+        const check = within(step).getByLabelText('Connectivity check');
+        expect(check).toHaveTextContent("curl -fsS 'https://workchord.example/health'");
+        expect(check).not.toHaveTextContent(/AGENT_API_KEY|CREDENTIAL/);
+        expect(step).toHaveTextContent('It sends no key');
+    });
+
+    it('leaves the credential step and its secure-transfer requirement unchanged', () => {
+        const steps = (startStep('http://localhost:8480').closest('ol') as HTMLElement).querySelectorAll('li');
+        expect(steps[0]).toHaveTextContent('move the file over a secure channel');
+        expect(steps[0].querySelector('[data-server-address]')).toBeNull();
     });
 });
 
