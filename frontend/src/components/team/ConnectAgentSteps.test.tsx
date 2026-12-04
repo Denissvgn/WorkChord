@@ -307,7 +307,9 @@ describe('Connect agent steps', () => {
             expect(screen.queryByRole('button', { name: /^Resume Waiting 0/ })).not.toBeInTheDocument();
             // The entry row wraps instead of overflowing at 320 px, and an opened list scrolls inside its own bounded box.
             expect(entry).toHaveClass('flex', 'flex-wrap');
-            expect(list).toHaveClass('max-h-64', 'overflow-y-auto');
+            expect(list).toHaveClass('max-h-64', 'overflow-y-auto', 'p-1');
+            expect(toggle).toHaveAttribute('aria-controls', section.id);
+            expect(section.id).not.toBe('');
             await view.user.click(toggle);
             expect(toggle).toHaveAttribute('aria-expanded', 'true');
             expect(section).not.toHaveAttribute('hidden');
@@ -335,6 +337,7 @@ describe('Connect agent steps', () => {
             const choice = screen.getByRole('button', { name: /^Resume Waiting 1 / });
             await view.user.click(choice);
             expect(screen.getByText('Replace the connection you are setting up?')).toBeVisible();
+            expect(screen.getByRole('group', { name: 'Replace the connection you are setting up?' })).toHaveFocus();
             expect(screen.queryByText('Credential file')).not.toBeInTheDocument();
             await view.user.click(screen.getByRole('button', { name: 'Keep my answers' }));
             expect(screen.queryByText('Replace the connection you are setting up?')).not.toBeInTheDocument();
@@ -343,6 +346,27 @@ describe('Connect agent steps', () => {
             await view.user.click(choice);
             await view.user.click(screen.getByRole('button', { name: 'Discard answers and resume' }));
             expect(await screen.findByText('Credential file')).toBeVisible();
+        });
+
+        it('drops a pending choice when the list is folded and resets the runtime on discard', async () => {
+            prepare(many(4));
+            const view = renderWithProviders(<ConnectAgentSteps />);
+            await view.user.click(await screen.findByRole('button', { name: 'Connect a new agent' }));
+            await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+            await view.user.click(screen.getByRole('radio', { name: 'Claude Code' }));
+            const toggle = screen.getByRole('button', { name: /^Existing agents waiting/ });
+            await view.user.click(toggle);
+            await view.user.click(screen.getByRole('button', { name: /^Resume Waiting 1 / }));
+            expect(screen.getByText('Replace the connection you are setting up?')).toBeVisible();
+            await view.user.click(toggle);
+            await view.user.click(toggle);
+            expect(screen.queryByText('Replace the connection you are setting up?')).not.toBeInTheDocument();
+            await view.user.click(screen.getByRole('button', { name: /^Resume Waiting 1 / }));
+            await view.user.click(screen.getByRole('button', { name: 'Discard answers and resume' }));
+            await view.user.click(await screen.findByRole('button', { name: 'Back to waiting agents' }));
+            await view.user.click(screen.getByRole('button', { name: 'Connect a new agent' }));
+            await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+            expect(screen.getByRole('radio', { name: 'Codex' })).toBeChecked();
         });
 
         it('opens a waiting actor at once when no answers were given', async () => {

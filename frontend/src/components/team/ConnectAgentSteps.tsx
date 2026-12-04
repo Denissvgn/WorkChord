@@ -291,13 +291,17 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
     };
     const resume = (member: AgentTeamMemberSpec) => { if (openHandoff(member)) select(member.actor_key); };
     // Answers given so far; choosing a waiting actor would replace them, so it asks first.
-    const draftStarted = !candidate && (step > STEP_INDEX.role || model !== '' || role !== 'worker');
+    const draftStarted = !candidate && (step > STEP_INDEX.role || model !== '' || role !== 'worker' || runtime !== 'codex');
     const chooseWaiting = (member: AgentTeamMemberSpec) => { if (draftStarted) setPendingResume(member); else resume(member); };
     const discardDraftAndResume = () => {
         const member = pendingResume; setPendingResume(null);
         if (!member) return;
-        if (openHandoff(member)) { setRole('worker'); setModel(''); setDropped(null); setCustom(false); setKeptFrom(null); select(member.actor_key); }
+        if (openHandoff(member)) { setRole('worker'); setRuntime('codex'); setModel(''); setDropped(null); setCustom(false); setKeptFrom(null); select(member.actor_key); }
     };
+    const draftPrompt = useRef<HTMLDivElement>(null);
+    // The prompt takes focus when it appears so it is reached and announced; Keep returns focus to the choice.
+    useEffect(() => { if (pendingResume) draftPrompt.current?.focus(); }, [pendingResume]);
+    const toggleList = () => { if (listOpen) setPendingResume(null); setResumeOpen(!listOpen); };
     const keepDraft = () => {
         const key = pendingResume?.actor_key; setPendingResume(null);
         if (key) choiceRefs.current.get(key)?.focus();
@@ -383,14 +387,14 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                     {gone && !candidate && <p role="status" className="max-w-3xl text-sm">{t(`${P}.actorGone`)}</p>}
                     {waiting.length > 0 && !candidate && <div role="group" aria-label={t(`${P}.entryLabel`)} className="flex max-w-3xl flex-wrap gap-3" data-testid="connect-entry">
                         <Button disabled={busy} onClick={startNew}>{t(`${P}.newConnection`)}</Button>
-                        <Button variant="secondary" aria-expanded={listOpen} aria-controls="connect-resume-list" onClick={() => setResumeOpen(!listOpen)}>
+                        <Button variant="secondary" aria-expanded={listOpen} aria-controls="connect-resume-section" onClick={toggleList}>
                             {t(`${P}.resumeExisting`, { count: waiting.length })}
                         </Button>
                     </div>}
-                    {waiting.length > 0 && !candidate && <section aria-labelledby="connect-resume-title" hidden={!listOpen} className="max-w-3xl space-y-3 border-b border-border pb-5">
+                    {waiting.length > 0 && !candidate && <section id="connect-resume-section" aria-labelledby="connect-resume-title" hidden={!listOpen} className="max-w-3xl space-y-3 border-b border-border pb-5">
                         <h3 ref={waitingHeading} tabIndex={-1} id="connect-resume-title" className="text-base font-semibold">{t(`${P}.resumeTitle`)}</h3>
                         <p className="text-sm text-content-secondary">{t(`${P}.resumeIntro`)}</p>
-                        {pendingResume && <div role="group" aria-labelledby="connect-draft-title" className="space-y-2 rounded-md border border-border p-3 text-sm">
+                        {pendingResume && <div ref={draftPrompt} tabIndex={-1} role="group" aria-labelledby="connect-draft-title" className="space-y-2 rounded-md border border-border p-3 text-sm">
                             <p id="connect-draft-title" className="font-medium">{t(`${P}.draftTitle`)}</p>
                             <p className="text-content-secondary">{t(`${P}.draftBody`, { name: memberLabel(pendingResume) })}</p>
                             <div className="flex flex-wrap gap-3">
@@ -398,7 +402,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                                 <Button variant="secondary" onClick={discardDraftAndResume}>{t(`${P}.draftDiscard`)}</Button>
                             </div>
                         </div>}
-                        <ul id="connect-resume-list" className="max-h-64 space-y-3 overflow-y-auto" data-testid="connect-resume-list">
+                        <ul id="connect-resume-list" className="max-h-64 space-y-3 overflow-y-auto p-1" data-testid="connect-resume-list">
                             {waiting.map(({ member, memberStatus: waitingStatus }) => <li key={member.actor_key} className="space-y-1">
                                 <Button variant="secondary" disabled={busy} className="resume-choice"
                                     ref={element => { if (element) choiceRefs.current.set(member.actor_key, element); else choiceRefs.current.delete(member.actor_key); }}
