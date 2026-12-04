@@ -125,6 +125,11 @@ export async function credentialFilename(member: Pick<AgentTeamMemberSpec, 'cred
 const shellQuote = (value: string) => `'${value.replaceAll("'", "'\\''")}'`;
 
 /** Shell setup for the runtime host: the key is read from the delivered file, never written here. */
+/** The generated role adapter in the WorkChord repository for a runtime; Pi and other runtimes have none. */
+export const runtimeAdapterFolder = (runtime: AgentRuntime): string | null => (
+    runtime === 'claude-code' || runtime === 'codex' || runtime === 'antigravity' ? `adapters/${runtime}/workchord-agent-roles` : null
+);
+
 export function runtimeSnippet(runtime: AgentRuntime, server: string, filename: string): string {
     const base = server.replace(/\/$/, '');
     const setup = [
@@ -134,6 +139,7 @@ export function runtimeSnippet(runtime: AgentRuntime, server: string, filename: 
         `export AGENT_API_KEY="$(jq -er '.api_key' "$WORKCHORD_CREDENTIAL_DIR/${filename}")"`,
     ];
     if (runtime === 'codex') return [
+        `# Role skills: ${runtimeAdapterFolder('codex')} in the WorkChord repository.`,
         '# Add to ~/.codex/config.toml once:',
         '# [mcp_servers.workchord]',
         `# url = ${JSON.stringify(`${base}/api/mcp`)}`,
@@ -141,13 +147,13 @@ export function runtimeSnippet(runtime: AgentRuntime, server: string, filename: 
         ...setup, 'codex',
     ].join('\n');
     if (runtime === 'claude-code') return [
-        '# Role skills: adapters/claude-code/workchord-agent-roles in the WorkChord repository.',
-        ...setup, 'claude --plugin-dir /path/to/WorkChord/adapters/claude-code/workchord-agent-roles',
+        `# Role skills: ${runtimeAdapterFolder('claude-code')} in the WorkChord repository.`,
+        ...setup, `claude --plugin-dir /path/to/WorkChord/${runtimeAdapterFolder('claude-code')}`,
     ].join('\n');
     if (runtime === 'pi') return [...setup, '# Start Pi with the local provider and model chosen above.', 'pi'].join('\n');
     return [
         ...(runtime === 'antigravity' ? [
-            '# Role skills: copy the folders of adapters/antigravity/workchord-agent-roles/skills',
+            `# Role skills: copy the folders of ${runtimeAdapterFolder('antigravity')}/skills`,
             '# into <workspace>/.agents/skills (or ~/.gemini/config/skills for every workspace).',
         ] : []),
         ...setup,
