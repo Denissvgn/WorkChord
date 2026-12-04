@@ -128,6 +128,33 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
         return role ? t(`teamPage.roles.${role}`) : rosterActorLabel(entry.actor, key => t(key));
     };
 
+    // The role cell keeps two meanings apart: roles an agent is configured in now (a PM actor is the team's
+    // current PM only when the active topology says so) and what the profile is allowed to take on.
+    const roleCell = (row: DirectoryRow) => {
+        const held = row.actors.flatMap(entry => (entry.role ? [{ key: entry.actor.id, entry }] : []));
+        const allowed = row.allowedRoles;
+        if (!held.length && !allowed.length) return <span className="text-content-tertiary">—</span>;
+        return (
+            <div className="space-y-1">
+                {held.length > 0 && (
+                    <ul className="space-y-0.5" data-testid="configured-roles">
+                        {held.map(({ key, entry }) => (
+                            <li key={key} data-controller={entry.controller ?? undefined}>
+                                {entry.controller ? t(`teamPage.controller.${entry.controller}`) : t(`teamPage.roles.${entry.role}`)}
+                            </li>
+                        ))}
+                    </ul>
+                )}
+                {allowed.length > 0 && (
+                    <p className="text-xs text-content-secondary" data-testid="allowed-roles">
+                        <span className="sr-only">{t('teamPage.allowedLabel')}: </span>
+                        {allowed.map(role => t(`teamPage.allowedRoles.${role}`)).join(', ')}
+                    </p>
+                )}
+            </div>
+        );
+    };
+
     // Every model and connection cell is drawn from an AgentStatus, which is Unknown unless the roster was read.
     const modelText = (status: AgentStatus) => (
         status.model === undefined ? t('teamPage.unknown')
@@ -202,7 +229,7 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
                                         </th>
                                         <td className="px-3 py-3">{t(`teamPage.kinds.${row.kind}`)}</td>
                                         <td className="px-3 py-3">
-                                            {row.roles.length ? row.roles.map(role => t(`teamPage.roles.${role}`)).join(', ') : <span className="text-content-tertiary">—</span>}
+                                            {roleCell(row)}
                                         </td>
                                         <td className="px-3 py-3">
                                             {chips.length === 0 ? <span className="text-content-tertiary">{t('teamPage.noCapabilities')}</span> : (

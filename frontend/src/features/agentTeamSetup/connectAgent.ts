@@ -28,6 +28,17 @@ export const hasPM = (current: AgentTeamMaster | null, status: AgentTeamStatus) 
     || (current?.controller && !isPending(current.controller.actor_key, status)),
 );
 
+/**
+ * Who fills the one PM slot of the active topology: the configured PM the team status reports, else the
+ * manifest's controller when it is not a pending declaration. Null when nobody does.
+ */
+export const currentPM = (current: AgentTeamMaster | null, status: AgentTeamStatus): { displayName: string; actorName: string } | null => {
+    const member = status.members.find(item => item.role === 'pm' && item.configured);
+    if (member) return { displayName: member.display_name, actorName: member.actor_name };
+    const controller = current?.controller;
+    return controller && !isPending(controller.actor_key, status) ? { displayName: controller.display_name, actorName: controller.actor_name } : null;
+};
+
 /** True when connecting a PM replaces a declared PM that was never configured. */
 export const replacesPendingPM = (current: AgentTeamMaster | null, status: AgentTeamStatus) => Boolean(
     current?.controller && isPending(current.controller.actor_key, status),

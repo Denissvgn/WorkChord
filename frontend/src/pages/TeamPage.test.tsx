@@ -104,7 +104,9 @@ describe('Team page', () => {
 
         const person = within(rowFor('Ada Lovelace'));
         expect(person.getByText('Person')).toBeVisible();
-        expect(person.getByText('Reviewer')).toBeVisible();
+        // A person holds no configured role; the profile only allows review work.
+        expect(person.queryByTestId('configured-roles')).not.toBeInTheDocument();
+        expect(person.getByTestId('allowed-roles')).toHaveTextContent('Allowed by profile: Can review work');
         expect(person.queryByText(RECENT)).not.toBeInTheDocument();
 
         await waitFor(() => expect(within(rowFor('Builder')).getByText(RECENT)).toBeVisible());
@@ -150,7 +152,7 @@ describe('Team page', () => {
         await waitFor(() => expect(within(rowFor('Builder')).getAllByTestId('actor-connection')).toHaveLength(2));
         expect(screen.getAllByTestId('team-row')).toHaveLength(3);
         const row = within(rowFor('Builder'));
-        expect(row.getByText('Worker, Reviewer')).toBeVisible();
+        expect(row.getByTestId('configured-roles').textContent).toBe('WorkerReviewer');
         expect(row.getAllByTestId('actor-model').map(item => item.textContent)).toEqual(['Worker · claude-sonnet-5-5', 'Reviewer · claude-opus-5-5']);
         expect(row.getAllByTestId('actor-connection').map(item => item.textContent)).toEqual(['WorkerSeen in the last 15 min', 'ReviewerNever seen']);
 
@@ -439,6 +441,38 @@ describe('Team page', () => {
             expect(within(rowFor('Idle Agent')).getByText(RECENT)).toBeVisible();
             expect(screen.getByTestId('last-contact-note')).toBeVisible();
             expect(screen.queryByText('Connected')).not.toBeInTheDocument();
+        });
+
+        it('tells the current PM, an inactive PM actor and a profile that may own work apart', async () => {
+            services.agent.getActorRoster.mockResolvedValue([
+                actor({ id: 31, name: 'lead', display_name: 'Lead', role: 'pm', profile_id: 4 }),
+                actor({ id: 32, name: 'spare-pm', display_name: 'Spare PM', role: 'pm', profile_id: null }),
+            ]);
+            services.agent.getAgentTeamStatus.mockResolvedValue(teamStatus([
+                memberStatus({ actor_key: 'lead', actor_id: 31, actor_name: 'lead', display_name: 'Lead', role: 'pm' }),
+            ]));
+            services.team.getProfiles.mockResolvedValue([
+                ...PEOPLE, profile({ id: 4, display_name: 'Planner', profile_kind: 'agent', assignment_modes: ['ownership'] }),
+                profile({ id: 5, display_name: 'Operator Person', assignment_modes: ['ownership'] }),
+            ]);
+            renderTeam();
+
+            await waitFor(() => expect(within(rowFor('Planner')).getByTestId('configured-roles')).toHaveTextContent('Current PM of the team'));
+            expect(within(rowFor('Planner')).getByTestId('allowed-roles')).toHaveTextContent('Can own work');
+            expect(within(rowFor('Spare PM (spare-pm)')).getByTestId('configured-roles')).toHaveTextContent('PM actor, not the current PM');
+            // Allowing ownership work does not make a person the PM.
+            const person = within(rowFor('Operator Person'));
+            expect(person.queryByTestId('configured-roles')).not.toBeInTheDocument();
+            expect(person.getByTestId('allowed-roles')).toHaveTextContent('Can own work');
+            expect(screen.queryByText(/^PM$/)).not.toBeInTheDocument();
+        });
+
+        it('calls a PM actor unknown when the team status cannot be read', async () => {
+            services.agent.getActorRoster.mockResolvedValue([actor({ id: 32, name: 'spare-pm', display_name: 'Spare PM', role: 'pm', profile_id: null })]);
+            services.agent.getAgentTeamStatus.mockRejectedValue({ response: { status: 500 } });
+            renderTeam();
+
+            await waitFor(() => expect(within(rowFor('Spare PM (spare-pm)')).getByTestId('configured-roles')).toHaveTextContent('PM actor, current PM unknown'));
         });
 
         it('follows the topology freshness limit the server applies, not recent contact', async () => {

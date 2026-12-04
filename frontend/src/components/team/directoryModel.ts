@@ -56,8 +56,15 @@ export const indexTeamStatus = (status: AgentTeamStatus | null | undefined): Tea
 export interface DirectoryActor {
     actor: AgentActorRosterItem;
     role: DirectoryRole | null;
+    /**
+     * For a PM actor, whether it is the active topology's controller: `current`, `not_current` (a PM actor the
+     * topology does not use) or `unknown` (the team status could not be read). Null for any other role.
+     */
+    controller: ControllerState | null;
     status: AgentStatus;
 }
+
+export type ControllerState = 'current' | 'not_current' | 'unknown';
 
 export interface DirectoryRow {
     key: string;
@@ -68,6 +75,8 @@ export interface DirectoryRow {
     /** Every agent actor of this row, in role order. Empty for people, and for agents whose roster could not be read. */
     actors: DirectoryActor[];
     roles: DirectoryRole[];
+    /** What the profile's assignment modes allow it to take on, in any topology; not a role it holds now. */
+    allowedRoles: DirectoryRole[];
     skills: TeamMemberProfileSkill[];
     /** The first actor's model and the connection of the actor nearest to working; null for people. */
     status: AgentStatus | null;
@@ -199,9 +208,21 @@ export const distinctRole = (row: DirectoryRow, entry: DirectoryActor): Director
 
 const profileRoles = (profile: TeamMemberProfile) => inRoleOrder(profile.assignment_modes.map(mode => MODE_ROLES[mode]));
 
+/** The actor id of the active topology's configured PM; null when it has none, undefined when the team status cannot be read. */
+const controllerActorId = (team: TeamStatusIndex) => (
+    team ? [...team.values()].find(member => member.role === 'pm' && member.configured)?.actor_id ?? null : undefined
+);
+
+const controllerState = (actor: AgentActorRosterItem, team: TeamStatusIndex): ControllerState | null => {
+    if (actor.role !== 'pm') return null;
+    const id = controllerActorId(team);
+    return id === undefined ? 'unknown' : id === actor.id ? 'current' : 'not_current';
+};
+
 const directoryActor = (actor: AgentActorRosterItem, rosterState: RosterState, now: number, team: TeamStatusIndex): DirectoryActor => ({
     actor,
     role: ACTOR_ROLES[actor.role] ?? null,
+    controller: controllerState(actor, team),
     status: agentStatus([actor], rosterState, now, team),
 });
 
@@ -239,6 +260,7 @@ export const buildDirectory = (
             profile,
             actors,
             roles: actorRoles.length || !profile ? actorRoles : profileRoles(profile),
+            allowedRoles: profile ? profileRoles(profile) : [],
             skills: profile?.skills ?? [],
             status: agentStatus(actors.map(entry => entry.actor), rosterState, now, team),
             rosterState,
@@ -255,6 +277,7 @@ export const buildDirectory = (
             profile,
             actors: [],
             roles: profileRoles(profile),
+            allowedRoles: profileRoles(profile),
             skills: profile.skills,
             status: null,
             rosterState,

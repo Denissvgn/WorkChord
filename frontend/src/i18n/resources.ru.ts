@@ -1268,6 +1268,9 @@ export const russianResources = {
                 columns: { name: 'Имя', kind: 'Тип', role: 'Роль', capabilities: 'Компетенции', model: 'Модель', connection: 'Подключение' },
                 kinds: { person: 'Человек', agent: 'Агент' },
                 roles: { pm: 'Менеджер проекта', worker: 'Исполнитель', reviewer: 'Проверяющий' },
+                controller: { current: 'Текущий менеджер проекта команды', not_current: 'Актор-менеджер, не текущий менеджер проекта', unknown: 'Актор-менеджер, текущий менеджер проекта неизвестен' },
+                allowedRoles: { pm: 'Может вести работу', worker: 'Может выполнять работу', reviewer: 'Может проверять работу' },
+                allowedLabel: 'Разрешено профилем',
                 connection: {
                     recent_contact: 'Был на связи за последние 15 мин',
                     no_recent_contact: 'Не был на связи последние 15 мин',

@@ -12,7 +12,7 @@ import type {
 import { ConnectAgentSteps } from './ConnectAgentSteps';
 import i18n from '../../i18n/i18n';
 import { AGENT_TEAM_STEP_DEFINITIONS } from '../../features/agentTeamSetup/masters';
-import { hasPM, runtimeSnippet } from '../../features/agentTeamSetup/connectAgent';
+import { currentPM, hasPM, runtimeSnippet } from '../../features/agentTeamSetup/connectAgent';
 
 vi.mock('../../services/agentService', () => ({ agentService: {
     getAgentTeamStatus: vi.fn(), getAgentTeamStartingPoints: vi.fn(), getModelCatalog: vi.fn(), createModelCatalogEntry: vi.fn(),
@@ -659,7 +659,7 @@ describe('Connect agent steps', () => {
         service.planAgentTeamMaster.mockImplementation(async manifest => planFor(manifest, manifest.controller.actor_key));
         const view = renderWithProviders(<ConnectAgentSteps />);
         await view.user.click(await screen.findByRole('radio', { name: 'PM' }));
-        expect(screen.queryByText('This team already has a PM. A team has one PM.')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('pm-unavailable')).not.toBeInTheDocument();
         await view.user.click(screen.getByRole('button', { name: 'Continue' }));
         await view.user.click(screen.getByRole('radio', { name: 'Codex' }));
         await view.user.click(screen.getByRole('button', { name: 'Continue' }));
@@ -683,6 +683,21 @@ describe('Connect agent steps', () => {
         expect(hasPM(current, status)).toBe(true);
         expect(hasPM(null, status)).toBe(false);
         expect(hasPM(null, { ...status, members: [memberStatus(current.controller)] })).toBe(true);
+    });
+
+    it('names the PM the team already has when PM is not offered', async () => {
+        renderWithProviders(<ConnectAgentSteps />);
+        expect(await screen.findByRole('radio', { name: 'Worker' })).toBeVisible();
+        expect(screen.queryByRole('radio', { name: 'PM' })).not.toBeInTheDocument();
+        expect(screen.getByTestId('pm-unavailable')).toHaveTextContent(`This team already has a PM: ${current.controller.display_name} (${current.controller.actor_name})`);
+    });
+
+    it('reads the current PM from the status first, then from a manifest controller that is not pending', () => {
+        expect(currentPM(null, status)).toBeNull();
+        expect(currentPM(current, { ...status, members: [memberStatus(current.controller, { configured: false })] })).toBeNull();
+        expect(currentPM(current, status)).toEqual({ displayName: current.controller.display_name, actorName: current.controller.actor_name });
+        expect(currentPM(null, { ...status, members: [memberStatus(current.controller, { display_name: 'Lead', actor_name: 'lead' })] }))
+            .toEqual({ displayName: 'Lead', actorName: 'lead' });
     });
 
     it('offers PM only while the team has no PM and adds a catalog entry in a drawer', async () => {

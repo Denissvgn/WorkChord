@@ -6,7 +6,7 @@ import { agentService } from '../../services/agentService';
 import { teamService } from '../../services/teamService';
 import type { AgentModelCatalogCreate, AgentModelCatalogEntry, AgentTeamMaster, AgentTeamMemberSpec, AgentTeamPlan, AgentTeamRole, ModelEffort } from '../../types/agent';
 import {
-    AGENT_RUNTIMES, CONNECT_STEPS, RUNTIME_PRODUCT_NAMES, SETUP_GUIDE_URL, STEP_INDEX, applyOutcomeUnknown, buildConnectedMember, connectIssue, hasPM, memberConnection,
+    AGENT_RUNTIMES, CONNECT_STEPS, RUNTIME_PRODUCT_NAMES, SETUP_GUIDE_URL, STEP_INDEX, applyOutcomeUnknown, buildConnectedMember, connectIssue, currentPM, hasPM, memberConnection,
     replacesPendingPM, runtimeOfMember, waitingMembers, type AgentRuntime, type ConnectIssue,
 } from '../../features/agentTeamSetup/connectAgent';
 import { assertAgentTeamMasterSecretFree } from '../../features/agentTeamSetup/manifest';
@@ -249,6 +249,8 @@ export const ConnectAgentSteps = ({ showTitle = true, origin }: { showTitle?: bo
         .filter((reason, index, all) => all.findIndex(item => item.code === reason.code && item.message === reason.message) === index);
     const available = hasAdminKey && status.data?.can_mutate && points.data && catalog.data;
     const pmAvailable = Boolean(available && !hasPM(points.data.current, status.data!));
+    // Names the PM the active topology already has. This step shows only once the team status is read, so the holder is known.
+    const pmHolder = available && status.data ? currentPM(points.data.current, status.data) : null;
     const roles: AgentTeamRole[] = ['worker', 'verifier', ...(pmAvailable ? ['pm' as const] : [])];
     const locked = applied || uncertain || deliveryBlocked;
     const editStep = (index: number) => { if (!locked && !busy) setStep(index); };
@@ -345,7 +347,9 @@ export const ConnectAgentSteps = ({ showTitle = true, origin }: { showTitle?: bo
                                     <span id={`role-description-${value}`} className="block text-sm text-content-secondary">{t(`${P}.roles.${value}.description`)}</span>
                                 </span>
                             </label>)}
-                            {!pmAvailable && <p className="text-sm text-content-secondary">{t(`${P}.pmTaken`)}</p>}
+                            {!pmAvailable && pmHolder && <p className="text-sm text-content-secondary" data-testid="pm-unavailable">
+                                {t(`${P}.pmTaken`, { name: actorIdentityLabel({ displayName: pmHolder.displayName, actorName: pmHolder.actorName }) })}
+                            </p>}
                         </fieldset>}
                         {step === STEP_INDEX.runtime && <fieldset className="space-y-3">
                             <legend className="mb-3 text-sm">{t(`${P}.runtimeQuestion`)}</legend>
