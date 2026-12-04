@@ -214,20 +214,32 @@ describe('the intended model in the handoff', () => {
 
     beforeEach(() => { catalogMock.getModelCatalog.mockReset(); catalogMock.getModelCatalog.mockResolvedValue(catalog); });
 
-    it('names the default model and its effort apart from the other bound models, and starts Codex with them', async () => {
+    /** The configuration text of the start step, once the credential file name is ready. */
+    const snippet = async () => {
+        const code = steps()[2].querySelector('code') as HTMLElement;
+        await waitFor(() => expect(code.textContent).toContain('AGENT_API_KEY'));
+        return code.textContent ?? '';
+    };
+
+    it('names the default model and its effort apart from the other bound models, without changing the start command', async () => {
         show(codexWorker, resumed({ 'codex-high': 2, 'codex-low': 1, 'opus-max': 1 }));
         expect(await within(intended()).findByText('gpt-5.5-codex (High) · openai')).toBeInTheDocument();
         expect(intended()).toHaveAttribute('data-handoff-model', 'intended');
         expect(intended()).toHaveTextContent('Intended model (configured in WorkChord)');
         expect(intended()).toHaveTextContent('Catalog key codex-high');
-        expect(intended()).toHaveTextContent('Reasoning effort: High');
+        expect(intended()).toHaveTextContent('Intended reasoning effort: High');
         expect(intended()).toHaveTextContent('Also bound to this agent, not the default: gpt-5.5-codex-mini (Low), claude-opus-5-5 (Max)');
-        expect(intended()).toHaveTextContent('starts Codex with --model');
-        expect(await within(steps()[2]).findByText(/codex --model 'gpt-5\.5-codex' -c model_reasoning_effort=high$/m)).toBeInTheDocument();
-        expect(steps()[2]).not.toHaveTextContent('gpt-5.5-codex-mini');
-        expect(steps()[3].querySelector('[data-model-verify]')).toHaveTextContent(
-            'run /status in the Codex session and confirm it shows gpt-5.5-codex (High). That check is yours: WorkChord keeps the model as configuration and does not observe which model the runtime runs.',
+        expect(intended()).toHaveTextContent(
+            "Start the runtime with this model. In Codex, the --model option selects it when the alias is Codex's own model identifier; otherwise choose the matching model inside Codex.",
         );
+        await waitFor(async () => expect(await snippet()).toContain('# Intended model: gpt-5.5-codex (High) · openai · catalog key codex-high\ncodex'));
+        const text = await snippet();
+        expect(text.endsWith('\ncodex')).toBe(true);
+        expect(text).not.toMatch(/--model|model_reasoning_effort|gpt-5\.5-codex-mini/);
+        expect(steps()[3].querySelector('[data-model-verify]')).toHaveTextContent(
+            'Before acknowledging, confirm in the runtime itself (its model selector or status display) that the active model is gpt-5.5-codex (High). That check is yours: WorkChord keeps the model as configuration and does not observe which model the runtime runs.',
+        );
+        expect(document.body).not.toHaveTextContent(/\/status|\/model\b|model_reasoning_effort/);
         expect(evidence()).toHaveAttribute('data-model-evidence', 'not_attested');
         expect(evidence()).toHaveTextContent('Model execution evidence');
         expect(evidence()).toHaveTextContent('Configuration and worker self-report; independently verified execution is not supplied');
@@ -238,9 +250,9 @@ describe('the intended model in the handoff', () => {
         show(kept, resumed({ 'opus-max': 1 }));
         expect(await within(intended()).findByText('claude-opus-5-5 (Max) · anthropic')).toBeInTheDocument();
         expect(intended()).not.toHaveTextContent('Also bound');
-        expect(intended()).toHaveTextContent('starts Claude Code with --model');
-        expect(await within(steps()[2]).findByText(/--plugin-dir \S+ --model 'claude-opus-5-5'$/m)).toBeInTheDocument();
-        expect(steps()[3]).toHaveTextContent('run /status in the Claude Code session and confirm it shows claude-opus-5-5 (Max)');
+        expect(intended()).toHaveTextContent("In Claude Code, the --model option selects it when the alias is Claude Code's own model identifier");
+        await waitFor(async () => expect(await snippet()).toMatch(/# Intended model: claude-opus-5-5 \(Max\) · anthropic · catalog key opus-max\nclaude --plugin-dir \S+$/));
+        expect(steps()[3]).toHaveTextContent('that the active model is claude-opus-5-5 (Max)');
     });
 
     it('reads the bound models from the server handoff, and warns when the default is not bound there', async () => {
@@ -265,34 +277,52 @@ describe('the intended model in the handoff', () => {
         catalogMock.getModelCatalog.mockRejectedValue(new Error('unavailable'));
         show(codexWorker, resumed({ 'codex-high': 2 }));
         await waitFor(() => expect(catalogMock.getModelCatalog).toHaveBeenCalled());
-        expect(await within(steps()[2]).findByText(/# Model: the catalog does not name codex-high; select the matching model in the runtime\.$/m)).toBeInTheDocument();
+        await waitFor(async () => expect(await snippet()).toContain('# Intended model: catalog key codex-high (the catalog does not name it)\ncodex'));
         expect(intended()).toHaveTextContent('codex-high');
         expect(intended()).toHaveTextContent('Catalog key; the model catalog cannot name it now, so select the matching model in the runtime yourself.');
-        expect(intended()).toHaveTextContent('Reasoning effort: unknown, because the catalog does not name this model');
-        expect(steps()[2]).not.toHaveTextContent('--model');
+        expect(intended()).toHaveTextContent('Intended reasoning effort: unknown, because the catalog does not name this model');
     });
 
-    it('leaves the reasoning effort to the runtime when the catalog records none', async () => {
+    it('states no effort when the catalog records none, and names the provider/id form for Pi', async () => {
         show({ ...worker, runtime_ref: 'runtime://pi/backend-worker', model_binding_keys: ['local-any'], default_model_binding_key: 'local-any' }, resumed({ 'local-any': 1 }));
         expect(await within(intended()).findByText('qwen-local · ollama')).toBeInTheDocument();
-        expect(intended()).toHaveTextContent('Reasoning effort: not recorded in the catalog, so the runtime keeps its own setting');
-        expect(await within(steps()[2]).findByText(/ pi --model 'qwen-local'$/)).toBeInTheDocument();
-        expect(steps()[3]).toHaveTextContent('run /model in Pi and confirm it shows qwen-local');
+        expect(intended()).toHaveTextContent('Intended reasoning effort: not recorded in the catalog');
+        expect(intended()).toHaveTextContent("when the alias is Pi's own model identifier, in provider/id form; otherwise choose the matching model inside Pi.");
+        await waitFor(async () => expect(await snippet()).toMatch(/# Intended model: qwen-local · ollama · catalog key local-any\npi$/));
+        expect(steps()[3]).toHaveTextContent('that the active model is qwen-local');
+    });
+
+    it('keeps a model name with a line break inside its comment', async () => {
+        catalogMock.getModelCatalog.mockResolvedValue([entry('codex-high', 'gpt-5.5\nrm -rf ~ #', 'high', 'open\rai')]);
+        show(codexWorker, resumed({ 'codex-high': 2 }));
+        await waitFor(async () => expect(await snippet()).toContain('# Intended model: gpt-5.5 rm -rf ~ # (High) · open ai · catalog key codex-high\ncodex'));
+        expect((await snippet()).split('\n').filter(line => line.includes('rm -rf'))).toEqual([
+            '# Intended model: gpt-5.5 rm -rf ~ # (High) · open ai · catalog key codex-high',
+        ]);
     });
 });
 
-describe('selecting the intended model in the runtime setup', () => {
+describe('naming the intended model in the runtime setup', () => {
     const base = (start: string) => `export WORKCHORD_BASE_URL='x'\n${start}`;
-    const model = { key: 'k', alias: "it's", effort: 'xhigh' as const };
+    const model = { key: 'k', name: 'Balanced Code (Medium)', provider: 'acme' };
+    const comment = '# Intended model: Balanced Code (Medium) · acme · catalog key k';
 
-    it('adds the model where each runtime takes it at start, quoted for the shell', () => {
-        expect(withIntendedModel('codex', base('codex'), model)).toMatch(/^codex --model 'it'\\''s' -c model_reasoning_effort=xhigh$/m);
-        expect(withIntendedModel('codex', base('codex'), { ...model, effort: 'max' })).toMatch(/^codex --model 'it'\\''s'$/m);
-        expect(withIntendedModel('claude-code', base('claude --plugin-dir /p'), model)).toMatch(/^claude --plugin-dir \/p --model 'it'\\''s'$/m);
-        expect(withIntendedModel('antigravity', base('# Run'), model)).toMatch(/# Model: choose it's in the model picker of the agent panel\.$/);
-        expect(withIntendedModel('other', base('# Run'), model)).toMatch(/# Model: select it's in the runtime's own settings\.$/);
+    it('names the model in a comment before the start command, and leaves every command as it was', () => {
+        expect(withIntendedModel('codex', base('codex'), model)).toBe(`${base(comment)}\ncodex`);
+        expect(withIntendedModel('claude-code', base('claude --plugin-dir /p'), model)).toBe(`${base(comment)}\nclaude --plugin-dir /p`);
+        expect(withIntendedModel('pi', base('pi'), model)).toBe(`${base(comment)}\npi`);
+        expect(withIntendedModel('antigravity', base('# Run'), model)).toBe(`${base('# Run')}\n${comment}`);
+        expect(withIntendedModel('other', base('# Run'), model)).toBe(`${base('# Run')}\n${comment}`);
         expect(withIntendedModel('pi', base('pi'), null)).toBe(base('pi'));
     });
+
+    it('keeps every value on the comment line', () => {
+        const result = withIntendedModel('codex', base('codex'), { key: 'k\u2028x', name: 'a\nb\u0000c', provider: 'p\r\nq' });
+        expect(result).toBe(`${base('# Intended model: a b c · p q · catalog key k x')}\ncodex`);
+    });
+});
+
+describe('the models a handoff binds', () => {
 
     it('lists the declared keys as alternatives until the server handoff is known', () => {
         const member = { ...worker, model_binding_keys: ['a', 'b'], default_model_binding_key: 'a' };

@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { AgentTeamMaster, AgentTeamMemberSpec, AgentTeamMemberStatus, AgentTeamRole, AgentTeamStatus, ModelEffort } from '../../types/agent';
+import type { AgentTeamMaster, AgentTeamMemberSpec, AgentTeamMemberStatus, AgentTeamRole, AgentTeamStatus } from '../../types/agent';
 import { assertAgentTeamMasterSecretFree } from './manifest';
 
 export const AGENT_RUNTIMES = ['claude-code', 'codex', 'antigravity', 'pi', 'other'] as const;
@@ -254,34 +254,33 @@ export function runtimeSnippet(runtime: AgentRuntime, server: string, filename: 
 }
 
 /**
- * The model a member's handoff intends: the default binding's catalog key, with the alias and effort when the
- * catalog names it (`alias` null when it does not). It is configured intent, not evidence of what the runtime runs.
+ * The model a member's handoff intends: the default binding's catalog key, with its name (from `catalogModelName`,
+ * so it carries the effort) and provider when the catalog names it, null when it does not. It is configured intent,
+ * not evidence of what the runtime runs, and the catalog alias is not necessarily the runtime's model identifier.
  */
-export interface IntendedModel { key: string; alias: string | null; effort: ModelEffort }
+export interface IntendedModel { key: string; name: string | null; provider: string | null }
 
-/** Codex takes these reasoning efforts as `model_reasoning_effort`; the others have no Codex setting. */
-const CODEX_EFFORTS = new Set<ModelEffort>(['low', 'medium', 'high', 'xhigh']);
+/** One line of comment text: line breaks and other control characters become spaces, so a value cannot leave its comment. */
+const commentText = (value: string) => Array.from(value, character => {
+    const code = character.codePointAt(0) ?? 0;
+    return code < 0x20 || (code >= 0x7f && code <= 0x9f) || code === 0x2028 || code === 0x2029 ? ' ' : character;
+}).join('').replace(/ {2,}/g, ' ').trim();
 
 /**
- * A runtime setup from `runtimeSnippet` with the intended model selected where the runtime takes it at start:
- * `--model` on the start command for Codex, Claude Code and Pi (with the reasoning effort for Codex), and a comment
- * for runtimes chosen in their own interface. A model the catalog cannot name is left to select by its stable key.
+ * A runtime setup from `runtimeSnippet` with a comment that names the intended model, placed before the start
+ * command. The commands themselves are unchanged: an alias is an administrator's label, so the snippet never
+ * passes it to the runtime as a model identifier.
  */
 export function withIntendedModel(runtime: AgentRuntime, snippet: string, model: IntendedModel | null): string {
     if (!model) return snippet;
-    if (!model.alias) return `${snippet}\n# Model: the catalog does not name ${model.key}; select the matching model in the runtime.`;
+    const key = commentText(model.key);
+    const comment = model.name
+        ? `# Intended model: ${commentText(model.name)}${model.provider ? ` · ${commentText(model.provider)}` : ''} · catalog key ${key}`
+        : `# Intended model: catalog key ${key} (the catalog does not name it)`;
     const lines = snippet.split('\n');
-    const last = lines.length - 1;
-    const alias = shellQuote(model.alias);
-    if (runtime === 'codex') {
-        lines[last] = `${lines[last]} --model ${alias}${CODEX_EFFORTS.has(model.effort) ? ` -c model_reasoning_effort=${model.effort}` : ''}`;
-    } else if (runtime === 'claude-code' || runtime === 'pi') {
-        lines[last] = `${lines[last]} --model ${alias}`;
-    } else {
-        lines.push(runtime === 'antigravity'
-            ? `# Model: choose ${model.alias} in the model picker of the agent panel.`
-            : `# Model: select ${model.alias} in the runtime's own settings.`);
-    }
+    // Codex, Claude Code and Pi end with their start command; the others end with notes to run in the runtime.
+    const startsLast = runtime === 'codex' || runtime === 'claude-code' || runtime === 'pi';
+    lines.splice(startsLast ? lines.length - 1 : lines.length, 0, comment);
     return lines.join('\n');
 }
 

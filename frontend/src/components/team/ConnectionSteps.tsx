@@ -33,7 +33,7 @@ const useCredentialFilename = (member: AgentTeamMemberSpec) => {
     return named && named.ref === ref && named.key === key ? named.filename : null;
 };
 
-const M =`${P}.handoffModel`;
+const M = `${P}.handoffModel`;
 
 /**
  * The model this member's handoff intends, read from the catalog as it is now: the default binding with its
@@ -50,8 +50,9 @@ const useHandoffModel = (member: AgentTeamMemberSpec, memberStatus: AgentTeamMem
     const effortLabel = (effort: ModelEffort) => t(`modelAdministration.effort_${effort}`);
     const nameOf = (key: string) => { const entry = entryOf(key); return entry ? catalogModelName(entry, effortLabel) : key; };
     const entry = entryOf(models.defaultKey);
-    const intended: IntendedModel = { key: models.defaultKey, alias: entry?.configured_model_alias ?? null, effort: entry?.effort ?? 'unknown' };
-    return { ...models, entry, intended, name: nameOf(models.defaultKey), alternativeNames: models.alternatives.map(nameOf), effortLabel };
+    const name = nameOf(models.defaultKey);
+    const intended: IntendedModel = { key: models.defaultKey, name: entry ? name : null, provider: entry?.provider ?? null };
+    return { ...models, entry, intended, name, alternativeNames: models.alternatives.map(nameOf), effortLabel };
 };
 
 const HandoffModel = ({ model, runtime, memberStatus }: {
@@ -195,7 +196,7 @@ export const ConnectionSteps = ({ manifest, member, memberStatus, checking = fal
             <li>
                 <p className="font-medium">{t(`${P}.startup.acknowledgeTitle`)} <span className="font-normal text-content-secondary">{t(`${P}.onHost`)}</span></p>
                 <p>{t(`${P}.acknowledgeNote`)}</p>
-                <p data-model-verify>{t(`${M}.verify.${runtime}`, { model: model.name })} {t(`${M}.intentNote`)}</p>
+                <p data-model-verify>{t(`${M}.verify`, { model: model.name })} {t(`${M}.intentNote`)}</p>
                 {memberStatus?.handoff && <p>{t(`${P}.instanceId`)} <span className="break-all font-mono text-xs">{memberStatus.handoff.runtime_instance_id}</span></p>}
                 <p><ExternalLink href={GUIDE_INSTANCE}>{t(`${P}.instanceGuide`)}</ExternalLink></p>
             </li>
