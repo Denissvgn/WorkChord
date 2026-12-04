@@ -363,9 +363,9 @@ describe('AgentModelAdministration', () => {
         expect(within(tier).getAllByRole('option').map(option => option.textContent)).toEqual(['Routine (1)', 'Standard (2)', 'Advanced (3)']);
         await user.selectOptions(tier, '3');
         await user.click(within(drawer).getByRole('button', { name: 'Save' }));
-        const dialog = screen.getByRole('dialog', { name: 'Audited change controls' });
+        const dialog = screen.getByRole('dialog', { name: 'Save changes to this model catalog entry?' });
         await user.type(within(dialog).getByLabelText('Change rationale'), 'Raise the tier');
-        await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+        await user.click(within(dialog).getByRole('button', { name: 'Save entry' }));
         await waitFor(() => expect(agentServiceMock.updateModelCatalogEntry).toHaveBeenCalledWith(11, expect.objectContaining({ reasoning_tier: 3, expected_revision: 3 }), expect.objectContaining({ rationale: 'Raise the tier' })));
     });
 
