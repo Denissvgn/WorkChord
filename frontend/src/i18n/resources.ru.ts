@@ -2430,6 +2430,8 @@ export const russianResources = {
                 createCatalogEntry: 'Создать запись каталога',
                 catalogKey: 'Стабильный ключ каталога',
                 provider: 'Настроенный провайдер',
+                catalogTable: 'Таблица каталога моделей',
+                bindingsTable: 'Таблица привязок моделей к агентам',
                 configuredAlias: 'Настроенный псевдоним модели',
                 small: 'Малый',
                 medium: 'Средний',

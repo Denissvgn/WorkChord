@@ -2351,6 +2351,8 @@ export const englishResources = {
                 createCatalogEntry: 'Create catalog entry',
                 catalogKey: 'Stable catalog key',
                 provider: 'Configured provider',
+                catalogTable: 'Model catalog table',
+                bindingsTable: 'Actor model bindings table',
                 configuredAlias: 'Configured model alias',
                 small: 'Small',
                 medium: 'Medium',
