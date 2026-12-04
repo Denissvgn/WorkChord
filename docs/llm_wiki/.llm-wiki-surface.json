@@ -89946,6 +89946,7 @@
         "modules/api.md",
         "modules/destinationEmptyStates.test.md",
         "modules/IdentityProvider.md",
+        "modules/TeamPage.test.md",
         "modules/TeamPage.transport.test.md",
         "modules/useAgentAccess.md"
       ],
@@ -104841,6 +104842,7 @@
       "mcp_uri": "llm-wiki://modules/TeamPage.test",
       "outgoing_internal_links": [
         "modules/adminAccess.md",
+        "modules/agentAccess.md",
         "modules/directoryModel.md",
         "modules/pageChrome.md",
         "modules/renderWithProviders.md",
@@ -132197,5 +132199,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:e5fb3aa916fc1ea1eae3b444402b3035fabc36ea590f638cd5972a659b244395"
+  "source_hash": "sha256:1535767dd6df2e7b47a7d28494a57ebcfaef0fb772503a85276c68988611c4b8"
 }

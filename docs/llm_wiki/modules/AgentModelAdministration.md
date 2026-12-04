@@ -26,6 +26,7 @@ Team’s Models tab reads the catalog and actor bindings through their separate 
 | `../common/useConfirmDialog` | `useConfirmDialog` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
 | `../feedback/toast` | `useToast` | — | compiler-dependent |
+| `../settings/AdminAccessPanel` | `AdminAccessPanel` | — | compiler-dependent |
 | `../ui` | `InlineEmptyState` | — | compiler-dependent |
 | `../ui/OverflowMenu` | `OverflowMenuItem` | Declaration | erased |
 | `../ui/SlideOverDrawer` | `SlideOverDrawer` | — | compiler-dependent |
@@ -66,7 +67,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (22) |
+| Outbound | `frontend` (23) |
 
 ### External packages
 
@@ -74,17 +75,17 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 24 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 25 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [CatalogForm](../entities/CatalogForm.md) | Interface | 44 | — | — |
-| [QualificationEvidence](../entities/QualificationEvidence.md) | Interface | 67 | — | — |
-| [BindingForm](../entities/BindingForm.md) | Interface | 84 | — | — |
-| [ConflictResolution](../entities/ConflictResolution.md) | Interface | 94 | — | — |
-| [ModelHeaderActions](../entities/ModelHeaderActions.md) | Interface | 163 | — | — |
+| [CatalogForm](../entities/CatalogForm.md) | Interface | 45 | — | — |
+| [QualificationEvidence](../entities/QualificationEvidence.md) | Interface | 68 | — | — |
+| [BindingForm](../entities/BindingForm.md) | Interface | 85 | — | — |
+| [ConflictResolution](../entities/ConflictResolution.md) | Interface | 95 | — | — |
+| [ModelHeaderActions](../entities/ModelHeaderActions.md) | Interface | 164 | — | — |
 
 ## Functions
 

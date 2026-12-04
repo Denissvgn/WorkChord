@@ -48,7 +48,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (4) |
+| Inbound | `frontend` (6) |
 | Outbound | `frontend` (9) |
 
 ### External packages
@@ -57,10 +57,10 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `AdminAccessPanel` | <pre><code>&#40;&#123;&#10;    headingLevel &#61; 2&#44;&#10;    saveVariant &#61; &#39;primary&#39;&#44;&#10;&#125;&#58; &#123;&#10;    headingLevel&#63;&#58; 2 &#124; 3&#59;&#10;    &#47;&#42;&#42; Secondary when the page around the panel already leads with a primary action&#46; &#42;&#47;&#10;    saveVariant&#63;&#58; &#39;primary&#39; &#124; &#39;secondary&#39;&#59;&#10;&#125;&#41;</code></pre> | — | — |
+| `AdminAccessPanel` | <pre><code>&#40;&#123;&#10;    headingLevel &#61; 2&#44;&#10;    saveVariant &#61; &#39;primary&#39;&#44;&#10;    onAccepted&#44;&#10;&#125;&#58; &#123;&#10;    headingLevel&#63;&#58; 2 &#124; 3&#59;&#10;    &#47;&#42;&#42; Secondary when the page around the panel already leads with a primary action&#46; &#42;&#47;&#10;    saveVariant&#63;&#58; &#39;primary&#39; &#124; &#39;secondary&#39;&#59;&#10;    &#47;&#42;&#42; Called once the server has accepted a saved key&#44; for a host that closes the panel and moves focus&#46; &#42;&#47;&#10;    onAccepted&#63;&#58; &#40;&#41; &#61;&#62; void&#59;&#10;&#125;&#41;</code></pre> | — | — |
