@@ -436,7 +436,8 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                     {recovery.length > 0 && !candidate && <section aria-labelledby="connect-recovery-title" className="max-w-3xl space-y-3 border-b border-border pb-5">
                         <h3 id="connect-recovery-title" className="text-base font-semibold">{t(`${P}.recoveryTitle`)}</h3>
                         <p className="text-sm text-content-secondary">{t(`${P}.recoveryIntro`)}</p>
-                        <ul className="space-y-3">
+                        {/* Bounded like the waiting list, so the wizard below never sits past a long recovery list. */}
+                        <ul className="max-h-64 space-y-3 overflow-y-auto p-1" data-testid="connect-recovery-list">
                             {recovery.map(({ member, memberStatus: blockedStatus }) => <li key={member.actor_key} className="space-y-1 text-sm">
                                 <p tabIndex={-1} className="font-semibold"
                                     ref={element => { if (element) choiceRefs.current.set(member.actor_key, element); else choiceRefs.current.delete(member.actor_key); }}>

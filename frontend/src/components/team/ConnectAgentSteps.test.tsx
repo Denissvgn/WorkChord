@@ -1004,6 +1004,17 @@ describe('Connect agent steps', () => {
             expect(screen.queryByRole('region', { name: 'Agents that need recovery' })).not.toBeInTheDocument();
         });
 
+        it('keeps the new-connection entry above the recovery list, which scrolls in its own bounded box', async () => {
+            prepare();
+            renderWithProviders(<ConnectAgentSteps />);
+            const recovery = await screen.findByRole('region', { name: 'Agents that need recovery' });
+            const entry = screen.getByTestId('connect-entry');
+            const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+            expect(after(entry, recovery)).toBe(true);
+            expect(within(entry).getByRole('button', { name: 'Connect a new agent' })).toBeVisible();
+            expect(within(recovery).getByTestId('connect-recovery-list')).toHaveClass('max-h-64', 'overflow-y-auto', 'p-1');
+        });
+
         it('opens Advanced from the recovery entry', async () => {
             prepare();
             const view = renderWithProviders(<ConnectAgentSteps />);
