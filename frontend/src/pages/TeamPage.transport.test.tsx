@@ -83,7 +83,7 @@ describe('Team page roster read through the API client', () => {
         const row = await screen.findByRole('button', { name: 'Open Builder' });
         await waitFor(() => expect(adapter).toHaveBeenCalledWith(expect.objectContaining({ url: '/agent/actors' })));
         const cells = within(row.closest('tr') as HTMLElement);
-        await waitFor(() => expect(cells.getAllByText('Unknown')).toHaveLength(2));
+        await waitFor(() => expect(cells.getAllByText('Unknown')).toHaveLength(3));
 
         expect(sessionEnded).not.toHaveBeenCalled();
         expect(screen.queryByText(EXPIRED_TEXT)).not.toBeInTheDocument();

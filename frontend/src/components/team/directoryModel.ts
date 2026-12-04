@@ -74,7 +74,6 @@ export interface DirectoryRow {
     profile: TeamMemberProfile | null;
     /** Every agent actor of this row, in role order. Empty for people, and for agents whose roster could not be read. */
     actors: DirectoryActor[];
-    roles: DirectoryRole[];
     /** What the profile's assignment modes allow it to take on, in any topology; not a role it holds now. */
     allowedRoles: DirectoryRole[];
     skills: TeamMemberProfileSkill[];
@@ -252,14 +251,12 @@ export const buildDirectory = (
 
     const agentRow = (key: string, name: string, profile: TeamMemberProfile | null, linked: DirectoryActor[]): DirectoryRow => {
         const actors = [...linked].sort((a, b) => rolePosition(a.role) - rolePosition(b.role) || a.actor.id - b.actor.id);
-        const actorRoles = inRoleOrder(actors.map(entry => entry.role));
         return {
             key,
             kind: 'agent',
             name,
             profile,
             actors,
-            roles: actorRoles.length || !profile ? actorRoles : profileRoles(profile),
             allowedRoles: profile ? profileRoles(profile) : [],
             skills: profile?.skills ?? [],
             status: agentStatus(actors.map(entry => entry.actor), rosterState, now, team),
@@ -276,7 +273,6 @@ export const buildDirectory = (
             name: profile.display_name,
             profile,
             actors: [],
-            roles: profileRoles(profile),
             allowedRoles: profileRoles(profile),
             skills: profile.skills,
             status: null,

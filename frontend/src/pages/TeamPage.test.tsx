@@ -236,7 +236,7 @@ describe('Team page', () => {
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
         for (const name of ['Builder', 'Idle Agent']) {
             const row = within(rowFor(name));
-            expect(row.getAllByText('Unknown')).toHaveLength(2);
+            expect(row.getAllByText('Unknown')).toHaveLength(3);
             expect(row.queryByText(/^0$/)).not.toBeInTheDocument();
             expect(row.queryByText(NEVER)).not.toBeInTheDocument();
         }
@@ -252,7 +252,7 @@ describe('Team page', () => {
 
         await screen.findByRole('button', { name: 'Open Builder' });
         await waitFor(() => expect(services.agent.getActorRoster).toHaveBeenCalled());
-        await waitFor(() => expect(within(rowFor('Builder')).getAllByText('Unknown')).toHaveLength(2));
+        await waitFor(() => expect(within(rowFor('Builder')).getAllByText('Unknown')).toHaveLength(3));
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 
@@ -284,7 +284,7 @@ describe('Team page', () => {
         expect(shared.getAllByTestId('actor-model').map(item => item.textContent)).toEqual(['Worker · Unknown', 'Reviewer · Unknown']);
         expect(shared.getAllByTestId('actor-connection').map(item => item.textContent)).toEqual(['WorkerUnknown', 'ReviewerUnknown']);
         const single = within(rowFor('Idle Agent'));
-        expect(single.getAllByText('Unknown')).toHaveLength(2);
+        expect(single.getAllByText('Unknown')).toHaveLength(3);
         expect(single.queryByText(RECENT)).not.toBeInTheDocument();
         expect(single.queryByText('No model')).not.toBeInTheDocument();
         for (const text of [RECENT, NEVER, 'claude-sonnet-5-5', 'claude-opus-5-5']) {
@@ -465,6 +465,17 @@ describe('Team page', () => {
             expect(person.queryByTestId('configured-roles')).not.toBeInTheDocument();
             expect(person.getByTestId('allowed-roles')).toHaveTextContent('Can own work');
             expect(screen.queryByText(/^PM$/)).not.toBeInTheDocument();
+        });
+
+        it('says an agent\'s current role is unknown while the roster cannot be read', async () => {
+            clearAdminApiKey();
+            renderTeam();
+
+            await screen.findByRole('button', { name: 'Open Builder' });
+            const builder = within(rowFor('Builder'));
+            expect(builder.getByTestId('current-role-unknown')).toHaveTextContent('Unknown');
+            expect(builder.getByTestId('allowed-roles')).toHaveTextContent('Can execute work');
+            expect(within(rowFor('Ada Lovelace')).queryByTestId('current-role-unknown')).not.toBeInTheDocument();
         });
 
         it('calls a PM actor unknown when the team status cannot be read', async () => {

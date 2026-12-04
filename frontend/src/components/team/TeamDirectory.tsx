@@ -133,9 +133,13 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
     const roleCell = (row: DirectoryRow) => {
         const held = row.actors.flatMap(entry => (entry.role ? [{ key: entry.actor.id, entry }] : []));
         const allowed = row.allowedRoles;
-        if (!held.length && !allowed.length) return <span className="text-content-tertiary">—</span>;
+        // Without a readable roster an agent's current role is not known; only what its profile allows is.
+        const currentRole = row.kind === 'agent' && row.rosterState !== 'loaded'
+            ? (row.rosterState === 'loading' ? t('common.loading') : t('teamPage.unknown')) : null;
+        if (!held.length && !allowed.length && !currentRole) return <span className="text-content-tertiary">—</span>;
         return (
             <div className="space-y-1">
+                {currentRole && <p data-testid="current-role-unknown">{currentRole}</p>}
                 {held.length > 0 && (
                     <ul className="space-y-0.5" data-testid="configured-roles">
                         {held.map(({ key, entry }) => (

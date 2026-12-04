@@ -39,7 +39,6 @@ describe('team directory model', () => {
         expect(rows).toHaveLength(1);
         const [row] = rows;
         expect(row.kind).toBe('agent');
-        expect(row.roles).toEqual(['worker', 'reviewer']);
         expect(row.actors.map(entry => [entry.actor.id, entry.role, entry.status.model?.model_catalog?.configured_model_alias, entry.status.connection])).toEqual([
             [9, 'worker', 'claude-sonnet-5-5', { basis: 'roster', contact: 'recent_contact' }],
             [10, 'reviewer', 'claude-opus-5-5', { basis: 'roster', contact: 'never_seen' }],
@@ -51,7 +50,6 @@ describe('team directory model', () => {
         const rows = buildDirectory([profile({})], [actor({}), actor({ id: 11, name: 'second' })], 'loaded', NOW);
         expect(rows).toHaveLength(1);
         expect(rows[0].actors.map(entry => entry.actor.id)).toEqual([9, 11]);
-        expect(rows[0].roles).toEqual(['worker']);
     });
 
     it('lists an actor whose profile is not in the list on its own row', () => {
@@ -66,7 +64,7 @@ describe('team directory model', () => {
         const [row] = buildDirectory([profile({ assignment_modes: ['execution'] })], [], 'unavailable', NOW);
         expect(row.actors).toEqual([]);
         expect(row.status).toEqual(UNKNOWN_STATUS);
-        expect(row.roles).toEqual(['worker']);
+        expect(row.allowedRoles).toEqual(['worker']);
     });
 
     it('says Unknown for every actor and row when cached roster data is passed but the roster is not loaded', () => {
