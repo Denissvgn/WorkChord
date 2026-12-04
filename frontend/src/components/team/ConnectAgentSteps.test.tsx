@@ -414,6 +414,23 @@ describe('Connect agent steps', () => {
             })) });
         };
 
+        it('keeps a draft held while an actor was opened from the address', async () => {
+            prepare();
+            const Opener = () => {
+                const [params, setParams] = useSearchParams();
+                return <>
+                    <button type="button" onClick={() => setParams({ tab: 'connect', actor: 'backend-b' })}>open from address</button>
+                    <ConnectAgentSteps selectedActor={params.get('actor')} onSelectActor={key => setParams(key ? { tab: 'connect', actor: key } : { tab: 'connect' })} />
+                </>;
+            };
+            const view = renderWithProviders(<Opener />, { initialEntries: ['/team?tab=connect'] });
+            await view.user.click(await screen.findByRole('radio', { name: 'Reviewer' }));
+            await view.user.click(screen.getByRole('button', { name: 'open from address' }));
+            await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent('backend-b'));
+            await view.user.click(screen.getByRole('button', { name: 'Back to waiting agents' }));
+            expect(await screen.findByRole('radio', { name: 'Reviewer' })).toBeChecked();
+        });
+
         it('goes back to the list with focus on the actor just left, and opens the other actor from there', async () => {
             prepare();
             const view = renderWithProviders(<Host />, { initialEntries: ['/team?tab=connect'] });

@@ -311,8 +311,8 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
     /** Leaves an open handoff for the waiting list; focus returns to the choice of the actor just left. */
     const closeHandoff = (from: string | null) => {
         reset(); setApplied(false); setDeliveryBlocked(false); setStep(STEP_INDEX.role); setResumeOpen(true);
-        // The answers were submitted or are no longer wanted; the next connection starts clean.
-        setRole('worker'); setRuntime('codex'); setModel(''); setDropped(null); setCustom(false); setKeptFrom(null);
+        // Answers that created the connection being left are spent; a draft held while an actor was opened from the address stays.
+        if (candidate?.plan) { setRole('worker'); setRuntime('codex'); setModel(''); setDropped(null); setCustom(false); setKeptFrom(null); }
         returnedFrom.current = from ?? '';
     };
     const returnToWaiting = () => { const from = candidate?.member.actor_key ?? null; closeHandoff(from); select(null); };
