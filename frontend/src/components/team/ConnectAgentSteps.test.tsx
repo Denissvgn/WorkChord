@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { AxiosError } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '../../test/renderWithProviders';
@@ -281,6 +282,109 @@ describe('Connect agent steps', () => {
         expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent('workchord-backend-b'.replace('workchord-', ''));
     });
 
+    describe('returning to the waiting list', () => {
+        const waitingSpec = (key: string): AgentTeamMemberSpec => ({ ...member('worker', key), display_name: 'Backend Agent', profile_key: 'shared-profile' });
+        const alpha = waitingSpec('backend-a');
+        const beta = waitingSpec('backend-b');
+        const alphaChoice = 'Resume Backend Agent (workchord-backend-a) · Worker';
+        const betaChoice = 'Resume Backend Agent (workchord-backend-b) · Worker';
+        const Host = () => {
+            const [params, setParams] = useSearchParams();
+            const navigate = useNavigate();
+            const location = useLocation();
+            return <>
+                <button type="button" onClick={() => navigate(-1)}>history back</button>
+                <button type="button" onClick={() => navigate(1)}>history forward</button>
+                <output data-testid="path">{location.pathname}</output>
+                <output data-testid="address">{params.get('actor') ?? 'none'}</output>
+                <ConnectAgentSteps selectedActor={params.get('actor')} onSelectActor={(key, options) => setParams(key ? { tab: 'connect', actor: key } : { tab: 'connect' }, { replace: options?.replace })} />
+            </>;
+        };
+        const prepare = (waiting = [alpha, beta]) => {
+            service.getAgentTeamStartingPoints.mockResolvedValue({ current: { ...structuredClone(current), workers: [alpha, beta] }, template: structuredClone(current) });
+            service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [alpha, beta].map(spec => waiting.includes(spec) ? memberStatus(spec) : memberStatus(spec, {
+                acknowledgement_state: 'current', package_acknowledged: true, connection_state: 'observed', runtime_ready: true,
+            })) });
+        };
+
+        it('goes back to the list with focus on the actor just left, and opens the other actor from there', async () => {
+            prepare();
+            const view = renderWithProviders(<Host />, { initialEntries: ['/team?tab=connect'] });
+            await view.user.click(await screen.findByRole('button', { name: betaChoice }));
+            expect(screen.getByTestId('address')).toHaveTextContent('backend-b');
+            await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent('backend-b'));
+
+            await view.user.click(screen.getByRole('button', { name: 'Back to waiting agents' }));
+            expect(screen.getByTestId('address')).toHaveTextContent('none');
+            expect(screen.getByRole('button', { name: betaChoice })).toHaveFocus();
+            expect(screen.queryByText('Credential file')).not.toBeInTheDocument();
+
+            await view.user.click(screen.getByRole('button', { name: alphaChoice }));
+            await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent('backend-a'));
+        });
+
+        it('opens the same actor again after a reload and follows Back and Forward between the list and each handoff', async () => {
+            prepare();
+            const reloaded = renderWithProviders(<Host />, { initialEntries: ['/team?tab=connect&actor=backend-b'] });
+            expect(await screen.findByText('Credential file')).toBeVisible();
+            await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent('backend-b'));
+            reloaded.unmount();
+
+            const view = renderWithProviders(<Host />, { initialEntries: ['/team?tab=connect'] });
+            await view.user.click(await screen.findByRole('button', { name: alphaChoice }));
+            await view.user.click(screen.getByRole('button', { name: 'Back to waiting agents' }));
+            await view.user.click(screen.getByRole('button', { name: betaChoice }));
+            await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent('backend-b'));
+
+            await view.user.click(screen.getByRole('button', { name: 'history back' }));
+            expect(await screen.findByRole('button', { name: betaChoice })).toBeVisible();
+            expect(screen.queryByText('Credential file')).not.toBeInTheDocument();
+            await view.user.click(screen.getByRole('button', { name: 'history back' }));
+            expect(await screen.findByText('Credential file')).toBeVisible();
+            await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent('backend-a'));
+            await view.user.click(screen.getByRole('button', { name: 'history forward' }));
+            await view.user.click(screen.getByRole('button', { name: 'history forward' }));
+            expect(await screen.findByText('Credential file')).toBeVisible();
+            await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent('backend-b'));
+        });
+
+        it('never opens another actor when the saved one is no longer waiting or is unknown', async () => {
+            prepare([alpha]);
+            renderWithProviders(<Host />, { initialEntries: ['/team?tab=connect&actor=backend-b'] });
+            expect(await screen.findByText('That agent is no longer waiting to be connected. Choose another agent from the list, or connect a new one.')).toBeVisible();
+            expect(screen.queryByText('Credential file')).not.toBeInTheDocument();
+            expect(screen.getByTestId('address')).toHaveTextContent('none');
+            expect(screen.getByRole('button', { name: alphaChoice })).toBeVisible();
+        });
+
+        it('does not trap Back when the address names an actor that no longer waits', async () => {
+            prepare([alpha]);
+            const view = renderWithProviders(<Host />, { initialEntries: ['/elsewhere', '/team?tab=connect&actor=backend-b'] });
+            expect(await screen.findByText(/no longer waiting to be connected/)).toBeVisible();
+            expect(screen.getByTestId('address')).toHaveTextContent('none');
+            await view.user.click(screen.getByRole('button', { name: 'history back' }));
+            expect(screen.getByTestId('path')).toHaveTextContent('/elsewhere');
+        });
+
+        it('replaces only the stale entry when Forward lands on an actor that stopped waiting', async () => {
+            prepare([alpha]);
+            const view = renderWithProviders(<Host />, { initialEntries: ['/team?tab=connect', '/team?tab=connect&actor=backend-b', '/elsewhere'] });
+            await view.user.click(screen.getByRole('button', { name: 'history back' }));
+            expect(await screen.findByText(/no longer waiting to be connected/)).toBeVisible();
+            expect(screen.getByTestId('address')).toHaveTextContent('none');
+            await view.user.click(screen.getByRole('button', { name: 'history forward' }));
+            expect(screen.getByTestId('path')).toHaveTextContent('/elsewhere');
+        });
+
+        it('keeps the selection in its own state when the host gives no address', async () => {
+            prepare();
+            const view = renderWithProviders(<ConnectAgentSteps />);
+            await view.user.click(await screen.findByRole('button', { name: alphaChoice }));
+            await view.user.click(screen.getByRole('button', { name: 'Back to waiting agents' }));
+            expect(screen.getByRole('button', { name: alphaChoice })).toHaveFocus();
+        });
+    });
+
     it('keeps a unique-name resume choice short of repeating the display name', async () => {
         const solo: AgentTeamMemberSpec = { ...member('worker', 'solo'), actor_name: 'solo', runtime_ref: 'runtime://codex/solo' };
         service.getAgentTeamStartingPoints.mockResolvedValue({ current: { ...structuredClone(current), workers: [solo] }, template: structuredClone(current) });
@@ -337,6 +441,29 @@ describe('Connect agent steps', () => {
         expect(state.closest('[data-connection-state]')).toHaveTextContent('check the connection');
         expect(screen.queryByText(/Waiting for the runtime acknowledgement/)).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Check connection' })).toBeEnabled();
+    });
+
+    it('reports each check of a still-waiting member with its own result, and names the last server check', async () => {
+        const waitingSpec: AgentTeamMemberSpec = { ...member('worker', 'codex-worker-1'), runtime_ref: 'runtime://codex/codex-worker-1' };
+        service.getAgentTeamStartingPoints.mockResolvedValue({
+            current: { ...structuredClone(current), workers: [...current.workers, waitingSpec] }, template: structuredClone(current),
+        });
+        service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(waitingSpec, {
+            configured: true, package_acknowledged: true, acknowledgement_state: 'current', connection_state: 'unobserved',
+        })] });
+        const { user } = renderWithProviders(<ConnectAgentSteps />);
+        await user.click(await screen.findByRole('button', { name: 'Resume codex-worker-1 (workchord-codex-worker-1) · Worker · Codex' }));
+
+        const result = () => screen.findByText(/^Checked at .*: still waiting\./, { selector: '[role="status"][data-check-seq]' });
+        await user.click(await screen.findByRole('button', { name: 'Check connection' }));
+        expect((await result()).getAttribute('data-check-seq')).toBe('1');
+        expect(screen.getByText(/^Last server check: /)).toBeInTheDocument();
+        expect(screen.getByText('Last runtime contact: none recorded')).toBeInTheDocument();
+
+        const reads = service.getAgentTeamStatus.mock.calls.length;
+        await user.click(screen.getByRole('button', { name: 'Check connection' }));
+        await waitFor(() => expect(service.getAgentTeamStatus.mock.calls.length).toBeGreaterThan(reads));
+        await waitFor(() => expect((screen.getByText(/^Checked at .*: still waiting\./, { selector: '[role="status"][data-check-seq]' })).getAttribute('data-check-seq')).toBe('2'));
     });
 
     it('shows the server reason and code when the team cannot be loaded', async () => {
@@ -448,6 +575,27 @@ describe('Connect agent steps', () => {
         await changeToPi();
         expect(screen.getByRole('status')).toHaveTextContent('marks this entry as local-first');
         expect(screen.getByRole('status')).toHaveTextContent('does not confirm');
+    });
+
+    it('shows the chosen entry\'s last operator verification beside the picker, with a never-verified and an old entry distinct', async () => {
+        const recent: AgentModelCatalogEntry = { ...model, key: 'recent', configured_model_alias: 'Recent model', last_verified_at: '2026-11-02T10:00:00Z' };
+        const old: AgentModelCatalogEntry = { ...model, id: 2, key: 'old', configured_model_alias: 'Old model', last_verified_at: '2025-03-04T08:00:00Z' };
+        const never: AgentModelCatalogEntry = { ...model, id: 3, key: 'never', configured_model_alias: 'Never model', last_verified_at: null };
+        service.getModelCatalog.mockResolvedValue([recent, old, never]);
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        await screen.findByRole('radio', { name: 'Worker' });
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('radio', { name: 'Codex' }));
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        const picker = screen.getByRole('combobox', { name: 'Which model will it use?' });
+        expect(screen.queryByText(/Last operator verification/)).not.toBeInTheDocument();
+        await view.user.selectOptions(picker, 'recent');
+        expect(screen.getByText(/Last operator verification/).closest('p')).toHaveTextContent('2026');
+        await view.user.selectOptions(picker, 'old');
+        expect(screen.getByText(/Last operator verification/).closest('p')).toHaveTextContent('2025');
+        await view.user.selectOptions(picker, 'never');
+        expect(screen.getByText(/Last operator verification/).closest('p')).toHaveTextContent('Never recorded');
+        expect(screen.getByText(/does not show that the provider is available now/)).toBeVisible();
     });
 
     it('lets an intentional custom configuration be kept, labelled as custom, and reviewed', async () => {
@@ -738,6 +886,33 @@ describe('Connect agent steps', () => {
         await view.user.click(within(drawer).getByRole('button', { name: 'Save to workspace catalog' }));
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
         expect(screen.getByRole('status')).toHaveTextContent('Saved “local-model” to the workspace catalog. It stays in Team › Models even if you cancel this connection.');
+    });
+
+    it('names the reasoning tiers and offers the same Effort choices as Models in the drawer', async () => {
+        service.getModelCatalog.mockResolvedValue([]);
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        await screen.findByRole('radio', { name: 'Worker' });
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('button', { name: 'Add a model entry' }));
+        const drawer = screen.getByRole('dialog', { name: 'Add a model entry' });
+        const tier = within(drawer).getByRole('combobox', { name: /Reasoning tier/ });
+        expect(within(tier).getAllByRole('option').map(option => option.textContent)).toEqual(['Routine (1)', 'Standard (2)', 'Advanced (3)']);
+        const effort = within(drawer).getByRole('combobox', { name: /Effort/ });
+        expect(effort).toHaveValue('unknown');
+        expect(within(effort).getAllByRole('option').map(option => option.getAttribute('value'))).toEqual(
+            ['unknown', 'low', 'medium', 'high', 'xhigh', 'max'],
+        );
+        fireEvent.change(within(drawer).getByLabelText(/Stable catalog key/), { target: { value: 'local-model' } });
+        fireEvent.change(within(drawer).getByLabelText(/Configured provider/), { target: { value: 'local' } });
+        fireEvent.change(within(drawer).getByLabelText(/Configured model alias/), { target: { value: 'Local model' } });
+        fireEvent.change(tier, { target: { value: '3' } });
+        fireEvent.change(effort, { target: { value: 'high' } });
+        service.createModelCatalogEntry.mockResolvedValue({ result: { ...model, key: 'local-model' } } as never);
+        service.getModelCatalog.mockResolvedValue([{ ...model, key: 'local-model' }]);
+        await view.user.click(within(drawer).getByRole('button', { name: 'Save to workspace catalog' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+        expect(service.createModelCatalogEntry).toHaveBeenCalledWith(expect.objectContaining({ reasoning_tier: 3, effort: 'high' }), expect.any(Object));
     });
 
     it('creates no catalog entry when the drawer is canceled', async () => {

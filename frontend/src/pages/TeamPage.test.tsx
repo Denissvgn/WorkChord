@@ -11,7 +11,7 @@ import TeamPage from './TeamPage';
 
 const services = vi.hoisted(() => ({
     team: { getProfiles: vi.fn() },
-    agent: { getActorRoster: vi.fn(), getAgentTeamStatus: vi.fn(), getAgentTeamStartingPoints: vi.fn() },
+    agent: { getActorRoster: vi.fn(), getAgentTeamStatus: vi.fn(), getAgentTeamStartingPoints: vi.fn(), getModelCatalog: vi.fn(), getProfilePresets: vi.fn() },
     planning: { readInitial: vi.fn() },
 }));
 vi.mock('../services/adminAccessService', () => ({ verifyAdminApiKey: vi.fn().mockResolvedValue(undefined) }));
@@ -353,6 +353,40 @@ describe('Team page', () => {
     it('opens the Connect tab straight from the address', async () => {
         renderTeam('/team?tab=connect');
         expect(await screen.findByRole('tab', { name: 'Connect' })).toHaveAttribute('aria-selected', 'true');
+    });
+
+    it('keeps the waiting actor in the address, restores it on reload and drops it when the tab changes', async () => {
+        setAdminApiKey('operator-key');
+        const spec = (key: string) => ({
+            actor_key: key, actor_name: `workchord-${key}`, display_name: 'Builder', role: 'worker' as const, scope_preset: 'worker-v1', profile_key: 'worker-profile',
+            skill_package: { name: 'workchord-worker', version: '1.8.0', sha256: 'a'.repeat(64) }, assignment_modes: ['execution' as const],
+            model_binding_keys: ['sonnet'], default_model_binding_key: 'sonnet', runtime_ref: `runtime://codex/${key}`, credential_ref: `private-sink/${key}`,
+        });
+        const first = spec('builder-a');
+        const second = spec('builder-b');
+        const waiting = (key: string) => memberStatus({ actor_key: key, actor_name: `workchord-${key}`, lifecycle_state: 'credential_delivered', package_acknowledged: false, acknowledgement_state: 'missing', connection_state: 'unobserved', runtime_ready: false });
+        services.agent.getAgentTeamStatus.mockResolvedValue({ ...teamStatus([waiting('builder-a'), waiting('builder-b')]), can_mutate: true });
+        services.agent.getAgentTeamStartingPoints.mockResolvedValue({
+            current: { schema_version: 'agent-team-master-v1', topology_key: 'team', server_url: 'https://workchord.example', credential_sink_ref: 'private-sink', required_server_features: [],
+                controller: { ...first, role: 'pm', actor_key: 'pm' }, workers: [first, second], verifiers: [],
+                readiness_policy: { minimum_execution_workers: 1, require_independent_verifier_when_assessed: true, maximum_runtime_staleness_seconds: 300 } },
+            template: {},
+        });
+        services.agent.getModelCatalog.mockResolvedValue([]);
+        services.agent.getProfilePresets.mockResolvedValue([]);
+        const { user } = renderTeam('/team?tab=connect&actor=builder-b');
+        expect(await screen.findByText('Credential file')).toBeVisible();
+        await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent('builder-b'));
+
+        await user.click(screen.getByRole('button', { name: 'Back to waiting agents' }));
+        expect(screen.getByRole('button', { name: /^Resume .*builder-b/ })).toHaveFocus();
+        await user.click(screen.getByRole('button', { name: /^Resume .*builder-a/ }));
+        await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent('builder-a'));
+
+        await user.click(screen.getByRole('tab', { name: 'Members' }));
+        await user.click(screen.getByRole('tab', { name: 'Connect' }));
+        expect(await screen.findByRole('button', { name: /^Resume .*builder-a/ })).toBeVisible();
+        expect(screen.queryByText('Credential file')).not.toBeInTheDocument();
     });
 
     it('opens the drawer for a row, and for Add person or agent', async () => {
