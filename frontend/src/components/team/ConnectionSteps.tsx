@@ -1,15 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AgentTeamMaster, AgentTeamMemberSpec, AgentTeamMemberStatus } from '../../types/agent';
-import { RUNTIME_PRODUCT_NAMES, credentialFilename, runtimeAdapterFolder, runtimeOfMember, runtimeSnippet } from '../../features/agentTeamSetup/connectAgent';
+import { REPO_BLOB_URL, RUNTIME_PRODUCT_NAMES, SETUP_GUIDE_URL, credentialFilename, runtimeAdapterFolder, runtimeOfMember, runtimeSnippet } from '../../features/agentTeamSetup/connectAgent';
 import { Button } from '../common/Button';
 import { RuntimeIdentity } from './RuntimeIdentity';
 
 const P = 'agentTeamSetup.connect';
-const REPO_URL = 'https://github.com/Denissvgn/WorkChord/blob/main';
-const SETUP_GUIDE = `${REPO_URL}/docs/agent-team-setup.md`;
-const GUIDE_START = `${SETUP_GUIDE}#start-and-acknowledge-runtimes`;
-const GUIDE_INSTANCE = `${SETUP_GUIDE}#identify-the-runtime-instance`;
+const GUIDE_START = `${SETUP_GUIDE_URL}#start-and-acknowledge-runtimes`;
+const GUIDE_INSTANCE = `${SETUP_GUIDE_URL}#identify-the-runtime-instance`;
 
 const ExternalLink = ({ href, children }: { href: string; children: string }) => (
     <a href={href} target="_blank" rel="noreferrer" className="underline">{children}</a>
@@ -68,7 +66,7 @@ export const ConnectionSteps = ({ manifest, member, memberStatus, connected, che
                 <p className="font-medium">{t(`${P}.startup.installTitle`)} <span className="font-normal text-content-secondary">{t(`${P}.onHost`)}</span></p>
                 <p>{t(`${P}.installNote`, { name: member.skill_package.name, version: member.skill_package.version })}</p>
                 <p>
-                    {adapter && <><ExternalLink href={`${REPO_URL}/${adapter}`}>{t(`${P}.adapterLink`, { runtime: runtimeName })}</ExternalLink>
+                    {adapter && <><ExternalLink href={`${REPO_BLOB_URL}/${adapter}`}>{t(`${P}.adapterLink`, { runtime: runtimeName })}</ExternalLink>
                         <span className="break-all font-mono text-xs text-content-secondary"> {adapter}</span> · </>}
                     <ExternalLink href={GUIDE_START}>{t(`${P}.startGuide`)}</ExternalLink>
                 </p>

@@ -124,12 +124,16 @@ export async function credentialFilename(member: Pick<AgentTeamMemberSpec, 'cred
 
 const shellQuote = (value: string) => `'${value.replaceAll("'", "'\\''")}'`;
 
-/** Shell setup for the runtime host: the key is read from the delivered file, never written here. */
+/** Where the repository's files and the agent team setup guide are published. */
+export const REPO_BLOB_URL = 'https://github.com/Denissvgn/WorkChord/blob/main';
+export const SETUP_GUIDE_URL = `${REPO_BLOB_URL}/docs/agent-team-setup.md`;
+
 /** The generated role adapter in the WorkChord repository for a runtime; Pi and other runtimes have none. */
 export const runtimeAdapterFolder = (runtime: AgentRuntime): string | null => (
     runtime === 'claude-code' || runtime === 'codex' || runtime === 'antigravity' ? `adapters/${runtime}/workchord-agent-roles` : null
 );
 
+/** Shell setup for the runtime host: the key is read from the delivered file, never written here. */
 export function runtimeSnippet(runtime: AgentRuntime, server: string, filename: string): string {
     const base = server.replace(/\/$/, '');
     const setup = [

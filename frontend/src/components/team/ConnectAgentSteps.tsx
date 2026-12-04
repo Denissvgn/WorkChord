@@ -57,7 +57,7 @@ const serverReason = (error: unknown): { message: string | null; code: string | 
     const status = axios.isAxiosError(error) ? error.response?.status : undefined;
     return { message: text(detail?.message), code: code ? (status ? `${code} (${status})` : code) : null };
 };
-const SETUP_GUIDE_URL = 'https://github.com/Denissvgn/WorkChord/blob/main/docs/agent-team-setup.md#prerequisites';
+const PREREQUISITES_URL = `${SETUP_GUIDE_URL}#prerequisites`;
 
 export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean }) => {
     const { t } = useTranslation();
@@ -318,7 +318,7 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
                         {stepIssues.map(issue => <div key={`${issue.reason}-${issue.code}`} role="alert" className="space-y-2 text-sm text-feedback-danger-foreground">
                             <p>{t(`${P}.issues.${issue.reason}`)}</p>
                             <details><summary className="cursor-pointer">{t(`${P}.serverCode`)}</summary><code>{issue.code}</code></details>
-                            {issue.reason === 'sink' && <p><a href={SETUP_GUIDE_URL} target="_blank" rel="noreferrer" className="underline">{t(`${P}.issues.sinkGuide`)}</a></p>}
+                            {issue.reason === 'sink' && <p><a href={PREREQUISITES_URL} target="_blank" rel="noreferrer" className="underline">{t(`${P}.issues.sinkGuide`)}</a></p>}
                             {issue.reason === 'deliveryUncertain' && (
                                 <Button variant="secondary" onClick={() => setAdvanced(true)}>{t(`${P}.openAdvanced`)}</Button>
                             )}
