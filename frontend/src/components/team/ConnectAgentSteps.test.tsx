@@ -189,7 +189,7 @@ describe('Connect agent steps', () => {
     });
 
     it('names a resumed member model by its stable key when the catalog does not list that key', async () => {
-        const waitingSpec: AgentTeamMemberSpec = { ...member('worker', 'codex-worker-1'), runtime_ref: 'runtime://codex/codex-worker-1', default_model_binding_key: 'retired-model' };
+        const waitingSpec: AgentTeamMemberSpec = { ...member('worker', 'codex-worker-1'), runtime_ref: 'runtime://codex/codex-worker-1', model_binding_keys: ['retired-model'], default_model_binding_key: 'retired-model' };
         service.getAgentTeamStartingPoints.mockResolvedValue({
             current: { ...structuredClone(current), workers: [...current.workers, waitingSpec] }, template: structuredClone(current),
         });

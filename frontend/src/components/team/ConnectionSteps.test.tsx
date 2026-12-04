@@ -1,11 +1,16 @@
-import { screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { screen, waitFor, within } from '@testing-library/react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import type {
     AgentTeamMaster, AgentTeamMemberSpec, AgentTeamMemberStatus, AgentTeamRuntimeIdentityStatus,
 } from '../../types/agent';
 import { formatDateTime, formatDateTimeWithSeconds } from '../../utils/formatDate';
 import { ConnectionSteps } from './ConnectionSteps';
+import type { AgentModelCatalogEntry, AgentTeamRuntimeHandoff } from '../../types/agent';
+import { handoffModels, withIntendedModel } from '../../features/agentTeamSetup/connectAgent';
+
+const catalogMock = vi.hoisted(() => ({ getModelCatalog: vi.fn().mockResolvedValue([]) }));
+vi.mock('../../services/agentService', () => ({ agentService: catalogMock }));
 
 const worker: AgentTeamMemberSpec = {
     actor_key: 'backend-worker', actor_name: 'workchord-backend-worker', display_name: 'Backend worker', role: 'worker',
@@ -183,6 +188,117 @@ describe('the runtime setup shown for a member', () => {
         );
         expect(screen.getByText('Manual setup')).toBeVisible();
         expect(screen.queryByText(/configuration$/)).not.toBeInTheDocument();
+    });
+});
+
+describe('the intended model in the handoff', () => {
+    const entry = (key: string, alias: string, effort: AgentModelCatalogEntry['effort'], provider = 'openai') => ({
+        id: key.length, key, provider, configured_model_alias: alias, effort, enabled: true,
+    } as AgentModelCatalogEntry);
+    const catalog = [
+        entry('codex-high', 'gpt-5.5-codex', 'high'), entry('codex-low', 'gpt-5.5-codex-mini', 'low'),
+        entry('opus-max', 'claude-opus-5-5', 'max', 'anthropic'), entry('local-any', 'qwen-local', 'unknown', 'ollama'),
+    ];
+    /** A resumed member: its handoff lists the bindings the server holds enabled, by catalog key. */
+    const resumed = (bound: Record<string, number>) => ({
+        ...status(identity(), 'missing'), package_acknowledged: false,
+        handoff: { runtime_instance_id: 'rti-expected', startup_instructions: [], model_binding_revisions: bound } as unknown as AgentTeamRuntimeHandoff,
+    } as AgentTeamMemberStatus);
+    const codexWorker = { ...worker, model_binding_keys: ['codex-high', 'codex-low', 'opus-max'], default_model_binding_key: 'codex-high' };
+    const steps = () => within(screen.getByRole('list', { name: 'Startup steps for Backend worker' })).getAllByRole('listitem');
+    const intended = () => document.querySelector('[data-handoff-model]') as HTMLElement;
+    const evidence = () => document.querySelector('[data-model-evidence]') as HTMLElement;
+    const show = (member: AgentTeamMemberSpec, memberStatus: AgentTeamMemberStatus | undefined) => renderWithProviders(
+        <ConnectionSteps manifest={manifest} member={member} memberStatus={memberStatus} onCheck={() => {}} />,
+    );
+
+    beforeEach(() => { catalogMock.getModelCatalog.mockReset(); catalogMock.getModelCatalog.mockResolvedValue(catalog); });
+
+    it('names the default model and its effort apart from the other bound models, and starts Codex with them', async () => {
+        show(codexWorker, resumed({ 'codex-high': 2, 'codex-low': 1, 'opus-max': 1 }));
+        expect(await within(intended()).findByText('gpt-5.5-codex (High) · openai')).toBeInTheDocument();
+        expect(intended()).toHaveAttribute('data-handoff-model', 'intended');
+        expect(intended()).toHaveTextContent('Intended model (configured in WorkChord)');
+        expect(intended()).toHaveTextContent('Catalog key codex-high');
+        expect(intended()).toHaveTextContent('Reasoning effort: High');
+        expect(intended()).toHaveTextContent('Also bound to this agent, not the default: gpt-5.5-codex-mini (Low), claude-opus-5-5 (Max)');
+        expect(intended()).toHaveTextContent('starts Codex with --model');
+        expect(await within(steps()[2]).findByText(/codex --model 'gpt-5\.5-codex' -c model_reasoning_effort=high$/m)).toBeInTheDocument();
+        expect(steps()[2]).not.toHaveTextContent('gpt-5.5-codex-mini');
+        expect(steps()[3].querySelector('[data-model-verify]')).toHaveTextContent(
+            'run /status in the Codex session and confirm it shows gpt-5.5-codex (High). That check is yours: WorkChord keeps the model as configuration and does not observe which model the runtime runs.',
+        );
+        expect(evidence()).toHaveAttribute('data-model-evidence', 'not_attested');
+        expect(evidence()).toHaveTextContent('Model execution evidence');
+        expect(evidence()).toHaveTextContent('Configuration and worker self-report; independently verified execution is not supplied');
+    });
+
+    it('states the default of another actor, a model kept across a runtime change, for its own runtime', async () => {
+        const kept = { ...worker, runtime_ref: 'runtime://claude-code/backend-worker', model_binding_keys: ['opus-max'], default_model_binding_key: 'opus-max' };
+        show(kept, resumed({ 'opus-max': 1 }));
+        expect(await within(intended()).findByText('claude-opus-5-5 (Max) · anthropic')).toBeInTheDocument();
+        expect(intended()).not.toHaveTextContent('Also bound');
+        expect(intended()).toHaveTextContent('starts Claude Code with --model');
+        expect(await within(steps()[2]).findByText(/--plugin-dir \S+ --model 'claude-opus-5-5'$/m)).toBeInTheDocument();
+        expect(steps()[3]).toHaveTextContent('run /status in the Claude Code session and confirm it shows claude-opus-5-5 (Max)');
+    });
+
+    it('reads the bound models from the server handoff, and warns when the default is not bound there', async () => {
+        show(codexWorker, resumed({ 'codex-low': 3 }));
+        expect(await within(intended()).findByText('gpt-5.5-codex (High) · openai')).toBeInTheDocument();
+        expect(intended()).toHaveAttribute('data-handoff-model', 'unbound');
+        expect(intended()).toHaveTextContent('The server holds no enabled binding of this model for this agent now.');
+        expect(intended()).toHaveTextContent('Also bound to this agent, not the default: gpt-5.5-codex-mini (Low)');
+        expect(intended()).not.toHaveTextContent('claude-opus-5-5');
+    });
+
+    it('keeps the intent and says execution evidence is unavailable when the team status cannot be read', async () => {
+        show(codexWorker, undefined);
+        expect(await within(intended()).findByText('gpt-5.5-codex (High) · openai')).toBeInTheDocument();
+        expect(intended()).toHaveTextContent('Also bound to this agent, not the default: gpt-5.5-codex-mini (Low), claude-opus-5-5 (Max)');
+        expect(evidence()).toHaveAttribute('data-model-evidence', 'unavailable');
+        expect(evidence()).toHaveTextContent('Unavailable: the team status could not be read');
+        expect(evidence()).not.toHaveTextContent('worker self-report');
+    });
+
+    it('shows the stable key and leaves the selection to the operator when the catalog cannot be read', async () => {
+        catalogMock.getModelCatalog.mockRejectedValue(new Error('unavailable'));
+        show(codexWorker, resumed({ 'codex-high': 2 }));
+        await waitFor(() => expect(catalogMock.getModelCatalog).toHaveBeenCalled());
+        expect(await within(steps()[2]).findByText(/# Model: the catalog does not name codex-high; select the matching model in the runtime\.$/m)).toBeInTheDocument();
+        expect(intended()).toHaveTextContent('codex-high');
+        expect(intended()).toHaveTextContent('Catalog key; the model catalog cannot name it now, so select the matching model in the runtime yourself.');
+        expect(intended()).toHaveTextContent('Reasoning effort: unknown, because the catalog does not name this model');
+        expect(steps()[2]).not.toHaveTextContent('--model');
+    });
+
+    it('leaves the reasoning effort to the runtime when the catalog records none', async () => {
+        show({ ...worker, runtime_ref: 'runtime://pi/backend-worker', model_binding_keys: ['local-any'], default_model_binding_key: 'local-any' }, resumed({ 'local-any': 1 }));
+        expect(await within(intended()).findByText('qwen-local · ollama')).toBeInTheDocument();
+        expect(intended()).toHaveTextContent('Reasoning effort: not recorded in the catalog, so the runtime keeps its own setting');
+        expect(await within(steps()[2]).findByText(/ pi --model 'qwen-local'$/)).toBeInTheDocument();
+        expect(steps()[3]).toHaveTextContent('run /model in Pi and confirm it shows qwen-local');
+    });
+});
+
+describe('selecting the intended model in the runtime setup', () => {
+    const base = (start: string) => `export WORKCHORD_BASE_URL='x'\n${start}`;
+    const model = { key: 'k', alias: "it's", effort: 'xhigh' as const };
+
+    it('adds the model where each runtime takes it at start, quoted for the shell', () => {
+        expect(withIntendedModel('codex', base('codex'), model)).toMatch(/^codex --model 'it'\\''s' -c model_reasoning_effort=xhigh$/m);
+        expect(withIntendedModel('codex', base('codex'), { ...model, effort: 'max' })).toMatch(/^codex --model 'it'\\''s'$/m);
+        expect(withIntendedModel('claude-code', base('claude --plugin-dir /p'), model)).toMatch(/^claude --plugin-dir \/p --model 'it'\\''s'$/m);
+        expect(withIntendedModel('antigravity', base('# Run'), model)).toMatch(/# Model: choose it's in the model picker of the agent panel\.$/);
+        expect(withIntendedModel('other', base('# Run'), model)).toMatch(/# Model: select it's in the runtime's own settings\.$/);
+        expect(withIntendedModel('pi', base('pi'), null)).toBe(base('pi'));
+    });
+
+    it('lists the declared keys as alternatives until the server handoff is known', () => {
+        const member = { ...worker, model_binding_keys: ['a', 'b'], default_model_binding_key: 'a' };
+        expect(handoffModels(member, undefined)).toEqual({ defaultKey: 'a', alternatives: ['b'], defaultBound: null });
+        const withHandoff = { handoff: { model_binding_revisions: { b: 1, c: 2 } } } as unknown as AgentTeamMemberStatus;
+        expect(handoffModels(member, withHandoff)).toEqual({ defaultKey: 'a', alternatives: ['b', 'c'], defaultBound: false });
     });
 });
 

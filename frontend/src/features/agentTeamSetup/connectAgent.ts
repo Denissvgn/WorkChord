@@ -1,5 +1,5 @@
 import axios from 'axios';
-import type { AgentTeamMaster, AgentTeamMemberSpec, AgentTeamMemberStatus, AgentTeamRole, AgentTeamStatus } from '../../types/agent';
+import type { AgentTeamMaster, AgentTeamMemberSpec, AgentTeamMemberStatus, AgentTeamRole, AgentTeamStatus, ModelEffort } from '../../types/agent';
 import { assertAgentTeamMasterSecretFree } from './manifest';
 
 export const AGENT_RUNTIMES = ['claude-code', 'codex', 'antigravity', 'pi', 'other'] as const;
@@ -252,6 +252,54 @@ export function runtimeSnippet(runtime: AgentRuntime, server: string, filename: 
         '# The installed role skill reads WORKCHORD_BASE_URL and AGENT_API_KEY.',
     ].join('\n');
 }
+
+/**
+ * The model a member's handoff intends: the default binding's catalog key, with the alias and effort when the
+ * catalog names it (`alias` null when it does not). It is configured intent, not evidence of what the runtime runs.
+ */
+export interface IntendedModel { key: string; alias: string | null; effort: ModelEffort }
+
+/** Codex takes these reasoning efforts as `model_reasoning_effort`; the others have no Codex setting. */
+const CODEX_EFFORTS = new Set<ModelEffort>(['low', 'medium', 'high', 'xhigh']);
+
+/**
+ * A runtime setup from `runtimeSnippet` with the intended model selected where the runtime takes it at start:
+ * `--model` on the start command for Codex, Claude Code and Pi (with the reasoning effort for Codex), and a comment
+ * for runtimes chosen in their own interface. A model the catalog cannot name is left to select by its stable key.
+ */
+export function withIntendedModel(runtime: AgentRuntime, snippet: string, model: IntendedModel | null): string {
+    if (!model) return snippet;
+    if (!model.alias) return `${snippet}\n# Model: the catalog does not name ${model.key}; select the matching model in the runtime.`;
+    const lines = snippet.split('\n');
+    const last = lines.length - 1;
+    const alias = shellQuote(model.alias);
+    if (runtime === 'codex') {
+        lines[last] = `${lines[last]} --model ${alias}${CODEX_EFFORTS.has(model.effort) ? ` -c model_reasoning_effort=${model.effort}` : ''}`;
+    } else if (runtime === 'claude-code' || runtime === 'pi') {
+        lines[last] = `${lines[last]} --model ${alias}`;
+    } else {
+        lines.push(runtime === 'antigravity'
+            ? `# Model: choose ${model.alias} in the model picker of the agent panel.`
+            : `# Model: select ${model.alias} in the runtime's own settings.`);
+    }
+    return lines.join('\n');
+}
+
+/**
+ * Which models a member's handoff binds, read from what the server holds where its handoff is known: the
+ * handoff's model binding revisions list the enabled bindings. Without a handoff, the member's declared keys.
+ * `defaultBound` is false when the server holds no enabled binding for the default, null when it is not known.
+ */
+export const handoffModels = (member: AgentTeamMemberSpec, memberStatus: AgentTeamMemberStatus | undefined) => {
+    const revisions = memberStatus?.handoff?.model_binding_revisions;
+    const bound = revisions ? Object.keys(revisions) : null;
+    const defaultKey = member.default_model_binding_key;
+    return {
+        defaultKey,
+        alternatives: (bound ?? member.model_binding_keys).filter(key => key !== defaultKey),
+        defaultBound: bound ? bound.includes(defaultKey) : null,
+    };
+};
 
 /** Steps of the guided connection, in order. */
 export const CONNECT_STEPS = ['role', 'runtime', 'model', 'review', 'connect'] as const;
