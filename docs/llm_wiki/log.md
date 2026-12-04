@@ -5779,3 +5779,71 @@ Refreshed against the 1.10.0 code. New and changed subjects: delivery prerequisi
 - Infrastructure moved: 0
 - Infrastructure removed: 0
 - Unsupported infrastructure YAML: 9
+
+## 2026-12-04
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:d95acb2320fb450853f15e7c5caf60c2714ca876d4d2a500042f706984542cc7`
+- Pages created: 1
+- Pages updated: 9
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4354
+- Pages deprecated: 0
+- Semantic fields preserved: 0
+- Moved entities: none
+
+## 2026-12-04
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:4a059b885b2fab576c8c7754901e6c2d4ce2a203c5ef8c54cfbdbf7062b477c8`
+- Pages created: 9
+- Pages updated: 31
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4333
+- Pages deprecated: 0
+- Semantic fields preserved: 2
+- Moved entities: none
+- Flow pages initialized: 0 (none)
+- Workflow pages created: 0
+- Dependency pages initialized: 0
+- Surface policy updated: no
+
+## 2026-12-04
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:12c41fcad2938efe21e00d8927359755c9153d63d99464735ef0e585f25fd200`
+- Pages created: 0
+- Pages updated: 2
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4370
+- Pages deprecated: 0
+- Semantic fields preserved: 0
+- Moved entities: none
+
+## 2026-12-04
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:b87b9cb4a9a044f32dd8eac3332c161b0df4fec64b0fad9397c1a753bff80e8f`
+- Pages created: 0
+- Pages updated: 0
+- Pages metadata-only: 1
+- Pages skipped (unchanged): 4371
+- Pages deprecated: 0
+- Semantic fields preserved: 1
+- Moved entities: none

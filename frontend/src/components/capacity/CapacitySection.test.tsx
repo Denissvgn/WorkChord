@@ -29,7 +29,7 @@ const capacityApi = vi.hoisted(() => ({
 }));
 vi.mock('../../services/teamService', () => ({ teamService: { getByIteration: capacityApi.getByIteration, create: capacityApi.create } }));
 vi.mock('../../services/planningInputService', () => ({ planningInputService: { readInitial: capacityApi.readInitial } }));
-vi.mock('../team/ConnectAgentSteps', () => ({ ConnectAgentSteps: ({ showTitle }: { showTitle?: boolean }) => <p>Five questions to connect an agent{showTitle === false ? ' (no own title)' : ''}</p> }));
+vi.mock('../team/ConnectAgentSteps', () => ({ ConnectAgentSteps: ({ showTitle, origin }: { showTitle?: boolean; origin?: { project?: string | null; iteration?: string | null } }) => <p>Five questions to connect an agent{showTitle === false ? ' (no own title)' : ''}{origin ? ` from ${origin.project} / ${origin.iteration}` : ''}</p> }));
 
 const withProfile = (ui: ReactElement) => (
     <IdentityContext.Provider value={{
@@ -43,7 +43,7 @@ it('adds the chosen profile with Add me and connects an agent without leaving Pl
     capacityApi.getByIteration.mockResolvedValue([]);
     capacityApi.readInitial.mockResolvedValue({ expected_revisions: { 9: 1 } });
     capacityApi.create.mockResolvedValue({ id: 31, profile_id: 7 });
-    const iteration = { id: 9, start_date: '2026-01-01', end_date: '2026-01-31' } as Iteration;
+    const iteration = { id: 9, name: 'Sprint 4', project: { id: 2, name: 'Interface review' }, start_date: '2026-01-01', end_date: '2026-01-31' } as Iteration;
     const view = renderWithProviders(withProfile(<CapacitySection iteration={iteration} iterations={[iteration]} members={[]} primary />));
 
     await view.user.click(screen.getByRole('button', { name: i18n.t('identity.addMe') }));
@@ -54,7 +54,7 @@ it('adds the chosen profile with Add me and connects an agent without leaving Pl
     // Plan links to a full page only for Tasks and Gantt: the agent is connected in a drawer over Plan.
     await view.user.click(screen.getByRole('button', { name: i18n.t('teamPage.connectAgent') }));
     const drawer = await screen.findByRole('dialog', { name: i18n.t('teamPage.connectAgent') });
-    expect(drawer).toHaveTextContent('Five questions to connect an agent (no own title)');
+    expect(drawer).toHaveTextContent('Five questions to connect an agent (no own title) from Interface review / Sprint 4');
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
 });
 

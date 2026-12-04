@@ -1,6 +1,6 @@
 # DirectoryRole
 
-**Location:** `frontend/src/components/team/directoryModel.ts:5`
+**Location:** `frontend/src/components/team/directoryModel.ts:6`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [directoryModel](../modules/directoryModel.md)

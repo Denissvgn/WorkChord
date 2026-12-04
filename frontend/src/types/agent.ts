@@ -982,5 +982,7 @@ export interface AgentTeamStatus {
     members: AgentTeamMemberStatus[];
     pending_action_ids: string[];
     can_mutate: boolean;
+    caller_binding?: 'operator' | 'bound' | 'unbound';
+    roster_scope?: 'team' | 'workspace' | 'none';
     next_action: string | null;
 }

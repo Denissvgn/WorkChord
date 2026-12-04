@@ -209,6 +209,15 @@ describe('agentService model-aware routing requests', () => {
                 expected_topology_revision: 3,
             },
         );
+        await agentService.planAgentTeamMaster(agentTeamMaster, 3, 'delivery-team');
+        expect(mockedApi.post).toHaveBeenLastCalledWith(
+            '/agent/team-setup/plan',
+            {
+                manifest: agentTeamMaster,
+                expected_topology_revision: 3,
+                expected_topology_key: 'delivery-team',
+            },
+        );
         expect(mockedApi.post).toHaveBeenNthCalledWith(
             3,
             '/agent/team-setup/apply',

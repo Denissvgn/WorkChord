@@ -74,6 +74,44 @@ export const lineForPath = (text: string, path: string): number | null => {
     return null;
 };
 
+/** The line of a path only when the path itself is in the text (no parent fallback). */
+export const lineForExactPath = (text: string, path: string): number | null => (
+    manifestPathLines(text).get(path) ?? null
+);
+
+const SECTION_DEFAULTS: Record<string, unknown> = {
+    schema_version: 'agent-team-master-v1',
+    controller: {},
+    workers: [],
+    verifiers: [],
+    model_binding_keys: [],
+};
+
+/**
+ * Adds an empty section (for example `workers` or `controller.model_binding_keys`)
+ * to a manifest that parses as a JSON object. Returns null when the text is not
+ * such an object, so the caller can point at the syntax problem instead.
+ */
+export const addManifestSection = (text: string, path: string): string | null => {
+    let root: unknown;
+    try { root = JSON.parse(text); } catch { return null; }
+    if (!root || typeof root !== 'object' || Array.isArray(root)) return null;
+    const parts = path.split('.');
+    let node = root as Record<string, unknown>;
+    for (const part of parts.slice(0, -1)) {
+        const next = node[part];
+        if (next === undefined) node[part] = {};
+        else if (!next || typeof next !== 'object' || Array.isArray(next)) return null;
+        node = node[part] as Record<string, unknown>;
+    }
+    const last = parts[parts.length - 1];
+    if (node[last] === undefined) {
+        const fallback = SECTION_DEFAULTS[last];
+        node[last] = typeof fallback === 'object' ? structuredClone(fallback) : fallback ?? null;
+    }
+    return `${JSON.stringify(root, null, 2)}\n`;
+};
+
 /**
  * Engines that report no position quote about ten characters on each side of
  * the bad token instead; find that excerpt in the text.

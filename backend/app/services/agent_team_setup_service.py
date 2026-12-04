@@ -562,6 +562,43 @@ class AgentTeamSetupService:
             blockers.add("actor_disabled")
         return tuple(sorted(blockers)), authority_change
 
+    async def _topology_identity_mismatch(
+        self,
+        manifest: AgentTeamMaster,
+        *,
+        expected_topology_key: str | None,
+    ) -> AgentTeamSetupConflictError:
+        configured = sorted(
+            (
+                await self.db.execute(select(AgentTeamTopology.topology_key))
+            ).scalars()
+        )
+        target = expected_topology_key or (
+            configured[0] if len(configured) == 1 else None
+        )
+        if target == manifest.topology_key:
+            target = None
+        context: dict[str, Any] = {
+            "draft_topology_key": manifest.topology_key,
+            "configured_topology_keys": configured,
+        }
+        if expected_topology_key is not None:
+            context["expected_topology_key"] = expected_topology_key
+        message = (
+            f"The draft names topology {manifest.topology_key!r}, not the "
+            f"configured team {target!r}; set topology_key to {target!r} to "
+            "preview changes to that team"
+            if target is not None
+            else f"The draft names topology {manifest.topology_key!r}, which "
+            "is not configured; set topology_key to a configured team's key, "
+            "or plan a new topology with expected_topology_revision 0"
+        )
+        return AgentTeamSetupConflictError(
+            "agent_team_topology_identity_mismatch",
+            message,
+            **context,
+        )
+
     async def plan(
         self,
         actor: AgentActor,
@@ -571,8 +608,21 @@ class AgentTeamSetupService:
 
         self._require_operator(actor)
         manifest = parse_agent_team_master(request.manifest)
+        expected_key = request.expected_topology_key
+        if expected_key is not None and expected_key != manifest.topology_key:
+            raise await self._topology_identity_mismatch(
+                manifest,
+                expected_topology_key=expected_key,
+            )
         snapshot = await self._current_snapshot(manifest)
         if snapshot.revision != request.expected_topology_revision:
+            if snapshot.revision == 0:
+                # The caller expects an existing team, but the draft names a
+                # topology that does not exist: a fresh revision cannot help.
+                raise await self._topology_identity_mismatch(
+                    manifest,
+                    expected_topology_key=expected_key,
+                )
             raise AgentTeamSetupConflictError(
                 "agent_team_topology_revision_conflict",
                 "Topology revision changed; request a fresh setup plan",
@@ -3072,6 +3122,8 @@ class AgentTeamSetupService:
         The template is filled from this server's own catalogs (the latest role
         package per role, with its digest), so it validates without hand-written
         digests; profile and model keys are the ones a new team usually sets up.
+        On a configured team the template names that team's topology, so its dry
+        run previews changes to the team instead of a second, unrelated topology.
         """
         topology, _ = await self._select_status_topology(actor, None)
         current = json.loads(topology.manifest_payload) if topology is not None else None
@@ -3096,7 +3148,7 @@ class AgentTeamSetupService:
                     "skill_package": package(role, skill)}
         template = {
             "schema_version": AGENT_TEAM_MASTER_FEATURE,
-            "topology_key": "default-agent-team",
+            "topology_key": topology.topology_key if topology is not None else "default-agent-team",
             "server_url": server_url,
             "credential_sink_ref": sink,
             "required_server_features": sorted({"actor-roster-v1", AGENT_TEAM_MASTER_FEATURE, MODEL_AWARE_ROUTING_FEATURE}),
