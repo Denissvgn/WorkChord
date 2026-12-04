@@ -282,6 +282,79 @@ describe('Connect agent steps', () => {
         expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent('workchord-backend-b'.replace('workchord-', ''));
     });
 
+    describe('a long waiting list', () => {
+        const many = (count: number) => Array.from({ length: count }, (_, index) => ({ ...member('worker', `wait-${index}`), display_name: `Waiting ${index}`, profile_key: `profile-${index}` }));
+        const prepare = (specs: AgentTeamMemberSpec[]) => {
+            service.getAgentTeamStartingPoints.mockResolvedValue({ current: { ...structuredClone(current), workers: specs }, template: structuredClone(current) });
+            service.getAgentTeamStatus.mockResolvedValue({ ...status, members: specs.map(spec => memberStatus(spec)) });
+        };
+
+        it('keeps the entry choices and the wizard ahead of ten waiting actors, with the list folded and bounded', async () => {
+            prepare(many(10));
+            const view = renderWithProviders(<ConnectAgentSteps />);
+            const entry = await screen.findByTestId('connect-entry');
+            const start = within(entry).getByRole('button', { name: 'Connect a new agent' });
+            const toggle = within(entry).getByRole('button', { name: /^Existing agents waiting: resume one \(10\)$/ });
+            const list = screen.getByTestId('connect-resume-list');
+            const section = list.closest('section')!;
+            const stepHeading = screen.getByRole('heading', { name: /^1\. / });
+            // Structure: the entry choices come first, and the wizard is not pushed down by ten rows because they are folded away.
+            const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+            expect(after(entry, section)).toBe(true);
+            expect(after(entry, stepHeading)).toBe(true);
+            expect(section).toHaveAttribute('hidden');
+            expect(toggle).toHaveAttribute('aria-expanded', 'false');
+            expect(screen.queryByRole('button', { name: /^Resume Waiting 0/ })).not.toBeInTheDocument();
+            // The entry row wraps instead of overflowing at 320 px, and an opened list scrolls inside its own bounded box.
+            expect(entry).toHaveClass('flex', 'flex-wrap');
+            expect(list).toHaveClass('max-h-64', 'overflow-y-auto');
+            await view.user.click(toggle);
+            expect(toggle).toHaveAttribute('aria-expanded', 'true');
+            expect(section).not.toHaveAttribute('hidden');
+            expect(screen.getAllByRole('button', { name: /^Resume Waiting / })).toHaveLength(10);
+            // Starting a new connection folds the list again and moves focus to the wizard.
+            await view.user.click(start);
+            expect(section).toHaveAttribute('hidden');
+            expect(stepHeading).toHaveFocus();
+        });
+
+        it('keeps a short list open', async () => {
+            prepare(many(2));
+            renderWithProviders(<ConnectAgentSteps />);
+            expect(await screen.findByRole('button', { name: /^Resume Waiting 0/ })).toBeVisible();
+            expect(screen.getByRole('button', { name: /^Existing agents waiting/ })).toHaveAttribute('aria-expanded', 'true');
+        });
+
+        it('asks before a waiting actor replaces answers already given, and keeps them on request', async () => {
+            prepare(many(4));
+            const view = renderWithProviders(<ConnectAgentSteps />);
+            await view.user.click(await screen.findByRole('button', { name: 'Connect a new agent' }));
+            await view.user.click(screen.getByRole('radio', { name: 'Reviewer' }));
+            await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+            await view.user.click(screen.getByRole('button', { name: /^Existing agents waiting/ }));
+            const choice = screen.getByRole('button', { name: /^Resume Waiting 1 / });
+            await view.user.click(choice);
+            expect(screen.getByText('Replace the connection you are setting up?')).toBeVisible();
+            expect(screen.queryByText('Credential file')).not.toBeInTheDocument();
+            await view.user.click(screen.getByRole('button', { name: 'Keep my answers' }));
+            expect(screen.queryByText('Replace the connection you are setting up?')).not.toBeInTheDocument();
+            expect(choice).toHaveFocus();
+            expect(screen.getByRole('heading', { name: /^2\. / })).toBeVisible();
+            await view.user.click(choice);
+            await view.user.click(screen.getByRole('button', { name: 'Discard answers and resume' }));
+            expect(await screen.findByText('Credential file')).toBeVisible();
+        });
+
+        it('opens a waiting actor at once when no answers were given', async () => {
+            prepare(many(4));
+            const view = renderWithProviders(<ConnectAgentSteps />);
+            await view.user.click(await screen.findByRole('button', { name: /^Existing agents waiting/ }));
+            await view.user.click(screen.getByRole('button', { name: /^Resume Waiting 2 / }));
+            expect(screen.queryByText('Replace the connection you are setting up?')).not.toBeInTheDocument();
+            expect(await screen.findByText('Credential file')).toBeVisible();
+        });
+    });
+
     describe('returning to the waiting list', () => {
         const waitingSpec = (key: string): AgentTeamMemberSpec => ({ ...member('worker', key), display_name: 'Backend Agent', profile_key: 'shared-profile' });
         const alpha = waitingSpec('backend-a');

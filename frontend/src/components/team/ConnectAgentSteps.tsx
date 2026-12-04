@@ -109,6 +109,10 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
     const waitingHeading = useRef<HTMLHeadingElement>(null);
     // An address named an actor that no longer waits; it is dropped and the operator is told where to go instead.
     const [gone, setGone] = useState(false);
+    // Whether the waiting list is open: until the operator chooses, a short list shows and a long one stays folded so the wizard stays in reach.
+    const [resumeOpen, setResumeOpen] = useState<boolean | null>(null);
+    // An actor chosen from the list while a draft exists; the draft is replaced only after the operator confirms.
+    const [pendingResume, setPendingResume] = useState<AgentTeamMemberSpec | null>(null);
     const previousStep = useRef(step);
 
     // feedback-policy: query loading,error,retry,empty - access prompt and loading/retry states precede the steps.
@@ -275,6 +279,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
     const editStep = (index: number) => { if (!locked && !busy) setStep(index); };
     const stepIssues = issues.filter(issue => issue.step === step);
     const waiting = points.data && status.data ? waitingMembers(points.data.current, status.data) : [];
+    const listOpen = resumeOpen ?? waiting.length <= 3;
     // Leaving Connect discards the local steps, so a member that still waits is offered back from the team's own status.
     /** `replace` rewrites the current history entry: it cleans up an address that named an actor that no longer waits, so Back is not trapped by it. */
     const select = (key: string | null, replace = false) => { handledKey.current = key; setLocalActor(key); onSelectActor?.(key, { replace }); };
@@ -285,9 +290,23 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
         return true;
     };
     const resume = (member: AgentTeamMemberSpec) => { if (openHandoff(member)) select(member.actor_key); };
+    // Answers given so far; choosing a waiting actor would replace them, so it asks first.
+    const draftStarted = !candidate && (step > STEP_INDEX.role || model !== '' || role !== 'worker');
+    const chooseWaiting = (member: AgentTeamMemberSpec) => { if (draftStarted) setPendingResume(member); else resume(member); };
+    const discardDraftAndResume = () => {
+        const member = pendingResume; setPendingResume(null);
+        if (!member) return;
+        if (openHandoff(member)) { setRole('worker'); setModel(''); setDropped(null); setCustom(false); setKeptFrom(null); select(member.actor_key); }
+    };
+    const keepDraft = () => {
+        const key = pendingResume?.actor_key; setPendingResume(null);
+        if (key) choiceRefs.current.get(key)?.focus();
+    };
+    /** Takes the operator to the wizard's current step and folds a long list out of the way. */
+    const startNew = () => { setResumeOpen(false); setPendingResume(null); heading.current?.focus(); heading.current?.scrollIntoView?.({ block: 'start' }); };
     /** Leaves an open handoff for the waiting list; focus returns to the choice of the actor just left. */
     const closeHandoff = (from: string | null) => {
-        reset(); setApplied(false); setDeliveryBlocked(false); setStep(STEP_INDEX.role);
+        reset(); setApplied(false); setDeliveryBlocked(false); setStep(STEP_INDEX.role); setResumeOpen(true);
         returnedFrom.current = from ?? '';
     };
     const returnToWaiting = () => { const from = candidate?.member.actor_key ?? null; closeHandoff(from); select(null); };
@@ -362,14 +381,28 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                 {!loading && !failed && !status.data?.can_mutate && <p role="alert" className="text-sm">{t(`${P}.cannotEdit`)}</p>}
                 {available && !advanced && <>
                     {gone && !candidate && <p role="status" className="max-w-3xl text-sm">{t(`${P}.actorGone`)}</p>}
-                    {waiting.length > 0 && !candidate && <section aria-labelledby="connect-resume-title" className="max-w-3xl space-y-3 border-b border-border pb-5">
+                    {waiting.length > 0 && !candidate && <div role="group" aria-label={t(`${P}.entryLabel`)} className="flex max-w-3xl flex-wrap gap-3" data-testid="connect-entry">
+                        <Button disabled={busy} onClick={startNew}>{t(`${P}.newConnection`)}</Button>
+                        <Button variant="secondary" aria-expanded={listOpen} aria-controls="connect-resume-list" onClick={() => setResumeOpen(!listOpen)}>
+                            {t(`${P}.resumeExisting`, { count: waiting.length })}
+                        </Button>
+                    </div>}
+                    {waiting.length > 0 && !candidate && <section aria-labelledby="connect-resume-title" hidden={!listOpen} className="max-w-3xl space-y-3 border-b border-border pb-5">
                         <h3 ref={waitingHeading} tabIndex={-1} id="connect-resume-title" className="text-base font-semibold">{t(`${P}.resumeTitle`)}</h3>
                         <p className="text-sm text-content-secondary">{t(`${P}.resumeIntro`)}</p>
-                        <ul className="flex flex-wrap gap-3">
+                        {pendingResume && <div role="group" aria-labelledby="connect-draft-title" className="space-y-2 rounded-md border border-border p-3 text-sm">
+                            <p id="connect-draft-title" className="font-medium">{t(`${P}.draftTitle`)}</p>
+                            <p className="text-content-secondary">{t(`${P}.draftBody`, { name: memberLabel(pendingResume) })}</p>
+                            <div className="flex flex-wrap gap-3">
+                                <Button variant="secondary" onClick={keepDraft}>{t(`${P}.draftKeep`)}</Button>
+                                <Button variant="secondary" onClick={discardDraftAndResume}>{t(`${P}.draftDiscard`)}</Button>
+                            </div>
+                        </div>}
+                        <ul id="connect-resume-list" className="max-h-64 space-y-3 overflow-y-auto" data-testid="connect-resume-list">
                             {waiting.map(({ member, memberStatus: waitingStatus }) => <li key={member.actor_key} className="space-y-1">
                                 <Button variant="secondary" disabled={busy} className="resume-choice"
                                     ref={element => { if (element) choiceRefs.current.set(member.actor_key, element); else choiceRefs.current.delete(member.actor_key); }}
-                                    onClick={() => resume(member)}>{t(`${P}.resume`, { name: memberLabel(member) })}</Button>
+                                    onClick={() => chooseWaiting(member)}>{t(`${P}.resume`, { name: memberLabel(member) })}</Button>
                                 <p className="text-xs text-content-secondary" data-connection-state={memberConnection(waitingStatus).state}>
                                     {t(`agentTeamSetup.connectionState.states.${memberConnection(waitingStatus).state}`)}
                                 </p>
