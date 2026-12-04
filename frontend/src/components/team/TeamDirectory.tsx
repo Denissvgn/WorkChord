@@ -96,6 +96,8 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
         queryFn: () => agentService.getModelBindings({ includeDisabled: true }, { optional: true }),
         enabled: canReadRoster,
         retry: false,
+        // Read again with the roster, so an agent connected elsewhere shows its model without a refocus.
+        refetchInterval: query => (refusedStatus(query.state.error) ? false : CLOCK_TICK_MS),
     });
     // The team status gives the shared connection state; it needs the admin key, and without it every agent shows its last contact.
     const { status: teamStatusQuery } = useWaitingAgents(hasAdminAccess, { refetchInterval: CLOCK_TICK_MS });

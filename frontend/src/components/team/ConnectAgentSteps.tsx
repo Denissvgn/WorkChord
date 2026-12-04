@@ -461,7 +461,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                     {/* On a narrow screen only the current step keeps its label visible; the others show their number and keep the full name for assistive technology. */}
                     {!resumed && <ol aria-label={t(`${P}.stepsLabel`)} className="flex border-b border-border sm:grid sm:grid-cols-5">
                         {CONNECT_STEPS.map((id, index) => <li key={id} className={step === index ? 'min-w-0 flex-1' : 'shrink-0 sm:shrink'}>
-                            <Button type="button" aria-current={step === index ? 'step' : undefined} aria-label={t(`${P}.stepHeading`, { number: index + 1, name: t(`${P}.steps.${id}`) })}
+                            <Button type="button" aria-current={step === index ? 'step' : undefined} title="" aria-label={t(`${P}.stepHeading`, { number: index + 1, name: t(`${P}.steps.${id}`) })}
                                 disabled={busy || locked || index > step} onClick={() => editStep(index)}
                                 className={`w-full border-b-2 px-2 py-3 text-left text-sm [overflow-wrap:anywhere] disabled:cursor-default sm:px-3 ${step === index ? 'border-action font-semibold text-action' : 'border-transparent text-content-secondary'}`} variant="secondary">
                                 <span data-testid="step-number">{index + 1}. </span>
