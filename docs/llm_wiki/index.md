@@ -6,7 +6,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2081 | [Open section](#entities) |
+| Entities | 2082 | [Open section](#entities) |
 | Modules | 1329 | [Open section](#modules) |
 | Workflows | 300 | [Open section](#workflows) |
 | Guides | 0 | No pages |
@@ -351,6 +351,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ConnectAgentSteps_Candidate](entities/ConnectAgentSteps_Candidate.md)
 - [ConnectIssue](entities/ConnectIssue.md)
 - [ConnectIssueReason](entities/ConnectIssueReason.md)
+- [ConnectOrigin](entities/ConnectOrigin.md)
 - [ConnectionDetails](entities/ConnectionDetails.md)
 - [ConstraintsPanel_Props](entities/ConstraintsPanel_Props.md)
 - [ConstraintsSchema](entities/ConstraintsSchema.md)
