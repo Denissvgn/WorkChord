@@ -150,7 +150,7 @@ describe('Connect agent steps', () => {
         });
         service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(waitingSpec, { configured: true })] });
         const view = renderWithProviders(<ConnectAgentSteps />);
-        await view.user.click(await screen.findByRole('button', { name: 'Resume codex-worker-1' }));
+        await view.user.click(await screen.findByRole('button', { name: 'Resume codex-worker-1 (workchord-codex-worker-1) · Worker · Codex' }));
         expect(await screen.findByText('It will use retired-model.')).toBeVisible();
         expect(screen.getByText('The current model catalog does not list this key, so only the stable key is shown.')).toBeVisible();
         expect(screen.queryByText(/Catalog model/)).not.toBeInTheDocument();
