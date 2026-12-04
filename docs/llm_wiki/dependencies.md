@@ -746,10 +746,10 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [schemas_task](modules/schemas_task.md) | 47 | 6 |
 | [api](modules/api.md) | 47 | 2 |
 | [types_agent](modules/types_agent.md) | 46 | 1 |
+| [useScopeLink](modules/useScopeLink.md) | 45 | 3 |
 | [models_calendar](modules/models_calendar.md) | 44 | 2 |
 | [Input](modules/Input.md) | 44 | 0 |
 | [identityContext](modules/identityContext.md) | 44 | 1 |
-| [useScopeLink](modules/useScopeLink.md) | 44 | 3 |
 | [services_work_metrics](modules/services_work_metrics.md) | 43 | 10 |
 | [query_limits](modules/query_limits.md) | 42 | 0 |
 | [agent_work_service](modules/agent_work_service.md) | 42 | 45 |
@@ -807,13 +807,13 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [models_triage](modules/models_triage.md) | 19 | 7 |
 | [agent_team_setup](modules/agent_team_setup.md) | 19 | 1 |
 | [useDraftDismissal](modules/useDraftDismissal.md) | 19 | 0 |
+| [planningReturn](modules/planningReturn.md) | 19 | 0 |
 | [schemas_iteration](modules/schemas_iteration.md) | 18 | 2 |
 | [github_status_service](modules/github_status_service.md) | 18 | 14 |
 | [language_service](modules/language_service.md) | 18 | 2 |
 | [scheduler_service](modules/scheduler_service.md) | 18 | 20 |
 | [types_triage](modules/types_triage.md) | 18 | 1 |
 | [outbound_webhook_service](modules/outbound_webhook_service.md) | 17 | 12 |
-| [planningReturn](modules/planningReturn.md) | 17 | 0 |
 | [schemas_common](modules/schemas_common.md) | 16 | 0 |
 | [project_service](modules/project_service.md) | 16 | 21 |
 | [release_service](modules/release_service.md) | 16 | 13 |
@@ -1077,7 +1077,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [settingsFieldLabels](modules/settingsFieldLabels.md) | 4 | 0 |
 | [DraftDismissalDialog](modules/DraftDismissalDialog.md) | 4 | 3 |
 | [KanbanCard](modules/KanbanCard.md) | 4 | 8 |
-| [PersonCapacity](modules/PersonCapacity.md) | 4 | 7 |
+| [PersonCapacity](modules/PersonCapacity.md) | 4 | 9 |
 | [RoutingCheckNotice](modules/RoutingCheckNotice.md) | 4 | 2 |
 | [TaskAssigneeDisplay](modules/TaskAssigneeDisplay.md) | 4 | 4 |
 | [TaskBriefEditor](modules/TaskBriefEditor.md) | 4 | 3 |
@@ -1350,7 +1350,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [planningInputMessages](modules/planningInputMessages.md) | 2 | 0 |
 | [schedulingDisplay](modules/schedulingDisplay.md) | 2 | 2 |
 | [timeEntries](modules/timeEntries.md) | 2 | 0 |
-| [helpContexts](modules/helpContexts.md) | 2 | 2 |
+| [helpContexts](modules/helpContexts.md) | 2 | 3 |
 | [workspaces](modules/workspaces.md) | 2 | 1 |
 | [MyWorkPage](modules/MyWorkPage.md) | 2 | 29 |
 | [PlanSharePage](modules/PlanSharePage.md) | 2 | 9 |

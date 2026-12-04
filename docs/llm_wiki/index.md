@@ -6,7 +6,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2083 | [Open section](#entities) |
+| Entities | 2084 | [Open section](#entities) |
 | Modules | 1329 | [Open section](#modules) |
 | Workflows | 300 | [Open section](#workflows) |
 | Guides | 0 | No pages |
@@ -1122,6 +1122,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [SecretMaterialError](entities/SecretMaterialError.md)
 - [SectionDirty](entities/SectionDirty.md)
 - [SectionId](entities/SectionId.md)
+- [SectionLinkKey](entities/SectionLinkKey.md)
 - [SegmentedOption](entities/SegmentedOption.md)
 - [SelectProps](entities/SelectProps.md)
 - [SeriesDraft](entities/SeriesDraft.md)
