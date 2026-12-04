@@ -62,7 +62,7 @@ const planFor = (manifest: AgentTeamMaster, actorKey = manifest.workers.at(-1)!.
     }],
 });
 
-async function toReview() {
+async function toReview(modelKey = 'catalog-model') {
     const view = renderWithProviders(<ConnectAgentSteps />);
     await screen.findByRole('radio', { name: 'Worker' });
     expect(screen.getByRole('radio', { name: 'Reviewer' })).toBeVisible();
@@ -70,7 +70,7 @@ async function toReview() {
     await view.user.click(screen.getByRole('button', { name: 'Continue' }));
     await view.user.click(screen.getByRole('radio', { name: 'Codex' }));
     await view.user.click(screen.getByRole('button', { name: 'Continue' }));
-    await view.user.selectOptions(screen.getByRole('combobox', { name: 'Which model will it use?' }), 'catalog-model');
+    await view.user.selectOptions(screen.getByRole('combobox', { name: 'Which model will it use?' }), modelKey);
     await view.user.click(screen.getByRole('button', { name: 'Review change' }));
     return view;
 }
@@ -141,6 +141,75 @@ describe('Connect agent steps', () => {
         expect(screen.getByLabelText('Codex configuration')).toHaveTextContent(`"$WORKCHORD_CREDENTIAL_DIR/${filename}"`);
         expect(screen.queryByRole('button', { name: 'Connect agent' })).not.toBeInTheDocument();
         expect(service.applyAgentTeamAction).not.toHaveBeenCalled();
+    });
+
+    it('names a resumed member model by its stable key when the catalog does not list that key', async () => {
+        const waitingSpec: AgentTeamMemberSpec = { ...member('worker', 'codex-worker-1'), runtime_ref: 'runtime://codex/codex-worker-1', default_model_binding_key: 'retired-model' };
+        service.getAgentTeamStartingPoints.mockResolvedValue({
+            current: { ...structuredClone(current), workers: [...current.workers, waitingSpec] }, template: structuredClone(current),
+        });
+        service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(waitingSpec, { configured: true })] });
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        await view.user.click(await screen.findByRole('button', { name: 'Resume codex-worker-1' }));
+        expect(await screen.findByText('It will use retired-model.')).toBeVisible();
+        expect(screen.getByText('The current model catalog does not list this key, so only the stable key is shown.')).toBeVisible();
+        expect(screen.queryByText(/Catalog model/)).not.toBeInTheDocument();
+    });
+
+    it('shows a stored model key the catalog no longer lists on Review and the final step, with the note and no alias', async () => {
+        service.getModelCatalog.mockResolvedValueOnce([model]).mockResolvedValue([{ ...model, key: 'local-model', configured_model_alias: 'Local model' }]);
+        service.createModelCatalogEntry.mockResolvedValue({ result: { ...model, key: 'catalog-model' } } as never);
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        await screen.findByRole('radio', { name: 'Worker' });
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('radio', { name: 'Codex' }));
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.selectOptions(screen.getByRole('combobox', { name: 'Which model will it use?' }), 'catalog-model');
+        await view.user.click(screen.getByRole('button', { name: 'Add a model entry' }));
+        const drawer = screen.getByRole('dialog', { name: 'Add a model entry' });
+        fireEvent.change(within(drawer).getByLabelText(/Stable catalog key/), { target: { value: 'catalog-model' } });
+        fireEvent.change(within(drawer).getByLabelText(/Configured provider/), { target: { value: 'local' } });
+        fireEvent.change(within(drawer).getByLabelText(/Configured model alias/), { target: { value: 'Catalog model' } });
+        await view.user.click(within(drawer).getByRole('button', { name: 'Add a model entry' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+        await view.user.click(screen.getByRole('button', { name: 'Review change' }));
+        expect(await screen.findByText('catalog-model')).toBeVisible();
+        expect(screen.getByText('The current model catalog does not list this key, so only the stable key is shown.')).toBeVisible();
+        expect(screen.queryByText(/Catalog model/)).not.toBeInTheDocument();
+        await view.user.click(screen.getByRole('button', { name: 'Continue to connect' }));
+        expect(screen.getByText('It will use catalog-model.')).toBeVisible();
+        expect(screen.getByText('The current model catalog does not list this key, so only the stable key is shown.')).toBeVisible();
+    });
+
+    it('shows the picked alias, effort and provider on Review and the final step when the stable key keeps an older alias', async () => {
+        const renamed: AgentModelCatalogEntry = { ...model, key: 'openai.gpt-6.1-sol.medium', configured_model_alias: 'gpt-6.2-sol', provider: 'OpenAI', effort: 'medium' };
+        service.getModelCatalog.mockResolvedValue([renamed]);
+        const view = await toReview('openai.gpt-6.1-sol.medium');
+        const review = await screen.findByText('gpt-6.2-sol (Medium) · OpenAI');
+        expect(review).toBeVisible();
+        expect(screen.getByText('Catalog key openai.gpt-6.1-sol.medium')).toBeVisible();
+        await view.user.click(screen.getByRole('button', { name: 'Continue to connect' }));
+        expect(screen.getByText('It will use gpt-6.2-sol (Medium) · OpenAI.')).toBeVisible();
+    });
+
+    it('tells two enabled entries that differ only by effort apart in the picker, on Review and at the final step', async () => {
+        const medium: AgentModelCatalogEntry = { ...model, key: 'openai.gpt-6.2-sol.medium', configured_model_alias: 'gpt-6.2-sol', provider: 'OpenAI', effort: 'medium' };
+        const high: AgentModelCatalogEntry = { ...medium, id: 2, key: 'openai.gpt-6.2-sol.high', effort: 'high' };
+        service.getModelCatalog.mockResolvedValue([medium, high]);
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        await screen.findByRole('radio', { name: 'Worker' });
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('radio', { name: 'Codex' }));
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        const picker = screen.getByRole('combobox', { name: 'Which model will it use?' });
+        expect(within(picker).getByRole('option', { name: 'gpt-6.2-sol (Medium) · OpenAI' })).toBeVisible();
+        expect(within(picker).getByRole('option', { name: 'gpt-6.2-sol (High) · OpenAI' })).toBeVisible();
+        await view.user.selectOptions(picker, 'openai.gpt-6.2-sol.high');
+        await view.user.click(screen.getByRole('button', { name: 'Review change' }));
+        expect(await screen.findByText('gpt-6.2-sol (High) · OpenAI')).toBeVisible();
+        expect(screen.getByText('Catalog key openai.gpt-6.2-sol.high')).toBeVisible();
+        await view.user.click(screen.getByRole('button', { name: 'Continue to connect' }));
+        expect(screen.getByText('It will use gpt-6.2-sol (High) · OpenAI.')).toBeVisible();
     });
 
     it('offers no resume when every configured member is already acknowledged', async () => {
@@ -253,7 +322,7 @@ describe('Connect agent steps', () => {
         expect(screen.getByRole('combobox', { name: 'Which model will it use?' })).toHaveValue('');
         expect(screen.getByRole('button', { name: 'Review change' })).toBeDisabled();
         expect(screen.getByRole('status')).toHaveTextContent('Catalog model, was made for Codex and is not carried over');
-        expect(screen.getByRole('status')).toHaveTextContent('does not mark it local-first');
+        expect(screen.getByRole('status')).toHaveTextContent('does not mark this entry local-first');
     });
 
     it('states known local-first compatibility from the catalog and never claims more', async () => {
@@ -270,6 +339,36 @@ describe('Connect agent steps', () => {
         expect(screen.getByText(/Custom configuration: you kept Catalog model on purpose/)).toBeVisible();
         await view.user.click(screen.getByRole('button', { name: 'Review change' }));
         expect(await screen.findByText('Custom: the model was kept after changing runtime')).toBeVisible();
+    });
+
+    it('restores the model without a notice when the runtime is changed back to the one it was chosen for', async () => {
+        const view = await changeToPi();
+        expect(screen.getByRole('status')).toBeVisible();
+        await view.user.click(screen.getByRole('button', { name: 'Back' }));
+        await view.user.click(screen.getByRole('radio', { name: 'Codex' }));
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        expect(screen.getByRole('combobox', { name: 'Which model will it use?' })).toHaveValue('catalog-model');
+        expect(screen.queryByRole('status')).not.toBeInTheDocument();
+        expect(screen.queryByText(/Custom configuration/)).not.toBeInTheDocument();
+    });
+
+    it('clears the custom label when a newly added model is selected', async () => {
+        const view = await changeToPi();
+        await view.user.click(screen.getByRole('button', { name: 'Keep Catalog model for Pi with a local model' }));
+        await view.user.click(screen.getByRole('button', { name: 'Add a model entry' }));
+        const drawer = screen.getByRole('dialog', { name: 'Add a model entry' });
+        fireEvent.change(within(drawer).getByLabelText(/Stable catalog key/), { target: { value: 'local-model' } });
+        fireEvent.change(within(drawer).getByLabelText(/Configured provider/), { target: { value: 'local' } });
+        fireEvent.change(within(drawer).getByLabelText(/Configured model alias/), { target: { value: 'Local model' } });
+        service.createModelCatalogEntry.mockResolvedValue({ result: { ...model, key: 'local-model' } } as never);
+        service.getModelCatalog.mockResolvedValue([model, { ...model, key: 'local-model' }]);
+        await view.user.click(within(drawer).getByRole('button', { name: 'Add a model entry' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+        expect(screen.getByRole('combobox', { name: 'Which model will it use?' })).toHaveValue('local-model');
+        expect(screen.queryByText(/Custom configuration/)).not.toBeInTheDocument();
+        await view.user.click(screen.getByRole('button', { name: 'Review change' }));
+        await screen.findByText('Continue to connect');
+        expect(screen.queryByText('Custom: the model was kept after changing runtime')).not.toBeInTheDocument();
     });
 
     it('shows a plain validation error beside the model answer and reveals the server code on demand', async () => {

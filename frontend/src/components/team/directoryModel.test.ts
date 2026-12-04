@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AgentActorRosterItem, AgentModelBinding, ModelEffort } from '../../types/agent';
 import type { TeamMemberProfile } from '../../types/team';
-import { agentStatus, buildDirectory, modelName, statusKnown } from './directoryModel';
+import { agentStatus, buildDirectory, catalogModelName, modelName, statusKnown } from './directoryModel';
 
 const NOW = Date.parse('2026-07-28T10:05:00Z');
 
@@ -99,5 +99,12 @@ describe('team directory model', () => {
         expect(modelName(withEffort('high'), label)).toBe('shared-runtime (Высокое)');
         expect(modelName(withEffort('xhigh'), label)).toBe('shared-runtime (Очень высокое)');
         expect(modelName(withEffort('unknown'), label)).toBe('shared-runtime');
+    });
+
+    it('names a catalog entry for the picker and Review the same way as a binding, and keeps the alias when no effort is recorded', () => {
+        const label = (effort: ModelEffort) => `effort:${effort}`;
+        const entry = { configured_model_alias: 'gpt-6.2-sol', effort: 'medium' as ModelEffort };
+        expect(catalogModelName(entry, label)).toBe('gpt-6.2-sol (effort:medium)');
+        expect(catalogModelName({ ...entry, effort: 'unknown' }, label)).toBe('gpt-6.2-sol');
     });
 });
