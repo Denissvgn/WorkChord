@@ -84527,7 +84527,9 @@
         "modules/AgentModelAdministration.md",
         "modules/AgentModelAdministration.test.md",
         "modules/agentService.md",
+        "modules/ConnectAgentSteps.md",
         "modules/ConnectAgentSteps.test.md",
+        "modules/directoryModel.md",
         "modules/ModelBindings.md",
         "modules/ModelCatalog.md",
         "modules/TaskRoutingPanel.test.md",
@@ -84876,6 +84878,7 @@
       "mcp_uri": "llm-wiki://entities/types_agent_ModelEffort",
       "outgoing_internal_links": [
         "modules/AgentModelAdministration.md",
+        "modules/ConnectAgentSteps.md",
         "modules/directoryModel.md",
         "modules/directoryModel.test.md",
         "modules/types_agent.md"
@@ -132168,5 +132171,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:106131a1ee5b2d7c1acd9c1f7820b6c4ae857dc277d096be82ecb74eadabf806"
+  "source_hash": "sha256:0960fe9408d626b69b8f892715a10b432754a411dc747c488508d1f1ce1aaf1b"
 }

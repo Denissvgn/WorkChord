@@ -4,7 +4,7 @@ import axios from 'axios';
 import { useTranslation } from 'react-i18next';
 import { agentService } from '../../services/agentService';
 import { teamService } from '../../services/teamService';
-import type { AgentModelCatalogCreate, AgentTeamMaster, AgentTeamMemberSpec, AgentTeamPlan, AgentTeamRole } from '../../types/agent';
+import type { AgentModelCatalogCreate, AgentModelCatalogEntry, AgentTeamMaster, AgentTeamMemberSpec, AgentTeamPlan, AgentTeamRole, ModelEffort } from '../../types/agent';
 import {
     AGENT_RUNTIMES, CONNECT_STEPS, RUNTIME_PRODUCT_NAMES, STEP_INDEX, applyOutcomeUnknown, buildConnectedMember, connectIssue, hasPM, memberConnection,
     replacesPendingPM, runtimeOfMember, waitingMembers, type AgentRuntime, type ConnectIssue,
@@ -21,7 +21,7 @@ import { SharedUnlockContext } from '../settings/sharedUnlock';
 import { InlineEmptyState } from '../ui/InlineEmptyState';
 import AgentManifestWorkflow from './AgentManifestWorkflow';
 import { ConnectionSteps } from './ConnectionSteps';
-import { actorIdentityLabel } from './directoryModel';
+import { actorIdentityLabel, catalogModelName } from './directoryModel';
 
 /** A member the Connect steps are working on. A resumed member has no plan: it already exists and only waits for its runtime. */
 type Candidate = { manifest: AgentTeamMaster; member: AgentTeamMemberSpec; plan?: AgentTeamPlan };
@@ -112,6 +112,27 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
     const announcedName = (member: AgentTeamMemberSpec) => (Array.isArray(profiles.data) ? profiles.data.find(item => item.seed_key === member.profile_key)?.display_name : undefined)
         ?? presets.data?.find(item => item.key === member.profile_key)?.display_name
         ?? member.display_name;
+    const effortLabel = (effort: ModelEffort) => t(`modelAdministration.effort_${effort}`);
+    /** The catalog entry a member's stable key names, read from the catalog as it is now, so a renamed alias shows its current name. */
+    const memberEntry = (member: AgentTeamMemberSpec): AgentModelCatalogEntry | null => catalog.data?.find(entry => entry.key === member.default_model_binding_key) ?? null;
+    const entryText = (entry: AgentModelCatalogEntry) => t(`${P}.modelOption`, { name: catalogModelName(entry, effortLabel), provider: entry.provider });
+    /** The same model as one line of text, for the final step; the stable key stands in when the catalog cannot name it. */
+    const modelSentence = (member: AgentTeamMemberSpec) => {
+        const entry = memberEntry(member);
+        return entry ? entryText(entry) : member.default_model_binding_key;
+    };
+    /** The model a member uses, as Review shows it: alias and provider, with the stable key secondary, or the key alone when the catalog cannot name it. */
+    const modelDetails = (member: AgentTeamMemberSpec) => {
+        const entry = memberEntry(member);
+        if (!entry) return <>
+            <span className="block">{member.default_model_binding_key}</span>
+            <span className="block text-xs font-normal text-content-secondary">{t(`${P}.modelUnresolved`)}</span>
+        </>;
+        return <>
+            <span className="block">{entryText(entry)}</span>
+            <span className="block text-xs font-normal text-content-secondary">{t(`${P}.modelKey`, { key: entry.key })}</span>
+        </>;
+    };
     /** The label that tells waiting actors apart, including actors that share a profile: name, stable actor name, role and runtime. */
     const memberLabel = (member: AgentTeamMemberSpec) => actorIdentityLabel({
         displayName: announcedName(member), actorName: member.actor_name, role: t(`${P}.roles.${member.role}.name`), runtime: runtimeOfMember(member) === 'other' ? null : runtimeName(runtimeOfMember(member)),
@@ -298,7 +319,7 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
                                 help={runtime === 'pi' ? t(`${P}.piModelNote`) : undefined}>
                                 <option value="">{t(`${P}.chooseModel`)}</option>
                                 {catalog.data.filter(entry => entry.enabled).map(entry => <option key={entry.key} value={entry.key}>
-                                    {t(`${P}.modelOption`, { name: entry.configured_model_alias, provider: entry.provider })}
+                                    {entryText(entry)}
                                 </option>)}
                             </Select>
                             {!catalog.data.some(entry => entry.enabled) && <p className="text-sm">{t(`${P}.noModels`)}</p>}
@@ -308,7 +329,7 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
                             <p className="text-sm">{t(`${P}.reviewIntro`)}</p>
                             <dl className="divide-y divide-border text-sm">{([
                                 ['member', announcedName(candidate.member)], ['role', t(`${P}.roles.${role}.name`)], ['runtime', runtimeName(runtime)],
-                                ['profile', candidate.member.profile_key], ['model', candidate.member.default_model_binding_key],
+                                ['profile', candidate.member.profile_key], ['model', modelDetails(candidate.member)],
                                 ['package', t(`${P}.packageName`, { name: candidate.member.skill_package.name, version: candidate.member.skill_package.version })],
                             ] as const).map(([label, value]) => <div key={label} className="grid grid-cols-[160px_1fr] gap-4 py-3">
                                 <dt className="text-content-secondary">{t(`${P}.reviewList.${label}`)}</dt><dd className="wrap-break-word font-medium">{value}</dd>
@@ -320,6 +341,8 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
                             <p className="text-sm text-content-secondary">{t(`${P}.preserved`)}</p>
                         </>}
                         {step === STEP_INDEX.connect && candidate && <>
+                            <p className="text-sm">{t(`${P}.connectModel`, { model: modelSentence(candidate.member) })}</p>
+                            {!memberEntry(candidate.member) && <p className="text-sm text-content-secondary">{t(`${P}.modelUnresolved`)}</p>}
                             {!applied ? <p className="text-sm">{t(`${P}.connectIntro`, { name: announcedName(candidate.member) })}</p> : <>
                                 <ConnectionSteps manifest={candidate.manifest} member={candidate.member} memberStatus={memberStatus}
                                     checking={status.isFetching} reading={!status.isError && (status.isFetching || busy)}

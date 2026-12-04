@@ -12,7 +12,7 @@ _Auto-generated from `frontend/src/components/team/directoryModel.test.ts`._
 |--------|---------|-----------|------------------|
 | `../../types/agent` | `AgentActorRosterItem`, `AgentModelBinding`, `AgentTeamMemberStatus`, `AgentTeamStatus`, `ModelEffort` | Declaration | erased |
 | `../../types/team` | `TeamMemberProfile` | Declaration | erased |
-| `./directoryModel` | `UNKNOWN_STATUS`, `actorIdentityLabel`, `agentStatus`, `buildDirectory`, `connectionLabelKey`, `indexTeamStatus`, `modelName`, `statusKnown` | — | compiler-dependent |
+| `./directoryModel` | `UNKNOWN_STATUS`, `actorIdentityLabel`, `agentStatus`, `buildDirectory`, `catalogModelName`, `connectionLabelKey`, `indexTeamStatus`, `modelName`, `statusKnown` | — | compiler-dependent |
 | `vitest` | `describe`, `expect`, `it` | — | compiler-dependent |
 
 ## Module Signals

@@ -16,7 +16,7 @@ The Connect tab reads the current topology before offering a setup step. The ope
 | `../../hooks/useAdminAccess` | `useAdminAccess` | — | compiler-dependent |
 | `../../services/agentService` | `agentService` | — | compiler-dependent |
 | `../../services/teamService` | `teamService` | — | compiler-dependent |
-| `../../types/agent` | `AgentModelCatalogCreate`, `AgentTeamMaster`, `AgentTeamMemberSpec`, `AgentTeamPlan`, `AgentTeamRole` | Declaration | erased |
+| `../../types/agent` | `AgentModelCatalogCreate`, `AgentModelCatalogEntry`, `AgentTeamMaster`, `AgentTeamMemberSpec`, `AgentTeamPlan`, `AgentTeamRole`, `ModelEffort` | Declaration | erased |
 | `../../utils/modelRouting` | `createAgentCommandMetadata` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/Input` | `Input` | — | compiler-dependent |
@@ -27,7 +27,7 @@ The Connect tab reads the current topology before offering a setup step. The ope
 | `../ui/SlideOverDrawer` | `SlideOverDrawer` | — | compiler-dependent |
 | `./AgentManifestWorkflow` | `AgentManifestWorkflow` | — | compiler-dependent |
 | `./ConnectionSteps` | `ConnectionSteps` | — | compiler-dependent |
-| `./directoryModel` | `actorIdentityLabel` | — | compiler-dependent |
+| `./directoryModel` | `actorIdentityLabel`, `catalogModelName` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery` | — | compiler-dependent |
 | `axios` | `axios` | — | compiler-dependent |
 | `react` | `useEffect`, `useRef`, `useState` | — | compiler-dependent |

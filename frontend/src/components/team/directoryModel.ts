@@ -1,4 +1,4 @@
-import type { AgentActorRosterItem, AgentModelBinding, AgentTeamMemberStatus, AgentTeamStatus, ModelEffort } from '../../types/agent';
+import type { AgentActorRosterItem, AgentModelBinding, AgentModelCatalogEntry, AgentTeamMemberStatus, AgentTeamStatus, ModelEffort } from '../../types/agent';
 import type { TeamMemberProfile, TeamMemberProfileSkill } from '../../types/team';
 import { memberConnection, type MemberConnection, type RuntimeIdentityCondition } from '../../features/agentTeamSetup/connectAgent';
 
@@ -113,14 +113,22 @@ const defaultBinding = (actor: AgentActorRosterItem): AgentModelBinding | null =
 };
 
 /**
- * Two catalog entries for one runtime model differ only by effort, so a recorded effort is part of the
- * name, in the label the caller translates.
+ * The display name of a catalog entry, shared by the Connect picker, its Review and final step, and the
+ * Team pages. It is the configured alias, with the recorded effort in brackets. Two entries that differ
+ * only by effort keep distinct names. The caller translates the effort label.
  */
-export const modelName = (binding: AgentModelBinding, effortLabel: (effort: ModelEffort) => string) => {
-    const alias = binding.model_catalog?.configured_model_alias ?? binding.model_catalog_key ?? '';
-    const effort = binding.model_catalog?.effort;
+export const catalogModelName = (
+    entry: Pick<AgentModelCatalogEntry, 'configured_model_alias' | 'effort'>,
+    effortLabel: (effort: ModelEffort) => string,
+) => {
+    const { configured_model_alias: alias, effort } = entry;
     return alias && effort && effort !== 'unknown' ? `${alias} (${effortLabel(effort)})` : alias;
 };
+
+/** The name of a binding's catalog entry, or the stable catalog key when the entry is not attached. */
+export const modelName = (binding: AgentModelBinding, effortLabel: (effort: ModelEffort) => string) => (
+    binding.model_catalog ? catalogModelName(binding.model_catalog, effortLabel) : binding.model_catalog_key ?? ''
+);
 
 export const actorName = (actor: AgentActorRosterItem) => actor.display_name || actor.name;
 
