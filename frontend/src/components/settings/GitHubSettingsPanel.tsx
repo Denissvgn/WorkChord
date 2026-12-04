@@ -2,7 +2,7 @@ import { SettingsUnsavedBar } from './SettingsUnsavedBar';
 import { useId, useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Edit2, Eye, Github, Loader2, Plus, Save, Trash2, X } from 'lucide-react';
+import { Edit2, Eye, GitPullRequest, Loader2, Plus, Save, Trash2, X } from 'lucide-react';
 import { Button } from '../common/Button';
 import { Checkbox } from '../common/Checkbox';
 import { Input } from '../common/Input';
@@ -332,7 +332,7 @@ export const GitHubSettingsPanel = () => {
                 <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-start sm:justify-between">
                     <div className="flex min-w-0 items-center gap-3">
                         <div className="shrink-0 rounded-full bg-content-primary p-2 text-content-emphasis">
-                            <Github aria-hidden="true" className="h-5 w-5" />
+                            <GitPullRequest aria-hidden="true" className="h-5 w-5" />
                         </div>
                         <div className="min-w-0">
                             <h2 className="wrap-break-word text-lg font-semibold text-content-primary">{t('settingsGithubAutomation.title')}</h2>

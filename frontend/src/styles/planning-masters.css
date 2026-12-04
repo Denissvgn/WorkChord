@@ -1257,6 +1257,8 @@
   white-space: nowrap; line-height: var(--wc-leading-ui);
   text-decoration: none;
 }
+/* A choice named by a long actor label wraps and grows in height instead of overflowing the fixed control height. */
+.wc .btn.resume-choice { height: auto; padding-block: 6px; white-space: normal; text-align: left; overflow-wrap: anywhere; }
 :where(.wc .btn):is(button, a, label):hover { background: var(--panel-3); border-color: var(--border-3); }
 :where(.wc .btn.primary, .wc .btn.btn-primary):is(button, a, label) { background: var(--ink); border-color: var(--ink); color: var(--wc-ink-on); }
 :where(.wc .btn.primary, .wc .btn.btn-primary):is(button, a, label):hover { background: var(--ink-hover); border-color: var(--ink-hover); }
