@@ -11,7 +11,7 @@ The Connect tab reads the current topology before offering a setup step. The ope
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../features/agentTeamSetup/connectAgent` | `AgentRuntime`, `ConnectIssue` | Specifier | compiler-dependent |
-| `../../features/agentTeamSetup/connectAgent` | `AGENT_RUNTIMES`, `CONNECT_STEPS`, `RUNTIME_PRODUCT_NAMES`, `STEP_INDEX`, `applyOutcomeUnknown`, `buildConnectedMember`, `connectIssue`, `hasPM`, `memberConnection`, `replacesPendingPM`, `waitingMembers` | — | compiler-dependent |
+| `../../features/agentTeamSetup/connectAgent` | `AGENT_RUNTIMES`, `CONNECT_STEPS`, `RUNTIME_PRODUCT_NAMES`, `STEP_INDEX`, `applyOutcomeUnknown`, `buildConnectedMember`, `connectIssue`, `hasPM`, `memberConnection`, `replacesPendingPM`, `runtimeOfMember`, `waitingMembers` | — | compiler-dependent |
 | `../../features/agentTeamSetup/manifest` | `assertAgentTeamMasterSecretFree` | — | compiler-dependent |
 | `../../hooks/useAdminAccess` | `useAdminAccess` | — | compiler-dependent |
 | `../../services/agentService` | `agentService` | — | compiler-dependent |
@@ -27,6 +27,7 @@ The Connect tab reads the current topology before offering a setup step. The ope
 | `../ui/SlideOverDrawer` | `SlideOverDrawer` | — | compiler-dependent |
 | `./AgentManifestWorkflow` | `AgentManifestWorkflow` | — | compiler-dependent |
 | `./ConnectionSteps` | `ConnectionSteps` | — | compiler-dependent |
+| `./directoryModel` | `actorIdentityLabel` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery` | — | compiler-dependent |
 | `axios` | `axios` | — | compiler-dependent |
 | `react` | `useEffect`, `useRef`, `useState` | — | compiler-dependent |
@@ -60,7 +61,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (3) |
-| Outbound | `frontend` (16) |
+| Outbound | `frontend` (17) |
 
 ### External packages
 
@@ -68,14 +69,14 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Candidate](../entities/ConnectAgentSteps_Candidate.md) | Type alias | 26 | `{ manifest: AgentTeamMaster; member: AgentTeamMemberSpec; plan?: AgentTeamPlan }` | A member the Connect steps are working on. A resumed member has no plan: it already exists and only waits for its runtime. |
-| [ModelErrorKind](../entities/ModelErrorKind.md) | Type alias | 35 | `'refused' \| 'input' \| 'unavailable'` | — |
+| [Candidate](../entities/ConnectAgentSteps_Candidate.md) | Type alias | 27 | `{ manifest: AgentTeamMaster; member: AgentTeamMemberSpec; plan?: AgentTeamPlan }` | A member the Connect steps are working on. A resumed member has no plan: it already exists and only waits for its runtime. |
+| [ModelErrorKind](../entities/ModelErrorKind.md) | Type alias | 36 | `'refused' \| 'input' \| 'unavailable'` | — |
 
 ## Functions
 
