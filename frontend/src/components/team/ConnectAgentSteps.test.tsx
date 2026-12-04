@@ -371,6 +371,24 @@ describe('Connect agent steps', () => {
         expect(screen.queryByText('Custom: the model was kept after changing runtime')).not.toBeInTheDocument();
     });
 
+    it('names the dropped model with its effort level in the notice and the keep button', async () => {
+        service.getModelCatalog.mockResolvedValue([{ ...model, effort: 'medium' }]);
+        await changeToPi();
+        expect(screen.getByRole('status')).toHaveTextContent('Your earlier choice, Catalog model (Medium), was made for Codex');
+        expect(screen.getByRole('button', { name: 'Keep Catalog model (Medium) for Pi with a local model' })).toBeVisible();
+    });
+
+    it('restores a kept custom model as a plain choice when the runtime goes back to the one it was chosen for', async () => {
+        const view = await changeToPi();
+        await view.user.click(screen.getByRole('button', { name: 'Keep Catalog model for Pi with a local model' }));
+        await view.user.click(screen.getByRole('button', { name: 'Back' }));
+        await view.user.click(screen.getByRole('radio', { name: 'Codex' }));
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        expect(screen.getByRole('combobox', { name: 'Which model will it use?' })).toHaveValue('catalog-model');
+        expect(screen.queryByRole('status')).not.toBeInTheDocument();
+        expect(screen.queryByText(/Custom configuration/)).not.toBeInTheDocument();
+    });
+
     it('shows a plain validation error beside the model answer and reveals the server code on demand', async () => {
         service.validateAgentTeamMaster.mockRejectedValue(new AxiosError('Validation failed', '422', undefined, undefined, {
             status: 422, data: { detail: [{ loc: ['body', 'manifest', 'workers', 1, 'default_model_binding_key'], type: 'model_catalog_entry_missing', msg: 'Internal diagnostic' }] },

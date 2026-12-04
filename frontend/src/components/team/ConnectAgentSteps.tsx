@@ -72,6 +72,8 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
     // A choice made for another runtime is not carried over silently: it waits here until the operator keeps it on purpose.
     const [dropped, setDropped] = useState<{ key: string; from: AgentRuntime } | null>(null);
     const [custom, setCustom] = useState(false);
+    // The runtime a kept model was originally chosen for, so returning to it makes the choice plain again.
+    const [keptFrom, setKeptFrom] = useState<AgentRuntime | null>(null);
     const [candidate, setCandidate] = useState<Candidate | null>(null);
     const [issues, setIssues] = useState<ConnectIssue[]>([]);
     const [busy, setBusy] = useState(false);
@@ -140,13 +142,15 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
     const memberStatus = status.data?.members.find(member => member.actor_key === candidate?.member.actor_key);
     const connected = applied && !status.isError && isConnected(memberStatus);
     const changeRuntime = (next: AgentRuntime) => {
-        if (model) { setDropped({ key: model, from: runtime }); setModel(''); }
+        const from = custom && keptFrom ? keptFrom : runtime;
+        if (model && from === next) { setCustom(false); setKeptFrom(null); }
+        else if (model) { setDropped({ key: model, from }); setModel(''); setCustom(false); setKeptFrom(null); }
         // Returning to the runtime the earlier choice was made for restores it: nothing was changed.
         else if (dropped && dropped.from === next) { setModel(dropped.key); setDropped(null); }
-        setRuntime(next); setCustom(false); reset();
+        setRuntime(next); reset();
     };
-    const chooseModel = (key: string) => { setModel(key); setDropped(null); setCustom(false); reset(); };
-    const keepDropped = () => { if (!dropped) return; setModel(dropped.key); setCustom(true); setDropped(null); reset(); };
+    const chooseModel = (key: string) => { setModel(key); setDropped(null); setCustom(false); setKeptFrom(null); reset(); };
+    const keepDropped = () => { if (!dropped) return; setModel(dropped.key); setCustom(true); setKeptFrom(dropped.from); setDropped(null); reset(); };
     const droppedEntry = dropped && !model ? catalog.data?.find(entry => entry.key === dropped.key && entry.enabled) : undefined;
     const customEntry = custom ? catalog.data?.find(entry => entry.key === model) : undefined;
     /** Only what the catalog records: its provider and whether it is local-first. It records no runtime compatibility. */
