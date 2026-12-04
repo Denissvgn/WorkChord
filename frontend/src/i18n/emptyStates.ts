@@ -49,7 +49,7 @@ export const emptyStatesEnglish = {
         body: 'Analytics shows the delivery and capacity of one iteration.',
     },
     team: {
-        membersBody: 'Add a person to start; connected agents appear here too.',
+        membersBody: 'Add a person or agent profile here; connect a runtime for an agent with Connect an agent.',
         modelsTitle: 'Models are locked',
         modelsBody: 'This tab holds the model catalog and the bindings: the admin key lets you view and change them, and an agent key with planning:read scope lets you view them only.',
         connectTitle: 'Connecting an agent needs the admin key',
@@ -109,7 +109,7 @@ export const emptyStatesRussian = {
         body: 'Аналитика показывает поставку и мощность одной итерации.',
     },
     team: {
-        membersBody: 'Добавьте человека, чтобы начать; подключённые агенты тоже появятся здесь.',
+        membersBody: 'Добавьте здесь профиль человека или агента; среду выполнения агента подключайте через «Подключить агента».',
         modelsTitle: 'Модели заблокированы',
         modelsBody: 'На этой вкладке хранятся каталог моделей и привязки: ключ администратора позволяет их просматривать и менять, а ключ агента со scope planning:read — только просматривать.',
         connectTitle: 'Для подключения агента нужен ключ администратора',
