@@ -42,7 +42,10 @@ const render = (memberStatus: AgentTeamMemberStatus | undefined) => renderWithPr
     <ConnectionSteps manifest={manifest} member={worker} memberStatus={memberStatus} onCheck={() => {}} />,
 );
 const facts = () => screen.getByText('Runtime instance').closest('div') as HTMLElement;
-const summary = () => screen.getByRole('status').closest('[data-connection-state]') as HTMLElement;
+/** The page's own status regions: the copy buttons keep their own, which this ignores. */
+const pageStatuses = () => screen.getAllByRole('status').filter(element => !element.closest('[data-copyable-block]'));
+const pageStatus = () => { const found = pageStatuses(); expect(found).toHaveLength(1); return found[0]; };
+const summary = () => pageStatus().closest('[data-connection-state]') as HTMLElement;
 
 describe('the connection state shown with the connection steps', () => {
     const evidence = (acknowledgement: 'missing' | 'current' | 'stale', observation: AgentTeamMemberStatus['connection_state']) => ({
@@ -51,7 +54,7 @@ describe('the connection state shown with the connection steps', () => {
 
     it('says Connected for a current acknowledgement with observed runtime evidence, without a check button', () => {
         render(evidence('current', 'observed'));
-        expect(screen.getByRole('status')).toHaveTextContent('Connected');
+        expect(pageStatus()).toHaveTextContent('Connected');
         expect(summary()).toHaveAttribute('data-connection-state', 'connected');
         expect(summary()).toHaveTextContent('does not show that it can take work now');
         expect(screen.queryByRole('button', { name: 'Check connection' })).not.toBeInTheDocument();
@@ -59,33 +62,33 @@ describe('the connection state shown with the connection steps', () => {
 
     it('names stale runtime evidence behind a current acknowledgement, and keeps the check', () => {
         render(evidence('current', 'stale'));
-        expect(screen.getByRole('status')).toHaveTextContent('Acknowledged, runtime not seen recently');
-        expect(screen.getByRole('status')).not.toHaveTextContent('Waiting for the runtime acknowledgement');
+        expect(pageStatus()).toHaveTextContent('Acknowledged, runtime not seen recently');
+        expect(pageStatus()).not.toHaveTextContent('Waiting for the runtime acknowledgement');
         expect(summary()).toHaveTextContent("within the team's freshness limit. Restart the runtime");
         expect(screen.getByRole('button', { name: 'Check connection' })).toBeEnabled();
     });
 
     it('names missing runtime evidence behind a current acknowledgement', () => {
         render(evidence('current', 'unobserved'));
-        expect(screen.getByRole('status')).toHaveTextContent('Acknowledged, runtime not seen yet');
+        expect(pageStatus()).toHaveTextContent('Acknowledged, runtime not seen yet');
         expect(summary()).toHaveTextContent('Start the runtime, then check the connection.');
     });
 
     it('names a missing or stale acknowledgement by its own required action', () => {
         render(evidence('missing', 'stale'));
-        expect(screen.getByRole('status')).toHaveTextContent('Waiting for the runtime acknowledgement');
+        expect(pageStatus()).toHaveTextContent('Waiting for the runtime acknowledgement');
         expect(summary()).toHaveTextContent('acknowledge the package with its own key');
     });
 
     it('names an out-of-date acknowledgement whatever the runtime evidence', () => {
         render(evidence('stale', 'observed'));
-        expect(screen.getByRole('status')).toHaveTextContent('Acknowledgement out of date');
+        expect(pageStatus()).toHaveTextContent('Acknowledgement out of date');
         expect(summary()).toHaveTextContent('have the runtime acknowledge again');
     });
 
     it('says Unknown when the team status could not be read', () => {
         render(undefined);
-        expect(screen.getByRole('status')).toHaveTextContent('Unknown');
+        expect(pageStatus()).toHaveTextContent('Unknown');
         expect(summary()).toHaveAttribute('data-connection-state', 'unknown');
     });
 
@@ -94,19 +97,19 @@ describe('the connection state shown with the connection steps', () => {
         expect(summary().querySelector('[data-identity-condition="changed"]')).toHaveTextContent(
             'Runtime identity changed: another runtime instance acknowledged this member since an earlier one did. The server keeps this record; if you did not start the new instance, find out who did.',
         );
-        expect(screen.getByRole('status')).toHaveTextContent('Connected');
+        expect(pageStatus()).toHaveTextContent('Connected');
     });
 
     it('names a refused runtime as its own state that is not connected, and keeps the check', () => {
         render(status(identity({ state: 'current', acknowledged_instance_id: 'rti-first', refused_instance_id: 'rti-other', refused_at: '2026-11-26T10:00:00Z' })));
-        expect(screen.getByRole('status')).toHaveTextContent('Another runtime was refused');
+        expect(pageStatus()).toHaveTextContent('Another runtime was refused');
         expect(summary()).toHaveTextContent('recent contact may have come from that runtime');
         expect(screen.getByRole('button', { name: 'Check connection' })).toBeEnabled();
     });
 
     it('says the status is being read, not Unknown, while a just-created member is not in it yet', () => {
         renderWithProviders(<ConnectionSteps manifest={manifest} member={worker} memberStatus={undefined} reading onCheck={() => {}} />);
-        expect(screen.getByRole('status')).toHaveTextContent('Reading the team status…');
+        expect(pageStatus()).toHaveTextContent('Reading the team status…');
         expect(screen.queryByText('Unknown')).not.toBeInTheDocument();
     });
 });
@@ -272,7 +275,7 @@ describe('the result of Check connection', () => {
         <ConnectionSteps manifest={manifest} member={worker} onCheck={onCheck} {...props} />
     );
     /** The announced result: the live status line outside the connection summary. */
-    const live = () => screen.getAllByRole('status').find(element => !element.closest('[data-connection-state]'));
+    const live = () => screen.getAllByRole('status').find(element => !element.closest('[data-connection-state]') && !element.closest('[data-copyable-block]'));
 
     it('reports a manual check as checking, then as still waiting at its time, and a second check as a new result', async () => {
         const onCheck = vi.fn();
@@ -424,6 +427,31 @@ describe('copying the displayed configuration and handoff', () => {
             expect(value).not.toMatch(/AGENT_API_KEY=(?!"\$\()|BEGIN .*KEY|Bearer /);
             expect(document.body.textContent).toContain(value.split('\n')[0]);
         }
+    });
+
+    it('announces every copy again, even when the text is the same', async () => {
+        const user = userEvent.setup();
+        render(withHandoff());
+        const button = screen.getByRole('button', { name: 'Copy Connectivity check for Backend worker' });
+        const region = () => button.parentElement!.querySelector('[role="status"]') as HTMLElement;
+        const seen: string[] = [];
+        const observer = new MutationObserver(() => seen.push(region().textContent ?? ''));
+        observer.observe(region(), { childList: true, characterData: true, subtree: true });
+        await user.click(button);
+        await user.click(button);
+        await Promise.resolve();
+        observer.disconnect();
+        expect(region()).toHaveTextContent('Copied Connectivity check for Backend worker.');
+        expect(seen.filter(text => text.startsWith('Copied')).length).toBe(2);
+        expect(seen).toContain('');
+    });
+
+    it('names each configuration region once per block and actor', async () => {
+        render(withHandoff());
+        await screen.findByText(/WORKCHORD_BASE_URL/);
+        const names = screen.getAllByRole('region').map(region => region.getAttribute('aria-label'));
+        expect(names).toEqual(expect.arrayContaining(['Connectivity check', 'Codex configuration', 'Runtime handoff']));
+        expect(new Set(names).size).toBe(names.length);
     });
 
     it('reports a failed copy by name instead of claiming success', async () => {

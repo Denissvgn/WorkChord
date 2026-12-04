@@ -27,6 +27,8 @@ export const CopyableBlock = ({ text, label, actor, className = '' }: {
     const live = useRef(true);
     useEffect(() => { live.current = true; return () => { live.current = false; }; }, []);
     const copy = async () => {
+        // Clear first so a repeated result is a change the screen reader announces again.
+        setResult(null);
         const ok = await copyText(text);
         if (live.current) setResult({ key, outcome: ok ? 'copied' : 'failed' });
     };
@@ -35,11 +37,11 @@ export const CopyableBlock = ({ text, label, actor, className = '' }: {
             <Button variant="secondary" size="sm" className="min-h-11 min-w-11" aria-label={t(`${P}.buttonFor`, { artifact: label, actor })} onClick={() => { void copy(); }}>
                 <Copy aria-hidden="true" className="h-4 w-4" /> {t(`${P}.button`)}
             </Button>
-            {outcome && <p role="status" data-copy-status={outcome} className={`min-w-0 break-words text-xs ${outcome === 'failed' ? 'font-medium' : 'text-content-secondary'}`}>
-                {t(`${P}.${outcome}`, { artifact: label, actor })}
-            </p>}
+            <p role="status" data-copy-status={outcome ?? undefined} className={`min-w-0 break-words text-xs ${outcome === 'failed' ? 'font-medium' : 'text-content-secondary'}`}>
+                {outcome ? t(`${P}.${outcome}`, { artifact: label, actor }) : ''}
+            </p>
         </div>
         {/* eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The scrollable text must be keyboard-accessible. */}
-        <pre tabIndex={0} aria-label={label} className="max-w-full overflow-x-auto rounded-md border border-border bg-surface-muted p-3 text-xs"><code>{text}</code></pre>
+        <pre tabIndex={0} role="region" aria-label={label} className="max-w-full overflow-x-auto rounded-md border border-border bg-surface-muted p-3 text-xs"><code>{text}</code></pre>
     </div>;
 };
