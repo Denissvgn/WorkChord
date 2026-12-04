@@ -20,7 +20,7 @@ _Auto-generated from `frontend/src/components/team/AgentManifestWorkflow.tsx`._
 | `../../components/ui/MasterProgress` | `MasterProgress` | — | compiler-dependent |
 | `../../features/agentTeamSetup/manifest` | `parseAgentTeamMasterEditor` | — | compiler-dependent |
 | `../../features/agentTeamSetup/manifestLocations` | `EditorIssue` | Declaration | erased |
-| `../../features/agentTeamSetup/manifestLocations` | `fieldIssues`, `lineForPath`, `lineRange`, `pathIssue`, `syntaxIssue` | — | compiler-dependent |
+| `../../features/agentTeamSetup/manifestLocations` | `addManifestSection`, `fieldIssues`, `lineForExactPath`, `lineRange`, `pathIssue`, `syntaxIssue` | — | compiler-dependent |
 | `../../features/agentTeamSetup/masters` | `AGENT_TEAM_STEP_DEFINITIONS`, `stateTone` | — | compiler-dependent |
 | `../../features/agentTeamSetup/statusScopes` | `RuntimeReadinessState`, `SessionAuthorityState`, `TopologyConfigurationState` | Specifier | compiler-dependent |
 | `../../features/agentTeamSetup/statusScopes` | `deriveAgentTeamStatusScopes` | — | compiler-dependent |
@@ -41,7 +41,7 @@ _Auto-generated from `frontend/src/components/team/AgentManifestWorkflow.tsx`._
 | Signal | Values |
 |--------|--------|
 | Exports | `default` |
-| Constants | `topologyTone`, `authorityTone`, `runtimeTone`, `AGENT_TEAM_OPERATION_KEYS`, `AGENT_TEAM_RECONCILIATION_KEYS`, `AGENT_TEAM_APPLY_STATUS_KEYS`, `AGENT_TEAM_APPLY_STATUS_TONES`, `AGENT_TEAM_ACTION_STATUS_KEYS`, `AGENT_TEAM_ACTION_STATUS_TONES` |
+| Constants | `topologyTone`, `authorityTone`, `runtimeTone`, `AGENT_TEAM_OPERATION_KEYS`, `AGENT_TEAM_RECONCILIATION_KEYS`, `AGENT_TEAM_APPLY_STATUS_KEYS`, `AGENT_TEAM_APPLY_STATUS_TONES`, `AGENT_TEAM_ACTION_STATUS_KEYS`, `AGENT_TEAM_ACTION_STATUS_TONES`, `STARTER_MANIFEST` |
 
 ## Local dependency map
 
