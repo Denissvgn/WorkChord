@@ -442,7 +442,7 @@ describe('Connect agent steps', () => {
         await view.user.click(screen.getByRole('button', { name: 'Add a model entry' }));
         const drawer = screen.getByRole('dialog', { name: 'Add a model entry' });
         expect(within(drawer).getByText(/shared catalog entry for this workspace right away/)).toBeVisible();
-        expect(within(drawer).getByText(/stays in the catalog even if you cancel this connection/)).toBeVisible();
+        expect(within(drawer).getByText(/stays in Team › Models even if you cancel this connection/)).toBeVisible();
         fireEvent.change(within(drawer).getByLabelText(/Stable catalog key/), { target: { value: 'local-model' } });
         fireEvent.change(within(drawer).getByLabelText(/Configured provider/), { target: { value: 'local' } });
         fireEvent.change(within(drawer).getByLabelText(/Configured model alias/), { target: { value: 'Local model' } });
@@ -450,7 +450,7 @@ describe('Connect agent steps', () => {
         service.getModelCatalog.mockResolvedValue([{ ...model, key: 'local-model' }]);
         await view.user.click(within(drawer).getByRole('button', { name: 'Save to workspace catalog' }));
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-        expect(screen.getByRole('status')).toHaveTextContent('Saved “local-model” to the workspace catalog. It stays there even if you cancel this connection.');
+        expect(screen.getByRole('status')).toHaveTextContent('Saved “local-model” to the workspace catalog. It stays in Team › Models even if you cancel this connection.');
     });
 
     it('creates no catalog entry when the drawer is canceled', async () => {
