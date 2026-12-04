@@ -75,22 +75,22 @@ flowchart LR
 | [AgentTeamManifestRequest](../entities/AgentTeamManifestRequest.md) | Pydantic model | 804 | `AgentTeamSetupModel` | — |
 | [AgentTeamValidateResponse](../entities/AgentTeamValidateResponse.md) | Pydantic model | 808 | `AgentTeamSetupModel` | — |
 | [AgentTeamPlanRequest](../entities/AgentTeamPlanRequest.md) | Pydantic model | 819 | `AgentTeamSetupModel` | — |
-| [AgentTeamApplyRequest](../entities/AgentTeamApplyRequest.md) | Pydantic model | 824 | `AgentTeamSetupModel` | — |
-| [AgentTeamActionReceipt](../entities/agent_team_setup_AgentTeamActionReceipt.md) | Pydantic model | 853 | `AgentTeamSetupModel` | — |
-| [AgentTeamApplyResponse](../entities/agent_team_setup_AgentTeamApplyResponse.md) | Pydantic model | 867 | `AgentTeamSetupModel` | — |
-| [AgentTeamRuntimeAcknowledgement](../entities/AgentTeamRuntimeAcknowledgement.md) | Pydantic model | 892 | `AgentTeamSetupModel` | — |
-| [AgentTeamRuntimeAcknowledgementResponse](../entities/AgentTeamRuntimeAcknowledgementResponse.md) | Pydantic model | 956 | `AgentTeamSetupModel` | — |
-| [AgentTeamRuntimeHandoff](../entities/agent_team_setup_AgentTeamRuntimeHandoff.md) | Pydantic model | 973 | `AgentTeamSetupModel` | — |
-| [AgentTeamRuntimeIdentityStatus](../entities/agent_team_setup_AgentTeamRuntimeIdentityStatus.md) | Pydantic model | 1004 | `AgentTeamSetupModel` | Which runtime instance acknowledged a member's handoff, and any change or refusal of it. |
-| [AgentTeamMemberStatus](../entities/agent_team_setup_AgentTeamMemberStatus.md) | Pydantic model | 1027 | `AgentTeamSetupModel` | — |
-| [AgentTeamSetupStep](../entities/agent_team_setup_AgentTeamSetupStep.md) | Pydantic model | 1071 | `AgentTeamSetupModel` | — |
-| [AgentTeamStatusResponse](../entities/AgentTeamStatusResponse.md) | Pydantic model | 1086 | `AgentTeamSetupModel` | — |
-| [AgentTeamSetupReportCounts](../entities/AgentTeamSetupReportCounts.md) | Pydantic model | 1123 | `AgentTeamSetupModel` | Bounded lifecycle and current-work counts without member internals. |
-| [AgentTeamSetupReportEvidence](../entities/AgentTeamSetupReportEvidence.md) | Pydantic model | 1160 | `AgentTeamSetupModel` | Durable reconciliation evidence summarized without action payloads. |
-| [AgentTeamTopologyMemberRead](../entities/AgentTeamTopologyMemberRead.md) | Pydantic model | 1178 | `AgentTeamSetupModel` | Which actor a team member is and which runtime reference runs it. |
-| [AgentTeamTopologyResponse](../entities/AgentTeamTopologyResponse.md) | Pydantic model | 1199 | `AgentTeamSetupModel` | The team as a reader sees it: members, roles, model bindings and runtime references. |
-| [AgentTeamDispatchAvailability](../entities/AgentTeamDispatchAvailability.md) | Pydantic model | 1222 | `AgentTeamSetupModel` | Explicitly withhold availability claims without task-bound evidence. |
-| [AgentTeamSetupReport](../entities/AgentTeamSetupReport.md) | Pydantic model | 1252 | `AgentTeamSetupModel` | Portable redacted topology report derived only from current server state. |
+| [AgentTeamApplyRequest](../entities/AgentTeamApplyRequest.md) | Pydantic model | 832 | `AgentTeamSetupModel` | — |
+| [AgentTeamActionReceipt](../entities/agent_team_setup_AgentTeamActionReceipt.md) | Pydantic model | 861 | `AgentTeamSetupModel` | — |
+| [AgentTeamApplyResponse](../entities/agent_team_setup_AgentTeamApplyResponse.md) | Pydantic model | 875 | `AgentTeamSetupModel` | — |
+| [AgentTeamRuntimeAcknowledgement](../entities/AgentTeamRuntimeAcknowledgement.md) | Pydantic model | 900 | `AgentTeamSetupModel` | — |
+| [AgentTeamRuntimeAcknowledgementResponse](../entities/AgentTeamRuntimeAcknowledgementResponse.md) | Pydantic model | 964 | `AgentTeamSetupModel` | — |
+| [AgentTeamRuntimeHandoff](../entities/agent_team_setup_AgentTeamRuntimeHandoff.md) | Pydantic model | 981 | `AgentTeamSetupModel` | — |
+| [AgentTeamRuntimeIdentityStatus](../entities/agent_team_setup_AgentTeamRuntimeIdentityStatus.md) | Pydantic model | 1012 | `AgentTeamSetupModel` | Which runtime instance acknowledged a member's handoff, and any change or refusal of it. |
+| [AgentTeamMemberStatus](../entities/agent_team_setup_AgentTeamMemberStatus.md) | Pydantic model | 1035 | `AgentTeamSetupModel` | — |
+| [AgentTeamSetupStep](../entities/agent_team_setup_AgentTeamSetupStep.md) | Pydantic model | 1079 | `AgentTeamSetupModel` | — |
+| [AgentTeamStatusResponse](../entities/AgentTeamStatusResponse.md) | Pydantic model | 1094 | `AgentTeamSetupModel` | — |
+| [AgentTeamSetupReportCounts](../entities/AgentTeamSetupReportCounts.md) | Pydantic model | 1131 | `AgentTeamSetupModel` | Bounded lifecycle and current-work counts without member internals. |
+| [AgentTeamSetupReportEvidence](../entities/AgentTeamSetupReportEvidence.md) | Pydantic model | 1168 | `AgentTeamSetupModel` | Durable reconciliation evidence summarized without action payloads. |
+| [AgentTeamTopologyMemberRead](../entities/AgentTeamTopologyMemberRead.md) | Pydantic model | 1186 | `AgentTeamSetupModel` | Which actor a team member is and which runtime reference runs it. |
+| [AgentTeamTopologyResponse](../entities/AgentTeamTopologyResponse.md) | Pydantic model | 1207 | `AgentTeamSetupModel` | The team as a reader sees it: members, roles, model bindings and runtime references. |
+| [AgentTeamDispatchAvailability](../entities/AgentTeamDispatchAvailability.md) | Pydantic model | 1230 | `AgentTeamSetupModel` | Explicitly withhold availability claims without task-bound evidence. |
+| [AgentTeamSetupReport](../entities/AgentTeamSetupReport.md) | Pydantic model | 1260 | `AgentTeamSetupModel` | Portable redacted topology report derived only from current server state. |
 
 ## Functions
 

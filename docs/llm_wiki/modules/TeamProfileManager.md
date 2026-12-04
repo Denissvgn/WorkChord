@@ -33,11 +33,11 @@ Profile and skill writes send the original complete observed revisions. Deletion
 | `./ConnectionState` | `MemberConnectionSummary` | — | compiler-dependent |
 | `./ConnectionSteps` | `ConnectionSteps` | — | compiler-dependent |
 | `./directoryModel` | `AgentStatus`, `DirectoryActor`, `DirectoryRow` | Specifier | compiler-dependent |
-| `./directoryModel` | `UNKNOWN_STATUS`, `actorName`, `connectionLabelKey`, `modelName`, `statusKnown` | — | compiler-dependent |
+| `./directoryModel` | `UNKNOWN_STATUS`, `connectionLabelKey`, `modelName`, `rosterActorLabel`, `statusKnown` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation`, `useQueryClient` | — | compiler-dependent |
 | `lucide-react` | `Plus`, `Trash2` | — | compiler-dependent |
 | `react` | `RefObject` | Specifier | compiler-dependent |
-| `react` | `useCallback`, `useEffect`, `useState` | — | compiler-dependent |
+| `react` | `useCallback`, `useEffect`, `useRef`, `useState` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 
 ## Module Signals
@@ -82,10 +82,10 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [LinkProfileError](../entities/LinkProfileError.md) | Class | 331 | `Error` | — |
+| [LinkProfileError](../entities/LinkProfileError.md) | Class | 330 | `Error` | — |
 | [TeamProfileManagerProps](../entities/TeamProfileManagerProps.md) | Interface | 91 | — | — |
 | [FormBase](../entities/FormBase.md) | Interface | 105 | — | The profile as it was observed: the editable values and the revisions they were read at stay together. |
-| [ProfileDrawerProps](../entities/ProfileDrawerProps.md) | Interface | 335 | — | — |
+| [ProfileDrawerProps](../entities/ProfileDrawerProps.md) | Interface | 334 | — | — |
 | [ObservedProfile](../entities/ObservedProfile.md) | Type alias | 101 | `ObservedPlanningInput<TeamMemberProfile>` | — |
 | [ProfileContext](../entities/ProfileContext.md) | Type alias | 102 | `ReturnType<typeof usePlanningObservation<TeamMemberProfile>>` | — |
 
