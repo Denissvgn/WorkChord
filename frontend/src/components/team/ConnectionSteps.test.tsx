@@ -1,9 +1,10 @@
 import { screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import type {
     AgentTeamMaster, AgentTeamMemberSpec, AgentTeamMemberStatus, AgentTeamRuntimeIdentityStatus,
 } from '../../types/agent';
+import { formatDateTime, formatDateTimeWithSeconds } from '../../utils/formatDate';
 import { ConnectionSteps } from './ConnectionSteps';
 
 const worker: AgentTeamMemberSpec = {
@@ -213,5 +214,161 @@ describe('the ordered startup steps', () => {
     it('names the adapter folder that the snippet shows', () => {
         render(withHandoff());
         expect(screen.getByRole('link', { name: 'Role adapter for Codex' })).toBeVisible();
+    });
+});
+
+describe('the server address shown before starting the runtime', () => {
+    const startStep = (server: string) => {
+        renderWithProviders(<ConnectionSteps manifest={{ ...manifest, server_url: server }} member={worker} memberStatus={undefined} onCheck={() => {}} />);
+        return within(screen.getByRole('list', { name: 'Startup steps for Backend worker' })).getAllByRole('listitem')[2];
+    };
+
+    it('says a loopback address works only beside the server and explains the remote-host case before the configuration', async () => {
+        const step = startStep('http://127.0.0.1:8480');
+        expect(step).toHaveTextContent('works only on the machine that runs this WorkChord server: http://127.0.0.1:8480');
+        expect(step).toHaveTextContent('On another machine, a loopback address names that machine itself');
+        expect(step).toHaveTextContent('replace this address in WORKCHORD_BASE_URL');
+        const address = step.querySelector('[data-server-address]') as HTMLElement;
+        expect(address).toHaveAttribute('data-server-address', 'loopback');
+        const snippet = within(step).getByLabelText('Codex configuration');
+        expect(address.compareDocumentPosition(snippet) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(within(step).getByLabelText('Connectivity check')).toHaveTextContent("curl -fsS 'http://127.0.0.1:8480/health'");
+        expect(await within(step).findByText(/WORKCHORD_BASE_URL='http:\/\/127\.0\.0\.1:8480'/)).toBeInTheDocument();
+    });
+
+    it('names an approved host as the server for every allowed runtime host, with a keyless check', () => {
+        const step = startStep('https://workchord.example');
+        expect(step.querySelector('[data-server-address]')).toHaveAttribute('data-server-address', 'named');
+        expect(step).toHaveTextContent('This configuration reaches WorkChord at: https://workchord.example');
+        expect(step).toHaveTextContent('Use this address unchanged on any runtime host, on this machine or another');
+        expect(step).not.toHaveTextContent('loopback address names that machine itself');
+        const check = within(step).getByLabelText('Connectivity check');
+        expect(check).toHaveTextContent("curl -fsS 'https://workchord.example/health'");
+        expect(check).not.toHaveTextContent(/AGENT_API_KEY|CREDENTIAL/);
+        expect(step).toHaveTextContent('It sends no key');
+    });
+
+    it('leaves the credential step and its secure-transfer requirement unchanged', () => {
+        const steps = (startStep('http://localhost:8480').closest('ol') as HTMLElement).querySelectorAll('li');
+        expect(steps[0]).toHaveTextContent('move the file over a secure channel');
+        expect(steps[0].querySelector('[data-server-address]')).toBeNull();
+    });
+});
+
+describe('the result of Check connection', () => {
+    const T0 = Date.UTC(2026, 11, 4, 9, 30);
+    const T1 = Date.UTC(2026, 11, 4, 9, 31);
+    const T2 = Date.UTC(2026, 11, 4, 9, 32);
+    const at = (time: number) => formatDateTimeWithSeconds(new Date(time), 'en');
+    const waitingStatus = { ...status(undefined, 'missing'), package_acknowledged: false } as AgentTeamMemberStatus;
+    const connectedStatus = status(undefined, 'current');
+    const panel = (props: {
+        memberStatus: AgentTeamMemberStatus | undefined; checking?: boolean; checkedAt?: number; checkFailed?: boolean;
+    }, onCheck: () => void = () => {}) => (
+        <ConnectionSteps manifest={manifest} member={worker} onCheck={onCheck} {...props} />
+    );
+    /** The announced result: the live status line outside the connection summary. */
+    const live = () => screen.getAllByRole('status').find(element => !element.closest('[data-connection-state]'));
+
+    it('reports a manual check as checking, then as still waiting at its time, and a second check as a new result', async () => {
+        const onCheck = vi.fn();
+        const { rerender, user } = renderWithProviders(panel({ memberStatus: waitingStatus, checkedAt: T0 }, onCheck));
+        await user.click(screen.getByRole('button', { name: 'Check connection' }));
+        expect(onCheck).toHaveBeenCalledTimes(1);
+
+        rerender(panel({ memberStatus: waitingStatus, checking: true, checkedAt: T0 }, onCheck));
+        expect(live()).toHaveTextContent('Checking the connection…');
+        expect(screen.getByRole('button', { name: 'Check connection' })).toBeDisabled();
+
+        rerender(panel({ memberStatus: waitingStatus, checkedAt: T1 }, onCheck));
+        expect(live()).toHaveAttribute('data-check-seq', '1');
+        expect(live()).toHaveTextContent(`Checked at ${at(T1)}: still waiting. Waiting for the runtime acknowledgement.`);
+
+        await user.click(screen.getByRole('button', { name: 'Check connection' }));
+        rerender(panel({ memberStatus: waitingStatus, checking: true, checkedAt: T1 }, onCheck));
+        expect(live()).toHaveTextContent('Checking the connection…');
+        rerender(panel({ memberStatus: waitingStatus, checkedAt: T2 }, onCheck));
+        expect(live()).toHaveAttribute('data-check-seq', '2');
+        expect(live()).toHaveTextContent(`Checked at ${at(T2)}: still waiting`);
+    });
+
+    it('reports a check the person asked for even when its in-flight state was never seen', async () => {
+        const { rerender, user } = renderWithProviders(panel({ memberStatus: waitingStatus, checkedAt: T0 }));
+        await user.click(screen.getByRole('button', { name: 'Check connection' }));
+        rerender(panel({ memberStatus: waitingStatus, checkedAt: T1 }));
+        expect(live()).toHaveAttribute('data-check-seq', '1');
+        expect(live()).toHaveTextContent(`Checked at ${at(T1)}: still waiting`);
+    });
+
+    it('shows seconds, so two checks within the same minute read differently', async () => {
+        const later = T1 + 5000;
+        const { rerender, user } = renderWithProviders(panel({ memberStatus: waitingStatus, checkedAt: T0 }));
+        await user.click(screen.getByRole('button', { name: 'Check connection' }));
+        rerender(panel({ memberStatus: waitingStatus, checking: true, checkedAt: T0 }));
+        rerender(panel({ memberStatus: waitingStatus, checkedAt: T1 }));
+        const first = live()!.textContent;
+
+        await user.click(screen.getByRole('button', { name: 'Check connection' }));
+        rerender(panel({ memberStatus: waitingStatus, checking: true, checkedAt: T1 }));
+        rerender(panel({ memberStatus: waitingStatus, checkedAt: later }));
+        expect(live()!.textContent).not.toBe(first);
+        expect(live()).toHaveTextContent(`Checked at ${at(later)}: still waiting`);
+        expect(screen.getByText(`Last server check: ${at(later)}`)).toBeInTheDocument();
+    });
+
+    it('moves focus to the result when a requested check finds the member connected', async () => {
+        const { rerender, user } = renderWithProviders(panel({ memberStatus: waitingStatus, checkedAt: T0 }));
+        await user.click(screen.getByRole('button', { name: 'Check connection' }));
+        rerender(panel({ memberStatus: connectedStatus, checking: true, checkedAt: T0 }));
+        rerender(panel({ memberStatus: connectedStatus, checkedAt: T1 }));
+        expect(live()).toHaveTextContent(`Checked at ${at(T1)}: connected.`);
+        expect(live()).toHaveFocus();
+    });
+
+    it('does not announce an unchanged result again when a background poll completes', async () => {
+        const { rerender, user } = renderWithProviders(panel({ memberStatus: waitingStatus, checkedAt: T0 }));
+        await user.click(screen.getByRole('button', { name: 'Check connection' }));
+        rerender(panel({ memberStatus: waitingStatus, checking: true, checkedAt: T0 }));
+        rerender(panel({ memberStatus: waitingStatus, checkedAt: T1 }));
+        const announced = live()!.textContent;
+
+        rerender(panel({ memberStatus: waitingStatus, checking: true, checkedAt: T1 }));
+        expect(screen.queryByText('Checking the connection…')).not.toBeInTheDocument();
+        rerender(panel({ memberStatus: waitingStatus, checkedAt: T2 }));
+        expect(live()).toHaveAttribute('data-check-seq', '1');
+        expect(live()!.textContent).toBe(announced);
+    });
+
+    it('announces a background change of state once', async () => {
+        const { rerender, user } = renderWithProviders(panel({ memberStatus: waitingStatus, checkedAt: T0 }));
+        await user.click(screen.getByRole('button', { name: 'Check connection' }));
+        rerender(panel({ memberStatus: waitingStatus, checking: true, checkedAt: T0 }));
+        rerender(panel({ memberStatus: waitingStatus, checkedAt: T1 }));
+
+        rerender(panel({ memberStatus: connectedStatus, checking: true, checkedAt: T1 }));
+        rerender(panel({ memberStatus: connectedStatus, checkedAt: T2 }));
+        expect(live()).toHaveAttribute('data-check-seq', '2');
+        expect(live()).toHaveTextContent(`Checked at ${at(T2)}: connected.`);
+    });
+
+    it('says a failed check at its time and that the connection is unknown', async () => {
+        const { rerender, user } = renderWithProviders(panel({ memberStatus: waitingStatus, checkedAt: T0 }));
+        await user.click(screen.getByRole('button', { name: 'Check connection' }));
+        rerender(panel({ memberStatus: undefined, checking: true, checkedAt: T0, checkFailed: true }));
+        rerender(panel({ memberStatus: undefined, checkedAt: T1, checkFailed: true }));
+        expect(live()).toHaveTextContent('The check failed at');
+        expect(live()).toHaveTextContent('the connection is unknown');
+    });
+
+    it('distinguishes the last server check from the last runtime contact', () => {
+        const seen = { ...waitingStatus, last_seen_at: '2026-12-04T09:20:00Z' };
+        renderWithProviders(panel({ memberStatus: seen, checkedAt: T0 }));
+        expect(screen.getByText(`Last server check: ${at(T0)}`)).toBeInTheDocument();
+        expect(screen.getByText(`Last runtime contact: ${formatDateTime('2026-12-04T09:20:00Z', 'en')}`)).toBeInTheDocument();
+    });
+
+    it('says when the runtime has never been seen, apart from the server check', () => {
+        renderWithProviders(panel({ memberStatus: waitingStatus, checkedAt: T0 }));
+        expect(screen.getByText('Last runtime contact: none recorded')).toBeInTheDocument();
     });
 });

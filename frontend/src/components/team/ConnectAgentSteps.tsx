@@ -21,6 +21,7 @@ import { SharedUnlockContext } from '../settings/sharedUnlock';
 import { InlineEmptyState } from '../ui/InlineEmptyState';
 import AgentManifestWorkflow from './AgentManifestWorkflow';
 import { ConnectionSteps } from './ConnectionSteps';
+import { formatDateTime } from '../../utils/formatDate';
 import { actorIdentityLabel, catalogModelName, MODEL_EFFORT_LEVELS, REASONING_TIERS, reasoningTierLabel } from './directoryModel';
 
 /** A member the Connect steps are working on. A resumed member has no plan: it already exists and only waits for its runtime. */
@@ -63,7 +64,13 @@ const PREREQUISITES_URL = `${SETUP_GUIDE_URL}#prerequisites`;
 /** Where Connect was opened from, shown apart from the team it would change. */
 export type ConnectOrigin = { project?: string | null; iteration?: string | null };
 
-export const ConnectAgentSteps = ({ showTitle = true, origin }: { showTitle?: boolean; origin?: ConnectOrigin }) => {
+/**
+ * Which waiting actor a handoff is open for. A host that keeps it in the address passes `selectedActor` (the actor key) and
+ * `onSelectActor`; without them the selection stays in this component's own state.
+ */
+export type ConnectActorSelection = { selectedActor?: string | null; onSelectActor?: (actorKey: string | null, options?: { replace?: boolean }) => void };
+
+export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onSelectActor }: { showTitle?: boolean; origin?: ConnectOrigin } & ConnectActorSelection) => {
     const { t } = useTranslation();
     const { hasAdminKey } = useAdminAccess();
     const [unlock, setUnlock] = useState(false);
@@ -92,6 +99,16 @@ export const ConnectAgentSteps = ({ showTitle = true, origin }: { showTitle?: bo
     const [modelError, setModelError] = useState<ModelErrorKind | null>(null);
     const [savedModelKey, setSavedModelKey] = useState<string | null>(null);
     const heading = useRef<HTMLHeadingElement>(null);
+    const [localActor, setLocalActor] = useState<string | null>(null);
+    const selectedKey = onSelectActor ? selectedActor ?? null : localActor;
+    // The selection this component has already acted on, so an address that lags a local change is not read as a navigation.
+    const handledKey = useRef<string | null>(null);
+    // The actor whose handoff was left last, and whether focus still has to return to the waiting list.
+    const returnedFrom = useRef<string | null>(null);
+    const choiceRefs = useRef(new Map<string, HTMLButtonElement>());
+    const waitingHeading = useRef<HTMLHeadingElement>(null);
+    // An address named an actor that no longer waits; it is dropped and the operator is told where to go instead.
+    const [gone, setGone] = useState(false);
     const previousStep = useRef(step);
 
     // feedback-policy: query loading,error,retry,empty - access prompt and loading/retry states precede the steps.
@@ -160,6 +177,8 @@ export const ConnectAgentSteps = ({ showTitle = true, origin }: { showTitle?: bo
     const keepDropped = () => { if (!dropped) return; setModel(dropped.key); setCustom(true); setKeptFrom(dropped.from); setDropped(null); reset(); };
     const droppedEntry = dropped && !model ? catalog.data?.find(entry => entry.key === dropped.key && entry.enabled) : undefined;
     const customEntry = custom ? catalog.data?.find(entry => entry.key === model) : undefined;
+    /** The chosen entry's recorded operator verification, shown beside the picker because an option's text cannot hold it. */
+    const selectedEntry = model ? catalog.data?.find(entry => entry.key === model) : undefined;
     /** Only what the catalog records: its provider and whether it is local-first. It records no runtime compatibility. */
     const compatibility = (entry: { local_first: boolean; provider: string }) => runtime === 'pi'
         ? t(`${P}.${entry.local_first ? 'compatLocal' : 'compatHostedForPi'}`, { provider: entry.provider })
@@ -225,7 +244,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin }: { showTitle?: bo
                 } else reviewAgain([connectIssue(code)]);
                 return;
             }
-            setUncertain(false); setApplied(true); await status.refetch();
+            setUncertain(false); setApplied(true); select(candidate.member.actor_key); await status.refetch();
         } catch (error) {
             if (!applyOutcomeUnknown(error)) { reviewAgain(requestIssues(error)); return; }
             setUncertain(true);
@@ -255,11 +274,42 @@ export const ConnectAgentSteps = ({ showTitle = true, origin }: { showTitle?: bo
     const stepIssues = issues.filter(issue => issue.step === step);
     const waiting = points.data && status.data ? waitingMembers(points.data.current, status.data) : [];
     // Leaving Connect discards the local steps, so a member that still waits is offered back from the team's own status.
-    const resume = (member: AgentTeamMemberSpec) => {
-        if (!points.data?.current || inFlight.current) return;
-        reset(); setApplied(true); setStep(STEP_INDEX.connect);
+    /** `replace` rewrites the current history entry: it cleans up an address that named an actor that no longer waits, so Back is not trapped by it. */
+    const select = (key: string | null, replace = false) => { handledKey.current = key; setLocalActor(key); onSelectActor?.(key, { replace }); };
+    const openHandoff = (member: AgentTeamMemberSpec) => {
+        if (!points.data?.current || inFlight.current) return false;
+        reset(); setApplied(true); setStep(STEP_INDEX.connect); setGone(false);
         setCandidate({ manifest: points.data.current, member });
+        return true;
     };
+    const resume = (member: AgentTeamMemberSpec) => { if (openHandoff(member)) select(member.actor_key); };
+    /** Leaves an open handoff for the waiting list; focus returns to the choice of the actor just left. */
+    const closeHandoff = (from: string | null) => {
+        reset(); setApplied(false); setDeliveryBlocked(false); setStep(STEP_INDEX.role);
+        returnedFrom.current = from ?? '';
+    };
+    const returnToWaiting = () => { const from = candidate?.member.actor_key ?? null; closeHandoff(from); select(null); };
+    // Reload, Back and Forward change the address: the same actor opens again while it still waits, otherwise nothing of another actor opens.
+    const ready = Boolean(available && !advanced);
+    useEffect(() => {
+        if (!ready || handledKey.current === selectedKey) return;
+        const previous = handledKey.current;
+        handledKey.current = selectedKey;
+        if (!selectedKey) { if (applied) closeHandoff(previous); return; }
+        if (candidate?.member.actor_key === selectedKey && applied) return;
+        const match = waiting.find(item => item.member.actor_key === selectedKey);
+        if (match && openHandoff(match.member)) return;
+        if (applied) closeHandoff(previous);
+        setGone(true); select(null, true);
+        // eslint-disable-next-line react-hooks/exhaustive-deps -- reacts to the selection and to the data becoming readable only
+    }, [ready, selectedKey]);
+    // Focus follows the return: the choice of the actor just left, else the list's own heading.
+    useEffect(() => {
+        if (returnedFrom.current === null || candidate) return;
+        const target = choiceRefs.current.get(returnedFrom.current) ?? waitingHeading.current ?? heading.current;
+        returnedFrom.current = null;
+        target?.focus();
+    });
 
     // What the status read covers depends on who asks: the operator sees the workspace roster, a bound key only its own team, an unbound key none.
     const rosterScope = status.data?.roster_scope ?? 'workspace';
@@ -309,12 +359,14 @@ export const ConnectAgentSteps = ({ showTitle = true, origin }: { showTitle?: bo
                 </div>}
                 {!loading && !failed && !status.data?.can_mutate && <p role="alert" className="text-sm">{t(`${P}.cannotEdit`)}</p>}
                 {available && !advanced && <>
+                    {gone && !candidate && <p role="status" className="max-w-3xl text-sm">{t(`${P}.actorGone`)}</p>}
                     {waiting.length > 0 && !candidate && <section aria-labelledby="connect-resume-title" className="max-w-3xl space-y-3 border-b border-border pb-5">
-                        <h3 id="connect-resume-title" className="text-base font-semibold">{t(`${P}.resumeTitle`)}</h3>
+                        <h3 ref={waitingHeading} tabIndex={-1} id="connect-resume-title" className="text-base font-semibold">{t(`${P}.resumeTitle`)}</h3>
                         <p className="text-sm text-content-secondary">{t(`${P}.resumeIntro`)}</p>
                         <ul className="flex flex-wrap gap-3">
                             {waiting.map(({ member, memberStatus: waitingStatus }) => <li key={member.actor_key} className="space-y-1">
                                 <Button variant="secondary" disabled={busy} className="resume-choice"
+                                    ref={element => { if (element) choiceRefs.current.set(member.actor_key, element); else choiceRefs.current.delete(member.actor_key); }}
                                     onClick={() => resume(member)}>{t(`${P}.resume`, { name: memberLabel(member) })}</Button>
                                 <p className="text-xs text-content-secondary" data-connection-state={memberConnection(waitingStatus).state}>
                                     {t(`agentTeamSetup.connectionState.states.${memberConnection(waitingStatus).state}`)}
@@ -362,6 +414,13 @@ export const ConnectAgentSteps = ({ showTitle = true, origin }: { showTitle?: bo
                                     {entryText(entry)}
                                 </option>)}
                             </Select>
+                            {selectedEntry && <div className="space-y-1 text-sm">
+                                <p>
+                                    <span className="text-content-secondary">{t('modelAdministration.lastVerified')}: </span>
+                                    <strong className="font-medium">{selectedEntry.last_verified_at ? formatDateTime(selectedEntry.last_verified_at) : t('modelAdministration.neverVerified')}</strong>
+                                </p>
+                                {selectedEntry.enabled && <p className="text-content-secondary">{t(`${P}.verificationNote`)}</p>}
+                            </div>}
                             {droppedEntry && dropped && <div role="status" className="space-y-2 text-sm">
                                 <p>{t(`${P}.droppedModel`, { name: catalogModelName(droppedEntry, effortLabel), from: runtimeName(dropped.from), runtime: runtimeName(runtime) })}</p>
                                 <p className="text-content-secondary">{compatibility(droppedEntry)}</p>
@@ -399,6 +458,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin }: { showTitle?: bo
                             </> : <>
                                 <ConnectionSteps manifest={candidate.manifest} member={candidate.member} memberStatus={memberStatus}
                                     checking={status.isFetching} reading={!status.isError && (status.isFetching || busy)}
+                                    checkedAt={Math.max(status.dataUpdatedAt, status.errorUpdatedAt) || undefined} checkFailed={status.isError}
                                     onCheck={() => void status.refetch()} />
                             </>}
                         </>}
@@ -415,6 +475,9 @@ export const ConnectAgentSteps = ({ showTitle = true, origin }: { showTitle?: bo
                             {step < STEP_INDEX.model && <Button disabled={busy || (role === 'pm' && !pmAvailable)} onClick={() => { setIssues([]); setStep(step + 1); }}>{t(`${P}.continue`)}</Button>}
                             {(step === STEP_INDEX.model || (step === STEP_INDEX.review && !candidate)) && (
                                 <Button disabled={busy || !model} onClick={() => void review()}>{busy ? t(`${P}.reviewing`) : t(`${P}.review`)}</Button>
+                            )}
+                            {step === STEP_INDEX.connect && applied && candidate && (
+                                <Button variant="secondary" onClick={returnToWaiting}>{t(`${P}.returnToWaiting`)}</Button>
                             )}
                             {step === STEP_INDEX.review && candidate && <Button onClick={() => setStep(STEP_INDEX.connect)}>{t(`${P}.toConnect`)}</Button>}
                             {step === STEP_INDEX.connect && !applied && !deliveryBlocked && (

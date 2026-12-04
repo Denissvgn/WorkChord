@@ -37,9 +37,12 @@ import { useToast } from '../feedback/toast';
 import { useConfirmDialog } from '../common/useConfirmDialog';
 import { ModelCatalog } from './ModelCatalog';
 import { ModelBindings } from './ModelBindings';
-import { MODEL_EFFORT_LEVELS, REASONING_TIERS, reasoningTierLabel, rosterActorLabel } from './directoryModel';
-import { Modal } from '../common/Modal';
+import { MODEL_EFFORT_LEVELS, REASONING_TIERS, catalogModelName, reasoningTierLabel, rosterActorLabel } from './directoryModel';
+import { AuditedChangeDialog } from './AuditedChangeDialog';
+import { catalogLiveAssignments, type AuditedChange, type AuditedOperation } from './auditedChange';
 import { SlideOverDrawer } from '../ui/SlideOverDrawer';
+import { DraftDismissalDialog } from '../tasks/DraftDismissalDialog';
+import { useDraftDismissal } from '../tasks/useDraftDismissal';
 
 import { Select } from '../../components/common/Select';
 interface CatalogForm {
@@ -176,6 +179,9 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
     const { requestConfirmation, confirmationDialog } = useConfirmDialog();
     const [catalogForm, setCatalogForm] = useState<CatalogForm>(EMPTY_CATALOG_FORM);
     const [bindingForm, setBindingForm] = useState<BindingForm>(EMPTY_BINDING_FORM);
+    // What each drawer was opened with: a draft is whatever differs from it.
+    const [catalogBase, setCatalogBase] = useState<CatalogForm>(EMPTY_CATALOG_FORM);
+    const [bindingBase, setBindingBase] = useState<BindingForm>(EMPTY_BINDING_FORM);
     // Catalog entries and bindings are created and edited in the shared drawer.
     const [catalogDrawerOpen, setCatalogDrawerOpen] = useState(false);
     const [bindingDrawerOpen, setBindingDrawerOpen] = useState(false);
@@ -184,8 +190,9 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
     const [auditRationale, setAuditRationale] = useState('');
     const reasonRef = useRef('');
     const reconcileRef = useRef(false);
-    const [pendingAction, setPendingAction] = useState<(() => void) | null>(null);
-    const askReason = (action: () => void) => { setAuditRationale(''); setReconcileLiveAssignments(false); reconcileRef.current = false; setPendingAction(() => action); };
+    // The change waiting for its audited confirmation, with the request that applies it.
+    const [pendingChange, setPendingChange] = useState<{ change: AuditedChange; action: () => void } | null>(null);
+    const askReason = (change: AuditedChange, action: () => void) => { setAuditRationale(''); setReconcileLiveAssignments(false); reconcileRef.current = false; setPendingChange({ change, action }); };
     const [reconcileLiveAssignments, setReconcileLiveAssignments] = useState(false);
     const [conflictMessage, setConflictMessage] = useState<string | null>(null);
     const [conflictResolution, setConflictResolution] = useState<ConflictResolution | null>(null);
@@ -430,7 +437,73 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
         disableBindingMutation,
         enableBindingMutation,
     ].some(mutation => mutation.isPending);
-    const rationaleReady = auditRationale.trim().length > 0;
+    const effortLabel = (effort: ModelEffort) => t(`modelAdministration.effort_${effort}`);
+    const actorLabelById = (actorId: number) => {
+        const actor = actors.find(candidate => candidate.id === actorId);
+        return actor ? actorLabel(actor) : t('modelAdministration.actorNumber', { id: actorId });
+    };
+
+    /** A catalog change names the entry as it is saved; a new entry is named from the draft. */
+    const catalogChange = (
+        operation: AuditedOperation,
+        entry: Pick<AgentModelCatalogEntry, 'key' | 'configured_model_alias' | 'effort'> & { id?: number },
+    ): AuditedChange => ({
+        scope: 'catalog',
+        operation,
+        modelName: catalogModelName(entry, effortLabel),
+        modelKey: entry.key,
+        liveAssignments: operation === 'create' || entry.id === undefined ? null : catalogLiveAssignments(entry.id, bindings),
+    });
+
+    /** A binding change names the actor and the catalog entry it binds. */
+    const bindingChange = (
+        operation: AuditedOperation,
+        actorId: number,
+        modelCatalogId: number,
+        binding?: AgentModelBinding,
+    ): AuditedChange => {
+        const entry = binding?.model_catalog ?? catalogById.get(modelCatalogId);
+        return {
+            scope: 'binding',
+            operation,
+            actorLabel: actorLabelById(actorId),
+            modelName: entry ? catalogModelName(entry, effortLabel) : '',
+            modelKey: entry?.key ?? binding?.model_catalog_key ?? String(modelCatalogId),
+            liveAssignments: operation === 'create' || !binding ? null : binding.live_assignment_count,
+        };
+    };
+
+    const confirmCatalogDraft = () => {
+        const saved = catalogForm.id ? catalogById.get(catalogForm.id) : undefined;
+        const change = saved
+            ? catalogChange('edit', saved)
+            : catalogChange(catalogForm.id ? 'edit' : 'create', {
+                key: catalogForm.key.trim().toLowerCase(),
+                configured_model_alias: catalogForm.configuredModelAlias.trim(),
+                effort: catalogForm.effort,
+                id: catalogForm.id ?? undefined,
+            });
+        askReason(change, submitCatalog);
+    };
+
+    const confirmBindingDraft = () => {
+        if (!bindingForm.actorId || !bindingForm.modelCatalogId) return;
+        const saved = bindingForm.id ? bindings.find(binding => binding.id === bindingForm.id) : undefined;
+        askReason(
+            bindingChange(bindingForm.id ? 'edit' : 'create', bindingForm.actorId, bindingForm.modelCatalogId, saved),
+            submitBinding,
+        );
+    };
+
+    const toggleCatalog = (entry: AgentModelCatalogEntry) => askReason(
+        catalogChange(entry.enabled ? 'disable' : 'enable', entry),
+        () => entry.enabled ? disableCatalogMutation.mutate(entry) : enableCatalogMutation.mutate(entry),
+    );
+
+    const toggleBinding = (binding: AgentModelBinding) => askReason(
+        bindingChange(binding.enabled ? 'disable' : 'enable', binding.actor_id, binding.model_catalog_id, binding),
+        () => binding.enabled ? disableBindingMutation.mutate(binding) : enableBindingMutation.mutate(binding),
+    );
 
     const submitCatalog = () => {
         if (!canAdminister) return;
@@ -513,7 +586,7 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
     const editCatalog = (entry: AgentModelCatalogEntry) => {
         setConflictMessage(null);
         setConflictResolution(null);
-        setCatalogForm({
+        const form: CatalogForm = {
             id: entry.id,
             revision: entry.revision,
             key: entry.key,
@@ -536,12 +609,15 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
             },
             keepQualificationKeys: false,
             lastVerifiedAt: toLocalDateTime(entry.last_verified_at),
-        });
+        };
+        setCatalogForm(form);
+        setCatalogBase(form);
         setCatalogDrawerOpen(true);
     };
 
     const createCatalog = useCallback(() => {
         setCatalogForm(EMPTY_CATALOG_FORM);
+        setCatalogBase(EMPTY_CATALOG_FORM);
         setCatalogDrawerOpen(true);
     }, []);
 
@@ -554,7 +630,7 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
     const editBinding = (binding: AgentModelBinding) => {
         setConflictMessage(null);
         setConflictResolution(null);
-        setBindingForm({
+        const form: BindingForm = {
             id: binding.id,
             revision: binding.revision,
             actorId: binding.actor_id,
@@ -562,12 +638,15 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
             isDefault: binding.is_default,
             toolTags: binding.tool_tags.join(', '),
             dataPolicyTags: binding.data_policy_tags.join(', '),
-        });
+        };
+        setBindingForm(form);
+        setBindingBase(form);
         setBindingDrawerOpen(true);
     };
 
     const createBinding = useCallback(() => {
         setBindingForm(EMPTY_BINDING_FORM);
+        setBindingBase(EMPTY_BINDING_FORM);
         setBindingDrawerOpen(true);
     }, []);
 
@@ -576,6 +655,16 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
         setBindingForm(EMPTY_BINDING_FORM);
         setBindingDrawerOpen(false);
     };
+
+    const catalogGuard = useDraftDismissal(closeCatalogDrawer);
+    const bindingGuard = useDraftDismissal(closeBindingDrawer);
+    // Taking the latest revision after a conflict keeps the draft; only the fields the operator can edit count.
+    const catalogEdited = catalogDrawerOpen && JSON.stringify({ ...catalogForm, revision: null }) !== JSON.stringify({ ...catalogBase, revision: null });
+    const bindingEdited = bindingDrawerOpen && JSON.stringify({ ...bindingForm, revision: null }) !== JSON.stringify({ ...bindingBase, revision: null });
+    const { setDirty: setCatalogDirty } = catalogGuard;
+    const { setDirty: setBindingDirty } = bindingGuard;
+    useEffect(() => { setCatalogDirty(catalogEdited); }, [setCatalogDirty, catalogEdited]);
+    useEffect(() => { setBindingDirty(bindingEdited); }, [setBindingDirty, bindingEdited]);
 
     const prepareConflictOverwrite = () => {
         if (!conflictResolution) return;
@@ -742,27 +831,6 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
         return <QueryLoadingState message={t('modelAdministration.loading')} />;
     }
 
-    // The audit reason and the reconcile choice apply to every change, so the drawers show them too.
-    const auditFields = (
-        <>
-            <Input
-                label={t('modelAdministration.auditRationale')}
-                value={auditRationale}
-                onChange={event => setAuditRationale(event.target.value)}
-                placeholder={t('modelAdministration.auditRationalePlaceholder')}
-                disabled={isMutating}
-                required
-            />
-            <Checkbox
-                checked={reconcileLiveAssignments}
-                onChange={value => { reconcileRef.current = value; setReconcileLiveAssignments(value); }}
-                label={t('modelAdministration.reconcileLiveAssignments')}
-                disabled={isMutating}
-            />
-            <p className="text-xs text-content-secondary">{t('modelAdministration.reconcileWarning')}</p>
-        </>
-    );
-
     const conflictNotice = conflictMessage ? (
         <div className="rounded-md border border-feedback-warning-border bg-feedback-warning-muted p-3 text-sm text-feedback-warning-foreground" role="alert">
             <div className="flex items-start gap-2">
@@ -831,7 +899,7 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
                             ) : cardUnlock}
                         />
                     ) : (
-                        <ModelCatalog entries={catalog} canAdminister={canAdminister} busy={isMutating} onEdit={editCatalog} onToggle={entry => askReason(() => entry.enabled ? disableCatalogMutation.mutate(entry) : enableCatalogMutation.mutate(entry))} />
+                        <ModelCatalog entries={catalog} canAdminister={canAdminister} busy={isMutating} onEdit={editCatalog} onToggle={toggleCatalog} />
                     )}
                 </div>
 
@@ -840,10 +908,10 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
                         open={catalogDrawerOpen}
                         title={catalogForm.id ? t('modelAdministration.editCatalogEntry') : t('modelAdministration.createCatalogEntry')}
                         ariaLabel={catalogForm.id ? t('modelAdministration.editCatalogEntry') : t('modelAdministration.createCatalogEntry')}
-                        onClose={closeCatalogDrawer}
+                        onClose={catalogGuard.requestClose}
                         closeDisabled={isMutating}
                     >
-                        <form className="space-y-3 p-5" onSubmit={event => { event.preventDefault(); askReason(submitCatalog); }} aria-busy={isMutating}>
+                        <form className="space-y-3 p-5" onSubmit={event => { event.preventDefault(); confirmCatalogDraft(); }} aria-busy={isMutating}>
                             {conflictNotice}
                             <fieldset className="min-w-0 space-y-3" disabled={isMutating}>
                                 <Input label={t('modelAdministration.catalogKey')} value={catalogForm.key} onChange={event => setCatalogForm({ ...catalogForm, key: event.target.value })} disabled={Boolean(catalogForm.id)} required />
@@ -907,7 +975,7 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
                                 </div>
                                 <Input label={t('modelAdministration.lastVerified')} type="datetime-local" value={catalogForm.lastVerifiedAt} onChange={event => setCatalogForm({ ...catalogForm, lastVerifiedAt: event.target.value })} />
                                 <div className="flex flex-wrap justify-end gap-2">
-                                    <Button type="button" variant="ghost" onClick={closeCatalogDrawer}>
+                                    <Button type="button" variant="ghost" onClick={catalogGuard.requestClose}>
                                         {t('actions.cancel')}
                                     </Button>
                                     <Button type="submit" isLoading={createCatalogMutation.isPending || updateCatalogMutation.isPending} disabled={isMutating}>
@@ -940,7 +1008,7 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
                             ) : cardUnlock}
                         />
                     ) : (
-                        <ModelBindings bindings={bindings} actorNames={new Map(actors.map(actor => [actor.id, actorLabel(actor)]))} catalog={catalogById} canAdminister={canAdminister} busy={isMutating} onEdit={editBinding} onToggle={binding => askReason(() => binding.enabled ? disableBindingMutation.mutate(binding) : enableBindingMutation.mutate(binding))} />
+                        <ModelBindings bindings={bindings} actorNames={new Map(actors.map(actor => [actor.id, actorLabel(actor)]))} catalog={catalogById} canAdminister={canAdminister} busy={isMutating} onEdit={editBinding} onToggle={toggleBinding} />
                     )}
                 </div>
 
@@ -949,10 +1017,10 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
                         open={bindingDrawerOpen}
                         title={bindingForm.id ? t('modelAdministration.editBinding') : t('modelAdministration.createBinding')}
                         ariaLabel={bindingForm.id ? t('modelAdministration.editBinding') : t('modelAdministration.createBinding')}
-                        onClose={closeBindingDrawer}
+                        onClose={bindingGuard.requestClose}
                         closeDisabled={isMutating}
                     >
-                        <form className="space-y-3 p-5" onSubmit={event => { event.preventDefault(); askReason(submitBinding); }} aria-busy={isMutating}>
+                        <form className="space-y-3 p-5" onSubmit={event => { event.preventDefault(); confirmBindingDraft(); }} aria-busy={isMutating}>
                             {conflictNotice}
                             <fieldset className="min-w-0 space-y-3" disabled={isMutating}>
                                 <label className="field">
@@ -979,7 +1047,7 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
                                 <Input label={t('modelAdministration.dataPolicy')} value={bindingForm.dataPolicyTags} onChange={event => setBindingForm({ ...bindingForm, dataPolicyTags: event.target.value })} placeholder="private-code" />
                                 <Checkbox checked={bindingForm.isDefault} onChange={isDefault => setBindingForm({ ...bindingForm, isDefault })} label={t('modelAdministration.defaultBinding')} />
                                 <div className="flex flex-wrap justify-end gap-2">
-                                    <Button type="button" variant="ghost" onClick={closeBindingDrawer}>
+                                    <Button type="button" variant="ghost" onClick={bindingGuard.requestClose}>
                                         {t('actions.cancel')}
                                     </Button>
                                     <Button type="submit" isLoading={createBindingMutation.isPending || updateBindingMutation.isPending} disabled={isMutating}>
@@ -993,15 +1061,25 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
                 )}
             </section>}
             {confirmationDialog}
-            <Modal open={pendingAction !== null} title={t('modelAdministration.auditControls')} onClose={() => setPendingAction(null)} closeLabel={t('actions.close')}>
-                <form className="space-y-3" onSubmit={event => { event.preventDefault(); if (!rationaleReady || !pendingAction) return; reasonRef.current = auditRationale.trim(); const action = pendingAction; setPendingAction(null); action(); }}>
-                    {auditFields}
-                    <div className="flex justify-end gap-2">
-                        <Button type="button" variant="ghost" onClick={() => setPendingAction(null)}>{t('actions.cancel')}</Button>
-                        <Button type="submit" disabled={!rationaleReady || isMutating}>{t('actions.save')}</Button>
-                    </div>
-                </form>
-            </Modal>
+            {/* Mounted only while its drawer is open: the router honours one blocker, so an idle one would shadow the open one. */}
+            {catalogDrawerOpen && <DraftDismissalDialog guard={catalogGuard} title={t('teamProfiles.unsavedTitle')} />}
+            {bindingDrawerOpen && <DraftDismissalDialog guard={bindingGuard} title={t('teamProfiles.unsavedTitle')} />}
+            <AuditedChangeDialog
+                change={pendingChange?.change ?? null}
+                rationale={auditRationale}
+                onRationaleChange={setAuditRationale}
+                reconcile={reconcileLiveAssignments}
+                onReconcileChange={value => { reconcileRef.current = value; setReconcileLiveAssignments(value); }}
+                busy={isMutating}
+                onCancel={() => setPendingChange(null)}
+                onConfirm={() => {
+                    if (!pendingChange) return;
+                    reasonRef.current = auditRationale.trim();
+                    const { action } = pendingChange;
+                    setPendingChange(null);
+                    action();
+                }}
+            />
         </div>
     );
 };
