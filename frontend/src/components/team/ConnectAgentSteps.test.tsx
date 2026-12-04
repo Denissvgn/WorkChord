@@ -369,6 +369,16 @@ describe('Connect agent steps', () => {
             expect(screen.getByRole('radio', { name: 'Codex' })).toBeChecked();
         });
 
+        it('does not treat answers of a connection already made as a draft', async () => {
+            prepare(many(4));
+            const view = await toConnect();
+            await screen.findByText('Skill package to install');
+            await view.user.click(screen.getByRole('button', { name: 'Back to waiting agents' }));
+            await view.user.click(screen.getByRole('button', { name: /^Resume Waiting 1 / }));
+            expect(screen.queryByText('Replace the connection you are setting up?')).not.toBeInTheDocument();
+            expect(await screen.findByText('Credential file')).toBeVisible();
+        });
+
         it('opens a waiting actor at once when no answers were given', async () => {
             prepare(many(4));
             const view = renderWithProviders(<ConnectAgentSteps />);
