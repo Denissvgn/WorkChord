@@ -448,6 +448,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [agentTeamSetup_manifest](modules/agentTeamSetup_manifest.md) | [types_agent](modules/types_agent.md) |
 | [agentTeamSetup_masters.test](modules/agentTeamSetup_masters.test.md) | [types_agent](modules/types_agent.md) |
 | [agentTeamSetup_masters](modules/agentTeamSetup_masters.md) | [types_agent](modules/types_agent.md) |
+| [runtimeOfMember.test](modules/runtimeOfMember.test.md) | [types_agent](modules/types_agent.md) |
 | [statusScopes.test](modules/statusScopes.test.md) | [types_agent](modules/types_agent.md) |
 | [statusScopes](modules/statusScopes.md) | [types_agent](modules/types_agent.md) |
 | [CreateProjectModal](modules/CreateProjectModal.md) | [mutationFeedback](modules/mutationFeedback.md) |
@@ -741,11 +742,11 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [upgrade_service](modules/upgrade_service.md) | 48 | 13 |
 | [schemas_task](modules/schemas_task.md) | 47 | 6 |
 | [api](modules/api.md) | 47 | 2 |
+| [types_agent](modules/types_agent.md) | 45 | 1 |
 | [models_calendar](modules/models_calendar.md) | 44 | 2 |
 | [Input](modules/Input.md) | 44 | 0 |
 | [identityContext](modules/identityContext.md) | 44 | 1 |
 | [useScopeLink](modules/useScopeLink.md) | 44 | 3 |
-| [types_agent](modules/types_agent.md) | 44 | 1 |
 | [services_work_metrics](modules/services_work_metrics.md) | 43 | 10 |
 | [query_limits](modules/query_limits.md) | 42 | 0 |
 | [agent_work_service](modules/agent_work_service.md) | 42 | 45 |
@@ -973,6 +974,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [taskViewSession](modules/taskViewSession.md) | 6 | 0 |
 | [useAgentRowFacts](modules/useAgentRowFacts.md) | 6 | 4 |
 | [useTaskRowEdits](modules/useTaskRowEdits.md) | 6 | 7 |
+| [connectAgent](modules/connectAgent.md) | 6 | 2 |
 | [useFirstRunProgress](modules/useFirstRunProgress.md) | 6 | 7 |
 | [IdentityProvider](modules/IdentityProvider.md) | 6 | 11 |
 | [overviewTaskThread](modules/overviewTaskThread.md) | 6 | 0 |
@@ -1019,7 +1021,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [directoryModel](modules/directoryModel.md) | 5 | 2 |
 | [InlineEmptyState](modules/InlineEmptyState.md) | 5 | 0 |
 | [agentDispatch](modules/agentDispatch.md) | 5 | 1 |
-| [connectAgent](modules/connectAgent.md) | 5 | 2 |
 | [agentTeamSetup_masters](modules/agentTeamSetup_masters.md) | 5 | 1 |
 | [taskTransitions](modules/taskTransitions.md) | 5 | 1 |
 | [dateLocale](modules/dateLocale.md) | 5 | 1 |
@@ -1890,6 +1891,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [agentDispatch.test](modules/agentDispatch.test.md) | 0 | 2 |
 | [manifestLocations.test](modules/manifestLocations.test.md) | 0 | 1 |
 | [agentTeamSetup_masters.test](modules/agentTeamSetup_masters.test.md) | 0 | 3 |
+| [runtimeOfMember.test](modules/runtimeOfMember.test.md) | 0 | 2 |
 | [statusScopes.test](modules/statusScopes.test.md) | 0 | 2 |
 | [GetStartedFlow.test](modules/GetStartedFlow.test.md) | 0 | 17 |
 | [GetStartedPanel.test](modules/GetStartedPanel.test.md) | 0 | 15 |

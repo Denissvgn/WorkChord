@@ -38,6 +38,7 @@ export const ConnectionSteps = ({ manifest, member, memberStatus, checking = fal
     const { t } = useTranslation();
     const runtime = runtimeOfMember(member);
     const runtimeName = RUNTIME_PRODUCT_NAMES[runtime] ?? t(`${P}.runtimes.${runtime}`);
+    const snippetTitle = runtime === 'other' ? t(`${P}.manualSetup`) : t(`${P}.snippetLabel`, { runtime: runtimeName });
     const filename = useCredentialFilename(member);
     const connection = memberConnection(memberStatus);
     const connected = connection.state === 'connected';
@@ -57,7 +58,8 @@ export const ConnectionSteps = ({ manifest, member, memberStatus, checking = fal
             {memberStatus?.configured && <RuntimeIdentity identity={memberStatus.runtime_identity} acknowledgementState={memberStatus.acknowledgement_state} />}
         </dl>
         <p className="text-sm text-content-secondary">{t(`${P}.hostNote`)}</p>
-        <pre aria-label={t(`${P}.snippetLabel`, { runtime: runtimeName })} className="overflow-x-auto rounded-md border border-border bg-surface-muted p-4 text-xs">
+        <p className="text-sm font-medium">{snippetTitle}</p>
+        <pre aria-label={snippetTitle} className="overflow-x-auto rounded-md border border-border bg-surface-muted p-4 text-xs">
             <code>{filename ? runtimeSnippet(runtime, manifest.server_url, filename) : ''}</code>
         </pre>
         <p className="text-sm">{t(`${P}.installNote`)}</p>
