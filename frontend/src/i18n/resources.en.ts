@@ -2599,6 +2599,7 @@ export const englishResources = {
                     modelOption: '{{name}} · {{provider}}',
                     noModels: 'No enabled models yet. Add an entry to continue.',
                     piModelNote: 'Choose the entry for the local model configured in Pi. A catalog entry describes a model; it does not install it.',
+                    verificationNote: 'Enabled means the workspace catalog lists this entry. It does not show that the provider is available now, and this step does not check it.',
                     droppedModel: 'Your earlier choice, {{name}}, was made for {{from}} and is not carried over to {{runtime}}. Choose a model again, or keep it on purpose.',
                     compatLocal: 'The catalog marks this entry as local-first. It does not confirm that the model is the one configured in Pi.',
                     compatHostedForPi: 'The catalog does not mark this entry local-first, so it does not show that it is a local model. Its provider is {{provider}}.',

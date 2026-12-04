@@ -21,6 +21,7 @@ import { SharedUnlockContext } from '../settings/sharedUnlock';
 import { InlineEmptyState } from '../ui/InlineEmptyState';
 import AgentManifestWorkflow from './AgentManifestWorkflow';
 import { ConnectionSteps } from './ConnectionSteps';
+import { formatDateTime } from '../../utils/formatDate';
 import { actorIdentityLabel, catalogModelName } from './directoryModel';
 
 /** A member the Connect steps are working on. A resumed member has no plan: it already exists and only waits for its runtime. */
@@ -160,6 +161,8 @@ export const ConnectAgentSteps = ({ showTitle = true, origin }: { showTitle?: bo
     const keepDropped = () => { if (!dropped) return; setModel(dropped.key); setCustom(true); setKeptFrom(dropped.from); setDropped(null); reset(); };
     const droppedEntry = dropped && !model ? catalog.data?.find(entry => entry.key === dropped.key && entry.enabled) : undefined;
     const customEntry = custom ? catalog.data?.find(entry => entry.key === model) : undefined;
+    /** The chosen entry's recorded operator verification, shown beside the picker because an option's text cannot hold it. */
+    const selectedEntry = model ? catalog.data?.find(entry => entry.key === model) : undefined;
     /** Only what the catalog records: its provider and whether it is local-first. It records no runtime compatibility. */
     const compatibility = (entry: { local_first: boolean; provider: string }) => runtime === 'pi'
         ? t(`${P}.${entry.local_first ? 'compatLocal' : 'compatHostedForPi'}`, { provider: entry.provider })
@@ -362,6 +365,13 @@ export const ConnectAgentSteps = ({ showTitle = true, origin }: { showTitle?: bo
                                     {entryText(entry)}
                                 </option>)}
                             </Select>
+                            {selectedEntry && <div className="space-y-1 text-sm">
+                                <p>
+                                    <span className="text-content-secondary">{t('modelAdministration.lastVerified')}: </span>
+                                    <strong className="font-medium">{selectedEntry.last_verified_at ? formatDateTime(selectedEntry.last_verified_at) : t('modelAdministration.neverVerified')}</strong>
+                                </p>
+                                {selectedEntry.enabled && <p className="text-content-secondary">{t(`${P}.verificationNote`)}</p>}
+                            </div>}
                             {droppedEntry && dropped && <div role="status" className="space-y-2 text-sm">
                                 <p>{t(`${P}.droppedModel`, { name: catalogModelName(droppedEntry, effortLabel), from: runtimeName(dropped.from), runtime: runtimeName(runtime) })}</p>
                                 <p className="text-content-secondary">{compatibility(droppedEntry)}</p>

@@ -450,6 +450,27 @@ describe('Connect agent steps', () => {
         expect(screen.getByRole('status')).toHaveTextContent('does not confirm');
     });
 
+    it('shows the chosen entry\'s last operator verification beside the picker, with a never-verified and an old entry distinct', async () => {
+        const recent: AgentModelCatalogEntry = { ...model, key: 'recent', configured_model_alias: 'Recent model', last_verified_at: '2026-11-02T10:00:00Z' };
+        const old: AgentModelCatalogEntry = { ...model, id: 2, key: 'old', configured_model_alias: 'Old model', last_verified_at: '2025-03-04T08:00:00Z' };
+        const never: AgentModelCatalogEntry = { ...model, id: 3, key: 'never', configured_model_alias: 'Never model', last_verified_at: null };
+        service.getModelCatalog.mockResolvedValue([recent, old, never]);
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        await screen.findByRole('radio', { name: 'Worker' });
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('radio', { name: 'Codex' }));
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        const picker = screen.getByRole('combobox', { name: 'Which model will it use?' });
+        expect(screen.queryByText(/Last operator verification/)).not.toBeInTheDocument();
+        await view.user.selectOptions(picker, 'recent');
+        expect(screen.getByText(/Last operator verification/).closest('p')).toHaveTextContent('2026');
+        await view.user.selectOptions(picker, 'old');
+        expect(screen.getByText(/Last operator verification/).closest('p')).toHaveTextContent('2025');
+        await view.user.selectOptions(picker, 'never');
+        expect(screen.getByText(/Last operator verification/).closest('p')).toHaveTextContent('Never recorded');
+        expect(screen.getByText(/does not show that the provider is available now/)).toBeVisible();
+    });
+
     it('lets an intentional custom configuration be kept, labelled as custom, and reviewed', async () => {
         const view = await changeToPi();
         await view.user.click(screen.getByRole('button', { name: 'Keep Catalog model for Pi with a local model' }));
