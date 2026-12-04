@@ -2706,7 +2706,7 @@ export const englishResources = {
                     resumeIntro: 'These agents exist but are not connected yet: their runtime has not acknowledged the current package, or has not been seen within the team\'s freshness limit. Resume one to see its credential file, package and handoff again.',
                     returnToWaiting: 'Back to waiting agents',
                     recoveryTitle: 'Agents that need recovery',
-                    recoveryIntro: 'These agents exist but cannot connect until an operator recovers them in Advanced setup. Waiting or checking the connection again will not change that.',
+                    recoveryIntro: 'These agents exist, but their key delivery was not confirmed, so they cannot connect until an operator recovers it in Advanced setup. Waiting or checking the connection again will not change that.',
                     actorGone: 'That agent is no longer waiting to be connected. Choose another agent from the list, or connect a new one.',
                     resume: 'Resume {{name}}',
                     drawerTitle: 'Connection steps',
@@ -2865,7 +2865,7 @@ export const englishResources = {
                     next: {
                         unknown: 'The team status does not include this agent. Check the connection again.',
                         not_configured: 'The team declares this member, but it was never created. Connect it from Team → Connect.',
-                        delivery_unconfirmed: 'The server created this member but could not confirm that it wrote the key to the credential folder, so it disabled the member. Retrying, waiting or checking the connection again will not change that. In Team → Connect, open Advanced setup, start from the current manifest, run the dry run and confirm the credential replacement it offers for this member.',
+                        delivery_unconfirmed: 'The server created this member, but its key file was not confirmed as written to the credential folder, so this agent cannot be connected until the delivery is recovered. Retrying, waiting or checking the connection again will not change that. In Team → Connect, open Advanced setup, start from the current manifest, run the dry run and confirm the credential replacement it offers for this member.',
                         disabled: 'This member or its agent is disabled, so its connection cannot be resumed. Review it in Advanced setup.',
                         identity_refused: "The server refused a runtime that used this member's key with another identity, so recent contact may have come from that runtime. Resume the connection and have the runtime with the current handoff acknowledge again.",
                         identity_stale: 'A runtime acknowledged with an earlier handoff. Resume the connection and restart the runtime with the current handoff.',

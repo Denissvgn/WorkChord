@@ -786,7 +786,7 @@ describe('Connect agent steps', () => {
         const connectStep = await screen.findByRole('region', { name: '5. Connect' });
         const alert = within(connectStep).getByRole('alert');
         expect(alert).toHaveTextContent('Key delivery not confirmed');
-        expect(alert).toHaveTextContent('could not confirm that it wrote the key to the credential folder');
+        expect(alert).toHaveTextContent('its key file was not confirmed as written to the credential folder');
         expect(alert).toHaveTextContent('Retrying, waiting or checking the connection again will not change that.');
         expect(within(alert).getByText('credential_delivery_uncertain')).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Retry connection' })).not.toBeInTheDocument();
@@ -821,6 +821,11 @@ describe('Connect agent steps', () => {
                 <output data-testid="address">{params.get('actor') ?? 'none'}</output>
                 <ConnectAgentSteps selectedActor={params.get('actor')} onSelectActor={(key, options) => setParams(key ? { tab: 'connect', actor: key } : { tab: 'connect' }, { replace: options?.replace })} />
             </>;
+        };
+        const HistoryBack = () => {
+            const navigate = useNavigate();
+            const location = useLocation();
+            return <><button type="button" onClick={() => navigate(-1)}>history back</button><output data-testid="path">{location.pathname}</output></>;
         };
 
         it.each([
@@ -867,6 +872,27 @@ describe('Connect agent steps', () => {
             expect(resumed).toHaveAttribute('data-connection-state', 'delivery_unconfirmed');
             expect(resumed!.textContent).toBe(immediateText);
             expect(within(recovery).getByRole('button', { name: 'Open advanced setup' })).toBeVisible();
+        });
+
+        it('does not list a member that is only disabled, and opens no handoff for an address that names it', async () => {
+            const retiredSpec: AgentTeamMemberSpec = { ...member('worker', 'codex-worker-3'), runtime_ref: 'runtime://codex/codex-worker-3' };
+            service.getAgentTeamStartingPoints.mockResolvedValue({
+                current: { ...structuredClone(current), workers: [...current.workers, retiredSpec, waitingSpec] }, template: structuredClone(current),
+            });
+            service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [
+                memberStatus(retiredSpec, { lifecycle_state: 'disabled', enabled: false, package_acknowledged: true, acknowledgement_state: 'current' }),
+                memberStatus(waitingSpec, { lifecycle_state: 'onboarding', enabled: false }),
+            ] });
+            const view = renderWithProviders(<><Host /><HistoryBack /></>, { initialEntries: ['/elsewhere', '/team?tab=connect&actor=codex-worker-3'] });
+            expect(await screen.findByText(/no longer waiting to be connected/)).toBeVisible();
+            expect(screen.getByTestId('address')).toHaveTextContent('none');
+            expect(screen.queryByText('Credential file')).not.toBeInTheDocument();
+            expect(screen.queryByRole('region', { name: 'Agents that need recovery' })).not.toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: /^Resume codex-worker-3/ })).not.toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Resume codex-worker-2 (workchord-codex-worker-2) · Worker · Codex' })).toBeVisible();
+            // The address was replaced, so Back leaves Connect instead of returning to the disabled member.
+            await view.user.click(screen.getByRole('button', { name: 'history back' }));
+            expect(screen.getByTestId('path')).toHaveTextContent('/elsewhere');
         });
 
         it('turns an address that names the member into its recovery entry instead of a handoff', async () => {

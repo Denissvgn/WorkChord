@@ -55,8 +55,8 @@ export const runtimeOfMember = (member: AgentTeamMemberSpec): AgentRuntime => {
  * - `unknown`: the team status does not include this member, so nothing is known.
  * - `not_configured`: declared in the topology, but the member was never created.
  * - `delivery_unconfirmed`: the member was created, but the server never confirmed that it wrote the member's key to
- *   the credential folder (delivery `uncertain` or still `pending`), and it keeps such a member disabled. Waiting,
- *   checking again or retrying cannot change that; only the operator's credential recovery in Advanced does.
+ *   the credential folder (delivery `uncertain` or still `pending`), so it cannot connect. Waiting, checking again
+ *   or retrying cannot change that; only the operator's credential recovery in Advanced does.
  * - `disabled`: the server disabled the member, or its actor is not enabled after a current acknowledgement
  *   (a member waiting for its first acknowledgement is not enabled yet, so that alone is not disabled);
  *   its handoff cannot be resumed as it is.
@@ -161,14 +161,15 @@ export const waitingMembers = (current: AgentTeamMaster | null, status: AgentTea
 };
 
 /**
- * Configured members that need the operator in Advanced before they can connect: an unconfirmed key delivery, or a
- * disabled member or agent. Their handoff is not resumed, because waiting or checking again cannot clear the condition.
+ * Configured members whose key delivery was not confirmed: the operator must recover the delivery in Advanced before
+ * they can connect, and their handoff is not resumed, because waiting or checking again cannot clear that. A member
+ * that is only disabled is not listed here; it may have been disabled on purpose.
  */
 export const recoveryMembers = (current: AgentTeamMaster | null, status: AgentTeamStatus) => {
     if (!current) return [];
     return teamMembers(current).flatMap(member => {
         const memberStatus = status.members.find(item => item.actor_key === member.actor_key);
-        if (!memberStatus || memberConnection(memberStatus).action !== 'advanced') return [];
+        if (!memberStatus || memberConnection(memberStatus).state !== 'delivery_unconfirmed') return [];
         return [{ member, memberStatus }];
     });
 };

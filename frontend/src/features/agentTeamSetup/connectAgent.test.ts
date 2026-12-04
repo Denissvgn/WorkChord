@@ -98,7 +98,7 @@ describe('waitingMembers', () => {
         expect(waitingMembers(null, status([member(waiting)]))).toEqual([]);
     });
 
-    it('leaves out a member whose key delivery was not confirmed, which recovery lists instead', () => {
+    it('leaves out a member whose key delivery was not confirmed, which recovery lists instead, and lists neither for a member only disabled', () => {
         const members = status([
             member({ actor_key: 'w1', ...waiting }),
             member({ actor_key: 'w2', ...waiting, credential_delivery_state: 'uncertain' }),
@@ -106,7 +106,7 @@ describe('waitingMembers', () => {
             member({ actor_key: 'v1', lifecycle_state: 'disabled', enabled: false }),
         ]);
         expect(waitingMembers(manifest, members).map(entry => entry.member.actor_key)).toEqual(['w1']);
-        expect(recoveryMembers(manifest, members).map(entry => entry.member.actor_key)).toEqual(['w2', 'w3', 'v1']);
+        expect(recoveryMembers(manifest, members).map(entry => entry.member.actor_key)).toEqual(['w2', 'w3']);
         expect(recoveryMembers(null, members)).toEqual([]);
     });
 });
