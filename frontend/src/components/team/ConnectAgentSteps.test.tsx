@@ -170,7 +170,7 @@ describe('Connect agent steps', () => {
         fireEvent.change(within(drawer).getByLabelText(/Stable catalog key/), { target: { value: 'catalog-model' } });
         fireEvent.change(within(drawer).getByLabelText(/Configured provider/), { target: { value: 'local' } });
         fireEvent.change(within(drawer).getByLabelText(/Configured model alias/), { target: { value: 'Catalog model' } });
-        await view.user.click(within(drawer).getByRole('button', { name: 'Add a model entry' }));
+        await view.user.click(within(drawer).getByRole('button', { name: 'Save to workspace catalog' }));
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
         await view.user.click(screen.getByRole('button', { name: 'Review change' }));
         expect(await screen.findByText('catalog-model')).toBeVisible();
