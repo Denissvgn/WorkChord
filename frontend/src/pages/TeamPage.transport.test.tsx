@@ -154,7 +154,7 @@ describe('Team page roster read through the API client', () => {
         });
         expect(await screen.findByRole('heading', { name: 'Model catalog' })).toBeVisible();
         expect(screen.getAllByRole('table')).toHaveLength(2);
-        expect(screen.getByText('Ada Lovelace')).toBeVisible();
+        expect(screen.getByText('Ada Lovelace (architecture-agent) · Worker')).toBeVisible();
         expect(screen.getAllByText('Reasoner').length).toBeGreaterThan(0);
         await user.click(within(screen.getByTestId('page-header')).getByRole('button', { name: 'Add a binding' }));
         const drawer = screen.getByRole('dialog', { name: 'Create model binding' });

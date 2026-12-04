@@ -154,10 +154,10 @@ describe('Team page', () => {
 
         await user.click(screen.getByRole('button', { name: 'Open Builder' }));
         const drawer = within(await screen.findByRole('dialog', { name: 'Builder' }));
-        const worker = within(drawer.getByRole('group', { name: 'Worker · Builder' }));
+        const worker = within(drawer.getByRole('group', { name: 'Builder (builder) · Worker' }));
         expect(worker.getByText(RECENT)).toBeVisible();
         expect(worker.getByRole('list', { name: 'Model binding' })).toHaveTextContent('claude-sonnet-5-5');
-        const reviewer = within(drawer.getByRole('group', { name: 'Reviewer · Builder Review' }));
+        const reviewer = within(drawer.getByRole('group', { name: 'Builder Review (builder-review) · Reviewer' }));
         expect(reviewer.getByText(NEVER)).toBeVisible();
         expect(reviewer.getByRole('list', { name: 'Model binding' })).toHaveTextContent('claude-opus-5-5');
     });
@@ -320,8 +320,33 @@ describe('Team page', () => {
         services.agent.getActorRoster.mockResolvedValue([actor({ id: 11, display_name: 'Loose Agent', name: 'loose', profile_id: null, role: 'verifier' })]);
         renderTeam();
 
-        const row = await screen.findByRole('button', { name: 'Open Loose Agent' });
+        const row = await screen.findByRole('button', { name: 'Open Loose Agent (loose)' });
         expect(within(row.closest('tr') as HTMLElement).getByText('Reviewer')).toBeVisible();
+    });
+
+    it('keeps actors with the same display name and role apart in the directory and the drawer', async () => {
+        setAdminApiKey('operator-key');
+        services.agent.getActorRoster.mockResolvedValue([
+            actor({ id: 21, name: 'pm-one', display_name: 'Project Manager', role: 'pm', profile_id: 2 }),
+            actor({ id: 22, name: 'pm-two', display_name: 'Project Manager', role: 'pm', profile_id: 2 }),
+            actor({ id: 23, name: 'solo-pm', display_name: 'Solo PM', role: 'pm', profile_id: null }),
+            actor({ id: 24, name: 'solo-pm-2', display_name: 'Solo PM', role: 'pm', profile_id: null }),
+        ]);
+        const { user } = renderTeam();
+
+        // Actor-only rows with one display name are told apart by the stable actor name.
+        expect(await screen.findByRole('button', { name: 'Open Solo PM (solo-pm)' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Open Solo PM (solo-pm-2)' })).toBeVisible();
+
+        await waitFor(() => expect(within(rowFor('Builder')).getAllByTestId('actor-connection')).toHaveLength(2));
+        const row = within(rowFor('Builder'));
+        expect(row.getAllByTestId('actor-connection').map(item => item.textContent)).toEqual([
+            `Project Manager (pm-one) · PM${RECENT}`, `Project Manager (pm-two) · PM${RECENT}`,
+        ]);
+        await user.click(screen.getByRole('button', { name: 'Open Builder' }));
+        const drawer = within(await screen.findByRole('dialog', { name: 'Builder' }));
+        expect(drawer.getByRole('group', { name: 'Project Manager (pm-one) · PM' })).toBeVisible();
+        expect(drawer.getByRole('group', { name: 'Project Manager (pm-two) · PM' })).toBeVisible();
     });
 
     it('says an agent was not seen recently, by the stated window, where the team status cannot be read', async () => {

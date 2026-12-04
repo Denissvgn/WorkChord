@@ -14,7 +14,7 @@ import type { PillTone } from '../ui';
 import { TeamProfileManager } from './TeamProfileManager';
 import { useWaitingAgents } from '../../features/agentTeamSetup/useWaitingAgents';
 import {
-    actorName, buildDirectory, connectionLabelKey, distinctRole, indexTeamStatus, modelName,
+    buildDirectory, connectionLabelKey, distinctRole, indexTeamStatus, modelName, rosterActorLabel,
     type AgentStatus, type DirectoryActor, type DirectoryConnection, type DirectoryRow, type RosterState,
 } from './directoryModel';
 
@@ -110,10 +110,10 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
     if (profilesQuery.isLoading) return <QueryLoadingState />;
     if (profilesQuery.isError) return <QueryErrorState error={profilesQuery.error} onRetry={() => void profilesQuery.refetch()} />;
 
-    // A row with several actors names each one by its role, or by its own name when the role is missing or shared.
+    // A row with several actors names each one by its role, or by its full identity when the role is missing or shared.
     const actorLabel = (row: DirectoryRow, entry: DirectoryActor) => {
         const role = distinctRole(row, entry);
-        return role ? t(`teamPage.roles.${role}`) : actorName(entry.actor);
+        return role ? t(`teamPage.roles.${role}`) : rosterActorLabel(entry.actor, key => t(key));
     };
 
     // Every model and connection cell is drawn from an AgentStatus, which is Unknown unless the roster was read.

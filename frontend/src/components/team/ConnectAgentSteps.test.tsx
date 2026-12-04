@@ -128,11 +128,11 @@ describe('Connect agent steps', () => {
         });
         service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(waitingSpec, { configured: true })] });
         const first = renderWithProviders(<ConnectAgentSteps />);
-        await first.user.click(await screen.findByRole('button', { name: 'Resume codex-worker-1' }));
+        await first.user.click(await screen.findByRole('button', { name: 'Resume codex-worker-1 (workchord-codex-worker-1) · Worker · Codex' }));
         first.unmount();
 
         const reopened = renderWithProviders(<ConnectAgentSteps />);
-        const resume = await reopened.findByRole('button', { name: 'Resume codex-worker-1' });
+        const resume = await reopened.findByRole('button', { name: 'Resume codex-worker-1 (workchord-codex-worker-1) · Worker · Codex' });
         await reopened.user.click(resume);
         expect(await screen.findByText('Waiting for the runtime acknowledgement', { selector: '[role="status"]' })).toBeVisible();
         const filename = `${createHash('sha256').update('private-sink/codex-worker-1').digest('hex').slice(0, 24)}-codex-worker-1.json`;
@@ -141,6 +141,47 @@ describe('Connect agent steps', () => {
         expect(screen.getByLabelText('Codex configuration')).toHaveTextContent(`"$WORKCHORD_CREDENTIAL_DIR/${filename}"`);
         expect(screen.queryByRole('button', { name: 'Connect agent' })).not.toBeInTheDocument();
         expect(service.applyAgentTeamAction).not.toHaveBeenCalled();
+    });
+
+    it('gives every waiting actor that shares a profile its own accessible resume choice and opens that actor', async () => {
+        const waitingSpec = (key: string, runtime: string): AgentTeamMemberSpec => ({ ...member('worker', key), display_name: 'Backend Implementation Agent', profile_key: 'shared-profile', runtime_ref: `runtime://${runtime}/${key}` });
+        const alpha = waitingSpec('backend-a', 'codex');
+        const beta = waitingSpec('backend-b', 'claude-code');
+        service.getAgentTeamStartingPoints.mockResolvedValue({
+            current: { ...structuredClone(current), workers: [alpha, beta] }, template: structuredClone(current),
+        });
+        service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(alpha), memberStatus(beta)] });
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        const buttons = await screen.findAllByRole('button', { name: /^Resume / });
+        const names = buttons.map(button => button.textContent);
+        expect(new Set(names).size).toBe(2);
+        expect(names).toEqual([
+            'Resume Backend Implementation Agent (workchord-backend-a) · Worker · Codex',
+            'Resume Backend Implementation Agent (workchord-backend-b) · Worker · Claude Code',
+        ]);
+        // A long label wraps, so the choice may grow past the fixed control height.
+        buttons.forEach(button => expect(button).toHaveClass('resume-choice'));
+        // Keyboard: the choices are native buttons in the tab order and activate with Enter.
+        buttons[1].focus();
+        await view.user.keyboard('{Enter}');
+        expect(await screen.findByText('Waiting for the runtime acknowledgement', { selector: '[role="status"]' })).toBeVisible();
+        expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent('workchord-backend-b'.replace('workchord-', ''));
+    });
+
+    it('keeps a unique-name resume choice short of repeating the display name', async () => {
+        const solo: AgentTeamMemberSpec = { ...member('worker', 'solo'), actor_name: 'solo', runtime_ref: 'runtime://codex/solo' };
+        service.getAgentTeamStartingPoints.mockResolvedValue({ current: { ...structuredClone(current), workers: [solo] }, template: structuredClone(current) });
+        service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(solo)] });
+        renderWithProviders(<ConnectAgentSteps />);
+        expect(await screen.findByRole('button', { name: 'Resume solo · Worker · Codex' })).toBeVisible();
+    });
+
+    it('leaves the runtime out of the resume label when it cannot be recognised', async () => {
+        const unknown: AgentTeamMemberSpec = { ...member('worker', 'mystery'), actor_name: 'mystery', runtime_ref: 'runtime://something-else/mystery' };
+        service.getAgentTeamStartingPoints.mockResolvedValue({ current: { ...structuredClone(current), workers: [unknown] }, template: structuredClone(current) });
+        service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(unknown)] });
+        renderWithProviders(<ConnectAgentSteps />);
+        expect(await screen.findByRole('button', { name: 'Resume mystery · Worker' })).toBeVisible();
     });
 
     it('offers no resume when every configured member is already acknowledged', async () => {
@@ -175,7 +216,7 @@ describe('Connect agent steps', () => {
             configured: true, package_acknowledged: true, acknowledgement_state: 'current', connection_state: evidence,
         })] });
         const { user } = renderWithProviders(<ConnectAgentSteps />);
-        const resume = await screen.findByRole('button', { name: 'Resume codex-worker-1' });
+        const resume = await screen.findByRole('button', { name: 'Resume codex-worker-1 (workchord-codex-worker-1) · Worker · Codex' });
         expect(resume.closest('li')).toHaveTextContent(label);
 
         await user.click(resume);

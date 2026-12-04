@@ -26,7 +26,7 @@ import type {
 } from '../../types/team';
 import { feedbackMessage } from '../../features/mutationFeedback';
 import type { MutationFeedbackMeta } from '../../features/mutationFeedback';
-import { UNKNOWN_STATUS, actorName, connectionLabelKey, modelName, statusKnown, type AgentStatus, type DirectoryActor, type DirectoryRow } from './directoryModel';
+import { UNKNOWN_STATUS, connectionLabelKey, modelName, rosterActorLabel, statusKnown, type AgentStatus, type DirectoryActor, type DirectoryRow } from './directoryModel';
 import { useWaitingAgents } from '../../features/agentTeamSetup/useWaitingAgents';
 import { ConnectionSteps } from './ConnectionSteps';
 import { MemberConnectionSummary } from './ConnectionState';
@@ -135,8 +135,7 @@ const AgentSection = ({ row }: { row: DirectoryRow }) => {
             )}
             {readable && row.actors.length === 1 && <ActorBinding entry={row.actors[0]} />}
             {readable && row.actors.length > 1 && row.actors.map(entry => {
-                const role = entry.role ? t(`teamPage.roles.${entry.role}`) : null;
-                const label = role ? `${role} · ${actorName(entry.actor)}` : actorName(entry.actor);
+                const label = rosterActorLabel(entry.actor, key => t(key));
                 return (
                     <div key={entry.actor.id} role="group" aria-label={label} className="space-y-1 border-t border-border pt-2">
                         <p className="text-sm font-medium text-content-primary">{label}</p>
