@@ -32,7 +32,16 @@ const TeamPage = () => {
         const next = new URLSearchParams(searchParams);
         if (tab === 'members') next.delete('tab');
         else next.set('tab', tab);
+        // The selected waiting actor belongs to the Connect step it was chosen in.
+        next.delete('actor');
         return next;
+    };
+    // Selecting or leaving a handoff is a navigation step, so Back and Forward move between the list and each actor's handoff.
+    const selectActor = (actorKey: string | null) => {
+        const next = new URLSearchParams(searchParams);
+        if (actorKey) next.set('actor', actorKey);
+        else next.delete('actor');
+        setSearchParams(next);
     };
     const openTab = (tab: TeamTab) => setSearchParams(tabParams(tab));
 
@@ -101,7 +110,7 @@ const TeamPage = () => {
                     <AgentModelAdministration onHeaderActionsChange={setModelActions} />
                 )}
                 {activeTab === 'connect' && (
-                    <ConnectAgentSteps />
+                    <ConnectAgentSteps selectedActor={searchParams.get('actor')} onSelectActor={selectActor} />
                 )}
             </div>
         </PageLayout>
