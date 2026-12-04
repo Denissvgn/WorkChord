@@ -645,7 +645,7 @@ describe('agent without a profile', () => {
             const actor: AgentActorRosterItem = { ...actorFixture(), name: 'workchord-codex-worker-1', display_name: 'Codex Worker 1', profile_id: 77 };
             renderDrawer(rowFor(profileFixture({ id: 77, display_name: 'Codex Worker 1' }), [actor]));
 
-            expect(await screen.findByRole('heading', { name: 'Connection steps' })).toBeVisible();
+            expect(await screen.findByRole('heading', { name: 'Resume connection: Codex Worker 1 (workchord-codex-worker-1)' })).toBeVisible();
             const filename = `${createHash('sha256').update('private-sink/codex-worker-1').digest('hex').slice(0, 24)}-codex-worker-1.json`;
             await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent(filename));
             expect(screen.getByText('Skill package to install').nextElementSibling).toHaveTextContent('workchord-worker 1.8.0');
@@ -653,6 +653,7 @@ describe('agent without a profile', () => {
             expect(screen.getByText('Runtime handoff')).toBeVisible();
             expect(screen.getByText('Waiting for the runtime acknowledgement', { selector: '[role="status"]' })).toBeVisible();
             expect(screen.getByRole('button', { name: 'Check connection' })).toBeVisible();
+            expect(screen.getByText(/does not start the runtime or any queued work/)).toBeVisible();
         });
 
         it.each([
@@ -665,7 +666,7 @@ describe('agent without a profile', () => {
             const actor: AgentActorRosterItem = { ...actorFixture(), name: 'workchord-codex-worker-1', profile_id: 77 };
             renderDrawer(rowFor(profileFixture({ id: 77, display_name: 'Codex Worker 1' }), [actor]));
 
-            expect(await screen.findByRole('heading', { name: 'Connection steps' })).toBeVisible();
+            expect(await screen.findByRole('heading', { name: 'Resume connection: Codex Worker 1 (workchord-codex-worker-1)' })).toBeVisible();
             const state = screen.getByText(label, { selector: '[role="status"]' });
             expect(state.closest('[data-connection-state]')).toHaveTextContent(next);
             expect(screen.queryByText(/Waiting for the runtime acknowledgement/)).not.toBeInTheDocument();
@@ -676,7 +677,7 @@ describe('agent without a profile', () => {
             const actor: AgentActorRosterItem = { ...actorFixture(), name: 'workchord-codex-worker-1', display_name: 'Codex Worker 1', profile_id: 77 };
             const { user } = renderDrawer(rowFor(profileFixture({ id: 77, display_name: 'Codex Worker 1' }), [actor]));
 
-            expect(await screen.findByRole('heading', { name: 'Connection steps' })).toBeVisible();
+            expect(await screen.findByRole('heading', { name: 'Resume connection: Codex Worker 1 (workchord-codex-worker-1)' })).toBeVisible();
             agentServiceMock.getAgentTeamStatus.mockResolvedValue(teamStatus([{
                 ...waitingStatus(), package_acknowledged: true, acknowledgement_state: 'current', connection_state: 'observed',
             }]));
@@ -684,7 +685,7 @@ describe('agent without a profile', () => {
 
             const result = await screen.findByText(/^Checked at .*: connected\.$/, { selector: '[role="status"]' });
             expect(result).toHaveFocus();
-            expect(screen.getByRole('heading', { name: 'Connection steps' })).toBeVisible();
+            expect(screen.getByRole('heading', { name: 'Resume connection: Codex Worker 1 (workchord-codex-worker-1)' })).toBeVisible();
             expect(screen.queryByRole('button', { name: 'Check connection' })).not.toBeInTheDocument();
         });
 
@@ -695,7 +696,7 @@ describe('agent without a profile', () => {
 
             await screen.findByRole('list', { name: 'Model binding' });
             await waitFor(() => expect(agentServiceMock.getAgentTeamStatus).toHaveBeenCalled());
-            expect(screen.queryByRole('heading', { name: 'Connection steps' })).not.toBeInTheDocument();
+            expect(screen.queryByRole('heading', { name: 'Resume connection: Codex Worker 1 (workchord-codex-worker-1)' })).not.toBeInTheDocument();
         });
     });
 });

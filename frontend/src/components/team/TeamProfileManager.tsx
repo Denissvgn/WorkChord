@@ -28,7 +28,7 @@ import type {
 } from '../../types/team';
 import { feedbackMessage } from '../../features/mutationFeedback';
 import type { MutationFeedbackMeta } from '../../features/mutationFeedback';
-import { UNKNOWN_STATUS, connectionLabelKey, modelName, rosterActorLabel, statusKnown, type AgentStatus, type DirectoryActor, type DirectoryRow } from './directoryModel';
+import { UNKNOWN_STATUS, actorIdentityLabel, connectionLabelKey, modelName, rosterActorLabel, statusKnown, type AgentStatus, type DirectoryActor, type DirectoryRow } from './directoryModel';
 import { useWaitingAgents } from '../../features/agentTeamSetup/useWaitingAgents';
 import { ConnectionSteps } from './ConnectionSteps';
 import { MemberConnectionSummary } from './ConnectionState';
@@ -168,7 +168,10 @@ const WaitingConnection = ({ row }: { row: DirectoryRow }) => {
     const memberStatus = status.isError ? undefined : entry?.memberStatus ?? status.data?.members.find(item => item.actor_key === member.actor_key);
     return (
         <section aria-labelledby="team-drawer-connection" className="space-y-3 border-t border-border pt-4">
-            <h3 id="team-drawer-connection" className="text-sm font-semibold text-content-primary">{t('agentTeamSetup.connect.drawerTitle')}</h3>
+            <h3 id="team-drawer-connection" className="text-sm font-semibold text-content-primary">
+                {t('agentTeamSetup.connect.resumeHeading', { actor: actorIdentityLabel({ displayName: row.name, actorName: member.actor_name }) })}
+            </h3>
+            <p className="text-sm text-content-secondary">{t('agentTeamSetup.connect.resumeStatus')}</p>
             <ConnectionSteps manifest={manifest} member={member} memberStatus={memberStatus}
                 checking={status.isFetching} checkedAt={Math.max(status.dataUpdatedAt, status.errorUpdatedAt) || undefined} checkFailed={status.isError}
                 onCheck={() => { setChecked(member); void status.refetch(); }} />

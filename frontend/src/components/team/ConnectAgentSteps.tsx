@@ -163,6 +163,14 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
     const memberLabel = (member: AgentTeamMemberSpec) => actorIdentityLabel({
         displayName: announcedName(member), actorName: member.actor_name, role: t(`${P}.roles.${member.role}.name`), runtime: runtimeOfMember(member) === 'other' ? null : runtimeName(runtimeOfMember(member)),
     });
+    /** The exact actor, apart from the reusable profile it was or will be created from: the actor's own name and stable name. */
+    const actorLabel = (member: AgentTeamMemberSpec) => actorIdentityLabel({ displayName: member.display_name, actorName: member.actor_name });
+    /** The reusable profile's display name and its key, which several actors may share. */
+    const profileDetails = (member: AgentTeamMemberSpec) => <>
+        <span className="block">{announcedName(member)}</span>
+        <span className="block text-xs font-normal text-content-secondary">{t(`${P}.profileKey`, { key: member.profile_key })}</span>
+        <span className="block text-xs font-normal text-content-secondary">{t(`${P}.profileShared`)}</span>
+    </>;
     // A failed status read leaves the member's state Unknown instead of showing the last one read.
     const memberStatus = status.isError ? undefined : status.data?.members.find(member => member.actor_key === candidate?.member.actor_key);
     const changeRuntime = (next: AgentRuntime) => {
@@ -324,14 +332,16 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
     </section> : null;
     const originLine = hasAdminKey && !advanced && (origin?.project || origin?.iteration)
         ? <p className="text-sm text-content-secondary wrap-break-word">{t(`${P}.teamSummary.origin`, { place: [origin.project, origin.iteration].filter(Boolean).join(' · ') })}</p> : null;
+    /** An existing actor reopened from the waiting list: it has no plan, so nothing is created and no question is asked again. */
+    const resumed = Boolean(candidate && applied && !candidate.plan);
     const confirming = step === STEP_INDEX.connect && !applied && Boolean(candidate);
 
     return <SharedUnlockContext.Provider value={{ noteId: 'connect-unlock-note' }}>
         <div className="space-y-6">
             <div className="flex items-start justify-between gap-4">
                 <div>
-                    {showTitle && <h2 className="text-lg font-semibold">{t(`${P}.title`)}</h2>}
-                    <p id="connect-unlock-note" className="mt-1 text-sm text-content-secondary">{t(`${P}.intro`)}</p>
+                    {showTitle && <h2 className="text-lg font-semibold">{t(`${P}.${resumed ? 'resumeHeadingPage' : 'title'}`)}</h2>}
+                    <p id="connect-unlock-note" className="mt-1 text-sm text-content-secondary">{t(`${P}.${resumed ? 'resumeStatus' : 'intro'}`)}</p>
                 </div>
                 {hasAdminKey && (status.isError || status.data?.can_mutate === false) && (
                     <Button variant="secondary" aria-expanded={unlock} aria-controls="connect-unlock-panel" onClick={() => setUnlock(!unlock)}>
@@ -376,7 +386,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                             </li>)}
                         </ul>
                     </section>}
-                    <ol aria-label={t(`${P}.stepsLabel`)} className="grid grid-cols-5 border-b border-border">
+                    {!resumed && <ol aria-label={t(`${P}.stepsLabel`)} className="grid grid-cols-5 border-b border-border">
                         {CONNECT_STEPS.map((id, index) => <li key={id}>
                             <Button type="button" aria-current={step === index ? 'step' : undefined}
                                 disabled={busy || locked || index > step} onClick={() => editStep(index)}
@@ -384,10 +394,11 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                                 {t(`${P}.stepHeading`, { number: index + 1, name: t(`${P}.steps.${id}`) })}
                             </Button>
                         </li>)}
-                    </ol>
+                    </ol>}
                     <section aria-labelledby="connect-step-title" aria-busy={busy} className="max-w-3xl space-y-5">
                         <h3 ref={heading} tabIndex={-1} id="connect-step-title" className="text-base font-semibold">
-                            {t(`${P}.stepHeading`, { number: step + 1, name: t(`${P}.steps.${CONNECT_STEPS[step]}`) })}
+                            {resumed && candidate ? t(`${P}.resumeHeading`, { actor: actorLabel(candidate.member) })
+                                : t(`${P}.stepHeading`, { number: step + 1, name: t(`${P}.steps.${CONNECT_STEPS[step]}`) })}
                         </h3>
                         {step === STEP_INDEX.role && <fieldset className="space-y-3">
                             <legend className="mb-3 text-sm">{t(`${P}.roleQuestion`)}</legend>
@@ -440,8 +451,8 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                         {step === STEP_INDEX.review && candidate && <>
                             <p className="text-sm">{t(`${P}.reviewIntro`)}</p>
                             <dl className="divide-y divide-border text-sm">{([
-                                ['member', announcedName(candidate.member)], ['role', t(`${P}.roles.${role}.name`)], ['runtime', runtimeName(runtime)],
-                                ['profile', candidate.member.profile_key], ['model', modelDetails(candidate.member)],
+                                ['member', actorLabel(candidate.member)], ['role', t(`${P}.roles.${role}.name`)], ['runtime', runtimeName(runtime)],
+                                ['profile', profileDetails(candidate.member)], ['model', modelDetails(candidate.member)],
                                 ...(custom ? [['configuration', t(`${P}.customReview`)] as const] : []),
                                 ['package', t(`${P}.packageName`, { name: candidate.member.skill_package.name, version: candidate.member.skill_package.version })],
                             ] as const).map(([label, value]) => <div key={label} className="grid grid-cols-[160px_1fr] gap-4 py-3">
@@ -454,11 +465,18 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                             <p className="text-sm text-content-secondary">{t(`${P}.preserved`)}</p>
                         </>}
                         {step === STEP_INDEX.connect && candidate && <>
-                            <p className="text-sm">{t(`${P}.connectModel`, { model: modelSentence(candidate.member) })}</p>
+                            {resumed ? <dl className="divide-y divide-border text-sm" aria-label={t(`${P}.resumeActor`)}>{([
+                                ['actor', actorLabel(candidate.member)], ['role', t(`${P}.roles.${candidate.member.role}.name`)],
+                                ['runtime', runtimeOfMember(candidate.member) === 'other' ? t(`${P}.runtimes.other`) : runtimeName(runtimeOfMember(candidate.member))],
+                                ['model', modelSentence(candidate.member)], ['profile', profileDetails(candidate.member)],
+                            ] as const).map(([label, value]) => <div key={label} className="grid grid-cols-[160px_1fr] gap-4 py-3">
+                                <dt className="text-content-secondary">{t(`${P}.resumeList.${label}`)}</dt><dd className="wrap-break-word font-medium">{value}</dd>
+                            </div>)}</dl>
+                                : <p className="text-sm">{t(`${P}.connectModel`, { model: modelSentence(candidate.member) })}</p>}
                             {!memberEntry(candidate.member) && <p className="text-sm text-content-secondary">{t(`${P}.modelUnresolved`)}</p>}
                             {!applied ? <>
                                 {teamSummary('connect-team-confirm')}
-                                <p className="text-sm">{t(`${P}.connectIntro`, { name: announcedName(candidate.member) })}</p>
+                                <p className="text-sm">{t(`${P}.connectIntro`, { name: actorLabel(candidate.member) })}</p>
                             </> : <>
                                 <ConnectionSteps manifest={candidate.manifest} member={candidate.member} memberStatus={memberStatus}
                                     checking={status.isFetching} reading={!status.isError && (status.isFetching || busy)}
