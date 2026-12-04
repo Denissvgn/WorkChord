@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type RefObject } from 'react';
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Plus, Trash2 } from 'lucide-react';
@@ -26,10 +26,10 @@ import type {
 } from '../../types/team';
 import { feedbackMessage } from '../../features/mutationFeedback';
 import type { MutationFeedbackMeta } from '../../features/mutationFeedback';
-import { actorName, modelName, statusKnown, type AgentStatus, type DirectoryActor, type DirectoryRow } from './directoryModel';
-import { isConnected } from '../../features/agentTeamSetup/connectAgent';
+import { UNKNOWN_STATUS, connectionLabelKey, modelName, rosterActorLabel, statusKnown, type AgentStatus, type DirectoryActor, type DirectoryRow } from './directoryModel';
 import { useWaitingAgents } from '../../features/agentTeamSetup/useWaitingAgents';
 import { ConnectionSteps } from './ConnectionSteps';
+import { MemberConnectionSummary } from './ConnectionState';
 import type { AgentActorRosterItem } from '../../types/agent';
 
 import { Select } from '../../components/common/Select';
@@ -131,12 +131,11 @@ const AgentSection = ({ row }: { row: DirectoryRow }) => {
             <h3 id="team-drawer-agent" className="text-sm font-semibold text-content-primary">{t('teamProfiles.modelBinding')}</h3>
             <p className="text-sm text-content-secondary">{t('teamProfiles.agentDispatchNote')}</p>
             {!readable && (
-                <StatusList status={row.status ?? { model: undefined, connection: 'unknown' }} />
+                <StatusList status={row.status ?? UNKNOWN_STATUS} />
             )}
             {readable && row.actors.length === 1 && <ActorBinding entry={row.actors[0]} />}
             {readable && row.actors.length > 1 && row.actors.map(entry => {
-                const role = entry.role ? t(`teamPage.roles.${entry.role}`) : null;
-                const label = role ? `${role} · ${actorName(entry.actor)}` : actorName(entry.actor);
+                const label = rosterActorLabel(entry.actor, key => t(key));
                 return (
                     <div key={entry.actor.id} role="group" aria-label={label} className="space-y-1 border-t border-border pt-2">
                         <p className="text-sm font-medium text-content-primary">{label}</p>
@@ -163,19 +162,28 @@ const WaitingConnection = ({ row }: { row: DirectoryRow }) => {
     return (
         <section aria-labelledby="team-drawer-connection" className="space-y-3 border-t border-border pt-4">
             <h3 id="team-drawer-connection" className="text-sm font-semibold text-content-primary">{t('agentTeamSetup.connect.drawerTitle')}</h3>
-            <ConnectionSteps manifest={manifest} member={entry.member} memberStatus={entry.memberStatus} connected={isConnected(entry.memberStatus)}
+            <ConnectionSteps manifest={manifest} member={entry.member} memberStatus={status.isError ? undefined : entry.memberStatus}
                 checking={status.isFetching} onCheck={() => void status.refetch()} />
         </section>
     );
 };
 
-/** A connection and a model as the status says; Unknown when the roster could not be read. */
+/**
+ * A connection and a model as the status says: the shared team state with what remains to do, or last contact
+ * and its time basis where the team status does not cover the agent; Unknown when the roster could not be read.
+ */
 const StatusList = ({ status, lastSeenAt }: { status: AgentStatus; lastSeenAt?: string | null }) => {
     const { t, i18n } = useTranslation();
+    const { connection } = status;
     return (
         <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
             <dt className="text-content-secondary">{t('teamPage.columns.connection')}</dt>
-            <dd>{t(`teamPage.connection.${status.connection}`)}</dd>
+            <dd data-connection-basis={connection.basis}>
+                {/* A resumable member's next step and identity condition are stated once, with its connection steps below. */}
+                {connection.basis === 'team' && !connection.member.resumable
+                    ? <MemberConnectionSummary connection={connection.member} /> : t(connectionLabelKey(connection))}
+                {connection.basis === 'roster' && <span className="block text-xs text-content-secondary">{t('teamPage.lastContactNote')}</span>}
+            </dd>
             {lastSeenAt && statusKnown(status) && (
                 <>
                     <dt className="text-content-secondary">{t('teamProfiles.lastSeen')}</dt>
@@ -344,6 +352,10 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
     const [skillForm, setSkillForm] = useState<TeamMemberProfileSkillCreate>(emptySkillForm);
     const [editingSkillId, setEditingSkillId] = useState<number | null>(null);
     const [skillFormOpen, setSkillFormOpen] = useState(false);
+    const skillEditButtons = useRef(new Map<number, HTMLButtonElement>());
+    const addSkillButton = useRef<HTMLButtonElement>(null);
+    const focusAddSkillOnOpen = useRef(false);
+    const [skillSaved, setSkillSaved] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const { requestConfirmation, confirmationDialog } = useConfirmDialog();
     const context: ProfileContext = usePlanningObservation<TeamMemberProfile>();
@@ -405,16 +417,28 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
     });
 
     const closeSkillForm = () => {
+        const returnTo = editingSkillId;
         setSkillForm(emptySkillForm);
         setEditingSkillId(null);
         setSkillFormOpen(false);
+        // Hand focus back to the capability whose edit form was open, or to Add capability after adding one,
+        // so keyboard users stay on the intended control.
+        if (returnTo !== null) skillEditButtons.current.get(returnTo)?.focus();
+        else focusAddSkillOnOpen.current = true;
     };
+
+    useEffect(() => {
+        if (skillFormOpen || !focusAddSkillOnOpen.current) return;
+        focusAddSkillOnOpen.current = false;
+        addSkillButton.current?.focus();
+    }, [skillFormOpen]);
 
     const createSkillMutation = useMutation({
         mutationFn: ({ id, data }: { id: number; data: TeamMemberProfileSkillCreate }) => teamService.createProfileSkill(id, data, current!.expected_revisions),
         onSuccess: async (_data, variables) => {
             await invalidate();
             void refresh(variables.id, 'capability');
+            setSkillSaved(t('teamProfiles.capabilitySaved'));
             closeSkillForm();
         },
         onError: err => setError(getApiErrorMessage(err, t('teamProfiles.failedSaveSkill'))),
@@ -425,6 +449,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
         onSuccess: async (_data, variables) => {
             await invalidate();
             void refresh(variables.id, 'capability');
+            setSkillSaved(t('teamProfiles.capabilitySaved'));
             closeSkillForm();
         },
         onError: err => setError(getApiErrorMessage(err, t('teamProfiles.failedSaveSkill'))),
@@ -435,6 +460,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
         onSuccess: async (_data, variables) => {
             await invalidate();
             void refresh(variables.id, 'capability');
+            setSkillSaved(t('teamProfiles.capabilityDeleted'));
         },
         onError: err => setError(getApiErrorMessage(err, t('teamProfiles.failedDeleteSkill'))),
     });
@@ -482,6 +508,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
         event.preventDefault();
         if (profileId === null || !current || context.loading) return;
         setError(null);
+        setSkillSaved(null);
         const skillName = skillForm.skill_name.trim();
         const data = {
             ...skillForm,
@@ -496,6 +523,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
     };
 
     const editSkill = (skill: TeamMemberProfileSkill) => {
+        setSkillSaved(null);
         setEditingSkillId(skill.id);
         setSkillFormOpen(true);
         setSkillForm({
@@ -522,6 +550,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
 
     const confirmSkillDelete = async (skill: TeamMemberProfileSkill) => {
         if (profileId === null) return;
+        setSkillSaved(null);
         try {
             const observed = await planningInputService.readInitial<TeamMemberProfile>('profile', profileId);
             const current = observed.resource.skills.find(item => item.id === skill.id);
@@ -549,19 +578,22 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
             title={title}
             subtitle={row ? t(`teamPage.kinds.${row.kind}`) : t(`${newCopy}.subtitle`)}
             footer={(
-                <div className="flex justify-between gap-2">
-                    {profileId !== null ? (
-                        <Button type="button" variant="ghost" className="text-feedback-danger-foreground" onClick={() => void confirmProfileDelete()}>
-                            <Trash2 className="h-4 w-4" aria-hidden="true" />
-                            {t('actions.delete')}
-                        </Button>
-                    ) : <span />}
-                    <div className="flex gap-2">
-                        <Button type="button" variant="ghost" onClick={onClose}>{t('actions.cancel')}</Button>
-                        <Button type="submit" form={formId} disabled={saving}
-                            isLoading={createProfileMutation.isPending || updateProfileMutation.isPending}>
-                            {profileId !== null ? t('teamProfiles.save') : t(`${newCopy}.action`)}
-                        </Button>
+                <div className="space-y-2">
+                    {profileId !== null && <p id="team-drawer-footer-scope" className="text-xs text-content-tertiary">{t('teamProfiles.footerScope')}</p>}
+                    <div className="flex justify-between gap-2">
+                        {profileId !== null ? (
+                            <Button type="button" variant="ghost" className="text-feedback-danger-foreground" onClick={() => void confirmProfileDelete()}>
+                                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                                {t('actions.delete')}
+                            </Button>
+                        ) : <span />}
+                        <div className="flex gap-2">
+                            <Button type="button" variant="ghost" aria-describedby={profileId !== null ? 'team-drawer-footer-scope' : undefined} onClick={onClose}>{t('actions.cancel')}</Button>
+                            <Button type="submit" form={formId} disabled={saving}
+                                isLoading={createProfileMutation.isPending || updateProfileMutation.isPending}>
+                                {profileId !== null ? t('teamProfiles.save') : t(`${newCopy}.action`)}
+                            </Button>
+                        </div>
                     </div>
                 </div>
             )}
@@ -586,6 +618,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
 
                 <form id={formId} onSubmit={submitProfile} className="space-y-3" aria-label={t('teamProfiles.profile')}>
                     <h3 className="text-sm font-semibold text-content-primary">{t('teamProfiles.profile')}</h3>
+                    {profileId !== null && <p className="-mt-2 text-xs text-content-tertiary">{t('teamProfiles.profileSavesWithFooter')}</p>}
                     <Input
                         id="profile-seed-key"
                         aria-describedby="profile-seed-key-help"
@@ -662,12 +695,14 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
                         <div className="flex items-center justify-between gap-2">
                             <h3 id="team-drawer-capabilities" className="text-sm font-semibold text-content-primary">{t('teamProfiles.capabilities')}</h3>
                             {!skillFormOpen && (
-                                <Button type="button" size="sm" variant="secondary" onClick={() => setSkillFormOpen(true)}>
+                                <Button type="button" size="sm" variant="secondary" ref={addSkillButton} onClick={() => { setSkillSaved(null); setSkillFormOpen(true); }}>
                                     <Plus className="h-4 w-4" aria-hidden="true" />
                                     {t('teamProfiles.addSkill')}
                                 </Button>
                             )}
                         </div>
+                        <p className="-mt-1 text-xs text-content-tertiary">{t('teamProfiles.capabilitiesSaveImmediately')}</p>
+                        {skillSaved && <p role="status" className="text-sm text-content-secondary">{skillSaved}</p>}
                         {skillFormOpen && (
                             <form onSubmit={submitSkill} className="space-y-2 rounded-md border border-border-subtle bg-surface-muted p-3" aria-label={t('teamProfiles.capabilities')}>
                                 <Input label={t('teamProfiles.skill')} value={skillForm.skill_name} onChange={event => setSkillForm({ ...skillForm, skill_name: event.target.value })} placeholder={t('teamProfiles.skillPlaceholder')} required />
@@ -711,7 +746,9 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
                                         <div className="text-xs text-content-secondary">{summaryLine(skill)}</div>
                                     </div>
                                     <div className="flex gap-1">
-                                        <Button type="button" size="sm" variant="ghost" onClick={() => editSkill(skill)}>{t('actions.edit')}</Button>
+                                        <Button type="button" size="sm" variant="ghost" aria-label={`${t('actions.edit')} ${skill.skill_name}`}
+                                            ref={node => { if (node) skillEditButtons.current.set(skill.id, node); else skillEditButtons.current.delete(skill.id); }}
+                                            onClick={() => editSkill(skill)}>{t('actions.edit')}</Button>
                                         <Button type="button" size="sm" variant="ghost" className="text-feedback-danger-foreground"
                                             aria-label={`${t('actions.delete')} ${skill.skill_name}`} onClick={() => void confirmSkillDelete(skill)}>
                                             <Trash2 className="h-4 w-4" aria-hidden="true" />
@@ -725,7 +762,10 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
                 )}
 
                 {profileId !== null && (
-                    <PersonCapacity profileId={profileId} manage label={t('teamProfiles.defaultAvailability')} />
+                    <div className="space-y-2">
+                        <p className="text-xs text-content-tertiary">{t('teamProfiles.calendarSavesImmediately')}</p>
+                        <PersonCapacity profileId={profileId} manage label={t('teamProfiles.defaultAvailability')} subject={agent ? 'agent' : 'person'} />
+                    </div>
                 )}
                 {confirmationDialog}
             </div>

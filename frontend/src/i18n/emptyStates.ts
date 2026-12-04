@@ -50,8 +50,8 @@ export const emptyStatesEnglish = {
     },
     team: {
         membersBody: 'Add a person or agent profile here; connect a runtime for an agent with Connect an agent.',
-        modelsTitle: 'Models need the admin key',
-        modelsBody: 'This tab holds the model catalog and the bindings, and viewing or editing them needs the admin key.',
+        modelsTitle: 'Models are locked',
+        modelsBody: 'This tab holds the model catalog and the bindings: the admin key lets you view and change them, and an agent key with planning:read scope lets you view them only.',
         connectTitle: 'Connecting an agent needs the admin key',
         connectBody: 'Connecting and editing agents needs the admin key in this browser tab.',
         catalogTitle: 'No models in the catalog yet',
@@ -110,8 +110,8 @@ export const emptyStatesRussian = {
     },
     team: {
         membersBody: 'Добавьте здесь профиль человека или агента; среду выполнения агента подключайте через «Подключить агента».',
-        modelsTitle: 'Для моделей нужен ключ администратора',
-        modelsBody: 'На этой вкладке хранятся каталог моделей и привязки; просмотр и изменение требуют ключа администратора.',
+        modelsTitle: 'Модели заблокированы',
+        modelsBody: 'На этой вкладке хранятся каталог моделей и привязки: ключ администратора позволяет их просматривать и менять, а ключ агента со scope planning:read — только просматривать.',
         connectTitle: 'Для подключения агента нужен ключ администратора',
         connectBody: 'Подключение и изменение агентов требует ключа администратора в этой вкладке браузера.',
         catalogTitle: 'В каталоге пока нет моделей',
