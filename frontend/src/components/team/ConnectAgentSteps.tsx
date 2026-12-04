@@ -60,7 +60,10 @@ const serverReason = (error: unknown): { message: string | null; code: string | 
 };
 const SETUP_GUIDE_URL = 'https://github.com/Denissvgn/WorkChord/blob/main/docs/agent-team-setup.md#prerequisites';
 
-export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean }) => {
+/** Where Connect was opened from, shown apart from the team it would change. */
+export type ConnectOrigin = { project?: string | null; iteration?: string | null };
+
+export const ConnectAgentSteps = ({ showTitle = true, origin }: { showTitle?: boolean; origin?: ConnectOrigin }) => {
     const { t } = useTranslation();
     const { hasAdminKey } = useAdminAccess();
     const [unlock, setUnlock] = useState(false);
@@ -236,6 +239,19 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
         setCandidate({ manifest: points.data.current, member });
     };
 
+    // What the status read covers depends on who asks: the operator sees the workspace roster, a bound key only its own team, an unbound key none.
+    const rosterScope = status.data?.roster_scope ?? 'workspace';
+    const teamSummary = (id: string) => status.data ? <section aria-labelledby={id} className="max-w-3xl space-y-1 rounded-md border border-border p-3 text-sm">
+        <h3 id={id} className="font-semibold">{t(`${P}.teamSummary.title`)}</h3>
+        <p className="font-medium wrap-break-word">{status.data.topology_key
+            ? t(`${P}.teamSummary.topology`, { key: status.data.topology_key, revision: status.data.topology_revision ?? '—' })
+            : t(`${P}.teamSummary.${rosterScope === 'none' ? 'unbound' : 'noTopology'}`)}</p>
+        {rosterScope !== 'none' && <p className="text-content-secondary">{t(`${P}.teamSummary.scope.${rosterScope}`, { count: status.data.members.length })}</p>}
+    </section> : null;
+    const originLine = hasAdminKey && !advanced && (origin?.project || origin?.iteration)
+        ? <p className="text-sm text-content-secondary wrap-break-word">{t(`${P}.teamSummary.origin`, { place: [origin.project, origin.iteration].filter(Boolean).join(' · ') })}</p> : null;
+    const confirming = step === STEP_INDEX.connect && !applied && Boolean(candidate);
+
     return <SharedUnlockContext.Provider value={{ noteId: 'connect-unlock-note' }}>
         <div className="space-y-6">
             <div className="flex items-start justify-between gap-4">
@@ -249,6 +265,8 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
                     </Button>
                 )}
             </div>
+            {originLine}
+            {hasAdminKey && !advanced && !confirming && teamSummary('connect-team-header')}
             {unlock && <div id="connect-unlock-panel"><AdminAccessPanel headingLevel={3} /></div>}
             {!hasAdminKey ? <InlineEmptyState
                 title={t('emptyStates.team.connectTitle')}
@@ -343,7 +361,10 @@ export const ConnectAgentSteps = ({ showTitle = true }: { showTitle?: boolean })
                         {step === STEP_INDEX.connect && candidate && <>
                             <p className="text-sm">{t(`${P}.connectModel`, { model: modelSentence(candidate.member) })}</p>
                             {!memberEntry(candidate.member) && <p className="text-sm text-content-secondary">{t(`${P}.modelUnresolved`)}</p>}
-                            {!applied ? <p className="text-sm">{t(`${P}.connectIntro`, { name: announcedName(candidate.member) })}</p> : <>
+                            {!applied ? <>
+                                {teamSummary('connect-team-confirm')}
+                                <p className="text-sm">{t(`${P}.connectIntro`, { name: announcedName(candidate.member) })}</p>
+                            </> : <>
                                 <ConnectionSteps manifest={candidate.manifest} member={candidate.member} memberStatus={memberStatus}
                                     checking={status.isFetching} reading={!status.isError && (status.isFetching || busy)}
                                     onCheck={() => void status.refetch()} />

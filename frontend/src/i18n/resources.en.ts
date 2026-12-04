@@ -2608,6 +2608,17 @@ export const englishResources = {
                     installNote: 'Install this role package from the server skill catalog, start the runtime with the snippet, then have it acknowledge onboarding with its own key.',
                     handoff: 'Runtime handoff',
                     checkConnection: 'Check connection',
+                    teamSummary: {
+                        title: 'Team this change applies to',
+                        topology: 'Team {{key}} · revision {{revision}}',
+                        noTopology: 'No team is configured yet. Connecting starts one from the template.',
+                        unbound: 'This key is not bound to a team, so no team is shown.',
+                        scope: {
+                            workspace: 'The team this page acts on, with its full roster. Members now: {{count}}.',
+                            team: 'The team this key is bound to, with only its own members. Members now: {{count}}.',
+                        },
+                        origin: 'Opened from {{place}}',
+                    },
                     resumeTitle: 'Resume a waiting agent',
                     resumeIntro: 'These agents exist but are not connected yet: their runtime has not acknowledged the current package, or has not been seen within the team\'s freshness limit. Resume one to see its credential file, package and handoff again.',
                     resume: 'Resume {{name}}',
