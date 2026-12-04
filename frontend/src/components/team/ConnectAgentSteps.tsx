@@ -6,7 +6,7 @@ import { agentService } from '../../services/agentService';
 import { teamService } from '../../services/teamService';
 import type { AgentModelCatalogCreate, AgentModelCatalogEntry, AgentTeamMaster, AgentTeamMemberSpec, AgentTeamPlan, AgentTeamRole, ModelEffort } from '../../types/agent';
 import {
-    AGENT_RUNTIMES, CONNECT_STEPS, RUNTIME_PRODUCT_NAMES, SETUP_GUIDE_URL, STEP_INDEX, applyOutcomeUnknown, buildConnectedMember, connectIssue, hasPM, memberConnection,
+    AGENT_RUNTIMES, CONNECT_STEPS, RUNTIME_PRODUCT_NAMES, SETUP_GUIDE_URL, STEP_INDEX, applyOutcomeUnknown, buildConnectedMember, connectIssue, currentPM, hasPM, memberConnection,
     recoveryMembers, replacesPendingPM, runtimeOfMember, waitingMembers, type AgentRuntime, type ConnectIssue, type MemberConnection,
 } from '../../features/agentTeamSetup/connectAgent';
 import { assertAgentTeamMasterSecretFree } from '../../features/agentTeamSetup/manifest';
@@ -23,12 +23,12 @@ import AgentManifestWorkflow from './AgentManifestWorkflow';
 import { ConnectionSteps } from './ConnectionSteps';
 import { MemberConnectionSummary } from './ConnectionState';
 import { formatDateTime } from '../../utils/formatDate';
-import { actorIdentityLabel, catalogModelName } from './directoryModel';
+import { actorIdentityLabel, catalogModelName, MODEL_EFFORT_LEVELS, REASONING_TIERS, reasoningTierLabel } from './directoryModel';
 
 /** A member the Connect steps are working on. A resumed member has no plan: it already exists and only waits for its runtime. */
 type Candidate = { manifest: AgentTeamMaster; member: AgentTeamMemberSpec; plan?: AgentTeamPlan };
 const emptyModel: AgentModelCatalogCreate = {
-    key: '', provider: '', configured_model_alias: '', reasoning_tier: 2, context_tier: 'medium', cost_tier: 'medium', latency_tier: 'balanced', modality_tags: ['text'],
+    key: '', provider: '', configured_model_alias: '', reasoning_tier: 2, effort: 'unknown', context_tier: 'medium', cost_tier: 'medium', latency_tier: 'balanced', modality_tags: ['text'],
 };
 const tierOptions = {
     context_tier: ['small', 'medium', 'large'], cost_tier: ['low', 'medium', 'high'], latency_tier: ['fast', 'balanced', 'slow'],
@@ -273,6 +273,8 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
         .filter((reason, index, all) => all.findIndex(item => item.code === reason.code && item.message === reason.message) === index);
     const available = hasAdminKey && status.data?.can_mutate && points.data && catalog.data;
     const pmAvailable = Boolean(available && !hasPM(points.data.current, status.data!));
+    // Names the PM the active topology already has. This step shows only once the team status is read, so the holder is known.
+    const pmHolder = available && status.data ? currentPM(points.data.current, status.data) : null;
     const roles: AgentTeamRole[] = ['worker', 'verifier', ...(pmAvailable ? ['pm' as const] : [])];
     const locked = applied || uncertain || deliveryBlocked;
     const editStep = (index: number) => { if (!locked && !busy) setStep(index); };
@@ -419,7 +421,9 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                                     <span id={`role-description-${value}`} className="block text-sm text-content-secondary">{t(`${P}.roles.${value}.description`)}</span>
                                 </span>
                             </label>)}
-                            {!pmAvailable && <p className="text-sm text-content-secondary">{t(`${P}.pmTaken`)}</p>}
+                            {!pmAvailable && pmHolder && <p className="text-sm text-content-secondary" data-testid="pm-unavailable">
+                                {t(`${P}.pmTaken`, { name: actorIdentityLabel({ displayName: pmHolder.displayName, actorName: pmHolder.actorName }) })}
+                            </p>}
                         </fieldset>}
                         {step === STEP_INDEX.runtime && <fieldset className="space-y-3">
                             <legend className="mb-3 text-sm">{t(`${P}.runtimeQuestion`)}</legend>
@@ -528,8 +532,12 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                 <Input label={t('modelAdministration.provider')} value={draft.provider} onChange={event => setDraft({ ...draft, provider: event.target.value })} required />
                 <Input label={t('modelAdministration.configuredAlias')} value={draft.configured_model_alias} onChange={event => setDraft({ ...draft, configured_model_alias: event.target.value })} required />
                 <Select label={t('modelAdministration.reasoningTier')} value={draft.reasoning_tier} onChange={event => setDraft({ ...draft, reasoning_tier: Number(event.target.value) as 1 | 2 | 3 })}>
-                    {[1, 2, 3].map(value => <option key={value} value={value}>{value}</option>)}
+                    {REASONING_TIERS.map(tier => <option key={tier} value={tier}>{reasoningTierLabel(tier, band => t(`modelAdministration.reasoningTierNames.${band}`))}</option>)}
                 </Select>
+                <Select label={t('modelAdministration.effort')} aria-describedby="connect-model-effort-hint" value={draft.effort} onChange={event => setDraft({ ...draft, effort: event.target.value as ModelEffort })}>
+                    {MODEL_EFFORT_LEVELS.map(level => <option key={level} value={level}>{t(`modelAdministration.effort_${level}`)}</option>)}
+                </Select>
+                <p id="connect-model-effort-hint" className="-mt-2 text-xs text-content-secondary">{t('modelAdministration.effortHint')}</p>
                 {(Object.keys(tierOptions) as (keyof typeof tierOptions)[]).map(field => (
                     <Select key={field} label={t(`modelAdministration.${tierLabels[field]}`)} value={draft[field]} onChange={event => setDraft({ ...draft, [field]: event.target.value })}>
                         {tierOptions[field].map(value => <option key={value} value={value}>{t(`modelAdministration.${value}`)}</option>)}

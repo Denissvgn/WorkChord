@@ -49,6 +49,12 @@ the skill package to install, and a configuration snippet for the runtime:
   behind the reference shown. For a runtime on another machine, move the key
   file over a secure channel. The snippet needs `jq` and keeps the key inside the
   runtime environment.
+- Check the server address in the snippet. A loopback address (`localhost`,
+  `127.0.0.1`, `::1`) works only on the machine that runs WorkChord; on another
+  machine it names that machine itself. For a runtime there, replace it with the
+  WorkChord address approved for reaching this server from that machine. Before
+  starting, run the connectivity check shown on the runtime host: it reads
+  `/health`, which needs no key.
 - Start the runtime with the snippet. It acknowledges onboarding with its own key.
 
 The page then shows **Waiting for the runtime acknowledgement…**, and **Connected**

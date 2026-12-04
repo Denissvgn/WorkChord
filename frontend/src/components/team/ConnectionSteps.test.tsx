@@ -230,6 +230,44 @@ describe('the ordered startup steps', () => {
     });
 });
 
+describe('the server address shown before starting the runtime', () => {
+    const startStep = (server: string) => {
+        renderWithProviders(<ConnectionSteps manifest={{ ...manifest, server_url: server }} member={worker} memberStatus={undefined} onCheck={() => {}} />);
+        return within(screen.getByRole('list', { name: 'Startup steps for Backend worker' })).getAllByRole('listitem')[2];
+    };
+
+    it('says a loopback address works only beside the server and explains the remote-host case before the configuration', async () => {
+        const step = startStep('http://127.0.0.1:8480');
+        expect(step).toHaveTextContent('works only on the machine that runs this WorkChord server: http://127.0.0.1:8480');
+        expect(step).toHaveTextContent('On another machine, a loopback address names that machine itself');
+        expect(step).toHaveTextContent('replace this address in WORKCHORD_BASE_URL');
+        const address = step.querySelector('[data-server-address]') as HTMLElement;
+        expect(address).toHaveAttribute('data-server-address', 'loopback');
+        const snippet = within(step).getByLabelText('Codex configuration');
+        expect(address.compareDocumentPosition(snippet) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+        expect(within(step).getByLabelText('Connectivity check')).toHaveTextContent("curl -fsS 'http://127.0.0.1:8480/health'");
+        expect(await within(step).findByText(/WORKCHORD_BASE_URL='http:\/\/127\.0\.0\.1:8480'/)).toBeInTheDocument();
+    });
+
+    it('names an approved host as the server for every allowed runtime host, with a keyless check', () => {
+        const step = startStep('https://workchord.example');
+        expect(step.querySelector('[data-server-address]')).toHaveAttribute('data-server-address', 'named');
+        expect(step).toHaveTextContent('This configuration reaches WorkChord at: https://workchord.example');
+        expect(step).toHaveTextContent('Use this address unchanged on any runtime host, on this machine or another');
+        expect(step).not.toHaveTextContent('loopback address names that machine itself');
+        const check = within(step).getByLabelText('Connectivity check');
+        expect(check).toHaveTextContent("curl -fsS 'https://workchord.example/health'");
+        expect(check).not.toHaveTextContent(/AGENT_API_KEY|CREDENTIAL/);
+        expect(step).toHaveTextContent('It sends no key');
+    });
+
+    it('leaves the credential step and its secure-transfer requirement unchanged', () => {
+        const steps = (startStep('http://localhost:8480').closest('ol') as HTMLElement).querySelectorAll('li');
+        expect(steps[0]).toHaveTextContent('move the file over a secure channel');
+        expect(steps[0].querySelector('[data-server-address]')).toBeNull();
+    });
+});
+
 describe('the result of Check connection', () => {
     const T0 = Date.UTC(2026, 11, 4, 9, 30);
     const T1 = Date.UTC(2026, 11, 4, 9, 31);

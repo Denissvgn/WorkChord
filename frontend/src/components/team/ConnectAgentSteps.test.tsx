@@ -13,7 +13,7 @@ import type {
 import { ConnectAgentSteps } from './ConnectAgentSteps';
 import i18n from '../../i18n/i18n';
 import { AGENT_TEAM_STEP_DEFINITIONS } from '../../features/agentTeamSetup/masters';
-import { hasPM, runtimeSnippet } from '../../features/agentTeamSetup/connectAgent';
+import { currentPM, hasPM, runtimeSnippet } from '../../features/agentTeamSetup/connectAgent';
 
 vi.mock('../../services/agentService', () => ({ agentService: {
     getAgentTeamStatus: vi.fn(), getAgentTeamStartingPoints: vi.fn(), getModelCatalog: vi.fn(), createModelCatalogEntry: vi.fn(),
@@ -914,7 +914,7 @@ describe('Connect agent steps', () => {
         service.planAgentTeamMaster.mockImplementation(async manifest => planFor(manifest, manifest.controller.actor_key));
         const view = renderWithProviders(<ConnectAgentSteps />);
         await view.user.click(await screen.findByRole('radio', { name: 'PM' }));
-        expect(screen.queryByText('This team already has a PM. A team has one PM.')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('pm-unavailable')).not.toBeInTheDocument();
         await view.user.click(screen.getByRole('button', { name: 'Continue' }));
         await view.user.click(screen.getByRole('radio', { name: 'Codex' }));
         await view.user.click(screen.getByRole('button', { name: 'Continue' }));
@@ -938,6 +938,21 @@ describe('Connect agent steps', () => {
         expect(hasPM(current, status)).toBe(true);
         expect(hasPM(null, status)).toBe(false);
         expect(hasPM(null, { ...status, members: [memberStatus(current.controller)] })).toBe(true);
+    });
+
+    it('names the PM the team already has when PM is not offered', async () => {
+        renderWithProviders(<ConnectAgentSteps />);
+        expect(await screen.findByRole('radio', { name: 'Worker' })).toBeVisible();
+        expect(screen.queryByRole('radio', { name: 'PM' })).not.toBeInTheDocument();
+        expect(screen.getByTestId('pm-unavailable')).toHaveTextContent(`This team already has a PM: ${current.controller.display_name} (${current.controller.actor_name})`);
+    });
+
+    it('reads the current PM from the status first, then from a manifest controller that is not pending', () => {
+        expect(currentPM(null, status)).toBeNull();
+        expect(currentPM(current, { ...status, members: [memberStatus(current.controller, { configured: false })] })).toBeNull();
+        expect(currentPM(current, status)).toEqual({ displayName: current.controller.display_name, actorName: current.controller.actor_name });
+        expect(currentPM(null, { ...status, members: [memberStatus(current.controller, { display_name: 'Lead', actor_name: 'lead' })] }))
+            .toEqual({ displayName: 'Lead', actorName: 'lead' });
     });
 
     it('offers PM only while the team has no PM and adds a catalog entry in a drawer', async () => {
@@ -978,6 +993,33 @@ describe('Connect agent steps', () => {
         await view.user.click(within(drawer).getByRole('button', { name: 'Save to workspace catalog' }));
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
         expect(screen.getByRole('status')).toHaveTextContent('Saved “local-model” to the workspace catalog. It stays in Team › Models even if you cancel this connection.');
+    });
+
+    it('names the reasoning tiers and offers the same Effort choices as Models in the drawer', async () => {
+        service.getModelCatalog.mockResolvedValue([]);
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        await screen.findByRole('radio', { name: 'Worker' });
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('button', { name: 'Add a model entry' }));
+        const drawer = screen.getByRole('dialog', { name: 'Add a model entry' });
+        const tier = within(drawer).getByRole('combobox', { name: /Reasoning tier/ });
+        expect(within(tier).getAllByRole('option').map(option => option.textContent)).toEqual(['Routine (1)', 'Standard (2)', 'Advanced (3)']);
+        const effort = within(drawer).getByRole('combobox', { name: /Effort/ });
+        expect(effort).toHaveValue('unknown');
+        expect(within(effort).getAllByRole('option').map(option => option.getAttribute('value'))).toEqual(
+            ['unknown', 'low', 'medium', 'high', 'xhigh', 'max'],
+        );
+        fireEvent.change(within(drawer).getByLabelText(/Stable catalog key/), { target: { value: 'local-model' } });
+        fireEvent.change(within(drawer).getByLabelText(/Configured provider/), { target: { value: 'local' } });
+        fireEvent.change(within(drawer).getByLabelText(/Configured model alias/), { target: { value: 'Local model' } });
+        fireEvent.change(tier, { target: { value: '3' } });
+        fireEvent.change(effort, { target: { value: 'high' } });
+        service.createModelCatalogEntry.mockResolvedValue({ result: { ...model, key: 'local-model' } } as never);
+        service.getModelCatalog.mockResolvedValue([{ ...model, key: 'local-model' }]);
+        await view.user.click(within(drawer).getByRole('button', { name: 'Save to workspace catalog' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+        expect(service.createModelCatalogEntry).toHaveBeenCalledWith(expect.objectContaining({ reasoning_tier: 3, effort: 'high' }), expect.any(Object));
     });
 
     it('creates no catalog entry when the drawer is canceled', async () => {

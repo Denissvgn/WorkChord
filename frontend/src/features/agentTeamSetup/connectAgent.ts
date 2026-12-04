@@ -28,6 +28,17 @@ export const hasPM = (current: AgentTeamMaster | null, status: AgentTeamStatus) 
     || (current?.controller && !isPending(current.controller.actor_key, status)),
 );
 
+/**
+ * Who fills the one PM slot of the active topology: the configured PM the team status reports, else the
+ * manifest's controller when it is not a pending declaration. Null when nobody does.
+ */
+export const currentPM = (current: AgentTeamMaster | null, status: AgentTeamStatus): { displayName: string; actorName: string } | null => {
+    const member = status.members.find(item => item.role === 'pm' && item.configured);
+    if (member) return { displayName: member.display_name, actorName: member.actor_name };
+    const controller = current?.controller;
+    return controller && !isPending(controller.actor_key, status) ? { displayName: controller.display_name, actorName: controller.actor_name } : null;
+};
+
 /** True when connecting a PM replaces a declared PM that was never configured. */
 export const replacesPendingPM = (current: AgentTeamMaster | null, status: AgentTeamStatus) => Boolean(
     current?.controller && isPending(current.controller.actor_key, status),
@@ -239,9 +250,29 @@ export const runtimeAdapterFolder = (runtime: AgentRuntime): string | null => (
     runtime === 'claude-code' || runtime === 'codex' || runtime === 'antigravity' ? `adapters/${runtime}/workchord-agent-roles` : null
 );
 
+const serverBase = (server: string) => server.replace(/\/$/, '');
+
+/**
+ * Whether a server address can only be used on the machine that runs the server. A loopback host
+ * (localhost, 127.0.0.0/8, ::1) names whichever machine resolves it, and 0.0.0.0 is a listening address,
+ * not a destination; on a runtime host on another machine either one misses this WorkChord server.
+ */
+export const isLoopbackAddress = (server: string): boolean => {
+    let host: string;
+    try {
+        host = new URL(server).hostname.toLowerCase();
+    } catch {
+        return false;
+    }
+    return host === 'localhost' || host.endsWith('.localhost') || host === '[::1]' || host === '0.0.0.0' || /^127(\.\d{1,3}){3}$/.test(host);
+};
+
+/** A check the runtime host runs before starting: the server answers /health without a key. */
+export const connectivityCheck = (server: string): string => `curl -fsS ${shellQuote(`${serverBase(server)}/health`)}`;
+
 /** Shell setup for the runtime host: the key is read from the delivered file, never written here. */
 export function runtimeSnippet(runtime: AgentRuntime, server: string, filename: string): string {
-    const base = server.replace(/\/$/, '');
+    const base = serverBase(server);
     const setup = [
         'set +x',
         `export WORKCHORD_BASE_URL=${shellQuote(base)}`,

@@ -1268,6 +1268,9 @@ export const russianResources = {
                 columns: { name: 'Имя', kind: 'Тип', role: 'Роль', capabilities: 'Компетенции', model: 'Модель', connection: 'Подключение' },
                 kinds: { person: 'Человек', agent: 'Агент' },
                 roles: { pm: 'Менеджер проекта', worker: 'Исполнитель', reviewer: 'Проверяющий' },
+                controller: { current: 'Текущий менеджер проекта команды', not_current: 'Агент-менеджер проекта, не текущий', unknown: 'Агент-менеджер проекта, текущий неизвестен' },
+                allowedRoles: { pm: 'Может вести работу', worker: 'Может выполнять работу', reviewer: 'Может проверять работу' },
+                allowedLabel: 'Разрешено профилем',
                 connection: {
                     recent_contact: 'Был на связи за последние 15 мин',
                     no_recent_contact: 'Не был на связи последние 15 мин',
@@ -2404,6 +2407,7 @@ export const russianResources = {
                 effort_high: 'Высокое',
                 effort_xhigh: 'Очень высокое',
                 effort_max: 'Максимальное',
+                reasoningTierNames: { routine: 'Рутинный', standard: 'Стандартный', advanced: 'Продвинутый' },
                 localFirst: 'Локальная или бесплатная модель',
                 localFirstHint: 'Предпочитается размещённой модели с такой же пригодностью. Не отменяет проверки возможностей, расписания и пригодности.',
                 latencyTier: 'Уровень задержки',

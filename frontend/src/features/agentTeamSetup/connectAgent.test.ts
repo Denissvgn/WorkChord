@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type {
     AgentTeamMaster, AgentTeamMemberSpec, AgentTeamMemberStatus, AgentTeamRuntimeIdentityStatus, AgentTeamStatus,
 } from '../../types/agent';
-import { STEP_INDEX, connectIssue, isConnected, memberConnection, recoveryMembers, waitingMembers } from './connectAgent';
+import { STEP_INDEX, connectIssue, connectivityCheck, isConnected, isLoopbackAddress, memberConnection, recoveryMembers, waitingMembers } from './connectAgent';
 
 const spec = (key: string): AgentTeamMemberSpec => ({
     actor_key: key, actor_name: `workchord-${key}`, display_name: key, role: 'worker', scope_preset: 'worker-v1', profile_key: 'worker-profile',
@@ -120,5 +120,26 @@ describe('connectIssue', () => {
 
     it('never reports a draft for another topology as a team change', () => {
         expect(connectIssue('agent_team_topology_identity_mismatch').reason).not.toBe('teamChanged');
+    });
+});
+
+describe('isLoopbackAddress', () => {
+    it('recognizes addresses that only reach the machine that uses them', () => {
+        for (const address of ['http://localhost:8480', 'http://127.0.0.1:8480/', 'http://127.1.2.3', 'http://[::1]:8480', 'http://0.0.0.0:8000', 'http://workchord.localhost']) {
+            expect(isLoopbackAddress(address), address).toBe(true);
+        }
+    });
+
+    it('treats a named host or a network address as usable from other machines', () => {
+        for (const address of ['https://workchord.example', 'http://192.168.1.20:8480', 'http://127.example.com', 'http://localhost.example.com', 'not a url']) {
+            expect(isLoopbackAddress(address), address).toBe(false);
+        }
+    });
+});
+
+describe('connectivityCheck', () => {
+    it('reads the keyless health endpoint of the same address the configuration uses', () => {
+        expect(connectivityCheck('https://workchord.example/')).toBe("curl -fsS 'https://workchord.example/health'");
+        expect(connectivityCheck('http://127.0.0.1:8480')).not.toMatch(/AGENT_API_KEY|Authorization/);
     });
 });
