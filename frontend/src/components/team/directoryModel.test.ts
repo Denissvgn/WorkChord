@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { AgentActorRosterItem, AgentModelBinding, AgentTeamMemberStatus, AgentTeamStatus, ModelEffort } from '../../types/agent';
 import type { TeamMemberProfile } from '../../types/team';
-import { UNKNOWN_STATUS, actorIdentityLabel, agentStatus, buildDirectory, catalogModelName, connectionLabelKey, indexTeamStatus, modelName, statusKnown } from './directoryModel';
+import { UNKNOWN_STATUS, actorIdentityLabel, agentStatus, buildDirectory, catalogModelName, connectionLabelKey, indexTeamStatus, modelName, reasoningTierLabel, statusKnown } from './directoryModel';
+import { englishResources } from '../../i18n/resources.en';
+import { russianResources } from '../../i18n/resources.ru';
 
 const NOW = Date.parse('2026-07-28T10:05:00Z');
 
@@ -39,7 +41,6 @@ describe('team directory model', () => {
         expect(rows).toHaveLength(1);
         const [row] = rows;
         expect(row.kind).toBe('agent');
-        expect(row.roles).toEqual(['worker', 'reviewer']);
         expect(row.actors.map(entry => [entry.actor.id, entry.role, entry.status.model?.model_catalog?.configured_model_alias, entry.status.connection])).toEqual([
             [9, 'worker', 'claude-sonnet-5-5', { basis: 'roster', contact: 'recent_contact' }],
             [10, 'reviewer', 'claude-opus-5-5', { basis: 'roster', contact: 'never_seen' }],
@@ -51,7 +52,6 @@ describe('team directory model', () => {
         const rows = buildDirectory([profile({})], [actor({}), actor({ id: 11, name: 'second' })], 'loaded', NOW);
         expect(rows).toHaveLength(1);
         expect(rows[0].actors.map(entry => entry.actor.id)).toEqual([9, 11]);
-        expect(rows[0].roles).toEqual(['worker']);
     });
 
     it('lists an actor whose profile is not in the list on its own row', () => {
@@ -66,7 +66,7 @@ describe('team directory model', () => {
         const [row] = buildDirectory([profile({ assignment_modes: ['execution'] })], [], 'unavailable', NOW);
         expect(row.actors).toEqual([]);
         expect(row.status).toEqual(UNKNOWN_STATUS);
-        expect(row.roles).toEqual(['worker']);
+        expect(row.allowedRoles).toEqual(['worker']);
     });
 
     it('says Unknown for every actor and row when cached roster data is passed but the roster is not loaded', () => {
@@ -176,5 +176,14 @@ describe('actorIdentityLabel', () => {
         expect(actorIdentityLabel({ displayName: 'solo', actorName: 'solo', role: 'PM' })).toBe('solo · PM');
         expect(actorIdentityLabel({ displayName: '', actorName: 'only-name' })).toBe('only-name');
         expect(actorIdentityLabel({ displayName: 'Only Display', actorName: null })).toBe('Only Display');
+    });
+});
+
+describe('reasoningTierLabel', () => {
+    it('shows the governed tier name with the stored number in each language', () => {
+        const english = englishResources.translation.modelAdministration.reasoningTierNames;
+        const russian = russianResources.translation.modelAdministration.reasoningTierNames;
+        expect([1, 2, 3].map(tier => reasoningTierLabel(tier as 1 | 2 | 3, band => english[band]))).toEqual(['Routine (1)', 'Standard (2)', 'Advanced (3)']);
+        expect([1, 2, 3].map(tier => reasoningTierLabel(tier as 1 | 2 | 3, band => russian[band]))).toEqual(['Рутинный (1)', 'Стандартный (2)', 'Продвинутый (3)']);
     });
 });

@@ -28,7 +28,7 @@ import type {
 } from '../../types/team';
 import { feedbackMessage } from '../../features/mutationFeedback';
 import type { MutationFeedbackMeta } from '../../features/mutationFeedback';
-import { UNKNOWN_STATUS, connectionLabelKey, modelName, rosterActorLabel, statusKnown, type AgentStatus, type DirectoryActor, type DirectoryRow } from './directoryModel';
+import { UNKNOWN_STATUS, actorIdentityLabel, connectionLabelKey, modelName, rosterActorLabel, statusKnown, type AgentStatus, type DirectoryActor, type DirectoryRow } from './directoryModel';
 import { useWaitingAgents } from '../../features/agentTeamSetup/useWaitingAgents';
 import { ConnectionSteps } from './ConnectionSteps';
 import { MemberConnectionSummary } from './ConnectionState';
@@ -159,19 +159,52 @@ const WaitingConnection = ({ row }: { row: DirectoryRow }) => {
     const { t } = useTranslation();
     const { hasAdminAccess } = useAdminAccess();
     const { status, manifest, waiting } = useWaitingAgents(hasAdminAccess);
-    // The member a check was asked for stays shown here: a check that finds it connected takes it out of the waiting list.
-    const [checked, setChecked] = useState<AgentTeamMemberSpec | null>(null);
-    const entry = waiting.find(item => row.actors.some(actor => actor.actor.name === item.member.actor_name));
-    const kept = checked && row.actors.some(actor => actor.actor.name === checked.actor_name) ? checked : null;
-    const member = entry?.member ?? kept;
-    if (!member || !manifest) return null;
-    const memberStatus = status.isError ? undefined : entry?.memberStatus ?? status.data?.members.find(item => item.actor_key === member.actor_key);
+    // The actor the operator chose, or whose check was asked for, stays shown by its id: a status refresh never moves the
+    // open steps to a sibling, and a check that finds it connected takes it out of the waiting list without closing them.
+    const [chosen, setChosen] = useState<{ actorId: number; member: AgentTeamMemberSpec } | null>(null);
+    // Waiting actors are matched to this row's roster actors by actor id, never by name: actors of one profile can share a name.
+    const choices = waiting.flatMap(item => {
+        const entry = row.actors.find(actor => actor.actor.id === item.memberStatus.actor_id);
+        return entry ? [{ entry, member: item.member }] : [];
+    });
+    const kept = chosen && row.actors.some(actor => actor.actor.id === chosen.actorId) ? chosen : null;
+    const open = kept
+        ? { actorId: kept.actorId, member: choices.find(choice => choice.entry.actor.id === kept.actorId)?.member ?? kept.member }
+        : choices.length === 1 ? { actorId: choices[0].entry.actor.id, member: choices[0].member } : null;
+    if (!manifest || (choices.length === 0 && !kept)) return null;
+    const openEntry = open ? row.actors.find(actor => actor.actor.id === open.actorId) : undefined;
+    // An open actor that is no longer waiting (its check found it connected) stays in the selector beside the actors that still wait.
+    const options = open && openEntry && !choices.some(choice => choice.entry.actor.id === open.actorId)
+        ? [...choices, { entry: openEntry, member: open.member }].sort((a, b) => row.actors.indexOf(a.entry) - row.actors.indexOf(b.entry)) : choices;
+    const memberStatus = open && !status.isError ? status.data?.members.find(item => item.actor_id === open.actorId) : undefined;
+    const label = (actor: AgentActorRosterItem) => rosterActorLabel(actor, key => t(key));
     return (
         <section aria-labelledby="team-drawer-connection" className="space-y-3 border-t border-border pt-4">
-            <h3 id="team-drawer-connection" className="text-sm font-semibold text-content-primary">{t('agentTeamSetup.connect.drawerTitle')}</h3>
-            <ConnectionSteps manifest={manifest} member={member} memberStatus={memberStatus}
-                checking={status.isFetching} checkedAt={Math.max(status.dataUpdatedAt, status.errorUpdatedAt) || undefined} checkFailed={status.isError}
-                onCheck={() => { setChecked(member); void status.refetch(); }} />
+            <h3 id="team-drawer-connection" className="text-sm font-semibold text-content-primary">
+                {open
+                    ? t('agentTeamSetup.connect.resumeHeading', { actor: actorIdentityLabel({ displayName: openEntry?.actor.display_name || open.member.display_name, actorName: open.member.actor_name }) })
+                    : t('agentTeamSetup.connect.resumeHeadingPage')}
+            </h3>
+            <p className="text-sm text-content-secondary">{t('agentTeamSetup.connect.resumeStatus')}</p>
+            {options.length > 1 && (
+                <div role="group" aria-label={t('agentTeamSetup.connect.drawerChoose')} className="flex flex-wrap gap-2">
+                    {options.map(choice => (
+                        <Button key={choice.entry.actor.id} size="sm" variant={open?.actorId === choice.entry.actor.id ? 'primary' : 'secondary'}
+                            aria-pressed={open?.actorId === choice.entry.actor.id}
+                            onClick={() => setChosen({ actorId: choice.entry.actor.id, member: choice.member })}>
+                            {label(choice.entry.actor)}
+                        </Button>
+                    ))}
+                </div>
+            )}
+            {options.length > 1 && !open && <p className="text-sm text-content-secondary">{t('agentTeamSetup.connect.drawerChooseHint')}</p>}
+            {open && (
+                <div key={open.actorId} className="space-y-3">
+                    <ConnectionSteps manifest={manifest} member={open.member} memberStatus={memberStatus}
+                        checking={status.isFetching} checkedAt={Math.max(status.dataUpdatedAt, status.errorUpdatedAt) || undefined} checkFailed={status.isError}
+                        onCheck={() => { setChosen({ actorId: open.actorId, member: open.member }); void status.refetch(); }} />
+                </div>
+            )}
         </section>
     );
 };

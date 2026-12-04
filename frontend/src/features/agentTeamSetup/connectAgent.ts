@@ -28,6 +28,17 @@ export const hasPM = (current: AgentTeamMaster | null, status: AgentTeamStatus) 
     || (current?.controller && !isPending(current.controller.actor_key, status)),
 );
 
+/**
+ * Who fills the one PM slot of the active topology: the configured PM the team status reports, else the
+ * manifest's controller when it is not a pending declaration. Null when nobody does.
+ */
+export const currentPM = (current: AgentTeamMaster | null, status: AgentTeamStatus): { displayName: string; actorName: string } | null => {
+    const member = status.members.find(item => item.role === 'pm' && item.configured);
+    if (member) return { displayName: member.display_name, actorName: member.actor_name };
+    const controller = current?.controller;
+    return controller && !isPending(controller.actor_key, status) ? { displayName: controller.display_name, actorName: controller.actor_name } : null;
+};
+
 /** True when connecting a PM replaces a declared PM that was never configured. */
 export const replacesPendingPM = (current: AgentTeamMaster | null, status: AgentTeamStatus) => Boolean(
     current?.controller && isPending(current.controller.actor_key, status),
@@ -54,6 +65,9 @@ export const runtimeOfMember = (member: AgentTeamMemberSpec): AgentRuntime => {
  * The one reading of a team member's connection, in the order a person has to act on it:
  * - `unknown`: the team status does not include this member, so nothing is known.
  * - `not_configured`: declared in the topology, but the member was never created.
+ * - `delivery_unconfirmed`: the member was created, but the server never confirmed that it wrote the member's key to
+ *   the credential folder (delivery `uncertain` or still `pending`), so it cannot connect. Waiting, checking again
+ *   or retrying cannot change that; only the operator's credential recovery in Advanced does.
  * - `disabled`: the server disabled the member, or its actor is not enabled after a current acknowledgement
  *   (a member waiting for its first acknowledgement is not enabled yet, so that alone is not disabled);
  *   its handoff cannot be resumed as it is.
@@ -69,10 +83,10 @@ export const runtimeOfMember = (member: AgentTeamMemberSpec): AgentRuntime => {
  * - `connected`: the current package is acknowledged and the runtime was seen within that limit.
  */
 export type MemberConnectionState =
-    | 'unknown' | 'not_configured' | 'disabled' | 'identity_refused' | 'identity_stale' | 'awaiting_acknowledgement'
+    | 'unknown' | 'not_configured' | 'delivery_unconfirmed' | 'disabled' | 'identity_refused' | 'identity_stale' | 'awaiting_acknowledgement'
     | 'acknowledgement_stale' | 'awaiting_observation' | 'observation_stale' | 'connected';
 
-/** What to do next: start Connect, resume the handoff, check again after starting the runtime, review in Advanced, or nothing. */
+/** What to do next: start Connect, resume the handoff, check again after starting the runtime, recover or review in Advanced, or nothing. */
 export type MemberConnectionAction = 'connect' | 'resume' | 'check' | 'advanced' | 'none';
 
 /**
@@ -91,7 +105,7 @@ export interface MemberConnection {
 }
 
 const NEXT_ACTION: Record<MemberConnectionState, MemberConnectionAction> = {
-    unknown: 'check', not_configured: 'connect', disabled: 'advanced', identity_refused: 'resume', identity_stale: 'resume',
+    unknown: 'check', not_configured: 'connect', delivery_unconfirmed: 'advanced', disabled: 'advanced', identity_refused: 'resume', identity_stale: 'resume',
     awaiting_acknowledgement: 'resume', acknowledgement_stale: 'resume', awaiting_observation: 'check', observation_stale: 'check', connected: 'none',
 };
 const RESUMABLE = new Set<MemberConnectionState>([
@@ -109,6 +123,8 @@ const identityCondition = (memberStatus: AgentTeamMemberStatus): RuntimeIdentity
 const connectionState = (memberStatus: AgentTeamMemberStatus | undefined): MemberConnectionState => {
     if (!memberStatus) return 'unknown';
     if (!memberStatus.configured) return 'not_configured';
+    // The persisted delivery outcome comes first: it is why the server disabled the member, and only recovery clears it.
+    if (memberStatus.credential_delivery_state === 'uncertain' || memberStatus.credential_delivery_state === 'pending') return 'delivery_unconfirmed';
     if (memberStatus.lifecycle_state === 'disabled') return 'disabled';
     if (memberStatus.runtime_identity?.refused_instance_id) return 'identity_refused';
     if (memberStatus.runtime_identity?.state === 'stale') return 'identity_stale';
@@ -151,6 +167,20 @@ export const waitingMembers = (current: AgentTeamMaster | null, status: AgentTea
     return teamMembers(current).flatMap(member => {
         const memberStatus = status.members.find(item => item.actor_key === member.actor_key);
         if (!memberStatus || !memberConnection(memberStatus).resumable) return [];
+        return [{ member, memberStatus }];
+    });
+};
+
+/**
+ * Configured members whose key delivery was not confirmed: the operator must recover the delivery in Advanced before
+ * they can connect, and their handoff is not resumed, because waiting or checking again cannot clear that. A member
+ * that is only disabled is not listed here; it may have been disabled on purpose.
+ */
+export const recoveryMembers = (current: AgentTeamMaster | null, status: AgentTeamStatus) => {
+    if (!current) return [];
+    return teamMembers(current).flatMap(member => {
+        const memberStatus = status.members.find(item => item.actor_key === member.actor_key);
+        if (!memberStatus || memberConnection(memberStatus).state !== 'delivery_unconfirmed') return [];
         return [{ member, memberStatus }];
     });
 };
@@ -220,9 +250,29 @@ export const runtimeAdapterFolder = (runtime: AgentRuntime): string | null => (
     runtime === 'claude-code' || runtime === 'codex' || runtime === 'antigravity' ? `adapters/${runtime}/workchord-agent-roles` : null
 );
 
+const serverBase = (server: string) => server.replace(/\/$/, '');
+
+/**
+ * Whether a server address can only be used on the machine that runs the server. A loopback host
+ * (localhost, 127.0.0.0/8, ::1) names whichever machine resolves it, and 0.0.0.0 is a listening address,
+ * not a destination; on a runtime host on another machine either one misses this WorkChord server.
+ */
+export const isLoopbackAddress = (server: string): boolean => {
+    let host: string;
+    try {
+        host = new URL(server).hostname.toLowerCase();
+    } catch {
+        return false;
+    }
+    return host === 'localhost' || host.endsWith('.localhost') || host === '[::1]' || host === '0.0.0.0' || /^127(\.\d{1,3}){3}$/.test(host);
+};
+
+/** A check the runtime host runs before starting: the server answers /health without a key. */
+export const connectivityCheck = (server: string): string => `curl -fsS ${shellQuote(`${serverBase(server)}/health`)}`;
+
 /** Shell setup for the runtime host: the key is read from the delivered file, never written here. */
 export function runtimeSnippet(runtime: AgentRuntime, server: string, filename: string): string {
-    const base = server.replace(/\/$/, '');
+    const base = serverBase(server);
     const setup = [
         'set +x',
         `export WORKCHORD_BASE_URL=${shellQuote(base)}`,

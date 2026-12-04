@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AgentTeamMaster, AgentTeamMemberSpec, AgentTeamMemberStatus } from '../../types/agent';
 import { REPO_BLOB_URL, RUNTIME_PRODUCT_NAMES, SETUP_GUIDE_URL, credentialFilename, memberConnection, runtimeAdapterFolder, runtimeOfMember, runtimeSnippet, type MemberConnectionState } from '../../features/agentTeamSetup/connectAgent';
+import { connectivityCheck, isLoopbackAddress } from '../../features/agentTeamSetup/connectAgent';
 import { formatDateTime, formatDateTimeWithSeconds } from '../../utils/formatDate';
 import { Button } from '../common/Button';
 import { MemberConnectionSummary } from './ConnectionState';
@@ -19,6 +20,22 @@ const GUIDE_INSTANCE = `${SETUP_GUIDE_URL}#identify-the-runtime-instance`;
 const ExternalLink = ({ href, children }: { href: string; children: string }) => (
     <a href={href} target="_blank" rel="noreferrer" className="underline">{children}</a>
 );
+
+/**
+ * Which host can use the server address in the configuration, and a keyless check to run on the runtime host
+ * before starting. The address is the one the team manifest records; a loopback one works only beside the server.
+ */
+const ServerAddress = ({ server }: { server: string }) => {
+    const { t } = useTranslation();
+    const loopback = isLoopbackAddress(server);
+    const checkLabel = t(`${P}.serverAddress.checkLabel`);
+    return <div data-server-address={loopback ? 'loopback' : 'named'} className="space-y-1">
+        <p>{t(`${P}.serverAddress.${loopback ? 'loopback' : 'named'}`)} <span className="break-all font-mono text-xs">{server}</span></p>
+        <p className={loopback ? 'font-medium' : 'text-content-secondary'}>{t(`${P}.serverAddress.${loopback ? 'loopbackRemote' : 'namedRemote'}`)}</p>
+        <p className="text-content-secondary">{t(`${P}.serverAddress.checkNote`)}</p>
+        <pre aria-label={checkLabel} className="overflow-x-auto rounded-md border border-border bg-surface-muted p-2 text-xs"><code>{connectivityCheck(server)}</code></pre>
+    </div>;
+};
 
 /** The credential file name for a member, from its public reference; null until the digest is ready. */
 const useCredentialFilename = (member: AgentTeamMemberSpec) => {
@@ -142,6 +159,9 @@ export const ConnectionSteps = ({ manifest, member, memberStatus, checking = fal
     const connection = memberConnection(memberStatus);
     const model = useHandoffModel(member, memberStatus);
     const connected = connection.state === 'connected';
+    // A member only the operator can recover (an unconfirmed key delivery, a disabled member) is not offered a check:
+    // checking again cannot change it, and the state above names the recovery instead.
+    const needsOperator = connection.action === 'advanced';
     const feedback = useCheckFeedback(checking, checkedAt, checkFailed, connection.state);
     const liveChecking = feedback.asked && checking;
     const { result } = feedback;
@@ -188,6 +208,7 @@ export const ConnectionSteps = ({ manifest, member, memberStatus, checking = fal
             </li>
             <li>
                 <p className="font-medium">{t(`${P}.startup.startTitle`)} <span className="font-normal text-content-secondary">{t(`${P}.onHost`)}</span></p>
+                <ServerAddress server={manifest.server_url} />
                 <p className="font-medium">{snippetTitle}</p>
                 <pre aria-label={snippetTitle} className="overflow-x-auto rounded-md border border-border bg-surface-muted p-4 text-xs">
                     <code>{filename ? withIntendedModel(runtime, runtimeSnippet(runtime, manifest.server_url, filename), model.intended) : ''}</code>
@@ -202,7 +223,7 @@ export const ConnectionSteps = ({ manifest, member, memberStatus, checking = fal
             </li>
             <li>
                 <p className="font-medium">{t(`${P}.startup.afterTitle`)}</p>
-                <p>{t(`${P}.afterNote`)}</p>
+                {!needsOperator && <p>{t(`${P}.afterNote`)}</p>}
                 {(liveChecking || result) && <p ref={liveRef} tabIndex={-1} role="status" className="font-medium" data-check-seq={result?.seq}>
                     {liveChecking || !result ? t(`${P}.checkResult.checking`) : resultText(result)}
                 </p>}
@@ -214,7 +235,7 @@ export const ConnectionSteps = ({ manifest, member, memberStatus, checking = fal
                         ? t(`${P}.checkTimes.runtimeContact`, { time: formatDateTime(memberStatus.last_seen_at, i18n.language) })
                         : t(`${P}.checkTimes.noRuntimeContact`)}</p>}
                 </div>
-                {!connected && <Button variant="secondary" disabled={checking} onClick={() => { feedback.request(); onCheck(); }}>{t(`${P}.checkConnection`)}</Button>}
+                {!connected && !needsOperator && <Button variant="secondary" disabled={checking} onClick={() => { feedback.request(); onCheck(); }}>{t(`${P}.checkConnection`)}</Button>}
             </li>
         </ol>
         {memberStatus?.handoff && <details>
