@@ -12,14 +12,14 @@ _Auto-generated from `frontend/src/components/team/directoryModel.ts`._
 |--------|---------|-----------|------------------|
 | `../../features/agentTeamSetup/connectAgent` | `MemberConnection`, `RuntimeIdentityCondition` | Specifier | compiler-dependent |
 | `../../features/agentTeamSetup/connectAgent` | `memberConnection` | — | compiler-dependent |
-| `../../types/agent` | `AgentActorRosterItem`, `AgentModelBinding`, `AgentTeamMemberStatus`, `AgentTeamStatus`, `ModelEffort` | Declaration | erased |
+| `../../types/agent` | `AgentActorRosterItem`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentTeamMemberStatus`, `AgentTeamStatus`, `ModelEffort` | Declaration | erased |
 | `../../types/team` | `TeamMemberProfile`, `TeamMemberProfileSkill` | Declaration | erased |
 
 ## Module Signals
 
 | Signal | Values |
 |--------|--------|
-| Exports | `ActorIdentity`, `AgentStatus`, `CONTACT_WINDOW_MS`, `DirectoryActor`, `DirectoryConnection`, `DirectoryKind`, `DirectoryRole`, `DirectoryRow`, `RosterContact`, `RosterState`, `TeamStatusIndex`, `UNKNOWN_STATUS`, `actorIdentityLabel`, `actorName`, `agentStatus`, `buildDirectory`, `connectionLabelKey`, `directoryRoleOf`, `distinctRole`, `indexTeamStatus`, `modelName`, `rosterActorLabel`, `statusKnown` |
+| Exports | `ActorIdentity`, `AgentStatus`, `CONTACT_WINDOW_MS`, `DirectoryActor`, `DirectoryConnection`, `DirectoryKind`, `DirectoryRole`, `DirectoryRow`, `RosterContact`, `RosterState`, `TeamStatusIndex`, `UNKNOWN_STATUS`, `actorIdentityLabel`, `actorName`, `agentStatus`, `buildDirectory`, `catalogModelName`, `connectionLabelKey`, `directoryRoleOf`, `distinctRole`, `indexTeamStatus`, `modelName`, `rosterActorLabel`, `statusKnown` |
 | Constants | `CONTACT_WINDOW_MS`, `ROLE_ORDER`, `ACTOR_ROLES`, `MODE_ROLES`, `CONNECTION_RANK`, `UNKNOWN_STATUS` |
 
 ## Local dependency map
@@ -99,7 +99,7 @@ flowchart LR
 | [AgentStatus](../entities/AgentStatus.md) | Interface | 33 | — | What an agent's model and connection cells show. |
 | [DirectoryActor](../entities/DirectoryActor.md) | Interface | 56 | — | One agent actor as read from the roster: a profile can have several, for example a Worker and a Reviewer. |
 | [DirectoryRow](../entities/DirectoryRow.md) | Interface | 62 | — | — |
-| [ActorIdentity](../entities/ActorIdentity.md) | Interface | 131 | — | What an actor identity label is made of; the caller passes role, runtime and model already translated. |
+| [ActorIdentity](../entities/ActorIdentity.md) | Interface | 139 | — | What an actor identity label is made of; the caller passes role, runtime and model already translated. |
 | [DirectoryKind](../entities/DirectoryKind.md) | Type alias | 5 | `'person' \| 'agent'` | — |
 | [DirectoryRole](../entities/DirectoryRole.md) | Type alias | 6 | `'pm' \| 'worker' \| 'reviewer'` | — |
 | [RosterContact](../entities/RosterContact.md) | Type alias | 12 | `'recent_contact' \| 'no_recent_contact' \| 'never_seen' \| 'disabled'` | Where only the roster is readable, an agent's last contact within `CONTACT_WINDOW_MS`: seen within it, |
@@ -113,7 +113,8 @@ flowchart LR
 |----------|-----------|------------|-------------|
 | `connectionLabelKey` | `(connection: DirectoryConnection)` | — | The translation key of a connection cell's label; team states share their words with Connect and the drawer. |
 | `indexTeamStatus` | `(status: AgentTeamStatus \| null \| undefined) -> TeamStatusIndex` | — | — |
-| `modelName` | `(binding: AgentModelBinding, effortLabel: (effort: ModelEffort) => string)` | — | Two catalog entries for one runtime model differ only by effort, so a recorded effort is part of the |
+| `catalogModelName` | `(entry: Pick<AgentModelCatalogEntry, 'configured_model_alias' \| 'effort'>, effortLabel: (effort: ModelEffort) => string)` | — | The display name of a catalog entry, shared by the Connect picker, its Review and final step, and the |
+| `modelName` | `(binding: AgentModelBinding, effortLabel: (effort: ModelEffort) => string)` | — | The name of a binding's catalog entry, or the stable catalog key when the entry is not attached. |
 | `actorName` | `(actor: AgentActorRosterItem)` | — | — |
 | `directoryRoleOf` | `(role: string) -> DirectoryRole \| null` | — | The directory role of a server actor role (`pm`, `worker`, `verifier`), or null for a role the directory does not show. |
 | `actorIdentityLabel` | `({ displayName, actorName: stableName, role, runtime, model }: ActorIdentity)` | — | The one label that names an actor wherever an operator picks or reads one: the display name, the stable |
