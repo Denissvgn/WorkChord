@@ -13,7 +13,7 @@ import type {
 import { createTestQueryClient, renderWithProviders } from '../../test/renderWithProviders';
 import { ToastProvider } from '../feedback/ToastProvider';
 import { TeamProfileManager } from './TeamProfileManager';
-import { buildDirectory, type DirectoryRow } from './directoryModel';
+import { buildDirectory, indexTeamStatus, type DirectoryRow } from './directoryModel';
 import { clearAdminApiKey, setAdminApiKey } from '../../utils/adminAccess';
 
 const teamServiceMock = vi.hoisted(() => ({
@@ -25,7 +25,7 @@ const teamServiceMock = vi.hoisted(() => ({
     deleteProfileSkill: vi.fn(),
 }));
 const planningMock = vi.hoisted(() => ({ readInitial: vi.fn() }));
-const agentServiceMock = vi.hoisted(() => ({ linkActorProfile: vi.fn(), getAgentTeamStatus: vi.fn(), getAgentTeamStartingPoints: vi.fn() }));
+const agentServiceMock = vi.hoisted(() => ({ linkActorProfile: vi.fn(), getActorRoster: vi.fn(), getAgentTeamStatus: vi.fn(), getAgentTeamStartingPoints: vi.fn() }));
 vi.mock('../../services/agentService', () => ({ agentService: agentServiceMock }));
 vi.mock('../../services/planningInputService', () => ({ planningInputService: planningMock }));
 vi.mock('../../services/teamService', () => ({ teamService: teamServiceMock }));
@@ -552,6 +552,7 @@ describe('agent without a profile', () => {
         setAdminApiKey('operator-key');
         teamServiceMock.createProfile.mockImplementation(async (data: TeamMemberProfileCreate) => profileFixture({ id: 101, ...data }));
         agentServiceMock.linkActorProfile.mockResolvedValue(undefined);
+        agentServiceMock.getActorRoster.mockImplementation(async () => [actorFixture(), profilelessActor()]);
     });
     afterEach(() => { clearAdminApiKey(); });
 
@@ -603,6 +604,264 @@ describe('agent without a profile', () => {
         expect(screen.getByText(/needs the admin key/)).toBeVisible();
     });
 
+    it('says before creating what the new profile is and that no existing link is removed', () => {
+        renderDrawer(profilelessRow());
+
+        const review = screen.getByRole('group', { name: 'What will be saved' });
+        expect(review).toHaveTextContent('Review Bot (review-bot) · Reviewer');
+        expect(review).toHaveTextContent('A new agent profile named Review Bot will be created and linked to Review Bot (review-bot) · Reviewer.');
+        expect(review).toHaveTextContent('has no profile now, so no existing link is removed');
+    });
+
+    describe('with reusable profiles in the directory', () => {
+        const now = Date.parse('2026-07-28T10:05:00Z');
+        const routable = { seed_key: null, assignment_modes: ['verification'] as TeamMemberProfile['assignment_modes'] };
+        const opsActor = (): AgentActorRosterItem => ({ ...actorFixture(), id: 12, name: 'ops-bot', display_name: 'Ops Bot', role: 'verifier', profile_id: 45 });
+        const directory = () => buildDirectory([
+            profileFixture({ assignment_modes: ['execution', 'verification'] }),
+            profileFixture({ id: 43, display_name: 'Spare Agent', ...routable }),
+            profileFixture({ id: 44, seed_key: null, display_name: 'Dana', profile_kind: 'human', assignment_modes: [] }),
+            // A person's profile that another agent was linked to is still a person's profile: routing refuses it.
+            profileFixture({ id: 45, display_name: 'Ops Desk', profile_kind: 'human', ...routable }),
+            profileFixture({ id: 46, display_name: 'Pair Lead', profile_kind: 'hybrid', ...routable }),
+            profileFixture({ id: 47, display_name: 'Muted Agent', automation_enabled: false, ...routable }),
+            profileFixture({ id: 48, seed_key: null, display_name: 'Builder Only', assignment_modes: ['execution'] }),
+        ], [actorFixture(), profilelessActor(), opsActor()], 'loaded', now);
+        const renderWithDirectory = (onCreated = vi.fn(), onClose = vi.fn()) => {
+            const rows = directory();
+            const row = rows.find(entry => entry.key === 'actor-11')!;
+            const view = renderWithProviders(<TeamProfileManager row={row} directory={rows} onClose={onClose} onCreated={onCreated} />);
+            return { ...view, onCreated, onClose };
+        };
+
+        it('offers only profiles that can route work to the agent, never a person, and saves nothing until one is chosen', () => {
+            renderWithDirectory();
+
+            const choices = screen.getByRole('group', { name: 'Profile for Review Bot (review-bot) · Reviewer' });
+            const radios = within(choices).getAllByRole('radio');
+            expect(radios.map(radio => [radio.closest('label')?.textContent,
+                document.getElementById(radio.getAttribute('aria-describedby')!)?.textContent])).toEqual([
+                ['Frontend Worker', 'Already used by Frontend Worker (frontend-worker) · Worker'],
+                ['Pair Lead', 'No agent uses this profile yet'],
+                ['Spare Agent', 'No agent uses this profile yet'],
+                ['Create a new profile', 'A new agent profile named Review Bot, used by this agent only'],
+            ]);
+            // Not offered: a person, a person's profile another agent uses, automation off, no mode for a reviewer.
+            for (const name of ['Dana', 'Ops Desk', 'Muted Agent', 'Builder Only']) {
+                expect(screen.queryByRole('radio', { name })).not.toBeInTheDocument();
+            }
+            expect(screen.getByRole('radio', { name: 'Frontend Worker' })).toHaveAccessibleDescription('Already used by Frontend Worker (frontend-worker) · Worker');
+            expect(radios.every(radio => !(radio as HTMLInputElement).checked)).toBe(true);
+            expect(screen.queryByRole('group', { name: 'What will be saved' })).not.toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Create and link profile' })).toBeDisabled();
+        });
+
+        it('names the agent, the shared profile and the agents already using it, then links that profile without creating one', async () => {
+            const { user, onCreated } = renderWithDirectory();
+
+            await user.click(screen.getByRole('radio', { name: /^Frontend Worker/ }));
+            const review = screen.getByRole('group', { name: 'What will be saved' });
+            expect(within(review).getByText('Review Bot (review-bot) · Reviewer')).toBeVisible();
+            expect(within(review).getByText('Frontend Worker')).toBeVisible();
+            expect(review).toHaveTextContent(
+                'Review Bot (review-bot) · Reviewer will share Frontend Worker with Frontend Worker (frontend-worker) · Worker: its capabilities, capacity and working calendar then count for all of them. Their links stay as they are.',
+            );
+            expect(review).not.toHaveTextContent('hybrid');
+            await user.click(screen.getByRole('button', { name: 'Link profile' }));
+
+            await waitFor(() => expect(onCreated).toHaveBeenCalledWith(42));
+            expect(agentServiceMock.linkActorProfile).toHaveBeenCalledTimes(1);
+            expect(agentServiceMock.linkActorProfile).toHaveBeenCalledWith(11, 42);
+            expect(teamServiceMock.createProfile).not.toHaveBeenCalled();
+        });
+
+        it('says when the chosen profile is used by no other agent', async () => {
+            const { user } = renderWithDirectory();
+
+            await user.click(screen.getByRole('radio', { name: /^Spare Agent/ }));
+            const review = screen.getByRole('group', { name: 'What will be saved' });
+            expect(review).toHaveTextContent('will use the capabilities, capacity and working calendar of Spare Agent. No other agent uses this profile.');
+            expect(review).not.toHaveTextContent('nothing else changes');
+        });
+
+        it('says that a hybrid profile without an agent shares the capacity and calendar of its person', async () => {
+            const { user } = renderWithDirectory();
+
+            await user.click(screen.getByRole('radio', { name: /^Pair Lead/ }));
+            const review = screen.getByRole('group', { name: 'What will be saved' });
+            expect(review).toHaveTextContent('will use the capabilities, capacity and working calendar of Pair Lead.');
+            expect(review).toHaveTextContent('Pair Lead is a hybrid profile, so Review Bot (review-bot) · Reviewer will share the capacity and working calendar of the person it covers.');
+        });
+
+        it('creates a new profile only when that is chosen', async () => {
+            const { user, onCreated } = renderWithDirectory();
+
+            await user.click(screen.getByRole('radio', { name: /^Create a new profile/ }));
+            expect(screen.getByRole('group', { name: 'What will be saved' })).toHaveTextContent('Review Bot (new profile)');
+            await user.click(screen.getByRole('button', { name: 'Create and link profile' }));
+
+            await waitFor(() => expect(onCreated).toHaveBeenCalledWith(101));
+            expect(teamServiceMock.createProfile).toHaveBeenCalledTimes(1);
+            expect(agentServiceMock.linkActorProfile).toHaveBeenCalledWith(11, 101);
+        });
+
+        it('cancels a choice without changing anything', async () => {
+            const { user, onCreated } = renderWithDirectory();
+
+            await user.click(screen.getByRole('radio', { name: /^Frontend Worker/ }));
+            await user.click(screen.getByRole('button', { name: 'Clear choice' }));
+
+            expect(screen.queryByRole('group', { name: 'What will be saved' })).not.toBeInTheDocument();
+            expect(screen.getByRole('radio', { name: /^Frontend Worker/ })).not.toBeChecked();
+            expect(screen.getByRole('button', { name: 'Create and link profile' })).toBeDisabled();
+            expect(agentServiceMock.getActorRoster).not.toHaveBeenCalled();
+            expect(agentServiceMock.linkActorProfile).not.toHaveBeenCalled();
+            expect(onCreated).not.toHaveBeenCalled();
+        });
+
+        it('leaves an agent that was linked meanwhile as it is, and creates nothing', async () => {
+            agentServiceMock.getActorRoster.mockResolvedValue([actorFixture(), { ...profilelessActor(), profile_id: 77 }]);
+            const { user, onCreated } = renderWithDirectory();
+
+            await user.click(screen.getByRole('radio', { name: /^Create a new profile/ }));
+            await user.click(screen.getByRole('button', { name: 'Create and link profile' }));
+
+            expect(await screen.findByRole('alert')).toHaveTextContent(
+                'Review Bot (review-bot) · Reviewer was linked to another profile in the meantime. Nothing was changed. Close this drawer to see its current profile.',
+            );
+            expect(teamServiceMock.createProfile).not.toHaveBeenCalled();
+            expect(agentServiceMock.linkActorProfile).not.toHaveBeenCalled();
+            expect(onCreated).not.toHaveBeenCalled();
+        });
+
+        it('links nothing when the agent is no longer in the roster', async () => {
+            agentServiceMock.getActorRoster.mockResolvedValue([actorFixture()]);
+            const { user } = renderWithDirectory();
+
+            await user.click(screen.getByRole('radio', { name: /^Frontend Worker/ }));
+            await user.click(screen.getByRole('button', { name: 'Link profile' }));
+
+            expect(await screen.findByRole('alert')).toHaveTextContent('is no longer in the roster. Nothing was changed');
+            expect(agentServiceMock.linkActorProfile).not.toHaveBeenCalled();
+        });
+
+        it('says nothing changed when linking an existing profile is refused, and lets the operator try again', async () => {
+            agentServiceMock.linkActorProfile.mockRejectedValueOnce({ response: { status: 400, data: { detail: 'Team member profile not found' } } });
+            const { user, onCreated } = renderWithDirectory();
+
+            await user.click(screen.getByRole('radio', { name: /^Spare Agent/ }));
+            await user.click(screen.getByRole('button', { name: 'Link profile' }));
+            expect(await screen.findByRole('alert')).toHaveTextContent('The profile could not be linked. Nothing was changed. Team member profile not found');
+
+            await user.click(screen.getByRole('radio', { name: /^Frontend Worker/ }));
+            await user.click(screen.getByRole('button', { name: 'Link profile' }));
+            await waitFor(() => expect(onCreated).toHaveBeenCalledWith(42));
+            expect(teamServiceMock.createProfile).not.toHaveBeenCalled();
+        });
+
+        it('after a partial create, keeps the created profile chosen and retries only the link', async () => {
+            agentServiceMock.linkActorProfile.mockRejectedValueOnce({ response: { status: 503, data: { detail: 'Try later.' } } });
+            const { user, onCreated } = renderWithDirectory();
+
+            await user.click(screen.getByRole('radio', { name: /^Create a new profile/ }));
+            await user.click(screen.getByRole('button', { name: 'Create and link profile' }));
+            expect(await screen.findByRole('alert')).toHaveTextContent('could not be linked');
+            expect(screen.getByRole('radio', { name: /^Frontend Worker/ })).toBeDisabled();
+            expect(screen.queryByRole('button', { name: 'Clear choice' })).not.toBeInTheDocument();
+
+            await user.click(screen.getByRole('button', { name: 'Create and link profile' }));
+            await waitFor(() => expect(onCreated).toHaveBeenCalledWith(101));
+            expect(teamServiceMock.createProfile).toHaveBeenCalledTimes(1);
+            expect(agentServiceMock.linkActorProfile).toHaveBeenNthCalledWith(2, 11, 101);
+        });
+
+        it('treats a retry as done when the created profile was in fact linked', async () => {
+            agentServiceMock.linkActorProfile.mockRejectedValueOnce({ response: { status: 504, data: { detail: 'Gateway timeout.' } } });
+            const { user, onCreated } = renderWithDirectory();
+
+            await user.click(screen.getByRole('radio', { name: /^Create a new profile/ }));
+            await user.click(screen.getByRole('button', { name: 'Create and link profile' }));
+            expect(await screen.findByRole('alert')).toHaveTextContent('could not be linked');
+
+            agentServiceMock.getActorRoster.mockResolvedValue([actorFixture(), { ...profilelessActor(), profile_id: 101 }]);
+            await user.click(screen.getByRole('button', { name: 'Create and link profile' }));
+            await waitFor(() => expect(onCreated).toHaveBeenCalledWith(101));
+            expect(teamServiceMock.createProfile).toHaveBeenCalledTimes(1);
+            expect(agentServiceMock.linkActorProfile).toHaveBeenCalledTimes(1);
+        });
+
+        it('after a partial create, says the created profile still exists unlinked when the agent was linked elsewhere or could not be checked', async () => {
+            agentServiceMock.linkActorProfile.mockRejectedValueOnce({ response: { status: 503, data: { detail: 'Try later.' } } });
+            const { user, onCreated } = renderWithDirectory();
+
+            await user.click(screen.getByRole('radio', { name: /^Create a new profile/ }));
+            await user.click(screen.getByRole('button', { name: 'Create and link profile' }));
+            expect(await screen.findByRole('alert')).toHaveTextContent('could not be linked');
+
+            agentServiceMock.getActorRoster.mockResolvedValueOnce([actorFixture(), { ...profilelessActor(), profile_id: 77 }]);
+            await user.click(screen.getByRole('button', { name: 'Create and link profile' }));
+            await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(
+                'was linked to another profile in the meantime. The profile Review Bot created by the earlier attempt still exists and is not linked to this agent. Close this drawer',
+            ));
+            expect(screen.getByRole('alert')).not.toHaveTextContent('Nothing was changed');
+
+            agentServiceMock.getActorRoster.mockRejectedValueOnce({ response: { status: 503, data: { detail: 'Roster unavailable.' } } });
+            await user.click(screen.getByRole('button', { name: 'Create and link profile' }));
+            await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(
+                'Could not check the agent before linking. The profile Review Bot created by the earlier attempt still exists and is not linked to this agent. Roster unavailable.',
+            ));
+            expect(teamServiceMock.createProfile).toHaveBeenCalledTimes(1);
+            expect(agentServiceMock.linkActorProfile).toHaveBeenCalledTimes(1);
+            expect(onCreated).not.toHaveBeenCalled();
+        });
+
+        it('asks before Escape or Close drops a picked profile, and closes at once when nothing is picked', async () => {
+            const { user, onClose } = renderWithDirectory();
+
+            await user.keyboard('{Escape}');
+            expect(onClose).toHaveBeenCalledTimes(1);
+
+            await user.click(screen.getByRole('radio', { name: /^Spare Agent/ }));
+            await user.keyboard('{Escape}');
+            expect(await screen.findByRole('dialog', { name: 'Unsaved changes' })).toBeVisible();
+            await user.click(screen.getByRole('button', { name: 'Keep editing' }));
+            expect(screen.getByRole('radio', { name: /^Spare Agent/ })).toBeChecked();
+
+            // The footer Close, after the drawer's own close button.
+            await user.click(screen.getAllByRole('button', { name: 'Close' }).at(-1)!);
+            expect(await screen.findByRole('dialog', { name: 'Unsaved changes' })).toBeVisible();
+            expect(onClose).toHaveBeenCalledTimes(1);
+            await user.click(screen.getByRole('button', { name: 'Discard changes' }));
+            expect(onClose).toHaveBeenCalledTimes(2);
+            expect(agentServiceMock.linkActorProfile).not.toHaveBeenCalled();
+        });
+
+        it('asks before closing a drawer whose created profile is not linked yet', async () => {
+            agentServiceMock.linkActorProfile.mockRejectedValueOnce({ response: { status: 503, data: { detail: 'Try later.' } } });
+            const { user, onClose } = renderWithDirectory();
+
+            await user.click(screen.getByRole('radio', { name: /^Create a new profile/ }));
+            await user.click(screen.getByRole('button', { name: 'Create and link profile' }));
+            expect(await screen.findByRole('alert')).toHaveTextContent('could not be linked');
+
+            await user.keyboard('{Escape}');
+            expect(await screen.findByRole('dialog', { name: 'Unsaved changes' })).toBeVisible();
+            expect(onClose).not.toHaveBeenCalled();
+        });
+
+        it('raises no prompt after a successful link', async () => {
+            const { user, onCreated, onClose } = renderWithDirectory();
+
+            await user.click(screen.getByRole('radio', { name: /^Spare Agent/ }));
+            await user.click(screen.getByRole('button', { name: 'Link profile' }));
+            await waitFor(() => expect(onCreated).toHaveBeenCalledWith(43));
+
+            await user.keyboard('{Escape}');
+            expect(onClose).toHaveBeenCalledTimes(1);
+            expect(screen.queryByRole('dialog', { name: 'Unsaved changes' })).not.toBeInTheDocument();
+        });
+    });
+
     describe('an agent that waits for its runtime', () => {
         const waitingSpec: AgentTeamMemberSpec = {
             actor_key: 'codex-worker-1', actor_name: 'workchord-codex-worker-1', display_name: 'Codex Worker 1', role: 'worker',
@@ -645,7 +904,7 @@ describe('agent without a profile', () => {
             const actor: AgentActorRosterItem = { ...actorFixture(), name: 'workchord-codex-worker-1', display_name: 'Codex Worker 1', profile_id: 77 };
             renderDrawer(rowFor(profileFixture({ id: 77, display_name: 'Codex Worker 1' }), [actor]));
 
-            expect(await screen.findByRole('heading', { name: 'Connection steps' })).toBeVisible();
+            expect(await screen.findByRole('heading', { name: 'Resume connection: Codex Worker 1 (workchord-codex-worker-1)' })).toBeVisible();
             const filename = `${createHash('sha256').update('private-sink/codex-worker-1').digest('hex').slice(0, 24)}-codex-worker-1.json`;
             await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent(filename));
             expect(screen.getByText('Skill package to install').nextElementSibling).toHaveTextContent('workchord-worker 1.8.0');
@@ -653,6 +912,14 @@ describe('agent without a profile', () => {
             expect(screen.getByText('Runtime handoff')).toBeVisible();
             expect(screen.getByText('Waiting for the runtime acknowledgement', { selector: '[role="status"]' })).toBeVisible();
             expect(screen.getByRole('button', { name: 'Check connection' })).toBeVisible();
+            expect(screen.getByText(/does not start the runtime or any queued work/)).toBeVisible();
+        });
+
+        it('names the actor, not its shared profile, in the resume heading', async () => {
+            const actor: AgentActorRosterItem = { ...actorFixture(), name: 'workchord-codex-worker-1', display_name: 'Codex Worker 2', profile_id: 77 };
+            renderDrawer(rowFor(profileFixture({ id: 77, display_name: 'Backend Implementation Agent' }), [actor]));
+
+            expect(await screen.findByRole('heading', { name: 'Resume connection: Codex Worker 2 (workchord-codex-worker-1)' })).toBeVisible();
         });
 
         it.each([
@@ -665,7 +932,7 @@ describe('agent without a profile', () => {
             const actor: AgentActorRosterItem = { ...actorFixture(), name: 'workchord-codex-worker-1', profile_id: 77 };
             renderDrawer(rowFor(profileFixture({ id: 77, display_name: 'Codex Worker 1' }), [actor]));
 
-            expect(await screen.findByRole('heading', { name: 'Connection steps' })).toBeVisible();
+            expect(await screen.findByRole('heading', { name: /^Resume connection: .*\(workchord-codex-worker-1\)/ })).toBeVisible();
             const state = screen.getByText(label, { selector: '[role="status"]' });
             expect(state.closest('[data-connection-state]')).toHaveTextContent(next);
             expect(screen.queryByText(/Waiting for the runtime acknowledgement/)).not.toBeInTheDocument();
@@ -676,7 +943,7 @@ describe('agent without a profile', () => {
             const actor: AgentActorRosterItem = { ...actorFixture(), name: 'workchord-codex-worker-1', display_name: 'Codex Worker 1', profile_id: 77 };
             const { user } = renderDrawer(rowFor(profileFixture({ id: 77, display_name: 'Codex Worker 1' }), [actor]));
 
-            expect(await screen.findByRole('heading', { name: 'Connection steps' })).toBeVisible();
+            expect(await screen.findByRole('heading', { name: 'Resume connection: Codex Worker 1 (workchord-codex-worker-1)' })).toBeVisible();
             agentServiceMock.getAgentTeamStatus.mockResolvedValue(teamStatus([{
                 ...waitingStatus(), package_acknowledged: true, acknowledgement_state: 'current', connection_state: 'observed',
             }]));
@@ -684,8 +951,120 @@ describe('agent without a profile', () => {
 
             const result = await screen.findByText(/^Checked at .*: connected\.$/, { selector: '[role="status"]' });
             expect(result).toHaveFocus();
-            expect(screen.getByRole('heading', { name: 'Connection steps' })).toBeVisible();
+            expect(screen.getByRole('heading', { name: 'Resume connection: Codex Worker 1 (workchord-codex-worker-1)' })).toBeVisible();
             expect(screen.queryByRole('button', { name: 'Check connection' })).not.toBeInTheDocument();
+        });
+
+        it('shows an agent whose key delivery was not confirmed with its cause and recovery, without connection steps or a check', async () => {
+            // The persisted state the server keeps after an unconfirmed delivery: disabled, delivery uncertain, never acknowledged.
+            const blocked = teamStatus([{
+                ...waitingStatus(), lifecycle_state: 'disabled', enabled: false, credential_delivery_state: 'uncertain',
+                blocker_codes: ['credential_delivery_uncertain', 'role_package_not_acknowledged', 'actor_not_active'],
+            }]);
+            agentServiceMock.getAgentTeamStatus.mockResolvedValue(blocked);
+            const actor: AgentActorRosterItem = { ...actorFixture(), id: 9, name: 'workchord-codex-worker-1', profile_id: 77, enabled: false, lifecycle_state: 'disabled' };
+            const row = buildDirectory([profileFixture({ id: 77, display_name: 'Codex Worker 1' })], [actor], 'loaded', Date.parse('2026-07-28T10:05:00Z'), indexTeamStatus(blocked))[0];
+            renderDrawer(row);
+
+            const state = await screen.findByText('Key delivery not confirmed');
+            expect(state.closest('[data-connection-state]')).toHaveAttribute('data-connection-state', 'delivery_unconfirmed');
+            expect(state.closest('[data-connection-state]')).toHaveTextContent('Retrying, waiting or checking the connection again will not change that.');
+            expect(state.closest('[data-connection-state]')).toHaveTextContent('In Team → Connect, open Advanced setup');
+            await waitFor(() => expect(agentServiceMock.getAgentTeamStatus).toHaveBeenCalled());
+            expect(screen.queryByRole('heading', { name: 'Connection steps' })).not.toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: 'Check connection' })).not.toBeInTheDocument();
+        });
+
+        describe('with several waiting actors on one profile', () => {
+            const sibling = (key: string, id: number): { spec: AgentTeamMemberSpec; status: AgentTeamMemberStatus } => ({
+                spec: { ...waitingSpec, actor_key: key, actor_name: `workchord-${key}`, display_name: key, credential_ref: `private-sink/${key}` },
+                status: {
+                    ...waitingStatus(), actor_key: key, actor_id: id, actor_name: `workchord-${key}`, display_name: key,
+                    handoff: { ...waitingStatus().handoff!, actor_key: key, actor_id: id, credential_ref: `private-sink/${key}` },
+                } as AgentTeamMemberStatus,
+            });
+            const filenameOf = (key: string) => `${createHash('sha256').update(`private-sink/${key}`).digest('hex').slice(0, 24)}-${key}.json`;
+            const actorOf = (key: string, id: number): AgentActorRosterItem => ({ ...actorFixture(), id, name: `workchord-${key}`, display_name: key, profile_id: 77 });
+            const setup = (ids: [number, number, number] = [21, 22, 23]) => {
+                const members = [sibling('codex-worker-1', ids[0]), sibling('codex-worker-2', ids[1]), sibling('codex-worker-3', ids[2])];
+                agentServiceMock.getAgentTeamStatus.mockResolvedValue(teamStatus(members.map(item => item.status)));
+                agentServiceMock.getAgentTeamStartingPoints.mockResolvedValue({ current: { ...topology, workers: members.map(item => item.spec) }, template: topology });
+                return members;
+            };
+            const rowOfThree = () => rowFor(profileFixture({ id: 77, display_name: 'Workers' }), [actorOf('codex-worker-1', 21), actorOf('codex-worker-2', 22), actorOf('codex-worker-3', 23)]);
+
+            it('offers every waiting actor and opens only the one chosen, with its own credential file', async () => {
+                setup();
+                const { user } = renderDrawer(rowOfThree());
+
+                const group = await screen.findByRole('group', { name: 'Agents waiting to be connected' });
+                const buttons = within(group).getAllByRole('button');
+                expect(buttons).toHaveLength(3);
+                expect(screen.queryByText('Credential file')).not.toBeInTheDocument();
+
+                await user.click(within(group).getByRole('button', { name: /codex-worker-2/ }));
+                await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent(filenameOf('codex-worker-2')));
+                expect(within(group).getByRole('button', { name: /codex-worker-2/ })).toHaveAttribute('aria-pressed', 'true');
+
+                await user.click(within(group).getByRole('button', { name: /codex-worker-3/ }));
+                await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent(filenameOf('codex-worker-3')));
+            });
+
+            it('names the chosen actor in the resume heading, and no actor before one is chosen', async () => {
+                setup();
+                const { user } = renderDrawer(rowOfThree());
+                const group = await screen.findByRole('group', { name: 'Agents waiting to be connected' });
+                expect(screen.getByRole('heading', { name: 'Resume connection' })).toBeVisible();
+
+                await user.click(within(group).getByRole('button', { name: /codex-worker-2/ }));
+                expect(await screen.findByRole('heading', { name: 'Resume connection: codex-worker-2 (workchord-codex-worker-2)' })).toBeVisible();
+                await user.click(within(group).getByRole('button', { name: /codex-worker-3/ }));
+                expect(await screen.findByRole('heading', { name: 'Resume connection: codex-worker-3 (workchord-codex-worker-3)' })).toBeVisible();
+            });
+
+            it('keeps the chosen actor open when a status read reorders or removes its siblings', async () => {
+                const members = setup();
+                const { user } = renderDrawer(rowOfThree());
+                const group = await screen.findByRole('group', { name: 'Agents waiting to be connected' });
+                await user.click(within(group).getByRole('button', { name: /codex-worker-3/ }));
+                await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent(filenameOf('codex-worker-3')));
+
+                agentServiceMock.getAgentTeamStatus.mockResolvedValue(teamStatus([members[2].status, members[0].status]));
+                await user.click(screen.getByRole('button', { name: 'Check connection' }));
+
+                await waitFor(() => expect(within(screen.getByRole('group', { name: 'Agents waiting to be connected' })).getAllByRole('button')).toHaveLength(2));
+                expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent(filenameOf('codex-worker-3'));
+            });
+
+            it('matches a waiting actor by its id, not by its name', async () => {
+                setup([31, 22, 33]);
+                // The first roster actor carries the name of a waiting member but another id; the second matches by id.
+                renderDrawer(rowFor(profileFixture({ id: 77 }), [actorOf('codex-worker-1', 21), actorOf('codex-worker-2', 22)]));
+
+                // The positive control: the id match opens its own steps, so the status has been read and applied.
+                await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent(filenameOf('codex-worker-2')));
+                expect(screen.queryByRole('group', { name: 'Agents waiting to be connected' })).not.toBeInTheDocument();
+                expect(screen.queryByText(filenameOf('codex-worker-1'))).not.toBeInTheDocument();
+            });
+
+            it('still offers the other waiting actor after the open one is found connected', async () => {
+                const members = setup();
+                const { user } = renderDrawer(rowFor(profileFixture({ id: 77 }), [actorOf('codex-worker-1', 21), actorOf('codex-worker-2', 22)]));
+                const group = await screen.findByRole('group', { name: 'Agents waiting to be connected' });
+                await user.click(within(group).getByRole('button', { name: /codex-worker-1/ }));
+                await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent(filenameOf('codex-worker-1')));
+
+                agentServiceMock.getAgentTeamStatus.mockResolvedValue(teamStatus([
+                    { ...members[0].status, package_acknowledged: true, acknowledgement_state: 'current', connection_state: 'observed' }, members[1].status,
+                ]));
+                await user.click(screen.getByRole('button', { name: 'Check connection' }));
+                expect(await screen.findByText(/^Checked at .*: connected\.$/, { selector: '[role="status"]' })).toBeVisible();
+
+                const after = screen.getByRole('group', { name: 'Agents waiting to be connected' });
+                expect(within(after).getAllByRole('button')).toHaveLength(2);
+                await user.click(within(after).getByRole('button', { name: /codex-worker-2/ }));
+                await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent(filenameOf('codex-worker-2')));
+            });
         });
 
         it('shows no connection steps for an agent that is not waiting', async () => {
@@ -695,7 +1074,7 @@ describe('agent without a profile', () => {
 
             await screen.findByRole('list', { name: 'Model binding' });
             await waitFor(() => expect(agentServiceMock.getAgentTeamStatus).toHaveBeenCalled());
-            expect(screen.queryByRole('heading', { name: 'Connection steps' })).not.toBeInTheDocument();
+            expect(screen.queryByRole('heading', { name: /^Resume connection/ })).not.toBeInTheDocument();
         });
     });
 });

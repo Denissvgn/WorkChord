@@ -189,14 +189,15 @@ describe('Connect agent steps', () => {
     });
 
     it('names a resumed member model by its stable key when the catalog does not list that key', async () => {
-        const waitingSpec: AgentTeamMemberSpec = { ...member('worker', 'codex-worker-1'), runtime_ref: 'runtime://codex/codex-worker-1', default_model_binding_key: 'retired-model' };
+        const waitingSpec: AgentTeamMemberSpec = { ...member('worker', 'codex-worker-1'), runtime_ref: 'runtime://codex/codex-worker-1', model_binding_keys: ['retired-model'], default_model_binding_key: 'retired-model' };
         service.getAgentTeamStartingPoints.mockResolvedValue({
             current: { ...structuredClone(current), workers: [...current.workers, waitingSpec] }, template: structuredClone(current),
         });
         service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(waitingSpec, { configured: true })] });
         const view = renderWithProviders(<ConnectAgentSteps />);
         await view.user.click(await screen.findByRole('button', { name: 'Resume codex-worker-1 (workchord-codex-worker-1) · Worker · Codex' }));
-        expect(await screen.findByText('It will use retired-model.')).toBeVisible();
+        // The resume summary and the intended-model block of the steps both name the key.
+        (await screen.findAllByText('retired-model')).forEach(element => expect(element).toBeVisible());
         expect(screen.getByText('The current model catalog does not list this key, so only the stable key is shown.')).toBeVisible();
         expect(screen.queryByText(/Catalog model/)).not.toBeInTheDocument();
     });
@@ -255,6 +256,33 @@ describe('Connect agent steps', () => {
         expect(screen.getByText('Catalog key openai.gpt-6.2-sol.high')).toBeVisible();
         await view.user.click(screen.getByRole('button', { name: 'Continue to connect' }));
         expect(screen.getByText('It will use gpt-6.2-sol (High) · OpenAI.')).toBeVisible();
+    });
+
+    it('names the resumed actor, its role, runtime and model before the technical details, and says what reopening does', async () => {
+        const waitingSpec = (key: string, runtime: string): AgentTeamMemberSpec => ({ ...member('worker', key), display_name: 'Backend Implementation Agent', profile_key: 'shared-profile', runtime_ref: `runtime://${runtime}/${key}` });
+        const alpha = waitingSpec('backend-a', 'codex');
+        const beta = waitingSpec('backend-b', 'claude-code');
+        service.getAgentTeamStartingPoints.mockResolvedValue({
+            current: { ...structuredClone(current), workers: [alpha, beta] }, template: structuredClone(current),
+        });
+        service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(alpha), memberStatus(beta)] });
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        await view.user.click(await screen.findByRole('button', { name: /^Resume Backend Implementation Agent \(workchord-backend-b\)/ }));
+
+        expect(await screen.findByRole('heading', { name: 'Resume connection' })).toBeVisible();
+        expect(screen.getByRole('heading', { name: 'Resume connection: Backend Implementation Agent (workchord-backend-b)' })).toBeVisible();
+        expect(screen.queryByRole('heading', { name: 'Connect an agent' })).not.toBeInTheDocument();
+        expect(screen.queryByText(/Answer five questions/)).not.toBeInTheDocument();
+        expect(screen.queryByRole('list', { name: 'Connection steps' })).not.toBeInTheDocument();
+        expect(screen.getByText(/does not start the runtime or any queued work/)).toBeVisible();
+        const summary = screen.getByLabelText('Agent being resumed');
+        expect(within(summary).getByText('Agent').nextElementSibling).toHaveTextContent('Backend Implementation Agent (workchord-backend-b)');
+        expect(within(summary).getByText('Role').nextElementSibling).toHaveTextContent('Worker');
+        expect(within(summary).getByText('Runtime').nextElementSibling).toHaveTextContent('Claude Code');
+        expect(within(summary).getByText('Model').nextElementSibling).toHaveTextContent('Catalog model · OpenAI');
+        expect(within(summary).getByText('Reusable profile').nextElementSibling).toHaveTextContent('Profile key shared-profile');
+        // The identity comes before the credential details.
+        expect(summary.compareDocumentPosition(screen.getByText('Credential file')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
     it('gives every waiting actor that shares a profile its own accessible resume choice and opens that actor', async () => {
@@ -620,25 +648,28 @@ describe('Connect agent steps', () => {
         expect(screen.getAllByRole('heading', { name: 'Connect an agent' })).toHaveLength(1);
     });
 
-    it('announces the profile display name that Team shows, from the existing profile or the preset', async () => {
+    it('names the new actor apart from the reusable profile it shares at Review and at the final step', async () => {
         teams.getProfiles.mockResolvedValue([{ seed_key: 'worker-profile', display_name: 'Backend Implementation Agent' } as never]);
         const view = await toReview();
-        expect(await screen.findByText('Backend Implementation Agent')).toBeInTheDocument();
-        expect(screen.queryByText('Codex Worker 1')).not.toBeInTheDocument();
+        expect(await screen.findByText('Agent to create')).toBeVisible();
+        expect(screen.getByText('Agent to create').nextElementSibling).toHaveTextContent('Codex Worker 1 (workchord-codex-worker-1)');
+        expect(screen.getByText('Reusable profile').nextElementSibling).toHaveTextContent('Backend Implementation Agent');
+        expect(screen.getByText('Reusable profile').nextElementSibling).toHaveTextContent('Profile key worker-profile');
+        expect(screen.getByText('Reusable profile').nextElementSibling).toHaveTextContent('Other agents may use the same profile.');
         await view.user.click(screen.getByRole('button', { name: 'Continue to connect' }));
-        expect(screen.getByText(/Create Backend Implementation Agent\./)).toBeInTheDocument();
+        expect(screen.getByText(/Create Codex Worker 1 \(workchord-codex-worker-1\)\./)).toBeInTheDocument();
     });
 
-    it('announces the server preset display name when the profile does not exist yet', async () => {
+    it('names the same profile name at Review without taking it for the new actor when the profile does not exist yet', async () => {
         const template = structuredClone(current);
         template.workers = [{ ...member('worker', 'backend-worker'), profile_key: 'backend-implementation-agent', display_name: 'Backend Implementation Runtime' }];
         service.getAgentTeamStartingPoints.mockResolvedValue({ current: structuredClone(current), template });
         service.getProfilePresets.mockResolvedValue([{ key: 'backend-implementation-agent', display_name: 'Server Backend Agent' }]);
         const view = await toReview();
         expect(await screen.findByText('Server Backend Agent')).toBeInTheDocument();
-        expect(screen.queryByText('Codex Worker 1')).not.toBeInTheDocument();
+        expect(screen.getByText('Agent to create').nextElementSibling).toHaveTextContent('Codex Worker 1 (workchord-codex-worker-1)');
         await view.user.click(screen.getByRole('button', { name: 'Continue to connect' }));
-        expect(screen.getByText(/Create Server Backend Agent\./)).toBeInTheDocument();
+        expect(screen.getByText(/Create Codex Worker 1 \(workchord-codex-worker-1\)\./)).toBeInTheDocument();
         expect(service.getProfilePresets).toHaveBeenCalledTimes(1);
     });
 
@@ -909,8 +940,9 @@ describe('Connect agent steps', () => {
         const view = await toConnect();
         const connectStep = await screen.findByRole('region', { name: '5. Connect' });
         const alert = within(connectStep).getByRole('alert');
-        expect(alert).toHaveTextContent('could not confirm that it wrote the key to the credential folder');
-        expect(alert).toHaveTextContent('Retrying will not change that.');
+        expect(alert).toHaveTextContent('Key delivery not confirmed');
+        expect(alert).toHaveTextContent('its key file was not confirmed as written to the credential folder');
+        expect(alert).toHaveTextContent('Retrying, waiting or checking the connection again will not change that.');
         expect(within(alert).getByText('credential_delivery_uncertain')).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Retry connection' })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Connect agent' })).not.toBeInTheDocument();
@@ -921,6 +953,112 @@ describe('Connect agent steps', () => {
         await view.user.click(within(alert).getByRole('button', { name: 'Open advanced setup' }));
         expect(screen.queryByRole('list', { name: 'Connection steps' })).not.toBeInTheDocument();
         expect(await screen.findByRole('complementary', { name: i18n.t('agentTeamSetup.readinessTitle') })).toBeInTheDocument();
+    });
+
+    describe('a member whose key delivery the server could not confirm', () => {
+        const blockedSpec: AgentTeamMemberSpec = { ...member('worker', 'codex-worker-1'), runtime_ref: 'runtime://codex/codex-worker-1' };
+        const waitingSpec: AgentTeamMemberSpec = { ...member('worker', 'codex-worker-2'), runtime_ref: 'runtime://codex/codex-worker-2' };
+        const blockedLabel = 'codex-worker-1 (workchord-codex-worker-1) · Worker · Codex';
+        // The persisted state the server keeps after an unconfirmed delivery: disabled, delivery uncertain, never acknowledged.
+        const blockedStatus = (overrides: Partial<AgentTeamMemberStatus> = {}) => memberStatus(blockedSpec, {
+            lifecycle_state: 'disabled', enabled: false, credential_delivery_state: 'uncertain',
+            blocker_codes: ['credential_delivery_uncertain', 'role_package_not_acknowledged', 'actor_not_active'], ...overrides,
+        });
+        const prepare = (overrides: Partial<AgentTeamMemberStatus> = {}) => {
+            service.getAgentTeamStartingPoints.mockResolvedValue({
+                current: { ...structuredClone(current), workers: [...current.workers, blockedSpec, waitingSpec] }, template: structuredClone(current),
+            });
+            service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [blockedStatus(overrides), memberStatus(waitingSpec, { lifecycle_state: 'onboarding', enabled: false })] });
+        };
+        const Host = () => {
+            const [params, setParams] = useSearchParams();
+            return <>
+                <output data-testid="address">{params.get('actor') ?? 'none'}</output>
+                <ConnectAgentSteps selectedActor={params.get('actor')} onSelectActor={(key, options) => setParams(key ? { tab: 'connect', actor: key } : { tab: 'connect' }, { replace: options?.replace })} />
+            </>;
+        };
+        const HistoryBack = () => {
+            const navigate = useNavigate();
+            const location = useLocation();
+            return <><button type="button" onClick={() => navigate(-1)}>history back</button><output data-testid="path">{location.pathname}</output></>;
+        };
+
+        it.each([
+            ['a disabled member with an uncertain delivery', {}],
+            ['a member that is not disabled yet', { lifecycle_state: 'onboarding' as const }],
+            ['a member whose delivery never completed', { credential_delivery_state: 'pending' as const, lifecycle_state: 'configured' as const }],
+        ])('offers %s the recovery in Advanced on return, not a handoff to resume', async (_name, overrides) => {
+            prepare(overrides);
+            const view = renderWithProviders(<ConnectAgentSteps />);
+            const recovery = await screen.findByRole('region', { name: 'Agents that need recovery' });
+            expect(within(recovery).getByText(blockedLabel)).toBeVisible();
+            expect(within(recovery).getByText('Key delivery not confirmed')).toBeVisible();
+            expect(recovery).toHaveTextContent('Retrying, waiting or checking the connection again will not change that.');
+            expect(recovery).toHaveTextContent('run the dry run and confirm the credential replacement it offers for this member');
+            expect(screen.queryByRole('button', { name: `Resume ${blockedLabel}` })).not.toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: 'Check connection' })).not.toBeInTheDocument();
+            // An ordinary waiting actor keeps its normal flow beside it.
+            await view.user.click(screen.getByRole('button', { name: 'Resume codex-worker-2 (workchord-codex-worker-2) · Worker · Codex' }));
+            expect(await screen.findByText('Waiting for the runtime acknowledgement', { selector: '[role="status"]' })).toBeVisible();
+            expect(screen.getByRole('button', { name: 'Check connection' })).toBeVisible();
+            expect(screen.queryByRole('region', { name: 'Agents that need recovery' })).not.toBeInTheDocument();
+        });
+
+        it('opens Advanced from the recovery entry', async () => {
+            prepare();
+            const view = renderWithProviders(<ConnectAgentSteps />);
+            const recovery = await screen.findByRole('region', { name: 'Agents that need recovery' });
+            await view.user.click(within(recovery).getByRole('button', { name: 'Open advanced setup' }));
+            expect(await screen.findByRole('complementary', { name: i18n.t('agentTeamSetup.readinessTitle') })).toBeInTheDocument();
+        });
+
+        it('shows the same cause and recovery as the immediate failure', async () => {
+            service.applyAgentTeamAction.mockResolvedValueOnce(blockedReceipt('credential_delivery_uncertain'));
+            const first = await toConnect();
+            const immediate = within(await screen.findByRole('region', { name: '5. Connect' })).getByRole('alert').querySelector('[data-connection-state]');
+            expect(immediate).toHaveAttribute('data-connection-state', 'delivery_unconfirmed');
+            const immediateText = immediate!.textContent;
+            first.unmount();
+
+            prepare();
+            renderWithProviders(<ConnectAgentSteps />);
+            const recovery = await screen.findByRole('region', { name: 'Agents that need recovery' });
+            const resumed = recovery.querySelector('[data-connection-state]');
+            expect(resumed).toHaveAttribute('data-connection-state', 'delivery_unconfirmed');
+            expect(resumed!.textContent).toBe(immediateText);
+            expect(within(recovery).getByRole('button', { name: 'Open advanced setup' })).toBeVisible();
+        });
+
+        it('does not list a member that is only disabled, and opens no handoff for an address that names it', async () => {
+            const retiredSpec: AgentTeamMemberSpec = { ...member('worker', 'codex-worker-3'), runtime_ref: 'runtime://codex/codex-worker-3' };
+            service.getAgentTeamStartingPoints.mockResolvedValue({
+                current: { ...structuredClone(current), workers: [...current.workers, retiredSpec, waitingSpec] }, template: structuredClone(current),
+            });
+            service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [
+                memberStatus(retiredSpec, { lifecycle_state: 'disabled', enabled: false, package_acknowledged: true, acknowledgement_state: 'current' }),
+                memberStatus(waitingSpec, { lifecycle_state: 'onboarding', enabled: false }),
+            ] });
+            const view = renderWithProviders(<><Host /><HistoryBack /></>, { initialEntries: ['/elsewhere', '/team?tab=connect&actor=codex-worker-3'] });
+            expect(await screen.findByText(/no longer waiting to be connected/)).toBeVisible();
+            expect(screen.getByTestId('address')).toHaveTextContent('none');
+            expect(screen.queryByText('Credential file')).not.toBeInTheDocument();
+            expect(screen.queryByRole('region', { name: 'Agents that need recovery' })).not.toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: /^Resume codex-worker-3/ })).not.toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Resume codex-worker-2 (workchord-codex-worker-2) · Worker · Codex' })).toBeVisible();
+            // The address was replaced, so Back leaves Connect instead of returning to the disabled member.
+            await view.user.click(screen.getByRole('button', { name: 'history back' }));
+            expect(screen.getByTestId('path')).toHaveTextContent('/elsewhere');
+        });
+
+        it('turns an address that names the member into its recovery entry instead of a handoff', async () => {
+            prepare();
+            renderWithProviders(<Host />, { initialEntries: ['/team?tab=connect&actor=codex-worker-1'] });
+            const entry = await screen.findByText(blockedLabel);
+            await waitFor(() => expect(entry).toHaveFocus());
+            expect(screen.getByTestId('address')).toHaveTextContent('none');
+            expect(screen.queryByText('Credential file')).not.toBeInTheDocument();
+            expect(screen.queryByText(/no longer waiting to be connected/)).not.toBeInTheDocument();
+        });
     });
 
     it('lets the guided flow connect a PM that the team declares but never configured', async () => {
