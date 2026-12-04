@@ -54,3 +54,14 @@ export const formatDateTime = (value: DateInput, language?: string): string => {
     const display = parsed.dateOnly ? parsed.date : utcDisplayDate(parsed.date);
     return `${format(display, 'PP p', { locale: dateFnsLocale(language) })} UTC`;
 };
+
+/**
+ * Format an instant in UTC to the second, for results that can repeat within a minute. Other callers keep
+ * `formatDateTime`; this one never replaces it.
+ */
+export const formatDateTimeWithSeconds = (value: DateInput, language?: string): string => {
+    const parsed = parseDateInput(value);
+    if (!parsed) return EMPTY_DATE;
+    const display = parsed.dateOnly ? parsed.date : utcDisplayDate(parsed.date);
+    return `${format(display, 'PP pp', { locale: dateFnsLocale(language) })} UTC`;
+};
