@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AgentTeamMaster, AgentTeamMemberSpec, AgentTeamMemberStatus } from '../../types/agent';
 import { REPO_BLOB_URL, RUNTIME_PRODUCT_NAMES, SETUP_GUIDE_URL, credentialFilename, memberConnection, runtimeAdapterFolder, runtimeOfMember, runtimeSnippet, type MemberConnectionState } from '../../features/agentTeamSetup/connectAgent';
-import { formatDateTime } from '../../utils/formatDate';
+import { formatDateTime, formatDateTimeWithSeconds } from '../../utils/formatDate';
 import { Button } from '../common/Button';
 import { MemberConnectionSummary } from './ConnectionState';
 import { RuntimeIdentity } from './RuntimeIdentity';
@@ -30,7 +30,7 @@ const useCredentialFilename = (member: AgentTeamMemberSpec) => {
 
 type CheckOutcome = 'waiting' | 'connected' | 'failed';
 /** The last check that completed, as the page reports it: when, and what it observed. */
-interface CheckResult { seq: number; outcome: CheckOutcome; state: MemberConnectionState; at: number }
+interface CheckResult { seq: number; outcome: CheckOutcome; state: MemberConnectionState; at: number; manual: boolean }
 
 /**
  * Result feedback for Check connection. A check the person asked for always reports its result; a background
@@ -57,7 +57,7 @@ const useCheckFeedback = (checking: boolean, checkedAt: number | undefined, fail
         const outcome: CheckOutcome = failed ? 'failed' : state === 'connected' ? 'connected' : 'waiting';
         setResult(previous => {
             if (!manual && previous && previous.outcome === outcome && previous.state === state) return previous;
-            return { seq: (previous?.seq ?? 0) + 1, outcome, state, at: checkedAt ?? Date.now() };
+            return { seq: (previous?.seq ?? 0) + 1, outcome, state, at: checkedAt ?? Date.now(), manual };
         });
     }, [checking, checkedAt, failed, state]);
 
@@ -93,11 +93,17 @@ export const ConnectionSteps = ({ manifest, member, memberStatus, checking = fal
     const connected = connection.state === 'connected';
     const feedback = useCheckFeedback(checking, checkedAt, checkFailed, connection.state);
     const liveChecking = feedback.asked && checking;
-    const resultText = (result: CheckResult) => {
-        const time = formatDateTime(new Date(result.at), i18n.language);
-        if (result.outcome === 'failed') return t(`${P}.checkResult.failed`, { time });
-        if (result.outcome === 'connected') return t(`${P}.checkResult.connected`, { time });
-        return t(`${P}.checkResult.waiting`, { time, state: t(`agentTeamSetup.connectionState.states.${result.state}`) });
+    const { result } = feedback;
+    const liveRef = useRef<HTMLParagraphElement>(null);
+    // A check that found the member connected removes its button, so the focus moves to the result it left.
+    useEffect(() => {
+        if (result?.manual && connected) liveRef.current?.focus();
+    }, [result, connected]);
+    const resultText = (checked: CheckResult) => {
+        const time = formatDateTimeWithSeconds(new Date(checked.at), i18n.language);
+        if (checked.outcome === 'failed') return t(`${P}.checkResult.failed`, { time });
+        if (checked.outcome === 'connected') return t(`${P}.checkResult.connected`, { time });
+        return t(`${P}.checkResult.waiting`, { time, state: t(`agentTeamSetup.connectionState.states.${checked.state}`) });
     };
 
     return <>
@@ -144,14 +150,13 @@ export const ConnectionSteps = ({ manifest, member, memberStatus, checking = fal
             <li>
                 <p className="font-medium">{t(`${P}.startup.afterTitle`)}</p>
                 <p>{t(`${P}.afterNote`)}</p>
-                {(liveChecking || feedback.result) && <p role="status" className="font-medium" data-check-seq={feedback.result?.seq}>
-                    {liveChecking || !feedback.result ? t(`${P}.checkResult.checking`) : resultText(feedback.result)}
+                {(liveChecking || result) && <p ref={liveRef} tabIndex={-1} role="status" className="font-medium" data-check-seq={result?.seq}>
+                    {liveChecking || !result ? t(`${P}.checkResult.checking`) : resultText(result)}
                 </p>}
-                {checking && !feedback.asked && <p className="text-sm text-content-secondary">{t(`${P}.checkResult.checking`)}</p>}
                 <div className="space-y-1 text-sm text-content-secondary">
                     <p>{checkedAt === undefined
                         ? t(`${P}.checkTimes.notChecked`)
-                        : t(`${P}.checkTimes.serverCheck`, { time: formatDateTime(new Date(checkedAt), i18n.language) })}</p>
+                        : t(`${P}.checkTimes.serverCheck`, { time: formatDateTimeWithSeconds(new Date(checkedAt), i18n.language) })}</p>
                     {memberStatus && <p>{memberStatus.last_seen_at
                         ? t(`${P}.checkTimes.runtimeContact`, { time: formatDateTime(memberStatus.last_seen_at, i18n.language) })
                         : t(`${P}.checkTimes.noRuntimeContact`)}</p>}

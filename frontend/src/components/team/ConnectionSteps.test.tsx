@@ -4,7 +4,7 @@ import { renderWithProviders } from '../../test/renderWithProviders';
 import type {
     AgentTeamMaster, AgentTeamMemberSpec, AgentTeamMemberStatus, AgentTeamRuntimeIdentityStatus,
 } from '../../types/agent';
-import { formatDateTime } from '../../utils/formatDate';
+import { formatDateTime, formatDateTimeWithSeconds } from '../../utils/formatDate';
 import { ConnectionSteps } from './ConnectionSteps';
 
 const worker: AgentTeamMemberSpec = {
@@ -221,7 +221,7 @@ describe('the result of Check connection', () => {
     const T0 = Date.UTC(2026, 11, 4, 9, 30);
     const T1 = Date.UTC(2026, 11, 4, 9, 31);
     const T2 = Date.UTC(2026, 11, 4, 9, 32);
-    const at = (time: number) => formatDateTime(new Date(time), 'en');
+    const at = (time: number) => formatDateTimeWithSeconds(new Date(time), 'en');
     const waitingStatus = { ...status(undefined, 'missing'), package_acknowledged: false } as AgentTeamMemberStatus;
     const connectedStatus = status(undefined, 'current');
     const panel = (props: {
@@ -262,6 +262,31 @@ describe('the result of Check connection', () => {
         expect(live()).toHaveTextContent(`Checked at ${at(T1)}: still waiting`);
     });
 
+    it('shows seconds, so two checks within the same minute read differently', async () => {
+        const later = T1 + 5000;
+        const { rerender, user } = renderWithProviders(panel({ memberStatus: waitingStatus, checkedAt: T0 }));
+        await user.click(screen.getByRole('button', { name: 'Check connection' }));
+        rerender(panel({ memberStatus: waitingStatus, checking: true, checkedAt: T0 }));
+        rerender(panel({ memberStatus: waitingStatus, checkedAt: T1 }));
+        const first = live()!.textContent;
+
+        await user.click(screen.getByRole('button', { name: 'Check connection' }));
+        rerender(panel({ memberStatus: waitingStatus, checking: true, checkedAt: T1 }));
+        rerender(panel({ memberStatus: waitingStatus, checkedAt: later }));
+        expect(live()!.textContent).not.toBe(first);
+        expect(live()).toHaveTextContent(`Checked at ${at(later)}: still waiting`);
+        expect(screen.getByText(`Last server check: ${at(later)}`)).toBeInTheDocument();
+    });
+
+    it('moves focus to the result when a requested check finds the member connected', async () => {
+        const { rerender, user } = renderWithProviders(panel({ memberStatus: waitingStatus, checkedAt: T0 }));
+        await user.click(screen.getByRole('button', { name: 'Check connection' }));
+        rerender(panel({ memberStatus: connectedStatus, checking: true, checkedAt: T0 }));
+        rerender(panel({ memberStatus: connectedStatus, checkedAt: T1 }));
+        expect(live()).toHaveTextContent(`Checked at ${at(T1)}: connected.`);
+        expect(live()).toHaveFocus();
+    });
+
     it('does not announce an unchanged result again when a background poll completes', async () => {
         const { rerender, user } = renderWithProviders(panel({ memberStatus: waitingStatus, checkedAt: T0 }));
         await user.click(screen.getByRole('button', { name: 'Check connection' }));
@@ -270,6 +295,7 @@ describe('the result of Check connection', () => {
         const announced = live()!.textContent;
 
         rerender(panel({ memberStatus: waitingStatus, checking: true, checkedAt: T1 }));
+        expect(screen.queryByText('Checking the connection…')).not.toBeInTheDocument();
         rerender(panel({ memberStatus: waitingStatus, checkedAt: T2 }));
         expect(live()).toHaveAttribute('data-check-seq', '1');
         expect(live()!.textContent).toBe(announced);

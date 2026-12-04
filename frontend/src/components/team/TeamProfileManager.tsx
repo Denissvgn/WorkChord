@@ -30,7 +30,7 @@ import { UNKNOWN_STATUS, connectionLabelKey, modelName, rosterActorLabel, status
 import { useWaitingAgents } from '../../features/agentTeamSetup/useWaitingAgents';
 import { ConnectionSteps } from './ConnectionSteps';
 import { MemberConnectionSummary } from './ConnectionState';
-import type { AgentActorRosterItem } from '../../types/agent';
+import type { AgentActorRosterItem, AgentTeamMemberSpec } from '../../types/agent';
 
 import { Select } from '../../components/common/Select';
 const PROFILE_KINDS: TeamMemberProfileKind[] = ['human', 'agent', 'hybrid'];
@@ -157,14 +157,19 @@ const WaitingConnection = ({ row }: { row: DirectoryRow }) => {
     const { t } = useTranslation();
     const { hasAdminAccess } = useAdminAccess();
     const { status, manifest, waiting } = useWaitingAgents(hasAdminAccess);
+    // The member a check was asked for stays shown here: a check that finds it connected takes it out of the waiting list.
+    const [checked, setChecked] = useState<AgentTeamMemberSpec | null>(null);
     const entry = waiting.find(item => row.actors.some(actor => actor.actor.name === item.member.actor_name));
-    if (!entry || !manifest) return null;
+    const kept = checked && row.actors.some(actor => actor.actor.name === checked.actor_name) ? checked : null;
+    const member = entry?.member ?? kept;
+    if (!member || !manifest) return null;
+    const memberStatus = status.isError ? undefined : entry?.memberStatus ?? status.data?.members.find(item => item.actor_key === member.actor_key);
     return (
         <section aria-labelledby="team-drawer-connection" className="space-y-3 border-t border-border pt-4">
             <h3 id="team-drawer-connection" className="text-sm font-semibold text-content-primary">{t('agentTeamSetup.connect.drawerTitle')}</h3>
-            <ConnectionSteps manifest={manifest} member={entry.member} memberStatus={status.isError ? undefined : entry.memberStatus}
+            <ConnectionSteps manifest={manifest} member={member} memberStatus={memberStatus}
                 checking={status.isFetching} checkedAt={Math.max(status.dataUpdatedAt, status.errorUpdatedAt) || undefined} checkFailed={status.isError}
-                onCheck={() => void status.refetch()} />
+                onCheck={() => { setChecked(member); void status.refetch(); }} />
         </section>
     );
 };
