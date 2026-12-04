@@ -67,7 +67,7 @@ export type ConnectOrigin = { project?: string | null; iteration?: string | null
  * Which waiting actor a handoff is open for. A host that keeps it in the address passes `selectedActor` (the actor key) and
  * `onSelectActor`; without them the selection stays in this component's own state.
  */
-export type ConnectActorSelection = { selectedActor?: string | null; onSelectActor?: (actorKey: string | null) => void };
+export type ConnectActorSelection = { selectedActor?: string | null; onSelectActor?: (actorKey: string | null, options?: { replace?: boolean }) => void };
 
 export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onSelectActor }: { showTitle?: boolean; origin?: ConnectOrigin } & ConnectActorSelection) => {
     const { t } = useTranslation();
@@ -271,7 +271,8 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
     const stepIssues = issues.filter(issue => issue.step === step);
     const waiting = points.data && status.data ? waitingMembers(points.data.current, status.data) : [];
     // Leaving Connect discards the local steps, so a member that still waits is offered back from the team's own status.
-    const select = (key: string | null) => { handledKey.current = key; setLocalActor(key); onSelectActor?.(key); };
+    /** `replace` rewrites the current history entry: it cleans up an address that named an actor that no longer waits, so Back is not trapped by it. */
+    const select = (key: string | null, replace = false) => { handledKey.current = key; setLocalActor(key); onSelectActor?.(key, { replace }); };
     const openHandoff = (member: AgentTeamMemberSpec) => {
         if (!points.data?.current || inFlight.current) return false;
         reset(); setApplied(true); setStep(STEP_INDEX.connect); setGone(false);
@@ -296,7 +297,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
         const match = waiting.find(item => item.member.actor_key === selectedKey);
         if (match && openHandoff(match.member)) return;
         if (applied) closeHandoff(previous);
-        setGone(true); select(null);
+        setGone(true); select(null, true);
         // eslint-disable-next-line react-hooks/exhaustive-deps -- reacts to the selection and to the data becoming readable only
     }, [ready, selectedKey]);
     // Focus follows the return: the choice of the actor just left, else the list's own heading.

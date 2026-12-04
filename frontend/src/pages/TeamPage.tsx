@@ -37,11 +37,11 @@ const TeamPage = () => {
         return next;
     };
     // Selecting or leaving a handoff is a navigation step, so Back and Forward move between the list and each actor's handoff.
-    const selectActor = (actorKey: string | null) => {
+    const selectActor = (actorKey: string | null, options?: { replace?: boolean }) => {
         const next = new URLSearchParams(searchParams);
         if (actorKey) next.set('actor', actorKey);
         else next.delete('actor');
-        setSearchParams(next);
+        setSearchParams(next, { replace: options?.replace });
     };
     const openTab = (tab: TeamTab) => setSearchParams(tabParams(tab));
 

@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { AxiosError } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders } from '../../test/renderWithProviders';
@@ -291,11 +291,13 @@ describe('Connect agent steps', () => {
         const Host = () => {
             const [params, setParams] = useSearchParams();
             const navigate = useNavigate();
+            const location = useLocation();
             return <>
                 <button type="button" onClick={() => navigate(-1)}>history back</button>
                 <button type="button" onClick={() => navigate(1)}>history forward</button>
+                <output data-testid="path">{location.pathname}</output>
                 <output data-testid="address">{params.get('actor') ?? 'none'}</output>
-                <ConnectAgentSteps selectedActor={params.get('actor')} onSelectActor={key => setParams(key ? { tab: 'connect', actor: key } : { tab: 'connect' })} />
+                <ConnectAgentSteps selectedActor={params.get('actor')} onSelectActor={(key, options) => setParams(key ? { tab: 'connect', actor: key } : { tab: 'connect' }, { replace: options?.replace })} />
             </>;
         };
         const prepare = (waiting = [alpha, beta]) => {
@@ -353,6 +355,25 @@ describe('Connect agent steps', () => {
             expect(screen.queryByText('Credential file')).not.toBeInTheDocument();
             expect(screen.getByTestId('address')).toHaveTextContent('none');
             expect(screen.getByRole('button', { name: alphaChoice })).toBeVisible();
+        });
+
+        it('does not trap Back when the address names an actor that no longer waits', async () => {
+            prepare([alpha]);
+            const view = renderWithProviders(<Host />, { initialEntries: ['/elsewhere', '/team?tab=connect&actor=backend-b'] });
+            expect(await screen.findByText(/no longer waiting to be connected/)).toBeVisible();
+            expect(screen.getByTestId('address')).toHaveTextContent('none');
+            await view.user.click(screen.getByRole('button', { name: 'history back' }));
+            expect(screen.getByTestId('path')).toHaveTextContent('/elsewhere');
+        });
+
+        it('replaces only the stale entry when Forward lands on an actor that stopped waiting', async () => {
+            prepare([alpha]);
+            const view = renderWithProviders(<Host />, { initialEntries: ['/team?tab=connect', '/team?tab=connect&actor=backend-b', '/elsewhere'] });
+            await view.user.click(screen.getByRole('button', { name: 'history back' }));
+            expect(await screen.findByText(/no longer waiting to be connected/)).toBeVisible();
+            expect(screen.getByTestId('address')).toHaveTextContent('none');
+            await view.user.click(screen.getByRole('button', { name: 'history forward' }));
+            expect(screen.getByTestId('path')).toHaveTextContent('/elsewhere');
         });
 
         it('keeps the selection in its own state when the host gives no address', async () => {
