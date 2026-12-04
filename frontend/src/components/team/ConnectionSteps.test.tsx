@@ -1,11 +1,15 @@
 import { screen, within } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import userEvent from '@testing-library/user-event';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { copyText } from '../../utils/copyText';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import type {
     AgentTeamMaster, AgentTeamMemberSpec, AgentTeamMemberStatus, AgentTeamRuntimeIdentityStatus,
 } from '../../types/agent';
 import { formatDateTime, formatDateTimeWithSeconds } from '../../utils/formatDate';
 import { ConnectionSteps } from './ConnectionSteps';
+
+vi.mock('../../utils/copyText', () => ({ copyText: vi.fn() }));
 
 const worker: AgentTeamMemberSpec = {
     actor_key: 'backend-worker', actor_name: 'workchord-backend-worker', display_name: 'Backend worker', role: 'worker',
@@ -370,5 +374,79 @@ describe('the result of Check connection', () => {
     it('says when the runtime has never been seen, apart from the server check', () => {
         renderWithProviders(panel({ memberStatus: waitingStatus, checkedAt: T0 }));
         expect(screen.getByText('Last runtime contact: none recorded')).toBeInTheDocument();
+    });
+});
+
+describe('copying the displayed configuration and handoff', () => {
+    const handoff = { runtime_instance_id: 'rti-expected', startup_instructions: ['Load the exact immutable role package.'], skill_package: worker.skill_package };
+    const withHandoff = () => ({ ...status(identity()), handoff } as unknown as AgentTeamMemberStatus);
+    const copyMock = vi.mocked(copyText);
+    beforeEach(() => { copyMock.mockReset(); copyMock.mockResolvedValue(true); });
+
+    it('offers a named copy button for the connectivity check, the configuration and the handoff', async () => {
+        render(withHandoff());
+        await screen.findByText(/WORKCHORD_BASE_URL/);
+        for (const artifact of ['Connectivity check', 'Codex configuration', 'Runtime handoff']) {
+            expect(screen.getByRole('button', { name: `Copy ${artifact} for Backend worker` })).toBeInTheDocument();
+        }
+    });
+
+    it('copies exactly the text each block displays, for a keyboard user, and names the actor and artifact', async () => {
+        const user = userEvent.setup();
+        render(withHandoff());
+        await screen.findByText(/WORKCHORD_BASE_URL/);
+        const snippet = screen.getByLabelText('Codex configuration');
+        const button = screen.getByRole('button', { name: 'Copy Codex configuration for Backend worker' });
+        button.focus();
+        await user.keyboard('{Enter}');
+        expect(copyMock).toHaveBeenCalledTimes(1);
+        expect(copyMock).toHaveBeenLastCalledWith(snippet.textContent);
+        expect(copyMock.mock.calls[0][0]).toMatch(/WORKCHORD_BASE_URL='https:\/\/workchord\.example'/);
+        const status = button.parentElement!.querySelector('[role="status"]') as HTMLElement;
+        expect(status).toHaveTextContent('Copied Codex configuration for Backend worker.');
+
+        await user.click(screen.getByRole('button', { name: 'Copy Connectivity check for Backend worker' }));
+        expect(copyMock).toHaveBeenLastCalledWith("curl -fsS 'https://workchord.example/health'");
+        await user.click(screen.getByRole('button', { name: 'Copy Runtime handoff for Backend worker' }));
+        const copiedHandoff = copyMock.mock.calls[2][0];
+        expect(JSON.parse(copiedHandoff)).toEqual(handoff);
+        expect(copiedHandoff).toBe(screen.getByLabelText('Runtime handoff').textContent);
+    });
+
+    it('copies nothing the page does not already show, and no secret value', async () => {
+        const user = userEvent.setup();
+        render(withHandoff());
+        await screen.findByText(/WORKCHORD_BASE_URL/);
+        for (const name of ['Connectivity check', 'Codex configuration', 'Runtime handoff']) {
+            await user.click(screen.getByRole('button', { name: `Copy ${name} for Backend worker` }));
+        }
+        for (const [value] of copyMock.mock.calls) {
+            expect(value).not.toMatch(/AGENT_API_KEY=(?!"\$\()|BEGIN .*KEY|Bearer /);
+            expect(document.body.textContent).toContain(value.split('\n')[0]);
+        }
+    });
+
+    it('reports a failed copy by name instead of claiming success', async () => {
+        copyMock.mockResolvedValue(false);
+        const user = userEvent.setup();
+        render(withHandoff());
+        await user.click(screen.getByRole('button', { name: 'Copy Connectivity check for Backend worker' }));
+        expect(screen.getByText(/Could not copy Connectivity check for Backend worker/)).toBeInTheDocument();
+        expect(screen.queryByText(/^Copied /)).not.toBeInTheDocument();
+    });
+
+    it('keeps touch targets at least 44px and long lines inside a focusable scroll box', async () => {
+        render(withHandoff());
+        await screen.findByText(/WORKCHORD_BASE_URL/);
+        const snippet = screen.getByLabelText('Codex configuration');
+        for (const name of ['Connectivity check', 'Codex configuration', 'Runtime handoff']) {
+            expect(screen.getByRole('button', { name: `Copy ${name} for Backend worker` })).toHaveClass('min-h-11', 'min-w-11');
+            const block = screen.getByLabelText(name);
+            expect(block).toHaveClass('overflow-x-auto', 'max-w-full');
+            expect(block).toHaveAttribute('tabindex', '0');
+            expect(block.closest('[data-copyable-block]')).toHaveClass('min-w-0', 'max-w-full');
+        }
+        expect(snippet.tagName).toBe('PRE');
+        expect(snippet).not.toHaveClass('whitespace-nowrap');
     });
 });

@@ -2690,6 +2690,12 @@ export const englishResources = {
                     afterNote: 'Once the runtime has acknowledged, it re-reads its capabilities and the team status. Then check the connection here.',
                     handoffDetail: 'The complete handoff, including the server startup instructions, for troubleshooting.',
                     handoff: 'Runtime handoff',
+                    copy: {
+                        button: 'Copy',
+                        buttonFor: 'Copy {{artifact}} for {{actor}}',
+                        copied: 'Copied {{artifact}} for {{actor}}.',
+                        failed: 'Could not copy {{artifact}} for {{actor}}. Select the text and copy it by hand.',
+                    },
                     checkConnection: 'Check connection',
                     checkResult: {
                         checking: 'Checking the connection…',
