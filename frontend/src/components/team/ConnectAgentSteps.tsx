@@ -85,6 +85,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin }: { showTitle?: bo
     const [adding, setAdding] = useState(false);
     const [draft, setDraft] = useState<AgentModelCatalogCreate>(emptyModel);
     const [modelError, setModelError] = useState<ModelErrorKind | null>(null);
+    const [savedModelKey, setSavedModelKey] = useState<string | null>(null);
     const heading = useRef<HTMLHeadingElement>(null);
     const previousStep = useRef(step);
 
@@ -212,11 +213,11 @@ export const ConnectAgentSteps = ({ showTitle = true, origin }: { showTitle?: bo
     };
     const addModel = async () => {
         if (inFlight.current) return;
-        inFlight.current = true; setBusy(true); setModelError(null);
+        inFlight.current = true; setBusy(true); setModelError(null); setSavedModelKey(null);
         try {
             assertAgentTeamMasterSecretFree(draft);
             const result = await agentService.createModelCatalogEntry(draft, createAgentCommandMetadata(`Add model ${draft.key} to connect an agent.`));
-            await catalog.refetch(); setModel(result.result.key); reset(); setAdding(false); setDraft(emptyModel);
+            await catalog.refetch(); setModel(result.result.key); setSavedModelKey(result.result.key); reset(); setAdding(false); setDraft(emptyModel);
         } catch (error) { setModelError(modelErrorKind(error)); }
         finally { inFlight.current = false; setBusy(false); }
     };
@@ -341,6 +342,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin }: { showTitle?: bo
                                 </option>)}
                             </Select>
                             {!catalog.data.some(entry => entry.enabled) && <p className="text-sm">{t(`${P}.noModels`)}</p>}
+                            {savedModelKey && <p role="status" className="text-sm text-feedback-success-foreground">{t(`${P}.modelSaved`, { key: savedModelKey })}</p>}
                             <Button variant="secondary" disabled={busy} onClick={() => setAdding(true)}>{t(`${P}.addModel`)}</Button>
                         </div>}
                         {step === STEP_INDEX.review && candidate && <>
@@ -401,9 +403,10 @@ export const ConnectAgentSteps = ({ showTitle = true, origin }: { showTitle?: bo
         </div>
         <SlideOverDrawer open={adding} title={t(`${P}.addModel`)} onClose={() => { if (!busy) setAdding(false); }} closeDisabled={busy}
             footer={<Button disabled={busy || !draft.key || !draft.provider || !draft.configured_model_alias} onClick={() => void addModel()}>
-                {busy ? t(`${P}.adding`) : t(`${P}.addModel`)}
+                {busy ? t(`${P}.adding`) : t(`${P}.saveModel`)}
             </Button>}>
             <div className="space-y-4">
+                <p className="text-sm text-content-secondary">{t(`${P}.modelScope`)}</p>
                 <Input label={t('modelAdministration.catalogKey')} value={draft.key} onChange={event => setDraft({ ...draft, key: event.target.value })} required />
                 <Input label={t('modelAdministration.provider')} value={draft.provider} onChange={event => setDraft({ ...draft, provider: event.target.value })} required />
                 <Input label={t('modelAdministration.configuredAlias')} value={draft.configured_model_alias} onChange={event => setDraft({ ...draft, configured_model_alias: event.target.value })} required />

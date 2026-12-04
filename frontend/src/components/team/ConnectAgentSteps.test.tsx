@@ -214,7 +214,7 @@ describe('Connect agent steps', () => {
         fireEvent.change(within(drawer).getByLabelText(/Stable catalog key/), { target: { value: 'catalog-model' } });
         fireEvent.change(within(drawer).getByLabelText(/Configured provider/), { target: { value: 'local' } });
         fireEvent.change(within(drawer).getByLabelText(/Configured model alias/), { target: { value: 'Catalog model' } });
-        await view.user.click(within(drawer).getByRole('button', { name: 'Add a model entry' }));
+        await view.user.click(within(drawer).getByRole('button', { name: 'Save to workspace catalog' }));
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
         await view.user.click(screen.getByRole('button', { name: 'Review change' }));
         expect(await screen.findByText('catalog-model')).toBeVisible();
@@ -614,10 +614,45 @@ describe('Connect agent steps', () => {
         fireEvent.change(within(drawer).getByLabelText(/Configured model alias/), { target: { value: 'Local model' } });
         service.createModelCatalogEntry.mockResolvedValue({ result: { ...model, key: 'local-model' } } as never);
         service.getModelCatalog.mockResolvedValue([model, { ...model, key: 'local-model' }]);
-        await view.user.click(within(drawer).getByRole('button', { name: 'Add a model entry' }));
+        await view.user.click(within(drawer).getByRole('button', { name: 'Save to workspace catalog' }));
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
         expect(service.createModelCatalogEntry).toHaveBeenCalledWith(expect.objectContaining({ key: 'local-model', provider: 'local' }), expect.any(Object));
         expect(screen.getByRole('combobox', { name: 'Which model will it use?' })).toHaveValue('local-model');
+    });
+
+    it('states the workspace save scope before saving and confirms the saved entry after the drawer closes', async () => {
+        service.getModelCatalog.mockResolvedValue([]);
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        await screen.findByRole('radio', { name: 'Worker' });
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('button', { name: 'Add a model entry' }));
+        const drawer = screen.getByRole('dialog', { name: 'Add a model entry' });
+        expect(within(drawer).getByText(/shared catalog entry for this workspace right away/)).toBeVisible();
+        expect(within(drawer).getByText(/stays in Team › Models even if you cancel this connection/)).toBeVisible();
+        fireEvent.change(within(drawer).getByLabelText(/Stable catalog key/), { target: { value: 'local-model' } });
+        fireEvent.change(within(drawer).getByLabelText(/Configured provider/), { target: { value: 'local' } });
+        fireEvent.change(within(drawer).getByLabelText(/Configured model alias/), { target: { value: 'Local model' } });
+        service.createModelCatalogEntry.mockResolvedValue({ result: { ...model, key: 'local-model' } } as never);
+        service.getModelCatalog.mockResolvedValue([{ ...model, key: 'local-model' }]);
+        await view.user.click(within(drawer).getByRole('button', { name: 'Save to workspace catalog' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+        expect(screen.getByRole('status')).toHaveTextContent('Saved “local-model” to the workspace catalog. It stays in Team › Models even if you cancel this connection.');
+    });
+
+    it('creates no catalog entry when the drawer is canceled', async () => {
+        service.getModelCatalog.mockResolvedValue([]);
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        await screen.findByRole('radio', { name: 'Worker' });
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('button', { name: 'Add a model entry' }));
+        const drawer = screen.getByRole('dialog', { name: 'Add a model entry' });
+        fireEvent.change(within(drawer).getByLabelText(/Stable catalog key/), { target: { value: 'local-model' } });
+        await view.user.click(within(drawer).getByRole('button', { name: i18n.t('surfaces.slideOver.close') }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+        expect(service.createModelCatalogEntry).not.toHaveBeenCalled();
+        expect(screen.queryByRole('status')).not.toBeInTheDocument();
     });
 
     it.each([
@@ -640,7 +675,7 @@ describe('Connect agent steps', () => {
         service.createModelCatalogEntry.mockRejectedValueOnce(new AxiosError('Refused', String(code), undefined, undefined, {
             status: code, data: { detail: 'Server detail' },
         } as never));
-        await view.user.click(within(drawer).getByRole('button', { name: 'Add a model entry' }));
+        await view.user.click(within(drawer).getByRole('button', { name: 'Save to workspace catalog' }));
         expect(await within(drawer).findByRole('alert')).toHaveTextContent(message);
     });
 
@@ -662,7 +697,7 @@ describe('Connect agent steps', () => {
             authoritative_revision: 1, invalidated_assignment_ids: [], audit_event_ids: [1], result: added,
         });
         service.getModelCatalog.mockResolvedValue([added]);
-        await view.user.click(within(drawer).getByRole('button', { name: 'Add a model entry' }));
+        await view.user.click(within(drawer).getByRole('button', { name: 'Save to workspace catalog' }));
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
         expect(screen.getByRole('combobox', { name: 'Which model will it use?' })).toHaveValue('local-model');
     });
