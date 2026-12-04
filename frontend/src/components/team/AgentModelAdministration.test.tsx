@@ -247,6 +247,26 @@ describe('AgentModelAdministration', () => {
             ]);
         });
 
+        it('stacks the actions, and edges the pinned cell, so nothing stays under it', async () => {
+            mockTwins();
+            renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
+            await screen.findByRole('heading', { name: 'Model catalog' });
+            for (const table of screen.getAllByRole('table')) {
+                const group = within(table).getAllByRole('button', { name: /^Edit/ })[0].parentElement as HTMLElement;
+                expect(group).toHaveClass('flex-col', 'sm:flex-row');
+                expect(within(table).getAllByRole('rowheader')[0]).toHaveClass('border-r', 'border-border');
+            }
+        });
+
+        it('shows the key once when a binding\'s catalog entry is missing', async () => {
+            mockTwins();
+            agentServiceMock.getModelBindings.mockResolvedValue([
+                bindingFixture({ id: 23, model_catalog_id: 99, model_catalog_key: 'ghost-key', model_catalog: undefined }),
+            ]);
+            renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
+            expect(await screen.findByRole('button', { name: 'Edit binding for Worker Alpha (worker-alpha) · Worker using ghost-key' })).toBeVisible();
+        });
+
         it('names the exact row in every action and carries it into the confirmation from the keyboard', async () => {
             mockTwins();
             const { user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
