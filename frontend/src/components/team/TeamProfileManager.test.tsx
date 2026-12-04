@@ -419,11 +419,86 @@ describe('profile drawer says which changes save on their own', () => {
         expect(await screen.findByText('Capability saved.')).toBeVisible();
         await user.type(screen.getByRole('textbox', { name: 'Headline' }), ' unsaved draft');
         await user.click(screen.getByRole('button', { name: 'Cancel' }));
+        expect(onClose).not.toHaveBeenCalled();
+        await user.click(await screen.findByRole('button', { name: 'Discard changes' }));
 
         expect(onClose).toHaveBeenCalledTimes(1);
         expect(teamServiceMock.createProfileSkill).toHaveBeenCalledTimes(1);
         expect(teamServiceMock.updateProfile).not.toHaveBeenCalled();
         expect(screen.getByText('Capability saved.')).toBeVisible();
+    });
+});
+
+describe('profile drawer protects unsaved edits on dismissal', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        planningMock.readInitial.mockImplementation(async (_kind: string, id: number) => ({
+            resource_id: id, resource: profileFixture({ id, profile_kind: 'human' }), expected_revisions: { 1: 7 }, complete: true,
+        }));
+    });
+
+    it('offers keep editing or discard on Escape, Close and Cancel after a new person gets a name', async () => {
+        const onClose = vi.fn();
+        const { user } = renderDrawer(null, { onClose });
+        await user.selectOptions(screen.getByRole('combobox', { name: 'Profile kind' }), 'agent');
+        await user.type(screen.getByRole('textbox', { name: 'Display name' }), 'Draft Agent');
+
+        for (const dismiss of [
+            () => user.keyboard('{Escape}'),
+            () => user.click(screen.getByRole('button', { name: 'Close' })),
+            () => user.click(screen.getByRole('button', { name: 'Cancel' })),
+        ]) {
+            await dismiss();
+            expect(await screen.findByRole('dialog', { name: 'Unsaved task changes' })).toBeVisible();
+            expect(onClose).not.toHaveBeenCalled();
+            await user.click(screen.getByRole('button', { name: 'Keep editing' }));
+            expect(screen.queryByRole('dialog', { name: 'Unsaved task changes' })).not.toBeInTheDocument();
+            expect(screen.getByRole('textbox', { name: 'Display name' })).toHaveValue('Draft Agent');
+        }
+
+        await user.keyboard('{Escape}');
+        await user.click(await screen.findByRole('button', { name: 'Discard changes' }));
+        expect(onClose).toHaveBeenCalledTimes(1);
+    });
+
+    it('closes a clean form at once from Escape and Cancel', async () => {
+        const onClose = vi.fn();
+        const { user } = renderDrawer(null, { onClose });
+        await user.keyboard('{Escape}');
+        await user.click(screen.getByRole('button', { name: 'Cancel' }));
+        expect(onClose).toHaveBeenCalledTimes(2);
+        expect(screen.queryByRole('dialog', { name: 'Unsaved task changes' })).not.toBeInTheDocument();
+    });
+
+    it('does not count a capability that saved on its own, and does count an open capability form with typed values', async () => {
+        const profile = profileFixture({ profile_kind: 'human' });
+        const onClose = vi.fn();
+        planningMock.readInitial.mockResolvedValue({ resource: profile, expected_revisions: { 1: 7 }, complete: true });
+        teamServiceMock.createProfileSkill.mockResolvedValue({});
+        const { user } = renderDrawer(rowFor(profile), { onClose });
+
+        await user.click(await screen.findByRole('button', { name: 'Add capability' }));
+        await user.type(screen.getByRole('textbox', { name: /^Capability/ }), 'Cryptography');
+        await user.keyboard('{Escape}');
+        expect(await screen.findByRole('dialog', { name: 'Unsaved task changes' })).toBeVisible();
+        await user.click(screen.getByRole('button', { name: 'Keep editing' }));
+        expect(screen.getByRole('textbox', { name: /^Capability/ })).toHaveValue('Cryptography');
+
+        await user.click(within(screen.getByRole('form', { name: 'Capabilities' })).getByRole('button', { name: 'Add capability' }));
+        expect(await screen.findByText('Capability saved.')).toBeVisible();
+        await user.keyboard('{Escape}');
+        expect(onClose).toHaveBeenCalledTimes(1);
+        expect(screen.queryByRole('dialog', { name: 'Unsaved task changes' })).not.toBeInTheDocument();
+    });
+
+    it('treats an edited profile as clean again once the values match what was observed', async () => {
+        const onClose = vi.fn();
+        const { user } = renderDrawer(rowFor(profileFixture({ profile_kind: 'human' })), { onClose });
+        const headline = await screen.findByRole('textbox', { name: 'Headline' });
+        await user.type(headline, 'x');
+        await user.type(headline, '{Backspace}');
+        await user.keyboard('{Escape}');
+        expect(onClose).toHaveBeenCalledTimes(1);
     });
 });
 

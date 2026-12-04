@@ -205,6 +205,48 @@ describe('AgentModelAdministration', () => {
         await waitFor(() => expect(agentServiceMock.updateModelBinding).toHaveBeenCalledWith(21, expect.objectContaining({ tool_tags: ['shell'], expected_revision: 4 }), expect.objectContaining({ rationale: 'Update binding' })));
     });
 
+    it('keeps a catalog draft until the operator discards it, and closes a clean drawer at once', async () => {
+        const { user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
+        await screen.findByRole('heading', { name: 'Model catalog' });
+        const header = screen.getByTestId('page-header');
+        await user.click(within(header).getByRole('button', { name: 'More actions' }));
+        await user.click(screen.getByRole('menuitem', { name: 'New model' }));
+        await user.keyboard('{Escape}');
+        expect(screen.queryByRole('dialog', { name: 'Create catalog entry' })).not.toBeInTheDocument();
+
+        await user.click(within(header).getByRole('button', { name: 'More actions' }));
+        await user.click(screen.getByRole('menuitem', { name: 'New model' }));
+        await user.type(within(screen.getByRole('dialog', { name: 'Create catalog entry' })).getByRole('textbox', { name: /Stable catalog key/ }), 'draft-key');
+        await user.keyboard('{Escape}');
+        expect(await screen.findByRole('dialog', { name: 'Unsaved task changes' })).toBeVisible();
+        await user.click(screen.getByRole('button', { name: 'Keep editing' }));
+        expect(within(screen.getByRole('dialog', { name: 'Create catalog entry' })).getByRole('textbox', { name: /Stable catalog key/ })).toHaveValue('draft-key');
+
+        await user.click(within(screen.getByRole('dialog', { name: 'Create catalog entry' })).getByRole('button', { name: 'Cancel' }));
+        await user.click(await screen.findByRole('button', { name: 'Discard changes' }));
+        expect(screen.queryByRole('dialog', { name: 'Create catalog entry' })).not.toBeInTheDocument();
+    });
+
+    it('keeps an edited binding draft on Close until discarded, and ignores an unchanged edit', async () => {
+        const { user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
+        await screen.findByRole('heading', { name: 'Model catalog' });
+
+        await user.click(screen.getByRole('button', { name: /Edit binding/i }));
+        await user.keyboard('{Escape}');
+        expect(screen.queryByRole('dialog', { name: /Edit model binding/i })).not.toBeInTheDocument();
+
+        await user.click(screen.getByRole('button', { name: /Edit binding/i }));
+        const tools = within(screen.getByRole('dialog', { name: /Edit model binding/i })).getByLabelText('Tools');
+        await user.type(tools, ', shell');
+        await user.click(within(screen.getByRole('dialog', { name: /Edit model binding/i })).getByRole('button', { name: 'Close' }));
+        expect(await screen.findByRole('dialog', { name: 'Unsaved task changes' })).toBeVisible();
+        await user.click(screen.getByRole('button', { name: 'Keep editing' }));
+        expect(within(screen.getByRole('dialog', { name: /Edit model binding/i })).getByLabelText('Tools')).toHaveValue('code-edit, shell');
+        await user.keyboard('{Escape}');
+        await user.click(await screen.findByRole('button', { name: 'Discard changes' }));
+        expect(screen.queryByRole('dialog', { name: /Edit model binding/i })).not.toBeInTheDocument();
+    });
+
     it('marks a catalog entry as a local or free model and saves the preference', async () => {
         const { user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
         await screen.findByRole('heading', { name: 'Model catalog' });
