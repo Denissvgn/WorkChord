@@ -154,7 +154,7 @@ export const TaskBulkOperationsPanel = ({
                         moved += 1;
                     }
                 } catch (error) {
-                    throw new Error(t('surfaces.taskBulk.movePartial', { done: moved, count: taskIds.length, message: getApiErrorMessage(error, t('surfaces.taskBulk.failedToRun')) }));
+                    throw new Error(t('surfaces.taskBulk.movePartial', { done: moved, count: taskIds.length, message: getApiErrorMessage(error, t('surfaces.taskBulk.failedToRun')) }), { cause: error });
                 }
                 return null;
             }

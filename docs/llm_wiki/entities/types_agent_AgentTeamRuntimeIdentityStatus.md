@@ -33,11 +33,14 @@ flowchart LR
     n0["AgentTeamRuntimeIdentityStatus (frontend/src/types/agent.ts)"]
     n1["frontend/src/components/team/ConnectionSteps.test.tsx"]
     n2["RuntimeIdentity (frontend/src/components/team/RuntimeIdentity.tsx)"]
+    n3["frontend/src/features/agentTeamSetup/connectAgent.test.ts"]
     n1 --> n0
     n2 --> n0
+    n3 --> n0
     click n0 "../modules/types_agent.md"
     click n1 "../modules/ConnectionSteps.test.md"
     click n2 "../modules/RuntimeIdentity.md"
+    click n3 "../modules/connectAgent.test.md"
 ```
 
 ### Summary
@@ -52,3 +55,4 @@ flowchart LR
 |---|---|---|---:|
 | `ConnectionSteps.test` | import | [ConnectionSteps.test](../modules/ConnectionSteps.test.md) | — |
 | `RuntimeIdentity` | type_reference | [RuntimeIdentity](../modules/RuntimeIdentity.md) | — |
+| `connectAgent.test` | import | [connectAgent.test](../modules/connectAgent.test.md) | — |

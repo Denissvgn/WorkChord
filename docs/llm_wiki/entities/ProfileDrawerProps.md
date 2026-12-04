@@ -1,6 +1,6 @@
 # ProfileDrawerProps
 
-**Location:** `frontend/src/components/team/TeamProfileManager.tsx:326`
+**Location:** `frontend/src/components/team/TeamProfileManager.tsx:335`
 **Kind:** Interface
 **Bases:** —
 **Module:** [TeamProfileManager](../modules/TeamProfileManager.md)

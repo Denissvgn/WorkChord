@@ -444,7 +444,24 @@ describe('agent without a profile', () => {
             expect(screen.getByText('Skill package to install').nextElementSibling).toHaveTextContent('workchord-worker 1.8.0');
             expect(screen.getByLabelText('Codex configuration')).toHaveTextContent(`"$WORKCHORD_CREDENTIAL_DIR/${filename}"`);
             expect(screen.getByText('Runtime handoff')).toBeVisible();
-            expect(screen.getByText('Waiting for the runtime acknowledgement…')).toBeVisible();
+            expect(screen.getByText('Waiting for the runtime acknowledgement', { selector: '[role="status"]' })).toBeVisible();
+            expect(screen.getByRole('button', { name: 'Check connection' })).toBeVisible();
+        });
+
+        it.each([
+            ['stale', 'Acknowledged, runtime not seen recently', "within the team's freshness limit"],
+            ['unobserved', 'Acknowledged, runtime not seen yet', 'has not seen the runtime yet'],
+        ] as const)('keeps the steps for a current acknowledgement with %s runtime evidence, and names what remains', async (evidence, label, next) => {
+            agentServiceMock.getAgentTeamStatus.mockResolvedValue(teamStatus([{
+                ...waitingStatus(), package_acknowledged: true, acknowledgement_state: 'current', connection_state: evidence,
+            }]));
+            const actor: AgentActorRosterItem = { ...actorFixture(), name: 'workchord-codex-worker-1', profile_id: 77 };
+            renderDrawer(rowFor(profileFixture({ id: 77, display_name: 'Codex Worker 1' }), [actor]));
+
+            expect(await screen.findByRole('heading', { name: 'Connection steps' })).toBeVisible();
+            const state = screen.getByText(label, { selector: '[role="status"]' });
+            expect(state.closest('[data-connection-state]')).toHaveTextContent(next);
+            expect(screen.queryByText(/Waiting for the runtime acknowledgement/)).not.toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Check connection' })).toBeVisible();
         });
 
