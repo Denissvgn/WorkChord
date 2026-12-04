@@ -25,7 +25,7 @@ _Auto-generated from `frontend/src/components/team/AgentManifestWorkflow.test.ts
 | Signal | Values |
 |--------|--------|
 | Constants | `agentServiceMock`, `useAdminAccessMock`, `statusFixture` |
-| Module calls | `agentServiceMock = hoisted`, `useAdminAccessMock = hoisted`, `mock`, `mock`, `describe`, `describe` |
+| Module calls | `agentServiceMock = hoisted`, `useAdminAccessMock = hoisted`, `mock`, `mock`, `describe`, `describe`, `describe` |
 
 ## Local dependency map
 
