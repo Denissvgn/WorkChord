@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fieldIssues, lineForPath, lineRange, pathIssue, syntaxIssue } from './manifestLocations';
+import { addManifestSection, fieldIssues, lineForExactPath, lineForPath, lineRange, pathIssue, syntaxIssue } from './manifestLocations';
 
 const text = `{
   "schema_version": "agent-team-master-v1",
@@ -34,5 +34,27 @@ describe('manifest locations', () => {
         try { JSON.parse(broken); } catch (cause) { error = cause; }
         expect(syntaxIssue(broken, error)?.line).toBe(4);
         expect(lineRange('ab\ncd\nef', 2)).toEqual([3, 5]);
+    });
+});
+
+describe('section shortcuts', () => {
+    it('finds a section only when it is really there', () => {
+        expect(lineForExactPath(text, 'workers')).toBe(9);
+        expect(lineForExactPath(text, 'verifiers')).toBeNull();
+        expect(lineForExactPath(text, 'controller.model_binding_keys')).toBe(5);
+    });
+
+    it('adds a missing section, creating parents, and leaves existing ones alone', () => {
+        const minimal = '{\n  "schema_version": "agent-team-master-v1"\n}\n';
+        const withWorkers = addManifestSection(minimal, 'workers');
+        expect(JSON.parse(withWorkers!)).toEqual({ schema_version: 'agent-team-master-v1', workers: [] });
+        expect(lineForExactPath(withWorkers!, 'workers')).toBe(3);
+        expect(JSON.parse(addManifestSection(minimal, 'controller.model_binding_keys')!).controller).toEqual({ model_binding_keys: [] });
+        expect(JSON.parse(addManifestSection(text, 'workers')!).workers).toHaveLength(2);
+    });
+
+    it('refuses text that is not a JSON object', () => {
+        expect(addManifestSection('{ "workers": ', 'workers')).toBeNull();
+        expect(addManifestSection('[]', 'workers')).toBeNull();
     });
 });

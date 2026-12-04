@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2073,
+      "entities": 2080,
       "flows": 690,
       "guides": 0,
       "index": 1,
       "infrastructure": 13,
       "load-order": 1,
       "log": 1,
-      "modules": 1327,
+      "modules": 1329,
       "workflows": 300
     },
     "dependency_architecture": 2,
-    "total": 4407
+    "total": 4416
   },
   "dependency_pages": {
     "count": 2,
@@ -55836,6 +55836,7 @@
         "entities/DifficultyBand.md",
         "entities/DifficultyScore.md",
         "entities/DirectoryActor.md",
+        "entities/DirectoryConnection.md",
         "entities/DirectoryKind.md",
         "entities/DirectoryRole.md",
         "entities/DirectoryRow.md",
@@ -56120,6 +56121,9 @@
         "entities/MCPExactPathAlias.md",
         "entities/MCPHostValidationMiddleware.md",
         "entities/Member.md",
+        "entities/MemberConnection.md",
+        "entities/MemberConnectionAction.md",
+        "entities/MemberConnectionState.md",
         "entities/MemberSchedule.md",
         "entities/MembershipChange.md",
         "entities/MemoryAttemptBackend.md",
@@ -56491,6 +56495,7 @@
         "entities/RoadmapMarker.md",
         "entities/RoadmapRow.md",
         "entities/RolePackageContract.md",
+        "entities/RosterContact.md",
         "entities/RosterState.md",
         "entities/RouteErrorBoundary.md",
         "entities/RouteErrorBoundaryProps.md",
@@ -56558,6 +56563,7 @@
         "entities/RuntimeConfigPart.md",
         "entities/RuntimeContract.md",
         "entities/RuntimeErrors.md",
+        "entities/RuntimeIdentityCondition.md",
         "entities/RuntimeObservationService.md",
         "entities/RuntimeReadinessState.md",
         "entities/RuntimeSecretField.md",
@@ -57081,6 +57087,7 @@
         "entities/TeamPageAction.md",
         "entities/TeamProfileManagerProps.md",
         "entities/TeamService.md",
+        "entities/TeamStatusIndex.md",
         "entities/TeamTab.md",
         "entities/TemplateFormState.md",
         "entities/TemplateListParams.md",
@@ -58363,10 +58370,12 @@
         "modules/ConfirmDialog.md",
         "modules/conftest.md",
         "modules/connectAgent.md",
+        "modules/connectAgent.test.md",
         "modules/ConnectAgentSteps.md",
         "modules/ConnectAgentSteps.test.md",
         "modules/ConnectedReadersPanel.md",
         "modules/ConnectedReadersPanel.test.md",
+        "modules/ConnectionState.md",
         "modules/ConnectionSteps.md",
         "modules/ConnectionSteps.test.md",
         "modules/ConstraintsPanel.md",
@@ -62463,9 +62472,11 @@
       "mcp_uri": "llm-wiki://entities/AgentTeamStatus",
       "outgoing_internal_links": [
         "modules/AgentManifestWorkflow.test.md",
-        "modules/agentService.md",
         "modules/connectAgent.md",
+        "modules/connectAgent.test.md",
         "modules/ConnectAgentSteps.test.md",
+        "modules/directoryModel.md",
+        "modules/directoryModel.test.md",
         "modules/statusScopes.md",
         "modules/statusScopes.test.md",
         "modules/TeamProfileManager.test.md",
@@ -64938,7 +64949,7 @@
         "modules/TeamDirectory.md"
       ],
       "role": "semantic",
-      "source_path": "frontend/src/components/team/directoryModel.ts",
+      "source_path": null,
       "title": "ConnectionState"
     },
     {
@@ -66147,6 +66158,19 @@
       "role": "semantic",
       "source_path": "frontend/src/components/team/directoryModel.ts",
       "title": "DirectoryActor"
+    },
+    {
+      "canonical_path": "entities/DirectoryConnection.md",
+      "id": "DirectoryConnection",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/DirectoryConnection",
+      "outgoing_internal_links": [
+        "modules/directoryModel.md",
+        "modules/TeamDirectory.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/directoryModel.ts",
+      "title": "DirectoryConnection"
     },
     {
       "canonical_path": "entities/DirectoryKind.md",
@@ -69869,6 +69893,44 @@
       "role": "semantic",
       "source_path": "frontend/src/components/settings/AgentTeamManifestPreview.tsx",
       "title": "Member"
+    },
+    {
+      "canonical_path": "entities/MemberConnection.md",
+      "id": "MemberConnection",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/MemberConnection",
+      "outgoing_internal_links": [
+        "modules/connectAgent.md",
+        "modules/ConnectionState.md",
+        "modules/directoryModel.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/features/agentTeamSetup/connectAgent.ts",
+      "title": "MemberConnection"
+    },
+    {
+      "canonical_path": "entities/MemberConnectionAction.md",
+      "id": "MemberConnectionAction",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/MemberConnectionAction",
+      "outgoing_internal_links": [
+        "modules/connectAgent.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/features/agentTeamSetup/connectAgent.ts",
+      "title": "MemberConnectionAction"
+    },
+    {
+      "canonical_path": "entities/MemberConnectionState.md",
+      "id": "MemberConnectionState",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/MemberConnectionState",
+      "outgoing_internal_links": [
+        "modules/connectAgent.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/features/agentTeamSetup/connectAgent.ts",
+      "title": "MemberConnectionState"
     },
     {
       "canonical_path": "entities/MemberSchedule.md",
@@ -75048,6 +75110,18 @@
       "title": "RolePackageContract"
     },
     {
+      "canonical_path": "entities/RosterContact.md",
+      "id": "RosterContact",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/RosterContact",
+      "outgoing_internal_links": [
+        "modules/directoryModel.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/directoryModel.ts",
+      "title": "RosterContact"
+    },
+    {
       "canonical_path": "entities/RosterState.md",
       "id": "RosterState",
       "kind": "entities",
@@ -75927,6 +76001,19 @@
       "role": "semantic",
       "source_path": "frontend/src/components/settings/RuntimeConfigSettings.tsx",
       "title": "RuntimeErrors"
+    },
+    {
+      "canonical_path": "entities/RuntimeIdentityCondition.md",
+      "id": "RuntimeIdentityCondition",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/RuntimeIdentityCondition",
+      "outgoing_internal_links": [
+        "modules/connectAgent.md",
+        "modules/directoryModel.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/features/agentTeamSetup/connectAgent.ts",
+      "title": "RuntimeIdentityCondition"
     },
     {
       "canonical_path": "entities/RuntimeObservationService.md",
@@ -83385,6 +83472,18 @@
       "title": "TeamService"
     },
     {
+      "canonical_path": "entities/TeamStatusIndex.md",
+      "id": "TeamStatusIndex",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/TeamStatusIndex",
+      "outgoing_internal_links": [
+        "modules/directoryModel.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/directoryModel.ts",
+      "title": "TeamStatusIndex"
+    },
+    {
       "canonical_path": "entities/TeamTab.md",
       "id": "TeamTab",
       "kind": "entities",
@@ -84586,8 +84685,8 @@
       "outgoing_internal_links": [
         "modules/AgentManifestWorkflow.md",
         "modules/agentTeamSetup_manifest.md",
-        "modules/agentTeamSetup_masters.test.md",
         "modules/connectAgent.md",
+        "modules/connectAgent.test.md",
         "modules/ConnectAgentSteps.md",
         "modules/ConnectAgentSteps.test.md",
         "modules/ConnectionSteps.md",
@@ -84606,6 +84705,7 @@
       "mcp_uri": "llm-wiki://entities/types_agent_AgentTeamMemberSpec",
       "outgoing_internal_links": [
         "modules/connectAgent.md",
+        "modules/connectAgent.test.md",
         "modules/ConnectAgentSteps.md",
         "modules/ConnectAgentSteps.test.md",
         "modules/ConnectionSteps.md",
@@ -84625,9 +84725,13 @@
       "mcp_uri": "llm-wiki://entities/types_agent_AgentTeamMemberStatus",
       "outgoing_internal_links": [
         "modules/connectAgent.md",
+        "modules/connectAgent.test.md",
         "modules/ConnectAgentSteps.test.md",
         "modules/ConnectionSteps.md",
         "modules/ConnectionSteps.test.md",
+        "modules/directoryModel.md",
+        "modules/directoryModel.test.md",
+        "modules/TeamPage.test.md",
         "modules/TeamProfileManager.test.md",
         "modules/types_agent.md"
       ],
@@ -84678,6 +84782,7 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/types_agent_AgentTeamRuntimeIdentityStatus",
       "outgoing_internal_links": [
+        "modules/connectAgent.test.md",
         "modules/ConnectionSteps.test.md",
         "modules/RuntimeIdentity.md",
         "modules/types_agent.md"
@@ -91732,19 +91837,39 @@
         "entities/AgentRuntime.md",
         "entities/ConnectIssue.md",
         "entities/ConnectIssueReason.md",
+        "entities/MemberConnection.md",
+        "entities/MemberConnectionAction.md",
+        "entities/MemberConnectionState.md",
+        "entities/RuntimeIdentityCondition.md",
         "modules/agentTeamSetup_manifest.md",
         "modules/connectAgent.md",
+        "modules/connectAgent.test.md",
         "modules/ConnectAgentSteps.md",
         "modules/ConnectAgentSteps.test.md",
+        "modules/ConnectionState.md",
         "modules/ConnectionSteps.md",
+        "modules/directoryModel.md",
         "modules/runtimeOfMember.test.md",
-        "modules/TeamProfileManager.md",
         "modules/types_agent.md",
         "modules/useWaitingAgents.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/features/agentTeamSetup/connectAgent.ts",
       "title": "connectAgent Module"
+    },
+    {
+      "canonical_path": "modules/connectAgent.test.md",
+      "id": "connectAgent.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/connectAgent.test",
+      "outgoing_internal_links": [
+        "modules/connectAgent.md",
+        "modules/connectAgent.test.md",
+        "modules/types_agent.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/features/agentTeamSetup/connectAgent.test.ts",
+      "title": "connectAgent.test Module"
     },
     {
       "canonical_path": "modules/ConnectAgentSteps.md",
@@ -91817,6 +91942,21 @@
       "title": "ConnectedReadersPanel.test Module"
     },
     {
+      "canonical_path": "modules/ConnectionState.md",
+      "id": "ConnectionState",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/ConnectionState",
+      "outgoing_internal_links": [
+        "modules/connectAgent.md",
+        "modules/ConnectionState.md",
+        "modules/ConnectionSteps.md",
+        "modules/TeamProfileManager.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/ConnectionState.tsx",
+      "title": "ConnectionState Module"
+    },
+    {
       "canonical_path": "modules/ConnectionSteps.md",
       "id": "ConnectionSteps",
       "kind": "modules",
@@ -91825,6 +91965,7 @@
         "modules/Button.md",
         "modules/connectAgent.md",
         "modules/ConnectAgentSteps.md",
+        "modules/ConnectionState.md",
         "modules/ConnectionSteps.md",
         "modules/ConnectionSteps.test.md",
         "modules/RuntimeIdentity.md",
@@ -92506,12 +92647,15 @@
       "mcp_uri": "llm-wiki://modules/directoryModel",
       "outgoing_internal_links": [
         "entities/AgentStatus.md",
-        "entities/ConnectionState.md",
         "entities/DirectoryActor.md",
+        "entities/DirectoryConnection.md",
         "entities/DirectoryKind.md",
         "entities/DirectoryRole.md",
         "entities/DirectoryRow.md",
+        "entities/RosterContact.md",
         "entities/RosterState.md",
+        "entities/TeamStatusIndex.md",
+        "modules/connectAgent.md",
         "modules/directoryModel.md",
         "modules/directoryModel.test.md",
         "modules/TeamDirectory.md",
@@ -104538,18 +104682,7 @@
       "mcp_uri": "llm-wiki://modules/TeamDirectory",
       "outgoing_internal_links": [
         "entities/DrawerTarget.md",
-        "modules/agentService.md",
-        "modules/Button.md",
-        "modules/directoryModel.md",
-        "modules/index.md",
-        "modules/NextStepEmptyState.md",
-        "modules/QueryState.md",
-        "modules/TeamDirectory.md",
-        "modules/TeamPage.md",
-        "modules/TeamProfileManager.md",
-        "modules/teamService.md",
-        "modules/useAdminAccess.md",
-        "modules/useAgentAccess.md"
+        "modules/TeamDirectory.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/components/team/TeamDirectory.tsx",
@@ -110093,6 +110226,7 @@
       "outgoing_internal_links": [
         "modules/agentService.md",
         "modules/connectAgent.md",
+        "modules/TeamDirectory.md",
         "modules/TeamProfileManager.md",
         "modules/useWaitingAgents.md"
       ],
@@ -129549,10 +129683,12 @@
         "modules/ConfirmDialog.md",
         "modules/conftest.md",
         "modules/connectAgent.md",
+        "modules/connectAgent.test.md",
         "modules/ConnectAgentSteps.md",
         "modules/ConnectAgentSteps.test.md",
         "modules/ConnectedReadersPanel.md",
         "modules/ConnectedReadersPanel.test.md",
+        "modules/ConnectionState.md",
         "modules/ConnectionSteps.md",
         "modules/ConnectionSteps.test.md",
         "modules/ConstraintsPanel.md",
@@ -130887,10 +131023,12 @@
         "modules/ConfirmDialog.md",
         "modules/conftest.md",
         "modules/connectAgent.md",
+        "modules/connectAgent.test.md",
         "modules/ConnectAgentSteps.md",
         "modules/ConnectAgentSteps.test.md",
         "modules/ConnectedReadersPanel.md",
         "modules/ConnectedReadersPanel.test.md",
+        "modules/ConnectionState.md",
         "modules/ConnectionSteps.md",
         "modules/ConnectionSteps.test.md",
         "modules/ConstraintsPanel.md",
@@ -132015,5 +132153,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:f81e94b2b0e7c63acf5cb26a6e4f6e017c7e67b480efdee0f52f04bf4a1e3d20"
+  "source_hash": "sha256:5d368924bd56615be6e96889e8b46a90bdb363fbdbef2bfd66c2cbff25f8cd4b"
 }

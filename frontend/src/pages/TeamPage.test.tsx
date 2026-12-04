@@ -1,18 +1,20 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { AgentActorRosterItem, AgentModelBinding } from '../types/agent';
+import type { AgentActorRosterItem, AgentModelBinding, AgentTeamMemberStatus, AgentTeamStatus } from '../types/agent';
 import type { TeamMemberProfile, TeamMemberProfileSkill } from '../types/team';
 import { clearAdminApiKey, setAdminApiKey } from '../utils/adminAccess';
-import { CONNECTED_WINDOW_MS } from '../components/team/directoryModel';
+import { clearAgentApiKey, setAgentApiKey } from '../utils/agentAccess';
+import { CONTACT_WINDOW_MS } from '../components/team/directoryModel';
 import { expectPageChrome } from '../test/pageChrome';
 import { renderWithProviders } from '../test/renderWithProviders';
 import TeamPage from './TeamPage';
 
 const services = vi.hoisted(() => ({
     team: { getProfiles: vi.fn() },
-    agent: { getActorRoster: vi.fn() },
+    agent: { getActorRoster: vi.fn(), getAgentTeamStatus: vi.fn(), getAgentTeamStartingPoints: vi.fn() },
     planning: { readInitial: vi.fn() },
 }));
+vi.mock('../services/adminAccessService', () => ({ verifyAdminApiKey: vi.fn().mockResolvedValue(undefined) }));
 vi.mock('../services/teamService', () => ({ teamService: services.team }));
 vi.mock('../services/agentService', () => ({ agentService: services.agent }));
 vi.mock('../services/planningInputService', () => ({ planningInputService: services.planning }));
@@ -55,6 +57,25 @@ const PEOPLE = [
     profile({ id: 3, display_name: 'Idle Agent', profile_kind: 'agent' }),
 ];
 
+// Where the team status cannot be read, an agent shows its last contact, never Connected.
+const RECENT = 'Seen in the last 15 min';
+const NOT_RECENT = 'Not seen in the last 15 min';
+const NEVER = 'Never seen';
+
+const memberStatus = (overrides: Partial<AgentTeamMemberStatus>): AgentTeamMemberStatus => ({
+    actor_key: 'builder', actor_id: 9, actor_name: 'builder', display_name: 'Builder', role: 'worker',
+    desired: true, configured: true, lifecycle_state: 'runtime_ready', enabled: true, profile_key: 'worker-profile', profile_revision: null,
+    binding_revisions: {}, skill_package: { name: 'workchord-worker', version: '1.8.0', sha256: 'a'.repeat(64) },
+    package_acknowledged: true, acknowledgement_state: 'current', credential_delivery_state: 'delivered', connection_state: 'observed',
+    last_seen_at: null, queued_assignments: 0, accepted_assignments: 0, running_runs: 0, runtime_ready: true,
+    availability: 'availability_unknown', blocker_codes: [], handoff: null,
+    ...overrides,
+});
+const teamStatus = (members: AgentTeamMemberStatus[]): AgentTeamStatus => ({
+    schema_version: 'agent-team-status-v1', topology_key: 'team', topology_revision: 3, manifest_digest: 'a'.repeat(64), topology_state: 'onboarding',
+    runtime_ready: false, availability: 'availability_unknown', blocker_codes: [], steps: [], members, pending_action_ids: [], can_mutate: false, next_action: null,
+});
+
 const rowFor = (name: string) => screen.getByRole('button', { name: `Open ${name}` }).closest('tr') as HTMLElement;
 
 const renderTeam = (entry = '/team') => renderWithProviders(<TeamPage />, { initialEntries: [entry] });
@@ -64,11 +85,12 @@ describe('Team page', () => {
         vi.clearAllMocks();
         services.team.getProfiles.mockResolvedValue(PEOPLE);
         services.agent.getActorRoster.mockResolvedValue([actor({}), actor({ id: 10, name: 'idle', display_name: 'Idle Agent', profile_id: 3, last_seen_at: null, eligible_model_bindings: [] })]);
+        services.agent.getAgentTeamStatus.mockRejectedValue({ response: { status: 409, data: { detail: 'No topology' } } });
         services.planning.readInitial.mockImplementation(async (_kind: string, id: number) => ({
             resource_id: id, resource: PEOPLE.find(item => item.id === id), expected_revisions: { 1: 1 }, complete: true,
         }));
     });
-    afterEach(() => { clearAdminApiKey(); vi.useRealTimers(); });
+    afterEach(() => { clearAdminApiKey(); clearAgentApiKey(); vi.useRealTimers(); });
 
     it('lists people and agents in one table with the model and connection state of each agent', async () => {
         setAdminApiKey('operator-key');
@@ -83,16 +105,16 @@ describe('Team page', () => {
         const person = within(rowFor('Ada Lovelace'));
         expect(person.getByText('Person')).toBeVisible();
         expect(person.getByText('Reviewer')).toBeVisible();
-        expect(person.queryByText('Connected')).not.toBeInTheDocument();
+        expect(person.queryByText(RECENT)).not.toBeInTheDocument();
 
-        await waitFor(() => expect(within(rowFor('Builder')).getByText('Connected')).toBeVisible());
+        await waitFor(() => expect(within(rowFor('Builder')).getByText(RECENT)).toBeVisible());
         const builder = within(rowFor('Builder'));
         expect(builder.getByText('Agent')).toBeVisible();
         expect(builder.getByText('Worker')).toBeVisible();
         expect(builder.getByText('claude-sonnet-5-5')).toBeVisible();
 
         const idle = within(rowFor('Idle Agent'));
-        expect(idle.getByText('Not connected')).toBeVisible();
+        expect(idle.getByText(NEVER)).toBeVisible();
         expect(idle.getByText('No model')).toBeVisible();
     });
 
@@ -130,15 +152,15 @@ describe('Team page', () => {
         const row = within(rowFor('Builder'));
         expect(row.getByText('Worker, Reviewer')).toBeVisible();
         expect(row.getAllByTestId('actor-model').map(item => item.textContent)).toEqual(['Worker · claude-sonnet-5-5', 'Reviewer · claude-opus-5-5']);
-        expect(row.getAllByTestId('actor-connection').map(item => item.textContent)).toEqual(['WorkerConnected', 'ReviewerNot connected']);
+        expect(row.getAllByTestId('actor-connection').map(item => item.textContent)).toEqual(['WorkerSeen in the last 15 min', 'ReviewerNever seen']);
 
         await user.click(screen.getByRole('button', { name: 'Open Builder' }));
         const drawer = within(await screen.findByRole('dialog', { name: 'Builder' }));
-        const worker = within(drawer.getByRole('group', { name: 'Worker · Builder' }));
-        expect(worker.getByText('Connected')).toBeVisible();
+        const worker = within(drawer.getByRole('group', { name: 'Builder (builder) · Worker' }));
+        expect(worker.getByText(RECENT)).toBeVisible();
         expect(worker.getByRole('list', { name: 'Model binding' })).toHaveTextContent('claude-sonnet-5-5');
-        const reviewer = within(drawer.getByRole('group', { name: 'Reviewer · Builder Review' }));
-        expect(reviewer.getByText('Not connected')).toBeVisible();
+        const reviewer = within(drawer.getByRole('group', { name: 'Builder Review (builder-review) · Reviewer' }));
+        expect(reviewer.getByText(NEVER)).toBeVisible();
         expect(reviewer.getByRole('list', { name: 'Model binding' })).toHaveTextContent('claude-opus-5-5');
     });
 
@@ -151,6 +173,59 @@ describe('Team page', () => {
         expect(row.getByText('+2 more')).toBeVisible();
     });
 
+    it('explains the partial roster while locked, unlocks in place and then drops the note', async () => {
+        const { user } = renderTeam();
+
+        await screen.findByRole('button', { name: 'Open Builder' });
+        const note = screen.getByText(/This list shows everyone with a profile/);
+        expect(note).toBeVisible();
+        const unlock = screen.getByRole('button', { name: 'Unlock editing' });
+        await user.click(unlock);
+        expect(unlock).toHaveAttribute('aria-expanded', 'true');
+        expect(screen.getByLabelText(/Admin key/i)).toHaveAttribute('type', 'password');
+        expect(screen.getByRole('tab', { name: 'Members' })).toHaveAttribute('aria-selected', 'true');
+
+        await user.type(screen.getByLabelText(/Admin key/i), 'operator-key');
+        await user.click(screen.getByRole('button', { name: 'Save key' }));
+        // The note that held focus goes away, so focus returns to the tab and the result is announced.
+        expect(await screen.findByText(/Key accepted/)).toBeVisible();
+        expect(screen.getByRole('tab', { name: 'Members' })).toHaveFocus();
+        await waitFor(() => expect(services.agent.getActorRoster).toHaveBeenCalled());
+        await waitFor(() => expect(screen.queryByText(/This list shows everyone with a profile/)).not.toBeInTheDocument());
+        await waitFor(() => expect(within(rowFor('Idle Agent')).queryByText('Unknown')).not.toBeInTheDocument());
+    });
+
+    it('tells a reader whose agent key is refused to remove it instead of offering a dead-end unlock', async () => {
+        setAgentApiKey('reader-key');
+        services.agent.getActorRoster.mockRejectedValue({ response: { status: 403, data: { detail: 'Forbidden' } } });
+        renderTeam();
+
+        await screen.findByRole('button', { name: 'Open Builder' });
+        expect(await screen.findByText(/uses an agent key that cannot read them/)).toBeVisible();
+        expect(screen.getByRole('link', { name: 'Open Settings → Access' })).toHaveAttribute('href', '/settings?tab=access');
+        expect(screen.queryByRole('button', { name: 'Unlock editing' })).not.toBeInTheDocument();
+        clearAgentApiKey();
+    });
+
+    it('reveals the hidden capability names from the counter by keyboard and touch, not only on hover', async () => {
+        const { user } = renderTeam();
+        await screen.findByRole('button', { name: 'Open Ada Lovelace' });
+
+        const row = within(rowFor('Ada Lovelace'));
+        const summary = row.getByText('+2 more');
+        expect(summary.tagName).toBe('SUMMARY');
+        expect(summary).toHaveTextContent('+2 more Hidden capabilities: Testing, Docs');
+        expect(summary.className).toContain('min-h-6');
+        expect(summary.closest('details')).not.toHaveAttribute('open');
+        summary.focus();
+        expect(summary).toHaveFocus();
+        await user.click(summary);
+
+        expect(summary.closest('details')).toHaveAttribute('open');
+        expect(row.getByTestId('capability-overflow')).toHaveTextContent('Testing');
+        expect(row.getByTestId('capability-overflow')).toHaveTextContent('Docs');
+    });
+
     it('stays readable without the admin key and shows Unknown, never 0 or an error', async () => {
         renderTeam();
 
@@ -161,9 +236,9 @@ describe('Team page', () => {
             const row = within(rowFor(name));
             expect(row.getAllByText('Unknown')).toHaveLength(2);
             expect(row.queryByText(/^0$/)).not.toBeInTheDocument();
-            expect(row.queryByText('Not connected')).not.toBeInTheDocument();
+            expect(row.queryByText(NEVER)).not.toBeInTheDocument();
         }
-        expect(screen.getByText(/need the admin key/)).toBeVisible();
+        expect(screen.getByText(/Actors without a profile/)).toBeVisible();
         // People are still listed and readable.
         expect(within(rowFor('Ada Lovelace')).getByText('Person')).toBeVisible();
     });
@@ -194,7 +269,7 @@ describe('Team page', () => {
 
         await screen.findByRole('button', { name: 'Open Builder' });
         await waitFor(() => expect(within(rowFor('Builder')).getAllByTestId('actor-connection')).toHaveLength(2));
-        expect(within(rowFor('Idle Agent')).getByText('Connected')).toBeVisible();
+        expect(within(rowFor('Idle Agent')).getByText(RECENT)).toBeVisible();
 
         // The roster stays cached; only the refresh fails.
         services.agent.getActorRoster.mockRejectedValue({ response: { status: 503, data: { detail: 'Unavailable' } } });
@@ -202,25 +277,25 @@ describe('Team page', () => {
         expect(queryClient.getQueryState(['agent-actor-roster', true])?.status).toBe('error');
         expect(queryClient.getQueryData(['agent-actor-roster', true])).toHaveLength(3);
 
-        await waitFor(() => expect(within(rowFor('Builder')).queryByText('Connected')).not.toBeInTheDocument());
+        await waitFor(() => expect(within(rowFor('Builder')).queryByText(RECENT)).not.toBeInTheDocument());
         const shared = within(rowFor('Builder'));
         expect(shared.getAllByTestId('actor-model').map(item => item.textContent)).toEqual(['Worker · Unknown', 'Reviewer · Unknown']);
         expect(shared.getAllByTestId('actor-connection').map(item => item.textContent)).toEqual(['WorkerUnknown', 'ReviewerUnknown']);
         const single = within(rowFor('Idle Agent'));
         expect(single.getAllByText('Unknown')).toHaveLength(2);
-        expect(single.queryByText('Connected')).not.toBeInTheDocument();
+        expect(single.queryByText(RECENT)).not.toBeInTheDocument();
         expect(single.queryByText('No model')).not.toBeInTheDocument();
-        for (const text of ['Connected', 'Not connected', 'claude-sonnet-5-5', 'claude-opus-5-5']) {
+        for (const text of [RECENT, NEVER, 'claude-sonnet-5-5', 'claude-opus-5-5']) {
             expect(screen.queryByText(text)).not.toBeInTheDocument();
         }
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-        expect(screen.getByText(/need the admin key/)).toBeVisible();
+        expect(screen.getByText(/Actors without a profile/)).toBeVisible();
 
         await user.click(screen.getByRole('button', { name: 'Open Builder' }));
         const drawer = within(await screen.findByRole('dialog', { name: 'Builder' }));
         const agent = within(drawer.getByRole('region', { name: 'Model binding' }));
         expect(agent.getAllByText('Unknown')).toHaveLength(2);
-        for (const text of ['Connected', 'Not connected', 'claude-sonnet-5-5', 'claude-opus-5-5', 'Last seen']) {
+        for (const text of [RECENT, NEVER, 'claude-sonnet-5-5', 'claude-opus-5-5', 'Last seen']) {
             expect(agent.queryByText(text)).not.toBeInTheDocument();
         }
         expect(agent.queryByRole('list', { name: 'Model binding' })).not.toBeInTheDocument();
@@ -238,7 +313,7 @@ describe('Team page', () => {
         expect(screen.queryByText('Capability profiles')).not.toBeInTheDocument();
         expect(screen.queryByRole('note')).not.toBeInTheDocument();
         const header = within(screen.getByTestId('page-header'));
-        expect(header.getByRole('button', { name: 'Add person' })).toHaveClass('btn-primary');
+        expect(header.getByRole('button', { name: 'Add person or agent' })).toHaveClass('btn-primary');
         expect(header.getByRole('button', { name: 'Connect an agent' })).not.toHaveClass('btn-primary');
     });
 
@@ -258,7 +333,7 @@ describe('Team page', () => {
         expect(screen.getByRole('tabpanel')).not.toHaveTextContent('not on this page yet');
         expect(screen.queryByRole('table')).not.toBeInTheDocument();
         // The steps carry their own next action, so the header offers no competing actions here.
-        expect(within(screen.getByTestId('page-header')).queryByRole('button', { name: 'Add person' })).not.toBeInTheDocument();
+        expect(within(screen.getByTestId('page-header')).queryByRole('button', { name: 'Add person or agent' })).not.toBeInTheDocument();
         expect(within(screen.getByTestId('page-header')).queryByRole('button', { name: 'Connect an agent' })).not.toBeInTheDocument();
 
         // The admin key is asked for in place by the shared Unlock editing control.
@@ -269,7 +344,7 @@ describe('Team page', () => {
 
         await user.click(screen.getByRole('tab', { name: 'Models' }));
         expect(screen.getByRole('tab', { name: 'Models' })).toHaveAttribute('aria-selected', 'true');
-        expect(within(screen.getByRole('tabpanel')).getByText('Models need the admin key')).toBeVisible();
+        expect(within(screen.getByRole('tabpanel')).getByText('Models are locked')).toBeVisible();
         expect(screen.getByRole('tabpanel')).not.toHaveTextContent('not on this page yet');
     });
 
@@ -278,7 +353,7 @@ describe('Team page', () => {
         expect(await screen.findByRole('tab', { name: 'Connect' })).toHaveAttribute('aria-selected', 'true');
     });
 
-    it('opens the drawer for a row, and for Add person', async () => {
+    it('opens the drawer for a row, and for Add person or agent', async () => {
         setAdminApiKey('operator-key');
         const { user } = renderTeam();
         await screen.findByRole('button', { name: 'Open Builder' });
@@ -291,7 +366,7 @@ describe('Team page', () => {
         await user.click(within(drawer).getByRole('button', { name: 'Close' }));
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
-        await user.click(screen.getByRole('button', { name: 'Add person' }));
+        await user.click(screen.getByRole('button', { name: 'Add person or agent' }));
         expect(await screen.findByRole('dialog', { name: 'Add person' })).toBeVisible();
     });
 
@@ -300,17 +375,130 @@ describe('Team page', () => {
         services.agent.getActorRoster.mockResolvedValue([actor({ id: 11, display_name: 'Loose Agent', name: 'loose', profile_id: null, role: 'verifier' })]);
         renderTeam();
 
-        const row = await screen.findByRole('button', { name: 'Open Loose Agent' });
+        const row = await screen.findByRole('button', { name: 'Open Loose Agent (loose)' });
         expect(within(row.closest('tr') as HTMLElement).getByText('Reviewer')).toBeVisible();
     });
 
-    it('treats an agent not seen recently as not connected', async () => {
+    it('keeps actors with the same display name and role apart in the directory and the drawer', async () => {
+        setAdminApiKey('operator-key');
+        services.agent.getActorRoster.mockResolvedValue([
+            actor({ id: 21, name: 'pm-one', display_name: 'Project Manager', role: 'pm', profile_id: 2 }),
+            actor({ id: 22, name: 'pm-two', display_name: 'Project Manager', role: 'pm', profile_id: 2 }),
+            actor({ id: 23, name: 'solo-pm', display_name: 'Solo PM', role: 'pm', profile_id: null }),
+            actor({ id: 24, name: 'solo-pm-2', display_name: 'Solo PM', role: 'pm', profile_id: null }),
+        ]);
+        const { user } = renderTeam();
+
+        // Actor-only rows with one display name are told apart by the stable actor name.
+        expect(await screen.findByRole('button', { name: 'Open Solo PM (solo-pm)' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Open Solo PM (solo-pm-2)' })).toBeVisible();
+
+        await waitFor(() => expect(within(rowFor('Builder')).getAllByTestId('actor-connection')).toHaveLength(2));
+        const row = within(rowFor('Builder'));
+        expect(row.getAllByTestId('actor-connection').map(item => item.textContent)).toEqual([
+            `Project Manager (pm-one) · PM${RECENT}`, `Project Manager (pm-two) · PM${RECENT}`,
+        ]);
+        await user.click(screen.getByRole('button', { name: 'Open Builder' }));
+        const drawer = within(await screen.findByRole('dialog', { name: 'Builder' }));
+        expect(drawer.getByRole('group', { name: 'Project Manager (pm-one) · PM' })).toBeVisible();
+        expect(drawer.getByRole('group', { name: 'Project Manager (pm-two) · PM' })).toBeVisible();
+    });
+
+    it('says an agent was not seen recently, by the stated window, where the team status cannot be read', async () => {
         setAdminApiKey('operator-key');
         services.agent.getActorRoster.mockResolvedValue([actor({ last_seen_at: new Date(Date.now() - 3_600_000).toISOString() })]);
         renderTeam();
 
         await screen.findByRole('button', { name: 'Open Builder' });
-        await waitFor(() => expect(within(rowFor('Builder')).getByText('Not connected')).toBeVisible());
+        await waitFor(() => expect(within(rowFor('Builder')).getByText(NOT_RECENT)).toBeVisible());
+        expect(screen.getByTestId('last-contact-note')).toHaveTextContent('Recent contact does not show that an agent is connected or can take work.');
+    });
+
+    describe('with the team status readable', () => {
+        beforeEach(() => {
+            setAdminApiKey('operator-key');
+            services.team.getProfiles.mockResolvedValue([
+                ...PEOPLE, profile({ id: 4, display_name: 'Planner', profile_kind: 'agent', assignment_modes: ['ownership'] }),
+            ]);
+        });
+
+        it('tells a waiting agent, a profile with no agent and an agent outside the team apart', async () => {
+            services.agent.getActorRoster.mockResolvedValue([
+                actor({ enabled: false, lifecycle_state: 'onboarding', last_seen_at: null }),
+                actor({ id: 10, name: 'idle', display_name: 'Idle Agent', profile_id: 3, eligible_model_bindings: [] }),
+            ]);
+            services.agent.getAgentTeamStatus.mockResolvedValue(teamStatus([memberStatus({
+                lifecycle_state: 'credential_delivered', enabled: false, package_acknowledged: false, acknowledgement_state: 'missing', connection_state: 'unobserved',
+            })]));
+            renderTeam();
+
+            await waitFor(() => expect(within(rowFor('Builder')).getByText('Waiting for the runtime acknowledgement')).toBeVisible());
+            expect(within(rowFor('Builder')).queryByText(NEVER)).not.toBeInTheDocument();
+            expect(within(rowFor('Planner')).getByText('No agent linked')).toBeVisible();
+            // Idle Agent is outside the topology, so its last contact is shown with its time basis.
+            expect(within(rowFor('Idle Agent')).getByText(RECENT)).toBeVisible();
+            expect(screen.getByTestId('last-contact-note')).toBeVisible();
+            expect(screen.queryByText('Connected')).not.toBeInTheDocument();
+        });
+
+        it('follows the topology freshness limit the server applies, not recent contact', async () => {
+            // Seen a minute ago, inside the fifteen-minute window, but the server judges the observation stale.
+            services.agent.getActorRoster.mockResolvedValue([actor({})]);
+            services.agent.getAgentTeamStatus.mockResolvedValue(teamStatus([memberStatus({ connection_state: 'stale' })]));
+            const { user } = renderTeam();
+
+            await waitFor(() => expect(within(rowFor('Builder')).getByText('Acknowledged, runtime not seen recently')).toBeVisible());
+            expect(within(rowFor('Builder')).queryByText(RECENT)).not.toBeInTheDocument();
+            expect(screen.queryByTestId('last-contact-note')).not.toBeInTheDocument();
+
+            await user.click(screen.getByRole('button', { name: 'Open Builder' }));
+            const drawer = within(await screen.findByRole('dialog', { name: 'Builder' }));
+            expect(drawer.getByText('Acknowledged, runtime not seen recently')).toBeVisible();
+        });
+
+        it('reads the team status again after a passing failure, but not after a refused key', async () => {
+            vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+            services.agent.getActorRoster.mockResolvedValue([actor({})]);
+            services.agent.getAgentTeamStatus
+                .mockRejectedValueOnce({ response: { status: 503, data: { detail: 'Unavailable' } } })
+                .mockResolvedValue(teamStatus([memberStatus({ connection_state: 'stale' })]));
+            renderTeam();
+
+            await waitFor(() => expect(within(rowFor('Builder')).getByText(RECENT)).toBeVisible());
+            await act(async () => { await vi.advanceTimersByTimeAsync(30_000); });
+            await waitFor(() => expect(within(rowFor('Builder')).getByText('Acknowledged, runtime not seen recently')).toBeVisible());
+        });
+
+        it('stops reading the team status once the key is refused', async () => {
+            vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+            services.agent.getActorRoster.mockResolvedValue([actor({})]);
+            services.agent.getAgentTeamStatus.mockRejectedValue({ response: { status: 403, data: { detail: 'Forbidden' } } });
+            renderTeam();
+
+            await waitFor(() => expect(within(rowFor('Builder')).getByText(RECENT)).toBeVisible());
+            const reads = services.agent.getAgentTeamStatus.mock.calls.length;
+            await act(async () => { await vi.advanceTimersByTimeAsync(90_000); });
+            expect(services.agent.getAgentTeamStatus.mock.calls.length).toBe(reads);
+        });
+
+        it('shows a changed runtime identity in the row and, with its recovery, in the drawer', async () => {
+            services.agent.getActorRoster.mockResolvedValue([actor({})]);
+            services.agent.getAgentTeamStatus.mockResolvedValue(teamStatus([memberStatus({
+                runtime_identity: {
+                    state: 'changed', expected_instance_id: 'rti-2', acknowledged_instance_id: 'rti-2', previous_instance_id: 'rti-1',
+                    changed_at: '2026-12-01T10:00:00Z', refused_instance_id: null, refused_at: null,
+                },
+            })]));
+            const { user } = renderTeam();
+
+            await waitFor(() => expect(within(rowFor('Builder')).getByText('Connected')).toBeVisible());
+            expect(within(rowFor('Builder')).getByText('Runtime identity changed')).toBeVisible();
+
+            await user.click(screen.getByRole('button', { name: 'Open Builder' }));
+            const drawer = within(await screen.findByRole('dialog', { name: 'Builder' }));
+            expect(drawer.getByText(/^Runtime identity changed: another runtime instance acknowledged this member/)).toBeVisible();
+            expect(drawer.getByText(/does not show that it can take work now/)).toBeVisible();
+        });
     });
 
     it('lets a connection age while the page stays open, in the row and the drawer', async () => {
@@ -323,31 +511,31 @@ describe('Team page', () => {
         const { queryClient } = renderTeam();
 
         await screen.findByRole('button', { name: 'Open Builder' });
-        await waitFor(() => expect(within(rowFor('Builder')).getByText('Connected')).toBeVisible());
+        await waitFor(() => expect(within(rowFor('Builder')).getByText(RECENT)).toBeVisible());
         act(() => { screen.getByRole('button', { name: 'Open Builder' }).click(); });
         // The drawer re-renders once the profile is read, so it is looked up afresh on every check.
         const binding = () => within(within(screen.getByRole('dialog', { name: 'Builder' })).getByRole('region', { name: 'Model binding' }));
         await waitFor(() => expect(services.planning.readInitial).toHaveBeenCalled());
         await waitFor(() => expect(binding().getByText('Last seen')).toBeVisible());
-        expect(binding().getByText('Connected')).toBeVisible();
+        expect(binding().getByText(RECENT)).toBeVisible();
 
         // Halfway through the window a refresh succeeds; the agent is still within it.
-        await act(async () => { await vi.advanceTimersByTimeAsync(CONNECTED_WINDOW_MS / 2); });
+        await act(async () => { await vi.advanceTimersByTimeAsync(CONTACT_WINDOW_MS / 2); });
         const readsBefore = services.agent.getActorRoster.mock.calls.length;
         // The open page reads the roster again on its own.
         expect(readsBefore).toBeGreaterThan(1);
         await act(async () => { await queryClient.refetchQueries({ queryKey: ['agent-actor-roster'] }); });
         expect(services.agent.getActorRoster.mock.calls.length).toBeGreaterThan(readsBefore);
         expect(queryClient.getQueryState(['agent-actor-roster', true])?.status).toBe('success');
-        expect(within(rowFor('Builder')).getByText('Connected')).toBeVisible();
-        expect(binding().getByText('Connected')).toBeVisible();
+        expect(within(rowFor('Builder')).getByText(RECENT)).toBeVisible();
+        expect(binding().getByText(RECENT)).toBeVisible();
 
         // Past the window, without leaving the page, the same agent is no longer connected.
-        await act(async () => { await vi.advanceTimersByTimeAsync(CONNECTED_WINDOW_MS / 2 + 60_000); });
-        await waitFor(() => expect(within(rowFor('Builder')).getByText('Not connected')).toBeVisible());
-        expect(within(rowFor('Builder')).queryByText('Connected')).not.toBeInTheDocument();
-        expect(binding().getByText('Not connected')).toBeVisible();
-        expect(binding().queryByText('Connected')).not.toBeInTheDocument();
+        await act(async () => { await vi.advanceTimersByTimeAsync(CONTACT_WINDOW_MS / 2 + 60_000); });
+        await waitFor(() => expect(within(rowFor('Builder')).getByText(NOT_RECENT)).toBeVisible());
+        expect(within(rowFor('Builder')).queryByText(RECENT)).not.toBeInTheDocument();
+        expect(binding().getByText(NOT_RECENT)).toBeVisible();
+        expect(binding().queryByText(RECENT)).not.toBeInTheDocument();
     });
 
     it('shows an empty directory with a way to start', async () => {
@@ -358,13 +546,13 @@ describe('Team page', () => {
         expect(screen.queryByRole('table')).not.toBeInTheDocument();
     });
 
-    it('returns focus to the empty state Add person when its drawer closes', async () => {
+    it('returns focus to the empty state Add person or agent when its drawer closes', async () => {
         services.team.getProfiles.mockResolvedValue([]);
         const { user } = renderTeam();
         await screen.findByText('No one on the team yet');
-        expect(within(screen.getByTestId('page-header')).queryByRole('button', { name: 'Add person' })).not.toBeInTheDocument();
+        expect(within(screen.getByTestId('page-header')).queryByRole('button', { name: 'Add person or agent' })).not.toBeInTheDocument();
 
-        const opener = within(screen.getByRole('tabpanel')).getByRole('button', { name: 'Add person' });
+        const opener = within(screen.getByRole('tabpanel')).getByRole('button', { name: 'Add person or agent' });
         await user.click(opener);
         await screen.findByRole('dialog', { name: 'Add person' });
         await user.keyboard('{Escape}');

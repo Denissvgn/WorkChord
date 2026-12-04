@@ -415,6 +415,39 @@
 .wc .agent-team-plan-action-controls {
   align-items: flex-end;
 }
+/* Layout follows the width the editor card actually gets, not the viewport:
+   the card sits inside the Team page column beside other chrome. */
+.wc .agent-team-master-card {
+  container-type: inline-size;
+  container-name: agent-manifest;
+  min-width: 0;
+}
+.wc .agent-team-master-panel-head,
+.wc .agent-team-master-footer {
+  flex-wrap: wrap;
+}
+.wc .agent-team-master-panel-copy {
+  flex: 1 1 20rem;
+}
+.wc .agent-team-master-starts,
+.wc .agent-team-master-actions {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.wc .agent-team-master-editor-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.wc .agent-team-master-editor-grid > * {
+  min-width: 0;
+}
+@container agent-manifest (min-width: 50rem) {
+  .wc .agent-team-master-editor-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem);
+  }
+}
 .wc .agent-team-master-editor {
   height: auto;
   min-height: clamp(22rem, 48vh, 32rem);
@@ -448,6 +481,23 @@
 }
 .wc .agent-team-no-actions {
   margin: 0;
+}
+.wc .agent-team-unchanged-summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  list-style: none;
+}
+.wc .agent-team-unchanged-summary::-webkit-details-marker { display: none; }
+.wc .agent-team-unchanged-summary > svg { flex: none; transition: transform 160ms ease-out; }
+.wc .agent-team-unchanged[open] > .agent-team-unchanged-summary > svg { transform: rotate(180deg); }
+.wc .agent-team-unchanged-list {
+  gap: 10px;
+  min-width: 0;
 }
 .wc .agent-team-receipts {
   display: flex;
@@ -1224,6 +1274,8 @@
   white-space: nowrap; line-height: var(--wc-leading-ui);
   text-decoration: none;
 }
+/* A choice named by a long actor label wraps and grows in height instead of overflowing the fixed control height. */
+.wc .btn.resume-choice { height: auto; padding-block: 6px; white-space: normal; text-align: left; overflow-wrap: anywhere; }
 :where(.wc .btn):is(button, a, label):hover { background: var(--panel-3); border-color: var(--border-3); }
 :where(.wc .btn.primary, .wc .btn.btn-primary):is(button, a, label) { background: var(--ink); border-color: var(--ink); color: var(--wc-ink-on); }
 :where(.wc .btn.primary, .wc .btn.btn-primary):is(button, a, label):hover { background: var(--ink-hover); border-color: var(--ink-hover); }
@@ -3179,6 +3231,10 @@
   .wc .agent-team-plan-action-layout {
     align-items: stretch;
     flex-direction: column;
+  }
+  /* Stacked column: the 20rem row basis would otherwise become a height. */
+  .wc .agent-team-master-panel-copy {
+    flex: 0 0 auto;
   }
   .wc .agent-team-master-panel-head > .row,
   .wc .agent-team-master-actions,

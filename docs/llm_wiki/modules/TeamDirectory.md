@@ -10,6 +10,7 @@ _Auto-generated from `frontend/src/components/team/TeamDirectory.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../features/agentTeamSetup/useWaitingAgents` | `useWaitingAgents` | — | compiler-dependent |
 | `../../features/firstRun/NextStepEmptyState` | `NextStepEmptyState` | — | compiler-dependent |
 | `../../hooks/useAdminAccess` | `useAdminAccess` | — | compiler-dependent |
 | `../../hooks/useAgentAccess` | `useAgentAccess` | — | compiler-dependent |
@@ -20,8 +21,8 @@ _Auto-generated from `frontend/src/components/team/TeamDirectory.tsx`._
 | `../ui` | `PillTone` | Declaration | erased |
 | `../ui` | `Pill`, `TableFrame` | — | compiler-dependent |
 | `./TeamProfileManager` | `TeamProfileManager` | — | compiler-dependent |
-| `./directoryModel` | `AgentStatus`, `ConnectionState`, `DirectoryActor`, `DirectoryRow`, `RosterState` | Specifier | compiler-dependent |
-| `./directoryModel` | `actorName`, `buildDirectory`, `distinctRole`, `modelName` | — | compiler-dependent |
+| `./directoryModel` | `AgentStatus`, `DirectoryActor`, `DirectoryConnection`, `DirectoryRow`, `RosterState` | Specifier | compiler-dependent |
+| `./directoryModel` | `actorName`, `buildDirectory`, `connectionLabelKey`, `distinctRole`, `indexTeamStatus`, `modelName` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery` | — | compiler-dependent |
 | `lucide-react` | `Bot`, `User` | — | compiler-dependent |
 | `react` | `ReactNode`, `RefObject` | Specifier | compiler-dependent |
@@ -33,7 +34,7 @@ _Auto-generated from `frontend/src/components/team/TeamDirectory.tsx`._
 | Signal | Values |
 |--------|--------|
 | Exports | `DrawerTarget`, `TeamDirectory` |
-| Constants | `MAX_CHIPS`, `CLOCK_TICK_MS`, `CONNECTION_TONE` |
+| Constants | `MAX_CHIPS`, `CLOCK_TICK_MS` |
 
 ## Local dependency map
 
@@ -42,69 +43,21 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 
 ```mermaid
 flowchart LR
-    n0["frontend/src/components/common/Button.tsx"]
-    n1["frontend/src/components/feedback/QueryState.tsx"]
-    n2["frontend/src/components/team/directoryModel.ts"]
-    n3["frontend/src/components/team/TeamDirectory.tsx"]
-    n4["frontend/src/components/team/TeamProfileManager.tsx"]
-    n5["frontend/src/components/ui/index.ts"]
-    n6["frontend/src/features/firstRun/NextStepEmptyState.tsx"]
-    n7["frontend/src/hooks/useAdminAccess.ts"]
-    n8["frontend/src/hooks/useAgentAccess.ts"]
-    n9["frontend/src/pages/TeamPage.tsx"]
-    n10["frontend/src/services/agentService.ts"]
-    n11["frontend/src/services/teamService.ts"]
+    n0["frontend"]
+    n1["frontend/src/components/team/TeamDirectory.tsx"]
+    n0 --> n1
     n1 --> n0
-    n3 --> n0
-    n3 --> n1
-    n3 --> n2
-    n3 --> n4
-    n3 --> n5
-    n3 --> n6
-    n3 --> n7
-    n3 --> n8
-    n3 --> n10
-    n3 --> n11
-    n4 --> n0
-    n4 --> n1
-    n4 --> n2
-    n4 --> n5
-    n4 --> n7
-    n4 --> n10
-    n4 --> n11
-    n6 --> n0
-    n9 --> n0
-    n9 --> n3
-    n9 --> n5
-    click n0 "../modules/Button.md"
-    click n1 "../modules/QueryState.md"
-    click n2 "../modules/directoryModel.md"
-    click n3 "../modules/TeamDirectory.md"
-    click n4 "../modules/TeamProfileManager.md"
-    click n5 "../modules/index.md"
-    click n6 "../modules/NextStepEmptyState.md"
-    click n7 "../modules/useAdminAccess.md"
-    click n8 "../modules/useAgentAccess.md"
-    click n9 "../modules/TeamPage.md"
-    click n10 "../modules/agentService.md"
-    click n11 "../modules/teamService.md"
+    click n1 "../modules/TeamDirectory.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [TeamPage](../modules/TeamPage.md) |
-| Outbound | [Button](../modules/Button.md) |
-| Outbound | [QueryState](../modules/QueryState.md) |
-| Outbound | [directoryModel](../modules/directoryModel.md) |
-| Outbound | [TeamProfileManager](../modules/TeamProfileManager.md) |
-| Outbound | [index](../modules/index.md) |
-| Outbound | [NextStepEmptyState](../modules/NextStepEmptyState.md) |
-| Outbound | [useAdminAccess](../modules/useAdminAccess.md) |
-| Outbound | [useAgentAccess](../modules/useAgentAccess.md) |
-| Outbound | [agentService](../modules/agentService.md) |
-| Outbound | [teamService](../modules/teamService.md) |
+| Inbound | `frontend` (1) |
+| Outbound | `frontend` (11) |
 
 ### External packages
 
@@ -112,11 +65,13 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
+> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [DrawerTarget](../entities/DrawerTarget.md) | Type alias | 44 | `{ mode: 'add' } \| { mode: 'edit'; key: string } \| null` | — |
+| [DrawerTarget](../entities/DrawerTarget.md) | Type alias | 51 | `{ mode: 'add' } \| { mode: 'edit'; key: string } \| null` | — |
 
 ## Functions
 
