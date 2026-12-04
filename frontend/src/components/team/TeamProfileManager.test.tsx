@@ -672,6 +672,22 @@ describe('agent without a profile', () => {
             expect(screen.getByRole('button', { name: 'Check connection' })).toBeVisible();
         });
 
+        it('keeps the check result visible and focused when a check finds the agent connected', async () => {
+            const actor: AgentActorRosterItem = { ...actorFixture(), name: 'workchord-codex-worker-1', display_name: 'Codex Worker 1', profile_id: 77 };
+            const { user } = renderDrawer(rowFor(profileFixture({ id: 77, display_name: 'Codex Worker 1' }), [actor]));
+
+            expect(await screen.findByRole('heading', { name: 'Connection steps' })).toBeVisible();
+            agentServiceMock.getAgentTeamStatus.mockResolvedValue(teamStatus([{
+                ...waitingStatus(), package_acknowledged: true, acknowledgement_state: 'current', connection_state: 'observed',
+            }]));
+            await user.click(screen.getByRole('button', { name: 'Check connection' }));
+
+            const result = await screen.findByText(/^Checked at .*: connected\.$/, { selector: '[role="status"]' });
+            expect(result).toHaveFocus();
+            expect(screen.getByRole('heading', { name: 'Connection steps' })).toBeVisible();
+            expect(screen.queryByRole('button', { name: 'Check connection' })).not.toBeInTheDocument();
+        });
+
         it('shows no connection steps for an agent that is not waiting', async () => {
             agentServiceMock.getAgentTeamStatus.mockResolvedValue(teamStatus([{ ...waitingStatus(), package_acknowledged: true, acknowledgement_state: 'current', connection_state: 'observed' }]));
             const actor: AgentActorRosterItem = { ...actorFixture(), name: 'workchord-codex-worker-1' };

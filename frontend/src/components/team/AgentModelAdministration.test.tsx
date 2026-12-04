@@ -193,9 +193,9 @@ describe('AgentModelAdministration', () => {
         await user.clear(within(drawer).getByRole('textbox', { name: /provider/i }));
         await user.type(within(drawer).getByRole('textbox', { name: /provider/i }), 'new-provider');
         await user.click(within(drawer).getByRole('button', { name: 'Save' }));
-        let dialog = screen.getByRole('dialog', { name: 'Audited change controls' });
+        let dialog = screen.getByRole('dialog', { name: 'Save changes to this model catalog entry?' });
         await user.type(within(dialog).getByLabelText('Change rationale'), 'Update catalog');
-        await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+        await user.click(within(dialog).getByRole('button', { name: 'Save entry' }));
         await waitFor(() => expect(agentServiceMock.updateModelCatalogEntry).toHaveBeenCalledWith(11, expect.objectContaining({ provider: 'new-provider', expected_revision: 3 }), expect.objectContaining({ rationale: 'Update catalog' })));
 
         await user.click(screen.getByRole('button', { name: /Edit binding/i }));
@@ -203,9 +203,9 @@ describe('AgentModelAdministration', () => {
         await user.clear(within(drawer).getByLabelText('Tools'));
         await user.type(within(drawer).getByLabelText('Tools'), 'shell');
         await user.click(within(drawer).getByRole('button', { name: 'Save' }));
-        dialog = screen.getByRole('dialog', { name: 'Audited change controls' });
+        dialog = screen.getByRole('dialog', { name: 'Save changes to this actor model binding?' });
         await user.type(within(dialog).getByLabelText('Change rationale'), 'Update binding');
-        await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+        await user.click(within(dialog).getByRole('button', { name: 'Save binding' }));
         await waitFor(() => expect(agentServiceMock.updateModelBinding).toHaveBeenCalledWith(21, expect.objectContaining({ tool_tags: ['shell'], expected_revision: 4 }), expect.objectContaining({ rationale: 'Update binding' })));
     });
 
@@ -288,9 +288,9 @@ describe('AgentModelAdministration', () => {
         expect(within(drawer).getByText(/never overrides a capability, schedule or adequacy check/i)).toBeVisible();
         await user.click(checkbox);
         await user.click(within(drawer).getByRole('button', { name: 'Save' }));
-        const dialog = screen.getByRole('dialog', { name: 'Audited change controls' });
+        const dialog = screen.getByRole('dialog', { name: 'Save changes to this model catalog entry?' });
         await user.type(within(dialog).getByLabelText('Change rationale'), 'Prefer the local model');
-        await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+        await user.click(within(dialog).getByRole('button', { name: 'Save entry' }));
         await waitFor(() => expect(agentServiceMock.updateModelCatalogEntry).toHaveBeenCalledWith(11, expect.objectContaining({ local_first: true, expected_revision: 3 }), expect.objectContaining({ rationale: 'Prefer the local model' })));
     });
 
@@ -315,9 +315,9 @@ describe('AgentModelAdministration', () => {
         );
         await user.selectOptions(effort, 'xhigh');
         await user.click(within(drawer).getByRole('button', { name: 'Save' }));
-        const dialog = screen.getByRole('dialog', { name: 'Audited change controls' });
+        const dialog = screen.getByRole('dialog', { name: 'Save changes to this model catalog entry?' });
         await user.type(within(dialog).getByLabelText('Change rationale'), 'Record the effort');
-        await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+        await user.click(within(dialog).getByRole('button', { name: 'Save entry' }));
         await waitFor(() => expect(agentServiceMock.updateModelCatalogEntry).toHaveBeenCalledWith(11, expect.objectContaining({ effort: 'xhigh', expected_revision: 3 }), expect.objectContaining({ rationale: 'Record the effort' })));
     });
 
@@ -332,9 +332,9 @@ describe('AgentModelAdministration', () => {
 
         const save = async (rationale: string) => {
             await user.click(within(screen.getByRole('dialog', { name: /Edit catalog entry/i })).getByRole('button', { name: 'Save' }));
-            const dialog = screen.getByRole('dialog', { name: 'Audited change controls' });
+            const dialog = screen.getByRole('dialog', { name: 'Save changes to this model catalog entry?' });
             await user.type(within(dialog).getByLabelText('Change rationale'), rationale);
-            await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+            await user.click(within(dialog).getByRole('button', { name: 'Save entry' }));
         };
         await user.click(screen.getByRole('button', { name: /Edit model catalog entry Balanced Code/i }));
         let drawer = screen.getByRole('dialog', { name: /Edit catalog entry/i });
@@ -370,9 +370,9 @@ describe('AgentModelAdministration', () => {
         await user.click(within(drawer).getByRole('checkbox', { name: 'Keep these keys' }));
         expect(within(drawer).getByText('The qualification keys (qualified.schema-review) will be restated with this change.')).toBeVisible();
         await user.click(within(drawer).getByRole('button', { name: 'Save' }));
-        const dialog = screen.getByRole('dialog', { name: 'Audited change controls' });
+        const dialog = screen.getByRole('dialog', { name: 'Save changes to this model catalog entry?' });
         await user.type(within(dialog).getByLabelText('Change rationale'), 'Same model under a new alias');
-        await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+        await user.click(within(dialog).getByRole('button', { name: 'Save entry' }));
         await waitFor(() => expect(agentServiceMock.updateModelCatalogEntry).toHaveBeenCalledTimes(1));
         expect(agentServiceMock.updateModelCatalogEntry.mock.calls[0][1]).toEqual(expect.objectContaining({
             configured_model_alias: expect.stringMatching(/-v2$/),
@@ -395,9 +395,9 @@ describe('AgentModelAdministration', () => {
         await user.selectOptions(within(drawer).getByRole('combobox', { name: 'Actor' }), '2');
         await user.selectOptions(within(drawer).getByRole('combobox', { name: 'Catalog entry' }), '11');
         await user.click(within(drawer).getByRole('button', { name: 'Create' }));
-        const dialog = screen.getByRole('dialog', { name: 'Audited change controls' });
+        const dialog = screen.getByRole('dialog', { name: 'Bind this model to this actor?' });
         await user.type(within(dialog).getByLabelText('Change rationale'), 'Connect the worker model');
-        await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+        await user.click(within(dialog).getByRole('button', { name: 'Create binding' }));
         await waitFor(() => expect(agentServiceMock.createModelBinding).toHaveBeenCalledWith(
             expect.objectContaining({ actor_id: 2, model_catalog_id: 11 }),
             expect.objectContaining({ rationale: 'Connect the worker model' }),
@@ -427,13 +427,146 @@ describe('AgentModelAdministration', () => {
         expect(within(picker).getByRole('option', { name: 'Solo (solo) · Worker' })).toBeInTheDocument();
         await user.selectOptions(within(drawer).getByRole('combobox', { name: 'Catalog entry' }), '11');
         await user.click(within(drawer).getByRole('button', { name: 'Create' }));
-        const dialog = screen.getByRole('dialog', { name: 'Audited change controls' });
+        const dialog = screen.getByRole('dialog', { name: 'Bind this model to this actor?' });
         await user.type(within(dialog).getByLabelText('Change rationale'), 'Bind the second manager');
-        await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+        await user.click(within(dialog).getByRole('button', { name: 'Create binding' }));
         await waitFor(() => expect(agentServiceMock.createModelBinding).toHaveBeenCalledWith(
             expect.objectContaining({ actor_id: 32, model_catalog_id: 11 }),
             expect.objectContaining({ rationale: 'Bind the second manager' }),
         ));
+    });
+
+    it('names the catalog entry and its live assignments before disabling it, and sends the reconcile choice', async () => {
+        const high = catalogFixture({ effort: 'high' });
+        agentServiceMock.getModelCatalog.mockResolvedValue([high, catalogFixture({ id: 12, key: 'balanced-code-low', effort: 'low' })]);
+        agentServiceMock.getModelBindings.mockResolvedValue([
+            bindingFixture({ model_catalog: high, live_assignment_count: 1 }),
+            bindingFixture({ id: 22, actor_id: 3, model_catalog: high, live_assignment_count: 2 }),
+        ]);
+        agentServiceMock.disableModelCatalogEntry.mockResolvedValue({});
+        const { user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
+        await screen.findByRole('heading', { name: 'Model catalog' });
+
+        const [first] = screen.getAllByRole('button', { name: 'Disable model catalog entry Balanced Code' });
+        await user.click(first);
+        const dialog = screen.getByRole('dialog', { name: 'Disable this model catalog entry?' });
+        // The target is named before any rationale is typed: the name with its effort, and the stable key.
+        const target = within(dialog).getByLabelText('Change target');
+        expect(target).toHaveTextContent('Balanced Code (High)');
+        expect(target).toHaveTextContent('Catalog key: balanced-code');
+        expect(within(dialog).getByText(/^3 queued or accepted assignments run on this entry\./)).toBeVisible();
+        const commit = within(dialog).getByRole('button', { name: 'Disable entry' });
+        expect(commit).toBeDisabled();
+        expect(within(dialog).queryByRole('button', { name: 'Save' })).not.toBeInTheDocument();
+
+        await user.click(within(dialog).getByRole('checkbox', { name: 'Reconcile the affected assignments' }));
+        await user.type(within(dialog).getByLabelText('Change rationale'), 'Retire the high effort run');
+        await user.click(commit);
+        await waitFor(() => expect(agentServiceMock.disableModelCatalogEntry).toHaveBeenCalledWith(
+            11,
+            { expected_revision: 3, reconcile_live_assignments: true },
+            expect.objectContaining({ rationale: 'Retire the high effort run' }),
+        ));
+    });
+
+    it('offers no reconciliation when creating a catalog entry, and names the draft', async () => {
+        agentServiceMock.createModelCatalogEntry.mockResolvedValue({});
+        const { user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
+        const header = within(await screen.findByTestId('page-header'));
+        await user.click(await header.findByRole('button', { name: 'More actions' }));
+        await user.click(screen.getByRole('menuitem', { name: 'New model' }));
+        const drawer = screen.getByRole('dialog', { name: 'Create catalog entry' });
+        await user.type(within(drawer).getByRole('textbox', { name: /Stable catalog key/ }), 'Fast-Draft');
+        await user.type(within(drawer).getByRole('textbox', { name: /Configured provider/ }), 'local');
+        await user.type(within(drawer).getByRole('textbox', { name: /Configured model alias/ }), 'Fast Draft');
+        await user.selectOptions(within(drawer).getByRole('combobox', { name: /Effort/ }), 'low');
+        await user.click(within(drawer).getByRole('button', { name: 'Create' }));
+
+        const dialog = screen.getByRole('dialog', { name: 'Create this model catalog entry?' });
+        expect(dialog).toHaveTextContent('Fast Draft (Low)');
+        expect(dialog).toHaveTextContent('Catalog key: fast-draft');
+        expect(within(dialog).queryByRole('checkbox')).not.toBeInTheDocument();
+        expect(within(dialog).queryByText(/queued or accepted/)).not.toBeInTheDocument();
+        await user.type(within(dialog).getByLabelText('Change rationale'), 'Add a local draft model');
+        await user.click(within(dialog).getByRole('button', { name: 'Create entry' }));
+        await waitFor(() => expect(agentServiceMock.createModelCatalogEntry).toHaveBeenCalledTimes(1));
+        expect(agentServiceMock.createModelCatalogEntry.mock.calls[0][0]).toEqual(expect.objectContaining({ key: 'fast-draft', configured_model_alias: 'Fast Draft' }));
+        expect(agentServiceMock.createModelCatalogEntry.mock.calls[0][0]).not.toHaveProperty('reconcile_live_assignments');
+    });
+
+    it('names the exact actor and model of a binding and hides reconciliation when no live work uses it', async () => {
+        const twin = (id: number, name: string) => rosterFixture({ id, name, display_name: 'Project Manager', role: 'pm' });
+        agentServiceMock.getActorRoster.mockResolvedValue([twin(31, 'pm-one'), twin(32, 'pm-two')]);
+        agentServiceMock.getModelBindings.mockResolvedValue([
+            bindingFixture({ id: 91, actor_id: 31, live_assignment_count: 2 }),
+            bindingFixture({ id: 92, actor_id: 32, live_assignment_count: 0 }),
+        ]);
+        agentServiceMock.disableModelBinding.mockResolvedValue({});
+        const { user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
+        await user.click(await screen.findByRole('button', { name: /^Disable binding for Project Manager \(pm-two\) · PM/ }));
+
+        const dialog = screen.getByRole('dialog', { name: 'Disable this actor model binding?' });
+        expect(dialog).toHaveTextContent('Project Manager (pm-two) · PM');
+        expect(dialog).not.toHaveTextContent('pm-one');
+        expect(dialog).toHaveTextContent('Balanced Code');
+        expect(dialog).toHaveTextContent('Catalog key: balanced-code');
+        expect(within(dialog).getByText('No queued or accepted work uses this binding, so no assignment is affected.')).toBeVisible();
+        expect(within(dialog).queryByRole('checkbox')).not.toBeInTheDocument();
+        await user.type(within(dialog).getByLabelText('Change rationale'), 'Pause the second manager');
+        await user.click(within(dialog).getByRole('button', { name: 'Disable binding' }));
+        await waitFor(() => expect(agentServiceMock.disableModelBinding).toHaveBeenCalledWith(
+            92,
+            { expected_revision: 4, reconcile_live_assignments: false },
+            expect.objectContaining({ rationale: 'Pause the second manager' }),
+        ));
+    });
+
+    it('labels enabling a binding as enabling and leaves nothing sent when the confirmation is canceled', async () => {
+        agentServiceMock.getModelBindings.mockResolvedValue([bindingFixture({ enabled: false, live_assignment_count: 1 })]);
+        const { user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
+        await user.click(await screen.findByRole('button', { name: /^Enable binding for Worker Alpha/ }));
+        const dialog = screen.getByRole('dialog', { name: 'Enable this actor model binding?' });
+        expect(dialog).toHaveTextContent('Worker Alpha (worker-alpha) · Worker');
+        expect(within(dialog).getByText(/^1 queued or accepted assignment uses this binding\./)).toBeVisible();
+        expect(within(dialog).getByRole('button', { name: 'Enable binding' })).toBeDisabled();
+        await user.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+        expect(screen.queryByRole('dialog', { name: 'Enable this actor model binding?' })).not.toBeInTheDocument();
+        expect(agentServiceMock.updateModelBinding).not.toHaveBeenCalled();
+    });
+
+    it('shows reconciliation after a refusal reveals live work the loaded evidence did not', async () => {
+        agentServiceMock.getModelBindings
+            .mockResolvedValueOnce([bindingFixture({ live_assignment_count: 0 })])
+            .mockResolvedValue([bindingFixture({ live_assignment_count: 1 })]);
+        agentServiceMock.disableModelBinding.mockRejectedValueOnce({
+            response: { status: 409, data: { detail: { code: 'agent_model_live_assignments', message: 'Model mutation would invalidate live assignments' } } },
+        });
+        const { user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
+        await user.click(await screen.findByRole('button', { name: /^Disable binding for Worker Alpha/ }));
+        let dialog = screen.getByRole('dialog', { name: 'Disable this actor model binding?' });
+        expect(within(dialog).queryByRole('checkbox')).not.toBeInTheDocument();
+        await user.type(within(dialog).getByLabelText('Change rationale'), 'Retire the binding');
+        await user.click(within(dialog).getByRole('button', { name: 'Disable binding' }));
+        expect(await screen.findByText('Authoritative state changed')).toBeVisible();
+        await waitFor(() => expect(agentServiceMock.getModelBindings).toHaveBeenCalledTimes(2));
+
+        await user.click(screen.getByRole('button', { name: /^Disable binding for Worker Alpha/ }));
+        dialog = screen.getByRole('dialog', { name: 'Disable this actor model binding?' });
+        expect(await within(dialog).findByRole('checkbox', { name: 'Reconcile the affected assignments' })).not.toBeChecked();
+        expect(within(dialog).getByText(/^1 queued or accepted assignment uses this binding\./)).toBeVisible();
+    });
+
+    it('names the operation, target and commit in Russian', async () => {
+        await changeAppLanguage('ru');
+        agentServiceMock.disableModelCatalogEntry.mockResolvedValue({});
+        agentServiceMock.getModelBindings.mockResolvedValue([bindingFixture({ live_assignment_count: 2 })]);
+        const { user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
+        await user.click(await screen.findByRole('button', { name: 'Отключить запись каталога модели Balanced Code' }));
+        const dialog = screen.getByRole('dialog', { name: 'Отключить эту запись каталога моделей?' });
+        expect(dialog).toHaveTextContent('Ключ каталога: balanced-code');
+        expect(within(dialog).getByText(/^На этой записи выполняются 2 назначения/)).toBeVisible();
+        expect(within(dialog).getByRole('checkbox', { name: 'Согласовать затронутые назначения' })).not.toBeChecked();
+        expect(within(dialog).getByRole('button', { name: 'Отключить запись' })).toBeDisabled();
     });
 
     it.each([
