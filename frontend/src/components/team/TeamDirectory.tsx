@@ -8,13 +8,16 @@ import { useAdminAccess } from '../../hooks/useAdminAccess';
 import { useAgentAccess } from '../../hooks/useAgentAccess';
 import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
 import { Button } from '../common/Button';
+import { ButtonLink } from '../common/ButtonLink';
+import { useToast } from '../feedback/toast';
+import { AdminAccessPanel } from '../settings/AdminAccessPanel';
 import { Pill, TableFrame } from '../ui';
 import { NextStepEmptyState } from '../../features/firstRun/NextStepEmptyState';
 import type { PillTone } from '../ui';
 import { TeamProfileManager } from './TeamProfileManager';
 import { useWaitingAgents } from '../../features/agentTeamSetup/useWaitingAgents';
 import {
-    actorName, buildDirectory, connectionLabelKey, distinctRole, indexTeamStatus, modelName,
+    buildDirectory, connectionLabelKey, distinctRole, indexTeamStatus, modelName, rosterActorLabel,
     type AgentStatus, type DirectoryActor, type DirectoryConnection, type DirectoryRow, type RosterState,
 } from './directoryModel';
 
@@ -65,7 +68,10 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
     const { hasAdminAccess } = useAdminAccess();
     const { hasAgentKey } = useAgentAccess();
     const canReadRoster = hasAdminAccess || hasAgentKey;
+    const toast = useToast();
     const tick = useNow(CLOCK_TICK_MS);
+    // The admin key is asked for here, so unlocking keeps the operator on Members.
+    const [unlockOpen, setUnlockOpen] = useState(false);
 
     // feedback-policy: query loading,error,retry,empty
     const profilesQuery = useQuery({
@@ -94,13 +100,19 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
     const rosterState: RosterState = !canReadRoster || rosterQuery.isError ? 'unavailable'
         : rosterQuery.isSuccess && !teamPending ? 'loaded' : 'loading';
 
+    // A successful unlock removes the note that held focus, so the result is announced and focus returns to the tab.
+    const keyAccepted = () => {
+        setUnlockOpen(false);
+        toast.success(t('settings.adminAccessAccepted'));
+        document.getElementById('team-tab-members')?.focus();
+    };
+
     const rows = useMemo(
         () => buildDirectory(profilesQuery.data ?? [], rosterQuery.data ?? [], rosterState, now, indexTeamStatus(teamStatus)),
         [profilesQuery.data, rosterQuery.data, rosterState, now, teamStatus],
     );
     const lastContactShown = rows.some(row => row.actors.some(entry => entry.status.connection.basis === 'roster'));
     const drawerRow = drawer?.mode === 'edit' ? rows.find(row => row.key === drawer.key) ?? null : null;
-    const hasAgents = rows.some(row => row.kind === 'agent');
     const isEmpty = profilesQuery.isSuccess && rows.length === 0;
     useEffect(() => {
         onEmptyChange?.(isEmpty);
@@ -110,10 +122,10 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
     if (profilesQuery.isLoading) return <QueryLoadingState />;
     if (profilesQuery.isError) return <QueryErrorState error={profilesQuery.error} onRetry={() => void profilesQuery.refetch()} />;
 
-    // A row with several actors names each one by its role, or by its own name when the role is missing or shared.
+    // A row with several actors names each one by its role, or by its full identity when the role is missing or shared.
     const actorLabel = (row: DirectoryRow, entry: DirectoryActor) => {
         const role = distinctRole(row, entry);
-        return role ? t(`teamPage.roles.${role}`) : actorName(entry.actor);
+        return role ? t(`teamPage.roles.${role}`) : rosterActorLabel(entry.actor, key => t(key));
     };
 
     // Every model and connection cell is drawn from an AgentStatus, which is Unknown unless the roster was read.
@@ -139,7 +151,21 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
 
     return (
         <div className="space-y-3">
-            {hasAgents && rosterState === 'unavailable' && <p className="text-sm text-content-secondary">{t('teamPage.adminKeyNote')}</p>}
+            {rosterState === 'unavailable' && (
+                <div className="space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <p className="text-sm text-content-secondary">{t(hasAgentKey ? 'teamPage.rosterAgentKeyNote' : 'teamPage.rosterLockedNote')}</p>
+                        {hasAgentKey ? (
+                            <ButtonLink variant="secondary" to="/settings?tab=access">{t('modelAdministration.removeAgentKey')}</ButtonLink>
+                        ) : (
+                            <Button type="button" variant="secondary" aria-expanded={unlockOpen} aria-controls="members-unlock-panel" onClick={() => setUnlockOpen(open => !open)}>
+                                {t('emptyStates.team.unlock')}
+                            </Button>
+                        )}
+                    </div>
+                    {unlockOpen && !hasAgentKey && <div id="members-unlock-panel"><AdminAccessPanel headingLevel={3} onAccepted={keyAccepted} /></div>}
+                </div>
+            )}
             {rows.length === 0 ? (
                 <NextStepEmptyState
                     title={t('teamPage.emptyTitle')}
@@ -180,18 +206,28 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
                                         </td>
                                         <td className="px-3 py-3">
                                             {chips.length === 0 ? <span className="text-content-tertiary">{t('teamPage.noCapabilities')}</span> : (
-                                                <span className="flex flex-wrap items-center gap-1">
+                                                <div className="flex flex-wrap items-center gap-1">
                                                     {chips.slice(0, MAX_CHIPS).map(skill => (
                                                         <span key={skill.id} data-testid="capability-chip">
                                                             <Pill tone={skill.is_weakness ? 'yellow' : 'gray'}>{skill.skill_name}</Pill>
                                                         </span>
                                                     ))}
                                                     {chips.length > MAX_CHIPS && (
-                                                        <span className="text-xs text-content-secondary" title={chips.slice(MAX_CHIPS).map(skill => skill.skill_name).join(', ')}>
-                                                            {t('teamPage.moreCapabilities', { count: chips.length - MAX_CHIPS })}
-                                                        </span>
+                                                        <details className="text-xs text-content-secondary">
+                                                            <summary className="inline-flex min-h-6 cursor-pointer items-center rounded-sm px-1 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus">
+                                                                {t('teamPage.moreCapabilities', { count: chips.length - MAX_CHIPS })}{' '}
+                                                                <span className="sr-only">
+                                                                    {t('teamPage.hiddenCapabilities', { names: chips.slice(MAX_CHIPS).map(skill => skill.skill_name).join(', ') })}
+                                                                </span>
+                                                            </summary>
+                                                            <ul className="mt-1 space-y-0.5" data-testid="capability-overflow">
+                                                                {chips.slice(MAX_CHIPS).map(skill => (
+                                                                    <li key={skill.id}>{skill.skill_name}</li>
+                                                                ))}
+                                                            </ul>
+                                                        </details>
                                                     )}
-                                                </span>
+                                                </div>
                                             )}
                                         </td>
                                         {row.actors.length > 1 && row.rosterState !== 'loading' ? (

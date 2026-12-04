@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AgentActorRosterItem, AgentModelBinding, AgentTeamMemberStatus, AgentTeamStatus } from '../types/agent';
 import type { TeamMemberProfile, TeamMemberProfileSkill } from '../types/team';
 import { clearAdminApiKey, setAdminApiKey } from '../utils/adminAccess';
+import { clearAgentApiKey, setAgentApiKey } from '../utils/agentAccess';
 import { CONTACT_WINDOW_MS } from '../components/team/directoryModel';
 import { expectPageChrome } from '../test/pageChrome';
 import { renderWithProviders } from '../test/renderWithProviders';
@@ -13,6 +14,7 @@ const services = vi.hoisted(() => ({
     agent: { getActorRoster: vi.fn(), getAgentTeamStatus: vi.fn(), getAgentTeamStartingPoints: vi.fn() },
     planning: { readInitial: vi.fn() },
 }));
+vi.mock('../services/adminAccessService', () => ({ verifyAdminApiKey: vi.fn().mockResolvedValue(undefined) }));
 vi.mock('../services/teamService', () => ({ teamService: services.team }));
 vi.mock('../services/agentService', () => ({ agentService: services.agent }));
 vi.mock('../services/planningInputService', () => ({ planningInputService: services.planning }));
@@ -88,7 +90,7 @@ describe('Team page', () => {
             resource_id: id, resource: PEOPLE.find(item => item.id === id), expected_revisions: { 1: 1 }, complete: true,
         }));
     });
-    afterEach(() => { clearAdminApiKey(); vi.useRealTimers(); });
+    afterEach(() => { clearAdminApiKey(); clearAgentApiKey(); vi.useRealTimers(); });
 
     it('lists people and agents in one table with the model and connection state of each agent', async () => {
         setAdminApiKey('operator-key');
@@ -154,10 +156,10 @@ describe('Team page', () => {
 
         await user.click(screen.getByRole('button', { name: 'Open Builder' }));
         const drawer = within(await screen.findByRole('dialog', { name: 'Builder' }));
-        const worker = within(drawer.getByRole('group', { name: 'Worker · Builder' }));
+        const worker = within(drawer.getByRole('group', { name: 'Builder (builder) · Worker' }));
         expect(worker.getByText(RECENT)).toBeVisible();
         expect(worker.getByRole('list', { name: 'Model binding' })).toHaveTextContent('claude-sonnet-5-5');
-        const reviewer = within(drawer.getByRole('group', { name: 'Reviewer · Builder Review' }));
+        const reviewer = within(drawer.getByRole('group', { name: 'Builder Review (builder-review) · Reviewer' }));
         expect(reviewer.getByText(NEVER)).toBeVisible();
         expect(reviewer.getByRole('list', { name: 'Model binding' })).toHaveTextContent('claude-opus-5-5');
     });
@@ -169,6 +171,59 @@ describe('Team page', () => {
         const row = within(rowFor('Ada Lovelace'));
         expect(row.getAllByTestId('capability-chip').map(chip => chip.textContent)).toEqual(['Cryptography', 'Frontend', 'Design']);
         expect(row.getByText('+2 more')).toBeVisible();
+    });
+
+    it('explains the partial roster while locked, unlocks in place and then drops the note', async () => {
+        const { user } = renderTeam();
+
+        await screen.findByRole('button', { name: 'Open Builder' });
+        const note = screen.getByText(/This list shows everyone with a profile/);
+        expect(note).toBeVisible();
+        const unlock = screen.getByRole('button', { name: 'Unlock editing' });
+        await user.click(unlock);
+        expect(unlock).toHaveAttribute('aria-expanded', 'true');
+        expect(screen.getByLabelText(/Admin key/i)).toHaveAttribute('type', 'password');
+        expect(screen.getByRole('tab', { name: 'Members' })).toHaveAttribute('aria-selected', 'true');
+
+        await user.type(screen.getByLabelText(/Admin key/i), 'operator-key');
+        await user.click(screen.getByRole('button', { name: 'Save key' }));
+        // The note that held focus goes away, so focus returns to the tab and the result is announced.
+        expect(await screen.findByText(/Key accepted/)).toBeVisible();
+        expect(screen.getByRole('tab', { name: 'Members' })).toHaveFocus();
+        await waitFor(() => expect(services.agent.getActorRoster).toHaveBeenCalled());
+        await waitFor(() => expect(screen.queryByText(/This list shows everyone with a profile/)).not.toBeInTheDocument());
+        await waitFor(() => expect(within(rowFor('Idle Agent')).queryByText('Unknown')).not.toBeInTheDocument());
+    });
+
+    it('tells a reader whose agent key is refused to remove it instead of offering a dead-end unlock', async () => {
+        setAgentApiKey('reader-key');
+        services.agent.getActorRoster.mockRejectedValue({ response: { status: 403, data: { detail: 'Forbidden' } } });
+        renderTeam();
+
+        await screen.findByRole('button', { name: 'Open Builder' });
+        expect(await screen.findByText(/uses an agent key that cannot read them/)).toBeVisible();
+        expect(screen.getByRole('link', { name: 'Open Settings → Access' })).toHaveAttribute('href', '/settings?tab=access');
+        expect(screen.queryByRole('button', { name: 'Unlock editing' })).not.toBeInTheDocument();
+        clearAgentApiKey();
+    });
+
+    it('reveals the hidden capability names from the counter by keyboard and touch, not only on hover', async () => {
+        const { user } = renderTeam();
+        await screen.findByRole('button', { name: 'Open Ada Lovelace' });
+
+        const row = within(rowFor('Ada Lovelace'));
+        const summary = row.getByText('+2 more');
+        expect(summary.tagName).toBe('SUMMARY');
+        expect(summary).toHaveTextContent('+2 more Hidden capabilities: Testing, Docs');
+        expect(summary.className).toContain('min-h-6');
+        expect(summary.closest('details')).not.toHaveAttribute('open');
+        summary.focus();
+        expect(summary).toHaveFocus();
+        await user.click(summary);
+
+        expect(summary.closest('details')).toHaveAttribute('open');
+        expect(row.getByTestId('capability-overflow')).toHaveTextContent('Testing');
+        expect(row.getByTestId('capability-overflow')).toHaveTextContent('Docs');
     });
 
     it('stays readable without the admin key and shows Unknown, never 0 or an error', async () => {
@@ -183,7 +238,7 @@ describe('Team page', () => {
             expect(row.queryByText(/^0$/)).not.toBeInTheDocument();
             expect(row.queryByText(NEVER)).not.toBeInTheDocument();
         }
-        expect(screen.getByText(/need the admin key/)).toBeVisible();
+        expect(screen.getByText(/Actors without a profile/)).toBeVisible();
         // People are still listed and readable.
         expect(within(rowFor('Ada Lovelace')).getByText('Person')).toBeVisible();
     });
@@ -234,7 +289,7 @@ describe('Team page', () => {
             expect(screen.queryByText(text)).not.toBeInTheDocument();
         }
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-        expect(screen.getByText(/need the admin key/)).toBeVisible();
+        expect(screen.getByText(/Actors without a profile/)).toBeVisible();
 
         await user.click(screen.getByRole('button', { name: 'Open Builder' }));
         const drawer = within(await screen.findByRole('dialog', { name: 'Builder' }));
@@ -258,7 +313,7 @@ describe('Team page', () => {
         expect(screen.queryByText('Capability profiles')).not.toBeInTheDocument();
         expect(screen.queryByRole('note')).not.toBeInTheDocument();
         const header = within(screen.getByTestId('page-header'));
-        expect(header.getByRole('button', { name: 'Add person' })).toHaveClass('btn-primary');
+        expect(header.getByRole('button', { name: 'Add person or agent' })).toHaveClass('btn-primary');
         expect(header.getByRole('button', { name: 'Connect an agent' })).not.toHaveClass('btn-primary');
     });
 
@@ -278,7 +333,7 @@ describe('Team page', () => {
         expect(screen.getByRole('tabpanel')).not.toHaveTextContent('not on this page yet');
         expect(screen.queryByRole('table')).not.toBeInTheDocument();
         // The steps carry their own next action, so the header offers no competing actions here.
-        expect(within(screen.getByTestId('page-header')).queryByRole('button', { name: 'Add person' })).not.toBeInTheDocument();
+        expect(within(screen.getByTestId('page-header')).queryByRole('button', { name: 'Add person or agent' })).not.toBeInTheDocument();
         expect(within(screen.getByTestId('page-header')).queryByRole('button', { name: 'Connect an agent' })).not.toBeInTheDocument();
 
         // The admin key is asked for in place by the shared Unlock editing control.
@@ -289,7 +344,7 @@ describe('Team page', () => {
 
         await user.click(screen.getByRole('tab', { name: 'Models' }));
         expect(screen.getByRole('tab', { name: 'Models' })).toHaveAttribute('aria-selected', 'true');
-        expect(within(screen.getByRole('tabpanel')).getByText('Models need the admin key')).toBeVisible();
+        expect(within(screen.getByRole('tabpanel')).getByText('Models are locked')).toBeVisible();
         expect(screen.getByRole('tabpanel')).not.toHaveTextContent('not on this page yet');
     });
 
@@ -298,7 +353,7 @@ describe('Team page', () => {
         expect(await screen.findByRole('tab', { name: 'Connect' })).toHaveAttribute('aria-selected', 'true');
     });
 
-    it('opens the drawer for a row, and for Add person', async () => {
+    it('opens the drawer for a row, and for Add person or agent', async () => {
         setAdminApiKey('operator-key');
         const { user } = renderTeam();
         await screen.findByRole('button', { name: 'Open Builder' });
@@ -311,7 +366,7 @@ describe('Team page', () => {
         await user.click(within(drawer).getByRole('button', { name: 'Close' }));
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
-        await user.click(screen.getByRole('button', { name: 'Add person' }));
+        await user.click(screen.getByRole('button', { name: 'Add person or agent' }));
         expect(await screen.findByRole('dialog', { name: 'Add person' })).toBeVisible();
     });
 
@@ -320,8 +375,33 @@ describe('Team page', () => {
         services.agent.getActorRoster.mockResolvedValue([actor({ id: 11, display_name: 'Loose Agent', name: 'loose', profile_id: null, role: 'verifier' })]);
         renderTeam();
 
-        const row = await screen.findByRole('button', { name: 'Open Loose Agent' });
+        const row = await screen.findByRole('button', { name: 'Open Loose Agent (loose)' });
         expect(within(row.closest('tr') as HTMLElement).getByText('Reviewer')).toBeVisible();
+    });
+
+    it('keeps actors with the same display name and role apart in the directory and the drawer', async () => {
+        setAdminApiKey('operator-key');
+        services.agent.getActorRoster.mockResolvedValue([
+            actor({ id: 21, name: 'pm-one', display_name: 'Project Manager', role: 'pm', profile_id: 2 }),
+            actor({ id: 22, name: 'pm-two', display_name: 'Project Manager', role: 'pm', profile_id: 2 }),
+            actor({ id: 23, name: 'solo-pm', display_name: 'Solo PM', role: 'pm', profile_id: null }),
+            actor({ id: 24, name: 'solo-pm-2', display_name: 'Solo PM', role: 'pm', profile_id: null }),
+        ]);
+        const { user } = renderTeam();
+
+        // Actor-only rows with one display name are told apart by the stable actor name.
+        expect(await screen.findByRole('button', { name: 'Open Solo PM (solo-pm)' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Open Solo PM (solo-pm-2)' })).toBeVisible();
+
+        await waitFor(() => expect(within(rowFor('Builder')).getAllByTestId('actor-connection')).toHaveLength(2));
+        const row = within(rowFor('Builder'));
+        expect(row.getAllByTestId('actor-connection').map(item => item.textContent)).toEqual([
+            `Project Manager (pm-one) · PM${RECENT}`, `Project Manager (pm-two) · PM${RECENT}`,
+        ]);
+        await user.click(screen.getByRole('button', { name: 'Open Builder' }));
+        const drawer = within(await screen.findByRole('dialog', { name: 'Builder' }));
+        expect(drawer.getByRole('group', { name: 'Project Manager (pm-one) · PM' })).toBeVisible();
+        expect(drawer.getByRole('group', { name: 'Project Manager (pm-two) · PM' })).toBeVisible();
     });
 
     it('says an agent was not seen recently, by the stated window, where the team status cannot be read', async () => {
@@ -466,13 +546,13 @@ describe('Team page', () => {
         expect(screen.queryByRole('table')).not.toBeInTheDocument();
     });
 
-    it('returns focus to the empty state Add person when its drawer closes', async () => {
+    it('returns focus to the empty state Add person or agent when its drawer closes', async () => {
         services.team.getProfiles.mockResolvedValue([]);
         const { user } = renderTeam();
         await screen.findByText('No one on the team yet');
-        expect(within(screen.getByTestId('page-header')).queryByRole('button', { name: 'Add person' })).not.toBeInTheDocument();
+        expect(within(screen.getByTestId('page-header')).queryByRole('button', { name: 'Add person or agent' })).not.toBeInTheDocument();
 
-        const opener = within(screen.getByRole('tabpanel')).getByRole('button', { name: 'Add person' });
+        const opener = within(screen.getByRole('tabpanel')).getByRole('button', { name: 'Add person or agent' });
         await user.click(opener);
         await screen.findByRole('dialog', { name: 'Add person' });
         await user.keyboard('{Escape}');

@@ -9,10 +9,12 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ButtonLink } from '../common/ButtonLink';
+import { AdminAccessPanel } from '../settings/AdminAccessPanel';
 import { useAgentAccess } from '../../hooks/useAgentAccess';
 import { useAdminAccess } from '../../hooks/useAdminAccess';
 import { agentService } from '../../services/agentService';
 import type {
+    AgentActorRosterItem,
     AgentModelBinding,
     AgentModelBindingCreate,
     AgentModelCatalogCreate,
@@ -35,6 +37,7 @@ import { useToast } from '../feedback/toast';
 import { useConfirmDialog } from '../common/useConfirmDialog';
 import { ModelCatalog } from './ModelCatalog';
 import { ModelBindings } from './ModelBindings';
+import { rosterActorLabel } from './directoryModel';
 import { Modal } from '../common/Modal';
 import { SlideOverDrawer } from '../ui/SlideOverDrawer';
 
@@ -178,6 +181,8 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
     // Catalog entries and bindings are created and edited in the shared drawer.
     const [catalogDrawerOpen, setCatalogDrawerOpen] = useState(false);
     const [bindingDrawerOpen, setBindingDrawerOpen] = useState(false);
+    // The admin key is asked for here, on the Models tab, so unlocking never leaves it.
+    const [unlockOpen, setUnlockOpen] = useState(false);
     const [auditRationale, setAuditRationale] = useState('');
     const reasonRef = useRef('');
     const reconcileRef = useRef(false);
@@ -226,6 +231,13 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
         enabled: hasModelKey && canRead,
         retry: protectedQueryRetry,
     });
+
+    // A successful unlock closes the panel, which would drop focus, so the result is announced and focus returns to the tab.
+    const keyAccepted = () => {
+        setUnlockOpen(false);
+        toast.success(t('settings.adminAccessAccepted'));
+        document.getElementById('team-tab-models')?.focus();
+    };
 
     const refreshEvidence = (clearConflict = true) => {
         if (clearConflict) {
@@ -403,6 +415,7 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
     });
 
     const actors = useMemo(() => rosterQuery.data ?? [], [rosterQuery.data]);
+    const actorLabel = (actor: AgentActorRosterItem) => rosterActorLabel(actor, key => t(key));
     const catalog = useMemo(() => catalogQuery.data ?? [], [catalogQuery.data]);
     const bindings = useMemo(() => bindingsQuery.data ?? [], [bindingsQuery.data]);
     const catalogById = useMemo(
@@ -613,9 +626,17 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
     }, [rosterFailed, retryRoster, catalogFailed, retryCatalog, bindingsFailed, retryBindings]);
 
     const headerActions = useMemo<ModelHeaderActions>(() => {
-        const unlockAction = <ButtonLink variant="primary" to="/settings?tab=access">{t('emptyStates.team.unlock')}</ButtonLink>;
+        // A saved agent key outranks the admin key on agent requests, so entering the admin key here cannot lift it.
+        const unlockAction = hasAgentKey ? (
+            <ButtonLink variant="primary" to="/settings?tab=access">{t('modelAdministration.removeAgentKey')}</ButtonLink>
+        ) : (
+            <Button type="button" variant="primary" aria-expanded={unlockOpen} aria-controls="models-unlock-panel" onClick={() => setUnlockOpen(open => !open)}>
+                {t('emptyStates.team.unlock')}
+            </Button>
+        );
         const loadingAction = <Button type="button" disabled>{t('modelAdministration.addModel')}</Button>;
-        if (!hasModelKey) return { primaryAction: unlockAction, overflowItems: [] };
+        // Without any key the locked card carries the one unlock action, so the header shows none.
+        if (!hasModelKey) return { primaryAction: null, overflowItems: [] };
         if (accessLoading) return { primaryAction: loadingAction, overflowItems: [] };
         if (accessFailed) {
             return {
@@ -652,8 +673,8 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
             ] : [],
         };
     }, [hasModelKey, accessLoading, accessFailed, accessFetching, retryAccess,
-        canRead, canAdminister, evidenceError, evidenceLoading, evidenceRetrying, retryFailedEvidence,
-        catalog.length, createBinding, createCatalog, isMutating, t]);
+        hasAgentKey, canRead, canAdminister, evidenceError, evidenceLoading, evidenceRetrying, retryFailedEvidence,
+        catalog.length, createBinding, createCatalog, isMutating, unlockOpen, t]);
 
     useEffect(() => {
         onHeaderActionsChange?.(headerActions);
@@ -661,13 +682,27 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
 
     useEffect(() => () => onHeaderActionsChange?.(null), [onHeaderActionsChange]);
 
+    const unlockPanel = unlockOpen && !hasAgentKey && <div id="models-unlock-panel"><AdminAccessPanel headingLevel={3} onAccepted={keyAccepted} /></div>;
+    const agentKeyNote = <p className="text-sm text-content-secondary">{t('modelAdministration.agentKeyNote')}</p>;
+    // The page header carries the unlock action; a card repeats it only when there is no header.
+    const cardUnlock = onHeaderActionsChange ? undefined : (
+        <Button type="button" aria-expanded={unlockOpen} aria-controls="models-unlock-panel" onClick={() => setUnlockOpen(open => !open)}>
+            {t('emptyStates.team.unlock')}
+        </Button>
+    );
+    const withUnlockPanel = (content: ReactNode) => <div className="space-y-4">{unlockPanel}{content}</div>;
+
     if (!hasModelKey) {
-        return (
+        return withUnlockPanel(
             <InlineEmptyState
                 title={t('emptyStates.team.modelsTitle')}
                 description={t('emptyStates.team.modelsBody')}
-                actions={<ButtonLink variant={onHeaderActionsChange ? 'secondary' : 'primary'} to="/settings?tab=access">{t('emptyStates.team.unlock')}</ButtonLink>}
-            />
+                actions={
+                    <Button type="button" variant="primary" aria-expanded={unlockOpen} aria-controls="models-unlock-panel" onClick={() => setUnlockOpen(open => !open)}>
+                        {t('emptyStates.team.unlock')}
+                    </Button>
+                }
+            />,
         );
     }
 
@@ -685,11 +720,14 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
     }
 
     if (!canRead) {
-        return (
-            <QueryErrorState
-                message={t('modelAdministration.readScopeRequired')}
-                title={t('modelAdministration.accessDenied')}
-            />
+        return withUnlockPanel(
+            <>
+                <QueryErrorState
+                    message={t('modelAdministration.readScopeRequired')}
+                    title={t('modelAdministration.accessDenied')}
+                />
+                {hasAgentKey && agentKeyNote}
+            </>,
         );
     }
 
@@ -771,6 +809,9 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
 
     return (
         <div className="space-y-5">
+            {unlockPanel}
+            {!canAdminister && (hasAgentKey ? agentKeyNote
+                : <p className="text-sm text-content-secondary">{t('modelAdministration.readerNote')}</p>)}
             {!catalogDrawerOpen && !bindingDrawerOpen && conflictNotice}
 
             <section aria-label={catalog.length === 0 ? t('modelAdministration.modelCatalog') : undefined} aria-labelledby={catalog.length > 0 ? "catalog-heading" : undefined}>
@@ -789,7 +830,7 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
                             description={t('emptyStates.team.catalogBody')}
                             actions={canAdminister ? (
                                 <Button type="button" variant="secondary" onClick={createCatalog} disabled={isMutating}>{t('modelAdministration.addModel')}</Button>
-                            ) : <ButtonLink variant={onHeaderActionsChange ? "secondary" : "primary"} to="/settings?tab=access">{t('emptyStates.team.unlock')}</ButtonLink>}
+                            ) : cardUnlock}
                         />
                     ) : (
                         <ModelCatalog entries={catalog} canAdminister={canAdminister} busy={isMutating} onEdit={editCatalog} onToggle={entry => askReason(() => entry.enabled ? disableCatalogMutation.mutate(entry) : enableCatalogMutation.mutate(entry))} />
@@ -898,10 +939,10 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
                             description={t('emptyStates.team.bindingsBody')}
                             actions={canAdminister ? (
                                 <Button type="button" variant="secondary" onClick={createBinding} disabled={isMutating}>{t('modelAdministration.addBinding')}</Button>
-                            ) : <ButtonLink variant={onHeaderActionsChange ? "secondary" : "primary"} to="/settings?tab=access">{t('emptyStates.team.unlock')}</ButtonLink>}
+                            ) : cardUnlock}
                         />
                     ) : (
-                        <ModelBindings bindings={bindings} actorNames={new Map(actors.map(actor => [actor.id, actor.display_name]))} catalog={catalogById} canAdminister={canAdminister} busy={isMutating} onEdit={editBinding} onToggle={binding => askReason(() => binding.enabled ? disableBindingMutation.mutate(binding) : enableBindingMutation.mutate(binding))} />
+                        <ModelBindings bindings={bindings} actorNames={new Map(actors.map(actor => [actor.id, actorLabel(actor)]))} catalog={catalogById} canAdminister={canAdminister} busy={isMutating} onEdit={editBinding} onToggle={binding => askReason(() => binding.enabled ? disableBindingMutation.mutate(binding) : enableBindingMutation.mutate(binding))} />
                     )}
                 </div>
 
@@ -923,7 +964,7 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
                                     </span>
                                     <Select className="input" value={bindingForm.actorId ?? ''} onChange={event => setBindingForm({ ...bindingForm, actorId: Number(event.target.value) || null })} disabled={Boolean(bindingForm.id)} required>
                                         <option value="">{t('modelAdministration.selectActor')}</option>
-                                        {actors.map(actor => <option key={actor.id} value={actor.id}>{actor.display_name} ({actor.role})</option>)}
+                                        {actors.map(actor => <option key={actor.id} value={actor.id}>{actorLabel(actor)}</option>)}
                                     </Select>
                                 </label>
                                 <label className="field">

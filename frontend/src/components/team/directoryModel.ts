@@ -1,4 +1,4 @@
-import type { AgentActorRosterItem, AgentModelBinding, AgentTeamMemberStatus, AgentTeamStatus, ModelEffort } from '../../types/agent';
+import type { AgentActorRosterItem, AgentModelBinding, AgentModelCatalogEntry, AgentTeamMemberStatus, AgentTeamStatus, ModelEffort } from '../../types/agent';
 import type { TeamMemberProfile, TeamMemberProfileSkill } from '../../types/team';
 import { memberConnection, type MemberConnection, type RuntimeIdentityCondition } from '../../features/agentTeamSetup/connectAgent';
 
@@ -113,16 +113,63 @@ const defaultBinding = (actor: AgentActorRosterItem): AgentModelBinding | null =
 };
 
 /**
- * Two catalog entries for one runtime model differ only by effort, so a recorded effort is part of the
- * name, in the label the caller translates.
+ * The display name of a catalog entry, shared by the Connect picker, its Review and final step, and the
+ * Team pages. It is the configured alias, with the recorded effort in brackets. Two entries that differ
+ * only by effort keep distinct names. The caller translates the effort label.
  */
-export const modelName = (binding: AgentModelBinding, effortLabel: (effort: ModelEffort) => string) => {
-    const alias = binding.model_catalog?.configured_model_alias ?? binding.model_catalog_key ?? '';
-    const effort = binding.model_catalog?.effort;
+export const catalogModelName = (
+    entry: Pick<AgentModelCatalogEntry, 'configured_model_alias' | 'effort'>,
+    effortLabel: (effort: ModelEffort) => string,
+) => {
+    const { configured_model_alias: alias, effort } = entry;
     return alias && effort && effort !== 'unknown' ? `${alias} (${effortLabel(effort)})` : alias;
 };
 
+/** The name of a binding's catalog entry, or the stable catalog key when the entry is not attached. */
+export const modelName = (binding: AgentModelBinding, effortLabel: (effort: ModelEffort) => string) => (
+    binding.model_catalog ? catalogModelName(binding.model_catalog, effortLabel) : binding.model_catalog_key ?? ''
+);
+
 export const actorName = (actor: AgentActorRosterItem) => actor.display_name || actor.name;
+
+/** The directory role of a server actor role (`pm`, `worker`, `verifier`), or null for a role the directory does not show. */
+export const directoryRoleOf = (role: string): DirectoryRole | null => ACTOR_ROLES[role] ?? null;
+
+/** What an actor identity label is made of; the caller passes role, runtime and model already translated. */
+export interface ActorIdentity {
+    displayName?: string | null;
+    /** The stable actor name: `name` in the roster, `actor_name` in the manifest. */
+    actorName?: string | null;
+    role?: string | null;
+    runtime?: string | null;
+    model?: string | null;
+}
+
+/**
+ * The one label that names an actor wherever an operator picks or reads one: the display name, the stable
+ * actor name in parentheses when it differs, then role, runtime and model where they are known, joined by
+ * " · ". Actors that share a profile or a display name stay apart through the stable actor name. Every
+ * surface that lists actors builds its label here, so the same actor reads the same everywhere.
+ */
+export const actorIdentityLabel = ({ displayName, actorName: stableName, role, runtime, model }: ActorIdentity) => {
+    const display = displayName?.trim() || '';
+    const stable = stableName?.trim() || '';
+    const name = display && stable && display !== stable ? `${display} (${stable})` : display || stable;
+    return [name, role, runtime, model].filter(part => Boolean(part && part.trim())).join(' · ');
+};
+
+/**
+ * The identity label of a roster actor: its display name, stable actor name and role. With `translate` the role
+ * is shown in the interface language (a role the directory does not know keeps its server value); without it
+ * the label carries no role. Use this wherever a roster actor is named, so no surface composes its own.
+ */
+export const rosterActorLabel = (actor: AgentActorRosterItem, translate?: (key: string) => string) => {
+    const role = directoryRoleOf(actor.role);
+    return actorIdentityLabel({
+        displayName: actor.display_name, actorName: actor.name,
+        role: translate ? (role ? translate(`teamPage.roles.${role}`) : actor.role) : null,
+    });
+};
 
 export const UNKNOWN_STATUS: AgentStatus = { model: undefined, connection: { basis: 'unknown' }, identity: null };
 
@@ -213,6 +260,6 @@ export const buildDirectory = (
             rosterState,
         };
     });
-    for (const entry of unlinked) rows.push(agentRow(`actor-${entry.actor.id}`, actorName(entry.actor), null, [entry]));
+    for (const entry of unlinked) rows.push(agentRow(`actor-${entry.actor.id}`, rosterActorLabel(entry.actor), null, [entry]));
     return rows.sort((a, b) => a.name.localeCompare(b.name));
 };

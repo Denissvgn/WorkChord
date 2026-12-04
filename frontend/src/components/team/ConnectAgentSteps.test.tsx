@@ -62,7 +62,7 @@ const planFor = (manifest: AgentTeamMaster, actorKey = manifest.workers.at(-1)!.
     }],
 });
 
-async function toReview() {
+async function toReview(modelKey = 'catalog-model') {
     const view = renderWithProviders(<ConnectAgentSteps />);
     await screen.findByRole('radio', { name: 'Worker' });
     expect(screen.getByRole('radio', { name: 'Reviewer' })).toBeVisible();
@@ -70,7 +70,7 @@ async function toReview() {
     await view.user.click(screen.getByRole('button', { name: 'Continue' }));
     await view.user.click(screen.getByRole('radio', { name: 'Codex' }));
     await view.user.click(screen.getByRole('button', { name: 'Continue' }));
-    await view.user.selectOptions(screen.getByRole('combobox', { name: 'Which model will it use?' }), 'catalog-model');
+    await view.user.selectOptions(screen.getByRole('combobox', { name: 'Which model will it use?' }), modelKey);
     await view.user.click(screen.getByRole('button', { name: 'Review change' }));
     return view;
 }
@@ -121,6 +121,50 @@ beforeEach(() => {
 afterEach(() => { vi.restoreAllMocks(); });
 
 describe('Connect agent steps', () => {
+    it('names the team and its scope at entry, apart from where Connect was opened, and again before the final confirmation', async () => {
+        const view = renderWithProviders(<ConnectAgentSteps origin={{ project: 'Interface review', iteration: 'Sprint 4' }} />);
+        const header = await screen.findByRole('region', { name: 'Team this change applies to' });
+        expect(header).toHaveTextContent('Team team · revision 7');
+        expect(header).toHaveTextContent('The team this page acts on, with its full roster. Members now: 0.');
+        expect(screen.getByText('Opened from Interface review · Sprint 4')).toBeVisible();
+        await screen.findByRole('radio', { name: 'Worker' });
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('radio', { name: 'Codex' }));
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.selectOptions(screen.getByRole('combobox', { name: 'Which model will it use?' }), 'catalog-model');
+        await view.user.click(screen.getByRole('button', { name: 'Review change' }));
+        await view.user.click(await screen.findByRole('button', { name: 'Continue to connect' }));
+        const confirm = await screen.findByRole('region', { name: 'Team this change applies to' });
+        expect(confirm).toHaveTextContent('Team team · revision 7');
+        expect(screen.getByRole('button', { name: 'Connect agent' })).toBeEnabled();
+    });
+
+    it('says no team is configured when the operator reads an empty topology', async () => {
+        service.getAgentTeamStatus.mockResolvedValue({ ...status, topology_key: null, topology_revision: null, topology_state: 'absent', caller_binding: 'operator', roster_scope: 'workspace' });
+        renderWithProviders(<ConnectAgentSteps />);
+        expect(await screen.findByText(/No team is configured yet/)).toBeVisible();
+    });
+
+    it('does not claim a missing team or a full roster for a key bound to a team or to none', async () => {
+        service.getAgentTeamStatus.mockResolvedValue({ ...status, topology_key: null, topology_revision: null, caller_binding: 'unbound', roster_scope: 'none', can_mutate: false });
+        const unbound = renderWithProviders(<ConnectAgentSteps origin={{ iteration: 'Sprint 4' }} />);
+        expect(await screen.findByText('This key is not bound to a team, so no team is shown.')).toBeVisible();
+        expect(screen.queryByText(/No team is configured yet/)).not.toBeInTheDocument();
+        expect(screen.getByText('Opened from Sprint 4')).toBeVisible();
+        unbound.unmount();
+        service.getAgentTeamStatus.mockResolvedValue({ ...status, caller_binding: 'bound', roster_scope: 'team', can_mutate: false });
+        renderWithProviders(<ConnectAgentSteps />);
+        const header = await screen.findByRole('region', { name: 'Team this change applies to' });
+        expect(header).toHaveTextContent('The team this key is bound to, with only its own members.');
+        expect(header).not.toHaveTextContent('full roster');
+    });
+
+    it('shows no origin line when Connect is opened from Team', async () => {
+        renderWithProviders(<ConnectAgentSteps />);
+        const header = await screen.findByRole('region', { name: 'Team this change applies to' });
+        expect(header).not.toHaveTextContent('Opened from');
+    });
+
     it('offers to resume an agent that waits for its runtime after Connect was left and reopened, without creating it again', async () => {
         const waitingSpec: AgentTeamMemberSpec = { ...member('worker', 'codex-worker-1'), runtime_ref: 'runtime://codex/codex-worker-1' };
         service.getAgentTeamStartingPoints.mockResolvedValue({
@@ -128,11 +172,11 @@ describe('Connect agent steps', () => {
         });
         service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(waitingSpec, { configured: true })] });
         const first = renderWithProviders(<ConnectAgentSteps />);
-        await first.user.click(await screen.findByRole('button', { name: 'Resume codex-worker-1' }));
+        await first.user.click(await screen.findByRole('button', { name: 'Resume codex-worker-1 (workchord-codex-worker-1) · Worker · Codex' }));
         first.unmount();
 
         const reopened = renderWithProviders(<ConnectAgentSteps />);
-        const resume = await reopened.findByRole('button', { name: 'Resume codex-worker-1' });
+        const resume = await reopened.findByRole('button', { name: 'Resume codex-worker-1 (workchord-codex-worker-1) · Worker · Codex' });
         await reopened.user.click(resume);
         expect(await screen.findByText('Waiting for the runtime acknowledgement', { selector: '[role="status"]' })).toBeVisible();
         const filename = `${createHash('sha256').update('private-sink/codex-worker-1').digest('hex').slice(0, 24)}-codex-worker-1.json`;
@@ -141,6 +185,116 @@ describe('Connect agent steps', () => {
         expect(screen.getByLabelText('Codex configuration')).toHaveTextContent(`"$WORKCHORD_CREDENTIAL_DIR/${filename}"`);
         expect(screen.queryByRole('button', { name: 'Connect agent' })).not.toBeInTheDocument();
         expect(service.applyAgentTeamAction).not.toHaveBeenCalled();
+    });
+
+    it('names a resumed member model by its stable key when the catalog does not list that key', async () => {
+        const waitingSpec: AgentTeamMemberSpec = { ...member('worker', 'codex-worker-1'), runtime_ref: 'runtime://codex/codex-worker-1', default_model_binding_key: 'retired-model' };
+        service.getAgentTeamStartingPoints.mockResolvedValue({
+            current: { ...structuredClone(current), workers: [...current.workers, waitingSpec] }, template: structuredClone(current),
+        });
+        service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(waitingSpec, { configured: true })] });
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        await view.user.click(await screen.findByRole('button', { name: 'Resume codex-worker-1 (workchord-codex-worker-1) · Worker · Codex' }));
+        expect(await screen.findByText('It will use retired-model.')).toBeVisible();
+        expect(screen.getByText('The current model catalog does not list this key, so only the stable key is shown.')).toBeVisible();
+        expect(screen.queryByText(/Catalog model/)).not.toBeInTheDocument();
+    });
+
+    it('shows a stored model key the catalog no longer lists on Review and the final step, with the note and no alias', async () => {
+        service.getModelCatalog.mockResolvedValueOnce([model]).mockResolvedValue([{ ...model, key: 'local-model', configured_model_alias: 'Local model' }]);
+        service.createModelCatalogEntry.mockResolvedValue({ result: { ...model, key: 'catalog-model' } } as never);
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        await screen.findByRole('radio', { name: 'Worker' });
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('radio', { name: 'Codex' }));
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.selectOptions(screen.getByRole('combobox', { name: 'Which model will it use?' }), 'catalog-model');
+        await view.user.click(screen.getByRole('button', { name: 'Add a model entry' }));
+        const drawer = screen.getByRole('dialog', { name: 'Add a model entry' });
+        fireEvent.change(within(drawer).getByLabelText(/Stable catalog key/), { target: { value: 'catalog-model' } });
+        fireEvent.change(within(drawer).getByLabelText(/Configured provider/), { target: { value: 'local' } });
+        fireEvent.change(within(drawer).getByLabelText(/Configured model alias/), { target: { value: 'Catalog model' } });
+        await view.user.click(within(drawer).getByRole('button', { name: 'Save to workspace catalog' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+        await view.user.click(screen.getByRole('button', { name: 'Review change' }));
+        expect(await screen.findByText('catalog-model')).toBeVisible();
+        expect(screen.getByText('The current model catalog does not list this key, so only the stable key is shown.')).toBeVisible();
+        expect(screen.queryByText(/Catalog model/)).not.toBeInTheDocument();
+        await view.user.click(screen.getByRole('button', { name: 'Continue to connect' }));
+        expect(screen.getByText('It will use catalog-model.')).toBeVisible();
+        expect(screen.getByText('The current model catalog does not list this key, so only the stable key is shown.')).toBeVisible();
+    });
+
+    it('shows the picked alias, effort and provider on Review and the final step when the stable key keeps an older alias', async () => {
+        const renamed: AgentModelCatalogEntry = { ...model, key: 'openai.gpt-6.1-sol.medium', configured_model_alias: 'gpt-6.2-sol', provider: 'OpenAI', effort: 'medium' };
+        service.getModelCatalog.mockResolvedValue([renamed]);
+        const view = await toReview('openai.gpt-6.1-sol.medium');
+        const review = await screen.findByText('gpt-6.2-sol (Medium) · OpenAI');
+        expect(review).toBeVisible();
+        expect(screen.getByText('Catalog key openai.gpt-6.1-sol.medium')).toBeVisible();
+        await view.user.click(screen.getByRole('button', { name: 'Continue to connect' }));
+        expect(screen.getByText('It will use gpt-6.2-sol (Medium) · OpenAI.')).toBeVisible();
+    });
+
+    it('tells two enabled entries that differ only by effort apart in the picker, on Review and at the final step', async () => {
+        const medium: AgentModelCatalogEntry = { ...model, key: 'openai.gpt-6.2-sol.medium', configured_model_alias: 'gpt-6.2-sol', provider: 'OpenAI', effort: 'medium' };
+        const high: AgentModelCatalogEntry = { ...medium, id: 2, key: 'openai.gpt-6.2-sol.high', effort: 'high' };
+        service.getModelCatalog.mockResolvedValue([medium, high]);
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        await screen.findByRole('radio', { name: 'Worker' });
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('radio', { name: 'Codex' }));
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        const picker = screen.getByRole('combobox', { name: 'Which model will it use?' });
+        expect(within(picker).getByRole('option', { name: 'gpt-6.2-sol (Medium) · OpenAI' })).toBeVisible();
+        expect(within(picker).getByRole('option', { name: 'gpt-6.2-sol (High) · OpenAI' })).toBeVisible();
+        await view.user.selectOptions(picker, 'openai.gpt-6.2-sol.high');
+        await view.user.click(screen.getByRole('button', { name: 'Review change' }));
+        expect(await screen.findByText('gpt-6.2-sol (High) · OpenAI')).toBeVisible();
+        expect(screen.getByText('Catalog key openai.gpt-6.2-sol.high')).toBeVisible();
+        await view.user.click(screen.getByRole('button', { name: 'Continue to connect' }));
+        expect(screen.getByText('It will use gpt-6.2-sol (High) · OpenAI.')).toBeVisible();
+    });
+
+    it('gives every waiting actor that shares a profile its own accessible resume choice and opens that actor', async () => {
+        const waitingSpec = (key: string, runtime: string): AgentTeamMemberSpec => ({ ...member('worker', key), display_name: 'Backend Implementation Agent', profile_key: 'shared-profile', runtime_ref: `runtime://${runtime}/${key}` });
+        const alpha = waitingSpec('backend-a', 'codex');
+        const beta = waitingSpec('backend-b', 'claude-code');
+        service.getAgentTeamStartingPoints.mockResolvedValue({
+            current: { ...structuredClone(current), workers: [alpha, beta] }, template: structuredClone(current),
+        });
+        service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(alpha), memberStatus(beta)] });
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        const buttons = await screen.findAllByRole('button', { name: /^Resume / });
+        const names = buttons.map(button => button.textContent);
+        expect(new Set(names).size).toBe(2);
+        expect(names).toEqual([
+            'Resume Backend Implementation Agent (workchord-backend-a) · Worker · Codex',
+            'Resume Backend Implementation Agent (workchord-backend-b) · Worker · Claude Code',
+        ]);
+        // A long label wraps, so the choice may grow past the fixed control height.
+        buttons.forEach(button => expect(button).toHaveClass('resume-choice'));
+        // Keyboard: the choices are native buttons in the tab order and activate with Enter.
+        buttons[1].focus();
+        await view.user.keyboard('{Enter}');
+        expect(await screen.findByText('Waiting for the runtime acknowledgement', { selector: '[role="status"]' })).toBeVisible();
+        expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent('workchord-backend-b'.replace('workchord-', ''));
+    });
+
+    it('keeps a unique-name resume choice short of repeating the display name', async () => {
+        const solo: AgentTeamMemberSpec = { ...member('worker', 'solo'), actor_name: 'solo', runtime_ref: 'runtime://codex/solo' };
+        service.getAgentTeamStartingPoints.mockResolvedValue({ current: { ...structuredClone(current), workers: [solo] }, template: structuredClone(current) });
+        service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(solo)] });
+        renderWithProviders(<ConnectAgentSteps />);
+        expect(await screen.findByRole('button', { name: 'Resume solo · Worker · Codex' })).toBeVisible();
+    });
+
+    it('leaves the runtime out of the resume label when it cannot be recognised', async () => {
+        const unknown: AgentTeamMemberSpec = { ...member('worker', 'mystery'), actor_name: 'mystery', runtime_ref: 'runtime://something-else/mystery' };
+        service.getAgentTeamStartingPoints.mockResolvedValue({ current: { ...structuredClone(current), workers: [unknown] }, template: structuredClone(current) });
+        service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(unknown)] });
+        renderWithProviders(<ConnectAgentSteps />);
+        expect(await screen.findByRole('button', { name: 'Resume mystery · Worker' })).toBeVisible();
     });
 
     it('offers no resume when every configured member is already acknowledged', async () => {
@@ -175,7 +329,7 @@ describe('Connect agent steps', () => {
             configured: true, package_acknowledged: true, acknowledgement_state: 'current', connection_state: evidence,
         })] });
         const { user } = renderWithProviders(<ConnectAgentSteps />);
-        const resume = await screen.findByRole('button', { name: 'Resume codex-worker-1' });
+        const resume = await screen.findByRole('button', { name: 'Resume codex-worker-1 (workchord-codex-worker-1) · Worker · Codex' });
         expect(resume.closest('li')).toHaveTextContent(label);
 
         await user.click(resume);
@@ -460,10 +614,45 @@ describe('Connect agent steps', () => {
         fireEvent.change(within(drawer).getByLabelText(/Configured model alias/), { target: { value: 'Local model' } });
         service.createModelCatalogEntry.mockResolvedValue({ result: { ...model, key: 'local-model' } } as never);
         service.getModelCatalog.mockResolvedValue([model, { ...model, key: 'local-model' }]);
-        await view.user.click(within(drawer).getByRole('button', { name: 'Add a model entry' }));
+        await view.user.click(within(drawer).getByRole('button', { name: 'Save to workspace catalog' }));
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
         expect(service.createModelCatalogEntry).toHaveBeenCalledWith(expect.objectContaining({ key: 'local-model', provider: 'local' }), expect.any(Object));
         expect(screen.getByRole('combobox', { name: 'Which model will it use?' })).toHaveValue('local-model');
+    });
+
+    it('states the workspace save scope before saving and confirms the saved entry after the drawer closes', async () => {
+        service.getModelCatalog.mockResolvedValue([]);
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        await screen.findByRole('radio', { name: 'Worker' });
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('button', { name: 'Add a model entry' }));
+        const drawer = screen.getByRole('dialog', { name: 'Add a model entry' });
+        expect(within(drawer).getByText(/shared catalog entry for this workspace right away/)).toBeVisible();
+        expect(within(drawer).getByText(/stays in Team › Models even if you cancel this connection/)).toBeVisible();
+        fireEvent.change(within(drawer).getByLabelText(/Stable catalog key/), { target: { value: 'local-model' } });
+        fireEvent.change(within(drawer).getByLabelText(/Configured provider/), { target: { value: 'local' } });
+        fireEvent.change(within(drawer).getByLabelText(/Configured model alias/), { target: { value: 'Local model' } });
+        service.createModelCatalogEntry.mockResolvedValue({ result: { ...model, key: 'local-model' } } as never);
+        service.getModelCatalog.mockResolvedValue([{ ...model, key: 'local-model' }]);
+        await view.user.click(within(drawer).getByRole('button', { name: 'Save to workspace catalog' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+        expect(screen.getByRole('status')).toHaveTextContent('Saved “local-model” to the workspace catalog. It stays in Team › Models even if you cancel this connection.');
+    });
+
+    it('creates no catalog entry when the drawer is canceled', async () => {
+        service.getModelCatalog.mockResolvedValue([]);
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        await screen.findByRole('radio', { name: 'Worker' });
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('button', { name: 'Add a model entry' }));
+        const drawer = screen.getByRole('dialog', { name: 'Add a model entry' });
+        fireEvent.change(within(drawer).getByLabelText(/Stable catalog key/), { target: { value: 'local-model' } });
+        await view.user.click(within(drawer).getByRole('button', { name: i18n.t('surfaces.slideOver.close') }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+        expect(service.createModelCatalogEntry).not.toHaveBeenCalled();
+        expect(screen.queryByRole('status')).not.toBeInTheDocument();
     });
 
     it.each([
@@ -486,7 +675,7 @@ describe('Connect agent steps', () => {
         service.createModelCatalogEntry.mockRejectedValueOnce(new AxiosError('Refused', String(code), undefined, undefined, {
             status: code, data: { detail: 'Server detail' },
         } as never));
-        await view.user.click(within(drawer).getByRole('button', { name: 'Add a model entry' }));
+        await view.user.click(within(drawer).getByRole('button', { name: 'Save to workspace catalog' }));
         expect(await within(drawer).findByRole('alert')).toHaveTextContent(message);
     });
 
@@ -508,7 +697,7 @@ describe('Connect agent steps', () => {
             authoritative_revision: 1, invalidated_assignment_ids: [], audit_event_ids: [1], result: added,
         });
         service.getModelCatalog.mockResolvedValue([added]);
-        await view.user.click(within(drawer).getByRole('button', { name: 'Add a model entry' }));
+        await view.user.click(within(drawer).getByRole('button', { name: 'Save to workspace catalog' }));
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
         expect(screen.getByRole('combobox', { name: 'Which model will it use?' })).toHaveValue('local-model');
     });
@@ -535,7 +724,7 @@ describe('Connect agent steps', () => {
         await view.user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
         await waitFor(() => expect(service.validateAgentTeamMaster).toHaveBeenCalledWith(current));
         await view.user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.dryRun') }));
-        await waitFor(() => expect(service.planAgentTeamMaster).toHaveBeenCalledWith(current, 7));
+        await waitFor(() => expect(service.planAgentTeamMaster).toHaveBeenCalledWith(current, 7, 'team'));
         const apply = await screen.findByRole('button', { name: i18n.t('agentTeamSetup.applyActionFor', {
             action: i18n.t('agentTeamSetup.operations.createMember'), actionId: 'create-new', actor: 'existing-worker',
         }) });
