@@ -1038,6 +1038,76 @@ async def test_starting_points_offer_a_valid_catalog_filled_template_and_the_app
     assert validation.valid is True, validation
 
 
+async def _named_team(db_session: AsyncSession, key: str):
+    """Apply the example as a team whose topology is not named like the template."""
+    from app.models.agent import AgentTeamApplyRun, AgentTeamTopology
+    manifest, service, admin = await _apply_example(db_session, {**example_payload(), "topology_key": "delivery-team"}, key)
+    topology = (await db_session.execute(select(AgentTeamTopology))).scalar_one()
+    runs = len((await db_session.execute(select(AgentTeamApplyRun))).scalars().all())
+    return manifest, service, admin, topology, runs
+
+
+async def _assert_dry_run_changed_nothing(db_session: AsyncSession, topology, runs: int) -> None:
+    from app.models.agent import AgentTeamApplyRun
+    await db_session.refresh(topology)
+    assert topology.revision == 1
+    assert len((await db_session.execute(select(AgentTeamApplyRun))).scalars().all()) == runs
+
+
+async def test_plan_for_the_configured_team_key_uses_its_current_revision(db_session: AsyncSession) -> None:
+    manifest, service, admin, topology, runs = await _named_team(db_session, "named-team-match")
+    plan = await service.plan(admin, AgentTeamPlanRequest(
+        manifest=manifest, expected_topology_revision=1, expected_topology_key="delivery-team"))
+    assert plan.topology_key == "delivery-team"
+    assert plan.expected_topology_revision == 1
+    await _assert_dry_run_changed_nothing(db_session, topology, runs)
+
+
+async def test_plan_for_another_topology_key_is_an_identity_mismatch_not_a_stale_revision(db_session: AsyncSession) -> None:
+    manifest, service, admin, topology, runs = await _named_team(db_session, "named-team-mismatch")
+    template = AgentTeamMaster.model_validate({**manifest.model_dump(mode="json"), "topology_key": "default-agent-team"})
+    # The page names the team it means to change.
+    with pytest.raises(AgentTeamSetupConflictError) as named:
+        await service.plan(admin, AgentTeamPlanRequest(
+            manifest=template, expected_topology_revision=1, expected_topology_key="delivery-team"))
+    assert named.value.code == "agent_team_topology_identity_mismatch"
+    assert named.value.context == {"draft_topology_key": "default-agent-team", "configured_topology_keys": ["delivery-team"],
+                                   "expected_topology_key": "delivery-team"}
+    assert "'delivery-team'" in named.value.message
+    # A caller that only sends the revision gets the same answer: no refresh can make it match.
+    with pytest.raises(AgentTeamSetupConflictError) as unnamed:
+        await service.plan(admin, AgentTeamPlanRequest(manifest=template, expected_topology_revision=1))
+    assert unnamed.value.code == "agent_team_topology_identity_mismatch"
+    assert unnamed.value.context == {"draft_topology_key": "default-agent-team", "configured_topology_keys": ["delivery-team"]}
+    await _assert_dry_run_changed_nothing(db_session, topology, runs)
+    # Adapting the draft to the team's key gives a preview scoped to that team.
+    adapted = await service.plan(admin, AgentTeamPlanRequest(
+        manifest=AgentTeamMaster.model_validate({**template.model_dump(mode="json"), "topology_key": "delivery-team"}),
+        expected_topology_revision=1, expected_topology_key="delivery-team"))
+    assert adapted.topology_key == "delivery-team"
+
+
+async def test_plan_after_a_real_revision_change_is_a_revision_conflict(db_session: AsyncSession) -> None:
+    manifest, service, admin, topology, runs = await _named_team(db_session, "named-team-concurrent")
+    for expected in (0, 2):
+        with pytest.raises(AgentTeamSetupConflictError) as stale:
+            await service.plan(admin, AgentTeamPlanRequest(
+                manifest=manifest, expected_topology_revision=expected, expected_topology_key="delivery-team"))
+        assert stale.value.code == "agent_team_topology_revision_conflict"
+        assert stale.value.context == {"expected_topology_revision": expected, "current_topology_revision": 1}
+    await _assert_dry_run_changed_nothing(db_session, topology, runs)
+
+
+async def test_template_on_a_configured_team_names_that_team(db_session: AsyncSession) -> None:
+    _, service, admin, topology, runs = await _named_team(db_session, "named-team-template")
+    template = (await service.starting_points(admin, server_url="http://localhost:8001"))["template"]
+    assert template["topology_key"] == "delivery-team"
+    plan = await service.plan(admin, AgentTeamPlanRequest(
+        manifest=AgentTeamMaster.model_validate(template), expected_topology_revision=1, expected_topology_key="delivery-team"))
+    assert plan.topology_key == "delivery-team"
+    await _assert_dry_run_changed_nothing(db_session, topology, runs)
+
+
 @pytest.fixture
 async def db_session_factory(request, db_session_factory):
     if getattr(request, "param", "sqlite") == "sqlite":

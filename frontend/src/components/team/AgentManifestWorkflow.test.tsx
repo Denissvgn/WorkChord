@@ -1097,13 +1097,20 @@ describe('AgentManifestWorkflow guided start', () => {
         expect(await screen.findByText(/Nothing needs applying: all 2 members/)).toBeInTheDocument();
         expect(screen.queryByRole('textbox', { name: i18n.t('agentTeamSetup.rationale') })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: /Apply/ })).not.toBeInTheDocument();
-        const summary = screen.getByText('Unchanged members: 2. Show details');
+        const summary = screen.getByText('Unchanged members: 2');
         const details = summary.closest('details');
+        expect(summary.querySelector('svg')).not.toBeNull();
         expect(details).not.toHaveAttribute('open');
         await user.click(summary);
         expect(details).toHaveAttribute('open');
         expect(within(details as HTMLElement).getByText('backend-worker', { selector: 'div' })).toBeInTheDocument();
         expect(within(details as HTMLElement).getByText('keep-b')).toBeInTheDocument();
+    });
+
+    it('says nothing can be applied when every action is blocked', async () => {
+        await openPlan(planWith([['block-a', 'blocked', 'backend-worker']]));
+        expect(await screen.findByText(i18n.t('agentTeamSetup.nothingApplicable'))).toBeInTheDocument();
+        expect(screen.queryByRole('textbox', { name: i18n.t('agentTeamSetup.rationale') })).not.toBeInTheDocument();
     });
 
     it('lists the changed member first and keeps unchanged evidence on demand', async () => {
@@ -1112,11 +1119,84 @@ describe('AgentManifestWorkflow guided start', () => {
         expect(apply).toBeInTheDocument();
         expect(screen.getByRole('textbox', { name: i18n.t('agentTeamSetup.rationale') })).toBeInTheDocument();
         expect(screen.queryByText(/Nothing needs applying/)).not.toBeInTheDocument();
-        const disclosure = screen.getByText('Unchanged members: 1. Show details').closest('details') as HTMLElement;
+        const disclosure = screen.getByText('Unchanged members: 1').closest('details') as HTMLElement;
         expect(disclosure).not.toHaveAttribute('open');
         expect(within(disclosure).queryByRole('button')).not.toBeInTheDocument();
         expect(within(disclosure).getByText('keep-a')).toBeInTheDocument();
         expect(apply.compareDocumentPosition(disclosure) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    const refusal = (detail: Record<string, unknown>) => new AxiosError('Conflict', '409', undefined, undefined,
+        { status: 409, data: { detail } } as never);
+    const planFor = (topologyKey: string, revision: number) => ({ schema_version: 'agent-team-reconciliation-plan-v1', topology_key: topologyKey,
+        expected_topology_revision: revision, manifest_digest: 'b'.repeat(64), plan_digest: 'c'.repeat(64), blocker_codes: [], actions: [] });
+
+    it('explains a template for another topology and adapts it to the configured team', async () => {
+        const user = userEvent.setup();
+        agentServiceMock.validateAgentTeamMaster.mockResolvedValue({ schema_version: 'agent-team-validation-v1', valid: true, manifest_digest: 'b'.repeat(64),
+            normalized_manifest: template, blocker_codes: [] });
+        agentServiceMock.planAgentTeamMaster.mockRejectedValueOnce(refusal({ code: 'agent_team_topology_identity_mismatch',
+            message: 'The draft names another topology', draft_topology_key: 'default-agent-team', configured_topology_keys: ['delivery-team'],
+            expected_topology_key: 'delivery-team' }));
+        renderWithProviders(<AgentManifestWorkflow />);
+        const editor = await screen.findByRole('textbox', { name: i18n.t('agentTeamSetup.secretFreeJson') });
+        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.start.template') }));
+        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
+        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.dryRun') }));
+
+        // The dry run names the team it is meant for, at the revision just read.
+        expect(agentServiceMock.planAgentTeamMaster).toHaveBeenCalledWith(
+            expect.objectContaining({ topology_key: 'default-agent-team' }), 4, 'delivery-team');
+        const alert = await screen.findByRole('alert');
+        expect(alert).toHaveTextContent(i18n.t('agentTeamSetup.planConflict.identityTitle'));
+        expect(alert).toHaveTextContent(i18n.t('agentTeamSetup.planConflict.identityBody', { draft: 'default-agent-team', team: 'delivery-team' }));
+        expect(alert).not.toHaveTextContent(i18n.t('agentTeamSetup.planConflict.revisionTitle'));
+        expect(within(alert).queryByRole('button', { name: i18n.t('agentTeamSetup.planConflict.retryPlan') })).not.toBeInTheDocument();
+
+        await user.click(within(alert).getByRole('button', { name: i18n.t('agentTeamSetup.planConflict.useTeamKey', { team: 'delivery-team' }) }));
+        expect(JSON.parse((editor as HTMLTextAreaElement).value)).toEqual({ ...template, topology_key: 'delivery-team' });
+        expect(screen.queryByText(i18n.t('agentTeamSetup.planConflict.identityTitle'))).not.toBeInTheDocument();
+        await waitFor(() => expect(editor).toHaveFocus());
+        // The adapted draft is validated again before its scoped preview.
+        expect(screen.getByRole('button', { name: i18n.t('agentTeamSetup.dryRun') })).toBeDisabled();
+        agentServiceMock.planAgentTeamMaster.mockResolvedValueOnce(planFor('delivery-team', 4));
+        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
+        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.dryRun') }));
+        expect(await screen.findByRole('heading', { level: 3, name: i18n.t('agentTeamSetup.planTitle') })).toBeVisible();
+        expect(agentServiceMock.planAgentTeamMaster).toHaveBeenLastCalledWith(
+            expect.objectContaining({ topology_key: 'delivery-team' }), 4, 'delivery-team');
+    });
+
+    it('offers a fresh plan, not a key change, when the team revision really changed', async () => {
+        const user = userEvent.setup();
+        const draft = { ...template, topology_key: 'delivery-team' };
+        agentServiceMock.validateAgentTeamMaster.mockResolvedValue({ schema_version: 'agent-team-validation-v1', valid: true, manifest_digest: 'b'.repeat(64),
+            normalized_manifest: draft, blocker_codes: [] });
+        agentServiceMock.planAgentTeamMaster.mockRejectedValueOnce(refusal({ code: 'agent_team_topology_revision_conflict',
+            message: 'Topology revision changed; request a fresh setup plan', expected_topology_revision: 4, current_topology_revision: 5 }));
+        renderWithProviders(<AgentManifestWorkflow />);
+        const editor = await screen.findByRole('textbox', { name: i18n.t('agentTeamSetup.secretFreeJson') });
+        fireEvent.change(editor, { target: { value: JSON.stringify(draft) } });
+        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
+        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.dryRun') }));
+
+        const alert = await screen.findByRole('alert');
+        expect(alert).toHaveTextContent(i18n.t('agentTeamSetup.planConflict.revisionTitle'));
+        expect(alert).toHaveTextContent(i18n.t('agentTeamSetup.planConflict.revisionBody', { expected: 4, current: 5 }));
+        expect(alert).not.toHaveTextContent(i18n.t('agentTeamSetup.planConflict.identityTitle'));
+        expect(within(alert).queryByRole('button', { name: /delivery-team/ })).not.toBeInTheDocument();
+
+        // The team moved on: the retry reads it again and plans against the new revision.
+        agentServiceMock.getAgentTeamStatus.mockResolvedValue({ ...statusFixture, can_mutate: true, topology_revision: 5 });
+        agentServiceMock.planAgentTeamMaster.mockResolvedValueOnce(planFor('delivery-team', 5));
+        await user.click(within(alert).getByRole('button', { name: i18n.t('agentTeamSetup.planConflict.retryPlan') }));
+        const heading = await screen.findByRole('heading', { level: 3, name: i18n.t('agentTeamSetup.planTitle') });
+        expect(heading).toHaveFocus();
+        expect(agentServiceMock.planAgentTeamMaster).toHaveBeenLastCalledWith(
+            expect.objectContaining({ topology_key: 'delivery-team' }), 5, 'delivery-team');
+        expect(screen.queryByText(i18n.t('agentTeamSetup.planConflict.revisionTitle'))).not.toBeInTheDocument();
+        expect(agentServiceMock.applyAgentTeamAction).not.toHaveBeenCalled();
+        expect(agentServiceMock.applyAgentTeamActions).not.toHaveBeenCalled();
     });
 });
 

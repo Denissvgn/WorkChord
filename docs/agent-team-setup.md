@@ -100,7 +100,9 @@ The manifest editor offers two starting points without copying files:
   applied yet, use a template.
 - **Start from a template** loads one filled from this server's own catalogs,
   with the latest role package and its digest for each role and the first
-  enabled model catalog entry.
+  enabled model catalog entry. On a configured team the template uses that
+  team's topology key, so its dry run previews changes to the team. Before any
+  team is applied it uses `default-agent-team`.
 
 `GET /api/agent/team-setup/starting-points` returns both (`current` is null
 before any team is applied). Problems are listed with the manifest line they
@@ -128,6 +130,31 @@ to that exact revision:
   plan config/examples/agent-team-master.json \
   --expected-revision 0
 ```
+
+`POST /api/agent/team-setup/plan` takes the manifest,
+`expected_topology_revision`, and an optional `expected_topology_key`: the key
+of the team you mean to change. The manifest editor reads status again before
+each dry run and sends both the key and the revision. The
+`setup_agent_team.py plan` command sends no key, only `--expected-revision`.
+
+A plan request can be refused with one of two `409` codes, and each has its own
+recovery:
+
+- `agent_team_topology_identity_mismatch`: the manifest names a different
+  topology from the team you expect. This happens when `expected_topology_key`
+  differs from the manifest's `topology_key`, or when you expect an existing
+  team (a revision above 0) but no topology has the manifest's key. The refusal
+  lists `draft_topology_key`, `configured_topology_keys` and, when sent,
+  `expected_topology_key`. Reading status again does not help. Set the
+  manifest's `topology_key` to the team's key (the editor offers this as one
+  action), then validate and plan again. To plan a new topology instead, send
+  `expected_topology_revision` 0.
+- `agent_team_topology_revision_conflict`: the manifest names an existing
+  topology, but its revision is no longer `expected_topology_revision`. The
+  refusal lists `expected_topology_revision` and `current_topology_revision`.
+  Read status for the current revision and request the plan again.
+
+A plan request never changes the configuration.
 
 Save the plan response. Its action IDs and digest are stable for the same
 desired and current state. Inspect every action. Adoption, replacement,
