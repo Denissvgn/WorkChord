@@ -725,6 +725,33 @@ describe('Connect agent steps', () => {
         expect(screen.getByRole('status')).toHaveTextContent('Saved “local-model” to the workspace catalog. It stays in Team › Models even if you cancel this connection.');
     });
 
+    it('names the reasoning tiers and offers the same Effort choices as Models in the drawer', async () => {
+        service.getModelCatalog.mockResolvedValue([]);
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        await screen.findByRole('radio', { name: 'Worker' });
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('button', { name: 'Add a model entry' }));
+        const drawer = screen.getByRole('dialog', { name: 'Add a model entry' });
+        const tier = within(drawer).getByRole('combobox', { name: /Reasoning tier/ });
+        expect(within(tier).getAllByRole('option').map(option => option.textContent)).toEqual(['Routine (1)', 'Standard (2)', 'Advanced (3)']);
+        const effort = within(drawer).getByRole('combobox', { name: /Effort/ });
+        expect(effort).toHaveValue('unknown');
+        expect(within(effort).getAllByRole('option').map(option => option.getAttribute('value'))).toEqual(
+            ['unknown', 'low', 'medium', 'high', 'xhigh', 'max'],
+        );
+        fireEvent.change(within(drawer).getByLabelText(/Stable catalog key/), { target: { value: 'local-model' } });
+        fireEvent.change(within(drawer).getByLabelText(/Configured provider/), { target: { value: 'local' } });
+        fireEvent.change(within(drawer).getByLabelText(/Configured model alias/), { target: { value: 'Local model' } });
+        fireEvent.change(tier, { target: { value: '3' } });
+        fireEvent.change(effort, { target: { value: 'high' } });
+        service.createModelCatalogEntry.mockResolvedValue({ result: { ...model, key: 'local-model' } } as never);
+        service.getModelCatalog.mockResolvedValue([{ ...model, key: 'local-model' }]);
+        await view.user.click(within(drawer).getByRole('button', { name: 'Save to workspace catalog' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+        expect(service.createModelCatalogEntry).toHaveBeenCalledWith(expect.objectContaining({ reasoning_tier: 3, effort: 'high' }), expect.any(Object));
+    });
+
     it('creates no catalog entry when the drawer is canceled', async () => {
         service.getModelCatalog.mockResolvedValue([]);
         const view = renderWithProviders(<ConnectAgentSteps />);

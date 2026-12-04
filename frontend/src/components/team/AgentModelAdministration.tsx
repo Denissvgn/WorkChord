@@ -37,7 +37,7 @@ import { useToast } from '../feedback/toast';
 import { useConfirmDialog } from '../common/useConfirmDialog';
 import { ModelCatalog } from './ModelCatalog';
 import { ModelBindings } from './ModelBindings';
-import { rosterActorLabel } from './directoryModel';
+import { MODEL_EFFORT_LEVELS, REASONING_TIERS, reasoningTierLabel, rosterActorLabel } from './directoryModel';
 import { Modal } from '../common/Modal';
 import { SlideOverDrawer } from '../ui/SlideOverDrawer';
 
@@ -97,7 +97,6 @@ interface ConflictResolution {
     currentRevision: number;
 }
 
-const MODEL_EFFORT_LEVELS: ModelEffort[] = ['unknown', 'low', 'medium', 'high', 'xhigh', 'max'];
 
 const EMPTY_CATALOG_FORM: CatalogForm = {
     id: null,
@@ -855,7 +854,7 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
                                     <label className="field">
                                         <span className="field-lbl">{t('modelAdministration.reasoningTier')}</span>
                                         <Select className="input" value={catalogForm.reasoningTier} onChange={event => setCatalogForm({ ...catalogForm, reasoningTier: Number(event.target.value) as 1 | 2 | 3 })}>
-                                            <option value={1}>1</option><option value={2}>2</option><option value={3}>3</option>
+                                            {REASONING_TIERS.map(tier => <option key={tier} value={tier}>{reasoningTierLabel(tier, band => t(`taskRouting.bands.${band}`))}</option>)}
                                         </Select>
                                     </label>
                                     <label className="field">

@@ -249,6 +249,29 @@ describe('AgentModelAdministration', () => {
         await waitFor(() => expect(agentServiceMock.updateModelCatalogEntry).toHaveBeenCalledWith(11, expect.objectContaining({ effort: 'xhigh', expected_revision: 3 }), expect.objectContaining({ rationale: 'Record the effort' })));
     });
 
+    it('names the reasoning tiers in the catalog and the entry drawer, keeping the stored number on save', async () => {
+        const high = catalogFixture({ effort: 'high' });
+        agentServiceMock.getModelCatalog.mockResolvedValue([high]);
+        agentServiceMock.getModelBindings.mockResolvedValue([]);
+        const { user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
+        await screen.findByRole('heading', { name: 'Model catalog' });
+
+        const [catalogTable] = screen.getAllByRole('table');
+        expect(within(catalogTable).getByRole('cell', { name: 'Standard (2)' })).toBeVisible();
+
+        await user.click(screen.getByRole('button', { name: /Edit model catalog entry Balanced Code/i }));
+        const drawer = screen.getByRole('dialog', { name: /Edit catalog entry/i });
+        const tier = within(drawer).getByRole('combobox', { name: /Reasoning tier/ });
+        expect(tier).toHaveValue('2');
+        expect(within(tier).getAllByRole('option').map(option => option.textContent)).toEqual(['Routine (1)', 'Standard (2)', 'Advanced (3)']);
+        await user.selectOptions(tier, '3');
+        await user.click(within(drawer).getByRole('button', { name: 'Save' }));
+        const dialog = screen.getByRole('dialog', { name: 'Audited change controls' });
+        await user.type(within(dialog).getByLabelText('Change rationale'), 'Raise the tier');
+        await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+        await waitFor(() => expect(agentServiceMock.updateModelCatalogEntry).toHaveBeenCalledWith(11, expect.objectContaining({ reasoning_tier: 3, expected_revision: 3 }), expect.objectContaining({ rationale: 'Raise the tier' })));
+    });
+
     it('shows held qualification keys and leaves unedited keys out of an effort change', async () => {
         const qualified = catalogFixture({ effort: 'high', qualification_keys: ['backend-python', 'qualified.schema-review'] });
         agentServiceMock.getModelCatalog.mockResolvedValue([qualified]);

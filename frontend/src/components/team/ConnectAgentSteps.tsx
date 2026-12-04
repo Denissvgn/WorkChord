@@ -21,12 +21,12 @@ import { SharedUnlockContext } from '../settings/sharedUnlock';
 import { InlineEmptyState } from '../ui/InlineEmptyState';
 import AgentManifestWorkflow from './AgentManifestWorkflow';
 import { ConnectionSteps } from './ConnectionSteps';
-import { actorIdentityLabel, catalogModelName } from './directoryModel';
+import { actorIdentityLabel, catalogModelName, MODEL_EFFORT_LEVELS, REASONING_TIERS, reasoningTierLabel } from './directoryModel';
 
 /** A member the Connect steps are working on. A resumed member has no plan: it already exists and only waits for its runtime. */
 type Candidate = { manifest: AgentTeamMaster; member: AgentTeamMemberSpec; plan?: AgentTeamPlan };
 const emptyModel: AgentModelCatalogCreate = {
-    key: '', provider: '', configured_model_alias: '', reasoning_tier: 2, context_tier: 'medium', cost_tier: 'medium', latency_tier: 'balanced', modality_tags: ['text'],
+    key: '', provider: '', configured_model_alias: '', reasoning_tier: 2, effort: 'unknown', context_tier: 'medium', cost_tier: 'medium', latency_tier: 'balanced', modality_tags: ['text'],
 };
 const tierOptions = {
     context_tier: ['small', 'medium', 'large'], cost_tier: ['low', 'medium', 'high'], latency_tier: ['fast', 'balanced', 'slow'],
@@ -441,8 +441,12 @@ export const ConnectAgentSteps = ({ showTitle = true, origin }: { showTitle?: bo
                 <Input label={t('modelAdministration.provider')} value={draft.provider} onChange={event => setDraft({ ...draft, provider: event.target.value })} required />
                 <Input label={t('modelAdministration.configuredAlias')} value={draft.configured_model_alias} onChange={event => setDraft({ ...draft, configured_model_alias: event.target.value })} required />
                 <Select label={t('modelAdministration.reasoningTier')} value={draft.reasoning_tier} onChange={event => setDraft({ ...draft, reasoning_tier: Number(event.target.value) as 1 | 2 | 3 })}>
-                    {[1, 2, 3].map(value => <option key={value} value={value}>{value}</option>)}
+                    {REASONING_TIERS.map(tier => <option key={tier} value={tier}>{reasoningTierLabel(tier, band => t(`taskRouting.bands.${band}`))}</option>)}
                 </Select>
+                <Select label={t('modelAdministration.effort')} aria-describedby="connect-model-effort-hint" value={draft.effort} onChange={event => setDraft({ ...draft, effort: event.target.value as ModelEffort })}>
+                    {MODEL_EFFORT_LEVELS.map(level => <option key={level} value={level}>{t(`modelAdministration.effort_${level}`)}</option>)}
+                </Select>
+                <p id="connect-model-effort-hint" className="-mt-2 text-xs text-content-secondary">{t('modelAdministration.effortHint')}</p>
                 {(Object.keys(tierOptions) as (keyof typeof tierOptions)[]).map(field => (
                     <Select key={field} label={t(`modelAdministration.${tierLabels[field]}`)} value={draft[field]} onChange={event => setDraft({ ...draft, [field]: event.target.value })}>
                         {tierOptions[field].map(value => <option key={value} value={value}>{t(`modelAdministration.${value}`)}</option>)}
