@@ -252,7 +252,7 @@ describe('Connect agent steps', () => {
         await changeToPi();
         expect(screen.getByRole('combobox', { name: 'Which model will it use?' })).toHaveValue('');
         expect(screen.getByRole('button', { name: 'Review change' })).toBeDisabled();
-        expect(screen.getByRole('status')).toHaveTextContent('Catalog model was made for Codex and is not carried over');
+        expect(screen.getByRole('status')).toHaveTextContent('Catalog model, was made for Codex and is not carried over');
         expect(screen.getByRole('status')).toHaveTextContent('does not mark it local-first');
     });
 
