@@ -37,7 +37,7 @@ import { useToast } from '../feedback/toast';
 import { useConfirmDialog } from '../common/useConfirmDialog';
 import { ModelCatalog } from './ModelCatalog';
 import { ModelBindings } from './ModelBindings';
-import { catalogModelName, rosterActorLabel } from './directoryModel';
+import { MODEL_EFFORT_LEVELS, REASONING_TIERS, catalogModelName, reasoningTierLabel, rosterActorLabel } from './directoryModel';
 import { AuditedChangeDialog } from './AuditedChangeDialog';
 import { catalogLiveAssignments, type AuditedChange, type AuditedOperation } from './auditedChange';
 import { SlideOverDrawer } from '../ui/SlideOverDrawer';
@@ -99,8 +99,6 @@ interface ConflictResolution {
     scope: 'catalog' | 'binding';
     currentRevision: number;
 }
-
-const MODEL_EFFORT_LEVELS: ModelEffort[] = ['unknown', 'low', 'medium', 'high', 'xhigh', 'max'];
 
 const EMPTY_CATALOG_FORM: CatalogForm = {
     id: null,
@@ -923,7 +921,7 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
                                     <label className="field">
                                         <span className="field-lbl">{t('modelAdministration.reasoningTier')}</span>
                                         <Select className="input" value={catalogForm.reasoningTier} onChange={event => setCatalogForm({ ...catalogForm, reasoningTier: Number(event.target.value) as 1 | 2 | 3 })}>
-                                            <option value={1}>1</option><option value={2}>2</option><option value={3}>3</option>
+                                            {REASONING_TIERS.map(tier => <option key={tier} value={tier}>{reasoningTierLabel(tier, band => t(`modelAdministration.reasoningTierNames.${band}`))}</option>)}
                                         </Select>
                                     </label>
                                     <label className="field">
