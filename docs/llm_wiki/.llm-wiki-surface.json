@@ -18,7 +18,7 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2082,
+      "entities": 2083,
       "flows": 690,
       "guides": 0,
       "index": 1,
@@ -29,7 +29,7 @@
       "workflows": 300
     },
     "dependency_architecture": 2,
-    "total": 4418
+    "total": 4419
   },
   "dependency_pages": {
     "count": 2,
@@ -10151,13 +10151,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 4173,
+              "line": 4225,
               "step": "AgentTeamSetupService.membership_boundary",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 4174,
+              "line": 4226,
               "step": "AgentTeamSetupService.membership_boundary",
               "target": "select(AgentTeamTopology.topology_key).join(AgentTeamTopologyMember, AgentTeamTopologyMember.topology_id == AgentTeamTopology.id).where"
             },
@@ -56293,6 +56293,7 @@
         "entities/PlanBlockersSection_Props.md",
         "entities/PlanCheckpointSection.md",
         "entities/PlanCheckpointState.md",
+        "entities/PlanConflict.md",
         "entities/planEvidence_Translate.md",
         "entities/PlannedRollback.md",
         "entities/planning_inputs_MemberPlanningIntent.md",
@@ -60309,8 +60310,7 @@
       "mcp_uri": "llm-wiki://entities/agent_team_setup_AgentTeamMaster",
       "outgoing_internal_links": [
         "modules/agent_team_setup.md",
-        "modules/agent_team_setup_service.md",
-        "modules/test_agent_team_catalog.md"
+        "modules/agent_team_setup_service.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/agent_team_setup.py",
@@ -62144,7 +62144,7 @@
         "modules/app_database.md",
         "modules/models___init__.md",
         "modules/models_agent.md",
-        "modules/test_agent_team_setup_qualification.md"
+        "modules/test_agent_team_setup.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/models/agent.py",
@@ -62330,8 +62330,7 @@
         "modules/agent_team_setup_service.md",
         "modules/routers_agent.md",
         "modules/test_agent_team_catalog.md",
-        "modules/test_agent_team_setup.md",
-        "modules/test_agent_team_setup_qualification.md"
+        "modules/test_agent_team_setup.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/agent_team_setup.py",
@@ -72381,6 +72380,18 @@
       "role": "semantic",
       "source_path": "frontend/src/features/planningMasters/planCheckpoints.ts",
       "title": "PlanCheckpointState"
+    },
+    {
+      "canonical_path": "entities/PlanConflict.md",
+      "id": "PlanConflict",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/PlanConflict",
+      "outgoing_internal_links": [
+        "modules/AgentManifestWorkflow.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/AgentManifestWorkflow.tsx",
+      "title": "PlanConflict"
     },
     {
       "canonical_path": "entities/planEvidence_Translate.md",
@@ -90019,6 +90030,7 @@
       "mcp_uri": "llm-wiki://modules/AgentManifestWorkflow",
       "outgoing_internal_links": [
         "entities/AgentTeamActionReceiptStatus.md",
+        "entities/PlanConflict.md",
         "entities/StatusTone.md",
         "entities/WorkflowFocusIntent.md",
         "entities/WorkflowFocusTarget.md",
@@ -132185,5 +132197,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:e121f3ab3a3997ecbce49102387347c68480a70568b1e545388e39052356e2e3"
+  "source_hash": "sha256:e5fb3aa916fc1ea1eae3b444402b3035fabc36ea590f638cd5972a659b244395"
 }

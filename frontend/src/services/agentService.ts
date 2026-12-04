@@ -74,12 +74,16 @@ export const agentService = {
     async planAgentTeamMaster(
         manifest: AgentTeamMaster,
         expectedTopologyRevision: number,
+        // The configured team the dry run is meant for; a draft naming another
+        // topology is then refused as an identity mismatch, not a stale revision.
+        expectedTopologyKey?: string | null,
     ): Promise<AgentTeamPlan> {
         const response = await api.post<AgentTeamPlan>(
             '/agent/team-setup/plan',
             {
                 manifest,
                 expected_topology_revision: expectedTopologyRevision,
+                ...(expectedTopologyKey ? { expected_topology_key: expectedTopologyKey } : {}),
             },
         );
         return response.data;

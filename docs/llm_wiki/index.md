@@ -6,7 +6,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2082 | [Open section](#entities) |
+| Entities | 2083 | [Open section](#entities) |
 | Modules | 1329 | [Open section](#modules) |
 | Workflows | 300 | [Open section](#workflows) |
 | Guides | 0 | No pages |
@@ -807,6 +807,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [PlanBlockersSection_Props](entities/PlanBlockersSection_Props.md)
 - [PlanCheckpointSection](entities/PlanCheckpointSection.md)
 - [PlanCheckpointState](entities/PlanCheckpointState.md)
+- [PlanConflict](entities/PlanConflict.md)
 - [PlanReadiness](entities/PlanReadiness.md)
 - [PlanScheduleSection_ListedTask](entities/PlanScheduleSection_ListedTask.md)
 - [PlanShareResponse](entities/PlanShareResponse.md)

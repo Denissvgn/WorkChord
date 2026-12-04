@@ -1655,7 +1655,7 @@ TypeScript binding imports are possible startup constraints: their emission depe
 | [ViewSwitch.test](modules/ViewSwitch.test.md) | `describe` |
 | [tone.test](modules/tone.test.md) | `describe` |
 | [agentDispatch.test](modules/agentDispatch.test.md) | `describe` |
-| [connectAgent.test](modules/connectAgent.test.md) | `describe`, `describe` |
+| [connectAgent.test](modules/connectAgent.test.md) | `describe`, `describe`, `describe` |
 | [connectAgent](modules/connectAgent.md) | `runtimeSpellings = Map`, `RESUMABLE = Set` |
 | [agentTeamSetup_manifest](modules/agentTeamSetup_manifest.md) | `SECRET_FIELDS = Set` |
 | [manifestLocations.test](modules/manifestLocations.test.md) | `describe`, `describe` |

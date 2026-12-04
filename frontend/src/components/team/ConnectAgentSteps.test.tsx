@@ -689,7 +689,7 @@ describe('Connect agent steps', () => {
         await view.user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
         await waitFor(() => expect(service.validateAgentTeamMaster).toHaveBeenCalledWith(current));
         await view.user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.dryRun') }));
-        await waitFor(() => expect(service.planAgentTeamMaster).toHaveBeenCalledWith(current, 7));
+        await waitFor(() => expect(service.planAgentTeamMaster).toHaveBeenCalledWith(current, 7, 'team'));
         const apply = await screen.findByRole('button', { name: i18n.t('agentTeamSetup.applyActionFor', {
             action: i18n.t('agentTeamSetup.operations.createMember'), actionId: 'create-new', actor: 'existing-worker',
         }) });

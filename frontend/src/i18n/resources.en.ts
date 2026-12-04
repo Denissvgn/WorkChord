@@ -2704,6 +2704,16 @@ export const englishResources = {
                     unavailable: 'Starting points could not be loaded; you can still import or edit the JSON.',
                     replaced: 'Manifest replaced.',
                 },
+                planConflict: {
+                    identityTitle: 'This draft is for a different team',
+                    identityBody: 'The draft names the topology "{{draft}}", but the team on this server is "{{team}}". Refreshing cannot change that: a dry run here previews changes to "{{team}}" only. Nothing was changed.',
+                    identityNoTeamBody: 'The draft names the topology "{{draft}}", which is not a team on this server. Set topology_key to the key of the team you mean to change. Nothing was changed.',
+                    useTeamKey: 'Use "{{team}}" in the draft',
+                    identityNext: 'Then validate the draft and create the dry-run plan again.',
+                    revisionTitle: 'The team changed while the plan was being created',
+                    revisionBody: 'The dry run expected team revision {{expected}}, but the team is now at revision {{current}}. Create the plan again to read the current team. Nothing was changed.',
+                    retryPlan: 'Create the plan again',
+                },
                 preview: {
                     title: 'What this manifest describes',
                     unreadable: 'The preview appears once the JSON is valid.',
