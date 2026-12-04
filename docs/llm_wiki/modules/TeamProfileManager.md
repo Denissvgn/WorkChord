@@ -11,7 +11,6 @@ Profile and skill writes send the original complete observed revisions. Deletion
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../components/common/Select` | `Select` | — | compiler-dependent |
-| `../../features/agentTeamSetup/connectAgent` | `isConnected` | — | compiler-dependent |
 | `../../features/agentTeamSetup/useWaitingAgents` | `useWaitingAgents` | — | compiler-dependent |
 | `../../features/mutationFeedback` | `MutationFeedbackMeta` | Declaration | erased |
 | `../../features/mutationFeedback` | `feedbackMessage` | — | compiler-dependent |
@@ -31,9 +30,10 @@ Profile and skill writes send the original complete observed revisions. Deletion
 | `../feedback/QueryState` | `QueryErrorState` | — | compiler-dependent |
 | `../tasks/PersonCapacity` | `PersonCapacity` | — | compiler-dependent |
 | `../ui` | `SlideOverDrawer` | — | compiler-dependent |
+| `./ConnectionState` | `MemberConnectionSummary` | — | compiler-dependent |
 | `./ConnectionSteps` | `ConnectionSteps` | — | compiler-dependent |
 | `./directoryModel` | `AgentStatus`, `DirectoryActor`, `DirectoryRow` | Specifier | compiler-dependent |
-| `./directoryModel` | `actorName`, `modelName`, `statusKnown` | — | compiler-dependent |
+| `./directoryModel` | `UNKNOWN_STATUS`, `actorName`, `connectionLabelKey`, `modelName`, `statusKnown` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation`, `useQueryClient` | — | compiler-dependent |
 | `lucide-react` | `Plus`, `Trash2` | — | compiler-dependent |
 | `react` | `RefObject` | Specifier | compiler-dependent |
@@ -82,10 +82,10 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [LinkProfileError](../entities/LinkProfileError.md) | Class | 322 | `Error` | — |
+| [LinkProfileError](../entities/LinkProfileError.md) | Class | 331 | `Error` | — |
 | [TeamProfileManagerProps](../entities/TeamProfileManagerProps.md) | Interface | 91 | — | — |
 | [FormBase](../entities/FormBase.md) | Interface | 105 | — | The profile as it was observed: the editable values and the revisions they were read at stay together. |
-| [ProfileDrawerProps](../entities/ProfileDrawerProps.md) | Interface | 326 | — | — |
+| [ProfileDrawerProps](../entities/ProfileDrawerProps.md) | Interface | 335 | — | — |
 | [ObservedProfile](../entities/ObservedProfile.md) | Type alias | 101 | `ObservedPlanningInput<TeamMemberProfile>` | — |
 | [ProfileContext](../entities/ProfileContext.md) | Type alias | 102 | `ReturnType<typeof usePlanningObservation<TeamMemberProfile>>` | — |
 
