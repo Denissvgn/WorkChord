@@ -415,6 +415,39 @@
 .wc .agent-team-plan-action-controls {
   align-items: flex-end;
 }
+/* Layout follows the width the editor card actually gets, not the viewport:
+   the card sits inside the Team page column beside other chrome. */
+.wc .agent-team-master-card {
+  container-type: inline-size;
+  container-name: agent-manifest;
+  min-width: 0;
+}
+.wc .agent-team-master-panel-head,
+.wc .agent-team-master-footer {
+  flex-wrap: wrap;
+}
+.wc .agent-team-master-panel-copy {
+  flex: 1 1 20rem;
+}
+.wc .agent-team-master-starts,
+.wc .agent-team-master-actions {
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.wc .agent-team-master-editor-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.wc .agent-team-master-editor-grid > * {
+  min-width: 0;
+}
+@container agent-manifest (min-width: 50rem) {
+  .wc .agent-team-master-editor-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(14rem, 18rem);
+  }
+}
 .wc .agent-team-master-editor {
   height: auto;
   min-height: clamp(22rem, 48vh, 32rem);
@@ -3181,6 +3214,10 @@
   .wc .agent-team-plan-action-layout {
     align-items: stretch;
     flex-direction: column;
+  }
+  /* Stacked column: the 20rem row basis would otherwise become a height. */
+  .wc .agent-team-master-panel-copy {
+    flex: 0 0 auto;
   }
   .wc .agent-team-master-panel-head > .row,
   .wc .agent-team-master-actions,
