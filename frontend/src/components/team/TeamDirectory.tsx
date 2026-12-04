@@ -12,15 +12,22 @@ import { Pill, TableFrame } from '../ui';
 import { NextStepEmptyState } from '../../features/firstRun/NextStepEmptyState';
 import type { PillTone } from '../ui';
 import { TeamProfileManager } from './TeamProfileManager';
+import { useWaitingAgents } from '../../features/agentTeamSetup/useWaitingAgents';
 import {
-    actorName, buildDirectory, distinctRole, modelName,
-    type AgentStatus, type ConnectionState, type DirectoryActor, type DirectoryRow, type RosterState,
+    buildDirectory, connectionLabelKey, distinctRole, indexTeamStatus, modelName, rosterActorLabel,
+    type AgentStatus, type DirectoryActor, type DirectoryConnection, type DirectoryRow, type RosterState,
 } from './directoryModel';
 
 const MAX_CHIPS = 3;
-/** How often connection ages are recomputed and the roster is read again while the page is open. */
+/** How often connection ages are recomputed and the roster and team status are read again while the page is open. */
 const CLOCK_TICK_MS = 30_000;
-const CONNECTION_TONE: Record<ConnectionState, PillTone> = { connected: 'green', not_connected: 'gray', unknown: 'yellow' };
+const connectionTone = (connection: DirectoryConnection): PillTone => {
+    if (connection.basis === 'unknown') return 'yellow';
+    if (connection.basis !== 'team') return 'gray';
+    const { state } = connection.member;
+    if (state === 'connected') return 'green';
+    return state === 'disabled' || state === 'not_configured' || state === 'unknown' ? 'gray' : 'yellow';
+};
 
 /** The skills worth showing first: strengths by level, weaknesses last. */
 const chipSkills = (row: DirectoryRow) => [...row.skills]
@@ -76,16 +83,22 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
         // Connection is judged by when the server last saw each agent, so the roster is read again while the page is open.
         refetchInterval: query => (refusedStatus(query.state.error) ? false : CLOCK_TICK_MS),
     });
+    // The team status gives the shared connection state; it needs the admin key, and without it every agent shows its last contact.
+    const { status: teamStatusQuery } = useWaitingAgents(hasAdminAccess, { refetchInterval: CLOCK_TICK_MS });
+    const teamStatus = teamStatusQuery.isError ? null : teamStatusQuery.data ?? null;
+    const teamPending = hasAdminAccess && teamStatusQuery.isPending;
     // One clock for every connection age, in the rows and the drawer: it moves on each tick and with each roster read.
     const now = Math.max(tick, rosterQuery.dataUpdatedAt);
     // Only a successful read counts: after a failed refresh the cached roster is stale and every state is Unknown.
+    // While the first team status read is under way the rows wait for it, so they do not flip from last contact to the team state.
     const rosterState: RosterState = !canReadRoster || rosterQuery.isError ? 'unavailable'
-        : rosterQuery.isSuccess ? 'loaded' : 'loading';
+        : rosterQuery.isSuccess && !teamPending ? 'loaded' : 'loading';
 
     const rows = useMemo(
-        () => buildDirectory(profilesQuery.data ?? [], rosterQuery.data ?? [], rosterState, now),
-        [profilesQuery.data, rosterQuery.data, rosterState, now],
+        () => buildDirectory(profilesQuery.data ?? [], rosterQuery.data ?? [], rosterState, now, indexTeamStatus(teamStatus)),
+        [profilesQuery.data, rosterQuery.data, rosterState, now, teamStatus],
     );
+    const lastContactShown = rows.some(row => row.actors.some(entry => entry.status.connection.basis === 'roster'));
     const drawerRow = drawer?.mode === 'edit' ? rows.find(row => row.key === drawer.key) ?? null : null;
     const hasAgents = rows.some(row => row.kind === 'agent');
     const isEmpty = profilesQuery.isSuccess && rows.length === 0;
@@ -97,10 +110,10 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
     if (profilesQuery.isLoading) return <QueryLoadingState />;
     if (profilesQuery.isError) return <QueryErrorState error={profilesQuery.error} onRetry={() => void profilesQuery.refetch()} />;
 
-    // A row with several actors names each one by its role, or by its own name when the role is missing or shared.
+    // A row with several actors names each one by its role, or by its full identity when the role is missing or shared.
     const actorLabel = (row: DirectoryRow, entry: DirectoryActor) => {
         const role = distinctRole(row, entry);
-        return role ? t(`teamPage.roles.${role}`) : actorName(entry.actor);
+        return role ? t(`teamPage.roles.${role}`) : rosterActorLabel(entry.actor, key => t(key));
     };
 
     // Every model and connection cell is drawn from an AgentStatus, which is Unknown unless the roster was read.
@@ -109,7 +122,14 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
             : status.model ? modelName(status.model, effort => t(`modelAdministration.effort_${effort}`)) : <span className="text-content-secondary">{t('teamPage.noModel')}</span>
     );
     const connectionPill = (status: AgentStatus) => (
-        <Pill tone={CONNECTION_TONE[status.connection]}>{t(`teamPage.connection.${status.connection}`)}</Pill>
+        <span data-connection-basis={status.connection.basis}>
+            <Pill tone={connectionTone(status.connection)}>{t(connectionLabelKey(status.connection))}</Pill>
+            {status.identity && (
+                <span className="mt-1 block text-xs text-content-secondary" data-identity-condition={status.identity}>
+                    {t(`agentTeamSetup.connectionState.identityShort.${status.identity}`)}
+                </span>
+            )}
+        </span>
     );
     const statusCell = (row: DirectoryRow, render: (status: AgentStatus) => ReactNode) => (
         row.status === null ? <span className="text-content-tertiary">—</span>
@@ -160,18 +180,28 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
                                         </td>
                                         <td className="px-3 py-3">
                                             {chips.length === 0 ? <span className="text-content-tertiary">{t('teamPage.noCapabilities')}</span> : (
-                                                <span className="flex flex-wrap items-center gap-1">
+                                                <div className="flex flex-wrap items-center gap-1">
                                                     {chips.slice(0, MAX_CHIPS).map(skill => (
                                                         <span key={skill.id} data-testid="capability-chip">
                                                             <Pill tone={skill.is_weakness ? 'yellow' : 'gray'}>{skill.skill_name}</Pill>
                                                         </span>
                                                     ))}
                                                     {chips.length > MAX_CHIPS && (
-                                                        <span className="text-xs text-content-secondary" title={chips.slice(MAX_CHIPS).map(skill => skill.skill_name).join(', ')}>
-                                                            {t('teamPage.moreCapabilities', { count: chips.length - MAX_CHIPS })}
-                                                        </span>
+                                                        <details className="text-xs text-content-secondary">
+                                                            <summary className="inline-flex min-h-6 cursor-pointer items-center rounded-sm px-1 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-focus">
+                                                                {t('teamPage.moreCapabilities', { count: chips.length - MAX_CHIPS })}{' '}
+                                                                <span className="sr-only">
+                                                                    {t('teamPage.hiddenCapabilities', { names: chips.slice(MAX_CHIPS).map(skill => skill.skill_name).join(', ') })}
+                                                                </span>
+                                                            </summary>
+                                                            <ul className="mt-1 space-y-0.5" data-testid="capability-overflow">
+                                                                {chips.slice(MAX_CHIPS).map(skill => (
+                                                                    <li key={skill.id}>{skill.skill_name}</li>
+                                                                ))}
+                                                            </ul>
+                                                        </details>
                                                     )}
-                                                </span>
+                                                </div>
                                             )}
                                         </td>
                                         {row.actors.length > 1 && row.rosterState !== 'loading' ? (
@@ -210,6 +240,7 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
                     </table>
                 </TableFrame>
             )}
+            {lastContactShown && <p className="text-sm text-content-secondary" data-testid="last-contact-note">{t('teamPage.lastContactNote')}</p>}
             {drawer && (drawer.mode === 'add' || drawerRow) && (
                 <TeamProfileManager
                     key={drawer.mode === 'add' ? 'add' : drawer.key}

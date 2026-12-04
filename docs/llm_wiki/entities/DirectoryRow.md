@@ -1,6 +1,6 @@
 # DirectoryRow
 
-**Location:** `frontend/src/components/team/directoryModel.ts:29`
+**Location:** `frontend/src/components/team/directoryModel.ts:62`
 **Kind:** Interface
 **Bases:** —
 **Module:** [directoryModel](../modules/directoryModel.md)

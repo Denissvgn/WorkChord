@@ -52,9 +52,11 @@ export const agentService = {
         return response.data;
     },
 
-    async getAgentTeamStatus(topologyKey?: string): Promise<AgentTeamStatus> {
+    /** Reads the team status. With `optional`, a rejected credential is reported only to the caller, as for the roster. */
+    async getAgentTeamStatus(topologyKey?: string, { optional = false }: { optional?: boolean } = {}): Promise<AgentTeamStatus> {
         const response = await api.get<AgentTeamStatus>('/agent/team-setup/status', {
             params: topologyKey ? { topology_key: topologyKey } : undefined,
+            ...(optional ? { skipIdentityExpiry: true } : {}),
         });
         return response.data;
     },
