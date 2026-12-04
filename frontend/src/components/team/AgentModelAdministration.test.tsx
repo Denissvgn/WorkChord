@@ -1,4 +1,7 @@
-import { act, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { QueryClientProvider } from '@tanstack/react-query';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type {
     AgentActor,
@@ -7,7 +10,8 @@ import type {
     AgentModelBinding,
     AgentModelCatalogEntry,
 } from '../../types/agent';
-import { renderWithProviders } from '../../test/renderWithProviders';
+import { createTestQueryClient, renderWithProviders } from '../../test/renderWithProviders';
+import { ToastProvider } from '../feedback/ToastProvider';
 import { AgentModelAdministration } from './AgentModelAdministration';
 import TeamPage from '../../pages/TeamPage';
 import { changeAppLanguage } from '../../i18n/i18n';
@@ -218,7 +222,7 @@ describe('AgentModelAdministration', () => {
         await user.click(screen.getByRole('menuitem', { name: 'New model' }));
         await user.type(within(screen.getByRole('dialog', { name: 'Create catalog entry' })).getByRole('textbox', { name: /Stable catalog key/ }), 'draft-key');
         await user.keyboard('{Escape}');
-        expect(await screen.findByRole('dialog', { name: 'Unsaved task changes' })).toBeVisible();
+        expect(await screen.findByRole('dialog', { name: 'Unsaved changes' })).toBeVisible();
         await user.click(screen.getByRole('button', { name: 'Keep editing' }));
         expect(within(screen.getByRole('dialog', { name: 'Create catalog entry' })).getByRole('textbox', { name: /Stable catalog key/ })).toHaveValue('draft-key');
 
@@ -239,12 +243,38 @@ describe('AgentModelAdministration', () => {
         const tools = within(screen.getByRole('dialog', { name: /Edit model binding/i })).getByLabelText('Tools');
         await user.type(tools, ', shell');
         await user.click(within(screen.getByRole('dialog', { name: /Edit model binding/i })).getByRole('button', { name: 'Close' }));
-        expect(await screen.findByRole('dialog', { name: 'Unsaved task changes' })).toBeVisible();
+        expect(await screen.findByRole('dialog', { name: 'Unsaved changes' })).toBeVisible();
         await user.click(screen.getByRole('button', { name: 'Keep editing' }));
         expect(within(screen.getByRole('dialog', { name: /Edit model binding/i })).getByLabelText('Tools')).toHaveValue('code-edit, shell');
         await user.keyboard('{Escape}');
         await user.click(await screen.findByRole('button', { name: 'Discard changes' }));
         expect(screen.queryByRole('dialog', { name: /Edit model binding/i })).not.toBeInTheDocument();
+    });
+
+    it.each([
+        ['catalog', /Edit model catalog entry Balanced Code/i, /Edit catalog entry/i, /provider/i],
+        ['binding', /Edit binding/i, /Edit model binding/i, /^Tools/],
+    ])('asks before in-app navigation leaves a %s draft, in a data router', async (_kind, openName, dialogName, fieldName) => {
+        const router = createMemoryRouter([
+            { path: '/team', element: <TeamPage /> },
+            { path: '*', element: <p>Elsewhere</p> },
+        ], { initialEntries: ['/team?tab=models'] });
+        const user = userEvent.setup();
+        render(<QueryClientProvider client={createTestQueryClient()}><ToastProvider><RouterProvider router={router} /></ToastProvider></QueryClientProvider>);
+        await screen.findByRole('heading', { name: 'Model catalog' });
+        await user.click(screen.getByRole('button', { name: openName }));
+        const field = within(screen.getByRole('dialog', { name: dialogName })).getByLabelText(fieldName);
+        await user.type(field, 'zz');
+
+        await act(async () => { void router.navigate('/elsewhere'); });
+        expect(await screen.findByRole('dialog', { name: 'Unsaved changes' })).toBeVisible();
+        expect(router.state.location.pathname).toBe('/team');
+        await user.click(screen.getByRole('button', { name: 'Keep editing' }));
+        expect((within(screen.getByRole('dialog', { name: dialogName })).getByLabelText(fieldName) as HTMLInputElement).value).toContain('zz');
+
+        await act(async () => { void router.navigate('/elsewhere'); });
+        await user.click(await screen.findByRole('button', { name: 'Discard changes' }));
+        await waitFor(() => expect(router.state.location.pathname).toBe('/elsewhere'));
     });
 
     it('marks a catalog entry as a local or free model and saves the preference', async () => {

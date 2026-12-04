@@ -1402,6 +1402,7 @@ export const englishResources = {
                 failedLinkProfile: 'The profile was created but could not be linked to the agent. Try again to link it.',
                 footerScope: 'Save and Cancel apply to the profile fields above only. Capabilities, working calendar and absences are already saved when you change them, so Cancel does not undo them.',
                 profileSavesWithFooter: 'Saved with the Save button at the bottom of this drawer.',
+                unsavedTitle: 'Unsaved changes',
                 capabilitiesSaveImmediately: 'Each capability is saved when you add, edit or delete it.',
                 capabilitySaved: 'Capability saved.',
                 capabilityDeleted: 'Capability deleted.',

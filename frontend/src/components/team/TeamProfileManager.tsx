@@ -416,9 +416,11 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
     });
 
     const updateProfileMutation = useMutation({
-        mutationFn: ({ id, data }: { id: number; data: TeamMemberProfileUpdate }) => teamService.updateProfile(id, data, base!.revisions),
+        mutationFn: ({ id, data }: { id: number; data: TeamMemberProfileUpdate; saved: TeamMemberProfileCreate }) => teamService.updateProfile(id, data, base!.revisions),
         meta: { success: data => feedbackMessage(t, 'saved', 'profile', (data as { display_name?: string }).display_name) } satisfies MutationFeedbackMeta,
         onSuccess: async (_data, variables) => {
+            // What was saved is the new baseline at once, so the form is not "unsaved" while the re-read runs or if it fails.
+            setBase(previous => (previous ? { ...previous, fields: variables.saved } : previous));
             await invalidate();
             void refresh(variables.id, 'saved');
         },
@@ -508,7 +510,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
                 profile_kind: data.profile_kind,
                 assignment_modes: data.assignment_modes,
             };
-            updateProfileMutation.mutate({ id: profileId, data: updateData });
+            updateProfileMutation.mutate({ id: profileId, data: updateData, saved: profileForm });
         } else {
             createProfileMutation.mutate(data);
         }
@@ -790,7 +792,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
                 {confirmationDialog}
             </div>
         </SlideOverDrawer>
-        <DraftDismissalDialog guard={guard} />
+        <DraftDismissalDialog guard={guard} title={t('teamProfiles.unsavedTitle')} />
         </>
     );
 };

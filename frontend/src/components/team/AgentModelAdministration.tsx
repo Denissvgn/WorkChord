@@ -1016,8 +1016,9 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
                 )}
             </section>}
             {confirmationDialog}
-            <DraftDismissalDialog guard={catalogGuard} />
-            <DraftDismissalDialog guard={bindingGuard} />
+            {/* Mounted only while its drawer is open: the router honours one blocker, so an idle one would shadow the open one. */}
+            {catalogDrawerOpen && <DraftDismissalDialog guard={catalogGuard} title={t('teamProfiles.unsavedTitle')} />}
+            {bindingDrawerOpen && <DraftDismissalDialog guard={bindingGuard} title={t('teamProfiles.unsavedTitle')} />}
             <Modal open={pendingAction !== null} title={t('modelAdministration.auditControls')} onClose={() => setPendingAction(null)} closeLabel={t('actions.close')}>
                 <form className="space-y-3" onSubmit={event => { event.preventDefault(); if (!rationaleReady || !pendingAction) return; reasonRef.current = auditRationale.trim(); const action = pendingAction; setPendingAction(null); action(); }}>
                     {auditFields}

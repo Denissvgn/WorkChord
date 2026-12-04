@@ -21,12 +21,13 @@ const DraftRouteBlocker = ({ guard }: { guard: DraftGuard }) => {
     return null;
 };
 
-export const DraftDismissalDialog = ({ guard }: { guard: DraftGuard }) => {
+/** `title` names the subject when the draft is not a task. */
+export const DraftDismissalDialog = ({ guard, title }: { guard: DraftGuard; title?: string }) => {
     const { t } = useTranslation();
     const dataRouter = useContext(UNSAFE_DataRouterContext);
     return <>
         {dataRouter && <DraftRouteBlocker guard={guard} />}
-        <ConfirmDialog open={guard.promptOpen} title={t('taskEditor.unsavedTitle')}
+        <ConfirmDialog open={guard.promptOpen} title={title ?? t('taskEditor.unsavedTitle')}
             description={t('taskEditor.unsavedBody')} confirmLabel={t('taskEditor.discard')}
             cancelLabel={t('taskEditor.keepEditing')} closeLabel={t('actions.close')} tone="warning"
             pending={guard.pending} onCancel={guard.cancel} onConfirm={guard.discard} />
