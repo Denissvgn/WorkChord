@@ -72,6 +72,11 @@ export const ConnectAgentSteps = ({ showTitle = true, origin }: { showTitle?: bo
     const [role, setRole] = useState<AgentTeamRole>('worker');
     const [runtime, setRuntime] = useState<AgentRuntime>('codex');
     const [model, setModel] = useState('');
+    // A choice made for another runtime is not carried over silently: it waits here until the operator keeps it on purpose.
+    const [dropped, setDropped] = useState<{ key: string; from: AgentRuntime } | null>(null);
+    const [custom, setCustom] = useState(false);
+    // The runtime a kept model was originally chosen for, so returning to it makes the choice plain again.
+    const [keptFrom, setKeptFrom] = useState<AgentRuntime | null>(null);
     const [candidate, setCandidate] = useState<Candidate | null>(null);
     const [issues, setIssues] = useState<ConnectIssue[]>([]);
     const [busy, setBusy] = useState(false);
@@ -143,6 +148,22 @@ export const ConnectAgentSteps = ({ showTitle = true, origin }: { showTitle?: bo
     });
     // A failed status read leaves the member's state Unknown instead of showing the last one read.
     const memberStatus = status.isError ? undefined : status.data?.members.find(member => member.actor_key === candidate?.member.actor_key);
+    const changeRuntime = (next: AgentRuntime) => {
+        const from = custom && keptFrom ? keptFrom : runtime;
+        if (model && from === next) { setCustom(false); setKeptFrom(null); }
+        else if (model) { setDropped({ key: model, from }); setModel(''); setCustom(false); setKeptFrom(null); }
+        // Returning to the runtime the earlier choice was made for restores it: nothing was changed.
+        else if (dropped && dropped.from === next) { setModel(dropped.key); setDropped(null); }
+        setRuntime(next); reset();
+    };
+    const chooseModel = (key: string) => { setModel(key); setDropped(null); setCustom(false); setKeptFrom(null); reset(); };
+    const keepDropped = () => { if (!dropped) return; setModel(dropped.key); setCustom(true); setKeptFrom(dropped.from); setDropped(null); reset(); };
+    const droppedEntry = dropped && !model ? catalog.data?.find(entry => entry.key === dropped.key && entry.enabled) : undefined;
+    const customEntry = custom ? catalog.data?.find(entry => entry.key === model) : undefined;
+    /** Only what the catalog records: its provider and whether it is local-first. It records no runtime compatibility. */
+    const compatibility = (entry: { local_first: boolean; provider: string }) => runtime === 'pi'
+        ? t(`${P}.${entry.local_first ? 'compatLocal' : 'compatHostedForPi'}`, { provider: entry.provider })
+        : t(`${P}.compatUnrecorded`, { runtime: runtimeName(runtime) });
     const reset = () => { setCandidate(null); setIssues([]); command.current = null; setUncertain(false); };
     const showIssues = (next: ConnectIssue[]) => { setIssues(next); setStep(Math.min(...next.map(issue => issue.step), STEP_INDEX.review)); };
     const requestIssues = (error: unknown): ConnectIssue[] => {
@@ -217,7 +238,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin }: { showTitle?: bo
         try {
             assertAgentTeamMasterSecretFree(draft);
             const result = await agentService.createModelCatalogEntry(draft, createAgentCommandMetadata(`Add model ${draft.key} to connect an agent.`));
-            await catalog.refetch(); setModel(result.result.key); setSavedModelKey(result.result.key); reset(); setAdding(false); setDraft(emptyModel);
+            await catalog.refetch(); chooseModel(result.result.key); setSavedModelKey(result.result.key); setAdding(false); setDraft(emptyModel);
         } catch (error) { setModelError(modelErrorKind(error)); }
         finally { inFlight.current = false; setBusy(false); }
     };
@@ -329,18 +350,26 @@ export const ConnectAgentSteps = ({ showTitle = true, origin }: { showTitle?: bo
                         {step === STEP_INDEX.runtime && <fieldset className="space-y-3">
                             <legend className="mb-3 text-sm">{t(`${P}.runtimeQuestion`)}</legend>
                             {AGENT_RUNTIMES.map(value => <label key={value} htmlFor={`runtime-${value}`} className="flex cursor-pointer items-center gap-3 py-2 text-sm">
-                                <input id={`runtime-${value}`} type="radio" name="agent-runtime" checked={runtime === value} disabled={busy} onChange={() => { setRuntime(value); reset(); }} />
+                                <input id={`runtime-${value}`} type="radio" name="agent-runtime" checked={runtime === value} disabled={busy} onChange={() => changeRuntime(value)} />
                                 {runtimeName(value)}
                             </label>)}
                         </fieldset>}
                         {step === STEP_INDEX.model && <div className="space-y-3">
-                            <Select label={t(`${P}.modelQuestion`)} value={model} disabled={busy} onChange={event => { setModel(event.target.value); reset(); }}
+                            <Select label={t(`${P}.modelQuestion`)} value={model} disabled={busy} onChange={event => chooseModel(event.target.value)}
                                 help={runtime === 'pi' ? t(`${P}.piModelNote`) : undefined}>
                                 <option value="">{t(`${P}.chooseModel`)}</option>
                                 {catalog.data.filter(entry => entry.enabled).map(entry => <option key={entry.key} value={entry.key}>
                                     {entryText(entry)}
                                 </option>)}
                             </Select>
+                            {droppedEntry && dropped && <div role="status" className="space-y-2 text-sm">
+                                <p>{t(`${P}.droppedModel`, { name: catalogModelName(droppedEntry, effortLabel), from: runtimeName(dropped.from), runtime: runtimeName(runtime) })}</p>
+                                <p className="text-content-secondary">{compatibility(droppedEntry)}</p>
+                                <Button variant="secondary" disabled={busy} onClick={keepDropped}>
+                                    {t(`${P}.keepModel`, { name: catalogModelName(droppedEntry, effortLabel), runtime: runtimeName(runtime) })}
+                                </Button>
+                            </div>}
+                            {customEntry && <p className="text-sm text-content-secondary">{t(`${P}.customNote`, { name: catalogModelName(customEntry, effortLabel) })} {compatibility(customEntry)}</p>}
                             {!catalog.data.some(entry => entry.enabled) && <p className="text-sm">{t(`${P}.noModels`)}</p>}
                             {savedModelKey && <p role="status" className="text-sm text-feedback-success-foreground">{t(`${P}.modelSaved`, { key: savedModelKey })}</p>}
                             <Button variant="secondary" disabled={busy} onClick={() => setAdding(true)}>{t(`${P}.addModel`)}</Button>
@@ -350,6 +379,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin }: { showTitle?: bo
                             <dl className="divide-y divide-border text-sm">{([
                                 ['member', announcedName(candidate.member)], ['role', t(`${P}.roles.${role}.name`)], ['runtime', runtimeName(runtime)],
                                 ['profile', candidate.member.profile_key], ['model', modelDetails(candidate.member)],
+                                ...(custom ? [['configuration', t(`${P}.customReview`)] as const] : []),
                                 ['package', t(`${P}.packageName`, { name: candidate.member.skill_package.name, version: candidate.member.skill_package.version })],
                             ] as const).map(([label, value]) => <div key={label} className="grid grid-cols-[160px_1fr] gap-4 py-3">
                                 <dt className="text-content-secondary">{t(`${P}.reviewList.${label}`)}</dt><dd className="wrap-break-word font-medium">{value}</dd>

@@ -422,6 +422,91 @@ describe('Connect agent steps', () => {
         expect(await screen.findByText('Connected', { exact: true })).toBeVisible();
     });
 
+    async function changeToPi() {
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        await screen.findByRole('radio', { name: 'Worker' });
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('radio', { name: 'Codex' }));
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.selectOptions(screen.getByRole('combobox', { name: 'Which model will it use?' }), 'catalog-model');
+        await view.user.click(screen.getByRole('button', { name: 'Back' }));
+        await view.user.click(screen.getByRole('radio', { name: 'Pi with a local model' }));
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        return view;
+    }
+
+    it('clears the model chosen for another runtime and keeps Review unavailable until a deliberate choice', async () => {
+        await changeToPi();
+        expect(screen.getByRole('combobox', { name: 'Which model will it use?' })).toHaveValue('');
+        expect(screen.getByRole('button', { name: 'Review change' })).toBeDisabled();
+        expect(screen.getByRole('status')).toHaveTextContent('Catalog model, was made for Codex and is not carried over');
+        expect(screen.getByRole('status')).toHaveTextContent('does not mark this entry local-first');
+    });
+
+    it('states known local-first compatibility from the catalog and never claims more', async () => {
+        service.getModelCatalog.mockResolvedValue([{ ...model, provider: 'Ollama', local_first: true }]);
+        await changeToPi();
+        expect(screen.getByRole('status')).toHaveTextContent('marks this entry as local-first');
+        expect(screen.getByRole('status')).toHaveTextContent('does not confirm');
+    });
+
+    it('lets an intentional custom configuration be kept, labelled as custom, and reviewed', async () => {
+        const view = await changeToPi();
+        await view.user.click(screen.getByRole('button', { name: 'Keep Catalog model for Pi with a local model' }));
+        expect(screen.getByRole('combobox', { name: 'Which model will it use?' })).toHaveValue('catalog-model');
+        expect(screen.getByText(/Custom configuration: you kept Catalog model on purpose/)).toBeVisible();
+        await view.user.click(screen.getByRole('button', { name: 'Review change' }));
+        expect(await screen.findByText('Custom: the model was kept after changing runtime')).toBeVisible();
+    });
+
+    it('restores the model without a notice when the runtime is changed back to the one it was chosen for', async () => {
+        const view = await changeToPi();
+        expect(screen.getByRole('status')).toBeVisible();
+        await view.user.click(screen.getByRole('button', { name: 'Back' }));
+        await view.user.click(screen.getByRole('radio', { name: 'Codex' }));
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        expect(screen.getByRole('combobox', { name: 'Which model will it use?' })).toHaveValue('catalog-model');
+        expect(screen.queryByRole('status')).not.toBeInTheDocument();
+        expect(screen.queryByText(/Custom configuration/)).not.toBeInTheDocument();
+    });
+
+    it('clears the custom label when a newly added model is selected', async () => {
+        const view = await changeToPi();
+        await view.user.click(screen.getByRole('button', { name: 'Keep Catalog model for Pi with a local model' }));
+        await view.user.click(screen.getByRole('button', { name: 'Add a model entry' }));
+        const drawer = screen.getByRole('dialog', { name: 'Add a model entry' });
+        fireEvent.change(within(drawer).getByLabelText(/Stable catalog key/), { target: { value: 'local-model' } });
+        fireEvent.change(within(drawer).getByLabelText(/Configured provider/), { target: { value: 'local' } });
+        fireEvent.change(within(drawer).getByLabelText(/Configured model alias/), { target: { value: 'Local model' } });
+        service.createModelCatalogEntry.mockResolvedValue({ result: { ...model, key: 'local-model' } } as never);
+        service.getModelCatalog.mockResolvedValue([model, { ...model, key: 'local-model' }]);
+        await view.user.click(within(drawer).getByRole('button', { name: 'Save to workspace catalog' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+        expect(screen.getByRole('combobox', { name: 'Which model will it use?' })).toHaveValue('local-model');
+        expect(screen.queryByText(/Custom configuration/)).not.toBeInTheDocument();
+        await view.user.click(screen.getByRole('button', { name: 'Review change' }));
+        await screen.findByText('Continue to connect');
+        expect(screen.queryByText('Custom: the model was kept after changing runtime')).not.toBeInTheDocument();
+    });
+
+    it('names the dropped model with its effort level in the notice and the keep button', async () => {
+        service.getModelCatalog.mockResolvedValue([{ ...model, effort: 'medium' }]);
+        await changeToPi();
+        expect(screen.getByRole('status')).toHaveTextContent('Your earlier choice, Catalog model (Medium), was made for Codex');
+        expect(screen.getByRole('button', { name: 'Keep Catalog model (Medium) for Pi with a local model' })).toBeVisible();
+    });
+
+    it('restores a kept custom model as a plain choice when the runtime goes back to the one it was chosen for', async () => {
+        const view = await changeToPi();
+        await view.user.click(screen.getByRole('button', { name: 'Keep Catalog model for Pi with a local model' }));
+        await view.user.click(screen.getByRole('button', { name: 'Back' }));
+        await view.user.click(screen.getByRole('radio', { name: 'Codex' }));
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        expect(screen.getByRole('combobox', { name: 'Which model will it use?' })).toHaveValue('catalog-model');
+        expect(screen.queryByRole('status')).not.toBeInTheDocument();
+        expect(screen.queryByText(/Custom configuration/)).not.toBeInTheDocument();
+    });
+
     it('shows a plain validation error beside the model answer and reveals the server code on demand', async () => {
         service.validateAgentTeamMaster.mockRejectedValue(new AxiosError('Validation failed', '422', undefined, undefined, {
             status: 422, data: { detail: [{ loc: ['body', 'manifest', 'workers', 1, 'default_model_binding_key'], type: 'model_catalog_entry_missing', msg: 'Internal diagnostic' }] },
