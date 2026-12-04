@@ -62,6 +62,21 @@ describe('team directory model', () => {
         ]);
     });
 
+    it('shows the bound default model of a waiting agent from the bindings read, and No model only without an enabled binding', () => {
+        const waiting = actor({ id: 21, enabled: false, eligible_model_bindings: [] });
+        const bound = binding(21, 'waiting-model');
+        const rows = buildDirectory([profile({})], [waiting], 'loaded', NOW, null, [bound]);
+        expect(rows[0].status!.model?.model_catalog?.configured_model_alias).toBe('waiting-model');
+        expect(rows[0].actors[0].status.model?.model_catalog?.configured_model_alias).toBe('waiting-model');
+        // An actor with no enabled binding: No model.
+        expect(buildDirectory([profile({})], [waiting], 'loaded', NOW, null, [{ ...bound, enabled: false }])[0].status!.model).toBeNull();
+        expect(buildDirectory([profile({})], [waiting], 'loaded', NOW, null, [binding(22, 'other-actor')])[0].status!.model).toBeNull();
+        // The bindings cannot be read: a waiting agent's model is Unknown, not "No model".
+        expect(buildDirectory([profile({})], [waiting], 'loaded', NOW, null, null)[0].status!.model).toBeUndefined();
+        // An enabled actor keeps what the roster lists.
+        expect(buildDirectory([profile({})], [actor({})], 'loaded', NOW, null, null)[0].status!.model?.model_catalog?.configured_model_alias).toBe('claude-sonnet-5-5');
+    });
+
     it('says Unknown for an agent when the roster cannot be read', () => {
         const [row] = buildDirectory([profile({ assignment_modes: ['execution'] })], [], 'unavailable', NOW);
         expect(row.actors).toEqual([]);

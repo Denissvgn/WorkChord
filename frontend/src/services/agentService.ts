@@ -273,12 +273,14 @@ export const agentService = {
 
     async getModelBindings(
         filters: AgentModelBindingListParams = {},
+        { optional = false }: { optional?: boolean } = {},
     ): Promise<AgentModelBinding[]> {
         const response = await api.get<AgentModelBinding[]>('/agent/model-bindings', {
             params: {
                 actor_id: filters.actorId,
                 include_disabled: filters.includeDisabled ?? false,
             },
+            ...(optional ? { skipIdentityExpiry: true } : {}),
         });
         return response.data;
     },

@@ -267,6 +267,17 @@ describe('AgentModelAdministration', () => {
             expect(await screen.findByRole('button', { name: 'Edit binding for Worker Alpha (worker-alpha) · Worker using ghost-key' })).toBeVisible();
         });
 
+        it('keeps the row actions at least 44px tall on narrow screens and pins an opaque first cell', async () => {
+            mockTwins();
+            renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
+            for (const name of ['Edit model catalog entry Balanced Code (High) · balanced-code', 'Disable model catalog entry Balanced Code (High) · balanced-code-2',
+                'Edit binding for Worker Alpha (worker-alpha) · Worker using Balanced Code (High) · balanced-code']) {
+                expect(await screen.findByRole('button', { name })).toHaveClass('max-sm:min-h-11', 'max-sm:h-auto');
+            }
+            const pinned = screen.getAllByRole('rowheader')[0];
+            expect(pinned).toHaveClass('sticky', 'left-0', 'bg-surface-card', 'bg-clip-border');
+        });
+
         it('names the exact row in every action and carries it into the confirmation from the keyboard', async () => {
             mockTwins();
             const { user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });

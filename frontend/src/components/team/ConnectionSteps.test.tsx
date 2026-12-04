@@ -9,6 +9,7 @@ import type {
 import { formatDateTime, formatDateTimeWithSeconds } from '../../utils/formatDate';
 import { ConnectionSteps } from './ConnectionSteps';
 import type { AgentModelCatalogEntry, AgentTeamRuntimeHandoff } from '../../types/agent';
+import i18n from '../../i18n/i18n';
 import { handoffModels, withIntendedModel } from '../../features/agentTeamSetup/connectAgent';
 
 const catalogMock = vi.hoisted(() => ({ getModelCatalog: vi.fn().mockResolvedValue([]) }));
@@ -242,6 +243,19 @@ describe('the intended model in the handoff', () => {
         await waitFor(() => expect(code()).toContain('AGENT_API_KEY'));
         return code();
     };
+
+    it('keeps the whole intended-model comment in English when the interface is Russian', async () => {
+        await i18n.changeLanguage('ru');
+        try {
+            show(codexWorker, resumed({ 'codex-high': 2 }));
+            await waitFor(async () => expect(await snippet()).toContain('# Intended model: gpt-5.5-codex (High) · openai · catalog key codex-high\ncodex'));
+        } finally { await i18n.changeLanguage('en'); }
+    });
+
+    it('keeps Check connection at least 44px tall on narrow screens', () => {
+        show(codexWorker, resumed({ 'codex-high': 2 }));
+        expect(screen.getByRole('button', { name: 'Check connection' })).toHaveClass('max-sm:min-h-11', 'max-sm:h-auto');
+    });
 
     it('names the default model and its effort apart from the other bound models, without changing the start command', async () => {
         show(codexWorker, resumed({ 'codex-high': 2, 'codex-low': 1, 'opus-max': 1 }));

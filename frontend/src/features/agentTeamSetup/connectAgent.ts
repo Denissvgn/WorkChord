@@ -355,14 +355,20 @@ export const CONNECT_STEPS = ['role', 'runtime', 'model', 'review', 'connect'] a
 export const STEP_INDEX = { role: 0, runtime: 1, model: 2, review: 3, connect: 4 } as const;
 
 type ConnectIssueReason = 'role' | 'runtime' | 'model' | 'sink' | 'teamChanged' | 'unavailable' | 'other'
-    | 'applyUnconfirmed' | 'deliveryUncertain';
-export interface ConnectIssue { step: number; reason: ConnectIssueReason; code: string }
+    | 'applyUnconfirmed' | 'deliveryUncertain' | 'otherDeliveryUnconfirmed';
+/** `member` names the agent a plan blocker is about, when the plan identifies one. */
+export interface ConnectIssue { step: number; reason: ConnectIssueReason; code: string; member?: string }
+
+/** The server's codes for an unavailable or mismatched credential folder, with or without the validation prefix. */
+const CREDENTIAL_FOLDER_CODE = /^(?:agent_team_)?credential_sink_(?:unavailable|reference_mismatch)$/;
+const DELIVERY_UNCONFIRMED_CODE = /^(?:agent_team_)?credential_delivery_uncertain$/;
 
 /** Places a server code beside the answer that caused it, with a plain-language reason. */
 export function connectIssue(code: string, path = ''): ConnectIssue {
     const target = `${path} ${code}`;
     const safeCode = /^[a-zA-Z0-9_.-]{1,100}$/.test(code) ? code : 'request_failed';
-    if (/credential|sink/.test(target)) return { step: STEP_INDEX.review, reason: 'sink', code: safeCode };
+    if (CREDENTIAL_FOLDER_CODE.test(code)) return { step: STEP_INDEX.review, reason: 'sink', code: safeCode };
+    if (DELIVERY_UNCONFIRMED_CODE.test(code)) return { step: STEP_INDEX.review, reason: 'otherDeliveryUnconfirmed', code: safeCode };
     if (/revision|stale_plan|digest|conflict/.test(target)) return { step: STEP_INDEX.review, reason: 'teamChanged', code: safeCode };
     if (/model|binding/.test(target)) return { step: STEP_INDEX.model, reason: 'model', code: safeCode };
     if (/runtime/.test(target)) return { step: STEP_INDEX.runtime, reason: 'runtime', code: safeCode };

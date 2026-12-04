@@ -59,7 +59,7 @@ const M = `${P}.handoffModel`;
  * configured intent; WorkChord has no independent evidence of the model a runtime runs.
  */
 const useHandoffModel = (member: AgentTeamMemberSpec, memberStatus: AgentTeamMemberStatus | undefined) => {
-    const { t } = useTranslation();
+    const { t, i18n } = useTranslation();
     // feedback-policy: query loading,error,retry,empty - a model the catalog cannot name is shown by its stable key, with a note.
     // Connect has read the same catalog already; this view does not read it again when it opens there.
     const catalog = useQuery({ queryKey: ['agent-model-catalog', false], queryFn: () => agentService.getModelCatalog(), retry: false, refetchOnMount: false });
@@ -69,7 +69,9 @@ const useHandoffModel = (member: AgentTeamMemberSpec, memberStatus: AgentTeamMem
     const nameOf = (key: string) => { const entry = entryOf(key); return entry ? catalogModelName(entry, effortLabel) : key; };
     const entry = entryOf(models.defaultKey);
     const name = nameOf(models.defaultKey);
-    const intended: IntendedModel = { key: models.defaultKey, name: entry ? name : null, provider: entry?.provider ?? null };
+    // The snippet's comment sits in a shell snippet, so all of it is English, including the effort label in the name.
+    const englishEffort = (effort: ModelEffort) => i18n.getFixedT('en')(`modelAdministration.effort_${effort}`);
+    const intended: IntendedModel = { key: models.defaultKey, name: entry ? catalogModelName(entry, englishEffort) : null, provider: entry?.provider ?? null };
     return { ...models, entry, intended, name, alternativeNames: models.alternatives.map(nameOf), effortLabel };
 };
 
@@ -236,7 +238,7 @@ export const ConnectionSteps = ({ manifest, member, memberStatus, checking = fal
                         ? t(`${P}.checkTimes.runtimeContact`, { time: formatDateTime(memberStatus.last_seen_at, i18n.language) })
                         : t(`${P}.checkTimes.noRuntimeContact`)}</p>}
                 </div>
-                {!connected && !needsOperator && <Button variant="secondary" disabled={checking} onClick={() => { feedback.request(); onCheck(); }}>{t(`${P}.checkConnection`)}</Button>}
+                {!connected && !needsOperator && <Button variant="secondary" className="max-sm:h-auto max-sm:min-h-11" disabled={checking} onClick={() => { feedback.request(); onCheck(); }}>{t(`${P}.checkConnection`)}</Button>}
             </li>
         </ol>
         {memberStatus?.handoff && <details>
