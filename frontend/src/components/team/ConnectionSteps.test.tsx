@@ -117,7 +117,7 @@ describe('the connection state shown with the connection steps', () => {
             ...status(undefined, 'missing'), package_acknowledged: false, lifecycle_state: 'disabled', enabled: false,
             credential_delivery_state: 'uncertain', connection_state: 'unobserved', blocker_codes: ['credential_delivery_uncertain', 'actor_not_active'],
         });
-        expect(screen.getByRole('status')).toHaveTextContent('Key delivery not confirmed');
+        expect(pageStatus()).toHaveTextContent('Key delivery not confirmed');
         expect(summary()).toHaveAttribute('data-connection-state', 'delivery_unconfirmed');
         expect(summary()).toHaveTextContent('Retrying, waiting or checking the connection again will not change that.');
         expect(summary()).toHaveTextContent('open Advanced setup');
@@ -236,10 +236,11 @@ describe('the intended model in the handoff', () => {
 
     /** The configuration text of the start step, once the credential file name is ready. */
     const snippet = async () => {
-        // The start step also shows the connectivity check; the configuration is its last code block.
-        const code = Array.from(steps()[2].querySelectorAll('pre code')).at(-1) as HTMLElement;
-        await waitFor(() => expect(code.textContent).toContain('AGENT_API_KEY'));
-        return code.textContent ?? '';
+        // The start step also shows the connectivity check; the configuration is its last code block. It is read
+        // afresh each time, because the copyable block replaces the empty placeholder once the file name is ready.
+        const code = () => Array.from(steps()[2].querySelectorAll('pre code')).at(-1)?.textContent ?? '';
+        await waitFor(() => expect(code()).toContain('AGENT_API_KEY'));
+        return code();
     };
 
     it('names the default model and its effort apart from the other bound models, without changing the start command', async () => {
@@ -311,6 +312,15 @@ describe('the intended model in the handoff', () => {
         expect(intended()).toHaveTextContent("when the alias is Pi's own model identifier, in provider/id form; otherwise choose the matching model inside Pi.");
         await waitFor(async () => expect(await snippet()).toMatch(/# Intended model: qwen-local · ollama · catalog key local-any\npi$/));
         expect(steps()[3]).toHaveTextContent('that the active model is qwen-local');
+    });
+
+    it('copies exactly the configuration it shows, intended-model comment included', async () => {
+        vi.mocked(copyText).mockResolvedValue(true);
+        show(codexWorker, resumed({ 'codex-high': 2 }));
+        await waitFor(async () => expect(await snippet()).toContain('# Intended model: gpt-5.5-codex (High) · openai · catalog key codex-high\ncodex'));
+        const shown = await snippet();
+        await userEvent.setup().click(within(steps()[2]).getByRole('button', { name: /^Copy .*configuration for / }));
+        expect(copyText).toHaveBeenLastCalledWith(shown);
     });
 
     it('keeps a model name with a line break inside its comment', async () => {
