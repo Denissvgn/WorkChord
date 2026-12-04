@@ -751,6 +751,18 @@ describe('agent without a profile', () => {
                 await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent(filenameOf('codex-worker-3')));
             });
 
+            it('names the chosen actor in the resume heading, and no actor before one is chosen', async () => {
+                setup();
+                const { user } = renderDrawer(rowOfThree());
+                const group = await screen.findByRole('group', { name: 'Agents waiting to be connected' });
+                expect(screen.getByRole('heading', { name: 'Resume connection' })).toBeVisible();
+
+                await user.click(within(group).getByRole('button', { name: /codex-worker-2/ }));
+                expect(await screen.findByRole('heading', { name: 'Resume connection: codex-worker-2 (workchord-codex-worker-2)' })).toBeVisible();
+                await user.click(within(group).getByRole('button', { name: /codex-worker-3/ }));
+                expect(await screen.findByRole('heading', { name: 'Resume connection: codex-worker-3 (workchord-codex-worker-3)' })).toBeVisible();
+            });
+
             it('keeps the chosen actor open when a status read reorders or removes its siblings', async () => {
                 const members = setup();
                 const { user } = renderDrawer(rowOfThree());
