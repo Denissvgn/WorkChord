@@ -209,6 +209,31 @@ describe('AgentModelAdministration', () => {
         await waitFor(() => expect(agentServiceMock.updateModelBinding).toHaveBeenCalledWith(21, expect.objectContaining({ tool_tags: ['shell'], expected_revision: 4 }), expect.objectContaining({ rationale: 'Update binding' })));
     });
 
+    it('lets Escape close only the audited confirmation over a dirty draft, and saves without an unsaved-changes prompt', async () => {
+        const { user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
+        await screen.findByRole('heading', { name: 'Model catalog' });
+        await user.click(screen.getByRole('button', { name: /Edit model catalog entry Balanced Code/i }));
+        const drawer = screen.getByRole('dialog', { name: /Edit catalog entry/i });
+        await user.clear(within(drawer).getByRole('textbox', { name: /provider/i }));
+        await user.type(within(drawer).getByRole('textbox', { name: /provider/i }), 'new-provider');
+        await user.click(within(drawer).getByRole('button', { name: 'Save' }));
+        expect(screen.getByRole('dialog', { name: 'Save changes to this model catalog entry?' })).toBeVisible();
+
+        // Escape belongs to the confirmation on top: it closes that alone and leaves the draft open, unprompted.
+        await user.keyboard('{Escape}');
+        await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Save changes to this model catalog entry?' })).not.toBeInTheDocument());
+        expect(screen.queryByRole('dialog', { name: 'Unsaved changes' })).not.toBeInTheDocument();
+        expect(within(screen.getByRole('dialog', { name: /Edit catalog entry/i })).getByRole('textbox', { name: /provider/i })).toHaveValue('new-provider');
+
+        await user.click(within(screen.getByRole('dialog', { name: /Edit catalog entry/i })).getByRole('button', { name: 'Save' }));
+        const dialog = screen.getByRole('dialog', { name: 'Save changes to this model catalog entry?' });
+        await user.type(within(dialog).getByLabelText('Change rationale'), 'Update catalog');
+        await user.click(within(dialog).getByRole('button', { name: 'Save entry' }));
+        await waitFor(() => expect(agentServiceMock.updateModelCatalogEntry).toHaveBeenCalled());
+        await waitFor(() => expect(screen.queryByRole('dialog', { name: /Edit catalog entry/i })).not.toBeInTheDocument());
+        expect(screen.queryByRole('dialog', { name: 'Unsaved changes' })).not.toBeInTheDocument();
+    });
+
     it('keeps a catalog draft until the operator discards it, and closes a clean drawer at once', async () => {
         const { user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
         await screen.findByRole('heading', { name: 'Model catalog' });
