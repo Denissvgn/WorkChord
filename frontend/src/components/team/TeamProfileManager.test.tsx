@@ -656,6 +656,13 @@ describe('agent without a profile', () => {
             expect(screen.getByText(/does not start the runtime or any queued work/)).toBeVisible();
         });
 
+        it('names the actor, not its shared profile, in the resume heading', async () => {
+            const actor: AgentActorRosterItem = { ...actorFixture(), name: 'workchord-codex-worker-1', display_name: 'Codex Worker 2', profile_id: 77 };
+            renderDrawer(rowFor(profileFixture({ id: 77, display_name: 'Backend Implementation Agent' }), [actor]));
+
+            expect(await screen.findByRole('heading', { name: 'Resume connection: Codex Worker 2 (workchord-codex-worker-1)' })).toBeVisible();
+        });
+
         it.each([
             ['stale', 'Acknowledged, runtime not seen recently', "within the team's freshness limit"],
             ['unobserved', 'Acknowledged, runtime not seen yet', 'has not seen the runtime yet'],
@@ -666,7 +673,7 @@ describe('agent without a profile', () => {
             const actor: AgentActorRosterItem = { ...actorFixture(), name: 'workchord-codex-worker-1', profile_id: 77 };
             renderDrawer(rowFor(profileFixture({ id: 77, display_name: 'Codex Worker 1' }), [actor]));
 
-            expect(await screen.findByRole('heading', { name: 'Resume connection: Codex Worker 1 (workchord-codex-worker-1)' })).toBeVisible();
+            expect(await screen.findByRole('heading', { name: /^Resume connection: .*\(workchord-codex-worker-1\)/ })).toBeVisible();
             const state = screen.getByText(label, { selector: '[role="status"]' });
             expect(state.closest('[data-connection-state]')).toHaveTextContent(next);
             expect(screen.queryByText(/Waiting for the runtime acknowledgement/)).not.toBeInTheDocument();
@@ -696,7 +703,7 @@ describe('agent without a profile', () => {
 
             await screen.findByRole('list', { name: 'Model binding' });
             await waitFor(() => expect(agentServiceMock.getAgentTeamStatus).toHaveBeenCalled());
-            expect(screen.queryByRole('heading', { name: 'Resume connection: Codex Worker 1 (workchord-codex-worker-1)' })).not.toBeInTheDocument();
+            expect(screen.queryByRole('heading', { name: /^Resume connection/ })).not.toBeInTheDocument();
         });
     });
 });

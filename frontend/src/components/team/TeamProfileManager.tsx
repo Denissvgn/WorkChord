@@ -169,7 +169,7 @@ const WaitingConnection = ({ row }: { row: DirectoryRow }) => {
     return (
         <section aria-labelledby="team-drawer-connection" className="space-y-3 border-t border-border pt-4">
             <h3 id="team-drawer-connection" className="text-sm font-semibold text-content-primary">
-                {t('agentTeamSetup.connect.resumeHeading', { actor: actorIdentityLabel({ displayName: row.name, actorName: member.actor_name }) })}
+                {t('agentTeamSetup.connect.resumeHeading', { actor: actorIdentityLabel({ displayName: row.actors.find(item => item.actor.name === member.actor_name)?.actor.display_name || member.display_name, actorName: member.actor_name }) })}
             </h3>
             <p className="text-sm text-content-secondary">{t('agentTeamSetup.connect.resumeStatus')}</p>
             <ConnectionSteps manifest={manifest} member={member} memberStatus={memberStatus}
