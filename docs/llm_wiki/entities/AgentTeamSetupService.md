@@ -32,6 +32,7 @@ Uses the bundle service's deployed, integrity-validated catalog for role-package
 | `_action_with` | `(action: AgentTeamPlanAction, **updates: Any) -> AgentTeamPlanAction` | `@staticmethod` | — |
 | `_actor_by_name` | *(async)* `(name: str) -> AgentActor \| None` | — | — |
 | `_actual_member_drift` | `(actor: AgentActor, desired: AgentTeamMemberSpec) -> tuple[tuple[str, ...], bool]` | `@staticmethod` | — |
+| `_topology_identity_mismatch` | *(async)* `(manifest: AgentTeamMaster, *, expected_topology_key: str \| None) -> AgentTeamSetupConflictError` | — | — |
 | `plan` | *(async)* `(actor: AgentActor, request: AgentTeamPlanRequest) -> AgentTeamReconciliationPlan` | — | Return the exact current redacted plan without mutating any object. |
 | `_find_apply_run` | *(async)* `(*, principal_key: str, idempotency_key: str) -> AgentTeamApplyRun \| None` | — | — |
 | `_apply_request_digest` | `(request: AgentTeamApplyRequest, command: AgentPlanningCommandContext) -> str` | `@staticmethod` | — |
@@ -124,7 +125,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_team_setup_service](../modules/agent_team_setup_service.md) | 58 | — |
+| [agent_team_setup_service](../modules/agent_team_setup_service.md) | 59 | — |
 
 ### References
 

@@ -13,7 +13,7 @@ _Auto-generated from `frontend/src/components/team/ConnectionSteps.test.tsx`._
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../../types/agent` | `AgentTeamMaster`, `AgentTeamMemberSpec`, `AgentTeamMemberStatus`, `AgentTeamRuntimeIdentityStatus` | Declaration | erased |
 | `./ConnectionSteps` | `ConnectionSteps` | — | compiler-dependent |
-| `@testing-library/react` | `screen` | — | compiler-dependent |
+| `@testing-library/react` | `screen`, `within` | — | compiler-dependent |
 | `vitest` | `describe`, `expect`, `it` | — | compiler-dependent |
 
 ## Module Signals
@@ -21,7 +21,7 @@ _Auto-generated from `frontend/src/components/team/ConnectionSteps.test.tsx`._
 | Signal | Values |
 |--------|--------|
 | Constants | `worker`, `manifest` |
-| Module calls | `describe`, `describe`, `describe` |
+| Module calls | `describe`, `describe`, `describe`, `describe` |
 
 ## Local dependency map
 
