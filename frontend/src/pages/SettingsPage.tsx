@@ -9,7 +9,7 @@ import {
     CalendarClock,
     CalendarDays,
     Check,
-    Github,
+    GitPullRequest,
     Globe2,
     Inbox,
     KeyRound,
@@ -120,7 +120,7 @@ const SETTINGS_GROUPS: SettingsGroup[] = [
         id: 'connections',
         labelKey: 'settingsPage.groups.connections',
         items: [
-            section('github', 'github', Github, 'workspace', true),
+            section('github', 'github', GitPullRequest, 'workspace', true),
             section('webhooks', 'webhooks', Webhook, 'workspace', true),
             section('web_intake', 'webIntake', Inbox, 'workspace', true),
             section('ai_provider', 'aiProvider', Sparkles, 'workspace', true),
