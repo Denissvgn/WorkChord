@@ -362,7 +362,7 @@ describe('Connect agent steps', () => {
         fireEvent.change(within(drawer).getByLabelText(/Configured model alias/), { target: { value: 'Local model' } });
         service.createModelCatalogEntry.mockResolvedValue({ result: { ...model, key: 'local-model' } } as never);
         service.getModelCatalog.mockResolvedValue([model, { ...model, key: 'local-model' }]);
-        await view.user.click(within(drawer).getByRole('button', { name: 'Add a model entry' }));
+        await view.user.click(within(drawer).getByRole('button', { name: 'Save to workspace catalog' }));
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
         expect(screen.getByRole('combobox', { name: 'Which model will it use?' })).toHaveValue('local-model');
         expect(screen.queryByText(/Custom configuration/)).not.toBeInTheDocument();
