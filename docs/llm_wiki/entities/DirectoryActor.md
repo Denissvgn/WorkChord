@@ -15,6 +15,7 @@ One agent actor as read from the roster: a profile can have several, for example
 |------|------|----------|---------|-------------|
 | `actor` | `AgentActorRosterItem` | Yes | — | — |
 | `role` | `DirectoryRole \| null` | Yes | — | — |
+| `controller` | `ControllerState \| null` | Yes | — | — |
 | `status` | `AgentStatus` | Yes | — | — |
 
 ## Methods
@@ -43,7 +44,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [directoryModel](../modules/directoryModel.md) | 0 | `actor`, `role`, `status` |
+| [directoryModel](../modules/directoryModel.md) | 0 | `actor`, `controller`, `role`, `status` |
 
 ### References
 

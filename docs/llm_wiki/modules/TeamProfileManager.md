@@ -20,7 +20,7 @@ Profile and skill writes send the original complete observed revisions. Deletion
 | `../../services/planningInputService` | `ObservedPlanningInput` | Specifier | compiler-dependent |
 | `../../services/planningInputService` | `planningInputService` | — | compiler-dependent |
 | `../../services/teamService` | `teamService` | — | compiler-dependent |
-| `../../types/agent` | `AgentActorRosterItem` | Declaration | erased |
+| `../../types/agent` | `AgentActorRosterItem`, `AgentTeamMemberSpec` | Declaration | erased |
 | `../../types/team` | `TeamMemberAssignmentMode`, `TeamMemberProfile`, `TeamMemberProfileCreate`, `TeamMemberProfileKind`, `TeamMemberProfileSkill`, `TeamMemberProfileSkillCreate`, `TeamMemberProfileUpdate` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
 | `../../utils/formatDate` | `formatDateTime` | — | compiler-dependent |
@@ -28,16 +28,18 @@ Profile and skill writes send the original complete observed revisions. Deletion
 | `../common/Input` | `Input` | — | compiler-dependent |
 | `../common/useConfirmDialog` | `useConfirmDialog` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState` | — | compiler-dependent |
+| `../tasks/DraftDismissalDialog` | `DraftDismissalDialog` | — | compiler-dependent |
 | `../tasks/PersonCapacity` | `PersonCapacity` | — | compiler-dependent |
+| `../tasks/useDraftDismissal` | `useDraftDismissal` | — | compiler-dependent |
 | `../ui` | `SlideOverDrawer` | — | compiler-dependent |
 | `./ConnectionState` | `MemberConnectionSummary` | — | compiler-dependent |
 | `./ConnectionSteps` | `ConnectionSteps` | — | compiler-dependent |
 | `./directoryModel` | `AgentStatus`, `DirectoryActor`, `DirectoryRow` | Specifier | compiler-dependent |
-| `./directoryModel` | `UNKNOWN_STATUS`, `actorName`, `connectionLabelKey`, `modelName`, `statusKnown` | — | compiler-dependent |
+| `./directoryModel` | `UNKNOWN_STATUS`, `actorIdentityLabel`, `actorName`, `connectionLabelKey`, `modelName`, `rosterActorLabel`, `statusKnown` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation`, `useQueryClient` | — | compiler-dependent |
 | `lucide-react` | `Plus`, `Trash2` | — | compiler-dependent |
 | `react` | `RefObject` | Specifier | compiler-dependent |
-| `react` | `useCallback`, `useEffect`, `useState` | — | compiler-dependent |
+| `react` | `useCallback`, `useEffect`, `useRef`, `useState` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 
 ## Module Signals
@@ -68,7 +70,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (21) |
+| Outbound | `frontend` (23) |
 
 ### External packages
 
@@ -76,18 +78,20 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 25 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [LinkProfileError](../entities/LinkProfileError.md) | Class | 331 | `Error` | — |
-| [TeamProfileManagerProps](../entities/TeamProfileManagerProps.md) | Interface | 91 | — | — |
-| [FormBase](../entities/FormBase.md) | Interface | 105 | — | The profile as it was observed: the editable values and the revisions they were read at stay together. |
-| [ProfileDrawerProps](../entities/ProfileDrawerProps.md) | Interface | 335 | — | — |
-| [ObservedProfile](../entities/ObservedProfile.md) | Type alias | 101 | `ObservedPlanningInput<TeamMemberProfile>` | — |
-| [ProfileContext](../entities/ProfileContext.md) | Type alias | 102 | `ReturnType<typeof usePlanningObservation<TeamMemberProfile>>` | — |
+| [LinkProfileError](../entities/LinkProfileError.md) | Class | 509 | `Error` | — |
+| [LinkStoppedError](../entities/LinkStoppedError.md) | Class | 514 | `Error` | Linking stopped before the agent was linked; the message says why and what, if anything, was left behind. |
+| [TeamProfileManagerProps](../entities/TeamProfileManagerProps.md) | Interface | 93 | — | — |
+| [FormBase](../entities/FormBase.md) | Interface | 109 | — | The profile as it was observed: the editable values and the revisions they were read at stay together. |
+| [ProfileDrawerProps](../entities/ProfileDrawerProps.md) | Interface | 516 | — | — |
+| [ObservedProfile](../entities/ObservedProfile.md) | Type alias | 105 | `ObservedPlanningInput<TeamMemberProfile>` | — |
+| [ProfileContext](../entities/ProfileContext.md) | Type alias | 106 | `ReturnType<typeof usePlanningObservation<TeamMemberProfile>>` | — |
+| [ProfileChoice](../entities/ProfileChoice.md) | Type alias | 319 | `{ kind: 'existing'; profileId: number } \| { kind: 'new' }` | The choice for an agent without a profile: an existing profile by id, or a new profile created for it. |
 
 ## Functions
 
