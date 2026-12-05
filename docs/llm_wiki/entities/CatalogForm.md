@@ -1,6 +1,6 @@
 # CatalogForm
 
-**Location:** `frontend/src/components/team/AgentModelAdministration.tsx:46`
+**Location:** `frontend/src/components/team/AgentModelAdministration.tsx:48`
 **Kind:** Interface
 **Bases:** —
 **Module:** [AgentModelAdministration](../modules/AgentModelAdministration.md)

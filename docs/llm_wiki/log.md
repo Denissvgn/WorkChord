@@ -6183,3 +6183,19 @@ Refreshed against the 1.10.0 code. New and changed subjects: delivery prerequisi
 - Pages deprecated: 0
 - Semantic fields preserved: 1
 - Moved entities: none
+
+## 2026-12-05
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:1dd000dfb36e3b4d93802c92d416820ad08fc5a04437603251d0bbcb262b4fdb`
+- Pages created: 0
+- Pages updated: 20
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4364
+- Pages deprecated: 0
+- Semantic fields preserved: 2
+- Moved entities: none

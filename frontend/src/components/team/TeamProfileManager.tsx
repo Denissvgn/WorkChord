@@ -13,6 +13,8 @@ import { useConfirmDialog } from '../common/useConfirmDialog';
 import { QueryErrorState } from '../feedback/QueryState';
 import { SlideOverDrawer } from '../ui';
 import { PersonCapacity } from '../tasks/PersonCapacity';
+import { DraftDismissalDialog } from '../tasks/DraftDismissalDialog';
+import { useDraftDismissal } from '../tasks/useDraftDismissal';
 import { usePlanningObservation } from '../../features/usePlanningObservation';
 import { planningInputService, type ObservedPlanningInput } from '../../services/planningInputService';
 import type {
@@ -366,10 +368,25 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
     const { requestConfirmation, confirmationDialog } = useConfirmDialog();
     const context: ProfileContext = usePlanningObservation<TeamMemberProfile>();
     const current = context.observation ?? initial;
+    const guard = useDraftDismissal(onClose);
+    const { setDirty } = guard;
 
     const skills: TeamMemberProfileSkill[] = current?.resource.skills ?? [];
     const agent = row?.kind === 'agent';
     const saving = context.loading;
+
+    // Only what no save has stored counts: the profile fields against what was observed, and a capability
+    // form that is open with values not yet saved. Capabilities and the calendar save on their own.
+    const editedSkill = editingSkillId !== null ? skills.find(skill => skill.id === editingSkillId) : undefined;
+    const skillBaseline: TeamMemberProfileSkillCreate = editedSkill ? {
+        skill_key: editedSkill.skill_key, skill_name: editedSkill.skill_name, category: editedSkill.category || '',
+        level: editedSkill.level, interest: editedSkill.interest, is_weakness: editedSkill.is_weakness,
+        keywords_json: editedSkill.keywords_json || [], notes: editedSkill.notes || '',
+    } : emptySkillForm;
+    const profileEdited = !sameFields(profileForm, base?.fields ?? emptyProfileForm);
+    const skillEdited = skillFormOpen && JSON.stringify(skillForm) !== JSON.stringify(skillBaseline);
+    const unsaved = profileEdited || skillEdited;
+    useEffect(() => { setDirty(unsaved); }, [setDirty, unsaved]);
 
     /**
      * Reads the profile again. After a save the form shows what was stored. After a capability change
@@ -397,15 +414,19 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
         meta: { success: data => feedbackMessage(t, 'created', 'profile', (data as { display_name?: string }).display_name) } satisfies MutationFeedbackMeta,
         onSuccess: async profile => {
             await invalidate();
+            // The profile is stored, so moving on to it is not leaving a draft behind.
+            setDirty(false);
             onCreated(profile.id);
         },
         onError: err => setError(getApiErrorMessage(err, t('teamProfiles.failedSaveProfile'))),
     });
 
     const updateProfileMutation = useMutation({
-        mutationFn: ({ id, data }: { id: number; data: TeamMemberProfileUpdate }) => teamService.updateProfile(id, data, base!.revisions),
+        mutationFn: ({ id, data }: { id: number; data: TeamMemberProfileUpdate; saved: TeamMemberProfileCreate }) => teamService.updateProfile(id, data, base!.revisions),
         meta: { success: data => feedbackMessage(t, 'saved', 'profile', (data as { display_name?: string }).display_name) } satisfies MutationFeedbackMeta,
         onSuccess: async (_data, variables) => {
+            // What was saved is the new baseline at once, so the form is not "unsaved" while the re-read runs or if it fails.
+            setBase(previous => (previous ? { ...previous, fields: variables.saved } : previous));
             await invalidate();
             void refresh(variables.id, 'saved');
         },
@@ -417,7 +438,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
         meta: { success: () => feedbackMessage(t, 'deleted', 'profile', row?.name) } satisfies MutationFeedbackMeta,
         onSuccess: async () => {
             await invalidate();
-            onClose();
+            guard.complete();
         },
         onError: err => setError(getApiErrorMessage(err, t('teamProfiles.failedDeleteProfile'))),
     });
@@ -495,7 +516,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
                 profile_kind: data.profile_kind,
                 assignment_modes: data.assignment_modes,
             };
-            updateProfileMutation.mutate({ id: profileId, data: updateData });
+            updateProfileMutation.mutate({ id: profileId, data: updateData, saved: profileForm });
         } else {
             createProfileMutation.mutate(data);
         }
@@ -577,9 +598,10 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
     const title = row ? row.name : t(`${newCopy}.title`);
 
     return (
+        <>
         <SlideOverDrawer
             open
-            onClose={onClose}
+            onClose={guard.requestClose}
             fallbackFocusRef={fallbackFocusRef}
             title={title}
             subtitle={row ? t(`teamPage.kinds.${row.kind}`) : t(`${newCopy}.subtitle`)}
@@ -594,7 +616,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
                             </Button>
                         ) : <span />}
                         <div className="flex gap-2">
-                            <Button type="button" variant="ghost" aria-describedby={profileId !== null ? 'team-drawer-footer-scope' : undefined} onClick={onClose}>{t('actions.cancel')}</Button>
+                            <Button type="button" variant="ghost" aria-describedby={profileId !== null ? 'team-drawer-footer-scope' : undefined} onClick={guard.requestClose}>{t('actions.cancel')}</Button>
                             <Button type="submit" form={formId} disabled={saving}
                                 isLoading={createProfileMutation.isPending || updateProfileMutation.isPending}>
                                 {profileId !== null ? t('teamProfiles.save') : t(`${newCopy}.action`)}
@@ -776,5 +798,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
                 {confirmationDialog}
             </div>
         </SlideOverDrawer>
+        <DraftDismissalDialog guard={guard} title={t('teamProfiles.unsavedTitle')} />
+        </>
     );
 };
