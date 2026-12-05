@@ -311,11 +311,11 @@ describe('Connect agent steps', () => {
             prepare();
             const view = renderWithProviders(<Host />, { initialEntries: ['/team?tab=connect'] });
             await view.user.click(await screen.findByRole('button', { name: betaChoice }));
-            expect(screen.getByTestId('address')).toHaveTextContent('backend-b');
+            await waitFor(() => expect(screen.getByTestId('address')).toHaveTextContent('backend-b'));
             await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent('backend-b'));
 
             await view.user.click(screen.getByRole('button', { name: 'Back to waiting agents' }));
-            expect(screen.getByTestId('address')).toHaveTextContent('none');
+            await waitFor(() => expect(screen.getByTestId('address')).toHaveTextContent('none'));
             expect(screen.getByRole('button', { name: betaChoice })).toHaveFocus();
             expect(screen.queryByText('Credential file')).not.toBeInTheDocument();
 
@@ -353,7 +353,7 @@ describe('Connect agent steps', () => {
             renderWithProviders(<Host />, { initialEntries: ['/team?tab=connect&actor=backend-b'] });
             expect(await screen.findByText('That agent is no longer waiting to be connected. Choose another agent from the list, or connect a new one.')).toBeVisible();
             expect(screen.queryByText('Credential file')).not.toBeInTheDocument();
-            expect(screen.getByTestId('address')).toHaveTextContent('none');
+            await waitFor(() => expect(screen.getByTestId('address')).toHaveTextContent('none'));
             expect(screen.getByRole('button', { name: alphaChoice })).toBeVisible();
         });
 
