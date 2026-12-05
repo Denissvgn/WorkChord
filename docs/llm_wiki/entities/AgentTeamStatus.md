@@ -25,6 +25,8 @@ _Auto-generated from `AgentTeamStatus` in `frontend/src/types/agent.ts`._
 | `members` | `AgentTeamMemberStatus[]` | Yes | — | — |
 | `pending_action_ids` | `string[]` | Yes | — | — |
 | `can_mutate` | `boolean` | Yes | — | — |
+| `caller_binding` | `'operator' \| 'bound' \| 'unbound'` | No | — | — |
+| `roster_scope` | `'team' \| 'workspace' \| 'none'` | No | — | — |
 | `next_action` | `string \| null` | Yes | — | — |
 
 ## Methods
@@ -44,11 +46,11 @@ flowchart LR
     n5["frontend/src/components/team/TeamProfileManager.test.tsx"]
     n6["frontend/src/features/agentTeamSetup/connectAgent.test.ts"]
     n7["buildConnectedMember (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n8["hasPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n9["replacesPendingPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n10["waitingMembers (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n11["frontend/src/features/agentTeamSetup/statusScopes.test.ts"]
-    n12["deriveAgentTeamStatusScopes (frontend/src/features/agentTeamSetup/statusScopes.ts)"]
+    n8["currentPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n9["hasPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n10["replacesPendingPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n11["waitingMembers (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n12["frontend/src/features/agentTeamSetup/statusScopes.test.ts"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -72,15 +74,15 @@ flowchart LR
     click n8 "../modules/connectAgent.md"
     click n9 "../modules/connectAgent.md"
     click n10 "../modules/connectAgent.md"
-    click n11 "../modules/statusScopes.test.md"
-    click n12 "../modules/statusScopes.md"
+    click n11 "../modules/connectAgent.md"
+    click n12 "../modules/statusScopes.test.md"
 ```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_agent](../modules/types_agent.md) | 0 | `availability`, `blocker_codes`, `can_mutate`, `manifest_digest`, `members`, `next_action`, `pending_action_ids`, `runtime_ready`, `schema_version`, `steps`, `topology_key`, `topology_revision` |
+| [types_agent](../modules/types_agent.md) | 0 | `availability`, `blocker_codes`, `caller_binding`, `can_mutate`, `manifest_digest`, `members`, `next_action`, `pending_action_ids`, `roster_scope`, `runtime_ready`, `schema_version`, `steps` |
 
 ### References
 
@@ -93,10 +95,10 @@ flowchart LR
 | `TeamProfileManager.test` | import | [TeamProfileManager.test](../modules/TeamProfileManager.test.md) | — |
 | `connectAgent.test` | import | [connectAgent.test](../modules/connectAgent.test.md) | — |
 | `buildConnectedMember` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
+| `currentPM` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `hasPM` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `replacesPendingPM` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `waitingMembers` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `statusScopes.test` | import | [statusScopes.test](../modules/statusScopes.test.md) | — |
-| `deriveAgentTeamStatusScopes` | type_reference | [statusScopes](../modules/statusScopes.md) | — |
 
-> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.
+> References: showing 12 of 15 logical references; 3 omitted by the 12-row generated summary limit.

@@ -1,6 +1,6 @@
 # ConnectIssue
 
-**Location:** `frontend/src/features/agentTeamSetup/connectAgent.ts:252`
+**Location:** `frontend/src/features/agentTeamSetup/connectAgent.ts:293`
 **Kind:** Interface
 **Bases:** —
 **Module:** [connectAgent](../modules/connectAgent.md)
