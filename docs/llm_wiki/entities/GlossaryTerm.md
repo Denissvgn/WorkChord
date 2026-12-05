@@ -1,6 +1,6 @@
 # GlossaryTerm
 
-**Location:** `frontend/src/navigation/helpContexts.ts:13`
+**Location:** `frontend/src/navigation/helpContexts.ts:14`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [helpContexts](../modules/helpContexts.md)
