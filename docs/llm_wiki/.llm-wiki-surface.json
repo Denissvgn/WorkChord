@@ -25,11 +25,11 @@
       "infrastructure": 13,
       "load-order": 1,
       "log": 1,
-      "modules": 1331,
+      "modules": 1333,
       "workflows": 300
     },
     "dependency_architecture": 2,
-    "total": 4433
+    "total": 4435
   },
   "dependency_pages": {
     "count": 2,
@@ -58400,7 +58400,9 @@
         "modules/ContextHelp.test.md",
         "modules/contracts___init__.md",
         "modules/ConvertTriageDrawer.md",
+        "modules/CopyableBlock.md",
         "modules/copyText.md",
+        "modules/copyText.test.md",
         "modules/create_agent_actor.md",
         "modules/CreateProjectModal.md",
         "modules/CreateTriageDrawer.md",
@@ -92218,18 +92220,7 @@
       "outgoing_internal_links": [
         "entities/CheckOutcome.md",
         "entities/CheckResult.md",
-        "modules/agentService.md",
-        "modules/Button.md",
-        "modules/connectAgent.md",
-        "modules/ConnectAgentSteps.md",
-        "modules/ConnectionState.md",
-        "modules/ConnectionSteps.md",
-        "modules/ConnectionSteps.test.md",
-        "modules/directoryModel.md",
-        "modules/formatDate.md",
-        "modules/RuntimeIdentity.md",
-        "modules/TeamProfileManager.md",
-        "modules/types_agent.md"
+        "modules/ConnectionSteps.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/components/team/ConnectionSteps.tsx",
@@ -92244,6 +92235,7 @@
         "modules/connectAgent.md",
         "modules/ConnectionSteps.md",
         "modules/ConnectionSteps.test.md",
+        "modules/copyText.md",
         "modules/formatDate.md",
         "modules/renderWithProviders.md",
         "modules/types_agent.md"
@@ -92325,18 +92317,49 @@
       "title": "ConvertTriageDrawer Module"
     },
     {
+      "canonical_path": "modules/CopyableBlock.md",
+      "id": "CopyableBlock",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/CopyableBlock",
+      "outgoing_internal_links": [
+        "modules/Button.md",
+        "modules/ConnectionSteps.md",
+        "modules/CopyableBlock.md",
+        "modules/copyText.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/CopyableBlock.tsx",
+      "title": "CopyableBlock Module"
+    },
+    {
       "canonical_path": "modules/copyText.md",
       "id": "copyText",
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/copyText",
       "outgoing_internal_links": [
+        "modules/ConnectionSteps.test.md",
+        "modules/CopyableBlock.md",
         "modules/copyText.md",
+        "modules/copyText.test.md",
         "modules/PlanSharePage.md",
         "modules/PlanShareSection.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/utils/copyText.ts",
       "title": "copyText Module"
+    },
+    {
+      "canonical_path": "modules/copyText.test.md",
+      "id": "copyText.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/copyText.test",
+      "outgoing_internal_links": [
+        "modules/copyText.md",
+        "modules/copyText.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/utils/copyText.test.ts",
+      "title": "copyText.test Module"
     },
     {
       "canonical_path": "modules/create_agent_actor.md",
@@ -129959,7 +129982,9 @@
         "modules/ContextHelp.test.md",
         "modules/contracts___init__.md",
         "modules/ConvertTriageDrawer.md",
+        "modules/CopyableBlock.md",
         "modules/copyText.md",
+        "modules/copyText.test.md",
         "modules/create_agent_actor.md",
         "modules/CreateProjectModal.md",
         "modules/CreateTriageDrawer.md",
@@ -131301,7 +131326,9 @@
         "modules/ContextHelp.test.md",
         "modules/contracts___init__.md",
         "modules/ConvertTriageDrawer.md",
+        "modules/CopyableBlock.md",
         "modules/copyText.md",
+        "modules/copyText.test.md",
         "modules/create_agent_actor.md",
         "modules/CreateProjectModal.md",
         "modules/CreateTriageDrawer.md",
@@ -132418,5 +132445,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:b6b80d228d33295eabe462c487e659b7a70c306cbd968774aa78c9be3c5f3d68"
+  "source_hash": "sha256:78a4b98d44ab65f0b82441c9170b9dd3a82106748405c36045921c3f66919842"
 }

@@ -13,9 +13,11 @@ _Auto-generated from `frontend/src/components/team/ConnectionSteps.test.tsx`._
 | `../../features/agentTeamSetup/connectAgent` | `handoffModels`, `withIntendedModel` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../../types/agent` | `AgentTeamMaster`, `AgentTeamMemberSpec`, `AgentTeamMemberStatus`, `AgentTeamRuntimeIdentityStatus`, `AgentModelCatalogEntry`, `AgentTeamRuntimeHandoff` | Declaration | erased |
+| `../../utils/copyText` | `copyText` | — | compiler-dependent |
 | `../../utils/formatDate` | `formatDateTime`, `formatDateTimeWithSeconds` | — | compiler-dependent |
 | `./ConnectionSteps` | `ConnectionSteps` | — | compiler-dependent |
 | `@testing-library/react` | `screen`, `waitFor`, `within` | — | compiler-dependent |
+| `@testing-library/user-event` | `userEvent` | — | compiler-dependent |
 | `vitest` | `beforeEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
 
 ## Module Signals
@@ -23,7 +25,7 @@ _Auto-generated from `frontend/src/components/team/ConnectionSteps.test.tsx`._
 | Signal | Values |
 |--------|--------|
 | Constants | `catalogMock`, `worker`, `manifest` |
-| Module calls | `catalogMock = hoisted`, `mock`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe` |
+| Module calls | `catalogMock = hoisted`, `mock`, `mock`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe` |
 
 ## Local dependency map
 
@@ -37,22 +39,25 @@ flowchart LR
     n2["frontend/src/features/agentTeamSetup/connectAgent.ts"]
     n3["frontend/src/test/renderWithProviders.tsx"]
     n4["frontend/src/types/agent.ts"]
-    n5["frontend/src/utils/formatDate.ts"]
+    n5["frontend/src/utils/copyText.ts"]
+    n6["frontend/src/utils/formatDate.ts"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
     n0 --> n4
     n0 --> n5
+    n0 --> n6
     n1 --> n2
     n1 --> n4
-    n1 --> n5
+    n1 --> n6
     n2 --> n4
     click n0 "../modules/ConnectionSteps.test.md"
     click n1 "../modules/ConnectionSteps.md"
     click n2 "../modules/connectAgent.md"
     click n3 "../modules/renderWithProviders.md"
     click n4 "../modules/types_agent.md"
-    click n5 "../modules/formatDate.md"
+    click n5 "../modules/copyText.md"
+    click n6 "../modules/formatDate.md"
 ```
 
 ### Internal neighbors
@@ -63,10 +68,11 @@ flowchart LR
 | Outbound | [connectAgent](../modules/connectAgent.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 | Outbound | [types_agent](../modules/types_agent.md) |
+| Outbound | [copyText](../modules/copyText.md) |
 | Outbound | [formatDate](../modules/formatDate.md) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
-| typescript | 2 | 0 |
+| typescript | 3 | 0 |

@@ -7,7 +7,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 | Surface | Count | Start here |
 |---|---:|---|
 | Entities | 2095 | [Open section](#entities) |
-| Modules | 1331 | [Open section](#modules) |
+| Modules | 1333 | [Open section](#modules) |
 | Workflows | 300 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 690 | [Open section](#entry-point-flows) |
@@ -2234,6 +2234,7 @@ Retained history; these declarations are absent from the selected source invento
 - [ContextHelp](modules/ContextHelp.md) - `frontend/src/components/layout/ContextHelp.tsx`
 - [ContextHelp.test](modules/ContextHelp.test.md) - `frontend/src/components/layout/ContextHelp.test.tsx`
 - [ConvertTriageDrawer](modules/ConvertTriageDrawer.md) - `frontend/src/components/triage/ConvertTriageDrawer.tsx`
+- [CopyableBlock](modules/CopyableBlock.md) - `frontend/src/components/team/CopyableBlock.tsx`
 - [CreateProjectModal](modules/CreateProjectModal.md) - `frontend/src/features/firstRun/CreateProjectModal.tsx`
 - [CreateTriageDrawer](modules/CreateTriageDrawer.md) - `frontend/src/components/triage/CreateTriageDrawer.tsx`
 - [CurrentTaskDrawer.test](modules/CurrentTaskDrawer.test.md) - `frontend/src/components/tasks/CurrentTaskDrawer.test.tsx`
@@ -2667,6 +2668,7 @@ Retained history; these declarations are absent from the selected source invento
 - [connectAgent.test](modules/connectAgent.test.md) - `frontend/src/features/agentTeamSetup/connectAgent.test.ts`
 - [contracts___init__](modules/contracts___init__.md) - Versioned autonomy contracts.
 - [copyText](modules/copyText.md) - `frontend/src/utils/copyText.ts`
+- [copyText.test](modules/copyText.test.md) - `frontend/src/utils/copyText.test.ts`
 - [create_agent_actor](modules/create_agent_actor.md) - Provision a WorkChord AgentActor through the REST Agent API.
 - [credentialRemount](modules/credentialRemount.md) - /** * Saving or clearing a key rebuilds the app under the identity provider. The next first-run guard * to mount is told the rebuild is not a fresh visit, so the page stays where it is. */
 - [database_config](modules/database_config.md) - Driver-neutral database URL, connection, and engine configuration.
