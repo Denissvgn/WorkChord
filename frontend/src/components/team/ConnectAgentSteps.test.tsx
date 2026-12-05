@@ -189,14 +189,15 @@ describe('Connect agent steps', () => {
     });
 
     it('names a resumed member model by its stable key when the catalog does not list that key', async () => {
-        const waitingSpec: AgentTeamMemberSpec = { ...member('worker', 'codex-worker-1'), runtime_ref: 'runtime://codex/codex-worker-1', default_model_binding_key: 'retired-model' };
+        const waitingSpec: AgentTeamMemberSpec = { ...member('worker', 'codex-worker-1'), runtime_ref: 'runtime://codex/codex-worker-1', model_binding_keys: ['retired-model'], default_model_binding_key: 'retired-model' };
         service.getAgentTeamStartingPoints.mockResolvedValue({
             current: { ...structuredClone(current), workers: [...current.workers, waitingSpec] }, template: structuredClone(current),
         });
         service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(waitingSpec, { configured: true })] });
         const view = renderWithProviders(<ConnectAgentSteps />);
         await view.user.click(await screen.findByRole('button', { name: 'Resume codex-worker-1 (workchord-codex-worker-1) · Worker · Codex' }));
-        expect(await screen.findByText('retired-model')).toBeVisible();
+        // The resume summary and the intended-model block of the steps both name the key.
+        (await screen.findAllByText('retired-model')).forEach(element => expect(element).toBeVisible());
         expect(screen.getByText('The current model catalog does not list this key, so only the stable key is shown.')).toBeVisible();
         expect(screen.queryByText(/Catalog model/)).not.toBeInTheDocument();
     });

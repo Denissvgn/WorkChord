@@ -6,7 +6,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2092 | [Open section](#entities) |
+| Entities | 2093 | [Open section](#entities) |
 | Modules | 1331 | [Open section](#modules) |
 | Workflows | 300 | [Open section](#workflows) |
 | Guides | 0 | No pages |
@@ -623,6 +623,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [InitiativeGroupInfo](entities/InitiativeGroupInfo.md)
 - [InitiativeResponse](entities/InitiativeResponse.md)
 - [InputProps](entities/InputProps.md)
+- [IntendedModel](entities/IntendedModel.md)
 - [InteractiveCalendarProps](entities/InteractiveCalendarProps.md)
 - [Intervention](entities/Intervention.md)
 - [Issue](entities/Issue.md)

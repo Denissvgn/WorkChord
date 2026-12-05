@@ -303,6 +303,53 @@ export function runtimeSnippet(runtime: AgentRuntime, server: string, filename: 
     ].join('\n');
 }
 
+/**
+ * The model a member's handoff intends: the default binding's catalog key, with its name (from `catalogModelName`,
+ * so it carries the effort) and provider when the catalog names it, null when it does not. It is configured intent,
+ * not evidence of what the runtime runs, and the catalog alias is not necessarily the runtime's model identifier.
+ */
+export interface IntendedModel { key: string; name: string | null; provider: string | null }
+
+/** One line of comment text: line breaks and other control characters become spaces, so a value cannot leave its comment. */
+const commentText = (value: string) => Array.from(value, character => {
+    const code = character.codePointAt(0) ?? 0;
+    return code < 0x20 || (code >= 0x7f && code <= 0x9f) || code === 0x2028 || code === 0x2029 ? ' ' : character;
+}).join('').replace(/ {2,}/g, ' ').trim();
+
+/**
+ * A runtime setup from `runtimeSnippet` with a comment that names the intended model, placed before the start
+ * command. The commands themselves are unchanged: an alias is an administrator's label, so the snippet never
+ * passes it to the runtime as a model identifier.
+ */
+export function withIntendedModel(runtime: AgentRuntime, snippet: string, model: IntendedModel | null): string {
+    if (!model) return snippet;
+    const key = commentText(model.key);
+    const comment = model.name
+        ? `# Intended model: ${commentText(model.name)}${model.provider ? ` · ${commentText(model.provider)}` : ''} · catalog key ${key}`
+        : `# Intended model: catalog key ${key} (the catalog does not name it)`;
+    const lines = snippet.split('\n');
+    // Codex, Claude Code and Pi end with their start command; the others end with notes to run in the runtime.
+    const startsLast = runtime === 'codex' || runtime === 'claude-code' || runtime === 'pi';
+    lines.splice(startsLast ? lines.length - 1 : lines.length, 0, comment);
+    return lines.join('\n');
+}
+
+/**
+ * Which models a member's handoff binds, read from what the server holds where its handoff is known: the
+ * handoff's model binding revisions list the enabled bindings. Without a handoff, the member's declared keys.
+ * `defaultBound` is false when the server holds no enabled binding for the default, null when it is not known.
+ */
+export const handoffModels = (member: AgentTeamMemberSpec, memberStatus: AgentTeamMemberStatus | undefined) => {
+    const revisions = memberStatus?.handoff?.model_binding_revisions;
+    const bound = revisions ? Object.keys(revisions) : null;
+    const defaultKey = member.default_model_binding_key;
+    return {
+        defaultKey,
+        alternatives: (bound ?? member.model_binding_keys).filter(key => key !== defaultKey),
+        defaultBound: bound ? bound.includes(defaultKey) : null,
+    };
+};
+
 /** Steps of the guided connection, in order. */
 export const CONNECT_STEPS = ['role', 'runtime', 'model', 'review', 'connect'] as const;
 export const STEP_INDEX = { role: 0, runtime: 1, model: 2, review: 3, connect: 4 } as const;
