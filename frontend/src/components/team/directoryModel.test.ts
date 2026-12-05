@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { AgentActorRosterItem, AgentModelBinding, AgentTeamMemberStatus, AgentTeamStatus, ModelEffort } from '../../types/agent';
 import type { TeamMemberProfile } from '../../types/team';
-import { UNKNOWN_STATUS, actorIdentityLabel, agentStatus, buildDirectory, catalogModelName, connectionLabelKey, indexTeamStatus, modelName, statusKnown } from './directoryModel';
+import { UNKNOWN_STATUS, actorIdentityLabel, agentStatus, buildDirectory, catalogModelName, connectionLabelKey, indexTeamStatus, modelName, reasoningTierLabel, statusKnown } from './directoryModel';
+import { englishResources } from '../../i18n/resources.en';
+import { russianResources } from '../../i18n/resources.ru';
 
 const NOW = Date.parse('2026-07-28T10:05:00Z');
 
@@ -176,5 +178,14 @@ describe('actorIdentityLabel', () => {
         expect(actorIdentityLabel({ displayName: 'solo', actorName: 'solo', role: 'PM' })).toBe('solo · PM');
         expect(actorIdentityLabel({ displayName: '', actorName: 'only-name' })).toBe('only-name');
         expect(actorIdentityLabel({ displayName: 'Only Display', actorName: null })).toBe('Only Display');
+    });
+});
+
+describe('reasoningTierLabel', () => {
+    it('shows the governed tier name with the stored number in each language', () => {
+        const english = englishResources.translation.modelAdministration.reasoningTierNames;
+        const russian = russianResources.translation.modelAdministration.reasoningTierNames;
+        expect([1, 2, 3].map(tier => reasoningTierLabel(tier as 1 | 2 | 3, band => english[band]))).toEqual(['Routine (1)', 'Standard (2)', 'Advanced (3)']);
+        expect([1, 2, 3].map(tier => reasoningTierLabel(tier as 1 | 2 | 3, band => russian[band]))).toEqual(['Рутинный (1)', 'Стандартный (2)', 'Продвинутый (3)']);
     });
 });

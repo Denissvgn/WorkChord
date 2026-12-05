@@ -901,6 +901,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [ToastProvider](modules/ToastProvider.md) | 9 | 2 |
 | [TaskReadView](modules/TaskReadView.md) | 9 | 27 |
 | [OverflowMenu](modules/OverflowMenu.md) | 9 | 2 |
+| [resources.en](modules/resources.en.md) | 9 | 9 |
 | [routeModules](modules/routeModules.md) | 9 | 2 |
 | [TasksPage](modules/TasksPage.md) | 9 | 46 |
 | [types_release](modules/types_release.md) | 9 | 2 |
@@ -920,10 +921,10 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_observer_sessions](modules/test_observer_sessions.md) | 8 | 6 |
 | [projectDetailShared](modules/projectDetailShared.md) | 8 | 4 |
 | [sharedUnlock](modules/sharedUnlock.md) | 8 | 0 |
+| [directoryModel](modules/directoryModel.md) | 8 | 3 |
 | [connectAgent](modules/connectAgent.md) | 8 | 2 |
 | [useLiveWindow](modules/useLiveWindow.md) | 8 | 0 |
 | [usePlanningObservation](modules/usePlanningObservation.md) | 8 | 2 |
-| [resources.en](modules/resources.en.md) | 8 | 9 |
 | [triageService](modules/triageService.md) | 8 | 3 |
 | [systemSettings](modules/systemSettings.md) | 8 | 0 |
 | [catalog](modules/catalog.md) | 7 | 2 |
@@ -950,7 +951,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [TaskEditorDrawer](modules/TaskEditorDrawer.md) | 7 | 13 |
 | [TaskForm](modules/TaskForm.md) | 7 | 44 |
 | [TaskWorkPanel](modules/TaskWorkPanel.md) | 7 | 28 |
-| [directoryModel](modules/directoryModel.md) | 7 | 3 |
 | [MutationSuccessFeedback](modules/MutationSuccessFeedback.md) | 7 | 3 |
 | [getStartedVisibility](modules/getStartedVisibility.md) | 7 | 0 |
 | [LegacyRedirect](modules/LegacyRedirect.md) | 7 | 1 |
@@ -990,6 +990,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [IdentityProvider](modules/IdentityProvider.md) | 6 | 11 |
 | [overviewTaskThread](modules/overviewTaskThread.md) | 6 | 0 |
 | [useAgentAccess](modules/useAgentAccess.md) | 6 | 1 |
+| [resources.ru](modules/resources.ru.md) | 6 | 13 |
 | [legacyPaths](modules/legacyPaths.md) | 6 | 0 |
 | [modelRouting](modules/modelRouting.md) | 6 | 1 |
 | [routingCheck](modules/routingCheck.md) | 6 | 2 |
@@ -1033,7 +1034,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [agentTeamSetup_masters](modules/agentTeamSetup_masters.md) | 5 | 1 |
 | [taskTransitions](modules/taskTransitions.md) | 5 | 1 |
 | [dateLocale](modules/dateLocale.md) | 5 | 1 |
-| [resources.ru](modules/resources.ru.md) | 5 | 13 |
 | [OverviewPage](modules/OverviewPage.md) | 5 | 27 |
 | [PlanPage](modules/PlanPage.md) | 5 | 30 |
 | [SettingsPage](modules/SettingsPage.md) | 5 | 24 |
@@ -1483,7 +1483,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [taskSearchResults](modules/taskSearchResults.md) | 1 | 2 |
 | [AuditedChangeDialog](modules/AuditedChangeDialog.md) | 1 | 5 |
 | [ModelBindings](modules/ModelBindings.md) | 1 | 2 |
-| [ModelCatalog](modules/ModelCatalog.md) | 1 | 3 |
+| [ModelCatalog](modules/ModelCatalog.md) | 1 | 4 |
 | [TeamDirectory](modules/TeamDirectory.md) | 1 | 14 |
 | [VacationCsvImport](modules/VacationCsvImport.md) | 1 | 7 |
 | [CreateTriageDrawer](modules/CreateTriageDrawer.md) | 1 | 15 |
@@ -1884,7 +1884,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [ConnectionSteps.test](modules/ConnectionSteps.test.md) | 0 | 4 |
 | [ImportTeamModal.test](modules/ImportTeamModal.test.md) | 0 | 3 |
 | [TeamProfileManager.test](modules/TeamProfileManager.test.md) | 0 | 7 |
-| [directoryModel.test](modules/directoryModel.test.md) | 0 | 3 |
+| [directoryModel.test](modules/directoryModel.test.md) | 0 | 5 |
 | [TriageList.test](modules/TriageList.test.md) | 0 | 3 |
 | [FilterBar.test](modules/FilterBar.test.md) | 0 | 2 |
 | [MasterProgress.test](modules/MasterProgress.test.md) | 0 | 1 |

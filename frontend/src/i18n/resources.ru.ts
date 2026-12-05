@@ -2404,6 +2404,7 @@ export const russianResources = {
                 effort_high: 'Высокое',
                 effort_xhigh: 'Очень высокое',
                 effort_max: 'Максимальное',
+                reasoningTierNames: { routine: 'Рутинный', standard: 'Стандартный', advanced: 'Продвинутый' },
                 localFirst: 'Локальная или бесплатная модель',
                 localFirstHint: 'Предпочитается размещённой модели с такой же пригодностью. Не отменяет проверки возможностей, расписания и пригодности.',
                 latencyTier: 'Уровень задержки',

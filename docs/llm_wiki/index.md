@@ -6,7 +6,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2090 | [Open section](#entities) |
+| Entities | 2091 | [Open section](#entities) |
 | Modules | 1331 | [Open section](#modules) |
 | Workflows | 300 | [Open section](#workflows) |
 | Guides | 0 | No pages |
@@ -924,7 +924,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [Readiness](entities/Readiness.md)
 - [ReadyTopology](entities/ReadyTopology.md)
 - [ReasonCodeRule](entities/ReasonCodeRule.md)
-- [ReasoningTier](entities/ReasoningTier.md)
 - [RecommendationContext](entities/RecommendationContext.md)
 - [ReconciliationClass](entities/ReconciliationClass.md)
 - [RecordRefused](entities/RecordRefused.md)
@@ -1501,6 +1500,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [agent_routing_TaskRoutingAssessmentState](entities/agent_routing_TaskRoutingAssessmentState.md)
 - [agent_routing_policy_AssessmentReasonCode](entities/agent_routing_policy_AssessmentReasonCode.md)
 - [agent_routing_policy_ModelEffort](entities/agent_routing_policy_ModelEffort.md)
+- [agent_routing_policy_ReasoningTier](entities/agent_routing_policy_ReasoningTier.md)
 - [agent_routing_policy_RoutingBlockerCode](entities/agent_routing_policy_RoutingBlockerCode.md)
 - [agent_team_setup_AgentTeamActionReceipt](entities/agent_team_setup_AgentTeamActionReceipt.md)
 - [agent_team_setup_AgentTeamApplyResponse](entities/agent_team_setup_AgentTeamApplyResponse.md)
@@ -1520,6 +1520,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [delivery_metrics_DurationSamples](entities/delivery_metrics_DurationSamples.md)
 - [destinationEmptyStates.test_Case](entities/destinationEmptyStates.test_Case.md)
 - [destinations.test_Vocabulary](entities/destinations.test_Vocabulary.md)
+- [directoryModel_ReasoningTier](entities/directoryModel_ReasoningTier.md)
 - [discussionService_TaskComment](entities/discussionService_TaskComment.md)
 - [emailSettings_EmailSettings](entities/emailSettings_EmailSettings.md)
 - [emailSettings_EmailSettingsUpdate](entities/emailSettings_EmailSettingsUpdate.md)

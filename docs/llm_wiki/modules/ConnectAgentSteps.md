@@ -28,7 +28,7 @@ The Connect tab reads the current topology before offering a setup step. The ope
 | `../ui/SlideOverDrawer` | `SlideOverDrawer` | — | compiler-dependent |
 | `./AgentManifestWorkflow` | `AgentManifestWorkflow` | — | compiler-dependent |
 | `./ConnectionSteps` | `ConnectionSteps` | — | compiler-dependent |
-| `./directoryModel` | `actorIdentityLabel`, `catalogModelName` | — | compiler-dependent |
+| `./directoryModel` | `actorIdentityLabel`, `catalogModelName`, `MODEL_EFFORT_LEVELS`, `REASONING_TIERS`, `reasoningTierLabel` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery` | — | compiler-dependent |
 | `axios` | `axios` | — | compiler-dependent |
 | `react` | `useEffect`, `useRef`, `useState` | — | compiler-dependent |
