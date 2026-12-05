@@ -302,6 +302,7 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
                 <TeamProfileManager
                     key={drawer.mode === 'add' ? 'add' : drawer.key}
                     row={drawerRow}
+                    directory={rows}
                     onClose={() => onDrawerChange(null)}
                     onCreated={id => onDrawerChange({ mode: 'edit', key: `profile-${id}` })}
                     fallbackFocusRef={drawerFallbackFocusRef}

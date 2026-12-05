@@ -25,7 +25,7 @@ const teamServiceMock = vi.hoisted(() => ({
     deleteProfileSkill: vi.fn(),
 }));
 const planningMock = vi.hoisted(() => ({ readInitial: vi.fn() }));
-const agentServiceMock = vi.hoisted(() => ({ linkActorProfile: vi.fn(), getAgentTeamStatus: vi.fn(), getAgentTeamStartingPoints: vi.fn() }));
+const agentServiceMock = vi.hoisted(() => ({ linkActorProfile: vi.fn(), getActorRoster: vi.fn(), getAgentTeamStatus: vi.fn(), getAgentTeamStartingPoints: vi.fn() }));
 vi.mock('../../services/agentService', () => ({ agentService: agentServiceMock }));
 vi.mock('../../services/planningInputService', () => ({ planningInputService: planningMock }));
 vi.mock('../../services/teamService', () => ({ teamService: teamServiceMock }));
@@ -552,6 +552,7 @@ describe('agent without a profile', () => {
         setAdminApiKey('operator-key');
         teamServiceMock.createProfile.mockImplementation(async (data: TeamMemberProfileCreate) => profileFixture({ id: 101, ...data }));
         agentServiceMock.linkActorProfile.mockResolvedValue(undefined);
+        agentServiceMock.getActorRoster.mockImplementation(async () => [actorFixture(), profilelessActor()]);
     });
     afterEach(() => { clearAdminApiKey(); });
 
@@ -601,6 +602,264 @@ describe('agent without a profile', () => {
 
         expect(screen.getByRole('button', { name: 'Create and link profile' })).toBeDisabled();
         expect(screen.getByText(/needs the admin key/)).toBeVisible();
+    });
+
+    it('says before creating what the new profile is and that no existing link is removed', () => {
+        renderDrawer(profilelessRow());
+
+        const review = screen.getByRole('group', { name: 'What will be saved' });
+        expect(review).toHaveTextContent('Review Bot (review-bot) · Reviewer');
+        expect(review).toHaveTextContent('A new agent profile named Review Bot will be created and linked to Review Bot (review-bot) · Reviewer.');
+        expect(review).toHaveTextContent('has no profile now, so no existing link is removed');
+    });
+
+    describe('with reusable profiles in the directory', () => {
+        const now = Date.parse('2026-07-28T10:05:00Z');
+        const routable = { seed_key: null, assignment_modes: ['verification'] as TeamMemberProfile['assignment_modes'] };
+        const opsActor = (): AgentActorRosterItem => ({ ...actorFixture(), id: 12, name: 'ops-bot', display_name: 'Ops Bot', role: 'verifier', profile_id: 45 });
+        const directory = () => buildDirectory([
+            profileFixture({ assignment_modes: ['execution', 'verification'] }),
+            profileFixture({ id: 43, display_name: 'Spare Agent', ...routable }),
+            profileFixture({ id: 44, seed_key: null, display_name: 'Dana', profile_kind: 'human', assignment_modes: [] }),
+            // A person's profile that another agent was linked to is still a person's profile: routing refuses it.
+            profileFixture({ id: 45, display_name: 'Ops Desk', profile_kind: 'human', ...routable }),
+            profileFixture({ id: 46, display_name: 'Pair Lead', profile_kind: 'hybrid', ...routable }),
+            profileFixture({ id: 47, display_name: 'Muted Agent', automation_enabled: false, ...routable }),
+            profileFixture({ id: 48, seed_key: null, display_name: 'Builder Only', assignment_modes: ['execution'] }),
+        ], [actorFixture(), profilelessActor(), opsActor()], 'loaded', now);
+        const renderWithDirectory = (onCreated = vi.fn(), onClose = vi.fn()) => {
+            const rows = directory();
+            const row = rows.find(entry => entry.key === 'actor-11')!;
+            const view = renderWithProviders(<TeamProfileManager row={row} directory={rows} onClose={onClose} onCreated={onCreated} />);
+            return { ...view, onCreated, onClose };
+        };
+
+        it('offers only profiles that can route work to the agent, never a person, and saves nothing until one is chosen', () => {
+            renderWithDirectory();
+
+            const choices = screen.getByRole('group', { name: 'Profile for Review Bot (review-bot) · Reviewer' });
+            const radios = within(choices).getAllByRole('radio');
+            expect(radios.map(radio => [radio.closest('label')?.textContent,
+                document.getElementById(radio.getAttribute('aria-describedby')!)?.textContent])).toEqual([
+                ['Frontend Worker', 'Already used by Frontend Worker (frontend-worker) · Worker'],
+                ['Pair Lead', 'No agent uses this profile yet'],
+                ['Spare Agent', 'No agent uses this profile yet'],
+                ['Create a new profile', 'A new agent profile named Review Bot, used by this agent only'],
+            ]);
+            // Not offered: a person, a person's profile another agent uses, automation off, no mode for a reviewer.
+            for (const name of ['Dana', 'Ops Desk', 'Muted Agent', 'Builder Only']) {
+                expect(screen.queryByRole('radio', { name })).not.toBeInTheDocument();
+            }
+            expect(screen.getByRole('radio', { name: 'Frontend Worker' })).toHaveAccessibleDescription('Already used by Frontend Worker (frontend-worker) · Worker');
+            expect(radios.every(radio => !(radio as HTMLInputElement).checked)).toBe(true);
+            expect(screen.queryByRole('group', { name: 'What will be saved' })).not.toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Create and link profile' })).toBeDisabled();
+        });
+
+        it('names the agent, the shared profile and the agents already using it, then links that profile without creating one', async () => {
+            const { user, onCreated } = renderWithDirectory();
+
+            await user.click(screen.getByRole('radio', { name: /^Frontend Worker/ }));
+            const review = screen.getByRole('group', { name: 'What will be saved' });
+            expect(within(review).getByText('Review Bot (review-bot) · Reviewer')).toBeVisible();
+            expect(within(review).getByText('Frontend Worker')).toBeVisible();
+            expect(review).toHaveTextContent(
+                'Review Bot (review-bot) · Reviewer will share Frontend Worker with Frontend Worker (frontend-worker) · Worker: its capabilities, capacity and working calendar then count for all of them. Their links stay as they are.',
+            );
+            expect(review).not.toHaveTextContent('hybrid');
+            await user.click(screen.getByRole('button', { name: 'Link profile' }));
+
+            await waitFor(() => expect(onCreated).toHaveBeenCalledWith(42));
+            expect(agentServiceMock.linkActorProfile).toHaveBeenCalledTimes(1);
+            expect(agentServiceMock.linkActorProfile).toHaveBeenCalledWith(11, 42);
+            expect(teamServiceMock.createProfile).not.toHaveBeenCalled();
+        });
+
+        it('says when the chosen profile is used by no other agent', async () => {
+            const { user } = renderWithDirectory();
+
+            await user.click(screen.getByRole('radio', { name: /^Spare Agent/ }));
+            const review = screen.getByRole('group', { name: 'What will be saved' });
+            expect(review).toHaveTextContent('will use the capabilities, capacity and working calendar of Spare Agent. No other agent uses this profile.');
+            expect(review).not.toHaveTextContent('nothing else changes');
+        });
+
+        it('says that a hybrid profile without an agent shares the capacity and calendar of its person', async () => {
+            const { user } = renderWithDirectory();
+
+            await user.click(screen.getByRole('radio', { name: /^Pair Lead/ }));
+            const review = screen.getByRole('group', { name: 'What will be saved' });
+            expect(review).toHaveTextContent('will use the capabilities, capacity and working calendar of Pair Lead.');
+            expect(review).toHaveTextContent('Pair Lead is a hybrid profile, so Review Bot (review-bot) · Reviewer will share the capacity and working calendar of the person it covers.');
+        });
+
+        it('creates a new profile only when that is chosen', async () => {
+            const { user, onCreated } = renderWithDirectory();
+
+            await user.click(screen.getByRole('radio', { name: /^Create a new profile/ }));
+            expect(screen.getByRole('group', { name: 'What will be saved' })).toHaveTextContent('Review Bot (new profile)');
+            await user.click(screen.getByRole('button', { name: 'Create and link profile' }));
+
+            await waitFor(() => expect(onCreated).toHaveBeenCalledWith(101));
+            expect(teamServiceMock.createProfile).toHaveBeenCalledTimes(1);
+            expect(agentServiceMock.linkActorProfile).toHaveBeenCalledWith(11, 101);
+        });
+
+        it('cancels a choice without changing anything', async () => {
+            const { user, onCreated } = renderWithDirectory();
+
+            await user.click(screen.getByRole('radio', { name: /^Frontend Worker/ }));
+            await user.click(screen.getByRole('button', { name: 'Clear choice' }));
+
+            expect(screen.queryByRole('group', { name: 'What will be saved' })).not.toBeInTheDocument();
+            expect(screen.getByRole('radio', { name: /^Frontend Worker/ })).not.toBeChecked();
+            expect(screen.getByRole('button', { name: 'Create and link profile' })).toBeDisabled();
+            expect(agentServiceMock.getActorRoster).not.toHaveBeenCalled();
+            expect(agentServiceMock.linkActorProfile).not.toHaveBeenCalled();
+            expect(onCreated).not.toHaveBeenCalled();
+        });
+
+        it('leaves an agent that was linked meanwhile as it is, and creates nothing', async () => {
+            agentServiceMock.getActorRoster.mockResolvedValue([actorFixture(), { ...profilelessActor(), profile_id: 77 }]);
+            const { user, onCreated } = renderWithDirectory();
+
+            await user.click(screen.getByRole('radio', { name: /^Create a new profile/ }));
+            await user.click(screen.getByRole('button', { name: 'Create and link profile' }));
+
+            expect(await screen.findByRole('alert')).toHaveTextContent(
+                'Review Bot (review-bot) · Reviewer was linked to another profile in the meantime. Nothing was changed. Close this drawer to see its current profile.',
+            );
+            expect(teamServiceMock.createProfile).not.toHaveBeenCalled();
+            expect(agentServiceMock.linkActorProfile).not.toHaveBeenCalled();
+            expect(onCreated).not.toHaveBeenCalled();
+        });
+
+        it('links nothing when the agent is no longer in the roster', async () => {
+            agentServiceMock.getActorRoster.mockResolvedValue([actorFixture()]);
+            const { user } = renderWithDirectory();
+
+            await user.click(screen.getByRole('radio', { name: /^Frontend Worker/ }));
+            await user.click(screen.getByRole('button', { name: 'Link profile' }));
+
+            expect(await screen.findByRole('alert')).toHaveTextContent('is no longer in the roster. Nothing was changed');
+            expect(agentServiceMock.linkActorProfile).not.toHaveBeenCalled();
+        });
+
+        it('says nothing changed when linking an existing profile is refused, and lets the operator try again', async () => {
+            agentServiceMock.linkActorProfile.mockRejectedValueOnce({ response: { status: 400, data: { detail: 'Team member profile not found' } } });
+            const { user, onCreated } = renderWithDirectory();
+
+            await user.click(screen.getByRole('radio', { name: /^Spare Agent/ }));
+            await user.click(screen.getByRole('button', { name: 'Link profile' }));
+            expect(await screen.findByRole('alert')).toHaveTextContent('The profile could not be linked. Nothing was changed. Team member profile not found');
+
+            await user.click(screen.getByRole('radio', { name: /^Frontend Worker/ }));
+            await user.click(screen.getByRole('button', { name: 'Link profile' }));
+            await waitFor(() => expect(onCreated).toHaveBeenCalledWith(42));
+            expect(teamServiceMock.createProfile).not.toHaveBeenCalled();
+        });
+
+        it('after a partial create, keeps the created profile chosen and retries only the link', async () => {
+            agentServiceMock.linkActorProfile.mockRejectedValueOnce({ response: { status: 503, data: { detail: 'Try later.' } } });
+            const { user, onCreated } = renderWithDirectory();
+
+            await user.click(screen.getByRole('radio', { name: /^Create a new profile/ }));
+            await user.click(screen.getByRole('button', { name: 'Create and link profile' }));
+            expect(await screen.findByRole('alert')).toHaveTextContent('could not be linked');
+            expect(screen.getByRole('radio', { name: /^Frontend Worker/ })).toBeDisabled();
+            expect(screen.queryByRole('button', { name: 'Clear choice' })).not.toBeInTheDocument();
+
+            await user.click(screen.getByRole('button', { name: 'Create and link profile' }));
+            await waitFor(() => expect(onCreated).toHaveBeenCalledWith(101));
+            expect(teamServiceMock.createProfile).toHaveBeenCalledTimes(1);
+            expect(agentServiceMock.linkActorProfile).toHaveBeenNthCalledWith(2, 11, 101);
+        });
+
+        it('treats a retry as done when the created profile was in fact linked', async () => {
+            agentServiceMock.linkActorProfile.mockRejectedValueOnce({ response: { status: 504, data: { detail: 'Gateway timeout.' } } });
+            const { user, onCreated } = renderWithDirectory();
+
+            await user.click(screen.getByRole('radio', { name: /^Create a new profile/ }));
+            await user.click(screen.getByRole('button', { name: 'Create and link profile' }));
+            expect(await screen.findByRole('alert')).toHaveTextContent('could not be linked');
+
+            agentServiceMock.getActorRoster.mockResolvedValue([actorFixture(), { ...profilelessActor(), profile_id: 101 }]);
+            await user.click(screen.getByRole('button', { name: 'Create and link profile' }));
+            await waitFor(() => expect(onCreated).toHaveBeenCalledWith(101));
+            expect(teamServiceMock.createProfile).toHaveBeenCalledTimes(1);
+            expect(agentServiceMock.linkActorProfile).toHaveBeenCalledTimes(1);
+        });
+
+        it('after a partial create, says the created profile still exists unlinked when the agent was linked elsewhere or could not be checked', async () => {
+            agentServiceMock.linkActorProfile.mockRejectedValueOnce({ response: { status: 503, data: { detail: 'Try later.' } } });
+            const { user, onCreated } = renderWithDirectory();
+
+            await user.click(screen.getByRole('radio', { name: /^Create a new profile/ }));
+            await user.click(screen.getByRole('button', { name: 'Create and link profile' }));
+            expect(await screen.findByRole('alert')).toHaveTextContent('could not be linked');
+
+            agentServiceMock.getActorRoster.mockResolvedValueOnce([actorFixture(), { ...profilelessActor(), profile_id: 77 }]);
+            await user.click(screen.getByRole('button', { name: 'Create and link profile' }));
+            await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(
+                'was linked to another profile in the meantime. The profile Review Bot created by the earlier attempt still exists and is not linked to this agent. Close this drawer',
+            ));
+            expect(screen.getByRole('alert')).not.toHaveTextContent('Nothing was changed');
+
+            agentServiceMock.getActorRoster.mockRejectedValueOnce({ response: { status: 503, data: { detail: 'Roster unavailable.' } } });
+            await user.click(screen.getByRole('button', { name: 'Create and link profile' }));
+            await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(
+                'Could not check the agent before linking. The profile Review Bot created by the earlier attempt still exists and is not linked to this agent. Roster unavailable.',
+            ));
+            expect(teamServiceMock.createProfile).toHaveBeenCalledTimes(1);
+            expect(agentServiceMock.linkActorProfile).toHaveBeenCalledTimes(1);
+            expect(onCreated).not.toHaveBeenCalled();
+        });
+
+        it('asks before Escape or Close drops a picked profile, and closes at once when nothing is picked', async () => {
+            const { user, onClose } = renderWithDirectory();
+
+            await user.keyboard('{Escape}');
+            expect(onClose).toHaveBeenCalledTimes(1);
+
+            await user.click(screen.getByRole('radio', { name: /^Spare Agent/ }));
+            await user.keyboard('{Escape}');
+            expect(await screen.findByRole('dialog', { name: 'Unsaved changes' })).toBeVisible();
+            await user.click(screen.getByRole('button', { name: 'Keep editing' }));
+            expect(screen.getByRole('radio', { name: /^Spare Agent/ })).toBeChecked();
+
+            // The footer Close, after the drawer's own close button.
+            await user.click(screen.getAllByRole('button', { name: 'Close' }).at(-1)!);
+            expect(await screen.findByRole('dialog', { name: 'Unsaved changes' })).toBeVisible();
+            expect(onClose).toHaveBeenCalledTimes(1);
+            await user.click(screen.getByRole('button', { name: 'Discard changes' }));
+            expect(onClose).toHaveBeenCalledTimes(2);
+            expect(agentServiceMock.linkActorProfile).not.toHaveBeenCalled();
+        });
+
+        it('asks before closing a drawer whose created profile is not linked yet', async () => {
+            agentServiceMock.linkActorProfile.mockRejectedValueOnce({ response: { status: 503, data: { detail: 'Try later.' } } });
+            const { user, onClose } = renderWithDirectory();
+
+            await user.click(screen.getByRole('radio', { name: /^Create a new profile/ }));
+            await user.click(screen.getByRole('button', { name: 'Create and link profile' }));
+            expect(await screen.findByRole('alert')).toHaveTextContent('could not be linked');
+
+            await user.keyboard('{Escape}');
+            expect(await screen.findByRole('dialog', { name: 'Unsaved changes' })).toBeVisible();
+            expect(onClose).not.toHaveBeenCalled();
+        });
+
+        it('raises no prompt after a successful link', async () => {
+            const { user, onCreated, onClose } = renderWithDirectory();
+
+            await user.click(screen.getByRole('radio', { name: /^Spare Agent/ }));
+            await user.click(screen.getByRole('button', { name: 'Link profile' }));
+            await waitFor(() => expect(onCreated).toHaveBeenCalledWith(43));
+
+            await user.keyboard('{Escape}');
+            expect(onClose).toHaveBeenCalledTimes(1);
+            expect(screen.queryByRole('dialog', { name: 'Unsaved changes' })).not.toBeInTheDocument();
+        });
     });
 
     describe('an agent that waits for its runtime', () => {
