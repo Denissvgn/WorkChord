@@ -196,7 +196,7 @@ describe('Connect agent steps', () => {
         service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(waitingSpec, { configured: true })] });
         const view = renderWithProviders(<ConnectAgentSteps />);
         await view.user.click(await screen.findByRole('button', { name: 'Resume codex-worker-1 (workchord-codex-worker-1) · Worker · Codex' }));
-        expect(await screen.findByText('It will use retired-model.')).toBeVisible();
+        expect(await screen.findByText('retired-model')).toBeVisible();
         expect(screen.getByText('The current model catalog does not list this key, so only the stable key is shown.')).toBeVisible();
         expect(screen.queryByText(/Catalog model/)).not.toBeInTheDocument();
     });
@@ -255,6 +255,33 @@ describe('Connect agent steps', () => {
         expect(screen.getByText('Catalog key openai.gpt-6.2-sol.high')).toBeVisible();
         await view.user.click(screen.getByRole('button', { name: 'Continue to connect' }));
         expect(screen.getByText('It will use gpt-6.2-sol (High) · OpenAI.')).toBeVisible();
+    });
+
+    it('names the resumed actor, its role, runtime and model before the technical details, and says what reopening does', async () => {
+        const waitingSpec = (key: string, runtime: string): AgentTeamMemberSpec => ({ ...member('worker', key), display_name: 'Backend Implementation Agent', profile_key: 'shared-profile', runtime_ref: `runtime://${runtime}/${key}` });
+        const alpha = waitingSpec('backend-a', 'codex');
+        const beta = waitingSpec('backend-b', 'claude-code');
+        service.getAgentTeamStartingPoints.mockResolvedValue({
+            current: { ...structuredClone(current), workers: [alpha, beta] }, template: structuredClone(current),
+        });
+        service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(alpha), memberStatus(beta)] });
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        await view.user.click(await screen.findByRole('button', { name: /^Resume Backend Implementation Agent \(workchord-backend-b\)/ }));
+
+        expect(await screen.findByRole('heading', { name: 'Resume connection' })).toBeVisible();
+        expect(screen.getByRole('heading', { name: 'Resume connection: Backend Implementation Agent (workchord-backend-b)' })).toBeVisible();
+        expect(screen.queryByRole('heading', { name: 'Connect an agent' })).not.toBeInTheDocument();
+        expect(screen.queryByText(/Answer five questions/)).not.toBeInTheDocument();
+        expect(screen.queryByRole('list', { name: 'Connection steps' })).not.toBeInTheDocument();
+        expect(screen.getByText(/does not start the runtime or any queued work/)).toBeVisible();
+        const summary = screen.getByLabelText('Agent being resumed');
+        expect(within(summary).getByText('Agent').nextElementSibling).toHaveTextContent('Backend Implementation Agent (workchord-backend-b)');
+        expect(within(summary).getByText('Role').nextElementSibling).toHaveTextContent('Worker');
+        expect(within(summary).getByText('Runtime').nextElementSibling).toHaveTextContent('Claude Code');
+        expect(within(summary).getByText('Model').nextElementSibling).toHaveTextContent('Catalog model · OpenAI');
+        expect(within(summary).getByText('Reusable profile').nextElementSibling).toHaveTextContent('Profile key shared-profile');
+        // The identity comes before the credential details.
+        expect(summary.compareDocumentPosition(screen.getByText('Credential file')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
     it('gives every waiting actor that shares a profile its own accessible resume choice and opens that actor', async () => {
@@ -497,25 +524,28 @@ describe('Connect agent steps', () => {
         expect(screen.getAllByRole('heading', { name: 'Connect an agent' })).toHaveLength(1);
     });
 
-    it('announces the profile display name that Team shows, from the existing profile or the preset', async () => {
+    it('names the new actor apart from the reusable profile it shares at Review and at the final step', async () => {
         teams.getProfiles.mockResolvedValue([{ seed_key: 'worker-profile', display_name: 'Backend Implementation Agent' } as never]);
         const view = await toReview();
-        expect(await screen.findByText('Backend Implementation Agent')).toBeInTheDocument();
-        expect(screen.queryByText('Codex Worker 1')).not.toBeInTheDocument();
+        expect(await screen.findByText('Agent to create')).toBeVisible();
+        expect(screen.getByText('Agent to create').nextElementSibling).toHaveTextContent('Codex Worker 1 (workchord-codex-worker-1)');
+        expect(screen.getByText('Reusable profile').nextElementSibling).toHaveTextContent('Backend Implementation Agent');
+        expect(screen.getByText('Reusable profile').nextElementSibling).toHaveTextContent('Profile key worker-profile');
+        expect(screen.getByText('Reusable profile').nextElementSibling).toHaveTextContent('Other agents may use the same profile.');
         await view.user.click(screen.getByRole('button', { name: 'Continue to connect' }));
-        expect(screen.getByText(/Create Backend Implementation Agent\./)).toBeInTheDocument();
+        expect(screen.getByText(/Create Codex Worker 1 \(workchord-codex-worker-1\)\./)).toBeInTheDocument();
     });
 
-    it('announces the server preset display name when the profile does not exist yet', async () => {
+    it('names the same profile name at Review without taking it for the new actor when the profile does not exist yet', async () => {
         const template = structuredClone(current);
         template.workers = [{ ...member('worker', 'backend-worker'), profile_key: 'backend-implementation-agent', display_name: 'Backend Implementation Runtime' }];
         service.getAgentTeamStartingPoints.mockResolvedValue({ current: structuredClone(current), template });
         service.getProfilePresets.mockResolvedValue([{ key: 'backend-implementation-agent', display_name: 'Server Backend Agent' }]);
         const view = await toReview();
         expect(await screen.findByText('Server Backend Agent')).toBeInTheDocument();
-        expect(screen.queryByText('Codex Worker 1')).not.toBeInTheDocument();
+        expect(screen.getByText('Agent to create').nextElementSibling).toHaveTextContent('Codex Worker 1 (workchord-codex-worker-1)');
         await view.user.click(screen.getByRole('button', { name: 'Continue to connect' }));
-        expect(screen.getByText(/Create Server Backend Agent\./)).toBeInTheDocument();
+        expect(screen.getByText(/Create Codex Worker 1 \(workchord-codex-worker-1\)\./)).toBeInTheDocument();
         expect(service.getProfilePresets).toHaveBeenCalledTimes(1);
     });
 

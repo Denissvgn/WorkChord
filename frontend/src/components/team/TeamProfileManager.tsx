@@ -28,7 +28,7 @@ import type {
 } from '../../types/team';
 import { feedbackMessage } from '../../features/mutationFeedback';
 import type { MutationFeedbackMeta } from '../../features/mutationFeedback';
-import { UNKNOWN_STATUS, connectionLabelKey, modelName, rosterActorLabel, statusKnown, type AgentStatus, type DirectoryActor, type DirectoryRow } from './directoryModel';
+import { UNKNOWN_STATUS, actorIdentityLabel, connectionLabelKey, modelName, rosterActorLabel, statusKnown, type AgentStatus, type DirectoryActor, type DirectoryRow } from './directoryModel';
 import { useWaitingAgents } from '../../features/agentTeamSetup/useWaitingAgents';
 import { ConnectionSteps } from './ConnectionSteps';
 import { MemberConnectionSummary } from './ConnectionState';
@@ -180,7 +180,12 @@ const WaitingConnection = ({ row }: { row: DirectoryRow }) => {
     const label = (actor: AgentActorRosterItem) => rosterActorLabel(actor, key => t(key));
     return (
         <section aria-labelledby="team-drawer-connection" className="space-y-3 border-t border-border pt-4">
-            <h3 id="team-drawer-connection" className="text-sm font-semibold text-content-primary">{t('agentTeamSetup.connect.drawerTitle')}</h3>
+            <h3 id="team-drawer-connection" className="text-sm font-semibold text-content-primary">
+                {open
+                    ? t('agentTeamSetup.connect.resumeHeading', { actor: actorIdentityLabel({ displayName: openEntry?.actor.display_name || open.member.display_name, actorName: open.member.actor_name }) })
+                    : t('agentTeamSetup.connect.resumeHeadingPage')}
+            </h3>
+            <p className="text-sm text-content-secondary">{t('agentTeamSetup.connect.resumeStatus')}</p>
             {options.length > 1 && (
                 <div role="group" aria-label={t('agentTeamSetup.connect.drawerChoose')} className="flex flex-wrap gap-2">
                     {options.map(choice => (
@@ -195,7 +200,6 @@ const WaitingConnection = ({ row }: { row: DirectoryRow }) => {
             {options.length > 1 && !open && <p className="text-sm text-content-secondary">{t('agentTeamSetup.connect.drawerChooseHint')}</p>}
             {open && (
                 <div key={open.actorId} className="space-y-3">
-                    {options.length > 1 && openEntry && <p className="text-sm font-medium text-content-primary">{label(openEntry.actor)}</p>}
                     <ConnectionSteps manifest={manifest} member={open.member} memberStatus={memberStatus}
                         checking={status.isFetching} checkedAt={Math.max(status.dataUpdatedAt, status.errorUpdatedAt) || undefined} checkFailed={status.isError}
                         onCheck={() => { setChosen({ actorId: open.actorId, member: open.member }); void status.refetch(); }} />
