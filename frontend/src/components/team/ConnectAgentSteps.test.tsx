@@ -885,14 +885,14 @@ describe('Connect agent steps', () => {
             ] });
             const view = renderWithProviders(<><Host /><HistoryBack /></>, { initialEntries: ['/elsewhere', '/team?tab=connect&actor=codex-worker-3'] });
             expect(await screen.findByText(/no longer waiting to be connected/)).toBeVisible();
-            expect(screen.getByTestId('address')).toHaveTextContent('none');
+            await waitFor(() => expect(screen.getByTestId('address')).toHaveTextContent('none'));
             expect(screen.queryByText('Credential file')).not.toBeInTheDocument();
             expect(screen.queryByRole('region', { name: 'Agents that need recovery' })).not.toBeInTheDocument();
             expect(screen.queryByRole('button', { name: /^Resume codex-worker-3/ })).not.toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Resume codex-worker-2 (workchord-codex-worker-2) · Worker · Codex' })).toBeVisible();
             // The address was replaced, so Back leaves Connect instead of returning to the disabled member.
             await view.user.click(screen.getByRole('button', { name: 'history back' }));
-            expect(screen.getByTestId('path')).toHaveTextContent('/elsewhere');
+            await waitFor(() => expect(screen.getByTestId('path')).toHaveTextContent('/elsewhere'));
         });
 
         it('turns an address that names the member into its recovery entry instead of a handoff', async () => {
@@ -900,7 +900,7 @@ describe('Connect agent steps', () => {
             renderWithProviders(<Host />, { initialEntries: ['/team?tab=connect&actor=codex-worker-1'] });
             const entry = await screen.findByText(blockedLabel);
             await waitFor(() => expect(entry).toHaveFocus());
-            expect(screen.getByTestId('address')).toHaveTextContent('none');
+            await waitFor(() => expect(screen.getByTestId('address')).toHaveTextContent('none'));
             expect(screen.queryByText('Credential file')).not.toBeInTheDocument();
             expect(screen.queryByText(/no longer waiting to be connected/)).not.toBeInTheDocument();
         });
