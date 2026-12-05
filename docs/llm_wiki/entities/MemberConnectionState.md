@@ -41,10 +41,23 @@ The one reading of a team member's connection, in the order a person has to act 
 ## Relationships
 
 <!-- Auto-generated relationship summary. Do not edit by hand. -->
-*No generated relationships detected.*
+```mermaid
+flowchart LR
+    n0["MemberConnectionState (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n1["frontend/src/components/team/ConnectionSteps.tsx"]
+    n1 --> n0
+    click n0 "../modules/connectAgent.md"
+    click n1 "../modules/ConnectionSteps.md"
+```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
 | [connectAgent](../modules/connectAgent.md) | 0 | — |
+
+### References
+
+| Reference | Kind | Source | Call sites |
+|---|---|---|---:|
+| `ConnectionSteps` | import | [ConnectionSteps](../modules/ConnectionSteps.md) | — |

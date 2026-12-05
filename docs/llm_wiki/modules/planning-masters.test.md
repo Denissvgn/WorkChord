@@ -19,7 +19,7 @@ _Auto-generated from `frontend/src/styles/planning-masters.test.ts`._
 | Signal | Values |
 |--------|--------|
 | Constants | `planningMastersCss`, `agentTeamMasterSource` |
-| Module calls | `planningMastersCss = readFileSync`, `agentTeamMasterSource = readFileSync`, `describe` |
+| Module calls | `planningMastersCss = readFileSync`, `agentTeamMasterSource = readFileSync`, `describe`, `describe` |
 
 ## Local dependency map
 

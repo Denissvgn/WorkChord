@@ -14,7 +14,7 @@ Team’s Models tab reads the catalog and actor bindings through their separate 
 | `../../hooks/useAdminAccess` | `useAdminAccess` | — | compiler-dependent |
 | `../../hooks/useAgentAccess` | `useAgentAccess` | — | compiler-dependent |
 | `../../services/agentService` | `agentService` | — | compiler-dependent |
-| `../../types/agent` | `AgentModelBinding`, `AgentModelBindingCreate`, `AgentModelCatalogCreate`, `AgentModelCatalogEntry`, `ModelEffort` | Declaration | erased |
+| `../../types/agent` | `AgentActorRosterItem`, `AgentModelBinding`, `AgentModelBindingCreate`, `AgentModelCatalogCreate`, `AgentModelCatalogEntry`, `ModelEffort` | Declaration | erased |
 | `../../utils/apiError` | `normalizeApiError` | — | compiler-dependent |
 | `../../utils/modelRouting` | `createAgentCommandMetadata`, `parseRoutingTags` | — | compiler-dependent |
 | `../../utils/protectedQueries` | `protectedQueryRetry` | — | compiler-dependent |
@@ -22,15 +22,21 @@ Team’s Models tab reads the catalog and actor bindings through their separate 
 | `../common/ButtonLink` | `ButtonLink` | — | compiler-dependent |
 | `../common/Checkbox` | `Checkbox` | — | compiler-dependent |
 | `../common/Input` | `Input`, `RequiredIndicator` | — | compiler-dependent |
-| `../common/Modal` | `Modal` | — | compiler-dependent |
 | `../common/useConfirmDialog` | `useConfirmDialog` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
 | `../feedback/toast` | `useToast` | — | compiler-dependent |
+| `../settings/AdminAccessPanel` | `AdminAccessPanel` | — | compiler-dependent |
+| `../tasks/DraftDismissalDialog` | `DraftDismissalDialog` | — | compiler-dependent |
+| `../tasks/useDraftDismissal` | `useDraftDismissal` | — | compiler-dependent |
 | `../ui` | `InlineEmptyState` | — | compiler-dependent |
 | `../ui/OverflowMenu` | `OverflowMenuItem` | Declaration | erased |
 | `../ui/SlideOverDrawer` | `SlideOverDrawer` | — | compiler-dependent |
+| `./AuditedChangeDialog` | `AuditedChangeDialog` | — | compiler-dependent |
 | `./ModelBindings` | `ModelBindings` | — | compiler-dependent |
 | `./ModelCatalog` | `ModelCatalog` | — | compiler-dependent |
+| `./auditedChange` | `AuditedChange`, `AuditedOperation` | Specifier | compiler-dependent |
+| `./auditedChange` | `catalogLiveAssignments` | — | compiler-dependent |
+| `./directoryModel` | `MODEL_EFFORT_LEVELS`, `REASONING_TIERS`, `catalogModelName`, `reasoningTierLabel`, `rosterActorLabel` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation`, `useQuery`, `useQueryClient` | — | compiler-dependent |
 | `lucide-react` | `AlertTriangle`, `Database`, `Link2`, `Plus`, `X` | — | compiler-dependent |
 | `react` | `ReactNode` | Specifier | compiler-dependent |
@@ -42,7 +48,7 @@ Team’s Models tab reads the catalog and actor bindings through their separate 
 | Signal | Values |
 |--------|--------|
 | Exports | `AgentModelAdministration`, `ModelHeaderActions` |
-| Constants | `MODEL_EFFORT_LEVELS`, `EMPTY_CATALOG_FORM`, `EMPTY_BINDING_FORM` |
+| Constants | `EMPTY_CATALOG_FORM`, `EMPTY_BINDING_FORM` |
 
 ## Local dependency map
 
@@ -65,7 +71,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (21) |
+| Outbound | `frontend` (26) |
 
 ### External packages
 
@@ -73,17 +79,17 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 28 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [CatalogForm](../entities/CatalogForm.md) | Interface | 42 | — | — |
-| [QualificationEvidence](../entities/QualificationEvidence.md) | Interface | 65 | — | — |
-| [BindingForm](../entities/BindingForm.md) | Interface | 82 | — | — |
-| [ConflictResolution](../entities/ConflictResolution.md) | Interface | 92 | — | — |
-| [ModelHeaderActions](../entities/ModelHeaderActions.md) | Interface | 161 | — | — |
+| [CatalogForm](../entities/CatalogForm.md) | Interface | 48 | — | — |
+| [QualificationEvidence](../entities/QualificationEvidence.md) | Interface | 71 | — | — |
+| [BindingForm](../entities/BindingForm.md) | Interface | 88 | — | — |
+| [ConflictResolution](../entities/ConflictResolution.md) | Interface | 98 | — | — |
+| [ModelHeaderActions](../entities/ModelHeaderActions.md) | Interface | 165 | — | — |
 
 ## Functions
 

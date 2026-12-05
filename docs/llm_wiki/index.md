@@ -6,8 +6,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2080 | [Open section](#entities) |
-| Modules | 1329 | [Open section](#modules) |
+| Entities | 2091 | [Open section](#entities) |
+| Modules | 1331 | [Open section](#modules) |
 | Workflows | 300 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 690 | [Open section](#entry-point-flows) |
@@ -28,6 +28,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ActionLeaseRequest](entities/ActionLeaseRequest.md)
 - [ActionMutationInput](entities/ActionMutationInput.md)
 - [ActivitySnapshot](entities/ActivitySnapshot.md)
+- [ActorIdentity](entities/ActorIdentity.md)
 - [ActorResponse](entities/ActorResponse.md)
 - [AdminAccessErrorMessages](entities/AdminAccessErrorMessages.md)
 - [AdminAccessGateProps](entities/AdminAccessGateProps.md)
@@ -236,6 +237,9 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [AttentionCandidate](entities/AttentionCandidate.md)
 - [AttentionKind](entities/AttentionKind.md)
 - [AttentionSource](entities/AttentionSource.md)
+- [AuditedChange](entities/AuditedChange.md)
+- [AuditedOperation](entities/AuditedOperation.md)
+- [AuditedScope](entities/AuditedScope.md)
 - [Authority](entities/Authority.md)
 - [AuthorityError](entities/AuthorityError.md)
 - [AutonomousDagContract](entities/AutonomousDagContract.md)
@@ -319,6 +323,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [CharterVerificationError](entities/CharterVerificationError.md)
 - [CharterVerificationReceipt](entities/CharterVerificationReceipt.md)
 - [CharterVerifier](entities/CharterVerifier.md)
+- [CheckOutcome](entities/CheckOutcome.md)
+- [CheckResult](entities/CheckResult.md)
 - [CheckboxProps](entities/CheckboxProps.md)
 - [CheckoutAttachmentFailed](entities/CheckoutAttachmentFailed.md)
 - [CircularDependencyException](entities/CircularDependencyException.md)
@@ -347,9 +353,11 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ConfirmDialogTone](entities/ConfirmDialogTone.md)
 - [ConfirmationRequest](entities/ConfirmationRequest.md)
 - [ConflictResolution](entities/ConflictResolution.md)
+- [ConnectActorSelection](entities/ConnectActorSelection.md)
 - [ConnectAgentSteps_Candidate](entities/ConnectAgentSteps_Candidate.md)
 - [ConnectIssue](entities/ConnectIssue.md)
 - [ConnectIssueReason](entities/ConnectIssueReason.md)
+- [ConnectOrigin](entities/ConnectOrigin.md)
 - [ConnectionDetails](entities/ConnectionDetails.md)
 - [ConstraintsPanel_Props](entities/ConstraintsPanel_Props.md)
 - [ConstraintsSchema](entities/ConstraintsSchema.md)
@@ -805,6 +813,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [PlanBlockersSection_Props](entities/PlanBlockersSection_Props.md)
 - [PlanCheckpointSection](entities/PlanCheckpointSection.md)
 - [PlanCheckpointState](entities/PlanCheckpointState.md)
+- [PlanConflict](entities/PlanConflict.md)
 - [PlanReadiness](entities/PlanReadiness.md)
 - [PlanScheduleSection_ListedTask](entities/PlanScheduleSection_ListedTask.md)
 - [PlanShareResponse](entities/PlanShareResponse.md)
@@ -915,7 +924,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [Readiness](entities/Readiness.md)
 - [ReadyTopology](entities/ReadyTopology.md)
 - [ReasonCodeRule](entities/ReasonCodeRule.md)
-- [ReasoningTier](entities/ReasoningTier.md)
 - [RecommendationContext](entities/RecommendationContext.md)
 - [ReconciliationClass](entities/ReconciliationClass.md)
 - [RecordRefused](entities/RecordRefused.md)
@@ -1119,6 +1127,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [SecretMaterialError](entities/SecretMaterialError.md)
 - [SectionDirty](entities/SectionDirty.md)
 - [SectionId](entities/SectionId.md)
+- [SectionLinkKey](entities/SectionLinkKey.md)
 - [SegmentedOption](entities/SegmentedOption.md)
 - [SelectProps](entities/SelectProps.md)
 - [SeriesDraft](entities/SeriesDraft.md)
@@ -1491,6 +1500,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [agent_routing_TaskRoutingAssessmentState](entities/agent_routing_TaskRoutingAssessmentState.md)
 - [agent_routing_policy_AssessmentReasonCode](entities/agent_routing_policy_AssessmentReasonCode.md)
 - [agent_routing_policy_ModelEffort](entities/agent_routing_policy_ModelEffort.md)
+- [agent_routing_policy_ReasoningTier](entities/agent_routing_policy_ReasoningTier.md)
 - [agent_routing_policy_RoutingBlockerCode](entities/agent_routing_policy_RoutingBlockerCode.md)
 - [agent_team_setup_AgentTeamActionReceipt](entities/agent_team_setup_AgentTeamActionReceipt.md)
 - [agent_team_setup_AgentTeamApplyResponse](entities/agent_team_setup_AgentTeamApplyResponse.md)
@@ -1510,6 +1520,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [delivery_metrics_DurationSamples](entities/delivery_metrics_DurationSamples.md)
 - [destinationEmptyStates.test_Case](entities/destinationEmptyStates.test_Case.md)
 - [destinations.test_Vocabulary](entities/destinations.test_Vocabulary.md)
+- [directoryModel_ReasoningTier](entities/directoryModel_ReasoningTier.md)
 - [discussionService_TaskComment](entities/discussionService_TaskComment.md)
 - [emailSettings_EmailSettings](entities/emailSettings_EmailSettings.md)
 - [emailSettings_EmailSettingsUpdate](entities/emailSettings_EmailSettingsUpdate.md)
@@ -2187,6 +2198,7 @@ Retained history; these declarations are absent from the selected source invento
 - [AssigneeRecommendationsPanel](modules/AssigneeRecommendationsPanel.md) - `frontend/src/components/team/AssigneeRecommendationsPanel.tsx`
 - [AssigneeSelect](modules/AssigneeSelect.md) - `frontend/src/components/tasks/AssigneeSelect.tsx`
 - [AtRiskTaskReasons](modules/AtRiskTaskReasons.md) - `frontend/src/components/tasks/AtRiskTaskReasons.tsx`
+- [AuditedChangeDialog](modules/AuditedChangeDialog.md) - `frontend/src/components/team/AuditedChangeDialog.tsx`
 - [BacklogPanel](modules/BacklogPanel.md) - `frontend/src/components/tasks/BacklogPanel.tsx`
 - [BareLayout](modules/BareLayout.md) - `frontend/src/components/layout/BareLayout.tsx`
 - [BareLayout.test](modules/BareLayout.test.md) - `frontend/src/components/layout/BareLayout.test.tsx`
@@ -2597,6 +2609,7 @@ Retained history; these declarations are absent from the selected source invento
 - [assignee_recommendation_service](modules/assignee_recommendation_service.md) - Explainable assignee recommendations from team capability profiles.
 - [assignmentOptions](modules/assignmentOptions.md) - `frontend/src/features/planningMasters/assignmentOptions.ts`
 - [atRiskReasons](modules/atRiskReasons.md) - `frontend/src/features/planningMasters/atRiskReasons.ts`
+- [auditedChange](modules/auditedChange.md) - `frontend/src/components/team/auditedChange.ts`
 - [authority](modules/authority.md) - Principal-bound authorization shared by transport adapters and ORM commands.
 - [autonomy___init__](modules/autonomy___init__.md) - Fail-closed primitives for WorkChord autonomous execution.
 - [autonomy_canonical](modules/autonomy_canonical.md) - Canonical serialization and secret-boundary helpers.
