@@ -383,8 +383,10 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [AgentManifestWorkflow](modules/AgentManifestWorkflow.md) | [statusScopes](modules/statusScopes.md) |
 | [AgentManifestWorkflow](modules/AgentManifestWorkflow.md) | [types_agent](modules/types_agent.md) |
 | [AgentModelAdministration.test](modules/AgentModelAdministration.test.md) | [types_agent](modules/types_agent.md) |
+| [AgentModelAdministration](modules/AgentModelAdministration.md) | [auditedChange](modules/auditedChange.md) |
 | [AgentModelAdministration](modules/AgentModelAdministration.md) | [OverflowMenu](modules/OverflowMenu.md) |
 | [AgentModelAdministration](modules/AgentModelAdministration.md) | [types_agent](modules/types_agent.md) |
+| [AuditedChangeDialog](modules/AuditedChangeDialog.md) | [auditedChange](modules/auditedChange.md) |
 | [ConnectAgentSteps.test](modules/ConnectAgentSteps.test.md) | [types_agent](modules/types_agent.md) |
 | [ConnectAgentSteps](modules/ConnectAgentSteps.md) | [connectAgent](modules/connectAgent.md) |
 | [ConnectAgentSteps](modules/ConnectAgentSteps.md) | [types_agent](modules/types_agent.md) |
@@ -408,6 +410,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [TeamProfileManager](modules/TeamProfileManager.md) | [types_agent](modules/types_agent.md) |
 | [TeamProfileManager](modules/TeamProfileManager.md) | [types_team](modules/types_team.md) |
 | [VacationCsvImport](modules/VacationCsvImport.md) | [planningInputService](modules/planningInputService.md) |
+| [auditedChange](modules/auditedChange.md) | [types_agent](modules/types_agent.md) |
 | [directoryModel.test](modules/directoryModel.test.md) | [types_agent](modules/types_agent.md) |
 | [directoryModel.test](modules/directoryModel.test.md) | [types_team](modules/types_team.md) |
 | [directoryModel](modules/directoryModel.md) | [connectAgent](modules/connectAgent.md) |
@@ -717,7 +720,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | Module | Fan-in | Fan-out |
 |--------|--------|---------|
 | [models_task](modules/models_task.md) | 185 | 9 |
-| [Button](modules/Button.md) | 172 | 1 |
+| [Button](modules/Button.md) | 173 | 1 |
 | [models_agent](modules/models_agent.md) | 164 | 5 |
 | [renderWithProviders](modules/renderWithProviders.md) | 152 | 2 |
 | [time](modules/time.md) | 150 | 0 |
@@ -746,10 +749,10 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [upgrade_service](modules/upgrade_service.md) | 48 | 13 |
 | [schemas_task](modules/schemas_task.md) | 47 | 6 |
 | [api](modules/api.md) | 47 | 2 |
-| [types_agent](modules/types_agent.md) | 46 | 1 |
+| [types_agent](modules/types_agent.md) | 47 | 1 |
+| [Input](modules/Input.md) | 45 | 0 |
 | [useScopeLink](modules/useScopeLink.md) | 45 | 3 |
 | [models_calendar](modules/models_calendar.md) | 44 | 2 |
-| [Input](modules/Input.md) | 44 | 0 |
 | [identityContext](modules/identityContext.md) | 44 | 1 |
 | [services_work_metrics](modules/services_work_metrics.md) | 43 | 10 |
 | [query_limits](modules/query_limits.md) | 42 | 0 |
@@ -832,6 +835,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [execution_planning_window](modules/execution_planning_window.md) | 14 | 14 |
 | [task_postponement_service](modules/task_postponement_service.md) | 14 | 16 |
 | [test_review_provenance_transports](modules/test_review_provenance_transports.md) | 14 | 16 |
+| [Checkbox](modules/Checkbox.md) | 14 | 0 |
 | [firstRunSteps](modules/firstRunSteps.md) | 14 | 1 |
 | [workNumbers](modules/workNumbers.md) | 14 | 0 |
 | [iteration_ci](modules/iteration_ci.md) | 13 | 2 |
@@ -841,7 +845,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [github_reconciliation_service](modules/github_reconciliation_service.md) | 13 | 16 |
 | [task_replacement_service](modules/task_replacement_service.md) | 13 | 21 |
 | [test_team_pm_recovery](modules/test_team_pm_recovery.md) | 13 | 17 |
-| [Checkbox](modules/Checkbox.md) | 13 | 0 |
 | [useConfirmDialog](modules/useConfirmDialog.md) | 13 | 1 |
 | [SlideOverDrawer](modules/SlideOverDrawer.md) | 13 | 1 |
 | [destinations](modules/destinations.md) | 13 | 0 |
@@ -1316,12 +1319,13 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [useTaskAssigneeDisplay](modules/useTaskAssigneeDisplay.md) | 2 | 6 |
 | [useTaskReviewer](modules/useTaskReviewer.md) | 2 | 2 |
 | [AgentManifestWorkflow](modules/AgentManifestWorkflow.md) | 2 | 18 |
-| [AgentModelAdministration](modules/AgentModelAdministration.md) | 2 | 23 |
+| [AgentModelAdministration](modules/AgentModelAdministration.md) | 2 | 24 |
 | [AssigneeRecommendationsPanel](modules/AssigneeRecommendationsPanel.md) | 2 | 4 |
 | [ConnectionState](modules/ConnectionState.md) | 2 | 1 |
 | [ImportTeamModal](modules/ImportTeamModal.md) | 2 | 7 |
 | [RuntimeIdentity](modules/RuntimeIdentity.md) | 2 | 2 |
 | [TeamProfileManager](modules/TeamProfileManager.md) | 2 | 21 |
+| [auditedChange](modules/auditedChange.md) | 2 | 1 |
 | [ConvertTriageDrawer](modules/ConvertTriageDrawer.md) | 2 | 24 |
 | [TriageActionModal](modules/TriageActionModal.md) | 2 | 11 |
 | [TriageDetailPanel](modules/TriageDetailPanel.md) | 2 | 11 |
@@ -1477,6 +1481,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [TaskRoutingSummary](modules/TaskRoutingSummary.md) | 1 | 2 |
 | [TaskViewOptions](modules/TaskViewOptions.md) | 1 | 3 |
 | [taskSearchResults](modules/taskSearchResults.md) | 1 | 2 |
+| [AuditedChangeDialog](modules/AuditedChangeDialog.md) | 1 | 5 |
 | [ModelBindings](modules/ModelBindings.md) | 1 | 2 |
 | [ModelCatalog](modules/ModelCatalog.md) | 1 | 3 |
 | [TeamDirectory](modules/TeamDirectory.md) | 1 | 14 |

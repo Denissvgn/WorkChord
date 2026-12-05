@@ -161,9 +161,9 @@ describe('Team page roster read through the API client', () => {
         await user.selectOptions(within(drawer).getByRole('combobox', { name: 'Actor' }), '11');
         await user.selectOptions(within(drawer).getByRole('combobox', { name: 'Catalog entry' }), '21');
         await user.click(within(drawer).getByRole('button', { name: 'Create' }));
-        const dialog = screen.getByRole('dialog', { name: 'Audited change controls' });
+        const dialog = screen.getByRole('dialog', { name: 'Bind this model to this actor?' });
         await user.type(within(dialog).getByLabelText('Change rationale'), 'Connect the worker model');
-        await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+        await user.click(within(dialog).getByRole('button', { name: 'Create binding' }));
         await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Create model binding' })).not.toBeInTheDocument());
         expect(requests.filter(request => request.method === 'post')).toHaveLength(1);
         expect(new Set(requests.map(request => `${request.method} ${request.url}`))).toEqual(new Set([
