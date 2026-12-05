@@ -10,7 +10,7 @@ _Auto-generated from `frontend/src/features/agentTeamSetup/manifestLocations.tes
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
-| `./manifestLocations` | `fieldIssues`, `lineForPath`, `lineRange`, `pathIssue`, `syntaxIssue` | — | compiler-dependent |
+| `./manifestLocations` | `addManifestSection`, `fieldIssues`, `lineForExactPath`, `lineForPath`, `lineRange`, `pathIssue`, `syntaxIssue` | — | compiler-dependent |
 | `vitest` | `describe`, `expect`, `it` | — | compiler-dependent |
 
 ## Module Signals
@@ -18,7 +18,7 @@ _Auto-generated from `frontend/src/features/agentTeamSetup/manifestLocations.tes
 | Signal | Values |
 |--------|--------|
 | Constants | `text` |
-| Module calls | `describe` |
+| Module calls | `describe`, `describe` |
 
 ## Local dependency map
 

@@ -20,7 +20,7 @@ _Auto-generated from `frontend/src/components/team/AgentManifestWorkflow.tsx`._
 | `../../components/ui/MasterProgress` | `MasterProgress` | — | compiler-dependent |
 | `../../features/agentTeamSetup/manifest` | `parseAgentTeamMasterEditor` | — | compiler-dependent |
 | `../../features/agentTeamSetup/manifestLocations` | `EditorIssue` | Declaration | erased |
-| `../../features/agentTeamSetup/manifestLocations` | `fieldIssues`, `lineForPath`, `lineRange`, `pathIssue`, `syntaxIssue` | — | compiler-dependent |
+| `../../features/agentTeamSetup/manifestLocations` | `addManifestSection`, `fieldIssues`, `lineForExactPath`, `lineRange`, `pathIssue`, `syntaxIssue` | — | compiler-dependent |
 | `../../features/agentTeamSetup/masters` | `AGENT_TEAM_STEP_DEFINITIONS`, `stateTone` | — | compiler-dependent |
 | `../../features/agentTeamSetup/statusScopes` | `RuntimeReadinessState`, `SessionAuthorityState`, `TopologyConfigurationState` | Specifier | compiler-dependent |
 | `../../features/agentTeamSetup/statusScopes` | `deriveAgentTeamStatusScopes` | — | compiler-dependent |
@@ -41,7 +41,7 @@ _Auto-generated from `frontend/src/components/team/AgentManifestWorkflow.tsx`._
 | Signal | Values |
 |--------|--------|
 | Exports | `default` |
-| Constants | `topologyTone`, `authorityTone`, `runtimeTone`, `AGENT_TEAM_OPERATION_KEYS`, `AGENT_TEAM_RECONCILIATION_KEYS`, `AGENT_TEAM_APPLY_STATUS_KEYS`, `AGENT_TEAM_APPLY_STATUS_TONES`, `AGENT_TEAM_ACTION_STATUS_KEYS`, `AGENT_TEAM_ACTION_STATUS_TONES` |
+| Constants | `topologyTone`, `authorityTone`, `runtimeTone`, `AGENT_TEAM_OPERATION_KEYS`, `AGENT_TEAM_RECONCILIATION_KEYS`, `AGENT_TEAM_APPLY_STATUS_KEYS`, `AGENT_TEAM_APPLY_STATUS_TONES`, `AGENT_TEAM_ACTION_STATUS_KEYS`, `AGENT_TEAM_ACTION_STATUS_TONES`, `STARTER_MANIFEST` |
 
 ## Local dependency map
 
@@ -78,7 +78,8 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [WorkflowFocusIntent](../entities/WorkflowFocusIntent.md) | Interface | 137 | — | — |
-| [StatusTone](../entities/StatusTone.md) | Type alias | 67 | `'done' \| 'warn' \| 'blocked' \| 'opt' \| 'accent'` | — |
-| [AgentTeamActionReceiptStatus](../entities/AgentTeamActionReceiptStatus.md) | Type alias | 134 | `AgentTeamApplyResponse['receipts'][number]['status']` | — |
-| [WorkflowFocusTarget](../entities/WorkflowFocusTarget.md) | Type alias | 135 | `'plan' \| 'receipt'` | — |
+| [WorkflowFocusIntent](../entities/WorkflowFocusIntent.md) | Interface | 183 | — | — |
+| [PlanConflict](../entities/PlanConflict.md) | Type alias | 66 | <pre><code>&#124; &#123; kind&#58; &#39;identity&#39;&#59; editor&#58; string&#59; draftKey&#58; string&#59; teamKey&#58; string &#124; null &#125;&#10;    &#124; &#123; kind&#58; &#39;revision&#39;&#59; editor&#58; string&#59; expected&#58; number &#124; null&#59; current&#58; number &#124; null &#125;</code></pre> | Why a dry run was refused before planning. A draft for another topology cannot be |
+| [StatusTone](../entities/StatusTone.md) | Type alias | 113 | `'done' \| 'warn' \| 'blocked' \| 'opt' \| 'accent'` | — |
+| [AgentTeamActionReceiptStatus](../entities/AgentTeamActionReceiptStatus.md) | Type alias | 180 | `AgentTeamApplyResponse['receipts'][number]['status']` | — |
+| [WorkflowFocusTarget](../entities/WorkflowFocusTarget.md) | Type alias | 181 | `'plan' \| 'receipt'` | — |
