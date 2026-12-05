@@ -17,7 +17,7 @@ _Auto-generated from `frontend/src/utils/formatDate.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Exports | `DateInput`, `EMPTY_DATE`, `formatDate`, `formatDateTime` |
+| Exports | `DateInput`, `EMPTY_DATE`, `formatDate`, `formatDateTime`, `formatDateTimeWithSeconds` |
 | Constants | `EMPTY_DATE`, `DATE_ONLY` |
 
 ## Local dependency map
@@ -38,7 +38,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (58) |
+| Inbound | `frontend` (60) |
 | Outbound | `frontend` (1) |
 
 ### External packages
@@ -47,7 +47,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 1 | 0 |
 
-> All 59 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 61 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -61,3 +61,4 @@ flowchart LR
 |----------|-----------|------------|-------------|
 | `formatDate` | `(value: DateInput, language?: string) -> string` | — | Format a date using the active application language. |
 | `formatDateTime` | `(value: DateInput, language?: string) -> string` | — | Format an instant in UTC using the active application language. Date-only |
+| `formatDateTimeWithSeconds` | `(value: DateInput, language?: string) -> string` | — | Format an instant in UTC to the second, for results that can repeat within a minute. Other callers keep |

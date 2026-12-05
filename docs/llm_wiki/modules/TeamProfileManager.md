@@ -20,7 +20,7 @@ Profile and skill writes send the original complete observed revisions. Deletion
 | `../../services/planningInputService` | `ObservedPlanningInput` | Specifier | compiler-dependent |
 | `../../services/planningInputService` | `planningInputService` | — | compiler-dependent |
 | `../../services/teamService` | `teamService` | — | compiler-dependent |
-| `../../types/agent` | `AgentActorRosterItem` | Declaration | erased |
+| `../../types/agent` | `AgentActorRosterItem`, `AgentTeamMemberSpec` | Declaration | erased |
 | `../../types/team` | `TeamMemberAssignmentMode`, `TeamMemberProfile`, `TeamMemberProfileCreate`, `TeamMemberProfileKind`, `TeamMemberProfileSkill`, `TeamMemberProfileSkillCreate`, `TeamMemberProfileUpdate` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
 | `../../utils/formatDate` | `formatDateTime` | — | compiler-dependent |
@@ -82,10 +82,10 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [LinkProfileError](../entities/LinkProfileError.md) | Class | 330 | `Error` | — |
+| [LinkProfileError](../entities/LinkProfileError.md) | Class | 336 | `Error` | — |
 | [TeamProfileManagerProps](../entities/TeamProfileManagerProps.md) | Interface | 91 | — | — |
 | [FormBase](../entities/FormBase.md) | Interface | 105 | — | The profile as it was observed: the editable values and the revisions they were read at stay together. |
-| [ProfileDrawerProps](../entities/ProfileDrawerProps.md) | Interface | 334 | — | — |
+| [ProfileDrawerProps](../entities/ProfileDrawerProps.md) | Interface | 340 | — | — |
 | [ObservedProfile](../entities/ObservedProfile.md) | Type alias | 101 | `ObservedPlanningInput<TeamMemberProfile>` | — |
 | [ProfileContext](../entities/ProfileContext.md) | Type alias | 102 | `ReturnType<typeof usePlanningObservation<TeamMemberProfile>>` | — |
 

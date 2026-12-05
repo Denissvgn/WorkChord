@@ -339,6 +339,29 @@ describe('Connect agent steps', () => {
         expect(screen.getByRole('button', { name: 'Check connection' })).toBeEnabled();
     });
 
+    it('reports each check of a still-waiting member with its own result, and names the last server check', async () => {
+        const waitingSpec: AgentTeamMemberSpec = { ...member('worker', 'codex-worker-1'), runtime_ref: 'runtime://codex/codex-worker-1' };
+        service.getAgentTeamStartingPoints.mockResolvedValue({
+            current: { ...structuredClone(current), workers: [...current.workers, waitingSpec] }, template: structuredClone(current),
+        });
+        service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(waitingSpec, {
+            configured: true, package_acknowledged: true, acknowledgement_state: 'current', connection_state: 'unobserved',
+        })] });
+        const { user } = renderWithProviders(<ConnectAgentSteps />);
+        await user.click(await screen.findByRole('button', { name: 'Resume codex-worker-1 (workchord-codex-worker-1) · Worker · Codex' }));
+
+        const result = () => screen.findByText(/^Checked at .*: still waiting\./, { selector: '[role="status"][data-check-seq]' });
+        await user.click(await screen.findByRole('button', { name: 'Check connection' }));
+        expect((await result()).getAttribute('data-check-seq')).toBe('1');
+        expect(screen.getByText(/^Last server check: /)).toBeInTheDocument();
+        expect(screen.getByText('Last runtime contact: none recorded')).toBeInTheDocument();
+
+        const reads = service.getAgentTeamStatus.mock.calls.length;
+        await user.click(screen.getByRole('button', { name: 'Check connection' }));
+        await waitFor(() => expect(service.getAgentTeamStatus.mock.calls.length).toBeGreaterThan(reads));
+        await waitFor(() => expect((screen.getByText(/^Checked at .*: still waiting\./, { selector: '[role="status"][data-check-seq]' })).getAttribute('data-check-seq')).toBe('2'));
+    });
+
     it('shows the server reason and code when the team cannot be loaded', async () => {
         service.getAgentTeamStatus.mockRejectedValue(new AxiosError('Conflict', 'ERR_BAD_REQUEST', undefined, undefined, {
             status: 409, statusText: 'Conflict', headers: {}, config: {} as never,
