@@ -737,7 +737,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [apiError](modules/apiError.md) | 82 | 3 |
 | [i18n](modules/i18n.md) | 74 | 1 |
 | [agent_service](modules/agent_service.md) | 73 | 24 |
-| [formatDate](modules/formatDate.md) | 60 | 1 |
+| [formatDate](modules/formatDate.md) | 61 | 1 |
 | [identity_service](modules/identity_service.md) | 57 | 10 |
 | [Select](modules/Select.md) | 53 | 1 |
 | [taskService](modules/taskService.md) | 52 | 3 |
@@ -1167,7 +1167,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [taskDraftStorage](modules/taskDraftStorage.md) | 3 | 1 |
 | [taskRowParts](modules/taskRowParts.md) | 3 | 3 |
 | [useTaskSelection](modules/useTaskSelection.md) | 3 | 0 |
-| [ConnectAgentSteps](modules/ConnectAgentSteps.md) | 3 | 17 |
+| [ConnectAgentSteps](modules/ConnectAgentSteps.md) | 3 | 18 |
 | [ConnectionSteps](modules/ConnectionSteps.md) | 3 | 6 |
 | [StatusPill](modules/StatusPill.md) | 3 | 2 |
 | [SegmentedControl](modules/SegmentedControl.md) | 3 | 0 |

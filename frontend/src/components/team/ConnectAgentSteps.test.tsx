@@ -311,11 +311,11 @@ describe('Connect agent steps', () => {
             prepare();
             const view = renderWithProviders(<Host />, { initialEntries: ['/team?tab=connect'] });
             await view.user.click(await screen.findByRole('button', { name: betaChoice }));
-            expect(screen.getByTestId('address')).toHaveTextContent('backend-b');
+            await waitFor(() => expect(screen.getByTestId('address')).toHaveTextContent('backend-b'));
             await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent('backend-b'));
 
             await view.user.click(screen.getByRole('button', { name: 'Back to waiting agents' }));
-            expect(screen.getByTestId('address')).toHaveTextContent('none');
+            await waitFor(() => expect(screen.getByTestId('address')).toHaveTextContent('none'));
             expect(screen.getByRole('button', { name: betaChoice })).toHaveFocus();
             expect(screen.queryByText('Credential file')).not.toBeInTheDocument();
 
@@ -353,7 +353,7 @@ describe('Connect agent steps', () => {
             renderWithProviders(<Host />, { initialEntries: ['/team?tab=connect&actor=backend-b'] });
             expect(await screen.findByText('That agent is no longer waiting to be connected. Choose another agent from the list, or connect a new one.')).toBeVisible();
             expect(screen.queryByText('Credential file')).not.toBeInTheDocument();
-            expect(screen.getByTestId('address')).toHaveTextContent('none');
+            await waitFor(() => expect(screen.getByTestId('address')).toHaveTextContent('none'));
             expect(screen.getByRole('button', { name: alphaChoice })).toBeVisible();
         });
 
@@ -361,9 +361,10 @@ describe('Connect agent steps', () => {
             prepare([alpha]);
             const view = renderWithProviders(<Host />, { initialEntries: ['/elsewhere', '/team?tab=connect&actor=backend-b'] });
             expect(await screen.findByText(/no longer waiting to be connected/)).toBeVisible();
-            expect(screen.getByTestId('address')).toHaveTextContent('none');
+            // The stale address is replaced by an effect after the note renders.
+            await waitFor(() => expect(screen.getByTestId('address')).toHaveTextContent('none'));
             await view.user.click(screen.getByRole('button', { name: 'history back' }));
-            expect(screen.getByTestId('path')).toHaveTextContent('/elsewhere');
+            await waitFor(() => expect(screen.getByTestId('path')).toHaveTextContent('/elsewhere'));
         });
 
         it('replaces only the stale entry when Forward lands on an actor that stopped waiting', async () => {
@@ -371,9 +372,9 @@ describe('Connect agent steps', () => {
             const view = renderWithProviders(<Host />, { initialEntries: ['/team?tab=connect', '/team?tab=connect&actor=backend-b', '/elsewhere'] });
             await view.user.click(screen.getByRole('button', { name: 'history back' }));
             expect(await screen.findByText(/no longer waiting to be connected/)).toBeVisible();
-            expect(screen.getByTestId('address')).toHaveTextContent('none');
+            await waitFor(() => expect(screen.getByTestId('address')).toHaveTextContent('none'));
             await view.user.click(screen.getByRole('button', { name: 'history forward' }));
-            expect(screen.getByTestId('path')).toHaveTextContent('/elsewhere');
+            await waitFor(() => expect(screen.getByTestId('path')).toHaveTextContent('/elsewhere'));
         });
 
         it('keeps the selection in its own state when the host gives no address', async () => {
@@ -575,6 +576,27 @@ describe('Connect agent steps', () => {
         await changeToPi();
         expect(screen.getByRole('status')).toHaveTextContent('marks this entry as local-first');
         expect(screen.getByRole('status')).toHaveTextContent('does not confirm');
+    });
+
+    it('shows the chosen entry\'s last operator verification beside the picker, with a never-verified and an old entry distinct', async () => {
+        const recent: AgentModelCatalogEntry = { ...model, key: 'recent', configured_model_alias: 'Recent model', last_verified_at: '2026-11-02T10:00:00Z' };
+        const old: AgentModelCatalogEntry = { ...model, id: 2, key: 'old', configured_model_alias: 'Old model', last_verified_at: '2025-03-04T08:00:00Z' };
+        const never: AgentModelCatalogEntry = { ...model, id: 3, key: 'never', configured_model_alias: 'Never model', last_verified_at: null };
+        service.getModelCatalog.mockResolvedValue([recent, old, never]);
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        await screen.findByRole('radio', { name: 'Worker' });
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('radio', { name: 'Codex' }));
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        const picker = screen.getByRole('combobox', { name: 'Which model will it use?' });
+        expect(screen.queryByText(/Last operator verification/)).not.toBeInTheDocument();
+        await view.user.selectOptions(picker, 'recent');
+        expect(screen.getByText(/Last operator verification/).closest('p')).toHaveTextContent('2026');
+        await view.user.selectOptions(picker, 'old');
+        expect(screen.getByText(/Last operator verification/).closest('p')).toHaveTextContent('2025');
+        await view.user.selectOptions(picker, 'never');
+        expect(screen.getByText(/Last operator verification/).closest('p')).toHaveTextContent('Never recorded');
+        expect(screen.getByText(/does not show that the provider is available now/)).toBeVisible();
     });
 
     it('lets an intentional custom configuration be kept, labelled as custom, and reviewed', async () => {
