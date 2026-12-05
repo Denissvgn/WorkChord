@@ -30,11 +30,14 @@ flowchart LR
     n0["DateInput (frontend/src/utils/formatDate.ts)"]
     n1["formatDate (frontend/src/utils/formatDate.ts)"]
     n2["formatDateTime (frontend/src/utils/formatDate.ts)"]
+    n3["formatDateTimeWithSeconds (frontend/src/utils/formatDate.ts)"]
     n1 --> n0
     n2 --> n0
+    n3 --> n0
     click n0 "../modules/formatDate.md"
     click n1 "../modules/formatDate.md"
     click n2 "../modules/formatDate.md"
+    click n3 "../modules/formatDate.md"
 ```
 
 ### Summary
@@ -49,3 +52,4 @@ flowchart LR
 |---|---|---|---:|
 | `formatDate` | type_reference | [formatDate](../modules/formatDate.md) | — |
 | `formatDateTime` | type_reference | [formatDate](../modules/formatDate.md) | — |
+| `formatDateTimeWithSeconds` | type_reference | [formatDate](../modules/formatDate.md) | — |

@@ -28,10 +28,13 @@ _Auto-generated from `DirectoryRole` in `frontend/src/components/team/directoryM
 ```mermaid
 flowchart LR
     n0["DirectoryRole (frontend/src/components/team/directoryModel.ts)"]
-    n1["distinctRole (frontend/src/components/team/directoryModel.ts)"]
+    n1["directoryRoleOf (frontend/src/components/team/directoryModel.ts)"]
+    n2["distinctRole (frontend/src/components/team/directoryModel.ts)"]
     n1 --> n0
+    n2 --> n0
     click n0 "../modules/directoryModel.md"
     click n1 "../modules/directoryModel.md"
+    click n2 "../modules/directoryModel.md"
 ```
 
 ### Summary
@@ -44,4 +47,5 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `directoryRoleOf` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
 | `distinctRole` | type_reference | [directoryModel](../modules/directoryModel.md) | — |

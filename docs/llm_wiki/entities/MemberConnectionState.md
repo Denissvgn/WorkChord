@@ -1,13 +1,13 @@
 # MemberConnectionState
 
-**Location:** `frontend/src/features/agentTeamSetup/connectAgent.ts:71`
+**Location:** `frontend/src/features/agentTeamSetup/connectAgent.ts:85`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [connectAgent](../modules/connectAgent.md)
 **Target:**
 
 ```typescript
-| 'unknown' | 'not_configured' | 'disabled' | 'identity_refused' | 'identity_stale' | 'awaiting_acknowledgement'
+| 'unknown' | 'not_configured' | 'delivery_unconfirmed' | 'disabled' | 'identity_refused' | 'identity_stale' | 'awaiting_acknowledgement'
     | 'acknowledgement_stale' | 'awaiting_observation' | 'observation_stale' | 'connected'
 ```
 
@@ -16,6 +16,9 @@
 The one reading of a team member's connection, in the order a person has to act on it:
 - `unknown`: the team status does not include this member, so nothing is known.
 - `not_configured`: declared in the topology, but the member was never created.
+- `delivery_unconfirmed`: the member was created, but the server never confirmed that it wrote the member's key to
+  the credential folder (delivery `uncertain` or still `pending`), so it cannot connect. Waiting, checking again
+  or retrying cannot change that; only the operator's credential recovery in Advanced does.
 - `disabled`: the server disabled the member, or its actor is not enabled after a current acknowledgement
   (a member waiting for its first acknowledgement is not enabled yet, so that alone is not disabled);
   its handoff cannot be resumed as it is.
@@ -41,10 +44,23 @@ The one reading of a team member's connection, in the order a person has to act 
 ## Relationships
 
 <!-- Auto-generated relationship summary. Do not edit by hand. -->
-*No generated relationships detected.*
+```mermaid
+flowchart LR
+    n0["MemberConnectionState (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n1["frontend/src/components/team/ConnectionSteps.tsx"]
+    n1 --> n0
+    click n0 "../modules/connectAgent.md"
+    click n1 "../modules/ConnectionSteps.md"
+```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
 | [connectAgent](../modules/connectAgent.md) | 0 | — |
+
+### References
+
+| Reference | Kind | Source | Call sites |
+|---|---|---|---:|
+| `ConnectionSteps` | import | [ConnectionSteps](../modules/ConnectionSteps.md) | — |

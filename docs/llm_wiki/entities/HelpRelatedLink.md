@@ -1,6 +1,6 @@
 # HelpRelatedLink
 
-**Location:** `frontend/src/navigation/helpContexts.ts:18`
+**Location:** `frontend/src/navigation/helpContexts.ts:19`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [helpContexts](../modules/helpContexts.md)
