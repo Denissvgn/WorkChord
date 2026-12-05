@@ -16,6 +16,7 @@ _Auto-generated from `frontend/src/pages/TeamPage.test.tsx`._
 | `../types/agent` | `AgentActorRosterItem`, `AgentModelBinding`, `AgentTeamMemberStatus`, `AgentTeamStatus` | Declaration | erased |
 | `../types/team` | `TeamMemberProfile`, `TeamMemberProfileSkill` | Declaration | erased |
 | `../utils/adminAccess` | `clearAdminApiKey`, `setAdminApiKey` | — | compiler-dependent |
+| `../utils/agentAccess` | `clearAgentApiKey`, `setAgentApiKey` | — | compiler-dependent |
 | `./TeamPage` | `TeamPage` | — | compiler-dependent |
 | `@testing-library/react` | `act`, `screen`, `waitFor`, `within` | — | compiler-dependent |
 | `vitest` | `afterEach`, `beforeEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
@@ -25,7 +26,7 @@ _Auto-generated from `frontend/src/pages/TeamPage.test.tsx`._
 | Signal | Values |
 |--------|--------|
 | Constants | `services`, `binding`, `PEOPLE`, `RECENT`, `NOT_RECENT`, `NEVER` |
-| Module calls | `services = hoisted`, `mock`, `mock`, `mock`, `describe` |
+| Module calls | `services = hoisted`, `mock`, `mock`, `mock`, `mock`, `describe` |
 
 ## Local dependency map
 
@@ -42,6 +43,7 @@ flowchart LR
     n5["frontend/src/types/agent.ts"]
     n6["frontend/src/types/team.ts"]
     n7["frontend/src/utils/adminAccess.ts"]
+    n8["frontend/src/utils/agentAccess.ts"]
     n0 --> n5
     n0 --> n6
     n1 --> n0
@@ -51,6 +53,7 @@ flowchart LR
     n1 --> n5
     n1 --> n6
     n1 --> n7
+    n1 --> n8
     click n0 "../modules/directoryModel.md"
     click n1 "../modules/TeamPage.test.md"
     click n2 "../modules/TeamPage.md"
@@ -59,6 +62,7 @@ flowchart LR
     click n5 "../modules/types_agent.md"
     click n6 "../modules/types_team.md"
     click n7 "../modules/adminAccess.md"
+    click n8 "../modules/agentAccess.md"
 ```
 
 ### Internal neighbors
@@ -72,6 +76,7 @@ flowchart LR
 | Outbound | [types_agent](../modules/types_agent.md) |
 | Outbound | [types_team](../modules/types_team.md) |
 | Outbound | [adminAccess](../modules/adminAccess.md) |
+| Outbound | [agentAccess](../modules/agentAccess.md) |
 
 ### External packages
 

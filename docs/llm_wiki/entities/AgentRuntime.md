@@ -30,17 +30,20 @@ flowchart LR
     n0["AgentRuntime (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
     n1["frontend/src/components/team/ConnectAgentSteps.tsx"]
     n2["buildConnectedMember (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n3["runtimeOfMember (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n4["runtimeSnippet (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n3["runtimeAdapterFolder (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n4["runtimeOfMember (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n5["runtimeSnippet (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
     n4 --> n0
+    n5 --> n0
     click n0 "../modules/connectAgent.md"
     click n1 "../modules/ConnectAgentSteps.md"
     click n2 "../modules/connectAgent.md"
     click n3 "../modules/connectAgent.md"
     click n4 "../modules/connectAgent.md"
+    click n5 "../modules/connectAgent.md"
 ```
 
 ### Summary
@@ -55,5 +58,6 @@ flowchart LR
 |---|---|---|---:|
 | `ConnectAgentSteps` | import | [ConnectAgentSteps](../modules/ConnectAgentSteps.md) | — |
 | `buildConnectedMember` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
+| `runtimeAdapterFolder` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `runtimeOfMember` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `runtimeSnippet` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
