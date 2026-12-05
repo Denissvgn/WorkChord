@@ -6,7 +6,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2093 | [Open section](#entities) |
+| Entities | 2095 | [Open section](#entities) |
 | Modules | 1331 | [Open section](#modules) |
 | Workflows | 300 | [Open section](#workflows) |
 | Guides | 0 | No pages |
@@ -679,6 +679,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [LegacySnapshotImport](entities/LegacySnapshotImport.md)
 - [LegacySnapshotImportRequest](entities/LegacySnapshotImportRequest.md)
 - [LinkProfileError](entities/LinkProfileError.md)
+- [LinkStoppedError](entities/LinkStoppedError.md)
 - [LiveOwnership](entities/LiveOwnership.md)
 - [LiveStatus](entities/LiveStatus.md)
 - [LoadedRelease](entities/LoadedRelease.md)
@@ -857,6 +858,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [PrincipalRecoveryRequest](entities/PrincipalRecoveryRequest.md)
 - [ProfileAbsence](entities/ProfileAbsence.md)
 - [ProfileAvailability](entities/ProfileAvailability.md)
+- [ProfileChoice](entities/ProfileChoice.md)
 - [ProfileContext](entities/ProfileContext.md)
 - [ProfileDrawerProps](entities/ProfileDrawerProps.md)
 - [ProfileError](entities/ProfileError.md)

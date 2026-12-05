@@ -35,7 +35,7 @@ Profile and skill writes send the original complete observed revisions. Deletion
 | `./ConnectionState` | `MemberConnectionSummary` | — | compiler-dependent |
 | `./ConnectionSteps` | `ConnectionSteps` | — | compiler-dependent |
 | `./directoryModel` | `AgentStatus`, `DirectoryActor`, `DirectoryRow` | Specifier | compiler-dependent |
-| `./directoryModel` | `UNKNOWN_STATUS`, `actorIdentityLabel`, `connectionLabelKey`, `modelName`, `rosterActorLabel`, `statusKnown` | — | compiler-dependent |
+| `./directoryModel` | `UNKNOWN_STATUS`, `actorIdentityLabel`, `actorName`, `connectionLabelKey`, `modelName`, `rosterActorLabel`, `statusKnown` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation`, `useQueryClient` | — | compiler-dependent |
 | `lucide-react` | `Plus`, `Trash2` | — | compiler-dependent |
 | `react` | `RefObject` | Specifier | compiler-dependent |
@@ -84,12 +84,14 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [LinkProfileError](../entities/LinkProfileError.md) | Class | 371 | `Error` | — |
+| [LinkProfileError](../entities/LinkProfileError.md) | Class | 509 | `Error` | — |
+| [LinkStoppedError](../entities/LinkStoppedError.md) | Class | 514 | `Error` | Linking stopped before the agent was linked; the message says why and what, if anything, was left behind. |
 | [TeamProfileManagerProps](../entities/TeamProfileManagerProps.md) | Interface | 93 | — | — |
-| [FormBase](../entities/FormBase.md) | Interface | 107 | — | The profile as it was observed: the editable values and the revisions they were read at stay together. |
-| [ProfileDrawerProps](../entities/ProfileDrawerProps.md) | Interface | 375 | — | — |
-| [ObservedProfile](../entities/ObservedProfile.md) | Type alias | 103 | `ObservedPlanningInput<TeamMemberProfile>` | — |
-| [ProfileContext](../entities/ProfileContext.md) | Type alias | 104 | `ReturnType<typeof usePlanningObservation<TeamMemberProfile>>` | — |
+| [FormBase](../entities/FormBase.md) | Interface | 109 | — | The profile as it was observed: the editable values and the revisions they were read at stay together. |
+| [ProfileDrawerProps](../entities/ProfileDrawerProps.md) | Interface | 516 | — | — |
+| [ObservedProfile](../entities/ObservedProfile.md) | Type alias | 105 | `ObservedPlanningInput<TeamMemberProfile>` | — |
+| [ProfileContext](../entities/ProfileContext.md) | Type alias | 106 | `ReturnType<typeof usePlanningObservation<TeamMemberProfile>>` | — |
+| [ProfileChoice](../entities/ProfileChoice.md) | Type alias | 319 | `{ kind: 'existing'; profileId: number } \| { kind: 'new' }` | The choice for an agent without a profile: an existing profile by id, or a new profile created for it. |
 
 ## Functions
 

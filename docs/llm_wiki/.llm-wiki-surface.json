@@ -18,7 +18,7 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2093,
+      "entities": 2095,
       "flows": 690,
       "guides": 0,
       "index": 1,
@@ -29,7 +29,7 @@
       "workflows": 300
     },
     "dependency_architecture": 2,
-    "total": 4431
+    "total": 4433
   },
   "dependency_pages": {
     "count": 2,
@@ -56095,6 +56095,7 @@
         "entities/LegacySnapshotImportRequest.md",
         "entities/LegacySQLiteFactory.md",
         "entities/LinkProfileError.md",
+        "entities/LinkStoppedError.md",
         "entities/LiveOwnership.md",
         "entities/LiveStatus.md",
         "entities/LLMCallResult.md",
@@ -56351,6 +56352,7 @@
         "entities/PrincipalRecoveryRequest.md",
         "entities/ProfileAbsence.md",
         "entities/ProfileAvailability.md",
+        "entities/ProfileChoice.md",
         "entities/ProfileContext.md",
         "entities/ProfileDrawerProps.md",
         "entities/ProfileError.md",
@@ -69542,6 +69544,18 @@
       "title": "LinkProfileError"
     },
     {
+      "canonical_path": "entities/LinkStoppedError.md",
+      "id": "LinkStoppedError",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/LinkStoppedError",
+      "outgoing_internal_links": [
+        "modules/TeamProfileManager.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/TeamProfileManager.tsx",
+      "title": "LinkStoppedError"
+    },
+    {
       "canonical_path": "entities/LiveOwnership.md",
       "id": "LiveOwnership",
       "kind": "entities",
@@ -73215,6 +73229,18 @@
       "role": "semantic",
       "source_path": "backend/app/models/capacity.py",
       "title": "ProfileAvailability"
+    },
+    {
+      "canonical_path": "entities/ProfileChoice.md",
+      "id": "ProfileChoice",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ProfileChoice",
+      "outgoing_internal_links": [
+        "modules/TeamProfileManager.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/TeamProfileManager.tsx",
+      "title": "ProfileChoice"
     },
     {
       "canonical_path": "entities/ProfileContext.md",
@@ -105064,7 +105090,9 @@
       "outgoing_internal_links": [
         "entities/FormBase.md",
         "entities/LinkProfileError.md",
+        "entities/LinkStoppedError.md",
         "entities/ObservedProfile.md",
+        "entities/ProfileChoice.md",
         "entities/ProfileContext.md",
         "entities/ProfileDrawerProps.md",
         "entities/TeamProfileManagerProps.md",
@@ -132386,5 +132414,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:83fac8bbbcdd98f87750593e0a2005a9d385748328b689c24e8911f760a70008"
+  "source_hash": "sha256:e3b27b656d12bfdfa05013cc07c05d7579b068c28fa4d65d613b6113bb6a7ce3"
 }
