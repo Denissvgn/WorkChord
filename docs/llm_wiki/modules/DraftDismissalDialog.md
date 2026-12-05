@@ -35,7 +35,9 @@ flowchart LR
     n4["frontend/src/components/tasks/TaskEditorDrawer.tsx"]
     n5["frontend/src/components/tasks/TimeEntriesPanel.tsx"]
     n6["frontend/src/components/tasks/useDraftDismissal.ts"]
-    n7["frontend/src/features/firstRun/sampleProject.test.tsx"]
+    n7["frontend/src/components/team/AgentModelAdministration.tsx"]
+    n8["frontend/src/components/team/TeamProfileManager.tsx"]
+    n9["frontend/src/features/firstRun/sampleProject.test.tsx"]
     n2 --> n0
     n2 --> n1
     n2 --> n6
@@ -47,6 +49,10 @@ flowchart LR
     n5 --> n6
     n7 --> n2
     n7 --> n6
+    n8 --> n2
+    n8 --> n6
+    n9 --> n2
+    n9 --> n6
     click n0 "../modules/ConfirmDialog.md"
     click n1 "../modules/leaveGuardBypass.md"
     click n2 "../modules/DraftDismissalDialog.md"
@@ -54,7 +60,9 @@ flowchart LR
     click n4 "../modules/TaskEditorDrawer.md"
     click n5 "../modules/TimeEntriesPanel.md"
     click n6 "../modules/useDraftDismissal.md"
-    click n7 "../modules/sampleProject.test.md"
+    click n7 "../modules/AgentModelAdministration.md"
+    click n8 "../modules/TeamProfileManager.md"
+    click n9 "../modules/sampleProject.test.md"
 ```
 
 ### Internal neighbors
@@ -64,6 +72,8 @@ flowchart LR
 | Inbound | [GuardedTaskDrawer](../modules/GuardedTaskDrawer.md) |
 | Inbound | [TaskEditorDrawer](../modules/TaskEditorDrawer.md) |
 | Inbound | [TimeEntriesPanel](../modules/TimeEntriesPanel.md) |
+| Inbound | [AgentModelAdministration](../modules/AgentModelAdministration.md) |
+| Inbound | [TeamProfileManager](../modules/TeamProfileManager.md) |
 | Inbound | [sampleProject.test](../modules/sampleProject.test.md) |
 | Outbound | [ConfirmDialog](../modules/ConfirmDialog.md) |
 | Outbound | [leaveGuardBypass](../modules/leaveGuardBypass.md) |
@@ -85,4 +95,4 @@ flowchart LR
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `DraftDismissalDialog` | `({ guard }: { guard: DraftGuard })` | — | — |
+| `DraftDismissalDialog` | `({ guard, title }: { guard: DraftGuard; title?: string })` | — | `title` names the subject when the draft is not a task. |

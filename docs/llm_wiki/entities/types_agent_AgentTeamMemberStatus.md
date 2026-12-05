@@ -61,9 +61,10 @@ flowchart LR
     n5["frontend/src/components/team/directoryModel.ts"]
     n6["frontend/src/components/team/TeamProfileManager.test.tsx"]
     n7["frontend/src/features/agentTeamSetup/connectAgent.test.ts"]
-    n8["isConnected (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n9["memberConnection (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n10["frontend/src/pages/TeamPage.test.tsx"]
+    n8["handoffModels (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n9["isConnected (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n10["memberConnection (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n11["frontend/src/pages/TeamPage.test.tsx"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -74,6 +75,7 @@ flowchart LR
     n8 --> n0
     n9 --> n0
     n10 --> n0
+    n11 --> n0
     click n0 "../modules/types_agent.md"
     click n1 "../modules/ConnectAgentSteps.test.md"
     click n2 "../modules/ConnectionSteps.test.md"
@@ -84,7 +86,8 @@ flowchart LR
     click n7 "../modules/connectAgent.test.md"
     click n8 "../modules/connectAgent.md"
     click n9 "../modules/connectAgent.md"
-    click n10 "../modules/TeamPage.test.md"
+    click n10 "../modules/connectAgent.md"
+    click n11 "../modules/TeamPage.test.md"
 ```
 
 ### Summary
@@ -104,6 +107,7 @@ flowchart LR
 | `directoryModel` | import | [directoryModel](../modules/directoryModel.md) | — |
 | `TeamProfileManager.test` | import | [TeamProfileManager.test](../modules/TeamProfileManager.test.md) | — |
 | `connectAgent.test` | import | [connectAgent.test](../modules/connectAgent.test.md) | — |
+| `handoffModels` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `isConnected` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `memberConnection` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `TeamPage.test` | import | [TeamPage.test](../modules/TeamPage.test.md) | — |

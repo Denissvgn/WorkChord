@@ -15,6 +15,8 @@ The personal availability editor retains an explicit annual calendar selection a
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../components/common/Select` | `Select` | — | compiler-dependent |
+| `../../features/planningMasters/planningReturn` | `planStepHref` | — | compiler-dependent |
+| `../../features/scope/useScopeLink` | `useScopeLink` | — | compiler-dependent |
 | `../../services/api` | `api` | — | compiler-dependent |
 | `../../services/calendarService` | `calendarService` | — | compiler-dependent |
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
@@ -24,6 +26,7 @@ The personal availability editor retains an explicit annual calendar selection a
 | `@tanstack/react-query` | `useMutation`, `useQuery`, `useQueryClient` | — | compiler-dependent |
 | `react` | `useId`, `useState` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
+| `react-router-dom` | `Link` | — | compiler-dependent |
 
 ## Module Signals
 
@@ -36,92 +39,40 @@ The personal availability editor retains an explicit annual calendar selection a
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["frontend/src/components/common/Button.tsx"]
-    n1["frontend/src/components/common/Select.tsx"]
-    n2["frontend/src/components/feedback/QueryState.tsx"]
-    n3["frontend/src/components/iteration/AnnualCalendarFields.tsx"]
-    n4["frontend/src/components/tasks/PersonCapacity.test.tsx"]
-    n5["frontend/src/components/tasks/PersonCapacity.tsx"]
-    n6["frontend/src/components/tasks/TaskForm.tsx"]
-    n7["frontend/src/components/team/TeamProfileManager.tsx"]
-    n8["frontend/src/pages/MyWorkPage.tsx"]
-    n9["frontend/src/services/api.ts"]
-    n10["frontend/src/services/calendarService.ts"]
-    n11["frontend/src/utils/apiError.ts"]
-    n2 --> n0
-    n2 --> n11
-    n3 --> n1
-    n4 --> n5
-    n5 --> n0
-    n5 --> n1
-    n5 --> n2
-    n5 --> n3
-    n5 --> n9
-    n5 --> n10
-    n5 --> n11
-    n6 --> n0
-    n6 --> n1
-    n6 --> n2
-    n6 --> n5
-    n6 --> n11
-    n7 --> n0
-    n7 --> n1
-    n7 --> n2
-    n7 --> n5
-    n7 --> n11
-    n8 --> n0
-    n8 --> n1
-    n8 --> n2
-    n8 --> n5
-    n8 --> n9
-    n8 --> n11
-    n10 --> n9
-    click n0 "../modules/Button.md"
-    click n1 "../modules/Select.md"
-    click n2 "../modules/QueryState.md"
-    click n3 "../modules/AnnualCalendarFields.md"
-    click n4 "../modules/PersonCapacity.test.md"
-    click n5 "../modules/PersonCapacity.md"
-    click n6 "../modules/TaskForm.md"
-    click n7 "../modules/TeamProfileManager.md"
-    click n8 "../modules/MyWorkPage.md"
-    click n9 "../modules/api.md"
-    click n10 "../modules/calendarService.md"
-    click n11 "../modules/apiError.md"
+    n0["frontend"]
+    n1["frontend/src/components/tasks/PersonCapacity.tsx"]
+    n0 --> n1
+    n1 --> n0
+    click n1 "../modules/PersonCapacity.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [PersonCapacity.test](../modules/PersonCapacity.test.md) |
-| Inbound | [TaskForm](../modules/TaskForm.md) |
-| Inbound | [TeamProfileManager](../modules/TeamProfileManager.md) |
-| Inbound | [MyWorkPage](../modules/MyWorkPage.md) |
-| Outbound | [Button](../modules/Button.md) |
-| Outbound | [Select](../modules/Select.md) |
-| Outbound | [QueryState](../modules/QueryState.md) |
-| Outbound | [AnnualCalendarFields](../modules/AnnualCalendarFields.md) |
-| Outbound | [api](../modules/api.md) |
-| Outbound | [calendarService](../modules/calendarService.md) |
-| Outbound | [apiError](../modules/apiError.md) |
+| Inbound | `frontend` (4) |
+| Outbound | `frontend` (9) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
-| typescript | 3 | 0 |
+| typescript | 4 | 0 |
+
+> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Absence](../entities/Absence.md) | Interface | 12 | — | — |
-| [Availability](../entities/Availability.md) | Interface | 13 | — | — |
-| [Capacity](../entities/Capacity.md) | Interface | 14 | — | — |
+| [Absence](../entities/Absence.md) | Interface | 15 | — | — |
+| [Availability](../entities/Availability.md) | Interface | 16 | — | — |
+| [Capacity](../entities/Capacity.md) | Interface | 17 | — | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `PersonCapacity` | `({ profileId, startDate, endDate, manage = false, label }: { profileId: number; startDate?: string; endDate?: string; manage?: boolean; label?: string })` | — | — |
+| `PersonCapacity` | `({ profileId, startDate, endDate, manage = false, label, subject }: { profileId: number; startDate?: string; endDate?: string; manage?: boolean; label?: string; subject?: 'person' \| 'agent' })` | — | `subject` picks the wording. Leave it out where the profile kind is not known, such as the task owner list. |
