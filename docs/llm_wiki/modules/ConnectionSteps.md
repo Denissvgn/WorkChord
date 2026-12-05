@@ -11,7 +11,7 @@ _Auto-generated from `frontend/src/components/team/ConnectionSteps.tsx`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../features/agentTeamSetup/connectAgent` | `MemberConnectionState` | Specifier | compiler-dependent |
-| `../../features/agentTeamSetup/connectAgent` | `REPO_BLOB_URL`, `RUNTIME_PRODUCT_NAMES`, `SETUP_GUIDE_URL`, `credentialFilename`, `memberConnection`, `runtimeAdapterFolder`, `runtimeOfMember`, `runtimeSnippet` | — | compiler-dependent |
+| `../../features/agentTeamSetup/connectAgent` | `REPO_BLOB_URL`, `RUNTIME_PRODUCT_NAMES`, `SETUP_GUIDE_URL`, `credentialFilename`, `memberConnection`, `runtimeAdapterFolder`, `runtimeOfMember`, `runtimeSnippet`, `connectivityCheck`, `isLoopbackAddress` | — | compiler-dependent |
 | `../../types/agent` | `AgentTeamMaster`, `AgentTeamMemberSpec`, `AgentTeamMemberStatus` | Declaration | erased |
 | `../../utils/formatDate` | `formatDateTime`, `formatDateTimeWithSeconds` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
@@ -103,8 +103,8 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [CheckResult](../entities/CheckResult.md) | Interface | 33 | — | The last check that completed, as the page reports it: when, and what it observed. |
-| [CheckOutcome](../entities/CheckOutcome.md) | Type alias | 31 | `'waiting' \| 'connected' \| 'failed'` | — |
+| [CheckResult](../entities/CheckResult.md) | Interface | 50 | — | The last check that completed, as the page reports it: when, and what it observed. |
+| [CheckOutcome](../entities/CheckOutcome.md) | Type alias | 48 | `'waiting' \| 'connected' \| 'failed'` | — |
 
 ## Functions
 

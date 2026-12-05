@@ -1642,7 +1642,7 @@ TypeScript binding imports are possible startup constraints: their emission depe
 | [AgentManifestWorkflow.test](modules/AgentManifestWorkflow.test.md) | `agentServiceMock = hoisted`, `useAdminAccessMock = hoisted`, `mock`, `mock`, `describe`, `describe`, `describe` |
 | [AgentModelAdministration.test](modules/AgentModelAdministration.test.md) | `agentAccessMock = hoisted`, `adminAccessMock = hoisted`, `agentServiceMock = hoisted`, `mock`, `mock`, `mock`, `mock`, `describe` |
 | [ConnectAgentSteps.test](modules/ConnectAgentSteps.test.md) | `mock`, `mock`, `mock`, `service = mocked`, `teams = mocked`, `beforeEach`, `afterEach`, `describe` |
-| [ConnectionSteps.test](modules/ConnectionSteps.test.md) | `describe`, `describe`, `describe`, `describe`, `describe` |
+| [ConnectionSteps.test](modules/ConnectionSteps.test.md) | `describe`, `describe`, `describe`, `describe`, `describe`, `describe` |
 | [ImportTeamModal.test](modules/ImportTeamModal.test.md) | `planningMock = hoisted`, `mock`, `teamServiceMock = hoisted`, `mock`, `describe` |
 | [TeamProfileManager.test](modules/TeamProfileManager.test.md) | `teamServiceMock = hoisted`, `planningMock = hoisted`, `agentServiceMock = hoisted`, `mock`, `mock`, `mock`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe` |
 | [directoryModel.test](modules/directoryModel.test.md) | `NOW = parse`, `describe`, `describe` |
@@ -1657,7 +1657,7 @@ TypeScript binding imports are possible startup constraints: their emission depe
 | [ViewSwitch.test](modules/ViewSwitch.test.md) | `describe` |
 | [tone.test](modules/tone.test.md) | `describe` |
 | [agentDispatch.test](modules/agentDispatch.test.md) | `describe` |
-| [connectAgent.test](modules/connectAgent.test.md) | `describe`, `describe`, `describe` |
+| [connectAgent.test](modules/connectAgent.test.md) | `describe`, `describe`, `describe`, `describe`, `describe` |
 | [connectAgent](modules/connectAgent.md) | `runtimeSpellings = Map`, `RESUMABLE = Set` |
 | [agentTeamSetup_manifest](modules/agentTeamSetup_manifest.md) | `SECRET_FIELDS = Set` |
 | [manifestLocations.test](modules/manifestLocations.test.md) | `describe`, `describe` |
