@@ -22,7 +22,7 @@ _Auto-generated from `frontend/src/components/team/ConnectionSteps.test.tsx`._
 | Signal | Values |
 |--------|--------|
 | Constants | `worker`, `manifest` |
-| Module calls | `describe`, `describe`, `describe`, `describe`, `describe` |
+| Module calls | `describe`, `describe`, `describe`, `describe`, `describe`, `describe` |
 
 ## Local dependency map
 

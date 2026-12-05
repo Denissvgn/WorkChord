@@ -1,6 +1,6 @@
 # CheckResult
 
-**Location:** `frontend/src/components/team/ConnectionSteps.tsx:33`
+**Location:** `frontend/src/components/team/ConnectionSteps.tsx:50`
 **Kind:** Interface
 **Bases:** —
 **Module:** [ConnectionSteps](../modules/ConnectionSteps.md)
