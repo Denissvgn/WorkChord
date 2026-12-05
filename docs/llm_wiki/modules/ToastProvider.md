@@ -36,37 +36,45 @@ flowchart LR
     n1["frontend/src/components/feedback/toast.ts"]
     n2["frontend/src/components/feedback/ToastProvider.test.tsx"]
     n3["frontend/src/components/feedback/ToastProvider.tsx"]
-    n4["frontend/src/features/scope/backlogScope.test.tsx"]
-    n5["frontend/src/features/scope/scopedPages.test.tsx"]
-    n6["frontend/src/main.tsx"]
-    n7["frontend/src/pages/ProjectsPage.test.tsx"]
-    n8["frontend/src/pages/SettingsPage.labels.test.tsx"]
-    n9["frontend/src/test/renderWithProviders.tsx"]
+    n4["frontend/src/components/team/AgentModelAdministration.test.tsx"]
+    n5["frontend/src/components/team/TeamProfileManager.test.tsx"]
+    n6["frontend/src/features/scope/backlogScope.test.tsx"]
+    n7["frontend/src/features/scope/scopedPages.test.tsx"]
+    n8["frontend/src/main.tsx"]
+    n9["frontend/src/pages/ProjectsPage.test.tsx"]
+    n10["frontend/src/pages/SettingsPage.labels.test.tsx"]
+    n11["frontend/src/test/renderWithProviders.tsx"]
     n2 --> n0
     n2 --> n1
     n2 --> n3
     n3 --> n0
     n3 --> n1
     n4 --> n3
-    n4 --> n9
+    n4 --> n11
     n5 --> n3
-    n5 --> n9
+    n5 --> n11
     n6 --> n3
+    n6 --> n11
     n7 --> n3
-    n7 --> n9
+    n7 --> n11
     n8 --> n3
-    n8 --> n9
     n9 --> n3
+    n9 --> n11
+    n10 --> n3
+    n10 --> n11
+    n11 --> n3
     click n0 "../modules/Button.md"
     click n1 "../modules/toast.md"
     click n2 "../modules/ToastProvider.test.md"
     click n3 "../modules/ToastProvider.md"
-    click n4 "../modules/backlogScope.test.md"
-    click n5 "../modules/scopedPages.test.md"
-    click n6 "../modules/src_main.md"
-    click n7 "../modules/ProjectsPage.test.md"
-    click n8 "../modules/SettingsPage.labels.test.md"
-    click n9 "../modules/renderWithProviders.md"
+    click n4 "../modules/AgentModelAdministration.test.md"
+    click n5 "../modules/TeamProfileManager.test.md"
+    click n6 "../modules/backlogScope.test.md"
+    click n7 "../modules/scopedPages.test.md"
+    click n8 "../modules/src_main.md"
+    click n9 "../modules/ProjectsPage.test.md"
+    click n10 "../modules/SettingsPage.labels.test.md"
+    click n11 "../modules/renderWithProviders.md"
 ```
 
 ### Internal neighbors
@@ -74,6 +82,8 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | [ToastProvider.test](../modules/ToastProvider.test.md) |
+| Inbound | [AgentModelAdministration.test](../modules/AgentModelAdministration.test.md) |
+| Inbound | [TeamProfileManager.test](../modules/TeamProfileManager.test.md) |
 | Inbound | [backlogScope.test](../modules/backlogScope.test.md) |
 | Inbound | [scopedPages.test](../modules/scopedPages.test.md) |
 | Inbound | [src_main](../modules/src_main.md) |

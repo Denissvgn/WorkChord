@@ -43,13 +43,14 @@ flowchart LR
     n1["frontend/src/components/agent/TaskRoutingPanel.test.tsx"]
     n2["frontend/src/components/team/AgentModelAdministration.test.tsx"]
     n3["frontend/src/components/team/AgentModelAdministration.tsx"]
-    n4["frontend/src/components/team/directoryModel.test.ts"]
-    n5["modelName (frontend/src/components/team/directoryModel.ts)"]
-    n6["ModelBindings (frontend/src/components/team/ModelBindings.tsx)"]
-    n7["frontend/src/components/team/TeamProfileManager.test.tsx"]
-    n8["frontend/src/pages/TeamPage.test.tsx"]
-    n9["frontend/src/pages/TeamPage.transport.test.tsx"]
-    n10["frontend/src/services/agentService.ts"]
+    n4["catalogLiveAssignments (frontend/src/components/team/auditedChange.ts)"]
+    n5["frontend/src/components/team/directoryModel.test.ts"]
+    n6["modelName (frontend/src/components/team/directoryModel.ts)"]
+    n7["ModelBindings (frontend/src/components/team/ModelBindings.tsx)"]
+    n8["frontend/src/components/team/TeamProfileManager.test.tsx"]
+    n9["frontend/src/pages/TeamPage.test.tsx"]
+    n10["frontend/src/pages/TeamPage.transport.test.tsx"]
+    n11["frontend/src/services/agentService.ts"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -60,17 +61,19 @@ flowchart LR
     n8 --> n0
     n9 --> n0
     n10 --> n0
+    n11 --> n0
     click n0 "../modules/types_agent.md"
     click n1 "../modules/TaskRoutingPanel.test.md"
     click n2 "../modules/AgentModelAdministration.test.md"
     click n3 "../modules/AgentModelAdministration.md"
-    click n4 "../modules/directoryModel.test.md"
-    click n5 "../modules/directoryModel.md"
-    click n6 "../modules/ModelBindings.md"
-    click n7 "../modules/TeamProfileManager.test.md"
-    click n8 "../modules/TeamPage.test.md"
-    click n9 "../modules/TeamPage.transport.test.md"
-    click n10 "../modules/agentService.md"
+    click n4 "../modules/auditedChange.md"
+    click n5 "../modules/directoryModel.test.md"
+    click n6 "../modules/directoryModel.md"
+    click n7 "../modules/ModelBindings.md"
+    click n8 "../modules/TeamProfileManager.test.md"
+    click n9 "../modules/TeamPage.test.md"
+    click n10 "../modules/TeamPage.transport.test.md"
+    click n11 "../modules/agentService.md"
 ```
 
 ### Summary
@@ -86,6 +89,7 @@ flowchart LR
 | `TaskRoutingPanel.test` | import | [TaskRoutingPanel.test](../modules/TaskRoutingPanel.test.md) | — |
 | `AgentModelAdministration.test` | import | [AgentModelAdministration.test](../modules/AgentModelAdministration.test.md) | — |
 | `AgentModelAdministration` | import | [AgentModelAdministration](../modules/AgentModelAdministration.md) | — |
+| `catalogLiveAssignments` | type_reference | [auditedChange](../modules/auditedChange.md) | — |
 | `directoryModel.test` | import | [directoryModel.test](../modules/directoryModel.test.md) | — |
 | `modelName` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
 | `ModelBindings` | type_reference | [ModelBindings](../modules/ModelBindings.md) | — |
