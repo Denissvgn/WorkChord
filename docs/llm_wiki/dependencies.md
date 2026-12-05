@@ -720,7 +720,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | Module | Fan-in | Fan-out |
 |--------|--------|---------|
 | [models_task](modules/models_task.md) | 185 | 9 |
-| [Button](modules/Button.md) | 173 | 1 |
+| [Button](modules/Button.md) | 174 | 1 |
 | [models_agent](modules/models_agent.md) | 164 | 5 |
 | [renderWithProviders](modules/renderWithProviders.md) | 152 | 2 |
 | [time](modules/time.md) | 150 | 0 |
@@ -1043,6 +1043,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [templateService](modules/templateService.md) | 5 | 2 |
 | [outboundWebhook](modules/outboundWebhook.md) | 5 | 0 |
 | [workMetrics](modules/workMetrics.md) | 5 | 0 |
+| [copyText](modules/copyText.md) | 5 | 0 |
 | [singleKeyShortcutPreference](modules/singleKeyShortcutPreference.md) | 5 | 0 |
 | [teamMemberLabels](modules/teamMemberLabels.md) | 5 | 2 |
 | [autonomy_server_acceptance](modules/autonomy_server_acceptance.md) | 4 | 3 |
@@ -1172,7 +1173,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [useTaskSelection](modules/useTaskSelection.md) | 3 | 0 |
 | [ConnectAgentSteps](modules/ConnectAgentSteps.md) | 3 | 19 |
 | [ConnectionState](modules/ConnectionState.md) | 3 | 1 |
-| [ConnectionSteps](modules/ConnectionSteps.md) | 3 | 8 |
+| [ConnectionSteps](modules/ConnectionSteps.md) | 3 | 9 |
 | [StatusPill](modules/StatusPill.md) | 3 | 2 |
 | [SegmentedControl](modules/SegmentedControl.md) | 3 | 0 |
 | [sampleProject](modules/sampleProject.md) | 3 | 9 |
@@ -1371,7 +1372,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [routeRegistry](modules/routeRegistry.md) | 2 | 1 |
 | [executionUsage](modules/executionUsage.md) | 2 | 0 |
 | [requestSource](modules/requestSource.md) | 2 | 0 |
-| [copyText](modules/copyText.md) | 2 | 0 |
 | [focusLifecycle](modules/focusLifecycle.md) | 2 | 0 |
 | [graphLimitError](modules/graphLimitError.md) | 2 | 0 |
 | [savedViewState](modules/savedViewState.md) | 2 | 3 |
@@ -1483,6 +1483,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [TaskViewOptions](modules/TaskViewOptions.md) | 1 | 3 |
 | [taskSearchResults](modules/taskSearchResults.md) | 1 | 2 |
 | [AuditedChangeDialog](modules/AuditedChangeDialog.md) | 1 | 5 |
+| [CopyableBlock](modules/CopyableBlock.md) | 1 | 2 |
 | [ModelBindings](modules/ModelBindings.md) | 1 | 4 |
 | [TeamDirectory](modules/TeamDirectory.md) | 1 | 14 |
 | [VacationCsvImport](modules/VacationCsvImport.md) | 1 | 7 |
@@ -1881,7 +1882,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [AgentManifestWorkflow.test](modules/AgentManifestWorkflow.test.md) | 0 | 5 |
 | [AgentModelAdministration.test](modules/AgentModelAdministration.test.md) | 0 | 6 |
 | [ConnectAgentSteps.test](modules/ConnectAgentSteps.test.md) | 0 | 9 |
-| [ConnectionSteps.test](modules/ConnectionSteps.test.md) | 0 | 5 |
+| [ConnectionSteps.test](modules/ConnectionSteps.test.md) | 0 | 6 |
 | [ImportTeamModal.test](modules/ImportTeamModal.test.md) | 0 | 3 |
 | [TeamProfileManager.test](modules/TeamProfileManager.test.md) | 0 | 7 |
 | [directoryModel.test](modules/directoryModel.test.md) | 0 | 5 |
@@ -1992,6 +1993,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [scopedPageRender.test](modules/scopedPageRender.test.md) | 0 | 8 |
 | [setup](modules/setup.md) | 0 | 1 |
 | [apiError.routing.test](modules/apiError.routing.test.md) | 0 | 2 |
+| [copyText.test](modules/copyText.test.md) | 0 | 1 |
 | [focusLifecycle.test](modules/focusLifecycle.test.md) | 0 | 1 |
 | [modelRouting.test](modules/modelRouting.test.md) | 0 | 2 |
 | [savedViewState.test](modules/savedViewState.test.md) | 0 | 3 |

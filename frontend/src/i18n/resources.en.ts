@@ -2716,6 +2716,12 @@ export const englishResources = {
                     afterNote: 'Once the runtime has acknowledged, it re-reads its capabilities and the team status. Then check the connection here.',
                     handoffDetail: 'The complete handoff, including the server startup instructions, for troubleshooting.',
                     handoff: 'Runtime handoff',
+                    copy: {
+                        button: 'Copy',
+                        buttonFor: 'Copy {{artifact}} for {{actor}}',
+                        copied: 'Copied {{artifact}} for {{actor}}.',
+                        failed: 'Could not copy {{artifact}} for {{actor}}. Select the text and copy it by hand.',
+                    },
                     handoffModel: {
                         intended: 'Intended model (configured in WorkChord)',
                         unresolved: 'Catalog key; the model catalog cannot name it now, so select the matching model in the runtime yourself.',

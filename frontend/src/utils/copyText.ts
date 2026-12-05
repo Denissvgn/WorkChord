@@ -9,6 +9,8 @@ export const copyText = async (value: string): Promise<boolean> => {
     }
 
     if (typeof document === 'undefined') return false;
+    // The hidden field takes focus to be selected; put focus back where the person had it.
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const textarea = document.createElement('textarea');
     textarea.value = value;
     textarea.setAttribute('readonly', '');
@@ -22,5 +24,6 @@ export const copyText = async (value: string): Promise<boolean> => {
         return false;
     } finally {
         textarea.remove();
+        if (previous && previous.isConnected) previous.focus();
     }
 };

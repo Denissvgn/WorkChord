@@ -6,6 +6,7 @@ import { connectivityCheck, isLoopbackAddress } from '../../features/agentTeamSe
 import { formatDateTime, formatDateTimeWithSeconds } from '../../utils/formatDate';
 import { Button } from '../common/Button';
 import { MemberConnectionSummary } from './ConnectionState';
+import { CopyableBlock } from './CopyableBlock';
 import { RuntimeIdentity } from './RuntimeIdentity';
 import { useQuery } from '@tanstack/react-query';
 import { agentService } from '../../services/agentService';
@@ -25,7 +26,7 @@ const ExternalLink = ({ href, children }: { href: string; children: string }) =>
  * Which host can use the server address in the configuration, and a keyless check to run on the runtime host
  * before starting. The address is the one the team manifest records; a loopback one works only beside the server.
  */
-const ServerAddress = ({ server }: { server: string }) => {
+const ServerAddress = ({ server, actor }: { server: string; actor: string }) => {
     const { t } = useTranslation();
     const loopback = isLoopbackAddress(server);
     const checkLabel = t(`${P}.serverAddress.checkLabel`);
@@ -33,7 +34,7 @@ const ServerAddress = ({ server }: { server: string }) => {
         <p>{t(`${P}.serverAddress.${loopback ? 'loopback' : 'named'}`)} <span className="break-all font-mono text-xs">{server}</span></p>
         <p className={loopback ? 'font-medium' : 'text-content-secondary'}>{t(`${P}.serverAddress.${loopback ? 'loopbackRemote' : 'namedRemote'}`)}</p>
         <p className="text-content-secondary">{t(`${P}.serverAddress.checkNote`)}</p>
-        <pre aria-label={checkLabel} className="overflow-x-auto rounded-md border border-border bg-surface-muted p-2 text-xs"><code>{connectivityCheck(server)}</code></pre>
+        <CopyableBlock text={connectivityCheck(server)} label={checkLabel} actor={actor} />
     </div>;
 };
 
@@ -208,11 +209,11 @@ export const ConnectionSteps = ({ manifest, member, memberStatus, checking = fal
             </li>
             <li>
                 <p className="font-medium">{t(`${P}.startup.startTitle`)} <span className="font-normal text-content-secondary">{t(`${P}.onHost`)}</span></p>
-                <ServerAddress server={manifest.server_url} />
+                <ServerAddress server={manifest.server_url} actor={member.display_name} />
                 <p className="font-medium">{snippetTitle}</p>
-                <pre aria-label={snippetTitle} className="overflow-x-auto rounded-md border border-border bg-surface-muted p-4 text-xs">
-                    <code>{filename ? withIntendedModel(runtime, runtimeSnippet(runtime, manifest.server_url, filename), model.intended) : ''}</code>
-                </pre>
+                {filename
+                    ? <CopyableBlock text={withIntendedModel(runtime, runtimeSnippet(runtime, manifest.server_url, filename), model.intended)} label={snippetTitle} actor={member.display_name} />
+                    : <pre aria-label={snippetTitle} className="max-w-full overflow-x-auto rounded-md border border-border bg-surface-muted p-3 text-xs"><code></code></pre>}
             </li>
             <li>
                 <p className="font-medium">{t(`${P}.startup.acknowledgeTitle`)} <span className="font-normal text-content-secondary">{t(`${P}.onHost`)}</span></p>
@@ -241,7 +242,7 @@ export const ConnectionSteps = ({ manifest, member, memberStatus, checking = fal
         {memberStatus?.handoff && <details>
             <summary className="cursor-pointer text-sm">{t(`${P}.handoff`)}</summary>
             <p className="mt-2 text-xs text-content-secondary">{t(`${P}.handoffDetail`)}</p>
-            <pre className="mt-2 overflow-x-auto rounded-md border border-border p-3 text-xs">{JSON.stringify(memberStatus.handoff, null, 2)}</pre>
+            <CopyableBlock className="mt-2" text={JSON.stringify(memberStatus.handoff, null, 2)} label={t(`${P}.handoff`)} actor={member.display_name} />
         </details>}
     </>;
 };

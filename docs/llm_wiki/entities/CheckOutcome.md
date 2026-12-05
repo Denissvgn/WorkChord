@@ -1,6 +1,6 @@
 # CheckOutcome
 
-**Location:** `frontend/src/components/team/ConnectionSteps.tsx:98`
+**Location:** `frontend/src/components/team/ConnectionSteps.tsx:99`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [ConnectionSteps](../modules/ConnectionSteps.md)
