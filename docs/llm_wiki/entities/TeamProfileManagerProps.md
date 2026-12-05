@@ -1,6 +1,6 @@
 # TeamProfileManagerProps
 
-**Location:** `frontend/src/components/team/TeamProfileManager.tsx:91`
+**Location:** `frontend/src/components/team/TeamProfileManager.tsx:93`
 **Kind:** Interface
 **Bases:** —
 **Module:** [TeamProfileManager](../modules/TeamProfileManager.md)
@@ -17,6 +17,7 @@ _Auto-generated from `TeamProfileManagerProps` in `frontend/src/components/team/
 | `onClose` | `() => void` | Yes | — | — |
 | `onCreated` | `(profileId: number) => void` | Yes | — | — |
 | `fallbackFocusRef` | `RefObject<HTMLElement \| null>` | No | — | — |
+| `directory` | `DirectoryRow[]` | No | — | — |
 
 ## Methods
 
@@ -38,7 +39,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [TeamProfileManager](../modules/TeamProfileManager.md) | 0 | `fallbackFocusRef`, `onClose`, `onCreated`, `row` |
+| [TeamProfileManager](../modules/TeamProfileManager.md) | 0 | `directory`, `fallbackFocusRef`, `onClose`, `onCreated`, `row` |
 
 ### References
 

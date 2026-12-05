@@ -1,7 +1,7 @@
 # AgentTeamMaster
 
 **Location:** `backend/app/schemas/agent_team_setup.py:333`
-**Kind:** Class
+**Kind:** Pydantic model
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
 
@@ -62,7 +62,7 @@ flowchart LR
     n10["AgentTeamSetupService._execute_action (backend/app/services/agent_team_setup_service.py)"]
     n11["AgentTeamSetupService._handoff (backend/app/services/agent_team_setup_service.py)"]
     n12["AgentTeamSetupService._refresh_handoffs (backend/app/services/agent_team_setup_service.py)"]
-    n13["backend/tests/test_agent_team_catalog.py"]
+    n13["AgentTeamSetupService._topology_identity_mismatch (backend/app/services/agent_team_setup_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -89,7 +89,7 @@ flowchart LR
     click n10 "../modules/agent_team_setup_service.md"
     click n11 "../modules/agent_team_setup_service.md"
     click n12 "../modules/agent_team_setup_service.md"
-    click n13 "../modules/test_agent_team_catalog.md"
+    click n13 "../modules/agent_team_setup_service.md"
 ```
 
 ### Summary
@@ -119,6 +119,6 @@ flowchart LR
 | `AgentTeamSetupService._execute_action` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._handoff` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._refresh_handoffs` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
-| `test_agent_team_catalog` | import | [test_agent_team_catalog](../modules/test_agent_team_catalog.md) | — |
+| `AgentTeamSetupService._topology_identity_mismatch` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 
-> References: showing 12 of 26 logical references; 14 omitted by the 12-row generated summary limit.
+> References: showing 12 of 27 logical references; 15 omitted by the 12-row generated summary limit.

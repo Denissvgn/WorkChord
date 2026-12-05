@@ -27,25 +27,31 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 
 ```mermaid
 flowchart LR
-    n0["frontend/src/components/team/ConnectionState.tsx"]
-    n1["frontend/src/components/team/ConnectionSteps.tsx"]
-    n2["frontend/src/components/team/TeamProfileManager.tsx"]
-    n3["frontend/src/features/agentTeamSetup/connectAgent.ts"]
-    n0 --> n3
-    n1 --> n0
-    n1 --> n3
-    n2 --> n0
+    n0["frontend/src/components/team/ConnectAgentSteps.tsx"]
+    n1["frontend/src/components/team/ConnectionState.tsx"]
+    n2["frontend/src/components/team/ConnectionSteps.tsx"]
+    n3["frontend/src/components/team/TeamProfileManager.tsx"]
+    n4["frontend/src/features/agentTeamSetup/connectAgent.ts"]
+    n0 --> n1
+    n0 --> n2
+    n0 --> n4
+    n1 --> n4
     n2 --> n1
-    click n0 "../modules/ConnectionState.md"
-    click n1 "../modules/ConnectionSteps.md"
-    click n2 "../modules/TeamProfileManager.md"
-    click n3 "../modules/connectAgent.md"
+    n2 --> n4
+    n3 --> n1
+    n3 --> n2
+    click n0 "../modules/ConnectAgentSteps.md"
+    click n1 "../modules/ConnectionState.md"
+    click n2 "../modules/ConnectionSteps.md"
+    click n3 "../modules/TeamProfileManager.md"
+    click n4 "../modules/connectAgent.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Inbound | [ConnectAgentSteps](../modules/ConnectAgentSteps.md) |
 | Inbound | [ConnectionSteps](../modules/ConnectionSteps.md) |
 | Inbound | [TeamProfileManager](../modules/TeamProfileManager.md) |
 | Outbound | [connectAgent](../modules/connectAgent.md) |
