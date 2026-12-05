@@ -19,7 +19,7 @@ _Auto-generated from `frontend/src/components/team/directoryModel.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Exports | `ActorIdentity`, `AgentStatus`, `CONTACT_WINDOW_MS`, `DirectoryActor`, `DirectoryConnection`, `DirectoryKind`, `DirectoryRole`, `DirectoryRow`, `MODEL_EFFORT_LEVELS`, `REASONING_TIERS`, `ReasoningTier`, `RosterContact`, `RosterState`, `TeamStatusIndex`, `UNKNOWN_STATUS`, `actorIdentityLabel`, `actorName`, `agentStatus`, `buildDirectory`, `catalogModelName`, `connectionLabelKey`, `directoryRoleOf`, `distinctRole`, `indexTeamStatus`, `modelName`, `reasoningTierLabel`, `rosterActorLabel`, `statusKnown` |
+| Exports | `ActorIdentity`, `AgentStatus`, `CONTACT_WINDOW_MS`, `ControllerState`, `DirectoryActor`, `DirectoryConnection`, `DirectoryKind`, `DirectoryRole`, `DirectoryRow`, `MODEL_EFFORT_LEVELS`, `REASONING_TIERS`, `ReasoningTier`, `RosterContact`, `RosterState`, `TeamStatusIndex`, `UNKNOWN_STATUS`, `actorIdentityLabel`, `actorName`, `agentStatus`, `buildDirectory`, `catalogModelName`, `connectionLabelKey`, `directoryRoleOf`, `distinctRole`, `indexTeamStatus`, `modelName`, `reasoningTierLabel`, `rosterActorLabel`, `statusKnown` |
 | Constants | `CONTACT_WINDOW_MS`, `ROLE_ORDER`, `ACTOR_ROLES`, `MODE_ROLES`, `CONNECTION_RANK`, `MODEL_EFFORT_LEVELS`, `REASONING_TIERS`, `REASONING_TIER_BANDS`, `UNKNOWN_STATUS` |
 
 ## Local dependency map
@@ -104,15 +104,16 @@ flowchart LR
 |-------|------|------|----------------|-------------|
 | [AgentStatus](../entities/AgentStatus.md) | Interface | 33 | — | What an agent's model and connection cells show. |
 | [DirectoryActor](../entities/DirectoryActor.md) | Interface | 56 | — | One agent actor as read from the roster: a profile can have several, for example a Worker and a Reviewer. |
-| [DirectoryRow](../entities/DirectoryRow.md) | Interface | 62 | — | — |
-| [ActorIdentity](../entities/ActorIdentity.md) | Interface | 156 | — | What an actor identity label is made of; the caller passes role, runtime and model already translated. |
+| [DirectoryRow](../entities/DirectoryRow.md) | Interface | 69 | — | — |
+| [ActorIdentity](../entities/ActorIdentity.md) | Interface | 164 | — | What an actor identity label is made of; the caller passes role, runtime and model already translated. |
 | [DirectoryKind](../entities/DirectoryKind.md) | Type alias | 5 | `'person' \| 'agent'` | — |
 | [DirectoryRole](../entities/DirectoryRole.md) | Type alias | 6 | `'pm' \| 'worker' \| 'reviewer'` | — |
 | [RosterContact](../entities/RosterContact.md) | Type alias | 12 | `'recent_contact' \| 'no_recent_contact' \| 'never_seen' \| 'disabled'` | Where only the roster is readable, an agent's last contact within `CONTACT_WINDOW_MS`: seen within it, |
 | [DirectoryConnection](../entities/DirectoryConnection.md) | Type alias | 20 | <pre><code>&#124; &#123; basis&#58; &#39;team&#39;&#59; member&#58; MemberConnection &#125;&#10;    &#124; &#123; basis&#58; &#39;roster&#39;&#59; contact&#58; RosterContact &#125;&#10;    &#124; &#123; basis&#58; &#39;none&#39; &#125;&#10;    &#124; &#123; basis&#58; &#39;unknown&#39; &#125;</code></pre> | What a connection cell shows. `team`: the shared state from the server's team status, judged by the |
 | [RosterState](../entities/RosterState.md) | Type alias | 30 | `'loaded' \| 'loading' \| 'unavailable'` | Loaded: the roster was read in this request. Loading: the first read is under way. Unavailable: no key, or the read failed. |
 | [TeamStatusIndex](../entities/TeamStatusIndex.md) | Type alias | 49 | `ReadonlyMap<number, AgentTeamMemberStatus> \| null` | The server's team status, by actor id; null when it cannot be read, so every agent falls back to last contact. |
-| [ReasoningTier](../entities/directoryModel_ReasoningTier.md) | Type alias | 133 | `(typeof REASONING_TIERS)[number]` | — |
+| [ControllerState](../entities/ControllerState.md) | Type alias | 67 | `'current' \| 'not_current' \| 'unknown'` | — |
+| [ReasoningTier](../entities/directoryModel_ReasoningTier.md) | Type alias | 141 | `(typeof REASONING_TIERS)[number]` | — |
 
 ## Functions
 

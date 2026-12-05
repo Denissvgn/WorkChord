@@ -10,7 +10,7 @@ _Auto-generated from `frontend/src/components/team/ConnectAgentSteps.test.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
-| `../../features/agentTeamSetup/connectAgent` | `hasPM`, `runtimeSnippet` | — | compiler-dependent |
+| `../../features/agentTeamSetup/connectAgent` | `currentPM`, `hasPM`, `runtimeSnippet` | — | compiler-dependent |
 | `../../features/agentTeamSetup/masters` | `AGENT_TEAM_STEP_DEFINITIONS` | — | compiler-dependent |
 | `../../i18n/i18n` | `i18n` | — | compiler-dependent |
 | `../../services/agentService` | `agentService` | — | compiler-dependent |

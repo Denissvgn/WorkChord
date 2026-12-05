@@ -18,7 +18,7 @@ _Auto-generated from `frontend/src/features/agentTeamSetup/connectAgent.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Exports | `AGENT_RUNTIMES`, `AgentRuntime`, `CONNECT_STEPS`, `ConnectIssue`, `MemberConnection`, `MemberConnectionAction`, `MemberConnectionState`, `REPO_BLOB_URL`, `RUNTIME_PRODUCT_NAMES`, `RuntimeIdentityCondition`, `SETUP_GUIDE_URL`, `STEP_INDEX`, `applyOutcomeUnknown`, `buildConnectedMember`, `connectIssue`, `connectivityCheck`, `credentialFilename`, `hasPM`, `isConnected`, `isLoopbackAddress`, `memberConnection`, `replacesPendingPM`, `runtimeAdapterFolder`, `runtimeOfMember`, `runtimeSnippet`, `waitingMembers` |
+| Exports | `AGENT_RUNTIMES`, `AgentRuntime`, `CONNECT_STEPS`, `ConnectIssue`, `MemberConnection`, `MemberConnectionAction`, `MemberConnectionState`, `REPO_BLOB_URL`, `RUNTIME_PRODUCT_NAMES`, `RuntimeIdentityCondition`, `SETUP_GUIDE_URL`, `STEP_INDEX`, `applyOutcomeUnknown`, `buildConnectedMember`, `connectIssue`, `connectivityCheck`, `credentialFilename`, `currentPM`, `hasPM`, `isConnected`, `isLoopbackAddress`, `memberConnection`, `replacesPendingPM`, `runtimeAdapterFolder`, `runtimeOfMember`, `runtimeSnippet`, `waitingMembers` |
 | Constants | `AGENT_RUNTIMES`, `RUNTIME_PRODUCT_NAMES`, `runtimeRecordNames`, `roleRecordNames`, `runtimeSpellings`, `NEXT_ACTION`, `RESUMABLE`, `REPO_BLOB_URL`, `SETUP_GUIDE_URL`, `CONNECT_STEPS`, `STEP_INDEX` |
 | Module calls | `runtimeSpellings = Map`, `RESUMABLE = Set` |
 
@@ -100,13 +100,13 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [MemberConnection](../entities/MemberConnection.md) | Interface | 84 | — | — |
-| [ConnectIssue](../entities/ConnectIssue.md) | Interface | 282 | — | — |
+| [MemberConnection](../entities/MemberConnection.md) | Interface | 95 | — | — |
+| [ConnectIssue](../entities/ConnectIssue.md) | Interface | 293 | — | — |
 | [AgentRuntime](../entities/AgentRuntime.md) | Type alias | 6 | `(typeof AGENT_RUNTIMES)[number]` | — |
-| [MemberConnectionState](../entities/MemberConnectionState.md) | Type alias | 71 | <pre><code>&#124; &#39;unknown&#39; &#124; &#39;not&#95;configured&#39; &#124; &#39;disabled&#39; &#124; &#39;identity&#95;refused&#39; &#124; &#39;identity&#95;stale&#39; &#124; &#39;awaiting&#95;acknowledgement&#39;&#10;    &#124; &#39;acknowledgement&#95;stale&#39; &#124; &#39;awaiting&#95;observation&#39; &#124; &#39;observation&#95;stale&#39; &#124; &#39;connected&#39;</code></pre> | The one reading of a team member's connection, in the order a person has to act on it: |
-| [MemberConnectionAction](../entities/MemberConnectionAction.md) | Type alias | 76 | `'connect' \| 'resume' \| 'check' \| 'advanced' \| 'none'` | What to do next: start Connect, resume the handoff, check again after starting the runtime, review in Advanced, or nothing. |
-| [RuntimeIdentityCondition](../entities/RuntimeIdentityCondition.md) | Type alias | 82 | `'stale' \| 'changed' \| 'refused'` | A runtime identity condition shown beside the state: acknowledged under an earlier identity, replaced by another |
-| [ConnectIssueReason](../entities/ConnectIssueReason.md) | Type alias | 280 | <pre><code>&#39;role&#39; &#124; &#39;runtime&#39; &#124; &#39;model&#39; &#124; &#39;sink&#39; &#124; &#39;teamChanged&#39; &#124; &#39;unavailable&#39; &#124; &#39;other&#39;&#10;    &#124; &#39;applyUnconfirmed&#39; &#124; &#39;deliveryUncertain&#39;</code></pre> | — |
+| [MemberConnectionState](../entities/MemberConnectionState.md) | Type alias | 82 | <pre><code>&#124; &#39;unknown&#39; &#124; &#39;not&#95;configured&#39; &#124; &#39;disabled&#39; &#124; &#39;identity&#95;refused&#39; &#124; &#39;identity&#95;stale&#39; &#124; &#39;awaiting&#95;acknowledgement&#39;&#10;    &#124; &#39;acknowledgement&#95;stale&#39; &#124; &#39;awaiting&#95;observation&#39; &#124; &#39;observation&#95;stale&#39; &#124; &#39;connected&#39;</code></pre> | The one reading of a team member's connection, in the order a person has to act on it: |
+| [MemberConnectionAction](../entities/MemberConnectionAction.md) | Type alias | 87 | `'connect' \| 'resume' \| 'check' \| 'advanced' \| 'none'` | What to do next: start Connect, resume the handoff, check again after starting the runtime, review in Advanced, or nothing. |
+| [RuntimeIdentityCondition](../entities/RuntimeIdentityCondition.md) | Type alias | 93 | `'stale' \| 'changed' \| 'refused'` | A runtime identity condition shown beside the state: acknowledged under an earlier identity, replaced by another |
+| [ConnectIssueReason](../entities/ConnectIssueReason.md) | Type alias | 291 | <pre><code>&#39;role&#39; &#124; &#39;runtime&#39; &#124; &#39;model&#39; &#124; &#39;sink&#39; &#124; &#39;teamChanged&#39; &#124; &#39;unavailable&#39; &#124; &#39;other&#39;&#10;    &#124; &#39;applyUnconfirmed&#39; &#124; &#39;deliveryUncertain&#39;</code></pre> | — |
 
 ## Functions
 
@@ -118,6 +118,7 @@ flowchart LR
 | `connectIssue` | `(code: string, path = '') -> ConnectIssue` | — | Places a server code beside the answer that caused it, with a plain-language reason. |
 | `applyOutcomeUnknown` | `(error: unknown) -> boolean` | — | Whether a failed apply request may still have been carried out. Without a server |
 | `hasPM` | `(current: AgentTeamMaster \| null, status: AgentTeamStatus)` | — | The manifest allows one PM, so PM is offered only while the team has none. A PM |
+| `currentPM` | `(current: AgentTeamMaster \| null, status: AgentTeamStatus) -> { displayName: string; actorName: string } \| null` | — | Who fills the one PM slot of the active topology: the configured PM the team status reports, else the |
 | `replacesPendingPM` | `(current: AgentTeamMaster \| null, status: AgentTeamStatus)` | — | True when connecting a PM replaces a declared PM that was never configured. |
 | `runtimeOfMember` | `(member: AgentTeamMemberSpec) -> AgentRuntime` | — | The runtime a member was connected on, read from the runtime reference the server keeps with it. A reference |
 | `memberConnection` | `(memberStatus: AgentTeamMemberStatus \| undefined) -> MemberConnection` | — | The shared connection state of one team member, read from the server's team status alone. The server |

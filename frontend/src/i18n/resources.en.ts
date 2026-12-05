@@ -1227,6 +1227,9 @@ export const englishResources = {
                 columns: { name: 'Name', kind: 'Kind', role: 'Role', capabilities: 'Capabilities', model: 'Model', connection: 'Connection' },
                 kinds: { person: 'Person', agent: 'Agent' },
                 roles: { pm: 'PM', worker: 'Worker', reviewer: 'Reviewer' },
+                controller: { current: 'Current PM of the team', not_current: 'PM actor, not the current PM', unknown: 'PM actor, current PM unknown' },
+                allowedRoles: { pm: 'Can own work', worker: 'Can execute work', reviewer: 'Can review work' },
+                allowedLabel: 'Allowed by profile',
                 connection: {
                     recent_contact: 'Seen in the last 15 min',
                     no_recent_contact: 'Not seen in the last 15 min',
@@ -2616,7 +2619,7 @@ export const englishResources = {
                         worker: { name: 'Worker', description: 'Does the tasks assigned to it and reports the evidence.' },
                         verifier: { name: 'Reviewer', description: 'Checks finished work against its acceptance criteria.' },
                     },
-                    pmTaken: 'This team already has a PM. A team has one PM.',
+                    pmTaken: 'This team already has a PM: {{name}}. A team has one PM.',
                     runtimeQuestion: 'Where will the agent run?',
                     runtimes: { pi: 'Pi with a local model', other: 'Other (manual setup)' },
                     modelQuestion: 'Which model will it use?',
