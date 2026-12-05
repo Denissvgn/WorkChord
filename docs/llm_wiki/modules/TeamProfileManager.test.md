@@ -17,7 +17,7 @@ _Auto-generated from `frontend/src/components/team/TeamProfileManager.test.tsx`.
 | `../feedback/ToastProvider` | `ToastProvider` | — | compiler-dependent |
 | `./TeamProfileManager` | `TeamProfileManager` | — | compiler-dependent |
 | `./directoryModel` | `DirectoryRow` | Specifier | compiler-dependent |
-| `./directoryModel` | `buildDirectory` | — | compiler-dependent |
+| `./directoryModel` | `buildDirectory`, `indexTeamStatus` | — | compiler-dependent |
 | `@tanstack/react-query` | `QueryClientProvider` | — | compiler-dependent |
 | `@testing-library/react` | `act`, `render`, `screen`, `waitFor`, `within` | — | compiler-dependent |
 | `@testing-library/user-event` | `userEvent` | — | compiler-dependent |

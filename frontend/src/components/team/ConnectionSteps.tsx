@@ -108,6 +108,9 @@ export const ConnectionSteps = ({ manifest, member, memberStatus, checking = fal
     const adapter = runtimeAdapterFolder(runtime);
     const connection = memberConnection(memberStatus);
     const connected = connection.state === 'connected';
+    // A member only the operator can recover (an unconfirmed key delivery, a disabled member) is not offered a check:
+    // checking again cannot change it, and the state above names the recovery instead.
+    const needsOperator = connection.action === 'advanced';
     const feedback = useCheckFeedback(checking, checkedAt, checkFailed, connection.state);
     const liveChecking = feedback.asked && checking;
     const { result } = feedback;
@@ -167,7 +170,7 @@ export const ConnectionSteps = ({ manifest, member, memberStatus, checking = fal
             </li>
             <li>
                 <p className="font-medium">{t(`${P}.startup.afterTitle`)}</p>
-                <p>{t(`${P}.afterNote`)}</p>
+                {!needsOperator && <p>{t(`${P}.afterNote`)}</p>}
                 {(liveChecking || result) && <p ref={liveRef} tabIndex={-1} role="status" className="font-medium" data-check-seq={result?.seq}>
                     {liveChecking || !result ? t(`${P}.checkResult.checking`) : resultText(result)}
                 </p>}
@@ -179,7 +182,7 @@ export const ConnectionSteps = ({ manifest, member, memberStatus, checking = fal
                         ? t(`${P}.checkTimes.runtimeContact`, { time: formatDateTime(memberStatus.last_seen_at, i18n.language) })
                         : t(`${P}.checkTimes.noRuntimeContact`)}</p>}
                 </div>
-                {!connected && <Button variant="secondary" disabled={checking} onClick={() => { feedback.request(); onCheck(); }}>{t(`${P}.checkConnection`)}</Button>}
+                {!connected && !needsOperator && <Button variant="secondary" disabled={checking} onClick={() => { feedback.request(); onCheck(); }}>{t(`${P}.checkConnection`)}</Button>}
             </li>
         </ol>
         {memberStatus?.handoff && <details>

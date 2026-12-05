@@ -48,9 +48,9 @@ flowchart LR
     n7["buildConnectedMember (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
     n8["currentPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
     n9["hasPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n10["replacesPendingPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n11["waitingMembers (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n12["frontend/src/features/agentTeamSetup/statusScopes.test.ts"]
+    n10["recoveryMembers (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n11["replacesPendingPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n12["waitingMembers (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -75,7 +75,7 @@ flowchart LR
     click n9 "../modules/connectAgent.md"
     click n10 "../modules/connectAgent.md"
     click n11 "../modules/connectAgent.md"
-    click n12 "../modules/statusScopes.test.md"
+    click n12 "../modules/connectAgent.md"
 ```
 
 ### Summary
@@ -97,8 +97,8 @@ flowchart LR
 | `buildConnectedMember` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `currentPM` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `hasPM` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
+| `recoveryMembers` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `replacesPendingPM` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `waitingMembers` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
-| `statusScopes.test` | import | [statusScopes.test](../modules/statusScopes.test.md) | — |
 
-> References: showing 12 of 15 logical references; 3 omitted by the 12-row generated summary limit.
+> References: showing 12 of 16 logical references; 4 omitted by the 12-row generated summary limit.
