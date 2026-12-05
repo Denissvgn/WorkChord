@@ -2722,6 +2722,8 @@ export const englishResources = {
                     actorGone: 'That agent is no longer waiting to be connected. Choose another agent from the list, or connect a new one.',
                     resume: 'Resume {{name}}',
                     drawerTitle: 'Connection steps',
+                    drawerChoose: 'Agents waiting to be connected',
+                    drawerChooseHint: 'Choose an agent to see its connection steps.',
                     serverCode: 'Server code',
                     serverReason: 'Server reason: {{reason}}',
                     issues: {

@@ -708,6 +708,86 @@ describe('agent without a profile', () => {
             expect(screen.queryByRole('button', { name: 'Check connection' })).not.toBeInTheDocument();
         });
 
+        describe('with several waiting actors on one profile', () => {
+            const sibling = (key: string, id: number): { spec: AgentTeamMemberSpec; status: AgentTeamMemberStatus } => ({
+                spec: { ...waitingSpec, actor_key: key, actor_name: `workchord-${key}`, display_name: key, credential_ref: `private-sink/${key}` },
+                status: {
+                    ...waitingStatus(), actor_key: key, actor_id: id, actor_name: `workchord-${key}`, display_name: key,
+                    handoff: { ...waitingStatus().handoff!, actor_key: key, actor_id: id, credential_ref: `private-sink/${key}` },
+                } as AgentTeamMemberStatus,
+            });
+            const filenameOf = (key: string) => `${createHash('sha256').update(`private-sink/${key}`).digest('hex').slice(0, 24)}-${key}.json`;
+            const actorOf = (key: string, id: number): AgentActorRosterItem => ({ ...actorFixture(), id, name: `workchord-${key}`, display_name: key, profile_id: 77 });
+            const setup = (ids: [number, number, number] = [21, 22, 23]) => {
+                const members = [sibling('codex-worker-1', ids[0]), sibling('codex-worker-2', ids[1]), sibling('codex-worker-3', ids[2])];
+                agentServiceMock.getAgentTeamStatus.mockResolvedValue(teamStatus(members.map(item => item.status)));
+                agentServiceMock.getAgentTeamStartingPoints.mockResolvedValue({ current: { ...topology, workers: members.map(item => item.spec) }, template: topology });
+                return members;
+            };
+            const rowOfThree = () => rowFor(profileFixture({ id: 77, display_name: 'Workers' }), [actorOf('codex-worker-1', 21), actorOf('codex-worker-2', 22), actorOf('codex-worker-3', 23)]);
+
+            it('offers every waiting actor and opens only the one chosen, with its own credential file', async () => {
+                setup();
+                const { user } = renderDrawer(rowOfThree());
+
+                const group = await screen.findByRole('group', { name: 'Agents waiting to be connected' });
+                const buttons = within(group).getAllByRole('button');
+                expect(buttons).toHaveLength(3);
+                expect(screen.queryByText('Credential file')).not.toBeInTheDocument();
+
+                await user.click(within(group).getByRole('button', { name: /codex-worker-2/ }));
+                await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent(filenameOf('codex-worker-2')));
+                expect(within(group).getByRole('button', { name: /codex-worker-2/ })).toHaveAttribute('aria-pressed', 'true');
+
+                await user.click(within(group).getByRole('button', { name: /codex-worker-3/ }));
+                await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent(filenameOf('codex-worker-3')));
+            });
+
+            it('keeps the chosen actor open when a status read reorders or removes its siblings', async () => {
+                const members = setup();
+                const { user } = renderDrawer(rowOfThree());
+                const group = await screen.findByRole('group', { name: 'Agents waiting to be connected' });
+                await user.click(within(group).getByRole('button', { name: /codex-worker-3/ }));
+                await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent(filenameOf('codex-worker-3')));
+
+                agentServiceMock.getAgentTeamStatus.mockResolvedValue(teamStatus([members[2].status, members[0].status]));
+                await user.click(screen.getByRole('button', { name: 'Check connection' }));
+
+                await waitFor(() => expect(within(screen.getByRole('group', { name: 'Agents waiting to be connected' })).getAllByRole('button')).toHaveLength(2));
+                expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent(filenameOf('codex-worker-3'));
+            });
+
+            it('matches a waiting actor by its id, not by its name', async () => {
+                setup([31, 22, 33]);
+                // The first roster actor carries the name of a waiting member but another id; the second matches by id.
+                renderDrawer(rowFor(profileFixture({ id: 77 }), [actorOf('codex-worker-1', 21), actorOf('codex-worker-2', 22)]));
+
+                // The positive control: the id match opens its own steps, so the status has been read and applied.
+                await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent(filenameOf('codex-worker-2')));
+                expect(screen.queryByRole('group', { name: 'Agents waiting to be connected' })).not.toBeInTheDocument();
+                expect(screen.queryByText(filenameOf('codex-worker-1'))).not.toBeInTheDocument();
+            });
+
+            it('still offers the other waiting actor after the open one is found connected', async () => {
+                const members = setup();
+                const { user } = renderDrawer(rowFor(profileFixture({ id: 77 }), [actorOf('codex-worker-1', 21), actorOf('codex-worker-2', 22)]));
+                const group = await screen.findByRole('group', { name: 'Agents waiting to be connected' });
+                await user.click(within(group).getByRole('button', { name: /codex-worker-1/ }));
+                await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent(filenameOf('codex-worker-1')));
+
+                agentServiceMock.getAgentTeamStatus.mockResolvedValue(teamStatus([
+                    { ...members[0].status, package_acknowledged: true, acknowledgement_state: 'current', connection_state: 'observed' }, members[1].status,
+                ]));
+                await user.click(screen.getByRole('button', { name: 'Check connection' }));
+                expect(await screen.findByText(/^Checked at .*: connected\.$/, { selector: '[role="status"]' })).toBeVisible();
+
+                const after = screen.getByRole('group', { name: 'Agents waiting to be connected' });
+                expect(within(after).getAllByRole('button')).toHaveLength(2);
+                await user.click(within(after).getByRole('button', { name: /codex-worker-2/ }));
+                await waitFor(() => expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent(filenameOf('codex-worker-2')));
+            });
+        });
+
         it('shows no connection steps for an agent that is not waiting', async () => {
             agentServiceMock.getAgentTeamStatus.mockResolvedValue(teamStatus([{ ...waitingStatus(), package_acknowledged: true, acknowledgement_state: 'current', connection_state: 'observed' }]));
             const actor: AgentActorRosterItem = { ...actorFixture(), name: 'workchord-codex-worker-1' };
