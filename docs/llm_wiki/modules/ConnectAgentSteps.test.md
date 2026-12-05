@@ -22,6 +22,7 @@ _Auto-generated from `frontend/src/components/team/ConnectAgentSteps.test.tsx`._
 | `@testing-library/react` | `fireEvent`, `screen`, `waitFor`, `within` | — | compiler-dependent |
 | `axios` | `AxiosError` | — | compiler-dependent |
 | `node:crypto` | `createHash` | — | compiler-dependent |
+| `react-router-dom` | `useLocation`, `useNavigate`, `useSearchParams` | — | compiler-dependent |
 | `vitest` | `afterEach`, `beforeEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
 
 ## Module Signals
@@ -96,4 +97,4 @@ flowchart LR
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
-| typescript | 3 | 0 |
+| typescript | 4 | 0 |

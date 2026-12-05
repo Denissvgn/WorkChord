@@ -6,7 +6,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2080 | [Open section](#entities) |
+| Entities | 2087 | [Open section](#entities) |
 | Modules | 1329 | [Open section](#modules) |
 | Workflows | 300 | [Open section](#workflows) |
 | Guides | 0 | No pages |
@@ -28,6 +28,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ActionLeaseRequest](entities/ActionLeaseRequest.md)
 - [ActionMutationInput](entities/ActionMutationInput.md)
 - [ActivitySnapshot](entities/ActivitySnapshot.md)
+- [ActorIdentity](entities/ActorIdentity.md)
 - [ActorResponse](entities/ActorResponse.md)
 - [AdminAccessErrorMessages](entities/AdminAccessErrorMessages.md)
 - [AdminAccessGateProps](entities/AdminAccessGateProps.md)
@@ -319,6 +320,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [CharterVerificationError](entities/CharterVerificationError.md)
 - [CharterVerificationReceipt](entities/CharterVerificationReceipt.md)
 - [CharterVerifier](entities/CharterVerifier.md)
+- [CheckOutcome](entities/CheckOutcome.md)
+- [CheckResult](entities/CheckResult.md)
 - [CheckboxProps](entities/CheckboxProps.md)
 - [CheckoutAttachmentFailed](entities/CheckoutAttachmentFailed.md)
 - [CircularDependencyException](entities/CircularDependencyException.md)
@@ -347,9 +350,11 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ConfirmDialogTone](entities/ConfirmDialogTone.md)
 - [ConfirmationRequest](entities/ConfirmationRequest.md)
 - [ConflictResolution](entities/ConflictResolution.md)
+- [ConnectActorSelection](entities/ConnectActorSelection.md)
 - [ConnectAgentSteps_Candidate](entities/ConnectAgentSteps_Candidate.md)
 - [ConnectIssue](entities/ConnectIssue.md)
 - [ConnectIssueReason](entities/ConnectIssueReason.md)
+- [ConnectOrigin](entities/ConnectOrigin.md)
 - [ConnectionDetails](entities/ConnectionDetails.md)
 - [ConstraintsPanel_Props](entities/ConstraintsPanel_Props.md)
 - [ConstraintsSchema](entities/ConstraintsSchema.md)
@@ -805,6 +810,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [PlanBlockersSection_Props](entities/PlanBlockersSection_Props.md)
 - [PlanCheckpointSection](entities/PlanCheckpointSection.md)
 - [PlanCheckpointState](entities/PlanCheckpointState.md)
+- [PlanConflict](entities/PlanConflict.md)
 - [PlanReadiness](entities/PlanReadiness.md)
 - [PlanScheduleSection_ListedTask](entities/PlanScheduleSection_ListedTask.md)
 - [PlanShareResponse](entities/PlanShareResponse.md)
@@ -1119,6 +1125,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [SecretMaterialError](entities/SecretMaterialError.md)
 - [SectionDirty](entities/SectionDirty.md)
 - [SectionId](entities/SectionId.md)
+- [SectionLinkKey](entities/SectionLinkKey.md)
 - [SegmentedOption](entities/SegmentedOption.md)
 - [SelectProps](entities/SelectProps.md)
 - [SeriesDraft](entities/SeriesDraft.md)

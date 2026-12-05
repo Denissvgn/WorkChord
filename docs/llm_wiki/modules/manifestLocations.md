@@ -13,7 +13,8 @@
 
 | Signal | Values |
 |--------|--------|
-| Exports | `EditorIssue`, `fieldIssues`, `lineForPath`, `lineRange`, `pathIssue`, `syntaxIssue` |
+| Exports | `EditorIssue`, `addManifestSection`, `fieldIssues`, `lineForExactPath`, `lineForPath`, `lineRange`, `pathIssue`, `syntaxIssue` |
+| Constants | `SECTION_DEFAULTS` |
 
 ## Local dependency map
 
@@ -50,6 +51,8 @@ flowchart LR
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `lineForPath` | `(text: string, path: string) -> number \| null` | — | The line of a path, or of its nearest parent that exists in the text. |
+| `lineForExactPath` | `(text: string, path: string) -> number \| null` | — | The line of a path only when the path itself is in the text (no parent fallback). |
+| `addManifestSection` | `(text: string, path: string) -> string \| null` | — | Adds an empty section (for example `workers` or `controller.model_binding_keys`) |
 | `syntaxIssue` | `(text: string, error: unknown) -> EditorIssue \| null` | — | A JSON syntax error with the line it happened on, when the browser reports a position. |
 | `pathIssue` | `(text: string, message: string) -> EditorIssue` | — | The secret check names a JSON path such as `$.workers[0].token`. |
 | `fieldIssues` | `(text: string, detail: unknown) -> EditorIssue[]` | — | FastAPI field errors: `loc` such as ["body", "manifest", "workers", 0, "role"]. |
