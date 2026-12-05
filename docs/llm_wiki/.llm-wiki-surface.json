@@ -85075,6 +85075,7 @@
         "modules/ConnectionSteps.md",
         "modules/directoryModel.md",
         "modules/directoryModel.test.md",
+        "modules/ModelCatalog.md",
         "modules/types_agent.md"
       ],
       "role": "semantic",
@@ -95923,7 +95924,9 @@
       "outgoing_internal_links": [
         "modules/AgentModelAdministration.md",
         "modules/Button.md",
+        "modules/directoryModel.md",
         "modules/ModelBindings.md",
+        "modules/ModelCatalog.md",
         "modules/types_agent.md"
       ],
       "role": "semantic",
@@ -95940,6 +95943,7 @@
         "modules/Button.md",
         "modules/directoryModel.md",
         "modules/formatDate.md",
+        "modules/ModelBindings.md",
         "modules/ModelCatalog.md",
         "modules/types_agent.md"
       ],
@@ -132414,5 +132418,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:e3b27b656d12bfdfa05013cc07c05d7579b068c28fa4d65d613b6113bb6a7ce3"
+  "source_hash": "sha256:b6b80d228d33295eabe462c487e659b7a70c306cbd968774aa78c9be3c5f3d68"
 }

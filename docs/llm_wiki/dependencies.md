@@ -883,6 +883,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [Textarea](modules/Textarea.md) | 10 | 1 |
 | [ScopeBar](modules/ScopeBar.md) | 10 | 8 |
 | [TaskRow](modules/TaskRow.md) | 10 | 10 |
+| [directoryModel](modules/directoryModel.md) | 10 | 3 |
 | [types_github](modules/types_github.md) | 10 | 1 |
 | [schedulingRules](modules/schedulingRules.md) | 10 | 0 |
 | [database_config](modules/database_config.md) | 9 | 0 |
@@ -900,7 +901,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [DisabledReason](modules/DisabledReason.md) | 9 | 0 |
 | [ToastProvider](modules/ToastProvider.md) | 9 | 2 |
 | [TaskReadView](modules/TaskReadView.md) | 9 | 27 |
-| [directoryModel](modules/directoryModel.md) | 9 | 3 |
 | [OverflowMenu](modules/OverflowMenu.md) | 9 | 2 |
 | [connectAgent](modules/connectAgent.md) | 9 | 2 |
 | [resources.en](modules/resources.en.md) | 9 | 9 |
@@ -1323,6 +1323,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [AgentModelAdministration](modules/AgentModelAdministration.md) | 2 | 26 |
 | [AssigneeRecommendationsPanel](modules/AssigneeRecommendationsPanel.md) | 2 | 4 |
 | [ImportTeamModal](modules/ImportTeamModal.md) | 2 | 7 |
+| [ModelCatalog](modules/ModelCatalog.md) | 2 | 4 |
 | [RuntimeIdentity](modules/RuntimeIdentity.md) | 2 | 2 |
 | [TeamProfileManager](modules/TeamProfileManager.md) | 2 | 23 |
 | [auditedChange](modules/auditedChange.md) | 2 | 1 |
@@ -1482,8 +1483,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [TaskViewOptions](modules/TaskViewOptions.md) | 1 | 3 |
 | [taskSearchResults](modules/taskSearchResults.md) | 1 | 2 |
 | [AuditedChangeDialog](modules/AuditedChangeDialog.md) | 1 | 5 |
-| [ModelBindings](modules/ModelBindings.md) | 1 | 2 |
-| [ModelCatalog](modules/ModelCatalog.md) | 1 | 4 |
+| [ModelBindings](modules/ModelBindings.md) | 1 | 4 |
 | [TeamDirectory](modules/TeamDirectory.md) | 1 | 14 |
 | [VacationCsvImport](modules/VacationCsvImport.md) | 1 | 7 |
 | [CreateTriageDrawer](modules/CreateTriageDrawer.md) | 1 | 15 |
