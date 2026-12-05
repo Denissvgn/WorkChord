@@ -6,8 +6,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2087 | [Open section](#entities) |
-| Modules | 1329 | [Open section](#modules) |
+| Entities | 2090 | [Open section](#entities) |
+| Modules | 1331 | [Open section](#modules) |
 | Workflows | 300 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 690 | [Open section](#entry-point-flows) |
@@ -237,6 +237,9 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [AttentionCandidate](entities/AttentionCandidate.md)
 - [AttentionKind](entities/AttentionKind.md)
 - [AttentionSource](entities/AttentionSource.md)
+- [AuditedChange](entities/AuditedChange.md)
+- [AuditedOperation](entities/AuditedOperation.md)
+- [AuditedScope](entities/AuditedScope.md)
 - [Authority](entities/Authority.md)
 - [AuthorityError](entities/AuthorityError.md)
 - [AutonomousDagContract](entities/AutonomousDagContract.md)
@@ -2194,6 +2197,7 @@ Retained history; these declarations are absent from the selected source invento
 - [AssigneeRecommendationsPanel](modules/AssigneeRecommendationsPanel.md) - `frontend/src/components/team/AssigneeRecommendationsPanel.tsx`
 - [AssigneeSelect](modules/AssigneeSelect.md) - `frontend/src/components/tasks/AssigneeSelect.tsx`
 - [AtRiskTaskReasons](modules/AtRiskTaskReasons.md) - `frontend/src/components/tasks/AtRiskTaskReasons.tsx`
+- [AuditedChangeDialog](modules/AuditedChangeDialog.md) - `frontend/src/components/team/AuditedChangeDialog.tsx`
 - [BacklogPanel](modules/BacklogPanel.md) - `frontend/src/components/tasks/BacklogPanel.tsx`
 - [BareLayout](modules/BareLayout.md) - `frontend/src/components/layout/BareLayout.tsx`
 - [BareLayout.test](modules/BareLayout.test.md) - `frontend/src/components/layout/BareLayout.test.tsx`
@@ -2604,6 +2608,7 @@ Retained history; these declarations are absent from the selected source invento
 - [assignee_recommendation_service](modules/assignee_recommendation_service.md) - Explainable assignee recommendations from team capability profiles.
 - [assignmentOptions](modules/assignmentOptions.md) - `frontend/src/features/planningMasters/assignmentOptions.ts`
 - [atRiskReasons](modules/atRiskReasons.md) - `frontend/src/features/planningMasters/atRiskReasons.ts`
+- [auditedChange](modules/auditedChange.md) - `frontend/src/components/team/auditedChange.ts`
 - [authority](modules/authority.md) - Principal-bound authorization shared by transport adapters and ORM commands.
 - [autonomy___init__](modules/autonomy___init__.md) - Fail-closed primitives for WorkChord autonomous execution.
 - [autonomy_canonical](modules/autonomy_canonical.md) - Canonical serialization and secret-boundary helpers.

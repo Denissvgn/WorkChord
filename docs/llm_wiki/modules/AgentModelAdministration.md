@@ -22,7 +22,6 @@ Team’s Models tab reads the catalog and actor bindings through their separate 
 | `../common/ButtonLink` | `ButtonLink` | — | compiler-dependent |
 | `../common/Checkbox` | `Checkbox` | — | compiler-dependent |
 | `../common/Input` | `Input`, `RequiredIndicator` | — | compiler-dependent |
-| `../common/Modal` | `Modal` | — | compiler-dependent |
 | `../common/useConfirmDialog` | `useConfirmDialog` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
 | `../feedback/toast` | `useToast` | — | compiler-dependent |
@@ -30,9 +29,12 @@ Team’s Models tab reads the catalog and actor bindings through their separate 
 | `../ui` | `InlineEmptyState` | — | compiler-dependent |
 | `../ui/OverflowMenu` | `OverflowMenuItem` | Declaration | erased |
 | `../ui/SlideOverDrawer` | `SlideOverDrawer` | — | compiler-dependent |
+| `./AuditedChangeDialog` | `AuditedChangeDialog` | — | compiler-dependent |
 | `./ModelBindings` | `ModelBindings` | — | compiler-dependent |
 | `./ModelCatalog` | `ModelCatalog` | — | compiler-dependent |
-| `./directoryModel` | `rosterActorLabel` | — | compiler-dependent |
+| `./auditedChange` | `AuditedChange`, `AuditedOperation` | Specifier | compiler-dependent |
+| `./auditedChange` | `catalogLiveAssignments` | — | compiler-dependent |
+| `./directoryModel` | `catalogModelName`, `rosterActorLabel` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation`, `useQuery`, `useQueryClient` | — | compiler-dependent |
 | `lucide-react` | `AlertTriangle`, `Database`, `Link2`, `Plus`, `X` | — | compiler-dependent |
 | `react` | `ReactNode` | Specifier | compiler-dependent |
@@ -67,7 +69,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (23) |
+| Outbound | `frontend` (24) |
 
 ### External packages
 
@@ -75,17 +77,17 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 25 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 26 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [CatalogForm](../entities/CatalogForm.md) | Interface | 45 | — | — |
-| [QualificationEvidence](../entities/QualificationEvidence.md) | Interface | 68 | — | — |
-| [BindingForm](../entities/BindingForm.md) | Interface | 85 | — | — |
-| [ConflictResolution](../entities/ConflictResolution.md) | Interface | 95 | — | — |
-| [ModelHeaderActions](../entities/ModelHeaderActions.md) | Interface | 164 | — | — |
+| [CatalogForm](../entities/CatalogForm.md) | Interface | 46 | — | — |
+| [QualificationEvidence](../entities/QualificationEvidence.md) | Interface | 69 | — | — |
+| [BindingForm](../entities/BindingForm.md) | Interface | 86 | — | — |
+| [ConflictResolution](../entities/ConflictResolution.md) | Interface | 96 | — | — |
+| [ModelHeaderActions](../entities/ModelHeaderActions.md) | Interface | 165 | — | — |
 
 ## Functions
 
