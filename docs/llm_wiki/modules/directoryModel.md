@@ -19,7 +19,7 @@ _Auto-generated from `frontend/src/components/team/directoryModel.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Exports | `ActorIdentity`, `AgentStatus`, `CONTACT_WINDOW_MS`, `ControllerState`, `DirectoryActor`, `DirectoryConnection`, `DirectoryKind`, `DirectoryRole`, `DirectoryRow`, `MODEL_EFFORT_LEVELS`, `REASONING_TIERS`, `ReasoningTier`, `RosterContact`, `RosterState`, `TeamStatusIndex`, `UNKNOWN_STATUS`, `actorIdentityLabel`, `actorName`, `agentStatus`, `buildDirectory`, `catalogModelName`, `connectionLabelKey`, `directoryRoleOf`, `distinctRole`, `indexTeamStatus`, `modelName`, `reasoningTierLabel`, `rosterActorLabel`, `statusKnown` |
+| Exports | `ActorIdentity`, `AgentStatus`, `CONTACT_WINDOW_MS`, `ControllerState`, `DirectoryActor`, `DirectoryConnection`, `DirectoryKind`, `DirectoryRole`, `DirectoryRow`, `MODEL_EFFORT_LEVELS`, `ModelBindingIndex`, `REASONING_TIERS`, `ReasoningTier`, `RosterContact`, `RosterState`, `TeamStatusIndex`, `UNKNOWN_STATUS`, `actorIdentityLabel`, `actorName`, `agentStatus`, `buildDirectory`, `catalogModelName`, `connectionLabelKey`, `directoryRoleOf`, `distinctRole`, `indexTeamStatus`, `modelName`, `reasoningTierLabel`, `rosterActorLabel`, `statusKnown` |
 | Constants | `CONTACT_WINDOW_MS`, `ROLE_ORDER`, `ACTOR_ROLES`, `MODE_ROLES`, `CONNECTION_RANK`, `MODEL_EFFORT_LEVELS`, `REASONING_TIERS`, `REASONING_TIER_BANDS`, `UNKNOWN_STATUS` |
 
 ## Local dependency map
@@ -54,7 +54,7 @@ flowchart LR
 | [AgentStatus](../entities/AgentStatus.md) | Interface | 33 | — | What an agent's model and connection cells show. |
 | [DirectoryActor](../entities/DirectoryActor.md) | Interface | 56 | — | One agent actor as read from the roster: a profile can have several, for example a Worker and a Reviewer. |
 | [DirectoryRow](../entities/DirectoryRow.md) | Interface | 69 | — | — |
-| [ActorIdentity](../entities/ActorIdentity.md) | Interface | 164 | — | What an actor identity label is made of; the caller passes role, runtime and model already translated. |
+| [ActorIdentity](../entities/ActorIdentity.md) | Interface | 178 | — | What an actor identity label is made of; the caller passes role, runtime and model already translated. |
 | [DirectoryKind](../entities/DirectoryKind.md) | Type alias | 5 | `'person' \| 'agent'` | — |
 | [DirectoryRole](../entities/DirectoryRole.md) | Type alias | 6 | `'pm' \| 'worker' \| 'reviewer'` | — |
 | [RosterContact](../entities/RosterContact.md) | Type alias | 12 | `'recent_contact' \| 'no_recent_contact' \| 'never_seen' \| 'disabled'` | Where only the roster is readable, an agent's last contact within `CONTACT_WINDOW_MS`: seen within it, |
@@ -62,7 +62,8 @@ flowchart LR
 | [RosterState](../entities/RosterState.md) | Type alias | 30 | `'loaded' \| 'loading' \| 'unavailable'` | Loaded: the roster was read in this request. Loading: the first read is under way. Unavailable: no key, or the read failed. |
 | [TeamStatusIndex](../entities/TeamStatusIndex.md) | Type alias | 49 | `ReadonlyMap<number, AgentTeamMemberStatus> \| null` | The server's team status, by actor id; null when it cannot be read, so every agent falls back to last contact. |
 | [ControllerState](../entities/ControllerState.md) | Type alias | 67 | `'current' \| 'not_current' \| 'unknown'` | — |
-| [ReasoningTier](../entities/directoryModel_ReasoningTier.md) | Type alias | 141 | `(typeof REASONING_TIERS)[number]` | — |
+| [ModelBindingIndex](../entities/ModelBindingIndex.md) | Type alias | 119 | `AgentModelBinding[] \| null` | The enabled bindings of every actor as the model bindings read returns them; null when that read is not available. |
+| [ReasoningTier](../entities/directoryModel_ReasoningTier.md) | Type alias | 155 | `(typeof REASONING_TIERS)[number]` | — |
 
 ## Functions
 
@@ -77,7 +78,7 @@ flowchart LR
 | `directoryRoleOf` | `(role: string) -> DirectoryRole \| null` | — | The directory role of a server actor role (`pm`, `worker`, `verifier`), or null for a role the directory does not show. |
 | `actorIdentityLabel` | `({ displayName, actorName: stableName, role, runtime, model }: ActorIdentity)` | — | The one label that names an actor wherever an operator picks or reads one: the display name, the stable |
 | `rosterActorLabel` | `(actor: AgentActorRosterItem, translate?: (key: string) => string)` | — | The identity label of a roster actor: its display name, stable actor name and role. With `translate` the role |
-| `agentStatus` | `(actors: AgentActorRosterItem[], rosterState: RosterState, now: number, team: TeamStatusIndex = null) -> AgentStatus` | — | The only place a model or connection is read for the directory. The connection comes from the team |
+| `agentStatus` | `(actors: AgentActorRosterItem[], rosterState: RosterState, now: number, team: TeamStatusIndex = null, bindings: ModelBindingIndex = null) -> AgentStatus` | — | The only place a model or connection is read for the directory. The connection comes from the team |
 | `statusKnown` | `(status: AgentStatus \| null) -> status is AgentStatus` | — | True when a status was read from the roster rather than left Unknown. |
 | `distinctRole` | `(row: DirectoryRow, entry: DirectoryActor) -> DirectoryRole \| null` | — | The role that tells this actor apart within its row, or null when it has none or shares it with another actor. |
-| `buildDirectory` | `(profiles: TeamMemberProfile[], roster: AgentActorRosterItem[], rosterState: RosterState, now: number = Date.now(), team: TeamStatusIndex = null) -> DirectoryRow[]` | — | One list of everyone who can do work. A profile is an agent when its kind says so or when an |
+| `buildDirectory` | `(profiles: TeamMemberProfile[], roster: AgentActorRosterItem[], rosterState: RosterState, now: number = Date.now(), team: TeamStatusIndex = null, bindings: ModelBindingIndex = null) -> DirectoryRow[]` | — | One list of everyone who can do work. A profile is an agent when its kind says so or when an |

@@ -1,13 +1,13 @@
 # ConnectIssue
 
-**Location:** `frontend/src/features/agentTeamSetup/connectAgent.ts:359`
+**Location:** `frontend/src/features/agentTeamSetup/connectAgent.ts:360`
 **Kind:** Interface
 **Bases:** —
 **Module:** [connectAgent](../modules/connectAgent.md)
 
 ## Description
 
-_Auto-generated from `ConnectIssue` in `frontend/src/features/agentTeamSetup/connectAgent.ts`._
+`member` names the agent a plan blocker is about, when the plan identifies one.
 
 ## Attributes
 
@@ -16,6 +16,7 @@ _Auto-generated from `ConnectIssue` in `frontend/src/features/agentTeamSetup/con
 | `step` | `number` | Yes | — | — |
 | `reason` | `ConnectIssueReason` | Yes | — | — |
 | `code` | `string` | Yes | — | — |
+| `member` | `string` | No | — | — |
 
 ## Methods
 
@@ -40,7 +41,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [connectAgent](../modules/connectAgent.md) | 0 | `code`, `reason`, `step` |
+| [connectAgent](../modules/connectAgent.md) | 0 | `code`, `member`, `reason`, `step` |
 
 ### References
 

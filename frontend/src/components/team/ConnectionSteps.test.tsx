@@ -9,6 +9,7 @@ import type {
 import { formatDateTime, formatDateTimeWithSeconds } from '../../utils/formatDate';
 import { ConnectionSteps } from './ConnectionSteps';
 import type { AgentModelCatalogEntry, AgentTeamRuntimeHandoff } from '../../types/agent';
+import i18n, { changeAppLanguage } from '../../i18n/i18n';
 import { handoffModels, withIntendedModel } from '../../features/agentTeamSetup/connectAgent';
 
 const catalogMock = vi.hoisted(() => ({ getModelCatalog: vi.fn().mockResolvedValue([]) }));
@@ -225,7 +226,7 @@ describe('the intended model in the handoff', () => {
         handoff: { runtime_instance_id: 'rti-expected', startup_instructions: [], model_binding_revisions: bound } as unknown as AgentTeamRuntimeHandoff,
     } as AgentTeamMemberStatus);
     const codexWorker = { ...worker, model_binding_keys: ['codex-high', 'codex-low', 'opus-max'], default_model_binding_key: 'codex-high' };
-    const steps = () => within(screen.getByRole('list', { name: 'Startup steps for Backend worker' })).getAllByRole('listitem');
+    const steps = () => Array.from(document.querySelectorAll<HTMLElement>('ol[aria-label] > li'));
     const intended = () => document.querySelector('[data-handoff-model]') as HTMLElement;
     const evidence = () => document.querySelector('[data-model-evidence]') as HTMLElement;
     const show = (member: AgentTeamMemberSpec, memberStatus: AgentTeamMemberStatus | undefined) => renderWithProviders(
@@ -242,6 +243,21 @@ describe('the intended model in the handoff', () => {
         await waitFor(() => expect(code()).toContain('AGENT_API_KEY'));
         return code();
     };
+
+    it('keeps the whole intended-model comment in English when the interface is Russian', async () => {
+        await changeAppLanguage('ru');
+        try {
+            show(codexWorker, resumed({ 'codex-high': 2 }));
+            // The interface really is Russian, yet the comment keeps the English effort label.
+            expect(i18n.language).toBe('ru');
+            await waitFor(async () => expect(await snippet()).toContain('# Intended model: gpt-5.5-codex (High) · openai · catalog key codex-high\ncodex'));
+        } finally { await changeAppLanguage('en'); }
+    });
+
+    it('keeps Check connection at least 44px tall on narrow screens', () => {
+        show(codexWorker, resumed({ 'codex-high': 2 }));
+        expect(screen.getByRole('button', { name: 'Check connection' })).toHaveClass('max-sm:min-h-11', 'max-sm:h-auto');
+    });
 
     it('names the default model and its effort apart from the other bound models, without changing the start command', async () => {
         show(codexWorker, resumed({ 'codex-high': 2, 'codex-low': 1, 'opus-max': 1 }));

@@ -8,7 +8,7 @@
 
 ```typescript
 'role' | 'runtime' | 'model' | 'sink' | 'teamChanged' | 'unavailable' | 'other'
-    | 'applyUnconfirmed' | 'deliveryUncertain'
+    | 'applyUnconfirmed' | 'deliveryUncertain' | 'otherDeliveryUnconfirmed'
 ```
 
 ## Description

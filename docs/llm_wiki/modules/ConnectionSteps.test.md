@@ -11,6 +11,7 @@ _Auto-generated from `frontend/src/components/team/ConnectionSteps.test.tsx`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../features/agentTeamSetup/connectAgent` | `handoffModels`, `withIntendedModel` | — | compiler-dependent |
+| `../../i18n/i18n` | `i18n`, `changeAppLanguage` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../../types/agent` | `AgentTeamMaster`, `AgentTeamMemberSpec`, `AgentTeamMemberStatus`, `AgentTeamRuntimeIdentityStatus`, `AgentModelCatalogEntry`, `AgentTeamRuntimeHandoff` | Declaration | erased |
 | `../../utils/copyText` | `copyText` | — | compiler-dependent |
@@ -37,27 +38,31 @@ flowchart LR
     n0["frontend/src/components/team/ConnectionSteps.test.tsx"]
     n1["frontend/src/components/team/ConnectionSteps.tsx"]
     n2["frontend/src/features/agentTeamSetup/connectAgent.ts"]
-    n3["frontend/src/test/renderWithProviders.tsx"]
-    n4["frontend/src/types/agent.ts"]
-    n5["frontend/src/utils/copyText.ts"]
-    n6["frontend/src/utils/formatDate.ts"]
+    n3["frontend/src/i18n/i18n.ts"]
+    n4["frontend/src/test/renderWithProviders.tsx"]
+    n5["frontend/src/types/agent.ts"]
+    n6["frontend/src/utils/copyText.ts"]
+    n7["frontend/src/utils/formatDate.ts"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
     n0 --> n4
     n0 --> n5
     n0 --> n6
+    n0 --> n7
     n1 --> n2
-    n1 --> n4
-    n1 --> n6
-    n2 --> n4
+    n1 --> n5
+    n1 --> n7
+    n2 --> n5
+    n4 --> n3
     click n0 "../modules/ConnectionSteps.test.md"
     click n1 "../modules/ConnectionSteps.md"
     click n2 "../modules/connectAgent.md"
-    click n3 "../modules/renderWithProviders.md"
-    click n4 "../modules/types_agent.md"
-    click n5 "../modules/copyText.md"
-    click n6 "../modules/formatDate.md"
+    click n3 "../modules/i18n.md"
+    click n4 "../modules/renderWithProviders.md"
+    click n5 "../modules/types_agent.md"
+    click n6 "../modules/copyText.md"
+    click n7 "../modules/formatDate.md"
 ```
 
 ### Internal neighbors
@@ -66,6 +71,7 @@ flowchart LR
 |---|---|
 | Outbound | [ConnectionSteps](../modules/ConnectionSteps.md) |
 | Outbound | [connectAgent](../modules/connectAgent.md) |
+| Outbound | [i18n](../modules/i18n.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 | Outbound | [types_agent](../modules/types_agent.md) |
 | Outbound | [copyText](../modules/copyText.md) |

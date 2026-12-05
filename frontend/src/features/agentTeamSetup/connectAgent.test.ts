@@ -112,6 +112,14 @@ describe('waitingMembers', () => {
 });
 
 describe('connectIssue', () => {
+    it('matches credential blocker codes exactly', () => {
+        expect(connectIssue('credential_delivery_uncertain').reason).toBe('otherDeliveryUnconfirmed');
+        expect(connectIssue('credential_sink_unavailable').reason).toBe('sink');
+        expect(connectIssue('agent_team_credential_sink_unavailable').reason).toBe('sink');
+        expect(connectIssue('credential_sink_reference_mismatch').reason).toBe('sink');
+        expect(connectIssue('agent_team_ack_credential_state_invalid').reason).not.toBe('sink');
+    });
+
     it('treats a real topology revision change as The team changed at the review step', () => {
         expect(connectIssue('agent_team_topology_revision_conflict')).toEqual({
             step: STEP_INDEX.review, reason: 'teamChanged', code: 'agent_team_topology_revision_conflict',

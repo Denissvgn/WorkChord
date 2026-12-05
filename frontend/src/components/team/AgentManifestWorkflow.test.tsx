@@ -1215,6 +1215,8 @@ describe('AgentManifestWorkflow guided start', () => {
     it('states that nothing needs applying and folds unchanged members into a disclosure', async () => {
         const user = await openPlan(planWith([['keep-a', 'no_change', 'backend-worker'], ['keep-b', 'no_change', 'frontend-worker']]));
         expect(await screen.findByText(/Nothing needs applying: all 2 members/)).toBeInTheDocument();
+        // An all-unchanged plan shows no count badge that could read as two changes.
+        expect(screen.queryByText('2', { selector: '.pill' })).not.toBeInTheDocument();
         expect(screen.queryByRole('textbox', { name: i18n.t('agentTeamSetup.rationale') })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: /Apply/ })).not.toBeInTheDocument();
         const summary = screen.getByText('Unchanged members: 2');

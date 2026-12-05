@@ -18,7 +18,7 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2095,
+      "entities": 2096,
       "flows": 690,
       "guides": 0,
       "index": 1,
@@ -29,7 +29,7 @@
       "workflows": 300
     },
     "dependency_architecture": 2,
-    "total": 4435
+    "total": 4436
   },
   "dependency_pages": {
     "count": 2,
@@ -56162,6 +56162,7 @@
         "entities/ModelAwareRoutingTopologySource.md",
         "entities/ModelAwareRoutingTopologyStatus.md",
         "entities/ModelBindingContract.md",
+        "entities/ModelBindingIndex.md",
         "entities/ModelContextTier.md",
         "entities/ModelCostTier.md",
         "entities/ModelErrorKind.md",
@@ -70451,6 +70452,18 @@
       "role": "semantic",
       "source_path": "backend/app/autonomy/contracts/topology.py",
       "title": "ModelBindingContract"
+    },
+    {
+      "canonical_path": "entities/ModelBindingIndex.md",
+      "id": "ModelBindingIndex",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ModelBindingIndex",
+      "outgoing_internal_links": [
+        "modules/directoryModel.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/directoryModel.ts",
+      "title": "ModelBindingIndex"
     },
     {
       "canonical_path": "entities/ModelContextTier.md",
@@ -92237,6 +92250,7 @@
         "modules/ConnectionSteps.test.md",
         "modules/copyText.md",
         "modules/formatDate.md",
+        "modules/i18n.md",
         "modules/renderWithProviders.md",
         "modules/types_agent.md"
       ],
@@ -92939,6 +92953,7 @@
         "entities/directoryModel_ReasoningTier.md",
         "entities/DirectoryRole.md",
         "entities/DirectoryRow.md",
+        "entities/ModelBindingIndex.md",
         "entities/RosterContact.md",
         "entities/RosterState.md",
         "entities/TeamStatusIndex.md",
@@ -132445,5 +132460,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:78a4b98d44ab65f0b82441c9170b9dd3a82106748405c36045921c3f66919842"
+  "source_hash": "sha256:93b6ad650f7ab03ef6470c3bfbd90791bb101f1f7444f5bf79819b76217028c2"
 }

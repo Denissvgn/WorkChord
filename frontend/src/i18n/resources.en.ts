@@ -2795,6 +2795,8 @@ export const englishResources = {
                         runtime: 'This runtime setup cannot be used. Choose another runtime, or check the runtime reference in Advanced.',
                         model: 'This model cannot be used. Choose an enabled catalog model.',
                         sink: 'The server credential folder is not available for this team. Set AGENT_TEAM_CREDENTIAL_SINK_DIR on the server to a private folder, then review again.',
+                        otherDelivery: 'Another agent\'s key delivery is unconfirmed, so no new agent can be connected yet. Recover it from the recovery list above or in Advanced, then review again.',
+                        otherDeliveryNamed: 'The key delivery for {{name}} is unconfirmed, so no new agent can be connected yet. Recover that agent from the recovery list above or in Advanced, then review again.',
                         sinkGuide: 'Agent team setup guide',
                         teamChanged: 'The team changed while you were reviewing. Review again to get the current plan.',
                         unavailable: 'The team could not be read. Retry loading, then review again.',

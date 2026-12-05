@@ -269,7 +269,9 @@ describe('Connect agent steps', () => {
         const view = renderWithProviders(<ConnectAgentSteps />);
         await view.user.click(await screen.findByRole('button', { name: /^Resume Backend Implementation Agent \(workchord-backend-b\)/ }));
 
-        expect(await screen.findByRole('heading', { name: 'Resume connection' })).toBeVisible();
+        // The heading appears once: the page title does not repeat it above the heading that names the agent.
+        expect(await screen.findByRole('heading', { name: /^Resume connection/ })).toBeVisible();
+        expect(screen.getAllByRole('heading', { name: /^Resume connection/ })).toHaveLength(1);
         expect(screen.getByRole('heading', { name: 'Resume connection: Backend Implementation Agent (workchord-backend-b)' })).toBeVisible();
         expect(screen.queryByRole('heading', { name: 'Connect an agent' })).not.toBeInTheDocument();
         expect(screen.queryByText(/Answer five questions/)).not.toBeInTheDocument();
@@ -323,6 +325,9 @@ describe('Connect agent steps', () => {
             const entry = await screen.findByTestId('connect-entry');
             const start = within(entry).getByRole('button', { name: 'Connect a new agent' });
             const toggle = within(entry).getByRole('button', { name: /^Existing agents waiting: resume one \(10\)$/ });
+            // On a narrow screen both entry controls are at least 44px tall; the toggle also wraps its label.
+            expect(start).toHaveClass('max-sm:min-h-11', 'max-sm:h-auto');
+            expect(toggle).toHaveClass('max-sm:min-h-11', 'max-sm:h-auto', 'max-sm:whitespace-normal');
             const list = screen.getByTestId('connect-resume-list');
             const section = list.closest('section')!;
             const stepHeading = screen.getByRole('heading', { name: /^1\. / });
@@ -391,7 +396,8 @@ describe('Connect agent steps', () => {
             expect(screen.queryByText('Replace the connection you are setting up?')).not.toBeInTheDocument();
             await view.user.click(screen.getByRole('button', { name: /^Resume Waiting 1 / }));
             await view.user.click(screen.getByRole('button', { name: 'Discard answers and resume' }));
-            await view.user.click(await screen.findByRole('button', { name: 'Back to waiting agents' }));
+            expect(await screen.findByRole('button', { name: 'Back to waiting agents' })).toHaveClass('max-sm:min-h-11', 'max-sm:h-auto');
+            await view.user.click(screen.getByRole('button', { name: 'Back to waiting agents' }));
             await view.user.click(screen.getByRole('button', { name: 'Connect a new agent' }));
             await view.user.click(screen.getByRole('button', { name: 'Continue' }));
             expect(screen.getByRole('radio', { name: 'Codex' })).toBeChecked();
@@ -641,6 +647,47 @@ describe('Connect agent steps', () => {
         expect(within(alert).getByRole('link', { name: 'Agent team setup guide' }))
             .toHaveAttribute('href', expect.stringContaining('docs/agent-team-setup.md'));
         expect(within(alert).getByText('agent_team_credential_sink_unavailable')).toBeInTheDocument();
+    });
+
+    it('names the other agent\'s unconfirmed key delivery on Review instead of the credential folder', async () => {
+        service.planAgentTeamMaster.mockImplementation(async manifest => {
+            const plan = planFor(manifest);
+            return {
+                ...plan, blocker_codes: ['credential_delivery_uncertain'],
+                actions: [...plan.actions, { ...plan.actions[0], action_id: 'replace-old', operation: 'replace_member', actor_key: 'existing-worker', blocker_code: 'credential_delivery_uncertain' }],
+            };
+        });
+        await toReview();
+        const alert = await screen.findByRole('alert');
+        expect(alert).toHaveTextContent('key delivery for');
+        expect(alert).toHaveTextContent('existing-worker');
+        expect(alert).toHaveTextContent('unconfirmed');
+        expect(alert).not.toHaveTextContent('AGENT_TEAM_CREDENTIAL_SINK_DIR');
+        expect(within(alert).queryByRole('link', { name: 'Agent team setup guide' })).not.toBeInTheDocument();
+        expect(within(alert).getByRole('button', { name: 'Open advanced setup' })).toBeInTheDocument();
+        expect(within(alert).getByText('credential_delivery_uncertain')).toBeInTheDocument();
+    });
+
+    it('keeps only the current step label visible on narrow screens while every step keeps its full name', async () => {
+        renderWithProviders(<ConnectAgentSteps />);
+        await screen.findByRole('radio', { name: 'Worker' });
+        const steps = within(screen.getByRole('list', { name: 'Connection steps' })).getAllByRole('listitem');
+        expect(steps.map(item => within(item).getByRole('button').textContent?.trim())).toEqual(['1. Role', '2. Runtime', '3. Model', '4. Review', '5. Connect']);
+        const hiddenOnNarrow = steps.map(item => item.querySelector('[data-testid="step-name"]')!.classList.contains('sr-only'));
+        expect(hiddenOnNarrow).toEqual([false, true, true, true, true]);
+        expect(screen.getByRole('button', { name: '3. Model' })).toBeInTheDocument();
+        // The labels return from the small breakpoint up, so desktop is unchanged.
+        expect(steps[1].querySelector('[data-testid="step-name"]')).toHaveClass('sm:not-sr-only');
+    });
+
+    it('pads the add-model drawer body like the Models edit drawers', async () => {
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        await screen.findByRole('radio', { name: 'Worker' });
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('radio', { name: 'Codex' }));
+        await view.user.click(screen.getByRole('button', { name: 'Continue' }));
+        await view.user.click(screen.getByRole('button', { name: 'Add a model entry' }));
+        expect(within(screen.getByRole('dialog', { name: 'Add a model entry' })).getByTestId('add-model-body')).toHaveClass('p-5');
     });
 
     it('leaves the drawer title as the only Connect an agent heading when the title is hidden', async () => {

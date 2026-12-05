@@ -738,7 +738,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_delivery_scenarios](modules/test_delivery_scenarios.md) | 86 | 9 |
 | [app_main](modules/app_main.md) | 85 | 49 |
 | [apiError](modules/apiError.md) | 82 | 3 |
-| [i18n](modules/i18n.md) | 74 | 1 |
+| [i18n](modules/i18n.md) | 75 | 1 |
 | [agent_service](modules/agent_service.md) | 73 | 24 |
 | [formatDate](modules/formatDate.md) | 61 | 1 |
 | [identity_service](modules/identity_service.md) | 57 | 10 |
@@ -1882,7 +1882,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [AgentManifestWorkflow.test](modules/AgentManifestWorkflow.test.md) | 0 | 5 |
 | [AgentModelAdministration.test](modules/AgentModelAdministration.test.md) | 0 | 6 |
 | [ConnectAgentSteps.test](modules/ConnectAgentSteps.test.md) | 0 | 9 |
-| [ConnectionSteps.test](modules/ConnectionSteps.test.md) | 0 | 6 |
+| [ConnectionSteps.test](modules/ConnectionSteps.test.md) | 0 | 7 |
 | [ImportTeamModal.test](modules/ImportTeamModal.test.md) | 0 | 3 |
 | [TeamProfileManager.test](modules/TeamProfileManager.test.md) | 0 | 7 |
 | [directoryModel.test](modules/directoryModel.test.md) | 0 | 5 |

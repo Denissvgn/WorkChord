@@ -115,9 +115,23 @@ const connectionRank = (connection: DirectoryConnection) => {
     return index < 0 ? CONNECTION_RANK.length : index;
 };
 
-const defaultBinding = (actor: AgentActorRosterItem): AgentModelBinding | null => {
-    const usable = actor.eligible_model_bindings.filter(binding => binding.enabled);
+/** The enabled bindings of every actor as the model bindings read returns them; null when that read is not available. */
+export type ModelBindingIndex = AgentModelBinding[] | null;
+
+const defaultOf = (bindings: AgentModelBinding[]): AgentModelBinding | null => {
+    const usable = bindings.filter(binding => binding.enabled);
     return usable.find(binding => binding.is_default) ?? usable[0] ?? null;
+};
+
+/**
+ * The default model of an actor. The roster lists eligible bindings only for an enabled actor, so an agent that
+ * is waiting to be connected has none there; its bound models come from the bindings read, the same one the
+ * Models tab shows. Undefined (Unknown) when such an actor's bindings cannot be read.
+ */
+const defaultBinding = (actor: AgentActorRosterItem, bindings: ModelBindingIndex): AgentModelBinding | null | undefined => {
+    const eligible = defaultOf(actor.eligible_model_bindings);
+    if (eligible || actor.enabled) return eligible;
+    return bindings ? defaultOf(bindings.filter(binding => binding.actor_id === actor.id)) : undefined;
 };
 
 /**
@@ -204,11 +218,13 @@ export const UNKNOWN_STATUS: AgentStatus = { model: undefined, connection: { bas
  * whenever the roster is not loaded, so actors cached from an earlier read never show a state after a
  * refresh fails.
  */
-export const agentStatus = (actors: AgentActorRosterItem[], rosterState: RosterState, now: number, team: TeamStatusIndex = null): AgentStatus => {
+export const agentStatus = (
+    actors: AgentActorRosterItem[], rosterState: RosterState, now: number, team: TeamStatusIndex = null, bindings: ModelBindingIndex = null,
+): AgentStatus => {
     if (rosterState !== 'loaded') return UNKNOWN_STATUS;
     const connections = actors.map(actor => connectionOf(actor, team, now)).sort((a, b) => connectionRank(a) - connectionRank(b));
     return {
-        model: actors[0] ? defaultBinding(actors[0]) : null,
+        model: actors[0] ? defaultBinding(actors[0], bindings) : null,
         connection: connections[0] ?? { basis: 'none' },
         identity: connections.flatMap(connection => (connection.basis === 'team' && connection.member.identity ? [connection.member.identity] : []))[0] ?? null,
     };
@@ -235,11 +251,11 @@ const controllerState = (actor: AgentActorRosterItem, team: TeamStatusIndex): Co
     return id === undefined ? 'unknown' : id === actor.id ? 'current' : 'not_current';
 };
 
-const directoryActor = (actor: AgentActorRosterItem, rosterState: RosterState, now: number, team: TeamStatusIndex): DirectoryActor => ({
+const directoryActor = (actor: AgentActorRosterItem, rosterState: RosterState, now: number, team: TeamStatusIndex, bindings: ModelBindingIndex): DirectoryActor => ({
     actor,
     role: ACTOR_ROLES[actor.role] ?? null,
     controller: controllerState(actor, team),
-    status: agentStatus([actor], rosterState, now, team),
+    status: agentStatus([actor], rosterState, now, team, bindings),
 });
 
 /**
@@ -253,12 +269,13 @@ export const buildDirectory = (
     rosterState: RosterState,
     now: number = Date.now(),
     team: TeamStatusIndex = null,
+    bindings: ModelBindingIndex = null,
 ): DirectoryRow[] => {
     const profileIds = new Set(profiles.map(profile => profile.id));
     const actorsByProfile = new Map<number, DirectoryActor[]>();
     const unlinked: DirectoryActor[] = [];
     for (const actor of roster) {
-        const entry = directoryActor(actor, rosterState, now, team);
+        const entry = directoryActor(actor, rosterState, now, team, bindings);
         if (actor.profile_id != null && profileIds.has(actor.profile_id)) {
             actorsByProfile.set(actor.profile_id, [...(actorsByProfile.get(actor.profile_id) ?? []), entry]);
         } else {
@@ -276,7 +293,7 @@ export const buildDirectory = (
             actors,
             allowedRoles: profile ? profileRoles(profile) : [],
             skills: profile?.skills ?? [],
-            status: agentStatus(actors.map(entry => entry.actor), rosterState, now, team),
+            status: agentStatus(actors.map(entry => entry.actor), rosterState, now, team, bindings),
             rosterState,
         };
     };

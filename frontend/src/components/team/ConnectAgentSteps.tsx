@@ -227,7 +227,16 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
             const action = plan.actions.find(item => item.actor_key === built.member.actor_key && item.operation === 'create_member');
             const blockers = [...plan.blocker_codes, ...plan.actions.filter(item => item.actor_key === built.member.actor_key && item.blocker_code).map(item => item.blocker_code!)];
             if (blockers.length || !action) {
-                showIssues((blockers.length ? blockers : ['create_action_unavailable']).map(code => connectIssue(code)));
+                // A blocked plan names the member whose key delivery is unconfirmed when one of its actions carries that code.
+                const blockedMember = (code: string) => {
+                    const key = plan.actions.find(item => item.blocker_code === code && item.actor_key !== built.member.actor_key)?.actor_key;
+                    const declared = [built.manifest.controller, ...built.manifest.workers, ...built.manifest.verifiers].find(item => item.actor_key === key);
+                    return declared ? actorLabel(declared) : undefined;
+                };
+                showIssues((blockers.length ? blockers : ['create_action_unavailable']).map(code => {
+                    const issue = connectIssue(code);
+                    return issue.reason === 'otherDeliveryUnconfirmed' ? { ...issue, member: blockedMember(code) } : issue;
+                }));
                 return;
             }
             setCandidate({ ...built, plan });
@@ -373,7 +382,8 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
         <div className="space-y-6">
             <div className="flex items-start justify-between gap-4">
                 <div>
-                    {showTitle && <h2 className="text-lg font-semibold">{t(`${P}.${resumed ? 'resumeHeadingPage' : 'title'}`)}</h2>}
+                    {/* A resumed handoff is headed by its own step heading, which names the agent, so the page title is not repeated above it. */}
+                    {showTitle && !resumed && <h2 className="text-lg font-semibold">{t(`${P}.title`)}</h2>}
                     <p id="connect-unlock-note" className="mt-1 text-sm text-content-secondary">{t(`${P}.${resumed ? 'resumeStatus' : 'intro'}`)}</p>
                 </div>
                 {hasAdminKey && (status.isError || status.data?.can_mutate === false) && (
@@ -406,8 +416,8 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                 {available && !advanced && <>
                     {gone && !candidate && <p role="status" className="max-w-3xl text-sm">{t(`${P}.actorGone`)}</p>}
                     {waiting.length > 0 && !candidate && <div role="group" aria-label={t(`${P}.entryLabel`)} className="flex max-w-3xl flex-wrap gap-3" data-testid="connect-entry">
-                        <Button disabled={busy} onClick={startNew}>{t(`${P}.newConnection`)}</Button>
-                        <Button variant="secondary" aria-expanded={listOpen} aria-controls="connect-resume-section" onClick={toggleList}>
+                        <Button className="max-sm:h-auto max-sm:min-h-11" disabled={busy} onClick={startNew}>{t(`${P}.newConnection`)}</Button>
+                        <Button variant="secondary" className="max-sm:h-auto max-sm:min-h-11 max-sm:whitespace-normal max-sm:py-2 max-sm:text-left" aria-expanded={listOpen} aria-controls="connect-resume-section" onClick={toggleList}>
                             {t(`${P}.resumeExisting`, { count: waiting.length })}
                         </Button>
                     </div>}
@@ -448,12 +458,14 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                         </ul>
                         <Button variant="secondary" disabled={busy} onClick={() => setAdvanced(true)}>{t(`${P}.openAdvanced`)}</Button>
                     </section>}
-                    {!resumed && <ol aria-label={t(`${P}.stepsLabel`)} className="grid grid-cols-5 border-b border-border">
-                        {CONNECT_STEPS.map((id, index) => <li key={id}>
-                            <Button type="button" aria-current={step === index ? 'step' : undefined}
+                    {/* On a narrow screen only the current step keeps its label visible; the others show their number and keep the full name for assistive technology. */}
+                    {!resumed && <ol aria-label={t(`${P}.stepsLabel`)} className="flex border-b border-border sm:grid sm:grid-cols-5">
+                        {CONNECT_STEPS.map((id, index) => <li key={id} className={step === index ? 'min-w-0 flex-1' : 'shrink-0 sm:shrink'}>
+                            <Button type="button" aria-current={step === index ? 'step' : undefined} title="" aria-label={t(`${P}.stepHeading`, { number: index + 1, name: t(`${P}.steps.${id}`) })}
                                 disabled={busy || locked || index > step} onClick={() => editStep(index)}
-                                className={`w-full border-b-2 px-3 py-3 text-left text-sm disabled:cursor-default ${step === index ? 'border-action font-semibold text-action' : 'border-transparent text-content-secondary'}`} variant="secondary">
-                                {t(`${P}.stepHeading`, { number: index + 1, name: t(`${P}.steps.${id}`) })}
+                                className={`w-full border-b-2 px-2 py-3 text-left text-sm [overflow-wrap:anywhere] disabled:cursor-default sm:px-3 ${step === index ? 'border-action font-semibold text-action' : 'border-transparent text-content-secondary'}`} variant="secondary">
+                                <span data-testid="step-number">{index + 1}. </span>
+                                <span data-testid="step-name" className={step === index ? '' : 'sr-only sm:not-sr-only'}>{t(`${P}.steps.${id}`)}</span>
                             </Button>
                         </li>)}
                     </ol>}
@@ -549,10 +561,12 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                         {stepIssues.map(issue => <div key={`${issue.reason}-${issue.code}`} role="alert" className="space-y-2 text-sm text-feedback-danger-foreground">
                             {issue.reason === 'deliveryUncertain'
                                 ? <MemberConnectionSummary connection={DELIVERY_UNCONFIRMED} />
-                                : <p>{t(`${P}.issues.${issue.reason}`)}</p>}
+                                : issue.reason === 'otherDeliveryUnconfirmed'
+                                    ? <p>{issue.member ? t(`${P}.issues.otherDeliveryNamed`, { name: issue.member }) : t(`${P}.issues.otherDelivery`)}</p>
+                                    : <p>{t(`${P}.issues.${issue.reason}`)}</p>}
                             <details><summary className="cursor-pointer">{t(`${P}.serverCode`)}</summary><code>{issue.code}</code></details>
                             {issue.reason === 'sink' && <p><a href={PREREQUISITES_URL} target="_blank" rel="noreferrer" className="underline">{t(`${P}.issues.sinkGuide`)}</a></p>}
-                            {issue.reason === 'deliveryUncertain' && (
+                            {(issue.reason === 'deliveryUncertain' || issue.reason === 'otherDeliveryUnconfirmed') && (
                                 <Button variant="secondary" onClick={() => setAdvanced(true)}>{t(`${P}.openAdvanced`)}</Button>
                             )}
                         </div>)}
@@ -563,7 +577,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                                 <Button disabled={busy || !model} onClick={() => void review()}>{busy ? t(`${P}.reviewing`) : t(`${P}.review`)}</Button>
                             )}
                             {step === STEP_INDEX.connect && applied && candidate && (
-                                <Button variant="secondary" onClick={returnToWaiting}>{t(`${P}.returnToWaiting`)}</Button>
+                                <Button variant="secondary" className="max-sm:h-auto max-sm:min-h-11" onClick={returnToWaiting}>{t(`${P}.returnToWaiting`)}</Button>
                             )}
                             {step === STEP_INDEX.review && candidate && <Button onClick={() => setStep(STEP_INDEX.connect)}>{t(`${P}.toConnect`)}</Button>}
                             {step === STEP_INDEX.connect && !applied && !deliveryBlocked && (
@@ -584,7 +598,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
             footer={<Button disabled={busy || !draft.key || !draft.provider || !draft.configured_model_alias} onClick={() => void addModel()}>
                 {busy ? t(`${P}.adding`) : t(`${P}.saveModel`)}
             </Button>}>
-            <div className="space-y-4">
+            <div className="space-y-4 p-5" data-testid="add-model-body">
                 <p className="text-sm text-content-secondary">{t(`${P}.modelScope`)}</p>
                 <Input label={t('modelAdministration.catalogKey')} value={draft.key} onChange={event => setDraft({ ...draft, key: event.target.value })} required />
                 <Input label={t('modelAdministration.provider')} value={draft.provider} onChange={event => setDraft({ ...draft, provider: event.target.value })} required />

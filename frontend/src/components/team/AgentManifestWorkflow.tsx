@@ -1299,7 +1299,8 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                                                 })} · {plan.plan_digest}
                                             </div>
                                         </div>
-                                        <span className="pill">{plan.actions.length}</span>
+                                        {/* The count is the changes to apply; a plan whose actions are all unchanged shows none, so it never reads as that many changes. */}
+                                        {actionableActions.length > 0 && <span className="pill">{actionableActions.length}</span>}
                                     </div>
                                     <div className="card-pad col">
                                         {planNeedsRationale && (

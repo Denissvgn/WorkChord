@@ -11,7 +11,7 @@ import TeamPage from './TeamPage';
 
 const services = vi.hoisted(() => ({
     team: { getProfiles: vi.fn() },
-    agent: { getActorRoster: vi.fn(), getAgentTeamStatus: vi.fn(), getAgentTeamStartingPoints: vi.fn(), getModelCatalog: vi.fn(), getProfilePresets: vi.fn() },
+    agent: { getActorRoster: vi.fn(), getAgentTeamStatus: vi.fn(), getAgentTeamStartingPoints: vi.fn(), getModelCatalog: vi.fn(), getModelBindings: vi.fn(), getProfilePresets: vi.fn() },
     planning: { readInitial: vi.fn() },
 }));
 vi.mock('../services/adminAccessService', () => ({ verifyAdminApiKey: vi.fn().mockResolvedValue(undefined) }));
@@ -118,6 +118,21 @@ describe('Team page', () => {
         const idle = within(rowFor('Idle Agent'));
         expect(idle.getByText(NEVER)).toBeVisible();
         expect(idle.getByText('No model')).toBeVisible();
+    });
+
+    it('shows the bound default model of an agent waiting to be connected, in the row and the drawer', async () => {
+        setAdminApiKey('operator-key');
+        services.agent.getActorRoster.mockResolvedValue([actor({ id: 10, name: 'idle', display_name: 'Idle Agent', profile_id: 3, enabled: false, last_seen_at: null, eligible_model_bindings: [] })]);
+        services.agent.getModelBindings.mockResolvedValue([{ ...binding, actor_id: 10 }]);
+        const { user } = renderTeam();
+
+        await screen.findByRole('button', { name: 'Open Idle Agent' });
+        await waitFor(() => expect(within(rowFor('Idle Agent')).getByText('claude-sonnet-5-5')).toBeVisible());
+        expect(within(rowFor('Idle Agent')).queryByText('No model')).not.toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Open Idle Agent' }));
+        const drawer = within(await screen.findByRole('dialog', { name: 'Idle Agent' }));
+        expect(drawer.getAllByText('claude-sonnet-5-5').length).toBeGreaterThan(0);
+        expect(drawer.queryByText('No model')).not.toBeInTheDocument();
     });
 
     it('names a model by its recorded effort in the translated label, in the row and the drawer', async () => {
