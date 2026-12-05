@@ -1,6 +1,6 @@
 # TeamProfileManagerProps
 
-**Location:** `frontend/src/components/team/TeamProfileManager.tsx:91`
+**Location:** `frontend/src/components/team/TeamProfileManager.tsx:93`
 **Kind:** Interface
 **Bases:** —
 **Module:** [TeamProfileManager](../modules/TeamProfileManager.md)

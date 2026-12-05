@@ -28,7 +28,9 @@ Profile and skill writes send the original complete observed revisions. Deletion
 | `../common/Input` | `Input` | — | compiler-dependent |
 | `../common/useConfirmDialog` | `useConfirmDialog` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState` | — | compiler-dependent |
+| `../tasks/DraftDismissalDialog` | `DraftDismissalDialog` | — | compiler-dependent |
 | `../tasks/PersonCapacity` | `PersonCapacity` | — | compiler-dependent |
+| `../tasks/useDraftDismissal` | `useDraftDismissal` | — | compiler-dependent |
 | `../ui` | `SlideOverDrawer` | — | compiler-dependent |
 | `./ConnectionState` | `MemberConnectionSummary` | — | compiler-dependent |
 | `./ConnectionSteps` | `ConnectionSteps` | — | compiler-dependent |
@@ -68,7 +70,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (21) |
+| Outbound | `frontend` (23) |
 
 ### External packages
 
@@ -76,18 +78,18 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 25 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [LinkProfileError](../entities/LinkProfileError.md) | Class | 336 | `Error` | — |
-| [TeamProfileManagerProps](../entities/TeamProfileManagerProps.md) | Interface | 91 | — | — |
-| [FormBase](../entities/FormBase.md) | Interface | 105 | — | The profile as it was observed: the editable values and the revisions they were read at stay together. |
-| [ProfileDrawerProps](../entities/ProfileDrawerProps.md) | Interface | 340 | — | — |
-| [ObservedProfile](../entities/ObservedProfile.md) | Type alias | 101 | `ObservedPlanningInput<TeamMemberProfile>` | — |
-| [ProfileContext](../entities/ProfileContext.md) | Type alias | 102 | `ReturnType<typeof usePlanningObservation<TeamMemberProfile>>` | — |
+| [LinkProfileError](../entities/LinkProfileError.md) | Class | 338 | `Error` | — |
+| [TeamProfileManagerProps](../entities/TeamProfileManagerProps.md) | Interface | 93 | — | — |
+| [FormBase](../entities/FormBase.md) | Interface | 107 | — | The profile as it was observed: the editable values and the revisions they were read at stay together. |
+| [ProfileDrawerProps](../entities/ProfileDrawerProps.md) | Interface | 342 | — | — |
+| [ObservedProfile](../entities/ObservedProfile.md) | Type alias | 103 | `ObservedPlanningInput<TeamMemberProfile>` | — |
+| [ProfileContext](../entities/ProfileContext.md) | Type alias | 104 | `ReturnType<typeof usePlanningObservation<TeamMemberProfile>>` | — |
 
 ## Functions
 

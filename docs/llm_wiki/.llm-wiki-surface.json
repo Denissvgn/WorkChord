@@ -90187,6 +90187,7 @@
         "modules/i18n.md",
         "modules/renderWithProviders.md",
         "modules/TeamPage.md",
+        "modules/ToastProvider.md",
         "modules/types_agent.md"
       ],
       "role": "semantic",
@@ -92949,12 +92950,14 @@
       "mcp_uri": "llm-wiki://modules/DraftDismissalDialog",
       "outgoing_internal_links": [
         "entities/DraftGuard.md",
+        "modules/AgentModelAdministration.md",
         "modules/ConfirmDialog.md",
         "modules/DraftDismissalDialog.md",
         "modules/GuardedTaskDrawer.md",
         "modules/leaveGuardBypass.md",
         "modules/sampleProject.test.md",
         "modules/TaskEditorDrawer.md",
+        "modules/TeamProfileManager.md",
         "modules/TimeEntriesPanel.md",
         "modules/useDraftDismissal.md"
       ],
@@ -105038,6 +105041,7 @@
         "modules/renderWithProviders.md",
         "modules/TeamProfileManager.md",
         "modules/TeamProfileManager.test.md",
+        "modules/ToastProvider.md",
         "modules/types_agent.md",
         "modules/types_team.md"
       ],
@@ -108892,6 +108896,7 @@
       "mcp_uri": "llm-wiki://modules/ToastProvider",
       "outgoing_internal_links": [
         "entities/ToastRecord.md",
+        "modules/AgentModelAdministration.test.md",
         "modules/backlogScope.test.md",
         "modules/Button.md",
         "modules/ProjectsPage.test.md",
@@ -108899,6 +108904,7 @@
         "modules/scopedPages.test.md",
         "modules/SettingsPage.labels.test.md",
         "modules/src_main.md",
+        "modules/TeamProfileManager.test.md",
         "modules/toast.md",
         "modules/ToastProvider.md",
         "modules/ToastProvider.test.md"
@@ -132336,5 +132342,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:9a5750643a456efe237bf5539a86da679961ec3d59da722517b63365231bc3ae"
+  "source_hash": "sha256:1581e11d33e3184fb9a9060a58e57d834707b356f01320cf8dcb3d7bb654400c"
 }
