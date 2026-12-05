@@ -1,6 +1,6 @@
 # MemberConnectionAction
 
-**Location:** `frontend/src/features/agentTeamSetup/connectAgent.ts:76`
+**Location:** `frontend/src/features/agentTeamSetup/connectAgent.ts:90`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [connectAgent](../modules/connectAgent.md)
@@ -12,7 +12,7 @@
 
 ## Description
 
-What to do next: start Connect, resume the handoff, check again after starting the runtime, review in Advanced, or nothing.
+What to do next: start Connect, resume the handoff, check again after starting the runtime, recover or review in Advanced, or nothing.
 
 ## Attributes
 

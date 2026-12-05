@@ -49,7 +49,7 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ReasoningTier](../entities/ReasoningTier.md) | Enum | 102 | `IntEnum` | Closed provider-neutral reasoning capability tiers. |
+| [ReasoningTier](../entities/agent_routing_policy_ReasoningTier.md) | Enum | 102 | `IntEnum` | Closed provider-neutral reasoning capability tiers. |
 | [ContextTier](../entities/ContextTier.md) | Enum | 110 | `StrEnum` | Closed context-capacity tiers ordered by increasing capacity. |
 | [ModelEffort](../entities/agent_routing_policy_ModelEffort.md) | Enum | 118 | `StrEnum` | Reasoning-effort setting a catalog entry runs at. |
 | [CostTier](../entities/CostTier.md) | Enum | 133 | `StrEnum` | Closed relative cost tiers; exact prices are deliberately excluded. |

@@ -1,6 +1,6 @@
 # QualificationEvidence
 
-**Location:** `frontend/src/components/team/AgentModelAdministration.tsx:65`
+**Location:** `frontend/src/components/team/AgentModelAdministration.tsx:71`
 **Kind:** Interface
 **Bases:** —
 **Module:** [AgentModelAdministration](../modules/AgentModelAdministration.md)

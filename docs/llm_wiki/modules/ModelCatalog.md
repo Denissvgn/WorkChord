@@ -10,16 +10,18 @@ _Auto-generated from `frontend/src/components/team/ModelCatalog.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
-| `../../types/agent` | `AgentModelCatalogEntry` | Declaration | erased |
+| `../../types/agent` | `AgentModelCatalogEntry`, `ModelEffort` | Declaration | erased |
 | `../../utils/formatDate` | `formatDateTime` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
+| `./directoryModel` | `catalogModelName`, `reasoningTierLabel` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 
 ## Module Signals
 
 | Signal | Values |
 |--------|--------|
-| Exports | `ModelCatalog` |
+| Exports | `ModelCatalog`, `PINNED_CELL`, `PINNED_HEADER` |
+| Constants | `PINNED_HEADER`, `PINNED_CELL` |
 
 ## Local dependency map
 
@@ -30,20 +32,32 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 flowchart LR
     n0["frontend/src/components/common/Button.tsx"]
     n1["frontend/src/components/team/AgentModelAdministration.tsx"]
-    n2["frontend/src/components/team/ModelCatalog.tsx"]
-    n3["frontend/src/types/agent.ts"]
-    n4["frontend/src/utils/formatDate.ts"]
+    n2["frontend/src/components/team/directoryModel.ts"]
+    n3["frontend/src/components/team/ModelBindings.tsx"]
+    n4["frontend/src/components/team/ModelCatalog.tsx"]
+    n5["frontend/src/types/agent.ts"]
+    n6["frontend/src/utils/formatDate.ts"]
     n1 --> n0
     n1 --> n2
     n1 --> n3
-    n2 --> n0
-    n2 --> n3
-    n2 --> n4
+    n1 --> n4
+    n1 --> n5
+    n2 --> n5
+    n3 --> n0
+    n3 --> n2
+    n3 --> n4
+    n3 --> n5
+    n4 --> n0
+    n4 --> n2
+    n4 --> n5
+    n4 --> n6
     click n0 "../modules/Button.md"
     click n1 "../modules/AgentModelAdministration.md"
-    click n2 "../modules/ModelCatalog.md"
-    click n3 "../modules/types_agent.md"
-    click n4 "../modules/formatDate.md"
+    click n2 "../modules/directoryModel.md"
+    click n3 "../modules/ModelBindings.md"
+    click n4 "../modules/ModelCatalog.md"
+    click n5 "../modules/types_agent.md"
+    click n6 "../modules/formatDate.md"
 ```
 
 ### Internal neighbors
@@ -51,7 +65,9 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | [AgentModelAdministration](../modules/AgentModelAdministration.md) |
+| Inbound | [ModelBindings](../modules/ModelBindings.md) |
 | Outbound | [Button](../modules/Button.md) |
+| Outbound | [directoryModel](../modules/directoryModel.md) |
 | Outbound | [types_agent](../modules/types_agent.md) |
 | Outbound | [formatDate](../modules/formatDate.md) |
 

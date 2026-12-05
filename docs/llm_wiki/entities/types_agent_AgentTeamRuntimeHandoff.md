@@ -38,10 +38,23 @@ _Auto-generated from `AgentTeamRuntimeHandoff` in `frontend/src/types/agent.ts`.
 ## Relationships
 
 <!-- Auto-generated relationship summary. Do not edit by hand. -->
-*No generated relationships detected.*
+```mermaid
+flowchart LR
+    n0["AgentTeamRuntimeHandoff (frontend/src/types/agent.ts)"]
+    n1["frontend/src/components/team/ConnectionSteps.test.tsx"]
+    n1 --> n0
+    click n0 "../modules/types_agent.md"
+    click n1 "../modules/ConnectionSteps.test.md"
+```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
 | [types_agent](../modules/types_agent.md) | 0 | `actor_id`, `actor_key`, `credential_ref`, `model_binding_revisions`, `previous_acknowledgement_digest`, `profile_key`, `profile_revision`, `required_server_features`, `role`, `runtime_instance_id`, `schema_version`, `server_url` |
+
+### References
+
+| Reference | Kind | Source | Call sites |
+|---|---|---|---:|
+| `ConnectionSteps.test` | import | [ConnectionSteps.test](../modules/ConnectionSteps.test.md) | — |

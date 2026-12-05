@@ -45,10 +45,14 @@ flowchart LR
     n2["frontend/src/components/team/AgentModelAdministration.test.tsx"]
     n3["frontend/src/components/team/AgentModelAdministration.tsx"]
     n4["frontend/src/components/team/ConnectAgentSteps.test.tsx"]
-    n5["ModelBindings (frontend/src/components/team/ModelBindings.tsx)"]
-    n6["ModelCatalog (frontend/src/components/team/ModelCatalog.tsx)"]
-    n7["frontend/src/pages/TeamPage.transport.test.tsx"]
-    n8["frontend/src/services/agentService.ts"]
+    n5["frontend/src/components/team/ConnectAgentSteps.tsx"]
+    n6["frontend/src/components/team/ConnectionSteps.test.tsx"]
+    n7["frontend/src/components/team/ConnectionSteps.tsx"]
+    n8["catalogModelName (frontend/src/components/team/directoryModel.ts)"]
+    n9["ModelBindings (frontend/src/components/team/ModelBindings.tsx)"]
+    n10["ModelCatalog (frontend/src/components/team/ModelCatalog.tsx)"]
+    n11["frontend/src/pages/TeamPage.transport.test.tsx"]
+    n12["frontend/src/services/agentService.ts"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -57,15 +61,23 @@ flowchart LR
     n6 --> n0
     n7 --> n0
     n8 --> n0
+    n9 --> n0
+    n10 --> n0
+    n11 --> n0
+    n12 --> n0
     click n0 "../modules/types_agent.md"
     click n1 "../modules/TaskRoutingPanel.test.md"
     click n2 "../modules/AgentModelAdministration.test.md"
     click n3 "../modules/AgentModelAdministration.md"
     click n4 "../modules/ConnectAgentSteps.test.md"
-    click n5 "../modules/ModelBindings.md"
-    click n6 "../modules/ModelCatalog.md"
-    click n7 "../modules/TeamPage.transport.test.md"
-    click n8 "../modules/agentService.md"
+    click n5 "../modules/ConnectAgentSteps.md"
+    click n6 "../modules/ConnectionSteps.test.md"
+    click n7 "../modules/ConnectionSteps.md"
+    click n8 "../modules/directoryModel.md"
+    click n9 "../modules/ModelBindings.md"
+    click n10 "../modules/ModelCatalog.md"
+    click n11 "../modules/TeamPage.transport.test.md"
+    click n12 "../modules/agentService.md"
 ```
 
 ### Summary
@@ -82,6 +94,10 @@ flowchart LR
 | `AgentModelAdministration.test` | import | [AgentModelAdministration.test](../modules/AgentModelAdministration.test.md) | — |
 | `AgentModelAdministration` | import | [AgentModelAdministration](../modules/AgentModelAdministration.md) | — |
 | `ConnectAgentSteps.test` | import | [ConnectAgentSteps.test](../modules/ConnectAgentSteps.test.md) | — |
+| `ConnectAgentSteps` | import | [ConnectAgentSteps](../modules/ConnectAgentSteps.md) | — |
+| `ConnectionSteps.test` | import | [ConnectionSteps.test](../modules/ConnectionSteps.test.md) | — |
+| `ConnectionSteps` | import | [ConnectionSteps](../modules/ConnectionSteps.md) | — |
+| `catalogModelName` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
 | `ModelBindings` | type_reference | [ModelBindings](../modules/ModelBindings.md) | — |
 | `ModelCatalog` | type_reference | [ModelCatalog](../modules/ModelCatalog.md) | — |
 | `TeamPage.transport.test` | import | [TeamPage.transport.test](../modules/TeamPage.transport.test.md) | — |

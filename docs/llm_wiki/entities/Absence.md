@@ -1,6 +1,6 @@
 # Absence
 
-**Location:** `frontend/src/components/tasks/PersonCapacity.tsx:12`
+**Location:** `frontend/src/components/tasks/PersonCapacity.tsx:15`
 **Kind:** Interface
 **Bases:** —
 **Module:** [PersonCapacity](../modules/PersonCapacity.md)

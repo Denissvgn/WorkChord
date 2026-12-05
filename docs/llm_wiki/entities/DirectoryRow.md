@@ -1,6 +1,6 @@
 # DirectoryRow
 
-**Location:** `frontend/src/components/team/directoryModel.ts:62`
+**Location:** `frontend/src/components/team/directoryModel.ts:69`
 **Kind:** Interface
 **Bases:** —
 **Module:** [directoryModel](../modules/directoryModel.md)
@@ -18,7 +18,7 @@ _Auto-generated from `DirectoryRow` in `frontend/src/components/team/directoryMo
 | `name` | `string` | Yes | — | — |
 | `profile` | `TeamMemberProfile \| null` | Yes | — | — |
 | `actors` | `DirectoryActor[]` | Yes | — | — |
-| `roles` | `DirectoryRole[]` | Yes | — | — |
+| `allowedRoles` | `DirectoryRole[]` | Yes | — | — |
 | `skills` | `TeamMemberProfileSkill[]` | Yes | — | — |
 | `status` | `AgentStatus \| null` | Yes | — | — |
 | `rosterState` | `RosterState` | Yes | — | — |
@@ -55,7 +55,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [directoryModel](../modules/directoryModel.md) | 0 | `actors`, `key`, `kind`, `name`, `profile`, `roles`, `rosterState`, `skills`, `status` |
+| [directoryModel](../modules/directoryModel.md) | 0 | `actors`, `allowedRoles`, `key`, `kind`, `name`, `profile`, `rosterState`, `skills`, `status` |
 
 ### References
 
