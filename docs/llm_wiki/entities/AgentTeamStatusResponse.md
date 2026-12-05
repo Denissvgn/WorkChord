@@ -1,7 +1,7 @@
 # AgentTeamStatusResponse
 
-**Location:** `backend/app/schemas/agent_team_setup.py:1086`
-**Kind:** Class
+**Location:** `backend/app/schemas/agent_team_setup.py:1094`
+**Kind:** Pydantic model
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
 
