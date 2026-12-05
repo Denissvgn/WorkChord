@@ -37,7 +37,7 @@ The Connect tab reads the current topology before offering a setup step. The ope
 
 | Signal | Values |
 |--------|--------|
-| Exports | `ConnectAgentSteps`, `ConnectOrigin` |
+| Exports | `ConnectActorSelection`, `ConnectAgentSteps`, `ConnectOrigin` |
 | Constants | `emptyModel`, `tierOptions`, `tierLabels`, `P`, `MODEL_ERROR_MESSAGES`, `PREREQUISITES_URL` |
 
 ## Local dependency map
@@ -78,9 +78,10 @@ flowchart LR
 | [Candidate](../entities/ConnectAgentSteps_Candidate.md) | Type alias | 27 | `{ manifest: AgentTeamMaster; member: AgentTeamMemberSpec; plan?: AgentTeamPlan }` | A member the Connect steps are working on. A resumed member has no plan: it already exists and only waits for its runtime. |
 | [ModelErrorKind](../entities/ModelErrorKind.md) | Type alias | 36 | `'refused' \| 'input' \| 'unavailable'` | — |
 | [ConnectOrigin](../entities/ConnectOrigin.md) | Type alias | 64 | `{ project?: string \| null; iteration?: string \| null }` | Where Connect was opened from, shown apart from the team it would change. |
+| [ConnectActorSelection](../entities/ConnectActorSelection.md) | Type alias | 70 | `{ selectedActor?: string \| null; onSelectActor?: (actorKey: string \| null, options?: { replace?: boolean }) => void }` | Which waiting actor a handoff is open for. A host that keeps it in the address passes `selectedActor` (the actor key) and |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `ConnectAgentSteps` | `({ showTitle = true, origin }: { showTitle?: boolean; origin?: ConnectOrigin })` | — | — |
+| `ConnectAgentSteps` | `({ showTitle = true, origin, selectedActor, onSelectActor }: { showTitle?: boolean; origin?: ConnectOrigin } & ConnectActorSelection)` | — | — |

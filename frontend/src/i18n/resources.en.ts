@@ -2679,6 +2679,8 @@ export const englishResources = {
                     },
                     resumeTitle: 'Resume a waiting agent',
                     resumeIntro: 'These agents exist but are not connected yet: their runtime has not acknowledged the current package, or has not been seen within the team\'s freshness limit. Resume one to see its credential file, package and handoff again.',
+                    returnToWaiting: 'Back to waiting agents',
+                    actorGone: 'That agent is no longer waiting to be connected. Choose another agent from the list, or connect a new one.',
                     resume: 'Resume {{name}}',
                     drawerTitle: 'Connection steps',
                     serverCode: 'Server code',
