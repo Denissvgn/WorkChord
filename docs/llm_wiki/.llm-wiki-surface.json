@@ -18,7 +18,7 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2086,
+      "entities": 2087,
       "flows": 690,
       "guides": 0,
       "index": 1,
@@ -29,7 +29,7 @@
       "workflows": 300
     },
     "dependency_architecture": 2,
-    "total": 4422
+    "total": 4423
   },
   "dependency_pages": {
     "count": 2,
@@ -55745,6 +55745,7 @@
         "entities/ConfirmDialogProps.md",
         "entities/ConfirmDialogTone.md",
         "entities/ConflictResolution.md",
+        "entities/ConnectActorSelection.md",
         "entities/ConnectAgentSteps_Candidate.md",
         "entities/ConnectionDetails.md",
         "entities/ConnectionState.md",
@@ -64954,6 +64955,18 @@
       "role": "semantic",
       "source_path": "frontend/src/components/team/AgentModelAdministration.tsx",
       "title": "ConflictResolution"
+    },
+    {
+      "canonical_path": "entities/ConnectActorSelection.md",
+      "id": "ConnectActorSelection",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ConnectActorSelection",
+      "outgoing_internal_links": [
+        "modules/ConnectAgentSteps.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/ConnectAgentSteps.tsx",
+      "title": "ConnectActorSelection"
     },
     {
       "canonical_path": "entities/ConnectAgentSteps_Candidate.md",
@@ -91959,6 +91972,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/ConnectAgentSteps",
       "outgoing_internal_links": [
+        "entities/ConnectActorSelection.md",
         "entities/ConnectAgentSteps_Candidate.md",
         "entities/ConnectOrigin.md",
         "entities/ModelErrorKind.md",
@@ -132235,5 +132249,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:5a4686ca0b9a4ebea2f1f8d631e2189eae2c3bba9a0c88172ddae25ad92bb2bd"
+  "source_hash": "sha256:d0073ae1ccf212a2fc87e23a7013df3f5b8190febfdb24235f1bf08ae104cd8c"
 }

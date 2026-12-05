@@ -6,7 +6,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2086 | [Open section](#entities) |
+| Entities | 2087 | [Open section](#entities) |
 | Modules | 1329 | [Open section](#modules) |
 | Workflows | 300 | [Open section](#workflows) |
 | Guides | 0 | No pages |
@@ -350,6 +350,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ConfirmDialogTone](entities/ConfirmDialogTone.md)
 - [ConfirmationRequest](entities/ConfirmationRequest.md)
 - [ConflictResolution](entities/ConflictResolution.md)
+- [ConnectActorSelection](entities/ConnectActorSelection.md)
 - [ConnectAgentSteps_Candidate](entities/ConnectAgentSteps_Candidate.md)
 - [ConnectIssue](entities/ConnectIssue.md)
 - [ConnectIssueReason](entities/ConnectIssueReason.md)
