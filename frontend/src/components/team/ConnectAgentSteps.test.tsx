@@ -361,9 +361,10 @@ describe('Connect agent steps', () => {
             prepare([alpha]);
             const view = renderWithProviders(<Host />, { initialEntries: ['/elsewhere', '/team?tab=connect&actor=backend-b'] });
             expect(await screen.findByText(/no longer waiting to be connected/)).toBeVisible();
-            expect(screen.getByTestId('address')).toHaveTextContent('none');
+            // The stale address is replaced by an effect after the note renders.
+            await waitFor(() => expect(screen.getByTestId('address')).toHaveTextContent('none'));
             await view.user.click(screen.getByRole('button', { name: 'history back' }));
-            expect(screen.getByTestId('path')).toHaveTextContent('/elsewhere');
+            await waitFor(() => expect(screen.getByTestId('path')).toHaveTextContent('/elsewhere'));
         });
 
         it('replaces only the stale entry when Forward lands on an actor that stopped waiting', async () => {
@@ -371,9 +372,9 @@ describe('Connect agent steps', () => {
             const view = renderWithProviders(<Host />, { initialEntries: ['/team?tab=connect', '/team?tab=connect&actor=backend-b', '/elsewhere'] });
             await view.user.click(screen.getByRole('button', { name: 'history back' }));
             expect(await screen.findByText(/no longer waiting to be connected/)).toBeVisible();
-            expect(screen.getByTestId('address')).toHaveTextContent('none');
+            await waitFor(() => expect(screen.getByTestId('address')).toHaveTextContent('none'));
             await view.user.click(screen.getByRole('button', { name: 'history forward' }));
-            expect(screen.getByTestId('path')).toHaveTextContent('/elsewhere');
+            await waitFor(() => expect(screen.getByTestId('path')).toHaveTextContent('/elsewhere'));
         });
 
         it('keeps the selection in its own state when the host gives no address', async () => {
