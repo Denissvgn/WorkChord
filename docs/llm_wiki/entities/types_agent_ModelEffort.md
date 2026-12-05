@@ -34,12 +34,14 @@ flowchart LR
     n4["frontend/src/components/team/directoryModel.test.ts"]
     n5["catalogModelName (frontend/src/components/team/directoryModel.ts)"]
     n6["modelName (frontend/src/components/team/directoryModel.ts)"]
+    n7["frontend/src/components/team/ModelCatalog.tsx"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
     n4 --> n0
     n5 --> n0
     n6 --> n0
+    n7 --> n0
     click n0 "../modules/types_agent.md"
     click n1 "../modules/AgentModelAdministration.md"
     click n2 "../modules/ConnectAgentSteps.md"
@@ -47,6 +49,7 @@ flowchart LR
     click n4 "../modules/directoryModel.test.md"
     click n5 "../modules/directoryModel.md"
     click n6 "../modules/directoryModel.md"
+    click n7 "../modules/ModelCatalog.md"
 ```
 
 ### Summary
@@ -65,3 +68,4 @@ flowchart LR
 | `directoryModel.test` | import | [directoryModel.test](../modules/directoryModel.test.md) | — |
 | `catalogModelName` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
 | `modelName` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
+| `ModelCatalog` | import | [ModelCatalog](../modules/ModelCatalog.md) | — |

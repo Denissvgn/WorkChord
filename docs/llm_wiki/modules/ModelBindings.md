@@ -12,6 +12,8 @@ _Auto-generated from `frontend/src/components/team/ModelBindings.tsx`._
 |--------|---------|-----------|------------------|
 | `../../types/agent` | `AgentModelBinding`, `AgentModelCatalogEntry` | Declaration | erased |
 | `../common/Button` | `Button` | — | compiler-dependent |
+| `./ModelCatalog` | `PINNED_CELL`, `PINNED_HEADER` | — | compiler-dependent |
+| `./directoryModel` | `catalogModelName` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 
 ## Module Signals
@@ -29,17 +31,29 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 flowchart LR
     n0["frontend/src/components/common/Button.tsx"]
     n1["frontend/src/components/team/AgentModelAdministration.tsx"]
-    n2["frontend/src/components/team/ModelBindings.tsx"]
-    n3["frontend/src/types/agent.ts"]
+    n2["frontend/src/components/team/directoryModel.ts"]
+    n3["frontend/src/components/team/ModelBindings.tsx"]
+    n4["frontend/src/components/team/ModelCatalog.tsx"]
+    n5["frontend/src/types/agent.ts"]
     n1 --> n0
     n1 --> n2
     n1 --> n3
-    n2 --> n0
-    n2 --> n3
+    n1 --> n4
+    n1 --> n5
+    n2 --> n5
+    n3 --> n0
+    n3 --> n2
+    n3 --> n4
+    n3 --> n5
+    n4 --> n0
+    n4 --> n2
+    n4 --> n5
     click n0 "../modules/Button.md"
     click n1 "../modules/AgentModelAdministration.md"
-    click n2 "../modules/ModelBindings.md"
-    click n3 "../modules/types_agent.md"
+    click n2 "../modules/directoryModel.md"
+    click n3 "../modules/ModelBindings.md"
+    click n4 "../modules/ModelCatalog.md"
+    click n5 "../modules/types_agent.md"
 ```
 
 ### Internal neighbors
@@ -48,6 +62,8 @@ flowchart LR
 |---|---|
 | Inbound | [AgentModelAdministration](../modules/AgentModelAdministration.md) |
 | Outbound | [Button](../modules/Button.md) |
+| Outbound | [directoryModel](../modules/directoryModel.md) |
+| Outbound | [ModelCatalog](../modules/ModelCatalog.md) |
 | Outbound | [types_agent](../modules/types_agent.md) |
 
 ### External packages
