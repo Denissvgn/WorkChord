@@ -10,8 +10,8 @@ The Connect tab reads the current topology before offering a setup step. The ope
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
-| `../../features/agentTeamSetup/connectAgent` | `AgentRuntime`, `ConnectIssue` | Specifier | compiler-dependent |
-| `../../features/agentTeamSetup/connectAgent` | `AGENT_RUNTIMES`, `CONNECT_STEPS`, `RUNTIME_PRODUCT_NAMES`, `SETUP_GUIDE_URL`, `STEP_INDEX`, `applyOutcomeUnknown`, `buildConnectedMember`, `connectIssue`, `currentPM`, `hasPM`, `memberConnection`, `replacesPendingPM`, `runtimeOfMember`, `waitingMembers` | — | compiler-dependent |
+| `../../features/agentTeamSetup/connectAgent` | `AgentRuntime`, `ConnectIssue`, `MemberConnection` | Specifier | compiler-dependent |
+| `../../features/agentTeamSetup/connectAgent` | `AGENT_RUNTIMES`, `CONNECT_STEPS`, `RUNTIME_PRODUCT_NAMES`, `SETUP_GUIDE_URL`, `STEP_INDEX`, `applyOutcomeUnknown`, `buildConnectedMember`, `connectIssue`, `currentPM`, `hasPM`, `memberConnection`, `recoveryMembers`, `replacesPendingPM`, `runtimeOfMember`, `waitingMembers` | — | compiler-dependent |
 | `../../features/agentTeamSetup/manifest` | `assertAgentTeamMasterSecretFree` | — | compiler-dependent |
 | `../../hooks/useAdminAccess` | `useAdminAccess` | — | compiler-dependent |
 | `../../services/agentService` | `agentService` | — | compiler-dependent |
@@ -27,6 +27,7 @@ The Connect tab reads the current topology before offering a setup step. The ope
 | `../ui/InlineEmptyState` | `InlineEmptyState` | — | compiler-dependent |
 | `../ui/SlideOverDrawer` | `SlideOverDrawer` | — | compiler-dependent |
 | `./AgentManifestWorkflow` | `AgentManifestWorkflow` | — | compiler-dependent |
+| `./ConnectionState` | `MemberConnectionSummary` | — | compiler-dependent |
 | `./ConnectionSteps` | `ConnectionSteps` | — | compiler-dependent |
 | `./directoryModel` | `actorIdentityLabel`, `catalogModelName`, `MODEL_EFFORT_LEVELS`, `REASONING_TIERS`, `reasoningTierLabel` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery` | — | compiler-dependent |
@@ -39,7 +40,7 @@ The Connect tab reads the current topology before offering a setup step. The ope
 | Signal | Values |
 |--------|--------|
 | Exports | `ConnectActorSelection`, `ConnectAgentSteps`, `ConnectOrigin` |
-| Constants | `emptyModel`, `tierOptions`, `tierLabels`, `P`, `MODEL_ERROR_MESSAGES`, `PREREQUISITES_URL` |
+| Constants | `emptyModel`, `tierOptions`, `tierLabels`, `P`, `MODEL_ERROR_MESSAGES`, `PREREQUISITES_URL`, `DELIVERY_UNCONFIRMED` |
 
 ## Local dependency map
 
@@ -62,7 +63,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (3) |
-| Outbound | `frontend` (18) |
+| Outbound | `frontend` (19) |
 
 ### External packages
 
@@ -70,16 +71,16 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Candidate](../entities/ConnectAgentSteps_Candidate.md) | Type alias | 28 | `{ manifest: AgentTeamMaster; member: AgentTeamMemberSpec; plan?: AgentTeamPlan }` | A member the Connect steps are working on. A resumed member has no plan: it already exists and only waits for its runtime. |
-| [ModelErrorKind](../entities/ModelErrorKind.md) | Type alias | 37 | `'refused' \| 'input' \| 'unavailable'` | — |
-| [ConnectOrigin](../entities/ConnectOrigin.md) | Type alias | 65 | `{ project?: string \| null; iteration?: string \| null }` | Where Connect was opened from, shown apart from the team it would change. |
-| [ConnectActorSelection](../entities/ConnectActorSelection.md) | Type alias | 71 | `{ selectedActor?: string \| null; onSelectActor?: (actorKey: string \| null, options?: { replace?: boolean }) => void }` | Which waiting actor a handoff is open for. A host that keeps it in the address passes `selectedActor` (the actor key) and |
+| [Candidate](../entities/ConnectAgentSteps_Candidate.md) | Type alias | 29 | `{ manifest: AgentTeamMaster; member: AgentTeamMemberSpec; plan?: AgentTeamPlan }` | A member the Connect steps are working on. A resumed member has no plan: it already exists and only waits for its runtime. |
+| [ModelErrorKind](../entities/ModelErrorKind.md) | Type alias | 38 | `'refused' \| 'input' \| 'unavailable'` | — |
+| [ConnectOrigin](../entities/ConnectOrigin.md) | Type alias | 68 | `{ project?: string \| null; iteration?: string \| null }` | Where Connect was opened from, shown apart from the team it would change. |
+| [ConnectActorSelection](../entities/ConnectActorSelection.md) | Type alias | 74 | `{ selectedActor?: string \| null; onSelectActor?: (actorKey: string \| null, options?: { replace?: boolean }) => void }` | Which waiting actor a handoff is open for. A host that keeps it in the address passes `selectedActor` (the actor key) and |
 
 ## Functions
 

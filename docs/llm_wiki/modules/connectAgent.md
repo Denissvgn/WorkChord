@@ -18,7 +18,7 @@ _Auto-generated from `frontend/src/features/agentTeamSetup/connectAgent.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Exports | `AGENT_RUNTIMES`, `AgentRuntime`, `CONNECT_STEPS`, `ConnectIssue`, `MemberConnection`, `MemberConnectionAction`, `MemberConnectionState`, `REPO_BLOB_URL`, `RUNTIME_PRODUCT_NAMES`, `RuntimeIdentityCondition`, `SETUP_GUIDE_URL`, `STEP_INDEX`, `applyOutcomeUnknown`, `buildConnectedMember`, `connectIssue`, `connectivityCheck`, `credentialFilename`, `currentPM`, `hasPM`, `isConnected`, `isLoopbackAddress`, `memberConnection`, `replacesPendingPM`, `runtimeAdapterFolder`, `runtimeOfMember`, `runtimeSnippet`, `waitingMembers` |
+| Exports | `AGENT_RUNTIMES`, `AgentRuntime`, `CONNECT_STEPS`, `ConnectIssue`, `MemberConnection`, `MemberConnectionAction`, `MemberConnectionState`, `REPO_BLOB_URL`, `RUNTIME_PRODUCT_NAMES`, `RuntimeIdentityCondition`, `SETUP_GUIDE_URL`, `STEP_INDEX`, `applyOutcomeUnknown`, `buildConnectedMember`, `connectIssue`, `connectivityCheck`, `credentialFilename`, `currentPM`, `hasPM`, `isConnected`, `isLoopbackAddress`, `memberConnection`, `recoveryMembers`, `replacesPendingPM`, `runtimeAdapterFolder`, `runtimeOfMember`, `runtimeSnippet`, `waitingMembers` |
 | Constants | `AGENT_RUNTIMES`, `RUNTIME_PRODUCT_NAMES`, `runtimeRecordNames`, `roleRecordNames`, `runtimeSpellings`, `NEXT_ACTION`, `RESUMABLE`, `REPO_BLOB_URL`, `SETUP_GUIDE_URL`, `CONNECT_STEPS`, `STEP_INDEX` |
 | Module calls | `runtimeSpellings = Map`, `RESUMABLE = Set` |
 
@@ -43,6 +43,7 @@ flowchart LR
     n0 --> n1
     n0 --> n6
     n0 --> n10
+    n1 --> n2
     n1 --> n3
     n1 --> n4
     n1 --> n6
@@ -100,13 +101,13 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [MemberConnection](../entities/MemberConnection.md) | Interface | 95 | — | — |
-| [ConnectIssue](../entities/ConnectIssue.md) | Interface | 293 | — | — |
+| [MemberConnection](../entities/MemberConnection.md) | Interface | 98 | — | — |
+| [ConnectIssue](../entities/ConnectIssue.md) | Interface | 312 | — | — |
 | [AgentRuntime](../entities/AgentRuntime.md) | Type alias | 6 | `(typeof AGENT_RUNTIMES)[number]` | — |
-| [MemberConnectionState](../entities/MemberConnectionState.md) | Type alias | 82 | <pre><code>&#124; &#39;unknown&#39; &#124; &#39;not&#95;configured&#39; &#124; &#39;disabled&#39; &#124; &#39;identity&#95;refused&#39; &#124; &#39;identity&#95;stale&#39; &#124; &#39;awaiting&#95;acknowledgement&#39;&#10;    &#124; &#39;acknowledgement&#95;stale&#39; &#124; &#39;awaiting&#95;observation&#39; &#124; &#39;observation&#95;stale&#39; &#124; &#39;connected&#39;</code></pre> | The one reading of a team member's connection, in the order a person has to act on it: |
-| [MemberConnectionAction](../entities/MemberConnectionAction.md) | Type alias | 87 | `'connect' \| 'resume' \| 'check' \| 'advanced' \| 'none'` | What to do next: start Connect, resume the handoff, check again after starting the runtime, review in Advanced, or nothing. |
-| [RuntimeIdentityCondition](../entities/RuntimeIdentityCondition.md) | Type alias | 93 | `'stale' \| 'changed' \| 'refused'` | A runtime identity condition shown beside the state: acknowledged under an earlier identity, replaced by another |
-| [ConnectIssueReason](../entities/ConnectIssueReason.md) | Type alias | 291 | <pre><code>&#39;role&#39; &#124; &#39;runtime&#39; &#124; &#39;model&#39; &#124; &#39;sink&#39; &#124; &#39;teamChanged&#39; &#124; &#39;unavailable&#39; &#124; &#39;other&#39;&#10;    &#124; &#39;applyUnconfirmed&#39; &#124; &#39;deliveryUncertain&#39;</code></pre> | — |
+| [MemberConnectionState](../entities/MemberConnectionState.md) | Type alias | 85 | <pre><code>&#124; &#39;unknown&#39; &#124; &#39;not&#95;configured&#39; &#124; &#39;delivery&#95;unconfirmed&#39; &#124; &#39;disabled&#39; &#124; &#39;identity&#95;refused&#39; &#124; &#39;identity&#95;stale&#39; &#124; &#39;awaiting&#95;acknowledgement&#39;&#10;    &#124; &#39;acknowledgement&#95;stale&#39; &#124; &#39;awaiting&#95;observation&#39; &#124; &#39;observation&#95;stale&#39; &#124; &#39;connected&#39;</code></pre> | The one reading of a team member's connection, in the order a person has to act on it: |
+| [MemberConnectionAction](../entities/MemberConnectionAction.md) | Type alias | 90 | `'connect' \| 'resume' \| 'check' \| 'advanced' \| 'none'` | What to do next: start Connect, resume the handoff, check again after starting the runtime, recover or review in Advanced, or nothing. |
+| [RuntimeIdentityCondition](../entities/RuntimeIdentityCondition.md) | Type alias | 96 | `'stale' \| 'changed' \| 'refused'` | A runtime identity condition shown beside the state: acknowledged under an earlier identity, replaced by another |
+| [ConnectIssueReason](../entities/ConnectIssueReason.md) | Type alias | 310 | <pre><code>&#39;role&#39; &#124; &#39;runtime&#39; &#124; &#39;model&#39; &#124; &#39;sink&#39; &#124; &#39;teamChanged&#39; &#124; &#39;unavailable&#39; &#124; &#39;other&#39;&#10;    &#124; &#39;applyUnconfirmed&#39; &#124; &#39;deliveryUncertain&#39;</code></pre> | — |
 
 ## Functions
 
@@ -124,6 +125,7 @@ flowchart LR
 | `memberConnection` | `(memberStatus: AgentTeamMemberStatus \| undefined) -> MemberConnection` | — | The shared connection state of one team member, read from the server's team status alone. The server |
 | `isConnected` | `(memberStatus: AgentTeamMemberStatus \| undefined)` | — | Whether the server has seen this member's runtime acknowledge its current package and reach the team in time. |
 | `waitingMembers` | `(current: AgentTeamMaster \| null, status: AgentTeamStatus)` | — | Configured members whose connection can be resumed: no current acknowledgement yet, or a current one whose |
+| `recoveryMembers` | `(current: AgentTeamMaster \| null, status: AgentTeamStatus)` | — | Configured members whose key delivery was not confirmed: the operator must recover the delivery in Advanced before |
 | `runtimeAdapterFolder` | `(runtime: AgentRuntime) -> string \| null` | — | The generated role adapter in the WorkChord repository for a runtime; Pi and other runtimes have none. |
 | `isLoopbackAddress` | `(server: string) -> boolean` | — | Whether a server address can only be used on the machine that runs the server. A loopback host |
 | `connectivityCheck` | `(server: string) -> string` | — | A check the runtime host runs before starting: the server answers /health without a key. |

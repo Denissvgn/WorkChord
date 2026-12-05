@@ -1170,7 +1170,8 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [taskDraftStorage](modules/taskDraftStorage.md) | 3 | 1 |
 | [taskRowParts](modules/taskRowParts.md) | 3 | 3 |
 | [useTaskSelection](modules/useTaskSelection.md) | 3 | 0 |
-| [ConnectAgentSteps](modules/ConnectAgentSteps.md) | 3 | 18 |
+| [ConnectAgentSteps](modules/ConnectAgentSteps.md) | 3 | 19 |
+| [ConnectionState](modules/ConnectionState.md) | 3 | 1 |
 | [ConnectionSteps](modules/ConnectionSteps.md) | 3 | 6 |
 | [StatusPill](modules/StatusPill.md) | 3 | 2 |
 | [SegmentedControl](modules/SegmentedControl.md) | 3 | 0 |
@@ -1321,7 +1322,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [AgentManifestWorkflow](modules/AgentManifestWorkflow.md) | 2 | 18 |
 | [AgentModelAdministration](modules/AgentModelAdministration.md) | 2 | 26 |
 | [AssigneeRecommendationsPanel](modules/AssigneeRecommendationsPanel.md) | 2 | 4 |
-| [ConnectionState](modules/ConnectionState.md) | 2 | 1 |
 | [ImportTeamModal](modules/ImportTeamModal.md) | 2 | 7 |
 | [RuntimeIdentity](modules/RuntimeIdentity.md) | 2 | 2 |
 | [TeamProfileManager](modules/TeamProfileManager.md) | 2 | 23 |

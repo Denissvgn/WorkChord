@@ -11,7 +11,7 @@ _Auto-generated from `frontend/src/features/agentTeamSetup/connectAgent.test.ts`
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../types/agent` | `AgentTeamMaster`, `AgentTeamMemberSpec`, `AgentTeamMemberStatus`, `AgentTeamRuntimeIdentityStatus`, `AgentTeamStatus` | Declaration | erased |
-| `./connectAgent` | `STEP_INDEX`, `connectIssue`, `connectivityCheck`, `isConnected`, `isLoopbackAddress`, `memberConnection`, `waitingMembers` | — | compiler-dependent |
+| `./connectAgent` | `STEP_INDEX`, `connectIssue`, `connectivityCheck`, `isConnected`, `isLoopbackAddress`, `memberConnection`, `recoveryMembers`, `waitingMembers` | — | compiler-dependent |
 | `vitest` | `describe`, `expect`, `it` | — | compiler-dependent |
 
 ## Module Signals

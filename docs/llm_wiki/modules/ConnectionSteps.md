@@ -45,6 +45,7 @@ flowchart LR
     n8["frontend/src/types/agent.ts"]
     n9["frontend/src/utils/formatDate.ts"]
     n1 --> n0
+    n1 --> n2
     n1 --> n4
     n1 --> n7
     n1 --> n8

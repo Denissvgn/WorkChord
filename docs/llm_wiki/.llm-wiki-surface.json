@@ -62515,7 +62515,6 @@
         "modules/ConnectAgentSteps.test.md",
         "modules/directoryModel.md",
         "modules/directoryModel.test.md",
-        "modules/statusScopes.test.md",
         "modules/TeamProfileManager.test.md",
         "modules/types_agent.md"
       ],
@@ -70051,6 +70050,7 @@
       "mcp_uri": "llm-wiki://entities/MemberConnection",
       "outgoing_internal_links": [
         "modules/connectAgent.md",
+        "modules/ConnectAgentSteps.md",
         "modules/ConnectionState.md",
         "modules/directoryModel.md"
       ],
@@ -92153,6 +92153,7 @@
       "mcp_uri": "llm-wiki://modules/ConnectionState",
       "outgoing_internal_links": [
         "modules/connectAgent.md",
+        "modules/ConnectAgentSteps.md",
         "modules/ConnectionState.md",
         "modules/ConnectionSteps.md",
         "modules/TeamProfileManager.md"
@@ -132372,5 +132373,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:3acbc57691d661b2914d86c66648ed6f2507fb6a0fe4b3886d3e1ef024406525"
+  "source_hash": "sha256:5f11f3f521f2011d515329b634404e2d06dcbef6bd00fa4f97fe7d9a639383a2"
 }
