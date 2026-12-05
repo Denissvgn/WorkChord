@@ -84,10 +84,10 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [LinkProfileError](../entities/LinkProfileError.md) | Class | 338 | `Error` | — |
+| [LinkProfileError](../entities/LinkProfileError.md) | Class | 367 | `Error` | — |
 | [TeamProfileManagerProps](../entities/TeamProfileManagerProps.md) | Interface | 93 | — | — |
 | [FormBase](../entities/FormBase.md) | Interface | 107 | — | The profile as it was observed: the editable values and the revisions they were read at stay together. |
-| [ProfileDrawerProps](../entities/ProfileDrawerProps.md) | Interface | 342 | — | — |
+| [ProfileDrawerProps](../entities/ProfileDrawerProps.md) | Interface | 371 | — | — |
 | [ObservedProfile](../entities/ObservedProfile.md) | Type alias | 103 | `ObservedPlanningInput<TeamMemberProfile>` | — |
 | [ProfileContext](../entities/ProfileContext.md) | Type alias | 104 | `ReturnType<typeof usePlanningObservation<TeamMemberProfile>>` | — |
 
