@@ -6,7 +6,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2095 | [Open section](#entities) |
+| Entities | 2096 | [Open section](#entities) |
 | Modules | 1333 | [Open section](#modules) |
 | Workflows | 300 | [Open section](#workflows) |
 | Guides | 0 | No pages |
@@ -736,6 +736,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ModelAwareRoutingTopologySource](entities/ModelAwareRoutingTopologySource.md)
 - [ModelAwareRoutingTopologyStatus](entities/ModelAwareRoutingTopologyStatus.md)
 - [ModelBindingContract](entities/ModelBindingContract.md)
+- [ModelBindingIndex](entities/ModelBindingIndex.md)
 - [ModelContextTier](entities/ModelContextTier.md)
 - [ModelCostTier](entities/ModelCostTier.md)
 - [ModelErrorKind](entities/ModelErrorKind.md)

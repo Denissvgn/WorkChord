@@ -66,8 +66,8 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [CheckResult](../entities/CheckResult.md) | Interface | 101 | — | The last check that completed, as the page reports it: when, and what it observed. |
-| [CheckOutcome](../entities/CheckOutcome.md) | Type alias | 99 | `'waiting' \| 'connected' \| 'failed'` | — |
+| [CheckResult](../entities/CheckResult.md) | Interface | 103 | — | The last check that completed, as the page reports it: when, and what it observed. |
+| [CheckOutcome](../entities/CheckOutcome.md) | Type alias | 101 | `'waiting' \| 'connected' \| 'failed'` | — |
 
 ## Functions
 
