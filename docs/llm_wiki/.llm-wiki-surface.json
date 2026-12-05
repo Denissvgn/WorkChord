@@ -18,7 +18,7 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2080,
+      "entities": 2087,
       "flows": 690,
       "guides": 0,
       "index": 1,
@@ -29,7 +29,7 @@
       "workflows": 300
     },
     "dependency_architecture": 2,
-    "total": 4416
+    "total": 4423
   },
   "dependency_pages": {
     "count": 2,
@@ -10151,13 +10151,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 4173,
+              "line": 4225,
               "step": "AgentTeamSetupService.membership_boundary",
               "target": "self.db.execute"
             },
             {
               "kind": "unresolved_call",
-              "line": 4174,
+              "line": 4226,
               "step": "AgentTeamSetupService.membership_boundary",
               "target": "select(AgentTeamTopology.topology_key).join(AgentTeamTopologyMember, AgentTeamTopologyMember.topology_id == AgentTeamTopology.id).where"
             },
@@ -55389,6 +55389,7 @@
         "entities/ActionLeaseRequest.md",
         "entities/ActionMutationInput.md",
         "entities/ActivitySnapshot.md",
+        "entities/ActorIdentity.md",
         "entities/ActorResponse.md",
         "entities/AdminAccessErrorMessages.md",
         "entities/AdminAccessGateProps.md",
@@ -55716,6 +55717,8 @@
         "entities/CharterVerifier.md",
         "entities/CheckboxProps.md",
         "entities/CheckoutAttachmentFailed.md",
+        "entities/CheckOutcome.md",
+        "entities/CheckResult.md",
         "entities/CircularDependencyException.md",
         "entities/ClassificationPanelProps.md",
         "entities/Clock.md",
@@ -55742,11 +55745,13 @@
         "entities/ConfirmDialogProps.md",
         "entities/ConfirmDialogTone.md",
         "entities/ConflictResolution.md",
+        "entities/ConnectActorSelection.md",
         "entities/ConnectAgentSteps_Candidate.md",
         "entities/ConnectionDetails.md",
         "entities/ConnectionState.md",
         "entities/ConnectIssue.md",
         "entities/ConnectIssueReason.md",
+        "entities/ConnectOrigin.md",
         "entities/ConstraintsPanel_Props.md",
         "entities/ConstraintsSchema.md",
         "entities/Context.md",
@@ -56291,6 +56296,7 @@
         "entities/PlanBlockersSection_Props.md",
         "entities/PlanCheckpointSection.md",
         "entities/PlanCheckpointState.md",
+        "entities/PlanConflict.md",
         "entities/planEvidence_Translate.md",
         "entities/PlannedRollback.md",
         "entities/planning_inputs_MemberPlanningIntent.md",
@@ -56829,6 +56835,7 @@
         "entities/SecretMaterialError.md",
         "entities/SectionDirty.md",
         "entities/SectionId.md",
+        "entities/SectionLinkKey.md",
         "entities/SegmentedOption.md",
         "entities/SelectProps.md",
         "entities/SeriesDraft.md",
@@ -59934,6 +59941,18 @@
       "title": "ActivitySnapshot"
     },
     {
+      "canonical_path": "entities/ActorIdentity.md",
+      "id": "ActorIdentity",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ActorIdentity",
+      "outgoing_internal_links": [
+        "modules/directoryModel.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/directoryModel.ts",
+      "title": "ActorIdentity"
+    },
+    {
       "canonical_path": "entities/ActorResponse.md",
       "id": "ActorResponse",
       "kind": "entities",
@@ -60295,8 +60314,7 @@
       "mcp_uri": "llm-wiki://entities/agent_team_setup_AgentTeamMaster",
       "outgoing_internal_links": [
         "modules/agent_team_setup.md",
-        "modules/agent_team_setup_service.md",
-        "modules/test_agent_team_catalog.md"
+        "modules/agent_team_setup_service.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/agent_team_setup.py",
@@ -62130,7 +62148,7 @@
         "modules/app_database.md",
         "modules/models___init__.md",
         "modules/models_agent.md",
-        "modules/test_agent_team_setup_qualification.md"
+        "modules/test_agent_team_setup.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/models/agent.py",
@@ -62316,8 +62334,7 @@
         "modules/agent_team_setup_service.md",
         "modules/routers_agent.md",
         "modules/test_agent_team_catalog.md",
-        "modules/test_agent_team_setup.md",
-        "modules/test_agent_team_setup_qualification.md"
+        "modules/test_agent_team_setup.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/agent_team_setup.py",
@@ -64582,6 +64599,30 @@
       "title": "CheckoutAttachmentFailed"
     },
     {
+      "canonical_path": "entities/CheckOutcome.md",
+      "id": "CheckOutcome",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/CheckOutcome",
+      "outgoing_internal_links": [
+        "modules/ConnectionSteps.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/ConnectionSteps.tsx",
+      "title": "CheckOutcome"
+    },
+    {
+      "canonical_path": "entities/CheckResult.md",
+      "id": "CheckResult",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/CheckResult",
+      "outgoing_internal_links": [
+        "modules/ConnectionSteps.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/ConnectionSteps.tsx",
+      "title": "CheckResult"
+    },
+    {
       "canonical_path": "entities/CircularDependencyException.md",
       "id": "CircularDependencyException",
       "kind": "entities",
@@ -64916,6 +64957,18 @@
       "title": "ConflictResolution"
     },
     {
+      "canonical_path": "entities/ConnectActorSelection.md",
+      "id": "ConnectActorSelection",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ConnectActorSelection",
+      "outgoing_internal_links": [
+        "modules/ConnectAgentSteps.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/ConnectAgentSteps.tsx",
+      "title": "ConnectActorSelection"
+    },
+    {
       "canonical_path": "entities/ConnectAgentSteps_Candidate.md",
       "id": "ConnectAgentSteps_Candidate",
       "kind": "entities",
@@ -64976,6 +65029,18 @@
       "role": "semantic",
       "source_path": "frontend/src/features/agentTeamSetup/connectAgent.ts",
       "title": "ConnectIssueReason"
+    },
+    {
+      "canonical_path": "entities/ConnectOrigin.md",
+      "id": "ConnectOrigin",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ConnectOrigin",
+      "outgoing_internal_links": [
+        "modules/ConnectAgentSteps.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/ConnectAgentSteps.tsx",
+      "title": "ConnectOrigin"
     },
     {
       "canonical_path": "entities/ConstraintsPanel_Props.md",
@@ -69926,7 +69991,8 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/MemberConnectionState",
       "outgoing_internal_links": [
-        "modules/connectAgent.md"
+        "modules/connectAgent.md",
+        "modules/ConnectionSteps.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/features/agentTeamSetup/connectAgent.ts",
@@ -72355,6 +72421,18 @@
       "role": "semantic",
       "source_path": "frontend/src/features/planningMasters/planCheckpoints.ts",
       "title": "PlanCheckpointState"
+    },
+    {
+      "canonical_path": "entities/PlanConflict.md",
+      "id": "PlanConflict",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/PlanConflict",
+      "outgoing_internal_links": [
+        "modules/AgentManifestWorkflow.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/AgentManifestWorkflow.tsx",
+      "title": "PlanConflict"
     },
     {
       "canonical_path": "entities/planEvidence_Translate.md",
@@ -79817,6 +79895,18 @@
       "title": "SectionId"
     },
     {
+      "canonical_path": "entities/SectionLinkKey.md",
+      "id": "SectionLinkKey",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/SectionLinkKey",
+      "outgoing_internal_links": [
+        "modules/helpContexts.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/navigation/helpContexts.ts",
+      "title": "SectionLinkKey"
+    },
+    {
       "canonical_path": "entities/SegmentedOption.md",
       "id": "SegmentedOption",
       "kind": "entities",
@@ -84311,11 +84401,10 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/types_agent_AgentActorRosterItem",
       "outgoing_internal_links": [
+        "modules/AgentModelAdministration.md",
         "modules/AgentModelAdministration.test.md",
-        "modules/agentService.md",
         "modules/directoryModel.md",
         "modules/directoryModel.test.md",
-        "modules/modelAwareRouting.md",
         "modules/RoutingCandidateComparison.md",
         "modules/TaskRoutingPanel.test.md",
         "modules/TeamPage.test.md",
@@ -84515,7 +84604,9 @@
         "modules/AgentModelAdministration.md",
         "modules/AgentModelAdministration.test.md",
         "modules/agentService.md",
+        "modules/ConnectAgentSteps.md",
         "modules/ConnectAgentSteps.test.md",
+        "modules/directoryModel.md",
         "modules/ModelBindings.md",
         "modules/ModelCatalog.md",
         "modules/TaskRoutingPanel.test.md",
@@ -84711,6 +84802,7 @@
         "modules/ConnectionSteps.md",
         "modules/ConnectionSteps.test.md",
         "modules/runtimeOfMember.test.md",
+        "modules/TeamProfileManager.md",
         "modules/TeamProfileManager.test.md",
         "modules/types_agent.md"
       ],
@@ -84864,6 +84956,7 @@
       "mcp_uri": "llm-wiki://entities/types_agent_ModelEffort",
       "outgoing_internal_links": [
         "modules/AgentModelAdministration.md",
+        "modules/ConnectAgentSteps.md",
         "modules/directoryModel.md",
         "modules/directoryModel.test.md",
         "modules/types_agent.md"
@@ -89907,6 +90000,7 @@
         "modules/api.md",
         "modules/destinationEmptyStates.test.md",
         "modules/IdentityProvider.md",
+        "modules/TeamPage.test.md",
         "modules/TeamPage.transport.test.md",
         "modules/useAgentAccess.md"
       ],
@@ -89991,6 +90085,7 @@
       "mcp_uri": "llm-wiki://modules/AgentManifestWorkflow",
       "outgoing_internal_links": [
         "entities/AgentTeamActionReceiptStatus.md",
+        "entities/PlanConflict.md",
         "entities/StatusTone.md",
         "entities/WorkflowFocusIntent.md",
         "entities/WorkflowFocusTarget.md",
@@ -91877,7 +91972,9 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/ConnectAgentSteps",
       "outgoing_internal_links": [
+        "entities/ConnectActorSelection.md",
         "entities/ConnectAgentSteps_Candidate.md",
+        "entities/ConnectOrigin.md",
         "entities/ModelErrorKind.md",
         "modules/ConnectAgentSteps.md"
       ],
@@ -91962,12 +92059,15 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/ConnectionSteps",
       "outgoing_internal_links": [
+        "entities/CheckOutcome.md",
+        "entities/CheckResult.md",
         "modules/Button.md",
         "modules/connectAgent.md",
         "modules/ConnectAgentSteps.md",
         "modules/ConnectionState.md",
         "modules/ConnectionSteps.md",
         "modules/ConnectionSteps.test.md",
+        "modules/formatDate.md",
         "modules/RuntimeIdentity.md",
         "modules/TeamProfileManager.md",
         "modules/types_agent.md"
@@ -91984,6 +92084,7 @@
       "outgoing_internal_links": [
         "modules/ConnectionSteps.md",
         "modules/ConnectionSteps.test.md",
+        "modules/formatDate.md",
         "modules/renderWithProviders.md",
         "modules/types_agent.md"
       ],
@@ -92646,6 +92747,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/directoryModel",
       "outgoing_internal_links": [
+        "entities/ActorIdentity.md",
         "entities/AgentStatus.md",
         "entities/DirectoryActor.md",
         "entities/DirectoryConnection.md",
@@ -92655,7 +92757,9 @@
         "entities/RosterContact.md",
         "entities/RosterState.md",
         "entities/TeamStatusIndex.md",
+        "modules/AgentModelAdministration.md",
         "modules/connectAgent.md",
+        "modules/ConnectAgentSteps.md",
         "modules/directoryModel.md",
         "modules/directoryModel.test.md",
         "modules/TeamDirectory.md",
@@ -93873,11 +93977,13 @@
         "entities/DestinationHelp.md",
         "entities/GlossaryTerm.md",
         "entities/HelpRelatedLink.md",
+        "entities/SectionLinkKey.md",
         "entities/WorkflowGuideKey.md",
         "modules/ContextHelp.md",
         "modules/destinations.md",
         "modules/helpContexts.md",
         "modules/helpContexts.test.md",
+        "modules/planningReturn.md",
         "modules/routeModules.md"
       ],
       "role": "semantic",
@@ -97133,18 +97239,7 @@
         "entities/Absence.md",
         "entities/Availability.md",
         "entities/Capacity.md",
-        "modules/AnnualCalendarFields.md",
-        "modules/api.md",
-        "modules/apiError.md",
-        "modules/Button.md",
-        "modules/calendarService.md",
-        "modules/MyWorkPage.md",
-        "modules/PersonCapacity.md",
-        "modules/PersonCapacity.test.md",
-        "modules/QueryState.md",
-        "modules/Select.md",
-        "modules/TaskForm.md",
-        "modules/TeamProfileManager.md"
+        "modules/PersonCapacity.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/components/tasks/PersonCapacity.tsx",
@@ -104797,6 +104892,7 @@
       "mcp_uri": "llm-wiki://modules/TeamPage.test",
       "outgoing_internal_links": [
         "modules/adminAccess.md",
+        "modules/agentAccess.md",
         "modules/directoryModel.md",
         "modules/pageChrome.md",
         "modules/renderWithProviders.md",
@@ -132153,5 +132249,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:5d368924bd56615be6e96889e8b46a90bdb363fbdbef2bfd66c2cbff25f8cd4b"
+  "source_hash": "sha256:d0073ae1ccf212a2fc87e23a7013df3f5b8190febfdb24235f1bf08ae104cd8c"
 }

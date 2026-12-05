@@ -25,6 +25,8 @@ _Auto-generated from `AgentTeamStatus` in `frontend/src/types/agent.ts`._
 | `members` | `AgentTeamMemberStatus[]` | Yes | — | — |
 | `pending_action_ids` | `string[]` | Yes | — | — |
 | `can_mutate` | `boolean` | Yes | — | — |
+| `caller_binding` | `'operator' \| 'bound' \| 'unbound'` | No | — | — |
+| `roster_scope` | `'team' \| 'workspace' \| 'none'` | No | — | — |
 | `next_action` | `string \| null` | Yes | — | — |
 
 ## Methods
@@ -80,7 +82,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_agent](../modules/types_agent.md) | 0 | `availability`, `blocker_codes`, `can_mutate`, `manifest_digest`, `members`, `next_action`, `pending_action_ids`, `runtime_ready`, `schema_version`, `steps`, `topology_key`, `topology_revision` |
+| [types_agent](../modules/types_agent.md) | 0 | `availability`, `blocker_codes`, `caller_binding`, `can_mutate`, `manifest_digest`, `members`, `next_action`, `pending_action_ids`, `roster_scope`, `runtime_ready`, `schema_version`, `steps` |
 
 ### References
 
