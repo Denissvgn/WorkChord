@@ -11,7 +11,7 @@ The Connect tab reads the current topology before offering a setup step. The ope
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../features/agentTeamSetup/connectAgent` | `AgentRuntime`, `ConnectIssue` | Specifier | compiler-dependent |
-| `../../features/agentTeamSetup/connectAgent` | `AGENT_RUNTIMES`, `CONNECT_STEPS`, `RUNTIME_PRODUCT_NAMES`, `SETUP_GUIDE_URL`, `STEP_INDEX`, `applyOutcomeUnknown`, `buildConnectedMember`, `connectIssue`, `hasPM`, `memberConnection`, `replacesPendingPM`, `runtimeOfMember`, `waitingMembers` | — | compiler-dependent |
+| `../../features/agentTeamSetup/connectAgent` | `AGENT_RUNTIMES`, `CONNECT_STEPS`, `RUNTIME_PRODUCT_NAMES`, `SETUP_GUIDE_URL`, `STEP_INDEX`, `applyOutcomeUnknown`, `buildConnectedMember`, `connectIssue`, `currentPM`, `hasPM`, `memberConnection`, `replacesPendingPM`, `runtimeOfMember`, `waitingMembers` | — | compiler-dependent |
 | `../../features/agentTeamSetup/manifest` | `assertAgentTeamMasterSecretFree` | — | compiler-dependent |
 | `../../hooks/useAdminAccess` | `useAdminAccess` | — | compiler-dependent |
 | `../../services/agentService` | `agentService` | — | compiler-dependent |

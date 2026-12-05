@@ -18,7 +18,7 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2091,
+      "entities": 2092,
       "flows": 690,
       "guides": 0,
       "index": 1,
@@ -29,7 +29,7 @@
       "workflows": 300
     },
     "dependency_architecture": 2,
-    "total": 4429
+    "total": 4430
   },
   "dependency_pages": {
     "count": 2,
@@ -55765,6 +55765,7 @@
         "entities/ContractSourceInput.md",
         "entities/ContractTrace.md",
         "entities/ControlledFileReader.md",
+        "entities/ControllerState.md",
         "entities/ConvertMutationInput.md",
         "entities/ConvertTriageDrawerProps.md",
         "entities/ConvertTriageModalProps.md",
@@ -62514,7 +62515,6 @@
         "modules/ConnectAgentSteps.test.md",
         "modules/directoryModel.md",
         "modules/directoryModel.test.md",
-        "modules/statusScopes.md",
         "modules/statusScopes.test.md",
         "modules/TeamProfileManager.test.md",
         "modules/types_agent.md"
@@ -65216,6 +65216,18 @@
       "role": "semantic",
       "source_path": "frontend/src/components/team/ImportTeamModal.test.tsx",
       "title": "ControlledFileReader"
+    },
+    {
+      "canonical_path": "entities/ControllerState.md",
+      "id": "ControllerState",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ControllerState",
+      "outgoing_internal_links": [
+        "modules/directoryModel.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/directoryModel.ts",
+      "title": "ControllerState"
     },
     {
       "canonical_path": "entities/ConvertMutationInput.md",
@@ -84835,7 +84847,6 @@
       "mcp_uri": "llm-wiki://entities/types_agent_AgentTeamMaster",
       "outgoing_internal_links": [
         "modules/AgentManifestWorkflow.md",
-        "modules/agentTeamSetup_manifest.md",
         "modules/connectAgent.md",
         "modules/connectAgent.test.md",
         "modules/ConnectAgentSteps.md",
@@ -92846,6 +92857,7 @@
       "outgoing_internal_links": [
         "entities/ActorIdentity.md",
         "entities/AgentStatus.md",
+        "entities/ControllerState.md",
         "entities/DirectoryActor.md",
         "entities/DirectoryConnection.md",
         "entities/DirectoryKind.md",
@@ -132360,5 +132372,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:cea7df80339ffa300683431b38e7151a6b451574140bab4cc419862f93aabd0b"
+  "source_hash": "sha256:3acbc57691d661b2914d86c66648ed6f2507fb6a0fe4b3886d3e1ef024406525"
 }

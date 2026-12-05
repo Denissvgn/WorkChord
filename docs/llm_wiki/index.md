@@ -6,7 +6,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2091 | [Open section](#entities) |
+| Entities | 2092 | [Open section](#entities) |
 | Modules | 1331 | [Open section](#modules) |
 | Workflows | 300 | [Open section](#workflows) |
 | Guides | 0 | No pages |
@@ -368,6 +368,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ContractSourceInput](entities/ContractSourceInput.md)
 - [ContractTrace](entities/ContractTrace.md)
 - [ControlledFileReader](entities/ControlledFileReader.md)
+- [ControllerState](entities/ControllerState.md)
 - [ConvertMutationInput](entities/ConvertMutationInput.md)
 - [ConvertTriageDrawerProps](entities/ConvertTriageDrawerProps.md)
 - [CoordinatorReadbackClient](entities/CoordinatorReadbackClient.md)
