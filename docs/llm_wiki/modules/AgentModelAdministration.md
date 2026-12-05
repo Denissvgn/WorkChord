@@ -36,7 +36,7 @@ Team’s Models tab reads the catalog and actor bindings through their separate 
 | `./ModelCatalog` | `ModelCatalog` | — | compiler-dependent |
 | `./auditedChange` | `AuditedChange`, `AuditedOperation` | Specifier | compiler-dependent |
 | `./auditedChange` | `catalogLiveAssignments` | — | compiler-dependent |
-| `./directoryModel` | `catalogModelName`, `rosterActorLabel` | — | compiler-dependent |
+| `./directoryModel` | `MODEL_EFFORT_LEVELS`, `REASONING_TIERS`, `catalogModelName`, `reasoningTierLabel`, `rosterActorLabel` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation`, `useQuery`, `useQueryClient` | — | compiler-dependent |
 | `lucide-react` | `AlertTriangle`, `Database`, `Link2`, `Plus`, `X` | — | compiler-dependent |
 | `react` | `ReactNode` | Specifier | compiler-dependent |
@@ -48,7 +48,7 @@ Team’s Models tab reads the catalog and actor bindings through their separate 
 | Signal | Values |
 |--------|--------|
 | Exports | `AgentModelAdministration`, `ModelHeaderActions` |
-| Constants | `MODEL_EFFORT_LEVELS`, `EMPTY_CATALOG_FORM`, `EMPTY_BINDING_FORM` |
+| Constants | `EMPTY_CATALOG_FORM`, `EMPTY_BINDING_FORM` |
 
 ## Local dependency map
 
@@ -89,7 +89,7 @@ flowchart LR
 | [QualificationEvidence](../entities/QualificationEvidence.md) | Interface | 71 | — | — |
 | [BindingForm](../entities/BindingForm.md) | Interface | 88 | — | — |
 | [ConflictResolution](../entities/ConflictResolution.md) | Interface | 98 | — | — |
-| [ModelHeaderActions](../entities/ModelHeaderActions.md) | Interface | 167 | — | — |
+| [ModelHeaderActions](../entities/ModelHeaderActions.md) | Interface | 165 | — | — |
 
 ## Functions
 

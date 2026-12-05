@@ -18,7 +18,7 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2090,
+      "entities": 2091,
       "flows": 690,
       "guides": 0,
       "index": 1,
@@ -29,7 +29,7 @@
       "workflows": 300
     },
     "dependency_architecture": 2,
-    "total": 4428
+    "total": 4429
   },
   "dependency_pages": {
     "count": 2,
@@ -55406,6 +55406,7 @@
         "entities/agent_routing_AgentRoutingPreviewResponse.md",
         "entities/agent_routing_policy_AssessmentReasonCode.md",
         "entities/agent_routing_policy_ModelEffort.md",
+        "entities/agent_routing_policy_ReasoningTier.md",
         "entities/agent_routing_policy_RoutingBlockerCode.md",
         "entities/agent_routing_RequiredModelEnvelope.md",
         "entities/agent_routing_TaskDifficultyAxes.md",
@@ -55846,6 +55847,7 @@
         "entities/DirectoryActor.md",
         "entities/DirectoryConnection.md",
         "entities/DirectoryKind.md",
+        "entities/directoryModel_ReasoningTier.md",
         "entities/DirectoryRole.md",
         "entities/DirectoryRow.md",
         "entities/DirectQueryFeedback.md",
@@ -56416,7 +56418,6 @@
         "entities/Readiness.md",
         "entities/ReadyTopology.md",
         "entities/ReasonCodeRule.md",
-        "entities/ReasoningTier.md",
         "entities/RecommendationContext.md",
         "entities/ReconciliationClass.md",
         "entities/Recorder.md",
@@ -60194,6 +60195,20 @@
       "role": "semantic",
       "source_path": "backend/app/services/agent_routing_policy.py",
       "title": "ModelEffort"
+    },
+    {
+      "canonical_path": "entities/agent_routing_policy_ReasoningTier.md",
+      "id": "agent_routing_policy_ReasoningTier",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/agent_routing_policy_ReasoningTier",
+      "outgoing_internal_links": [
+        "modules/agent_routing.md",
+        "modules/agent_routing_policy.md",
+        "modules/test_agent_routing_contract.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/agent_routing_policy.py",
+      "title": "ReasoningTier"
     },
     {
       "canonical_path": "entities/agent_routing_policy_RoutingBlockerCode.md",
@@ -66294,6 +66309,18 @@
       "role": "semantic",
       "source_path": "frontend/src/components/team/directoryModel.ts",
       "title": "DirectoryKind"
+    },
+    {
+      "canonical_path": "entities/directoryModel_ReasoningTier.md",
+      "id": "directoryModel_ReasoningTier",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/directoryModel_ReasoningTier",
+      "outgoing_internal_links": [
+        "modules/directoryModel.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/directoryModel.ts",
+      "title": "ReasoningTier"
     },
     {
       "canonical_path": "entities/DirectoryRole.md",
@@ -74079,20 +74106,6 @@
       "role": "semantic",
       "source_path": "backend/app/services/agent_routing_policy.py",
       "title": "ReasonCodeRule"
-    },
-    {
-      "canonical_path": "entities/ReasoningTier.md",
-      "id": "ReasoningTier",
-      "kind": "entities",
-      "mcp_uri": "llm-wiki://entities/ReasoningTier",
-      "outgoing_internal_links": [
-        "modules/agent_routing.md",
-        "modules/agent_routing_policy.md",
-        "modules/test_agent_routing_contract.md"
-      ],
-      "role": "semantic",
-      "source_path": "backend/app/services/agent_routing_policy.py",
-      "title": "ReasoningTier"
     },
     {
       "canonical_path": "entities/RecommendationContext.md",
@@ -89756,6 +89769,7 @@
       "outgoing_internal_links": [
         "entities/agent_routing_policy_AssessmentReasonCode.md",
         "entities/agent_routing_policy_ModelEffort.md",
+        "entities/agent_routing_policy_ReasoningTier.md",
         "entities/agent_routing_policy_RoutingBlockerCode.md",
         "entities/AssignmentIntent.md",
         "entities/ContextTier.md",
@@ -89764,7 +89778,6 @@
         "entities/DifficultyBand.md",
         "entities/LatencyTier.md",
         "entities/ReasonCodeRule.md",
-        "entities/ReasoningTier.md",
         "entities/ReviewMode.md",
         "entities/RoutingEligibilityDecision.md",
         "entities/RoutingModelEnvelopeDecision.md",
@@ -92836,6 +92849,7 @@
         "entities/DirectoryActor.md",
         "entities/DirectoryConnection.md",
         "entities/DirectoryKind.md",
+        "entities/directoryModel_ReasoningTier.md",
         "entities/DirectoryRole.md",
         "entities/DirectoryRow.md",
         "entities/RosterContact.md",
@@ -92846,6 +92860,7 @@
         "modules/ConnectAgentSteps.md",
         "modules/directoryModel.md",
         "modules/directoryModel.test.md",
+        "modules/ModelCatalog.md",
         "modules/TeamDirectory.md",
         "modules/TeamPage.test.md",
         "modules/TeamProfileManager.md",
@@ -92865,6 +92880,8 @@
       "outgoing_internal_links": [
         "modules/directoryModel.md",
         "modules/directoryModel.test.md",
+        "modules/resources.en.md",
+        "modules/resources.ru.md",
         "modules/types_agent.md",
         "modules/types_team.md"
       ],
@@ -95869,6 +95886,7 @@
       "outgoing_internal_links": [
         "modules/AgentModelAdministration.md",
         "modules/Button.md",
+        "modules/directoryModel.md",
         "modules/formatDate.md",
         "modules/ModelCatalog.md",
         "modules/types_agent.md"
@@ -132342,5 +132360,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:5c649decd0c22f4dea8da370cf5ca95958b4e9b81ee83e08fee4daf0a2959f47"
+  "source_hash": "sha256:cea7df80339ffa300683431b38e7151a6b451574140bab4cc419862f93aabd0b"
 }
