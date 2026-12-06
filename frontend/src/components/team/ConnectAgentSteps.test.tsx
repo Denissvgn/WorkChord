@@ -661,7 +661,7 @@ describe('Connect agent steps', () => {
         }));
         setAdminApiKey('refused-admin-key');
         renderWithProviders(<ConnectAgentSteps />);
-        expect(await screen.findByText('Connecting and editing agents needs the admin key in this browser tab.')).toBeInTheDocument();
+        expect(await screen.findByTestId('admin-locked-surface')).toHaveAttribute('data-surface', 'connect');
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
         expect(screen.queryByText(/Could not load the team/)).not.toBeInTheDocument();
         expect(screen.getAllByRole('button', { name: /unlock/i })).toHaveLength(1);
@@ -676,7 +676,7 @@ describe('Connect agent steps', () => {
         const identity = { mode: 'managed', authenticated: true, principal: { kind: 'human' }, workspace_role: 'owner' } as never;
         renderWithProviders(<IdentityContext.Provider value={{ identity, refresh: vi.fn(), signOut: vi.fn() }}><ConnectAgentSteps /></IdentityContext.Provider>);
         expect(await screen.findByText(/Could not load the team/)).toBeInTheDocument();
-        expect(screen.queryByText('Connecting and editing agents needs the admin key in this browser tab.')).not.toBeInTheDocument();
+        expect(screen.queryByTestId('admin-locked-surface')).not.toBeInTheDocument();
     });
 
     it('names AGENT_TEAM_CREDENTIAL_SINK_DIR and links the setup guide when the credential folder is missing', async () => {
