@@ -19,9 +19,13 @@ removeLegacyAdminApiKey();
 export const IDENTITY_EXPIRED_EVENT = 'workchord-identity-expired';
 let csrfToken: string | null = null;
 let humanSession = false;
-export const setSessionIntegrity = (token: string | null, human: boolean) => {
+/**
+ * `sessionOnly`: the session is the credential (a person's, or an agent's read-only admin session),
+ * so no key stored in this tab is sent beside it.
+ */
+export const setSessionIntegrity = (token: string | null, sessionOnly: boolean) => {
     csrfToken = token;
-    humanSession = human;
+    humanSession = sessionOnly;
 };
 
 const api = axios.create({

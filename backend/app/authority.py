@@ -59,6 +59,9 @@ class Authority:
     # Whether that confirmed admin access applies to this request: a write must
     # also carry the session's CSRF token.
     local_admin: bool = False
+    # An agent's admin:read on one of the listed admin reads, for this request
+    # only: it reads like an admin and changes nothing (app.admin_read).
+    admin_read: bool = False
 
     @property
     def operator(self):
@@ -232,6 +235,8 @@ def scope_orm_operation(state):
         return
     if authority.read_only and (state.is_insert or state.is_update or state.is_delete):
         raise AuthorityError("read_only_credential", "This credential can only read.")
+    if authority.admin_read and state.is_select:
+        return
     if (not authority.operator and (state.is_insert or state.is_update)
             and getattr(getattr(state.statement, "table", None), "name", None) == "projects"):
         _guard_bulk_project_review_policy(state)

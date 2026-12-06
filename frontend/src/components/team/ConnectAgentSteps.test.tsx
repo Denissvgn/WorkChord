@@ -13,7 +13,6 @@ import type {
 import { ConnectAgentSteps } from './ConnectAgentSteps';
 import i18n from '../../i18n/i18n';
 import { IdentityContext } from '../../features/identity/identityContext';
-import { clearAdminApiKey, setAdminApiKey } from '../../utils/adminAccess';
 import { AGENT_TEAM_STEP_DEFINITIONS } from '../../features/agentTeamSetup/masters';
 import { currentPM, hasPM, runtimeSnippet } from '../../features/agentTeamSetup/connectAgent';
 
@@ -101,7 +100,7 @@ async function connect() {
 }
 
 beforeEach(() => {
-    vi.clearAllMocks(); localStorage.clear(); sessionStorage.clear(); clearAdminApiKey();
+    vi.clearAllMocks(); localStorage.clear(); sessionStorage.clear();
     service.getAgentTeamStatus.mockResolvedValue(structuredClone(status));
     service.getAgentTeamStartingPoints.mockResolvedValue({ current: structuredClone(current), template: structuredClone(current) });
     service.getModelCatalog.mockResolvedValue([model]);
@@ -655,24 +654,10 @@ describe('Connect agent steps', () => {
         expect(alert).toHaveTextContent('agent_team_skill_catalog_unavailable (409)');
     });
 
-    it('shows the locked state, not a load failure, when the admin key is refused', async () => {
-        service.getAgentTeamStatus.mockRejectedValue(new AxiosError('Unauthorized', 'ERR_BAD_REQUEST', undefined, undefined, {
-            status: 401, statusText: 'Unauthorized', headers: {}, config: {} as never, data: { detail: 'The operator credential is invalid.' },
-        }));
-        setAdminApiKey('refused-admin-key');
-        renderWithProviders(<ConnectAgentSteps />);
-        expect(await screen.findByTestId('admin-locked-surface')).toHaveAttribute('data-surface', 'connect');
-        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-        expect(screen.queryByText(/Could not load the team/)).not.toBeInTheDocument();
-        expect(screen.getAllByRole('button', { name: /unlock/i })).toHaveLength(1);
-        expect(service.getAgentTeamStartingPoints).not.toHaveBeenCalled();
-    });
-
     it('reports a refused read as a load failure, not a locked state, for an owner signed in as a person', async () => {
         service.getAgentTeamStatus.mockRejectedValue(new AxiosError('Unauthorized', 'ERR_BAD_REQUEST', undefined, undefined, {
             status: 401, statusText: 'Unauthorized', headers: {}, config: {} as never, data: { detail: 'Sign in to read runs.' },
         }));
-        setAdminApiKey('stored-admin-key');
         const identity = { mode: 'managed', authenticated: true, principal: { kind: 'human' }, workspace_role: 'owner' } as never;
         renderWithProviders(<IdentityContext.Provider value={{ identity, refresh: vi.fn(), signOut: vi.fn() }}><ConnectAgentSteps /></IdentityContext.Provider>);
         expect(await screen.findByText(/Could not load the team/)).toBeInTheDocument();

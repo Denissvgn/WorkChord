@@ -4075,6 +4075,7 @@
   white-space: nowrap;
 }
 .wc .admin-view-indicator[data-admin-view='on'] { color: var(--wc-shell-ink); border-color: currentColor; }
+.wc .admin-view-indicator[data-admin-view='read-only-agent'] { color: var(--wc-shell-ink); border-style: dashed; border-color: currentColor; }
 .wc .mobile-nav-layer { position: fixed; inset: 0; z-index: 80; }
 .wc .mobile-nav-backdrop {
   position: absolute;

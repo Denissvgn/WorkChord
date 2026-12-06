@@ -501,3 +501,68 @@ digests, blocker codes, and non-secret references.
 
 For external model startup, exact assigned execution, fenced recovery, review
 and usage evidence, follow the [external runtime guide](external-agent-runtime.md).
+
+## Check admin screens as an agent (read-only)
+
+An agent that has to look at admin screens, for example to check a settings
+page or the model catalog after a change and take a screenshot, can open them
+in a browser with its own key. It never needs the admin key, and nothing it
+does in that browser can change the workspace. This works the same on a demo
+or trusted-local workspace and on a managed one.
+
+1. An owner or workspace admin grants the agent the `admin:read` scope beside
+   the scopes it already has (keep `planning:read` so ordinary pages load):
+
+   ```bash
+   curl -sS -X PATCH "$WORKCHORD_URL/api/agent/actors/$ACTOR_ID" \
+     -H "X-Admin-API-Key: $WORKCHORD_ADMIN_API_KEY" -H "Content-Type: application/json" \
+     -H "X-Command-Reason: Let the agent check admin screens" \
+     -d '{"scopes": ["planning:read", "admin:read"]}'
+   ```
+
+2. The agent exchanges its key for a read-only browser session:
+
+   ```bash
+   curl -sS -X POST "$WORKCHORD_URL/api/auth/agent-admin-session" \
+     -H "X-Agent-API-Key: $WORKCHORD_AGENT_API_KEY" -c agent-session.cookies
+   ```
+
+   The answer gives the expiry (`expires_at`) and `"renewable": false`, and the
+   session arrives as the `workchord_session` cookie (path `/api`). An agent key
+   without `admin:read` is refused with `agent_scope_required`.
+
+3. The agent puts that cookie into the browser it drives (for example
+   Playwright's `context.add_cookies`, with the domain of the workspace and path
+   `/api`). A browser page on the workspace can also ask for the session itself
+   with a same-origin `fetch` POST to `/api/auth/agent-admin-session` carrying
+   the `X-Agent-API-Key` header; the browser then stores the cookie.
+
+4. The agent opens the screen to check. Before taking a screenshot it confirms
+   the banner **Read-only admin view (agent)** at the top of the page and the
+   matching state in the page header. Settings sections, the model catalog and
+   bindings show read-only: their editing controls are disabled and described by
+   the read-only note, and every "Unlock admin view" control is disabled. Admin
+   surfaces that the scope does not read stay locked and say so.
+
+5. When done, the agent signs out (`POST /api/auth/logout` from the page, or
+   simply discards the browser context).
+
+What the session can and cannot do:
+
+- It reads what the agent's key reads, plus the admin reads that `admin:read`
+  allows. Secrets and credential-shaped values are removed from those answers,
+  and each admin read is recorded in the command audit as `admin_read` with the
+  agent and the session. The session's creation is recorded as
+  `agent_admin_session_created`.
+- The server refuses every request except reads and the session's own sign-out
+  with `read_only_credential`, whatever the page sends. It cannot be renewed,
+  cannot unlock the admin view, cannot take an admin key, and cannot be combined
+  with another credential in the same request. An agent that also holds the full
+  `admin` scope still gets only the read-only view in this session.
+- It lasts `AUTH_AGENT_ADMIN_SESSION_SECONDS` (30 minutes by default; at most 30
+  minutes, at least one minute) and then ends; ask for a new one. Removing
+  `admin:read` from the agent, or disabling it, ends the session on its next
+  request.
+- On a trusted-local workspace an ended session leaves an ordinary local
+  browser, which can change work. Check for the banner before relying on a
+  screenshot, and close the browser context when the check is over.

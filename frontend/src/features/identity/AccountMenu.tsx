@@ -80,7 +80,9 @@ export const IdentityBadge = () => {
         ?? (local && identity.profile ? t('identity.workingAs', { name: identity.profile.display_name }) : t('identity.localMode'));
     const signedIn = identity.mode === 'managed' && identity.authenticated;
     const signedInPerson = identity.principal?.kind === 'human';
-    const editingNote = hasAdminAccess
+    // An agent's read-only admin session has no admin view and nothing here turns it on.
+    const agentReadOnly = identity.principal?.kind === 'agent' && Boolean(identity.agent_admin_session);
+    const editingNote = agentReadOnly ? t('adminView.agentSession.accessUnavailable') : hasAdminAccess
         ? t('identity.editingByRole')
         : (signedInPerson ? t('identity.editingFollowsRole') : t('identity.editingNote'));
 

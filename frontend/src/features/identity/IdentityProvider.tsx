@@ -10,6 +10,7 @@ import { clearAgentApiKey } from '../../utils/agentAccess';
 import { AGENT_API_KEY_CHANGED_EVENT } from '../../utils/agentAccess';
 import { createWorkspaceQueryClient, installWorkspaceQueryPolicy } from '../workspaceQueryPolicy';
 import { setSessionIntegrity, IDENTITY_EXPIRED_EVENT } from '../../services/api';
+import { setAgentAdminSessionMode } from '../../utils/sessionMode';
 import { markCredentialRemount } from './credentialRemount';
 import { identityService } from './identityService';
 import { useScopeStore } from '../scope/scopeStore';
@@ -75,7 +76,9 @@ export const IdentityProvider = ({ children, navigateAfterSignOut = target => wi
     }, []);
     useEffect(() => {
         if (!identity) return;
-        setSessionIntegrity(identity.csrf_token, identity.principal?.kind === 'human');
+        // An agent's read-only admin session, like a person's session, never sends a key stored in this tab.
+        setSessionIntegrity(identity.csrf_token, identity.principal?.kind === 'human' || Boolean(identity.agent_admin_session));
+        setAgentAdminSessionMode(identity.principal?.kind === 'agent' && Boolean(identity.agent_admin_session));
         if (scope && previous.current && scope !== previous.current) {
             queryClient.removeQueries({ predicate: query => query.queryKey[0] !== 'workspaceIdentity' });
             clearDrafts(previous.current);
@@ -91,13 +94,13 @@ export const IdentityProvider = ({ children, navigateAfterSignOut = target => wi
     useEffect(() => {
         const handleExpiry = () => {
             setExpired(true);
-            setSessionIntegrity(null, identity?.principal?.kind === 'human');
+            setSessionIntegrity(null, identity?.principal?.kind === 'human' || Boolean(identity?.agent_admin_session));
             queryClient.removeQueries({ predicate: query => query.queryKey[0] !== 'workspaceIdentity' && query.getObserversCount() === 0 });
             void refreshIdentity();
         };
         window.addEventListener(IDENTITY_EXPIRED_EVENT, handleExpiry);
         return () => window.removeEventListener(IDENTITY_EXPIRED_EVENT, handleExpiry);
-    }, [queryClient, refreshIdentity, identity?.principal?.kind]);
+    }, [queryClient, refreshIdentity, identity?.principal?.kind, identity?.agent_admin_session]);
     const performSignOut = async () => {
         try {
             await identityService.logout();
@@ -144,7 +147,7 @@ export const IdentityProvider = ({ children, navigateAfterSignOut = target => wi
             {t('identity.expired')} <a className="font-semibold underline" href={login}>{t('identity.signIn')}</a>
         </div>}
         {error && <p role="alert" className="wc p-3 text-feedback-danger">{error}</p>}
-        {identity?.authenticated && !identity.workspace_role && Object.keys(identity.projects).length === 0 &&
+        {identity?.authenticated && !identity.workspace_role && Object.keys(identity.projects).length === 0 && !identity.agent_admin_session &&
             <p role="status" className="wc border-b border-border bg-surface-muted px-4 py-3 text-sm text-content-secondary">{t('identity.membershipMissing')}</p>}
         <QueryClientProvider client={workClient}><MutationSuccessFeedback /><StepUpPrompt /><div key={accessKey}>{children}</div></QueryClientProvider>
     </IdentityContext.Provider>;

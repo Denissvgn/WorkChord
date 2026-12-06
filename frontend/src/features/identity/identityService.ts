@@ -24,6 +24,8 @@ export interface WorkspaceIdentity {
     elevated_until?: string | null;
     /** True once this trusted-local browser was confirmed with a code from the server. */
     local_admin_confirmed?: boolean;
+    /** Set on an agent's short read-only admin browser session: it reads admin screens and changes nothing. */
+    agent_admin_session?: { actor_id: number; expires_at: string; renewable: false } | null;
 }
 
 /** A person known to the workspace, as an admin sees them. */

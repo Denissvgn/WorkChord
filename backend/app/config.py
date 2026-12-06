@@ -138,6 +138,8 @@ class Settings(BaseSettings):
     # Off makes sensitive admin writes need workspace admin only, without a fresh
     # re-authentication: for recovery while the identity provider is unavailable.
     workchord_admin_step_up_enabled: bool = True
+    # An agent's read-only admin browser session: one lifetime, never renewed.
+    auth_agent_admin_session_seconds: int = 30 * 60
     session_metadata_retention_days: int = 30
     snapshot_retention_count: int = 10
     snapshot_max_bytes: int = 8 * 1024 * 1024
@@ -417,6 +419,14 @@ class Settings(BaseSettings):
     def validate_step_up_lifetime(cls, value: int) -> int:
         if not 60 <= value <= 3600:
             raise ValueError("AUTH_STEP_UP_SECONDS must be between 60 and 3600")
+        return value
+
+    @field_validator("auth_agent_admin_session_seconds")
+    @classmethod
+    def validate_agent_admin_session_lifetime(cls, value: int) -> int:
+        """Short by design: at least one minute, at most thirty."""
+        if not 60 <= value <= 30 * 60:
+            raise ValueError("AUTH_AGENT_ADMIN_SESSION_SECONDS must be between 60 and 1800 seconds")
         return value
 
     @model_validator(mode="after")

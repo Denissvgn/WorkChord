@@ -134,6 +134,15 @@ def is_operator_principal(actor: AgentActor) -> bool:
     )
 
 
+def is_admin_reader(actor: AgentActor) -> bool:
+    """Whether the actor is the transient reader of an agent's admin:read request.
+
+    It is built for one listed admin read and never stored; its stored actor's
+    scopes are unchanged.
+    """
+    return bool(getattr(actor, "admin_reader", False))
+
+
 def acts_as_authenticated_operator(actor: AgentActor, authority) -> bool:
     """Whether a transient operator actor belongs to this request's own credential."""
     if authority is None or authority.read_only or not is_operator_principal(actor):
@@ -279,8 +288,10 @@ class AgentService:
         )
         self.db.add(actor)
         await self.db.flush()
+        from app.admin_read import record_admin_read_grant
         from app.models.identity import Principal
         self.db.add(Principal(kind="agent", display_name=actor.display_name, agent_actor_id=actor.id))
+        record_admin_read_grant(self.db, actor.id, [], data.scopes)
 
         binding: AgentModelBinding | None = None
         if data.model_binding is not None:

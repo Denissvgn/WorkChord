@@ -9,6 +9,7 @@ from typing import Annotated
 from fastapi import Depends, Request
 from sqlalchemy import select
 
+from app.admin_read import ADMIN_READ_SCOPE, admin_read_route, record_admin_read
 from app.authority import AGENT_TASK_READ_SCOPES, AGENT_TASK_WRITE_SCOPES, Authority, AuthorityError, internal_authority
 from app.database import get_db
 from app.config import get_settings
@@ -38,6 +39,62 @@ def observer_may_send(method, relative):
     return method in {"GET", "HEAD"} or (method, relative) in OBSERVER_COMMANDS
 
 
+# An agent exchanges its own key, holding admin:read, for a short read-only
+# browser session here. The session reads what the key reads, admin reads
+# included, and sends nothing but reads and its own sign-out: no renewal, no
+# runtime observation, no public capability.
+AGENT_ADMIN_SESSION_ROUTE = "/auth/agent-admin-session"
+AGENT_SESSION_COMMANDS = {("POST", "/auth/logout")}
+
+
+def agent_session_may_send(method, relative):
+    return method in {"GET", "HEAD", "OPTIONS"} or (method, relative) in AGENT_SESSION_COMMANDS
+
+
+def is_agent_admin_session(authority):
+    """Whether this credential is an agent's read-only admin browser session (not its key)."""
+    return authority is not None and authority.kind == "agent" and authority.session_id is not None
+
+
+async def _agent_admin_session_context(identity, db, principal, session):
+    """The authority of an agent's read-only browser session, or a refusal.
+
+    The actor is read on every request, so disabling it or revoking admin:read
+    ends the session on its next request. The full admin scope is never carried
+    into a session: it reads as an admin reader, redacted, and writes nothing.
+    """
+    from app.models.agent import AgentActor
+    actor = await db.get(AgentActor, principal.agent_actor_id) if principal.agent_actor_id else None
+    scopes = frozenset(json.loads(actor.scopes)) if actor is not None else frozenset()
+    if actor is None or not actor.enabled or actor.lifecycle_state != "active" or ADMIN_READ_SCOPE not in scopes:
+        raise AuthorityError("session_revoked", "This agent no longer holds admin:read. Ask for a new session.", 401)
+    context = await identity.context(principal, actor=actor, session=session)
+    return replace(context, read_only=True, scopes=scopes - {"admin"})
+
+
+async def refuse_agent_session_writes(request, db, relative):
+    """Refuse every request but a read and its own sign-out on an agent's admin session.
+
+    Runs before any route decides, public capabilities and unauthenticated
+    identity routes included, so the session cannot reach a write that would
+    otherwise need no credential at all.
+    """
+    if agent_session_may_send(request.method, relative):
+        return
+    raw = [request.cookies.get(get_settings().session_cookie_name)]
+    scheme, _, token = (request.headers.get("Authorization") or "").partition(" ")
+    if scheme.lower() == "bearer":
+        raw.append(token)
+    with internal_authority(db):
+        for value in raw:
+            session = await _get_session_by_token(db, value)
+            if session is None or session.principal_id is None:
+                continue
+            principal = await db.get(Principal, session.principal_id)
+            if principal is not None and principal.kind == "agent":
+                raise AuthorityError("read_only_credential", "This agent session can only read.")
+
+
 def is_workspace_admin(authority, *, write=True):
     """Whether this credential may do workspace admin work.
 
@@ -45,9 +102,16 @@ def is_workspace_admin(authority, *, write=True):
     operator, or the static admin key (the system principal). The role is read
     from the membership on every request, so a revoked role ends admin access on
     the next request of every existing session. A read-only credential holding
-    the role may read admin data but never change it.
+    the role may read admin data but never change it. An agent holding
+    admin:read passes the read half on the listed admin reads only
+    (app.admin_read); it never passes a write.
     """
-    if authority is None or not authority.operator:
+    if authority is None:
+        return False
+    if not write and authority.admin_read:
+        # An agent's admin:read, admitted for this listed admin read only.
+        return True
+    if not authority.operator:
         return False
     return not (write and authority.read_only)
 
@@ -236,6 +300,9 @@ async def resolve_http_identity(request, db):
                 raise AuthorityError("authentication_required", "The session credential is invalid or expired.", 401)
         for session in tokens:
             principal = await db.get(Principal, session.principal_id)
+            if principal is not None and principal.enabled and principal.kind == "agent" and session.read_only:
+                contexts.append(await _agent_admin_session_context(identity, db, principal, session))
+                continue
             if principal is None or not principal.enabled or principal.kind != "human":
                 raise AuthorityError("account_disabled", "This account is disabled.", 401)
             context = await identity.context(principal, session=session)
@@ -273,11 +340,12 @@ async def resolve_http_identity(request, db):
 
 async def enforce_http_authority(request: Request, db: Annotated[object, Depends(get_db, scope="function")]):
     path = request.url.path
-    if path in PUBLIC_PATHS or path.startswith("/.well-known/workchord/agent"):
-        return
     prefix = get_settings().api_prefix
     relative = path[len(prefix):] if path.startswith(prefix + "/") else path
     if request.method == "OPTIONS":
+        return
+    await refuse_agent_session_writes(request, db, relative)
+    if path in PUBLIC_PATHS or path.startswith("/.well-known/workchord/agent"):
         return
     if relative == "/agent/team-setup/onboarding/acknowledge" and request.method == "POST":
         # This credential is intentionally inactive for ordinary agent APIs.
@@ -290,17 +358,27 @@ async def enforce_http_authority(request: Request, db: Annotated[object, Depends
     authority = await resolve_http_identity(request, db)
     if authority is None:
         raise AuthorityError("authentication_required", "Sign in to continue.", 401)
+    if is_agent_admin_session(authority) and not agent_session_may_send(request.method, relative):
+        raise AuthorityError("read_only_credential", "This agent session can only read.")
     if authority.read_only and not observer_may_send(request.method, relative):
         raise AuthorityError("read_only_credential", "This credential can only read.")
+    admin_read = admin_read_route(authority, request)
+    if admin_read is not None:
+        authority = replace(authority, admin_read=True, read_only=True)
     if relative.startswith("/agent/"):
         authority = replace(authority, source="agent_rest")
-    elif authority.kind == "agent":
+    elif (authority.kind == "agent" and admin_read is None and (request.method, relative) != ("POST", AGENT_ADMIN_SESSION_ROUTE)
+          and not (is_agent_admin_session(authority) and (request.method, relative) in AGENT_SESSION_COMMANDS)):
+        # The session exchange checks admin:read itself, and an agent session may
+        # always sign itself out; neither is a task write.
         read = request.method in {"GET", "HEAD"}
         required = set(AGENT_TASK_READ_SCOPES if read else AGENT_TASK_WRITE_SCOPES)
         if relative.startswith(("/team", "/employees", "/vacations")):
             required = {"team:read", "admin"} if read else {"team:write", "admin"}
         if not authority.scopes.intersection(required) and not relative.endswith("/status"):
             raise AuthorityError("agent_scope_required", "The agent credential does not permit this operation.")
+    if admin_read is not None:
+        await record_admin_read(db, authority, admin_read, request.method)
     request.state.authority = authority
     db.info["authority"] = authority
     revision_header = request.headers.get("X-Expected-Revisions")

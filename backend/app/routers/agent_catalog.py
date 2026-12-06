@@ -89,11 +89,13 @@ async def get_model_catalog_principal(
     An agent key is authenticated exactly as on every other agent route. Without
     one, a workspace admin (a signed-in person or the admin key) acts as the
     operator, as for team setup, so an operator can declare models and connect
-    the first agent before any agent key exists.
+    the first agent before any agent key exists. An agent's admin:read request
+    reads as its transient admin reader.
     """
 
-    if not agent_api_key:
-        actor = await workspace_admin_actor(service.db, service.db.info.get("authority"))
+    authority = service.db.info.get("authority")
+    if not agent_api_key or authority is not None and authority.admin_read:
+        actor = await workspace_admin_actor(service.db, authority)
         if actor is not None:
             return actor
         if admin_api_key_is_valid(admin_api_key):
@@ -282,7 +284,7 @@ async def list_agent_model_catalog(
 )
 async def get_agent_model_catalog_entry(
     catalog_key: str,
-    actor: Annotated[AgentActor, Depends(get_agent_actor)],
+    actor: Annotated[AgentActor, Depends(get_model_catalog_principal)],
     service: Annotated[
         AgentModelCatalogService,
         Depends(get_agent_model_catalog_service),

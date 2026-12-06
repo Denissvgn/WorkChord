@@ -34,6 +34,8 @@ export const AdminAccessPanel = ({
     const { hasAdminAccess } = useAdminAccess();
     const identity = useIdentity()?.identity;
     const { path, reason } = useAdminUnlockPath();
+    // An agent's read-only admin session has no admin view and nothing here turns it on.
+    const agentReadOnly = identity?.principal?.kind === 'agent' && Boolean(identity.agent_admin_session);
     const Heading = headingLevel === 2 ? 'h2' : 'h3';
     const local = identity?.mode === 'trusted_local' && !identity.principal;
     const until = elevatedUntil(identity?.elevated_until);
@@ -81,7 +83,7 @@ export const AdminAccessPanel = ({
             </div> : path === 'sign_in' ? <div className="space-y-3">
                 <p className="text-sm">{t('adminView.access.signedOut')}</p>
                 <a href={signInAgainUrl()} className={buttonClassName('primary', 'md', 'inline-flex items-center gap-2')}><LogIn aria-hidden="true" className="h-4 w-4" />{t('adminView.signInAction')}</a>
-            </div> : <p className="text-sm">{t(reason === 'observer' ? 'adminView.access.observer' : 'adminView.access.notAdmin')}</p>}
+            </div> : <p className="text-sm">{t(agentReadOnly ? 'adminView.agentSession.accessUnavailable' : reason === 'observer' ? 'adminView.access.observer' : 'adminView.access.notAdmin')}</p>}
 
             <p className="text-xs text-content-secondary">{t('adminView.access.scripts')}</p>
         </section>

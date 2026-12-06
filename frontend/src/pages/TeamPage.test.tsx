@@ -445,13 +445,13 @@ describe('Team page', () => {
         const hybrid = profile({ id: 4, display_name: 'Pair Lead', profile_kind: 'hybrid', assignment_modes: ['execution'] });
         services.team.getProfiles.mockResolvedValue([...PEOPLE, hybrid]);
 
-        setAdminApiKey('operator-key');
+        grantTestAdmin();
         const unlocked = renderTeam();
         await screen.findByRole('button', { name: 'Open Pair Lead' });
         expect(within(rowFor('Pair Lead')).getByText('Hybrid')).toBeVisible();
         unlocked.unmount();
 
-        clearAdminApiKey();
+        revokeTestAdmin();
         renderTeam();
         await screen.findByRole('button', { name: 'Open Pair Lead' });
         expect(within(rowFor('Pair Lead')).getByText('Hybrid')).toBeVisible();
@@ -460,7 +460,7 @@ describe('Team page', () => {
 
     it('keeps an actor linked to a person on the person row, with a note that routing gives it no work through the person', async () => {
         services.agent.getActorRoster.mockResolvedValue([actor({ id: 13, name: 'ada-bot', display_name: 'Ada Bot', profile_id: 1 })]);
-        setAdminApiKey('operator-key');
+        grantTestAdmin();
         renderTeam();
 
         await screen.findByRole('button', { name: 'Open Ada Lovelace' });

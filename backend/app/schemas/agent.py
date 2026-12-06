@@ -35,6 +35,7 @@ SUPPORTED_AGENT_SCOPES = frozenset(
     {
         "admin",
         "catalog:write",
+        "admin:read",
         "tasks:read",
         "tasks:write",
         "events:write",

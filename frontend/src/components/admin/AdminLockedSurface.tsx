@@ -47,7 +47,7 @@ export const AdminLockedSurface = ({
 }) => {
     const { t } = useTranslation();
     const id = useId();
-    const { on } = useAdminView();
+    const { on, agentReadOnly } = useAdminView();
     const titleId = `${id}-title`;
     const copyId = `${id}-copy`;
     const { path, reason } = useAdminUnlockPath();
@@ -65,12 +65,12 @@ export const AdminLockedSurface = ({
                 <div className="admin-locked-copy" id={copyId}>
                     <Heading id={titleId}>{t('adminView.locked.title', { surface: t(`adminView.surfaces.${surface}.name`) })}</Heading>
                     <p>{t(`adminView.surfaces.${surface}.hidden`)}</p>
-                    <p>{t(on ? 'adminView.locked.whyRefused' : 'adminView.locked.why')}</p>
-                    <p>{t(path === 'none'
+                    <p>{t(agentReadOnly ? 'adminView.agentSession.lockedWhy' : on ? 'adminView.locked.whyRefused' : 'adminView.locked.why')}</p>
+                    {!agentReadOnly && <p>{t(path === 'none'
                         ? `adminView.unlockHow.${reason === 'on' ? 'refused' : reason === 'observer' ? 'observer' : 'request'}`
-                        : unlockElsewhere ? 'adminView.unlockAbove' : `adminView.unlockHow.${path === 'sign_in' ? 'signIn' : 'local'}`)}</p>
+                        : unlockElsewhere ? 'adminView.unlockAbove' : `adminView.unlockHow.${path === 'sign_in' ? 'signIn' : 'local'}`)}</p>}
                     {extra}
-                    {!unlockElsewhere && path !== 'none' && <div className="admin-locked-actions">
+                    {!unlockElsewhere && (path !== 'none' || agentReadOnly) && <div className="admin-locked-actions">
                         <AdminUnlockButton controls={unlock.controls} describedBy={copyId} variant={unlockVariant} />
                     </div>}
                 </div>

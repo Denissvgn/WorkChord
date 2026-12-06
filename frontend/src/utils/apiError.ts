@@ -1,6 +1,7 @@
 import i18n from '../i18n/i18n';
 import type { CapacityIssue } from '../types/gantt';
 import type { RefusalNextStep } from '../types/task';
+import { isAgentAdminSessionMode } from './sessionMode';
 
 export type ApiErrorKind = 'response' | 'network' | 'unknown';
 
@@ -151,6 +152,11 @@ export const normalizeApiError = (error: unknown, fallback: string): NormalizedA
     if (payload) {
         // The server's refusal of a reviewer conflict is English; say it in the app's language and say where to resolve it.
         if (payload.code === 'routing_inconsistent') return { kind: 'response', status, ...payload, message: routingInconsistentMessage(payload.details) };
+        // A read-only session's refused change is said in the app's language, naming the agent's admin view when that is the session.
+        if (payload.code === 'read_only_credential') {
+            return { kind: 'response', status, ...payload,
+                message: i18n.t(isAgentAdminSessionMode() ? 'adminView.agentSession.writeRefused' : 'adminView.readOnlyRefused') };
+        }
         return { kind: 'response', status, ...payload };
     }
 

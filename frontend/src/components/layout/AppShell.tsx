@@ -12,6 +12,7 @@ import { CommandMenu } from './CommandMenu';
 import { WorkRefreshStatus } from '../feedback/WorkRefreshStatus';
 import { useWorkScope } from '../../features/scope/useWorkScope';
 import { FirstRunLanding } from '../../features/firstRun/FirstRunLanding';
+import { AgentAdminSessionBanner } from '../admin/AgentAdminSessionBanner';
 
 // Full-height routes where the main area must not scroll itself
 // (the inner component controls overflow).
@@ -59,6 +60,7 @@ export const AppShell = ({ children }: { children: ReactNode }) => {
                         className={`main${scrollLock ? ' scroll-lock' : ''}`}
                         tabIndex={-1}
                     >
+                        <AgentAdminSessionBanner />
                         <WorkRefreshStatus />
                         <RouteErrorBoundary
                             resetKey={`${location.pathname}${location.search}`}

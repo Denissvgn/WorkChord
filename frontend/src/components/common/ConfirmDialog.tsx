@@ -1,9 +1,11 @@
-import { useRef } from 'react';
+import { useId, useRef } from 'react';
 import type { ReactNode } from 'react';
 import { AlertTriangle } from 'lucide-react';
 import clsx from 'clsx';
 import { Button } from './Button';
 import { Modal } from './Modal';
+import { useTranslation } from 'react-i18next';
+import { useAgentAdminSession } from '../../hooks/useAdminView';
 
 export type ConfirmDialogTone = 'danger' | 'warning' | 'neutral';
 
@@ -30,8 +32,8 @@ const toneTitleClassName: Record<ConfirmDialogTone, string> = {
 
 /**
  * A deliberately small destructive-action contract layered on the shared
- * accessible Modal. All human-readable copy is supplied by the caller so the
- * component never bypasses the active translation namespace.
+ * accessible Modal. All human-readable copy is supplied by the caller, except
+ * the shared line that explains a read-only agent session's disabled confirm.
  */
 export const ConfirmDialog = ({
     open,
@@ -47,6 +49,10 @@ export const ConfirmDialog = ({
     confirmDisabled = false,
 }: ConfirmDialogProps) => {
     const cancelButtonRef = useRef<HTMLButtonElement>(null);
+    const { t } = useTranslation();
+    // An agent's read-only admin session can look at the confirmation but not confirm it.
+    const agentReadOnly = useAgentAdminSession() !== null;
+    const refusedId = useId();
 
     return (
         <Modal
@@ -59,7 +65,8 @@ export const ConfirmDialog = ({
             )}
             description={description}
             footer={(
-                <div className="flex justify-end gap-3">
+                <div className="flex flex-wrap items-center justify-end gap-3">
+                    {agentReadOnly && <p id={refusedId} className="mr-auto text-xs text-content-secondary">{t('adminView.agentSession.writeRefused')}</p>}
                     <Button
                         ref={cancelButtonRef}
                         type="button"
@@ -76,7 +83,8 @@ export const ConfirmDialog = ({
                             ? 'border-feedback-warning bg-feedback-warning text-feedback-warning-emphasis hover:bg-feedback-warning/90'
                             : undefined}
                         isLoading={pending}
-                        disabled={confirmDisabled}
+                        disabled={confirmDisabled || agentReadOnly}
+                        aria-describedby={agentReadOnly ? refusedId : undefined}
                         onClick={onConfirm}
                     >
                         {confirmLabel}
@@ -86,6 +94,7 @@ export const ConfirmDialog = ({
             onClose={onCancel}
             closeLabel={closeLabel}
             closeDisabled={pending}
+            footerCommits={false}
             initialFocusRef={pending ? undefined : cancelButtonRef}
             className="max-w-lg"
         />
