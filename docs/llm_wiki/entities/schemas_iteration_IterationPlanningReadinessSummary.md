@@ -1,6 +1,6 @@
 # IterationPlanningReadinessSummary
 
-**Location:** `backend/app/schemas/iteration.py:189`
+**Location:** `backend/app/schemas/iteration.py:208`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_iteration](../modules/schemas_iteration.md)
@@ -30,6 +30,9 @@ Compact planning inputs used by persistent navigation.
 | `tasks_agent_without_capacity` | `int` | `tasks_agent_without_capacity` | No | No | `0` | — | — | — |
 | `tasks_agent_definition_gaps` | `int` | `tasks_agent_definition_gaps` | No | No | `0` | — | — | — |
 | `agent_definition_blockers` | `list[AgentDefinitionBlocker]` | `agent_definition_blockers` | No | No | factory: `list` | — | — | — |
+| `agent_rows_undispatchable` | `int` | `agent_rows_undispatchable` | No | No | `0` | — | — | — |
+| `undispatchable_agent_rows` | `list[UndispatchableAgentRow]` | `undispatchable_agent_rows` | No | No | factory: `list` | — | — | — |
+| `dispatch_team_key` | `str \| None` | `dispatch_team_key` | No | Yes | `None` | — | — | — |
 | `has_schedule` | `bool` | `has_schedule` | Yes | No | — | — | — | — |
 | `risk_count` | `int` | `risk_count` | Yes | No | — | — | — | — |
 | `inverted_dependencies` | `list[InvertedDependency]` | `inverted_dependencies` | No | No | factory: `list` | — | — | — |
@@ -68,7 +71,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_iteration](../modules/schemas_iteration.md) | 0 | `additional_calendar_ids`, `agent_definition_blockers`, `assigned_hours`, `calendar_name`, `checkpoints`, `checkpoints_done`, `checkpoints_total`, `closure`, `has_schedule`, `inverted_dependencies`, `iteration_id`, `missing_calendar_years` |
+| [schemas_iteration](../modules/schemas_iteration.md) | 0 | `additional_calendar_ids`, `agent_definition_blockers`, `agent_rows_undispatchable`, `assigned_hours`, `calendar_name`, `checkpoints`, `checkpoints_done`, `checkpoints_total`, `closure`, `dispatch_team_key`, `has_schedule`, `inverted_dependencies` |
 
 ### Structure
 

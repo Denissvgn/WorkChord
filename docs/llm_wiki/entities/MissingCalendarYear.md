@@ -19,7 +19,7 @@ The scheduler uses this conflict when a forecast reaches a local date without a 
 
 | Method | Signature | Decorators | Description |
 |--------|-----------|------------|-------------|
-| `__init__` | `(year: int)` | — | — |
+| `__init__` | `(year: int, forecast_date: date \| None = None)` | — | — |
 
 ## Relationships
 

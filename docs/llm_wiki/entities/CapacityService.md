@@ -32,6 +32,7 @@ Owns person availability commands and date-bounded cross-project capacity projec
 | `_projection` | *(async)* `(profile_id, start, end)` | — | — |
 | `schedule_issues` | *(async)* `(iteration, members)` | — | Return aggregate constraints without exposing private work or changing existing plans. |
 | `_overallocation_context` | *(async)* `(profile_id, dates, iteration)` | — | Name the profile, the conflicting day ranges and the iterations that share the profile on them. |
+| `_finished_iterations` | *(async)* `(iterations)` | — | Return the iterations whose applicable work exists and is all closed or canceled. |
 
 ## Relationships
 
@@ -82,7 +83,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [capacity_service](../modules/capacity_service.md) | 15 | — |
+| [capacity_service](../modules/capacity_service.md) | 16 | — |
 
 ### References
 

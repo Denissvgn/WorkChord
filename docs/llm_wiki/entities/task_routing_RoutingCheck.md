@@ -45,7 +45,8 @@ flowchart LR
     n4["check_routing (backend/app/services/task_routing_service.py)"]
     n5["enforce_routing (backend/app/services/task_routing_service.py)"]
     n6["routing_check_for (backend/app/services/task_routing_service.py)"]
-    n7["RoutingConsistencyConflict.__init__ (backend/app/services/task_routing_service.py)"]
+    n7["routing_check_on_read (backend/app/services/task_routing_service.py)"]
+    n8["RoutingConsistencyConflict.__init__ (backend/app/services/task_routing_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -53,6 +54,7 @@ flowchart LR
     n5 --> n0
     n6 --> n0
     n7 --> n0
+    n8 --> n0
     click n0 "../modules/task_routing.md"
     click n2 "../modules/routers_task_domain.md"
     click n3 "../modules/schemas_task.md"
@@ -60,6 +62,7 @@ flowchart LR
     click n5 "../modules/task_routing_service.md"
     click n6 "../modules/task_routing_service.md"
     click n7 "../modules/task_routing_service.md"
+    click n8 "../modules/task_routing_service.md"
 ```
 
 ### Summary
@@ -84,4 +87,6 @@ flowchart LR
 | `check_routing` | type_reference | [task_routing_service](../modules/task_routing_service.md) | — |
 | `enforce_routing` | type_reference | [task_routing_service](../modules/task_routing_service.md) | — |
 | `routing_check_for` | type_reference | [task_routing_service](../modules/task_routing_service.md) | — |
+| `routing_check_on_read` | call | [task_routing_service](../modules/task_routing_service.md) | 1 |
+| `routing_check_on_read` | type_reference | [task_routing_service](../modules/task_routing_service.md) | — |
 | `RoutingConsistencyConflict.__init__` | type_reference | [task_routing_service](../modules/task_routing_service.md) | — |

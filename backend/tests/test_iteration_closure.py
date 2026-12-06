@@ -2,7 +2,7 @@
 
 import asyncio
 import json
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
 import pytest
 from sqlalchemy import select
@@ -259,3 +259,130 @@ async def test_agent_routing_ignores_closed_work_and_closed_capacity(db_session,
     await db_session.commit()
     closed_row = await capacity()
     assert (closed_row["committed_effort_days"], closed_row["available_capacity_days"]) == (1, 2)
+
+
+async def close_as_operator(iteration_id):
+    async with operator() as api:
+        status = await readiness(api, iteration_id)
+        response = await api.post(f"/api/iterations/{iteration_id}/close", headers={
+            "X-Expected-Revisions": json.dumps({iteration_id: status["revision"]})})
+        assert response.status_code == 200, response.text
+        return response.json()["released_hours"]
+
+
+# Released hours of one capacity row in a 2027-01-04..2027-01-15 iteration (8-hour weekdays): the
+# working hours from the closing date to the planned end, times the row's effective percentage.
+@database_engines
+@pytest.mark.parametrize(("today", "percent", "adjusted", "expected"), [
+    pytest.param(datetime(2027, 1, 5, 12, tzinfo=UTC), 100, None, 72.0, id="full-row-nine-days-left"),
+    pytest.param(datetime(2027, 1, 5, 12, tzinfo=UTC), 50, None, 36.0, id="half-row-nine-days-left"),
+    pytest.param(datetime(2027, 1, 5, 12, tzinfo=UTC), 0, None, 0.0, id="row-at-zero"),
+    pytest.param(datetime(2027, 1, 5, 12, tzinfo=UTC), 100, 0, 0.0, id="row-adjusted-to-zero-on-remaining-days"),
+    pytest.param(datetime(2027, 1, 18, 12, tzinfo=UTC), 100, None, 0.0, id="close-after-end-date"),
+])
+async def test_released_hours_count_remaining_dates_of_rows_above_zero(
+    db_session, db_session_factory, profile_factory, team_member_factory, monkeypatch, today, percent, adjusted, expected
+):
+    db = db_session
+    await managed(db, db_session_factory, monkeypatch)
+    monkeypatch.setattr(work_metrics, "utc_now", lambda: today)
+    _, projects, (row, _) = await shared_person(db, profile_factory, team_member_factory)
+    row.availability_percent = percent
+    db.add(Task(title="Accepted", status="closed", iteration_id=row.iteration_id, project_id=projects[0].id,
+                assignee_id=row.id, effort_hours=8))
+    if adjusted is not None:
+        db.add(TeamMemberCapacityAdjustment(team_member_id=row.id, start_date=SECOND, end_date=date(2027, 1, 15),
+            availability_percent=adjusted, base_availability_percent=percent, reason="Moved", group_token="b" * 36))
+    await db.commit()
+    assert await close_as_operator(row.iteration_id) == expected
+
+
+async def overallocation(api, iteration_id):
+    body = await preview(api, iteration_id)
+    return next(item for item in body["schedule_result"]["capacity_issues"]
+                if item["code"] == "shared_capacity_overallocated")
+
+
+@database_engines
+async def test_overallocation_offers_closing_an_iteration_whose_work_is_all_terminal(
+    db_session, db_session_factory, profile_factory, team_member_factory, monkeypatch
+):
+    from app.services.language_service import task_requires_schedule_message
+
+    db = db_session
+    await managed(db, db_session_factory, monkeypatch)
+    _, projects, (finished, ongoing) = await shared_person(db, profile_factory, team_member_factory)
+    db.add_all([
+        Task(title="Accepted", status="closed", iteration_id=finished.iteration_id, project_id=projects[0].id,
+             assignee_id=finished.id, effort_hours=8),
+        Task(title="Withdrawn", status="planned", canceled_at=work_metrics.utc_now(), iteration_id=finished.iteration_id,
+             project_id=projects[0].id),
+        Task(title="Next activity", status="planned", iteration_id=ongoing.iteration_id, project_id=projects[1].id,
+             assignee_id=ongoing.id, effort_hours=8),
+    ])
+    await db.commit()
+    # A manager of the ongoing project who only reads the finished one sees it named closable, not closable by them.
+    reader = await human(db, {projects[0].id: "viewer", projects[1].id: "manager"})
+    async with operator() as api:
+        issue = await overallocation(api, ongoing.iteration_id)
+        revision = (await readiness(api, finished.iteration_id))["revision"]
+    rows = {row["iteration_id"]: row for row in issue["iterations"]}
+    assert rows[ongoing.iteration_id]["closable"] is False and "revision" not in rows[ongoing.iteration_id]
+    assert (rows[finished.iteration_id]["closable"], rows[finished.iteration_id]["revision"],
+            rows[finished.iteration_id]["can_close"]) == (True, revision, True)
+    assert issue["message"].startswith("All work in Pi January is finished: close it to release the capacity")
+    english = task_requires_schedule_message("en", [issue])
+    russian = task_requires_schedule_message("ru", [issue])
+    assert "All work is finished in Pi January: close it to release the capacity." in english
+    assert "Вся работа завершена в итерациях: Pi January; закройте их" in russian
+    async with reader() as api:
+        issue = await overallocation(api, ongoing.iteration_id)
+    assert next(row for row in issue["iterations"] if row["iteration_id"] == finished.iteration_id)["can_close"] is False
+
+    # Closing it as offered clears the conflict.
+    assert await close_as_operator(finished.iteration_id) == 72.0
+    async with operator() as api:
+        after = await preview(api, ongoing.iteration_id)
+    assert not after["schedule_result"]["capacity_issues"]
+
+
+@database_engines
+async def test_finished_iteration_is_not_offered_when_every_conflict_date_has_passed(
+    db_session, db_session_factory, profile_factory, team_member_factory, monkeypatch
+):
+    db = db_session
+    await managed(db, db_session_factory, monkeypatch)
+    # Both iterations ended on 2027-01-15: a close today would release nothing on the conflict dates.
+    monkeypatch.setattr(work_metrics, "utc_now", lambda: datetime(2027, 1, 18, 12, tzinfo=UTC))
+    _, projects, (finished, ongoing) = await shared_person(db, profile_factory, team_member_factory)
+    db.add_all([
+        Task(title="Accepted", status="closed", iteration_id=finished.iteration_id, project_id=projects[0].id,
+             assignee_id=finished.id, effort_hours=8),
+        Task(title="Next activity", status="planned", iteration_id=ongoing.iteration_id, project_id=projects[1].id,
+             assignee_id=ongoing.id, effort_hours=8),
+    ])
+    await db.commit()
+    async with operator() as api:
+        issue = await overallocation(api, ongoing.iteration_id)
+    assert issue["date_ranges"][-1]["end_date"] < "2027-01-18"
+    assert not any(row["closable"] for row in issue["iterations"])
+    assert issue["message"] == "Reduce overlapping allocations or change the plan dates before committing."
+
+
+@database_engines
+@pytest.mark.parametrize("remaining",["planned", "active", "resolved", "postponed", None])
+async def test_iteration_with_open_or_no_work_is_never_offered_for_closing(
+    db_session, db_session_factory, profile_factory, team_member_factory, monkeypatch, remaining
+):
+    db = db_session
+    await managed(db, db_session_factory, monkeypatch)
+    _, projects, (other, ongoing) = await shared_person(db, profile_factory, team_member_factory)
+    if remaining is not None:
+        db.add_all([Task(title="Accepted", status="closed", iteration_id=other.iteration_id, project_id=projects[0].id),
+                    Task(title="Remaining", status=remaining, iteration_id=other.iteration_id, project_id=projects[0].id)])
+    await db.commit()
+    async with operator() as api:
+        issue = await overallocation(api, ongoing.iteration_id)
+    assert not any(row["closable"] for row in issue["iterations"])
+    assert all("revision" not in row and "can_close" not in row for row in issue["iterations"])
+    assert issue["message"] == "Reduce overlapping allocations or change the plan dates before committing."

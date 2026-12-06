@@ -47,13 +47,13 @@ A planning command rejected by the domain returns its scoped conflict code and p
 | `mcp.server.transport_security` | `TransportSecuritySettings` |
 | `mcp.types` | `ToolAnnotations` |
 | `os` | `os` |
-| `pydantic` | `ValidationError` |
+| `pydantic` | `ValidationError`, `WithJsonSchema` |
 | `starlette.requests` | `Request` |
 | `starlette.responses` | `PlainTextResponse` |
 | `starlette.routing` | `Route` |
 | `starlette.types` | `ASGIApp`, `Receive`, `Scope`, `Send` |
 | `sys` | `sys` |
-| `typing` | `Any`, `AsyncIterator`, `Callable`, `Literal`, `Optional` |
+| `typing` | `Annotated`, `Any`, `AsyncIterator`, `Callable`, `Literal`, `Optional` |
 
 ## Local dependency map
 
@@ -73,7 +73,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (40) |
+| Inbound | `backend` (41) |
 | Outbound | `backend` (23) |
 
 ### External packages
@@ -82,7 +82,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 63 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 64 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

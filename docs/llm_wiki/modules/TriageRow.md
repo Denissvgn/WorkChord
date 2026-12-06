@@ -13,7 +13,7 @@ _Auto-generated from `frontend/src/components/triage/TriageRow.tsx`._
 | `../../types/triage` | `TriageItem` | Declaration | erased |
 | `../../utils/formatDate` | `formatDateTime` | — | compiler-dependent |
 | `./StatusPill` | `StatusPill` | — | compiler-dependent |
-| `./triageUtils` | `isDueSnoozed`, `t` | — | compiler-dependent |
+| `./triageUtils` | `isDueSnoozed`, `needsDetailsOpen`, `t` | — | compiler-dependent |
 | `clsx` | `clsx` | — | compiler-dependent |
 | `lucide-react` | `MessageSquare` | — | compiler-dependent |
 

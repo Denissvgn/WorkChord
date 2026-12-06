@@ -1,6 +1,6 @@
 # MemberSchedule
 
-**Location:** `backend/app/services/scheduler_service.py:69`
+**Location:** `backend/app/services/scheduler_service.py:80`
 **Kind:** Class
 **Bases:** —
 **Module:** [scheduler_service](../modules/scheduler_service.md)

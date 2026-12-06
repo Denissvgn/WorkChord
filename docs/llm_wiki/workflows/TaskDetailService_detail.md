@@ -1,7 +1,7 @@
 # TaskDetailService_detail
 
 **Entry point:** `task_detail_service.TaskDetailService.detail`
-**Modules involved:** [authority](../modules/authority.md), [commands](../modules/commands.md), [delivery_merge_gate](../modules/delivery_merge_gate.md), [schemas_task](../modules/schemas_task.md), [task_detail](../modules/task_detail.md), [task_detail_service](../modules/task_detail_service.md), [task_postponement_service](../modules/task_postponement_service.md), [task_service](../modules/task_service.md)
+**Modules involved:** [authority](../modules/authority.md), [commands](../modules/commands.md), [delivery_merge_gate](../modules/delivery_merge_gate.md), [schemas_task](../modules/schemas_task.md), [task_detail](../modules/task_detail.md), [task_detail_service](../modules/task_detail_service.md), [task_postponement_service](../modules/task_postponement_service.md), [task_routing_service](../modules/task_routing_service.md), [task_service](../modules/task_service.md)
 
 ## Sequence
 
@@ -12,11 +12,12 @@
 4. `task_service.TaskService.task_to_response`
 5. `task_service.TaskService`
 6. `schemas_task.TaskAgentReadiness`
-7. `delivery_merge_gate.merge_hold`
-8. `commands.PlanningConflict`
-9. `task_postponement_service.open_postponement`
-10. `task_postponement_service.postponement_record`
-11. `task_detail.TaskDetailResponse`
+7. `task_routing_service.routing_check_on_read`
+8. `delivery_merge_gate.merge_hold`
+9. `commands.PlanningConflict`
+10. `task_postponement_service.open_postponement`
+11. `task_postponement_service.postponement_record`
+12. `task_detail.TaskDetailResponse`
 
 ## Touches
 
@@ -27,6 +28,7 @@
 - [task_detail](../modules/task_detail.md)
 - [task_detail_service](../modules/task_detail_service.md)
 - [task_postponement_service](../modules/task_postponement_service.md)
+- [task_routing_service](../modules/task_routing_service.md)
 - [task_service](../modules/task_service.md)
 
 ## Behavior

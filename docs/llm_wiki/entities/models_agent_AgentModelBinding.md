@@ -43,17 +43,17 @@ flowchart LR
     n0["AgentModelBinding (backend/app/models/agent.py)"]
     n1["Base (backend/app/database.py)"]
     n2["backend/app/models/__init__.py"]
-    n3["AgentModelCatalogService._binding (backend/app/services/agent_model_catalog_service.py)"]
-    n4["AgentModelCatalogService._catalog_bindings (backend/app/services/agent_model_catalog_service.py)"]
-    n5["AgentModelCatalogService._locked_binding (backend/app/services/agent_model_catalog_service.py)"]
-    n6["AgentModelCatalogService.binding_response (backend/app/services/agent_model_catalog_service.py)"]
-    n7["AgentModelCatalogService.create_binding (backend/app/services/agent_model_catalog_service.py)"]
-    n8["AgentModelCatalogService.disable_binding (backend/app/services/agent_model_catalog_service.py)"]
-    n9["AgentModelCatalogService.get_binding (backend/app/services/agent_model_catalog_service.py)"]
-    n10["AgentModelCatalogService.list_bindings (backend/app/services/agent_model_catalog_service.py)"]
-    n11["AgentModelCatalogService.update_binding (backend/app/services/agent_model_catalog_service.py)"]
-    n12["backend/app/services/agent_routing_service.py"]
-    n13["AgentService.create_actor (backend/app/services/agent_service.py)"]
+    n3["backend/app/services/agent_dispatchability.py"]
+    n4["AgentModelCatalogService._binding (backend/app/services/agent_model_catalog_service.py)"]
+    n5["AgentModelCatalogService._catalog_bindings (backend/app/services/agent_model_catalog_service.py)"]
+    n6["AgentModelCatalogService._locked_binding (backend/app/services/agent_model_catalog_service.py)"]
+    n7["AgentModelCatalogService.binding_response (backend/app/services/agent_model_catalog_service.py)"]
+    n8["AgentModelCatalogService.create_binding (backend/app/services/agent_model_catalog_service.py)"]
+    n9["AgentModelCatalogService.disable_binding (backend/app/services/agent_model_catalog_service.py)"]
+    n10["AgentModelCatalogService.get_binding (backend/app/services/agent_model_catalog_service.py)"]
+    n11["AgentModelCatalogService.list_bindings (backend/app/services/agent_model_catalog_service.py)"]
+    n12["AgentModelCatalogService.update_binding (backend/app/services/agent_model_catalog_service.py)"]
+    n13["backend/app/services/agent_routing_service.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -70,7 +70,7 @@ flowchart LR
     click n0 "../modules/models_agent.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
-    click n3 "../modules/agent_model_catalog_service.md"
+    click n3 "../modules/agent_dispatchability.md"
     click n4 "../modules/agent_model_catalog_service.md"
     click n5 "../modules/agent_model_catalog_service.md"
     click n6 "../modules/agent_model_catalog_service.md"
@@ -79,8 +79,8 @@ flowchart LR
     click n9 "../modules/agent_model_catalog_service.md"
     click n10 "../modules/agent_model_catalog_service.md"
     click n11 "../modules/agent_model_catalog_service.md"
-    click n12 "../modules/agent_routing_service.md"
-    click n13 "../modules/agent_service.md"
+    click n12 "../modules/agent_model_catalog_service.md"
+    click n13 "../modules/agent_routing_service.md"
 ```
 
 ### Summary
@@ -100,6 +100,7 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
+| `agent_dispatchability` | import | [agent_dispatchability](../modules/agent_dispatchability.md) | — |
 | `AgentModelCatalogService._binding` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `AgentModelCatalogService._catalog_bindings` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `AgentModelCatalogService._locked_binding` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
@@ -110,6 +111,5 @@ flowchart LR
 | `AgentModelCatalogService.list_bindings` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `AgentModelCatalogService.update_binding` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `agent_routing_service` | import | [agent_routing_service](../modules/agent_routing_service.md) | — |
-| `AgentService.create_actor` | call | [agent_service](../modules/agent_service.md) | 1 |
 
-> References: showing 12 of 56 logical references; 44 omitted by the 12-row generated summary limit.
+> References: showing 12 of 58 logical references; 46 omitted by the 12-row generated summary limit.

@@ -1,6 +1,6 @@
 # TriageListParams
 
-**Location:** `frontend/src/types/triage.ts:46`
+**Location:** `frontend/src/types/triage.ts:48`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_triage](../modules/types_triage.md)

@@ -89,7 +89,7 @@ Schema for task response.
 | `updated_at` | `Optional[datetime]` | `updated_at` | No | Yes | `None` | — | — | — |
 | `children` | `list['TaskResponse']` | `children` | No | No | `[]` | — | — | — |
 | `dependencies` | `list[int]` | `dependencies` | No | No | `[]` | — | — | — |
-| `routing_check` | `Optional[RoutingCheck]` | `routing_check` | No | Yes | `None` | — | — | Present on a write that changed the assignee or routing: whether the routing is consistent, its issues and a consistent replacement with a suggested reviewer. |
+| `routing_check` | `Optional[RoutingCheck]` | `routing_check` | No | Yes | `None` | — | — | Present on a single-task read (the task, its detail and the agent task read) and on a write that changed the assignee or routing: whether the routing is consistent, its issues and a consistent replacement with a suggested reviewer. GET /api/tasks/{id}/routing/check reads it alone, also for a proposed assignee. |
 
 ## Methods
 

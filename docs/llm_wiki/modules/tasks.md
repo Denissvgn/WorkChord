@@ -29,6 +29,7 @@ Task API router.
 | `app.services.language_service` | `backend_error_message`, `entity_not_found_message`, `invalid_status_transition_message`, `resolve_runtime_ui_language` |
 | `app.services.scheduler_service` | `SchedulerService` |
 | `app.services.task_bulk_operation_service` | `TaskBulkOperationService` |
+| `app.services.task_routing_service` | `routing_check_on_read` |
 | `app.services.task_service` | `TaskService`, `TaskVersionConflictError` |
 | `app.services.task_timeline_service` | `TaskTimelineService` |
 | `fastapi` | `APIRouter`, `Body`, `Depends`, `HTTPException`, `Query`, `Response`, `status` |
@@ -58,7 +59,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (5) |
-| Outbound | `backend` (21) |
+| Outbound | `backend` (22) |
 
 ### External packages
 
@@ -66,7 +67,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 0 |
 
-> All 26 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 27 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

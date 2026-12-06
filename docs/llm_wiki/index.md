@@ -6,9 +6,9 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2100 | [Open section](#entities) |
-| Modules | 1345 | [Open section](#modules) |
-| Workflows | 300 | [Open section](#workflows) |
+| Entities | 2106 | [Open section](#entities) |
+| Modules | 1350 | [Open section](#modules) |
+| Workflows | 301 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 690 | [Open section](#entry-point-flows) |
 | Infrastructure | 13 | [Open section](#infrastructure) |
@@ -451,6 +451,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [DiscussionDatabase](entities/DiscussionDatabase.md)
 - [DiscussionService](entities/DiscussionService.md)
 - [DispatchFixtureProvider](entities/DispatchFixtureProvider.md)
+- [DispatchTeam](entities/DispatchTeam.md)
 - [DispatchUnavailable](entities/DispatchUnavailable.md)
 - [DisplayedTask](entities/DisplayedTask.md)
 - [DisposableProvider](entities/DisposableProvider.md)
@@ -864,6 +865,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ProfileAvailability](entities/ProfileAvailability.md)
 - [ProfileChoice](entities/ProfileChoice.md)
 - [ProfileContext](entities/ProfileContext.md)
+- [ProfileDispatchability](entities/ProfileDispatchability.md)
 - [ProfileDrawerProps](entities/ProfileDrawerProps.md)
 - [ProfileError](entities/ProfileError.md)
 - [ProfileLinkRequest](entities/ProfileLinkRequest.md)
@@ -1064,6 +1066,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [RoutingTermsRefusedError](entities/RoutingTermsRefusedError.md)
 - [RoutingTrustLineage](entities/RoutingTrustLineage.md)
 - [RowContext](entities/RowContext.md)
+- [RowDispatchability](entities/RowDispatchability.md)
 - [RowHours](entities/RowHours.md)
 - [RowItem](entities/RowItem.md)
 - [RowKind](entities/RowKind.md)
@@ -1416,6 +1419,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [TrustedKeyBinding](entities/TrustedKeyBinding.md)
 - [URLPolicyError](entities/URLPolicyError.md)
 - [UTCDateTime](entities/UTCDateTime.md)
+- [UndispatchableReason](entities/UndispatchableReason.md)
 - [UnknownRecord](entities/UnknownRecord.md)
 - [UnknownRoutingKeyError](entities/UnknownRoutingKeyError.md)
 - [UnsafeDatabaseTarget](entities/UnsafeDatabaseTarget.md)
@@ -1692,6 +1696,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [schemas_iteration_IterationSummary](entities/schemas_iteration_IterationSummary.md)
 - [schemas_iteration_IterationUpdate](entities/schemas_iteration_IterationUpdate.md)
 - [schemas_iteration_PlanCheckpoint](entities/schemas_iteration_PlanCheckpoint.md)
+- [schemas_iteration_UndispatchableAgentRow](entities/schemas_iteration_UndispatchableAgentRow.md)
 - [schemas_label_LabelCreate](entities/schemas_label_LabelCreate.md)
 - [schemas_label_LabelGroupBrief](entities/schemas_label_LabelGroupBrief.md)
 - [schemas_label_LabelGroupCreate](entities/schemas_label_LabelGroupCreate.md)
@@ -1956,6 +1961,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [types_iteration_IterationSummary](entities/types_iteration_IterationSummary.md)
 - [types_iteration_IterationUpdate](entities/types_iteration_IterationUpdate.md)
 - [types_iteration_PlanCheckpoint](entities/types_iteration_PlanCheckpoint.md)
+- [types_iteration_UndispatchableAgentRow](entities/types_iteration_UndispatchableAgentRow.md)
 - [types_label_Label](entities/types_label_Label.md)
 - [types_label_LabelCreate](entities/types_label_LabelCreate.md)
 - [types_label_LabelGroup](entities/types_label_LabelGroup.md)
@@ -2554,6 +2560,7 @@ Retained history; these declarations are absent from the selected source invento
 - [TriageRow](modules/TriageRow.md) - `frontend/src/components/triage/TriageRow.tsx`
 - [TriageSuggestions](modules/TriageSuggestions.md) - `frontend/src/components/triage/TriageSuggestions.tsx`
 - [TriageToolbar](modules/TriageToolbar.md) - `frontend/src/components/triage/TriageToolbar.tsx`
+- [UndispatchableAgentRows](modules/UndispatchableAgentRows.md) - `frontend/src/components/capacity/UndispatchableAgentRows.tsx`
 - [UnsavedLeaveGuard](modules/UnsavedLeaveGuard.md) - `frontend/src/components/common/UnsavedLeaveGuard.tsx`
 - [UnscheduledTasks](modules/UnscheduledTasks.md) - `frontend/src/components/gantt/UnscheduledTasks.tsx`
 - [UnscheduledTasks.test](modules/UnscheduledTasks.test.md) - `frontend/src/components/gantt/UnscheduledTasks.test.tsx`
@@ -2591,6 +2598,7 @@ Retained history; these declarations are absent from the selected source invento
 - [agent_catalog](modules/agent_catalog.md) - Agent capability, profile, and operator-owned model catalog API.
 - [agent_contract](modules/agent_contract.md) - Shared capability handshake contract for REST and MCP projections.
 - [agent_definition_gaps](modules/agent_definition_gaps.md) - Planned agent work that does not yet pass the agent definition check.
+- [agent_dispatchability](modules/agent_dispatchability.md) - Which agent capacity rows a PM can dispatch work for: one rule for readiness and planning.
 - [agent_key_file](modules/agent_key_file.md) - Read one agent API key from an owner-only file.
 - [agent_model_catalog_service](modules/agent_model_catalog_service.md) - Operator-owned model catalog, binding administration, and audit receipts.
 - [agent_planning_service](modules/agent_planning_service.md) - Safe PM setup commands for authenticated agent actors.
@@ -3150,6 +3158,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_agent_blocker_reason](modules/test_agent_blocker_reason.md) - An agent-reported blocker becomes the task's human-readable Blocked reason.
 - [test_agent_definition_gaps](modules/test_agent_definition_gaps.md) - Plan reports planned agent work that fails the agent definition check, from the task's own readiness rules.
 - [test_agent_discovery_report](modules/test_agent_discovery_report.md) - A worker with an accepted assignment can report out-of-scope work to triage, and nothing more.
+- [test_agent_dispatchability](modules/test_agent_dispatchability.md) - Plan readiness names agent capacity rows that no agent can be dispatched for, from one shared rule.
 - [test_agent_key_delivery](modules/test_agent_key_delivery.md) - An operator can hand an agent its key without chat or an inherited shell.
 - [test_agent_model_catalog_api](modules/test_agent_model_catalog_api.md) - Focused Wave 2 model administration and actor-roster qualification.
 - [test_agent_routing_contract](modules/test_agent_routing_contract.md) - Focused contract tests for model-aware routing vocabulary and compatibility.
@@ -3325,6 +3334,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_saved_dependency_order](modules/test_saved_dependency_order.md) - Saved dependency order: persisted dates that start a dependent before its prerequisite ends.
 - [test_saved_view_service](modules/test_saved_view_service.md) - Saved-view task filter normalization and matching behavior.
 - [test_schedule_follows_actual_dates](modules/test_schedule_follows_actual_dates.md) - Agents start work whose dependencies are done, and the plan's dates follow what happened.
+- [test_schedule_preview_allocation](modules/test_schedule_preview_allocation.md) - A schedule preview reports the allocation refusal the apply would give.
 - [test_schedule_refusal_explanation](modules/test_schedule_refusal_explanation.md) - A refused Auto-Schedule or refused start names the profile, days and iterations in conflict.
 - [test_schedule_working_date](modules/test_schedule_working_date.md) - Forecasts respect the working date and readiness rejects stale saved dates.
 - [test_scheduler_dependencies](modules/test_scheduler_dependencies.md) - Dependency-ready scheduling across capacity rows and configured passes.
@@ -3366,6 +3376,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_time_entries](modules/test_time_entries.md) - Private explicit minutes, retained corrections and independent recovery behavior.
 - [test_time_reports](modules/test_time_reports.md) - Recorded coverage and manager totals preserve private entry boundaries.
 - [test_transfer_catalog](modules/test_transfer_catalog.md) - Versioned transfer catalog invariants.
+- [test_triage_required_fields](modules/test_triage_required_fields.md) - Filing a triage item requires what is needed to find and plan it.
 - [test_unscheduled_tasks](modules/test_unscheduled_tasks.md) - The scheduler says which planned tasks it left without dates, and readiness says how to fix it.
 - [test_unused_allocation](modules/test_unused_allocation.md) - Capacity-row removal reserves planning while preserving unrelated issued work.
 - [test_upgrade_current_database_history](modules/test_upgrade_current_database_history.md) - However much history a database has retained, it starts when current and migrates when not.
@@ -3539,6 +3550,7 @@ Retained history; these declarations are absent from the selected source invento
 - [BacklogSnapshotService_restore](workflows/BacklogSnapshotService_restore.md) - entry: `backlog_snapshot_service.BacklogSnapshotService.restore`
 - [CapacityAdjustmentService__change](workflows/CapacityAdjustmentService__change.md) - entry: `capacity_adjustments.CapacityAdjustmentService._change`
 - [CapacityAdjustmentService__refuse_reducing_issued_work](workflows/CapacityAdjustmentService__refuse_reducing_issued_work.md) - entry: `capacity_adjustments.CapacityAdjustmentService._refuse_reducing_issued_work`
+- [CapacityService__overallocation_context](workflows/CapacityService__overallocation_context.md) - entry: `capacity_service.CapacityService._overallocation_context`
 - [CapacityService__projection](workflows/CapacityService__projection.md) - entry: `capacity_service.CapacityService._projection`
 - [CapacityService_invalidate_profile](workflows/CapacityService_invalidate_profile.md) - entry: `capacity_service.CapacityService.invalidate_profile`
 - [CapacityService_save_absence](workflows/CapacityService_save_absence.md) - entry: `capacity_service.CapacityService.save_absence`

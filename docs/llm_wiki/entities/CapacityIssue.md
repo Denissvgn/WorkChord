@@ -1,6 +1,6 @@
 # CapacityIssue
 
-**Location:** `frontend/src/types/gantt.ts:157`
+**Location:** `frontend/src/types/gantt.ts:162`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_gantt](../modules/types_gantt.md)
@@ -21,6 +21,10 @@ _Auto-generated from `CapacityIssue` in `frontend/src/types/gantt.ts`._
 | `date_ranges` | `{ start_date: string; end_date: string }[]` | No | — | — |
 | `iterations` | `CapacityIssueIteration[]` | No | — | — |
 | `hidden_iteration_count` | `number` | No | — | — |
+| `task_ids` | `number[]` | No | — | — |
+| `missing_calendar_years` | `number[]` | No | — | — |
+| `scope` | `'forecast'` | No | — | — |
+| `forecast_date` | `string` | No | — | — |
 
 ## Methods
 
@@ -32,28 +36,32 @@ _Auto-generated from `CapacityIssue` in `frontend/src/types/gantt.ts`._
 ```mermaid
 flowchart LR
     n0["CapacityIssue (frontend/src/types/gantt.ts)"]
-    n1["CapacityIssueList (frontend/src/components/planning/CapacityIssueList.tsx)"]
-    n2["frontend/src/components/planning/PlanScheduleSection.tsx"]
-    n3["getApiCapacityIssues (frontend/src/utils/apiError.ts)"]
+    n1["frontend/src/components/planning/CapacityIssueList.test.tsx"]
+    n2["CapacityIssueList (frontend/src/components/planning/CapacityIssueList.tsx)"]
+    n3["frontend/src/components/planning/PlanScheduleSection.tsx"]
+    n4["getApiCapacityIssues (frontend/src/utils/apiError.ts)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
+    n4 --> n0
     click n0 "../modules/types_gantt.md"
-    click n1 "../modules/CapacityIssueList.md"
-    click n2 "../modules/PlanScheduleSection.md"
-    click n3 "../modules/apiError.md"
+    click n1 "../modules/CapacityIssueList.test.md"
+    click n2 "../modules/CapacityIssueList.md"
+    click n3 "../modules/PlanScheduleSection.md"
+    click n4 "../modules/apiError.md"
 ```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_gantt](../modules/types_gantt.md) | 0 | `code`, `date_ranges`, `dates`, `hidden_iteration_count`, `iterations`, `message`, `profile_id`, `profile_name` |
+| [types_gantt](../modules/types_gantt.md) | 0 | `code`, `date_ranges`, `dates`, `forecast_date`, `hidden_iteration_count`, `iterations`, `message`, `missing_calendar_years`, `profile_id`, `profile_name`, `scope`, `task_ids` |
 
 ### References
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `CapacityIssueList.test` | import | [CapacityIssueList.test](../modules/CapacityIssueList.test.md) | — |
 | `CapacityIssueList` | type_reference | [CapacityIssueList](../modules/CapacityIssueList.md) | — |
 | `PlanScheduleSection` | import | [PlanScheduleSection](../modules/PlanScheduleSection.md) | — |
 | `getApiCapacityIssues` | type_reference | [apiError](../modules/apiError.md) | — |

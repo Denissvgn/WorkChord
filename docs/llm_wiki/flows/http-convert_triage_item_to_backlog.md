@@ -217,7 +217,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| convert_triage_item_to_backlog | command_transaction | 392 | `command_transaction(service.db)` |
+| convert_triage_item_to_backlog | command_transaction | 393 | `command_transaction(service.db)` |
 | command_transaction | current_command | 112 | `current_command(db)` |
 | current_command | getattr (backend/app/commands.py:current_command) | 98 | `getattr(db, 'info', None)` |
 | current_command | isinstance (backend/app/commands.py:current_command) | 99 | `isinstance(info, dict)` |
