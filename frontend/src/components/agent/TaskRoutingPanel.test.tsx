@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import i18n from '../../i18n/i18n';
 import type {
@@ -299,6 +299,19 @@ describe('TaskRoutingPanel routing gates', () => {
         agentServiceMock.createAssignment.mockResolvedValue({});
         agentServiceMock.updateAssignment.mockResolvedValue({});
         agentServiceMock.listAssignments.mockResolvedValue([]);
+    });
+
+    it('names each minimum reasoning tier with its band', async () => {
+        renderPanel();
+
+        const tierSelect = await screen.findByRole('combobox', {
+            name: i18n.t('taskRouting.minimumReasoningTier'),
+        });
+        expect(within(tierSelect).getAllByRole('option').map(option => option.textContent)).toEqual([
+            'Routine (1)',
+            'Standard (2)',
+            'Advanced (3)',
+        ]);
     });
 
     it('keeps a recommended candidate unselected until reason and confirmation are explicit', async () => {

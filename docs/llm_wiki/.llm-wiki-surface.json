@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2099,
+      "entities": 2100,
       "flows": 690,
       "guides": 0,
       "index": 1,
       "infrastructure": 13,
       "load-order": 1,
       "log": 1,
-      "modules": 1343,
+      "modules": 1345,
       "workflows": 300
     },
     "dependency_architecture": 2,
-    "total": 4449
+    "total": 4452
   },
   "dependency_pages": {
     "count": 2,
@@ -56461,6 +56461,7 @@
         "entities/ReleaseWorkChord.md",
         "entities/RememberedScope.md",
         "entities/RemoteSigner.md",
+        "entities/RenderWithDataRouterOptions.md",
         "entities/RenderWithProvidersOptions.md",
         "entities/ReorderVariables.md",
         "entities/ReplacementAcceptance.md",
@@ -58282,6 +58283,7 @@
         "modules/AgentModelAdministration.md",
         "modules/AgentModelAdministration.test.md",
         "modules/agentService.md",
+        "modules/agentService.refusal.test.md",
         "modules/agentService.test.md",
         "modules/AgentTeamManifestPreview.md",
         "modules/agentTeamSetup.ru.md",
@@ -58991,6 +58993,7 @@
         "modules/SettingsPage.test.md",
         "modules/SettingsPage.unlock.test.md",
         "modules/SettingsUnsavedBar.md",
+        "modules/SettingsUnsavedBar.test.md",
         "modules/setup.md",
         "modules/setup_agent_team.md",
         "modules/setupGuideEvents.md",
@@ -74687,6 +74690,18 @@
       "role": "semantic",
       "source_path": "backend/app/autonomy/signing.py",
       "title": "RemoteSigner"
+    },
+    {
+      "canonical_path": "entities/RenderWithDataRouterOptions.md",
+      "id": "RenderWithDataRouterOptions",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/RenderWithDataRouterOptions",
+      "outgoing_internal_links": [
+        "modules/renderWithProviders.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/test/renderWithProviders.tsx",
+      "title": "RenderWithDataRouterOptions"
     },
     {
       "canonical_path": "entities/RenderWithProvidersOptions.md",
@@ -90450,6 +90465,20 @@
       "title": "agentService Module"
     },
     {
+      "canonical_path": "modules/agentService.refusal.test.md",
+      "id": "agentService.refusal.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/agentService.refusal.test",
+      "outgoing_internal_links": [
+        "modules/agentService.md",
+        "modules/agentService.refusal.test.md",
+        "modules/api.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/services/agentService.refusal.test.ts",
+      "title": "agentService.refusal.test Module"
+    },
+    {
       "canonical_path": "modules/agentService.test.md",
       "id": "agentService.test",
       "kind": "modules",
@@ -92317,12 +92346,14 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/ConnectAgentSteps.test",
       "outgoing_internal_links": [
+        "modules/adminAccess.md",
         "modules/agentService.md",
         "modules/agentTeamSetup_masters.md",
         "modules/connectAgent.md",
         "modules/ConnectAgentSteps.md",
         "modules/ConnectAgentSteps.test.md",
         "modules/i18n.md",
+        "modules/identityContext.md",
         "modules/renderWithProviders.md",
         "modules/SlideOverDrawer.md",
         "modules/teamService.md",
@@ -99471,6 +99502,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/renderWithProviders",
       "outgoing_internal_links": [
+        "entities/RenderWithDataRouterOptions.md",
         "entities/RenderWithProvidersOptions.md",
         "modules/renderWithProviders.md"
       ],
@@ -100116,6 +100148,7 @@
       "mcp_uri": "llm-wiki://modules/RoutingCandidateComparison",
       "outgoing_internal_links": [
         "entities/RoutingCandidateComparisonProps.md",
+        "modules/directoryModel.md",
         "modules/modelRouting.md",
         "modules/RoutingCandidateComparison.md",
         "modules/RoutingCandidateComparison.test.md",
@@ -102550,11 +102583,26 @@
         "modules/SchedulingRulesSettings.md",
         "modules/SettingsAccessAndAbout.test.md",
         "modules/SettingsUnsavedBar.md",
+        "modules/SettingsUnsavedBar.test.md",
         "modules/UnsavedLeaveGuard.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/components/settings/SettingsUnsavedBar.tsx",
       "title": "SettingsUnsavedBar Module"
+    },
+    {
+      "canonical_path": "modules/SettingsUnsavedBar.test.md",
+      "id": "SettingsUnsavedBar.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/SettingsUnsavedBar.test",
+      "outgoing_internal_links": [
+        "modules/renderWithProviders.md",
+        "modules/SettingsUnsavedBar.md",
+        "modules/SettingsUnsavedBar.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/settings/SettingsUnsavedBar.test.tsx",
+      "title": "SettingsUnsavedBar.test Module"
     },
     {
       "canonical_path": "modules/setup.md",
@@ -130088,6 +130136,7 @@
         "modules/AgentModelAdministration.md",
         "modules/AgentModelAdministration.test.md",
         "modules/agentService.md",
+        "modules/agentService.refusal.test.md",
         "modules/agentService.test.md",
         "modules/AgentTeamManifestPreview.md",
         "modules/agentTeamSetup.ru.md",
@@ -130797,6 +130846,7 @@
         "modules/SettingsPage.test.md",
         "modules/SettingsPage.unlock.test.md",
         "modules/SettingsUnsavedBar.md",
+        "modules/SettingsUnsavedBar.test.md",
         "modules/setup.md",
         "modules/setup_agent_team.md",
         "modules/setupGuideEvents.md",
@@ -131442,6 +131492,7 @@
         "modules/AgentModelAdministration.md",
         "modules/AgentModelAdministration.test.md",
         "modules/agentService.md",
+        "modules/agentService.refusal.test.md",
         "modules/agentService.test.md",
         "modules/AgentTeamManifestPreview.md",
         "modules/agentTeamSetup.ru.md",
@@ -132151,6 +132202,7 @@
         "modules/SettingsPage.test.md",
         "modules/SettingsPage.unlock.test.md",
         "modules/SettingsUnsavedBar.md",
+        "modules/SettingsUnsavedBar.test.md",
         "modules/setup.md",
         "modules/setup_agent_team.md",
         "modules/setupGuideEvents.md",
@@ -132693,5 +132745,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:e2e453b3dfd28d88551192c28be9e826f8fb7b6f0dd9c119b117a160b061d830"
+  "source_hash": "sha256:3011bddb3fb53962dfa8efefbebddcb313f04f2a900c2552bbc43ee8503224a6"
 }

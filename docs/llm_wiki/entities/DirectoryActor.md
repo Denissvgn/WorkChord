@@ -1,6 +1,6 @@
 # DirectoryActor
 
-**Location:** `frontend/src/components/team/directoryModel.ts:56`
+**Location:** `frontend/src/components/team/directoryModel.ts:60`
 **Kind:** Interface
 **Bases:** —
 **Module:** [directoryModel](../modules/directoryModel.md)

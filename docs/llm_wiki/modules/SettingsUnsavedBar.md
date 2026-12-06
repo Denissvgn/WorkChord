@@ -34,22 +34,24 @@ flowchart LR
     n6["frontend/src/components/settings/RuntimeConfigSettings.tsx"]
     n7["frontend/src/components/settings/SchedulingRulesSettings.tsx"]
     n8["frontend/src/components/settings/SettingsAccessAndAbout.test.tsx"]
-    n9["frontend/src/components/settings/SettingsUnsavedBar.tsx"]
+    n9["frontend/src/components/settings/SettingsUnsavedBar.test.tsx"]
+    n10["frontend/src/components/settings/SettingsUnsavedBar.tsx"]
     n2 --> n0
-    n2 --> n9
+    n2 --> n10
     n3 --> n0
-    n3 --> n9
+    n3 --> n10
     n4 --> n0
-    n4 --> n9
+    n4 --> n10
     n5 --> n0
-    n5 --> n9
+    n5 --> n10
     n6 --> n0
-    n6 --> n9
+    n6 --> n10
     n7 --> n0
-    n7 --> n9
-    n8 --> n9
-    n9 --> n0
-    n9 --> n1
+    n7 --> n10
+    n8 --> n10
+    n9 --> n10
+    n10 --> n0
+    n10 --> n1
     click n0 "../modules/Button.md"
     click n1 "../modules/UnsavedLeaveGuard.md"
     click n2 "../modules/EmailSettingsPanel.md"
@@ -59,7 +61,8 @@ flowchart LR
     click n6 "../modules/RuntimeConfigSettings.md"
     click n7 "../modules/SchedulingRulesSettings.md"
     click n8 "../modules/SettingsAccessAndAbout.test.md"
-    click n9 "../modules/SettingsUnsavedBar.md"
+    click n9 "../modules/SettingsUnsavedBar.test.md"
+    click n10 "../modules/SettingsUnsavedBar.md"
 ```
 
 ### Internal neighbors
@@ -73,6 +76,7 @@ flowchart LR
 | Inbound | [RuntimeConfigSettings](../modules/RuntimeConfigSettings.md) |
 | Inbound | [SchedulingRulesSettings](../modules/SchedulingRulesSettings.md) |
 | Inbound | [SettingsAccessAndAbout.test](../modules/SettingsAccessAndAbout.test.md) |
+| Inbound | [SettingsUnsavedBar.test](../modules/SettingsUnsavedBar.test.md) |
 | Outbound | [Button](../modules/Button.md) |
 | Outbound | [UnsavedLeaveGuard](../modules/UnsavedLeaveGuard.md) |
 

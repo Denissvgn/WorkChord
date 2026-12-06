@@ -6,8 +6,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2099 | [Open section](#entities) |
-| Modules | 1343 | [Open section](#modules) |
+| Entities | 2100 | [Open section](#entities) |
+| Modules | 1345 | [Open section](#modules) |
 | Workflows | 300 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 690 | [Open section](#entry-point-flows) |
@@ -966,6 +966,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ReleaseWorkChord](entities/ReleaseWorkChord.md)
 - [RememberedScope](entities/RememberedScope.md)
 - [RemoteSigner](entities/RemoteSigner.md)
+- [RenderWithDataRouterOptions](entities/RenderWithDataRouterOptions.md)
 - [RenderWithProvidersOptions](entities/RenderWithProvidersOptions.md)
 - [ReorderVariables](entities/ReorderVariables.md)
 - [ReplacementAcceptance](entities/ReplacementAcceptance.md)
@@ -2443,6 +2444,7 @@ Retained history; these declarations are absent from the selected source invento
 - [SettingsPage.test](modules/SettingsPage.test.md) - `frontend/src/pages/SettingsPage.test.tsx`
 - [SettingsPage.unlock.test](modules/SettingsPage.unlock.test.md) - `frontend/src/pages/SettingsPage.unlock.test.tsx`
 - [SettingsUnsavedBar](modules/SettingsUnsavedBar.md) - `frontend/src/components/settings/SettingsUnsavedBar.tsx`
+- [SettingsUnsavedBar.test](modules/SettingsUnsavedBar.test.md) - `frontend/src/components/settings/SettingsUnsavedBar.test.tsx`
 - [SetupReturnBar](modules/SetupReturnBar.md) - `frontend/src/features/firstRun/SetupReturnBar.tsx`
 - [SlideOverDrawer](modules/SlideOverDrawer.md) - `frontend/src/components/ui/SlideOverDrawer.tsx`
 - [SortableTaskItem](modules/SortableTaskItem.md) - `frontend/src/components/tasks/SortableTaskItem.tsx`
@@ -2580,6 +2582,7 @@ Retained history; these declarations are absent from the selected source invento
 - [agentDispatch](modules/agentDispatch.md) - `frontend/src/features/agentDispatch.ts`
 - [agentDispatch.test](modules/agentDispatch.test.md) - `frontend/src/features/agentDispatch.test.ts`
 - [agentService](modules/agentService.md) - `frontend/src/services/agentService.ts`
+- [agentService.refusal.test](modules/agentService.refusal.test.md) - `frontend/src/services/agentService.refusal.test.ts`
 - [agentService.test](modules/agentService.test.md) - `frontend/src/services/agentService.test.ts`
 - [agentTeamSetup.ru](modules/agentTeamSetup.ru.md) - `frontend/src/i18n/agentTeamSetup.ru.ts`
 - [agentTeamSetup_manifest](modules/agentTeamSetup_manifest.md) - `frontend/src/features/agentTeamSetup/manifest.ts`

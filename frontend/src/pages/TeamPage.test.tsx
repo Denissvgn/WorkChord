@@ -431,6 +431,35 @@ describe('Team page', () => {
         expect(within(row.closest('tr') as HTMLElement).getByText('Reviewer')).toBeVisible();
     });
 
+    it('shows a hybrid profile as Hybrid in the Kind column whether the page is locked or unlocked', async () => {
+        const hybrid = profile({ id: 4, display_name: 'Pair Lead', profile_kind: 'hybrid', assignment_modes: ['execution'] });
+        services.team.getProfiles.mockResolvedValue([...PEOPLE, hybrid]);
+
+        setAdminApiKey('operator-key');
+        const unlocked = renderTeam();
+        await screen.findByRole('button', { name: 'Open Pair Lead' });
+        expect(within(rowFor('Pair Lead')).getByText('Hybrid')).toBeVisible();
+        unlocked.unmount();
+
+        clearAdminApiKey();
+        renderTeam();
+        await screen.findByRole('button', { name: 'Open Pair Lead' });
+        expect(within(rowFor('Pair Lead')).getByText('Hybrid')).toBeVisible();
+        expect(within(rowFor('Pair Lead')).queryByText('Agent')).not.toBeInTheDocument();
+    });
+
+    it('keeps an actor linked to a person on the person row, with a note that routing gives it no work through the person', async () => {
+        services.agent.getActorRoster.mockResolvedValue([actor({ id: 13, name: 'ada-bot', display_name: 'Ada Bot', profile_id: 1 })]);
+        setAdminApiKey('operator-key');
+        renderTeam();
+
+        await screen.findByRole('button', { name: 'Open Ada Lovelace' });
+        const ada = within(rowFor('Ada Lovelace'));
+        expect(ada.getByText('Person')).toBeVisible();
+        expect(await ada.findByTestId('person-actor-note')).toHaveTextContent('Routing gives no work to this agent through a person’s profile.');
+        expect(screen.getAllByTestId('team-row')).toHaveLength(3);
+    });
+
     it('keeps actors with the same display name and role apart in the directory and the drawer', async () => {
         setAdminApiKey('operator-key');
         services.agent.getActorRoster.mockResolvedValue([
