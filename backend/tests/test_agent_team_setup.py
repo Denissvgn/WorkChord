@@ -42,6 +42,7 @@ from app.services.agent_team_setup_service import (
     AgentTeamSetupConflictError,
     AgentTeamSetupService,
 )
+from app.services.agent_team_setup_service import _digest as agent_team_setup_digest
 from app.utils.time import utc_now
 from tests.test_delivery_scenarios import delivery_store
 
@@ -1367,6 +1368,10 @@ async def test_unrelated_unconfirmed_delivery_warns_without_blocking(
             "display_name": stuck["display_name"],
         }
     ]
+    # The warning is covered by the plan digest.
+    assert plan.plan_digest == agent_team_setup_digest(
+        plan.model_dump(mode="json", exclude={"plan_digest"})
+    )
     actions = {action.actor_key: action for action in plan.actions}
     assert actions[stuck_key].operation == "no_change"
     assert actions[stuck_key].blocker_code is None
@@ -1398,6 +1403,40 @@ async def test_unrelated_unconfirmed_delivery_warns_without_blocking(
         )
     ).scalar_one()
     assert stuck_record.credential_delivery_state == "uncertain"
+
+
+@both_databases
+@pytest.mark.asyncio
+async def test_plan_without_warnings_keeps_its_digest_without_the_warnings_key(
+    db_session: AsyncSession,
+) -> None:
+    service, _, revision, stuck_key = await team_with_unconfirmed_delivery(
+        db_session
+    )
+    payload = example_payload()
+    # Changing the stuck member blocks the plan instead of warning about it.
+    next(
+        member
+        for member in payload_members(payload)
+        if member["actor_key"] == stuck_key
+    )["display_name"] = "Renamed Runtime"
+    plan = await service.plan(
+        operator(),
+        AgentTeamPlanRequest(
+            manifest=AgentTeamMaster.model_validate(payload),
+            expected_topology_revision=revision,
+        ),
+    )
+
+    assert plan.warnings == ()
+    # The digest is computed exactly as it was before plans carried warnings,
+    # so a plan read before an upgrade still matches after it.
+    assert plan.plan_digest == agent_team_setup_digest(
+        plan.model_dump(mode="json", exclude={"plan_digest", "warnings"})
+    )
+    assert plan.plan_digest != agent_team_setup_digest(
+        plan.model_dump(mode="json", exclude={"plan_digest"})
+    )
 
 
 @both_databases

@@ -62,8 +62,8 @@ from app.schemas.agent_team_setup import (
     AgentTeamMemberSpec,
     AgentTeamMemberStatus,
     AgentTeamPlanAction,
-    AgentTeamPlanWarning,
     AgentTeamPlanRequest,
+    AgentTeamPlanWarning,
     AgentTeamReconciliationClass,
     AgentTeamReconciliationPlan,
     AgentTeamRuntimeAcknowledgement,
@@ -1044,8 +1044,13 @@ class AgentTeamSetupService:
             "manifest_digest": manifest.digest(),
             "actions": [item.model_dump(mode="json") for item in actions],
             "blocker_codes": list(blocker_codes),
-            "warnings": [item.model_dump(mode="json") for item in warnings],
         }
+        # A plan without warnings keeps the digest it had before warnings
+        # existed, so a plan read before an upgrade still applies after it.
+        if warnings:
+            core["warnings"] = [
+                item.model_dump(mode="json") for item in warnings
+            ]
         return AgentTeamReconciliationPlan(
             **core,
             plan_digest=_digest(core),
