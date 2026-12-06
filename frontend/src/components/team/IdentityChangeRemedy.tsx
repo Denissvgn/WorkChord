@@ -1,0 +1,73 @@
+import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { useAdminAccess } from '../../hooks/useAdminAccess';
+import { agentService } from '../../services/agentService';
+import { getApiErrorMessage } from '../../utils/apiError';
+import { Button } from '../common/Button';
+
+const P = 'agentTeamSetup.runtimeIdentity.remedy';
+
+const commandId = (prefix: string): string => (
+    typeof crypto !== 'undefined' && 'randomUUID' in crypto ? `${prefix}-${crypto.randomUUID()}` : `${prefix}-${Date.now().toString(36)}`
+);
+
+/**
+ * The remedy for an agent whose runtime identity changed: both identities, and for an operator the acknowledgement
+ * that settles the change. The server keeps the change until an operator acknowledges it with the identities it
+ * shows, so the command sends exactly those; nothing the runtime sends settles it.
+ */
+export const IdentityChangeRemedy = ({ actorId }: { actorId: number }) => {
+    const { t } = useTranslation();
+    const { hasAdminAccess } = useAdminAccess();
+    // feedback-policy: query loading,error,retry,empty - nothing is shown until the status is read; the drawer states the connection.
+    // The same read as the directory and Connect. It does not read again on mount: the drawer opens on a status that is
+    // already shown, and a second read would put the directory back to Unknown while it runs.
+    const status = useQuery({
+        queryKey: ['agent-team-setup', 'current'],
+        queryFn: () => agentService.getAgentTeamStatus(undefined, { optional: true }),
+        enabled: hasAdminAccess,
+        retry: false,
+        refetchOnMount: false,
+        retryOnMount: false,
+    });
+    const queryClient = useQueryClient();
+    const [settled, setSettled] = useState(false);
+    const member = status.data?.members.find(item => item.actor_id === actorId);
+    const identity = member?.runtime_identity;
+    // feedback-policy: mutation pending,inline
+    const settle = useMutation({
+        mutationFn: ({ actorKey, previous, acknowledged }: { actorKey: string; previous: string; acknowledged: string | null }) =>
+            agentService.acknowledgeRuntimeIdentityChange(
+                actorKey,
+                { topologyKey: status.data?.topology_key ?? null, previousInstanceId: previous, acknowledgedInstanceId: acknowledged },
+                { idempotencyKey: commandId('identity-change'), rationale: t(`${P}.rationale`), correlationId: commandId('agent-team-ui') },
+            ),
+        onSuccess: () => setSettled(true),
+        // Settled or refused, the status is read again: a refusal means the change on record is not the one shown.
+        onSettled: () => queryClient.invalidateQueries({ queryKey: ['agent-team-setup'] }),
+    });
+    if (settled && identity?.state !== 'changed') {
+        return <p role="status" className="text-sm" data-identity-change-settled>{t(`${P}.settled`)}</p>;
+    }
+    if (!member || identity?.state !== 'changed' || !identity.previous_instance_id) return null;
+    const previous = identity.previous_instance_id;
+    const acknowledged = identity.acknowledged_instance_id;
+    return (
+        <section aria-labelledby={`identity-change-${actorId}`} className="space-y-2 rounded-md border border-border p-3 text-sm" data-identity-change-remedy>
+            <h4 id={`identity-change-${actorId}`} className="font-semibold text-content-primary">{t(`${P}.title`)}</h4>
+            <p className="text-content-secondary">{t(`${P}.explain`)}</p>
+            <p className="break-all">{t(`${P}.previous`, { id: previous })}</p>
+            <p className="break-all">{acknowledged ? t(`${P}.now`, { id: acknowledged }) : t(`${P}.nowWithoutIdentity`)}</p>
+            {status.data?.can_mutate
+                ? <Button size="sm" variant="secondary" disabled={settle.isPending}
+                    onClick={() => settle.mutate({ actorKey: member.actor_key, previous, acknowledged })}>
+                    {settle.isPending ? t(`${P}.acknowledging`) : t(`${P}.acknowledge`)}
+                </Button>
+                : <p className="text-content-secondary">{t(`${P}.operatorOnly`)}</p>}
+            {settle.isError && <p role="alert" className="text-feedback-danger-foreground">
+                {t(`${P}.failed`, { message: getApiErrorMessage(settle.error, '') })}
+            </p>}
+        </section>
+    );
+};

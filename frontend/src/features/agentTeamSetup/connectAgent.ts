@@ -71,9 +71,9 @@ export const runtimeOfMember = (member: AgentTeamMemberSpec): AgentRuntime => {
  * - `disabled`: the server disabled the member, or its actor is not enabled after a current acknowledgement
  *   (a member waiting for its first acknowledgement is not enabled yet, so that alone is not disabled);
  *   its handoff cannot be resumed as it is.
- * - `identity_refused`: the server refused a runtime that returned another identity. That runtime used this
- *   member's key, so a recent observation may be its own; the member is not connected until the runtime
- *   with the current handoff acknowledges again, which clears the refusal.
+ * - `identity_refused`: the server refused a runtime that returned another identity. That runtime holds this
+ *   member's key, so the server does not count contact while the refusal stands; the member is not connected
+ *   until the runtime with the current handoff acknowledges again, which clears the refusal.
  * - `identity_stale`: a runtime acknowledged with an earlier handoff identity.
  * - `awaiting_acknowledgement`: created, and no runtime has acknowledged its package.
  * - `acknowledgement_stale`: an acknowledgement exists but no longer matches the member.
@@ -91,7 +91,7 @@ export type MemberConnectionAction = 'connect' | 'resume' | 'check' | 'advanced'
 
 /**
  * A runtime identity condition shown beside the state: acknowledged under an earlier identity, replaced by another
- * instance (a record the server keeps, which no action clears), or an instance refused.
+ * instance (kept until an operator acknowledges the change in the member drawer), or an instance refused.
  */
 export type RuntimeIdentityCondition = 'stale' | 'changed' | 'refused';
 

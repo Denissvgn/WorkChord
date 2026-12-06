@@ -5,6 +5,7 @@ import type {
     AgentAssignmentReadItem,
     AgentCapabilities,
     AgentCommandMetadata,
+    AgentTeamRuntimeIdentityChangeReceipt,
     AgentModelBinding,
     AgentModelBindingCreate,
     AgentModelBindingDisable,
@@ -125,6 +126,24 @@ export const agentService = {
                 plan_digest: plan.plan_digest,
                 approved_action_ids: actionIds,
                 confirmed_action_ids: [],
+            },
+            { headers: commandHeaders(metadata) },
+        );
+        return response.data;
+    },
+
+    /** Settle a member's changed runtime identity, naming both identities as the team status shows them. */
+    async acknowledgeRuntimeIdentityChange(
+        actorKey: string,
+        identities: { topologyKey: string | null; previousInstanceId: string; acknowledgedInstanceId: string | null },
+        metadata: AgentCommandMetadata,
+    ): Promise<AgentTeamRuntimeIdentityChangeReceipt> {
+        const response = await api.post<AgentTeamRuntimeIdentityChangeReceipt>(
+            `/agent/team-setup/members/${encodeURIComponent(actorKey)}/runtime-identity/acknowledge-change`,
+            {
+                topology_key: identities.topologyKey,
+                previous_instance_id: identities.previousInstanceId,
+                acknowledged_instance_id: identities.acknowledgedInstanceId,
             },
             { headers: commandHeaders(metadata) },
         );

@@ -1032,6 +1032,34 @@ class AgentTeamRuntimeIdentityStatus(AgentTeamSetupModel):
     refused_at: datetime | None = None
 
 
+class AgentTeamRuntimeIdentityChangeAcknowledgement(AgentTeamSetupModel):
+    """An operator's acknowledgement that a member's runtime identity changed, which settles the change.
+
+    Both identities are named as the member's status shows them: the one that
+    held the seat before (``previous_instance_id``) and the one that
+    acknowledged since (``acknowledged_instance_id``, null when the new
+    runtime sent no identity). The command is refused unless both still match,
+    so an operator never settles a change they have not seen.
+    """
+
+    topology_key: str | None = Field(default=None, pattern=STABLE_KEY_PATTERN)
+    previous_instance_id: str = Field(pattern=RUNTIME_INSTANCE_ID_PATTERN)
+    acknowledged_instance_id: str | None = Field(pattern=RUNTIME_INSTANCE_ID_PATTERN)
+
+
+class AgentTeamRuntimeIdentityChangeReceipt(AgentTeamSetupModel):
+    schema_version: Literal["agent-team-runtime-identity-change-receipt-v1"] = (
+        "agent-team-runtime-identity-change-receipt-v1"
+    )
+    topology_key: str = Field(pattern=STABLE_KEY_PATTERN)
+    actor_key: str = Field(pattern=STABLE_KEY_PATTERN)
+    actor_id: int | None = Field(default=None, ge=1)
+    previous_instance_id: str = Field(pattern=RUNTIME_INSTANCE_ID_PATTERN)
+    acknowledged_instance_id: str | None = Field(default=None, pattern=RUNTIME_INSTANCE_ID_PATTERN)
+    changed_at: datetime
+    settled_at: datetime
+
+
 class AgentTeamMemberStatus(AgentTeamSetupModel):
     actor_key: str = Field(pattern=STABLE_KEY_PATTERN)
     actor_id: int | None = Field(default=None, ge=1)
