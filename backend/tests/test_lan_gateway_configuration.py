@@ -122,6 +122,7 @@ def test_template_admits_one_network_and_forwards_canonical_host_and_scheme() ->
     assert "allow ${WORKCHORD_LAN_ALLOWED_NETWORK};\n    deny all;" in template
     assert "ssl_protocols TLSv1.2 TLSv1.3;" in template
 
+    assert "proxy_read_timeout" not in template
     assert template.count("proxy_pass ") == 1
     assert "proxy_pass http://workchord_loopback_gateway;" in template
     assert "server ${WORKCHORD_LAN_UPSTREAM};" in template
@@ -193,3 +194,15 @@ def test_compose_renders_with_the_example_and_refuses_missing_settings(tmp_path:
     refused = render(empty)
     assert refused.returncode != 0
     assert "Set the" in refused.stderr
+
+
+def test_runbook_puts_the_host_firewall_before_the_first_start() -> None:
+    runbook = (ROOT / "docs/runbooks/lan-https-gateway.md").read_text(encoding="utf-8")
+    firewall = runbook.index("## Host firewall first")
+    start = runbook.index("## Start and inspect")
+    assert firewall < start
+    section = runbook[firewall:start]
+    assert "admits every host that can reach the bind address" in section
+    assert "RunAtLoad" in section
+    assert "inet proto tcp" in section
+    assert "negative check is required" in runbook

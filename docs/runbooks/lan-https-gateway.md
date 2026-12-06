@@ -71,6 +71,66 @@ Keep the gateway outside the release checkout so an upgrade never replaces it:
 
 Set `WORKCHORD_LAN_TLS_CERT_DIR` to the absolute path of `tls/`.
 
+The container drops all capabilities, so its root user cannot bypass file
+permissions. On a Linux engine, make the key readable by the container's root:
+`sudo chown root:root tls/privkey.pem && sudo chmod 600 tls/privkey.pem` (or
+group-readable, mode 640, by a group the operator controls). A key owned by a
+non-root user with mode 600 fails at start with a permission error. Docker
+Desktop file sharing maps ownership, so mode 600 for the operator works there.
+
+## Host firewall first (desktop Docker engine)
+
+Docker Desktop forwards published ports through its own proxy, so the gateway
+sees an engine network address instead of the client's address. The
+`allow <network>; deny all;` rule then cannot tell clients apart. Once
+`WORKCHORD_LAN_ALLOWED_NETWORK` is set to that engine address (see the next
+section), **the gateway admits every host that can reach the bind address**.
+Without a host firewall rule, that is the whole network segment and anything
+routed to it. On a desktop engine the firewall rule is therefore mandatory and
+comes before the first `up -d`; it must also load at boot, before the engine
+can start the gateway again.
+
+On macOS, use a `pf` anchor below the stock `com.apple/*` anchor (no edit to
+`/etc/pf.conf`; owner step, administrator rights). Name the interface that
+carries the bind address (`route -n get <client address>` shows it); a rule on
+the wrong interface filters nothing. The rules are IPv4 only, which is why the
+gateway binds only an IPv4 address and no AAAA record is published.
+
+```text
+# /etc/pf.anchors/workchord-lan-gateway   (placeholders: interface, network, address, port)
+pass  in quick on en0 inet proto tcp from 192.0.2.0/24 to 192.0.2.10 port 8443
+block drop in quick on en0 inet proto tcp to 192.0.2.10 port 8443
+```
+
+Load it now and at every boot with a launch daemon. A daemon runs before any
+user signs in, so the rule is in place before Docker Desktop (which starts at
+sign-in) can publish the port again under `restart: unless-stopped`.
+
+```xml
+<!-- /Library/LaunchDaemons/local.workchord-lan-gateway.pf.plist (root:wheel, 644) -->
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>local.workchord-lan-gateway.pf</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/sh</string><string>-c</string>
+    <string>/sbin/pfctl -E; /sbin/pfctl -a com.apple/workchord-lan-gateway -f /etc/pf.anchors/workchord-lan-gateway</string>
+  </array>
+  <key>RunAtLoad</key><true/>
+</dict>
+</plist>
+```
+
+```bash
+sudo launchctl bootstrap system /Library/LaunchDaemons/local.workchord-lan-gateway.pf.plist
+sudo pfctl -s info | grep Status                                  # Status: Enabled
+sudo pfctl -a com.apple/workchord-lan-gateway -s rules            # both rules listed
+```
+
+Repeat the two checks after the next reboot, before relying on the gateway.
+
 ## Start and inspect
 
 ```bash
@@ -94,6 +154,26 @@ Expected: the gateway port listens only on the chosen host address, the
 application frontend and PostgreSQL stay on `127.0.0.1`, and nothing listens on
 `0.0.0.0` or `*` for these ports.
 
+## Which address the gateway sees
+
+Start with `WORKCHORD_LAN_ALLOWED_NETWORK` set to the approved client network.
+Send one request from an approved client and read the `remote_addr` field:
+
+```bash
+docker logs --tail 5 workchord-lan-gateway-lan-gateway-1
+```
+
+- If it is the client's own address (Linux engines), the gateway rule enforces
+  the network by itself; keep the setting.
+- If it is an engine address and the request got `403` (Docker Desktop), set
+  `WORKCHORD_LAN_ALLOWED_NETWORK=<that address>/32` and run
+  `up -d --force-recreate`. From then on only the host firewall separates
+  approved clients from the rest of the segment. If the engine later assigns a
+  different address, the gateway refuses everyone again; read the log and
+  update the setting.
+
+## Client checks
+
 From a client on the approved network, after trusting the certificate:
 
 ```bash
@@ -105,38 +185,12 @@ application and its assets load. Do not record a check made with `curl -k`.
 On the host itself, `curl --resolve <name>:<port>:<address> --cacert <cert>`
 checks the same listener without depending on name resolution.
 
-## Client network on a desktop Docker engine
-
-Docker Desktop forwards published ports through its own proxy, so the gateway
-sees the engine's network address instead of the client's. The
-`allow <network>; deny all;` rule then refuses every client, which fails
-closed. Check the address the gateway sees in its log:
-
-```bash
-docker logs --tail 5 workchord-lan-gateway-lan-gateway-1   # "remote_addr" field
-```
-
-If it is the client's own address, the gateway rule enforces the network. If it
-is an engine address, set `WORKCHORD_LAN_ALLOWED_NETWORK` to that address as a
-`/32` and enforce the client network in the host firewall instead. On macOS a
-`pf` anchor below the stock `com.apple/*` anchor does this without editing
-`/etc/pf.conf` (owner step, needs administrator rights):
-
-```text
-# /etc/pf.anchors/workchord-lan-gateway
-pass  in quick on en0 proto tcp from 192.0.2.0/24 to 192.0.2.10 port 8443
-block drop in quick on en0 proto tcp to 192.0.2.10 port 8443
-```
-
-```bash
-sudo pfctl -a com.apple/workchord-lan-gateway -f /etc/pf.anchors/workchord-lan-gateway
-sudo pfctl -E
-sudo pfctl -a com.apple/workchord-lan-gateway -s rules
-```
-
-Rules loaded this way do not survive a reboot; load them from a launchd job if
-the gateway must stay restricted after a restart. Check from a client outside
-the network (or with the rule temporarily narrowed) that the port is refused.
+A negative check is required: from a host that can reach the bind address but
+is outside the approved network (another subnet or VLAN, a guest network, or a
+VPN client routed to it), `nc -vz -w 3 <address> <port>` must time out or be
+refused. As an extra check only, not a replacement: temporarily load an anchor
+that admits a single other address, confirm an approved client is now refused,
+then reload the real anchor and confirm it is admitted again.
 
 ## Restart, update and removal
 
@@ -153,15 +207,24 @@ docker compose --project-name workchord-lan-gateway --env-file lan-gateway.env \
 ```
 
 The container restarts on its own after a crash and when the engine starts
-again (`restart: unless-stopped`). If the host address is not assigned when the
+again (`restart: unless-stopped`). On a desktop engine that is safe only
+because the launch daemon loads the firewall rule at boot, before the engine
+starts. If the host address is not assigned when the
 engine starts, the port cannot be published; run `up -d` again once the address
 is back. A renewed certificate takes effect after `restart`.
 
 ## Rollback
 
 `down` removes the gateway and its network and leaves the application stack
-running on its loopback listener, which stays the supported default. Remove the
-firewall anchor with `sudo pfctl -a com.apple/workchord-lan-gateway -F all`.
+running on its loopback listener, which stays the supported default. Take the
+gateway down before removing the firewall rule, never the other way round:
+
+```bash
+sudo launchctl bootout system/local.workchord-lan-gateway.pf
+sudo rm /Library/LaunchDaemons/local.workchord-lan-gateway.pf.plist
+sudo pfctl -a com.apple/workchord-lan-gateway -F all
+```
+
 If the MCP, origin or sign-in settings were changed for network clients,
 restore the saved `server.env` and recreate the application services, then
 confirm `http://127.0.0.1:<loopback port>/health`.
