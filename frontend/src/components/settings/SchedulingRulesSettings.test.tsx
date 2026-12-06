@@ -61,7 +61,7 @@ const responseFixture = (rules = rulesFixture()): SchedulingRulesResponse => ({
 describe('SchedulingRulesSettings', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        adminAccessMock.useAdminAccess.mockReturnValue({ hasAdminKey: true });
+        adminAccessMock.useAdminAccess.mockReturnValue({ hasAdminAccess: true });
         schedulingRulesServiceMock.getRules.mockResolvedValue(responseFixture());
         schedulingRulesServiceMock.updateRules.mockImplementation(
             async (rules: SchedulingRules) => responseFixture(rules),

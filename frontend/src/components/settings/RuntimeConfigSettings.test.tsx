@@ -60,7 +60,7 @@ describe('RuntimeConfigSettings', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         const settings = settingsFixture();
-        adminAccessMock.useAdminAccess.mockReturnValue({ hasAdminKey: true });
+        adminAccessMock.useAdminAccess.mockReturnValue({ hasAdminAccess: true });
         systemSettingsServiceMock.getSettings.mockResolvedValue(settings);
         systemSettingsServiceMock.updateApp.mockResolvedValue(settings.app);
         systemSettingsServiceMock.updateLLM.mockResolvedValue(settings.llm);

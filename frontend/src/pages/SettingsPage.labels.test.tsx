@@ -20,9 +20,9 @@ import type { SystemSettings } from '../types/systemSettings';
 import { agentService } from '../services/agentService';
 import SettingsPage from './SettingsPage';
 
-const adminAccessMock = vi.hoisted(() => ({ hasAdminKey: true }));
+const adminAccessMock = vi.hoisted(() => ({ hasAdminAccess: true }));
 vi.mock('../hooks/useAdminAccess', () => ({
-    useAdminAccess: () => ({ hasAdminKey: adminAccessMock.hasAdminKey, hasAdminAccess: adminAccessMock.hasAdminKey }),
+    useAdminAccess: () => ({ hasAdminAccess: adminAccessMock.hasAdminAccess }),
     useCanReadSettings: () => true,
     useKeylessReader: () => ({ settings: true, workViews: true }),
 }));
@@ -177,7 +177,7 @@ const checkLabels = (section: SettingsSectionId, root: ParentNode, fixtureHeadin
 describe('Settings search rendered labels', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        adminAccessMock.hasAdminKey = true;
+        adminAccessMock.hasAdminAccess = true;
         vi.spyOn(identityService, 'sessions').mockResolvedValue([]);
         vi.spyOn(agentService, 'getQualificationKeys').mockResolvedValue({ builtin_keys: ['backend-python'], keys: [] });
         window.localStorage.clear();
@@ -406,7 +406,7 @@ describe('Settings search rendered labels', () => {
     it.each(['en', 'ru'].flatMap(language => (['templates_labels', 'github', 'webhooks'] as const).map(section => ({ language, section }))))('indexes readonly drawer labels in $section ($language)', async ({ language, section }) => {
         await ensureLanguageResources(language);
         await i18n.changeLanguage(language);
-        adminAccessMock.hasAdminKey = false;
+        adminAccessMock.hasAdminAccess = false;
         const view = renderSettings(section);
         const content = view.container.querySelector('.settings-content')!;
         const checkDrawer = () => {

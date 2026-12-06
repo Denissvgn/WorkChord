@@ -2,6 +2,7 @@
 
 from dataclasses import replace
 import json
+import re
 import secrets
 from typing import Annotated
 
@@ -14,7 +15,7 @@ from app.config import get_settings
 from app.models.identity import Principal, WorkspaceAuthorityState
 from app.services.identity_service import IdentityService
 from app.services.session_service import _get_session_by_token
-from app.security import admin_api_key_is_valid
+from app.security import admin_api_key_is_valid, same_secret
 from app.settings_read import READABLE_SETTINGS_PATHS, settings_reader
 
 
@@ -37,6 +38,112 @@ def observer_may_send(method, relative):
     return method in {"GET", "HEAD"} or (method, relative) in OBSERVER_COMMANDS
 
 
+def is_workspace_admin(authority, *, write=True):
+    """Whether this credential may do workspace admin work.
+
+    A workspace admin is a signed-in person whose workspace role is owner or
+    operator, or the static admin key (the system principal). The role is read
+    from the membership on every request, so a revoked role ends admin access on
+    the next request of every existing session. A read-only credential holding
+    the role may read admin data but never change it.
+    """
+    if authority is None or not authority.operator:
+        return False
+    return not (write and authority.read_only)
+
+
+def require_workspace_admin_authority(authority, *, write=True):
+    """Refuse a credential that is not a workspace admin for this read or write."""
+    if not is_workspace_admin(authority, write=write):
+        if authority is not None and authority.local_admin_confirmed and not authority.read_only:
+            # A confirmed trusted-local session sent an admin write without its CSRF token.
+            raise AuthorityError("request_integrity_required", "Reload your session before submitting this change.")
+        raise AuthorityError("operator_required", "Workspace operator permission is required.")
+    return authority
+
+
+# Sensitive admin writes (class A+S in the admin authority model): a workspace
+# admin's session needs a live elevation for these, a fresh re-authentication or,
+# in a trusted-local workspace, a local admin code. The admin key and agent keys
+# are not sessions and are not asked. Paths are relative to the API prefix.
+STEP_UP_ROUTES = (
+    ("PUT", "/auth/workspace-members/{principal_id}"),
+    ("PUT", "/auth/principals/{principal_id}"),
+    ("PUT", "/auth/principals/{principal_id}/profile"),
+    ("PUT", "/system-settings/llm"),
+    ("PUT", "/system-settings/github"),
+    ("PUT", "/system-settings/web-intake"),
+    ("PUT", "/email-settings"),
+    ("POST", "/outbound-webhooks/targets"),
+    ("PUT", "/outbound-webhooks/targets/{target_id}"),
+    ("POST", "/agent/team-setup/apply"),
+    ("POST", "/agent/actors"),
+    ("PATCH", "/agent/actors/{actor_id}"),
+    ("POST", "/iterations/{iteration_id}/snapshots/{filename}/restore"),
+    ("POST", "/iterations/{iteration_id}/import"),
+    ("POST", "/team-member-profiles/{profile_id}/seed-key"),
+)
+_STEP_UP_PATTERNS = tuple((method, re.compile("^" + re.sub(r"\\\{[a-z_]+\\\}", "[^/]+", re.escape(path)) + "$"))
+                          for method, path in STEP_UP_ROUTES)
+
+
+def needs_step_up(method, relative):
+    return any(method == step_method and pattern.match(relative) for step_method, pattern in _STEP_UP_PATTERNS)
+
+
+def step_up_refusal(request, authority):
+    """The refusal for a sensitive write without a live elevation, naming how to get one."""
+    from urllib.parse import quote, urlsplit
+    from app.services.identity_service import safe_return_path
+    if authority.kind == "local":
+        return AuthorityError("step_up_required", "Confirm admin access with a code from the local admin code command on the server.",
+                              extra={"local_confirm_url": f"{get_settings().api_prefix}/auth/local-admin/confirm"})
+    # Return the person to the page they were on when it is one of ours.
+    referer = urlsplit(request.headers.get("Referer", ""))
+    page = "/"
+    if referer.path and (f"{referer.scheme}://{referer.netloc}" in get_settings().cors_origins
+                         or referer.netloc == request.headers.get("Host")):
+        page = safe_return_path(referer.path + (f"?{referer.query}" if referer.query else ""))
+    return AuthorityError("step_up_required", "Sign in again to confirm this change.",
+                          extra={"elevate_url": f"{get_settings().api_prefix}/auth/elevate?return_to={quote(page, safe='')}"})
+
+
+def require_step_up(request, authority, relative):
+    """Refuse a sensitive admin write from a session without a live elevation.
+
+    A trusted-local browser needs a local admin code before any such write; a
+    signed-in admin needs a fresh re-authentication. A caller that is not an
+    admin falls through to the route's own admin check. With step-up switched
+    off these writes need workspace admin only.
+    """
+    from app.services import admin_elevation
+    if not needs_step_up(request.method, relative) or authority.read_only:
+        return
+    if authority.kind == "local" and authority.principal_id is None:
+        if authority.local_admin_confirmed and not authority.local_admin:
+            raise AuthorityError("request_integrity_required", "Reload your session before submitting this change.")
+        if not admin_elevation.step_up_enabled():
+            if not authority.local_admin:
+                raise AuthorityError("operator_required", "Workspace operator permission is required.")
+            return
+        if not (authority.local_admin and admin_elevation.is_elevated(authority)):
+            raise step_up_refusal(request, authority)
+        return
+    if (authority.kind == "human" and authority.session_id is not None and is_workspace_admin(authority)
+            and admin_elevation.step_up_enabled() and not admin_elevation.is_elevated(authority)):
+        raise step_up_refusal(request, authority)
+
+
+async def require_workspace_admin(request: Request):
+    """Route dependency: admin reads for GET and HEAD, admin writes for every other method.
+
+    A write from a cookie session has already passed the request-integrity
+    (CSRF and origin) check in resolve_http_identity before any route runs.
+    """
+    write = request.method not in {"GET", "HEAD"}
+    return require_workspace_admin_authority(getattr(request.state, "authority", None), write=write)
+
+
 def public_capability(path, method):
     if path in {"/auth/native-connections/start", "/auth/native-connections/exchange"} and method == "POST":
         return True
@@ -47,6 +154,21 @@ def public_capability(path, method):
     if path.startswith("/agent/skill-bundles") and method == "GET" and get_settings().agent_skill_bundles_public:
         return True
     return False
+
+
+def local_request_integrity(request, session):
+    """Whether a write from a confirmed trusted-local session carries its CSRF token.
+
+    Admin access of such a session applies to a write only with the token, sent
+    from an allowed or the server's own origin; without it the write is an
+    ordinary local write.
+    """
+    from urllib.parse import urlsplit
+    supplied = request.headers.get("X-CSRF-Token", "")
+    origin = request.headers.get("Origin")
+    allowed_origin = (not origin or origin in get_settings().cors_origins
+                      or urlsplit(origin).netloc == request.headers.get("Host"))
+    return bool(allowed_origin and session.csrf_token and same_secret(supplied, session.csrf_token))
 
 
 async def resolve_http_identity(request, db):
@@ -61,7 +183,7 @@ async def resolve_http_identity(request, db):
             from app.services.agent_service import AgentService
             actor = await AgentService(db).authenticate(agent_key, touch=False)
             if actor is None:
-                bootstrap = settings.agent_bootstrap_api_key and secrets.compare_digest(agent_key, settings.agent_bootstrap_api_key)
+                bootstrap = settings.agent_bootstrap_api_key and same_secret(agent_key, settings.agent_bootstrap_api_key)
                 relative = request.url.path.removeprefix(settings.api_prefix)
                 allowed = relative.startswith(("/agent/actors", "/agent/team-setup", "/agent/model-catalog", "/agent/model-bindings"))
                 if not bootstrap or not allowed:
@@ -82,6 +204,8 @@ async def resolve_http_identity(request, db):
             principal = await db.get(Principal, state.operator_principal_id)
             if principal is None or principal.kind != "system" or not principal.enabled:
                 raise AuthorityError("authentication_required", "The operator identity is disabled.", 401)
+            from app.services.admin_key_usage import record_admin_key_use
+            await record_admin_key_use(db, request.headers.get("User-Agent"))
             contexts.append(Authority(state.operator_principal_id, "system", workspace_role="operator"))
         raw_cookie = request.cookies.get(settings.session_cookie_name)
         cookie_session = await _get_session_by_token(db, raw_cookie)
@@ -127,12 +251,18 @@ async def resolve_http_identity(request, db):
     if cookie_session is not None and cookie_session.principal_id is not None and request.method not in {"GET", "HEAD", "OPTIONS"}:
         supplied = request.headers.get("X-CSRF-Token", "")
         origin = request.headers.get("Origin")
-        if origin and origin not in settings.cors_origins or not cookie_session.csrf_token or not secrets.compare_digest(supplied, cookie_session.csrf_token):
+        if origin and origin not in settings.cors_origins or not cookie_session.csrf_token or not same_secret(supplied, cookie_session.csrf_token):
             raise AuthorityError("request_integrity_required", "Reload your session before submitting this change.")
     if authority is None and settings.workchord_auth_mode == "trusted_local":
+        confirmed = (cookie_session is not None and cookie_session.principal_id is None and not cookie_session.read_only
+                     and cookie_session.local_admin_confirmed_at is not None)
         authority = Authority(None, "local", session_id=cookie_session.id if cookie_session else None, local=True,
                               profile_id=cookie_session.local_profile_id if cookie_session else None,
-                              read_only=cookie_session is not None and cookie_session.read_only)
+                              read_only=cookie_session is not None and cookie_session.read_only,
+                              local_admin_confirmed=confirmed,
+                              local_admin=confirmed and (request.method in {"GET", "HEAD", "OPTIONS"}
+                                                         or local_request_integrity(request, cookie_session)),
+                              elevated_until=cookie_session.elevated_until if confirmed else None)
     if authority is not None:
         reason = request.headers.get("X-Command-Reason")
         authority = replace(authority, reason=reason[:2000] if reason else None,
@@ -192,6 +322,7 @@ async def enforce_http_authority(request: Request, db: Annotated[object, Depends
         return
     if not relative.startswith(KNOWN_PREFIXES):
         raise AuthorityError("unclassified_route", "This operation has no configured access policy.")
+    require_step_up(request, authority, relative)
     if request.method not in {"GET", "HEAD"} and relative.startswith("/tasks/"):
         from app.authority import require_project
         from app.models.task import Task
@@ -226,8 +357,8 @@ async def enforce_http_authority(request: Request, db: Annotated[object, Depends
     if relative.startswith("/llm") and request.method not in {"GET", "HEAD"} and not (authority.operator or authority.local or any(role in {"editor", "manager"} for role in authority.projects.values()) or authority.allows(None, "edit")):
         raise AuthorityError()
     settings_read = request.method in {"GET", "HEAD"} and relative in READABLE_SETTINGS_PATHS and settings_reader(authority)
-    if relative.startswith(OPERATOR_PREFIXES) and not authority.operator and not settings_read:
-        raise AuthorityError("operator_required", "Workspace operator permission is required.")
+    if relative.startswith(OPERATOR_PREFIXES) and not settings_read:
+        require_workspace_admin_authority(authority, write=request.method not in {"GET", "HEAD"})
     if relative.startswith("/agent") and authority.kind not in {"agent", "system"} and not authority.operator and not authority.local:
         if request.method not in {"GET", "HEAD"} and not (authority.read_only and observer_may_send(request.method, relative)):
             raise AuthorityError()

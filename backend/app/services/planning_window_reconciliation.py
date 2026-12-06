@@ -23,7 +23,7 @@ from app.models.task import Task
 from app.schemas.agent_planning import AgentPlanningCommandContext, AgentPlanningReceipt
 from app.services.agent_model_catalog_service import AgentModelConflictError
 from app.services.agent_planning_service import AgentPlanningService
-from app.services.agent_service import actor_has_scope, is_admin_key_principal, validate_idempotency_key
+from app.services.agent_service import acts_as_authenticated_operator, actor_has_scope, validate_idempotency_key
 from app.services import execution_planning_window
 from app.services.execution_planning_window import digest, live_assignments, make_window, original_ownership
 from app.services.snapshot_service import SnapshotService
@@ -325,8 +325,7 @@ async def reconcile_window(
         principal.read_only
         or principal.principal_id is None
         or not (
-            is_admin_key_principal(actor)
-            and principal.kind == "system"
+            acts_as_authenticated_operator(actor, principal)
             or actor.id > 0
             and actor.id == principal.actor_id
             and actor_has_scope(actor, "admin")

@@ -14,7 +14,8 @@ import { createTestQueryClient, renderWithProviders } from '../../test/renderWit
 import { ToastProvider } from '../feedback/ToastProvider';
 import { TeamProfileManager } from './TeamProfileManager';
 import { buildDirectory, indexTeamStatus, type DirectoryRow } from './directoryModel';
-import { clearAdminApiKey, setAdminApiKey } from '../../utils/adminAccess';
+import { grantTestAdmin, revokeTestAdmin, testAdminIdentity } from '../../test/adminSession';
+import { localIdentity } from '../../test/identityFixtures';
 
 const teamServiceMock = vi.hoisted(() => ({
     createProfile: vi.fn(),
@@ -74,6 +75,7 @@ const rowFor = (profile: TeamMemberProfile, roster: AgentActorRosterItem[] = [],
 const renderDrawer = (row: DirectoryRow | null, extra: { onCreated?: (id: number) => void; onClose?: () => void } = {}) => renderWithProviders(
     <TeamProfileManager row={row}
         onClose={extra.onClose ?? vi.fn()} onCreated={extra.onCreated ?? vi.fn()} />,
+    { identity: () => testAdminIdentity() ?? localIdentity() },
 );
 
 describe('team profile drawer', () => {
@@ -570,12 +572,12 @@ describe('agent without a profile', () => {
 
     beforeEach(() => {
         vi.clearAllMocks();
-        setAdminApiKey('operator-key');
+        grantTestAdmin();
         teamServiceMock.createProfile.mockImplementation(async (data: TeamMemberProfileCreate) => profileFixture({ id: 101, ...data }));
         agentServiceMock.linkActorProfile.mockResolvedValue(undefined);
         agentServiceMock.getActorRoster.mockImplementation(async () => [actorFixture(), profilelessActor()]);
     });
-    afterEach(() => { clearAdminApiKey(); });
+    afterEach(() => { revokeTestAdmin(); });
 
     it('says there is no profile and offers no way to create a person', () => {
         renderDrawer(profilelessRow());
@@ -618,7 +620,7 @@ describe('agent without a profile', () => {
     });
 
     it('cannot create the profile without the admin key and says why', () => {
-        clearAdminApiKey();
+        revokeTestAdmin();
         renderDrawer(profilelessRow());
 
         expect(screen.getByRole('button', { name: 'Create and link profile' })).toBeDisabled();
@@ -627,7 +629,7 @@ describe('agent without a profile', () => {
     });
 
     it('shows the profile choice with no locked explanation once the admin view is on', () => {
-        setAdminApiKey('operator-key');
+        grantTestAdmin();
         renderDrawer(profilelessRow());
 
         expect(screen.getByRole('button', { name: 'Create and link profile' })).toBeEnabled();
@@ -924,11 +926,11 @@ describe('agent without a profile', () => {
         });
 
         beforeEach(() => {
-            setAdminApiKey('operator-key');
+            grantTestAdmin();
             agentServiceMock.getAgentTeamStatus.mockResolvedValue(teamStatus([waitingStatus()]));
             agentServiceMock.getAgentTeamStartingPoints.mockResolvedValue({ current: topology, template: topology });
         });
-        afterEach(() => { clearAdminApiKey(); });
+        afterEach(() => { revokeTestAdmin(); });
 
         it('shows its credential file, package, snippet and handoff in the drawer after Connect was left', async () => {
             const actor: AgentActorRosterItem = { ...actorFixture(), name: 'workchord-codex-worker-1', display_name: 'Codex Worker 1', profile_id: 77 };

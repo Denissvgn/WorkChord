@@ -132,6 +132,12 @@ class Settings(BaseSettings):
     # A read-only observer session, and how long renewal can keep it before pairing again.
     auth_observer_session_max_age_seconds: int = 24 * 60 * 60
     auth_observer_absolute_max_age_seconds: int = 30 * 24 * 60 * 60
+    # How long a fresh re-authentication (or a local admin code) allows sensitive
+    # admin writes from that session. Fixed from the moment it is granted.
+    auth_step_up_seconds: int = 15 * 60
+    # Off makes sensitive admin writes need workspace admin only, without a fresh
+    # re-authentication: for recovery while the identity provider is unavailable.
+    workchord_admin_step_up_enabled: bool = True
     session_metadata_retention_days: int = 30
     snapshot_retention_count: int = 10
     snapshot_max_bytes: int = 8 * 1024 * 1024
@@ -404,6 +410,13 @@ class Settings(BaseSettings):
     def validate_signed_in_lifetime(cls, value: int) -> int:
         if not 1 <= value <= 365 * 24 * 60 * 60:
             raise ValueError("Signed-in session lifetimes must be between 1 second and 1 year")
+        return value
+
+    @field_validator("auth_step_up_seconds")
+    @classmethod
+    def validate_step_up_lifetime(cls, value: int) -> int:
+        if not 60 <= value <= 3600:
+            raise ValueError("AUTH_STEP_UP_SECONDS must be between 60 and 3600")
         return value
 
     @model_validator(mode="after")

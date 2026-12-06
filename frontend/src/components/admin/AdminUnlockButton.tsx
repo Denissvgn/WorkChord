@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '../common/Button';
+import { useAdminUnlockPath } from '../../features/identity/adminUnlockPath';
 import type { AdminUnlockState } from './useAdminUnlock';
 
-/** The button that opens the unlock. `describedBy` names the explanation it belongs to. */
+/** The button that opens the unlock. `describedBy` names the explanation it belongs to. Absent when no unlock could succeed. */
 export const AdminUnlockButton = ({ controls, variant = 'secondary', size, describedBy, children }: {
     controls: AdminUnlockState['controls'];
     variant?: 'primary' | 'secondary';
@@ -12,9 +13,11 @@ export const AdminUnlockButton = ({ controls, variant = 'secondary', size, descr
     children?: ReactNode;
 }) => {
     const { t } = useTranslation();
+    const { path } = useAdminUnlockPath();
+    if (path === 'none') return null;
     return (
         <Button type="button" variant={variant} size={size} aria-describedby={describedBy} {...controls}>
-            {children ?? t('adminView.unlockAction')}
+            {children ?? t(path === 'sign_in' ? 'adminView.signInAction' : 'adminView.unlockAction')}
         </Button>
     );
 };

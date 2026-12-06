@@ -1,19 +1,15 @@
-import { act, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AxiosError } from 'axios';
 import type { AxiosResponse, InternalAxiosRequestConfig } from 'axios';
-import i18n from '../../i18n/i18n';
 import { createTestQueryClient, renderWithProviders } from '../../test/renderWithProviders';
+import { adminIdentity, confirmedLocalIdentity, localIdentity, memberIdentity } from '../../test/identityFixtures';
 import { AdminAccessPanel } from './AdminAccessPanel';
 import { protectedQueryKeys } from './protectedQueryKeys';
-import api, { IDENTITY_EXPIRED_EVENT, setSessionIntegrity } from '../../services/api';
-import { ADMIN_API_KEY_CHANGED_EVENT, getAdminApiKey, setAdminApiKey } from '../../utils/adminAccess';
-import { IdentityProvider } from '../../features/identity/IdentityProvider';
-import { IdentityContext } from '../../features/identity/identityContext';
-import type { WorkspaceIdentity } from '../../features/identity/identityService';
+import api, { setSessionIntegrity } from '../../services/api';
+import { currentStepUp, settleStepUp } from '../../services/stepUp';
+import { changeAppLanguage } from '../../i18n/i18n';
 
-const local: WorkspaceIdentity = { mode: 'trusted_local', authenticated: false, configured: true,
-    principal: null, profile: { id: 3, display_name: 'Ada' }, workspace_role: null, projects: {}, csrf_token: null };
 const originalAdapter = api.defaults.adapter;
 const server = vi.fn();
 const respond = (config: InternalAxiosRequestConfig, status = 200, data: unknown = {}) => {
@@ -21,109 +17,112 @@ const respond = (config: InternalAxiosRequestConfig, status = 200, data: unknown
     if (status >= 400) throw new AxiosError('Rejected', 'ERR_BAD_REQUEST', config, null, response);
     return response;
 };
-const typeKey = async (user: ReturnType<typeof renderWithProviders>['user'], key: string) => {
-    await user.type(screen.getByLabelText(i18n.t('settings.adminAccessField')), key);
-    await user.click(screen.getByRole('button', { name: i18n.t('settings.adminAccessSave') }));
-};
+const inFuture = () => new Date(Date.now() + 10 * 60 * 1000).toISOString();
 
-describe('AdminAccessPanel through the API interceptor', () => {
+describe('AdminAccessPanel', () => {
     beforeEach(() => {
         sessionStorage.clear();
         setSessionIntegrity(null, false);
         server.mockReset();
-        server.mockImplementation(async (config: InternalAxiosRequestConfig) => respond(config, 200, config.url === '/auth/me' ? local : {}));
+        server.mockImplementation(async (config: InternalAxiosRequestConfig) => respond(config));
         api.defaults.adapter = server;
     });
-    afterEach(() => { api.defaults.adapter = originalAdapter; setSessionIntegrity(null, false); });
+    afterEach(() => {
+        api.defaults.adapter = originalAdapter;
+        setSessionIntegrity(null, false);
+        settleStepUp(false);
+    });
 
-    it('rejects a wrong key without storing it or remounting the form, and names the cause', async () => {
-        server.mockImplementation(async (config: InternalAxiosRequestConfig) => respond(config, config.url === '/auth/me' ? 200 : 401, local));
-        const changed = vi.fn();
-        const expired = vi.fn();
-        window.addEventListener(ADMIN_API_KEY_CHANGED_EVENT, changed);
-        window.addEventListener(IDENTITY_EXPIRED_EVENT, expired);
-        try {
-            const { user } = renderWithProviders(<IdentityProvider><AdminAccessPanel /></IdentityProvider>);
-            await screen.findByLabelText('Admin key');
-            await typeKey(user, 'wrong-key');
-            expect(await screen.findByRole('alert')).toHaveTextContent('The server rejected this key. Nothing was saved.');
-            expect(screen.getByLabelText('Admin key')).toHaveValue('wrong-key');
-            expect(getAdminApiKey()).toBe('');
-            expect(changed).not.toHaveBeenCalled();
-            expect(expired).not.toHaveBeenCalled();
-            expect(server.mock.calls.find(([config]) => config.url === '/scheduling-rules')?.[0].headers.get('X-Admin-API-Key')).toBe('wrong-key');
-        } finally {
-            window.removeEventListener(ADMIN_API_KEY_CHANGED_EVENT, changed);
-            window.removeEventListener(IDENTITY_EXPIRED_EVENT, expired);
+    it('has no key field for anyone', () => {
+        for (const identity of [adminIdentity(), memberIdentity(), localIdentity()]) {
+            const { unmount } = renderWithProviders(<AdminAccessPanel />, { identity });
+            expect(screen.queryByLabelText(/admin key/i)).not.toBeInTheDocument();
+            expect(document.querySelector('input[type="password"]')).toBeNull();
+            unmount();
         }
     });
 
-    it('stores a correct key only after verification and sends it on subsequent requests', async () => {
-        let accept!: () => void;
-        server.mockImplementation(async (config: InternalAxiosRequestConfig) => config.url === '/scheduling-rules'
-            ? new Promise(resolve => { accept = () => resolve(respond(config)); }) : respond(config, 200, local));
-        const { user } = renderWithProviders(<IdentityProvider><AdminAccessPanel /></IdentityProvider>);
-        await screen.findByLabelText('Admin key');
-        await typeKey(user, 'correct-key');
-        expect(getAdminApiKey()).toBe('');
-        expect(server.mock.calls.at(-1)?.[0].headers.get('X-Admin-API-Key')).toBe('correct-key');
-        await act(async () => accept());
-        await waitFor(() => expect(getAdminApiKey()).toBe('correct-key'));
-        await api.get('/projects');
-        expect(server.mock.calls.at(-1)?.[0].headers.get('X-Admin-API-Key')).toBe('correct-key');
-        expect(await screen.findByText(i18n.t('identity.adminKeyReplacesPerson'))).toBeInTheDocument();
+    it('shows an admin the admin state, the role and that a sensitive change asks for confirmation first', async () => {
+        const { user } = renderWithProviders(<AdminAccessPanel />, { identity: adminIdentity() });
+        expect(screen.getByRole('status')).toHaveTextContent('Admin view on');
+        expect(screen.getByText('Workspace role: operator')).toBeVisible();
+        expect(screen.getByTestId('elevation-state')).toHaveTextContent('ask you to confirm first');
+        await user.click(screen.getByRole('button', { name: 'Confirm now' }));
+        expect(currentStepUp()).toEqual({ kind: 'sign_in' });
     });
 
-    it('checks a replacement instead of the stored key and preserves the old key on rejection', async () => {
-        setAdminApiKey('existing-key');
-        server.mockImplementation(async (config: InternalAxiosRequestConfig) => respond(config, 401));
-        const { user } = renderWithProviders(<AdminAccessPanel />);
-        await typeKey(user, 'wrong-replacement');
-        expect(await screen.findByRole('alert')).toHaveTextContent(i18n.t('settings.adminAccessRejected'));
-        expect(server.mock.calls[0][0].headers.get('X-Admin-API-Key')).toBe('wrong-replacement');
-        expect(getAdminApiKey()).toBe('existing-key');
+    it('shows how long an elevation lasts and offers no new confirmation while it lasts', () => {
+        renderWithProviders(<AdminAccessPanel />, { identity: adminIdentity({ elevated_until: inFuture() }) });
+        expect(screen.getByTestId('elevation-state')).toHaveTextContent(/Sensitive changes are confirmed until/);
+        expect(screen.queryByRole('button', { name: 'Confirm now' })).not.toBeInTheDocument();
     });
 
-    it.each([503, 500, 0])('does not save a key when verification is unavailable (%s)', async status => {
-        server.mockImplementation(async (config: InternalAxiosRequestConfig) => {
-            if (!status) throw new AxiosError('Network Error', 'ERR_NETWORK', config);
-            return respond(config, status);
-        });
-        const { user } = renderWithProviders(<AdminAccessPanel />);
-        await typeKey(user, 'unchecked-key');
-        expect(await screen.findByRole('alert')).toHaveTextContent(i18n.t(status === 503 ? 'settings.adminAccessBackendNotConfigured' : 'identity.keyNotChecked'));
-        expect(getAdminApiKey()).toBe('');
-        expect(screen.getByLabelText('Admin key')).toHaveValue('unchecked-key');
+    it('treats an elapsed elevation as none', () => {
+        renderWithProviders(<AdminAccessPanel />, { identity: adminIdentity({ elevated_until: new Date(Date.now() - 60_000).toISOString() }) });
+        expect(screen.getByTestId('elevation-state')).toHaveTextContent('ask you to confirm first');
+        expect(screen.getByRole('button', { name: 'Confirm now' })).toBeVisible();
     });
 
-    it('purges protected caches on a verified replacement and on Lock', async () => {
-        const queryClient = createTestQueryClient();
-        const remove = vi.spyOn(queryClient, 'removeQueries');
-        const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
-        const { user } = renderWithProviders(<AdminAccessPanel />, { queryClient });
-        await typeKey(user, 'replacement-key');
-        expect(await screen.findByText(i18n.t('settings.adminAccessAccepted'))).toBeInTheDocument();
-        protectedQueryKeys.forEach(queryKey => {
-            expect(remove).toHaveBeenCalledWith({ queryKey: [...queryKey] });
-            expect(invalidate).toHaveBeenCalledWith({ queryKey: [...queryKey] });
-        });
-        remove.mockClear();
-        await user.click(screen.getByRole('button', { name: i18n.t('settings.adminAccessClear') }));
-        expect(getAdminApiKey()).toBe('');
-        protectedQueryKeys.forEach(queryKey => expect(remove).toHaveBeenCalledWith({ queryKey: [...queryKey] }));
+    it('asks a confirmed trusted-local browser for a code again when its elevation has lapsed', async () => {
+        const { user } = renderWithProviders(<AdminAccessPanel />, { identity: confirmedLocalIdentity() });
+        expect(screen.getByText(/confirmed with a code from the server/)).toBeVisible();
+        await user.click(screen.getByRole('button', { name: 'Confirm now' }));
+        expect(currentStepUp()).toEqual({ kind: 'local_code' });
     });
 
-    it.each(['owner', 'operator', 'member', null] as const)('shows role-based editing without an admin key field for signed-in %s', async role => {
-        setAdminApiKey('leftover-key');
-        setSessionIntegrity('csrf', true);
-        const identity: WorkspaceIdentity = { ...local, mode: 'managed', authenticated: true,
-            principal: { id: 7, kind: 'human', display_name: 'Ada' }, workspace_role: role };
-        renderWithProviders(<IdentityContext.Provider value={{ identity, refresh: vi.fn(), signOut: vi.fn() }}><AdminAccessPanel /></IdentityContext.Provider>);
-        expect(screen.getByText('Editing follows the workspace role of this account.')).toBeInTheDocument();
-        expect(screen.getByRole('heading')).toHaveTextContent(role === 'owner' || role === 'operator' ? 'Editing: unlocked' : 'Editing: locked');
-        expect(screen.queryByLabelText('Admin key')).not.toBeInTheDocument();
+    it('tells a person without the capability who can grant it, and offers nothing to press', () => {
+        renderWithProviders(<AdminAccessPanel />, { identity: memberIdentity() });
+        expect(screen.getByRole('status')).toHaveTextContent('Admin view off');
+        expect(screen.getByText(/does not have admin access/)).toBeVisible();
         expect(screen.queryByRole('button')).not.toBeInTheDocument();
-        await api.get('/projects', { headers: { 'X-Admin-API-Key': 'explicit-key' } });
-        expect(server.mock.calls.at(-1)?.[0].headers.has('X-Admin-API-Key')).toBe(false);
+    });
+
+    it('does not let a stored key switch the view on', () => {
+        sessionStorage.setItem('workchord_admin_api_key', 'leftover-key');
+        renderWithProviders(<AdminAccessPanel />, { identity: memberIdentity() });
+        expect(screen.getByRole('status')).toHaveTextContent('Admin view off');
+    });
+
+    it('points an ended session to signing in again', () => {
+        renderWithProviders(<AdminAccessPanel />, { identity: memberIdentity({ authenticated: false, authentication_error: 'session_expired' }) });
+        expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', expect.stringContaining('/api/auth/login?return_to='));
+    });
+
+    it('confirms a trusted-local browser with a code, keeps the form on a wrong code and refreshes what admin changes', async () => {
+        const queryClient = createTestQueryClient();
+        const invalidate = vi.spyOn(queryClient, 'invalidateQueries');
+        const refresh = vi.fn();
+        const accepted = vi.fn();
+        server.mockImplementation(async (config: InternalAxiosRequestConfig) => {
+            if (config.url !== '/auth/local-admin/confirm') return respond(config);
+            return JSON.parse(String(config.data)).code === 'GOODCODE1'
+                ? respond(config, 200, { local_admin_confirmed: true, elevated_until: inFuture(), csrf_token: 'fresh-csrf' })
+                : respond(config, 403, { detail: { code: 'local_admin_code_invalid', message: 'wrong' } });
+        });
+        const { user } = renderWithProviders(<AdminAccessPanel onAccepted={accepted} />, { identity: localIdentity(), queryClient, refreshIdentity: refresh });
+        expect(screen.getByText(/trusted-local workspace/)).toBeVisible();
+        await user.type(screen.getByLabelText('Admin code'), 'WRONG123');
+        await user.click(screen.getByRole('button', { name: 'Confirm' }));
+        expect(await screen.findByRole('alert')).toHaveTextContent('The code was not accepted');
+        expect(screen.getByLabelText('Admin code')).toHaveValue('WRONG123');
+        expect(accepted).not.toHaveBeenCalled();
+
+        await user.clear(screen.getByLabelText('Admin code'));
+        await user.type(screen.getByLabelText('Admin code'), 'GOODCODE1');
+        await user.click(screen.getByRole('button', { name: 'Confirm' }));
+        await waitFor(() => expect(accepted).toHaveBeenCalledTimes(1));
+        expect(refresh).toHaveBeenCalled();
+        protectedQueryKeys.forEach(queryKey => expect(invalidate).toHaveBeenCalledWith({ queryKey: [...queryKey] }));
+        // The next write carries the token the server issued for the confirmed session.
+        await api.put('/anything', {});
+        expect(server.mock.calls.at(-1)?.[0].headers.get('X-CSRF-Token')).toBe('fresh-csrf');
+    });
+
+    it('is worded in Russian', async () => {
+        await changeAppLanguage('ru');
+        renderWithProviders(<AdminAccessPanel />, { identity: localIdentity() });
+        expect(screen.getByRole('heading')).toHaveTextContent('Права администратора');
+        expect(screen.getByLabelText('Код администратора')).toBeVisible();
+        await changeAppLanguage('en');
     });
 });

@@ -49,9 +49,9 @@ const safeTimelineItemLabel = (value: string) => (
 
 export function PipelineTaskEvidence({ task: selectedTask }: { task: Task }) {
     const { t } = useTranslation();
-    const { hasAdminKey } = useAdminAccess();
+    const { hasAdminAccess } = useAdminAccess();
     const { hasAgentKey } = useAgentAccess();
-    const hasProtectedAccess = hasAdminKey || hasAgentKey;
+    const hasProtectedAccess = hasAdminAccess || hasAgentKey;
     const queryClient = useQueryClient();
     // feedback-policy: query loading,error,retry,empty - optional evidence uses an empty placeholder and explicit error/retry feedback.
     const { data: cachedTimelineData, error: timelineError, refetch: refetchTimeline } = useQuery({

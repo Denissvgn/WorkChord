@@ -6,7 +6,7 @@ import type { Project } from '../types/project';
 import api from '../services/api';
 import i18n from '../i18n/i18n';
 import { mapLegacyPath } from '../navigation/legacyPaths';
-import { clearAdminApiKey, setAdminApiKey } from '../utils/adminAccess';
+import { grantTestAdmin, revokeTestAdmin } from '../test/adminSession';
 import { clearAgentApiKey, setAgentApiKey } from '../utils/agentAccess';
 import { useGetStartedVisibility } from '../features/firstRun/getStartedVisibility';
 import { useScopeStore } from '../features/scope/scopeStore';
@@ -162,7 +162,7 @@ beforeEach(() => {
 });
 afterEach(() => {
     api.defaults.adapter = originalAdapter;
-    clearAdminApiKey();
+    revokeTestAdmin();
     clearAgentApiKey();
 });
 
@@ -279,7 +279,7 @@ const withIdentity = (page: ReactElement) => (
 const renderCase = async (testCase: Case, language: Language) => {
     await i18n.changeLanguage(language);
     scenario = testCase.scenario ?? {};
-    if (testCase.adminKey) setAdminApiKey('operator-key');
+    if (testCase.adminKey) grantTestAdmin();
     if (testCase.agentKey) setAgentApiKey('operator-key');
     const page = testCase.setup ? withIdentity(testCase.page()) : testCase.page();
     const view = renderWithProviders(page, { initialEntries: [testCase.path] });

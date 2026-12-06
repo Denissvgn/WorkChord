@@ -30,8 +30,6 @@ import { QueryErrorState } from '../components/feedback/QueryState';
 import { getApiErrorMessage } from '../utils/apiError';
 import { ALL_STATES, isStoppedState, stateOf } from '../utils/taskState';
 import { Select } from '../components/common/Select';
-import { useAdminAccess } from '../hooks/useAdminAccess';
-import { OperatorIdentityNotice } from '../features/identity/OperatorIdentityNotice';
 
 const QUEUES = ['active', 'queued', 'blocked', 'awaiting_review', 'review', 'inbox'] as const;
 const WORK_QUEUES: readonly string[] = ['active', 'queued', 'blocked', 'awaiting_review'];
@@ -44,7 +42,6 @@ const MyWorkPage = () => {
     const identityContext = useIdentity();
     const identity = identityContext?.identity;
     const local = identity?.mode === 'trusted_local' && !identity.principal;
-    const { actingAsOperator } = useAdminAccess();
     const notificationsAvailable = identity?.authenticated === true && identity.principal?.kind === 'human';
     const queues = QUEUES.filter(key => key !== 'inbox' || notificationsAvailable);
     const { selectedIterationId } = useIterationStore();
@@ -52,11 +49,11 @@ const MyWorkPage = () => {
     const requestedQueue: Queue | null = queues.includes(params.get('queue') as Queue) ? params.get('queue') as Queue : null;
     const selectedId = Number(params.get('task')) || null;
     // feedback-policy: query loading,error,retry,empty - scoped results keep explicit loading, retry and empty feedback.
-    const work = useLiveWindow({ queryKey: ['human-my-work'], enabled: !actingAsOperator && (!local || !!identity?.profile), initialPageParam: 0,
+    const work = useLiveWindow({ queryKey: ['human-my-work'], enabled: (!local || !!identity?.profile), initialPageParam: 0,
         queryFn: async ({ pageParam }) => (await api.get<WorkPage>('/tasks/my-work', { params: { after_id: pageParam } })).data,
         getNextPageParam: page => page.has_more ? page.next_after_id : undefined });
     // feedback-policy: query loading,error,retry,empty - scoped results keep explicit loading, retry and empty feedback.
-    const reviews = useLiveWindow({ queryKey: ['human-review-queue'], enabled: !actingAsOperator && (!local || !!identity?.profile), initialPageParam: 0,
+    const reviews = useLiveWindow({ queryKey: ['human-review-queue'], enabled: (!local || !!identity?.profile), initialPageParam: 0,
         queryFn: async ({ pageParam }) => (await api.get<TaskReferencePage>('/tasks/review-queue', { params: { after_id: pageParam } })).data,
         getNextPageParam: page => page.has_more ? page.next_after_id : undefined });
     // feedback-policy: query loading,error,retry,empty - scoped results keep explicit loading, retry and empty feedback.
@@ -135,11 +132,6 @@ const MyWorkPage = () => {
     const selectedTasks = useMemo(() => leaves.filter(task => selection.selectedIds.has(task.id)), [leaves, selection.selectedIds]);
     const scopeIterationId = selectedTasks[0]?.iteration_id ?? null;
     const selectTask = (id: number | null) => { const next = new URLSearchParams(params); if (id) next.set('task', String(id)); else next.delete('task'); setParams(next); };
-
-    if (actingAsOperator) return <PageLayout><PageHeader title={t('teamwork.myWork')} purpose={t('teamwork.myWorkHelp')} />
-        <OperatorIdentityNotice />
-        <p className="text-sm text-content-secondary">{t('teamwork.notificationsRequireSignIn')}</p>
-    </PageLayout>;
 
     if (local && !identity?.profile) return <PageLayout><PageHeader title={t('teamwork.myWork')} purpose={t('teamwork.myWorkHelp')} />
         <p className="text-sm text-content-secondary">{t('teamwork.notificationsRequireSignIn')}</p>

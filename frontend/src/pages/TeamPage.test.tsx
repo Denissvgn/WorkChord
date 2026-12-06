@@ -2,7 +2,9 @@ import { act, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { AgentActorRosterItem, AgentModelBinding, AgentTeamMemberStatus, AgentTeamStatus } from '../types/agent';
 import type { TeamMemberProfile, TeamMemberProfileSkill } from '../types/team';
-import { clearAdminApiKey, setAdminApiKey } from '../utils/adminAccess';
+import { grantTestAdmin, revokeTestAdmin, testAdminIdentity } from '../test/adminSession';
+import { localIdentity } from '../test/identityFixtures';
+import { identityService } from '../features/identity/identityService';
 import { clearAgentApiKey, setAgentApiKey } from '../utils/agentAccess';
 import { CONTACT_WINDOW_MS } from '../components/team/directoryModel';
 import { expectPageChrome } from '../test/pageChrome';
@@ -14,7 +16,6 @@ const services = vi.hoisted(() => ({
     agent: { getActorRoster: vi.fn(), getAgentTeamStatus: vi.fn(), getAgentTeamStartingPoints: vi.fn(), getModelCatalog: vi.fn(), getModelBindings: vi.fn(), getProfilePresets: vi.fn() },
     planning: { readInitial: vi.fn() },
 }));
-vi.mock('../services/adminAccessService', () => ({ verifyAdminApiKey: vi.fn().mockResolvedValue(undefined) }));
 vi.mock('../services/teamService', () => ({ teamService: services.team }));
 vi.mock('../services/agentService', () => ({ agentService: services.agent }));
 vi.mock('../services/planningInputService', () => ({ planningInputService: services.planning }));
@@ -78,7 +79,10 @@ const teamStatus = (members: AgentTeamMemberStatus[]): AgentTeamStatus => ({
 
 const rowFor = (name: string) => screen.getByRole('button', { name: `Open ${name}` }).closest('tr') as HTMLElement;
 
-const renderTeam = (entry = '/team') => renderWithProviders(<TeamPage />, { initialEntries: [entry] });
+/** Locked is a trusted-local browser not yet confirmed with a server code; a granted test admin is the confirmed one. */
+const renderTeam = (entry = '/team', refreshIdentity?: () => void) => renderWithProviders(<TeamPage />, {
+    initialEntries: [entry], identity: () => testAdminIdentity() ?? localIdentity(), refreshIdentity,
+});
 
 describe('Team page', () => {
     beforeEach(() => {
@@ -90,10 +94,10 @@ describe('Team page', () => {
             resource_id: id, resource: PEOPLE.find(item => item.id === id), expected_revisions: { 1: 1 }, complete: true,
         }));
     });
-    afterEach(() => { clearAdminApiKey(); clearAgentApiKey(); vi.useRealTimers(); });
+    afterEach(() => { revokeTestAdmin(); clearAgentApiKey(); vi.useRealTimers(); });
 
     it('lists people and agents in one table with the model and connection state of each agent', async () => {
-        setAdminApiKey('operator-key');
+        grantTestAdmin();
         renderTeam();
 
         await screen.findByRole('button', { name: 'Open Ada Lovelace' });
@@ -121,7 +125,7 @@ describe('Team page', () => {
     });
 
     it('shows the bound default model of an agent waiting to be connected, in the row and the drawer', async () => {
-        setAdminApiKey('operator-key');
+        grantTestAdmin();
         services.agent.getActorRoster.mockResolvedValue([actor({ id: 10, name: 'idle', display_name: 'Idle Agent', profile_id: 3, enabled: false, last_seen_at: null, eligible_model_bindings: [] })]);
         services.agent.getModelBindings.mockResolvedValue([{ ...binding, actor_id: 10 }]);
         const { user } = renderTeam();
@@ -136,7 +140,7 @@ describe('Team page', () => {
     });
 
     it('names a model by its recorded effort in the translated label, in the row and the drawer', async () => {
-        setAdminApiKey('operator-key');
+        grantTestAdmin();
         const xhighBinding: AgentModelBinding = {
             ...binding, model_catalog: { ...binding.model_catalog!, effort: 'xhigh' },
         };
@@ -152,7 +156,7 @@ describe('Team page', () => {
     });
 
     it('keeps every agent of a shared profile on its row and shows each one in the drawer', async () => {
-        setAdminApiKey('operator-key');
+        grantTestAdmin();
         const opusBinding: AgentModelBinding = {
             ...binding, id: 6, actor_id: 12, model_catalog_key: 'opus',
             model_catalog: { ...binding.model_catalog!, id: 4, key: 'opus', configured_model_alias: 'claude-opus-5-5' },
@@ -191,7 +195,11 @@ describe('Team page', () => {
     });
 
     it('explains the partial roster while locked, unlocks in place and then drops the note', async () => {
-        const { user } = renderTeam();
+        const confirm = vi.spyOn(identityService, 'confirmLocalAdmin').mockResolvedValue({ local_admin_confirmed: true, elevated_until: null, csrf_token: 'fresh' });
+        // The server's answer is read again after the code is accepted; the view follows it.
+        const refresh = () => { grantTestAdmin(); view.rerender(<TeamPage />); };
+        const view = renderTeam('/team', refresh);
+        const { user } = view;
 
         await screen.findByRole('button', { name: 'Open Builder' });
         const note = screen.getByRole('heading', { name: 'Hidden: Agent models and connection states' });
@@ -200,11 +208,12 @@ describe('Team page', () => {
         const unlock = screen.getByRole('button', { name: 'Unlock admin view' });
         await user.click(unlock);
         expect(unlock).toHaveAttribute('aria-expanded', 'true');
-        expect(screen.getByLabelText(/Admin key/i)).toHaveAttribute('type', 'password');
+        expect(screen.queryByLabelText(/Admin key/i)).not.toBeInTheDocument();
         expect(screen.getByRole('tab', { name: 'Members' })).toHaveAttribute('aria-selected', 'true');
 
-        await user.type(screen.getByLabelText(/Admin key/i), 'operator-key');
-        await user.click(screen.getByRole('button', { name: 'Save key' }));
+        await user.type(screen.getByLabelText('Admin code'), 'GOODCODE1');
+        await user.click(screen.getByRole('button', { name: 'Confirm' }));
+        expect(confirm).toHaveBeenCalledWith('GOODCODE1');
         // The note that held focus goes away, so focus returns to the tab and the result is announced.
         expect(await screen.findByText('Admin view is on.')).toBeVisible();
         expect(screen.getByRole('tab', { name: 'Members' })).toHaveFocus();
@@ -262,7 +271,7 @@ describe('Team page', () => {
     });
 
     it('shows Unknown rather than an error when the roster refuses the request', async () => {
-        setAdminApiKey('wrong-key');
+        grantTestAdmin();
         services.agent.getActorRoster.mockRejectedValue({ response: { status: 401, data: { detail: 'Invalid' } } });
         renderTeam();
 
@@ -273,7 +282,7 @@ describe('Team page', () => {
     });
 
     it('shows Unknown for every agent, row and drawer, when a refresh fails after the roster was read', async () => {
-        setAdminApiKey('operator-key');
+        grantTestAdmin();
         const opusBinding: AgentModelBinding = {
             ...binding, id: 6, actor_id: 12, model_catalog_key: 'opus',
             model_catalog: { ...binding.model_catalog!, id: 4, key: 'opus', configured_model_alias: 'claude-opus-5-5' },
@@ -354,11 +363,12 @@ describe('Team page', () => {
         expect(within(screen.getByTestId('page-header')).queryByRole('button', { name: 'Add person or agent' })).not.toBeInTheDocument();
         expect(within(screen.getByTestId('page-header')).queryByRole('button', { name: 'Connect an agent' })).not.toBeInTheDocument();
 
-        // The admin key is asked for in place by the shared unlock control.
+        // The one-time code is asked for in place by the shared unlock control.
         const unlock = connect.getByRole('button', { name: 'Unlock admin view' });
         await user.click(unlock);
         expect(unlock).toHaveAttribute('aria-expanded', 'true');
-        expect(connect.getByLabelText(/Admin key/i)).toHaveAttribute('type', 'password');
+        expect(connect.getByLabelText('Admin code')).toBeVisible();
+        expect(connect.queryByLabelText(/Admin key/i)).not.toBeInTheDocument();
 
         await user.click(screen.getByRole('tab', { name: 'Models' }));
         expect(screen.getByRole('tab', { name: 'Models' })).toHaveAttribute('aria-selected', 'true');
@@ -372,7 +382,7 @@ describe('Team page', () => {
     });
 
     it('keeps the waiting actor in the address, restores it on reload and drops it when the tab changes', async () => {
-        setAdminApiKey('operator-key');
+        grantTestAdmin();
         const spec = (key: string) => ({
             actor_key: key, actor_name: `workchord-${key}`, display_name: 'Builder', role: 'worker' as const, scope_preset: 'worker-v1', profile_key: 'worker-profile',
             skill_package: { name: 'workchord-worker', version: '1.8.0', sha256: 'a'.repeat(64) }, assignment_modes: ['execution' as const],
@@ -406,7 +416,7 @@ describe('Team page', () => {
     });
 
     it('opens the drawer for a row, and for Add person or agent', async () => {
-        setAdminApiKey('operator-key');
+        grantTestAdmin();
         const { user } = renderTeam();
         await screen.findByRole('button', { name: 'Open Builder' });
 
@@ -423,7 +433,7 @@ describe('Team page', () => {
     });
 
     it('lists an agent that has no profile yet', async () => {
-        setAdminApiKey('operator-key');
+        grantTestAdmin();
         services.agent.getActorRoster.mockResolvedValue([actor({ id: 11, display_name: 'Loose Agent', name: 'loose', profile_id: null, role: 'verifier' })]);
         renderTeam();
 
@@ -461,7 +471,7 @@ describe('Team page', () => {
     });
 
     it('keeps actors with the same display name and role apart in the directory and the drawer', async () => {
-        setAdminApiKey('operator-key');
+        grantTestAdmin();
         services.agent.getActorRoster.mockResolvedValue([
             actor({ id: 21, name: 'pm-one', display_name: 'Project Manager', role: 'pm', profile_id: 2 }),
             actor({ id: 22, name: 'pm-two', display_name: 'Project Manager', role: 'pm', profile_id: 2 }),
@@ -486,7 +496,7 @@ describe('Team page', () => {
     });
 
     it('says an agent was not seen recently, by the stated window, where the team status cannot be read', async () => {
-        setAdminApiKey('operator-key');
+        grantTestAdmin();
         services.agent.getActorRoster.mockResolvedValue([actor({ last_seen_at: new Date(Date.now() - 3_600_000).toISOString() })]);
         renderTeam();
 
@@ -497,7 +507,7 @@ describe('Team page', () => {
 
     describe('with the team status readable', () => {
         beforeEach(() => {
-            setAdminApiKey('operator-key');
+            grantTestAdmin();
             services.team.getProfiles.mockResolvedValue([
                 ...PEOPLE, profile({ id: 4, display_name: 'Planner', profile_kind: 'agent', assignment_modes: ['ownership'] }),
             ]);
@@ -578,7 +588,7 @@ describe('Team page', () => {
         });
 
         it('says an agent\'s current role is unknown while the roster cannot be read', async () => {
-            clearAdminApiKey();
+            revokeTestAdmin();
             renderTeam();
 
             await screen.findByRole('button', { name: 'Open Builder' });
@@ -660,7 +670,7 @@ describe('Team page', () => {
         // Date and intervals are faked; timeouts stay real so the page can render and settle.
         vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
         vi.setSystemTime(new Date('2026-11-16T10:00:00Z'));
-        setAdminApiKey('operator-key');
+        grantTestAdmin();
         // The agent was seen a minute before the page opened and then stopped: every later read returns the same time.
         services.agent.getActorRoster.mockResolvedValue([actor({ last_seen_at: '2026-11-16T09:59:00Z' })]);
         const { queryClient } = renderTeam();

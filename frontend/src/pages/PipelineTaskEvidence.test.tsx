@@ -7,6 +7,7 @@ import type {
 } from '../types/agent';
 import type { Task } from '../types/task';
 import { renderWithProviders } from '../test/renderWithProviders';
+import { localIdentity } from '../test/identityFixtures';
 import { PipelineTaskEvidence } from '../components/tasks/PipelineTaskEvidence';
 
 const agentServiceMock = vi.hoisted(() => ({
@@ -177,7 +178,7 @@ describe('Pipeline task bounded run evidence', () => {
     beforeEach(() => {
         useAdminAccessMock.mockReset();
         useAgentAccessMock.mockReset();
-        useAdminAccessMock.mockReturnValue({ hasAdminKey: false });
+        useAdminAccessMock.mockReturnValue({ hasAdminAccess: false });
         useAgentAccessMock.mockReturnValue({ hasAgentKey: true });
 
         agentServiceMock.getPipeline.mockReset();
@@ -251,9 +252,9 @@ describe('Pipeline task bounded run evidence', () => {
     });
 
     it('keeps run evidence behind the key for a keyless reader', () => {
-        useAdminAccessMock.mockReturnValue({ hasAdminKey: false });
+        useAdminAccessMock.mockReturnValue({ hasAdminAccess: false });
         useAgentAccessMock.mockReturnValue({ hasAgentKey: false });
-        renderWithProviders(<PipelineTaskEvidence task={taskFixture} />);
+        renderWithProviders(<PipelineTaskEvidence task={taskFixture} />, { identity: localIdentity() });
         expect(screen.queryByText(i18n.t('agentPipeline.consoleTitle'))).not.toBeInTheDocument();
         // The hidden console is explained in its place, with the unlock beside it, not left out.
         expect(screen.getByRole('heading', { name: 'Hidden: Run logs and run actions' })).toBeVisible();
