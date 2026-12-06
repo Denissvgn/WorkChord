@@ -25,6 +25,7 @@ _Auto-generated from `WorkspaceIdentity` in `frontend/src/features/identity/iden
 | `access` | `'full' \| 'observe' \| null` | No | — | — |
 | `observer` | `{ client_label: string \| null; expires_at: string; renewable_until: string } \| null` | No | — | — |
 | `features` | `string[]` | No | — | — |
+| `admin` | `boolean` | No | — | — |
 
 ## Methods
 
@@ -79,7 +80,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [identityService](../modules/identityService.md) | 0 | `access`, `authenticated`, `authentication_error`, `configured`, `csrf_token`, `features`, `mode`, `observer`, `principal`, `profile`, `projects`, `workspace_role` |
+| [identityService](../modules/identityService.md) | 0 | `access`, `admin`, `authenticated`, `authentication_error`, `configured`, `csrf_token`, `features`, `mode`, `observer`, `principal`, `profile`, `projects` |
 
 ### References
 
@@ -98,4 +99,4 @@ flowchart LR
 | `GetStartedFlow.test` | import | [GetStartedFlow.test](../modules/GetStartedFlow.test.md) | — |
 | `GetStartedPanel.test` | import | [GetStartedPanel.test](../modules/GetStartedPanel.test.md) | — |
 
-> References: showing 12 of 19 logical references; 7 omitted by the 12-row generated summary limit.
+> References: showing 12 of 20 logical references; 8 omitted by the 12-row generated summary limit.

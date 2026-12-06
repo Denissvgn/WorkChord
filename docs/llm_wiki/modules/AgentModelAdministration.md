@@ -20,6 +20,9 @@ A revision conflict exposes the current revision; taking the latest keeps the dr
 | `../../utils/apiError` | `normalizeApiError` | — | compiler-dependent |
 | `../../utils/modelRouting` | `createAgentCommandMetadata`, `parseRoutingTags` | — | compiler-dependent |
 | `../../utils/protectedQueries` | `protectedQueryRetry` | — | compiler-dependent |
+| `../admin/AdminLockedSurface` | `AdminLockedSurface` | — | compiler-dependent |
+| `../admin/AdminUnlockButton` | `AdminUnlockButton` | — | compiler-dependent |
+| `../admin/useAdminUnlock` | `useAdminUnlock` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/ButtonLink` | `ButtonLink` | — | compiler-dependent |
 | `../common/Checkbox` | `Checkbox` | — | compiler-dependent |
@@ -27,7 +30,6 @@ A revision conflict exposes the current revision; taking the latest keeps the dr
 | `../common/useConfirmDialog` | `useConfirmDialog` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
 | `../feedback/toast` | `useToast` | — | compiler-dependent |
-| `../settings/AdminAccessPanel` | `AdminAccessPanel` | — | compiler-dependent |
 | `../tasks/DraftDismissalDialog` | `DraftDismissalDialog` | — | compiler-dependent |
 | `../tasks/useDraftDismissal` | `useDraftDismissal` | — | compiler-dependent |
 | `../ui` | `InlineEmptyState` | — | compiler-dependent |
@@ -73,7 +75,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (26) |
+| Outbound | `frontend` (28) |
 
 ### External packages
 
@@ -81,17 +83,17 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 28 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 30 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [CatalogForm](../entities/CatalogForm.md) | Interface | 48 | — | — |
-| [QualificationEvidence](../entities/QualificationEvidence.md) | Interface | 71 | — | — |
-| [BindingForm](../entities/BindingForm.md) | Interface | 88 | — | — |
-| [ConflictResolution](../entities/ConflictResolution.md) | Interface | 98 | — | — |
-| [ModelHeaderActions](../entities/ModelHeaderActions.md) | Interface | 165 | — | — |
+| [CatalogForm](../entities/CatalogForm.md) | Interface | 50 | — | — |
+| [QualificationEvidence](../entities/QualificationEvidence.md) | Interface | 73 | — | — |
+| [BindingForm](../entities/BindingForm.md) | Interface | 90 | — | — |
+| [ConflictResolution](../entities/ConflictResolution.md) | Interface | 100 | — | — |
+| [ModelHeaderActions](../entities/ModelHeaderActions.md) | Interface | 167 | — | — |
 
 ## Functions
 

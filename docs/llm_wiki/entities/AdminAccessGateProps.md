@@ -1,6 +1,6 @@
 # AdminAccessGateProps
 
-**Location:** `frontend/src/components/settings/AdminAccessGate.tsx:10`
+**Location:** `frontend/src/components/settings/AdminAccessGate.tsx:11`
 **Kind:** Interface
 **Bases:** —
 **Module:** [AdminAccessGate](../modules/AdminAccessGate.md)
@@ -21,6 +21,7 @@ _Auto-generated from `AdminAccessGateProps` in `frontend/src/components/settings
 | `saveVariant` | `'primary' \| 'secondary'` | No | — | — |
 | `readable` | `boolean` | No | — | — |
 | `managesReadOnly` | `boolean` | No | — | — |
+| `surface` | `AdminSurface` | No | — | — |
 
 ## Methods
 
@@ -42,7 +43,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [AdminAccessGate](../modules/AdminAccessGate.md) | 0 | `accessGranted`, `children`, `headingLevel`, `managesReadOnly`, `readable`, `recovery`, `saveVariant`, `showPanel` |
+| [AdminAccessGate](../modules/AdminAccessGate.md) | 0 | `accessGranted`, `children`, `headingLevel`, `managesReadOnly`, `readable`, `recovery`, `saveVariant`, `showPanel`, `surface` |
 
 ### References
 

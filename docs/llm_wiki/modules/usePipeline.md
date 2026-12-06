@@ -59,6 +59,8 @@ flowchart LR
     n5 --> n9
     n6 --> n1
     n6 --> n2
+    n6 --> n3
+    n6 --> n4
     n7 --> n8
     n10 --> n9
     click n0 "../modules/assigneeDisplay.test.md"
