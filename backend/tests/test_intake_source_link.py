@@ -70,13 +70,14 @@ async def _legacy_intake(factory, scenario, link):
 
 
 async def test_rest_create_and_edit_refuse_with_named_error(delivery_store):  # noqa: F811
+    _, scenario, _ = delivery_store
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
-        refused = await client.post("/api/triage", json={"title": "Bad link", "source_url": PRIVATE})
+        refused = await client.post("/api/triage", json={"title": "Bad link", "source_url": PRIVATE, "project_hint_id": scenario.projects[0], "labels": ["defect"], "priority_hint": 3})
         assert refused.status_code == 400, refused.text
         detail = refused.json()["detail"]
         assert detail["code"] == SOURCE_LINK_ERROR_CODE and detail["field"] == "source_url" and detail["next_step"]
 
-        created = await client.post("/api/triage", json={"title": "Same instance", "source_url": LOOPBACK})
+        created = await client.post("/api/triage", json={"title": "Same instance", "source_url": LOOPBACK, "project_hint_id": scenario.projects[0], "labels": ["defect"], "priority_hint": 3})
         assert created.status_code == 201, created.text
         assert created.json()["source_url"] == "/tasks?project=6&iteration=9"
 
@@ -93,7 +94,7 @@ async def test_mcp_create_refuses_with_named_error(delivery_store):  # noqa: F81
         db.info["authority"] = await IdentityService(db).actor_context(actor)
         with pytest.raises(SourceLinkRefused) as caught:
             await mcp_agent_tools.create_triage_item(
-                db, actor, {"title": "Bad link", "source_url": PRIVATE},
+                db, actor, {"title": "Bad link", "source_url": PRIVATE, "project_hint_id": scenario.projects[0], "labels": ["defect"], "priority_hint": 3, "source": "review"},
                 idempotency_key="source-link-1", rationale="Check the named error", correlation_id="source-link-corr",
             )
     payload = json.loads(_structured_tool_error(caught.value))

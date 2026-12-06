@@ -341,7 +341,7 @@ async def test_shared_actions_rest_mcp_and_explicit_backlog_triage(delivery_stor
         assert rest.json() == mcp
         manual = next(item for item in mcp["actions"] if item["action"] == "start_manual")
         assert not manual["allowed"] and "human_execution_required" in {item["code"] for item in manual["blockers"]}
-        intake = await client.post("/api/triage", json={"title": "Triage backlog", "project_hint_id": scenario.projects[0]})
+        intake = await client.post("/api/triage", json={"title": "Triage backlog", "project_hint_id": scenario.projects[0], "labels": ["defect"], "priority_hint": 3})
         assert intake.status_code == 201, intake.text
         legacy = await client.post(f"/api/triage/{intake.json()['id']}/convert-to-task", json={"project_id": scenario.projects[0]})
         assert legacy.status_code == 422 and legacy.json()["detail"][0]["loc"] == ["body", "iteration_id"]

@@ -52,6 +52,14 @@ export const CreateTriageDrawer = ({ projects, iterations, isSubmitting, error, 
     const [iterationHintId, setIterationHintId] = useState('');
     const [labels, setLabels] = useState<string[]>([]);
     const [selectedTemplateId, setSelectedTemplateId] = useState('');
+    // The planning fields are checked on submit; their messages appear from the first attempt on.
+    const [attempted, setAttempted] = useState(false);
+    const priorityValue = parseOptionalNumber(priorityHint);
+    const missing = {
+        project: !projectHintId,
+        labels: labels.length === 0,
+        priority: priorityValue === null || !Number.isInteger(priorityValue) || priorityValue < 1 || priorityValue > 10,
+    };
 
     // feedback-policy: query loading,error,retry,empty - manual entry remains available without templates; errors offer retry.
     const { data: triageTemplates = [], error: templatesError, refetch: refetchTemplates } = useQuery({
@@ -81,6 +89,8 @@ export const CreateTriageDrawer = ({ projects, iterations, isSubmitting, error, 
 
     const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
+        setAttempted(true);
+        if (missing.project || missing.labels || missing.priority) return;
         onSubmit({
             title: title.trim(),
             description: optionalText(description),
@@ -97,7 +107,7 @@ export const CreateTriageDrawer = ({ projects, iterations, isSubmitting, error, 
 
     return (
         <SlideOverDrawer open className="max-w-2xl" title={t('surfaces.triagePage.newIntake')} onClose={onClose}>
-            <form onSubmit={handleSubmit} className="space-y-4 p-6">
+            <form onSubmit={handleSubmit} noValidate className="space-y-4 p-6">
                 {templatesError && (
                     <QueryErrorState
                         error={templatesError}
@@ -133,14 +143,16 @@ export const CreateTriageDrawer = ({ projects, iterations, isSubmitting, error, 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                     <Input label={t('surfaces.triagePage.source')} value={source} onChange={event => setSource(event.target.value)} maxLength={100} />
                     <Input label={t('surfaces.triagePage.externalKey')} value={externalKey} onChange={event => setExternalKey(event.target.value)} maxLength={255} />
-                    <Input label={t('surfaces.triagePage.priorityHint')} type="number" min="1" max="10" value={priorityHint} onChange={event => setPriorityHint(event.target.value)} />
+                    <Input label={t('surfaces.triagePage.priorityHint')} type="number" min="1" max="10" required value={priorityHint} onChange={event => setPriorityHint(event.target.value)}
+                        error={attempted && missing.priority ? t('surfaces.triagePage.missingPriority') : undefined} />
                 </div>
 
                 <Input label={t('surfaces.triagePage.sourceURL')} type="text" inputMode="url" error={sourceUrlError ?? undefined} value={sourceUrl} onChange={event => setSourceUrl(event.target.value)} maxLength={500} />
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                     <Input label={t('surfaces.triagePage.assigneeHint')} value={assigneeHint} onChange={event => setAssigneeHint(event.target.value)} maxLength={255} />
-                    <Select label={t('surfaces.triagePage.projectHint')} value={projectHintId} onChange={event => setProjectHintId(event.target.value)}><option value="">{t('surfaces.triagePage.noProject')}</option>{projects.map(project => (
+                    <Select label={t('surfaces.triagePage.projectHint')} required value={projectHintId} onChange={event => setProjectHintId(event.target.value)}
+                        error={attempted && missing.project ? t('surfaces.triagePage.missingProject') : undefined}><option value="">{t('surfaces.triagePage.noProject')}</option>{projects.map(project => (
                         <option key={project.id} value={project.id}>{project.name}</option>
                     ))}</Select>
                     <Select label={t('surfaces.triagePage.iterationHint')} value={iterationHintId} onChange={event => setIterationHintId(event.target.value)}><option value="">{t('surfaces.triagePage.noIteration')}</option>{iterations.map(iteration => (
@@ -150,9 +162,11 @@ export const CreateTriageDrawer = ({ projects, iterations, isSubmitting, error, 
 
                 <LabelSelector
                     label={t('surfaces.triagePage.labels')}
+                    required
                     value={labels}
                     onChange={setLabels}
                     placeholder={t('surfaces.triagePage.addCustomLabel')}
+                    error={attempted && missing.labels ? t('surfaces.triagePage.missingLabels') : undefined}
                 />
 
                 <div className="flex justify-end gap-2 pt-2">

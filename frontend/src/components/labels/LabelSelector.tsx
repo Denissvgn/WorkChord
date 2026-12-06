@@ -10,6 +10,7 @@ import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
 import { LabelChip } from './LabelChip';
 
 import { Select } from '../../components/common/Select';
+import { RequiredIndicator } from '../common/Input';
 interface LabelSelectorProps {
     value: string[];
     onChange: (labels: string[]) => void;
@@ -17,6 +18,10 @@ interface LabelSelectorProps {
     placeholder?: string;
     allowCustom?: boolean;
     className?: string;
+    /** Marks the field as required in its label. */
+    required?: boolean;
+    /** A refusal or validation message shown under the field. */
+    error?: string;
 }
 
 type LabelOption = Label & {
@@ -46,6 +51,8 @@ export const LabelSelector = ({
     placeholder,
     allowCustom = true,
     className,
+    required = false,
+    error,
 }: LabelSelectorProps) => {
     const { t } = useTranslation();
     const resolvedLabel = label ?? t('surfaces.labelSelector.labels');
@@ -99,6 +106,7 @@ export const LabelSelector = ({
             {resolvedLabel && (
                 <label className="block text-sm font-medium text-content-primary mb-1">
                     {resolvedLabel}
+                    {required && <RequiredIndicator />}
                 </label>
             )}
 
@@ -191,6 +199,7 @@ export const LabelSelector = ({
                     </div>
                 )}
             </div>
+            {error && <p className="field-error mt-1" role="alert">{error}</p>}
         </div>
     );
 };

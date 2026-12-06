@@ -110,6 +110,7 @@ async def create_triage_item(
 ):
     """Create a triage item."""
     try:
+        await service.require_filing_details(data)
         return await service.create(data)
     except ValueError as e:
         raise await _bad_request(service, e)

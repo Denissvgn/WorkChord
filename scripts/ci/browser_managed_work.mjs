@@ -498,6 +498,9 @@ try {
   await page.getByRole('textbox', { name: 'Context', exact: true }).fill('Context must survive the handoff.');
   await page.getByRole('button', { name: 'Add criterion', exact: true }).click();
   await page.getByRole('textbox', { name: 'Criterion 1', exact: true }).fill('The criterion keeps its identity');
+  await page.getByRole('textbox', { name: 'Add custom label', exact: true }).fill('intake');
+  await page.getByRole('textbox', { name: 'Add custom label', exact: true }).press('Enter');
+  await page.getByLabel('Priority', { exact: true }).fill('3');
   const intakeSaved = page.waitForResponse(response => response.url().endsWith('/api/triage') && response.request().method() === 'POST');
   await page.getByRole('button', { name: 'Send to Triage', exact: false }).click();
   const intakeResponse = await intakeSaved;

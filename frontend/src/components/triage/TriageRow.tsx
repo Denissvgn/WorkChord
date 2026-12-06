@@ -8,7 +8,7 @@ import type {
 import { formatDateTime } from '../../utils/formatDate';
 import { StatusPill } from './StatusPill';
 
-import { isDueSnoozed, t } from './triageUtils';
+import { isDueSnoozed, needsDetailsOpen, t } from './triageUtils';
 interface TriageRowProps {
     item: TriageItem;
     isSelected: boolean;
@@ -46,6 +46,9 @@ export const TriageRow = ({
                         <span className="min-w-0 wrap-break-word font-medium text-content-primary">{item.title}</span>
                         {isDueSnoozed(item) && (
                             <span className="rounded-full bg-feedback-warning-muted px-2 py-0.5 text-xs font-medium text-feedback-warning-foreground">{t('surfaces.triagePage.due')}</span>
+                        )}
+                        {needsDetailsOpen(item) && (
+                            <span className="rounded-full bg-feedback-warning-muted px-2 py-0.5 text-xs font-medium text-feedback-warning-foreground">{t('surfaces.triagePage.needsDetails')}</span>
                         )}
                         {(item.request_count ?? 0) > 0 && (
                             <span className="inline-flex items-center gap-1 rounded-full bg-surface-muted px-2 py-0.5 text-xs font-medium text-content-secondary">
