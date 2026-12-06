@@ -381,7 +381,6 @@ class SupplierCapacity(BaseModel):
     weight: Optional[SupplierCapacityWeight] = None
     available_hours: Optional[Decimal] = None
     target_utilization_percent: Optional[Decimal] = None
-    computed_at: datetime
 
 
 class SupplierCapacityRead(BaseModel):

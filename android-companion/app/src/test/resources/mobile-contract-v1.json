@@ -5863,11 +5863,6 @@
               ],
               "title": "Catalog Key"
             },
-            "computed_at": {
-              "format": "date-time",
-              "title": "Computed At",
-              "type": "string"
-            },
             "currency": {
               "anyOf": [
                 {
@@ -5961,8 +5956,7 @@
           },
           "required": [
             "status",
-            "reason",
-            "computed_at"
+            "reason"
           ],
           "title": "SupplierCapacity",
           "type": "object"

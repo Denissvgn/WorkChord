@@ -237,7 +237,7 @@ class SupplierCapacityService:
 
     @staticmethod
     def _unknown(reason: str, now: datetime, **values: Any) -> dict[str, Any]:
-        return {"status": "unknown", "reason": reason, "computed_at": now, "windows": [], **values}
+        return {"status": "unknown", "reason": reason, "windows": [], **values}
 
     async def capacity(self, account: Optional[SupplierAccount], entry: Optional[AgentModelCatalogEntry], *,
                        actor: Optional[AgentActor] = None, reason: Optional[str] = None, access: str = FULL,
@@ -296,7 +296,7 @@ class SupplierCapacityService:
                 remaining, binding = view["remaining"], window.key
         base["windows"] = views
         if not measured:
-            return {**base, "status": "unknown", "reason": "quota_not_measured", "computed_at": now}
+            return {**base, "status": "unknown", "reason": "quota_not_measured"}
         # Allocations are not kept yet: an agent draws on the whole remainder of its account.
         allocation = None
         available = max(remaining, ZERO)
@@ -306,9 +306,9 @@ class SupplierCapacityService:
                     allocation_remaining=allocation, available_units=_amount(available))
         weight = base["weight"]["weight_per_hour"]
         if weight is None:
-            return {**base, "status": "learning", "reason": "weight_learning", "computed_at": now}
+            return {**base, "status": "learning", "reason": "weight_learning"}
         return {**base, "status": "available", "reason": None, "available_hours": _amount(available / weight),
-                "computed_at": now}
+}
 
     @staticmethod
     def _mask(result: dict[str, Any]) -> dict[str, Any]:
