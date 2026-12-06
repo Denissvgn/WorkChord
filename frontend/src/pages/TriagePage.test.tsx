@@ -23,6 +23,12 @@ const item: TriageItem = {
     request_count: 0, created_at: '2026-11-01T10:00:00Z', updated_at: '2026-11-01T10:00:00Z',
 };
 const secondItem = { ...item, id: 8, title: 'Improve search', labels: ['search'], source: 'web' };
+/** Fills the planning fields the drawer requires: project, one label and a priority. */
+const fillPlanningFields = async (user: ReturnType<typeof renderWithProviders>['user'], drawer: HTMLElement) => {
+    await user.selectOptions(within(drawer).getByRole('combobox', { name: 'Suggested project' }), '1');
+    await user.type(within(drawer).getByRole('spinbutton', { name: 'Suggested priority' }), '5');
+    await user.type(within(drawer).getByRole('textbox', { name: 'Add custom label' }), 'calendar{Enter}');
+};
 beforeEach(() => {
     api.get.mockReset(); api.post.mockReset();
     api.get.mockImplementation(async (path: string) => {
@@ -82,8 +88,41 @@ describe('Triage shared page parts', () => {
         drawer = screen.getByRole('dialog', { name: 'New request' });
         expect(within(drawer).getByRole('textbox', { name: 'Title' })).toHaveValue('');
         await user.type(within(drawer).getByRole('textbox', { name: 'Title' }), 'New customer request');
+        await fillPlanningFields(user, drawer);
         await user.click(within(drawer).getByRole('button', { name: 'Create request' }));
-        await waitFor(() => expect(api.post).toHaveBeenCalledWith('/triage', expect.objectContaining({ title: 'New customer request', labels: [] })));
+        await waitFor(() => expect(api.post).toHaveBeenCalledWith('/triage', expect.objectContaining({
+            title: 'New customer request', project_hint_id: 1, priority_hint: 5, labels: ['calendar'],
+        })));
+    });
+    it('marks the planning fields required and refuses to file without them, naming each missing field', async () => {
+        const { user, container } = renderWithProviders(<TriagePage />);
+        await screen.findByRole('heading', { name: item.title });
+        await user.click(within(container).getByRole('button', { name: 'New request' }));
+        const drawer = screen.getByRole('dialog', { name: 'New request' });
+        expect(within(drawer).getByRole('combobox', { name: /Suggested project/ })).toBeRequired();
+        expect(within(drawer).getByRole('spinbutton', { name: /Suggested priority/ })).toBeRequired();
+        await user.type(within(drawer).getByRole('textbox', { name: 'Title' }), 'Unfiled request');
+        await user.click(within(drawer).getByRole('button', { name: 'Create request' }));
+        expect(await within(drawer).findByText('Choose a project.')).toHaveAttribute('role', 'alert');
+        expect(within(drawer).getByText('Add at least one label.')).toBeInTheDocument();
+        expect(within(drawer).getByText('Enter a priority from 1 to 10.')).toBeInTheDocument();
+        expect(api.post).not.toHaveBeenCalledWith('/triage', expect.anything());
+        await user.type(within(drawer).getByRole('spinbutton', { name: 'Suggested priority' }), '11');
+        await user.click(within(drawer).getByRole('button', { name: 'Create request' }));
+        expect(within(drawer).getByText('Enter a priority from 1 to 10.')).toBeInTheDocument();
+        expect(api.post).not.toHaveBeenCalledWith('/triage', expect.anything());
+    });
+    it('shows the server refusal at the top of the drawer when it names the missing fields', async () => {
+        api.post.mockRejectedValueOnce({ response: { status: 400, data: { detail:
+            'Triage item is missing required fields: labels (at least one). Valid projects (id: name): 1: Calendar. Existing labels: calendar.' } } });
+        const { user, container } = renderWithProviders(<TriagePage />);
+        await screen.findByRole('heading', { name: item.title });
+        await user.click(within(container).getByRole('button', { name: 'New request' }));
+        const drawer = screen.getByRole('dialog', { name: 'New request' });
+        await user.type(within(drawer).getByRole('textbox', { name: 'Title' }), 'Server refused');
+        await fillPlanningFields(user, drawer);
+        await user.click(within(drawer).getByRole('button', { name: 'Create request' }));
+        expect(await within(drawer).findByText(/missing required fields: labels \(at least one\)/)).toBeInTheDocument();
     });
     it('shows the named source link refusal beside the Source URL field', async () => {
         api.post.mockRejectedValueOnce({ response: { status: 400, data: { detail: {
@@ -96,6 +135,7 @@ describe('Triage shared page parts', () => {
         await user.click(within(container).getByRole('button', { name: 'New request' }));
         const drawer = screen.getByRole('dialog', { name: 'New request' });
         await user.type(within(drawer).getByRole('textbox', { name: 'Title' }), 'Board request');
+        await fillPlanningFields(user, drawer);
         await user.type(within(drawer).getByLabelText('Source URL'), 'http://192.168.1.20/board/7');
         await user.click(within(drawer).getByRole('button', { name: 'Create request' }));
         const field = await within(drawer).findByText(/Source link is not allowed.*Use a public http\(s\) link/);
@@ -109,6 +149,7 @@ describe('Triage shared page parts', () => {
         await user.click(within(container).getByRole('button', { name: 'New request' }));
         const drawer = screen.getByRole('dialog', { name: 'New request' });
         await user.type(within(drawer).getByRole('textbox', { name: 'Title' }), 'Local page');
+        await fillPlanningFields(user, drawer);
         await user.type(within(drawer).getByLabelText('Source URL'), '/tasks?project=6');
         await user.click(within(drawer).getByRole('button', { name: 'Create request' }));
         await waitFor(() => expect(api.post).toHaveBeenCalledWith('/triage', expect.objectContaining({ source_url: '/tasks?project=6' })));
@@ -146,6 +187,40 @@ describe('Triage shared page parts', () => {
         await waitFor(() => expect(api.post).toHaveBeenCalledWith(`/triage/7${endpoint}`, payload));
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
         expectPageChrome(container);
+    });
+    it('filters the list to the requests the server flags as needing details and marks them', async () => {
+        const base = api.get.getMockImplementation()!;
+        const closed = { ...secondItem, id: 9, title: 'Old request', status: 'converted' as const, needs_details: true };
+        api.get.mockImplementation(async (path: string) => path.startsWith('/triage?')
+            ? { data: [{ ...item, needs_details: true }, { ...secondItem, needs_details: false }, closed] }
+            : base(path));
+        const { user } = renderWithProviders(<TriagePage />);
+        await screen.findByRole('heading', { name: item.title });
+        expect(within(screen.getByRole('row', { name: /Import holidays/ })).getByText('Needs details')).toBeInTheDocument();
+        expect(screen.getByRole('row', { name: /Improve search/ })).toBeInTheDocument();
+        expect(within(screen.getByRole('row', { name: /Old request/ })).queryByText('Needs details')).not.toBeInTheDocument();
+        await user.selectOptions(screen.getByRole('combobox', { name: 'Details' }), 'needs');
+        expect(screen.queryByRole('row', { name: /Improve search/ })).not.toBeInTheDocument();
+        expect(screen.queryByRole('row', { name: /Old request/ })).not.toBeInTheDocument();
+        expect(screen.getByRole('row', { name: /Import holidays/ })).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Remove filter Details: Needs details' }));
+        expect(screen.getByRole('row', { name: /Improve search/ })).toBeInTheDocument();
+    });
+    it('names the missing fields when a new task is sent to triage, and sends them when present', async () => {
+        const { user } = renderWithProviders(<TaskForm iterationId={null} onSuccess={vi.fn()} onCancel={vi.fn()} />);
+        await screen.findByRole('textbox', { name: 'Task title' });
+        await user.type(screen.getByRole('textbox', { name: 'Task title' }), 'Send me');
+        await user.click(screen.getByRole('button', { name: 'Send to Triage' }));
+        expect(await screen.findByText(/Choose a project\. Add at least one label\. Enter a priority from 1 to 10\./)).toBeInTheDocument();
+        expect(api.post).not.toHaveBeenCalledWith('/triage', expect.anything());
+        await user.click(screen.getByRole('button', { name: 'More' }));
+        await user.selectOptions(screen.getByRole('combobox', { name: 'Project' }), '1');
+        await user.type(screen.getByRole('spinbutton', { name: 'Priority' }), '4');
+        await user.type(screen.getByRole('textbox', { name: 'Add custom label' }), 'calendar{Enter}');
+        await user.click(screen.getByRole('button', { name: 'Send to Triage' }));
+        await waitFor(() => expect(api.post).toHaveBeenCalledWith('/triage', expect.objectContaining({
+            title: 'Send me', project_hint_id: 1, priority_hint: 4, labels: ['calendar'],
+        })));
     });
     it('keeps chrome visible when supporting data fails and offers retry', async () => {
         api.get.mockRejectedValue(new Error('offline'));

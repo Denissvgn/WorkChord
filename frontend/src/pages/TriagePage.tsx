@@ -41,7 +41,7 @@ import { TriageActionModal } from '../components/triage/TriageActionModal';
 import { TriageDetailPanel } from '../components/triage/TriageDetailPanel';
 import { TriageList } from '../components/triage/TriageList';
 import { TriageToolbar } from '../components/triage/TriageToolbar';
-import { AGENT_SOURCE_LABEL_KEYS, getErrorMessage, getSourceLinkError, isDueSnoozed, makeLookup, toLocalDateTimeInputValue, triageFiltersFromSavedView, type DuplicateActionDefaults, type TriageLifecycleAction } from '../components/triage/triageUtils';
+import { AGENT_SOURCE_LABEL_KEYS, needsDetailsOpen, getErrorMessage, getSourceLinkError, isDueSnoozed, makeLookup, toLocalDateTimeInputValue, triageFiltersFromSavedView, type DuplicateActionDefaults, type TriageLifecycleAction } from '../components/triage/triageUtils';
 type ActionMutationInput =
     | { type: 'accept'; itemId: number; payload: TriageActionRequest }
     | { type: 'decline'; itemId: number; payload: TriageActionRequest }
@@ -64,6 +64,7 @@ const TriagePage = () => {
     const [statusFilter, setStatusFilter] = useState<TriageItemStatus | ''>('');
     const [activeOnly, setActiveOnly] = useState(true);
     const [labelFilter, setLabelFilter] = useState('');
+    const [needsDetailsOnly, setNeedsDetailsOnly] = useState(false);
     const [selectedId, setSelectedId] = useState<number | null>(null);
     const [isCreating, setIsCreating] = useState(false);
     const [actionState, setActionState] = useState<{
@@ -150,7 +151,9 @@ const TriagePage = () => {
 
     const projectsById = useMemo(() => makeLookup(projects), [projects]);
     const iterationsById = useMemo(() => makeLookup(iterations), [iterations]);
-    const visibleItems = useMemo(() => labelFilter ? triageItems.filter(item => item.labels.includes(labelFilter)) : triageItems, [triageItems, labelFilter]);
+    const visibleItems = useMemo(() => triageItems
+        .filter(item => !labelFilter || item.labels.includes(labelFilter))
+        .filter(item => !needsDetailsOnly || needsDetailsOpen(item)), [triageItems, labelFilter, needsDetailsOnly]);
     const selectedItem = useMemo(() => visibleItems.find(item => item.id === selectedId) ?? visibleItems[0] ?? null, [selectedId, visibleItems]);
     const effectiveSelectedId = selectedItem?.id ?? null;
     const sources = useMemo(() => Array.from(new Set([
@@ -167,6 +170,7 @@ const TriagePage = () => {
         Number(Boolean(sourceFilter)) +
         Number(Boolean(statusFilter)) +
         Number(Boolean(labelFilter)) +
+        Number(needsDetailsOnly) +
         Number(!activeOnly);
     const resetFilters = () => {
         clearRequestedViewParam();
@@ -174,6 +178,7 @@ const TriagePage = () => {
         setSourceFilter('');
         setStatusFilter('');
         setLabelFilter('');
+        setNeedsDetailsOnly(false);
         setActiveOnly(true);
     };
     const [createTitle, setCreateTitle] = useState('');
@@ -363,7 +368,7 @@ const TriagePage = () => {
                 </div>
             )}
 
-            <TriageToolbar search={search} source={sourceFilter} status={statusFilter} label={labelFilter} activeOnly={activeOnly}
+            <TriageToolbar search={search} source={sourceFilter} status={statusFilter} label={labelFilter} details={needsDetailsOnly ? 'needs' : ''} activeOnly={activeOnly}
                 sources={sources} labels={Array.from(new Set(allTriageItems.flatMap(item => item.labels))).sort()}
                 onSearch={value => { clearRequestedViewParam(); setSearch(value); }}
                 onFilter={(id, value) => {
@@ -371,6 +376,7 @@ const TriagePage = () => {
                     if (id === 'status') setStatusFilter(value as TriageItemStatus | '');
                     if (id === 'source') setSourceFilter(value);
                     if (id === 'label') setLabelFilter(value);
+                    if (id === 'details') setNeedsDetailsOnly(value === 'needs');
                 }}
                 onView={value => { clearRequestedViewParam(); setActiveOnly(value); }} onClear={resetFilters} />
             {activeSavedView && <p className="text-sm text-content-secondary">{t('surfaces.projectsPage.savedView')}: {activeSavedView.name}</p>}

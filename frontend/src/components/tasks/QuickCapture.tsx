@@ -15,8 +15,9 @@ import type { TriageItem } from '../../types/triage';
 export type QuickCaptureTarget = { kind: 'task'; iterationId: number } | { kind: 'triage' };
 
 /**
- * One line that captures work from a title and Enter. Priority is left to the
- * server default, and "More fields" carries the title into the full form.
+ * One line that captures work from a title and Enter. Tasks are created from the
+ * title alone; requests open the full form, since the server needs their project,
+ * labels and priority. "More fields" carries the title into the full form.
  * `listRow` draws it as the first row of a list instead of a field of its own.
  */
 export const QuickCapture = ({ target, onExpand, listRow = false }: {
@@ -54,6 +55,12 @@ export const QuickCapture = ({ target, onExpand, listRow = false }: {
         event.preventDefault();
         const value = title.trim();
         if (!value || capture.isPending) return;
+        // A request needs its project, labels and priority, so Enter opens the full form with the title.
+        if (target.kind === 'triage') {
+            setTitle('');
+            onExpand(value);
+            return;
+        }
         capture.mutate(value);
     };
     const label = t(target.kind === 'task' ? 'quickCapture.taskLabel' : 'quickCapture.triageLabel');
