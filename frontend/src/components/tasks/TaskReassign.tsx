@@ -81,7 +81,8 @@ export const TaskReassign = ({ task, disabled = false, focusOnMount = false, onT
                     escalation: [], escalate_after_failed_runs: 2, ...task.brief.routing, schema_version: 1,
                     first_rung: {
                         catalog_key: staged.catalogKey, effort: entry?.effort ?? null, configured_model_alias: entry?.configured_model_alias ?? null,
-                        harness: previous?.harness || staged.actor.display_name || staged.actor.name,
+                        // The roster carries no runtime kind, so the previous harness is kept only when the agent stays the same.
+                        harness: (choice === (task.assignee?.id ?? null) && previous?.harness) || staged.actor.display_name || staged.actor.name,
                     },
                 };
                 brief = { ...task.brief, routing };

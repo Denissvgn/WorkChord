@@ -93,6 +93,16 @@ describe('choosing a model and agent by capability from the routing section', ()
         expect(data.brief.routing.first_rung).toMatchObject({ catalog_key: 'alpha-large.high', effort: 'high', harness: 'Vendor Agent' });
     });
 
+    it('keeps the previous harness only when the chosen agent is the current assignee', async () => {
+        const same = { ...task, assignee: { id: 9, name: 'Vendor Agent' }, brief: { ...task.brief, routing: { ...routing, first_rung: { catalog_key: 'old.model', harness: 'Claude Code' } } } } as unknown as Task;
+        const view = renderWithProviders(<TaskReassign task={same} onTaskUpdated={vi.fn()} onPending={vi.fn()} />);
+        await view.user.click(await screen.findByRole('button', { name: 'Choose by capability' }));
+        await view.user.click(await screen.findByRole('button', { name: 'Choose Alpha Large with Vendor Agent' }));
+        await view.user.click(await screen.findByRole('button', { name: 'Save first rung and assignee' }));
+        await waitFor(() => expect(tasks.update).toHaveBeenCalledTimes(1));
+        expect(tasks.update.mock.calls[0][1].brief.routing.first_rung.harness).toBe('Claude Code');
+    });
+
     it('keeps Save available when the preview check, made against the old first rung, flags the new one', async () => {
         tasks.routingCheck.mockResolvedValue({
             task_id: 312, assignee_id: 9, assignee_publishers: [], assignee_catalog_keys: ['alpha-large.high'], different_publisher_required: false,
