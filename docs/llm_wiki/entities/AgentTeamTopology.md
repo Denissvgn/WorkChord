@@ -40,16 +40,16 @@ flowchart LR
     n0["AgentTeamTopology (backend/app/models/agent.py)"]
     n1["Base (backend/app/database.py)"]
     n2["backend/app/models/__init__.py"]
-    n3["_member_contract_outdated (backend/app/services/agent_team_setup_service.py)"]
-    n4["AgentTeamSetupService._apply_create_or_update (backend/app/services/agent_team_setup_service.py)"]
-    n5["AgentTeamSetupService._apply_disable (backend/app/services/agent_team_setup_service.py)"]
-    n6["AgentTeamSetupService._apply_identity_replacement (backend/app/services/agent_team_setup_service.py)"]
-    n7["AgentTeamSetupService._apply_replace_recovery (backend/app/services/agent_team_setup_service.py)"]
-    n8["AgentTeamSetupService._count_ack_attempt (backend/app/services/agent_team_setup_service.py)"]
-    n9["AgentTeamSetupService._ensure_topology_for_apply (backend/app/services/agent_team_setup_service.py)"]
-    n10["AgentTeamSetupService._handoff (backend/app/services/agent_team_setup_service.py)"]
-    n11["AgentTeamSetupService._member_record (backend/app/services/agent_team_setup_service.py)"]
-    n12["AgentTeamSetupService._reconcile_bindings (backend/app/services/agent_team_setup_service.py)"]
+    n3["backend/app/services/agent_dispatchability.py"]
+    n4["_member_contract_outdated (backend/app/services/agent_team_setup_service.py)"]
+    n5["AgentTeamSetupService._apply_create_or_update (backend/app/services/agent_team_setup_service.py)"]
+    n6["AgentTeamSetupService._apply_disable (backend/app/services/agent_team_setup_service.py)"]
+    n7["AgentTeamSetupService._apply_identity_replacement (backend/app/services/agent_team_setup_service.py)"]
+    n8["AgentTeamSetupService._apply_replace_recovery (backend/app/services/agent_team_setup_service.py)"]
+    n9["AgentTeamSetupService._count_ack_attempt (backend/app/services/agent_team_setup_service.py)"]
+    n10["AgentTeamSetupService._ensure_topology_for_apply (backend/app/services/agent_team_setup_service.py)"]
+    n11["AgentTeamSetupService._handoff (backend/app/services/agent_team_setup_service.py)"]
+    n12["AgentTeamSetupService._member_record (backend/app/services/agent_team_setup_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -65,7 +65,7 @@ flowchart LR
     click n0 "../modules/models_agent.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
-    click n3 "../modules/agent_team_setup_service.md"
+    click n3 "../modules/agent_dispatchability.md"
     click n4 "../modules/agent_team_setup_service.md"
     click n5 "../modules/agent_team_setup_service.md"
     click n6 "../modules/agent_team_setup_service.md"
@@ -94,6 +94,7 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
+| `agent_dispatchability` | import | [agent_dispatchability](../modules/agent_dispatchability.md) | — |
 | `_member_contract_outdated` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._apply_create_or_update` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._apply_disable` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
@@ -104,6 +105,5 @@ flowchart LR
 | `AgentTeamSetupService._ensure_topology_for_apply` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._handoff` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._member_record` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
-| `AgentTeamSetupService._reconcile_bindings` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 
-> References: showing 12 of 29 logical references; 17 omitted by the 12-row generated summary limit.
+> References: showing 12 of 33 logical references; 21 omitted by the 12-row generated summary limit.

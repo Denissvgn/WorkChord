@@ -83,6 +83,12 @@ export const formatDraftDescription = (draft: TriageTaskDraftResponse) => {
     return sections.join('\n\n');
 };
 
+/** Statuses whose items still need planning; declined, duplicate and converted items do not. */
+const OPEN_TRIAGE_STATUSES: TriageItemStatus[] = ['new', 'accepted', 'snoozed'];
+
+/** An open item the server flags as missing project, labels or priority. */
+export const needsDetailsOpen = (item: TriageItem) => item.needs_details === true && OPEN_TRIAGE_STATUSES.includes(item.status);
+
 export const isDueSnoozed = (item: TriageItem) => {
     if (item.status !== 'snoozed' || !item.snoozed_until) return false;
     return new Date(item.snoozed_until).getTime() <= Date.now();

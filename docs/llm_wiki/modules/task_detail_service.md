@@ -34,6 +34,7 @@ Human ownership queues apply complete inherited deferral policy to every bounded
 | `app.services.task_display_state` | `displayed_state_expression`, `task_state_clause`, `validate_state_filter` |
 | `app.services.task_domain_service` | `TaskDomainService` |
 | `app.services.task_postponement_service` | `open_postponement`, `postponement_record` |
+| `app.services.task_routing_service` | `routing_check_on_read` |
 | `app.services.task_service` | `TaskService` |
 | `app.sql_semantics` | `portable_contains` |
 | `sqlalchemy` | `and_`, `literal`, `or_`, `select` |
@@ -61,7 +62,7 @@ flowchart LR
 |---|---|
 | Inbound | `backend` (6) |
 | Inbound | `scripts` (1) |
-| Outbound | `backend` (19) |
+| Outbound | `backend` (20) |
 
 ### External packages
 
@@ -69,7 +70,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 26 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 27 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

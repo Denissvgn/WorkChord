@@ -4,8 +4,8 @@ import { Input } from '../common/Input';
 import { FilterBar, PageToolbar, ViewSwitch } from '../ui';
 import { AGENT_SOURCE_LABEL_KEYS, statusLabelKeys, statusOptions } from './triageUtils';
 
-export const TriageToolbar = ({ search, source, status, label, activeOnly, sources, labels, onSearch, onFilter, onView, onClear }: {
-    search: string; source: string; status: string; label: string; activeOnly: boolean; sources: string[]; labels: string[];
+export const TriageToolbar = ({ search, source, status, label, details, activeOnly, sources, labels, onSearch, onFilter, onView, onClear }: {
+    search: string; source: string; status: string; label: string; details: string; activeOnly: boolean; sources: string[]; labels: string[];
     onSearch: (value: string) => void; onFilter: (id: string, value: string) => void;
     onView: (activeOnly: boolean) => void; onClear: () => void;
 }) => {
@@ -20,6 +20,7 @@ export const TriageToolbar = ({ search, source, status, label, activeOnly, sourc
             { id: 'status', label: t('surfaces.triagePage.status'), value: status, options: statusOptions.map(value => ({ value, label: t(statusLabelKeys[value]) })) },
             { id: 'source', label: t('surfaces.triagePage.source'), value: source, options: sources.map(value => ({ value, label: AGENT_SOURCE_LABEL_KEYS[value] ? t(AGENT_SOURCE_LABEL_KEYS[value]) : value })) },
             { id: 'label', label: t('surfaces.triagePage.labels'), value: label, options: labels.map(value => ({ value, label: value })) },
+            { id: 'details', label: t('surfaces.triagePage.detailsFilterLabel'), value: details, options: [{ value: 'needs', label: t('surfaces.triagePage.needsDetails') }] },
         ]} onChange={onFilter} onClear={onClear} />}
         viewSwitch={<ViewSwitch label={t('surfaces.triagePage.show')} value={activeOnly ? 'waiting' : 'all'}
             options={[{ value: 'waiting', label: t('surfaces.triagePage.waiting') }, { value: 'all', label: t('surfaces.triagePage.all') }]}

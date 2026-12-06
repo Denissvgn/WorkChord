@@ -16,7 +16,7 @@ _Auto-generated from `frontend/src/components/agent/TaskRoutingPanel.test.tsx`._
 | `../../types/agent` | `AgentActorRosterItem`, `AgentCapabilities`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRoutingPreviewResponse`, `AgentTaskAssignment`, `TaskRoutingAssessment`, `TaskRoutingAssessmentState` | Declaration | erased |
 | `../../types/task` | `Task` | Declaration | erased |
 | `./TaskRoutingPanel` | `TaskRoutingPanel` | — | compiler-dependent |
-| `@testing-library/react` | `screen`, `waitFor` | — | compiler-dependent |
+| `@testing-library/react` | `screen`, `waitFor`, `within` | — | compiler-dependent |
 | `vitest` | `beforeEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
 
 ## Module Signals

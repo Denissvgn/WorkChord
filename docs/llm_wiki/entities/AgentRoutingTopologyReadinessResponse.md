@@ -1,6 +1,6 @@
 # AgentRoutingTopologyReadinessResponse
 
-**Location:** `backend/app/schemas/agent.py:864`
+**Location:** `backend/app/schemas/agent.py:863`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)

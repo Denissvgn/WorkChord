@@ -33,6 +33,7 @@ from app.schemas.triage import (
     TriageSnoozeRequest,
     TriageTaskDraftRequest,
     TriageTaskDraftResponse,
+    missing_filing_fields,
 )
 from app.services.task_service import TaskService
 from app.services.request_source_service import RequestSourceService
@@ -769,6 +770,45 @@ class TriageService:
             if text and text not in result:
                 result.append(text)
         return result
+
+    async def require_filing_details(self, data: TriageItemCreate, *, agent_filed: bool = False) -> None:
+        """Refuse a filed item that lacks what is needed to find and plan it.
+
+        Applies to items filed through the HTTP route, the agent route and the MCP tool. Items
+        created by imports, mirrors and webhooks go through ``create`` directly and are accepted
+        as they are; the response then reports ``needs_details``.
+        """
+        missing = missing_filing_fields(data.project_hint_id, data.labels, data.priority_hint)
+        if agent_filed and not (data.source or "").strip():
+            missing.append("source")
+        if not missing:
+            return
+        from app.models.label import Label
+
+        projects = (
+            await self.db.execute(select(Project.id, Project.name)
+                .where(Project.status.in_(["planned", "active"]))
+                .order_by(Project.id))
+        ).all()
+        slugs = (
+            await self.db.execute(
+                select(Label.slug).where(Label.is_active.is_(True)).order_by(Label.slug)
+            )
+        ).scalars().all()
+        project_text = "; ".join(f"{pid}: {name}" for pid, name in projects) or "none exist yet"
+        label_text = ", ".join(slugs) or "none defined yet"
+        hints = {
+            "project_hint_id": "project_hint_id (the project the item belongs to)",
+            "labels": "labels (at least one)",
+            "priority_hint": "priority_hint (1 to 10)",
+            "source": "source (which run or review produced the item)",
+        }
+        raise ValueError(
+            "Triage item is missing required fields: "
+            + ", ".join(hints[name] for name in missing)
+            + f". Valid projects (id: name): {project_text}. Existing labels: {label_text}."
+            + " assignee_hint and iteration_hint_id are optional but worth providing."
+        )
 
     async def create(
         self,

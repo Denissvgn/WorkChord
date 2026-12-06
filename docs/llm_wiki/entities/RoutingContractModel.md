@@ -45,15 +45,15 @@ flowchart LR
     n2["AgentModelBindingDisable (backend/app/schemas/agent_routing.py)"]
     n3["AgentModelBindingFields (backend/app/schemas/agent_routing.py)"]
     n4["AgentModelBindingUpdate (backend/app/schemas/agent_routing.py)"]
-    n5["AgentModelCardReference (backend/app/schemas/agent_routing.py)"]
-    n6["AgentModelCatalogDisable (backend/app/schemas/agent_routing.py)"]
-    n7["AgentModelCatalogFields (backend/app/schemas/agent_routing.py)"]
-    n8["AgentModelCatalogUpdate (backend/app/schemas/agent_routing.py)"]
-    n9["AgentModelMutationReceipt (backend/app/schemas/agent_routing.py)"]
-    n10["AgentRoutingCandidate (backend/app/schemas/agent_routing.py)"]
-    n11["AgentRoutingExclusion (backend/app/schemas/agent_routing.py)"]
-    n12["AgentRoutingPreviewCreate (backend/app/schemas/agent_routing.py)"]
-    n13["AgentRoutingPreviewResponse (backend/app/schemas/agent_routing.py)"]
+    n5["AgentModelCatalogDisable (backend/app/schemas/agent_routing.py)"]
+    n6["AgentModelCatalogFields (backend/app/schemas/agent_routing.py)"]
+    n7["AgentModelCatalogUpdate (backend/app/schemas/agent_routing.py)"]
+    n8["AgentModelMutationReceipt (backend/app/schemas/agent_routing.py)"]
+    n9["AgentRoutingCandidate (backend/app/schemas/agent_routing.py)"]
+    n10["AgentRoutingExclusion (backend/app/schemas/agent_routing.py)"]
+    n11["AgentRoutingPreviewCreate (backend/app/schemas/agent_routing.py)"]
+    n12["AgentRoutingPreviewResponse (backend/app/schemas/agent_routing.py)"]
+    n13["RequiredModelEnvelope (backend/app/schemas/agent_routing.py)"]
     n14["RoutingContractModel.validate_encoded_packet_size (backend/app/schemas/agent_routing.py)"]
     n0 --> n1
     n2 --> n0
@@ -99,7 +99,6 @@ flowchart LR
 | Subclass | `AgentModelBindingDisable` | [agent_routing](../modules/agent_routing.md) |
 | Subclass | `AgentModelBindingFields` | [agent_routing](../modules/agent_routing.md) |
 | Subclass | `AgentModelBindingUpdate` | [agent_routing](../modules/agent_routing.md) |
-| Subclass | `AgentModelCardReference` | [agent_routing](../modules/agent_routing.md) |
 | Subclass | `AgentModelCatalogDisable` | [agent_routing](../modules/agent_routing.md) |
 | Subclass | `AgentModelCatalogFields` | [agent_routing](../modules/agent_routing.md) |
 | Subclass | `AgentModelCatalogUpdate` | [agent_routing](../modules/agent_routing.md) |
@@ -108,6 +107,7 @@ flowchart LR
 | Subclass | `AgentRoutingExclusion` | [agent_routing](../modules/agent_routing.md) |
 | Subclass | `AgentRoutingPreviewCreate` | [agent_routing](../modules/agent_routing.md) |
 | Subclass | `AgentRoutingPreviewResponse` | [agent_routing](../modules/agent_routing.md) |
+| Subclass | `RequiredModelEnvelope` | [agent_routing](../modules/agent_routing.md) |
 
 ### References
 

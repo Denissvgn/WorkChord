@@ -153,4 +153,17 @@ describe('RoutingCandidateComparison', () => {
         expect(onSelectCandidate).toHaveBeenCalledOnce();
         expect(onSelectCandidate).toHaveBeenCalledWith(eligibleRoutingCandidate);
     });
+
+    it('names the reasoning tier of a candidate with its band', () => {
+        renderWithProviders(
+            <RoutingCandidateComparison
+                preview={modelAwareRoutingPreview}
+                roster={modelAwareRoutingRoster}
+                selectedCandidateKey={null}
+                onSelectCandidate={vi.fn()}
+            />,
+        );
+
+        expect(screen.getByText(/Advanced \(3\) \//)).toBeVisible();
+    });
 });

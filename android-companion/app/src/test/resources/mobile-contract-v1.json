@@ -2317,6 +2317,11 @@
               "title": "Agent Definition Blockers",
               "type": "array"
             },
+            "agent_rows_undispatchable": {
+              "default": 0,
+              "title": "Agent Rows Undispatchable",
+              "type": "integer"
+            },
             "assigned_hours": {
               "default": 0.0,
               "title": "Assigned Hours",
@@ -2352,6 +2357,17 @@
             },
             "closure": {
               "$ref": "#/components/schemas/IterationClosure"
+            },
+            "dispatch_team_key": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Dispatch Team Key"
             },
             "has_schedule": {
               "title": "Has Schedule",
@@ -2422,6 +2438,13 @@
             "team_members_no_capacity": {
               "title": "Team Members No Capacity",
               "type": "integer"
+            },
+            "undispatchable_agent_rows": {
+              "items": {
+                "$ref": "#/components/schemas/UndispatchableAgentRow"
+              },
+              "title": "Undispatchable Agent Rows",
+              "type": "array"
             }
           },
           "required": [
@@ -7486,7 +7509,7 @@
                   "type": "null"
                 }
               ],
-              "description": "Present on a write that changed the assignee or routing: whether the routing is consistent, its issues and a consistent replacement with a suggested reviewer."
+              "description": "Present on a single-task read (the task, its detail and the agent task read) and on a write that changed the assignee or routing: whether the routing is consistent, its issues and a consistent replacement with a suggested reviewer. GET /api/tasks/{id}/routing/check reads it alone, also for a proposed assignee."
             },
             "sort_order": {
               "default": 0,
@@ -9677,6 +9700,20 @@
               "title": "Metadata Json",
               "type": "object"
             },
+            "missing_details": {
+              "description": "Planning fields the item still lacks (project, labels, priority).",
+              "items": {
+                "type": "string"
+              },
+              "readOnly": true,
+              "title": "Missing Details",
+              "type": "array"
+            },
+            "needs_details": {
+              "readOnly": true,
+              "title": "Needs Details",
+              "type": "boolean"
+            },
             "priority_hint": {
               "anyOf": [
                 {
@@ -9758,6 +9795,8 @@
             "status",
             "created_at",
             "updated_at",
+            "missing_details",
+            "needs_details",
             "brief"
           ],
           "title": "TriageItemResponse",
@@ -9806,6 +9845,61 @@
             "message"
           ],
           "title": "TriageSourceLinkOutcome",
+          "type": "object"
+        },
+        "UndispatchableAgentRow": {
+          "description": "An agent capacity row carrying open work whose profile has no agent the team's PM can dispatch.",
+          "properties": {
+            "open_task_count": {
+              "title": "Open Task Count",
+              "type": "integer"
+            },
+            "profile_id": {
+              "title": "Profile Id",
+              "type": "integer"
+            },
+            "profile_name": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Profile Name"
+            },
+            "reason": {
+              "description": "no_agent: no agent actor is bound to the profile; agent_disabled: every bound actor is disabled; agent_not_active: the bound actor is still onboarding; agent_not_authorized: its role or scopes do not allow execution; agent_team_disabled: its team or team membership is disabled; agent_outside_team: it belongs to another team than the reading PM's; no_model_binding: model-aware routing is enforced and no otherwise dispatchable actor has an enabled model binding. Runtime presence is not judged.",
+              "enum": [
+                "no_agent",
+                "agent_disabled",
+                "agent_not_active",
+                "agent_not_authorized",
+                "agent_team_disabled",
+                "agent_outside_team",
+                "no_model_binding"
+              ],
+              "title": "Reason",
+              "type": "string"
+            },
+            "row_name": {
+              "title": "Row Name",
+              "type": "string"
+            },
+            "team_member_id": {
+              "title": "Team Member Id",
+              "type": "integer"
+            }
+          },
+          "required": [
+            "team_member_id",
+            "row_name",
+            "profile_id",
+            "reason",
+            "open_task_count"
+          ],
+          "title": "UndispatchableAgentRow",
           "type": "object"
         },
         "UserSession": {

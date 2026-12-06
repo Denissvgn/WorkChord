@@ -28,7 +28,6 @@ Importing the recovery models registers the transactional task deletion hook alo
 | `app.models.iteration` | `Iteration` |
 | `app.models.label` | `Label`, `LabelGroup` |
 | `app.models.maintenance` | `MaintenanceWindow`, `MaintenanceWindowReceipt` |
-| `app.models.model_card` | `ModelCard`, `ModelCardCatalogLink` |
 | `app.models.native_connection` | `NativeConnection` |
 | `app.models.outbound_webhook` | `OutboundDeliveryChannel`, `OutboundWebhookDelivery`, `OutboundWebhookDeliveryStatus`, `OutboundWebhookEvent`, `OutboundWebhookTarget` |
 | `app.models.plan_share` | `PlanShare` |
@@ -72,6 +71,6 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (9) |
-| Outbound | `backend` (40) |
+| Outbound | `backend` (39) |
 
-> All 49 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 48 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

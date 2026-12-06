@@ -85,11 +85,11 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_task_status_history | service.get_by_id | 978 | `service.get_by_id(task_id)` |
-| get_task_status_history | HTTPException | 980 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| get_task_status_history | service.get_status_history | 985 | `service.get_status_history(task_id)` |
-| get_task_status_history | TaskStatusLogResponse | 988 | `TaskStatusLogResponse(id=log.id, task_id=log.task_id, from_status=log.from_status, to_status=log.to_status, changed_at=log.changed_at, reason=log.reason, triggered_by=log.triggered_by, affected_task_ids=...)` |
-| get_task_status_history | json.loads | 996 | `json.loads(log.affected_task_ids)` |
+| get_task_status_history | service.get_by_id | 981 | `service.get_by_id(task_id)` |
+| get_task_status_history | HTTPException | 983 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| get_task_status_history | service.get_status_history | 988 | `service.get_status_history(task_id)` |
+| get_task_status_history | TaskStatusLogResponse | 991 | `TaskStatusLogResponse(id=log.id, task_id=log.task_id, from_status=log.from_status, to_status=log.to_status, changed_at=log.changed_at, reason=log.reason, triggered_by=log.triggered_by, affected_task_ids=...)` |
+| get_task_status_history | json.loads | 999 | `json.loads(log.affected_task_ids)` |
 
 ### Boundary effects
 
@@ -99,10 +99,10 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_task_status_history` | `service.get_by_id` | 978 |
-| external_call | `get_task_status_history` | `HTTPException` | 980 |
-| unresolved_call | `get_task_status_history` | `service.get_status_history` | 985 |
-| external_call | `get_task_status_history` | `json.loads` | 996 |
+| unresolved_call | `get_task_status_history` | `service.get_by_id` | 981 |
+| external_call | `get_task_status_history` | `HTTPException` | 983 |
+| unresolved_call | `get_task_status_history` | `service.get_status_history` | 988 |
+| external_call | `get_task_status_history` | `json.loads` | 999 |
 
 ## Behavior
 

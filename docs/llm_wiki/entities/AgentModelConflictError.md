@@ -1,6 +1,6 @@
 # AgentModelConflictError
 
-**Location:** `backend/app/services/agent_model_catalog_service.py:59`
+**Location:** `backend/app/services/agent_model_catalog_service.py:58`
 **Kind:** Class
 **Bases:** `AgentConflictError`
 **Module:** [agent_model_catalog_service](../modules/agent_model_catalog_service.md)
@@ -37,7 +37,7 @@ flowchart LR
     n9["AgentModelCatalogService._require_default_slot (backend/app/services/agent_model_catalog_service.py)"]
     n10["AgentModelCatalogService._require_reconciliation (backend/app/services/agent_model_catalog_service.py)"]
     n11["reconcile_execution (backend/app/services/execution_reconciliation.py)"]
-    n12["ModelCardService._entries (backend/app/services/model_card_service.py)"]
+    n12["reconcile_window (backend/app/services/planning_window_reconciliation.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -62,7 +62,7 @@ flowchart LR
     click n9 "../modules/agent_model_catalog_service.md"
     click n10 "../modules/agent_model_catalog_service.md"
     click n11 "../modules/execution_reconciliation.md"
-    click n12 "../modules/model_card_service.md"
+    click n12 "../modules/planning_window_reconciliation.md"
 ```
 
 ### Summary
@@ -92,6 +92,6 @@ flowchart LR
 | `AgentModelCatalogService._require_default_slot` | call | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | 1 |
 | `AgentModelCatalogService._require_reconciliation` | call | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | 1 |
 | `reconcile_execution` | call | [execution_reconciliation](../modules/execution_reconciliation.md) | 2 |
-| `ModelCardService._entries` | call | [model_card_service](../modules/model_card_service.md) | 1 |
+| `reconcile_window` | call | [planning_window_reconciliation](../modules/planning_window_reconciliation.md) | 2 |
 
-> References: showing 12 of 32 logical references; 20 omitted by the 12-row generated summary limit.
+> References: showing 12 of 24 logical references; 12 omitted by the 12-row generated summary limit.

@@ -1,8 +1,23 @@
-import { describe, expect, it } from 'vitest';
-import { screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { screen, waitFor } from '@testing-library/react';
+import i18n, { changeAppLanguage } from '../../i18n/i18n';
 import { renderWithProviders } from '../../test/renderWithProviders';
+import type { CapacityIssue } from '../../types/gantt';
 import { getApiCapacityIssues } from '../../utils/apiError';
 import { CapacityIssueList } from './CapacityIssueList';
+
+const close = vi.hoisted(() => vi.fn());
+vi.mock('../../services/iterationService', () => ({ iterationService: { close } }));
+
+const conflict = (harbor: Record<string, unknown>, message = 'All work in Harbor delivery is finished: close it to release the capacity it holds.'): CapacityIssue[] => [{
+    profile_id: 4, code: 'shared_capacity_overallocated', profile_name: 'Sam Rivera', dates: ['2026-01-05'],
+    date_ranges: [{ start_date: '2026-01-05', end_date: '2026-01-05' }],
+    iterations: [
+        { iteration_id: 1, name: 'January delivery', start_date: '2026-01-05', end_date: '2026-01-30', availability_percent: 100, is_current: true, closable: false },
+        { iteration_id: 2, name: 'Harbor delivery', start_date: '2026-01-05', end_date: '2026-01-30', availability_percent: 100, is_current: false, ...harbor },
+    ],
+    message,
+}];
 
 const refusal = {
     response: {
@@ -27,6 +42,11 @@ const refusal = {
 };
 
 describe('CapacityIssueList', () => {
+    afterEach(async () => {
+        close.mockReset();
+        await i18n.changeLanguage('en');
+    });
+
     it('names the person, the days in conflict and the iterations that share them', () => {
         renderWithProviders(<CapacityIssueList issues={getApiCapacityIssues(refusal)} />);
         const section = screen.getByRole('region', { name: 'Capacity needs attention' });
@@ -35,9 +55,67 @@ describe('CapacityIssueList', () => {
         expect(section).toHaveTextContent('Shared by iterations: January delivery, Harbor delivery');
     });
 
+    it('shows the sentence for a forecast that exceeds the iteration dates', () => {
+        renderWithProviders(<CapacityIssueList issues={[{
+            profile_id: null, code: 'schedule_outside_allocation', task_ids: [7, 8],
+            message: 'The forecast exceeds its allocation dates. Extend the iteration or move the work before committing.',
+        }]} />);
+        expect(screen.getByRole('region', { name: 'Capacity needs attention' }))
+            .toHaveTextContent('The forecast exceeds its allocation dates.');
+    });
+
     it('shows nothing when the refusal carries no capacity issues', () => {
         expect(getApiCapacityIssues({ response: { data: { detail: 'Not found' } } })).toEqual([]);
         renderWithProviders(<CapacityIssueList issues={[]} />);
         expect(screen.queryByRole('region', { name: 'Capacity needs attention' })).not.toBeInTheDocument();
+    });
+
+    it('offers closing a sharing iteration whose work is all finished', async () => {
+        close.mockResolvedValue({ revision: 8, can_manage: true, blocking_tasks: {}, closed_on: '2026-01-05', released_hours: 120 });
+        const closed = vi.fn();
+        const { user } = renderWithProviders(<CapacityIssueList issues={conflict({ closable: true, revision: 7, can_close: true })} onIterationClosed={closed} />);
+        expect(screen.getByText('All work in Harbor delivery is finished. Closing a finished iteration releases the capacity it holds from today.')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Close January delivery' })).not.toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'Close Harbor delivery' }));
+        await waitFor(() => expect(closed).toHaveBeenCalledWith('Harbor delivery'));
+        expect(close).toHaveBeenCalledWith(2, 7);
+    });
+
+    it('names a finished iteration without a close action for a reader who cannot close it', () => {
+        renderWithProviders(<CapacityIssueList issues={conflict({ closable: true, revision: 7, can_close: false })} />);
+        expect(screen.getByText(/All work in Harbor delivery is finished/)).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /Close/ })).not.toBeInTheDocument();
+    });
+
+    it('never offers closing an iteration with open work', () => {
+        renderWithProviders(<CapacityIssueList issues={conflict({ closable: false }, 'Reduce overlapping allocations or change the plan dates before committing.')} />);
+        expect(screen.queryByText(/is finished/)).not.toBeInTheDocument();
+        expect(screen.getByText('Reduce overlapping allocations or change the plan dates before committing.')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: /Close/ })).not.toBeInTheDocument();
+    });
+
+    it('shows the close refusal beside the conflict', async () => {
+        close.mockRejectedValue(new Error('offline'));
+        const { user } = renderWithProviders(<CapacityIssueList issues={conflict({ closable: true, revision: 7, can_close: true })} />);
+        await user.click(screen.getByRole('button', { name: 'Close Harbor delivery' }));
+        expect(await screen.findByRole('alert')).toBeInTheDocument();
+    });
+
+    it('asks to calculate again when the close is refused for a changed iteration', async () => {
+        close.mockRejectedValue({ response: { status: 409, data: { detail: { code: 'iteration_version_conflict', message: 'Stale' } } } });
+        const { user } = renderWithProviders(<CapacityIssueList issues={conflict({ closable: true, revision: 7, can_close: true })} />);
+        await user.click(screen.getByRole('button', { name: 'Close Harbor delivery' }));
+        expect(await screen.findByRole('alert')).toHaveTextContent('Harbor delivery changed after this schedule was calculated. Calculate the schedule again before closing it.');
+    });
+
+    it('says the forecast, not the iteration, reaches a year without a calendar, in Russian too', async () => {
+        const issues: CapacityIssue[] = [{ profile_id: null, code: 'calendar_outside_year', scope: 'forecast', forecast_date: '2027-01-04',
+            missing_calendar_years: [2027], message: 'The forecast reaches 2027.' }];
+        const { unmount } = renderWithProviders(<CapacityIssueList issues={issues} />);
+        expect(screen.getByText(/The forecast reaches 2027, for which no working calendar is selected: its first date without a calendar is (Jan(uary)? 4, 2027|4 Jan)/)).toBeInTheDocument();
+        unmount();
+        await changeAppLanguage('ru');
+        renderWithProviders(<CapacityIssueList issues={issues} />);
+        expect(screen.getByText(/Прогноз доходит до 2027 года, для которого не выбран рабочий календарь: первая дата без календаря/)).toBeInTheDocument();
     });
 });

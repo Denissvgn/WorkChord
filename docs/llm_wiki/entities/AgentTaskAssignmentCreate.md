@@ -1,6 +1,6 @@
 # AgentTaskAssignmentCreate
 
-**Location:** `backend/app/schemas/agent.py:625`
+**Location:** `backend/app/schemas/agent.py:624`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)

@@ -50,9 +50,13 @@ it('ignores an empty title and hands the typed title to the full form', async ()
     expect(input).toHaveValue('');
 });
 
-it('captures a request into triage', async () => {
-    const { user } = renderWithProviders(<QuickCapture target={{ kind: 'triage' }} onExpand={vi.fn()} />);
-    await user.type(screen.getByRole('textbox', { name: 'Quick add a request' }), 'Customer email{Enter}');
-    await waitFor(() => expect(services.triage.create).toHaveBeenCalledWith({ title: 'Customer email' }));
+it('hands a request title to the full form on Enter, since a request needs its project, labels and priority', async () => {
+    const onExpand = vi.fn();
+    const { user } = renderWithProviders(<QuickCapture target={{ kind: 'triage' }} onExpand={onExpand} />);
+    const input = screen.getByRole('textbox', { name: 'Quick add a request' });
+    await user.type(input, 'Customer email{Enter}');
+    expect(onExpand).toHaveBeenCalledWith('Customer email');
+    expect(input).toHaveValue('');
+    expect(services.triage.create).not.toHaveBeenCalled();
     expect(services.task.create).not.toHaveBeenCalled();
 });

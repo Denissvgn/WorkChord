@@ -1,6 +1,6 @@
 # AgentHarnessSession
 
-**Location:** `backend/app/schemas/agent.py:466`
+**Location:** `backend/app/schemas/agent.py:465`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)

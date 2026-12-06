@@ -13,10 +13,9 @@ Operator-owned model catalog, binding administration, and audit receipts.
 | `__future__` | `annotations` |
 | `app.commands` | `commit_or_flush` |
 | `app.models.agent` | `AgentActor`, `AgentIdempotencyRecord`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRun`, `AgentTaskAssignment`, `TaskEvent` |
-| `app.models.model_card` | `ModelCard`, `ModelCardCatalogLink` |
 | `app.query_limits` | `CollectionLimitExceededError`, `MAX_BOUNDED_LIST_ITEMS` |
 | `app.schemas.agent_planning` | `AgentPlanningCommandContext` |
-| `app.schemas.agent_routing` | `AgentModelCardReference`, `AgentModelBindingCreate`, `AgentModelBindingDisable`, `AgentModelBindingResponse`, `AgentModelBindingUpdate`, `AgentModelCatalogCreate`, `AgentModelCatalogDisable`, `AgentModelCatalogResponse`, `AgentModelCatalogUpdate`, `AgentModelMutationReceipt` |
+| `app.schemas.agent_routing` | `AgentModelBindingCreate`, `AgentModelBindingDisable`, `AgentModelBindingResponse`, `AgentModelBindingUpdate`, `AgentModelCatalogCreate`, `AgentModelCatalogDisable`, `AgentModelCatalogResponse`, `AgentModelCatalogUpdate`, `AgentModelMutationReceipt` |
 | `app.services.agent_service` | `AgentConflictError`, `AgentPermissionError`, `actor_has_scope`, `is_admin_key_principal`, `require_scope`, `validate_idempotency_key` |
 | `app.services.routing_qualification_key_service` | `require_known_qualification_keys` |
 | `collections.abc` | `Awaitable`, `Callable` |
@@ -48,8 +47,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (14) |
-| Outbound | `backend` (8) |
+| Inbound | `backend` (13) |
+| Outbound | `backend` (7) |
 
 ### External packages
 
@@ -57,12 +56,12 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [AgentModelConflictError](../entities/AgentModelConflictError.md) | 59 | `AgentConflictError` | Stable model-control conflict shared by REST and MCP. |
-| [_MutationResult](../entities/MutationResult.md) | 77 | — | — |
-| [AgentModelCatalogService](../entities/AgentModelCatalogService.md) | 91 | — | Expose secret-free reads and replay-safe admin model mutations. |
+| [AgentModelConflictError](../entities/AgentModelConflictError.md) | 58 | `AgentConflictError` | Stable model-control conflict shared by REST and MCP. |
+| [_MutationResult](../entities/MutationResult.md) | 76 | — | — |
+| [AgentModelCatalogService](../entities/AgentModelCatalogService.md) | 90 | — | Expose secret-free reads and replay-safe admin model mutations. |

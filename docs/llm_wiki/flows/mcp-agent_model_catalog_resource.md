@@ -2,12 +2,11 @@
 
 **Entry point:** `agent_model_catalog_resource` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_routing](../modules/agent_routing.md), [agent_service](../modules/agent_service.md), and 16 more
+**Modules touched:** [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), and 14 more
 
 **Complete modules touched:**
 
 - [agent_model_catalog_service](../modules/agent_model_catalog_service.md)
-- [agent_routing](../modules/agent_routing.md)
 - [agent_service](../modules/agent_service.md)
 - [app_maintenance](../modules/app_maintenance.md)
 - [authority](../modules/authority.md)
@@ -42,26 +41,26 @@ sequenceDiagram
     participant p6 as enforce_mcp_access
     participant p7 as AgentModelCatalogService._require_read
     participant p8 as _agent_context
-    participant p9 as AgentModelCatalogService._with_model_cards
-    participant p10 as get_settings
-    participant p11 as command_transaction
-    participant p12 as _authenticate_agent_key
-    participant p13 as _require_scope_requirement
-    participant p14 as IdentityService.actor_context
-    participant p15 as require_scope
-    participant p16 as AgentService.authenticate
-    participant p17 as require_identity_writes
-    participant p18 as process_reactivation_checks
-    participant p19 as IdentityService.context
-    participant p20 as DeliveryDependencyService.reconcile
-    participant p21 as DiscussionService.enqueue
-    participant p22 as AgentModelCatalogService
-    participant p23 as _structured_tool_error
-    participant p24 as CollectionLimitExceededError
-    participant p25 as AgentModelCatalogService._catalog_response
-    participant p26 as _current_agent_key
-    participant p27 as scope_requirement_is_mutating
-    participant p28 as MCPAuthError
+    participant p9 as get_settings
+    participant p10 as command_transaction
+    participant p11 as _authenticate_agent_key
+    participant p12 as _require_scope_requirement
+    participant p13 as IdentityService.actor_context
+    participant p14 as require_scope
+    participant p15 as AgentService.authenticate
+    participant p16 as require_identity_writes
+    participant p17 as process_reactivation_checks
+    participant p18 as IdentityService.context
+    participant p19 as DeliveryDependencyService.reconcile
+    participant p20 as DiscussionService.enqueue
+    participant p21 as AgentModelCatalogService
+    participant p22 as _structured_tool_error
+    participant p23 as CollectionLimitExceededError
+    participant p24 as AgentModelCatalogService._catalog_response
+    participant p25 as _current_agent_key
+    participant p26 as scope_requirement_is_mutating
+    participant p27 as MCPAuthError
+    participant p28 as actor_has_scope
     participant p29 as json.dumps (backend/app/mcp_server.py:_json_resource)
     participant p30 as value.model_dump
     p0->>p1: _json_resource
@@ -72,33 +71,33 @@ sequenceDiagram
     p3->>p6: enforce_mcp_access
     p5->>p7: AgentModelCatalogService._require_read
     p3->>p8: _agent_context
-    p5->>p9: AgentModelCatalogService._with_model_cards
-    p6->>p10: get_settings
-    p8->>p11: command_transaction
-    p8->>p12: _authenticate_agent_key
-    p8->>p13: _require_scope_requirement
-    p8->>p14: IdentityService.actor_context
-    p13->>p15: require_scope
-    p12->>p16: AgentService.authenticate
-    p14->>p17: require_identity_writes
-    p11->>p18: process_reactivation_checks
-    p14->>p19: IdentityService.context
-    p11->>p20: DeliveryDependencyService.reconcile
-    p11->>p21: DiscussionService.enqueue
-    p2->>p22: AgentModelCatalogService
-    p3->>p23: _structured_tool_error
-    p5->>p24: CollectionLimitExceededError
-    p5->>p25: AgentModelCatalogService._catalog_response
-    p8->>p26: _current_agent_key
-    p6->>p27: scope_requirement_is_mutating
-    p8->>p28: MCPAuthError
+    p6->>p9: get_settings
+    p8->>p10: command_transaction
+    p8->>p11: _authenticate_agent_key
+    p8->>p12: _require_scope_requirement
+    p8->>p13: IdentityService.actor_context
+    p12->>p14: require_scope
+    p11->>p15: AgentService.authenticate
+    p13->>p16: require_identity_writes
+    p10->>p17: process_reactivation_checks
+    p13->>p18: IdentityService.context
+    p10->>p19: DeliveryDependencyService.reconcile
+    p10->>p20: DiscussionService.enqueue
+    p2->>p21: AgentModelCatalogService
+    p3->>p22: _structured_tool_error
+    p5->>p23: CollectionLimitExceededError
+    p5->>p24: AgentModelCatalogService._catalog_response
+    p8->>p25: _current_agent_key
+    p6->>p26: scope_requirement_is_mutating
+    p8->>p27: MCPAuthError
+    p7->>p28: actor_has_scope
     p1-->>p29: json.dumps (backend/app/mcp_server.py:_json_resource)(value, ensure_ascii=False, default=str)
     p4-->>p30: value.model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 267 interactions; 237 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 254 interactions; 224 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 78 (77 omitted); unresolved 1 of 111 (110 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 77 (76 omitted); unresolved 1 of 101 (100 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -112,7 +111,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | external | 1 |
 | `backend/app/mcp_server.py:_agent_context` | 16 | [backend/app/mcp_server.py](../modules/mcp_server.md) | internal | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 21 | - | unresolved | 1 |
-> Omission summary shows 8 of 70 groups; 62 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 67 groups; 59 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -125,9 +124,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 79; effect analysis evaluated: 51, partial: 2, unavailable: 26. Counts include steps omitted from the displayed trace.
+Source steps: 77; effect analysis evaluated: 50, partial: 2, unavailable: 25. Counts include steps omitted from the displayed trace.
 
-Collector observations for 53 source steps with known totals: observed: 241, emitted: 228, omitted: 13. Unavailable totals are excluded.
+Collector observations for 52 source steps with known totals: observed: 238, emitted: 225, omitted: 13. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -203,9 +202,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_model_catalog_resource | _json_resource | 2902 | `_json_resource((...), ...)` |
-| _json_resource | _tool_call | 367 | `_tool_call(required_scope, func)` |
-| _tool_call | enforce_mcp_access | 337 | `enforce_mcp_access(required_scope)` |
+| agent_model_catalog_resource | _json_resource | 2931 | `_json_resource((...), ...)` |
+| _json_resource | _tool_call | 391 | `_tool_call(required_scope, func)` |
+| _tool_call | enforce_mcp_access | 361 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 528 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

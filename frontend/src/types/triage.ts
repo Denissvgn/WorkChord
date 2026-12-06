@@ -23,6 +23,8 @@ export interface TriageItem {
     duplicate_task_id?: number | null;
     converted_task_id?: number | null;
     request_count: number;
+    needs_details?: boolean;
+    missing_details?: string[];
     created_at: string;
     updated_at: string;
 }

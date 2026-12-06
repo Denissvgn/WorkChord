@@ -622,6 +622,19 @@ export const TaskForm = ({
             return;
         }
 
+        // A request needs its project, labels and priority; name what is missing rather than letting the server refuse it.
+        const priority = formData.priority;
+        const missing = [
+            !effectiveProjectId && t('surfaces.triagePage.missingProject'),
+            (formData.tags ?? []).length === 0 && t('surfaces.triagePage.missingLabels'),
+            !(Number.isInteger(priority) && (priority as number) >= 1 && (priority as number) <= 10) && t('surfaces.triagePage.missingPriority'),
+        ].filter(Boolean);
+        if (missing.length > 0) {
+            setMoreOpen(true);
+            setError(missing.join(' '));
+            return;
+        }
+
         const assigneeHint = teamMembers?.find(member => member.id === formData.assignee_id)?.name ?? null;
         setError(null);
         createTriageMutation.mutate({
@@ -629,7 +642,7 @@ export const TaskForm = ({
             description: formData.brief ? undefined : formData.description?.trim() || null,
             metadata_json: formData.brief ? { task_brief: formData.brief } : {},
             source: 'task_form',
-            priority_hint: Number.isFinite(formData.priority) ? formData.priority : null,
+            priority_hint: priority as number,
             assignee_hint: assigneeHint,
             project_hint_id: effectiveProjectId,
             iteration_hint_id: iterationId,

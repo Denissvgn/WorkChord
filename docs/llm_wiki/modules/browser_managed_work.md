@@ -19,7 +19,7 @@ _Auto-generated from `scripts/ci/browser_managed_work.mjs`._
 | Unresolved `dynamic-import` | — (line 480; deferred) |
 | Unresolved `dynamic-import` | — (line 483; deferred) |
 | Unresolved `dynamic-import` | — (line 488; deferred) |
-| Unresolved `dynamic-import` | — (line 527) |
+| Unresolved `dynamic-import` | — (line 530) |
 
 ## Module Signals
 

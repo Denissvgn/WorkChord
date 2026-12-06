@@ -14,7 +14,6 @@ _Auto-generated from `frontend/src/components/tasks/QuickCapture.tsx`._
 | `../../features/mutationFeedback` | `feedbackMessage` | — | compiler-dependent |
 | `../../services/iterationService` | `iterationService` | — | compiler-dependent |
 | `../../services/taskService` | `taskService` | — | compiler-dependent |
-| `../../services/triageService` | `triageService` | — | compiler-dependent |
 | `../../types/task` | `Task` | Declaration | erased |
 | `../../types/triage` | `TriageItem` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
@@ -47,10 +46,9 @@ flowchart LR
     n5["frontend/src/pages/TasksPage.tsx"]
     n6["frontend/src/services/iterationService.ts"]
     n7["frontend/src/services/taskService.ts"]
-    n8["frontend/src/services/triageService.ts"]
-    n9["frontend/src/types/task.ts"]
-    n10["frontend/src/types/triage.ts"]
-    n11["frontend/src/utils/apiError.ts"]
+    n8["frontend/src/types/task.ts"]
+    n9["frontend/src/types/triage.ts"]
+    n10["frontend/src/utils/apiError.ts"]
     n1 --> n2
     n2 --> n0
     n2 --> n4
@@ -59,20 +57,18 @@ flowchart LR
     n2 --> n8
     n2 --> n9
     n2 --> n10
-    n2 --> n11
     n3 --> n0
     n3 --> n2
-    n3 --> n10
+    n3 --> n9
     n5 --> n0
     n5 --> n2
     n5 --> n6
     n5 --> n7
-    n5 --> n9
-    n7 --> n9
-    n8 --> n10
-    n9 --> n10
-    n10 --> n9
-    n11 --> n9
+    n5 --> n8
+    n7 --> n8
+    n8 --> n9
+    n9 --> n8
+    n10 --> n8
     click n0 "../modules/Button.md"
     click n1 "../modules/QuickCapture.test.md"
     click n2 "../modules/QuickCapture.md"
@@ -81,10 +77,9 @@ flowchart LR
     click n5 "../modules/TasksPage.md"
     click n6 "../modules/iterationService.md"
     click n7 "../modules/taskService.md"
-    click n8 "../modules/triageService.md"
-    click n9 "../modules/types_task.md"
-    click n10 "../modules/types_triage.md"
-    click n11 "../modules/apiError.md"
+    click n8 "../modules/types_task.md"
+    click n9 "../modules/types_triage.md"
+    click n10 "../modules/apiError.md"
 ```
 
 ### Internal neighbors
@@ -98,7 +93,6 @@ flowchart LR
 | Outbound | [mutationFeedback](../modules/mutationFeedback.md) |
 | Outbound | [iterationService](../modules/iterationService.md) |
 | Outbound | [taskService](../modules/taskService.md) |
-| Outbound | [triageService](../modules/triageService.md) |
 | Outbound | [types_task](../modules/types_task.md) |
 | Outbound | [types_triage](../modules/types_triage.md) |
 | Outbound | [apiError](../modules/apiError.md) |
@@ -113,10 +107,10 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [QuickCaptureTarget](../entities/QuickCaptureTarget.md) | Type alias | 15 | `{ kind: 'task'; iterationId: number } \| { kind: 'triage' }` | — |
+| [QuickCaptureTarget](../entities/QuickCaptureTarget.md) | Type alias | 14 | `{ kind: 'task'; iterationId: number } \| { kind: 'triage' }` | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `QuickCapture` | <pre><code>&#40;&#123; target&#44; onExpand&#44; listRow &#61; false &#125;&#58; &#123;&#10;    target&#58; QuickCaptureTarget&#59;&#10;    onExpand&#58; &#40;title&#58; string&#41; &#61;&#62; void&#59;&#10;    listRow&#63;&#58; boolean&#59;&#10;&#125;&#41;</code></pre> | — | One line that captures work from a title and Enter. Priority is left to the |
+| `QuickCapture` | <pre><code>&#40;&#123; target&#44; onExpand&#44; listRow &#61; false &#125;&#58; &#123;&#10;    target&#58; QuickCaptureTarget&#59;&#10;    onExpand&#58; &#40;title&#58; string&#41; &#61;&#62; void&#59;&#10;    listRow&#63;&#58; boolean&#59;&#10;&#125;&#41;</code></pre> | — | One line that captures work from a title and Enter. Tasks are created from the |

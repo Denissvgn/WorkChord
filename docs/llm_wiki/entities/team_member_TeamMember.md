@@ -50,11 +50,11 @@ flowchart LR
     n6["backend/app/models/task.py"]
     n7["backend/app/models/triage.py"]
     n8["backend/app/services/agent_definition_gaps.py"]
-    n9["AgentPlanningService.create_profile (backend/app/services/agent_planning_service.py)"]
-    n10["AgentPlanningService.create_team_member (backend/app/services/agent_planning_service.py)"]
-    n11["AgentPlanningService.update_profile (backend/app/services/agent_planning_service.py)"]
-    n12["AgentPlanningService.update_team_member (backend/app/services/agent_planning_service.py)"]
-    n13["AgentRoutingService._capacity_inputs (backend/app/services/agent_routing_service.py)"]
+    n9["backend/app/services/agent_dispatchability.py"]
+    n10["AgentPlanningService.create_profile (backend/app/services/agent_planning_service.py)"]
+    n11["AgentPlanningService.create_team_member (backend/app/services/agent_planning_service.py)"]
+    n12["AgentPlanningService.update_profile (backend/app/services/agent_planning_service.py)"]
+    n13["AgentPlanningService.update_team_member (backend/app/services/agent_planning_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -77,11 +77,11 @@ flowchart LR
     click n6 "../modules/models_task.md"
     click n7 "../modules/models_triage.md"
     click n8 "../modules/agent_definition_gaps.md"
-    click n9 "../modules/agent_planning_service.md"
+    click n9 "../modules/agent_dispatchability.md"
     click n10 "../modules/agent_planning_service.md"
     click n11 "../modules/agent_planning_service.md"
     click n12 "../modules/agent_planning_service.md"
-    click n13 "../modules/agent_routing_service.md"
+    click n13 "../modules/agent_planning_service.md"
 ```
 
 ### Summary
@@ -107,10 +107,10 @@ flowchart LR
 | `task` | import | [models_task](../modules/models_task.md) | — |
 | `triage` | import | [models_triage](../modules/models_triage.md) | — |
 | `agent_definition_gaps` | import | [agent_definition_gaps](../modules/agent_definition_gaps.md) | — |
+| `agent_dispatchability` | import | [agent_dispatchability](../modules/agent_dispatchability.md) | — |
 | `AgentPlanningService.create_profile` | type_reference | [agent_planning_service](../modules/agent_planning_service.md) | — |
 | `AgentPlanningService.create_team_member` | type_reference | [agent_planning_service](../modules/agent_planning_service.md) | — |
 | `AgentPlanningService.update_profile` | type_reference | [agent_planning_service](../modules/agent_planning_service.md) | — |
 | `AgentPlanningService.update_team_member` | type_reference | [agent_planning_service](../modules/agent_planning_service.md) | — |
-| `AgentRoutingService._capacity_inputs` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
 
-> References: showing 12 of 115 logical references; 103 omitted by the 12-row generated summary limit.
+> References: showing 12 of 121 logical references; 109 omitted by the 12-row generated summary limit.

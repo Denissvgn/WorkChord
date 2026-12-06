@@ -17,13 +17,14 @@ _Auto-generated from `frontend/src/test/renderWithProviders.tsx`._
 | `@testing-library/react` | `render` | — | compiler-dependent |
 | `@testing-library/user-event` | `userEvent` | — | compiler-dependent |
 | `react` | `ReactElement`, `ReactNode` | Declaration | erased |
-| `react-router-dom` | `MemoryRouter` | — | compiler-dependent |
+| `react-router-dom` | `RouteObject` | Specifier | compiler-dependent |
+| `react-router-dom` | `createMemoryRouter`, `MemoryRouter`, `RouterProvider` | — | compiler-dependent |
 
 ## Module Signals
 
 | Signal | Values |
 |--------|--------|
-| Exports | `createTestQueryClient`, `renderWithProviders` |
+| Exports | `createTestQueryClient`, `renderWithDataRouter`, `renderWithProviders` |
 
 ## Local dependency map
 
@@ -43,7 +44,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (154) |
+| Inbound | `frontend` (155) |
 | Outbound | `frontend` (2) |
 
 ### External packages
@@ -52,13 +53,14 @@ flowchart LR
 |---|---:|---:|
 | typescript | 5 | 0 |
 
-> All 156 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 157 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
 | [RenderWithProvidersOptions](../entities/RenderWithProvidersOptions.md) | Interface | 20 | `Omit<RenderOptions, 'wrapper'>` | — |
+| [RenderWithDataRouterOptions](../entities/RenderWithDataRouterOptions.md) | Interface | 48 | — | — |
 
 ## Functions
 
@@ -66,3 +68,4 @@ flowchart LR
 |----------|-----------|------------|-------------|
 | `createTestQueryClient` | `()` | — | — |
 | `renderWithProviders` | <pre><code>&#40;ui&#58; ReactElement&#44; &#123;&#10;        initialEntries &#61; &#91;&#39;&#47;&#39;&#93;&#44;&#10;        queryClient &#61; createTestQueryClient&#40;&#41;&#44;&#10;        &#46;&#46;&#46;renderOptions&#10;    &#125;&#58; RenderWithProvidersOptions &#61; &#123;&#125;&#41;</code></pre> | — | — |
+| `renderWithDataRouter` | <pre><code>&#40;routes&#58; RouteObject&#91;&#93;&#44; &#123;&#10;        initialEntries &#61; &#91;&#39;&#47;&#39;&#93;&#44;&#10;        queryClient &#61; createTestQueryClient&#40;&#41;&#44;&#10;    &#125;&#58; RenderWithDataRouterOptions &#61; &#123;&#125;&#41;</code></pre> | — | Like renderWithProviders, but inside a data router (createMemoryRouter), the way the app runs. |

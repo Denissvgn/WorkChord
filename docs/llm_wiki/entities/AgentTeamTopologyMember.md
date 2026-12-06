@@ -64,17 +64,17 @@ flowchart LR
     n0["AgentTeamTopologyMember (backend/app/models/agent.py)"]
     n1["Base (backend/app/database.py)"]
     n2["backend/app/models/__init__.py"]
-    n3["_member_contract_outdated (backend/app/services/agent_team_setup_service.py)"]
-    n4["AgentTeamSetupService._apply_create_or_update (backend/app/services/agent_team_setup_service.py)"]
-    n5["AgentTeamSetupService._count_ack_attempt (backend/app/services/agent_team_setup_service.py)"]
-    n6["AgentTeamSetupService._handoff (backend/app/services/agent_team_setup_service.py)"]
-    n7["AgentTeamSetupService._member_record (backend/app/services/agent_team_setup_service.py)"]
-    n8["AgentTeamSetupService._runtime_identity_status (backend/app/services/agent_team_setup_service.py)"]
-    n9["AgentTeamSetupService._set_member_contract (backend/app/services/agent_team_setup_service.py)"]
-    n10["backend/app/services/execution_planning_window.py"]
-    n11["backend/app/services/execution_reconciliation.py"]
-    n12["backend/app/services/review_provenance.py"]
-    n13["backend/tests/migrations/test_runtime_identity_migration.py"]
+    n3["backend/app/services/agent_dispatchability.py"]
+    n4["_member_contract_outdated (backend/app/services/agent_team_setup_service.py)"]
+    n5["AgentTeamSetupService._apply_create_or_update (backend/app/services/agent_team_setup_service.py)"]
+    n6["AgentTeamSetupService._count_ack_attempt (backend/app/services/agent_team_setup_service.py)"]
+    n7["AgentTeamSetupService._handoff (backend/app/services/agent_team_setup_service.py)"]
+    n8["AgentTeamSetupService._member_record (backend/app/services/agent_team_setup_service.py)"]
+    n9["AgentTeamSetupService._runtime_identity_status (backend/app/services/agent_team_setup_service.py)"]
+    n10["AgentTeamSetupService._set_member_contract (backend/app/services/agent_team_setup_service.py)"]
+    n11["backend/app/services/execution_planning_window.py"]
+    n12["backend/app/services/execution_reconciliation.py"]
+    n13["backend/app/services/review_provenance.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -91,17 +91,17 @@ flowchart LR
     click n0 "../modules/models_agent.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
-    click n3 "../modules/agent_team_setup_service.md"
+    click n3 "../modules/agent_dispatchability.md"
     click n4 "../modules/agent_team_setup_service.md"
     click n5 "../modules/agent_team_setup_service.md"
     click n6 "../modules/agent_team_setup_service.md"
     click n7 "../modules/agent_team_setup_service.md"
     click n8 "../modules/agent_team_setup_service.md"
     click n9 "../modules/agent_team_setup_service.md"
-    click n10 "../modules/execution_planning_window.md"
-    click n11 "../modules/execution_reconciliation.md"
-    click n12 "../modules/review_provenance.md"
-    click n13 "../modules/test_runtime_identity_migration.md"
+    click n10 "../modules/agent_team_setup_service.md"
+    click n11 "../modules/execution_planning_window.md"
+    click n12 "../modules/execution_reconciliation.md"
+    click n13 "../modules/review_provenance.md"
 ```
 
 ### Summary
@@ -121,6 +121,7 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
+| `agent_dispatchability` | import | [agent_dispatchability](../modules/agent_dispatchability.md) | — |
 | `_member_contract_outdated` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._apply_create_or_update` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 2 |
 | `AgentTeamSetupService._count_ack_attempt` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
@@ -131,6 +132,5 @@ flowchart LR
 | `execution_planning_window` | import | [execution_planning_window](../modules/execution_planning_window.md) | — |
 | `execution_reconciliation` | import | [execution_reconciliation](../modules/execution_reconciliation.md) | — |
 | `review_provenance` | import | [review_provenance](../modules/review_provenance.md) | — |
-| `test_runtime_identity_migration` | import | [test_runtime_identity_migration](../modules/test_runtime_identity_migration.md) | — |
 
-> References: showing 12 of 22 logical references; 10 omitted by the 12-row generated summary limit.
+> References: showing 12 of 25 logical references; 13 omitted by the 12-row generated summary limit.

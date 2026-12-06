@@ -23,14 +23,18 @@ flowchart LR
     n1["backend/app/schemas/__init__.py"]
     n2["backend/app/schemas/intake.py"]
     n3["backend/app/services/web_intake_service.py"]
+    n4["backend/tests/test_triage_required_fields.py"]
     n0 --> n2
     n0 --> n3
     n1 --> n2
     n3 --> n2
+    n4 --> n2
+    n4 --> n3
     click n0 "../modules/routers_intake.md"
     click n1 "../modules/schemas___init__.md"
     click n2 "../modules/schemas_intake.md"
     click n3 "../modules/web_intake_service.md"
+    click n4 "../modules/test_triage_required_fields.md"
 ```
 
 ### Internal neighbors
@@ -40,6 +44,7 @@ flowchart LR
 | Inbound | [routers_intake](../modules/routers_intake.md) |
 | Inbound | [schemas___init__](../modules/schemas___init__.md) |
 | Inbound | [web_intake_service](../modules/web_intake_service.md) |
+| Inbound | [test_triage_required_fields](../modules/test_triage_required_fields.md) |
 
 ### External packages
 

@@ -109,15 +109,15 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| reorder_tasks | service.reorder_tasks | 676 | `service.reorder_tasks(data.task_ids, iteration_id=data.iteration_id, parent_id=data.parent_id, expected_revision=data.expected_revision)` |
-| reorder_tasks | HTTPException | 683 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
-| reorder_tasks | str | 683 | `str(e)` |
-| reorder_tasks | current_command | 685 | `current_command(service.db)` |
+| reorder_tasks | service.reorder_tasks | 679 | `service.reorder_tasks(data.task_ids, iteration_id=data.iteration_id, parent_id=data.parent_id, expected_revision=data.expected_revision)` |
+| reorder_tasks | HTTPException | 686 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
+| reorder_tasks | str | 686 | `str(e)` |
+| reorder_tasks | current_command | 688 | `current_command(service.db)` |
 | current_command | getattr | 98 | `getattr(db, 'info', None)` |
 | current_command | isinstance | 99 | `isinstance(info, dict)` |
 | current_command | info.get | 99 | `info.get('command')` |
-| reorder_tasks | str | 687 | `str(...)` |
-| reorder_tasks | MessageResponse | 688 | `MessageResponse(message='Tasks reordered', success=True)` |
+| reorder_tasks | str | 690 | `str(...)` |
+| reorder_tasks | MessageResponse | 691 | `MessageResponse(message='Tasks reordered', success=True)` |
 
 ### Boundary effects
 
@@ -127,8 +127,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `reorder_tasks` | `service.reorder_tasks` | 676 |
-| external_call | `reorder_tasks` | `HTTPException` | 683 |
+| unresolved_call | `reorder_tasks` | `service.reorder_tasks` | 679 |
+| external_call | `reorder_tasks` | `HTTPException` | 686 |
 | external_call | `current_command` | `getattr` | 98 |
 | external_call | `current_command` | `isinstance` | 99 |
 | unresolved_call | `current_command` | `info.get` | 99 |

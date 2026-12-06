@@ -29,6 +29,7 @@ flowchart LR
     n4["backend/app/services/label_service.py"]
     n5["backend/app/services/triage_service.py"]
     n6["backend/app/utils/time.py"]
+    n7["backend/tests/test_triage_required_fields.py"]
     n1 --> n2
     n2 --> n0
     n2 --> n6
@@ -37,6 +38,8 @@ flowchart LR
     n4 --> n2
     n5 --> n2
     n5 --> n6
+    n7 --> n2
+    n7 --> n5
     click n0 "../modules/app_database.md"
     click n1 "../modules/models___init__.md"
     click n2 "../modules/models_label.md"
@@ -44,6 +47,7 @@ flowchart LR
     click n4 "../modules/label_service.md"
     click n5 "../modules/triage_service.md"
     click n6 "../modules/time.md"
+    click n7 "../modules/test_triage_required_fields.md"
 ```
 
 ### Internal neighbors
@@ -54,6 +58,7 @@ flowchart LR
 | Inbound | [agent_service](../modules/agent_service.md) |
 | Inbound | [label_service](../modules/label_service.md) |
 | Inbound | [triage_service](../modules/triage_service.md) |
+| Inbound | [test_triage_required_fields](../modules/test_triage_required_fields.md) |
 | Outbound | [app_database](../modules/app_database.md) |
 | Outbound | [time](../modules/time.md) |
 

@@ -1,6 +1,6 @@
 # TaskTimelinePage
 
-**Location:** `backend/app/schemas/agent.py:567`
+**Location:** `backend/app/schemas/agent.py:566`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)

@@ -1,6 +1,6 @@
 # AgentModelMutationReceipt
 
-**Location:** `backend/app/schemas/agent_routing.py:553`
+**Location:** `backend/app/schemas/agent_routing.py:539`
 **Kind:** Pydantic model
 **Bases:** `RoutingContractModel`
 **Module:** [agent_routing](../modules/agent_routing.md)
@@ -18,7 +18,7 @@ receipt is returned once and not stored for replay.
 |------|------|-----------|----------|----------|---------|-------------|-------------|----------|
 | `operation` | `str` | `operation` | Yes | No | — | max_length=100; min_length=1 | — | — |
 | `actor_id` | `int \| None` | `actor_id` | Yes | Yes | — | ge=1 | — | — |
-| `target_type` | `Literal['model_catalog', 'model_binding', 'routing_qualification_key', 'routing_calibration_contract', 'model_card']` | `target_type` | Yes | No | — | — | — | — |
+| `target_type` | `Literal['model_catalog', 'model_binding', 'routing_qualification_key', 'routing_calibration_contract']` | `target_type` | Yes | No | — | — | — | — |
 | `target_id` | `int` | `target_id` | Yes | No | — | ge=1 | — | — |
 | `idempotency_key` | `str` | `idempotency_key` | Yes | No | — | max_length=255; min_length=1 | — | — |
 | `rationale` | `str` | `rationale` | Yes | No | — | max_length=2000; min_length=1 | — | — |
@@ -42,15 +42,15 @@ flowchart LR
     n2["approve_routing_calibration_contract (backend/app/routers/agent_catalog.py)"]
     n3["create_agent_model_binding (backend/app/routers/agent_catalog.py)"]
     n4["create_agent_model_catalog_entry (backend/app/routers/agent_catalog.py)"]
-    n5["create_model_card (backend/app/routers/agent_catalog.py)"]
-    n6["declare_routing_qualification_key (backend/app/routers/agent_catalog.py)"]
-    n7["disable_agent_model_binding (backend/app/routers/agent_catalog.py)"]
-    n8["disable_agent_model_catalog_entry (backend/app/routers/agent_catalog.py)"]
-    n9["retire_model_card (backend/app/routers/agent_catalog.py)"]
-    n10["retire_routing_qualification_key (backend/app/routers/agent_catalog.py)"]
-    n11["revise_routing_calibration_contract (backend/app/routers/agent_catalog.py)"]
-    n12["revise_routing_qualification_key (backend/app/routers/agent_catalog.py)"]
-    n13["submit_routing_calibration_contract (backend/app/routers/agent_catalog.py)"]
+    n5["declare_routing_qualification_key (backend/app/routers/agent_catalog.py)"]
+    n6["disable_agent_model_binding (backend/app/routers/agent_catalog.py)"]
+    n7["disable_agent_model_catalog_entry (backend/app/routers/agent_catalog.py)"]
+    n8["retire_routing_qualification_key (backend/app/routers/agent_catalog.py)"]
+    n9["revise_routing_calibration_contract (backend/app/routers/agent_catalog.py)"]
+    n10["revise_routing_qualification_key (backend/app/routers/agent_catalog.py)"]
+    n11["submit_routing_calibration_contract (backend/app/routers/agent_catalog.py)"]
+    n12["update_agent_model_binding (backend/app/routers/agent_catalog.py)"]
+    n13["update_agent_model_catalog_entry (backend/app/routers/agent_catalog.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -99,14 +99,14 @@ flowchart LR
 | `approve_routing_calibration_contract` | type_reference | [agent_catalog](../modules/agent_catalog.md) | — |
 | `create_agent_model_binding` | type_reference | [agent_catalog](../modules/agent_catalog.md) | — |
 | `create_agent_model_catalog_entry` | type_reference | [agent_catalog](../modules/agent_catalog.md) | — |
-| `create_model_card` | type_reference | [agent_catalog](../modules/agent_catalog.md) | — |
 | `declare_routing_qualification_key` | type_reference | [agent_catalog](../modules/agent_catalog.md) | — |
 | `disable_agent_model_binding` | type_reference | [agent_catalog](../modules/agent_catalog.md) | — |
 | `disable_agent_model_catalog_entry` | type_reference | [agent_catalog](../modules/agent_catalog.md) | — |
-| `retire_model_card` | type_reference | [agent_catalog](../modules/agent_catalog.md) | — |
 | `retire_routing_qualification_key` | type_reference | [agent_catalog](../modules/agent_catalog.md) | — |
 | `revise_routing_calibration_contract` | type_reference | [agent_catalog](../modules/agent_catalog.md) | — |
 | `revise_routing_qualification_key` | type_reference | [agent_catalog](../modules/agent_catalog.md) | — |
 | `submit_routing_calibration_contract` | type_reference | [agent_catalog](../modules/agent_catalog.md) | — |
+| `update_agent_model_binding` | type_reference | [agent_catalog](../modules/agent_catalog.md) | — |
+| `update_agent_model_catalog_entry` | type_reference | [agent_catalog](../modules/agent_catalog.md) | — |
 
-> References: showing 12 of 34 logical references; 22 omitted by the 12-row generated summary limit.
+> References: showing 12 of 28 logical references; 16 omitted by the 12-row generated summary limit.

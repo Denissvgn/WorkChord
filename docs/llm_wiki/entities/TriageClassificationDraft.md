@@ -1,6 +1,6 @@
 # TriageClassificationDraft
 
-**Location:** `backend/app/schemas/triage.py:189`
+**Location:** `backend/app/schemas/triage.py:212`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_triage](../modules/schemas_triage.md)

@@ -1,7 +1,7 @@
 # AgentTaskPatch
 
-**Location:** `backend/app/schemas/agent.py:298`
-**Kind:** Pydantic model
+**Location:** `backend/app/schemas/agent.py:297`
+**Kind:** Class
 **Bases:** `TaskUpdate`
 **Module:** [schemas_agent](../modules/schemas_agent.md)
 

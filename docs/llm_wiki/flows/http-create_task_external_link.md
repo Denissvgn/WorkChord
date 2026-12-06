@@ -76,12 +76,12 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| create_task_external_link | TaskExternalLinkCreate.model_validate | 441 | `TaskExternalLinkCreate.model_validate(raw_data)` |
-| create_task_external_link | HTTPException | 443 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
-| create_task_external_link | str | 445 | `str(e)` |
-| create_task_external_link | link_service.create_task_link | 448 | `link_service.create_task_link(task_id, data)` |
-| create_task_external_link | HTTPException | 450 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| create_task_external_link | link_service.link_to_response | 454 | `link_service.link_to_response(link)` |
+| create_task_external_link | TaskExternalLinkCreate.model_validate | 444 | `TaskExternalLinkCreate.model_validate(raw_data)` |
+| create_task_external_link | HTTPException | 446 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
+| create_task_external_link | str | 448 | `str(e)` |
+| create_task_external_link | link_service.create_task_link | 451 | `link_service.create_task_link(task_id, data)` |
+| create_task_external_link | HTTPException | 453 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| create_task_external_link | link_service.link_to_response | 457 | `link_service.link_to_response(link)` |
 
 ### Boundary effects
 
@@ -91,11 +91,11 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `create_task_external_link` | `TaskExternalLinkCreate.model_validate` | 441 |
-| external_call | `create_task_external_link` | `HTTPException` | 443 |
-| unresolved_call | `create_task_external_link` | `link_service.create_task_link` | 448 |
-| external_call | `create_task_external_link` | `HTTPException` | 450 |
-| unresolved_call | `create_task_external_link` | `link_service.link_to_response` | 454 |
+| unresolved_call | `create_task_external_link` | `TaskExternalLinkCreate.model_validate` | 444 |
+| external_call | `create_task_external_link` | `HTTPException` | 446 |
+| unresolved_call | `create_task_external_link` | `link_service.create_task_link` | 451 |
+| external_call | `create_task_external_link` | `HTTPException` | 453 |
+| unresolved_call | `create_task_external_link` | `link_service.link_to_response` | 457 |
 
 ## Behavior
 

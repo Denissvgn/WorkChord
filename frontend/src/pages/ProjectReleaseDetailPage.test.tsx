@@ -187,24 +187,26 @@ it('moves the release after the person deliberately unlinks tasks from another p
     services.release.move.mockImplementation(async () => { services.release.getById.mockResolvedValue(moved); return moved; });
     const { user } = renderPage();
     await user.click(await screen.findByRole('button', { name: 'Move to another project' }));
-    const drawer = screen.getByRole('dialog', { name: 'Move release' });
+    const drawer = await screen.findByRole('dialog', { name: 'Move release' });
     const submit = within(drawer).getByRole('button', { name: 'Move release' });
     expect(submit).toBeDisabled();
     expect(within(drawer).getByText('Choose the destination project.')).toBeVisible();
     await user.selectOptions(await within(drawer).findByLabelText('Destination project'), '3');
     const unlink = await within(drawer).findByRole('checkbox', { name: /Task 5/ });
-    expect(within(drawer).getByText('Resolve what blocks the move first.')).toBeVisible();
+    expect(await within(drawer).findByText('Resolve what blocks the move first.')).toBeVisible();
     expect(submit).toBeDisabled();
     await user.click(unlink);
     expect(await within(drawer).findByText('Nothing blocks this move.')).toBeVisible();
     // The ticked task stays listed so the choice can be undone.
-    expect(within(drawer).getByRole('checkbox', { name: /Task 5/ })).toBeChecked();
+    await waitFor(() => expect(within(drawer).getByRole('checkbox', { name: /Task 5/ })).toBeChecked());
+    await waitFor(() => expect(submit).toBeEnabled());
     await user.type(within(drawer).getByLabelText('Reason (optional)'), 'Belongs with harbor');
     await user.click(submit);
     await waitFor(() => expect(services.release.move).toHaveBeenCalledWith(2, {
         target_project_id: 3, expected_project_id: 1, unlink_task_ids: [5], reason: 'Belongs with harbor' }));
     expect(await screen.findByText('Moved from Atlas to Harbor')).toBeVisible();
-    expect(services.project.getById).toHaveBeenCalledWith(3);
+    // The project of the moved release loads in an effect after the history shows.
+    await waitFor(() => expect(services.project.getById).toHaveBeenCalledWith(3));
 });
 
 it('shows a version conflict as the server words it and keeps the move disabled', async () => {

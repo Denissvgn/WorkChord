@@ -16,8 +16,8 @@ export const useWaitingAgents = (enabled: boolean, { refetchInterval }: { refetc
     // feedback-policy: query loading,error,retry,empty - the drawer renders no steps until the status is read; Members falls back to last contact.
     const status = useQuery({
         queryKey: ['agent-team-setup', 'current'],
-        // Optional: a rejected admin key leaves Members on last contact and the drawer without steps; it does not end the session.
-        queryFn: () => agentService.getAgentTeamStatus(undefined, { optional: true }),
+        // A rejected admin key leaves Members on last contact and the drawer without steps; it does not end the session.
+        queryFn: () => agentService.getAgentTeamStatus(),
         enabled,
         retry: false,
         // The server judges observation age at read time, so a view that shows it reads the status again while open.

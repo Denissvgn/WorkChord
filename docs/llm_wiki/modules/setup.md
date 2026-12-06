@@ -12,14 +12,14 @@ _Auto-generated from `frontend/src/test/setup.ts`._
 |--------|---------|-----------|------------------|
 | `../i18n/i18n` | `i18n` | — | compiler-dependent |
 | `@testing-library/jest-dom/vitest` | — | — | present |
-| `@testing-library/react` | `cleanup` | — | compiler-dependent |
+| `@testing-library/react` | `cleanup`, `configure` | — | compiler-dependent |
 | `vitest` | `afterEach` | — | compiler-dependent |
 
 ## Module Signals
 
 | Signal | Values |
 |--------|--------|
-| Module calls | `afterEach` |
+| Module calls | `configure`, `afterEach` |
 
 ## Local dependency map
 

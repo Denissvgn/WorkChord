@@ -1,6 +1,6 @@
 # TriageItemUpdate
 
-**Location:** `backend/app/schemas/triage.py:69`
+**Location:** `backend/app/schemas/triage.py:81`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_triage](../modules/schemas_triage.md)

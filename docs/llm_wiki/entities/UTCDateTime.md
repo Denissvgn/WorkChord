@@ -43,7 +43,7 @@ flowchart LR
     n10["backend/app/models/identity.py"]
     n11["backend/app/models/label.py"]
     n12["backend/app/models/maintenance.py"]
-    n13["backend/app/models/model_card.py"]
+    n13["backend/app/models/native_connection.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -69,7 +69,7 @@ flowchart LR
     click n10 "../modules/models_identity.md"
     click n11 "../modules/models_label.md"
     click n12 "../modules/models_maintenance.md"
-    click n13 "../modules/models_model_card.md"
+    click n13 "../modules/native_connection.md"
 ```
 
 ### Summary
@@ -99,6 +99,6 @@ flowchart LR
 | `identity` | import | [models_identity](../modules/models_identity.md) | — |
 | `label` | import | [models_label](../modules/models_label.md) | — |
 | `maintenance` | import | [models_maintenance](../modules/models_maintenance.md) | — |
-| `model_card` | import | [models_model_card](../modules/models_model_card.md) | — |
+| `native_connection` | import | [native_connection](../modules/native_connection.md) | — |
 
-> References: showing 12 of 36 logical references; 24 omitted by the 12-row generated summary limit.
+> References: showing 12 of 35 logical references; 23 omitted by the 12-row generated summary limit.

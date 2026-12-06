@@ -2,11 +2,12 @@
 
 **Entry point:** `get_iteration_plan_readiness` (`http`)
 **Source:** [routers_agent_planning](../modules/routers_agent_planning.md)
-**Modules touched:** [agent_definition_gaps](../modules/agent_definition_gaps.md), [agent_readiness](../modules/agent_readiness.md), [agent_service](../modules/agent_service.md), [authority](../modules/authority.md), and 19 more
+**Modules touched:** [agent_definition_gaps](../modules/agent_definition_gaps.md), [agent_dispatchability](../modules/agent_dispatchability.md), [agent_readiness](../modules/agent_readiness.md), and 21 more
 
 **Complete modules touched:**
 
 - [agent_definition_gaps](../modules/agent_definition_gaps.md)
+- [agent_dispatchability](../modules/agent_dispatchability.md)
 - [agent_readiness](../modules/agent_readiness.md)
 - [agent_service](../modules/agent_service.md)
 - [authority](../modules/authority.md)
@@ -50,22 +51,22 @@ sequenceDiagram
     participant p10 as CapacityService.schedule_issues
     participant p11 as inverted_saved_dependencies
     participant p12 as agent_definition_gaps
-    participant p13 as plan_checkpoints
-    participant p14 as IterationService.closure_status
-    participant p15 as TeamService.get_by_id
-    participant p16 as CapacityService.coverage_for
-    participant p17 as get_settings
+    participant p13 as IterationService._undispatchable_agent_rows
+    participant p14 as plan_checkpoints
+    participant p15 as IterationService.closure_status
+    participant p16 as TeamService.get_by_id
+    participant p17 as CapacityService.coverage_for
     participant p18 as CapacityService.calendar_status
     participant p19 as CalendarService.get_working_dates
     participant p20 as CapacityService.absence_ranges
     participant p21 as load_dated_availability
-    participant p22 as CapacityService._projection
-    participant p23 as evaluate_agent_readiness
-    participant p24 as TeamService._attach_assignee_profiles
-    participant p25 as CapacityService._overallocation_context
-    participant p26 as CapacityService.require_visible
-    participant p27 as AnnualCalendars.for_iteration
-    participant p28 as _add_criterion
+    participant p22 as requesting_dispatch_team
+    participant p23 as CapacityService._projection
+    participant p24 as evaluate_agent_readiness
+    participant p25 as agent_row_dispatchability
+    participant p26 as TeamService._attach_assignee_profiles
+    participant p27 as CapacityService._overallocation_context
+    participant p28 as CapacityService.require_visible
     participant p29 as HTTPException (backend/app/routers/agent…_iteration_plan_readiness)
     participant p30 as exc.detail
     p0->>p1: require_scope
@@ -80,29 +81,29 @@ sequenceDiagram
     p5->>p10: CapacityService.schedule_issues
     p5->>p11: inverted_saved_dependencies
     p5->>p12: agent_definition_gaps
-    p5->>p13: plan_checkpoints
-    p5->>p14: IterationService.closure_status
-    p9->>p15: TeamService.get_by_id
-    p9->>p16: CapacityService.coverage_for
-    p14->>p17: get_settings
+    p5->>p13: IterationService._undispatchable_agent_rows
+    p5->>p14: plan_checkpoints
+    p5->>p15: IterationService.closure_status
+    p9->>p16: TeamService.get_by_id
+    p9->>p17: CapacityService.coverage_for
     p9->>p18: CapacityService.calendar_status
     p9->>p19: CalendarService.get_working_dates
     p9->>p20: CapacityService.absence_ranges
     p9->>p21: load_dated_availability
-    p10->>p22: CapacityService._projection
-    p12->>p23: evaluate_agent_readiness
-    p8->>p24: TeamService._attach_assignee_profiles
-    p10->>p25: CapacityService._overallocation_context
-    p22->>p26: CapacityService.require_visible
-    p16->>p27: AnnualCalendars.for_iteration
-    p23->>p28: _add_criterion
+    p13->>p22: requesting_dispatch_team
+    p10->>p23: CapacityService._projection
+    p12->>p24: evaluate_agent_readiness
+    p13->>p25: agent_row_dispatchability
+    p8->>p26: TeamService._attach_assignee_profiles
+    p10->>p27: CapacityService._overallocation_context
+    p23->>p28: CapacityService.require_visible
     p0-->>p29: HTTPException (backend/app/routers/agent…_iteration_plan_readiness)(status_code=status.HTTP_404_NOT_FOUND, detail='Iteration not found')
     p3-->>p30: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 631 interactions; 601 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 728 interactions; 698 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 228 (227 omitted); unresolved 1 of 283 (282 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 257 (256 omitted); unresolved 1 of 333 (332 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -116,8 +117,10 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/iteration_service.py:IterationService.get_by_id` | 10 | - | external | 3 |
 | `backend/app/services/work_metrics.py:working_today` | 19 | - | unresolved | 2 |
 | `backend/app/services/work_metrics.py:working_today` | 19 | [backend/app/utils/time.py](../modules/time.md) | internal | 2 |
-> Omission summary shows 8 of 122 groups; 114 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 145 groups; 137 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
+
+> Trace truncated at the depth limit; deeper calls are omitted.
 
 ## Data flow
 
@@ -127,9 +130,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 121; effect analysis evaluated: 89, partial: 3, unavailable: 29. Counts include steps omitted from the displayed trace.
+Source steps: 139; effect analysis evaluated: 103, partial: 3, unavailable: 33. Counts include steps omitted from the displayed trace.
 
-Collector observations for 92 source steps with known totals: observed: 487, emitted: 468, omitted: 19. Unavailable totals are excluded.
+Collector observations for 106 source steps with known totals: observed: 563, emitted: 543, omitted: 20. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -214,7 +217,7 @@ flowchart LR
 | require_scope | AgentPermissionError | 119 | `AgentPermissionError(...)` |
 | get_iteration_plan_readiness (backend/app/routers/agent_planning.py) | get_iteration_plan_readiness (backend/app/mcp_agent_tools.py) | 145 | `mcp_agent_tools.get_iteration_plan_readiness(db, iteration_id)` |
 | get_iteration_plan_readiness (backend/app/mcp_agent_tools.py) | IterationService.get_planning_readiness_summary | 656 | `IterationService(db).get_planning_readiness_summary(iteration_id)` |
-| IterationService.get_planning_readiness_summary | IterationService.get_by_id | 619 | `self.get_by_id(iteration_id)` |
+| IterationService.get_planning_readiness_summary | IterationService.get_by_id | 625 | `self.get_by_id(iteration_id)` |
 | IterationService.get_by_id | self.db.execute (backend/app/services/iter…terationService.get_by_id) | 343 | `self.db.execute(...)` |
 | IterationService.get_by_id | select(…).options(…).where(…).execution_options | 344 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
 
@@ -231,6 +234,7 @@ flowchart LR
 | unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 343 |
 | unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 344 |
 | step_limit | `get_iteration_plan_readiness` | `first 12 steps` | 0 |
+| truncated_flow | `get_iteration_plan_readiness` | `depth limit` | 0 |
 
 ## Behavior
 

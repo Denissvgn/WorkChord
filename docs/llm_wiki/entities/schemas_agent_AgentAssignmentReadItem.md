@@ -1,6 +1,6 @@
 # AgentAssignmentReadItem
 
-**Location:** `backend/app/schemas/agent.py:824`
+**Location:** `backend/app/schemas/agent.py:823`
 **Kind:** Pydantic model
 **Bases:** `_DeclaredHarnessSessions`
 **Module:** [schemas_agent](../modules/schemas_agent.md)
