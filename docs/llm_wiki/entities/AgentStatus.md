@@ -1,6 +1,6 @@
 # AgentStatus
 
-**Location:** `frontend/src/components/team/directoryModel.ts:33`
+**Location:** `frontend/src/components/team/directoryModel.ts:37`
 **Kind:** Interface
 **Bases:** —
 **Module:** [directoryModel](../modules/directoryModel.md)

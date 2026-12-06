@@ -1,18 +1,19 @@
 # DirectoryKind
 
-**Location:** `frontend/src/components/team/directoryModel.ts:5`
+**Location:** `frontend/src/components/team/directoryModel.ts:9`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [directoryModel](../modules/directoryModel.md)
 **Target:**
 
 ```typescript
-'person' | 'agent'
+'person' | 'agent' | 'hybrid'
 ```
 
 ## Description
 
-_Auto-generated from `DirectoryKind` in `frontend/src/components/team/directoryModel.ts`._
+What a row is, from its profile's kind: a hybrid profile is a hybrid whether or not its agent is linked and
+the roster is readable, so it never depends on the lock state. A row with no profile is an agent.
 
 ## Attributes
 

@@ -1287,7 +1287,8 @@ export const russianResources = {
                 tabs: { members: 'Участники', models: 'Модели', connect: 'Подключение' },
                 capacityNote: 'Мощность задаётся для каждой итерации в Плане.',
                 columns: { name: 'Имя', kind: 'Тип', role: 'Роль', capabilities: 'Компетенции', model: 'Модель', connection: 'Подключение' },
-                kinds: { person: 'Человек', agent: 'Агент' },
+                kinds: { person: 'Человек', agent: 'Агент', hybrid: 'Гибрид' },
+                personActorNote: 'Маршрутизация не даёт этому агенту работу через профиль человека.',
                 roles: { pm: 'Менеджер проекта', worker: 'Исполнитель', reviewer: 'Проверяющий' },
                 controller: { current: 'Текущий менеджер проекта команды', not_current: 'Агент-менеджер проекта, не текущий', unknown: 'Агент-менеджер проекта, текущий неизвестен' },
                 allowedRoles: { pm: 'Может вести работу', worker: 'Может выполнять работу', reviewer: 'Может проверять работу' },
@@ -1627,6 +1628,7 @@ export const russianResources = {
                 taskBarSummary: '{{title}}: {{status}}, запланировано с {{start}} по {{end}}.{{flags}}',
                 flagOverdue: 'Просрочено.',
                 flagLateStart: 'Начато позже плана.',
+                startedEarlier: 'Начато раньше этого графика; показано от левого края (начало {{date}}).',
                 title: 'Гант',
                 description: 'Когда запланирована каждая задача, кто её несёт и что опаздывает. Изменения сохраняются только после применения.',
                 help: {

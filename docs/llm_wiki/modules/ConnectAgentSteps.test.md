@@ -12,11 +12,13 @@ _Auto-generated from `frontend/src/components/team/ConnectAgentSteps.test.tsx`._
 |--------|---------|-----------|------------------|
 | `../../features/agentTeamSetup/connectAgent` | `currentPM`, `hasPM`, `runtimeSnippet` | — | compiler-dependent |
 | `../../features/agentTeamSetup/masters` | `AGENT_TEAM_STEP_DEFINITIONS` | — | compiler-dependent |
+| `../../features/identity/identityContext` | `IdentityContext` | — | compiler-dependent |
 | `../../i18n/i18n` | `i18n` | — | compiler-dependent |
 | `../../services/agentService` | `agentService` | — | compiler-dependent |
 | `../../services/teamService` | `teamService` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../../types/agent` | `AgentModelCatalogEntry`, `AgentTeamMaster`, `AgentTeamMemberSpec`, `AgentTeamMemberStatus`, `AgentTeamPlan`, `AgentTeamStatus` | Declaration | erased |
+| `../../utils/adminAccess` | `clearAdminApiKey`, `setAdminApiKey` | — | compiler-dependent |
 | `../ui/SlideOverDrawer` | `SlideOverDrawer` | — | compiler-dependent |
 | `./ConnectAgentSteps` | `ConnectAgentSteps` | — | compiler-dependent |
 | `@testing-library/react` | `fireEvent`, `screen`, `waitFor`, `within` | — | compiler-dependent |
@@ -44,11 +46,13 @@ flowchart LR
     n2["frontend/src/components/ui/SlideOverDrawer.tsx"]
     n3["frontend/src/features/agentTeamSetup/connectAgent.ts"]
     n4["frontend/src/features/agentTeamSetup/masters.ts"]
-    n5["frontend/src/i18n/i18n.ts"]
-    n6["frontend/src/services/agentService.ts"]
-    n7["frontend/src/services/teamService.ts"]
-    n8["frontend/src/test/renderWithProviders.tsx"]
-    n9["frontend/src/types/agent.ts"]
+    n5["frontend/src/features/identity/identityContext.ts"]
+    n6["frontend/src/i18n/i18n.ts"]
+    n7["frontend/src/services/agentService.ts"]
+    n8["frontend/src/services/teamService.ts"]
+    n9["frontend/src/test/renderWithProviders.tsx"]
+    n10["frontend/src/types/agent.ts"]
+    n11["frontend/src/utils/adminAccess.ts"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
@@ -58,25 +62,31 @@ flowchart LR
     n0 --> n7
     n0 --> n8
     n0 --> n9
+    n0 --> n10
+    n0 --> n11
     n1 --> n2
     n1 --> n3
-    n1 --> n6
+    n1 --> n5
     n1 --> n7
-    n1 --> n9
-    n3 --> n9
-    n4 --> n9
-    n6 --> n9
-    n8 --> n5
+    n1 --> n8
+    n1 --> n10
+    n1 --> n11
+    n3 --> n10
+    n4 --> n10
+    n7 --> n10
+    n9 --> n6
     click n0 "../modules/ConnectAgentSteps.test.md"
     click n1 "../modules/ConnectAgentSteps.md"
     click n2 "../modules/SlideOverDrawer.md"
     click n3 "../modules/connectAgent.md"
     click n4 "../modules/agentTeamSetup_masters.md"
-    click n5 "../modules/i18n.md"
-    click n6 "../modules/agentService.md"
-    click n7 "../modules/teamService.md"
-    click n8 "../modules/renderWithProviders.md"
-    click n9 "../modules/types_agent.md"
+    click n5 "../modules/identityContext.md"
+    click n6 "../modules/i18n.md"
+    click n7 "../modules/agentService.md"
+    click n8 "../modules/teamService.md"
+    click n9 "../modules/renderWithProviders.md"
+    click n10 "../modules/types_agent.md"
+    click n11 "../modules/adminAccess.md"
 ```
 
 ### Internal neighbors
@@ -87,11 +97,13 @@ flowchart LR
 | Outbound | [SlideOverDrawer](../modules/SlideOverDrawer.md) |
 | Outbound | [connectAgent](../modules/connectAgent.md) |
 | Outbound | [agentTeamSetup_masters](../modules/agentTeamSetup_masters.md) |
+| Outbound | [identityContext](../modules/identityContext.md) |
 | Outbound | [i18n](../modules/i18n.md) |
 | Outbound | [agentService](../modules/agentService.md) |
 | Outbound | [teamService](../modules/teamService.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 | Outbound | [types_agent](../modules/types_agent.md) |
+| Outbound | [adminAccess](../modules/adminAccess.md) |
 
 ### External packages
 

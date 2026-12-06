@@ -1,6 +1,6 @@
 # ModelBindingIndex
 
-**Location:** `frontend/src/components/team/directoryModel.ts:119`
+**Location:** `frontend/src/components/team/directoryModel.ts:123`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [directoryModel](../modules/directoryModel.md)

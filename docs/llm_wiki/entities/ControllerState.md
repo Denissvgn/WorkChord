@@ -1,6 +1,6 @@
 # ControllerState
 
-**Location:** `frontend/src/components/team/directoryModel.ts:67`
+**Location:** `frontend/src/components/team/directoryModel.ts:71`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [directoryModel](../modules/directoryModel.md)

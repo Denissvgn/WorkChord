@@ -1,6 +1,6 @@
 # ReasoningTier
 
-**Location:** `frontend/src/components/team/directoryModel.ts:155`
+**Location:** `frontend/src/components/team/directoryModel.ts:159`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [directoryModel](../modules/directoryModel.md)
