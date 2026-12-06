@@ -869,6 +869,7 @@ class SupplierQuotaService:
                 other = locked[previous]
                 self._entry(other, "configuration", actor_id=actor.id, reason=data.reason,
                             details={"action": "actor_unlinked", "actor_id": actor.id, "moved_to_account_id": account.id})
+                await self._drop_allocations(other, [actor.id], data.reason, "actor_moved")
             await self._set_actor(actor.id, supplier_account_id=account.id, supplier_account_opt_out=False)
             self._entry(account, "configuration", actor_id=actor.id, reason=data.reason,
                         details={"action": "actor_linked", "actor_id": actor.id, "previous_account_id": previous})
@@ -888,8 +889,14 @@ class SupplierQuotaService:
         await self._set_actor(actor.id, supplier_account_id=None, supplier_account_opt_out=True)
         self._entry(account, "configuration", actor_id=actor.id, reason=data.reason,
                     details={"action": "actor_unlinked", "actor_id": actor.id})
+        await self._drop_allocations(account, [actor.id], data.reason, "actor_unlinked")
         await self.db.flush()
         return await self.account_view(account)
+
+    async def _drop_allocations(self, account: SupplierAccount, actor_ids, reason: Optional[str], cause: str) -> None:
+        """An agent leaving an account gives its cost allocation back to the account's total."""
+        from app.services.supplier_limit_service import SupplierLimitService
+        await SupplierLimitService(self.db, self).drop_allocations(account, actor_ids, reason=reason, cause=cause)
 
     @atomic_command
     async def merge_accounts(self, account_id: int, data: SupplierAccountMerge) -> dict[str, Any]:
@@ -918,6 +925,8 @@ class SupplierQuotaService:
         source.state = "disabled"
         self._entry(source, "configuration", reason=data.reason, details={
             "action": "merged_into", "account_id": account.id, "actor_ids": moved})
+        # Shares of the source's total do not carry over: an admin allocates the merged account's total.
+        await self._drop_allocations(source, moved, data.reason, "accounts_merged")
         self._entry(account, "configuration", reason=data.reason, details={
             "action": "merged_from", "account_id": source.id, "actor_ids": moved})
         await self.db.flush()

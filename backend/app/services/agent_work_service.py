@@ -2353,6 +2353,10 @@ class AgentWorkService:
         assignments = queued_result.scalars().all()
         items: list[AgentWorkItem] = []
         blocked: list[AgentWorkItem] = []
+        from app.services.supplier_limit_service import SupplierLimitService
+        # Supplier limits for every queued row in one read, not per row.
+        rework_read.supplier_blockers.update(await SupplierLimitService(self.db).blockers(
+            {assignment.actor_id for assignment in assignments}, now=now))
         for assignment in assignments:
             item = await self._work_item(assignment, 0, now, rework_read=rework_read)
             if item.blocker_codes:
@@ -5577,7 +5581,8 @@ class AgentWorkService:
             blockers.append("not_before_future")
         if assignment_actor is not None:
             from app.services.supplier_limit_service import SupplierLimitService
-            supplier_blocker = await SupplierLimitService(self.db).blocker(assignment_actor, now=now)
+            supplier_blocker = await SupplierLimitService(self.db).blocker(assignment_actor, now=now,
+                                                                           cache=read.supplier_blockers)
             if supplier_blocker is not None:
                 blockers.append(supplier_blocker)
         if assignment.model_binding_id is not None:

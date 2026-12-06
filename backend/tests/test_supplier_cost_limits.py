@@ -14,8 +14,9 @@ from app.authority import Authority, AuthorityError
 from app.cli.iteration_dispatch import SUPPLIER_LIMIT_HOLDS, _begin_refused
 from app.commands import command_transaction
 from app.config import get_settings
-from app.models.agent import AgentActor, AgentRun
+from app.models.agent import AgentActor, AgentRun, AgentTaskAssignment
 from app.models.identity import WorkspaceAuthorityState
+from app.models.task import Task
 from app.models.supplier_quota import (
     SupplierCostAllocation,
     SupplierDispatchHold,
@@ -54,7 +55,7 @@ from app.utils.time import as_utc
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401
 from tests.test_maintenance_window import _begin_work
 from tests.test_maintenance_window import _store as _work_store
-from tests.test_schedule_follows_actual_dates import NOW, _begin_next, _client, _submit
+from tests.test_schedule_follows_actual_dates import NOW, _begin_next, _client, _seed, _submit
 from tests.test_supplier_quota import NOW as WEEK_NOW, RESETS, _measurement
 from tests.test_supplier_quota import _store as _quota_store
 
@@ -469,6 +470,90 @@ async def test_a_used_up_weekly_window_holds_dispatch_until_its_measured_reset(d
     assert await refusal(worker) is None and await refusal(other) is None
     run_id = await _start(factory, other, scenario.tasks["planned"], RESETS + timedelta(minutes=1))
     assert (await _charge(factory, run_id)).expected_amount == Decimal("2.000000")
+
+
+async def test_the_queue_reads_supplier_limits_once_however_many_rows_it_has(delivery_store, clock):
+    factory, scenario, _ = delivery_store
+    day = NOW.date()
+    ids = await _seed(factory, scenario, {key: (day, day, (), 1, key == "a") for key in ("a", "b", "c", "d", "e")})
+    worker = scenario.actors[0]
+    account_id = await _api_account(factory, [worker])
+    await _allocate(factory, account_id, worker, "10")
+    engine = factory.kw["bind"].sync_engine
+    statements: list[str] = []
+
+    def count(_conn, _cursor, statement, *_args):
+        if "FROM supplier_" in statement or "JOIN supplier_" in statement:
+            statements.append(statement)
+
+    async def supplier_reads():
+        statements.clear()
+        sa.event.listen(engine, "before_cursor_execute", count)
+        try:
+            async with _client() as client:
+                work = await client.get("/api/agent/me/work", headers={"X-Agent-API-Key": scenario.actor_keys[0]})
+        finally:
+            sa.event.remove(engine, "before_cursor_execute", count)
+        assert work.status_code == 200, work.text
+        return len(statements), work.json()
+
+    few, decision = await supplier_reads()
+    assert decision["state"] == "start_assigned" and len(decision["queue"]) == 1
+    async with factory() as db:
+        for key in ("b", "c", "d", "e"):
+            task = await db.get(Task, ids[key])
+            db.add(AgentTaskAssignment(task_id=task.id, actor_id=worker, purpose="execution", state="queued",
+                                       task_version=task.version))
+        await db.commit()
+    many, decision = await supplier_reads()
+    assert len(decision["queue"]) == 5
+    assert many == few > 0
+
+    # The batched read gives the same answers as the single check.
+    await _allocate(factory, account_id, worker, "0.5")
+    few, decision = await supplier_reads()
+    assert decision["state"] == "wait"
+    assert all("agent_cost_allocation_reached" in item["blocker_codes"] for item in decision["blocked_assigned"])
+    async with factory() as db:
+        single = await SupplierLimitService(db).refusal_for(await db.get(AgentActor, worker))
+        batch = await SupplierLimitService(db).blockers([worker, scenario.actors[1]])
+    assert batch == {worker: single.code, scenario.actors[1]: None} and single.code == "agent_cost_allocation_reached"
+
+
+async def test_an_agent_leaving_an_account_gives_its_allocation_back(delivery_store, clock):
+    factory, scenario, _ = delivery_store
+    worker, other = scenario.actors
+    account_id = await _api_account(factory, [worker, other])
+    await _allocate(factory, account_id, worker, "60")
+    await _allocate(factory, account_id, other, "40")
+    with pytest.raises(supplier_quota_service.SupplierQuotaError) as full:
+        await _allocate(factory, account_id, other, "50")
+    assert full.value.code == "cost_allocation_exceeds_total"
+
+    # Unlinking removes the share: the total is free for the others, and the ledger says why.
+    async with factory() as db:
+        await SupplierQuotaService(db).unlink_actor(account_id, worker, SupplierActorLink(reason="Agent retired"))
+    await _allocate(factory, account_id, other, "100")
+    # Moving an agent to another account removes its share of the first account too.
+    second_id = None
+    async with factory() as db:
+        second_id = (await SupplierQuotaService(db).create_account(SupplierAccountCreate(
+            key="openai-api-2", name="OpenAI second", provider="openai", kind="api", currency="USD",
+            month_limit=Decimal("50"))))["id"]
+    async with factory() as db:
+        await SupplierQuotaService(db).link_actor(second_id, other, SupplierActorLink(reason="Moved team"))
+    async with factory() as db:
+        assert await db.scalar(select(func.count()).select_from(SupplierCostAllocation).where(
+            SupplierCostAllocation.account_id == account_id)) == 0
+        removed = (await db.scalars(select(SupplierQuotaLedgerEntry).where(
+            SupplierQuotaLedgerEntry.account_id == account_id, SupplierQuotaLedgerEntry.kind == "configuration")
+            .order_by(SupplierQuotaLedgerEntry.id))).all()
+    assert [(entry.details["actor_id"], entry.details["previous"], entry.details["cause"], entry.reason)
+            for entry in removed if entry.details.get("action") == "allocation_removed"] == [
+        (worker, "60.000000", "actor_unlinked", "Agent retired"), (other, "100.000000", "actor_moved", "Moved team")]
+    async with factory() as db:
+        moved = await SupplierLimitService(db).refusal_for(await db.get(AgentActor, other))
+    assert moved.code == "agent_cost_allocation_missing" and moved.context["account_id"] == second_id
 
 
 def test_the_dispatcher_holds_lanes_on_supplier_refusals_and_records_them_as_noncommit():

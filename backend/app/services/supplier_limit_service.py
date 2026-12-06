@@ -288,9 +288,119 @@ class SupplierLimitService:
         if refusal is not None:
             raise refusal
 
-    async def blocker(self, actor: AgentActor, *, now: Optional[datetime] = None) -> Optional[str]:
-        refusal = await self.refusal_for(actor, now=now)
-        return refusal.code if refusal is not None else None
+    async def blockers(self, actor_ids, *, now: Optional[datetime] = None) -> dict[int, Optional[str]]:
+        """The refusal code (or None) for each agent, read in a fixed number of queries however many agents.
+
+        For queue reads: the same rules as ``refusal_for``, evaluated in memory
+        from one read of the agents' accounts, allocations, month states,
+        open reservations, bookings, model bindings and holds.
+        """
+        now = as_utc(now or utc_now())
+        ids = sorted({actor_id for actor_id in actor_ids if actor_id is not None})
+        result: dict[int, Optional[str]] = {actor_id: None for actor_id in ids}
+        if not ids:
+            return result
+        with internal_authority(self.db):
+            links = {row.id: row.supplier_account_id for row in (await self.db.execute(
+                select(AgentActor.id, AgentActor.supplier_account_id).where(
+                    AgentActor.id.in_(ids), AgentActor.supplier_account_id.is_not(None)))).all()}
+            if not links:
+                return result
+            accounts = {account.id: account for account in (await self.db.scalars(select(SupplierAccount).where(
+                SupplierAccount.id.in_(set(links.values())), SupplierAccount.state == "active"))).all()}
+            subscription = [actor_id for actor_id, account_id in links.items()
+                            if account_id in accounts and accounts[account_id].kind == "subscription"]
+            api = [actor_id for actor_id, account_id in links.items()
+                   if account_id in accounts and accounts[account_id].kind == "api"]
+            if subscription:
+                keys: dict[int, Optional[str]] = {}
+                for actor_id, key in (await self.db.execute(
+                        select(AgentModelBinding.actor_id, AgentModelCatalogEntry.key)
+                        .join(AgentModelCatalogEntry, AgentModelCatalogEntry.id == AgentModelBinding.model_catalog_id)
+                        .where(AgentModelBinding.actor_id.in_(subscription), AgentModelBinding.enabled.is_(True))
+                        .order_by(AgentModelBinding.actor_id, AgentModelBinding.is_default.desc(),
+                                  AgentModelBinding.id))).all():
+                    keys.setdefault(actor_id, key)
+                holds = (await self.db.execute(
+                    select(SupplierDispatchHold.account_id, SupplierQuotaWindow.applies_to)
+                    .join(SupplierQuotaWindowState, SupplierQuotaWindowState.id == SupplierDispatchHold.window_state_id)
+                    .join(SupplierQuotaWindow, SupplierQuotaWindow.id == SupplierQuotaWindowState.window_id)
+                    .where(SupplierDispatchHold.account_id.in_({links[actor_id] for actor_id in subscription}),
+                           SupplierDispatchHold.lifted_at.is_(None), SupplierDispatchHold.until > now))).all()
+                for actor_id in subscription:
+                    if any(account_id == links[actor_id] and (not applies_to or keys.get(actor_id) in applies_to)
+                           for account_id, applies_to in holds):
+                        result[actor_id] = SUPPLIER_QUOTA_EXHAUSTED
+            if api:
+                await self._api_blockers(api, links, accounts, now, result)
+        return result
+
+    async def _api_blockers(self, api: list[int], links: dict[int, int], accounts: dict[int, SupplierAccount],
+                            now: datetime, result: dict[int, Optional[str]]) -> None:
+        account_ids = {links[actor_id] for actor_id in api}
+        windows = {row.account_id: (row.id, _amount(Decimal(str(row.quota_limit)))) for row in (await self.db.execute(
+            select(SupplierQuotaWindow.account_id, SupplierQuotaWindow.id, SupplierQuotaWindow.quota_limit).where(
+                SupplierQuotaWindow.account_id.in_(account_ids), SupplierQuotaWindow.key == API_WINDOW))).all()}
+        latest: dict[int, Any] = {}
+        if windows:
+            for row in (await self.db.execute(
+                    select(SupplierQuotaWindowState.window_id, SupplierQuotaWindowState.id,
+                           SupplierQuotaWindowState.resets_at, SupplierQuotaWindowState.used)
+                    .where(SupplierQuotaWindowState.window_id.in_([window_id for window_id, _ in windows.values()]))
+                    .order_by(SupplierQuotaWindowState.window_id, SupplierQuotaWindowState.starts_at.desc(),
+                              SupplierQuotaWindowState.id.desc()))).all():
+                latest.setdefault(row.window_id, row)
+        reserved: dict[tuple[int, Optional[int]], Decimal] = {}
+        for account_id, actor_id, total in (await self.db.execute(
+                select(SupplierRunCharge.account_id, SupplierRunCharge.actor_id,
+                       func.coalesce(func.sum(SupplierRunCharge.expected_amount), 0))
+                .where(SupplierRunCharge.account_id.in_(account_ids), SupplierRunCharge.estimate_open.is_(True))
+                .group_by(SupplierRunCharge.account_id, SupplierRunCharge.actor_id))).all():
+            reserved[(account_id, actor_id)] = _amount(Decimal(str(total or 0)))
+        booked: dict[tuple[int, Optional[int], Optional[int]], Decimal] = {}
+        for actor_id, state_id, total in (await self.db.execute(
+                select(SupplierRunCharge.actor_id, SupplierRunCharge.window_state_id,
+                       func.coalesce(func.sum(SupplierRunCharge.booked_total), 0))
+                .where(SupplierRunCharge.account_id.in_(account_ids), SupplierRunCharge.actor_id.in_(api),
+                       SupplierRunCharge.estimate_open.is_(False))
+                .group_by(SupplierRunCharge.actor_id, SupplierRunCharge.window_state_id))).all():
+            booked[(actor_id, state_id)] = _amount(Decimal(str(total or 0)))
+        allocations = {(row.account_id, row.actor_id): _amount(Decimal(str(row.amount))) for row in (
+            await self.db.execute(select(SupplierCostAllocation.account_id, SupplierCostAllocation.actor_id,
+                                         SupplierCostAllocation.amount).where(
+                SupplierCostAllocation.actor_id.in_(api), SupplierCostAllocation.account_id.in_(account_ids)))).all()}
+        for actor_id in api:
+            account = accounts[links[actor_id]]
+            if account.id not in windows:
+                continue
+            window_id, total = windows[account.id]
+            state = latest.get(window_id)
+            state_id, spent = None, ZERO
+            if state is None or now >= as_utc(state.resets_at):
+                _, resets_at = month_bounds(now, account.billing_cycle_day)
+            else:
+                state_id, resets_at, spent = state.id, as_utc(state.resets_at), _amount(Decimal(str(state.used)))
+            position = CostPosition(
+                account_id=account.id, account_key=account.key, currency=account.currency, state_id=state_id,
+                resets_at=resets_at, total=total, spent=spent,
+                reserved=_amount(sum((amount for (account_id, _), amount in reserved.items()
+                                      if account_id == account.id), ZERO)),
+                min_reservation=default_min_reservation(account, total), actor_id=actor_id,
+                allocation=allocations.get((account.id, actor_id)),
+                agent_spent=booked.get((actor_id, state_id), ZERO) if state_id is not None else ZERO,
+                agent_reserved=reserved.get((account.id, actor_id), ZERO))
+            refusal = self._cost_refusal(position, _amount(account.default_run_charge or ZERO))
+            result[actor_id] = refusal.code if refusal is not None else None
+
+    async def blocker(self, actor: AgentActor, *, now: Optional[datetime] = None, cache: Optional[dict] = None
+                      ) -> Optional[str]:
+        """One agent's refusal code; ``cache`` keeps the answers of one queue read, filled in a batch."""
+        if cache is not None and actor.id in cache:
+            return cache[actor.id]
+        found = await self.blockers([actor.id], now=now)
+        if cache is not None:
+            cache.update(found)
+        return found.get(actor.id)
 
     async def reserve(self, account: SupplierAccount, actor_id: int, expected: Decimal, *,
                       now: datetime) -> tuple[Decimal, dict[str, Any]]:
@@ -558,6 +668,26 @@ class SupplierLimitService:
             await self.db.delete(current)
             await self.db.flush()
             return await self.quota.account_view(account)
+
+    async def drop_allocations(self, account: SupplierAccount, actor_ids, *, reason: Optional[str],
+                               cause: str) -> None:
+        """Remove the allocations of agents leaving the account, so their share of the total is free again.
+
+        Call under the account lock; each removal is a ledger entry naming the cause.
+        """
+        ids = [actor_id for actor_id in actor_ids if actor_id is not None]
+        if not ids:
+            return
+        with internal_authority(self.db):
+            rows = (await self.db.scalars(select(SupplierCostAllocation).where(
+                SupplierCostAllocation.account_id == account.id, SupplierCostAllocation.actor_id.in_(ids))
+                .order_by(SupplierCostAllocation.actor_id))).all()
+            for row in rows:
+                self.quota._entry(account, "configuration", actor_id=row.actor_id, reason=reason, details={
+                    "action": "allocation_removed", "actor_id": row.actor_id, "previous": row.amount,
+                    "currency": account.currency, "cause": cause})
+                await self.db.delete(row)
+            await self.db.flush()
 
     async def check_total_change(self, account: SupplierAccount, previous: Decimal, total: Decimal,
                                  reason: Optional[str]) -> None:
