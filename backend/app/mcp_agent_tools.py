@@ -13,6 +13,7 @@ import json
 import os
 import secrets
 import tomllib
+from decimal import Decimal
 from importlib.metadata import PackageNotFoundError, version as package_version
 from pathlib import Path
 from typing import Any, Callable, Optional, Sequence
@@ -123,7 +124,17 @@ from app.schemas.triage import (
     TriageTaskDraftRequest,
 )
 from app.services.agent_profile_catalog_service import AgentProfileCatalogService
+from app.schemas.model_card import ModelCardCreate, ModelCardResponse
+from app.schemas.supplier_quota import (
+    SupplierAccountResponse,
+    SupplierCapacityRead,
+    SupplierMeasurementResponse,
+    SupplierQuotaMeasurement,
+)
 from app.services.agent_model_catalog_service import AgentModelCatalogService
+from app.services.model_card_service import ModelCardService
+from app.services.supplier_capacity_service import SupplierCapacityService
+from app.services.supplier_quota_service import SupplierQuotaService, read_access
 from app.services.agent_planning_service import AgentPlanningService
 from app.services.agent_routing_service import AgentRoutingService
 from app.services.agent_routing_rollout import (
@@ -1803,6 +1814,111 @@ async def get_agent_model_binding(
     return _dump(
         await AgentModelCatalogService(db).get_binding(actor, binding_id)
     )
+
+
+async def report_supplier_quota(
+    db: AsyncSession,
+    actor: AgentActor,
+    payload: dict[str, Any],
+) -> dict[str, Any]:
+    """MCP handler: record the usage the agent's harness shows, as the REST measurement does."""
+
+    result = await SupplierQuotaService(db).record_measurement(
+        actor, SupplierQuotaMeasurement.model_validate(payload)
+    )
+    return SupplierMeasurementResponse.model_validate(result).model_dump(mode="json")
+
+
+async def get_supplier_quota(
+    db: AsyncSession,
+    actor: AgentActor,
+    account_id: int | None = None,
+) -> Any:
+    """MCP handler: one supplier account, or every account, with the REST read's visibility."""
+
+    service = SupplierQuotaService(db)
+    access = read_access(db.info.get("authority"))
+    if account_id is not None:
+        view = await service.get_account(account_id, access=access)
+        return SupplierAccountResponse.model_validate(view).model_dump(mode="json")
+    return [
+        SupplierAccountResponse.model_validate(view).model_dump(mode="json")
+        for view in await service.list_accounts(access=access)
+    ]
+
+
+async def get_model_capacity(
+    db: AsyncSession,
+    actor: AgentActor,
+    *,
+    account_id: int | None = None,
+    catalog_key: str | None = None,
+    actor_id: int | None = None,
+) -> dict[str, Any]:
+    """MCP handler: what each model and bound agent can still take, as GET /supplier-capacity."""
+
+    access = read_access(db.info.get("authority"))
+    result = await SupplierCapacityService(db).read(
+        account_id=account_id, catalog_key=catalog_key, actor_id=actor_id, access=access
+    )
+    return SupplierCapacityRead.model_validate(result).model_dump(mode="json")
+
+
+async def list_model_cards(
+    db: AsyncSession,
+    actor: AgentActor,
+    *,
+    provider: str | None = None,
+    domain: str | None = None,
+    modality: str | None = None,
+    max_input_price: Decimal | None = None,
+    max_output_price: Decimal | None = None,
+    catalog_key: str | None = None,
+    include_retired: bool = False,
+) -> list[dict[str, Any]]:
+    """MCP handler: list model cards with the REST filters."""
+
+    cards = await ModelCardService(db).list_cards(
+        actor,
+        provider=provider,
+        domain=domain,
+        modality=modality,
+        max_input_price=max_input_price,
+        max_output_price=max_output_price,
+        catalog_key=catalog_key,
+        include_retired=include_retired,
+    )
+    return [ModelCardResponse.model_validate(card).model_dump(mode="json") for card in cards]
+
+
+async def get_model_card(db: AsyncSession, actor: AgentActor, card_key: str) -> dict[str, Any]:
+    """MCP handler: one model card by key, retired or not."""
+
+    card = await ModelCardService(db).get_card(actor, card_key.strip().lower())
+    return ModelCardResponse.model_validate(card).model_dump(mode="json")
+
+
+async def create_model_card(
+    db: AsyncSession,
+    actor: AgentActor,
+    payload: dict[str, Any],
+    *,
+    idempotency_key: str,
+    rationale: str,
+    correlation_id: str,
+) -> dict[str, Any]:
+    """MCP handler: add a model card at revision 1 (catalog:write)."""
+
+    receipt = await ModelCardService(db).create(
+        actor,
+        ModelCardCreate.model_validate(payload),
+        command=_model_command(
+            idempotency_key=idempotency_key,
+            rationale=rationale,
+            correlation_id=correlation_id,
+        ),
+    )
+    return receipt.model_dump(mode="json")
 
 
 def _model_command(

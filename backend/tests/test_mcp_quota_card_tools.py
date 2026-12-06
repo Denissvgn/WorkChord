@@ -1,0 +1,217 @@
+"""MCP tools for supplier quota, model capacity and model cards: same content and authority as the HTTP reads."""
+
+import json
+from datetime import timedelta
+
+import pytest
+from mcp.server.fastmcp.exceptions import ToolError
+
+from app import mcp_server
+from app.models.agent import AgentActor
+from app.services.agent_service import hash_api_key
+from tests.test_delivery_scenarios import delivery_store  # noqa: F401  (fixture)
+from tests.test_supplier_quota import (  # noqa: F401  (fixtures and helpers)
+    CATALOG_KEY,
+    NOW,
+    OPERATOR,
+    PM,
+    PM_KEY,
+    _client,
+    _measurement,
+    _store,
+    _worker,
+    clock,
+    operator_key,
+)
+
+AUTHOR_KEY = "mcp-card-author-fixture"
+CARD = {
+    "key": "example-large",
+    "name": "Example Large",
+    "provider": "Example",
+    "tier_label": "Frontier",
+    "api_model_ids": ["example-large-2026-11"],
+    "weights": "closed",
+    "pricing": {"currency": "USD", "input_per_million": 5.0, "output_per_million": 25.0},
+    "context_window": 1000000,
+    "max_output_tokens": 64000,
+    "modalities": ["text"],
+    "domain_strengths": [{"domain": "coding", "role": "default"}],
+    "highlights": ["Reads long contexts"],
+    "verdict": "Use for hard tasks.",
+    "sources": [{"title": "Vendor page", "url": "https://example.com/models/large"}],
+    "verified_on": "2026-12-01",
+    "catalog_keys": [CATALOG_KEY],
+}
+
+
+@pytest.fixture
+def mcp_store(delivery_store):  # noqa: F811
+    mcp_server.set_mcp_session_factory(delivery_store[0])
+    yield delivery_store
+    mcp_server.reset_mcp_session_factory()
+
+
+async def call(name, key, **arguments):
+    token = mcp_server._http_agent_key.set(key)
+    try:
+        result = await mcp_server.mcp.call_tool(name, arguments)
+    finally:
+        mcp_server._http_agent_key.reset(token)
+    value = result[1] if isinstance(result, tuple) else json.loads(result[0].text)
+    return value["result"] if isinstance(value, dict) and set(value) == {"result"} else value
+
+
+async def refusal(name, key, **arguments):
+    with pytest.raises(ToolError) as caught:
+        await call(name, key, **arguments)
+    return str(caught.value)
+
+
+async def _author(factory):
+    async with factory() as db:
+        db.add(AgentActor(name="card-author", display_name="Card author", role="pm",
+                          api_key_hash=hash_api_key(AUTHOR_KEY), scopes='["planning:read", "catalog:write"]'))
+        await db.commit()
+
+
+def _detail(message):
+    return json.loads(message[message.index("{"):])
+
+
+def _command(tag):
+    return {"idempotency_key": f"mcp-{tag}", "rationale": "Keep the model reference current.",
+            "correlation_id": f"correlation-{tag}"}
+
+
+def _without_clock(value):
+    """Drop the fields that read the wall clock between two reads."""
+    if isinstance(value, dict):
+        return {k: _without_clock(v) for k, v in value.items() if k not in {"computed_at", "age_seconds"}}
+    if isinstance(value, list):
+        return [_without_clock(item) for item in value]
+    return value
+
+
+async def test_the_tools_are_listed_with_their_read_and_write_hints():
+    tools = {tool.name: tool for tool in await mcp_server.mcp.list_tools()}
+    reads = ("agent_get_supplier_quota", "agent_get_model_capacity", "agent_list_model_cards", "agent_get_model_card")
+    writes = ("agent_report_supplier_quota", "agent_create_model_card")
+    for name in reads:
+        assert tools[name].annotations.readOnlyHint is True and tools[name].annotations.openWorldHint is False
+    for name in writes:
+        assert tools[name].annotations.readOnlyHint is False and tools[name].annotations.destructiveHint is False
+
+
+async def test_a_worker_reports_a_measurement_and_a_pm_reads_the_same_quota_and_capacity_as_http(
+        mcp_store, clock, operator_key):
+    factory, scenario, _ = mcp_store
+    await _store(factory, scenario)
+    worker_key = scenario.actor_keys[0]
+    session_end = (NOW + timedelta(hours=2)).isoformat()
+    async with _client() as client:
+        reported = await call("agent_report_supplier_quota", worker_key,
+                              payload=_measurement("40", session_limited_until=session_end))
+        assert reported["quota_recorded"] is True and reported["account_created"] is True
+        assert reported["session_limited_until"] is not None
+        account = reported["account"]
+        assert account["windows"][0]["state"]["used"] in {"40", "40.0", "40.000000"} or float(
+            account["windows"][0]["state"]["used"]) == 40
+
+        quota = await call("agent_get_supplier_quota", PM["X-Agent-API-Key"])
+        http_quota = await client.get("/api/supplier-accounts", headers=PM)
+        assert http_quota.status_code == 200
+        assert _without_clock(quota) == _without_clock(http_quota.json())
+        one = await call("agent_get_supplier_quota", PM_KEY, account_id=account["id"])
+        http_one = await client.get(f"/api/supplier-accounts/{account['id']}", headers=PM)
+        assert _without_clock(one) == _without_clock(http_one.json())
+
+        capacity = await call("agent_get_model_capacity", PM_KEY)
+        http_capacity = await client.get("/api/supplier-capacity", headers=PM)
+        assert http_capacity.status_code == 200
+        assert _without_clock(capacity) == _without_clock(http_capacity.json())
+        narrowed = await call("agent_get_model_capacity", PM_KEY, catalog_key=CATALOG_KEY, actor_id=scenario.actors[0])
+        http_narrowed = await client.get(
+            f"/api/supplier-capacity?catalog_key={CATALOG_KEY}&actor_id={scenario.actors[0]}", headers=PM)
+        assert _without_clock(narrowed) == _without_clock(http_narrowed.json())
+
+        # A later measurement without a session limit clears it.
+        clock(hours=3)
+        later = await call("agent_report_supplier_quota", worker_key,
+                           payload=_measurement("46", observed=NOW + timedelta(hours=3)))
+        assert later["session_limited_until"] is None
+
+
+async def test_a_bad_measurement_is_refused_with_the_http_code(mcp_store, clock, operator_key):
+    factory, scenario, _ = mcp_store
+    await _store(factory, scenario)
+    future = _measurement("10", observed=NOW + timedelta(days=2))
+    async with _client() as client:
+        http = await client.post("/api/agent/supplier-quota/measurements", headers=_worker(scenario), json=future)
+    assert http.status_code == 422
+    message = await refusal("agent_report_supplier_quota", scenario.actor_keys[0], payload=future)
+    assert _detail(message) == http.json()["detail"]
+
+
+async def test_quota_and_capacity_reads_name_the_missing_scope(mcp_store, clock, operator_key):
+    factory, scenario, _ = mcp_store
+    await _store(factory, scenario)
+    worker_key = scenario.actor_keys[0]
+    for name in ("agent_get_supplier_quota", "agent_get_model_capacity"):
+        message = await refusal(name, worker_key)
+        assert "agent_permission_denied" in message and "planning:read" in message
+    # An unauthenticated call is refused before any read.
+    assert "agent_authentication_failed" in await refusal("agent_get_supplier_quota", "")
+
+
+async def test_cards_are_created_and_read_with_the_http_content_and_filters(mcp_store, operator_key):
+    factory, scenario, _ = mcp_store
+    await _store(factory, scenario)
+    await _author(factory)
+    created = await call("agent_create_model_card", AUTHOR_KEY, payload=CARD, **_command("create"))
+    assert created["target_type"] == "model_card" and created["authoritative_revision"] == 1
+    other = {**CARD, "key": "example-small", "name": "Example Small", "provider": "Other",
+             "pricing": {"currency": "USD", "input_per_million": 1.0, "output_per_million": 4.0},
+             "catalog_keys": [], "domain_strengths": [{"domain": "review", "role": "default"}]}
+    await call("agent_create_model_card", AUTHOR_KEY, payload=other, **_command("second"))
+
+    async with _client() as client:
+        listed = await call("agent_list_model_cards", PM_KEY)
+        http_listed = await client.get("/api/agent/model-cards", headers=PM)
+        assert http_listed.status_code == 200
+        assert listed == http_listed.json() and [card["key"] for card in listed] == ["example-large", "example-small"]
+        for query, arguments in (
+            ("provider=other", {"provider": "other"}),
+            ("domain=review", {"domain": "review"}),
+            ("modality=text", {"modality": "text"}),
+            ("max_input_price=2", {"max_input_price": "2"}),
+            ("max_output_price=30", {"max_output_price": "30"}),
+            (f"catalog_key={CATALOG_KEY}", {"catalog_key": CATALOG_KEY}),
+        ):
+            http = await client.get(f"/api/agent/model-cards?{query}", headers=PM)
+            assert await call("agent_list_model_cards", PM_KEY, **arguments) == http.json(), query
+        one = await call("agent_get_model_card", PM_KEY, card_key=" Example-Large ")
+        http_one = await client.get("/api/agent/model-cards/example-large", headers=PM)
+        assert one == http_one.json() and one["catalog_keys"] == [CATALOG_KEY]
+        assert "agent_resource_not_found" in await refusal("agent_get_model_card", PM_KEY, card_key="absent")
+
+
+async def test_creating_a_card_needs_the_catalog_scope_and_refuses_what_http_refuses(mcp_store, operator_key):
+    factory, scenario, _ = mcp_store
+    await _store(factory, scenario)
+    await _author(factory)
+    denied = await refusal("agent_create_model_card", PM_KEY, payload=CARD, **_command("denied"))
+    assert "agent_permission_denied" in denied and "catalog:write" in denied
+    assert await call("agent_list_model_cards", scenario.actor_keys[0]) == []
+
+    await call("agent_create_model_card", AUTHOR_KEY, payload=CARD, **_command("first"))
+    duplicate = await refusal("agent_create_model_card", AUTHOR_KEY, payload=CARD, **_command("again"))
+    assert _detail(duplicate)["code"] == "model_card_exists"
+    unknown = await refusal("agent_create_model_card", AUTHOR_KEY,
+                            payload={**CARD, "key": "linked", "catalog_keys": ["absent.model.high"]},
+                            **_command("unknown"))
+    assert _detail(unknown)["code"] == "model_card_refused"
+    assert "catalog_keys" in unknown
+    invalid = await refusal("agent_create_model_card", AUTHOR_KEY, payload={**CARD, "key": "bad", "name": ""},
+                            **_command("invalid"))
+    assert "agent_validation_error" in invalid

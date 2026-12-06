@@ -6,6 +6,7 @@ import os
 import sys
 from contextlib import asynccontextmanager, redirect_stdout
 from contextvars import ContextVar
+from decimal import Decimal
 from typing import Annotated, Any, AsyncIterator, Callable, Literal, Optional
 
 from mcp.server.fastmcp import FastMCP
@@ -34,6 +35,8 @@ from app.services.agent_service import (
     require_scope,
 )
 from app.services.agent_model_catalog_service import AgentModelConflictError
+from app.services.model_card_service import CARD_READ_SCOPES, ModelCardRefusedError
+from app.services.supplier_quota_service import SupplierQuotaError
 from app.services.agent_routing_service import AgentRoutingConflictError
 from app.services.agent_team_setup_service import AgentTeamSetupConflictError
 from app.services.task_service import TaskVersionConflictError
@@ -272,6 +275,7 @@ TRIAGE_CREATE_PAYLOAD_SCHEMA: dict[str, Any] = {
     "additionalProperties": True,
 }
 
+QUOTA_READ_SCOPES = ("planning:read", "team:read", "admin")
 READ_ONLY_TOOL = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
 # Creates or changes records; the change is attributed and nothing is removed.
 WRITE_TOOL = ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=False)
@@ -320,8 +324,10 @@ def _structured_tool_error(exc: Exception) -> str:
         payload = exc.detail()
     elif isinstance(exc, AgentTeamSetupConflictError):
         payload = exc.detail()
-    elif isinstance(exc, AgentModelConflictError):
+    elif isinstance(exc, AgentModelConflictError | SupplierQuotaError):
         payload = exc.detail()
+    elif isinstance(exc, ModelCardRefusedError):
+        payload = {"code": "model_card_refused", "message": str(exc), "errors": exc.detail()}
     elif isinstance(exc, TaskVersionConflictError):
         payload = exc.detail()
     elif isinstance(exc, AgentConflictError):
@@ -419,6 +425,8 @@ async def _tool_call(required_scope: ScopeRequirement, func: Callable[[Any, Agen
         AgentRoutingConflictError,
         AgentTeamSetupConflictError,
         AgentModelConflictError,
+        SupplierQuotaError,
+        ModelCardRefusedError,
         AgentConflictError,
         AgentPermissionError,
         TriageConflictError,
@@ -503,6 +511,91 @@ def create_mcp_server() -> FastMCP:
                 db,
                 actor,
                 include_disabled=include_disabled,
+            ),
+        )
+
+    @mcp.tool(annotations=WRITE_TOOL)
+    async def agent_report_supplier_quota(payload: dict[str, Any]) -> dict[str, Any]:
+        """Report what the harness usage display shows: weekly windows (key, used_percent, resets_at),
+        observed_at, optional harness, and session_limited_until when a 5-hour session limit stopped you."""
+        return await _tool_call(
+            None,
+            lambda db, actor: mcp_agent_tools.report_supplier_quota(db, actor, payload),
+        )
+
+    @mcp.tool(annotations=READ_ONLY_TOOL)
+    async def agent_get_supplier_quota(account_id: int | None = None) -> dict[str, Any] | list[dict[str, Any]]:
+        """Read supplier accounts with their quota windows (used, remaining, reset time, source, age)."""
+        return await _tool_call(
+            QUOTA_READ_SCOPES,
+            lambda db, actor: mcp_agent_tools.get_supplier_quota(db, actor, account_id),
+        )
+
+    @mcp.tool(annotations=READ_ONLY_TOOL)
+    async def agent_get_model_capacity(
+        account_id: int | None = None,
+        catalog_key: str | None = None,
+        actor_id: int | None = None,
+    ) -> dict[str, Any]:
+        """Read what each model and each agent bound to it can still take, with the inputs of the calculation."""
+        return await _tool_call(
+            QUOTA_READ_SCOPES,
+            lambda db, actor: mcp_agent_tools.get_model_capacity(
+                db, actor, account_id=account_id, catalog_key=catalog_key, actor_id=actor_id
+            ),
+        )
+
+    @mcp.tool(annotations=READ_ONLY_TOOL)
+    async def agent_list_model_cards(
+        provider: str | None = None,
+        domain: str | None = None,
+        modality: str | None = None,
+        max_input_price: Decimal | None = None,
+        max_output_price: Decimal | None = None,
+        catalog_key: str | None = None,
+        include_retired: bool = False,
+    ) -> list[dict[str, Any]]:
+        """List model cards (capability, list price, speed); every filter given must match."""
+        return await _tool_call(
+            CARD_READ_SCOPES,
+            lambda db, actor: mcp_agent_tools.list_model_cards(
+                db,
+                actor,
+                provider=provider,
+                domain=domain,
+                modality=modality,
+                max_input_price=max_input_price,
+                max_output_price=max_output_price,
+                catalog_key=catalog_key,
+                include_retired=include_retired,
+            ),
+        )
+
+    @mcp.tool(annotations=READ_ONLY_TOOL)
+    async def agent_get_model_card(card_key: str) -> dict[str, Any]:
+        """Read one model card by key, retired or not."""
+        return await _tool_call(
+            CARD_READ_SCOPES,
+            lambda db, actor: mcp_agent_tools.get_model_card(db, actor, card_key),
+        )
+
+    @mcp.tool(annotations=WRITE_TOOL)
+    async def agent_create_model_card(
+        payload: dict[str, Any],
+        idempotency_key: str,
+        rationale: str,
+        correlation_id: str,
+    ) -> dict[str, Any]:
+        """Add a model card at revision 1 (needs the catalog:write scope)."""
+        return await _tool_call(
+            "catalog:write",
+            lambda db, actor: mcp_agent_tools.create_model_card(
+                db,
+                actor,
+                payload,
+                idempotency_key=idempotency_key,
+                rationale=rationale,
+                correlation_id=correlation_id,
             ),
         )
 
