@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -250,6 +251,50 @@ def test_self_hosted_server_acceptance_uses_internal_pinned_analogues() -> None:
     assert "MCP_ALLOWED_HOSTS" in services["backend"]["environment"]
     assert "MCP_ALLOWED_ORIGINS" in services["backend"]["environment"]
     assert services["backend"]["environment"]["MCP_UNSAFE_ALLOW_PUBLIC_BINDING"] == "false"
+
+
+def test_optional_dex_overlay_is_pinned_loopback_and_secret_free() -> None:
+    compose = _yaml("docker-compose.dex.yml")
+    dex = compose["services"]["dex"]
+    backend = compose["services"]["backend"]
+    template = yaml.safe_load(
+        (REPOSITORY_ROOT / "deploy/identity/dex-config.example.yaml").read_text()
+    )
+    launcher = (
+        REPOSITORY_ROOT / "scripts/server/accept_self_hosted.sh"
+    ).read_text()
+
+    assert re.fullmatch(r"ghcr\.io/dexidp/dex:v[0-9.]+@sha256:[0-9a-f]{64}", dex["image"])
+    assert dex["ports"] == ["127.0.0.1:${WORKCHORD_DEX_HTTP_PORT:-5556}:5556"]
+    assert dex["environment"] == {
+        "WORKCHORD_DEX_CLIENT_SECRET": "${OIDC_CLIENT_SECRET:?Set OIDC_CLIENT_SECRET}"
+    }
+    assert all(volume.get("read_only") for volume in dex["volumes"] if isinstance(volume, dict))
+    assert dex["networks"]["identity"]["aliases"] == [
+        "${WORKCHORD_DEX_ISSUER_HOST:?Set WORKCHORD_DEX_ISSUER_HOST}"
+    ]
+    assert backend["environment"]["SSL_CERT_FILE"] == "/etc/workchord/identity/ca-bundle.pem"
+    assert set(backend["networks"]) == {"workchord", "identity"}
+    assert "ports" not in backend
+
+    assert template["issuer"].startswith("https://")
+    assert template["web"]["http"] == "0.0.0.0:5556"
+    assert template["signer"]["config"]["algorithm"] == "RS256"
+    (client,) = template["staticClients"]
+    assert client["secretEnv"] == "WORKCHORD_DEX_CLIENT_SECRET"
+    assert "secret" not in client
+    assert all(uri.endswith("/api/auth/callback") for uri in client["redirectURIs"])
+    assert all(entry["hash"].startswith("REPLACE_") for entry in template["staticPasswords"])
+
+    for name in (
+        "OIDC_ISSUER_URL",
+        "OIDC_CLIENT_ID",
+        "OIDC_CLIENT_SECRET",
+        "OIDC_REDIRECT_URI",
+        "WORKCHORD_DEX_CONFIG_FILE",
+    ):
+        assert name in launcher.split('carried_setting_names="', 1)[1].split('"', 1)[0]
+    assert '-f docker-compose.dex.yml' in launcher
 
 
 def test_public_proxy_keeps_detailed_readiness_and_metrics_internal() -> None:
