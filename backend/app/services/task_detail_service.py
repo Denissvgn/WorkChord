@@ -185,6 +185,8 @@ class TaskDetailService:
         response.children = []
         response.dependencies = []
         response.agent_readiness = TaskAgentReadiness(blocker_codes=["execution_context_required"], blockers=["Load the complete execution context to evaluate agent readiness."])
+        from app.services.task_routing_service import routing_check_on_read
+        response.routing_check = await routing_check_on_read(self.db, task)
         if task.status == "resolved" and not task.is_summary:
             from app.services.delivery_merge_gate import merge_hold
             response.merge_hold = await merge_hold(self.db, task)
