@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { AxiosError } from 'axios';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -11,7 +11,7 @@ import type {
     AgentModelCatalogEntry, AgentTeamMaster, AgentTeamMemberSpec, AgentTeamMemberStatus, AgentTeamPlan, AgentTeamStatus,
 } from '../../types/agent';
 import { ConnectAgentSteps } from './ConnectAgentSteps';
-import i18n from '../../i18n/i18n';
+import i18n, { ensureLanguageResources } from '../../i18n/i18n';
 import { AGENT_TEAM_STEP_DEFINITIONS } from '../../features/agentTeamSetup/masters';
 import { currentPM, hasPM, runtimeSnippet } from '../../features/agentTeamSetup/connectAgent';
 
@@ -675,12 +675,13 @@ describe('Connect agent steps', () => {
         });
         await toReview();
         const alert = await screen.findByRole('alert');
-        expect(alert).toHaveTextContent('key delivery for');
         expect(alert).toHaveTextContent('existing-worker');
         expect(alert).toHaveTextContent('unconfirmed');
         expect(alert).not.toHaveTextContent('AGENT_TEAM_CREDENTIAL_SINK_DIR');
         expect(within(alert).queryByRole('link', { name: 'Agent team setup guide' })).not.toBeInTheDocument();
-        expect(within(alert).getByRole('button', { name: 'Open advanced setup' })).toBeInTheDocument();
+        expect(alert).toHaveTextContent('This change touches existing-worker (workchord-existing-worker)');
+        expect(alert).toHaveTextContent('give existing-worker (workchord-existing-worker) a new credential reference');
+        expect(within(alert).getByRole('button', { name: 'Recover existing-worker (workchord-existing-worker) in Advanced setup' })).toBeInTheDocument();
         expect(within(alert).getByText('credential_delivery_uncertain')).toBeInTheDocument();
     });
 
@@ -1046,6 +1047,50 @@ describe('Connect agent steps', () => {
             const location = useLocation();
             return <><button type="button" onClick={() => navigate(-1)}>history back</button><output data-testid="path">{location.pathname}</output></>;
         };
+
+        const blockedName = 'codex-worker-1 (workchord-codex-worker-1)';
+
+        it('lets a new agent be reviewed beside it and names it in a warning with its recovery', async () => {
+            prepare();
+            service.planAgentTeamMaster.mockImplementation(async manifest => ({
+                ...planFor(manifest),
+                warnings: [{ code: 'credential_delivery_uncertain', actor_key: blockedSpec.actor_key, actor_name: blockedSpec.actor_name, display_name: blockedSpec.display_name }],
+            }));
+            const view = await toReview();
+            const warning = await screen.findByTestId('connect-delivery-warning');
+            expect(warning).toHaveAttribute('role', 'status');
+            expect(warning).toHaveTextContent(`The key delivery for ${blockedName} is still unconfirmed.`);
+            expect(within(screen.getByRole('region', { name: '4. Review' })).queryByRole('alert')).not.toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Continue to connect' })).toBeEnabled();
+            await view.user.click(within(warning).getByRole('button', { name: `Recover ${blockedName} in Advanced setup` }));
+            expect(await screen.findByRole('complementary', { name: i18n.t('agentTeamSetup.readinessTitle') })).toBeInTheDocument();
+        });
+
+        it('names it and its recovery, in English and Russian, when the new agent would take over its references', async () => {
+            prepare();
+            service.planAgentTeamMaster.mockImplementation(async manifest => {
+                const plan = planFor(manifest);
+                return {
+                    ...plan, blocker_codes: ['credential_delivery_uncertain'],
+                    actions: [{ ...plan.actions[0], reconciliation_class: 'blocked_conflict', operation: 'blocked', blocker_code: 'credential_delivery_uncertain' }],
+                };
+            });
+            await toReview();
+            const alert = within(await screen.findByRole('region', { name: '4. Review' })).getByRole('alert');
+            expect(alert).toHaveTextContent(`This change touches ${blockedName}, whose key delivery is unconfirmed`);
+            expect(alert).toHaveTextContent(`give ${blockedName} a new credential reference`);
+            expect(within(alert).getByRole('button', { name: `Recover ${blockedName} in Advanced setup` })).toBeInTheDocument();
+            try {
+                await ensureLanguageResources('ru');
+                await act(async () => { await i18n.changeLanguage('ru'); });
+                const translated = within(await screen.findByRole('region', { name: '4. Проверка' })).getByRole('alert');
+                expect(translated).toHaveTextContent(`Это изменение затрагивает «${blockedName}»`);
+                expect(translated).toHaveTextContent(`задайте для «${blockedName}» новую ссылку на учётные данные`);
+                expect(within(translated).getByRole('button', { name: `Восстановить «${blockedName}» в дополнительной настройке` })).toBeInTheDocument();
+            } finally {
+                await act(async () => { await i18n.changeLanguage('en'); });
+            }
+        });
 
         it.each([
             ['a disabled member with an uncertain delivery', {}],

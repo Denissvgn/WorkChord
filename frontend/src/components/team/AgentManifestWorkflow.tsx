@@ -1303,6 +1303,12 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                                         {actionableActions.length > 0 && <span className="pill">{actionableActions.length}</span>}
                                     </div>
                                     <div className="card-pad col">
+                                        {/* Members the plan leaves unchanged although their key delivery is unconfirmed; the plan is not blocked by them. */}
+                                        {(plan.warnings ?? []).filter(warning => warning.code === 'credential_delivery_uncertain').map(warning => (
+                                            <p key={`${warning.code}-${warning.actor_key}`} className="muted" role="status" data-testid="plan-delivery-warning">
+                                                {t('agentTeamSetup.planDeliveryWarning', { name: `${warning.display_name} (${warning.actor_name})` })}
+                                            </p>
+                                        ))}
                                         {planNeedsRationale && (
                                             <div className="field">
                                                 <label className="field-lbl" htmlFor="agent-team-rationale">
