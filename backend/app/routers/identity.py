@@ -13,7 +13,8 @@ from app.authority import Authority, AuthorityError, internal_authority
 from app.commands import commit_or_flush
 from app.config import get_settings
 from app.database import get_db
-from app.http_authority import is_workspace_admin, require_workspace_admin_authority, resolve_http_identity
+from app.admin_read import ADMIN_READ_SCOPE
+from app.http_authority import is_agent_admin_session, is_workspace_admin, require_workspace_admin_authority, resolve_http_identity
 from app.models.identity import Principal, WorkspaceMembership, WorkspaceAuthorityState, ProjectMembership, PrincipalProfileLink, CommandAudit
 from app.models.user_session import UserSession
 from app.security import require_admin_api_key
@@ -170,14 +171,20 @@ async def me(request: Request, response: Response, db: Database):
     result = {"mode": settings.workchord_auth_mode, "authenticated": authority is not None and authority.principal_id is not None,
               "configured": bool(settings.oidc_issuer_url and settings.oidc_client_id and settings.oidc_redirect_uri),
               "principal": None, "profile": None, "csrf_token": None, "workspace_role": None, "projects": {}, "authentication_error": authentication_error,
-              "access": None, "observer": None, "admin": is_workspace_admin(authority), "features": list(SERVER_FEATURES)}
+              "access": None, "observer": None, "admin": is_workspace_admin(authority), "agent_admin_session": None,
+              "features": list(SERVER_FEATURES)}
     if authority is not None and authority.session_id is not None:
         current = await db.get(UserSession, authority.session_id)
         if current is not None:
             result["access"] = current.access
             if current.read_only:
+                agent_session = is_agent_admin_session(authority)
                 result["observer"] = {"client_label": current.client_label, "expires_at": current.expires_at,
-                                      "renewable_until": renewable_until(current)}
+                                      "renewable_until": current.expires_at if agent_session else renewable_until(current)}
+                if agent_session:
+                    # Read-only admin view for an agent: it reads admin screens, redacted, and changes nothing.
+                    result["agent_admin_session"] = {"actor_id": authority.actor_id, "expires_at": current.expires_at,
+                                                     "renewable": False}
     if authority is not None and authority.principal_id is not None:
         principal = await db.get(Principal, authority.principal_id)
         result.update(principal={"id": principal.id, "kind": principal.kind, "display_name": principal.display_name},
@@ -390,6 +397,8 @@ async def native_token(request: Request, response: Response, db: Database):
     so renewal stops at the absolute cap.
     """
     authority = db.info["authority"]
+    if is_agent_admin_session(authority):
+        raise AuthorityError("session_renewal_unavailable", "An agent admin session is never renewed. Ask for a new one.", 401)
     if authority.session_id is None or not (authority.kind == "human" or authority.read_only):
         raise AuthorityError()
     source_id, rotate = authority.session_id, authority.read_only
@@ -404,6 +413,28 @@ async def native_token(request: Request, response: Response, db: Database):
                                                            request.headers.get("User-Agent"), rotate=rotate)
     response.headers["Cache-Control"] = "no-store"
     return session_grant(session, raw)
+
+
+@router.post("/agent-admin-session", status_code=201)
+async def agent_admin_session(request: Request, response: Response, db: Database):
+    """Exchange an agent key holding admin:read for a short, read-only admin browser session.
+
+    The session is a cookie for this browser. It reads what the agent's key
+    reads, admin screens included (redacted and audited as admin reads), and
+    sends nothing but reads and its own sign-out. It ends after the configured
+    lifetime and is never renewed; ask for a new one.
+    """
+    authority = db.info["authority"]
+    if authority.kind != "agent" or authority.session_id is not None or ADMIN_READ_SCOPE not in authority.scopes:
+        raise AuthorityError("agent_scope_required", "A read-only admin session needs an agent key that holds admin:read.")
+    session, raw = await IdentityService(db).issue_agent_admin_session(
+        authority, await get_client_ip(request), request.headers.get("User-Agent"))
+    options = _cookie_options()
+    options["max_age"] = get_settings().auth_agent_admin_session_seconds
+    response.set_cookie(value=raw, **options)
+    response.headers["Cache-Control"] = "no-store"
+    return {"access": session.access, "expires_at": session.expires_at, "renewable": False,
+            "lifetime_seconds": get_settings().auth_agent_admin_session_seconds, "session": session.public_id}
 
 
 def _session_row(row, authority):

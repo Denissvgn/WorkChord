@@ -243,8 +243,11 @@ async def record_admin_read(db, authority, route: str, method: str = "GET") -> N
     """Audit one admin read by route template (never query values); REST and MCP share it."""
     from app.authority import internal_authority
     from app.models.identity import CommandAudit
+    details = {"actor_id": authority.actor_id, "method": method, "route": route}
+    if authority.session_id is not None:
+        # Read through the agent's read-only admin browser session rather than its key.
+        details["session_id"] = authority.session_id
     with internal_authority(db):
         db.add(CommandAudit(principal_id=authority.principal_id, action=ADMIN_READ_AUDIT_ACTION, source=authority.source,
-                            correlation_id=authority.correlation_id,
-                            details={"actor_id": authority.actor_id, "method": method, "route": route}))
+                            correlation_id=authority.correlation_id, details=details))
         await db.flush()

@@ -132,6 +132,8 @@ class Settings(BaseSettings):
     # A read-only observer session, and how long renewal can keep it before pairing again.
     auth_observer_session_max_age_seconds: int = 24 * 60 * 60
     auth_observer_absolute_max_age_seconds: int = 30 * 24 * 60 * 60
+    # An agent's read-only admin browser session: one lifetime, never renewed.
+    auth_agent_admin_session_seconds: int = 30 * 60
     session_metadata_retention_days: int = 30
     snapshot_retention_count: int = 10
     snapshot_max_bytes: int = 8 * 1024 * 1024
@@ -404,6 +406,14 @@ class Settings(BaseSettings):
     def validate_signed_in_lifetime(cls, value: int) -> int:
         if not 1 <= value <= 365 * 24 * 60 * 60:
             raise ValueError("Signed-in session lifetimes must be between 1 second and 1 year")
+        return value
+
+    @field_validator("auth_agent_admin_session_seconds")
+    @classmethod
+    def validate_agent_admin_session_lifetime(cls, value: int) -> int:
+        """Short by design: at least one minute, at most thirty."""
+        if not 60 <= value <= 30 * 60:
+            raise ValueError("AUTH_AGENT_ADMIN_SESSION_SECONDS must be between 60 and 1800 seconds")
         return value
 
     @model_validator(mode="after")

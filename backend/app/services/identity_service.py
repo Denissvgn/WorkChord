@@ -23,6 +23,9 @@ from app.models.user_session import UserSession
 from app.utils.time import utc_now, as_utc
 
 
+AGENT_ADMIN_SESSION_AUDIT_ACTION = "agent_admin_session_created"
+
+
 def digest(value: str) -> str:
     return hashlib.sha256(value.encode()).hexdigest()
 
@@ -305,6 +308,33 @@ class IdentityService:
         return session, raw
 
     @atomic_command
+    async def issue_agent_admin_session(self, authority, ip_address, user_agent):
+        """Exchange an agent key holding admin:read for a short read-only browser session.
+
+        The session reads as the agent, never writes, lives for
+        ``auth_agent_admin_session_seconds`` from now and is never renewed. Its
+        creation is audited; the token is not recorded anywhere but its hash.
+        """
+        require_identity_writes()
+        lifetime = get_settings().auth_agent_admin_session_seconds
+        raw = secrets.token_urlsafe(32)
+        now = utc_now()
+        with internal_authority(self.db):
+            # The CSRF token lets the browser sign this session out; nothing else it sends may write.
+            session = UserSession(principal_id=authority.principal_id, session_token_hash=digest(raw),
+                csrf_token=secrets.token_urlsafe(32), authenticated_at=now, access="observe",
+                client_label="agent admin view", ip_address=ip_address[:128], user_agent=(user_agent or "")[:512],
+                expires_at=now + timedelta(seconds=lifetime))
+            self.db.add(session)
+            await self.db.flush()
+            self.db.add(CommandAudit(principal_id=authority.principal_id, action=AGENT_ADMIN_SESSION_AUDIT_ACTION,
+                source=authority.source, correlation_id=authority.correlation_id, reason=authority.reason,
+                details={"actor_id": authority.actor_id, "session": session.public_id, "access": "observe",
+                         "lifetime_seconds": lifetime, "expires_at": session.expires_at.isoformat()}))
+            await self.db.flush()
+        return session, raw
+
+    @atomic_command
     async def renew_session(self, source_id, ip_address, user_agent, *, rotate):
         """Issue a successor at the same access level and sign-in time; optionally end the source.
 
@@ -318,6 +348,8 @@ class IdentityService:
             if (source is None or source.revoked_at is not None or source.expires_at is None
                     or as_utc(source.expires_at) <= utc_now()):
                 raise AuthorityError("session_expired", "Sign in again to continue.", 401)
+            if source.principal_id is not None and (await self.db.get(Principal, source.principal_id)).kind == "agent":
+                raise AuthorityError("session_renewal_unavailable", "An agent admin session is never renewed. Ask for a new one.", 401)
             session, raw = await self.issue_session(source.principal_id, ip_address, user_agent,
                 access=source.access, client_label=source.client_label,
                 authenticated_at=source.authenticated_at or source.created_at)

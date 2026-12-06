@@ -196,7 +196,7 @@ async def test_the_scope_never_satisfies_a_write(managed_store):
       is refused with 422 (and a missing path row with 404) before any
       authorization decision is reached.
     """
-    from app.http_authority import public_capability
+    from app.http_authority import AGENT_ADMIN_SESSION_ROUTE, public_capability
 
     factory, scenario, _, _ = managed_store
     reader_id, reader_key = await create_agent("write-probe", [ADMIN_READ_SCOPE])
@@ -209,6 +209,10 @@ async def test_the_scope_never_satisfies_a_write(managed_store):
     async with agent_client(reader_key) as reader, agent_client(scopeless_key) as scopeless:
         for template, route in api_routes():
             for method in sorted(route.methods - {"GET", "HEAD"}):
+                if (method, template) == ("POST", prefix + AGENT_ADMIN_SESSION_ROUTE):
+                    # The scope's own exchange for a read-only browser session, which
+                    # changes nothing either (test_agent_admin_session).
+                    continue
                 path = re.sub(r"\{(\w+)\}", lambda match: str(ids.get(match.group(1), 1)), template)
                 result = await reader.request(method, path, json={})
                 attempted += 1
