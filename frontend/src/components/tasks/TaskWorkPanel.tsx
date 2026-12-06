@@ -14,6 +14,7 @@ import type { CriterionProgress, RefusalNextStep, Task } from '../../types/task'
 import { getApiErrorMessage, getApiNextStep } from '../../utils/apiError';
 import { RefusalNextStepNote } from './RefusalNextStepNote';
 import { TaskRecordProvenance } from './TaskRecordProvenance';
+import { TaskRecordAcceptance } from './TaskRecordAcceptance';
 import { Button } from '../common/Button';
 import { Input } from '../common/Input';
 import { QueryErrorState, QueryLoadingState } from '../feedback/QueryState';
@@ -342,6 +343,8 @@ export const TaskWorkPanel = ({ task, disabled, draftKey, onDirty, onPending, on
         {needsOwnerAcceptance && <TaskOwnerAcceptance task={task} disabled={disabled || pending || criteriaDirty || staleDraft}
             disabledReasons={[disabled && t('domain.acceptFinishEditing'), pending && t('domain.acceptSaving'), staleDraft && t('domain.staleProgress'), criteriaDirty && t('domain.acceptSaveProgress')].filter((item): item is string => Boolean(item))} onPending={onPending}
             onUpdated={latest => { if (!isActive()) return; if (key) { try { sessionStorage.removeItem(key); } catch { /* Storage may be unavailable. */ } } onDirty(false); onUpdated(latest); }} />}
+        {task.status === 'closed' && task.acceptance_unknown && !task.canceled_at && !task.is_composite && <TaskRecordAcceptance task={task}
+            disabled={disabled || pending} onPending={onPending} onUpdated={latest => { if (!isActive()) return; onUpdated(latest); }} />}
         {needsProvenance && <TaskRecordProvenance task={task} disabled={disabled || pending || criteriaDirty || staleDraft}
             disabledReasons={[disabled && t('domain.acceptFinishEditing'), pending && t('domain.acceptSaving'), staleDraft && t('domain.staleProgress'), criteriaDirty && t('domain.acceptSaveProgress')].filter((item): item is string => Boolean(item))} onPending={onPending}
             onUpdated={latest => { if (!isActive()) return; onUpdated(latest); }} />}

@@ -423,6 +423,11 @@ class TaskStatusChange(BaseModel):
     status: TaskStatus
     reason: Optional[str] = Field(default=None, max_length=500, description="Reason for status change")
     expected_version: Optional[int] = Field(default=None, ge=1)
+    brief_revision: Optional[int] = Field(default=None, ge=0, description=(
+        "With artifact_revision, evidence, reason and expected_version, closes as an accepting review "
+        "(the same as POST /api/tasks/{task_id}/review). Closing without them is refused."))
+    artifact_revision: Optional[int] = Field(default=None, ge=0)
+    evidence: Optional[str] = Field(default=None, max_length=8000, description="Review evidence for an accepting close.")
 
 
 class TaskStatusLogResponse(BaseModel):

@@ -7782,6 +7782,44 @@
         "TaskStatusChange": {
           "description": "Request for changing task status.",
           "properties": {
+            "artifact_revision": {
+              "anyOf": [
+                {
+                  "minimum": 0.0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Artifact Revision"
+            },
+            "brief_revision": {
+              "anyOf": [
+                {
+                  "minimum": 0.0,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "With artifact_revision, evidence, reason and expected_version, closes as an accepting review (the same as POST /api/tasks/{task_id}/review). Closing without them is refused.",
+              "title": "Brief Revision"
+            },
+            "evidence": {
+              "anyOf": [
+                {
+                  "maxLength": 8000,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Review evidence for an accepting close.",
+              "title": "Evidence"
+            },
             "expected_version": {
               "anyOf": [
                 {
@@ -14677,7 +14715,7 @@
       },
       "/api/tasks/{task_id}/status": {
         "put": {
-          "description": "Change task status with validation and side effects.\n\nValid transitions:\n- planned -> active: Sets actual_start_date, recalculates end_date if late\n- active -> resolved: Work completed, pending validation\n- resolved -> active: Return for rework\n- resolved -> closed: Full completion, sets actual_end_date\n\nCascade updates: When dates shift, dependent tasks are automatically updated.",
+          "description": "Change task status with validation and side effects.\n\nValid transitions:\n- planned -> active: Sets actual_start_date, recalculates end_date if late\n- active -> resolved: Work completed, pending validation\n- resolved -> active: Return for rework\n- resolved -> closed: Full completion, sets actual_end_date\n\nCascade updates: When dates shift, dependent tasks are automatically updated.\n\nClosing records acceptance, so resolved -> closed is refused unless the request\ncarries the review evidence fields; it then records the same acceptance as\nPOST /api/tasks/{task_id}/review with an accept verdict.",
           "operationId": "change_task_status_api_tasks__task_id__status_put",
           "parameters": [
             {

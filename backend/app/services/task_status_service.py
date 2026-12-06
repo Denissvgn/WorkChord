@@ -28,6 +28,10 @@ if TYPE_CHECKING:
     from app.services.task_service import TaskService
 
 
+CLOSE_NEEDS_REVIEW_MESSAGE = ("Closing records acceptance and needs review evidence. Accept the work with "
+                              "POST /api/tasks/{task_id}/review, giving the brief revision, artifact revision, reason and evidence.")
+
+
 class TaskStatusService:
     """Own status transitions, dependent cascades, and parent reconciliation."""
 
@@ -146,6 +150,10 @@ class TaskStatusService:
         if new_status_value not in self.VALID_TRANSITIONS.get(task.status, set()):
             return None, [], False
 
+        if new_status_value == "closed" and review_evidence is None:
+            # Closing is accepting: only a review, an assigned verdict or an owner override
+            # carries the evidence an acceptance record needs, so a plain close is refused.
+            raise ValueError(CLOSE_NEEDS_REVIEW_MESSAGE)
         if new_status_value == "closed":
             from app.services.task_brief_service import TaskBriefService
             await TaskBriefService(self.db).require_review(task, accepting=True)

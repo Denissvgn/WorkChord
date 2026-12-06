@@ -85,11 +85,15 @@ async def test_owner_override_accepts_one_task_and_keeps_the_policy_for_the_rest
 
         # The project policy is unchanged, so other work still needs a verified publisher.
         other_body = await acceptance_body(factory, other_id)
+        evidence = {"brief_revision": other_body["brief_revision"], "artifact_revision": other_body["artifact_revision"],
+                    "reason": REASON, "evidence": "Checked by hand"}
         for path, payload in ((f"/api/tasks/{other_id}/review", {**other_body, "verdict": "accept"}),
-                              (f"/api/tasks/{other_id}/status", {"status": "closed", "expected_version": other_body["expected_version"]})):
+                              (f"/api/tasks/{other_id}/status", {"status": "closed", "expected_version": other_body["expected_version"], **evidence})):
             refused = await owner.put(path, json=payload) if path.endswith("/status") else await owner.post(path, json=payload)
             assert refused.status_code == 403, refused.text
             assert refused.json()["detail"]["code"] == "verified_publisher_review_required"
+        plain = await owner.put(f"/api/tasks/{other_id}/status", json={"status": "closed", "expected_version": other_body["expected_version"]})
+        assert plain.status_code == 400 and "/review" in plain.json()["detail"], plain.text
 
         metrics = (await owner.get("/api/tasks/delivery-metrics", params={"project_id": scenario.projects[0]})).json()
         assert metrics["acceptance_events"] == 1 and metrics["owner_override_acceptance_events"] == 1

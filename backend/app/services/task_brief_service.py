@@ -12,7 +12,7 @@ from app.models.task import Task
 from app.models.task_brief import TaskBriefRevision, TaskProgressRecord, TaskReviewRecord
 from app.services.identity_service import acting_principal_id
 from app.services.task_review_projection import acting_reviewer_contributed
-from app.schemas.task_brief import TaskBrief, OwnerAcceptanceWrite, ProgressWrite, TaskReviewWrite
+from app.schemas.task_brief import ClosedAcceptanceWrite, TaskBrief, OwnerAcceptanceWrite, ProgressWrite, TaskReviewWrite
 from app.schemas.task_routing import DEFAULT_FAILED_RUN_LIMIT
 
 
@@ -531,3 +531,70 @@ class TaskBriefService:
         task, _, _ = await self.tasks.change_status(task.id, "closed" if data.verdict == "accept" else "active",
             reason=data.reason, expected_version=task.version, review_evidence=data.evidence, review_rework=data.verdict == "reject", commit=False)
         return task
+
+    async def record_closed_acceptance(self, task_id: int, data: ClosedAcceptanceWrite):
+        """Record an acceptance that was really given for work that is already closed.
+
+        Closing is terminal, so work closed without an acceptance record could never get one.
+        The same reviewer independence, publisher policy and accountable override rules as an
+        accepting review apply; the status, dates and progress stay as they are. The task's
+        version advances and the review history and timeline name the principal and evidence.
+        """
+        authority = self.db.info.get("authority")
+        # The header override is judged on the request's own reason, before the audit takes the body's.
+        accountable = _accountable_review_override(authority)
+        reason = data.reason.strip()
+        if authority is not None:
+            self.db.info["authority"] = replace(authority, reason=reason[:2000])
+        try:
+            return await self._record_closed_acceptance(task_id, data, reason, accountable)
+        finally:
+            if authority is not None:
+                self.db.info["authority"] = authority
+
+    @atomic_command
+    async def _record_closed_acceptance(self, task_id, data, reason, accountable):
+        from app.commands import PlanningConflict
+        from app.services.review_provenance import different_publisher_required
+        from app.services.task_replacement_service import require_acceptable
+        from app.utils.time import utc_now
+        task = await self._locked(task_id, data.expected_version)
+        require_project(self.db, task.project_id, "review")
+        authority = self.db.info.get("authority")
+        if authority is not None and authority.kind == "agent":
+            raise AuthorityError("agent_protocol_required", "An assigned verifier records acceptance through its verification command.")
+        if authority is not None and authority.kind == "system" and not accountable:
+            raise AuthorityError("accountable_review_required", "System acceptance requires an explicit operator override and reason.")
+        if task.canceled_at or task.is_summary or task.status != "closed":
+            raise ValueError("Recording acceptance needs closed, uncanceled leaf work. Accept resolved work with POST /api/tasks/{task_id}/review.")
+        if task.accepted_at is not None and task.accepted_by_principal_id is not None and task.accepted_version == task.version:
+            raise PlanningConflict("acceptance_already_recorded", "This task's acceptance is already recorded.")
+        if (task.brief_revision, task.artifact_revision) != (data.brief_revision, data.artifact_revision):
+            raise ValueError("Brief or artifact revision is stale")
+        await require_acceptable(self.db, task, accepting=True)
+        principal_id = await acting_principal_id(self.db)
+        if principal_id is None:
+            raise AuthorityError("attributable_reviewer_required", "Recording acceptance needs an attributable person or operator identity.")
+        if not accountable and await self.db.scalar(select(await acting_reviewer_contributed(self.db)).where(Task.id == task.id)):
+            raise AuthorityError("independent_review_required", "Another reviewer must record this acceptance.")
+        policy = await different_publisher_required(self.db, task.project_id)
+        if policy:
+            # No assigned verifier can review closed work, so under the policy only an owner may decide.
+            require_owner_override(self.db)
+        reviewed_version = task.version
+        await self.tasks.reserve_task_version(task, data.expected_version)
+        task.accepted_at = utc_now()
+        task.accepted_by_principal_id = principal_id
+        task.accepted_version = task.version
+        self.db.info.setdefault("closed_acceptance_records", set()).add((task.id, task.version))
+        await self.db.flush()
+        kind = "owner_override" if accountable or policy else "review"
+        self.db.add(TaskReviewRecord(task_id=task.id, original_task_id=task.id, task_version=task.version,
+            brief_revision=task.brief_revision, artifact_revision=task.artifact_revision, principal_id=principal_id,
+            reviewed_task_version=reviewed_version, verdict=data.verdict, kind=kind, reason=reason, evidence=data.evidence))
+        await self.tasks.record_task_event(task.id, "closed_acceptance_recorded",
+            {"version": task.version, "reviewed_task_version": reviewed_version, "verdict": data.verdict, "kind": kind,
+             "brief_revision": task.brief_revision, "artifact_revision": task.artifact_revision,
+             "reason": reason, "evidence": data.evidence})
+        await self.db.flush()
+        return await self.tasks.get_by_id(task.id)
