@@ -55,6 +55,7 @@ from app.services.supplier_quota_service import (
     SupplierQuotaService,
     _amount,
     _json,
+    lock_actors,
     lock_supplier_account,
 )
 from app.utils.time import as_utc, utc_now
@@ -338,11 +339,12 @@ class SupplierRunService:
     async def on_run_started(self, run: AgentRun) -> None:
         """Start the run's charge: its estimate (subscription) or expected charge (API) counts from now."""
         await self.db.flush()
+        # The actor before the account, as usage reports and measurements take them.
+        actor = (await lock_actors(self.db, [run.actor_id])).get(run.actor_id)
+        if actor is None or actor.supplier_account_id is None:
+            return
         with internal_authority(self.db):
-            account_id = await self._actor_account(run.actor_id)
-            if account_id is None:
-                return
-            account = await lock_supplier_account(self.db, account_id)
+            account = await lock_supplier_account(self.db, actor.supplier_account_id)
             if account.state != "active":
                 return
             _, created = await self._ensure_charge(account, run)

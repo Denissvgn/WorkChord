@@ -139,6 +139,26 @@ async def lock_supplier_account(db, account_id: int) -> SupplierAccount:
     return account
 
 
+async def lock_actors(db, actor_ids) -> dict[int, AgentActor]:
+    """Lock agent actor rows, in id order, for the rest of the transaction and return them freshly read.
+
+    Usage reports and run starts lock the actor (and its task and run) before
+    the supplier account; every supplier path that writes an actor locks it
+    here first, so no two transactions take the two locks in opposite order.
+    The lock is ``FOR NO KEY UPDATE``: it serializes with other actor writers
+    but not with rows that merely reference the actor (a new run), so a
+    transaction that already inserted a run can still take it.
+    """
+    ids = sorted({actor_id for actor_id in actor_ids if actor_id is not None})
+    if not ids:
+        return {}
+    await db.flush()
+    with internal_authority(db):
+        actors = (await db.scalars(select(AgentActor).where(AgentActor.id.in_(ids)).order_by(AgentActor.id)
+                                   .with_for_update(key_share=True).execution_options(populate_existing=True))).all()
+    return {actor.id: actor for actor in actors}
+
+
 def read_access(authority) -> str:
     """full (operators, trusted local), agent (PM readers: amounts, ledger without principal), percent (people)."""
     if authority is None:
@@ -245,7 +265,7 @@ class SupplierQuotaService:
         carried = closed.reserved if account.kind == "api" else ZERO
         state = await self._new_state(window, starts_at, resets_at, source="window_reset", observed_at=starts_at,
                                       reserved=carried)
-        self._entry(account, "window_reset", -closed.used, state=state, used_after=ZERO,
+        self._entry(account, "window_reset", -(closed.used + closed.estimated), state=state, used_after=ZERO,
                     source_ref=f"reset:{closed.id}", actor_id=actor_id, details={
                         "window_key": window.key, "closed_state_id": closed.id, "closed_starts_at": closed.starts_at,
                         "closed_resets_at": closed.resets_at, "closed_used": closed.used,
@@ -478,6 +498,11 @@ class SupplierQuotaService:
             raise SupplierQuotaError("supplier_session_limit_invalid",
                                      "session_limited_until must be at most 7 days after observed_at.", 422)
         self.db.info[MEASUREMENT_AUTHORIZATION] = actor.id
+        # The actor row first, then the account: the order usage reports and run starts use.
+        locked = (await lock_actors(self.db, [actor.id])).get(actor.id)
+        if locked is None:
+            raise LookupError("Agent actor not found")
+        actor = locked
         account: Optional[SupplierAccount] = None
         created, reason = False, None
         if actor.supplier_account_opt_out:
@@ -789,6 +814,8 @@ class SupplierQuotaService:
         state.revision += 1
         self._entry(account, "correction", data.amount, state=state, used_after=state.used, run_id=data.run_id,
                     reason=data.reason, details={"window_key": window.key, "previous_used": used - data.amount})
+        from app.services.supplier_run_service import SupplierRunService
+        await SupplierRunService(self.db, self).refresh_estimates(account, at=utc_now(), cause="correction")
         await self.db.flush()
         return await self.account_view(account)
 
@@ -802,6 +829,7 @@ class SupplierQuotaService:
     @atomic_command
     async def link_actor(self, account_id: int, actor_id: int, data: SupplierActorLink) -> dict[str, Any]:
         require_admin(self._authority)
+        await lock_actors(self.db, [actor_id])
         actor = await self._actor(actor_id)
         previous = actor.supplier_account_id
         # Lock both accounts in id order so opposite moves of two actors cannot deadlock.
@@ -826,6 +854,7 @@ class SupplierQuotaService:
     async def unlink_actor(self, account_id: int, actor_id: int, data: SupplierActorLink) -> dict[str, Any]:
         """Unlink the actor and keep it day-based: its later measurements never link it again."""
         require_admin(self._authority)
+        await lock_actors(self.db, [actor_id])
         account = await lock_supplier_account(self.db, account_id)
         self._check_revision(account, data.expected_revision)
         actor = await self._actor(actor_id)
@@ -844,6 +873,10 @@ class SupplierQuotaService:
         if data.source_account_id == account_id:
             raise SupplierQuotaError("supplier_merge_same_account", "An account cannot merge into itself.", 422)
         first, second = sorted((account_id, data.source_account_id))
+        with internal_authority(self.db):
+            members = (await self.db.scalars(select(AgentActor.id).where(
+                AgentActor.supplier_account_id == data.source_account_id))).all()
+        actors_locked = set(await lock_actors(self.db, members))
         locked = {first: await lock_supplier_account(self.db, first), second: await lock_supplier_account(self.db, second)}
         account, source = locked[account_id], locked[data.source_account_id]
         self._check_revision(account, data.expected_revision)
@@ -853,6 +886,8 @@ class SupplierQuotaService:
         with internal_authority(self.db):
             moved = list((await self.db.scalars(select(AgentActor.id).where(
                 AgentActor.supplier_account_id == source.id).order_by(AgentActor.id))).all())
+        if set(moved) - actors_locked:
+            raise SupplierQuotaError("supplier_actor_changed", "An actor joined the source account. Try again.")
         for actor_id in moved:
             await self._set_actor(actor_id, supplier_account_id=account.id)
         source.state = "disabled"

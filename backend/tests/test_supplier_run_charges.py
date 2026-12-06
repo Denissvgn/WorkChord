@@ -542,6 +542,65 @@ async def test_a_person_observation_overrides_the_calculated_api_total(delivery_
     assert running
 
 
+async def test_a_reset_with_an_open_estimate_keeps_the_ledger_equal_to_used_plus_estimated(delivery_store, clock):
+    from app.schemas.supplier_quota import SupplierCorrectionCreate
+
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    await _grant(factory, scenario)
+    worker = scenario.actors[0]
+    account_id = (await _measure(factory, worker, "40", NOW))["account"]["id"]
+    await _start(factory, worker, scenario.tasks["planned"], NOW + timedelta(minutes=1))
+
+    async def ledger_total():
+        async with factory() as db:
+            return Decimal(str(await db.scalar(select(func.sum(SupplierQuotaLedgerEntry.amount)).where(
+                SupplierQuotaLedgerEntry.account_id == account_id))))
+
+    assert await ledger_total() == Decimal("42")
+    # The run is still running when the window resets; an admin correction materializes the reset.
+    clock(days=4)
+    async with factory() as db:
+        view = await SupplierQuotaService(db).record_correction(account_id, SupplierCorrectionCreate(
+            window_key="weekly", amount=Decimal("3"), reason="Work before the reset"))
+    state = view["windows"][0]["state"]
+    # The run's estimate moves to the new instance exactly once.
+    assert (Decimal(state["used"]), Decimal(state["estimated"])) == (3, 2)
+    reset = (await _entries(factory, account_id, ["window_reset"]))[-1]
+    assert reset.amount == Decimal("-42.000000") and reset.details["closed_estimated"] == "2.000000"
+    assert await ledger_total() == Decimal("5")
+    estimates = await _entries(factory, account_id, ["estimate"])
+    assert [entry.amount for entry in estimates] == [Decimal("2.000000"), Decimal("2.000000")]
+
+
+async def test_a_measurement_and_a_usage_report_from_the_same_agent_at_once(delivery_store, clock):
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    await _grant(factory, scenario)
+    worker = scenario.actors[0]
+    account_id = (await _measure(factory, worker, "10", NOW))["account"]["id"]
+    run_ids = []
+    for key in ("planned", "active", "resolved", "parent"):
+        run_id = await _start(factory, worker, scenario.tasks[key], NOW)
+        await _end(factory, run_id, NOW + timedelta(minutes=20))
+        run_ids.append(run_id)
+    clock(minutes=20)
+    # Each round sends the agent's measurement and its usage report concurrently; both always succeed.
+    for index, run_id in enumerate(run_ids):
+        observed = NOW + timedelta(minutes=20, seconds=index)
+        report = _report(NOW, NOW + timedelta(minutes=20), report_id=f"attempt-{index}",
+                         reported_cost=Decimal("1"), currency="USD")
+        measured, receipt = await asyncio.wait_for(asyncio.gather(
+            _measure(factory, worker, str(11 + index), observed),
+            _report_usage(factory, worker, run_id, report)), timeout=60)
+        assert measured["quota_recorded"] is True and receipt.sequence == 1
+    state = await _weekly(factory, account_id)
+    assert (Decimal(state["used"]), Decimal(state["estimated"])) == (14, 0)
+    async with factory() as db:
+        charges = (await db.scalars(select(SupplierRunCharge).order_by(SupplierRunCharge.id))).all()
+    assert [charge.estimate_open for charge in charges] == [False] * 4
+
+
 MIGRATION = importlib.import_module("app.migrations.versions.20261202_0049_supplier_run_charges")
 
 
