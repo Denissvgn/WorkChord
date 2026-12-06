@@ -49,6 +49,8 @@ STALE_AFTER = timedelta(hours=24)
 # A measured reset this much later than the stored one means the supplier reset the window early.
 EARLY_RESET = timedelta(days=1)
 MAX_RESET_AHEAD = timedelta(days=31)
+MAX_SESSION_LIMIT_AHEAD = timedelta(days=7)
+MAX_WINDOWS_PER_ACCOUNT = 10
 CLOCK_SKEW = timedelta(minutes=5)
 HUNDRED = Decimal("100")
 ZERO = Decimal("0")
@@ -147,7 +149,10 @@ def read_access(authority) -> str:
         return FULL if authority.operator else AGENT
     if authority.operator or authority.local and not authority.read_only:
         return FULL
-    if authority.local or authority.kind == "human" and authority.workspace_role is not None:
+    if authority.local or authority.kind == "human" and (
+            authority.workspace_role is not None
+            or any(authority.allows(project_id, "read") for project_id in authority.projects)):
+        # Planning readers: workspace members and people who can read at least one project.
         return PERCENT
     raise AuthorityError()
 
@@ -209,6 +214,15 @@ class SupplierQuotaService:
             raise SupplierQuotaError("supplier_window_not_found", f"The account has no window {key}.", 404,
                                      window_key=key)
         return window
+
+    async def _window_capacity(self, account: SupplierAccount) -> None:
+        """Refuse a new window key once the account has the most windows it may keep."""
+        count = await self.db.scalar(select(func.count()).select_from(SupplierQuotaWindow).where(
+            SupplierQuotaWindow.account_id == account.id))
+        if count >= MAX_WINDOWS_PER_ACCOUNT:
+            raise SupplierQuotaError("supplier_window_limit_reached",
+                                     f"An account keeps at most {MAX_WINDOWS_PER_ACCOUNT} windows.", 422,
+                                     limit=MAX_WINDOWS_PER_ACCOUNT)
 
     async def _latest_state(self, window_id: int) -> Optional[SupplierQuotaWindowState]:
         return await self.db.scalar(select(SupplierQuotaWindowState).where(
@@ -457,6 +471,9 @@ class SupplierQuotaService:
                 raise SupplierQuotaError(
                     "supplier_window_reset_invalid",
                     f"Window {window.key} must reset after observed_at and within 31 days.", 422, window_key=window.key)
+        if data.session_limited_until is not None and as_utc(data.session_limited_until) > observed_at + MAX_SESSION_LIMIT_AHEAD:
+            raise SupplierQuotaError("supplier_session_limit_invalid",
+                                     "session_limited_until must be at most 7 days after observed_at.", 422)
         self.db.info[MEASUREMENT_AUTHORIZATION] = actor.id
         account: Optional[SupplierAccount] = None
         created, reason = False, None
@@ -481,12 +498,20 @@ class SupplierQuotaService:
                             details={"action": "actor_linked", "actor_id": actor.id, "automatic": True})
         recorded = False
         if account is not None and reason is None:
-            if account.state != "active":
+            # Decide under the account lock: a concurrent unlink, merge or disable either
+            # finished before this point (and is seen here) or waits for this measurement.
+            account = await lock_supplier_account(self.db, account.id)
+            with internal_authority(self.db):
+                current = await self.db.get(AgentActor, actor.id, populate_existing=True)
+            if current.supplier_account_opt_out or current.supplier_account_id is None:
+                reason = "supplier_account_unlinked"
+            elif current.supplier_account_id != account.id:
+                reason = "supplier_account_changed"
+            elif account.state != "active":
                 reason = "supplier_account_disabled"
             elif account.kind != "subscription":
                 reason = "supplier_account_not_measured"
             elif data.windows:
-                account = await lock_supplier_account(self.db, account.id)
                 for measured in data.windows:
                     await self._apply_measured_window(account, measured, observed_at, actor.id)
                 recorded = True
@@ -518,6 +543,7 @@ class SupplierQuotaService:
         window = await self.db.scalar(select(SupplierQuotaWindow).where(
             SupplierQuotaWindow.account_id == account.id, SupplierQuotaWindow.key == measured.key))
         if window is None:
+            await self._window_capacity(account)
             window = SupplierQuotaWindow(account_id=account.id, key=measured.key, applies_to=measured.applies_to or [],
                                          quota_limit=HUNDRED, revision=1)
             self.db.add(window)
@@ -666,6 +692,7 @@ class SupplierQuotaService:
             if account.kind == "api":
                 raise SupplierQuotaError("supplier_window_not_found", "An API account has only its month window.",
                                          404, window_key=key)
+            await self._window_capacity(account)
             window = SupplierQuotaWindow(account_id=account.id, key=key, applies_to=data.applies_to or [],
                                          quota_limit=HUNDRED, revision=1)
             self.db.add(window)

@@ -18,6 +18,7 @@ from app.models.identity import Principal, WorkspaceAuthorityState
 from app.models.supplier_quota import (
     SupplierAccount,
     SupplierQuotaLedgerEntry,
+    SupplierQuotaWindow,
     SupplierQuotaWindowState,
 )
 from app.schemas.supplier_quota import (
@@ -462,3 +463,111 @@ def test_supplier_account_migration_applies_and_downgrades(dialect, request, tmp
             db.rollback()
     finally:
         engine.dispose()
+
+
+async def test_planning_readers_see_percentages_only(delivery_store, clock):
+    from app.authority import Authority, AuthorityError
+    from app.services.supplier_quota_service import read_access
+
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    async with factory() as db:
+        created = await SupplierQuotaService(db).create_account(SupplierAccountCreate(
+            name="OpenAI team", provider="openai", kind="api", currency="USD", month_limit=Decimal("500"),
+            default_run_charge=Decimal("10")))
+    member = Authority(41, "human", workspace_role="member")
+    project_reader = Authority(42, "human", projects={scenario.projects[0]: "viewer"})
+    for authority in (member, project_reader):
+        access = read_access(authority)
+        assert access == "percent"
+        async with factory() as db:
+            view = await SupplierQuotaService(db).get_account(created["id"], access=access)
+            listed = await SupplierQuotaService(db).list_accounts(access=access)
+            month = view["windows"][0]
+            assert view["amounts_visible"] is False and view["default_run_charge"] is None
+            assert month["limit"] is None
+            assert {month["state"][key] for key in ("used", "estimated", "reserved", "remaining")} == {None}
+            assert month["state"]["used_percent"] == 0 and month["state"]["remaining_percent"] == 100
+            assert listed[0]["windows"][0]["limit"] is None
+            with pytest.raises(AuthorityError) as refused:
+                await SupplierQuotaService(db).ledger(created["id"], access=access)
+            assert refused.value.code == "ledger_read_not_permitted"
+    for outsider in (Authority(43, "human"), Authority(44, "human", projects={scenario.projects[0]: None})):
+        with pytest.raises(AuthorityError):
+            read_access(outsider)
+    with pytest.raises(AuthorityError) as worker:
+        read_access(Authority(45, "agent", actor_id=scenario.actors[0], scopes=frozenset({"work:execute"})))
+    assert worker.value.code == "agent_scope_required"
+
+
+async def test_a_measurement_in_flight_rechecks_the_link_and_state_under_the_lock(delivery_store, clock):
+    from app.schemas.supplier_quota import SupplierAccountUpdate, SupplierActorLink
+
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    async with factory() as db:
+        actor = await db.get(AgentActor, scenario.actors[0])
+        account_id = (await SupplierQuotaService(db).record_measurement(
+            actor, SupplierQuotaMeasurement(**_measurement("10"))))["account"]["id"]
+    async with factory() as db:
+        actor = await db.get(AgentActor, scenario.actors[1])
+        await SupplierQuotaService(db).record_measurement(actor, SupplierQuotaMeasurement(**_measurement("10")))
+
+    async def measure_with_stale_actor(index, change):
+        async with factory() as db:
+            # The actor was read before the change commits, as an in-flight request would have it.
+            stale = await db.get(AgentActor, scenario.actors[index])
+            assert stale.supplier_account_id == account_id
+            await db.commit()
+            async with factory() as other:
+                await change(SupplierQuotaService(other))
+            return await SupplierQuotaService(db).record_measurement(stale, SupplierQuotaMeasurement(
+                **_measurement("30", observed=NOW + timedelta(minutes=5))))
+
+    unlinked = await measure_with_stale_actor(
+        0, lambda service: service.unlink_actor(account_id, scenario.actors[0], SupplierActorLink()))
+    assert (unlinked["quota_recorded"], unlinked["reason"]) == (False, "supplier_account_unlinked")
+
+    async def disable(service):
+        current = await service.get_account(account_id)
+        await service.update_account(account_id, SupplierAccountUpdate(expected_revision=current["revision"],
+                                                                       state="disabled"))
+
+    disabled = await measure_with_stale_actor(1, disable)
+    assert (disabled["quota_recorded"], disabled["reason"]) == (False, "supplier_account_disabled")
+    async with factory() as db:
+        state = await db.scalar(select(SupplierQuotaWindowState))
+        assert state.used == Decimal("10.000000")
+
+
+async def test_window_keys_and_session_limits_are_bounded(delivery_store, clock):
+    from app.schemas.supplier_quota import SupplierWindowUpdate
+
+    factory, scenario, _ = delivery_store
+    await _store(factory, scenario)
+    async with factory() as db:
+        actor = await db.get(AgentActor, scenario.actors[0])
+        with pytest.raises(SupplierQuotaError) as refused:
+            await SupplierQuotaService(db).record_measurement(actor, SupplierQuotaMeasurement(**_measurement(
+                "1", session_limited_until=(NOW + timedelta(days=7, minutes=1)).isoformat())))
+        assert refused.value.code == "supplier_session_limit_invalid"
+    async with factory() as db:
+        actor = await db.get(AgentActor, scenario.actors[0])
+        result = await SupplierQuotaService(db).record_measurement(actor, SupplierQuotaMeasurement(**_measurement(
+            "1", session_limited_until=(NOW + timedelta(days=7)).isoformat())))
+        account_id = result["account"]["id"]
+    async with factory() as db:
+        for index in range(9):
+            await SupplierQuotaService(db).update_window(account_id, f"weekly-{index}", SupplierWindowUpdate())
+        with pytest.raises(SupplierQuotaError) as full:
+            await SupplierQuotaService(db).update_window(account_id, "weekly-extra", SupplierWindowUpdate())
+        assert full.value.code == "supplier_window_limit_reached"
+    body = _measurement("2", observed=NOW + timedelta(minutes=1))
+    body["windows"].append({"key": "weekly-new", "used_percent": "1", "resets_at": RESETS.isoformat()})
+    async with factory() as db:
+        actor = await db.get(AgentActor, scenario.actors[0])
+        with pytest.raises(SupplierQuotaError) as measured:
+            await SupplierQuotaService(db).record_measurement(actor, SupplierQuotaMeasurement(**body))
+        assert measured.value.code == "supplier_window_limit_reached"
+    async with factory() as db:
+        assert await db.scalar(select(func.count()).select_from(SupplierQuotaWindow)) == 10
