@@ -4,7 +4,7 @@
 
 ## Description
 
-_Auto-generated from `frontend/src/components/team/ModelBindings.tsx`._
+The bindings table of the Models tab: one row per actor and catalog entry with tools, data policy, default flag and status, and Edit and Enable or Disable actions for administrators. It reuses the pinned first cell of `ModelCatalog`, names the actor and model in the action labels, and shows the stable key when the catalog entry is not attached.
 
 ## Imports
 

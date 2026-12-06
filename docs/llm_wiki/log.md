@@ -6391,3 +6391,7 @@ Refreshed against the 1.10.0 code. New and changed subjects: delivery prerequisi
 - Pages deprecated: 0
 - Semantic fields preserved: 1
 - Moved entities: none
+
+### Team connection state and handoff
+
+Members, the member drawer and Connect read one shared connection state from `connectAgent` (including unconfirmed key delivery, recovery members, runtime identity conditions and the intended model), shown through `ConnectionState` and `ConnectionSteps` with copy-ready blocks. Models administration confirms every catalog or binding change through an audited dialog and guards unsaved drawer edits. A setup plan request may name the team it expects, and a draft for another topology is refused as an identity mismatch.

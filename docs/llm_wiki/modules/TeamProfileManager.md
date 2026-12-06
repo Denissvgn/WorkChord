@@ -4,7 +4,7 @@
 
 ## Description
 
-Profile and skill writes send the original complete observed revisions. Deletion confirmations capture independent immutable observations, and conflicts preserve input for explicit reapply. Skill drafts prevent selection from moving their owning profile. The create-profile and add-capability forms open on request, and the selected profile's detail leads the rail.
+Profile and skill writes send the original complete observed revisions. Deletion confirmations capture independent immutable observations, and conflicts preserve input for explicit reapply. Skill drafts prevent selection from moving their owning profile. The create-profile and add-capability forms open on request, and the selected profile's detail leads the rail. An agent's drawer offers only profiles that route work for the actor's role, and a picked or newly created but not yet linked profile is guarded by `useDraftDismissal`, so Close or Escape asks before dropping it. The drawer also shows the connection steps of its agent through `ConnectionSteps`.
 
 ## Imports
 

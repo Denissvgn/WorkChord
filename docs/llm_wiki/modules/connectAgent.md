@@ -4,7 +4,13 @@
 
 ## Description
 
-_Auto-generated from `frontend/src/features/agentTeamSetup/connectAgent.ts`._
+The one place the Team page reads and reasons about a team member's connection. Members, the member drawer and Connect all call `memberConnection`, so a member reads the same wherever it is shown. Other code must reuse these helpers instead of composing its own readings.
+
+`memberConnection` reads the server's team status alone, with no client-side time window (the server judges observation age by the topology's freshness limit), and returns the state, the next action, whether the handoff can be resumed and any runtime identity condition. The states are ordered by what the operator must do: `not_configured`, `delivery_unconfirmed` (the member exists but the server never confirmed writing its key; only credential recovery in Advanced clears it, and the member is never offered a resumed handoff), `disabled`, `identity_refused`, `identity_stale`, `awaiting_acknowledgement`, `acknowledgement_stale`, `awaiting_observation`, `observation_stale`, `connected`, plus `unknown` when the status does not cover the member. Connected is not dispatch availability. `waitingMembers` lists members whose handoff can be resumed and `recoveryMembers` lists those whose key delivery needs recovery.
+
+Connect support: `buildConnectedMember` adds one member to the current topology (or the server template), drops a blocked earlier attempt, and checks the manifest for secrets; `connectIssue` maps a server code to the wizard step and reason; `applyOutcomeUnknown` says whether a failed apply may still have run, so the same idempotency key is retried to read its receipt; `hasPM`, `currentPM` and `replacesPendingPM` keep the single PM slot straight. `runtimeOfMember` reads the runtime from the stored runtime reference, accepting earlier spellings, and falls back to `other`.
+
+Handoff support: `credentialFilename`, `runtimeSnippet`, `runtimeAdapterFolder`, `connectivityCheck` and `isLoopbackAddress` build the runtime-host instructions (a loopback server address works only beside the server). `withIntendedModel` adds a comment naming the model the member is meant to use, and `handoffModels` reads the bound models from the handoff; this is configured intent, never evidence of what the runtime runs.
 
 ## Imports
 

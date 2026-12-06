@@ -4,7 +4,9 @@
 
 ## Description
 
-The Connect tab reads the current topology before offering a setup step. The operator reviews a plan before applying it. After an apply, the tab refreshes status while agents acknowledge their packages. A configured member and a runtime-ready member are separate states.
+The Connect tab: connects one agent through five answers (role, runtime, model, review, connect). The flow is: read the team status, topology and model catalog; build the manifest as the current topology plus the new member (`buildConnectedMember`); validate and request a plan fenced to the topology revision just read; the operator reviews the plan; apply only the create action with one idempotency key per candidate, so a retry after an unknown outcome reads the first receipt instead of creating a second agent. The server writes the member's key only to its credential folder, so no key reaches the page.
+
+After an apply the page shows `ConnectionSteps` for the new member: install the package, start the runtime, let it acknowledge, then Check connection. A configured member and a connected one are separate states. A member whose key delivery was not confirmed is shown as needing recovery in Advanced instead of a handoff. Members that still wait are listed from the team's own status, so a handoff can be resumed after the page was left; the selected actor is held in the address, and choosing another actor while answers exist asks before replacing them. Server codes map to the step to fix through `connectIssue`, and the model choice keeps the runtime it was made for.
 
 ## Imports
 

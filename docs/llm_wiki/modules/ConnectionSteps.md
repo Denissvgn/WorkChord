@@ -4,7 +4,9 @@
 
 ## Description
 
-_Auto-generated from `frontend/src/components/team/ConnectionSteps.tsx`._
+The handoff view for a member that already exists: the connection state, the credential file name and folder, the skill package to install, the model the handoff intends, the runtime identity, numbered steps for the runtime host (credential, install, start, acknowledge, check) and the raw handoff. Connect renders it after an apply or when an actor is resumed from the waiting list, and the member drawer renders the same view.
+
+The server address is shown with a keyless connectivity check, and a loopback address is flagged as usable only on the server's own machine. Copyable text uses `CopyableBlock`; no key ever appears. The intended model is read from the catalog and labelled as configured intent, not attested. Check connection reads the team status again and reports the outcome with the time of the server check, announcing a background result only when it changes; a member that only the operator can recover (unconfirmed key delivery, disabled) is offered no check. The page owns the data reads; this view only displays them.
 
 ## Imports
 

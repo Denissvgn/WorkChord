@@ -4,7 +4,7 @@
 
 ## Description
 
-_Auto-generated from `frontend/src/components/team/AuditedChangeDialog.tsx`._
+The confirmation for an audited model catalog or binding change. It names the operation and exact target (model name and stable key, and the actor for a binding) before asking for the rationale, labels the commit button with the operation, and offers reconciliation of live assignments only when the change touches some the request can reconcile. The change description is the `AuditedChange` from `auditedChange`; `AgentModelAdministration` supplies the callbacks.
 
 ## Imports
 

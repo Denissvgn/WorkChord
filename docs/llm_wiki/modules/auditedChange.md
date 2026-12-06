@@ -4,7 +4,7 @@
 
 ## Description
 
-_Auto-generated from `frontend/src/components/team/auditedChange.ts`._
+The data an audited confirmation shows: `AuditedChange` (scope, operation, model name and key, optional actor label, live assignment count; null when a create cannot reconcile any) and `catalogLiveAssignments`, which sums the live assignments of every binding of one catalog entry. `AuditedChangeDialog` renders it.
 
 ## Imports
 

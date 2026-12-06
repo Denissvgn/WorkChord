@@ -4,7 +4,7 @@
 
 ## Description
 
-_Auto-generated from `frontend/src/components/team/AgentManifestWorkflow.tsx`._
+The Advanced manifest workflow: edit, validate, dry-run plan and apply a team manifest as JSON. Each dry run first reads the team status again and sends both the configured team's `topology_key` and its revision. A refusal is shown in its own recovery panel: an identity mismatch (the draft names another topology, so refreshing cannot help and the editor offers to set the draft's `topology_key`) is kept apart from a revision conflict (read the team again). Safe updates can be applied together; authority changes and confirmations keep their own step, and plans that change nothing lead to a summary. This is also where an unconfirmed key delivery is recovered.
 
 ## Imports
 

@@ -4,7 +4,7 @@
 
 ## Description
 
-_Auto-generated from `frontend/src/components/team/CopyableBlock.tsx`._
+A displayed block of non-secret text with a Copy button, built on `copyText`. The block names the artifact and the actor it belongs to in the button and in a status line, shows the result only for the exact text copied, and scrolls long lines inside its own box. Use it for any copy-ready snippet on the Team page; never for secrets.
 
 ## Imports
 

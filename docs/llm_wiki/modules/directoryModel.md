@@ -4,7 +4,9 @@
 
 ## Description
 
-_Auto-generated from `frontend/src/components/team/directoryModel.ts`._
+The pure model behind Members and the labels shared by the Team page. `buildDirectory` turns profiles, roster actors, model bindings and the team status into rows; a row can hold several actors (for example a Worker and a Reviewer), and its connection is the one nearest to working. The connection basis is `team` (shared state), `roster` (last contact), `none` or `unknown`.
+
+Shared helpers other code must reuse: `actorIdentityLabel` and `rosterActorLabel` name an actor the same way wherever it is picked or read (display name, stable actor name when different, then role, runtime and model); `catalogModelName` gives a catalog entry's name with its recorded effort so entries differing only by effort stay distinct; `reasoningTierLabel`, `MODEL_EFFORT_LEVELS` and `REASONING_TIERS` carry the model form vocabulary; `connectionLabelKey` names the translation of a connection cell. A PM actor is the team's current PM only when the active topology says so; what a profile may take on is shown separately.
 
 ## Imports
 
