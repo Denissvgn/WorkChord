@@ -72,13 +72,33 @@ class PrincipalProfileLink(Base):
 
 class OIDCLoginAttempt(Base):
     __tablename__ = "oidc_login_attempts"
+    __table_args__ = (CheckConstraint("purpose IN ('login', 'elevate')", name="ck_oidc_login_attempts_purpose"),)
     state_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    # "elevate" re-authenticates the person of an existing session (session_id)
+    # instead of signing in.
+    purpose: Mapped[str] = mapped_column(String(16), nullable=False, default="login", server_default="login")
+    session_id: Mapped[int | None] = mapped_column(
+        ForeignKey("user_sessions.id", ondelete="CASCADE", name="fk_oidc_login_attempts_session_id"))
     browser_hash: Mapped[str] = mapped_column(String(64), nullable=False)
     nonce: Mapped[str] = mapped_column(String(128), nullable=False)
     verifier: Mapped[str] = mapped_column(String(128), nullable=False)
     return_path: Mapped[str] = mapped_column(String(512), nullable=False)
     expires_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, index=True)
     consumed_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
+
+
+class LocalAdminCode(Base):
+    """A single-use code minted on the server machine to confirm a trusted-local admin.
+
+    Only the code's hash is stored. A code is valid for five minutes and only once.
+    """
+    __tablename__ = "local_admin_codes"
+    __table_args__ = (UniqueConstraint("code_hash", name="uq_local_admin_codes_code_hash"),)
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    code_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False, index=True)
+    used_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now, nullable=False)
 
 
 class OwnershipTransfer(Base):

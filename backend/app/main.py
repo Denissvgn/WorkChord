@@ -1,4 +1,5 @@
 import hmac
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, status, Depends
@@ -40,6 +41,9 @@ async def lifespan(app: FastAPI):
             if settings.database_process_role != "web":
                 raise RuntimeError("app.main may run only with DATABASE_PROCESS_ROLE=web")
             await init_db()
+            if not settings.workchord_admin_step_up_enabled:
+                logging.getLogger(__name__).warning(
+                    "WORKCHORD_ADMIN_STEP_UP_ENABLED is false: sensitive admin writes do not need a fresh re-authentication.")
             yield
     finally:
         await close_database()
