@@ -6,6 +6,7 @@ from collections import UserDict
 from copy import deepcopy
 from datetime import UTC, datetime
 import json
+from pathlib import Path
 from types import MappingProxyType
 
 import pytest
@@ -42,6 +43,7 @@ from app.services.agent_routing_policy import (
     DifficultyAxis,
     DifficultyBand,
     LatencyTier,
+    ROLE_PROFILE_ASSIGNMENT_MODES,
     ROUTING_POLICY_VERSION,
     ROUTING_SKILL_KEYS,
     ReasoningTier,
@@ -791,6 +793,59 @@ def test_execution_intents_share_capacity_profile_rules(intent: str) -> None:
     assert decision.compatible is True
     assert decision.authorized is False
     assert decision.compatibility_blocker_codes == ()
+
+
+ROLE_PROFILE_ASSIGNMENT_MODES_FILE = (
+    Path(__file__).resolve().parents[2] / "config" / "role-profile-assignment-modes.json"
+)
+
+
+@pytest.mark.contract
+def test_role_profile_assignment_modes_match_the_shared_mapping() -> None:
+    """The Team page test reads the same file, so neither side can change alone."""
+
+    shared = json.loads(ROLE_PROFILE_ASSIGNMENT_MODES_FILE.read_text(encoding="utf-8"))
+    assert {
+        role: sorted(modes) for role, modes in ROLE_PROFILE_ASSIGNMENT_MODES.items()
+    } == shared["roles"]
+
+
+@pytest.mark.contract
+@pytest.mark.parametrize("role", sorted(ROLE_PROFILE_ASSIGNMENT_MODES))
+@pytest.mark.parametrize("intent", [intent.value for intent in AssignmentIntent])
+def test_role_profile_modes_cover_every_intent_the_role_receives(
+    role: str,
+    intent: str,
+) -> None:
+    authority = evaluate_actor_authorization(
+        intent=intent,
+        enabled=True,
+        role=role,
+        scopes={"admin"},
+    )
+    compatibility = evaluate_assignment_compatibility(
+        intent=intent,
+        actor_id=7,
+        actor_profile=_profile(
+            profile_id=11,
+            assignment_modes=ROLE_PROFILE_ASSIGNMENT_MODES[role],
+        ),
+        capacity_owner_id=5,
+        capacity_owner_profile_id=11,
+        reviewer_profile_id=11,
+    )
+    missing = (
+        RoutingBlockerCode.PROFILE_ASSIGNMENT_MODE_MISSING.value
+        in compatibility.compatibility_blocker_codes
+    )
+    if intent != AssignmentIntent.VERIFICATION.value:
+        # Execution, rework and recovery reach a worker or a pm actor.
+        assert authority.authorized is (role in {"worker", "pm"})
+        assert missing is (role == "verifier")
+    else:
+        # Verification goes to the task's reviewer profile; only the verifier
+        # role implies the verification mode that makes a profile a reviewer.
+        assert missing is (role != "verifier")
 
 
 @pytest.mark.contract

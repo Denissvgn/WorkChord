@@ -5,6 +5,7 @@ import secrets
 from fastapi import Header, HTTPException, status, Request
 
 from app.config import get_settings
+from app.demo_mode import is_demo_admin_key
 
 ADMIN_API_KEY_HEADER = "X-Admin-API-Key"
 
@@ -20,8 +21,11 @@ def same_secret(supplied: str, expected: str) -> bool:
 
 def admin_api_key_is_valid(api_key: Optional[str]) -> bool:
     """Return whether a provided admin API key matches configured settings."""
-    configured = get_settings().workchord_admin_api_key
+    settings = get_settings()
+    configured = settings.workchord_admin_api_key
     if not configured or not api_key:
+        return False
+    if is_demo_admin_key(configured) and not settings.workchord_demo_mode:
         return False
     return same_secret(api_key, configured)
 

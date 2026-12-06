@@ -85,16 +85,6 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
         // Connection is judged by when the server last saw each agent, so the roster is read again while the page is open.
         refetchInterval: query => (refusedStatus(query.state.error) ? false : CLOCK_TICK_MS),
     });
-    // A waiting agent is not enabled, so the roster lists no model for it; its bound models are read as the Models tab reads them.
-    // feedback-policy: query loading,error,retry,empty
-    const bindingsQuery = useQuery({
-        queryKey: ['agent-model-bindings', true],
-        queryFn: () => agentService.getModelBindings({ includeDisabled: true }),
-        enabled: canReadRoster,
-        retry: false,
-        // Read again with the roster, so an agent connected elsewhere shows its model without a refocus.
-        refetchInterval: query => (refusedStatus(query.state.error) ? false : CLOCK_TICK_MS),
-    });
     // The team status gives the shared connection state; it needs the admin key, and without it every agent shows its last contact.
     const { status: teamStatusQuery } = useWaitingAgents(hasAdminAccess, { refetchInterval: CLOCK_TICK_MS });
     const teamStatus = teamStatusQuery.isError ? null : teamStatusQuery.data ?? null;
@@ -108,8 +98,8 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
 
 
     const rows = useMemo(
-        () => buildDirectory(profilesQuery.data ?? [], rosterQuery.data ?? [], rosterState, now, indexTeamStatus(teamStatus), bindingsQuery.isSuccess ? bindingsQuery.data : null),
-        [profilesQuery.data, rosterQuery.data, rosterState, now, teamStatus, bindingsQuery.isSuccess, bindingsQuery.data],
+        () => buildDirectory(profilesQuery.data ?? [], rosterQuery.data ?? [], rosterState, now, indexTeamStatus(teamStatus)),
+        [profilesQuery.data, rosterQuery.data, rosterState, now, teamStatus],
     );
     const lastContactShown = rows.some(row => row.actors.some(entry => entry.status.connection.basis === 'roster'));
     const drawerRow = drawer?.mode === 'edit' ? rows.find(row => row.key === drawer.key) ?? null : null;

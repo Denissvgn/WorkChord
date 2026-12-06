@@ -867,6 +867,16 @@ export interface AgentTeamPlan {
     plan_digest: string;
     actions: AgentTeamPlanAction[];
     blocker_codes: string[];
+    /** Conditions the plan leaves in place without being blocked by them; a server that sends none omits it. */
+    warnings?: AgentTeamPlanWarning[];
+}
+
+/** A member the plan leaves unchanged although something about it needs the operator, such as an unconfirmed key delivery. */
+export interface AgentTeamPlanWarning {
+    code: string;
+    actor_key: string;
+    actor_name: string;
+    display_name: string;
 }
 
 export interface AgentTeamActionReceipt {
@@ -927,6 +937,18 @@ export interface AgentTeamRuntimeIdentityStatus {
     changed_at: string | null;
     refused_instance_id: string | null;
     refused_at: string | null;
+}
+
+/** The receipt of an operator's acknowledgement that settled a member's changed runtime identity. */
+export interface AgentTeamRuntimeIdentityChangeReceipt {
+    schema_version: 'agent-team-runtime-identity-change-receipt-v1';
+    topology_key: string;
+    actor_key: string;
+    actor_id: number | null;
+    previous_instance_id: string;
+    acknowledged_instance_id: string | null;
+    changed_at: string;
+    settled_at: string;
 }
 
 export interface AgentTeamMemberStatus {

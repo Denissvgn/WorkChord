@@ -63,11 +63,14 @@ from app.schemas.agent_team_setup import (
     AgentTeamMemberStatus,
     AgentTeamPlanAction,
     AgentTeamPlanRequest,
+    AgentTeamPlanWarning,
     AgentTeamReconciliationClass,
     AgentTeamReconciliationPlan,
     AgentTeamRuntimeAcknowledgement,
     AgentTeamRuntimeAcknowledgementResponse,
     AgentTeamRuntimeHandoff,
+    AgentTeamRuntimeIdentityChangeAcknowledgement,
+    AgentTeamRuntimeIdentityChangeReceipt,
     AgentTeamRuntimeIdentityStatus,
     AgentTeamDispatchAvailability,
     AgentTeamSetupReport,
@@ -131,6 +134,14 @@ class AgentTeamSetupConflictError(AgentConflictError):
         from app.refusal_next_steps import with_next_step
 
         return with_next_step({"code": self.code, "message": self.message, **self.context})
+
+
+class AgentTeamSetupPermissionError(AgentPermissionError):
+    """A refused setup command with a stable code of its own, reported as 403."""
+
+    def __init__(self, code: str, message: str):
+        self.code = code
+        super().__init__(message)
 
 
 CALLER_NOT_BOUND_BLOCKER = "caller_not_bound_to_topology"
@@ -691,6 +702,30 @@ class AgentTeamSetupService:
                 owner_topology_key,
             ) in reference_rows
         }
+        # Members of this topology whose key delivery is unconfirmed. Only a
+        # plan that changes one of them, or takes over its credential or
+        # runtime reference, is blocked; any other plan names them in a warning.
+        unconfirmed_delivery = {
+            record.actor_key: record
+            for record in (
+                await self.db.execute(
+                    select(AgentTeamTopologyMember)
+                    .join(
+                        AgentTeamTopology,
+                        AgentTeamTopology.id
+                        == AgentTeamTopologyMember.topology_id,
+                    )
+                    .where(
+                        AgentTeamTopology.topology_key
+                        == manifest.topology_key,
+                        AgentTeamTopologyMember.credential_delivery_state.in_(
+                            ("pending", "uncertain")
+                        ),
+                    )
+                )
+            ).scalars()
+        }
+        warnings: list[AgentTeamPlanWarning] = []
         actions: list[AgentTeamPlanAction] = []
         member_specific_blockers = {
             "required_server_feature_missing",
@@ -713,6 +748,30 @@ class AgentTeamSetupService:
                 None,
             )
             adjusted = action
+            if (
+                desired is not None
+                and action.operation != "no_change"
+                and any(
+                    record.actor_key != action.actor_key
+                    and (
+                        record.credential_ref == desired.credential_ref
+                        or record.runtime_ref == desired.runtime_ref
+                    )
+                    for record in unconfirmed_delivery.values()
+                )
+            ):
+                # This member would take over the credential or runtime of a
+                # member whose key delivery is unconfirmed; recover that one first.
+                adjusted = self._action_with(
+                    action,
+                    reconciliation_class=(
+                        AgentTeamReconciliationClass.BLOCKED_CONFLICT.value
+                    ),
+                    operation="blocked",
+                    blocker_code="credential_delivery_uncertain",
+                )
+                actions.append(adjusted)
+                continue
             if desired is not None:
                 expected_owner = (
                     manifest.topology_key,
@@ -888,6 +947,23 @@ class AgentTeamSetupService:
                         member_record is not None
                         and member_record.credential_delivery_state
                         in {"pending", "uncertain"}
+                        and action.operation == "no_change"
+                    ):
+                        # The plan leaves this member as it is: it stays
+                        # disabled until its delivery is recovered, and the
+                        # rest of the plan proceeds with a warning naming it.
+                        warnings.append(
+                            AgentTeamPlanWarning(
+                                code="credential_delivery_uncertain",
+                                actor_key=current.actor_key,
+                                actor_name=current.actor_name,
+                                display_name=current.desired_spec.display_name,
+                            )
+                        )
+                    elif (
+                        member_record is not None
+                        and member_record.credential_delivery_state
+                        in {"pending", "uncertain"}
                     ):
                         adjusted = self._action_with(
                             action,
@@ -990,6 +1066,12 @@ class AgentTeamSetupService:
             "actions": [item.model_dump(mode="json") for item in actions],
             "blocker_codes": list(blocker_codes),
         }
+        # A plan without warnings keeps the digest it had before warnings
+        # existed, so a plan read before an upgrade still applies after it.
+        if warnings:
+            core["warnings"] = [
+                item.model_dump(mode="json") for item in warnings
+            ]
         return AgentTeamReconciliationPlan(
             **core,
             plan_digest=_digest(core),
@@ -4116,6 +4198,9 @@ class AgentTeamSetupService:
                     # The genuine runtime acknowledges again: the refusal of another one is no longer current.
                     member.rejected_runtime_instance_id = None
                     member.rejected_runtime_instance_at = None
+                    # Contact was not observation evidence while the refusal stood (see
+                    # AgentService.authenticate); this acknowledgement is, from the accepted instance.
+                    actor.last_seen_at = utc_now()
                     await commit_or_flush(self.db)
                 status = await self._status_for_topology(
                     topology,
@@ -4229,6 +4314,125 @@ class AgentTeamSetupService:
             topology_runtime_ready=status.runtime_ready,
             blocker_codes=status.blocker_codes,
         )
+
+    async def acknowledge_runtime_identity_change(
+        self,
+        actor: AgentActor,
+        actor_key: str,
+        request: AgentTeamRuntimeIdentityChangeAcknowledgement,
+        *,
+        command: AgentPlanningCommandContext,
+    ) -> AgentTeamRuntimeIdentityChangeReceipt:
+        """Settle a member's changed runtime identity on an operator's word.
+
+        A change is recorded when a runtime acknowledges under another identity
+        than the one that held the seat. It stays until an operator who has
+        seen both identities acknowledges it here; nothing the runtime sends
+        settles it, so a takeover cannot hide itself by acknowledging again.
+        The command is audited under the operator's authority, and its event
+        names the member and both identities.
+        """
+
+        self._require_operator(actor)
+        idempotency_key = validate_idempotency_key(command.idempotency_key, required=True)
+        assert idempotency_key is not None
+        event_type = "agent.team_runtime_identity_change_acknowledged"
+        operator_actor_id = actor.id if actor.id > 0 else None
+        topology, _ = await self._select_status_topology(actor, request.topology_key)
+        if topology is None:
+            raise AgentTeamSetupConflictError(
+                "agent_team_topology_not_found",
+                "No agent-team topology matches the request",
+            )
+        record = await self._member_record(topology.id, actor_key, for_update=True)
+        if record is None:
+            raise AgentTeamSetupConflictError(
+                "agent_team_member_not_found",
+                "No member of this topology has that actor key",
+                actor_key=actor_key,
+            )
+        # The topology read above may have loaded this row before the lock was taken: read it again under the lock,
+        # so a concurrent settlement that committed meanwhile is seen.
+        await self.db.refresh(
+            record,
+            attribute_names=["runtime_identity_changed_at", "previous_runtime_instance_id", "acknowledged_runtime_instance_id"],
+        )
+        if actor.id > 0 and actor.id == record.actor_id:
+            # The member whose seat changed cannot vouch for the instance that took it.
+            raise AgentTeamSetupPermissionError(
+                "agent_team_runtime_identity_self_acknowledgement",
+                "A member cannot acknowledge a change of its own runtime identity; an operator must",
+            )
+        # Looked up under the member lock, so a concurrent duplicate waits for the first and then replays its receipt.
+        prior = (
+            await self.db.scalars(
+                select(TaskEvent)
+                .where(
+                    TaskEvent.task_id.is_(None),
+                    TaskEvent.event_type == event_type,
+                    TaskEvent.idempotency_key == idempotency_key,
+                    TaskEvent.actor_id.is_(None)
+                    if operator_actor_id is None
+                    else TaskEvent.actor_id == operator_actor_id,
+                )
+                .order_by(TaskEvent.id.desc())
+            )
+        ).first()
+        if prior is not None:
+            settled = _json_loads(prior.payload, {})
+            if (
+                settled.get("topology_key") != topology.topology_key
+                or settled.get("actor_key") != actor_key
+                or settled.get("previous_instance_id") != request.previous_instance_id
+                or settled.get("acknowledged_instance_id") != request.acknowledged_instance_id
+            ):
+                raise AgentTeamSetupConflictError(
+                    "agent_team_idempotency_key_reused",
+                    "This idempotency key already settled another runtime identity change",
+                )
+            return AgentTeamRuntimeIdentityChangeReceipt.model_validate(
+                {key: settled.get(key) for key in AgentTeamRuntimeIdentityChangeReceipt.model_fields if key in settled}
+            )
+        if record.runtime_identity_changed_at is None or record.previous_runtime_instance_id is None:
+            raise AgentTeamSetupConflictError(
+                "agent_team_runtime_identity_not_changed",
+                "This member's runtime identity has no unsettled change",
+                actor_key=actor_key,
+            )
+        if (
+            record.previous_runtime_instance_id != request.previous_instance_id
+            or record.acknowledged_runtime_instance_id != request.acknowledged_instance_id
+        ):
+            # Identities are not secrets: the member's status shows both to the operator.
+            raise AgentTeamSetupConflictError(
+                "agent_team_runtime_identity_change_mismatch",
+                "The named identities are not the change on record; read the member's status again",
+                actor_key=actor_key,
+                previous_instance_id=record.previous_runtime_instance_id,
+                acknowledged_instance_id=record.acknowledged_runtime_instance_id,
+            )
+        changed_at = record.runtime_identity_changed_at
+        settled_at = utc_now()
+        record.runtime_identity_changed_at = None
+        record.previous_runtime_instance_id = None
+        receipt = AgentTeamRuntimeIdentityChangeReceipt(
+            topology_key=topology.topology_key,
+            actor_key=actor_key,
+            actor_id=record.actor_id,
+            previous_instance_id=request.previous_instance_id,
+            acknowledged_instance_id=request.acknowledged_instance_id,
+            changed_at=changed_at,
+            settled_at=settled_at,
+        )
+        await self._stage_event(
+            event_type=event_type,
+            actor_id=operator_actor_id,
+            correlation_id=command.correlation_id,
+            idempotency_key=idempotency_key,
+            payload={**receipt.model_dump(mode="json"), "rationale": command.rationale},
+        )
+        await commit_or_flush(self.db)
+        return receipt
 
     async def membership_boundary(
         self,

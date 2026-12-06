@@ -91,19 +91,19 @@ describe('team directory model', () => {
         ]);
     });
 
-    it('shows the bound default model of a waiting agent from the bindings read, and No model only without an enabled binding', () => {
-        const waiting = actor({ id: 21, enabled: false, eligible_model_bindings: [] });
-        const bound = binding(21, 'waiting-model');
-        const rows = buildDirectory([profile({})], [waiting], 'loaded', NOW, null, [bound]);
+    it('shows the default model of a waiting agent from the roster, and No model only without an enabled binding', () => {
+        const other = { ...binding(21, 'other-model'), is_default: false };
+        const waiting = actor({ id: 21, enabled: false, lifecycle_state: 'onboarding', eligible_model_bindings: [binding(21, 'waiting-model'), other] });
+        const rows = buildDirectory([profile({})], [waiting], 'loaded', NOW);
         expect(rows[0].status!.model?.model_catalog?.configured_model_alias).toBe('waiting-model');
         expect(rows[0].actors[0].status.model?.model_catalog?.configured_model_alias).toBe('waiting-model');
+        // Without a default, the first enabled binding.
+        expect(buildDirectory([profile({})], [{ ...waiting, eligible_model_bindings: [other] }], 'loaded', NOW)[0].status!.model?.model_catalog?.configured_model_alias).toBe('other-model');
         // An actor with no enabled binding: No model.
-        expect(buildDirectory([profile({})], [waiting], 'loaded', NOW, null, [{ ...bound, enabled: false }])[0].status!.model).toBeNull();
-        expect(buildDirectory([profile({})], [waiting], 'loaded', NOW, null, [binding(22, 'other-actor')])[0].status!.model).toBeNull();
-        // The bindings cannot be read: a waiting agent's model is Unknown, not "No model".
-        expect(buildDirectory([profile({})], [waiting], 'loaded', NOW, null, null)[0].status!.model).toBeUndefined();
+        expect(buildDirectory([profile({})], [{ ...waiting, eligible_model_bindings: [{ ...other, enabled: false }] }], 'loaded', NOW)[0].status!.model).toBeNull();
+        expect(buildDirectory([profile({})], [{ ...waiting, eligible_model_bindings: [] }], 'loaded', NOW)[0].status!.model).toBeNull();
         // An enabled actor keeps what the roster lists.
-        expect(buildDirectory([profile({})], [actor({})], 'loaded', NOW, null, null)[0].status!.model?.model_catalog?.configured_model_alias).toBe('claude-sonnet-5-5');
+        expect(buildDirectory([profile({})], [actor({})], 'loaded', NOW)[0].status!.model?.model_catalog?.configured_model_alias).toBe('claude-sonnet-5-5');
     });
 
     it('says Unknown for an agent when the roster cannot be read', () => {
@@ -143,6 +143,10 @@ describe('team directory model', () => {
         expect(agentStatus([actor({ lifecycle_state: 'disabled', enabled: false })], 'loaded', NOW).connection).toEqual({ basis: 'roster', contact: 'disabled' });
         // A recently seen actor that is not enabled is not shown as seen recently.
         expect(agentStatus([actor({ enabled: false, lifecycle_state: 'active', last_seen_at: at(1) })], 'loaded', NOW).connection).toEqual({ basis: 'roster', contact: 'disabled' });
+        // An agent waiting to be connected reads as waiting, not disabled, when only the roster is readable.
+        const waiting = agentStatus([actor({ enabled: false, lifecycle_state: 'onboarding', last_seen_at: null })], 'loaded', NOW).connection;
+        expect(waiting).toEqual({ basis: 'roster', contact: 'waiting' });
+        expect(connectionLabelKey(waiting)).toBe('teamPage.connection.waiting');
         expect(connectionLabelKey({ basis: 'roster', contact: 'recent_contact' })).toBe('teamPage.connection.recent_contact');
     });
 

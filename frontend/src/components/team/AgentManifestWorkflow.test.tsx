@@ -626,6 +626,35 @@ describe('AgentManifestWorkflow authority and readiness', () => {
         expect(summaryNameViolations(container)).toEqual([]);
     });
 
+    it('names a member the plan leaves unchanged although its key delivery is unconfirmed', async () => {
+        const user = userEvent.setup();
+        useAdminAccessMock.mockReturnValue({ hasAdminKey: true });
+        agentServiceMock.getAgentTeamStatus.mockResolvedValue({ ...statusFixture, can_mutate: true });
+        agentServiceMock.validateAgentTeamMaster.mockResolvedValue({
+            schema_version: 'agent-team-validation-v1', valid: true, manifest_digest: 'b'.repeat(64),
+            normalized_manifest: { schema_version: 'agent-team-master-v1', topology_key: 'delivery-team' }, blocker_codes: [],
+        });
+        agentServiceMock.planAgentTeamMaster.mockResolvedValue({
+            schema_version: 'agent-team-reconciliation-plan-v1', topology_key: 'delivery-team', expected_topology_revision: 4,
+            manifest_digest: 'b'.repeat(64), plan_digest: 'c'.repeat(64), blocker_codes: [],
+            actions: [{
+                action_id: 'no-change-backend-worker', action_digest: 'd'.repeat(64), reconciliation_class: 'no_change', operation: 'no_change',
+                actor_key: 'backend-worker', target_actor_id: 9, expected_object_revision: 2, expected_actor_revision: null,
+                before: null, after: null, preconditions: {}, blocker_code: null, requires_explicit_confirmation: false, authority_change: false,
+            }],
+            warnings: [{ code: 'credential_delivery_uncertain', actor_key: 'backend-worker', actor_name: 'workchord-backend-worker', display_name: 'Backend Worker' }],
+        });
+        renderWithProviders(<AgentManifestWorkflow />);
+        const editor = await screen.findByRole('textbox', { name: i18n.t('agentTeamSetup.secretFreeJson') });
+        fireEvent.change(editor, { target: { value: JSON.stringify({ schema_version: 'agent-team-master-v1', topology_key: 'delivery-team' }) } });
+        await user.click(screen.getByRole('button', { name: i18n.t('agentTeamSetup.validate') }));
+        await user.click(await screen.findByRole('button', { name: i18n.t('agentTeamSetup.dryRun') }));
+        const warning = await screen.findByTestId('plan-delivery-warning');
+        expect(warning).toHaveAttribute('role', 'status');
+        expect(warning).toHaveTextContent('The key delivery for Backend Worker (workchord-backend-worker) is still unconfirmed.');
+        expect(warning).toHaveTextContent('give it a new credential reference');
+    });
+
     it('requires the current server action and explicit confirmation before apply', async () => {
         const user = userEvent.setup();
         useAdminAccessMock.mockReturnValue({ hasAdminAccess: true });
