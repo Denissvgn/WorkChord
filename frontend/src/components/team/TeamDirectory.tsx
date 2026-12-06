@@ -134,7 +134,7 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
         const held = row.actors.flatMap(entry => (entry.role ? [{ key: entry.actor.id, entry }] : []));
         const allowed = row.allowedRoles;
         // Without a readable roster an agent's current role is not known; only what its profile allows is.
-        const currentRole = row.kind === 'agent' && row.rosterState !== 'loaded'
+        const currentRole = row.kind !== 'person' && row.rosterState !== 'loaded'
             ? (row.rosterState === 'loading' ? t('common.loading') : t('teamPage.unknown')) : null;
         if (!held.length && !allowed.length && !currentRole) return <span className="text-content-tertiary">—</span>;
         return (
@@ -166,7 +166,8 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
     );
     const connectionPill = (status: AgentStatus) => (
         <span data-connection-basis={status.connection.basis}>
-            <Pill tone={connectionTone(status.connection)}>{t(connectionLabelKey(status.connection))}</Pill>
+            {/* A long state wraps inside its cell rather than widening the table past its frame. */}
+            <Pill tone={connectionTone(status.connection)} className="whitespace-normal!">{t(connectionLabelKey(status.connection))}</Pill>
             {status.identity && (
                 <span className="mt-1 block text-xs text-content-secondary" data-identity-condition={status.identity}>
                     {t(`agentTeamSetup.connectionState.identityShort.${status.identity}`)}
@@ -213,18 +214,22 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
                         <tbody>
                             {rows.map(row => {
                                 const chips = chipSkills(row);
-                                const Icon = row.kind === 'agent' ? Bot : User;
+                                const Icon = row.kind === 'person' ? User : Bot;
                                 const beneath = profileBeneath(row);
                                 return (
                                     <tr key={row.key} data-testid="team-row" className="border-b border-border align-top last:border-0">
-                                        <th scope="row" className="px-3 py-3 font-medium">
-                                            <Button type="button" variant="ghost" size="sm" className="px-1! text-left"
-                                                aria-label={t('teamPage.openProfile', { name: row.name })}
+                                        <th scope="row" className="min-w-32 px-3 py-3 font-medium [overflow-wrap:anywhere]">
+                                            {/* A long name wraps inside its row, so the button grows with it instead of its fixed small height; the full name is also the button's accessible name and its hover title. */}
+                                            <Button type="button" variant="ghost" size="sm" className="h-auto max-w-full px-1! text-left whitespace-normal!"
+                                                aria-label={t('teamPage.openProfile', { name: row.name })} title={row.name}
                                                 onClick={() => onDrawerChange({ mode: 'edit', key: row.key })}>
                                                 <Icon className="h-4 w-4 shrink-0 text-content-secondary" aria-hidden="true" />
-                                                <span>{row.name}</span>
+                                                <span className="min-w-0">{row.name}</span>
                                             </Button>
                                             {beneath && <span className="block px-1 text-xs font-normal text-content-secondary">{t('agentTeamSetup.connect.profileName', { name: beneath })}</span>}
+                                            {row.kind === 'person' && row.actors.length > 0 && (
+                                                <span className="block px-1 text-xs font-normal text-content-secondary" data-testid="person-actor-note">{t('teamPage.personActorNote')}</span>
+                                            )}
                                         </th>
                                         <td className="px-3 py-3">{t(`teamPage.kinds.${row.kind}`)}</td>
                                         <td className="px-3 py-3">

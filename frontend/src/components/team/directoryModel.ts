@@ -2,7 +2,11 @@ import type { AgentActorRosterItem, AgentModelBinding, AgentModelCatalogEntry, A
 import type { TeamMemberProfile, TeamMemberProfileSkill } from '../../types/team';
 import { memberConnection, type MemberConnection, type RuntimeIdentityCondition } from '../../features/agentTeamSetup/connectAgent';
 
-export type DirectoryKind = 'person' | 'agent';
+/**
+ * What a row is, from its profile's kind: a hybrid profile is a hybrid whether or not its agent is linked and
+ * the roster is readable, so it never depends on the lock state. A row with no profile is an agent.
+ */
+export type DirectoryKind = 'person' | 'agent' | 'hybrid';
 export type DirectoryRole = 'pm' | 'worker' | 'reviewer';
 /**
  * Where only the roster is readable, an agent's last contact within `CONTACT_WINDOW_MS`: seen within it,
@@ -289,14 +293,16 @@ export const buildDirectory = (
         }
     }
 
-    const agentRow = (key: string, name: string, profile: TeamMemberProfile | null, linked: DirectoryActor[]): DirectoryRow => {
+    // A row's kind comes from its profile, never from its linked actors, so it reads the same locked and unlocked.
+    // A person's profile keeps any actor linked to it on its row; that actor is not given work through the person.
+    const agentRow = (key: string, name: string, profile: TeamMemberProfile | null, linked: DirectoryActor[], kind: DirectoryKind): DirectoryRow => {
         const actors = [...linked].sort((a, b) => rolePosition(a.role) - rolePosition(b.role) || a.actor.id - b.actor.id);
         // The current PM is named by its actor, as the role step names it; its profile is shown beneath the name.
         const current = actors.find(entry => entry.controller === 'current');
-        const shown = current ? actorIdentityLabel({ displayName: current.actor.display_name, actorName: current.actor.name }) : name;
+        const shown = kind !== 'person' && current ? actorIdentityLabel({ displayName: current.actor.display_name, actorName: current.actor.name }) : name;
         return {
             key,
-            kind: 'agent',
+            kind,
             name: shown,
             profile,
             actors,
@@ -309,7 +315,12 @@ export const buildDirectory = (
 
     const rows: DirectoryRow[] = profiles.map(profile => {
         const linked = actorsByProfile.get(profile.id) ?? [];
-        if (linked.length || profile.profile_kind === 'agent') return agentRow(`profile-${profile.id}`, profile.display_name, profile, linked);
+        if (profile.profile_kind === 'human') {
+            if (linked.length) return agentRow(`profile-${profile.id}`, profile.display_name, profile, linked, 'person');
+        } else {
+            const kind: DirectoryKind = profile.profile_kind === 'hybrid' ? 'hybrid' : 'agent';
+            return agentRow(`profile-${profile.id}`, profile.display_name, profile, linked, kind);
+        }
         return {
             key: `profile-${profile.id}`,
             kind: 'person',
@@ -322,6 +333,6 @@ export const buildDirectory = (
             rosterState,
         };
     });
-    for (const entry of unlinked) rows.push(agentRow(`actor-${entry.actor.id}`, rosterActorLabel(entry.actor), null, [entry]));
+    for (const entry of unlinked) rows.push(agentRow(`actor-${entry.actor.id}`, rosterActorLabel(entry.actor), null, [entry], 'agent'));
     return rows.sort((a, b) => a.name.localeCompare(b.name));
 };
