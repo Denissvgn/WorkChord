@@ -152,6 +152,11 @@ export interface CapacityIssueIteration {
     end_date: string;
     availability_percent: number;
     is_current: boolean;
+    /** Another open iteration whose applicable work exists and is all closed or canceled: closing it releases its rows. */
+    closable?: boolean;
+    /** On a closable iteration: the revision a close needs, and whether the reader may close it. */
+    revision?: number;
+    can_close?: boolean;
 }
 
 export interface CapacityIssue {
@@ -166,6 +171,10 @@ export interface CapacityIssue {
     hidden_iteration_count?: number;
     /** Present on schedule_outside_allocation: the tasks the forecast places beyond the iteration's dates. */
     task_ids?: number[];
+    missing_calendar_years?: number[];
+    /** On a missing calendar year the forecast reached: the year belongs to the forecast, not to the iteration. */
+    scope?: 'forecast';
+    forecast_date?: string;
 }
 
 export interface ScheduleResult {

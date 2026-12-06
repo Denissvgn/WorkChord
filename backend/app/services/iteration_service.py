@@ -443,7 +443,13 @@ class IterationService:
             blocking_tasks=blockers, closed_on=iteration.closed_on, released_hours=iteration.released_hours)
 
     async def _released_hours(self, iteration: Iteration, effective: date) -> float | None:
-        """Booked person-hours on released dates, after absences and dated adjustments."""
+        """Booked person-hours on released dates, after absences and dated adjustments.
+
+        The released dates run from the closing date (or the start, if later) to the planned end date.
+        Each row contributes its calendar hours on those dates times its effective percentage on each
+        date: a row at 0%, or with a dated adjustment to 0% on those dates, releases nothing. A close
+        after the planned end date releases 0.0. A missing calendar year makes the value unknown (None).
+        """
         from app.services.capacity_adjustments import load_dated_availability
         from app.services.capacity_service import CapacityService
         from app.services.team_service import TeamService
