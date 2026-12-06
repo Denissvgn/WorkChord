@@ -27,7 +27,13 @@ export interface WorkspaceIdentity {
 }
 
 /** A person known to the workspace, as an admin sees them. */
-export interface WorkspacePrincipal { id: number; kind: 'human' | 'agent' | 'system'; display_name: string; enabled: boolean; agent_actor_id: number | null }
+export interface WorkspacePrincipal {
+    id: number; kind: 'human' | 'agent' | 'system'; display_name: string; enabled: boolean; agent_actor_id: number | null;
+    /** The person's workspace role; null when they hold none. */
+    workspace_role: 'owner' | 'operator' | 'member' | null;
+    granted_by_principal_id: number | null;
+    granted_at: string | null;
+}
 
 /** Whether the static admin key (kept for scripts) is set, and its last use. */
 export interface AdminKeyUsage { configured: boolean; last_used_at: string | null; last_client: 'cli' | 'script' | 'browser' | 'other' | null }

@@ -403,8 +403,13 @@ async def get_admin_key_usage(response: Response, db: Database):
 @router.get("/principals")
 async def list_principals(db: Database, limit: int = Query(100, ge=1, le=500)):
     require_workspace_admin_authority(db.info.get("authority"), write=False)
-    rows = (await db.scalars(select(Principal).order_by(Principal.id).limit(limit))).all()
-    return [{"id": p.id, "kind": p.kind, "display_name": p.display_name, "enabled": p.enabled, "agent_actor_id": p.agent_actor_id} for p in rows]
+    rows = (await db.execute(
+        select(Principal, WorkspaceMembership).outerjoin(WorkspaceMembership, WorkspaceMembership.principal_id == Principal.id)
+        .order_by(Principal.id).limit(limit))).all()
+    return [{"id": p.id, "kind": p.kind, "display_name": p.display_name, "enabled": p.enabled, "agent_actor_id": p.agent_actor_id,
+             "workspace_role": m.role if m else None,
+             "granted_by_principal_id": m.granted_by_principal_id if m else None,
+             "granted_at": m.granted_at if m else None} for p, m in rows]
 
 
 WORKSPACE_ADMIN_ROLES = frozenset({"owner", "operator"})

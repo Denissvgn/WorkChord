@@ -7,10 +7,11 @@ import { changeAppLanguage } from '../../i18n/i18n';
 import { AdminMembersPanel } from './AdminMembersPanel';
 
 const people = [
-    { id: 1, kind: 'human' as const, display_name: 'Olga Owner', enabled: true, agent_actor_id: null },
-    { id: 11, kind: 'human' as const, display_name: 'Pavel Peer', enabled: true, agent_actor_id: null },
-    { id: 12, kind: 'human' as const, display_name: 'Disabled Dan', enabled: false, agent_actor_id: null },
-    { id: 20, kind: 'agent' as const, display_name: 'Builder Bot', enabled: true, agent_actor_id: 5 },
+    { id: 1, kind: 'human' as const, display_name: 'Olga Owner', enabled: true, agent_actor_id: null, workspace_role: null, granted_by_principal_id: null, granted_at: null },
+    { id: 11, kind: 'human' as const, display_name: 'Pavel Peer', enabled: true, agent_actor_id: null, workspace_role: 'member' as const, granted_by_principal_id: null, granted_at: null },
+    { id: 13, kind: 'human' as const, display_name: 'Rita Runner', enabled: true, agent_actor_id: null, workspace_role: 'operator' as const, granted_by_principal_id: 1, granted_at: '2026-12-01T09:00:00Z' },
+    { id: 12, kind: 'human' as const, display_name: 'Disabled Dan', enabled: false, agent_actor_id: null, workspace_role: null, granted_by_principal_id: null, granted_at: null },
+    { id: 20, kind: 'agent' as const, display_name: 'Builder Bot', enabled: true, agent_actor_id: 5, workspace_role: null, granted_by_principal_id: null, granted_at: null },
 ];
 
 describe('AdminMembersPanel', () => {
@@ -47,15 +48,15 @@ describe('AdminMembersPanel', () => {
     });
 
     it('revokes admin to member with a confirmation that says what stays', async () => {
-        const set = vi.spyOn(identityService, 'setWorkspaceRole').mockResolvedValue({ principal_id: 11, role: 'member' });
+        const set = vi.spyOn(identityService, 'setWorkspaceRole').mockResolvedValue({ principal_id: 13, role: 'member' });
         const { user } = renderWithProviders(<AdminMembersPanel />, { identity: ownerIdentity() });
-        await screen.findByText('Pavel Peer');
-        await user.selectOptions(screen.getByLabelText('Access: Pavel Peer'), 'member');
-        await user.click(screen.getByRole('button', { name: 'Change access: Pavel Peer' }));
-        const dialog = await screen.findByRole('dialog', { name: 'Change access for Pavel Peer?' });
-        expect(dialog).toHaveTextContent('End admin access for Pavel Peer. They stay a workspace member');
+        await screen.findByText('Rita Runner');
+        await user.selectOptions(screen.getByLabelText('Access: Rita Runner'), 'member');
+        await user.click(screen.getByRole('button', { name: 'Change access: Rita Runner' }));
+        const dialog = await screen.findByRole('dialog', { name: 'Change access for Rita Runner?' });
+        expect(dialog).toHaveTextContent('End admin access for Rita Runner. They stay a workspace member');
         await user.click(within(dialog).getByRole('button', { name: 'Change access' }));
-        await waitFor(() => expect(set).toHaveBeenCalledWith(11, 'member', 'Owner changed admin access in Settings'));
+        await waitFor(() => expect(set).toHaveBeenCalledWith(13, 'member', 'Owner changed admin access in Settings'));
     });
 
     it('does not send a change when cancelled, and asks for a real reason', async () => {
@@ -76,15 +77,26 @@ describe('AdminMembersPanel', () => {
     });
 
     it('keeps the dialog and its reason open and shows the server refusal in place', async () => {
-        vi.spyOn(identityService, 'setWorkspaceRole').mockRejectedValue({ response: { status: 409, data: { detail: { code: 'last_owner_required', message: 'Keep at least one owner: make someone else an owner first.' } } } });
+        vi.spyOn(identityService, 'setWorkspaceRole').mockRejectedValue({ response: { status: 409, data: { detail: { code: 'last_owner_required', message: 'Server English text' } } } });
         const { user } = renderWithProviders(<AdminMembersPanel />, { identity: ownerIdentity() });
-        await screen.findByText('Pavel Peer');
-        await user.selectOptions(screen.getByLabelText('Access: Pavel Peer'), 'member');
-        await user.click(screen.getByRole('button', { name: 'Change access: Pavel Peer' }));
+        await screen.findByText('Rita Runner');
+        await user.selectOptions(screen.getByLabelText('Access: Rita Runner'), 'member');
+        await user.click(screen.getByRole('button', { name: 'Change access: Rita Runner' }));
         const dialog = await screen.findByRole('dialog');
         await user.click(within(dialog).getByRole('button', { name: 'Change access' }));
         expect(await within(dialog).findByRole('alert')).toHaveTextContent('Keep at least one owner');
         expect(within(dialog).getByLabelText('Reason (kept in the audit log)')).toHaveValue('Owner changed admin access in Settings');
+    });
+
+    it('shows each person\'s current role and offers only changes that mean something', async () => {
+        renderWithProviders(<AdminMembersPanel />, { identity: ownerIdentity() });
+        await screen.findByText('Pavel Peer');
+        expect(screen.getByText('Now: Member, no admin access')).toBeVisible();
+        expect(screen.getByText('Now: Admin (operator)')).toBeVisible();
+        const optionsOf = (name: string) => within(screen.getByLabelText(`Access: ${name}`)).getAllByRole('option').map(option => option.textContent);
+        // A member has no admin access to end, and is already a member.
+        expect(optionsOf('Pavel Peer')).toEqual(['Choose access', 'Admin (operator)', 'Owner']);
+        expect(optionsOf('Rita Runner')).toEqual(['Choose access', 'Owner', 'No admin access (member)']);
     });
 
     it('tells an operator that only an owner grants or revokes admin access, and loads nobody', () => {

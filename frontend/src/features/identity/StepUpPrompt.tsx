@@ -24,6 +24,8 @@ const SignInConfirmation = ({ elevateUrl, onConfirmed, onCancel }: { elevateUrl?
     const [state, setState] = useState<SignInState>('idle');
     const popup = useRef<Window | null>(null);
     const timer = useRef<number | null>(null);
+    // A poll that is still waiting for the server is not joined by another.
+    const polling = useRef(false);
 
     const stop = useCallback(() => {
         if (timer.current !== null) window.clearInterval(timer.current);
@@ -51,9 +53,13 @@ const SignInConfirmation = ({ elevateUrl, onConfirmed, onCancel }: { elevateUrl?
         setState('waiting');
         stop();
         timer.current = window.setInterval(() => {
+            if (polling.current) return;
+            polling.current = true;
             void (async () => {
                 const closed = popup.current?.closed ?? true;
-                if (await elevated()) {
+                const done = await elevated();
+                polling.current = false;
+                if (done) {
                     stop();
                     if (!popup.current?.closed) popup.current?.close();
                     identity?.refresh();

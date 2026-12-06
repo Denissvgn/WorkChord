@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { useIdentity } from '../../features/identity/identityContext';
 import { identityService } from '../../features/identity/identityService';
 import type { WorkspacePrincipal, WorkspaceRole } from '../../features/identity/identityService';
-import { getApiErrorMessage } from '../../utils/apiError';
+import { getApiErrorMessage, normalizeApiError } from '../../utils/apiError';
 import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
 import { Select } from '../common/Select';
@@ -15,6 +15,9 @@ import { ToastContext } from '../feedback/toast';
 
 type GrantableRole = 'owner' | 'operator' | 'member';
 const ROLES: GrantableRole[] = ['operator', 'owner', 'member'];
+
+/** The changes that mean something from this role: ending admin access only makes sense for an admin. */
+const transitionsFrom = (role: WorkspacePrincipal['workspace_role']) => ROLES.filter(next => next !== (role ?? 'none') && (next !== 'member' || role === 'owner' || role === 'operator'));
 
 interface Change { person: WorkspacePrincipal; role: GrantableRole }
 
@@ -51,6 +54,12 @@ export const AdminMembersPanel = () => {
             void queryClient.invalidateQueries({ queryKey: ['workspace-principals'] });
         },
     });
+
+    const refusal = (error: unknown) => {
+        const code = normalizeApiError(error, '').code;
+        return code === 'owner_required' || code === 'last_owner_required'
+            ? t(`adminView.members.errors.${code}`) : getApiErrorMessage(error, t('adminView.members.failed'));
+    };
 
     if (!owner && !operator) return null;
     if (!owner) {
@@ -92,7 +101,10 @@ export const AdminMembersPanel = () => {
                         {people.data.map(person => {
                             const choice = choices[person.id] ?? '';
                             return <li key={person.id} className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                                <p className="min-w-0 font-medium wrap-break-word">{person.display_name}</p>
+                                <div className="min-w-0">
+                                    <p className="font-medium wrap-break-word">{person.display_name}</p>
+                                    <p className="text-sm text-content-secondary">{t('adminView.members.current', { role: t(`adminView.members.currentRoles.${person.workspace_role ?? 'none'}`) })}</p>
+                                </div>
                                 <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
                                     <Select
                                         label={t('adminView.members.newAccess')}
@@ -101,7 +113,7 @@ export const AdminMembersPanel = () => {
                                         onChange={event => setChoices(current => ({ ...current, [person.id]: event.target.value as GrantableRole | '' }))}
                                     >
                                         <option value="">{t('adminView.members.chooseAccess')}</option>
-                                        {ROLES.map(role => <option key={role} value={role}>{t(`adminView.members.roles.${role}`)}</option>)}
+                                        {transitionsFrom(person.workspace_role).map(role => <option key={role} value={role}>{t(`adminView.members.roles.${role}`)}</option>)}
                                     </Select>
                                     <Button type="button" variant="secondary" disabled={!choice}
                                         aria-label={`${t('adminView.members.change')}: ${person.display_name}`}
@@ -131,7 +143,7 @@ export const AdminMembersPanel = () => {
                     disabled={apply.isPending}
                     onChange={event => { setReason(event.target.value); setReasonError(false); }}
                 />
-                {apply.isError && <p role="alert" className="text-sm text-feedback-danger-foreground">{getApiErrorMessage(apply.error, t('adminView.members.failed'))}</p>}
+                {apply.isError && <p role="alert" className="text-sm text-feedback-danger-foreground">{refusal(apply.error)}</p>}
                 <div className="flex flex-wrap gap-2">
                     <Button type="submit" isLoading={apply.isPending}>{t('adminView.members.confirmAction')}</Button>
                     <Button type="button" variant="outline" disabled={apply.isPending} onClick={() => setChange(null)}>{t('adminView.stepUp.cancel')}</Button>
