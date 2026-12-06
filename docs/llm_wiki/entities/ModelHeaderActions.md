@@ -1,6 +1,6 @@
 # ModelHeaderActions
 
-**Location:** `frontend/src/components/team/AgentModelAdministration.tsx:165`
+**Location:** `frontend/src/components/team/AgentModelAdministration.tsx:167`
 **Kind:** Interface
 **Bases:** —
 **Module:** [AgentModelAdministration](../modules/AgentModelAdministration.md)

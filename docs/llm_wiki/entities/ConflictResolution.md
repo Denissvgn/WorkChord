@@ -1,6 +1,6 @@
 # ConflictResolution
 
-**Location:** `frontend/src/components/team/AgentModelAdministration.tsx:98`
+**Location:** `frontend/src/components/team/AgentModelAdministration.tsx:100`
 **Kind:** Interface
 **Bases:** —
 **Module:** [AgentModelAdministration](../modules/AgentModelAdministration.md)

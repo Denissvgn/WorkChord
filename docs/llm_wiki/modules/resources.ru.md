@@ -10,6 +10,7 @@ _Auto-generated from `frontend/src/i18n/resources.ru.ts`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `./adminView` | `adminViewRussian` | — | compiler-dependent |
 | `./agentTeamSetup.ru` | `agentTeamSetupRussian` | — | compiler-dependent |
 | `./emptyStates` | `emptyStatesRussian` | — | compiler-dependent |
 | `./firstRun` | `firstRunRussian` | — | compiler-dependent |
@@ -50,6 +51,6 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (6) |
-| Outbound | `frontend` (13) |
+| Outbound | `frontend` (14) |
 
-> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

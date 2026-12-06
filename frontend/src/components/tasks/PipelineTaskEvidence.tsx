@@ -7,6 +7,7 @@ import { agentService } from '../../services/agentService';
 import type { AgentModelTrustState, TaskTimelineItem } from '../../types/agent';
 import type { Task } from '../../types/task';
 import { useAdminAccess } from '../../hooks/useAdminAccess';
+import { AdminLockedSurface } from '../admin/AdminLockedSurface';
 import { useAgentAccess } from '../../hooks/useAgentAccess';
 import { protectedQueryRetry } from '../../utils/protectedQueries';
 import { getApiErrorStatus } from '../../utils/apiError';
@@ -106,6 +107,7 @@ export function PipelineTaskEvidence({ task: selectedTask }: { task: Task }) {
 
     return <div className="space-y-6">
         <TaskRoutingPanel task={selectedTask} onAssigned={() => { void queryClient.invalidateQueries({ queryKey: ['agent-pipeline'] }); }} />
+        {!hasProtectedAccess && <AdminLockedSurface surface="evidence" compact />}
         {hasProtectedAccess && <details className="space-y-4">
             <summary className="cursor-pointer text-sm font-medium text-content-primary">{t('agentPipeline.consoleTitle')}</summary>
                                 {/* Combined Timeline */}

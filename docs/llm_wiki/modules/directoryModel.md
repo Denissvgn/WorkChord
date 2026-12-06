@@ -21,7 +21,7 @@ Shared helpers other code must reuse: `actorIdentityLabel` and `rosterActorLabel
 
 | Signal | Values |
 |--------|--------|
-| Exports | `ActorIdentity`, `AgentStatus`, `CONTACT_WINDOW_MS`, `ControllerState`, `DirectoryActor`, `DirectoryConnection`, `DirectoryKind`, `DirectoryRole`, `DirectoryRow`, `MODEL_EFFORT_LEVELS`, `ModelBindingIndex`, `REASONING_TIERS`, `ReasoningTier`, `RosterContact`, `RosterState`, `TeamStatusIndex`, `UNKNOWN_STATUS`, `actorIdentityLabel`, `actorName`, `agentStatus`, `buildDirectory`, `catalogModelName`, `connectionLabelKey`, `directoryRoleOf`, `distinctRole`, `indexTeamStatus`, `modelName`, `reasoningTierLabel`, `rosterActorLabel`, `statusKnown` |
+| Exports | `ActorIdentity`, `AgentStatus`, `CONTACT_WINDOW_MS`, `ControllerState`, `DirectoryActor`, `DirectoryConnection`, `DirectoryKind`, `DirectoryRole`, `DirectoryRow`, `MODEL_EFFORT_LEVELS`, `ModelBindingIndex`, `REASONING_TIERS`, `ReasoningTier`, `RosterContact`, `RosterState`, `TeamStatusIndex`, `UNKNOWN_STATUS`, `actorIdentityLabel`, `actorName`, `agentStatus`, `buildDirectory`, `catalogModelName`, `connectionLabelKey`, `directoryRoleOf`, `distinctRole`, `indexTeamStatus`, `modelName`, `profileBeneath`, `reasoningTierLabel`, `rosterActorLabel`, `rowProfileName`, `statusKnown` |
 | Constants | `CONTACT_WINDOW_MS`, `ROLE_ORDER`, `ACTOR_ROLES`, `MODE_ROLES`, `CONNECTION_RANK`, `MODEL_EFFORT_LEVELS`, `REASONING_TIERS`, `REASONING_TIER_BANDS`, `UNKNOWN_STATUS` |
 
 ## Local dependency map
@@ -80,6 +80,8 @@ flowchart LR
 | `directoryRoleOf` | `(role: string) -> DirectoryRole \| null` | — | The directory role of a server actor role (`pm`, `worker`, `verifier`), or null for a role the directory does not show. |
 | `actorIdentityLabel` | `({ displayName, actorName: stableName, role, runtime, model }: ActorIdentity)` | — | The one label that names an actor wherever an operator picks or reads one: the display name, the stable |
 | `rosterActorLabel` | `(actor: AgentActorRosterItem, translate?: (key: string) => string)` | — | The identity label of a roster actor: its display name, stable actor name and role. With `translate` the role |
+| `rowProfileName` | `(row: DirectoryRow)` | — | The name a row's profile goes by, whatever the row is named by in the directory. |
+| `profileBeneath` | `(row: DirectoryRow)` | — | The profile name to show beneath a row's name when the row is named by something else (the current PM by its actor); null otherwise. |
 | `agentStatus` | `(actors: AgentActorRosterItem[], rosterState: RosterState, now: number, team: TeamStatusIndex = null, bindings: ModelBindingIndex = null) -> AgentStatus` | — | The only place a model or connection is read for the directory. The connection comes from the team |
 | `statusKnown` | `(status: AgentStatus \| null) -> status is AgentStatus` | — | True when a status was read from the roster rather than left Unknown. |
 | `distinctRole` | `(row: DirectoryRow, entry: DirectoryActor) -> DirectoryRole \| null` | — | The role that tells this actor apart within its row, or null when it has none or shares it with another actor. |

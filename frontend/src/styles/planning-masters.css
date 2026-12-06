@@ -4060,6 +4060,21 @@
 }
 .wc .session-badge strong { font-weight: 600; }
 .wc .session-badge-loading { color: var(--wc-shell-muted); }
+.wc .admin-view-indicator {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--wc-shell-line);
+  border-radius: var(--r);
+  background: var(--wc-shell-panel);
+  color: var(--wc-shell-muted);
+  font-size: var(--wc-type-label);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.wc .admin-view-indicator[data-admin-view='on'] { color: var(--wc-shell-ink); border-color: currentColor; }
 .wc .mobile-nav-layer { position: fixed; inset: 0; z-index: 80; }
 .wc .mobile-nav-backdrop {
   position: absolute;
@@ -4251,6 +4266,15 @@
     justify-content: center;
     padding-inline: 0;
   }
+  .wc .admin-view-indicator { min-width: 44px; min-height: 44px; justify-content: center; padding-inline: 0; }
+  .wc .admin-view-indicator-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
   .wc .session-badge > strong,
   .wc .session-badge > span {
     position: absolute;
@@ -4380,6 +4404,21 @@
   font-size: var(--wc-type-base);
   line-height: var(--wc-leading-body);
 }
+.wc .admin-locked-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px dashed var(--border-2);
+  border-radius: var(--r-md);
+  background: var(--panel-2);
+}
+.wc .admin-locked-compact .admin-locked-card { padding: 10px 12px; }
+.wc .admin-locked-icon { display: inline-flex; flex-shrink: 0; margin-top: 2px; color: var(--ink-3); }
+.wc .admin-locked-copy { min-width: 0; flex: 1 1 auto; overflow-wrap: anywhere; }
+.wc .admin-locked-copy > :is(h2, h3, h4) { margin: 0; font-size: var(--wc-type-heading); font-weight: 600; }
+.wc .admin-locked-copy p { margin: 4px 0 0; color: var(--ink-3); font-size: var(--wc-type-label); }
+.wc .admin-locked-actions { margin-top: 10px; }
 .wc .admin-access-gate {
   display: flex;
   align-items: flex-start;

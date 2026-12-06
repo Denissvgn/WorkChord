@@ -16,6 +16,7 @@ _Auto-generated from `frontend/src/components/layout/AppTopNav.tsx`._
 | `../../navigation/destinations` | `getDestinationForPath` | — | compiler-dependent |
 | `../../navigation/routeModules` | `metadataForPath`, `warmRouteModule` | — | compiler-dependent |
 | `../UserSessionBadge` | `UserSessionBadge` | — | compiler-dependent |
+| `../admin/AdminViewIndicator` | `AdminViewIndicator` | — | compiler-dependent |
 | `../common/dialogLayer` | `useDialogLayer` | — | compiler-dependent |
 | `./AppSidebar` | `SidebarContent` | — | compiler-dependent |
 | `./BrandMark` | `BrandMark` | — | compiler-dependent |
@@ -53,7 +54,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (4) |
-| Outbound | `frontend` (12) |
+| Outbound | `frontend` (13) |
 
 ### External packages
 
@@ -61,7 +62,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

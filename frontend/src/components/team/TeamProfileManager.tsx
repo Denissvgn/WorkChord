@@ -5,6 +5,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { teamService } from '../../services/teamService';
 import { agentService } from '../../services/agentService';
 import { useAdminAccess } from '../../hooks/useAdminAccess';
+import { AdminLockedSurface } from '../admin/AdminLockedSurface';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { formatDateTime } from '../../utils/formatDate';
 import { Button } from '../common/Button';
@@ -28,7 +29,7 @@ import type {
 } from '../../types/team';
 import { feedbackMessage } from '../../features/mutationFeedback';
 import type { MutationFeedbackMeta } from '../../features/mutationFeedback';
-import { UNKNOWN_STATUS, actorIdentityLabel, actorName, connectionLabelKey, modelName, rosterActorLabel, statusKnown, type AgentStatus, type DirectoryActor, type DirectoryRow } from './directoryModel';
+import { UNKNOWN_STATUS, actorIdentityLabel, actorName, connectionLabelKey, modelName, profileBeneath, rosterActorLabel, rowProfileName, statusKnown, type AgentStatus, type DirectoryActor, type DirectoryRow } from './directoryModel';
 import { useWaitingAgents } from '../../features/agentTeamSetup/useWaitingAgents';
 import { ConnectionSteps } from './ConnectionSteps';
 import { MemberConnectionSummary } from './ConnectionState';
@@ -132,7 +133,7 @@ const AgentSection = ({ row }: { row: DirectoryRow }) => {
     const readable = statusKnown(row.status) && row.actors.length > 0;
     return (
         <section aria-labelledby="team-drawer-agent" className="space-y-2">
-            <h3 id="team-drawer-agent" className="text-sm font-semibold text-content-primary">{t('teamProfiles.modelBinding')}</h3>
+            <h3 id="team-drawer-agent" tabIndex={-1} className="text-sm font-semibold text-content-primary">{t('teamProfiles.modelBinding')}</h3>
             <p className="text-sm text-content-secondary">{t('teamProfiles.agentDispatchNote')}</p>
             {!readable && (
                 <StatusList status={row.status ?? UNKNOWN_STATUS} />
@@ -147,7 +148,7 @@ const AgentSection = ({ row }: { row: DirectoryRow }) => {
                     </div>
                 );
             })}
-            {row.rosterState === 'unavailable' && <p className="text-sm text-content-secondary">{t('teamPage.adminKeyNote')}</p>}
+            {row.rosterState === 'unavailable' && <AdminLockedSurface surface="memberConnection" headingLevel={4} compact returnFocusTo="team-drawer-agent" />}
             <WaitingConnection row={row} />
         </section>
     );
@@ -292,7 +293,7 @@ const ObservedProfileDrawer = ({ row, profileId, onClose, onCreated, fallbackFoc
         return <ProfileDrawer row={row} initial={initial} onClose={onClose} onCreated={onCreated} fallbackFocusRef={fallbackFocusRef} />;
     }
     return (
-        <SlideOverDrawer open onClose={onClose} title={row.name} subtitle={t(`teamPage.kinds.${row.kind}`)} fallbackFocusRef={fallbackFocusRef}>
+        <SlideOverDrawer open onClose={onClose} title={row.name} subtitle={[t(`teamPage.kinds.${row.kind}`), profileBeneath(row) && t('agentTeamSetup.connect.profileName', { name: profileBeneath(row) })].filter(Boolean).join(' · ')} fallbackFocusRef={fallbackFocusRef}>
             <div className="space-y-6 p-5">
                 {failure === null
                     ? <p role="status" className="text-sm text-content-secondary">{t('common.loading')}</p>
@@ -313,7 +314,7 @@ const reusableProfiles = (directory: DirectoryRow[], mode: TeamMemberAssignmentM
         && (entry.profile.profile_kind === 'agent' || entry.profile.profile_kind === 'hybrid')
         && entry.profile.automation_enabled
         && (mode ? entry.profile.assignment_modes.includes(mode) : entry.profile.assignment_modes.length > 0))
-    .sort((a, b) => a.name.localeCompare(b.name) || a.profile.id - b.profile.id);
+    .sort((a, b) => rowProfileName(a).localeCompare(rowProfileName(b)) || a.profile.id - b.profile.id);
 
 /** The choice for an agent without a profile: an existing profile by id, or a new profile created for it. */
 type ProfileChoice = { kind: 'existing'; profileId: number } | { kind: 'new' };
@@ -339,7 +340,7 @@ const AgentWithoutProfileDrawer = ({ row, directory = [], onClose, onCreated, fa
     const choice: ProfileChoice | null = createdProfileId !== null || reusable.length === 0 ? { kind: 'new' } : picked;
     const chosenRow = choice?.kind === 'existing' ? reusable.find(entry => entry.profile.id === choice.profileId) ?? null : null;
     const actorLabel = actor ? rosterActorLabel(actor, key => t(key)) : row.name;
-    const newProfileName = actor ? actorName(actor).trim() : row.name;
+    const newProfileName = actor ? actorName(actor).trim() : rowProfileName(row);
 
     // A picked profile, or a created profile that is not linked yet, is not dropped silently on Close or Escape.
     const guard = useDraftDismissal(onClose);
@@ -429,15 +430,15 @@ const AgentWithoutProfileDrawer = ({ row, directory = [], onClose, onCreated, fa
 
     return (
         <>
-        <SlideOverDrawer open onClose={guard.requestClose} title={row.name} subtitle={t(`teamPage.kinds.${row.kind}`)} fallbackFocusRef={fallbackFocusRef}
+        <SlideOverDrawer open onClose={guard.requestClose} title={row.name} subtitle={[t(`teamPage.kinds.${row.kind}`), profileBeneath(row) && t('agentTeamSetup.connect.profileName', { name: profileBeneath(row) })].filter(Boolean).join(' · ')} fallbackFocusRef={fallbackFocusRef}
             footer={<div className="flex justify-end"><Button type="button" variant="ghost" onClick={guard.requestClose}>{t('actions.close')}</Button></div>}>
             <div className="space-y-6 p-5">
                 {error && <div className="rounded-md bg-feedback-danger-muted p-3 text-sm text-feedback-danger-foreground" role="alert">{error}</div>}
                 <AgentSection row={row} />
                 <section aria-labelledby="team-drawer-no-profile" className="space-y-3">
-                    <h3 id="team-drawer-no-profile" className="text-sm font-semibold text-content-primary">{t('teamProfiles.profile')}</h3>
+                    <h3 id="team-drawer-no-profile" tabIndex={-1} className="text-sm font-semibold text-content-primary">{t('teamProfiles.profile')}</h3>
                     <p className="text-sm text-content-secondary">{t('teamProfiles.noProfileYet')}</p>
-                    {!hasAdminAccess && <p className="text-sm text-content-secondary">{t('teamProfiles.linkProfileNeedsAdminKey')}</p>}
+                    {!hasAdminAccess && <AdminLockedSurface surface="profileLink" headingLevel={4} compact returnFocusTo="team-drawer-no-profile" />}
                     {reusable.length > 0 && (
                         <fieldset className="space-y-2 rounded-md border border-border-subtle p-3" disabled={choiceBusy || !hasAdminAccess || !actor}>
                             <legend className="px-1 text-sm font-medium text-content-primary">{t('teamProfiles.chooseProfileFor', { agent: actorLabel })}</legend>
@@ -448,7 +449,7 @@ const AgentWithoutProfileDrawer = ({ row, directory = [], onClose, onCreated, fa
                                             aria-describedby={`team-drawer-profile-${entry.profile.id}-users`}
                                             checked={choice?.kind === 'existing' && choice.profileId === entry.profile.id}
                                             onChange={() => pick({ kind: 'existing', profileId: entry.profile.id })} />
-                                        {entry.name}
+                                        {rowProfileName(entry)}
                                     </label>
                                     <p id={`team-drawer-profile-${entry.profile.id}-users`} className="pl-6 text-content-secondary">
                                         {entry.actors.length > 0 ? t('teamProfiles.profileUsedBy', { agents: usersOf(entry) }) : t('teamProfiles.profileUnused')}
@@ -473,16 +474,16 @@ const AgentWithoutProfileDrawer = ({ row, directory = [], onClose, onCreated, fa
                                 <dd className="text-content-primary">{actorLabel}</dd>
                                 <dt className="text-content-secondary">{t('teamProfiles.linkReviewProfile')}</dt>
                                 <dd className="text-content-primary">
-                                    {chosenRow ? chosenRow.name : t('teamProfiles.linkReviewNewProfile', { name: newProfileName })}
+                                    {chosenRow ? rowProfileName(chosenRow) : t('teamProfiles.linkReviewNewProfile', { name: newProfileName })}
                                 </dd>
                             </dl>
                             <p className="text-sm text-content-secondary">
                                 {chosenRow === null ? t('teamProfiles.linkEffectNew', { agent: actorLabel, name: newProfileName })
-                                    : chosenRow.actors.length > 0 ? t('teamProfiles.linkEffectShared', { agent: actorLabel, profile: chosenRow.name, agents: usersOf(chosenRow) })
-                                        : t('teamProfiles.linkEffectUnused', { agent: actorLabel, profile: chosenRow.name })}
+                                    : chosenRow.actors.length > 0 ? t('teamProfiles.linkEffectShared', { agent: actorLabel, profile: rowProfileName(chosenRow), agents: usersOf(chosenRow) })
+                                        : t('teamProfiles.linkEffectUnused', { agent: actorLabel, profile: rowProfileName(chosenRow) })}
                             </p>
                             {chosenRow?.profile.profile_kind === 'hybrid' && (
-                                <p className="text-sm text-content-secondary">{t('teamProfiles.linkEffectHybrid', { agent: actorLabel, profile: chosenRow.name })}</p>
+                                <p className="text-sm text-content-secondary">{t('teamProfiles.linkEffectHybrid', { agent: actorLabel, profile: rowProfileName(chosenRow) })}</p>
                             )}
                             {chosenRow && !roleMode && <p className="text-sm text-content-secondary">{t('teamProfiles.linkRoutingUnconfirmed')}</p>}
                             <p className="text-sm text-content-secondary">{t('teamProfiles.linkEffectNothingRemoved', { agent: actorLabel })}</p>
@@ -609,7 +610,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
 
     const deleteProfileMutation = useMutation({
         mutationFn: ({ id, revisions }: { id: number; revisions: Record<number, number> }) => teamService.deleteProfile(id, revisions),
-        meta: { success: () => feedbackMessage(t, 'deleted', 'profile', row?.name) } satisfies MutationFeedbackMeta,
+        meta: { success: () => feedbackMessage(t, 'deleted', 'profile', row ? rowProfileName(row) : undefined) } satisfies MutationFeedbackMeta,
         onSuccess: async () => {
             await invalidate();
             guard.complete();
@@ -778,7 +779,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
             onClose={guard.requestClose}
             fallbackFocusRef={fallbackFocusRef}
             title={title}
-            subtitle={row ? t(`teamPage.kinds.${row.kind}`) : t(`${newCopy}.subtitle`)}
+            subtitle={row ? [t(`teamPage.kinds.${row.kind}`), profileBeneath(row) && t('agentTeamSetup.connect.profileName', { name: profileBeneath(row) })].filter(Boolean).join(' · ') : t(`${newCopy}.subtitle`)}
             footer={(
                 <div className="space-y-2">
                     {profileId !== null && <p id="team-drawer-footer-scope" className="text-xs text-content-tertiary">{t('teamProfiles.footerScope')}</p>}

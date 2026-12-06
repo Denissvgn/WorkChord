@@ -312,6 +312,22 @@ describe('Connect agent steps', () => {
         expect(screen.getByText('Credential file').nextElementSibling).toHaveTextContent('workchord-backend-b'.replace('workchord-', ''));
     });
 
+    it('names a waiting actor by its own name on the choice and the resumed heading, with the differing profile beneath', async () => {
+        teams.getProfiles.mockResolvedValue([{ seed_key: 'shared-profile', display_name: 'Shared Backend Profile' } as never]);
+        const waiting = { ...member('worker', 'backend-a'), display_name: 'Codex Worker 2', profile_key: 'shared-profile', runtime_ref: 'runtime://codex/backend-a' };
+        service.getAgentTeamStartingPoints.mockResolvedValue({
+            current: { ...structuredClone(current), workers: [waiting] }, template: structuredClone(current),
+        });
+        service.getAgentTeamStatus.mockResolvedValue({ ...status, members: [memberStatus(waiting)] });
+        const view = renderWithProviders(<ConnectAgentSteps />);
+        const choice = await screen.findByRole('button', { name: 'Resume Codex Worker 2 (workchord-backend-a) · Worker · Codex' });
+        expect(choice).not.toHaveTextContent('Shared Backend Profile');
+        expect(screen.getByText('Profile: Shared Backend Profile')).toBeVisible();
+        await view.user.click(choice);
+        expect(await screen.findByRole('heading', { name: 'Resume connection: Codex Worker 2 (workchord-backend-a)' })).toBeVisible();
+        expect(within(screen.getByLabelText('Agent being resumed')).getByText('Agent').nextElementSibling).toHaveTextContent('Codex Worker 2 (workchord-backend-a)');
+    });
+
     describe('a long waiting list', () => {
         const many = (count: number) => Array.from({ length: count }, (_, index) => ({ ...member('worker', `wait-${index}`), display_name: `Waiting ${index}`, profile_key: `profile-${index}` }));
         const prepare = (specs: AgentTeamMemberSpec[]) => {

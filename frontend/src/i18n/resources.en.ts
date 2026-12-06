@@ -1,5 +1,6 @@
 import { firstRunEnglish } from './firstRun';
 import { emptyStatesEnglish } from './emptyStates';
+import { adminViewEnglish } from './adminView';
 import { planWorkEnglish } from './planWork';
 import { planScheduleEnglish } from './planSchedule';
 import { planningInputEnglish } from './planningInputMessages';
@@ -12,6 +13,7 @@ export const englishResources = {
             planWork: planWorkEnglish,
             firstRun: firstRunEnglish,
             emptyStates: emptyStatesEnglish,
+            adminView: adminViewEnglish,
             planSchedule: planScheduleEnglish,
             capacity: {
                 hourValue: '{{hours}} h',
@@ -1245,9 +1247,7 @@ export const englishResources = {
                 moreCapabilities: '+{{count}} more',
                 hiddenCapabilities: 'Hidden capabilities: {{names}}',
                 openProfile: 'Open {{name}}',
-                rosterLockedNote: 'This list shows everyone with a profile. Actors without a profile, and each agent\'s model and connection state, appear after you unlock with the admin key; until then those columns show Unknown.',
                 rosterAgentKeyNote: 'This list shows everyone with a profile. Actors without a profile, and each agent\'s model and connection state, are hidden because this browser tab uses an agent key that cannot read them. Remove the agent key in Settings → Access, then unlock with the admin key.',
-                adminKeyNote: 'Models and connection states need the admin key, so they show as Unknown.',
                 emptyTitle: 'No one on the team yet',
             },
             teamImport: {
@@ -1401,7 +1401,6 @@ export const englishResources = {
                 agentDispatchNote: 'An agent receives work only while it is connected, has a matching role and a current model, and has capacity in the iteration.',
                 noProfileYet: 'This agent has no profile yet. A profile holds its capabilities and default availability.',
                 createLinkProfile: 'Create and link profile',
-                linkProfileNeedsAdminKey: 'Linking or creating a profile for an agent needs the admin key.',
                 failedLinkProfile: 'The profile was created but could not be linked to the agent. Try again to link it.',
                 chooseProfileFor: 'Profile for {{agent}}',
                 profileUsedBy: 'Already used by {{agents}}',
@@ -1540,8 +1539,6 @@ export const englishResources = {
                 restoreBody: 'This replaces the current iteration tasks, team, and schedule. A recovery snapshot is created first.',
                 restoreFailed: 'The snapshot could not be restored.',
                 restoreSuccess: 'Snapshot restored. Recovery snapshot: {{snapshot}}',
-                adminRequired: 'Admin access is required to restore a snapshot.',
-                goToSettings: 'Configure admin access',
                 created: 'Created {{date}}',
                 reason: 'Reason: {{reason}}',
             },
@@ -1713,7 +1710,6 @@ export const englishResources = {
                 agentsNowDescription: 'Tasks at each stage of the agent pipeline.',
                 agentsNowScopeDescription: 'Tasks at each stage of the agent pipeline for {{scope}}, as set in the scope bar.',
                 agentsNowBacklog: 'Backlog',
-                agentsNowLocked: 'Reading the agent pipeline needs the admin key or an agent key.',
                 openPipeline: 'Open pipeline',
                 onTrack: 'On track',
                 figures: {
@@ -1798,7 +1794,6 @@ export const englishResources = {
                 description: 'Monitor autonomous agent developers, leases, runs, and bounded execution evidence.',
                 loading: 'Loading the agent pipeline…',
                 pipelineUnavailable: 'The agent pipeline could not be loaded.',
-                runLogsNeedKey: 'You can read the board. Run logs and actions need the admin key or an agent key.',
                 staleWarning: 'The last confirmed pipeline is shown because refresh failed.',
                 emptyTitle: 'No active pipeline tasks',
                 emptyDescription: 'Qualified agent work will appear here when it enters the pipeline.',
@@ -2785,6 +2780,7 @@ export const englishResources = {
                     resumeActor: 'Agent being resumed',
                     resumeList: { actor: 'Agent', role: 'Role', runtime: 'Runtime', model: 'Model', profile: 'Reusable profile' },
                     profileKey: 'Profile key {{key}}',
+                    profileName: 'Profile: {{name}}',
                     profileShared: 'Other agents may use the same profile.',
                     drawerChoose: 'Agents waiting to be connected',
                     drawerChooseHint: 'Choose an agent to see its connection steps.',
@@ -3441,7 +3437,6 @@ export const englishResources = {
                 adminAccessEnterKey: 'Enter the admin key before saving.',
                 adminAccessMissingOrInvalid: 'This needs the admin key. Save the matching admin key on the Access page, then retry.',
                 adminAccessBackendNotConfigured: 'No admin key is set on the server. The operator sets WORKCHORD_ADMIN_API_KEY and restarts the backend.',
-                adminAccessProtectedTitle: 'Admin key required',
                 readOnlyTitle: 'Read-only',
                 withheldValues: 'Hidden without the admin key: {{names}}.',
                 unsaved: {
@@ -3466,9 +3461,6 @@ export const englishResources = {
                     eventPayloads: 'event contents',
                 },
                 readOnlyBody: 'Changes need the admin key. Addresses, logins and URL paths stay hidden until you unlock editing.',
-                unlockEditing: 'Unlock editing',
-                adminAccessProtectedDescription: 'This needs the admin key in this browser tab. Ask the operator for it, then add it on the Access page.',
-                sharedUnlockProtectedDescription: 'This needs the admin key in this browser tab. Choose Unlock editing at the top of Settings and add the key the operator gave you.',
                 lockedTitle: 'Locked',
                 editingUnlocked: 'Editing unlocked',
                 schedulingRulesLoadFailed: 'Failed to load scheduling rules.',
