@@ -164,6 +164,8 @@ export interface CapacityIssue {
     date_ranges?: { start_date: string; end_date: string }[];
     iterations?: CapacityIssueIteration[];
     hidden_iteration_count?: number;
+    /** Present on schedule_outside_allocation: the tasks the forecast places beyond the iteration's dates. */
+    task_ids?: number[];
 }
 
 export interface ScheduleResult {

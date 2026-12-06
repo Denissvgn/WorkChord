@@ -35,6 +35,15 @@ describe('CapacityIssueList', () => {
         expect(section).toHaveTextContent('Shared by iterations: January delivery, Harbor delivery');
     });
 
+    it('shows the sentence for a forecast that exceeds the iteration dates', () => {
+        renderWithProviders(<CapacityIssueList issues={[{
+            profile_id: null, code: 'schedule_outside_allocation', task_ids: [7, 8],
+            message: 'The forecast exceeds its allocation dates. Extend the iteration or move the work before committing.',
+        }]} />);
+        expect(screen.getByRole('region', { name: 'Capacity needs attention' }))
+            .toHaveTextContent('The forecast exceeds its allocation dates.');
+    });
+
     it('shows nothing when the refusal carries no capacity issues', () => {
         expect(getApiCapacityIssues({ response: { data: { detail: 'Not found' } } })).toEqual([]);
         renderWithProviders(<CapacityIssueList issues={[]} />);
