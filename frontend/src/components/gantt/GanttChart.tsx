@@ -649,7 +649,8 @@ export const GanttChart = ({
 
         if (startIndex === -1) {
             startIndex = visibleDays.findIndex(day => startOfDay(day) >= startOfDay(taskStart));
-            if (startIndex === -1) startIndex = 0;
+            // A start after the last drawn day sits at the right edge instead of stretching from the left.
+            if (startIndex === -1) startIndex = Math.max(0, visibleDays.length - 1);
         }
 
         // A task that begins before the first drawn day is clipped at the left edge.

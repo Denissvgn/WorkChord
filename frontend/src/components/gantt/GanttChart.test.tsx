@@ -451,6 +451,17 @@ describe('Gantt bar geometry for active work', () => {
         expect(barFor(202).getAttribute('title')).toContain(note);
     });
 
+    it('does not stretch a task scheduled after the window across the chart', () => {
+        // The window runs 2026-01-05 to 2026-01-23 and is sized from stored end dates, not projected ones.
+        const later: GanttTask = {
+            ...activeTask(204, '2026-01-07', '2026-01-08'),
+            schedule_result: { scheduled_start: '2026-03-02', scheduled_end: '2026-03-03', issues: [] },
+        };
+        renderChart(false, [later]);
+        expect(barFor(204).style.left).toBe(`${18 * 40}px`);
+        expect(barFor(204).style.width).toBe('40px');
+    });
+
     it('clips an active task that started before the window at the left edge and keeps its own end', () => {
         renderChart(false, [activeTask(203, '2025-12-30', '2026-01-07')]);
         expect(barFor(203).style.left).toBe('0px');
