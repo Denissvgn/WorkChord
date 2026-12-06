@@ -34,7 +34,7 @@ MAX_CARD_ITEMS = 50
 
 _Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 # Prices are exact decimals, never floats, so later cost estimates do not round.
-_Money = Annotated[
+_CardPrice = Annotated[
     Decimal,
     Field(ge=0, max_digits=24, decimal_places=12, allow_inf_nan=False),
     PlainSerializer(lambda value: format(value.normalize(), "f"), return_type=str, when_used="json"),
@@ -59,18 +59,18 @@ class ModelPriceCliff(_CardModel):
     """Rates that apply once a request passes a token threshold."""
 
     threshold_tokens: int = Field(..., ge=1, description="Input tokens above which the rates below apply.")
-    input_per_million: _Money
-    output_per_million: _Money
-    cached_input_per_million: _Money | None = None
+    input_per_million: _CardPrice
+    output_per_million: _CardPrice
+    cached_input_per_million: _CardPrice | None = None
 
 
 class ModelPricing(_CardModel):
     """Prices per million tokens in one currency."""
 
     currency: str = Field(default="USD", pattern=r"^[A-Z]{3}$")
-    input_per_million: _Money
-    output_per_million: _Money
-    cached_input_per_million: _Money | None = None
+    input_per_million: _CardPrice
+    output_per_million: _CardPrice
+    cached_input_per_million: _CardPrice | None = None
     effective_date: date | None = None
     cliffs: list[ModelPriceCliff] = Field(default_factory=list, max_length=10)
 
