@@ -80,6 +80,32 @@ For managed sign-in, establish the first owner through the
 [identity guide](identity-and-recovery.md#establish-ownership-and-grant-access),
 then follow the [teamwork quickstart](human-teamwork.md).
 
+## Run the frontend tests
+
+```bash
+cd frontend
+NODE_OPTIONS="--no-experimental-webstorage" npx vitest run            # whole suite
+NODE_OPTIONS="--no-experimental-webstorage" npx vitest run src/pages/TasksPage.test.tsx
+```
+
+By default vitest starts one worker per core. When several people or agents
+run the suite on one machine, set `WORKCHORD_TEST_WORKERS` so the runs share the
+cores instead of competing for them:
+
+```bash
+WORKCHORD_TEST_WORKERS=4 NODE_OPTIONS="--no-experimental-webstorage" npx vitest run
+```
+
+Agents and reviewers should always set it (4 is a good value; use 2 when more
+than three suites run at once) and run focused test files while working, the
+whole suite once before they finish. Tests time out after 15 seconds and
+`findBy`/`waitFor` wait up to 5 seconds, so a timeout means a test is stuck, not
+that the machine is busy: rerun the failing file alone and report both results.
+Wrap assertions on state that an effect changes (a URL, a loaded list) in
+`waitFor` or a `findBy` query. To test an unsaved-changes route blocker, render
+with `renderWithDataRouter` from `src/test/renderWithProviders.tsx`; the
+default `renderWithProviders` uses a memory router, where `useBlocker` does not run.
+
 ## Integrations and hosting
 
 [External agent integration](external-agent-runtime.md) describes REST/MCP
