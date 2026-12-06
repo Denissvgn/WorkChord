@@ -1,21 +1,23 @@
 """Model capacity: weights learned from recorded usage, person overrides, and available units and hours."""
 
 import importlib
+from contextlib import contextmanager
 from datetime import timedelta
 from decimal import Decimal
 
 import pytest
 import sqlalchemy as sa
 from alembic import command
-from sqlalchemy import create_engine, inspect, select
+from sqlalchemy import create_engine, event, inspect, select
 
 from app.models.agent import AgentActor, AgentModelBinding, AgentModelCatalogEntry
-from app.models.supplier_quota import SupplierModelSetting, SupplierQuotaLedgerEntry
+from app.models.supplier_quota import SupplierAccount, SupplierModelSetting, SupplierQuotaLedgerEntry
 from app.models.task import Task
-from app.schemas.supplier_quota import SupplierModelSettingUpdate
+from app.schemas.supplier_quota import SupplierAccountCreate, SupplierModelSettingUpdate, SupplierWindowUpdate
+from app.services.agent_model_catalog_service import AgentModelCatalogService
 from app.services import supplier_capacity_service
 from app.services.supplier_capacity_service import SupplierCapacityService, median
-from app.services.supplier_quota_service import SupplierQuotaError
+from app.services.supplier_quota_service import SupplierQuotaError, SupplierQuotaService
 from app.services.upgrade_service import alembic_config
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401
 from tests.test_supplier_quota import CATALOG_KEY, OPERATOR, PM, _client, _store, operator_key  # noqa: F401
@@ -303,6 +305,80 @@ async def test_capacity_routes_and_catalog_and_binding_reads(delivery_store, clo
             binding_id = await db.scalar(select(AgentModelBinding.id).where(AgentModelBinding.actor_id == worker))
         single = await client.get(f"/api/agent/model-bindings/{binding_id}", headers=PM)
         assert single.json()["capacity"]["share"] == "allocation"
+
+
+@contextmanager
+def _counted(db):
+    engine = db.sync_session.get_bind()
+    statements = []
+
+    def count(*_args):
+        statements.append(1)
+
+    event.listen(engine, "before_cursor_execute", count)
+    try:
+        yield statements
+    finally:
+        event.remove(engine, "before_cursor_execute", count)
+
+
+async def _add_models(factory, account_id, actor_id, first, count):
+    async with factory() as db:
+        for index in range(first, first + count):
+            entry = AgentModelCatalogEntry(key=f"anthropic.model-{index:03d}.high", provider="Anthropic",
+                                           configured_model_alias=f"model-{index}", reasoning_tier=2, effort="high",
+                                           context_tier="large", cost_tier="medium", latency_tier="balanced")
+            db.add(entry)
+            await db.flush()
+            db.add(AgentModelBinding(actor_id=actor_id, model_catalog_id=entry.id, is_default=False))
+            db.add(SupplierModelSetting(account_id=account_id, catalog_entry_id=entry.id, person_weight=Decimal("2"),
+                                        weight_per_hour=Decimal("2"), weight_source="person", sample_count=0,
+                                        revision=1))
+        await db.commit()
+
+
+async def test_catalog_and_binding_reads_take_the_same_queries_for_few_and_many_models(delivery_store, clock):
+    factory, scenario, _ = delivery_store
+    _, pm_id, _, _ = await _store(factory, scenario)
+    worker = scenario.actors[0]
+    account_id = await _api_account(factory, [worker])
+
+    async def queries():
+        async with factory() as db:
+            pm = await db.get(AgentActor, pm_id)
+            service = AgentModelCatalogService(db)
+            with _counted(db) as catalog:
+                entries = await service.list_catalog(pm)
+            with _counted(db) as bindings:
+                bound = await service.list_bindings(pm)
+        assert all(entry.capacity is not None for entry in entries)
+        assert all(binding.capacity is not None for binding in bound)
+        assert {entry.capacity.status for entry in entries if entry.key.startswith("anthropic.model-")} == {
+            "available"}
+        return len(entries), len(catalog), len(bindings)
+
+    await _add_models(factory, account_id, worker, 0, 3)
+    few_entries, few_catalog, few_bindings = await queries()
+    await _add_models(factory, account_id, worker, 3, 48)
+    many_entries, many_catalog, many_bindings = await queries()
+    assert many_entries - few_entries == 48
+    assert (many_catalog, many_bindings) == (few_catalog, few_bindings)
+
+
+async def test_a_window_that_excludes_the_model_is_not_an_input(delivery_store, clock):
+    factory, scenario, _ = delivery_store
+    _, _, entry_id, _ = await _store(factory, scenario)
+    async with factory() as db:
+        created = await SupplierQuotaService(db).create_account(SupplierAccountCreate(
+            name="Claude", provider="anthropic", harness="claude-code", kind="subscription"))
+    async with factory() as db:
+        await SupplierQuotaService(db).update_window(created["id"], "weekly", SupplierWindowUpdate(
+            applies_to=["anthropic.claude-sonnet-5-5.high"]))
+    async with factory() as db:
+        account = await db.get(SupplierAccount, created["id"])
+        entry = await db.get(AgentModelCatalogEntry, entry_id)
+        excluded = await SupplierCapacityService(db).capacity(account, entry)
+    assert (excluded["status"], excluded["reason"], excluded["windows"]) == ("unknown", "window_not_applicable", [])
 
 
 MIGRATION = importlib.import_module("app.migrations.versions.20261202_0050_supplier_model_settings")

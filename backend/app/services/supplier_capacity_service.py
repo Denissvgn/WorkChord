@@ -24,7 +24,7 @@ from datetime import datetime
 from decimal import Decimal
 from typing import Any, Optional
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.authority import internal_authority
 from app.commands import atomic_command
@@ -33,6 +33,7 @@ from app.models.supplier_quota import (
     SupplierAccount,
     SupplierModelSetting,
     SupplierQuotaWindow,
+    SupplierQuotaWindowState,
     SupplierRunCharge,
     SupplierWeightSample,
 )
@@ -87,6 +88,11 @@ class SupplierCapacityService:
     def __init__(self, db, quota: Optional[SupplierQuotaService] = None):
         self.db = db
         self.quota = quota or SupplierQuotaService(db)
+        # Rows loaded once per request by capacity reads.
+        self._accounts: dict[int, SupplierAccount] = {}
+        self._windows: dict[int, list[SupplierQuotaWindow]] = {}
+        self._states: dict[int, SupplierQuotaWindowState] = {}
+        self._settings: dict[tuple[int, int], SupplierModelSetting] = {}
 
     # ------------------------------------------------------------------ weights
     async def _setting(self, account_id: int, catalog_entry_id: int) -> Optional[SupplierModelSetting]:
@@ -226,6 +232,38 @@ class SupplierCapacityService:
         return await self.capacity(account, entry)
 
     # ------------------------------------------------------------------ capacity
+    # Reads load everything an account needs once per request (accounts, windows,
+    # the current state of each window, model settings) and compute in memory, so
+    # the number of queries does not grow with the number of models or agents.
+    async def _load(self, account_ids) -> None:
+        missing = {account_id for account_id in account_ids if account_id is not None} - set(self._windows)
+        if not missing:
+            return
+        for account in (await self.db.scalars(select(SupplierAccount).where(SupplierAccount.id.in_(missing)))).all():
+            self._accounts[account.id] = account
+        for account_id in missing:
+            self._windows[account_id] = []
+        windows = (await self.db.scalars(select(SupplierQuotaWindow).where(
+            SupplierQuotaWindow.account_id.in_(missing)).order_by(SupplierQuotaWindow.account_id,
+                                                                  SupplierQuotaWindow.key))).all()
+        for window in windows:
+            self._windows[window.account_id].append(window)
+        if windows:
+            ranked = select(
+                SupplierQuotaWindowState.id,
+                func.row_number().over(
+                    partition_by=SupplierQuotaWindowState.window_id,
+                    order_by=(SupplierQuotaWindowState.starts_at.desc(), SupplierQuotaWindowState.id.desc()),
+                ).label("position"),
+            ).where(SupplierQuotaWindowState.window_id.in_([window.id for window in windows])).subquery()
+            states = (await self.db.scalars(select(SupplierQuotaWindowState).join(
+                ranked, ranked.c.id == SupplierQuotaWindowState.id).where(ranked.c.position == 1))).all()
+            for state in states:
+                self._states[state.window_id] = state
+        for setting in (await self.db.scalars(select(SupplierModelSetting).where(
+                SupplierModelSetting.account_id.in_(missing)))).all():
+            self._settings[(setting.account_id, setting.catalog_entry_id)] = setting
+
     def _window_view(self, view: Optional[dict], window: SupplierQuotaWindow) -> dict[str, Any]:
         view = view or {}
         return {"key": window.key, "applies_to": list(window.applies_to or []), "limit": window.quota_limit,
@@ -236,19 +274,16 @@ class SupplierCapacityService:
                 "reset_pending": view.get("reset_pending", False)}
 
     @staticmethod
-    def _unknown(reason: str, now: datetime, **values: Any) -> dict[str, Any]:
-        return {"status": "unknown", "reason": reason, "windows": [], **values}
+    def _unknown(reason: str, **values: Any) -> dict[str, Any]:
+        return {**values, "status": "unknown", "reason": reason}
 
-    async def capacity(self, account: Optional[SupplierAccount], entry: Optional[AgentModelCatalogEntry], *,
-                       actor: Optional[AgentActor] = None, reason: Optional[str] = None, access: str = FULL,
-                       now: Optional[datetime] = None) -> dict[str, Any]:
-        """The capacity of one model on one account, for one agent when ``actor`` is given."""
-        now = as_utc(now or utc_now())
-        with internal_authority(self.db):
-            result = {**EMPTY_CAPACITY, **await self._capacity(account, entry, actor=actor, reason=reason, now=now)}
+    def _compute(self, account: Optional[SupplierAccount], entry: Optional[AgentModelCatalogEntry], *,
+                 actor: Optional[AgentActor], reason: Optional[str], now: datetime, access: str) -> dict[str, Any]:
+        """One capacity from loaded rows; call ``_load`` for the account first."""
+        result = {**EMPTY_CAPACITY, **self._calculate(account, entry, actor=actor, reason=reason, now=now)}
         return self._mask(result) if access == PERCENT else result
 
-    async def _capacity(self, account, entry, *, actor, reason, now) -> dict[str, Any]:
+    def _calculate(self, account, entry, *, actor, reason, now) -> dict[str, Any]:
         base: dict[str, Any] = {
             "actor_id": actor.id if actor is not None else None,
             "catalog_entry_id": entry.id if entry is not None else None,
@@ -260,12 +295,12 @@ class SupplierCapacityService:
             if actor is not None:
                 base["share"] = "pool" if account.kind == "subscription" else "allocation"
         if entry is None:
-            return self._unknown(reason or "model_binding_missing", now, **base)
+            return self._unknown(reason or "model_binding_missing", **base)
         if entry.local_first:
-            return self._unknown("local_model", now, **base)
+            return self._unknown("local_model", **base)
         if account is None:
-            return self._unknown(reason or "supplier_account_not_set", now, **base)
-        setting = await self._setting(account.id, entry.id)
+            return self._unknown(reason or "supplier_account_not_set", **base)
+        setting = self._settings.get((account.id, entry.id))
         base["weight"] = {
             "weight_per_hour": setting.weight_per_hour if setting else None,
             "source": setting.weight_source if setting else None,
@@ -280,14 +315,15 @@ class SupplierCapacityService:
             if setting is not None and setting.default_target_utilization_percent is not None
             else account.default_target_utilization_percent)
         if account.state != "active":
-            return self._unknown("supplier_account_disabled", now, **base)
-        windows = [window for window in await self.quota._windows(account.id)
+            return self._unknown("supplier_account_disabled", **base)
+        # A window whose catalog keys exclude the model is not an input of its capacity.
+        windows = [window for window in self._windows.get(account.id, [])
                    if (window.key == API_WINDOW if account.kind == "api" else _applies(window, entry.key))]
-        views, remaining, binding = [], None, None
-        measured = bool(windows)
+        if not windows:
+            return self._unknown("window_not_applicable", **base)
+        views, remaining, binding, measured = [], None, None, True
         for window in windows:
-            state = await self.quota._latest_state(window.id)
-            view = self.quota._state_view(account, window, state, now, True)
+            view = self.quota._state_view(account, window, self._states.get(window.id), now, True)
             views.append(self._window_view(view, window))
             if view is None:
                 measured = False
@@ -296,7 +332,7 @@ class SupplierCapacityService:
                 remaining, binding = view["remaining"], window.key
         base["windows"] = views
         if not measured:
-            return {**base, "status": "unknown", "reason": "quota_not_measured"}
+            return self._unknown("quota_not_measured", **base)
         # Allocations are not kept yet: an agent draws on the whole remainder of its account.
         allocation = None
         available = max(remaining, ZERO)
@@ -307,8 +343,7 @@ class SupplierCapacityService:
         weight = base["weight"]["weight_per_hour"]
         if weight is None:
             return {**base, "status": "learning", "reason": "weight_learning"}
-        return {**base, "status": "available", "reason": None, "available_hours": _amount(available / weight),
-}
+        return {**base, "status": "available", "reason": None, "available_hours": _amount(available / weight)}
 
     @staticmethod
     def _mask(result: dict[str, Any]) -> dict[str, Any]:
@@ -323,44 +358,107 @@ class SupplierCapacityService:
                                   "remaining": None} for window in result.get("windows", [])]
         return result
 
-    async def _account_or_reason(self, actor: AgentActor) -> tuple[Optional[SupplierAccount], Optional[str]]:
-        if actor.supplier_account_id is not None:
-            account = await self.db.get(SupplierAccount, actor.supplier_account_id)
-            if account is not None:
-                return account, None
+    async def capacity(self, account: Optional[SupplierAccount], entry: Optional[AgentModelCatalogEntry], *,
+                       actor: Optional[AgentActor] = None, reason: Optional[str] = None, access: str = FULL,
+                       now: Optional[datetime] = None) -> dict[str, Any]:
+        """The capacity of one model on one account, for one agent when ``actor`` is given."""
+        now = as_utc(now or utc_now())
+        with internal_authority(self.db):
+            await self._load([account.id] if account is not None else [])
+        return self._compute(account, entry, actor=actor, reason=reason, now=now, access=access)
+
+    def _actor_account(self, actor: AgentActor) -> tuple[Optional[SupplierAccount], Optional[str]]:
+        account = self._accounts.get(actor.supplier_account_id) if actor.supplier_account_id is not None else None
+        if account is not None:
+            return account, None
         return None, "supplier_account_unlinked" if actor.supplier_account_opt_out else "supplier_account_not_set"
 
-    async def _default_entry(self, actor_id: int) -> Optional[AgentModelCatalogEntry]:
-        return await self.db.scalar(
-            select(AgentModelCatalogEntry).join(AgentModelBinding, AgentModelBinding.model_catalog_id == AgentModelCatalogEntry.id)
-            .where(AgentModelBinding.actor_id == actor_id, AgentModelBinding.enabled.is_(True))
-            .order_by(AgentModelBinding.is_default.desc(), AgentModelBinding.id).limit(1))
+    async def agent_capacities(self, pairs: list[tuple[AgentActor, Optional[AgentModelCatalogEntry]]], *,
+                               access: str = FULL, now: Optional[datetime] = None) -> list[dict[str, Any]]:
+        """Each agent's capacity on the given model, or on its default catalog model when none is given."""
+        now = as_utc(now or utc_now())
+        with internal_authority(self.db):
+            defaults: dict[int, AgentModelCatalogEntry] = {}
+            needed = sorted({actor.id for actor, entry in pairs if entry is None})
+            if needed:
+                rows = (await self.db.execute(
+                    select(AgentModelBinding.actor_id, AgentModelCatalogEntry)
+                    .join(AgentModelCatalogEntry, AgentModelCatalogEntry.id == AgentModelBinding.model_catalog_id)
+                    .where(AgentModelBinding.actor_id.in_(needed), AgentModelBinding.enabled.is_(True))
+                    .order_by(AgentModelBinding.actor_id, AgentModelBinding.is_default.desc(),
+                              AgentModelBinding.id))).all()
+                for actor_id, entry in rows:
+                    defaults.setdefault(actor_id, entry)
+            await self._load({actor.supplier_account_id for actor, _ in pairs})
+        results = []
+        for actor, entry in pairs:
+            account, reason = self._actor_account(actor)
+            results.append(self._compute(account, entry or defaults.get(actor.id), actor=actor, reason=reason,
+                                         now=now, access=access))
+        return results
 
     async def agent_capacity(self, actor: AgentActor, entry: Optional[AgentModelCatalogEntry] = None, *,
                              access: str = FULL, now: Optional[datetime] = None) -> dict[str, Any]:
         """An agent's capacity on its default catalog model (or ``entry``, e.g. one of its bindings)."""
+        return (await self.agent_capacities([(actor, entry)], access=access, now=now))[0]
+
+    async def binding_capacities(self, bindings: list[AgentModelBinding], *,
+                                 access: str = FULL) -> list[Optional[dict[str, Any]]]:
+        """Each bound agent's capacity on the binding's model; None for a binding without its model."""
+        actor_ids = sorted({binding.actor_id for binding in bindings})
         with internal_authority(self.db):
-            account, reason = await self._account_or_reason(actor)
-            if entry is None:
-                entry = await self._default_entry(actor.id)
-        return await self.capacity(account, entry, actor=actor, reason=reason, access=access, now=now)
+            actors = {actor.id: actor for actor in (await self.db.scalars(
+                select(AgentActor).where(AgentActor.id.in_(actor_ids)))).all()} if actor_ids else {}
+        pairs = [(actors[binding.actor_id], binding.model_catalog) for binding in bindings
+                 if binding.actor_id in actors and binding.model_catalog is not None]
+        computed = iter(await self.agent_capacities(pairs, access=access))
+        return [next(computed) if binding.actor_id in actors and binding.model_catalog is not None else None
+                for binding in bindings]
+
+    async def _resolve_entries(self, entries: list[AgentModelCatalogEntry]) -> dict[int, tuple[Optional[int], Optional[str]]]:
+        """The one active account whose enabled agents are bound to each model, as ``resolve`` decides it."""
+        ids = [entry.id for entry in entries if not entry.local_first]
+        accounts: dict[int, set[int]] = {entry_id: set() for entry_id in ids}
+        if ids:
+            rows = (await self.db.execute(
+                select(AgentModelBinding.model_catalog_id, SupplierAccount.id)
+                .join(AgentActor, AgentActor.supplier_account_id == SupplierAccount.id)
+                .join(AgentModelBinding, AgentModelBinding.actor_id == AgentActor.id)
+                .where(AgentModelBinding.model_catalog_id.in_(ids), AgentModelBinding.enabled.is_(True),
+                       AgentActor.enabled.is_(True), SupplierAccount.state == "active")
+                .group_by(AgentModelBinding.model_catalog_id, SupplierAccount.id))).all()
+            for entry_id, account_id in rows:
+                accounts[entry_id].add(account_id)
+        resolved = {}
+        for entry_id, found in accounts.items():
+            if len(found) == 1:
+                resolved[entry_id] = (next(iter(found)), None)
+            else:
+                resolved[entry_id] = (None, "supplier_account_ambiguous" if found else "supplier_account_not_set")
+        return resolved
+
+    async def model_capacities(self, entries: list[AgentModelCatalogEntry], *, access: str = FULL,
+                               now: Optional[datetime] = None) -> list[dict[str, Any]]:
+        """Each catalog model's capacity on the one account its agents draw on, or why there is none."""
+        now = as_utc(now or utc_now())
+        with internal_authority(self.db):
+            resolved = await self._resolve_entries(entries)
+            await self._load({account_id for account_id, _ in resolved.values()})
+        results = []
+        for entry in entries:
+            account_id, reason = resolved.get(entry.id, (None, None))
+            account = self._accounts.get(account_id) if account_id is not None else None
+            results.append(self._compute(account, entry, actor=None, reason=reason, now=now, access=access))
+        return results
 
     async def model_capacity(self, entry: AgentModelCatalogEntry, *, access: str = FULL,
                              now: Optional[datetime] = None) -> dict[str, Any]:
-        """A catalog model's capacity on the one account its agents draw on, or why there is none."""
-        if entry.local_first:
-            return await self.capacity(None, entry, access=access, now=now)
-        resolution = await self.quota.resolve(catalog_key=entry.key)
-        with internal_authority(self.db):
-            account = await self.db.get(SupplierAccount, resolution["account_id"]) if resolution["account_id"] else None
-        return await self.capacity(account, entry, reason=resolution["reason"], access=access, now=now)
+        return (await self.model_capacities([entry], access=access, now=now))[0]
 
     async def read(self, *, account_id: Optional[int] = None, catalog_key: Optional[str] = None,
                    actor_id: Optional[int] = None, access: str = FULL) -> dict[str, Any]:
         """Capacity per model and per agent, narrowed by account, catalog model or agent."""
         now = as_utc(utc_now())
-        models: list[dict[str, Any]] = []
-        agents: list[dict[str, Any]] = []
         with internal_authority(self.db):
             account = None
             if account_id is not None:
@@ -375,45 +473,53 @@ class SupplierCapacityService:
                 if account is not None and actor.supplier_account_id != account.id:
                     raise SupplierQuotaError("supplier_actor_not_linked", "The agent does not draw on this account.",
                                              422, actor_id=actor.id, account_id=account.id)
-                agent = await self.agent_capacity(actor, entry, access=access, now=now)
-                agents.append(agent)
+        if actor_id is not None:
+            agent = (await self.agent_capacities([(actor, entry)], access=access, now=now))[0]
+            models = []
+            with internal_authority(self.db):
                 model_entry = entry or (await self.db.get(AgentModelCatalogEntry, agent["catalog_entry_id"])
                                         if agent["catalog_entry_id"] else None)
-                if model_entry is not None:
-                    owner, _ = await self._account_or_reason(actor)
-                    models.append(await self.capacity(owner, model_entry, reason=agent["reason"] if owner is None else None,
-                                                      access=access, now=now))
-                return {"computed_at": now, "models": models, "agents": agents}
-            if entry is not None:
-                if account is not None:
-                    models.append(await self.capacity(account, entry, access=access, now=now))
-                else:
-                    models.append(await self.model_capacity(entry, access=access, now=now))
+            if model_entry is not None:
+                owner, reason = self._actor_account(actor)
+                models.append(self._compute(owner, model_entry, actor=None, reason=reason, now=now, access=access))
+            return {"computed_at": now, "models": models, "agents": [agent]}
+        if entry is not None:
+            if account is not None:
+                models = [await self.capacity(account, entry, access=access, now=now)]
+            else:
+                models = await self.model_capacities([entry], access=access, now=now)
+            with internal_authority(self.db):
                 query = (select(AgentActor).join(AgentModelBinding, AgentModelBinding.actor_id == AgentActor.id)
                          .where(AgentModelBinding.model_catalog_id == entry.id, AgentModelBinding.enabled.is_(True),
                                 AgentActor.supplier_account_id.is_not(None)))
                 if account is not None:
                     query = query.where(AgentActor.supplier_account_id == account.id)
-                for actor in (await self.db.scalars(query.order_by(AgentActor.id).limit(MAX_LISTED))).unique().all():
-                    agents.append(await self.agent_capacity(actor, entry, access=access, now=now))
-                return {"computed_at": now, "models": models, "agents": agents}
+                actors = (await self.db.scalars(query.order_by(AgentActor.id).limit(MAX_LISTED))).unique().all()
+            agents = await self.agent_capacities([(actor, entry) for actor in actors], access=access, now=now)
+            return {"computed_at": now, "models": models, "agents": agents}
+        with internal_authority(self.db):
             accounts = [account] if account is not None else list((await self.db.scalars(
                 select(SupplierAccount).where(SupplierAccount.state == "active").order_by(SupplierAccount.key)
                 .limit(MAX_LISTED))).all())
-            for item in accounts:
-                actors = list((await self.db.scalars(select(AgentActor).where(
-                    AgentActor.supplier_account_id == item.id).order_by(AgentActor.id).limit(MAX_LISTED))).all())
-                entry_ids = set((await self.db.scalars(select(SupplierModelSetting.catalog_entry_id).where(
-                    SupplierModelSetting.account_id == item.id))).all())
-                if actors:
-                    entry_ids.update((await self.db.scalars(select(AgentModelBinding.model_catalog_id).where(
-                        AgentModelBinding.actor_id.in_([actor.id for actor in actors]),
-                        AgentModelBinding.enabled.is_(True)))).all())
-                entries = (await self.db.scalars(select(AgentModelCatalogEntry).where(
-                    AgentModelCatalogEntry.id.in_(entry_ids)).order_by(AgentModelCatalogEntry.key))).all() \
-                    if entry_ids else []
-                for model_entry in entries:
-                    models.append(await self.capacity(item, model_entry, access=access, now=now))
-                for actor in actors:
-                    agents.append(await self.agent_capacity(actor, access=access, now=now))
+            ids = [item.id for item in accounts]
+            actors = list((await self.db.scalars(select(AgentActor).where(
+                AgentActor.supplier_account_id.in_(ids)).order_by(AgentActor.id).limit(MAX_LISTED))).all()) \
+                if ids else []
+            pairs = set((await self.db.execute(select(SupplierModelSetting.account_id, SupplierModelSetting.catalog_entry_id)
+                                               .where(SupplierModelSetting.account_id.in_(ids)))).all()) if ids else set()
+            if actors:
+                pairs.update((await self.db.execute(
+                    select(AgentActor.supplier_account_id, AgentModelBinding.model_catalog_id)
+                    .join(AgentModelBinding, AgentModelBinding.actor_id == AgentActor.id)
+                    .where(AgentActor.id.in_([actor.id for actor in actors]),
+                           AgentModelBinding.enabled.is_(True)))).all())
+            entries = {item.id: item for item in (await self.db.scalars(select(AgentModelCatalogEntry).where(
+                AgentModelCatalogEntry.id.in_({entry_id for _, entry_id in pairs})))).all()} if pairs else {}
+            await self._load(ids)
+        models = []
+        for item in accounts:
+            for model_entry in sorted((entries[entry_id] for account_ref, entry_id in pairs
+                                       if account_ref == item.id and entry_id in entries), key=lambda value: value.key):
+                models.append(self._compute(item, model_entry, actor=None, reason=None, now=now, access=access))
+        agents = await self.agent_capacities([(actor, None) for actor in actors], access=access, now=now)
         return {"computed_at": now, "models": models, "agents": agents}
