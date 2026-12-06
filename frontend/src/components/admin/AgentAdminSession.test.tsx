@@ -12,6 +12,11 @@ import { AdminLockedSurface } from './AdminLockedSurface';
 import { AgentAdminSessionBanner } from './AgentAdminSessionBanner';
 import { AdminAccessGate } from '../settings/AdminAccessGate';
 import { AdminAccessPanel } from '../settings/AdminAccessPanel';
+import { ConfirmDialog } from '../common/ConfirmDialog';
+import { Modal } from '../common/Modal';
+import { SlideOverDrawer } from '../ui/SlideOverDrawer';
+import { getApiErrorMessage } from '../../utils/apiError';
+import { setAgentAdminSessionMode } from '../../utils/sessionMode';
 
 const EXPIRES_AT = '2026-12-06T15:30:00Z';
 const agentSession: WorkspaceIdentity = {
@@ -96,6 +101,53 @@ describe('an agent read-only admin session in the browser', () => {
             expect(access.hasAdminKey).toBe(false);
         } finally {
             clearAdminApiKey();
+        }
+    });
+
+    it('disables the commit controls of drawers and dialogs and says why, keeping view-only footers usable', () => {
+        const noop = () => undefined;
+        const { unmount } = renderWithProviders(
+            <SlideOverDrawer open title="Edit task" onClose={noop} footer={<button type="submit">Save task</button>}>
+                <p>Task body</p>
+            </SlideOverDrawer>,
+        );
+        const save = screen.getByRole('button', { name: 'Save task' });
+        expect(save).toBeDisabled();
+        expect(screen.getByTestId('read-only-session-fieldset')).toHaveAccessibleDescription(copy.writeRefused);
+        expect(screen.getByRole('button', { name: /close/i })).toBeEnabled();
+        unmount();
+        renderWithProviders(<>
+            <Modal open title="Import" closeLabel="Close" onClose={noop} footer={<button type="button">Import tasks</button>} />
+            <Modal open title="Menu" closeLabel="Close menu" onClose={noop} footerCommits={false} footer={<button type="button">Shortcut setting</button>} />
+        </>);
+        expect(screen.getByRole('button', { name: 'Import tasks' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Shortcut setting' })).toBeEnabled();
+    });
+
+    it('lets a confirmation be read and cancelled but not confirmed', () => {
+        const noop = () => undefined;
+        renderWithProviders(<ConfirmDialog open title="Delete project?" description="It goes for good." confirmLabel="Delete"
+            cancelLabel="Keep" closeLabel="Close" onConfirm={noop} onCancel={noop} />);
+        const confirm = screen.getByRole('button', { name: 'Delete' });
+        expect(confirm).toBeDisabled();
+        expect(confirm).toHaveAccessibleDescription(copy.writeRefused);
+        expect(screen.getByRole('button', { name: 'Keep' })).toBeEnabled();
+    });
+
+    it.each([
+        ['en', true, adminViewEnglish.agentSession.writeRefused],
+        ['en', false, adminViewEnglish.readOnlyRefused],
+        ['ru', true, adminViewRussian.agentSession.writeRefused],
+        ['ru', false, adminViewRussian.readOnlyRefused],
+    ])('words the server refusal of a read-only session in %s (agent session: %s)', async (language, agent, expected) => {
+        await changeAppLanguage(language);
+        setAgentAdminSessionMode(agent);
+        try {
+            const refusal = { response: { status: 403, data: { detail: { code: 'read_only_credential', message: 'This agent session can only read.' } } } };
+            expect(getApiErrorMessage(refusal, 'fallback')).toBe(expected);
+        } finally {
+            setAgentAdminSessionMode(false);
+            await changeAppLanguage('en');
         }
     });
 });

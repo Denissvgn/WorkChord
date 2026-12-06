@@ -20,6 +20,7 @@ export const adminViewEnglish = {
     unlockAbove: 'Use Unlock admin view at the top of this page; it covers every section here.',
     unlockAction: 'Unlock admin view',
     unlocked: 'Admin view is on.',
+    readOnlyRefused: 'This session can only read. Changes are not allowed.',
     agentSession: {
         indicator: 'Read-only admin view (agent)',
         indicatorDetail: 'An agent is looking at admin screens with its own key. Nothing can be changed in this session.',
@@ -29,6 +30,7 @@ export const adminViewEnglish = {
         lockedWhy: 'This read-only agent session does not show it and cannot unlock the admin view.',
         unlockUnavailable: 'A read-only agent session cannot unlock the admin view.',
         keyEntryUnavailable: 'A read-only agent session cannot take an admin key. Sign out to end the session.',
+        writeRefused: 'This is a read-only admin view for an agent. Changes are not allowed.',
     },
     surfaces: {
         connect: { name: 'Connecting an agent', hidden: 'The steps for connecting an agent and editing its runtime.' },
@@ -61,6 +63,7 @@ export const adminViewRussian = {
     unlockAbove: 'Нажмите «Включить режим администратора» вверху страницы: это открывает все разделы здесь.',
     unlockAction: 'Включить режим администратора',
     unlocked: 'Режим администратора включён.',
+    readOnlyRefused: 'Этот сеанс только для чтения. Изменения не разрешены.',
     agentSession: {
         indicator: 'Режим администратора только для чтения (агент)',
         indicatorDetail: 'Агент просматривает разделы администратора со своим ключом. В этом сеансе ничего нельзя изменить.',
@@ -70,6 +73,7 @@ export const adminViewRussian = {
         lockedWhy: 'Сеанс агента только для чтения не показывает этот раздел и не может включить режим администратора.',
         unlockUnavailable: 'Сеанс агента только для чтения не может включить режим администратора.',
         keyEntryUnavailable: 'Сеанс агента только для чтения не принимает ключ администратора. Выйдите, чтобы завершить сеанс.',
+        writeRefused: 'Это режим администратора только для чтения для агента. Изменения не разрешены.',
     },
     surfaces: {
         connect: { name: 'Подключение агента', hidden: 'Шаги подключения агента и изменения его среды выполнения.' },

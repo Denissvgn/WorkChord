@@ -12,6 +12,7 @@ import { ADMIN_API_KEY_CHANGED_EVENT } from '../../utils/adminAccess';
 import { AGENT_API_KEY_CHANGED_EVENT } from '../../utils/agentAccess';
 import { createWorkspaceQueryClient, installWorkspaceQueryPolicy } from '../workspaceQueryPolicy';
 import { setSessionIntegrity, IDENTITY_EXPIRED_EVENT } from '../../services/api';
+import { setAgentAdminSessionMode } from '../../utils/sessionMode';
 import { markCredentialRemount } from './credentialRemount';
 import { identityService } from './identityService';
 import { useScopeStore } from '../scope/scopeStore';
@@ -78,6 +79,7 @@ export const IdentityProvider = ({ children, navigateAfterSignOut = target => wi
         if (!identity) return;
         // An agent's read-only admin session, like a person's session, never sends a key stored in this tab.
         setSessionIntegrity(identity.csrf_token, identity.principal?.kind === 'human' || Boolean(identity.agent_admin_session));
+        setAgentAdminSessionMode(identity.principal?.kind === 'agent' && Boolean(identity.agent_admin_session));
         if (scope && previous.current && scope !== previous.current) {
             queryClient.removeQueries({ predicate: query => query.queryKey[0] !== 'workspaceIdentity' });
             clearDrafts(previous.current);
