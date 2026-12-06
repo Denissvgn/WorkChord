@@ -8,7 +8,7 @@ import { OverflowMenu } from '../ui/OverflowMenu';
 import { VacationCsvImport } from '../team/VacationCsvImport';
 import { ImportTeamModal } from '../team/ImportTeamModal';
 import { teamService } from '../../services/teamService';
-import type { Iteration } from '../../types/iteration';
+import type { Iteration, UndispatchableAgentRow } from '../../types/iteration';
 import type { TeamMember } from '../../types/team';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { TeamList } from './TeamList';
@@ -17,11 +17,14 @@ import { PlanQuickAddCapacity } from './PlanQuickAddCapacity';
 import { addCapacityRows, refreshCapacity } from './capacityMutations';
 import { useIdentity } from '../../features/identity/identityContext';
 import { ConnectAgentSteps } from '../team/ConnectAgentSteps';
+import { UndispatchableAgentRows } from './UndispatchableAgentRows';
 
 const CONNECT_PARAM = 'connect';
 
-export const CapacitySection = ({ iteration, iterations, members, primary }: {
+export const CapacitySection = ({ iteration, iterations, members, primary, undispatchable = [] }: {
     iteration: Iteration; iterations: Iteration[]; members: TeamMember[]; primary: boolean;
+    /** Agent rows with open work that no agent can be dispatched for, from planning readiness. */
+    undispatchable?: UndispatchableAgentRow[];
 }) => {
     const { t } = useTranslation();
     const client = useQueryClient();
@@ -89,6 +92,7 @@ export const CapacitySection = ({ iteration, iterations, members, primary }: {
         {addMe.isError && <p role="alert" className="text-sm text-feedback-danger-foreground">{getApiErrorMessage(addMe.error, t('plan.quickCapacity.addFailed'))}</p>}
         {copy.isError && <p role="alert" className="text-sm text-feedback-danger-foreground">{getApiErrorMessage(copy.error, t('capacity.copyFailed'))}</p>}
         {copy.isSuccess && <p role="status" className="text-sm text-content-secondary">{t('capacity.copied')}</p>}
+        <UndispatchableAgentRows rows={undispatchable} />
         {importingVacations && <VacationCsvImport iterationId={iteration.id} onSuccess={() => { setImportingVacations(false); void refreshCapacity(client); }} />}
         <TeamList iterationId={iteration.id} onEdit={setEditing} layout="table" />
         {editing && <SlideOverDrawer open title={t('teamPage.editCapacity')} subtitle={editing.name} closeDisabled={formState.pending} onClose={() => setEditing(null)}>

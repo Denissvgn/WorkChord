@@ -735,6 +735,7 @@ class IterationService:
         inverted = await inverted_saved_dependencies(self.db, iteration_id)
         from app.services.agent_definition_gaps import agent_definition_gaps
         definition_gap_count, definition_gaps = await agent_definition_gaps(self.db, iteration_id, included)
+        dispatch_team, undispatchable = await self._undispatchable_agent_rows(iteration_id, is_planning_leaf)
         inputs = dict(
             team_member_count=len(members),
             team_members_no_capacity=no_capacity,
@@ -751,6 +752,7 @@ class IterationService:
             **inputs,
             calendar_covers_iteration=not missing_years,
             inverted_dependency_count=len(inverted),
+            agent_rows_undispatchable=len(undispatchable),
         )
         return IterationPlanningReadinessSummary(
             closure=await self.closure_status(iteration, included),
@@ -764,11 +766,50 @@ class IterationService:
             assigned_hours=round(float(sum(planned or 0 for _, planned, _ in member_effort)), 2),
             inverted_dependencies=inverted,
             agent_definition_blockers=definition_gaps,
+            agent_rows_undispatchable=len(undispatchable),
+            undispatchable_agent_rows=undispatchable,
+            dispatch_team_key=dispatch_team.topology_key,
             checkpoints=checkpoints,
             checkpoints_done=sum(item["state"] == "done" for item in checkpoints),
             checkpoints_total=len(PLAN_CHECKPOINT_IDS),
             **inputs,
         )
+
+    async def _undispatchable_agent_rows(self, iteration_id: int, is_planning_leaf):
+        """Agent rows carrying open, non-deferred leaf work that no agent can be dispatched for.
+
+        Judged for the reading PM's team, or any team for other readers (``agent_dispatchability``).
+        """
+        from app.schemas.iteration import UndispatchableAgentRow
+        from app.services.agent_dispatchability import agent_row_dispatchability, requesting_dispatch_team
+        from app.services.work_metrics import CURRENT_EFFORT_EXCLUDED_STATUSES
+        open_work = dict((await self.db.execute(
+            select(Task.assignee_id, func.count(Task.id))
+            .where(
+                is_planning_leaf,
+                Task.assignee_id.is_not(None),
+                Task.is_deferred.is_(False),
+                Task.status.notin_(CURRENT_EFFORT_EXCLUDED_STATUSES),
+            )
+            .group_by(Task.assignee_id)
+        )).all())
+        team = await requesting_dispatch_team(self.db)
+        if not open_work:
+            return team, []
+        rows = await agent_row_dispatchability(self.db, iteration_id, team=team, team_member_ids=open_work)
+        flagged = [row for row in rows.values() if not row.dispatchable]
+        from app.models.team_member import TeamMemberProfile
+        # Profile names under the reader's own scope: a project-scoped reader gets the row names only.
+        visible = set((await self.db.scalars(select(TeamMemberProfile.id).where(
+            TeamMemberProfile.id.in_({row.profile_id for row in flagged})))).all()) if flagged else set()
+        return team, [
+            UndispatchableAgentRow(
+                team_member_id=row.team_member_id, row_name=row.row_name, profile_id=row.profile_id,
+                profile_name=row.profile_name if row.profile_id in visible else None,
+                reason=row.profile.reason, open_task_count=int(open_work[row.team_member_id]),
+            )
+            for row in flagged
+        ]
 
     async def _calculate_team_capacity(self, iteration: Iteration) -> float:
         """Calculate total team capacity for iteration."""

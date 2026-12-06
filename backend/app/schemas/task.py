@@ -280,8 +280,9 @@ class TaskResponse(TaskMetricSignals):
     children: list["TaskResponse"] = []
     dependencies: list[int] = []
     routing_check: Optional[RoutingCheck] = Field(default=None, description=(
-        "Present on a write that changed the assignee or routing: whether the routing is consistent, its issues "
-        "and a consistent replacement with a suggested reviewer."))
+        "Present on a single-task read (the task, its detail and the agent task read) and on a write that changed "
+        "the assignee or routing: whether the routing is consistent, its issues and a consistent replacement with a "
+        "suggested reviewer. GET /api/tasks/{id}/routing/check reads it alone, also for a proposed assignee."))
 
     class Config:
         from_attributes = True

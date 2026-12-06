@@ -396,6 +396,12 @@ async def check_routing(db, *, task=None, task_id=None, project_id, assignee_id,
     return check
 
 
+async def routing_check_on_read(db, task) -> RoutingCheck:
+    """The routing check of a task's current assignee and routing, carried on a single-task read."""
+    return await check_routing(db, task=task, project_id=task.project_id, assignee_id=task.assignee_id,
+                               routing=(task.brief or {}).get("routing"), brief_text=task.description)
+
+
 def routing_check_for(db, task_id) -> RoutingCheck | None:
     """The routing check this command made for a task, for its response."""
     from app.commands import current_command

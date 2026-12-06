@@ -178,6 +178,24 @@ class AgentDefinitionBlocker(BaseModel):
     criteria: list[AgentDefinitionCriterion] = Field(default_factory=list)
 
 
+class UndispatchableAgentRow(BaseModel):
+    """An agent capacity row carrying open work whose profile has no agent the team's PM can dispatch."""
+    team_member_id: int
+    row_name: str
+    profile_id: int
+    # Only for a reader who may read the profile itself; the row name is always given.
+    profile_name: str | None = None
+    reason: Literal[
+        "no_agent", "agent_disabled", "agent_not_active", "agent_not_authorized",
+        "agent_team_disabled", "agent_outside_team",
+    ] = Field(description=(
+        "no_agent: no agent actor is bound to the profile; agent_disabled: every bound actor is disabled; "
+        "agent_not_active: the bound actor is still onboarding; agent_not_authorized: its role or scopes do not "
+        "allow execution; agent_team_disabled: its team or team membership is disabled; agent_outside_team: it "
+        "belongs to another team than the reading PM's."))
+    open_task_count: int
+
+
 class IterationClosure(BaseModel):
     revision: int
     can_manage: bool
@@ -210,6 +228,11 @@ class IterationPlanningReadinessSummary(BaseModel):
     # and a bounded list of them in task order.
     tasks_agent_definition_gaps: int = 0
     agent_definition_blockers: list[AgentDefinitionBlocker] = Field(default_factory=list)
+    # Agent rows with open work that no agent can be dispatched for, judged for the reading PM's team
+    # (any team for other readers, named by dispatch_team_key when a team is used). Reported, not enforced.
+    agent_rows_undispatchable: int = 0
+    undispatchable_agent_rows: list[UndispatchableAgentRow] = Field(default_factory=list)
+    dispatch_team_key: str | None = None
     has_schedule: bool
     risk_count: int
     # Saved dependency pairs placed out of order; a schedule preview shows the corrected dates.
