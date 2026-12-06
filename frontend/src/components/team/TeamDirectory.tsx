@@ -244,6 +244,9 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
                                                 <span className="min-w-0">{row.name}</span>
                                             </Button>
                                             {beneath && <span className="block px-1 text-xs font-normal text-content-secondary">{t('agentTeamSetup.connect.profileName', { name: beneath })}</span>}
+                                            {row.kind === 'person' && row.actors.length > 0 && (
+                                                <span className="block px-1 text-xs font-normal text-content-secondary" data-testid="person-actor-note">{t('teamPage.personActorNote')}</span>
+                                            )}
                                         </th>
                                         <td className="px-3 py-3">{t(`teamPage.kinds.${row.kind}`)}</td>
                                         <td className="px-3 py-3">

@@ -281,28 +281,28 @@ export const buildDirectory = (
     team: TeamStatusIndex = null,
     bindings: ModelBindingIndex = null,
 ): DirectoryRow[] => {
-    // A person's profile never takes an actor: an actor linked to one is listed on its own row, so the profile's kind
-    // stays Person whether or not the roster can be read.
-    const agentProfileIds = new Set(profiles.filter(profile => profile.profile_kind !== 'human').map(profile => profile.id));
+    const profileIds = new Set(profiles.map(profile => profile.id));
     const actorsByProfile = new Map<number, DirectoryActor[]>();
     const unlinked: DirectoryActor[] = [];
     for (const actor of roster) {
         const entry = directoryActor(actor, rosterState, now, team, bindings);
-        if (actor.profile_id != null && agentProfileIds.has(actor.profile_id)) {
+        if (actor.profile_id != null && profileIds.has(actor.profile_id)) {
             actorsByProfile.set(actor.profile_id, [...(actorsByProfile.get(actor.profile_id) ?? []), entry]);
         } else {
             unlinked.push(entry);
         }
     }
 
-    const agentRow = (key: string, name: string, profile: TeamMemberProfile | null, linked: DirectoryActor[]): DirectoryRow => {
+    // A row's kind comes from its profile, never from its linked actors, so it reads the same locked and unlocked.
+    // A person's profile keeps any actor linked to it on its row; that actor is not given work through the person.
+    const agentRow = (key: string, name: string, profile: TeamMemberProfile | null, linked: DirectoryActor[], kind: DirectoryKind): DirectoryRow => {
         const actors = [...linked].sort((a, b) => rolePosition(a.role) - rolePosition(b.role) || a.actor.id - b.actor.id);
         // The current PM is named by its actor, as the role step names it; its profile is shown beneath the name.
         const current = actors.find(entry => entry.controller === 'current');
-        const shown = current ? actorIdentityLabel({ displayName: current.actor.display_name, actorName: current.actor.name }) : name;
+        const shown = kind !== 'person' && current ? actorIdentityLabel({ displayName: current.actor.display_name, actorName: current.actor.name }) : name;
         return {
             key,
-            kind: profile?.profile_kind === 'hybrid' ? 'hybrid' : 'agent',
+            kind,
             name: shown,
             profile,
             actors,
@@ -315,7 +315,12 @@ export const buildDirectory = (
 
     const rows: DirectoryRow[] = profiles.map(profile => {
         const linked = actorsByProfile.get(profile.id) ?? [];
-        if (linked.length || profile.profile_kind === 'agent' || profile.profile_kind === 'hybrid') return agentRow(`profile-${profile.id}`, profile.display_name, profile, linked);
+        if (profile.profile_kind === 'human') {
+            if (linked.length) return agentRow(`profile-${profile.id}`, profile.display_name, profile, linked, 'person');
+        } else {
+            const kind: DirectoryKind = profile.profile_kind === 'hybrid' ? 'hybrid' : 'agent';
+            return agentRow(`profile-${profile.id}`, profile.display_name, profile, linked, kind);
+        }
         return {
             key: `profile-${profile.id}`,
             kind: 'person',
@@ -328,6 +333,6 @@ export const buildDirectory = (
             rosterState,
         };
     });
-    for (const entry of unlinked) rows.push(agentRow(`actor-${entry.actor.id}`, rosterActorLabel(entry.actor), null, [entry]));
+    for (const entry of unlinked) rows.push(agentRow(`actor-${entry.actor.id}`, rosterActorLabel(entry.actor), null, [entry], 'agent'));
     return rows.sort((a, b) => a.name.localeCompare(b.name));
 };

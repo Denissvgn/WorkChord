@@ -1226,6 +1226,7 @@ export const englishResources = {
                 capacityNote: 'Capacity is set per iteration in Plan.',
                 columns: { name: 'Name', kind: 'Kind', role: 'Role', capabilities: 'Capabilities', model: 'Model', connection: 'Connection' },
                 kinds: { person: 'Person', agent: 'Agent', hybrid: 'Hybrid' },
+                personActorNote: 'Routing gives no work to this agent through a person’s profile.',
                 roles: { pm: 'PM', worker: 'Worker', reviewer: 'Reviewer' },
                 controller: { current: 'Current PM of the team', not_current: 'PM actor, not the current PM', unknown: 'PM actor, current PM unknown' },
                 allowedRoles: { pm: 'Can own work', worker: 'Can execute work', reviewer: 'Can review work' },
