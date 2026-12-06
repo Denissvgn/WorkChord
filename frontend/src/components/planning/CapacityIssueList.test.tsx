@@ -92,14 +92,21 @@ describe('CapacityIssueList', () => {
         expect(await screen.findByRole('alert')).toBeInTheDocument();
     });
 
+    it('asks to calculate again when the close is refused for a changed iteration', async () => {
+        close.mockRejectedValue({ response: { status: 409, data: { detail: { code: 'iteration_version_conflict', message: 'Stale' } } } });
+        const { user } = renderWithProviders(<CapacityIssueList issues={conflict({ closable: true, revision: 7, can_close: true })} />);
+        await user.click(screen.getByRole('button', { name: 'Close Harbor delivery' }));
+        expect(await screen.findByRole('alert')).toHaveTextContent('Harbor delivery changed after this schedule was calculated. Calculate the schedule again before closing it.');
+    });
+
     it('says the forecast, not the iteration, reaches a year without a calendar, in Russian too', async () => {
         const issues: CapacityIssue[] = [{ profile_id: null, code: 'calendar_outside_year', scope: 'forecast', forecast_date: '2027-01-04',
             missing_calendar_years: [2027], message: 'The forecast reaches 2027.' }];
         const { unmount } = renderWithProviders(<CapacityIssueList issues={issues} />);
-        expect(screen.getByText(/The forecast reaches 2027, for which no working calendar is selected: its last forecast date is (Jan(uary)? 4, 2027|4 Jan)/)).toBeInTheDocument();
+        expect(screen.getByText(/The forecast reaches 2027, for which no working calendar is selected: its first date without a calendar is (Jan(uary)? 4, 2027|4 Jan)/)).toBeInTheDocument();
         unmount();
         await changeAppLanguage('ru');
         renderWithProviders(<CapacityIssueList issues={issues} />);
-        expect(screen.getByText(/Прогноз доходит до 2027 года, для которого не выбран рабочий календарь: последняя дата прогноза/)).toBeInTheDocument();
+        expect(screen.getByText(/Прогноз доходит до 2027 года, для которого не выбран рабочий календарь: первая дата без календаря/)).toBeInTheDocument();
     });
 });

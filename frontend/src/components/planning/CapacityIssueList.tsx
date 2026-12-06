@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Button } from '../common/Button';
 import { iterationService } from '../../services/iterationService';
 import type { CapacityIssue, CapacityIssueIteration } from '../../types/gantt';
-import { getApiErrorMessage } from '../../utils/apiError';
+import { getApiErrorMessage, getApiErrorStatus } from '../../utils/apiError';
 import { formatDate } from '../../utils/formatDate';
 
 /**
@@ -52,7 +52,10 @@ export const CapacityIssueList = ({ issues, onIterationClosed }: {
                         {t('planSchedule.closeFinished', { name: row.name })}
                     </Button>)}</div>}
                 {close.isError && close.variables && finished.some(row => row.iteration_id === close.variables?.iteration_id) &&
-                    <p role="alert">{getApiErrorMessage(close.error, t('planSchedule.closeFinishedFailed', { name: close.variables.name }))}</p>}
+                    <p role="alert">{getApiErrorStatus(close.error) === 409
+                        // The iteration changed after this schedule was calculated: resending the same revision cannot succeed.
+                        ? t('planSchedule.closeFinishedStale', { name: close.variables.name })
+                        : getApiErrorMessage(close.error, t('planSchedule.closeFinishedFailed', { name: close.variables.name }))}</p>}
                 {finished.length === 0 && <p>{issue.message}</p>}
             </li>;
         })}</ul>

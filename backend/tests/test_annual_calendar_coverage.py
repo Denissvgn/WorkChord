@@ -630,8 +630,8 @@ async def test_uncovered_forecast_restores_every_task_and_issued_fence(
     [issue] = [row for row in result.capacity_issues if row["code"] == "calendar_outside_year"]
     reached = "2027-01-04" if case == "leaf_overflow" else "2025-12-31"
     assert (issue["scope"], issue["forecast_date"]) == ("forecast", reached)
-    assert issue["message"] == (f"The forecast reaches {year}, for which no working calendar is selected: its last "
-                                f"forecast date is {reached}. Select an annual calendar for {year} or plan less work.")
+    assert issue["message"] == (f"The forecast reaches {year}, for which no working calendar is selected: its first "
+                                f"date without a calendar is {reached}. Select an annual calendar for {year} or plan less work.")
     for task_id, expected in before.items():
         actual = await db_session.get(Task, task_id, populate_existing=True)
         assert (

@@ -347,7 +347,30 @@ async def test_overallocation_offers_closing_an_iteration_whose_work_is_all_term
 
 
 @database_engines
-@pytest.mark.parametrize("remaining", ["planned", "active", "resolved", "postponed", None])
+async def test_finished_iteration_is_not_offered_when_every_conflict_date_has_passed(
+    db_session, db_session_factory, profile_factory, team_member_factory, monkeypatch
+):
+    db = db_session
+    await managed(db, db_session_factory, monkeypatch)
+    # Both iterations ended on 2027-01-15: a close today would release nothing on the conflict dates.
+    monkeypatch.setattr(work_metrics, "utc_now", lambda: datetime(2027, 1, 18, 12, tzinfo=UTC))
+    _, projects, (finished, ongoing) = await shared_person(db, profile_factory, team_member_factory)
+    db.add_all([
+        Task(title="Accepted", status="closed", iteration_id=finished.iteration_id, project_id=projects[0].id,
+             assignee_id=finished.id, effort_hours=8),
+        Task(title="Next activity", status="planned", iteration_id=ongoing.iteration_id, project_id=projects[1].id,
+             assignee_id=ongoing.id, effort_hours=8),
+    ])
+    await db.commit()
+    async with operator() as api:
+        issue = await overallocation(api, ongoing.iteration_id)
+    assert issue["date_ranges"][-1]["end_date"] < "2027-01-18"
+    assert not any(row["closable"] for row in issue["iterations"])
+    assert issue["message"] == "Reduce overlapping allocations or change the plan dates before committing."
+
+
+@database_engines
+@pytest.mark.parametrize("remaining",["planned", "active", "resolved", "postponed", None])
 async def test_iteration_with_open_or_no_work_is_never_offered_for_closing(
     db_session, db_session_factory, profile_factory, team_member_factory, monkeypatch, remaining
 ):

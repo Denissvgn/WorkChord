@@ -479,8 +479,8 @@ class CapacityService:
 
         Iterations of projects the caller cannot read are counted, never named. Another open iteration
         whose applicable work exists and is all terminal is marked closable: closing it releases its rows
-        from the closing date. A closable entry carries the revision a close needs and whether the caller
-        may close it. An iteration with any open applicable work, or with none at all, is never closable.
+        from the closing date, so it is offered only while a conflict date is today or later. A closable
+        entry carries the revision a close needs and whether the caller may close it. An iteration with any open applicable work, or with none at all, is never closable.
         """
         from app.config import get_settings
 
@@ -511,8 +511,11 @@ class CapacityService:
             shared[other.id] = {"iteration_id": other.id, "name": other.name, "start_date": other.start_date.isoformat(),
                 "end_date": other.capacity_end_date.isoformat(), "availability_percent": row.availability_percent,
                 "is_current": other.id == iteration.id, "closable": False}
-        candidates = {row.iteration for row in rows if row.iteration_id in shared and row.iteration_id != iteration.id
-                      and row.iteration.closed_on is None}
+        # Closing releases capacity from the closing date only: offer it only when a conflict date is still ahead.
+        from app.services.work_metrics import working_today
+        upcoming = days[-1] >= working_today(iteration.working_timezone)
+        candidates = {row.iteration for row in rows if upcoming and row.iteration_id in shared
+                      and row.iteration_id != iteration.id and row.iteration.closed_on is None}
         for other in sorted(await self._finished_iterations(candidates), key=lambda item: item.id):
             shared[other.id].update(closable=True, revision=other.revision, can_close=(
                 authority.allows(other.project_id, "manage") if authority

@@ -34,8 +34,9 @@ export const planScheduleEnglish = {
     capacityConflictProfile: 'Profile {{id}}', capacitySharedBy: 'Shared by iterations: {{iterations}}', capacityHidden: '{{count}} more in projects you cannot open',
     capacityFinished: 'All work in {{iterations}} is finished. Closing a finished iteration releases the capacity it holds from today.',
     closeFinished: 'Close {{name}}', closeFinishedFailed: '{{name}} could not be closed.',
+    closeFinishedStale: '{{name}} changed after this schedule was calculated. Calculate the schedule again before closing it.',
     closedFinished: '{{name}} is closed. Calculate the schedule again.',
-    forecastOutsideYear: 'The forecast reaches {{year}}, for which no working calendar is selected: its last forecast date is {{date}}. Select an annual calendar for {{year}} or plan less work.',
+    forecastOutsideYear: 'The forecast reaches {{year}}, for which no working calendar is selected: its first date without a calendar is {{date}}. Select an annual calendar for {{year}} or plan less work.',
     riskOverdue: 'Past its end date', riskNotStartedByPlannedStart: 'Not started by its planned start', riskStartedLate: 'Started after its planned start', riskOutsideLimits: 'Outside its date limits',
     atRiskTasks: 'Tasks at risk', whyAtRisk: 'Why this task is at risk',
 };
@@ -76,8 +77,9 @@ export const planScheduleRussian = {
     capacityConflictProfile: 'Профиль {{id}}', capacitySharedBy: 'Общие итерации: {{iterations}}', capacityHidden: 'Ещё {{count}} в проектах, которые вам недоступны',
     capacityFinished: 'Вся работа в итерациях {{iterations}} завершена. Закрытие завершённой итерации освобождает её мощность с сегодняшнего дня.',
     closeFinished: 'Закрыть {{name}}', closeFinishedFailed: 'Не удалось закрыть {{name}}.',
+    closeFinishedStale: 'Итерация {{name}} изменилась после расчёта расписания. Рассчитайте расписание заново, прежде чем закрывать её.',
     closedFinished: 'Итерация {{name}} закрыта. Рассчитайте расписание заново.',
-    forecastOutsideYear: 'Прогноз доходит до {{year}} года, для которого не выбран рабочий календарь: последняя дата прогноза — {{date}}. Выберите годовой календарь на {{year}} год или запланируйте меньше работы.',
+    forecastOutsideYear: 'Прогноз доходит до {{year}} года, для которого не выбран рабочий календарь: первая дата без календаря — {{date}}. Выберите годовой календарь на {{year}} год или запланируйте меньше работы.',
     riskOverdue: 'Срок прошёл', riskNotStartedByPlannedStart: 'Не начата к плановому началу', riskStartedLate: 'Начата позже плана', riskOutsideLimits: 'Вне ограничений по датам',
     atRiskTasks: 'Задачи под риском', whyAtRisk: 'Почему задача под риском',
 };

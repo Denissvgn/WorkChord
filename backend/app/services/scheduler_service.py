@@ -26,7 +26,10 @@ from app.schemas.gantt import AssigneeIdleDays, IdleGap, KeptDatesTask, Scheduli
 
 
 class MissingCalendarYear(PlanningConflict):
-    """The forecast reached a date in a year without a working calendar; the iteration itself may not."""
+    """The forecast reached a date in a year without a working calendar; the iteration itself may not.
+
+    ``forecast_date`` is the first date the forecast needed in that year.
+    """
 
     def __init__(self, year: int, forecast_date: date | None = None):
         self.year = year
@@ -35,7 +38,7 @@ class MissingCalendarYear(PlanningConflict):
             message = f"The forecast reaches {year}, for which no working calendar is selected."
         else:
             message = (f"The forecast reaches {year}, for which no working calendar is selected: "
-                       f"its last forecast date is {forecast_date.isoformat()}.")
+                       f"its first date without a calendar is {forecast_date.isoformat()}.")
         super().__init__("calendar_outside_year", f"{message} Select an annual calendar for {year} or plan less work.")
 
 
@@ -609,7 +612,7 @@ class SchedulerService:
             if schedule.annual_calendars:
                 missing = schedule.annual_calendars.missing_years(day, last_day)
                 if missing:
-                    return uncovered_forecast(MissingCalendarYear(missing[0], min(last_day, date(missing[0], 12, 31))))
+                    return uncovered_forecast(MissingCalendarYear(missing[0], max(day, date(missing[0], 1, 1))))
             while day <= last_day:
                 if schedule._is_projectable_working_day(day):
                     schedule.allocated_dates.setdefault(day, task.id)
