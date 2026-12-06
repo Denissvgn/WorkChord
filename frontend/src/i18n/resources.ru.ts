@@ -1611,6 +1611,7 @@ export const russianResources = {
                 taskBarSummary: '{{title}}: {{status}}, запланировано с {{start}} по {{end}}.{{flags}}',
                 flagOverdue: 'Просрочено.',
                 flagLateStart: 'Начато позже плана.',
+                startedEarlier: 'Начато раньше этого графика; показано от левого края (начало {{date}}).',
                 title: 'Гант',
                 description: 'Когда запланирована каждая задача, кто её несёт и что опаздывает. Изменения сохраняются только после применения.',
                 help: {

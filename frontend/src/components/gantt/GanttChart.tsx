@@ -6,7 +6,7 @@ import { useState, useMemo, useRef, useEffect, useCallback, useId } from 'react'
 import type { CSSProperties, KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { eachDayOfInterval, format, isSameDay, addDays, differenceInCalendarDays, parseISO, startOfDay } from 'date-fns';
-import { ChevronRight, ChevronDown, ZoomIn, ZoomOut, Minimize2, Maximize2, Calendar, CalendarOff, CalendarRange, Crosshair, GitBranch, ListFilter, Pin, X, UserX, ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
+import { ChevronRight, ChevronDown, ZoomIn, ZoomOut, Minimize2, Maximize2, Calendar, CalendarOff, CalendarRange, Crosshair, GitBranch, ListFilter, Pin, X, UserX, ChevronsDownUp, ChevronsUpDown, ChevronLeft } from 'lucide-react';
 import { Button } from '../common/Button';
 import { planningIssueTasksHref } from '../../features/planningMasters/planningTaskIssues';
 import { TaskEditDrawer } from './TaskEditDrawer';
@@ -572,6 +572,12 @@ export const GanttChart = ({
         end: formatDate(dates.end, activeI18n.language),
     });
 
+    // Bars are clipped at the first drawn day; the label says when the work began earlier.
+    const startedEarlierNote = (task: GanttTask, dates: { start: string | null; end: string | null }) => {
+        if (!dates.start || !visibleDays.length || !getTaskPosition(task).startsBeforeWindow) return '';
+        return ` ${t('gantt.startedEarlier', { date: formatDate(dates.start, activeI18n.language) })}`;
+    };
+
     const getTaskTooltip = (task: GanttTask) => {
         const dates = getTaskTimelineDates(task);
         if (!hasCompleteTimelineDates(dates)) {
@@ -582,7 +588,7 @@ export const GanttChart = ({
             status: t(`statuses.${ganttState(task)}`),
             flags: taskTimingFlags(task),
             ...formatTaskTimelineDates(dates),
-        }) + ` · ${t('taskList.assignee')}: ${task.assignee?.name ?? t('common.unassigned')}`;
+        }) + startedEarlierNote(task, dates) + ` · ${t('taskList.assignee')}: ${task.assignee?.name ?? t('common.unassigned')}`;
     };
 
     const getTaskAccessibleLabel = (task: GanttTask) => {
@@ -596,7 +602,7 @@ export const GanttChart = ({
             assignee: task.assignee?.name ?? t('common.unassigned'),
             priority: task.priority,
             ...formatTaskTimelineDates(dates),
-        }) + taskTimingFlags(task) + (dependencySummary(task) ? ` ${dependencySummary(task)}` : '');
+        }) + taskTimingFlags(task) + startedEarlierNote(task, dates) + (dependencySummary(task) ? ` ${dependencySummary(task)}` : '');
     };
 
     const getUnscheduledTaskGuidance = (task: GanttTask) => (
@@ -646,15 +652,26 @@ export const GanttChart = ({
             if (startIndex === -1) startIndex = 0;
         }
 
+        // A task that begins before the first drawn day is clipped at the left edge.
+        const startsBeforeWindow = visibleDays.length > 0 && startOfDay(taskStart) < startOfDay(visibleDays[0]);
+
         const endKey = format(taskEnd, 'yyyy-MM-dd');
         let endIndex = visibleDaysIndexMap.get(endKey) ?? -1;
-        if (endIndex === -1) endIndex = visibleDays.length - 1;
+        if (endIndex === -1) {
+            // The last drawn day on or before the end; a task that ends before the window keeps its first day only.
+            const lastDayIndex = visibleDays.length - 1;
+            endIndex = startOfDay(taskEnd) < startOfDay(visibleDays[0])
+                ? startIndex
+                : visibleDays.reduce((last, day, index) => (startOfDay(day) <= startOfDay(taskEnd) ? index : last), -1);
+            if (endIndex === -1) endIndex = lastDayIndex;
+        }
 
         const span = Math.max(1, endIndex - startIndex + 1);
 
         return {
             left: startIndex * zoomLevel,
-            width: span * zoomLevel
+            width: span * zoomLevel,
+            startsBeforeWindow,
         };
     };
 
@@ -1335,6 +1352,9 @@ export const GanttChart = ({
                                             title={getTaskTooltip(task)}
                                             aria-label={getTaskAccessibleLabel(task)}
                                          variant="plain">
+                                            {taskPosition.startsBeforeWindow && (
+                                                <ChevronLeft aria-hidden="true" data-testid="gantt-started-earlier" className="-ml-1.5 mr-0.5 h-3.5 w-3.5 shrink-0" />
+                                            )}
                                             {/* The label follows the visible part of a long bar instead of scrolling away with its start. */}
                                             <span className="sticky left-2 min-w-0 max-w-96 truncate font-medium sm:left-[calc(var(--gantt-task-column)+0.5rem)]"><TaskAssigneeDisplay task={task} iterationId={iterationId} bar durationDays={hasCompleteTimelineDates(taskDates) ? differenceInCalendarDays(parseISO(taskDates.end), parseISO(taskDates.start)) + 1 : undefined} /></span>
                                             {sandboxMode && (

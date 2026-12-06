@@ -1561,6 +1561,7 @@ export const englishResources = {
                 taskBarSummary: '{{title}}: {{status}}, scheduled from {{start}} to {{end}}.{{flags}}',
                 flagOverdue: 'Overdue.',
                 flagLateStart: 'Started late.',
+                startedEarlier: 'Started before this chart; shown from its left edge (began {{date}}).',
                 title: 'Gantt',
                 description: 'When each task is planned, who carries it, and what is late. Changes are saved only when you apply them.',
                 help: {
