@@ -1,16 +1,49 @@
+import { Fragment } from 'react';
 import { Bot, User } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { UseQueryResult } from '@tanstack/react-query';
 import type { MemberWorkload, TeamMember } from '../../types/team';
+import { Button } from '../common/Button';
 import { OverflowMenu } from '../ui/OverflowMenu';
 import { QueryErrorState } from '../feedback/QueryState';
 import { formatDate } from '../../utils/formatDate';
 import { formatDecimal } from '../../utils/workNumbers';
+import type { QuotaUtilization } from '../../types/quota';
+import { QuotaTargetEditor } from './QuotaTargetEditor';
+import { currentEffect, quotaKey, quotaNumber } from './quotaPlanning';
 
-export const CapacityTable = ({ members, workloads, onEdit, onTimeOff, onRemove, removing }: {
+/** The supplier model's quota that an agent row plans by, in place of days of availability. */
+const QuotaHours = ({ item }: { item: QuotaUtilization }) => {
+    const { t, i18n } = useTranslation();
+    const locale = i18n.resolvedLanguage ?? i18n.language;
+    const hours = (value: number | null) => formatDecimal(value, locale, 1) ?? '0';
+    const effect = currentEffect(item);
+    if (!effect) {
+        return <span className="text-content-secondary">{t('capacity.quota.unknown', { reason: t(`capacity.quota.reason.${item.reason ?? 'unknown'}`, { defaultValue: t('capacity.quota.reason.unknown') }) })}</span>;
+    }
+    return <div className="space-y-0.5">
+        <p>{t('capacity.quota.availableHours', { hours: hours(effect.availableHours) })}</p>
+        <p className={effect.overHours > 0 ? 'text-feedback-danger-foreground' : 'text-content-secondary'}>
+            {t('capacity.quota.plannedHours', { hours: hours(effect.plannedHours) })}
+            {effect.overHours > 0 && <>{' · '}{t('teamCapacity.hoursOver', { hours: hours(effect.overHours) })}</>}
+        </p>
+        <p className="text-xs text-content-secondary">
+            {t('capacity.quota.share', { capacity: hours(effect.capacityHours), fill: hours(quotaNumber(item.utilization_percent)) })}
+            {item.team_member_ids.length > 1 && <>{' · '}{t('capacity.quota.pooled', { count: item.team_member_ids.length })}</>}
+        </p>
+    </div>;
+};
+
+export const CapacityTable = ({ members, workloads, onEdit, onTimeOff, onRemove, removing, iterationId, quota, editingTarget, onEditTarget }: {
     members: TeamMember[]; workloads: UseQueryResult<MemberWorkload>[];
     onEdit: (member: TeamMember) => void; onTimeOff: (id: number) => void;
     onRemove: (member: TeamMember) => void; removing: boolean;
+    iterationId?: number;
+    /** Agent rows that plan by supplier quota, by capacity row id. People and day-based agent rows are not in it. */
+    quota?: Map<number, QuotaUtilization>;
+    /** The supplier model whose target is open for editing (see ``quotaKey``). */
+    editingTarget?: string | null;
+    onEditTarget?: (key: string | null) => void;
 }) => {
     const { t, i18n } = useTranslation();
     return <table className="w-full table-fixed text-left text-sm">
@@ -29,16 +62,29 @@ export const CapacityTable = ({ members, workloads, onEdit, onTimeOff, onRemove,
                 const query = workloads[index];
                 const agent = member.profile?.profile_kind === 'agent';
                 const Icon = agent ? Bot : User;
-                return <tr key={member.id} className="border-b border-border align-top">
+                const planned = quota?.get(member.id);
+                const editing = planned !== undefined && editingTarget === quotaKey(planned)
+                    && Math.min(...planned.team_member_ids) === member.id;
+                return <Fragment key={member.id}><tr className="border-b border-border align-top">
                     <th scope="row" className="wrap-break-word px-2 py-4 font-medium">
                         <span className="flex items-start gap-2">
                             <Icon className="mt-0.5 h-4 w-4 shrink-0 text-content-secondary" aria-label={t(agent ? 'capacity.agent' : 'capacity.person')} />
-                            <span>{member.profile?.display_name ?? member.name}</span>
+                            <span>
+                                {member.profile?.display_name ?? member.name}
+                                {planned && <span className="block text-xs font-normal text-content-secondary">{planned.catalog_key} · {planned.account_name}</span>}
+                            </span>
                         </span>
                     </th>
-                    <td className="px-2 py-4 tabular-nums">{member.availability_percent}%</td>
                     <td className="px-2 py-4 tabular-nums">
-                        {query?.isError ? <QueryErrorState error={query.error} onRetry={() => void query.refetch()} />
+                        {planned ? <>
+                            <span className="block">{t('capacity.quota.target', { percent: formatDecimal(quotaNumber(planned.target_percent), i18n.language, 1) })}</span>
+                            {onEditTarget && iterationId !== undefined && <Button size="sm" variant="ghost" className="mt-1"
+                                aria-expanded={editing} aria-label={t('capacity.quota.editTarget', { model: planned.catalog_key })}
+                                onClick={() => onEditTarget(editing ? null : quotaKey(planned))}>{t('capacity.quota.edit')}</Button>}
+                        </> : <>{member.availability_percent}%</>}
+                    </td>
+                    <td className="px-2 py-4 tabular-nums">
+                        {planned ? <QuotaHours item={planned} /> : query?.isError ? <QueryErrorState error={query.error} onRetry={() => void query.refetch()} />
                             : query?.data?.capacity_hours !== undefined && query.data.allocated_hours !== undefined ? <>
                                 {t('teamCapacity.hoursOf', { planned: formatDecimal(query.data.allocated_hours, i18n.language, 2), capacity: formatDecimal(query.data.capacity_hours, i18n.language, 2) })}
                                 {query.data.allocated_hours > query.data.capacity_hours && <span className="text-feedback-danger-foreground">{' · '}{t('teamCapacity.hoursOver', { hours: formatDecimal(query.data.allocated_hours - query.data.capacity_hours, i18n.language, 2) })}</span>}
@@ -58,7 +104,12 @@ export const CapacityTable = ({ members, workloads, onEdit, onTimeOff, onRemove,
                             { label: t('capacity.remove'), tone: 'danger', disabled: removing, onSelect: () => onRemove(member) },
                         ]} />
                     </td>
-                </tr>;
+                </tr>
+                {editing && planned && iterationId !== undefined && <tr className="border-b border-border">
+                    <td colSpan={5} className="px-2 py-3">
+                        <QuotaTargetEditor iterationId={iterationId} item={planned} accountItems={[...new Set(quota?.values())]} onClose={() => onEditTarget?.(null)} />
+                    </td>
+                </tr>}</Fragment>;
             })}
         </tbody>
     </table>;

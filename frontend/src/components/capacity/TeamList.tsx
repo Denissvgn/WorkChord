@@ -16,14 +16,19 @@ import { getApiErrorMessage } from '../../utils/apiError';
 import { feedbackMessage } from '../../features/mutationFeedback';
 import type { MutationFeedbackMeta } from '../../features/mutationFeedback';
 import { formatDecimal } from '../../utils/workNumbers';
+import type { QuotaUtilization } from '../../types/quota';
 
 interface TeamListProps {
     iterationId: number;
     layout?: 'cards' | 'table';
     onEdit: (member: TeamMember) => void;
+    /** Agent rows that plan by supplier quota, by capacity row id; their capacity row shows the quota and its target. */
+    quota?: Map<number, QuotaUtilization>;
+    editingTarget?: string | null;
+    onEditTarget?: (key: string | null) => void;
 }
 
-export const TeamList = ({ iterationId, onEdit, layout = 'cards' }: TeamListProps) => {
+export const TeamList = ({ iterationId, onEdit, layout = 'cards', quota, editingTarget, onEditTarget }: TeamListProps) => {
     const { t } = useTranslation();
     const queryClient = useQueryClient();
     const toast = useToast();
@@ -88,7 +93,8 @@ export const TeamList = ({ iterationId, onEdit, layout = 'cards' }: TeamListProp
                 />
             ))}
             {layout === 'table' && Boolean(members?.length) && <CapacityTable members={members ?? []} workloads={workloads}
-                onEdit={onEdit} onTimeOff={setManagingVacationsForId} onRemove={member => void confirmMemberDelete(member)} removing={deleteMutation.isPending} />}
+                onEdit={onEdit} onTimeOff={setManagingVacationsForId} onRemove={member => void confirmMemberDelete(member)} removing={deleteMutation.isPending}
+                iterationId={iterationId} quota={quota} editingTarget={editingTarget} onEditTarget={onEditTarget} />}
             {members?.length === 0 && (
                 <div className="text-center py-12 text-content-tertiary bg-surface-muted rounded-lg border border-dashed border-border">
                     {t('teamCapacity.noAssignments')}

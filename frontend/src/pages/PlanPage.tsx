@@ -116,6 +116,14 @@ const checkpointResult = (
                     ? t('plan.status.peopleWithoutAllocation', { count: counts.people_without_capacity ?? 0 }) : null,
                 counts.agent_rows_not_dispatchable
                     ? t('plan.status.agentRowsNotDispatchable', { count: counts.agent_rows_not_dispatchable }) : null,
+                counts.supplier_quota_overcommitted
+                    ? t('plan.status.supplierQuotaOvercommitted', { count: counts.supplier_quota_overcommitted }) : null,
+                counts.supplier_quota_shared_overcommit
+                    ? t('plan.status.supplierQuotaSharedOvercommit', { count: counts.supplier_quota_shared_overcommit }) : null,
+                counts.supplier_quota_drift
+                    ? t('plan.status.supplierQuotaDrift', { count: counts.supplier_quota_drift }) : null,
+                counts.supplier_quota_unknown
+                    ? t('plan.status.supplierQuotaUnknown', { count: counts.supplier_quota_unknown }) : null,
             ].filter(Boolean);
             return [result, ...notes].join(' · ');
         }
@@ -212,7 +220,9 @@ const CheckpointBody = ({
     if (section.id === 'team' && readiness.currentIteration) {
         return <CapacitySection key={readiness.currentIteration.id} iteration={readiness.currentIteration}
             iterations={readiness.iterations} members={readiness.teamMembers} primary={section.state !== 'done'}
-            undispatchable={readiness.planningSummary?.undispatchable_agent_rows ?? []} />;
+            undispatchable={readiness.planningSummary?.undispatchable_agent_rows ?? []}
+            quota={readiness.planningSummary?.quota_utilization} quotaIssues={readiness.planningSummary?.supplier_quota_issues}
+            canManage={readiness.planningSummary?.closure?.can_manage !== false} />;
     }
     if (section.id === 'work' && readiness.currentIteration) {
         return <PlanWorkSection key={iterationId} iteration={readiness.currentIteration} tasks={readiness.planningLeafTasks}
