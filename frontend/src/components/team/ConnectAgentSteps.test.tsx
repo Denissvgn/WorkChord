@@ -637,6 +637,18 @@ describe('Connect agent steps', () => {
         expect(alert).toHaveTextContent('agent_team_skill_catalog_unavailable (409)');
     });
 
+    it('shows the locked state, not a load failure, when the admin key is refused', async () => {
+        service.getAgentTeamStatus.mockRejectedValue(new AxiosError('Unauthorized', 'ERR_BAD_REQUEST', undefined, undefined, {
+            status: 401, statusText: 'Unauthorized', headers: {}, config: {} as never, data: { detail: 'The operator credential is invalid.' },
+        }));
+        renderWithProviders(<ConnectAgentSteps />);
+        expect(await screen.findByText('Connecting and editing agents needs the admin key in this browser tab.')).toBeInTheDocument();
+        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+        expect(screen.queryByText('Could not load the team.')).not.toBeInTheDocument();
+        expect(screen.getAllByRole('button', { name: /unlock/i })).toHaveLength(1);
+        expect(service.getAgentTeamStartingPoints).not.toHaveBeenCalled();
+    });
+
     it('names AGENT_TEAM_CREDENTIAL_SINK_DIR and links the setup guide when the credential folder is missing', async () => {
         service.validateAgentTeamMaster.mockImplementation(async manifest => ({
             schema_version: 'agent-team-validation-v1', valid: false, manifest_digest: 'a'.repeat(64), normalized_manifest: manifest, blocker_codes: ['agent_team_credential_sink_unavailable'],

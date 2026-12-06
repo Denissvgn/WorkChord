@@ -288,7 +288,10 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
         finally { inFlight.current = false; setBusy(false); }
     };
     const loading = status.isPending || (status.data?.can_mutate && (points.isPending || catalog.isPending));
-    const failed = status.isError || points.isError || catalog.isError;
+    // A refused key leaves the session alone: Connect shows the same locked state as without a key.
+    const keyRefused = hasAdminKey && axios.isAxiosError(status.error) && status.error.response?.status === 401;
+    const unlocked = hasAdminKey && !keyRefused;
+    const failed = !keyRefused && (status.isError || points.isError || catalog.isError);
     const loadReasons = [status, points, catalog].map(query => (query.isError ? serverReason(query.error) : null))
         .filter((reason): reason is NonNullable<typeof reason> => Boolean(reason && (reason.message || reason.code)))
         .filter((reason, index, all) => all.findIndex(item => item.code === reason.code && item.message === reason.message) === index);
@@ -372,7 +375,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
             : t(`${P}.teamSummary.${rosterScope === 'none' ? 'unbound' : 'noTopology'}`)}</p>
         {rosterScope !== 'none' && <p className="text-content-secondary">{t(`${P}.teamSummary.scope.${rosterScope}`, { count: status.data.members.length })}</p>}
     </section> : null;
-    const originLine = hasAdminKey && !advanced && (origin?.project || origin?.iteration)
+    const originLine = unlocked && !advanced && (origin?.project || origin?.iteration)
         ? <p className="text-sm text-content-secondary wrap-break-word">{t(`${P}.teamSummary.origin`, { place: [origin.project, origin.iteration].filter(Boolean).join(' · ') })}</p> : null;
     /** An existing actor reopened from the waiting list: it has no plan, so nothing is created and no question is asked again. */
     const resumed = Boolean(candidate && applied && !candidate.plan);
@@ -386,16 +389,16 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                     {showTitle && !resumed && <h2 className="text-lg font-semibold">{t(`${P}.title`)}</h2>}
                     <p id="connect-unlock-note" className="mt-1 text-sm text-content-secondary">{t(`${P}.${resumed ? 'resumeStatus' : 'intro'}`)}</p>
                 </div>
-                {hasAdminKey && (status.isError || status.data?.can_mutate === false) && (
+                {unlocked && (status.isError || status.data?.can_mutate === false) && (
                     <Button variant="secondary" aria-expanded={unlock} aria-controls="connect-unlock-panel" onClick={() => setUnlock(!unlock)}>
                         {t('settings.unlockEditing')}
                     </Button>
                 )}
             </div>
             {originLine}
-            {hasAdminKey && !advanced && !confirming && teamSummary('connect-team-header')}
+            {unlocked && !advanced && !confirming && teamSummary('connect-team-header')}
             {unlock && <div id="connect-unlock-panel"><AdminAccessPanel headingLevel={3} /></div>}
-            {!hasAdminKey ? <InlineEmptyState
+            {!unlocked ? <InlineEmptyState
                 title={t('emptyStates.team.connectTitle')}
                 description={t('emptyStates.team.connectBody')}
                 actions={<Button variant="secondary" aria-expanded={unlock} aria-controls="connect-unlock-panel" onClick={() => setUnlock(!unlock)}>

@@ -79,11 +79,11 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
         queryFn: teamService.getProfiles,
     });
     // The roster needs the admin key; without it the page stays readable and the agent columns say Unknown.
-    // The read is optional, so a rejected key shows Unknown and is not taken for an expired session.
+    // A rejected key shows Unknown and is not taken for an expired session.
     // feedback-policy: query loading,error,retry,empty
     const rosterQuery = useQuery({
         queryKey: ['agent-actor-roster', true],
-        queryFn: () => agentService.getActorRoster(true, { optional: true }),
+        queryFn: () => agentService.getActorRoster(true),
         enabled: canReadRoster,
         retry: false,
         // Connection is judged by when the server last saw each agent, so the roster is read again while the page is open.
@@ -93,7 +93,7 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
     // feedback-policy: query loading,error,retry,empty
     const bindingsQuery = useQuery({
         queryKey: ['agent-model-bindings', true],
-        queryFn: () => agentService.getModelBindings({ includeDisabled: true }, { optional: true }),
+        queryFn: () => agentService.getModelBindings({ includeDisabled: true }),
         enabled: canReadRoster,
         retry: false,
         // Read again with the roster, so an agent connected elsewhere shows its model without a refocus.
