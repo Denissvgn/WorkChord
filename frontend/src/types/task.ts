@@ -179,6 +179,10 @@ export interface Task {
     agent_readiness: TaskAgentReadiness;
     /** Implemented work that cannot be accepted until its delivery pull request's merge is verified. */
     merge_hold?: TaskMergeHold | null;
+    /** Implemented work with a current independent approval that waits only for its delivery merge. */
+    accepted_awaiting_merge?: boolean;
+    /** Prerequisites this open work started on as accepted, awaiting merge, whose acceptance later changed. */
+    prerequisite_acceptance_flags?: PrerequisiteAcceptanceFlag[];
     version: number;
     claimed_by?: TaskClaimedBy | null;
     /** An agent holds live execution work on this task. */
@@ -189,6 +193,15 @@ export interface Task {
     dependencies: number[];
     /** Present on a write that changed the assignee or routing. */
     routing_check?: RoutingCheck | null;
+}
+
+/** A prerequisite whose acceptance, which this work started on, was withdrawn or replaced. */
+export interface PrerequisiteAcceptanceFlag {
+    task_id: number;
+    title: string;
+    reason: 'acceptance_withdrawn' | 'acceptance_superseded';
+    approval_id?: number | null;
+    current_approval_id?: number | null;
 }
 
 export interface TaskCreate {

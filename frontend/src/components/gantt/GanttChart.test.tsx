@@ -1,6 +1,6 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import i18n from '../../i18n/i18n';
+import i18n, { ensureLanguageResources } from '../../i18n/i18n';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import type { GanttTask, SchedulePreviewResponse, ScheduleResult } from '../../types/gantt';
 import { formatDate } from '../../utils/formatDate';
@@ -420,5 +420,35 @@ describe('Gantt drag in Try changes', () => {
         fireEvent.pointerDown(bar, { clientX: 100, clientY: 10, button: 0 });
         fireEvent.pointerUp(window, { clientX: 180, clientY: 10 });
         expect(onSaveSandbox).not.toHaveBeenCalled();
+    });
+});
+
+describe('Gantt acceptance awaiting merge', () => {
+    const accepted: GanttTask = { ...taskFixture, id: 401, title: 'Shared parser', status: 'resolved', accepted_awaiting_merge: true };
+    const dependant: GanttTask = {
+        ...taskFixture, id: 402, title: 'Report export', status: 'active', dependencies: [401],
+        prerequisite_acceptance_flags: [{ task_id: 401, title: 'Shared parser', reason: 'acceptance_withdrawn', approval_id: 9 }],
+    };
+
+    it('marks a prerequisite accepted and awaiting merge and flags work whose prerequisite acceptance changed', () => {
+        renderChart(false, [accepted, dependant]);
+        expect(document.querySelector('[data-gantt-accepted-awaiting-merge="401"]')).toHaveTextContent('Accepted, awaiting merge');
+        const flag = document.querySelector('[data-gantt-prerequisite-acceptance-changed="402"]');
+        expect(flag).toHaveTextContent('Prerequisite acceptance changed');
+        expect(flag).toHaveAttribute('title', 'Started on a prerequisite whose acceptance changed: #401 Shared parser.');
+        expect(screen.getByRole('button', { name: /^Open Shared parser\..*Accepted, awaiting merge\./})).toBeInTheDocument();
+        expect(document.querySelector('[data-gantt-accepted-awaiting-merge="402"]')).toBeNull();
+    });
+
+    it('names both states in Russian', async () => {
+        await ensureLanguageResources('ru');
+        await i18n.changeLanguage('ru');
+        try {
+            renderChart(false, [accepted, dependant]);
+            expect(document.querySelector('[data-gantt-accepted-awaiting-merge="401"]')).toHaveTextContent('Принято, ждёт слияния');
+            expect(document.querySelector('[data-gantt-prerequisite-acceptance-changed="402"]')).toHaveTextContent('Приёмка предпосылки изменилась');
+        } finally {
+            await i18n.changeLanguage('en');
+        }
     });
 });

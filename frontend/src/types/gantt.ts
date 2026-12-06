@@ -1,5 +1,5 @@
 import type { Iteration } from './iteration';
-import type { TaskUpdate } from './task';
+import type { PrerequisiteAcceptanceFlag, TaskUpdate } from './task';
 
 // TaskAssignee removed as it is not used anymore
 
@@ -31,6 +31,10 @@ export interface GanttTask {
     is_outside_constraints: boolean;
     /** Saved start is on or before a prerequisite's saved end; a schedule preview shows corrected dates. */
     has_inverted_dependency?: boolean;
+    /** Implemented work with a current independent approval that waits only for its delivery merge. */
+    accepted_awaiting_merge?: boolean;
+    /** Prerequisites this work started on as accepted, awaiting merge, whose acceptance later changed. */
+    prerequisite_acceptance_flags?: PrerequisiteAcceptanceFlag[];
     tags: string[];
     milestone?: {
         id: number;

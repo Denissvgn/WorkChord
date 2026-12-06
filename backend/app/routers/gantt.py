@@ -188,6 +188,8 @@ async def get_gantt_data(
         node = pending.pop()
         node.has_inverted_dependency = node.id in inverted_ids
         pending.extend(node.children)
+    from app.services.accepted_prerequisites import annotate
+    await annotate(db, gantt_tasks)
 
     # Calculate latest task end date (for overdue range)
     latest_task_end = iteration.end_date

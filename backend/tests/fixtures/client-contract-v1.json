@@ -3493,6 +3493,58 @@
         "title": "PostponementRelease",
         "type": "object"
       },
+      "PrerequisiteAcceptanceFlag": {
+        "description": "A prerequisite this work started on while it was accepted, awaiting merge, whose acceptance later changed.",
+        "properties": {
+          "approval_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The approval the start relied on.",
+            "title": "Approval Id"
+          },
+          "current_approval_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Approval Id"
+          },
+          "reason": {
+            "description": "acceptance_withdrawn: the prerequisite has no current approval any more (rejected, resubmitted, reopened or canceled). acceptance_superseded: a newer approval of another candidate replaced the one this work started on.",
+            "enum": [
+              "acceptance_withdrawn",
+              "acceptance_superseded"
+            ],
+            "title": "Reason",
+            "type": "string"
+          },
+          "task_id": {
+            "title": "Task Id",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "task_id",
+          "title",
+          "reason"
+        ],
+        "title": "PrerequisiteAcceptanceFlag",
+        "type": "object"
+      },
       "ProgressWrite": {
         "additionalProperties": false,
         "properties": {
@@ -6883,6 +6935,12 @@
             ],
             "title": "Accepted At"
           },
+          "accepted_awaiting_merge": {
+            "default": false,
+            "description": "Implemented work with a current independent approval that waits only for its delivery merge. Work that depends on it may start; none of it can be accepted until this task closes. Filled on iteration task lists, task reads and the Gantt.",
+            "title": "Accepted Awaiting Merge",
+            "type": "boolean"
+          },
           "actual_end_date": {
             "anyOf": [
               {
@@ -7369,6 +7427,14 @@
               }
             ],
             "title": "Parent Id"
+          },
+          "prerequisite_acceptance_flags": {
+            "description": "Prerequisites this open work started on while they were accepted, awaiting merge, whose acceptance was later withdrawn or superseded. The work is not changed; review whether it still builds on the right base.",
+            "items": {
+              "$ref": "#/components/schemas/PrerequisiteAcceptanceFlag"
+            },
+            "title": "Prerequisite Acceptance Flags",
+            "type": "array"
           },
           "priority": {
             "title": "Priority",

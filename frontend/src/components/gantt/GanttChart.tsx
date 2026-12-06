@@ -562,9 +562,14 @@ export const GanttChart = ({
         return toneSolidClassName[STATUS_TONE[task.status]];
     };
 
+    const changedPrerequisites = (task: GanttTask) => task.prerequisite_acceptance_flags ?? [];
     const taskTimingFlags = (task: GanttTask) => [
         task.is_overdue ? t('gantt.flagOverdue') : null,
         task.is_delayed ? t('gantt.flagLateStart') : null,
+        task.accepted_awaiting_merge ? t('gantt.flagAcceptedAwaitingMerge') : null,
+        changedPrerequisites(task).length > 0 ? t('gantt.flagPrerequisiteAcceptanceChanged', {
+            tasks: changedPrerequisites(task).map(flag => `#${flag.task_id} ${flag.title}`).join(', '),
+        }) : null,
     ].filter(Boolean).map(flag => ` ${flag}`).join('');
 
     const formatTaskTimelineDates = (dates: { start: string; end: string }) => ({
@@ -1266,6 +1271,21 @@ export const GanttChart = ({
                                         >
                                             {t('surfaces.ganttChart.priority', { priority: task.priority })}
                                         </span>
+                                        {task.accepted_awaiting_merge && (
+                                            <span data-gantt-accepted-awaiting-merge={task.id}
+                                                className="shrink-0 truncate rounded bg-feedback-success-muted px-1 text-feedback-success-foreground">
+                                                {t('taskList.acceptedAwaitingMerge')}
+                                            </span>
+                                        )}
+                                        {changedPrerequisites(task).length > 0 && (
+                                            <span data-gantt-prerequisite-acceptance-changed={task.id}
+                                                title={t('gantt.flagPrerequisiteAcceptanceChanged', {
+                                                    tasks: changedPrerequisites(task).map(flag => `#${flag.task_id} ${flag.title}`).join(', '),
+                                                })}
+                                                className="shrink-0 truncate rounded bg-feedback-warning-muted px-1 text-feedback-warning-foreground">
+                                                {t('taskList.prerequisiteAcceptanceChanged', { count: changedPrerequisites(task).length })}
+                                            </span>
+                                        )}
                                         {dependencySummary(task) && (
                                             <span className="shrink-0 rounded border border-border px-1 text-content-secondary" title={dependencySummary(task)}
                                                 aria-label={dependencySummary(task)}>

@@ -130,7 +130,10 @@ async def get_tasks(
         )
 
     tasks = await service.get_by_iteration(iteration_id)
-    return [service.task_to_response(t, iteration.end_date) for t in tasks]
+    responses = [service.task_to_response(t, iteration.end_date) for t in tasks]
+    from app.services.accepted_prerequisites import annotate
+    await annotate(db, responses)
+    return responses
 
 
 @router.post(
@@ -301,7 +304,10 @@ async def get_task(
     iteration_service = IterationService(db)
     iteration = await iteration_service.get_by_id(task.iteration_id)
 
-    return service.task_to_response(task, iteration.end_date if iteration else None)
+    response = service.task_to_response(task, iteration.end_date if iteration else None)
+    from app.services.accepted_prerequisites import annotate
+    await annotate(db, [response])
+    return response
 
 
 @router.get(
@@ -348,7 +354,10 @@ async def update_task(
     iteration_service = IterationService(db)
     iteration = await iteration_service.get_by_id(task.iteration_id)
 
-    return service.task_to_response(task, iteration.end_date if iteration else None)
+    response = service.task_to_response(task, iteration.end_date if iteration else None)
+    from app.services.accepted_prerequisites import annotate
+    await annotate(db, [response])
+    return response
 
 
 @router.post("/tasks/{task_id}/move", response_model=TaskResponse)
@@ -588,7 +597,10 @@ async def create_subtask(
     iteration_service = IterationService(db)
     iteration = await iteration_service.get_by_id(task.iteration_id)
 
-    return service.task_to_response(task, iteration.end_date if iteration else None)
+    response = service.task_to_response(task, iteration.end_date if iteration else None)
+    from app.services.accepted_prerequisites import annotate
+    await annotate(db, [response])
+    return response
 
 
 @router.get("/tasks/{task_id}/subtasks", response_model=list[TaskResponse])

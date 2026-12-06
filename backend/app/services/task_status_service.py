@@ -180,6 +180,10 @@ class TaskStatusService:
                     )
                     root = await TaskRootBlockerService(self.db).root_blocker(task.id, language=ui_language)
                     raise ValueError(message + (root_blocker_suffix(root, ui_language) if root else ""))
+        start_record = None
+        if task.status == TaskStatus.PLANNED.value and new_status_value == TaskStatus.ACTIVE.value:
+            from app.services.accepted_prerequisites import accepted_unmerged
+            start_record = await accepted_unmerged(self.db, task)
 
         from app.services.snapshot_service import SnapshotService
         await SnapshotService(self.db).create_snapshot(task.iteration_id, "before_status_change")
@@ -200,6 +204,9 @@ class TaskStatusService:
             reserve_version=reserve_version,
             accepting=accepting,
         )
+        if start_record is not None:
+            from app.services.accepted_prerequisites import record_start
+            await record_start(self.db, self.task_service, updated, start_record)
         if accepting or review_rework:
             from app.services.task_brief_service import TaskBriefService
             await TaskBriefService(self.db).record_review(
