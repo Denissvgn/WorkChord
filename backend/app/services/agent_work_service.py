@@ -1801,6 +1801,9 @@ class AgentWorkService:
             if review_selection is None:
                 await require_independent_profile(self.db, task_assignments, target, data.reviewer_profile_id,
                                                   task_id=task.id)
+        from app.services.supplier_limit_service import SupplierLimitService
+        # No work for an agent whose supplier quota, cost total or allocation is used up; nothing is reserved yet.
+        await SupplierLimitService(self.db).require_dispatchable(target)
         assignment = AgentTaskAssignment(
             review_selection=review_selection,
             task_id=task.id,
@@ -2351,6 +2354,10 @@ class AgentWorkService:
         assignments = queued_result.scalars().all()
         items: list[AgentWorkItem] = []
         blocked: list[AgentWorkItem] = []
+        from app.services.supplier_limit_service import SupplierLimitService
+        # Supplier limits for every queued row in one read, not per row.
+        rework_read.supplier_blockers.update(await SupplierLimitService(self.db).blockers(
+            {assignment.actor_id for assignment in assignments}, now=now))
         for assignment in assignments:
             item = await self._work_item(assignment, 0, now, rework_read=rework_read)
             if item.blocker_codes:
@@ -2738,6 +2745,9 @@ class AgentWorkService:
         if retained:
             raise AgentRoutingConflictError(REQUIRED,"Confirm the original checkpointed output before beginning this recovery.",
                                             retained_output_attestation=retained)
+        from app.services.supplier_limit_service import SupplierLimitService
+        # Refuse early, with the limit and amounts; the run start below checks again and reserves under the account lock.
+        await SupplierLimitService(self.db).require_dispatchable(actor)
         if not model_aware_request and assignment.queue_class in {"rework", "recovery"}:
             mode = (await self._resolve_rework_mode(actor) if assignment.queue_class == "rework"
                     else (await self._resolve_rollout(actor)).status().effective_mode)
@@ -3032,6 +3042,8 @@ class AgentWorkService:
         )
         self.db.add(run)
         await self.db.flush()
+        from app.services.supplier_run_service import SupplierRunService
+        await SupplierRunService(self.db).on_run_started(run)
         response = AgentWorkBeginResponse(
             assignment=self._execution_assignment_view(
                 assignment, run,
@@ -5570,6 +5582,12 @@ class AgentWorkService:
             blockers.append("assignment_not_queued_execution")
         if assignment.not_before is not None and as_utc(assignment.not_before) > as_utc(now):
             blockers.append("not_before_future")
+        if assignment_actor is not None:
+            from app.services.supplier_limit_service import SupplierLimitService
+            supplier_blocker = await SupplierLimitService(self.db).blocker(assignment_actor, now=now,
+                                                                           cache=read.supplier_blockers)
+            if supplier_blocker is not None:
+                blockers.append(supplier_blocker)
         if assignment.model_binding_id is not None:
             binding_result = await self.db.execute(
                 select(AgentModelBinding)

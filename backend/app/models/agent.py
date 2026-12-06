@@ -82,6 +82,20 @@ class AgentActor(Base):
         UTCDateTime(), default=utc_now, nullable=False
     )
     last_seen_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime(), nullable=True)
+    # The supplier account whose quota this agent draws on; null keeps the agent day-based.
+    supplier_account_id: Mapped[Optional[int]] = mapped_column(
+        Integer,
+        ForeignKey("supplier_accounts.id", ondelete="SET NULL", name="fk_agent_actors_supplier_account_id"),
+        nullable=True,
+        index=True,
+    )
+    # Set when an admin unlinks the agent: its measurements then never link it to an account again.
+    # Server default only, so inserts written for earlier schema revisions stay valid.
+    supplier_account_opt_out: Mapped[bool] = mapped_column(
+        Boolean, server_default=false(), nullable=False
+    )
+    # Informational: the harness reported a session limit until this time. Nothing schedules from it.
+    session_limited_until: Mapped[Optional[datetime]] = mapped_column(UTCDateTime(), nullable=True)
 
     claimed_tasks: Mapped[list["Task"]] = relationship(
         "Task", back_populates="claimed_agent"

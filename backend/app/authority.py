@@ -443,6 +443,10 @@ def authorize_domain_writes(session, _flush_context, _instances):
             raise AuthorityError("comment_authorship_required", "Discussion authorship must match the current account.")
         if protocol and table == "agent_idempotency_records" and obj.actor_id == authority.actor_id:
             owned_personal = True
+        if (protocol and obj not in session.deleted and session.info.get("supplier_measurement_actor") == authority.actor_id
+                and table in {"supplier_accounts", "supplier_quota_windows", "supplier_quota_window_states", "supplier_quota_ledger"}):
+            # An agent records its own harness measurement into the windows of its own supplier account.
+            owned_personal = True
         project_id = _object_project(session, obj)
         action = "edit"
         if table == "projects" and obj in session.deleted and not authority.allows(project_id, "manage"):

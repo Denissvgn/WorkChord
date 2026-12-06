@@ -69,6 +69,8 @@ class ReworkReadCache:
     bindings: dict = field(default_factory=dict)
     modes: dict = field(default_factory=dict)
     retained_outputs: dict = field(default_factory=dict)
+    # Supplier limit refusal code (or None) per agent actor, read in one batch per request.
+    supplier_blockers: dict = field(default_factory=dict)
 
 
 async def _rework_verdict(db, task, assignment, sources, lineage):

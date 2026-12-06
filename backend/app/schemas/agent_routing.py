@@ -12,6 +12,7 @@ import math
 import re
 from datetime import datetime
 from app.schemas.review_evidence import ScopedReviewEvidence
+from app.schemas.supplier_quota import SupplierCapacity
 from typing import Annotated, Any, Literal
 
 from pydantic import (
@@ -434,6 +435,8 @@ class AgentModelCatalogResponse(AgentModelCatalogFields):
     )
     created_at: datetime
     updated_at: datetime
+    # Catalog reads: what the model can still take from the one supplier account its agents draw on.
+    capacity: SupplierCapacity | None = None
 
 
 class AgentModelBindingFields(RoutingContractModel):
@@ -548,6 +551,8 @@ class AgentModelBindingResponse(AgentModelBindingFields):
     run_reference_count: int = 0
     created_at: datetime
     updated_at: datetime
+    # Binding reads: what the bound agent can still take on this model from its supplier account.
+    capacity: SupplierCapacity | None = None
 
 
 class AgentModelMutationReceipt(RoutingContractModel):
