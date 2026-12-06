@@ -1,5 +1,6 @@
 import { firstRunRussian } from './firstRun';
 import { emptyStatesRussian } from './emptyStates';
+import { adminViewRussian } from './adminView';
 import { planWorkRussian } from './planWork';
 import { planScheduleRussian } from './planSchedule';
 import { planningInputRussian } from './planningInputMessages';
@@ -16,6 +17,7 @@ export const russianResources = {
             planWork: planWorkRussian,
             firstRun: firstRunRussian,
             emptyStates: emptyStatesRussian,
+            adminView: adminViewRussian,
             planSchedule: planScheduleRussian,
             capacity: {
                 hourValue: '{{hours}} ч',
@@ -1286,9 +1288,7 @@ export const russianResources = {
                 moreCapabilities: 'ещё {{count}}',
                 hiddenCapabilities: 'Скрытые компетенции: {{names}}',
                 openProfile: 'Открыть {{name}}',
-                rosterLockedNote: 'В списке показаны все, у кого есть профиль. Участники без профиля, а также модель и состояние подключения каждого агента появятся после разблокировки ключом администратора; до тех пор эти столбцы показывают «Неизвестно».',
                 rosterAgentKeyNote: 'В списке показаны все, у кого есть профиль. Участники без профиля, а также модель и состояние подключения каждого агента скрыты: эта вкладка браузера использует ключ агента, который не может их читать. Удалите ключ агента в Настройки → Доступ, затем разблокируйте ключом администратора.',
-                adminKeyNote: 'Для моделей и состояния подключения нужен ключ администратора, поэтому они показаны как «Неизвестно».',
                 emptyTitle: 'В команде пока никого нет',
             },
             teamImport: {
@@ -1443,7 +1443,6 @@ export const russianResources = {
                 agentDispatchNote: 'Агент получает работу, только пока он подключён, имеет подходящую роль и актуальную модель и располагает мощностью в итерации.',
                 noProfileYet: 'У этого агента пока нет профиля. В профиле хранятся его возможности и доступность по умолчанию.',
                 createLinkProfile: 'Создать и привязать профиль',
-                linkProfileNeedsAdminKey: 'Чтобы привязать или создать профиль агента, нужен ключ администратора.',
                 failedLinkProfile: 'Профиль создан, но не удалось привязать его к агенту. Повторите попытку, чтобы привязать его.',
                 chooseProfileFor: 'Профиль для {{agent}}',
                 profileUsedBy: 'Уже используют: {{agents}}',
@@ -1590,8 +1589,6 @@ export const russianResources = {
                 restoreBody: 'Текущие задачи, команда и расписание итерации будут заменены. Перед этим будет создан резервный снимок.',
                 restoreFailed: 'Не удалось восстановить снимок.',
                 restoreSuccess: 'Снимок восстановлен. Резервный снимок: {{snapshot}}',
-                adminRequired: 'Для восстановления снимка требуется админ-доступ.',
-                goToSettings: 'Настроить админ-доступ',
                 created: 'Создано: {{date}}',
                 reason: 'Причина: {{reason}}',
             },
@@ -1774,7 +1771,6 @@ export const russianResources = {
                 agentsNowDescription: 'Задачи на каждом этапе конвейера агентов.',
                 agentsNowScopeDescription: 'Задачи на каждом этапе конвейера агентов для «{{scope}}», как выбрано в панели области.',
                 agentsNowBacklog: 'Бэклог',
-                agentsNowLocked: 'Чтобы видеть конвейер агентов, нужен ключ администратора или ключ агента.',
                 openPipeline: 'Открыть конвейер',
                 onTrack: 'Идём по плану?',
                 figures: {
@@ -1873,7 +1869,6 @@ export const russianResources = {
                 description: 'Контролируйте автономных агентов-разработчиков, аренду задач, запуски и ограниченный набор данных выполнения.',
                 loading: 'Загрузка агентского конвейера…',
                 pipelineUnavailable: 'Не удалось загрузить агентский конвейер.',
-                runLogsNeedKey: 'Доску можно читать. Журналы запусков и действия требуют ключа администратора или ключа агента.',
                 staleWarning: 'Показаны последние подтверждённые данные, потому что обновить конвейер не удалось.',
                 emptyTitle: 'В конвейере нет активных задач',
                 emptyDescription: 'Подготовленная работа появится здесь после передачи агентам.',
@@ -2748,7 +2743,6 @@ export const russianResources = {
                 adminAccessEnterKey: 'Введите ключ администратора перед сохранением.',
                 adminAccessMissingOrInvalid: 'Нужен ключ администратора. Сохраните подходящий ключ на странице «Доступ» и повторите попытку.',
                 adminAccessBackendNotConfigured: 'На сервере не задан ключ администратора. Оператор задаёт WORKCHORD_ADMIN_API_KEY и перезапускает backend.',
-                adminAccessProtectedTitle: 'Нужен ключ администратора',
                 readOnlyTitle: 'Только чтение',
                 withheldValues: 'Скрыто без ключа администратора: {{names}}.',
                 unsaved: {
@@ -2773,9 +2767,6 @@ export const russianResources = {
                     eventPayloads: 'содержимое событий',
                 },
                 readOnlyBody: 'Изменения требуют ключа администратора. Адреса, логины и пути URL скрыты, пока вы не разблокируете редактирование.',
-                unlockEditing: 'Разблокировать редактирование',
-                adminAccessProtectedDescription: 'Для этого нужен ключ администратора в этой вкладке. Попросите его у оператора и добавьте на странице «Доступ».',
-                sharedUnlockProtectedDescription: 'Для этого нужен ключ администратора в этой вкладке. Нажмите «Разблокировать редактирование» вверху настроек и добавьте ключ, полученный у оператора.',
                 lockedTitle: 'Заблокировано',
                 editingUnlocked: 'Редактирование разблокировано',
                 schedulingRulesLoadFailed: 'Не удалось загрузить правила планирования.',

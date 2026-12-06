@@ -16,9 +16,10 @@ import { Button } from '../common/Button';
 import { Input } from '../common/Input';
 import { Select } from '../common/Select';
 import { SlideOverDrawer } from '../ui/SlideOverDrawer';
-import { AdminAccessPanel } from '../settings/AdminAccessPanel';
+import { AdminLockedSurface } from '../admin/AdminLockedSurface';
+import { AdminUnlockButton } from '../admin/AdminUnlockButton';
+import { useAdminUnlock } from '../admin/useAdminUnlock';
 import { SharedUnlockContext } from '../settings/sharedUnlock';
-import { InlineEmptyState } from '../ui/InlineEmptyState';
 import AgentManifestWorkflow from './AgentManifestWorkflow';
 import { ConnectionSteps } from './ConnectionSteps';
 import { MemberConnectionSummary } from './ConnectionState';
@@ -76,7 +77,7 @@ export type ConnectActorSelection = { selectedActor?: string | null; onSelectAct
 export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onSelectActor }: { showTitle?: boolean; origin?: ConnectOrigin } & ConnectActorSelection) => {
     const { t } = useTranslation();
     const { hasAdminKey } = useAdminAccess();
-    const [unlock, setUnlock] = useState(false);
+    const unlock = useAdminUnlock({ keepOpenAfterUnlock: true });
     const [advanced, setAdvanced] = useState(false);
     const [step, setStep] = useState(0);
     const [role, setRole] = useState<AgentTeamRole>('worker');
@@ -166,9 +167,9 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
             <span className="block text-xs font-normal text-content-secondary">{t(`${P}.modelKey`, { key: entry.key })}</span>
         </>;
     };
-    /** The label that tells waiting actors apart, including actors that share a profile: name, stable actor name, role and runtime. */
+    /** The label that names a waiting actor: its own name first, as the resumed view and Members name it, then the stable actor name, role and runtime. The profile is shown separately. */
     const memberLabel = (member: AgentTeamMemberSpec) => actorIdentityLabel({
-        displayName: announcedName(member), actorName: member.actor_name, role: t(`${P}.roles.${member.role}.name`), runtime: runtimeOfMember(member) === 'other' ? null : runtimeName(runtimeOfMember(member)),
+        displayName: member.display_name, actorName: member.actor_name, role: t(`${P}.roles.${member.role}.name`), runtime: runtimeOfMember(member) === 'other' ? null : runtimeName(runtimeOfMember(member)),
     });
     /** The exact actor, apart from the reusable profile it was or will be created from: the actor's own name and stable name. */
     const actorLabel = (member: AgentTeamMemberSpec) => actorIdentityLabel({ displayName: member.display_name, actorName: member.actor_name });
@@ -387,21 +388,13 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                     <p id="connect-unlock-note" className="mt-1 text-sm text-content-secondary">{t(`${P}.${resumed ? 'resumeStatus' : 'intro'}`)}</p>
                 </div>
                 {hasAdminKey && (status.isError || status.data?.can_mutate === false) && (
-                    <Button variant="secondary" aria-expanded={unlock} aria-controls="connect-unlock-panel" onClick={() => setUnlock(!unlock)}>
-                        {t('settings.unlockEditing')}
-                    </Button>
+                    <AdminUnlockButton controls={unlock.controls} />
                 )}
             </div>
             {originLine}
             {hasAdminKey && !advanced && !confirming && teamSummary('connect-team-header')}
-            {unlock && <div id="connect-unlock-panel"><AdminAccessPanel headingLevel={3} /></div>}
-            {!hasAdminKey ? <InlineEmptyState
-                title={t('emptyStates.team.connectTitle')}
-                description={t('emptyStates.team.connectBody')}
-                actions={<Button variant="secondary" aria-expanded={unlock} aria-controls="connect-unlock-panel" onClick={() => setUnlock(!unlock)}>
-                    {t('emptyStates.team.unlock')}
-                </Button>}
-            /> : <>
+            {unlock.panel}
+            {!hasAdminKey ? <AdminLockedSurface surface="connect" returnFocusTo="team-tab-connect" /> : <>
                 {loading && <p role="status" className="text-sm">{t(`${P}.loading`)}</p>}
                 {failed && <div role="alert" className="space-y-2 text-sm">
                     <p>{t(`${P}.loadFailed`)}</p>
@@ -437,6 +430,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                                 <Button variant="secondary" disabled={busy} className="resume-choice"
                                     ref={element => { if (element) choiceRefs.current.set(member.actor_key, element); else choiceRefs.current.delete(member.actor_key); }}
                                     onClick={() => chooseWaiting(member)}>{t(`${P}.resume`, { name: memberLabel(member) })}</Button>
+                                <p className="text-xs text-content-secondary">{t(`${P}.profileName`, { name: announcedName(member) })}</p>
                                 <p className="text-xs text-content-secondary" data-connection-state={memberConnection(waitingStatus).state}>
                                     {t(`agentTeamSetup.connectionState.states.${memberConnection(waitingStatus).state}`)}
                                 </p>

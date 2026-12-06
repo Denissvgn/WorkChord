@@ -14,11 +14,13 @@ _Auto-generated from `frontend/src/components/team/AgentModelAdministration.test
 | `../../pages/TeamPage` | `TeamPage` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `createTestQueryClient`, `renderWithProviders` | — | compiler-dependent |
 | `../../types/agent` | `AgentActor`, `AgentActorRosterItem`, `AgentCapabilities`, `AgentModelBinding`, `AgentModelCatalogEntry` | Declaration | erased |
+| `../../utils/adminAccess` | `ADMIN_API_KEY_CHANGED_EVENT`, `hasAdminApiKey` | — | compiler-dependent |
 | `../feedback/ToastProvider` | `ToastProvider` | — | compiler-dependent |
 | `./AgentModelAdministration` | `AgentModelAdministration` | — | compiler-dependent |
 | `@tanstack/react-query` | `QueryClientProvider` | — | compiler-dependent |
 | `@testing-library/react` | `act`, `render`, `screen`, `waitFor`, `within` | — | compiler-dependent |
 | `@testing-library/user-event` | `userEvent` | — | compiler-dependent |
+| `react` | `useEffect`, `useReducer` | — | compiler-dependent |
 | `react-router-dom` | `createMemoryRouter`, `RouterProvider` | — | compiler-dependent |
 | `vitest` | `beforeEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
 
@@ -43,12 +45,14 @@ flowchart LR
     n4["frontend/src/pages/TeamPage.tsx"]
     n5["frontend/src/test/renderWithProviders.tsx"]
     n6["frontend/src/types/agent.ts"]
+    n7["frontend/src/utils/adminAccess.ts"]
     n1 --> n0
     n1 --> n2
     n1 --> n3
     n1 --> n4
     n1 --> n5
     n1 --> n6
+    n1 --> n7
     n2 --> n6
     n4 --> n2
     n5 --> n0
@@ -60,6 +64,7 @@ flowchart LR
     click n4 "../modules/TeamPage.md"
     click n5 "../modules/renderWithProviders.md"
     click n6 "../modules/types_agent.md"
+    click n7 "../modules/adminAccess.md"
 ```
 
 ### Internal neighbors
@@ -72,9 +77,10 @@ flowchart LR
 | Outbound | [TeamPage](../modules/TeamPage.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 | Outbound | [types_agent](../modules/types_agent.md) |
+| Outbound | [adminAccess](../modules/adminAccess.md) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
-| typescript | 5 | 0 |
+| typescript | 6 | 0 |

@@ -171,12 +171,13 @@ describe('AgentManifestWorkflow authority and readiness', () => {
             name: i18n.t('agentTeamSetup.validate'),
         })).not.toBeInTheDocument();
         expect(screen.getByText(
-            i18n.t('settings.adminAccessProtectedTitle'),
+            i18n.t('adminView.locked.title', { surface: i18n.t('adminView.surfaces.setup.name') }),
         )).toBeVisible();
         expect(screen.getByRole('heading', {
             level: 3,
-            name: i18n.t('settings.adminAccessProtectedTitle'),
+            name: i18n.t('adminView.locked.title', { surface: i18n.t('adminView.surfaces.setup.name') }),
         })).toBeVisible();
+        expect(screen.getByTestId('admin-locked-surface')).toHaveAttribute('data-surface', 'setup');
         expect(screen.getByRole('heading', {
             level: 3,
             name: i18n.t('settings.adminAccessTitle'),
@@ -342,6 +343,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
         const editor = await screen.findByRole('textbox', {
             name: i18n.t('agentTeamSetup.secretFreeJson'),
         });
+        expect(screen.queryByTestId('admin-locked-surface')).not.toBeInTheDocument();
         expect(editor).toBeEnabled();
         expect(editor).toHaveClass('agent-team-master-editor');
         expect(editor).toHaveAttribute('rows', '18');

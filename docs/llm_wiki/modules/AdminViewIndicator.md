@@ -1,0 +1,59 @@
+# AdminViewIndicator Module
+
+**Path:** `frontend/src/components/admin/AdminViewIndicator.tsx`
+
+## Description
+
+_Auto-generated from `frontend/src/components/admin/AdminViewIndicator.tsx`._
+
+## Imports
+
+| Source | Symbols | Type-only | Runtime emission |
+|--------|---------|-----------|------------------|
+| `../../hooks/useAdminView` | `useAdminView` | — | compiler-dependent |
+| `lucide-react` | `LockKeyhole`, `ShieldCheck` | — | compiler-dependent |
+| `react-i18next` | `useTranslation` | — | compiler-dependent |
+
+## Module Signals
+
+| Signal | Values |
+|--------|--------|
+| Exports | `AdminViewIndicator` |
+
+## Local dependency map
+
+<!-- Auto-generated local dependency summary. Do not edit by hand. -->
+```mermaid
+flowchart LR
+    n0["frontend/src/components/admin/AdminViewIndicator.test.tsx"]
+    n1["frontend/src/components/admin/AdminViewIndicator.tsx"]
+    n2["frontend/src/components/layout/AppTopNav.tsx"]
+    n3["frontend/src/hooks/useAdminView.ts"]
+    n0 --> n1
+    n1 --> n3
+    n2 --> n1
+    click n0 "../modules/AdminViewIndicator.test.md"
+    click n1 "../modules/AdminViewIndicator.md"
+    click n2 "../modules/AppTopNav.md"
+    click n3 "../modules/useAdminView.md"
+```
+
+### Internal neighbors
+
+| Direction | Module |
+|---|---|
+| Inbound | [AdminViewIndicator.test](../modules/AdminViewIndicator.test.md) |
+| Inbound | [AppTopNav](../modules/AppTopNav.md) |
+| Outbound | [useAdminView](../modules/useAdminView.md) |
+
+### External packages
+
+| Language | Used packages | Undeclared packages |
+|---|---:|---:|
+| typescript | 2 | 0 |
+
+## Functions
+
+| Function | Signature | Decorators | Description |
+|----------|-----------|------------|-------------|
+| `AdminViewIndicator` | `()` | — | Says in the page chrome whether the admin view is on. The state is always in text for assistive |

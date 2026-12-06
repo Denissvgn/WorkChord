@@ -156,6 +156,7 @@ export const agentTeamSetupRussian = {
         resumeActor: 'Возобновляемый агент',
         resumeList: { actor: 'Агент', role: 'Роль', runtime: 'Рантайм', model: 'Модель', profile: 'Общий профиль' },
         profileKey: 'Ключ профиля {{key}}',
+        profileName: 'Профиль: {{name}}',
         profileShared: 'Тот же профиль могут использовать и другие агенты.',
         drawerChoose: 'Агенты, ожидающие подключения',
         drawerChooseHint: 'Выберите агента, чтобы увидеть шаги его подключения.',

@@ -194,9 +194,10 @@ describe('Team page', () => {
         const { user } = renderTeam();
 
         await screen.findByRole('button', { name: 'Open Builder' });
-        const note = screen.getByText(/This list shows everyone with a profile/);
+        const note = screen.getByRole('heading', { name: 'Hidden: Agent models and connection states' });
         expect(note).toBeVisible();
-        const unlock = screen.getByRole('button', { name: 'Unlock editing' });
+        expect(screen.getByText(/Those columns show Unknown until then/)).toBeVisible();
+        const unlock = screen.getByRole('button', { name: 'Unlock admin view' });
         await user.click(unlock);
         expect(unlock).toHaveAttribute('aria-expanded', 'true');
         expect(screen.getByLabelText(/Admin key/i)).toHaveAttribute('type', 'password');
@@ -205,10 +206,10 @@ describe('Team page', () => {
         await user.type(screen.getByLabelText(/Admin key/i), 'operator-key');
         await user.click(screen.getByRole('button', { name: 'Save key' }));
         // The note that held focus goes away, so focus returns to the tab and the result is announced.
-        expect(await screen.findByText(/Key accepted/)).toBeVisible();
+        expect(await screen.findByText('Admin view is on.')).toBeVisible();
         expect(screen.getByRole('tab', { name: 'Members' })).toHaveFocus();
         await waitFor(() => expect(services.agent.getActorRoster).toHaveBeenCalled());
-        await waitFor(() => expect(screen.queryByText(/This list shows everyone with a profile/)).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('heading', { name: 'Hidden: Agent models and connection states' })).not.toBeInTheDocument());
         await waitFor(() => expect(within(rowFor('Idle Agent')).queryByText('Unknown')).not.toBeInTheDocument());
     });
 
@@ -220,7 +221,7 @@ describe('Team page', () => {
         await screen.findByRole('button', { name: 'Open Builder' });
         expect(await screen.findByText(/uses an agent key that cannot read them/)).toBeVisible();
         expect(screen.getByRole('link', { name: 'Open Settings → Access' })).toHaveAttribute('href', '/settings?tab=access');
-        expect(screen.queryByRole('button', { name: 'Unlock editing' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Unlock admin view' })).not.toBeInTheDocument();
         clearAgentApiKey();
     });
 
@@ -255,7 +256,7 @@ describe('Team page', () => {
             expect(row.queryByText(/^0$/)).not.toBeInTheDocument();
             expect(row.queryByText(NEVER)).not.toBeInTheDocument();
         }
-        expect(screen.getByText(/Actors without a profile/)).toBeVisible();
+        expect(screen.getByText(/actors without a profile/)).toBeVisible();
         // People are still listed and readable.
         expect(within(rowFor('Ada Lovelace')).getByText('Person')).toBeVisible();
     });
@@ -306,7 +307,7 @@ describe('Team page', () => {
             expect(screen.queryByText(text)).not.toBeInTheDocument();
         }
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-        expect(screen.getByText(/Actors without a profile/)).toBeVisible();
+        expect(screen.getByText(/actors without a profile/)).toBeVisible();
 
         await user.click(screen.getByRole('button', { name: 'Open Builder' }));
         const drawer = within(await screen.findByRole('dialog', { name: 'Builder' }));
@@ -344,8 +345,8 @@ describe('Team page', () => {
         expect(screen.getByRole('tab', { name: 'Connect' })).toHaveAttribute('aria-selected', 'true');
         const connect = within(screen.getByRole('tabpanel'));
         expect(connect.getByRole('heading', { level: 2, name: 'Connect an agent' })).toBeVisible();
-        expect(connect.getByText('Connecting an agent needs the admin key')).toBeVisible();
-        expect(connect.getByText('Connecting and editing agents needs the admin key in this browser tab.')).toBeVisible();
+        expect(connect.getByRole('heading', { name: 'Hidden: Connecting an agent' })).toBeVisible();
+        expect(connect.getByText(/The steps for connecting an agent and editing its runtime/)).toBeVisible();
         expect(connect.getByText('Advanced: apply a team manifest')).toBeVisible();
         expect(screen.getByRole('tabpanel')).not.toHaveTextContent('not on this page yet');
         expect(screen.queryByRole('table')).not.toBeInTheDocument();
@@ -353,15 +354,15 @@ describe('Team page', () => {
         expect(within(screen.getByTestId('page-header')).queryByRole('button', { name: 'Add person or agent' })).not.toBeInTheDocument();
         expect(within(screen.getByTestId('page-header')).queryByRole('button', { name: 'Connect an agent' })).not.toBeInTheDocument();
 
-        // The admin key is asked for in place by the shared Unlock editing control.
-        const unlock = connect.getByRole('button', { name: 'Unlock editing' });
+        // The admin key is asked for in place by the shared unlock control.
+        const unlock = connect.getByRole('button', { name: 'Unlock admin view' });
         await user.click(unlock);
         expect(unlock).toHaveAttribute('aria-expanded', 'true');
         expect(connect.getByLabelText(/Admin key/i)).toHaveAttribute('type', 'password');
 
         await user.click(screen.getByRole('tab', { name: 'Models' }));
         expect(screen.getByRole('tab', { name: 'Models' })).toHaveAttribute('aria-selected', 'true');
-        expect(within(screen.getByRole('tabpanel')).getByText('Models are locked')).toBeVisible();
+        expect(within(screen.getByRole('tabpanel')).getByRole('heading', { name: 'Hidden: The model catalog and bindings' })).toBeVisible();
         expect(screen.getByRole('tabpanel')).not.toHaveTextContent('not on this page yet');
     });
 
@@ -492,6 +493,27 @@ describe('Team page', () => {
             expect(screen.queryByText('Connected')).not.toBeInTheDocument();
         });
 
+        it('lists a profile by its own name in the choice for an unlinked actor, even when its current PM is named by the actor', async () => {
+            services.agent.getActorRoster.mockResolvedValue([
+                actor({ id: 31, name: 'lead', display_name: 'Lead', role: 'pm', profile_id: 4 }),
+                actor({ id: 32, name: 'spare-pm', display_name: 'Spare PM', role: 'pm', profile_id: null }),
+            ]);
+            services.agent.getAgentTeamStatus.mockResolvedValue(teamStatus([
+                memberStatus({ actor_key: 'lead', actor_id: 31, actor_name: 'lead', display_name: 'Lead', role: 'pm' }),
+            ]));
+            services.team.getProfiles.mockResolvedValue([
+                ...PEOPLE, profile({ id: 4, display_name: 'Planner', profile_kind: 'agent', assignment_modes: ['ownership'] }),
+            ]);
+            const { user } = renderTeam();
+
+            await waitFor(() => expect(rowFor('Lead (lead)')).toBeVisible());
+            await user.click(screen.getByRole('button', { name: 'Open Spare PM (spare-pm)' }));
+            const drawer = within(await screen.findByRole('dialog', { name: 'Spare PM (spare-pm)' }));
+            // The profile is listed by its own name, as the review line and the effect text name it, not by the PM actor.
+            expect(drawer.getByRole('radio', { name: 'Planner' })).toBeVisible();
+            expect(drawer.queryByRole('radio', { name: 'Lead (lead)' })).not.toBeInTheDocument();
+        });
+
         it('tells the current PM, an inactive PM actor and a profile that may own work apart', async () => {
             services.agent.getActorRoster.mockResolvedValue([
                 actor({ id: 31, name: 'lead', display_name: 'Lead', role: 'pm', profile_id: 4 }),
@@ -504,10 +526,20 @@ describe('Team page', () => {
                 ...PEOPLE, profile({ id: 4, display_name: 'Planner', profile_kind: 'agent', assignment_modes: ['ownership'] }),
                 profile({ id: 5, display_name: 'Operator Person', assignment_modes: ['ownership'] }),
             ]);
-            renderTeam();
+            services.planning.readInitial.mockImplementation(async (_kind: string, id: number) => ({
+                resource_id: id, resource: profile({ id, display_name: 'Planner', profile_kind: 'agent', assignment_modes: ['ownership'] }), expected_revisions: { [id]: 1 }, complete: true,
+            }));
+            const { user } = renderTeam();
 
-            await waitFor(() => expect(within(rowFor('Planner')).getByTestId('configured-roles')).toHaveTextContent('Current PM of the team'));
-            expect(within(rowFor('Planner')).getByTestId('allowed-roles')).toHaveTextContent('Can own work');
+            // The current PM is named by its actor, the way the role step names it; its profile stays beneath.
+            await waitFor(() => expect(within(rowFor('Lead (lead)')).getByTestId('configured-roles')).toHaveTextContent('Current PM of the team'));
+            expect(within(rowFor('Lead (lead)')).getByText('Profile: Planner')).toBeVisible();
+            expect(within(rowFor('Lead (lead)')).getByTestId('allowed-roles')).toHaveTextContent('Can own work');
+            // The drawer it opens carries the same name, with the profile beneath as its subtitle.
+            await user.click(screen.getByRole('button', { name: 'Open Lead (lead)' }));
+            const drawer = await screen.findByRole('dialog', { name: 'Lead (lead)' });
+            expect(within(drawer).getByText(/Profile: Planner/)).toBeVisible();
+            expect(within(drawer).queryByRole('heading', { name: 'Planner' })).not.toBeInTheDocument();
             expect(within(rowFor('Spare PM (spare-pm)')).getByTestId('configured-roles')).toHaveTextContent('PM actor, not the current PM');
             // Allowing ownership work does not make a person the PM.
             const person = within(rowFor('Operator Person'));

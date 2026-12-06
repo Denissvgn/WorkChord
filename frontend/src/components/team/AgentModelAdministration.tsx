@@ -9,7 +9,9 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ButtonLink } from '../common/ButtonLink';
-import { AdminAccessPanel } from '../settings/AdminAccessPanel';
+import { AdminLockedSurface } from '../admin/AdminLockedSurface';
+import { AdminUnlockButton } from '../admin/AdminUnlockButton';
+import { useAdminUnlock } from '../admin/useAdminUnlock';
 import { useAgentAccess } from '../../hooks/useAgentAccess';
 import { useAdminAccess } from '../../hooks/useAdminAccess';
 import { agentService } from '../../services/agentService';
@@ -185,8 +187,8 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
     // Catalog entries and bindings are created and edited in the shared drawer.
     const [catalogDrawerOpen, setCatalogDrawerOpen] = useState(false);
     const [bindingDrawerOpen, setBindingDrawerOpen] = useState(false);
-    // The admin key is asked for here, on the Models tab, so unlocking never leaves it.
-    const [unlockOpen, setUnlockOpen] = useState(false);
+    // The admin view is asked for here, on the Models tab, so unlocking never leaves it.
+    const unlock = useAdminUnlock({ returnFocusTo: 'team-tab-models' });
     const [auditRationale, setAuditRationale] = useState('');
     const reasonRef = useRef('');
     const reconcileRef = useRef(false);
@@ -236,13 +238,6 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
         enabled: hasModelKey && canRead,
         retry: protectedQueryRetry,
     });
-
-    // A successful unlock closes the panel, which would drop focus, so the result is announced and focus returns to the tab.
-    const keyAccepted = () => {
-        setUnlockOpen(false);
-        toast.success(t('settings.adminAccessAccepted'));
-        document.getElementById('team-tab-models')?.focus();
-    };
 
     const refreshEvidence = (clearConflict = true) => {
         if (clearConflict) {
@@ -717,9 +712,7 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
         const unlockAction = hasAgentKey ? (
             <ButtonLink variant="primary" to="/settings?tab=access">{t('modelAdministration.removeAgentKey')}</ButtonLink>
         ) : (
-            <Button type="button" variant="primary" aria-expanded={unlockOpen} aria-controls="models-unlock-panel" onClick={() => setUnlockOpen(open => !open)}>
-                {t('emptyStates.team.unlock')}
-            </Button>
+            <AdminUnlockButton controls={unlock.controls} variant="primary" />
         );
         const loadingAction = <Button type="button" disabled>{t('modelAdministration.addModel')}</Button>;
         // Without any key the locked card carries the one unlock action, so the header shows none.
@@ -761,7 +754,7 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
         };
     }, [hasModelKey, accessLoading, accessFailed, accessFetching, retryAccess,
         hasAgentKey, canRead, canAdminister, evidenceError, evidenceLoading, evidenceRetrying, retryFailedEvidence,
-        catalog.length, createBinding, createCatalog, isMutating, unlockOpen, t]);
+        catalog.length, createBinding, createCatalog, isMutating, unlock.controls, t]);
 
     useEffect(() => {
         onHeaderActionsChange?.(headerActions);
@@ -769,28 +762,14 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
 
     useEffect(() => () => onHeaderActionsChange?.(null), [onHeaderActionsChange]);
 
-    const unlockPanel = unlockOpen && !hasAgentKey && <div id="models-unlock-panel"><AdminAccessPanel headingLevel={3} onAccepted={keyAccepted} /></div>;
+    const unlockPanel = !hasAgentKey && unlock.panel;
     const agentKeyNote = <p className="text-sm text-content-secondary">{t('modelAdministration.agentKeyNote')}</p>;
     // The page header carries the unlock action; a card repeats it only when there is no header.
-    const cardUnlock = onHeaderActionsChange ? undefined : (
-        <Button type="button" aria-expanded={unlockOpen} aria-controls="models-unlock-panel" onClick={() => setUnlockOpen(open => !open)}>
-            {t('emptyStates.team.unlock')}
-        </Button>
-    );
+    const cardUnlock = onHeaderActionsChange ? undefined : <AdminUnlockButton controls={unlock.controls} />;
     const withUnlockPanel = (content: ReactNode) => <div className="space-y-4">{unlockPanel}{content}</div>;
 
     if (!hasModelKey) {
-        return withUnlockPanel(
-            <InlineEmptyState
-                title={t('emptyStates.team.modelsTitle')}
-                description={t('emptyStates.team.modelsBody')}
-                actions={
-                    <Button type="button" variant="primary" aria-expanded={unlockOpen} aria-controls="models-unlock-panel" onClick={() => setUnlockOpen(open => !open)}>
-                        {t('emptyStates.team.unlock')}
-                    </Button>
-                }
-            />,
-        );
+        return <AdminLockedSurface surface="models" returnFocusTo="team-tab-models" unlockVariant="primary" />;
     }
 
     if (accessLoading) {

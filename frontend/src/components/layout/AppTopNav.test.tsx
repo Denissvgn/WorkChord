@@ -52,6 +52,12 @@ describe('AppTopNav', () => {
         scopeServiceMocks.projects.getAll.mockResolvedValue([]);
     });
 
+    it.each(['/roadmap', '/team', '/settings', '/tasks'])('shows whether the admin view is on in the bar of %s', path => {
+        renderWithProviders(<AppTopNav />, { initialEntries: [path] });
+        const bar = within(screen.getByTestId('app-navbar'));
+        expect(bar.getByTestId('admin-view-indicator')).toHaveTextContent('Admin view off');
+    });
+
     it('holds the brand, a scope slot, Commands, Help and the account menu, left to right, with no tabs', () => {
         renderWithProviders(<AppTopNav />, { initialEntries: ['/roadmap'] });
 

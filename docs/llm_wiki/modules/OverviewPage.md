@@ -10,6 +10,7 @@ Overview combines the selected scope’s task counts, planning signals and curre
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../components/admin/AdminLockedSurface` | `AdminLockedSurface` | — | compiler-dependent |
 | `../components/common/Button` | `Button` | — | compiler-dependent |
 | `../components/common/ButtonLink` | `ButtonLink` | — | compiler-dependent |
 | `../components/feedback/QueryState` | `QueryErrorState`, `QueryLoadingState`, `QueryStaleState` | — | compiler-dependent |
@@ -74,7 +75,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (5) |
-| Outbound | `frontend` (27) |
+| Outbound | `frontend` (28) |
 
 ### External packages
 
@@ -82,14 +83,14 @@ flowchart LR
 |---|---:|---:|
 | typescript | 5 | 0 |
 
-> All 32 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 33 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [OverviewLocationState](../entities/OverviewLocationState.md) | Type alias | 76 | <pre><code>&#123;&#10;    returnFocusId&#63;&#58; string&#59;&#10;&#125;</code></pre> | — |
-| [SourceState](../entities/SourceState.md) | Type alias | 84 | `'loading' \| 'failed' \| 'stale' \| 'ready' \| 'unavailable'` | Whether a source Overview needs has arrived. 'stale' means a refresh failed and the last |
-| [AttentionSource](../entities/AttentionSource.md) | Type alias | 86 | `'tasks' \| 'pipeline' \| 'plan'` | — |
-| [TaskGroup](../entities/TaskGroup.md) | Type alias | 97 | `{ iteration: Iteration \| null; roots: Task[] }` | The tasks Overview counts: one group per iteration in view, or the project's backlog. |
-| [ListedTask](../entities/OverviewPage_ListedTask.md) | Type alias | 100 | `{ task: Task; iteration: Iteration \| null }` | A task in one of Overview's own lists, with the iteration it belongs to. |
+| [OverviewLocationState](../entities/OverviewLocationState.md) | Type alias | 77 | <pre><code>&#123;&#10;    returnFocusId&#63;&#58; string&#59;&#10;&#125;</code></pre> | — |
+| [SourceState](../entities/SourceState.md) | Type alias | 85 | `'loading' \| 'failed' \| 'stale' \| 'ready' \| 'unavailable'` | Whether a source Overview needs has arrived. 'stale' means a refresh failed and the last |
+| [AttentionSource](../entities/AttentionSource.md) | Type alias | 87 | `'tasks' \| 'pipeline' \| 'plan'` | — |
+| [TaskGroup](../entities/TaskGroup.md) | Type alias | 98 | `{ iteration: Iteration \| null; roots: Task[] }` | The tasks Overview counts: one group per iteration in view, or the project's backlog. |
+| [ListedTask](../entities/OverviewPage_ListedTask.md) | Type alias | 101 | `{ task: Task; iteration: Iteration \| null }` | A task in one of Overview's own lists, with the iteration it belongs to. |
