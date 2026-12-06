@@ -81,9 +81,9 @@ describe('capacity rows by kind', () => {
 });
 
 describe('target editing', () => {
-    const open = async (item = opus()) => {
+    const open = async (item = opus(), more: QuotaUtilization[] = [], canManage = true) => {
         const view = renderWithProviders(<CapacitySection iteration={{ id: 9, start_date: '2026-01-01', end_date: '2026-01-31' } as Iteration}
-            iterations={[]} members={[]} primary quota={[item]} quotaIssues={[]} />);
+            iterations={[]} members={[]} primary quota={[item, ...more]} quotaIssues={[]} canManage={canManage} />);
         await screen.findByRole('row', { name: /Opus agent/ });
         return view;
     };
@@ -114,16 +114,46 @@ describe('target editing', () => {
         await waitFor(() => expect(iterations.setModelTarget).toHaveBeenCalledWith(9, 'claude-opus', { target_utilization_percent: 60, account_id: 3 }));
     });
 
-    it('warns above 90% of the projected quota and refuses an out-of-range target', async () => {
+    // Opus planned 100% of its 60% share and Sonnet 80% of its 40% share: 60 + 32 = 92% of the account's quota.
+    const sonnet = () => opus({ catalog_key: 'claude-sonnet', catalog_entry_id: 12, team_member_ids: [3], target_percent: '40', target_source: 'iteration',
+        target_revision: 1, planned_percent: '80' });
+    const opusSet = () => opus({ target_percent: '60', target_source: 'iteration', target_revision: 2, planned_percent: '100' });
+
+    it('warns per supplier account above 90% planned and when the targets add up past 100%', async () => {
+        const view = await open(opusSet(), [sonnet()]);
+        expect(screen.getByTestId('quota-account-share')).toHaveTextContent('Planned: 92% of the supplier\'s projected quota · above 90% leaves Claude subscription no room');
+        await view.user.click(screen.getAllByRole('button', { name: 'Edit the target for claude-opus' })[1]);
+        const form = screen.getByRole('form', { name: 'Target for claude-opus' });
+        const preview = within(form).getByTestId('quota-target-preview');
+        expect(preview).toHaveTextContent('Planned: 92% of the supplier\'s projected quota · above 90% leaves');
+        expect(preview).not.toHaveTextContent('add up to');
+        const input = within(form).getByRole('spinbutton');
+        await view.user.clear(input);
+        await view.user.type(input, '70');
+        await waitFor(() => expect(preview).toHaveTextContent('The targets set for Claude subscription add up to 110%, above 100%'));
+    });
+
+    it('does not warn for an account planned below 90%', async () => {
+        await open(opus({ planned_percent: '58.2' }));
+        expect(screen.getByTestId('quota-account-share')).toHaveTextContent('Planned: 58.2% of the supplier\'s projected quota');
+        expect(screen.getByTestId('quota-account-share')).not.toHaveTextContent('above');
+    });
+
+    it('rounds the target to two decimals and refuses an out-of-range one', async () => {
+        iterations.setModelTarget.mockResolvedValue({});
         const view = await open(opus({ planned_hours: '64' }));
         await view.user.click(screen.getAllByRole('button', { name: 'Edit the target for claude-opus' })[1]);
         const form = screen.getByRole('form', { name: 'Target for claude-opus' });
-        expect(within(form).getByTestId('quota-target-preview')).toHaveTextContent('Planned work is 93.1% of this model');
+        expect(within(form).getByText("Share of the supplier's quota (%)")).toBeInTheDocument();
         const input = within(form).getByRole('spinbutton');
         await view.user.clear(input);
         await view.user.type(input, '120');
         expect(within(form).getByRole('button', { name: 'Save target' })).toBeDisabled();
         expect(within(form).getByTestId('quota-target-preview')).toHaveTextContent('Enter a target to see its effect.');
+        await view.user.clear(input);
+        await view.user.type(input, '33.33333333');
+        await view.user.click(within(form).getByRole('button', { name: 'Save target' }));
+        await waitFor(() => expect(iterations.setModelTarget).toHaveBeenCalledWith(9, 'claude-opus', { target_utilization_percent: 33.33, account_id: 3 }));
     });
 
     it('clears a stored target with the default and sends the stored revision', async () => {
@@ -133,6 +163,27 @@ describe('target editing', () => {
         await view.user.click(screen.getByRole('button', { name: 'Use the default' }));
         await waitFor(() => expect(iterations.setModelTarget).toHaveBeenCalledWith(9, 'claude-opus',
             { target_utilization_percent: null, account_id: 3, expected_revision: 4 }));
+    });
+
+    it('reloads and asks for a review when the target changed meanwhile', async () => {
+        iterations.setModelTarget.mockRejectedValue({ isAxiosError: true, response: { status: 409, data: { detail: { code: 'model_target_revision_conflict', message: 'The model\'s target changed.' } } } });
+        const view = await open(opus({ target_percent: '60', target_source: 'iteration', target_revision: 4 }));
+        const before = team.getByIteration.mock.calls.length;
+        await view.user.click(screen.getAllByRole('button', { name: 'Edit the target for claude-opus' })[1]);
+        const form = screen.getByRole('form', { name: 'Target for claude-opus' });
+        const input = within(form).getByRole('spinbutton');
+        await view.user.clear(input);
+        await view.user.type(input, '70');
+        await view.user.click(within(form).getByRole('button', { name: 'Save target' }));
+        expect(await within(form).findByRole('alert')).toHaveTextContent('This target changed meanwhile');
+        expect(input).toHaveValue(60);
+        await waitFor(() => expect(team.getByIteration.mock.calls.length).toBeGreaterThan(before));
+    });
+
+    it('shows the targets read-only to a reader who cannot manage the iteration', async () => {
+        await open(opusSet(), [], false);
+        expect(screen.getByRole('row', { name: /Opus agent/ })).toHaveTextContent('Target 60%');
+        expect(screen.queryByRole('button', { name: /Edit the target/ })).not.toBeInTheDocument();
     });
 });
 

@@ -107,7 +107,7 @@ export const CapacityTable = ({ members, workloads, onEdit, onTimeOff, onRemove,
                 </tr>
                 {editing && planned && iterationId !== undefined && <tr className="border-b border-border">
                     <td colSpan={5} className="px-2 py-3">
-                        <QuotaTargetEditor iterationId={iterationId} item={planned} onClose={() => onEditTarget?.(null)} />
+                        <QuotaTargetEditor iterationId={iterationId} item={planned} accountItems={[...new Set(quota?.values())]} onClose={() => onEditTarget?.(null)} />
                     </td>
                 </tr>}</Fragment>;
             })}

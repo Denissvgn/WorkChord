@@ -221,7 +221,8 @@ const CheckpointBody = ({
         return <CapacitySection key={readiness.currentIteration.id} iteration={readiness.currentIteration}
             iterations={readiness.iterations} members={readiness.teamMembers} primary={section.state !== 'done'}
             undispatchable={readiness.planningSummary?.undispatchable_agent_rows ?? []}
-            quota={readiness.planningSummary?.quota_utilization} quotaIssues={readiness.planningSummary?.supplier_quota_issues} />;
+            quota={readiness.planningSummary?.quota_utilization} quotaIssues={readiness.planningSummary?.supplier_quota_issues}
+            canManage={readiness.planningSummary?.closure?.can_manage !== false} />;
     }
     if (section.id === 'work' && readiness.currentIteration) {
         return <PlanWorkSection key={iterationId} iteration={readiness.currentIteration} tasks={readiness.planningLeafTasks}

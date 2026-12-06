@@ -1,6 +1,6 @@
 import type { QuotaDecimal, QuotaUtilization } from '../../types/quota';
 
-/** Above this share of a supplier model's projected quota there is no room left for review, PM work and rework. */
+/** Above this share of a supplier account's projected quota there is no room left for review, PM work and rework. */
 export const PLANNED_SHARE_WARNING_PERCENT = 90;
 
 const EPSILON = 1e-6;
@@ -19,9 +19,6 @@ export interface QuotaEffect {
     plannedHours: number;
     /** Hours planned beyond what is available; 0 when the work fits. */
     overHours: number;
-    /** Planned hours as a percentage of the model's whole projected quota, whatever the target. */
-    plannedShareOfProjected: number | null;
-    warnsShare: boolean;
 }
 
 /**
@@ -38,15 +35,11 @@ export const effectAtTarget = (item: QuotaUtilization, target: number): QuotaEff
     const factor = target / current;
     const capacityHours = capacity * factor;
     const availableHours = available * factor;
-    const projectedHours = capacity * 100 / current;
-    const plannedShareOfProjected = projectedHours > 0 ? planned * 100 / projectedHours : null;
     return {
         capacityHours,
         availableHours,
         plannedHours: planned,
         overHours: planned > availableHours + EPSILON ? planned - availableHours : 0,
-        plannedShareOfProjected,
-        warnsShare: plannedShareOfProjected !== null && plannedShareOfProjected > PLANNED_SHARE_WARNING_PERCENT + EPSILON,
     };
 };
 
@@ -64,3 +57,35 @@ export const quotaByMember = (items: QuotaUtilization[] | undefined) => {
     for (const item of items ?? []) for (const id of item.team_member_ids) rows.set(id, item);
     return rows;
 };
+
+export interface AccountShare {
+    /** The account's models' planned work as a percentage of its projected quota for the iteration. */
+    plannedSharePercent: number;
+    warnsPlanned: boolean;
+    /** The explicitly set targets of the account's models added up (models on the default share are not counted). */
+    targetSum: number;
+}
+
+export const TARGET_SUM_LIMIT_PERCENT = 100;
+
+/**
+ * One supplier account across its models. A model's planned units over the account's projected units is its
+ * planned percent of its share times the share; that needs no units, so it also holds where money is masked.
+ * ``draft`` replaces one model's stored target in the target sum.
+ */
+export const accountShare = (items: QuotaUtilization[], accountId: number,
+    draft?: { catalogKey: string; target: number | null }): AccountShare => {
+    let planned = 0;
+    let targetSum = 0;
+    for (const item of items) {
+        if (item.account_id !== accountId) continue;
+        const share = quotaNumber(item.planned_percent);
+        const target = quotaNumber(item.target_percent) ?? 100;
+        if (share !== null) planned += share * target / 100;
+        if (draft?.catalogKey === item.catalog_key) targetSum += draft.target ?? 0;
+        else if (item.target_source === 'iteration') targetSum += target;
+    }
+    return { plannedSharePercent: planned, warnsPlanned: planned > PLANNED_SHARE_WARNING_PERCENT + EPSILON, targetSum };
+};
+
+export const targetSumExceeds = (share: AccountShare) => share.targetSum > TARGET_SUM_LIMIT_PERCENT + EPSILON;

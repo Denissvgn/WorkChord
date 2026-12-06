@@ -7,7 +7,7 @@ import { useScopeLink } from '../../features/scope/useScopeLink';
 import type { QuotaUtilization, SupplierQuotaIssue } from '../../types/quota';
 import { formatDate } from '../../utils/formatDate';
 import { formatDecimal } from '../../utils/workNumbers';
-import { currentEffect, PLANNED_SHARE_WARNING_PERCENT, quotaKey, quotaNumber } from './quotaPlanning';
+import { accountShare, currentEffect, PLANNED_SHARE_WARNING_PERCENT, quotaKey, quotaNumber } from './quotaPlanning';
 
 /** An amount of supplier quota: a percentage of a weekly window, or money for a reader allowed to see it. */
 const units = (value: number | null | undefined, unit: 'percent' | 'cost', currency: string | null | undefined, locale: string) => {
@@ -24,7 +24,7 @@ const hoursText = (value: number | null | undefined, locale: string) => `${forma
 
 /** One finding in words: which supplier, which model, the quantities and what to do next. */
 const IssueItem = ({ issue, quota, onEditTarget }: {
-    issue: SupplierQuotaIssue; quota: QuotaUtilization[]; onEditTarget: (key: string) => void;
+    issue: SupplierQuotaIssue; quota: QuotaUtilization[]; onEditTarget?: (key: string) => void;
 }) => {
     const { t, i18n } = useTranslation();
     const scopeLink = useScopeLink();
@@ -76,7 +76,7 @@ const IssueItem = ({ issue, quota, onEditTarget }: {
             </ul>}
             <p className="flex flex-wrap items-center gap-2 text-sm text-content-secondary">
                 <span><span className="font-medium text-content-primary">{t('capacity.quota.issue.nextAction')}</span> {action}</span>
-                {issue.code === 'supplier_quota_overcommitted' && match && <Button size="sm" variant="secondary" onClick={() => onEditTarget(quotaKey(match))}>
+                {issue.code === 'supplier_quota_overcommitted' && match && onEditTarget && <Button size="sm" variant="secondary" onClick={() => onEditTarget(quotaKey(match))}>
                     {t('capacity.quota.editTarget', { model })}
                 </Button>}
                 {issue.code === 'supplier_quota_unknown' && <Link className="inline-flex items-center gap-1 text-action underline" to={scopeLink('/team')}>
@@ -88,7 +88,7 @@ const IssueItem = ({ issue, quota, onEditTarget }: {
 };
 
 const ModelLine = ({ item, onEditTarget, t, locale }: {
-    item: QuotaUtilization; onEditTarget: (key: string) => void; t: TFunction; locale: string;
+    item: QuotaUtilization; onEditTarget?: (key: string) => void; t: TFunction; locale: string;
 }) => {
     const effect = currentEffect(item);
     const width = effect ? Math.min(100, effect.availableHours > 0 ? effect.plannedHours / effect.availableHours * 100 : 100) : 0;
@@ -101,8 +101,8 @@ const ModelLine = ({ item, onEditTarget, t, locale }: {
                         {t('capacity.quota.target', { percent: formatDecimal(quotaNumber(item.target_percent), locale, 1) })}
                         {' · '}{t('capacity.quota.fill', { fill: formatDecimal(quotaNumber(item.utilization_percent), locale, 0) })}
                     </span>
-                    <Button size="sm" variant="ghost" onClick={() => onEditTarget(quotaKey(item))}
-                        aria-label={t('capacity.quota.editTarget', { model: item.catalog_key })}>{t('capacity.quota.edit')}</Button>
+                    {onEditTarget && <Button size="sm" variant="ghost" onClick={() => onEditTarget(quotaKey(item))}
+                        aria-label={t('capacity.quota.editTarget', { model: item.catalog_key })}>{t('capacity.quota.edit')}</Button>}
                 </span>
             </div>
             {effect ? <>
@@ -113,9 +113,6 @@ const ModelLine = ({ item, onEditTarget, t, locale }: {
                     {t('capacity.quota.plannedOfAvailable', { planned: hoursText(effect.plannedHours, locale), available: hoursText(effect.availableHours, locale) })}
                     {effect.overHours > 0 && <>{' · '}{t('teamCapacity.hoursOver', { hours: formatDecimal(effect.overHours, locale, 1) })}</>}
                 </p>
-                {effect.warnsShare && effect.plannedShareOfProjected !== null && <p className="text-sm text-feedback-warning-foreground">
-                    {t('capacity.quota.previewShareWarning', { share: formatDecimal(effect.plannedShareOfProjected, locale, 1), limit: PLANNED_SHARE_WARNING_PERCENT })}
-                </p>}
                 {item.unknown_effort_task_count > 0 && <p className="text-xs text-content-secondary">{t('capacity.quota.unknownEffort', { count: item.unknown_effort_task_count })}</p>}
             </> : <p className="text-sm text-content-secondary">{t('capacity.quota.unknown', { reason: t(`capacity.quota.reason.${item.reason ?? 'unknown'}`, { defaultValue: t('capacity.quota.reason.unknown') }) })}</p>}
         </li>
@@ -128,7 +125,9 @@ const ModelLine = ({ item, onEditTarget, t, locale }: {
  * carries the findings and a schedule commitment refuses an over-commitment on its own.
  */
 export const QuotaUtilizationPanel = ({ quota, issues, onEditTarget }: {
-    quota: QuotaUtilization[]; issues: SupplierQuotaIssue[]; onEditTarget: (key: string) => void;
+    quota: QuotaUtilization[]; issues: SupplierQuotaIssue[];
+    /** Absent for a reader who may not manage the iteration: the targets are then read-only. */
+    onEditTarget?: (key: string) => void;
 }) => {
     const { t, i18n } = useTranslation();
     const locale = i18n.resolvedLanguage ?? i18n.language;
@@ -142,13 +141,20 @@ export const QuotaUtilizationPanel = ({ quota, issues, onEditTarget }: {
                 <h3 id="capacity-quota" className="font-semibold">{t('capacity.quota.title')}{attention && <> · {issues.length}</>}</h3>
                 <p className="text-sm text-content-secondary">{t('capacity.quota.intro')}</p>
             </div>
-            {accounts.map(([accountId, name]) => <div key={accountId} className="space-y-1">
+            {accounts.map(([accountId, name]) => {
+                const share = accountShare(quota, accountId);
+                return <div key={accountId} className="space-y-1">
                 <h4 className="text-sm font-semibold text-content-secondary">{name}</h4>
+                <p className={`text-sm ${share.warnsPlanned ? 'text-feedback-warning-foreground' : 'text-content-secondary'}`} data-testid="quota-account-share">
+                    {t('capacity.quota.accountShare', { share: formatDecimal(share.plannedSharePercent, locale, 1) })}
+                    {share.warnsPlanned && <>{' · '}{t('capacity.quota.accountShareWarning', { supplier: name, share: formatDecimal(share.plannedSharePercent, locale, 1), limit: PLANNED_SHARE_WARNING_PERCENT })}</>}
+                </p>
                 <ul className="divide-y divide-border">
                     {quota.filter(item => item.account_id === accountId).map(item =>
                         <ModelLine key={quotaKey(item)} item={item} onEditTarget={onEditTarget} t={t} locale={locale} />)}
                 </ul>
-            </div>)}
+                </div>;
+            })}
             {attention && <div className="space-y-1">
                 <h4 className="text-sm font-semibold text-feedback-warning-foreground">{t('capacity.quota.issuesTitle')}</h4>
                 <ul className="divide-y divide-border">

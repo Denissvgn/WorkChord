@@ -24,13 +24,15 @@ import type { QuotaUtilization, SupplierQuotaIssue } from '../../types/quota';
 
 const CONNECT_PARAM = 'connect';
 
-export const CapacitySection = ({ iteration, iterations, members, primary, undispatchable = [], quota = [], quotaIssues = [] }: {
+export const CapacitySection = ({ iteration, iterations, members, primary, undispatchable = [], quota = [], quotaIssues = [], canManage = true }: {
     iteration: Iteration; iterations: Iteration[]; members: TeamMember[]; primary: boolean;
     /** Agent rows with open work that no agent can be dispatched for, from planning readiness. */
     undispatchable?: UndispatchableAgentRow[];
     /** Agent rows that plan by supplier quota, and the quota findings, from planning readiness. */
     quota?: QuotaUtilization[];
     quotaIssues?: SupplierQuotaIssue[];
+    /** Whether the reader may manage the iteration (set its model targets); readers see the targets only. */
+    canManage?: boolean;
 }) => {
     const { t } = useTranslation();
     const client = useQueryClient();
@@ -101,10 +103,10 @@ export const CapacitySection = ({ iteration, iterations, members, primary, undis
         {copy.isError && <p role="alert" className="text-sm text-feedback-danger-foreground">{getApiErrorMessage(copy.error, t('capacity.copyFailed'))}</p>}
         {copy.isSuccess && <p role="status" className="text-sm text-content-secondary">{t('capacity.copied')}</p>}
         <UndispatchableAgentRows rows={undispatchable} />
-        <QuotaUtilizationPanel quota={quota} issues={quotaIssues} onEditTarget={setEditingTarget} />
+        <QuotaUtilizationPanel quota={quota} issues={quotaIssues} onEditTarget={canManage ? setEditingTarget : undefined} />
         {importingVacations && <VacationCsvImport iterationId={iteration.id} onSuccess={() => { setImportingVacations(false); void refreshCapacity(client); }} />}
         <TeamList iterationId={iteration.id} onEdit={setEditing} layout="table"
-            quota={quotaRows} editingTarget={editingTarget} onEditTarget={setEditingTarget} />
+            quota={quotaRows} editingTarget={editingTarget} onEditTarget={canManage ? setEditingTarget : undefined} />
         {editing && <SlideOverDrawer open title={t('teamPage.editCapacity')} subtitle={editing.name} closeDisabled={formState.pending} onClose={() => setEditing(null)}>
             <div className="p-5"><TeamForm iterationId={iteration.id} initialData={editing} onStateChange={setFormState}
                 onCancel={() => setEditing(null)} onSuccess={() => { setEditing(null); void refreshCapacity(client); }} /></div>
