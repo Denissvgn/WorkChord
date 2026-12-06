@@ -786,7 +786,9 @@ class TriageService:
         from app.models.label import Label
 
         projects = (
-            await self.db.execute(select(Project.id, Project.name).order_by(Project.id))
+            await self.db.execute(select(Project.id, Project.name)
+                .where(Project.status.in_(["planned", "active"]))
+                .order_by(Project.id))
         ).all()
         slugs = (
             await self.db.execute(

@@ -58,10 +58,14 @@ async def test_http_create_refuses_naming_every_missing_field(delivery_store):  
     factory, scenario, _ = delivery_store
     await _seed_labels(factory)
     name = await _project_name(factory, scenario)
+    async with factory() as db:
+        db.add(Project(name="Closed project", status="completed"))
+        await db.commit()
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
         refused = await client.post("/api/triage", json={"title": "Bare"})
         assert refused.status_code == 400, refused.text
         _assert_refusal(refused.json()["detail"], ["project_hint_id", "labels", "priority_hint"], name)
+        assert "Closed project" not in refused.json()["detail"]
 
         partial = await client.post("/api/triage", json={"title": "Partial", "project_hint_id": scenario.projects[0], "labels": ["  "]})
         assert partial.status_code == 400
