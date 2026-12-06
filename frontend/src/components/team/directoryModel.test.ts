@@ -58,6 +58,17 @@ describe('team directory model', () => {
         expect(kinds([actor({ profile_id: 5 })], 'unavailable')).toEqual(['hybrid']);
     });
 
+    it('keeps a person profile a person when an actor is linked to it, and lists that actor on its own row', () => {
+        const person = profile({ id: 6, display_name: 'Ops Desk', profile_kind: 'human', automation_enabled: false });
+        const linked = actor({ id: 12, display_name: 'Ops Bot', name: 'ops-bot', profile_id: 6 });
+        const kindsOf = (state: 'loaded' | 'unavailable', roster: AgentActorRosterItem[]) => buildDirectory([person], roster, state, NOW)
+            .map(row => [row.key, row.kind, row.actors.length]);
+
+        expect(kindsOf('loaded', [linked])).toEqual([['actor-12', 'agent', 1], ['profile-6', 'person', 0]]);
+        expect(kindsOf('unavailable', [linked])).toEqual([['actor-12', 'agent', 1], ['profile-6', 'person', 0]]);
+        expect(kindsOf('unavailable', [])).toEqual([['profile-6', 'person', 0]]);
+    });
+
     it('keeps a person as a person and an agent profile as an agent, with or without a linked actor', () => {
         const person = profile({ id: 6, display_name: 'Ada', profile_kind: 'human', automation_enabled: false });
         const agentProfile = profile({ id: 7, display_name: 'Builder', profile_kind: 'agent' });

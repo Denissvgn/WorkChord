@@ -966,7 +966,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
                 {profileId !== null && (
                     <div className="space-y-2">
                         <p className="text-xs text-content-tertiary">{t('teamProfiles.calendarSavesImmediately')}</p>
-                        <PersonCapacity profileId={profileId} manage label={t('teamProfiles.defaultAvailability')} subject={agent ? 'agent' : 'person'} />
+                        <PersonCapacity profileId={profileId} manage label={t('teamProfiles.defaultAvailability')} subject={row?.kind === 'agent' ? 'agent' : 'person'} />
                     </div>
                 )}
                 {confirmationDialog}

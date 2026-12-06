@@ -29,6 +29,8 @@ const agentServiceMock = vi.hoisted(() => ({ linkActorProfile: vi.fn(), getActor
 vi.mock('../../services/agentService', () => ({ agentService: agentServiceMock }));
 vi.mock('../../services/planningInputService', () => ({ planningInputService: planningMock }));
 vi.mock('../../services/teamService', () => ({ teamService: teamServiceMock }));
+const apiMock = vi.hoisted(() => ({ get: vi.fn(), put: vi.fn(), post: vi.fn() }));
+vi.mock('../../services/api', () => ({ default: apiMock }));
 
 const profileFixture = (overrides: Partial<TeamMemberProfile> = {}): TeamMemberProfile => ({
     id: 42,
@@ -176,6 +178,22 @@ describe('team profile drawer', () => {
         expect(screen.queryByText(/Automation is only one routing prerequisite/)).not.toBeInTheDocument();
         expect(screen.queryByRole('note')).not.toBeInTheDocument();
         expect(screen.getByText('Default availability')).toBeVisible();
+    });
+
+    it('gives a hybrid profile the person calendar, because it shares the calendar of the person it covers', async () => {
+        const profile = profileFixture({ profile_kind: 'hybrid', assignment_modes: ['execution'] });
+        renderDrawer(rowFor(profile, [actorFixture()]));
+        await screen.findByRole('textbox', { name: 'Display name' });
+
+        apiMock.get.mockImplementation(async (path: string) => ({
+            data: path === '/calendars' ? [{ id: 1, name: 'Work', year: 2026, timezone: 'UTC' }]
+                : path.endsWith('/availability') ? { version: 1, calendar_id: 1, calendar_selection_required: false, allocation_calendar_conflicts: [], absences: [] }
+                    : { days: [], allocations: [], timezone: 'UTC' },
+        }));
+        await userEvent.setup().click(screen.getByText('Default availability'));
+
+        expect(await screen.findByText('Person calendar')).toBeInTheDocument();
+        expect(screen.queryByText('Agent calendar')).not.toBeInTheDocument();
     });
 
     it('says Unknown for the model and connection when the roster cannot be read', async () => {

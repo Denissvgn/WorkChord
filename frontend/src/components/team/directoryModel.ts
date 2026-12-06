@@ -281,12 +281,14 @@ export const buildDirectory = (
     team: TeamStatusIndex = null,
     bindings: ModelBindingIndex = null,
 ): DirectoryRow[] => {
-    const profileIds = new Set(profiles.map(profile => profile.id));
+    // A person's profile never takes an actor: an actor linked to one is listed on its own row, so the profile's kind
+    // stays Person whether or not the roster can be read.
+    const agentProfileIds = new Set(profiles.filter(profile => profile.profile_kind !== 'human').map(profile => profile.id));
     const actorsByProfile = new Map<number, DirectoryActor[]>();
     const unlinked: DirectoryActor[] = [];
     for (const actor of roster) {
         const entry = directoryActor(actor, rosterState, now, team, bindings);
-        if (actor.profile_id != null && profileIds.has(actor.profile_id)) {
+        if (actor.profile_id != null && agentProfileIds.has(actor.profile_id)) {
             actorsByProfile.set(actor.profile_id, [...(actorsByProfile.get(actor.profile_id) ?? []), entry]);
         } else {
             unlinked.push(entry);
