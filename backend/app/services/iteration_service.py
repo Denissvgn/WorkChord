@@ -721,8 +721,13 @@ class IterationService:
         overloaded_count = sum(current_hours.get(member.id, 0) > capacities[member.id].hours
             for member in members if capacities[member.id] is not None)
         from app.services.capacity_service import CapacityService
-        shared_issues = await CapacityService(self.db).schedule_issues(iteration, members)
+        capacity_service = CapacityService(self.db)
+        shared_issues = await capacity_service.schedule_issues(iteration, members)
         uncertain_count = len(shared_issues)
+        from app.services.quota_planning import QUOTA_ISSUE_CODES
+        quota_plan = capacity_service.quota_plan
+        quota_issues = [issue for issue in shared_issues if issue["code"] in QUOTA_ISSUE_CODES]
+        quota_counts = {code: sum(issue["code"] == code for issue in quota_issues) for code in QUOTA_ISSUE_CODES}
 
         from app.services.plan_checkpoints import PLAN_CHECKPOINT_IDS, plan_checkpoints
         from app.models.team_member import TeamMember, TeamMemberProfile
@@ -753,6 +758,7 @@ class IterationService:
             calendar_covers_iteration=not missing_years,
             inverted_dependency_count=len(inverted),
             agent_rows_undispatchable=len(undispatchable),
+            supplier_quota_counts=quota_counts,
         )
         return IterationPlanningReadinessSummary(
             closure=await self.closure_status(iteration, included),
@@ -769,6 +775,8 @@ class IterationService:
             agent_rows_undispatchable=len(undispatchable),
             undispatchable_agent_rows=undispatchable,
             dispatch_team_key=dispatch_team.topology_key,
+            quota_utilization=quota_plan.utilization,
+            supplier_quota_issues=quota_issues,
             checkpoints=checkpoints,
             checkpoints_done=sum(item["state"] == "done" for item in checkpoints),
             checkpoints_total=len(PLAN_CHECKPOINT_IDS),

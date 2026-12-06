@@ -2364,9 +2364,24 @@
               "title": "Planned Hours",
               "type": "number"
             },
+            "quota_utilization": {
+              "items": {
+                "$ref": "#/components/schemas/QuotaUtilization"
+              },
+              "title": "Quota Utilization",
+              "type": "array"
+            },
             "risk_count": {
               "title": "Risk Count",
               "type": "integer"
+            },
+            "supplier_quota_issues": {
+              "items": {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              "title": "Supplier Quota Issues",
+              "type": "array"
             },
             "task_count": {
               "title": "Task Count",
@@ -4241,6 +4256,268 @@
             "enabled"
           ],
           "title": "QualificationKeyCatalogReference",
+          "type": "object"
+        },
+        "QuotaUtilization": {
+          "description": "One supplier model's planned utilization in an iteration whose agent rows plan by quota.\n\n``target_percent`` is the iteration's share of the account's projected quota for the model (100 when no\ntarget is set); ``utilization_percent`` is how much of that share the scheduler fills. Available hours are\nprojected units × target × utilization ÷ weight. Planning readers see hours and percentages only: units of\nAPI (money) accounts and the weight are null for them.",
+          "properties": {
+            "account_id": {
+              "title": "Account Id",
+              "type": "integer"
+            },
+            "account_key": {
+              "title": "Account Key",
+              "type": "string"
+            },
+            "account_kind": {
+              "enum": [
+                "subscription",
+                "api"
+              ],
+              "title": "Account Kind",
+              "type": "string"
+            },
+            "account_name": {
+              "title": "Account Name",
+              "type": "string"
+            },
+            "allotment_units": {
+              "anyOf": [
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Allotment Units"
+            },
+            "available_hours": {
+              "anyOf": [
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Available Hours"
+            },
+            "available_units": {
+              "anyOf": [
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Available Units"
+            },
+            "binding_window": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Binding Window"
+            },
+            "capacity_hours": {
+              "anyOf": [
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Capacity Hours"
+            },
+            "catalog_entry_id": {
+              "title": "Catalog Entry Id",
+              "type": "integer"
+            },
+            "catalog_key": {
+              "title": "Catalog Key",
+              "type": "string"
+            },
+            "currency": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Currency"
+            },
+            "limited_by": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "quota",
+                    "pace"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Limited By"
+            },
+            "pace_hours": {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "title": "Pace Hours",
+              "type": "string"
+            },
+            "planned_hours": {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "title": "Planned Hours",
+              "type": "string"
+            },
+            "planned_percent": {
+              "anyOf": [
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Planned Percent"
+            },
+            "planned_units": {
+              "anyOf": [
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Planned Units"
+            },
+            "projected_units": {
+              "anyOf": [
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Projected Units"
+            },
+            "quota_unit": {
+              "enum": [
+                "percent",
+                "cost"
+              ],
+              "title": "Quota Unit",
+              "type": "string"
+            },
+            "reason": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Reason"
+            },
+            "status": {
+              "enum": [
+                "available",
+                "unknown"
+              ],
+              "title": "Status",
+              "type": "string"
+            },
+            "target_percent": {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "title": "Target Percent",
+              "type": "string"
+            },
+            "target_revision": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Target Revision"
+            },
+            "target_source": {
+              "enum": [
+                "iteration",
+                "default"
+              ],
+              "title": "Target Source",
+              "type": "string"
+            },
+            "team_member_ids": {
+              "items": {
+                "type": "integer"
+              },
+              "title": "Team Member Ids",
+              "type": "array"
+            },
+            "unknown_effort_task_count": {
+              "default": 0,
+              "title": "Unknown Effort Task Count",
+              "type": "integer"
+            },
+            "utilization_percent": {
+              "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+              "title": "Utilization Percent",
+              "type": "string"
+            },
+            "weight_per_hour": {
+              "anyOf": [
+                {
+                  "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Weight Per Hour"
+            }
+          },
+          "required": [
+            "account_id",
+            "account_key",
+            "account_name",
+            "account_kind",
+            "quota_unit",
+            "catalog_entry_id",
+            "catalog_key",
+            "team_member_ids",
+            "status",
+            "target_percent",
+            "target_source",
+            "utilization_percent",
+            "planned_hours",
+            "pace_hours"
+          ],
+          "title": "QuotaUtilization",
           "type": "object"
         },
         "ReactivationRequirementResponse": {
