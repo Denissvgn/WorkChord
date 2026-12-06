@@ -47,7 +47,7 @@ describe('admin key in a workspace with no project', () => {
         // Reached from inside the app, as the operator does; a first visit would be sent to Overview.
         await user.click(await screen.findByRole('link', { name: 'Open Connect' }));
         expect(screen.getByTestId('where')).toHaveTextContent('/team?tab=connect');
-        await user.click(await screen.findByRole('button', { name: 'Unlock editing' }));
+        await user.click(await screen.findByRole('button', { name: 'Unlock admin view' }));
         await user.type(await screen.findByLabelText('Admin key'), 'correct-key');
         await user.click(screen.getByRole('button', { name: 'Save key' }));
         await waitFor(() => expect(getAdminApiKey()).toBe('correct-key'));

@@ -7,6 +7,7 @@ import { metadataForPath, warmRouteModule } from '../../navigation/routeModules'
 import { useDialogLayer } from '../common/dialogLayer';
 import { AccountMenuRowContext } from '../../features/identity/accountMenuRow';
 import { UserSessionBadge } from '../UserSessionBadge';
+import { AdminViewIndicator } from '../admin/AdminViewIndicator';
 import { SidebarContent } from './AppSidebar';
 import { openCommandMenu } from './commandMenuEvents';
 import { ContextHelp } from './ContextHelp';
@@ -119,6 +120,7 @@ export const AppTopNav = () => {
                     <kbd>{t('commandMenu.openShortcut')}</kbd>
                 </Button>
                 <ContextHelp />
+                <AdminViewIndicator />
                 <Button
                     type="button"
                     className="mobile-nav-trigger"

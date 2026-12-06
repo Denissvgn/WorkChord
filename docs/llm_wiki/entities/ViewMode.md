@@ -1,6 +1,6 @@
 # ViewMode
 
-**Location:** `frontend/src/pages/TasksPage.tsx:96`
+**Location:** `frontend/src/pages/TasksPage.tsx:100`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [TasksPage](../modules/TasksPage.md)

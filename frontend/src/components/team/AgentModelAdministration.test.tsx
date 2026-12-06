@@ -1,3 +1,4 @@
+import { useEffect, useReducer } from 'react';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -15,6 +16,7 @@ import { ToastProvider } from '../feedback/ToastProvider';
 import { AgentModelAdministration } from './AgentModelAdministration';
 import TeamPage from '../../pages/TeamPage';
 import { changeAppLanguage } from '../../i18n/i18n';
+import { ADMIN_API_KEY_CHANGED_EVENT, hasAdminApiKey } from '../../utils/adminAccess';
 
 const agentAccessMock = vi.hoisted(() => ({
     useAgentAccess: vi.fn(),
@@ -723,8 +725,8 @@ describe('AgentModelAdministration', () => {
     });
 
     describe.each([
-        ['en', 'Add a model', 'Unlock editing', 'Retry', 'Open Settings → Access'],
-        ['ru', 'Добавить модель', 'Открыть редактирование', 'Повторить', 'Открыть Настройки → Доступ'],
+        ['en', 'Add a model', 'Unlock admin view', 'Retry', 'Open Settings → Access'],
+        ['ru', 'Добавить модель', 'Включить режим администратора', 'Повторить', 'Открыть Настройки → Доступ'],
     ])('unavailable next steps in %s', (language, addLabel, unlockLabel, retryLabel, removeKeyLabel) => {
         it.each([
             ['checking access', 'loading'],
@@ -758,7 +760,7 @@ describe('AgentModelAdministration', () => {
             const agentKeyBlocked = state === 'access denied';
             // Without any key the locked card carries the one unlock action instead of the header.
             const lockedCard = state === 'no key';
-            const scope = lockedCard ? within(await waitFor(() => container.querySelector('.inline-empty') as HTMLElement)) : header;
+            const scope = lockedCard ? within(await waitFor(() => container.querySelector('[data-testid="admin-locked-surface"]') as HTMLElement)) : header;
             const primary = await scope.findByRole(agentKeyBlocked ? 'link' : 'button', {
                 name: agentKeyBlocked ? removeKeyLabel : action === 'unlock' ? unlockLabel : action === 'retry' ? retryLabel : addLabel,
             });
@@ -843,12 +845,12 @@ describe('AgentModelAdministration', () => {
         const { container, user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
         expect(container.querySelectorAll('.btn-primary')).toHaveLength(1);
         // The locked card carries the one unlock action; the header does not repeat it.
-        const emptyCard = container.querySelector('.inline-empty') as HTMLElement;
-        const unlock = within(emptyCard).getByRole('button', { name: 'Unlock editing' });
+        const emptyCard = container.querySelector('[data-testid="admin-locked-surface"]') as HTMLElement;
+        const unlock = within(emptyCard).getByRole('button', { name: 'Unlock admin view' });
         expect(unlock).toHaveClass('btn-primary');
-        expect(screen.getAllByRole('button', { name: 'Unlock editing' })).toHaveLength(1);
-        expect(within(screen.getByTestId('page-header')).queryByRole('button', { name: 'Unlock editing' })).not.toBeInTheDocument();
-        expect(screen.queryByRole('link', { name: 'Unlock editing' })).not.toBeInTheDocument();
+        expect(screen.getAllByRole('button', { name: 'Unlock admin view' })).toHaveLength(1);
+        expect(within(screen.getByTestId('page-header')).queryByRole('button', { name: 'Unlock admin view' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('link', { name: 'Unlock admin view' })).not.toBeInTheDocument();
         expect(emptyCard).toHaveTextContent('planning:read');
         expect(emptyCard).toHaveTextContent('admin key');
         await user.click(unlock);
@@ -859,16 +861,24 @@ describe('AgentModelAdministration', () => {
 
     it('closes the unlock panel, announces the result and returns focus to the tab after unlocking', async () => {
         agentAccessMock.useAgentAccess.mockReturnValue({ hasAgentKey: false });
+        // The saved key reaches the hook through the change event, as it does outside a test.
+        adminAccessMock.useAdminAccess.mockImplementation(() => {
+            const [, refresh] = useReducer((count: number) => count + 1, 0);
+            useEffect(() => {
+                window.addEventListener(ADMIN_API_KEY_CHANGED_EVENT, refresh);
+                return () => window.removeEventListener(ADMIN_API_KEY_CHANGED_EVENT, refresh);
+            }, []);
+            return { hasAdminKey: hasAdminApiKey() };
+        });
         const { container, user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
-        const unlock = within(container.querySelector('.inline-empty') as HTMLElement).getByRole('button', { name: 'Unlock editing' });
+        const unlock = within(container.querySelector('[data-testid="admin-locked-surface"]') as HTMLElement).getByRole('button', { name: 'Unlock admin view' });
         await user.click(unlock);
         expect(screen.getByLabelText(/Admin key/i)).toBeVisible();
 
         await user.type(screen.getByLabelText(/Admin key/i), 'operator-key');
-        adminAccessMock.useAdminAccess.mockReturnValue({ hasAdminKey: true });
         await user.click(screen.getByRole('button', { name: 'Save key' }));
         await waitFor(() => expect(screen.queryByLabelText(/Admin key/i)).not.toBeInTheDocument());
-        expect(await screen.findByText(/Key accepted/)).toBeVisible();
+        expect(await screen.findByText('Admin view is on.')).toBeVisible();
         expect(screen.getByRole('tab', { name: 'Models' })).toHaveFocus();
         expect(await within(screen.getByTestId('page-header')).findByRole('button', { name: 'Add a binding' })).toBeVisible();
         expect(screen.getByRole('tab', { name: 'Models' })).toHaveAttribute('aria-selected', 'true');
@@ -919,7 +929,7 @@ describe('AgentModelAdministration', () => {
         expect(removeKey).toHaveAttribute('href', '/settings?tab=access');
         expect(container.querySelectorAll('.btn-primary')).toHaveLength(1);
         expect(screen.getByText(/uses an agent key, which takes precedence over the admin key here/)).toBeVisible();
-        expect(screen.queryByRole('button', { name: 'Unlock editing' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Unlock admin view' })).not.toBeInTheDocument();
         expect(header.queryByRole('button', { name: 'More actions' })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: /^Edit / })).not.toBeInTheDocument();
     });

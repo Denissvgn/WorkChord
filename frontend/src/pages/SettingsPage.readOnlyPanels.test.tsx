@@ -107,7 +107,7 @@ const renderSettings = (tab: string) => renderWithProviders(
 const header = () => screen.getByTestId('page-header');
 
 const unlock = async (user: ReturnType<typeof renderSettings>['user']) => {
-    await user.click(within(header()).getByRole('button', { name: 'Unlock editing' }));
+    await user.click(within(header()).getByRole('button', { name: 'Unlock admin view' }));
     await user.type(screen.getByLabelText('Admin key'), 'operator-key');
     await user.click(screen.getByRole('button', { name: 'Save key' }));
     expect(await screen.findByText('Editing unlocked')).toBeVisible();

@@ -194,9 +194,10 @@ describe('Team page', () => {
         const { user } = renderTeam();
 
         await screen.findByRole('button', { name: 'Open Builder' });
-        const note = screen.getByText(/This list shows everyone with a profile/);
+        const note = screen.getByRole('heading', { name: 'Hidden: Agent models and connection states' });
         expect(note).toBeVisible();
-        const unlock = screen.getByRole('button', { name: 'Unlock editing' });
+        expect(screen.getByText(/Those columns show Unknown until then/)).toBeVisible();
+        const unlock = screen.getByRole('button', { name: 'Unlock admin view' });
         await user.click(unlock);
         expect(unlock).toHaveAttribute('aria-expanded', 'true');
         expect(screen.getByLabelText(/Admin key/i)).toHaveAttribute('type', 'password');
@@ -205,10 +206,10 @@ describe('Team page', () => {
         await user.type(screen.getByLabelText(/Admin key/i), 'operator-key');
         await user.click(screen.getByRole('button', { name: 'Save key' }));
         // The note that held focus goes away, so focus returns to the tab and the result is announced.
-        expect(await screen.findByText(/Key accepted/)).toBeVisible();
+        expect(await screen.findByText('Admin view is on.')).toBeVisible();
         expect(screen.getByRole('tab', { name: 'Members' })).toHaveFocus();
         await waitFor(() => expect(services.agent.getActorRoster).toHaveBeenCalled());
-        await waitFor(() => expect(screen.queryByText(/This list shows everyone with a profile/)).not.toBeInTheDocument());
+        await waitFor(() => expect(screen.queryByRole('heading', { name: 'Hidden: Agent models and connection states' })).not.toBeInTheDocument());
         await waitFor(() => expect(within(rowFor('Idle Agent')).queryByText('Unknown')).not.toBeInTheDocument());
     });
 
@@ -220,7 +221,7 @@ describe('Team page', () => {
         await screen.findByRole('button', { name: 'Open Builder' });
         expect(await screen.findByText(/uses an agent key that cannot read them/)).toBeVisible();
         expect(screen.getByRole('link', { name: 'Open Settings → Access' })).toHaveAttribute('href', '/settings?tab=access');
-        expect(screen.queryByRole('button', { name: 'Unlock editing' })).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Unlock admin view' })).not.toBeInTheDocument();
         clearAgentApiKey();
     });
 
@@ -255,7 +256,7 @@ describe('Team page', () => {
             expect(row.queryByText(/^0$/)).not.toBeInTheDocument();
             expect(row.queryByText(NEVER)).not.toBeInTheDocument();
         }
-        expect(screen.getByText(/Actors without a profile/)).toBeVisible();
+        expect(screen.getByText(/actors without a profile/)).toBeVisible();
         // People are still listed and readable.
         expect(within(rowFor('Ada Lovelace')).getByText('Person')).toBeVisible();
     });
@@ -306,7 +307,7 @@ describe('Team page', () => {
             expect(screen.queryByText(text)).not.toBeInTheDocument();
         }
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-        expect(screen.getByText(/Actors without a profile/)).toBeVisible();
+        expect(screen.getByText(/actors without a profile/)).toBeVisible();
 
         await user.click(screen.getByRole('button', { name: 'Open Builder' }));
         const drawer = within(await screen.findByRole('dialog', { name: 'Builder' }));
@@ -344,8 +345,8 @@ describe('Team page', () => {
         expect(screen.getByRole('tab', { name: 'Connect' })).toHaveAttribute('aria-selected', 'true');
         const connect = within(screen.getByRole('tabpanel'));
         expect(connect.getByRole('heading', { level: 2, name: 'Connect an agent' })).toBeVisible();
-        expect(connect.getByText('Connecting an agent needs the admin key')).toBeVisible();
-        expect(connect.getByText('Connecting and editing agents needs the admin key in this browser tab.')).toBeVisible();
+        expect(connect.getByRole('heading', { name: 'Hidden: Connecting an agent' })).toBeVisible();
+        expect(connect.getByText(/The steps for connecting an agent and editing its runtime/)).toBeVisible();
         expect(connect.getByText('Advanced: apply a team manifest')).toBeVisible();
         expect(screen.getByRole('tabpanel')).not.toHaveTextContent('not on this page yet');
         expect(screen.queryByRole('table')).not.toBeInTheDocument();
@@ -353,15 +354,15 @@ describe('Team page', () => {
         expect(within(screen.getByTestId('page-header')).queryByRole('button', { name: 'Add person or agent' })).not.toBeInTheDocument();
         expect(within(screen.getByTestId('page-header')).queryByRole('button', { name: 'Connect an agent' })).not.toBeInTheDocument();
 
-        // The admin key is asked for in place by the shared Unlock editing control.
-        const unlock = connect.getByRole('button', { name: 'Unlock editing' });
+        // The admin key is asked for in place by the shared unlock control.
+        const unlock = connect.getByRole('button', { name: 'Unlock admin view' });
         await user.click(unlock);
         expect(unlock).toHaveAttribute('aria-expanded', 'true');
         expect(connect.getByLabelText(/Admin key/i)).toHaveAttribute('type', 'password');
 
         await user.click(screen.getByRole('tab', { name: 'Models' }));
         expect(screen.getByRole('tab', { name: 'Models' })).toHaveAttribute('aria-selected', 'true');
-        expect(within(screen.getByRole('tabpanel')).getByText('Models are locked')).toBeVisible();
+        expect(within(screen.getByRole('tabpanel')).getByRole('heading', { name: 'Hidden: The model catalog and bindings' })).toBeVisible();
         expect(screen.getByRole('tabpanel')).not.toHaveTextContent('not on this page yet');
     });
 

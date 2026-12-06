@@ -24,6 +24,7 @@ Profile and skill writes send the original complete observed revisions. Deletion
 | `../../types/team` | `TeamMemberAssignmentMode`, `TeamMemberProfile`, `TeamMemberProfileCreate`, `TeamMemberProfileKind`, `TeamMemberProfileSkill`, `TeamMemberProfileSkillCreate`, `TeamMemberProfileUpdate` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
 | `../../utils/formatDate` | `formatDateTime` | — | compiler-dependent |
+| `../admin/AdminLockedSurface` | `AdminLockedSurface` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
 | `../common/Input` | `Input` | — | compiler-dependent |
 | `../common/useConfirmDialog` | `useConfirmDialog` | — | compiler-dependent |
@@ -70,7 +71,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (23) |
+| Outbound | `frontend` (24) |
 
 ### External packages
 
@@ -78,20 +79,20 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 25 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 26 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [LinkProfileError](../entities/LinkProfileError.md) | Class | 509 | `Error` | — |
-| [LinkStoppedError](../entities/LinkStoppedError.md) | Class | 514 | `Error` | Linking stopped before the agent was linked; the message says why and what, if anything, was left behind. |
-| [TeamProfileManagerProps](../entities/TeamProfileManagerProps.md) | Interface | 93 | — | — |
-| [FormBase](../entities/FormBase.md) | Interface | 109 | — | The profile as it was observed: the editable values and the revisions they were read at stay together. |
-| [ProfileDrawerProps](../entities/ProfileDrawerProps.md) | Interface | 516 | — | — |
-| [ObservedProfile](../entities/ObservedProfile.md) | Type alias | 105 | `ObservedPlanningInput<TeamMemberProfile>` | — |
-| [ProfileContext](../entities/ProfileContext.md) | Type alias | 106 | `ReturnType<typeof usePlanningObservation<TeamMemberProfile>>` | — |
-| [ProfileChoice](../entities/ProfileChoice.md) | Type alias | 319 | `{ kind: 'existing'; profileId: number } \| { kind: 'new' }` | The choice for an agent without a profile: an existing profile by id, or a new profile created for it. |
+| [LinkProfileError](../entities/LinkProfileError.md) | Class | 510 | `Error` | — |
+| [LinkStoppedError](../entities/LinkStoppedError.md) | Class | 515 | `Error` | Linking stopped before the agent was linked; the message says why and what, if anything, was left behind. |
+| [TeamProfileManagerProps](../entities/TeamProfileManagerProps.md) | Interface | 94 | — | — |
+| [FormBase](../entities/FormBase.md) | Interface | 110 | — | The profile as it was observed: the editable values and the revisions they were read at stay together. |
+| [ProfileDrawerProps](../entities/ProfileDrawerProps.md) | Interface | 517 | — | — |
+| [ObservedProfile](../entities/ObservedProfile.md) | Type alias | 106 | `ObservedPlanningInput<TeamMemberProfile>` | — |
+| [ProfileContext](../entities/ProfileContext.md) | Type alias | 107 | `ReturnType<typeof usePlanningObservation<TeamMemberProfile>>` | — |
+| [ProfileChoice](../entities/ProfileChoice.md) | Type alias | 320 | `{ kind: 'existing'; profileId: number } \| { kind: 'new' }` | The choice for an agent without a profile: an existing profile by id, or a new profile created for it. |
 
 ## Functions
 

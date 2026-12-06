@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2096,
+      "entities": 2099,
       "flows": 690,
       "guides": 0,
       "index": 1,
       "infrastructure": 13,
       "load-order": 1,
       "log": 1,
-      "modules": 1333,
+      "modules": 1343,
       "workflows": 300
     },
     "dependency_architecture": 2,
-    "total": 4436
+    "total": 4449
   },
   "dependency_pages": {
     "count": 2,
@@ -55393,6 +55393,9 @@
         "entities/ActorResponse.md",
         "entities/AdminAccessErrorMessages.md",
         "entities/AdminAccessGateProps.md",
+        "entities/AdminSurface.md",
+        "entities/AdminUnlockOptions.md",
+        "entities/AdminUnlockState.md",
         "entities/agent_routing_AgentModelBindingCreate.md",
         "entities/agent_routing_AgentModelBindingDisable.md",
         "entities/agent_routing_AgentModelBindingUpdate.md",
@@ -58238,6 +58241,13 @@
         "modules/AdminAccessPanel.md",
         "modules/AdminAccessPanel.test.md",
         "modules/adminAccessService.md",
+        "modules/AdminLockedSurface.md",
+        "modules/AdminLockedSurface.test.md",
+        "modules/AdminUnlockButton.md",
+        "modules/adminUnlockOwnership.test.md",
+        "modules/adminView.md",
+        "modules/AdminViewIndicator.md",
+        "modules/AdminViewIndicator.test.md",
         "modules/agent_catalog.md",
         "modules/agent_contract.md",
         "modules/agent_definition_gaps.md",
@@ -59445,6 +59455,9 @@
         "modules/upgrade_service.md",
         "modules/url_policy.md",
         "modules/useAdminAccess.md",
+        "modules/useAdminUnlock.md",
+        "modules/useAdminView.md",
+        "modules/useAdminView.test.md",
         "modules/useAgentAccess.md",
         "modules/useAgentRowFacts.md",
         "modules/useAgentTeamReadiness.md",
@@ -60000,6 +60013,45 @@
       "role": "semantic",
       "source_path": "frontend/src/components/settings/AdminAccessGate.tsx",
       "title": "AdminAccessGateProps"
+    },
+    {
+      "canonical_path": "entities/AdminSurface.md",
+      "id": "AdminSurface",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/AdminSurface",
+      "outgoing_internal_links": [
+        "modules/AdminAccessGate.md",
+        "modules/AdminLockedSurface.md",
+        "modules/AdminLockedSurface.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/admin/AdminLockedSurface.tsx",
+      "title": "AdminSurface"
+    },
+    {
+      "canonical_path": "entities/AdminUnlockOptions.md",
+      "id": "AdminUnlockOptions",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/AdminUnlockOptions",
+      "outgoing_internal_links": [
+        "modules/useAdminUnlock.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/admin/useAdminUnlock.tsx",
+      "title": "AdminUnlockOptions"
+    },
+    {
+      "canonical_path": "entities/AdminUnlockState.md",
+      "id": "AdminUnlockState",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/AdminUnlockState",
+      "outgoing_internal_links": [
+        "modules/AdminUnlockButton.md",
+        "modules/useAdminUnlock.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/admin/useAdminUnlock.tsx",
+      "title": "AdminUnlockState"
     },
     {
       "canonical_path": "entities/agent_routing_AgentModelBindingCreate.md",
@@ -89553,14 +89605,15 @@
         "entities/AdminAccessGateProps.md",
         "modules/AdminAccessGate.md",
         "modules/AdminAccessGate.test.md",
-        "modules/AdminAccessPanel.md",
+        "modules/AdminLockedSurface.md",
+        "modules/AdminUnlockButton.md",
         "modules/AgentManifestWorkflow.md",
-        "modules/Button.md",
         "modules/GitHubSettingsPanel.md",
         "modules/PipelineView.md",
         "modules/SettingsPage.md",
         "modules/sharedUnlock.md",
-        "modules/useAdminAccess.md"
+        "modules/useAdminAccess.md",
+        "modules/useAdminUnlock.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/components/settings/AdminAccessGate.tsx",
@@ -89629,6 +89682,110 @@
       "role": "semantic",
       "source_path": "frontend/src/services/adminAccessService.ts",
       "title": "adminAccessService Module"
+    },
+    {
+      "canonical_path": "modules/AdminLockedSurface.md",
+      "id": "AdminLockedSurface",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/AdminLockedSurface",
+      "outgoing_internal_links": [
+        "entities/AdminSurface.md",
+        "modules/AdminLockedSurface.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/admin/AdminLockedSurface.tsx",
+      "title": "AdminLockedSurface Module"
+    },
+    {
+      "canonical_path": "modules/AdminLockedSurface.test.md",
+      "id": "AdminLockedSurface.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/AdminLockedSurface.test",
+      "outgoing_internal_links": [
+        "modules/AdminLockedSurface.md",
+        "modules/AdminLockedSurface.test.md",
+        "modules/adminView.md",
+        "modules/i18n.md",
+        "modules/renderWithProviders.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/admin/AdminLockedSurface.test.tsx",
+      "title": "AdminLockedSurface.test Module"
+    },
+    {
+      "canonical_path": "modules/AdminUnlockButton.md",
+      "id": "AdminUnlockButton",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/AdminUnlockButton",
+      "outgoing_internal_links": [
+        "modules/AdminAccessGate.md",
+        "modules/AdminLockedSurface.md",
+        "modules/AdminUnlockButton.md",
+        "modules/AgentModelAdministration.md",
+        "modules/Button.md",
+        "modules/ConnectAgentSteps.md",
+        "modules/SettingsPage.md",
+        "modules/useAdminUnlock.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/admin/AdminUnlockButton.tsx",
+      "title": "AdminUnlockButton Module"
+    },
+    {
+      "canonical_path": "modules/adminUnlockOwnership.test.md",
+      "id": "adminUnlockOwnership.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/adminUnlockOwnership.test",
+      "outgoing_internal_links": [],
+      "role": "semantic",
+      "source_path": "frontend/src/components/admin/adminUnlockOwnership.test.ts",
+      "title": "adminUnlockOwnership.test Module"
+    },
+    {
+      "canonical_path": "modules/adminView.md",
+      "id": "adminView",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/adminView",
+      "outgoing_internal_links": [
+        "modules/AdminLockedSurface.test.md",
+        "modules/adminView.md",
+        "modules/resources.en.md",
+        "modules/resources.ru.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/i18n/adminView.ts",
+      "title": "adminView Module"
+    },
+    {
+      "canonical_path": "modules/AdminViewIndicator.md",
+      "id": "AdminViewIndicator",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/AdminViewIndicator",
+      "outgoing_internal_links": [
+        "modules/AdminViewIndicator.md",
+        "modules/AdminViewIndicator.test.md",
+        "modules/AppTopNav.md",
+        "modules/useAdminView.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/admin/AdminViewIndicator.tsx",
+      "title": "AdminViewIndicator Module"
+    },
+    {
+      "canonical_path": "modules/AdminViewIndicator.test.md",
+      "id": "AdminViewIndicator.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/AdminViewIndicator.test",
+      "outgoing_internal_links": [
+        "modules/adminAccess.md",
+        "modules/AdminViewIndicator.md",
+        "modules/AdminViewIndicator.test.md",
+        "modules/i18n.md",
+        "modules/renderWithProviders.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/admin/AdminViewIndicator.test.tsx",
+      "title": "AdminViewIndicator.test Module"
     },
     {
       "canonical_path": "modules/agent_catalog.md",
@@ -90267,6 +90424,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/AgentModelAdministration.test",
       "outgoing_internal_links": [
+        "modules/adminAccess.md",
         "modules/AgentModelAdministration.md",
         "modules/AgentModelAdministration.test.md",
         "modules/i18n.md",
@@ -94547,7 +94705,6 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/InlineEmptyState",
       "outgoing_internal_links": [
-        "modules/ConnectAgentSteps.md",
         "modules/InlineEmptyState.md",
         "modules/KanbanBoard.md",
         "modules/NextStepEmptyState.md",
@@ -104658,7 +104815,6 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/TasksPage.toolbar.test",
       "outgoing_internal_links": [
-        "modules/i18n.md",
         "modules/pageChrome.md",
         "modules/renderWithProviders.md",
         "modules/savedView.md",
@@ -109969,6 +110125,62 @@
       "title": "useAdminAccess Module"
     },
     {
+      "canonical_path": "modules/useAdminUnlock.md",
+      "id": "useAdminUnlock",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/useAdminUnlock",
+      "outgoing_internal_links": [
+        "entities/AdminUnlockOptions.md",
+        "entities/AdminUnlockState.md",
+        "modules/AdminAccessGate.md",
+        "modules/AdminAccessPanel.md",
+        "modules/AdminLockedSurface.md",
+        "modules/AdminUnlockButton.md",
+        "modules/AgentModelAdministration.md",
+        "modules/ConnectAgentSteps.md",
+        "modules/SettingsPage.md",
+        "modules/toast.md",
+        "modules/useAdminUnlock.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/admin/useAdminUnlock.tsx",
+      "title": "useAdminUnlock Module"
+    },
+    {
+      "canonical_path": "modules/useAdminView.md",
+      "id": "useAdminView",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/useAdminView",
+      "outgoing_internal_links": [
+        "modules/AdminLockedSurface.md",
+        "modules/AdminViewIndicator.md",
+        "modules/identityContext.md",
+        "modules/TasksPage.md",
+        "modules/useAdminAccess.md",
+        "modules/useAdminView.md",
+        "modules/useAdminView.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/hooks/useAdminView.ts",
+      "title": "useAdminView Module"
+    },
+    {
+      "canonical_path": "modules/useAdminView.test.md",
+      "id": "useAdminView.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/useAdminView.test",
+      "outgoing_internal_links": [
+        "modules/adminAccess.md",
+        "modules/identityContext.md",
+        "modules/identityService.md",
+        "modules/useAdminView.md",
+        "modules/useAdminView.test.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/hooks/useAdminView.test.tsx",
+      "title": "useAdminView.test Module"
+    },
+    {
       "canonical_path": "modules/useAgentAccess.md",
       "id": "useAgentAccess",
       "kind": "modules",
@@ -109979,6 +110191,7 @@
         "modules/AgentModelAdministration.md",
         "modules/PipelineTaskEvidence.md",
         "modules/TaskRoutingPanel.md",
+        "modules/TasksPage.md",
         "modules/TeamDirectory.md",
         "modules/useAgentAccess.md",
         "modules/usePipeline.md"
@@ -129834,6 +130047,13 @@
         "modules/AdminAccessPanel.md",
         "modules/AdminAccessPanel.test.md",
         "modules/adminAccessService.md",
+        "modules/AdminLockedSurface.md",
+        "modules/AdminLockedSurface.test.md",
+        "modules/AdminUnlockButton.md",
+        "modules/adminUnlockOwnership.test.md",
+        "modules/adminView.md",
+        "modules/AdminViewIndicator.md",
+        "modules/AdminViewIndicator.test.md",
         "modules/agent_catalog.md",
         "modules/agent_contract.md",
         "modules/agent_definition_gaps.md",
@@ -131041,6 +131261,9 @@
         "modules/upgrade_service.md",
         "modules/url_policy.md",
         "modules/useAdminAccess.md",
+        "modules/useAdminUnlock.md",
+        "modules/useAdminView.md",
+        "modules/useAdminView.test.md",
         "modules/useAgentAccess.md",
         "modules/useAgentRowFacts.md",
         "modules/useAgentTeamReadiness.md",
@@ -131178,6 +131401,13 @@
         "modules/AdminAccessPanel.md",
         "modules/AdminAccessPanel.test.md",
         "modules/adminAccessService.md",
+        "modules/AdminLockedSurface.md",
+        "modules/AdminLockedSurface.test.md",
+        "modules/AdminUnlockButton.md",
+        "modules/adminUnlockOwnership.test.md",
+        "modules/adminView.md",
+        "modules/AdminViewIndicator.md",
+        "modules/AdminViewIndicator.test.md",
         "modules/agent_catalog.md",
         "modules/agent_contract.md",
         "modules/agent_definition_gaps.md",
@@ -132385,6 +132615,9 @@
         "modules/upgrade_service.md",
         "modules/url_policy.md",
         "modules/useAdminAccess.md",
+        "modules/useAdminUnlock.md",
+        "modules/useAdminView.md",
+        "modules/useAdminView.test.md",
         "modules/useAgentAccess.md",
         "modules/useAgentRowFacts.md",
         "modules/useAgentTeamReadiness.md",
@@ -132460,5 +132693,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:1c7b18e361956b1e519c599937e6696a5a4c4eec1881f221aef77425b4f57a1a"
+  "source_hash": "sha256:e2e453b3dfd28d88551192c28be9e826f8fb7b6f0dd9c119b117a160b061d830"
 }

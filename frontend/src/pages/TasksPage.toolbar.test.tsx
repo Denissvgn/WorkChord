@@ -9,7 +9,6 @@ import { expectPageChrome } from '../test/pageChrome';
 import type { SavedView } from '../types/savedView';
 import type { Task } from '../types/task';
 import TasksPage from './TasksPage';
-import i18n from '../i18n/i18n';
 
 const workScopeMock = vi.hoisted(() => ({ iteration: 1 as number | 'backlog', setIteration: vi.fn() }));
 const iterationServiceMock = vi.hoisted(() => ({ getAll: vi.fn(), getById: vi.fn() }));
@@ -429,7 +428,7 @@ describe('Tasks header and toolbar', () => {
 
         await user.click(screen.getByRole('button', { name: 'Pipeline' }));
         expect(screen.getByTestId('location-search')).toHaveTextContent('layout=pipeline');
-        expect(screen.getByText(i18n.t('agentPipeline.runLogsNeedKey'))).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Hidden: The agent pipeline' })).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'View options' })).not.toBeInTheDocument();
     });
 });
