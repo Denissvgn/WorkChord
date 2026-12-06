@@ -6,7 +6,7 @@ import os
 import sys
 from contextlib import asynccontextmanager, redirect_stdout
 from contextvars import ContextVar
-from typing import Any, AsyncIterator, Callable, Literal, Optional
+from typing import Annotated, Any, AsyncIterator, Callable, Literal, Optional
 
 from mcp.server.fastmcp import FastMCP
 from app.commands import command_transaction, AggregateVersionConflict, HierarchyScopeError, PlanningConflict
@@ -15,7 +15,7 @@ from app.services.identity_service import IdentityService
 from mcp.server.fastmcp.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
-from pydantic import ValidationError as PydanticValidationError
+from pydantic import ValidationError as PydanticValidationError, WithJsonSchema
 from starlette.responses import PlainTextResponse
 from starlette.routing import Route
 from starlette.types import ASGIApp, Receive, Scope, Send
@@ -248,6 +248,30 @@ ROUTING_READ_SCOPE_REQUIREMENT: tuple[str, ...] = (
 # nothing as destructive and open-world, and a client running without a person
 # to approve calls then refuses it. All tools act only on WorkChord's own
 # records, so none is open-world.
+TRIAGE_CREATE_PAYLOAD_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "description": (
+        "Triage item. project_hint_id, labels, priority_hint and source are required; a create "
+        "without them is refused with the valid projects and labels. assignee_hint and "
+        "iteration_hint_id are optional but should be provided when known."
+    ),
+    "required": ["title", "project_hint_id", "labels", "priority_hint", "source"],
+    "properties": {
+        "title": {"type": "string", "minLength": 1, "maxLength": 500},
+        "description": {"type": ["string", "null"]},
+        "source": {"type": "string", "maxLength": 100, "description": "Which run or review produced the item."},
+        "source_url": {"type": ["string", "null"], "maxLength": 1000},
+        "external_key": {"type": ["string", "null"], "maxLength": 255},
+        "project_hint_id": {"type": "integer", "description": "Project the item belongs to."},
+        "labels": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "priority_hint": {"type": "integer", "minimum": 1, "maximum": 10},
+        "assignee_hint": {"type": ["string", "null"], "maxLength": 255, "description": "Optional; provide when known."},
+        "iteration_hint_id": {"type": ["integer", "null"], "description": "Optional; provide when known."},
+        "metadata_json": {"type": "object"},
+    },
+    "additionalProperties": True,
+}
+
 READ_ONLY_TOOL = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
 # Creates or changes records; the change is attributed and nothing is removed.
 WRITE_TOOL = ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=False)
@@ -2317,12 +2341,17 @@ def create_mcp_server() -> FastMCP:
 
     @mcp.tool(annotations=WRITE_TOOL)
     async def workspace_create_triage_item(
-        payload: dict[str, Any],
+        payload: Annotated[dict[str, Any], WithJsonSchema(TRIAGE_CREATE_PAYLOAD_SCHEMA)],
         idempotency_key: str,
         rationale: str,
         correlation_id: str,
     ) -> dict[str, Any]:
-        """Idempotently create a PM-controlled triage item."""
+        """Idempotently create a PM-controlled triage item.
+
+        Required in the payload: title, project_hint_id, labels (at least one), priority_hint (1 to 10)
+        and source (which run or review produced the item). A create that lacks any of them is refused
+        with the missing fields, the valid projects and the existing label vocabulary. Also provide
+        assignee_hint and iteration_hint_id when known; they stay optional."""
         return await _tool_call(
             "planning:write",
             lambda db, actor: mcp_agent_tools.create_triage_item(

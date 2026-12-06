@@ -30,6 +30,18 @@ def current_triage_brief(description, metadata):
     return brief if description == render_brief(brief) else None
 
 
+def missing_filing_fields(project_hint_id, labels, priority_hint) -> list[str]:
+    """Names of the fields a filed item needs in order to be found and planned."""
+    missing = []
+    if project_hint_id is None:
+        missing.append("project_hint_id")
+    if not [label for label in (labels or []) if str(label).strip()]:
+        missing.append("labels")
+    if priority_hint is None:
+        missing.append("priority_hint")
+    return missing
+
+
 class TriageItemCreate(BaseModel):
     """Schema for creating a triage item."""
     model_config = ConfigDict(extra="forbid")
@@ -124,6 +136,17 @@ class TriageItemResponse(BaseModel):
     request_count: int = 0
     created_at: datetime
     updated_at: datetime
+
+    @computed_field
+    @property
+    def missing_details(self) -> list[str]:
+        """Planning fields the item still lacks (project, labels, priority)."""
+        return missing_filing_fields(self.project_hint_id, self.labels, self.priority_hint)
+
+    @computed_field
+    @property
+    def needs_details(self) -> bool:
+        return bool(self.missing_details)
 
     @computed_field
     @property

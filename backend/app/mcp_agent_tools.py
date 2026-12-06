@@ -2816,6 +2816,7 @@ async def create_triage_item(
     if replay is not None:
         return replay
 
+    await TriageService(db).require_filing_details(data, agent_filed=True)
     try:
         item = await TriageService(db).create(data, commit=False)
         response = _response(TriageItemResponse, item)

@@ -9624,6 +9624,20 @@
             "title": "Metadata Json",
             "type": "object"
           },
+          "missing_details": {
+            "description": "Planning fields the item still lacks (project, labels, priority).",
+            "items": {
+              "type": "string"
+            },
+            "readOnly": true,
+            "title": "Missing Details",
+            "type": "array"
+          },
+          "needs_details": {
+            "readOnly": true,
+            "title": "Needs Details",
+            "type": "boolean"
+          },
           "priority_hint": {
             "anyOf": [
               {
@@ -9705,6 +9719,8 @@
           "status",
           "created_at",
           "updated_at",
+          "missing_details",
+          "needs_details",
           "brief"
         ],
         "title": "TriageItemResponse",
