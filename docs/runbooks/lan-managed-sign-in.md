@@ -59,7 +59,10 @@ Keep these under the instance's own ignored runtime folder, for example
    hash created on the host with `htpasswd -nBC 12 "" | tr -d ':\n'`. Give the
    person their password directly. **Never change or reuse a `userID`**: it is
    the identity WorkChord links to. A changed `userID` signs in as a new,
-   unprivileged account.
+   unprivileged account. Dex does not rate-limit or lock out failed password
+   attempts for these static users, so use long random passwords (for example
+   `openssl rand -base64 18`) and keep the TLS proxy restricted to the private
+   network, never published beyond it.
 4. **TLS.** Put `fullchain.pem` (leaf then CA) and `privkey.pem` for the
    canonical name in `.runtime/identity/tls/`. Use the same certificate as the
    host proxy. Dex runs as uid 1001, so the files must be readable inside the
@@ -143,7 +146,21 @@ Record these outcomes, with cookies, codes and secrets omitted:
 1. **Backups.** Copy `server.env` into `.runtime/autonomy/backup-<timestamp>/`
    and take a base backup as in
    [PostgreSQL backup and restore](postgresql-backup-restore.md). Write the
-   backup path and checksum into the deployment notes.
+   backup path and checksum into the deployment notes. On later changes, once
+   Dex has run, also copy its data volume (`<project>_workchord_dex_data`,
+   which holds `dex.db`) and keep `.runtime/identity/` with the backup:
+
+   ```bash
+   docker run --rm -v workchord-server_workchord_dex_data:/from:ro \
+     -v "$PWD/.runtime/autonomy/backup-<timestamp>":/to "$DEX_IMAGE" \
+     cp /from/dex.db /to/dex.db
+   ```
+
+   The volume holds only Dex's signing keys and its in-flight sign-in
+   state. People, passwords and the client come from the configuration file.
+   Losing the volume makes Dex create new signing keys and drops sign-ins that
+   are in progress; people sign in again with the same `userID`, so their
+   WorkChord accounts, roles and existing WorkChord sessions are unaffected.
 2. **Settings.** Add the settings above and the `/dex/` proxy location.
 3. **Start.** Rerun `accept_self_hosted.sh` as for an upgrade, or apply the
    overlay directly:
