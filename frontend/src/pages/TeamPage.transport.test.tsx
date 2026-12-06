@@ -73,12 +73,14 @@ describe('Team page roster read through the API client', () => {
     });
 
     it.each([
-        ['a revoked agent key', () => setAgentApiKey('revoked-agent-key')],
+        ['a revoked agent key', () => {
+            setAgentApiKey('revoked-agent-key');
+            // A key is only sent when no person is signed in, so the roster read is made by a trusted-local operator.
+            services.identity.get.mockResolvedValue({ ...managedSession, mode: 'trusted_local', principal: null, workspace_role: null });
+        }],
         ['a refused admin session', () => services.identity.get.mockResolvedValue({ ...managedSession, workspace_role: 'operator', admin: true })],
     ])('shows Unknown and no session-expired alert when the roster read is refused with %s', async (_name, storeKey) => {
         storeKey();
-        // A key is only sent when no person is signed in, so the roster read is made by a trusted-local operator.
-        services.identity.get.mockResolvedValue({ ...managedSession, mode: 'trusted_local', principal: null, workspace_role: null });
         const adapter = answerFromServer(401);
         renderTeam();
 
