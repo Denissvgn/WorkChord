@@ -2780,6 +2780,7 @@ export const englishResources = {
                     resumeActor: 'Agent being resumed',
                     resumeList: { actor: 'Agent', role: 'Role', runtime: 'Runtime', model: 'Model', profile: 'Reusable profile' },
                     profileKey: 'Profile key {{key}}',
+                    profileName: 'Profile: {{name}}',
                     profileShared: 'Other agents may use the same profile.',
                     drawerChoose: 'Agents waiting to be connected',
                     drawerChooseHint: 'Choose an agent to see its connection steps.',

@@ -167,9 +167,9 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
             <span className="block text-xs font-normal text-content-secondary">{t(`${P}.modelKey`, { key: entry.key })}</span>
         </>;
     };
-    /** The label that tells waiting actors apart, including actors that share a profile: name, stable actor name, role and runtime. */
+    /** The label that names a waiting actor: its own name first, as the resumed view and Members name it, then the stable actor name, role and runtime. The profile is shown separately. */
     const memberLabel = (member: AgentTeamMemberSpec) => actorIdentityLabel({
-        displayName: announcedName(member), actorName: member.actor_name, role: t(`${P}.roles.${member.role}.name`), runtime: runtimeOfMember(member) === 'other' ? null : runtimeName(runtimeOfMember(member)),
+        displayName: member.display_name, actorName: member.actor_name, role: t(`${P}.roles.${member.role}.name`), runtime: runtimeOfMember(member) === 'other' ? null : runtimeName(runtimeOfMember(member)),
     });
     /** The exact actor, apart from the reusable profile it was or will be created from: the actor's own name and stable name. */
     const actorLabel = (member: AgentTeamMemberSpec) => actorIdentityLabel({ displayName: member.display_name, actorName: member.actor_name });
@@ -430,6 +430,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                                 <Button variant="secondary" disabled={busy} className="resume-choice"
                                     ref={element => { if (element) choiceRefs.current.set(member.actor_key, element); else choiceRefs.current.delete(member.actor_key); }}
                                     onClick={() => chooseWaiting(member)}>{t(`${P}.resume`, { name: memberLabel(member) })}</Button>
+                                <p className="text-xs text-content-secondary">{t(`${P}.profileName`, { name: announcedName(member) })}</p>
                                 <p className="text-xs text-content-secondary" data-connection-state={memberConnection(waitingStatus).state}>
                                     {t(`agentTeamSetup.connectionState.states.${memberConnection(waitingStatus).state}`)}
                                 </p>
