@@ -113,14 +113,19 @@ describe('task template application', () => {
         api.post.mockRejectedValueOnce(new TypeError('No verified response'));
         const { user } = renderWithProviders(<TaskForm iterationId={null} parentProjectId={1} onSuccess={vi.fn()} onCancel={vi.fn()} />);
         await user.type(await screen.findByRole('textbox', { name: /Task title/i }), 'Uncertain intake');
+        await user.click(screen.getByRole('button', { name: 'More' }));
+        await user.type(screen.getByRole('spinbutton', { name: 'Priority' }), '3');
+        await user.type(screen.getByRole('textbox', { name: 'Add custom label' }), 'intake{Enter}');
         await user.click(screen.getByRole('button', { name: 'Send to Triage' }));
         await screen.findByText('Failed to create triage item');
         expect(screen.getByRole('button', { name: 'Send to Triage' })).toBeDisabled();
         expect(screen.getByRole('button', { name: 'Create task' })).toBeDisabled();
+        const callsBeforeReload = api.get.mock.calls.length;
         await user.click(screen.getByRole('button', { name: 'Reload current server work' }));
         await screen.findByRole('button', { name: 'I compared current work; resume this draft' });
-        expect(api.get.mock.calls.some(([path]) => path.startsWith('/triage?'))).toBe(true);
-        expect(api.get.mock.calls.some(([path]) => path === '/tasks/lookup')).toBe(false);
+        const reloadCalls = api.get.mock.calls.slice(callsBeforeReload).map(([path]) => path);
+        expect(reloadCalls.some(path => path.startsWith('/triage?'))).toBe(true);
+        expect(reloadCalls.some(path => path === '/tasks/lookup')).toBe(false);
         expect(api.post).toHaveBeenCalledTimes(1);
     });
 

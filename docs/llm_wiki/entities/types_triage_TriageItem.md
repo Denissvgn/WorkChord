@@ -32,6 +32,8 @@ _Auto-generated from `TriageItem` in `frontend/src/types/triage.ts`._
 | `duplicate_task_id` | `number \| null` | No | — | — |
 | `converted_task_id` | `number \| null` | No | — | — |
 | `request_count` | `number` | Yes | — | — |
+| `needs_details` | `boolean` | No | — | — |
+| `missing_details` | `string[]` | No | — | — |
 | `created_at` | `string` | Yes | — | — |
 | `updated_at` | `string` | Yes | — | — |
 
@@ -54,9 +56,9 @@ flowchart LR
     n7["TriageList (frontend/src/components/triage/TriageList.tsx)"]
     n8["frontend/src/components/triage/TriageRow.tsx"]
     n9["isDueSnoozed (frontend/src/components/triage/triageUtils.ts)"]
-    n10["statusClassName (frontend/src/components/triage/triageUtils.ts)"]
-    n11["frontend/src/pages/TriagePage.test.tsx"]
-    n12["frontend/src/pages/TriagePage.tsx"]
+    n10["needsDetailsOpen (frontend/src/components/triage/triageUtils.ts)"]
+    n11["statusClassName (frontend/src/components/triage/triageUtils.ts)"]
+    n12["frontend/src/pages/TriagePage.test.tsx"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -80,8 +82,8 @@ flowchart LR
     click n8 "../modules/TriageRow.md"
     click n9 "../modules/triageUtils.md"
     click n10 "../modules/triageUtils.md"
-    click n11 "../modules/TriagePage.test.md"
-    click n12 "../modules/TriagePage.md"
+    click n11 "../modules/triageUtils.md"
+    click n12 "../modules/TriagePage.test.md"
 ```
 
 ### Summary
@@ -103,8 +105,8 @@ flowchart LR
 | `TriageList` | type_reference | [TriageList](../modules/TriageList.md) | — |
 | `TriageRow` | import | [TriageRow](../modules/TriageRow.md) | — |
 | `isDueSnoozed` | type_reference | [triageUtils](../modules/triageUtils.md) | — |
+| `needsDetailsOpen` | type_reference | [triageUtils](../modules/triageUtils.md) | — |
 | `statusClassName` | type_reference | [triageUtils](../modules/triageUtils.md) | — |
 | `TriagePage.test` | import | [TriagePage.test](../modules/TriagePage.test.md) | — |
-| `TriagePage` | import | [TriagePage](../modules/TriagePage.md) | — |
 
-> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.
+> References: showing 12 of 15 logical references; 3 omitted by the 12-row generated summary limit.

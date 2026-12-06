@@ -36,28 +36,28 @@ sequenceDiagram
     participant p4 as actor_has_scope
     participant p5 as _triage_command_context
     participant p6 as _triage_command_replay
-    participant p7 as TriageService.create
-    participant p8 as _stage_triage_command_audit_event
-    participant p9 as _stage_triage_command_receipt
-    participant p10 as _commit_triage_command
-    participant p11 as TriageService._validate_common_references
-    participant p12 as TaskService.record_task_event
-    participant p13 as render_brief
-    participant p14 as normalize_source_link
-    participant p15 as TriageService._record_triage_event
-    participant p16 as emit_outbound_webhook_event
-    participant p17 as commit_or_flush
-    participant p18 as TriageService._require_project_exists
-    participant p19 as evaluate_source_link
-    participant p20 as TriageService.get_by_id
-    participant p21 as OutboundWebhookService.safe_emit_event
-    participant p22 as TriageService._require_iteration_exists
-    participant p23 as TriageService._require_duplicate_item_exists
-    participant p24 as TriageService._require_task_exists
-    participant p25 as render_routing
-    participant p26 as OutboundWebhookService.enqueue_event
-    participant p27 as _instance_authorities
-    participant p28 as normalize_stored_display_url
+    participant p7 as TriageService.require_filing_details
+    participant p8 as TriageService.create
+    participant p9 as _stage_triage_command_audit_event
+    participant p10 as _stage_triage_command_receipt
+    participant p11 as _commit_triage_command
+    participant p12 as TriageService._validate_common_references
+    participant p13 as TaskService.record_task_event
+    participant p14 as render_brief
+    participant p15 as normalize_source_link
+    participant p16 as TriageService._record_triage_event
+    participant p17 as emit_outbound_webhook_event
+    participant p18 as commit_or_flush
+    participant p19 as TriageService._require_project_exists
+    participant p20 as evaluate_source_link
+    participant p21 as TriageService.get_by_id
+    participant p22 as OutboundWebhookService.safe_emit_event
+    participant p23 as TriageService._require_iteration_exists
+    participant p24 as TriageService._require_duplicate_item_exists
+    participant p25 as TriageService._require_task_exists
+    participant p26 as render_routing
+    participant p27 as OutboundWebhookService.enqueue_event
+    participant p28 as _instance_authorities
     participant p29 as isinstance (backend/app/routers/agent…ng.py:_handle_agent_error)
     participant p30 as data.model_dump (backend/app/routers/agent…eate_planning_triage_item)
     p0->>p1: require_scope
@@ -66,35 +66,35 @@ sequenceDiagram
     p1->>p4: actor_has_scope
     p2->>p5: _triage_command_context
     p2->>p6: _triage_command_replay
-    p2->>p7: TriageService.create
-    p2->>p8: _stage_triage_command_audit_event
-    p2->>p9: _stage_triage_command_receipt
-    p2->>p10: _commit_triage_command
-    p7->>p11: TriageService._validate_common_references
-    p8->>p12: TaskService.record_task_event
-    p7->>p13: render_brief
-    p7->>p14: normalize_source_link
-    p7->>p15: TriageService._record_triage_event
-    p7->>p16: emit_outbound_webhook_event
-    p7->>p17: commit_or_flush
-    p11->>p18: TriageService._require_project_exists
-    p14->>p19: evaluate_source_link
-    p15->>p20: TriageService.get_by_id
-    p16->>p21: OutboundWebhookService.safe_emit_event
-    p11->>p22: TriageService._require_iteration_exists
-    p11->>p23: TriageService._require_duplicate_item_exists
-    p11->>p24: TriageService._require_task_exists
-    p13->>p25: render_routing
-    p21->>p26: OutboundWebhookService.enqueue_event
-    p19->>p27: _instance_authorities
-    p19->>p28: normalize_stored_display_url
+    p2->>p7: TriageService.require_filing_details
+    p2->>p8: TriageService.create
+    p2->>p9: _stage_triage_command_audit_event
+    p2->>p10: _stage_triage_command_receipt
+    p2->>p11: _commit_triage_command
+    p8->>p12: TriageService._validate_common_references
+    p9->>p13: TaskService.record_task_event
+    p8->>p14: render_brief
+    p8->>p15: normalize_source_link
+    p8->>p16: TriageService._record_triage_event
+    p8->>p17: emit_outbound_webhook_event
+    p8->>p18: commit_or_flush
+    p12->>p19: TriageService._require_project_exists
+    p15->>p20: evaluate_source_link
+    p16->>p21: TriageService.get_by_id
+    p17->>p22: OutboundWebhookService.safe_emit_event
+    p12->>p23: TriageService._require_iteration_exists
+    p12->>p24: TriageService._require_duplicate_item_exists
+    p12->>p25: TriageService._require_task_exists
+    p14->>p26: render_routing
+    p22->>p27: OutboundWebhookService.enqueue_event
+    p20->>p28: _instance_authorities
     p3-->>p29: isinstance (backend/app/routers/agent…ng.py:_handle_agent_error)(exc, AgentPermissionError)
     p0-->>p30: data.model_dump (backend/app/routers/agent…eate_planning_triage_item)(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 230 interactions; 200 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 257 interactions; 227 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 66 (65 omitted); unresolved 1 of 86 (85 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 70 (69 omitted); unresolved 1 of 106 (105 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -108,7 +108,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/agent_service.py:validate_idempotency_key` | 10 | - | unresolved | 1 |
 | `backend/app/mcp_agent_tools.py:_triage_command_context` | 9 | [backend/app/schemas/agent_planning.py](../modules/schemas_agent_planning.md) | internal | 1 |
 | `backend/app/mcp_agent_tools.py:create_triage_item` | 8 | [backend/app/schemas/triage.py](../modules/schemas_triage.md) | internal | 1 |
-> Omission summary shows 8 of 81 groups; 73 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 87 groups; 79 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -121,9 +121,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 79; effect analysis evaluated: 56, partial: 3, unavailable: 20. Counts include steps omitted from the displayed trace.
+Source steps: 82; effect analysis evaluated: 58, partial: 3, unavailable: 21. Counts include steps omitted from the displayed trace.
 
-Collector observations for 59 source steps with known totals: observed: 274, emitted: 264, omitted: 10. Unavailable totals are excluded.
+Collector observations for 61 source steps with known totals: observed: 285, emitted: 275, omitted: 10. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -207,7 +207,7 @@ flowchart LR
 | actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 95 | `isinstance(scopes, list)` |
 | require_scope | AgentPermissionError | 119 | `AgentPermissionError(...)` |
 | create_planning_triage_item | create_triage_item | 715 | `mcp_agent_tools.create_triage_item(db, actor, data.model_dump(...), idempotency_key=command.idempotency_key, rationale=command.rationale, correlation_id=command.correlation_id)` |
-| create_triage_item | _triage_command_context | 2792 | `_triage_command_context(idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
+| create_triage_item | _triage_command_context | 2797 | `_triage_command_context(idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
 | _triage_command_context | validate_idempotency_key | 224 | `validate_idempotency_key(idempotency_key, required=True)` |
 | validate_idempotency_key | ValueError (backend/app/services/agen…:validate_idempotency_key) | 128 | `ValueError('Idempotency-Key is required')` |
 | validate_idempotency_key | value.strip | 132 | `value.strip(data not statically known)` |

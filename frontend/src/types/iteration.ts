@@ -121,6 +121,11 @@ export interface IterationPlanningReadinessSummary {
     tasks_agent_definition_gaps?: number;
     agent_definition_blockers?: AgentDefinitionBlocker[];
     team_agent_count?: number;
+    /** Agent rows with open work that no agent can be dispatched for (reported, not enforced). */
+    agent_rows_undispatchable?: number;
+    undispatchable_agent_rows?: UndispatchableAgentRow[];
+    /** The team the rows were judged for: the reading PM's team; null for any team. */
+    dispatch_team_key?: string | null;
     has_schedule: boolean;
     risk_count: number;
     /** Saved dependency pairs whose dates start the dependent on or before its prerequisite ends. */
@@ -136,6 +141,20 @@ export interface IterationPlanningReadinessSummary {
     checkpoints?: PlanCheckpoint[];
     checkpoints_done?: number;
     checkpoints_total?: number;
+}
+
+export type UndispatchableReason =
+    | 'no_agent' | 'agent_disabled' | 'agent_not_active' | 'agent_not_authorized'
+    | 'agent_team_disabled' | 'agent_outside_team' | 'no_model_binding';
+
+export interface UndispatchableAgentRow {
+    team_member_id: number;
+    row_name: string;
+    profile_id: number;
+    /** Only for a reader who may read the profile itself. */
+    profile_name?: string | null;
+    reason: UndispatchableReason;
+    open_task_count: number;
 }
 
 export interface PlanCheckpoint {

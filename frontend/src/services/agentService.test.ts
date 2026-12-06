@@ -127,12 +127,12 @@ describe('agentService model-aware routing requests', () => {
         expect(mockedApi.get).toHaveBeenNthCalledWith(
             1,
             '/agent/actors',
-            { params: { include_disabled: true } },
+            { params: { include_disabled: true }, skipIdentityExpiry: true },
         );
         expect(mockedApi.get).toHaveBeenNthCalledWith(
             2,
             '/agent/model-catalog',
-            { params: { include_disabled: false } },
+            { params: { include_disabled: false }, skipIdentityExpiry: true },
         );
         expect(mockedApi.get).toHaveBeenNthCalledWith(
             3,
@@ -142,6 +142,7 @@ describe('agentService model-aware routing requests', () => {
                     actor_id: 11,
                     include_disabled: true,
                 },
+                skipIdentityExpiry: true,
             },
         );
     });
@@ -194,7 +195,7 @@ describe('agentService model-aware routing requests', () => {
 
         expect(mockedApi.get).toHaveBeenCalledWith(
             '/agent/team-setup/status',
-            { params: { topology_key: 'delivery-team' } },
+            { params: { topology_key: 'delivery-team' }, skipIdentityExpiry: true },
         );
         expect(mockedApi.post).toHaveBeenNthCalledWith(
             1,

@@ -105,4 +105,4 @@ flowchart LR
 | `test_historical_progress_attribution_uses_the_matching_audit_event` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 5 |
 | `test_local_executor_identity_on_review_and_release` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 2 |
 
-> References: showing 12 of 104 logical references; 92 omitted by the 12-row generated summary limit.
+> References: showing 12 of 106 logical references; 94 omitted by the 12-row generated summary limit.

@@ -96,4 +96,4 @@ flowchart LR
 | `DeliveryMetricsService._window_observations` | call | [delivery_metrics_service](../modules/delivery_metrics_service.md) | 1 |
 | `DeliveryMetricsService.report` | call | [delivery_metrics_service](../modules/delivery_metrics_service.md) | 3 |
 
-> References: showing 12 of 48 logical references; 36 omitted by the 12-row generated summary limit.
+> References: showing 12 of 49 logical references; 37 omitted by the 12-row generated summary limit.

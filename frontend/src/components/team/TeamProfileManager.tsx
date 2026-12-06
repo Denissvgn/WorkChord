@@ -299,7 +299,7 @@ const ObservedProfileDrawer = ({ row, profileId, onClose, onCreated, fallbackFoc
                 {failure === null
                     ? <p role="status" className="text-sm text-content-secondary">{t('common.loading')}</p>
                     : <QueryErrorState error={failure} onRetry={load} />}
-                {row.kind === 'agent' && <AgentSection row={row} />}
+                {row.kind !== 'person' && <AgentSection row={row} />}
             </div>
         </SlideOverDrawer>
     );
@@ -547,7 +547,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
     const { setDirty } = guard;
 
     const skills: TeamMemberProfileSkill[] = current?.resource.skills ?? [];
-    const agent = row?.kind === 'agent';
+    const agent = row ? row.kind !== 'person' : false;
     const saving = context.loading;
 
     // Only what no save has stored counts: the profile fields against what was observed, and a capability
@@ -967,7 +967,7 @@ const ProfileDrawer = ({ row, initial, onClose, onCreated, fallbackFocusRef }: P
                 {profileId !== null && (
                     <div className="space-y-2">
                         <p className="text-xs text-content-tertiary">{t('teamProfiles.calendarSavesImmediately')}</p>
-                        <PersonCapacity profileId={profileId} manage label={t('teamProfiles.defaultAvailability')} subject={agent ? 'agent' : 'person'} />
+                        <PersonCapacity profileId={profileId} manage label={t('teamProfiles.defaultAvailability')} subject={row?.kind === 'agent' ? 'agent' : 'person'} />
                     </div>
                 )}
                 {confirmationDialog}

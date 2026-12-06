@@ -1,6 +1,6 @@
 # RosterContact
 
-**Location:** `frontend/src/components/team/directoryModel.ts:12`
+**Location:** `frontend/src/components/team/directoryModel.ts:16`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [directoryModel](../modules/directoryModel.md)

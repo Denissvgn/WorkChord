@@ -50,10 +50,10 @@ flowchart LR
     n6["backend/app/routers/agent.py"]
     n7["backend/app/routers/identity.py"]
     n8["backend/app/routers/task_domain.py"]
-    n9["AgentProfileCatalogService.apply_preset (backend/app/services/agent_profile_catalog_service.py)"]
-    n10["AgentRoutingService._profile_evidence (backend/app/services/agent_routing_service.py)"]
-    n11["AgentRoutingService._profile_revision (backend/app/services/agent_routing_service.py)"]
-    n12["backend/app/services/agent_service.py"]
+    n9["backend/app/services/agent_dispatchability.py"]
+    n10["AgentProfileCatalogService.apply_preset (backend/app/services/agent_profile_catalog_service.py)"]
+    n11["AgentRoutingService._profile_evidence (backend/app/services/agent_routing_service.py)"]
+    n12["AgentRoutingService._profile_revision (backend/app/services/agent_routing_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -75,10 +75,10 @@ flowchart LR
     click n6 "../modules/routers_agent.md"
     click n7 "../modules/routers_identity.md"
     click n8 "../modules/routers_task_domain.md"
-    click n9 "../modules/agent_profile_catalog_service.md"
-    click n10 "../modules/agent_routing_service.md"
+    click n9 "../modules/agent_dispatchability.md"
+    click n10 "../modules/agent_profile_catalog_service.md"
     click n11 "../modules/agent_routing_service.md"
-    click n12 "../modules/agent_service.md"
+    click n12 "../modules/agent_routing_service.md"
 ```
 
 ### Summary
@@ -104,10 +104,10 @@ flowchart LR
 | `agent` | import | [routers_agent](../modules/routers_agent.md) | — |
 | `identity` | import | [routers_identity](../modules/routers_identity.md) | — |
 | `task_domain` | import | [routers_task_domain](../modules/routers_task_domain.md) | — |
+| `agent_dispatchability` | import | [agent_dispatchability](../modules/agent_dispatchability.md) | — |
 | `AgentProfileCatalogService.apply_preset` | call | [agent_profile_catalog_service](../modules/agent_profile_catalog_service.md) | 1 |
 | `AgentProfileCatalogService.apply_preset` | type_reference | [agent_profile_catalog_service](../modules/agent_profile_catalog_service.md) | — |
 | `AgentRoutingService._profile_evidence` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
 | `AgentRoutingService._profile_revision` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
-| `agent_service` | import | [agent_service](../modules/agent_service.md) | — |
 
-> References: showing 12 of 121 logical references; 109 omitted by the 12-row generated summary limit.
+> References: showing 12 of 126 logical references; 114 omitted by the 12-row generated summary limit.

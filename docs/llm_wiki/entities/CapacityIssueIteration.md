@@ -19,6 +19,9 @@ An iteration that shares a person's capacity on the days in conflict.
 | `end_date` | `string` | Yes | — | — |
 | `availability_percent` | `number` | Yes | — | — |
 | `is_current` | `boolean` | Yes | — | — |
+| `closable` | `boolean` | No | — | — |
+| `revision` | `number` | No | — | — |
+| `can_close` | `boolean` | No | — | — |
 
 ## Methods
 
@@ -27,10 +30,23 @@ An iteration that shares a person's capacity on the days in conflict.
 ## Relationships
 
 <!-- Auto-generated relationship summary. Do not edit by hand. -->
-*No generated relationships detected.*
+```mermaid
+flowchart LR
+    n0["CapacityIssueIteration (frontend/src/types/gantt.ts)"]
+    n1["frontend/src/components/planning/CapacityIssueList.tsx"]
+    n1 --> n0
+    click n0 "../modules/types_gantt.md"
+    click n1 "../modules/CapacityIssueList.md"
+```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_gantt](../modules/types_gantt.md) | 0 | `availability_percent`, `end_date`, `is_current`, `iteration_id`, `name`, `start_date` |
+| [types_gantt](../modules/types_gantt.md) | 0 | `availability_percent`, `can_close`, `closable`, `end_date`, `is_current`, `iteration_id`, `name`, `revision`, `start_date` |
+
+### References
+
+| Reference | Kind | Source | Call sites |
+|---|---|---|---:|
+| `CapacityIssueList` | import | [CapacityIssueList](../modules/CapacityIssueList.md) | — |

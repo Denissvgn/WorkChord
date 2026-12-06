@@ -1,6 +1,6 @@
 # TeamStatusIndex
 
-**Location:** `frontend/src/components/team/directoryModel.ts:49`
+**Location:** `frontend/src/components/team/directoryModel.ts:53`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [directoryModel](../modules/directoryModel.md)

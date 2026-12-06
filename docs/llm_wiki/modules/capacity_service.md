@@ -18,11 +18,11 @@ An uncovered year in a saved commitment leaves its proportional daily effort unc
 |--------|---------|
 | `app.authority` | `AuthorityError`, `internal_authority` |
 | `app.commands` | `PlanningConflict`, `atomic_command`, `lock_iterations`, `lock_planning` |
-| `app.config` | `get_settings` |
+| `app.config` | `get_settings`, `get_settings` |
 | `app.models.calendar` | `Calendar` |
 | `app.models.capacity` | `PlanningState`, `ProfileAbsence`, `ProfileAvailability` |
 | `app.models.iteration` | `Iteration` |
-| `app.models.task` | `Task`, `Task`, `Task` |
+| `app.models.task` | `Task`, `Task`, `Task`, `Task` |
 | `app.models.team_member` | `TeamMember`, `TeamMemberProfile`, `Vacation` |
 | `app.services.calendar_rules` | `AnnualCalendars`, `YearRules`, `rule_signature`, `task_uses_years` |
 | `app.services.calendar_service` | `CalendarService` |
@@ -30,11 +30,11 @@ An uncovered year in a saved commitment leaves its proportional daily effort unc
 | `app.services.execution_planning_window` | `live_assignments` |
 | `app.services.snapshot_service` | `SnapshotService` |
 | `app.services.task_service` | `TaskService` |
-| `app.services.work_metrics` | `CURRENT_EFFORT_EXCLUDED_STATUSES`, `included_work_ids`, `working_today` |
+| `app.services.work_metrics` | `CURRENT_EFFORT_EXCLUDED_STATUSES`, `included_work_ids`, `working_today`, `working_today`, `included_work_ids` |
 | `collections` | `defaultdict` |
 | `dataclasses` | `dataclass` |
 | `datetime` | `date`, `timedelta` |
-| `sqlalchemy` | `delete`, `select`, `update` |
+| `sqlalchemy` | `delete`, `select`, `update`, `func` |
 | `sqlalchemy.orm` | `selectinload`, `selectinload`, `selectinload`, `selectinload` |
 
 ## Local dependency map

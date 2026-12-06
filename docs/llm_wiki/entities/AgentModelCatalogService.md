@@ -1,6 +1,6 @@
 # AgentModelCatalogService
 
-**Location:** `backend/app/services/agent_model_catalog_service.py:90`
+**Location:** `backend/app/services/agent_model_catalog_service.py:91`
 **Kind:** Class
 **Bases:** —
 **Module:** [agent_model_catalog_service](../modules/agent_model_catalog_service.md)
@@ -23,7 +23,7 @@ Expose secret-free reads and replay-safe admin model mutations.
 | `_request_hash` | `(payload: dict[str, Any]) -> str` | `@staticmethod` | — |
 | `_audited_request` | `(data: Any, command: AgentPlanningCommandContext) -> dict[str, Any]` | `@staticmethod` | — |
 | `_replay` | *(async)* `(*, actor_id: int, operation: str, target_type: str, idempotency_target_id: int, idempotency_key: str, request_payload: dict[str, Any]) -> AgentModelMutationReceipt \| None` | — | — |
-| `_execute` | *(async)* `(*, actor: AgentActor, operation: str, target_type: str, idempotency_target_id: int, command: AgentPlanningCommandContext, request_payload: dict[str, Any], mutate: Mutation, integrity_conflict: Callable[[], AgentModelConflictError] \| None = None) -> AgentModelMutationReceipt` | — | — |
+| `_execute` | *(async)* `(*, actor: AgentActor, operation: str, target_type: str, idempotency_target_id: int, command: AgentPlanningCommandContext, request_payload: dict[str, Any], mutate: Mutation, integrity_conflict: Callable[[], AgentModelConflictError] \| None = None, required_scope: str = 'admin') -> AgentModelMutationReceipt` | — | — |
 | `_catalog_entry` | *(async)* `(*, catalog_id: int \| None = None, catalog_key: str \| None = None, for_update: bool = False) -> AgentModelCatalogEntry \| None` | — | — |
 | `_binding` | *(async)* `(binding_id: int, *, for_update: bool = False) -> AgentModelBinding \| None` | — | — |
 | `_catalog_bindings` | *(async)* `(catalog_id: int, *, for_update: bool = False) -> list[AgentModelBinding]` | — | — |
@@ -32,6 +32,7 @@ Expose secret-free reads and replay-safe admin model mutations.
 | `_binding_reference_counts` | *(async)* `(binding_ids: list[int]) -> dict[int, tuple[int, int, int]]` | — | — |
 | `binding_response` | `(binding: AgentModelBinding, *, reference_counts: tuple[int, int, int] = (0, 0, 0)) -> AgentModelBindingResponse` | — | — |
 | `list_catalog` | *(async)* `(actor: AgentActor, *, include_disabled: bool = False) -> list[AgentModelCatalogResponse]` | — | List bounded provider-neutral model declarations. |
+| `_with_model_cards` | *(async)* `(responses: list[AgentModelCatalogResponse]) -> list[AgentModelCatalogResponse]` | — | Name the model cards that describe each entry, retired ones included. |
 | `get_catalog` | *(async)* `(actor: AgentActor, catalog_key: str) -> AgentModelCatalogResponse` | — | Read one secret-free catalog entry by stable key. |
 | `list_bindings` | *(async)* `(actor: AgentActor, *, actor_id: int \| None = None, include_disabled: bool = False) -> list[AgentModelBindingResponse]` | — | List bounded actor binding evidence, including audit-only rows on request. |
 | `get_binding` | *(async)* `(actor: AgentActor, binding_id: int) -> AgentModelBindingResponse` | — | Read one binding, including disabled historical evidence. |
@@ -98,7 +99,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | 31 | — |
+| [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | 32 | — |
 
 ### References
 
@@ -117,4 +118,4 @@ flowchart LR
 | `create_agent_model_binding` | type_reference | [agent_catalog](../modules/agent_catalog.md) | — |
 | `create_agent_model_catalog_entry` | type_reference | [agent_catalog](../modules/agent_catalog.md) | — |
 
-> References: showing 12 of 28 logical references; 16 omitted by the 12-row generated summary limit.
+> References: showing 12 of 29 logical references; 17 omitted by the 12-row generated summary limit.

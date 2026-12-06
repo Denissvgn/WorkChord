@@ -74,10 +74,11 @@ export const PlanScheduleSection = ({ iteration, members, gantt, tasks: iteratio
     const [error, setError] = useState<string | null>(null);
     const [refusedIssues, setRefusedIssues] = useState<CapacityIssue[]>([]);
     const [applied, setApplied] = useState(false);
+    const [closedIteration, setClosedIteration] = useState<string | null>(null);
     const refresh = () => Promise.all(['gantt', 'tasks', 'team', 'iterations', 'planning-navigation-summary', 'workload',
         'plan-schedule-workloads', 'projectSummary', 'projects'].map(key => client.invalidateQueries({ queryKey: [key] })));
     const calculate = async () => {
-        setPending('calculate'); setError(null); setRefusedIssues([]); setPreview(null); setApplied(false);
+        setPending('calculate'); setError(null); setRefusedIssues([]); setPreview(null); setApplied(false); setClosedIteration(null);
         try {
             setPreview(await ganttService.previewSchedule(iteration.id, [], gantt?.iteration.revision ?? iteration.revision));
         } catch (cause) {
@@ -135,7 +136,10 @@ export const PlanScheduleSection = ({ iteration, members, gantt, tasks: iteratio
             <ButtonLink  to={scopeLink(withPlanReturn('/gantt', 'schedule'))} variant="secondary">{t('planSchedule.openGantt')}</ButtonLink>
         </div>
         {error && <p role="alert" className="text-sm text-feedback-danger-foreground">{error}</p>}
-        <CapacityIssueList issues={refusedIssues.length ? refusedIssues : (preview?.schedule_result?.capacity_issues ?? [])} />
+        {/* Closing a finished iteration changes shared capacity: the shown result is out of date until calculated again. */}
+        <CapacityIssueList issues={refusedIssues.length ? refusedIssues : (preview?.schedule_result?.capacity_issues ?? [])}
+            onIterationClosed={name => { setClosedIteration(name); setRefusedIssues([]); setPreview(null); setError(null); }} />
+        {closedIteration && <p role="status" className="text-sm text-content-secondary">{t('planSchedule.closedFinished', { name: closedIteration })}</p>}
         {applied && <p role="status" className="text-sm text-content-secondary">{t('planSchedule.applied')}</p>}
         {showResult && <>
             <section className="plan-checkpoint-evidence" aria-label={t('planSchedule.result')}>

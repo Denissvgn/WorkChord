@@ -10,6 +10,8 @@ from __future__ import annotations
 from typing import Any
 
 AGENT_DEFINITION_CODE = "agent_definition_incomplete"
+# Agent rows with open work that no agent can be dispatched for: reported on Capacity, never a reason to wait.
+UNDISPATCHABLE_ROWS_CODE = "agent_rows_not_dispatchable"
 PLAN_CHECKPOINT_IDS = ("iteration", "team", "work", "blockers", "schedule", "review")
 
 
@@ -26,6 +28,7 @@ def plan_checkpoints(
     risk_count: int,
     calendar_covers_iteration: bool = True,
     inverted_dependency_count: int = 0,
+    agent_rows_undispatchable: int = 0,
 ) -> list[dict[str, Any]]:
     """Return the ordered checkpoints for one existing planning period."""
 
@@ -41,8 +44,13 @@ def plan_checkpoints(
              else checkpoint("iteration", "warn", "calendar_outside_year")]
     if team_member_count == 0:
         items.append(checkpoint("team", "todo", "no_people"))
-    elif team_members_no_capacity > 0:
-        items.append(checkpoint("team", "warn", "people_without_capacity", people_without_capacity=team_members_no_capacity))
+    elif team_members_no_capacity > 0 or agent_rows_undispatchable > 0:
+        codes = [code for code, count in (
+            ("people_without_capacity", team_members_no_capacity),
+            (UNDISPATCHABLE_ROWS_CODE, agent_rows_undispatchable),
+        ) if count]
+        items.append(checkpoint("team", "warn", *codes, people_without_capacity=team_members_no_capacity,
+                                agent_rows_not_dispatchable=agent_rows_undispatchable))
     else:
         items.append(checkpoint("team", "done", people=team_member_count))
     items.append(checkpoint("work", "todo", "no_tasks") if task_count == 0 else checkpoint("work", "done", tasks=task_count))
@@ -62,7 +70,11 @@ def plan_checkpoints(
         items.append(checkpoint("blockers", "done"))
     # Unfinished agent definitions are work for the task editor, not a reason to hide a saved schedule.
     definition_only = items[-1]["reason_codes"] == [AGENT_DEFINITION_CODE]
-    if not all(item["state"] == "done" for item in items[:-1] + ([] if definition_only else items[-1:])):
+    # The same for agent rows that cannot be dispatched yet: the finding is reported, not enforced.
+    dispatch_only = items[1]["reason_codes"] == [UNDISPATCHABLE_ROWS_CODE]
+    waiting_on = [item for index, item in enumerate(items)
+                  if not (index == 1 and dispatch_only) and not (index == len(items) - 1 and definition_only)]
+    if not all(item["state"] == "done" for item in waiting_on):
         items.append(checkpoint("schedule", "blocked", "complete_earlier_checkpoints"))
     elif not has_schedule:
         items.append(checkpoint("schedule", "todo", "schedule_not_built"))

@@ -110,9 +110,14 @@ const checkpointResult = (
                 agents: t('capacity.agents', { count: agents }),
                 hours: formatDecimal(capacity, language),
             });
-            return state === 'warn'
-                ? result + ' · ' + t('plan.status.peopleWithoutAllocation', { count: counts.people_without_capacity ?? 0 })
-                : result;
+            if (state !== 'warn') return result;
+            const notes = [
+                section.reasonCodes.includes('people_without_capacity')
+                    ? t('plan.status.peopleWithoutAllocation', { count: counts.people_without_capacity ?? 0 }) : null,
+                counts.agent_rows_not_dispatchable
+                    ? t('plan.status.agentRowsNotDispatchable', { count: counts.agent_rows_not_dispatchable }) : null,
+            ].filter(Boolean);
+            return [result, ...notes].join(' · ');
         }
         case 'work':
             return state === 'done'
@@ -206,7 +211,8 @@ const CheckpointBody = ({
     const owner = checkpointOwnerLink(section.id, facts, t, iterationId);
     if (section.id === 'team' && readiness.currentIteration) {
         return <CapacitySection key={readiness.currentIteration.id} iteration={readiness.currentIteration}
-            iterations={readiness.iterations} members={readiness.teamMembers} primary={section.state !== 'done'} />;
+            iterations={readiness.iterations} members={readiness.teamMembers} primary={section.state !== 'done'}
+            undispatchable={readiness.planningSummary?.undispatchable_agent_rows ?? []} />;
     }
     if (section.id === 'work' && readiness.currentIteration) {
         return <PlanWorkSection key={iterationId} iteration={readiness.currentIteration} tasks={readiness.planningLeafTasks}

@@ -129,8 +129,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| merge_tasks | IterationService | 703 | `IterationService(db)` |
-| merge_tasks | IterationService.get_by_id | 704 | `iteration_service.get_by_id(iteration_id)` |
+| merge_tasks | IterationService | 706 | `IterationService(db)` |
+| merge_tasks | IterationService.get_by_id | 707 | `iteration_service.get_by_id(iteration_id)` |
 | IterationService.get_by_id | self.db.execute | 343 | `self.db.execute(...)` |
 | IterationService.get_by_id | select(…).options(…).where(…).execution_options | 344 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
 | IterationService.get_by_id | select(…).options(…).where | 344 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
@@ -139,7 +139,7 @@ flowchart LR
 | IterationService.get_by_id | selectinload | 346 | `selectinload(Iteration.calendar)` |
 | IterationService.get_by_id | selectinload | 347 | `selectinload(Iteration.project)` |
 | IterationService.get_by_id | result.scalar_one_or_none | 352 | `result.scalar_one_or_none(data not statically known)` |
-| merge_tasks | HTTPException | 707 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| merge_tasks | HTTPException | 710 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
 
 ### Boundary effects
 
@@ -157,7 +157,7 @@ flowchart LR
 | external_call | `IterationService.get_by_id` | `selectinload` | 346 |
 | external_call | `IterationService.get_by_id` | `selectinload` | 347 |
 | unresolved_call | `IterationService.get_by_id` | `result.scalar_one_or_none` | 352 |
-| external_call | `merge_tasks` | `HTTPException` | 707 |
+| external_call | `merge_tasks` | `HTTPException` | 710 |
 | step_limit | `merge_tasks` | `first 12 steps` | 0 |
 
 ## Behavior

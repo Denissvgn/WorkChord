@@ -53,6 +53,7 @@ import {
 import { useToast } from '../feedback/toast';
 import { AssignedAgentsSummary } from './AssignedAgentsSummary';
 import { RoutingCandidateComparison } from './RoutingCandidateComparison';
+import { REASONING_TIERS, reasoningTierLabel } from '../team/directoryModel';
 
 import { Select } from '../../components/common/Select';
 interface TaskRoutingPanelProps {
@@ -920,7 +921,7 @@ export const TaskRoutingPanel = ({ task, onAssigned }: TaskRoutingPanelProps) =>
                             <label className="field">
                                 <span className="field-lbl">{t('taskRouting.minimumReasoningTier')}</span>
                                 <Select className="input" value={draft.minimumReasoningTier} onChange={event => { setDraft({ ...draft, minimumReasoningTier: Number(event.target.value) as ModelReasoningTier }); clearPreview(); }}>
-                                    <option value={1}>1</option><option value={2}>2</option><option value={3}>3</option>
+                                    {REASONING_TIERS.map(tier => <option key={tier} value={tier}>{reasoningTierLabel(tier, band => t(`modelAdministration.reasoningTierNames.${band}`))}</option>)}
                                 </Select>
                             </label>
                             <label className="field">

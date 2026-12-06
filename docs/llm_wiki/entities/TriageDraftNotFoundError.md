@@ -1,6 +1,6 @@
 # TriageDraftNotFoundError
 
-**Location:** `backend/app/services/triage_service.py:51`
+**Location:** `backend/app/services/triage_service.py:52`
 **Kind:** Class
 **Bases:** `Exception`
 **Module:** [triage_service](../modules/triage_service.md)

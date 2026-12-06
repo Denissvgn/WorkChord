@@ -28,7 +28,7 @@ _Auto-generated from `frontend/src/components/gantt/GanttChart.tsx`._
 | `@tanstack/react-virtual` | `useVirtualizer` | — | compiler-dependent |
 | `clsx` | `clsx` | — | compiler-dependent |
 | `date-fns` | `eachDayOfInterval`, `format`, `isSameDay`, `addDays`, `differenceInCalendarDays`, `parseISO`, `startOfDay` | — | compiler-dependent |
-| `lucide-react` | `ChevronRight`, `ChevronDown`, `ZoomIn`, `ZoomOut`, `Minimize2`, `Maximize2`, `Calendar`, `CalendarOff`, `CalendarRange`, `Crosshair`, `GitBranch`, `ListFilter`, `Pin`, `X`, `UserX`, `ChevronsDownUp`, `ChevronsUpDown` | — | compiler-dependent |
+| `lucide-react` | `ChevronRight`, `ChevronDown`, `ZoomIn`, `ZoomOut`, `Minimize2`, `Maximize2`, `Calendar`, `CalendarOff`, `CalendarRange`, `Crosshair`, `GitBranch`, `ListFilter`, `Pin`, `X`, `UserX`, `ChevronsDownUp`, `ChevronsUpDown`, `ChevronLeft` | — | compiler-dependent |
 | `react` | `CSSProperties`, `KeyboardEvent`, `PointerEvent` | Declaration | erased |
 | `react` | `useState`, `useMemo`, `useRef`, `useEffect`, `useCallback`, `useId` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |

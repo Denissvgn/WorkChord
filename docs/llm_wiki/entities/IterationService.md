@@ -45,6 +45,7 @@ Calendar reassignment refreshes nominal workday and derived effort-day values un
 | `get_summary` | *(async)* `(iteration_id: int) -> IterationSummary \| None` | — | Get iteration summary with statistics. |
 | `_remaining_working_days` | `(iteration, calendar_service)` | `@staticmethod` | Working days left from today (in the iteration's zone) to its end: all of them before it starts, 0 after it ends. |
 | `get_planning_readiness_summary` | *(async)* `(iteration_id: int) -> IterationPlanningReadinessSummary \| None` | — | Return bounded aggregate planning inputs without loading task graphs. |
+| `_undispatchable_agent_rows` | *(async)* `(iteration_id: int, is_planning_leaf)` | — | Agent rows carrying open, non-deferred leaf work that no agent can be dispatched for. |
 | `_calculate_team_capacity` | *(async)* `(iteration: Iteration) -> float` | — | Calculate total team capacity for iteration. |
 
 ## Relationships
@@ -96,7 +97,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [iteration_service](../modules/iteration_service.md) | 27 | — |
+| [iteration_service](../modules/iteration_service.md) | 28 | — |
 
 ### References
 
@@ -115,4 +116,4 @@ flowchart LR
 | `preview_iteration_schedule` | call | [routers_gantt](../modules/routers_gantt.md) | 1 |
 | `schedule_iteration` | call | [routers_gantt](../modules/routers_gantt.md) | 1 |
 
-> References: showing 12 of 90 logical references; 78 omitted by the 12-row generated summary limit.
+> References: showing 12 of 91 logical references; 79 omitted by the 12-row generated summary limit.

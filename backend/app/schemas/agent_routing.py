@@ -414,10 +414,24 @@ class AgentModelCatalogDisable(RoutingContractModel):
     reconcile_live_assignments: bool = False
 
 
+class AgentModelCardReference(RoutingContractModel):
+    """A model card that describes a catalog entry, as named from the catalog read."""
+
+    key: RoutingKey
+    name: str
+    provider: str
+    state: Literal["active", "retired"]
+    revision: PositiveRevision
+
+
 class AgentModelCatalogResponse(AgentModelCatalogFields):
     """Persisted catalog projection."""
 
     id: int
+    model_cards: list[AgentModelCardReference] = Field(
+        default_factory=list,
+        description="Model cards linked to this entry by catalog key; filled on catalog reads.",
+    )
     created_at: datetime
     updated_at: datetime
 
@@ -546,7 +560,7 @@ class AgentModelMutationReceipt(RoutingContractModel):
     operation: str = Field(..., min_length=1, max_length=100)
     actor_id: int | None = Field(..., ge=1)
     target_type: Literal[
-        "model_catalog", "model_binding", "routing_qualification_key", "routing_calibration_contract"
+        "model_catalog", "model_binding", "routing_qualification_key", "routing_calibration_contract", "model_card"
     ]
     target_id: int = Field(..., ge=1)
     idempotency_key: str = Field(..., min_length=1, max_length=255)

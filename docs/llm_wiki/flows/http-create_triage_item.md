@@ -43,12 +43,12 @@ sequenceDiagram
     participant p21 as RuntimeSettingsEncryptionError
     participant p22 as normalize_provider_api_url
     participant p23 as isinstance (backend/app/routers/triage.py:_bad_request)
-    participant p24 as service.create
-    participant p25 as HTTPException
-    participant p26 as error.detail
-    participant p27 as str (backend/app/routers/triage.py:_bad_request)
-    participant p28 as message.lower
-    participant p29 as re.fullmatch
+    participant p24 as service.require_filing_details
+    participant p25 as service.create
+    participant p26 as HTTPException
+    participant p27 as error.detail
+    participant p28 as str (backend/app/routers/triage.py:_bad_request)
+    participant p29 as message.lower
     p0->>p1: _bad_request
     p1->>p2: resolve_runtime_ui_language
     p1->>p3: backend_error_message
@@ -72,31 +72,31 @@ sequenceDiagram
     p12->>p21: RuntimeSettingsEncryptionError
     p13->>p22: normalize_provider_api_url
     p1-->>p23: isinstance (backend/app/routers/triage.py:_bad_request)(error, SourceLinkRefused)
-    p0-->>p24: service.create(data)
-    p1-->>p25: HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error.detail(...))
-    p1-->>p26: error.detail
-    p1-->>p25: HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=backend_error_message(...))
-    p1-->>p27: str (backend/app/routers/triage.py:_bad_request)(error)
-    p3-->>p28: message.lower
-    p3-->>p29: re.fullmatch('(.+) with id ([^ ]+) not found', message)
+    p0-->>p24: service.require_filing_details(data)
+    p0-->>p25: service.create(data)
+    p1-->>p26: HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error.detail(...))
+    p1-->>p27: error.detail
+    p1-->>p26: HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=backend_error_message(...))
+    p1-->>p28: str (backend/app/routers/triage.py:_bad_request)(error)
+    p3-->>p29: message.lower
 ```
 
-> Call sequence diagram shows 30 of 164 interactions; 134 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 165 interactions; 135 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 5 of 48 (43 omitted); unresolved 3 of 71 (68 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 4 of 48 (44 omitted); unresolved 4 of 72 (68 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/services/language_service.py:normalize_language` | 8 | - | unresolved | 2 |
-| `backend/app/services/language_service.py:normalize_language` | 8 | - | external | 1 |
-| `backend/app/services/system_settings_service.py:RuntimeSettingsService._definition` | 14 | - | unresolved | 1 |
-| `backend/app/services/system_settings_service.py:RuntimeSettingsService._row` | 17 | - | unresolved | 3 |
-| `backend/app/services/system_settings_service.py:RuntimeSettingsService._row` | 17 | - | external | 1 |
-| `backend/app/services/system_settings_service.py:RuntimeSettingsService._decrypt_secret` | 22 | - | unresolved | 3 |
-| `backend/app/services/system_settings_service.py:RuntimeSettingsService._coerce` | 28 | - | external | 8 |
-| `backend/app/services/system_settings_service.py:RuntimeSettingsService._coerce` | 28 | [backend/app/services/system_settings_service.py](../modules/system_settings_service.md) | internal | 14 |
+| `backend/app/services/language_service.py:normalize_language` | 9 | - | unresolved | 2 |
+| `backend/app/services/language_service.py:normalize_language` | 9 | - | external | 1 |
+| `backend/app/services/system_settings_service.py:RuntimeSettingsService._definition` | 15 | - | unresolved | 1 |
+| `backend/app/services/system_settings_service.py:RuntimeSettingsService._row` | 18 | - | unresolved | 3 |
+| `backend/app/services/system_settings_service.py:RuntimeSettingsService._row` | 18 | - | external | 1 |
+| `backend/app/services/system_settings_service.py:RuntimeSettingsService._decrypt_secret` | 23 | - | unresolved | 3 |
+| `backend/app/services/system_settings_service.py:RuntimeSettingsService._coerce` | 29 | - | external | 8 |
+| `backend/app/services/system_settings_service.py:RuntimeSettingsService._coerce` | 29 | [backend/app/services/system_settings_service.py](../modules/system_settings_service.md) | internal | 14 |
 > Omission summary shows 8 of 26 groups; 18 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
@@ -121,6 +121,7 @@ Collector observations for 28 source steps with known totals: observed: 148, emi
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `create_triage_item` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
+| `service.require_filing_details` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `service.create` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `_bad_request` | `available` | `evaluated` | `available` | `7` | `7` | `0` |
 | `isinstance (backend/app/routers/triage.py:_bad_request)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -131,38 +132,36 @@ Collector observations for 28 source steps with known totals: observed: 148, emi
 | `str(…).strip().lower` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `str(…).strip (backend/app/services/lang…ice.py:normalize_language)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `str (backend/app/services/lang…ice.py:normalize_language)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `RuntimeSettingsService.get_app_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 
 ```mermaid
 flowchart LR
     s1["1. create_triage_item"]
-    s2["2. service.create"]
-    s3["3. _bad_request"]
-    s4["4. isinstance (backend/app/routers/triage.py:_bad_request)"]
-    s5["5. HTTPException"]
-    s6["6. error.detail"]
-    s7["7. resolve_runtime_ui_language"]
-    s8["8. normalize_language"]
-    s9["9. str(…).strip().lower"]
-    s10["10. str(…).strip (backend/app/services/lang…ice.py:normalize_language)"]
-    s11["11. str (backend/app/services/lang…ice.py:normalize_language)"]
-    s12["12. RuntimeSettingsService.get_app_settings"]
-    s1 -. "service.create(data)" .-> s2
-    s1 -->|"_bad_request(service, e)"| s3
-    s3 -. "isinstance (backend/app/routers/triage.py:_bad_request)(error, SourceLinkRefused)" .-> s4
-    s3 -. "HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error.detail(...))" .-> s5
-    s3 -. "error.detail(data not statically known)" .-> s6
-    s3 -->|"resolve_runtime_ui_language(service.db)"| s7
-    s7 -->|"normalize_language(default)"| s8
-    s8 -. "str(…).strip().lower(data not statically known)" .-> s9
-    s8 -. "str(…).strip (backend/app/services/lang…ice.py:normalize_language)(data not statically known)" .-> s10
-    s8 -. "str (backend/app/services/lang…ice.py:normalize_language)(...)" .-> s11
-    s7 -->|"RuntimeSettingsService.get_app_settings(data not statically known)"| s12
+    s2["2. service.require_filing_details"]
+    s3["3. service.create"]
+    s4["4. _bad_request"]
+    s5["5. isinstance (backend/app/routers/triage.py:_bad_request)"]
+    s6["6. HTTPException"]
+    s7["7. error.detail"]
+    s8["8. resolve_runtime_ui_language"]
+    s9["9. normalize_language"]
+    s10["10. str(…).strip().lower"]
+    s11["11. str(…).strip (backend/app/services/lang…ice.py:normalize_language)"]
+    s12["12. str (backend/app/services/lang…ice.py:normalize_language)"]
+    s1 -. "service.require_filing_details(data)" .-> s2
+    s1 -. "service.create(data)" .-> s3
+    s1 -->|"_bad_request(service, e)"| s4
+    s4 -. "isinstance (backend/app/routers/triage.py:_bad_request)(error, SourceLinkRefused)" .-> s5
+    s4 -. "HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error.detail(...))" .-> s6
+    s4 -. "error.detail(data not statically known)" .-> s7
+    s4 -->|"resolve_runtime_ui_language(service.db)"| s8
+    s8 -->|"normalize_language(default)"| s9
+    s9 -. "str(…).strip().lower(data not statically known)" .-> s10
+    s9 -. "str(…).strip (backend/app/services/lang…ice.py:normalize_language)(data not statically known)" .-> s11
+    s9 -. "str (backend/app/services/lang…ice.py:normalize_language)(...)" .-> s12
     click s1 "../modules/routers_triage.md"
-    click s3 "../modules/routers_triage.md"
-    click s7 "../modules/language_service.md"
+    click s4 "../modules/routers_triage.md"
     click s8 "../modules/language_service.md"
-    click s12 "../modules/system_settings_service.md"
+    click s9 "../modules/language_service.md"
 ```
 
 ### Step data
@@ -170,6 +169,7 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `create_triage_item` | `data: TriageItemCreate`, `service: Annotated[TriageService, Depends(get_triage_service)]` | - | - | `...` |
+| `service.require_filing_details` | - | - | - | - |
 | `service.create` | - | - | - | - |
 | `_bad_request` | `service`, `error: ValueError` | `SourceLinkRefused`, `status`, `status` | - | `HTTPException(...)`, `HTTPException(...)` |
 | `isinstance (backend/app/routers/triage.py:_bad_request)` | - | - | - | - |
@@ -180,14 +180,14 @@ flowchart LR
 | `str(…).strip().lower` | - | - | - | - |
 | `str(…).strip (backend/app/services/lang…ice.py:normalize_language)` | - | - | - | - |
 | `str (backend/app/services/lang…ice.py:normalize_language)` | - | - | - | - |
-| `RuntimeSettingsService.get_app_settings` | - | - | - | `SimpleNamespace(...)` |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| create_triage_item | service.create | 113 | `service.create(data)` |
-| create_triage_item | _bad_request | 115 | `_bad_request(service, e)` |
+| create_triage_item | service.require_filing_details | 113 | `service.require_filing_details(data)` |
+| create_triage_item | service.create | 114 | `service.create(data)` |
+| create_triage_item | _bad_request | 116 | `_bad_request(service, e)` |
 | _bad_request | isinstance (backend/app/routers/triage.py:_bad_request) | 67 | `isinstance(error, SourceLinkRefused)` |
 | _bad_request | HTTPException | 68 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error.detail(...))` |
 | _bad_request | error.detail | 68 | `error.detail(data not statically known)` |
@@ -196,7 +196,6 @@ flowchart LR
 | normalize_language | str(…).strip().lower | 35 | `str(value or '').strip().lower(data not statically known)` |
 | normalize_language | str(…).strip (backend/app/services/lang…ice.py:normalize_language) | 35 | `str(value or '').strip(data not statically known)` |
 | normalize_language | str (backend/app/services/lang…ice.py:normalize_language) | 35 | `str(...)` |
-| resolve_runtime_ui_language | RuntimeSettingsService.get_app_settings | 412 | `RuntimeSettingsService(db).get_app_settings(data not statically known)` |
 
 ### Boundary effects
 
@@ -206,7 +205,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `create_triage_item` | `service.create` | 113 |
+| unresolved_call | `create_triage_item` | `service.require_filing_details` | 113 |
+| unresolved_call | `create_triage_item` | `service.create` | 114 |
 | external_call | `_bad_request` | `isinstance` | 67 |
 | external_call | `_bad_request` | `HTTPException` | 68 |
 | unresolved_call | `_bad_request` | `error.detail` | 68 |

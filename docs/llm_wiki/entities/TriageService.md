@@ -1,6 +1,6 @@
 # TriageService
 
-**Location:** `backend/app/services/triage_service.py:55`
+**Location:** `backend/app/services/triage_service.py:56`
 **Kind:** Class
 **Bases:** —
 **Module:** [triage_service](../modules/triage_service.md)
@@ -53,6 +53,7 @@ Service for triage CRUD, inbox filtering, lifecycle actions, and conversion.
 | `_valid_slug` | `(value: Any, valid_slugs: set[str]) -> Optional[str]` | — | Return a slug only when it belongs to the expected label group. |
 | `_clean_optional_text` | `(value: Optional[str]) -> Optional[str]` | — | Trim optional text fields. |
 | `_dedupe_strings` | `(values: list[str]) -> list[str]` | — | Return non-empty strings without duplicates. |
+| `require_filing_details` | *(async)* `(data: TriageItemCreate, *, agent_filed: bool = False) -> None` | — | Refuse a filed item that lacks what is needed to find and plan it. |
 | `create` | *(async)* `(data: TriageItemCreate, *, commit: bool = True) -> TriageItem` | — | Create a triage item. |
 | `update` | *(async)* `(triage_item_id: int, data: TriageItemUpdate, *, commit: bool = True) -> Optional[TriageItem]` | — | Apply editable triage metadata updates. |
 | `accept` | *(async)* `(triage_item_id: int, data: Optional[TriageActionRequest] = None, *, commit: bool = True) -> Optional[TriageItem]` | — | Accept a triage item into the intake inbox. |
@@ -118,7 +119,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [triage_service](../modules/triage_service.md) | 51 | — |
+| [triage_service](../modules/triage_service.md) | 52 | — |
 
 ### References
 
@@ -128,7 +129,7 @@ flowchart LR
 | `classify_triage_item` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `convert_triage_to_backlog` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `convert_triage_to_task` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
-| `create_triage_item` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
+| `create_triage_item` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 2 |
 | `draft_triage_task` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `get_triage_item` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `list_triage_items` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
@@ -137,4 +138,4 @@ flowchart LR
 | `convert_triage_item_to_backlog` | type_reference | [routers_triage](../modules/routers_triage.md) | — |
 | `convert_triage_item_to_task` | type_reference | [routers_triage](../modules/routers_triage.md) | — |
 
-> References: showing 12 of 33 logical references; 21 omitted by the 12-row generated summary limit.
+> References: showing 12 of 34 logical references; 22 omitted by the 12-row generated summary limit.

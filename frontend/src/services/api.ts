@@ -37,6 +37,8 @@ api.interceptors.request.use((config) => {
         config.headers = new AxiosHeaders(config.headers);
     }
     if (humanSession) {
+        // No key goes out, so a refusal of this request is the session being rejected, whatever the caller asked.
+        if (sendsAgentCredential) config.skipIdentityExpiry = false;
         config.headers.delete('X-Admin-API-Key');
     } else if (adminApiKey && !identityRead && !config.headers.has('X-Admin-API-Key') && !(agentApiKey && sendsAgentCredential)) {
         config.headers.set('X-Admin-API-Key', adminApiKey);

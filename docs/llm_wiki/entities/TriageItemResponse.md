@@ -1,6 +1,6 @@
 # TriageItemResponse
 
-**Location:** `backend/app/schemas/triage.py:105`
+**Location:** `backend/app/schemas/triage.py:117`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_triage](../modules/schemas_triage.md)
@@ -44,6 +44,8 @@ Schema for triage item response.
 
 | Method | Signature | Decorators | Description |
 |--------|-----------|------------|-------------|
+| `missing_details` | `() -> list[str]` | `@computed_field`, `@property` | Planning fields the item still lacks (project, labels, priority). |
+| `needs_details` | `() -> bool` | `@computed_field`, `@property` | — |
 | `brief` | `() -> Optional[TaskBrief]` | `@computed_field`, `@property` | — |
 
 ## Relationships
@@ -100,7 +102,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_triage](../modules/schemas_triage.md) | 1 | `assignee_hint`, `converted_task_id`, `created_at`, `description`, `duplicate_of_id`, `duplicate_task_id`, `external_key`, `id`, `iteration_hint_id`, `labels`, `metadata_json`, `priority_hint` |
+| [schemas_triage](../modules/schemas_triage.md) | 3 | `assignee_hint`, `converted_task_id`, `created_at`, `description`, `duplicate_of_id`, `duplicate_task_id`, `external_key`, `id`, `iteration_hint_id`, `labels`, `metadata_json`, `priority_hint` |
 
 ### Structure
 

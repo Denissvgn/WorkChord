@@ -12,7 +12,7 @@ _Auto-generated from `frontend/src/components/capacity/CapacitySection.tsx`._
 |--------|---------|-----------|------------------|
 | `../../features/identity/identityContext` | `useIdentity` | — | compiler-dependent |
 | `../../services/teamService` | `teamService` | — | compiler-dependent |
-| `../../types/iteration` | `Iteration` | Declaration | erased |
+| `../../types/iteration` | `Iteration`, `UndispatchableAgentRow` | Declaration | erased |
 | `../../types/team` | `TeamMember` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
@@ -24,6 +24,7 @@ _Auto-generated from `frontend/src/components/capacity/CapacitySection.tsx`._
 | `./PlanQuickAddCapacity` | `PlanQuickAddCapacity` | — | compiler-dependent |
 | `./TeamForm` | `TeamForm` | — | compiler-dependent |
 | `./TeamList` | `TeamList` | — | compiler-dependent |
+| `./UndispatchableAgentRows` | `UndispatchableAgentRows` | — | compiler-dependent |
 | `./capacityMutations` | `addCapacityRows`, `refreshCapacity` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation`, `useQueryClient` | — | compiler-dependent |
 | `react` | `useState` | — | compiler-dependent |
@@ -58,7 +59,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (15) |
+| Outbound | `frontend` (16) |
 
 ### External packages
 
@@ -66,10 +67,10 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `CapacitySection` | <pre><code>&#40;&#123; iteration&#44; iterations&#44; members&#44; primary &#125;&#58; &#123;&#10;    iteration&#58; Iteration&#59; iterations&#58; Iteration&#91;&#93;&#59; members&#58; TeamMember&#91;&#93;&#59; primary&#58; boolean&#59;&#10;&#125;&#41;</code></pre> | — | — |
+| `CapacitySection` | <pre><code>&#40;&#123; iteration&#44; iterations&#44; members&#44; primary&#44; undispatchable &#61; &#91;&#93; &#125;&#58; &#123;&#10;    iteration&#58; Iteration&#59; iterations&#58; Iteration&#91;&#93;&#59; members&#58; TeamMember&#91;&#93;&#59; primary&#58; boolean&#59;&#10;    &#47;&#42;&#42; Agent rows with open work that no agent can be dispatched for&#44; from planning readiness&#46; &#42;&#47;&#10;    undispatchable&#63;&#58; UndispatchableAgentRow&#91;&#93;&#59;&#10;&#125;&#41;</code></pre> | — | — |

@@ -12,6 +12,7 @@ _Auto-generated from `frontend/src/components/agent/RoutingCandidateComparison.t
 |--------|---------|-----------|------------------|
 | `../../types/agent` | `AgentActorRosterItem`, `AgentRoutingCandidate`, `AgentRoutingExclusion`, `AgentRoutingPreviewResponse` | Declaration | erased |
 | `../../utils/modelRouting` | `formatRoutingCode` | — | compiler-dependent |
+| `../team/directoryModel` | `reasoningTierLabel` | — | compiler-dependent |
 | `lucide-react` | `CheckCircle2`, `ShieldX` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 
@@ -31,20 +32,25 @@ flowchart LR
     n0["frontend/src/components/agent/RoutingCandidateComparison.test.tsx"]
     n1["frontend/src/components/agent/RoutingCandidateComparison.tsx"]
     n2["frontend/src/components/agent/TaskRoutingPanel.tsx"]
-    n3["frontend/src/types/agent.ts"]
-    n4["frontend/src/utils/modelRouting.ts"]
+    n3["frontend/src/components/team/directoryModel.ts"]
+    n4["frontend/src/types/agent.ts"]
+    n5["frontend/src/utils/modelRouting.ts"]
     n0 --> n1
     n1 --> n3
     n1 --> n4
+    n1 --> n5
     n2 --> n1
     n2 --> n3
     n2 --> n4
-    n4 --> n3
+    n2 --> n5
+    n3 --> n4
+    n5 --> n4
     click n0 "../modules/RoutingCandidateComparison.test.md"
     click n1 "../modules/RoutingCandidateComparison.md"
     click n2 "../modules/TaskRoutingPanel.md"
-    click n3 "../modules/types_agent.md"
-    click n4 "../modules/modelRouting.md"
+    click n3 "../modules/directoryModel.md"
+    click n4 "../modules/types_agent.md"
+    click n5 "../modules/modelRouting.md"
 ```
 
 ### Internal neighbors
@@ -53,6 +59,7 @@ flowchart LR
 |---|---|
 | Inbound | [RoutingCandidateComparison.test](../modules/RoutingCandidateComparison.test.md) |
 | Inbound | [TaskRoutingPanel](../modules/TaskRoutingPanel.md) |
+| Outbound | [directoryModel](../modules/directoryModel.md) |
 | Outbound | [types_agent](../modules/types_agent.md) |
 | Outbound | [modelRouting](../modules/modelRouting.md) |
 
@@ -66,7 +73,7 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [RoutingCandidateComparisonProps](../entities/RoutingCandidateComparisonProps.md) | Interface | 15 | — | — |
+| [RoutingCandidateComparisonProps](../entities/RoutingCandidateComparisonProps.md) | Interface | 16 | — | — |
 
 ## Functions
 

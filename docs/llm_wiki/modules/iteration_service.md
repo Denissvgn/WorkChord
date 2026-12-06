@@ -29,11 +29,12 @@ Iterations and series retain the primary calendar and their explicit additional 
 | `app.models.iteration` | `Iteration` |
 | `app.models.project` | `Project`, `ProjectMilestone` |
 | `app.models.task` | `Task`, `TaskStatus` |
-| `app.models.team_member` | `TeamMember`, `TeamMember`, `TeamMemberProfile` |
+| `app.models.team_member` | `TeamMember`, `TeamMember`, `TeamMemberProfile`, `TeamMemberProfile` |
 | `app.query_limits` | `CollectionLimitExceededError`, `MAX_ITERATION_LIST_ITEMS`, `MAX_ITERATION_TREE_TASKS` |
-| `app.schemas.iteration` | `IterationClosure`, `IterationCreate`, `IterationPlanningReadinessSummary`, `IterationProjectSummary`, `IterationResponse`, `IterationSeriesCreate`, `IterationSummary`, `IterationUpdate` |
+| `app.schemas.iteration` | `IterationClosure`, `IterationCreate`, `IterationPlanningReadinessSummary`, `IterationProjectSummary`, `IterationResponse`, `IterationSeriesCreate`, `IterationSummary`, `IterationUpdate`, `UndispatchableAgentRow` |
 | `app.schemas.work_metrics` | `WorkMetricSummary` |
 | `app.services.agent_definition_gaps` | `agent_definition_gaps` |
+| `app.services.agent_dispatchability` | `agent_row_dispatchability`, `requesting_dispatch_team` |
 | `app.services.bounded_scope_reads` | `scope_page` |
 | `app.services.calendar_rules` | `AnnualCalendars` |
 | `app.services.calendar_service` | `CalendarService` |
@@ -48,7 +49,7 @@ Iterations and series retain the primary calendar and their explicit additional 
 | `app.services.task_postponement_service` | `require_unreferenced` |
 | `app.services.task_service` | `TaskService` |
 | `app.services.team_service` | `TeamService`, `TeamService`, `TeamService` |
-| `app.services.work_metrics` | `included_work_ids`, `working_today`, `aggregate_metrics`, `working_today`, `CURRENT_EFFORT_EXCLUDED_STATUSES`, `included_work_ids`, `working_today` |
+| `app.services.work_metrics` | `included_work_ids`, `working_today`, `aggregate_metrics`, `working_today`, `CURRENT_EFFORT_EXCLUDED_STATUSES`, `included_work_ids`, `working_today`, `CURRENT_EFFORT_EXCLUDED_STATUSES` |
 | `dataclasses` | `dataclass` |
 | `datetime` | `date`, `timedelta` |
 | `re` | `re` |
@@ -76,8 +77,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (31) |
-| Outbound | `backend` (29) |
+| Inbound | `backend` (32) |
+| Outbound | `backend` (30) |
 
 ### External packages
 
@@ -85,7 +86,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 58 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 60 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

@@ -6452,3 +6452,59 @@ Members, the member drawer and Connect read one shared connection state from `co
 - Pages deprecated: 0
 - Semantic fields preserved: 4
 - Moved entities: none
+
+## 2026-12-06
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:767e495958fec0ea84561effe2ea5f91bdcce291f996d048edc512f5c5788c08`
+- Pages created: 3
+- Pages updated: 39
+- Pages metadata-only: 1
+- Pages skipped (unchanged): 4365
+- Pages deprecated: 0
+- Semantic fields preserved: 5
+- Moved entities: none
+
+## 2026-12-06
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:4c76f368dd382871818d7057aeccf411951c69f2f7f2b099c4cde3afc3710f62`
+- Pages created: 12
+- Pages updated: 418
+- Pages metadata-only: 1
+- Pages skipped (unchanged): 3989
+- Pages deprecated: 0
+- Semantic fields preserved: 15
+- Moved entities: none
+- Flow pages initialized: 0 (none)
+- Workflow pages created: 1
+- Dependency pages initialized: 0
+- Surface policy updated: no
+
+## 2026-12-06
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:e370238e7b52f61bd8acf71dd57c13d3dad7f2e62c2fd4256e3180b43c969f3c`
+- Pages created: 46
+- Pages updated: 93
+- Pages metadata-only: 81
+- Pages skipped (unchanged): 4246
+- Pages deprecated: 0
+- Semantic fields preserved: 6
+- Moved entities: none
+- Flow pages initialized: 6 (http=6)
+- Workflow pages created: 1
+- Dependency pages initialized: 0
+- Surface policy updated: no

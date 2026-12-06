@@ -66,6 +66,7 @@ from app.models.task import Task, TaskDependency, TaskStatus
 from app.models.task_status_log import TaskStatusLog
 from app.models.task_replacement import TaskReplacement
 from app.models.task_postponement import TaskPostponement, TaskReactivationRequirement
+from app.models.model_card import ModelCard, ModelCardCatalogLink
 from app.models.routing_qualification import RoutingQualificationKey, RoutingQualificationKeyRevision
 from app.models.routing_calibration import RoutingCalibrationContract, RoutingCalibrationContractRevision
 from app.models.triage import (
@@ -151,6 +152,8 @@ __all__ = [
     "TaskReplacement",
     "TaskPostponement",
     "TaskReactivationRequirement",
+    "ModelCard",
+    "ModelCardCatalogLink",
     "RoutingQualificationKey",
     "RoutingQualificationKeyRevision",
     "RoutingCalibrationContract",

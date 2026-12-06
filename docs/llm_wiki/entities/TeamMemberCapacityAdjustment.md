@@ -56,7 +56,8 @@ flowchart LR
     n9["test_scheduler_and_capacity_honour_dated_adjustments (backend/tests/test_capacity_adjustments.py)"]
     n10["backend/tests/test_capacity_transfers.py"]
     n11["test_manager_closes_once_and_releases_only_remaining_shared_hours (backend/tests/test_iteration_closure.py)"]
-    n12["staffed_iteration (backend/tests/test_iteration_date_move.py)"]
+    n12["test_released_hours_count_remaining_dates_of_rows_above_zero (backend/tests/test_iteration_closure.py)"]
+    n13["staffed_iteration (backend/tests/test_iteration_date_move.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -69,6 +70,7 @@ flowchart LR
     n10 --> n0
     n11 --> n0
     n12 --> n0
+    n13 --> n0
     click n0 "../modules/team_member.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
@@ -81,7 +83,8 @@ flowchart LR
     click n9 "../modules/test_capacity_adjustments.md"
     click n10 "../modules/test_capacity_transfers.md"
     click n11 "../modules/test_iteration_closure.md"
-    click n12 "../modules/test_iteration_date_move.md"
+    click n12 "../modules/test_iteration_closure.md"
+    click n13 "../modules/test_iteration_date_move.md"
 ```
 
 ### Summary
@@ -110,4 +113,5 @@ flowchart LR
 | `test_scheduler_and_capacity_honour_dated_adjustments` | call | [test_capacity_adjustments](../modules/test_capacity_adjustments.md) | 2 |
 | `test_capacity_transfers` | import | [test_capacity_transfers](../modules/test_capacity_transfers.md) | — |
 | `test_manager_closes_once_and_releases_only_remaining_shared_hours` | call | [test_iteration_closure](../modules/test_iteration_closure.md) | 1 |
+| `test_released_hours_count_remaining_dates_of_rows_above_zero` | call | [test_iteration_closure](../modules/test_iteration_closure.md) | 1 |
 | `staffed_iteration` | call | [test_iteration_date_move](../modules/test_iteration_date_move.md) | 1 |

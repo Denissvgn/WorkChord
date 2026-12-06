@@ -30,6 +30,9 @@ _Auto-generated from `IterationPlanningReadinessSummary` in `frontend/src/types/
 | `tasks_agent_definition_gaps` | `number` | No | — | — |
 | `agent_definition_blockers` | `AgentDefinitionBlocker[]` | No | — | — |
 | `team_agent_count` | `number` | No | — | — |
+| `agent_rows_undispatchable` | `number` | No | — | — |
+| `undispatchable_agent_rows` | `UndispatchableAgentRow[]` | No | — | — |
+| `dispatch_team_key` | `string \| null` | No | — | — |
 | `has_schedule` | `boolean` | Yes | — | — |
 | `risk_count` | `number` | Yes | — | — |
 | `inverted_dependencies` | <pre><code>Array&#60;&#123;&#10;        task&#95;id&#58; number&#59;&#10;        task&#95;title&#58; string&#59;&#10;        task&#95;start&#95;date&#58; string&#59;&#10;        prerequisite&#95;id&#58; number&#59;&#10;        prerequisite&#95;title&#58; string&#59;&#10;        prerequisite&#95;end&#95;date&#58; string&#59;&#10;    &#125;&#62;</code></pre> | No | — | — |
@@ -84,7 +87,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_iteration](../modules/types_iteration.md) | 0 | `additional_calendar_ids`, `agent_definition_blockers`, `assigned_hours`, `calendar_name`, `checkpoints`, `checkpoints_done`, `checkpoints_total`, `closure`, `has_schedule`, `inverted_dependencies`, `iteration_id`, `missing_calendar_years` |
+| [types_iteration](../modules/types_iteration.md) | 0 | `additional_calendar_ids`, `agent_definition_blockers`, `agent_rows_undispatchable`, `assigned_hours`, `calendar_name`, `checkpoints`, `checkpoints_done`, `checkpoints_total`, `closure`, `dispatch_team_key`, `has_schedule`, `inverted_dependencies` |
 
 ### References
 

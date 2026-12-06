@@ -1607,7 +1607,12 @@ async def get_task(
     """MCP handler: get task details."""
     service = AgentService(db)
     task = await service.task_service.get_by_id(task_id)
-    return service.task_service.task_to_response(task).model_dump(mode="json") if task else None
+    if task is None:
+        return None
+    from app.services.task_routing_service import routing_check_on_read
+    response = service.task_service.task_to_response(task)
+    response.routing_check = await routing_check_on_read(db, task)
+    return response.model_dump(mode="json")
 
 
 async def get_task_context(
@@ -2816,6 +2821,7 @@ async def create_triage_item(
     if replay is not None:
         return replay
 
+    await TriageService(db).require_filing_details(data, agent_filed=True)
     try:
         item = await TriageService(db).create(data, commit=False)
         response = _response(TriageItemResponse, item)

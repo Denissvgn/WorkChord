@@ -1,6 +1,6 @@
 # TriageActionRequest
 
-**Location:** `backend/app/schemas/triage.py:137`
+**Location:** `backend/app/schemas/triage.py:160`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_triage](../modules/schemas_triage.md)

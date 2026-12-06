@@ -25,7 +25,7 @@ export const IdentityChangeRemedy = ({ actorId }: { actorId: number }) => {
     // already shown, and a second read would put the directory back to Unknown while it runs.
     const status = useQuery({
         queryKey: ['agent-team-setup', 'current'],
-        queryFn: () => agentService.getAgentTeamStatus(undefined, { optional: true }),
+        queryFn: () => agentService.getAgentTeamStatus(),
         enabled: hasAdminAccess,
         retry: false,
         refetchOnMount: false,

@@ -34,6 +34,7 @@ ALLOWED_AGENT_NAMESPACED_TASK_EVENTS = {
 SUPPORTED_AGENT_SCOPES = frozenset(
     {
         "admin",
+        "catalog:write",
         "tasks:read",
         "tasks:write",
         "events:write",

@@ -1,6 +1,6 @@
 # TaskStatusChangeResponse
 
-**Location:** `backend/app/schemas/task.py:458`
+**Location:** `backend/app/schemas/task.py:459`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task](../modules/schemas_task.md)

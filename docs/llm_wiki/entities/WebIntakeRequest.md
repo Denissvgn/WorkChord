@@ -62,16 +62,19 @@ flowchart LR
     n3["backend/app/schemas/__init__.py"]
     n4["WebIntakeService._metadata (backend/app/services/web_intake_service.py)"]
     n5["WebIntakeService.create_triage_item (backend/app/services/web_intake_service.py)"]
+    n6["test_web_intake_without_fields_is_accepted_as_needing_details (backend/tests/test_triage_required_fields.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
     n4 --> n0
     n5 --> n0
+    n6 --> n0
     click n0 "../modules/schemas_intake.md"
     click n2 "../modules/routers_intake.md"
     click n3 "../modules/schemas___init__.md"
     click n4 "../modules/web_intake_service.md"
     click n5 "../modules/web_intake_service.md"
+    click n6 "../modules/test_triage_required_fields.md"
 ```
 
 ### Summary
@@ -94,3 +97,4 @@ flowchart LR
 | `__init__` | import | [schemas___init__](../modules/schemas___init__.md) | — |
 | `WebIntakeService._metadata` | type_reference | [web_intake_service](../modules/web_intake_service.md) | — |
 | `WebIntakeService.create_triage_item` | type_reference | [web_intake_service](../modules/web_intake_service.md) | — |
+| `test_web_intake_without_fields_is_accepted_as_needing_details` | call | [test_triage_required_fields](../modules/test_triage_required_fields.md) | 1 |

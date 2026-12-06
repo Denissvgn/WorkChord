@@ -125,6 +125,8 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         assert after_rows.pop("project_github_repositories") == []
         for table in ("task_postponements", "task_reactivation_requirements", "task_merge_approvals"):
             assert after_rows.pop(table) == []
+        for table in ("model_cards", "model_card_catalog_links"):
+            assert after_rows.pop(table) == []
         for table in ("release_deployments",):
             assert after_rows.pop(table) == []
         for table in ("routing_qualification_keys", "routing_qualification_key_revisions",
@@ -168,6 +170,9 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         assert after_catalog["agent_model_catalog_entries"]["columns"].pop("effort") == {"type": {"family": "text"}, "nullable": False}
         after_catalog["agent_model_catalog_entries"]["checks"].remove("ck_agent_model_catalog_effort")
         assert after_catalog["agent_model_catalog_entries"]["columns"].pop("qualification_keys") == {"type": {"family": "json"}, "nullable": False}
+        # A later revision keeps model cards and the catalog entries they describe.
+        assert "ck_model_cards_state" in after_catalog.pop("model_cards")["checks"]
+        after_catalog.pop("model_card_catalog_links")
         # A later revision keeps the deployment's declared qualification keys.
         assert "ck_routing_qualification_keys_state" in after_catalog.pop("routing_qualification_keys")["checks"]
         assert "ck_routing_qualification_key_revisions_action" in after_catalog.pop(
