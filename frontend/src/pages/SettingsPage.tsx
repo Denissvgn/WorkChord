@@ -36,6 +36,8 @@ import { OutboundWebhooksPanel } from '../components/settings/OutboundWebhooksPa
 import { RuntimeConfigSettings } from '../components/settings/RuntimeConfigSettings';
 import { InterfaceLanguageSettings } from '../components/settings/InterfaceLanguageSettings';
 import { AdminAccessPanel } from '../components/settings/AdminAccessPanel';
+import { AdminKeyUsagePanel } from '../components/settings/AdminKeyUsagePanel';
+import { AdminMembersPanel } from '../components/settings/AdminMembersPanel';
 import { AdminAccessGate } from '../components/settings/AdminAccessGate';
 import { AdminUnlockButton } from '../components/admin/AdminUnlockButton';
 import { useAdminUnlock } from '../components/admin/useAdminUnlock';
@@ -221,7 +223,7 @@ const SettingsPage = () => {
     const activeSection = SETTINGS_SECTIONS.find(item => item.id === activeId) ?? SETTINGS_SECTIONS[0];
     const ActiveIcon = activeSection.icon;
     const { theme, setTheme } = useThemeStore();
-    const { hasAdminKey } = useAdminAccess();
+    const { hasAdminAccess } = useAdminAccess();
     const reader = useKeylessReader();
     const {
         enabled: singleKeyShortcutsEnabled,
@@ -310,7 +312,7 @@ const SettingsPage = () => {
         radios?.[nextIndex]?.focus();
     };
 
-    const locked = !hasAdminKey;
+    const locked = !hasAdminAccess;
     // One control in the page header unlocks every protected section at once.
     const editLock = activeSection.protected && locked ? (
         <div className="settings-edit-lock">
@@ -451,6 +453,8 @@ const SettingsPage = () => {
                         <AccessKeysSummary />
                         <ConnectedReadersPanel />
                         <AdminAccessPanel />
+                        <AdminMembersPanel />
+                        <AdminKeyUsagePanel />
                         <AgentAccessPanel />
                     </div>
                 );

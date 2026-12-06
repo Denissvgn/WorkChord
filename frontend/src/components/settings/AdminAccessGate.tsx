@@ -39,10 +39,10 @@ export const AdminAccessGate = ({
     managesReadOnly = false,
     surface = 'settings',
 }: AdminAccessGateProps) => {
-    const { hasAdminKey } = useAdminAccess();
+    const { hasAdminAccess } = useAdminAccess();
     const reader = useKeylessReader();
     const shared = useSharedUnlock();
-    const hasAccess = accessGranted ?? hasAdminKey;
+    const hasAccess = accessGranted ?? hasAdminAccess;
 
     if (hasAccess) {
         // Same root as the read-only content, so unlocking keeps the panel's own state (open tab, filters).

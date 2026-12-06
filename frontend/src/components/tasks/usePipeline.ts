@@ -13,10 +13,10 @@ const EMPTY_PIPELINE: AgentPipeline = {
 };
 
 export function usePipeline(enabled: boolean) {
-    const { hasAdminKey } = useAdminAccess();
+    const { hasAdminAccess } = useAdminAccess();
     const { hasAgentKey } = useAgentAccess();
     const reader = useKeylessReader();
-    const canRead = hasAdminKey || hasAgentKey || reader.workViews;
+    const canRead = hasAdminAccess || hasAgentKey || reader.workViews;
     // feedback-policy: query loading,error,retry,empty - PipelineView owns the states.
     const query = useQuery({
         queryKey: ['agent-pipeline'], queryFn: agentService.getPipeline,

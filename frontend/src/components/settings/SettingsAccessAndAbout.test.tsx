@@ -10,12 +10,12 @@ const health = vi.hoisted(() => ({ check: vi.fn() }));
 vi.mock('../../services/healthService', () => ({ healthService: health }));
 
 describe('settings access, unsaved state, and About', () => {
-    it('names both keys with what each unlocks and how to get it', () => {
+    it('names admin access and the agent key with what each unlocks and how to get it', () => {
         renderWithProviders(<AccessKeysSummary />);
-        expect(screen.getByRole('heading', { name: 'Two keys' })).toBeInTheDocument();
-        expect(screen.getByText('Admin key')).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Admin access and the agent key' })).toBeInTheDocument();
+        expect(screen.getByText('Admin access')).toBeInTheDocument();
         expect(screen.getByText('Agent key')).toBeInTheDocument();
-        expect(screen.getByText(/WORKCHORD_ADMIN_API_KEY/)).toBeInTheDocument();
+        expect(screen.getByText(/never entered in a browser/)).toBeInTheDocument();
     });
 
     it('shows unsaved changes with Save and Discard, and nothing when clean', async () => {
@@ -34,9 +34,9 @@ describe('settings access, unsaved state, and About', () => {
 
     it('names withheld values only when the server withheld some', () => {
         const { rerender } = renderWithProviders(<WithheldValuesNote fields={['smtp_host', 'unknown']} labels={{ smtp_host: 'mail server host' }} />);
-        expect(screen.getByText('Hidden without the admin key: mail server host.')).toBeInTheDocument();
+        expect(screen.getByText('Hidden without the admin view: mail server host.')).toBeInTheDocument();
         rerender(<WithheldValuesNote fields={[]} labels={{ smtp_host: 'mail server host' }} />);
-        expect(screen.queryByText(/Hidden without the admin key/)).toBeNull();
+        expect(screen.queryByText(/Hidden without the admin view/)).toBeNull();
     });
 
     it('checks health when About opens and shows the version line', async () => {

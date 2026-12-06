@@ -20,7 +20,7 @@ vi.mock('../../services/agentService', () => ({ agentService: {
     getProfilePresets: vi.fn(), validateAgentTeamMaster: vi.fn(), planAgentTeamMaster: vi.fn(), applyAgentTeamAction: vi.fn(), applyAgentTeamActions: vi.fn(),
 } }));
 vi.mock('../../services/teamService', () => ({ teamService: { getProfiles: vi.fn() } }));
-vi.mock('../../hooks/useAdminAccess', () => ({ useAdminAccess: () => ({ hasAdminKey: true }), useKeylessReader: () => ({ settings: false }) }));
+vi.mock('../../hooks/useAdminAccess', () => ({ useAdminAccess: () => ({ hasAdminAccess: true }), useKeylessReader: () => ({ settings: false }) }));
 const service = vi.mocked(agentService);
 const teams = vi.mocked(teamService);
 
@@ -1268,8 +1268,8 @@ describe('Connect agent steps', () => {
     });
 
     it.each([
-        [401, 'The server refused the key in this browser tab, so the model was not added. Unlock editing with the admin key, then add it again.'],
-        [403, 'The server refused the key in this browser tab, so the model was not added. Unlock editing with the admin key, then add it again.'],
+        [401, 'The server refused this change for the current session, so the model was not added. Turn on the admin view, then add it again.'],
+        [403, 'The server refused this change for the current session, so the model was not added. Turn on the admin view, then add it again.'],
         [409, 'Could not add this model. Use a unique lowercase catalog key and check the provider and model alias.'],
         [422, 'Could not add this model. Use a unique lowercase catalog key and check the provider and model alias.'],
         [503, 'The server could not add this model right now. Try again.'],

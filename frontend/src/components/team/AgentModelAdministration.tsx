@@ -174,8 +174,8 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
 }) => {
     const { t } = useTranslation();
     const { hasAgentKey } = useAgentAccess();
-    const { hasAdminKey } = useAdminAccess();
-    const hasModelKey = hasAgentKey || hasAdminKey;
+    const { hasAdminAccess } = useAdminAccess();
+    const hasModelKey = hasAgentKey || hasAdminAccess;
     const queryClient = useQueryClient();
     const toast = useToast();
     const { requestConfirmation, confirmationDialog } = useConfirmDialog();
@@ -211,7 +211,7 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
     const scopes = capabilitiesCurrent
         ? capabilitiesQuery.data?.scopes ?? []
         : [];
-    const usesAdminAccess = hasAdminKey && !hasAgentKey;
+    const usesAdminAccess = hasAdminAccess && !hasAgentKey;
     const canRead = usesAdminAccess || scopes.includes('admin') || scopes.includes('planning:read');
     const canAdminister = usesAdminAccess || scopes.includes('admin');
 

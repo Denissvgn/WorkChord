@@ -1,13 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import { renderWithProviders } from '../test/renderWithProviders';
-import { IdentityContext } from '../features/identity/identityContext';
 import type { WorkspaceIdentity } from '../features/identity/identityService';
+import { identityService } from '../features/identity/identityService';
+import { adminIdentity, confirmedLocalIdentity } from '../test/identityFixtures';
 import SettingsPage from './SettingsPage';
-import { ADMIN_API_KEY_STORAGE_KEY } from '../utils/adminAccess';
-
-const verifyKey = vi.hoisted(() => vi.fn());
-vi.mock('../services/adminAccessService', () => ({ verifyAdminApiKey: verifyKey }));
 
 // Each protected panel is replaced by one field, so the test can tell whether it can be edited.
 // Panels that lock only their own editing controls wrap that field the way the real panels do;
@@ -52,11 +49,9 @@ const identity = (overrides: Partial<WorkspaceIdentity> = {}): WorkspaceIdentity
     workspace_role: null, projects: {}, csrf_token: null, ...overrides,
 });
 
-const renderSettings = (value: WorkspaceIdentity, path = '/settings?tab=scheduling') => renderWithProviders(
-    <IdentityContext.Provider value={{ identity: value, refresh: vi.fn(), signOut: async () => undefined }}>
-        <SettingsPage />
-    </IdentityContext.Provider>,
-    { initialEntries: [path] },
+const renderSettings = (value: WorkspaceIdentity | (() => WorkspaceIdentity), path = '/settings?tab=scheduling', refreshIdentity?: () => void) => renderWithProviders(
+    <SettingsPage />,
+    { initialEntries: [path], identity: value, refreshIdentity },
 );
 
 const header = () => screen.getByTestId('page-header');
@@ -67,11 +62,14 @@ describe('SettingsPage editing lock', () => {
     beforeEach(() => {
         window.localStorage.clear();
         window.sessionStorage.clear();
-        verifyKey.mockReset().mockResolvedValue(undefined);
     });
 
     it('shows every protected section read-only behind one Unlock editing control, and that control unlocks them all', async () => {
-        const { user } = renderSettings(identity());
+        const confirm = vi.spyOn(identityService, 'confirmLocalAdmin').mockResolvedValue({ local_admin_confirmed: true, elevated_until: null, csrf_token: 'fresh' });
+        let current = identity();
+        // The server's answer is read again once the code is accepted, and the page follows it.
+        const view = renderSettings(() => current, '/settings?tab=scheduling', () => { current = confirmedLocalIdentity(); view.rerender(<SettingsPage />); });
+        const { user } = view;
 
         for (const [section, label] of PROTECTED) {
             await user.click(within(navigation()).getByRole('link', { name: section }));
@@ -84,10 +82,11 @@ describe('SettingsPage editing lock', () => {
         }
 
         await user.click(within(header()).getByRole('button', { name: 'Unlock admin view' }));
-        await user.type(screen.getByLabelText('Admin key'), 'operator-key');
-        await user.click(screen.getByRole('button', { name: 'Save key' }));
+        expect(screen.queryByLabelText('Admin key')).toBeNull();
+        await user.type(screen.getByLabelText('Admin code'), 'GOODCODE1');
+        await user.click(screen.getByRole('button', { name: 'Confirm' }));
         expect(await screen.findByText('Editing unlocked')).toBeVisible();
-        expect(verifyKey).toHaveBeenCalledWith('operator-key');
+        expect(confirm).toHaveBeenCalledWith('GOODCODE1');
         expect(screen.queryByRole('button', { name: 'Unlock admin view' })).toBeNull();
 
         for (const [section, label] of PROTECTED) {
@@ -105,20 +104,26 @@ describe('SettingsPage editing lock', () => {
         }
     });
 
-    it('keeps protected sections closed to people who may not read them, with the same single control', () => {
+    it('keeps protected sections closed to people who may not read them, and offers them no unlock that could succeed', () => {
         renderSettings(identity({
-            mode: 'managed', authenticated: true, principal: { id: 3, kind: 'human', display_name: 'Guest' },
+            mode: 'managed', authenticated: true, principal: { id: 3, kind: 'human', display_name: 'Guest' }, admin: false,
         }));
         expect(screen.queryByRole('textbox', { name: 'Working hours' })).toBeNull();
         expect(within(content()).getByRole('heading', { name: 'Hidden: This settings section' })).toBeVisible();
         expect(within(header()).getByText('Locked')).toBeVisible();
-        expect(screen.getAllByRole('button', { name: 'Unlock admin view' })).toHaveLength(1);
+        expect(screen.queryByRole('button', { name: 'Unlock admin view' })).toBeNull();
+        expect(content()).toHaveTextContent('Ask a workspace owner to grant you admin access');
     });
 
-    it('edits protected sections directly when the admin key is already in this browser tab', () => {
-        window.sessionStorage.setItem(ADMIN_API_KEY_STORAGE_KEY, 'operator-key');
-        renderSettings(identity());
+    it('edits protected sections directly for an admin who opens a new tab, with nothing to enter', () => {
+        renderSettings(adminIdentity());
         expect(screen.getByRole('textbox', { name: 'Working hours' })).toBeEnabled();
         expect(screen.queryByRole('button', { name: 'Unlock admin view' })).toBeNull();
+    });
+
+    it('does not let a key left in session storage unlock anything', () => {
+        window.sessionStorage.setItem('workchord_admin_api_key', 'operator-key');
+        renderSettings(identity());
+        expect(screen.getByRole('textbox', { name: 'Working hours' })).toBeDisabled();
     });
 });

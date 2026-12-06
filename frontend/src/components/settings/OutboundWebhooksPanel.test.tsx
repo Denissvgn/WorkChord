@@ -76,7 +76,7 @@ const deliveryFixture = (
 describe('OutboundWebhooksPanel', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        adminAccessMock.useAdminAccess.mockReturnValue({ hasAdminKey: true });
+        adminAccessMock.useAdminAccess.mockReturnValue({ hasAdminAccess: true });
         outboundWebhookServiceMock.getTargets.mockResolvedValue([
             targetFixture(1),
             targetFixture(2),

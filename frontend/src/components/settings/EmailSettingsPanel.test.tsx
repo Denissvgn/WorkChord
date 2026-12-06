@@ -42,7 +42,7 @@ const settingsFixture = (overrides: Partial<EmailSettings> = {}): EmailSettings 
 describe('EmailSettingsPanel', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        adminAccessMock.useAdminAccess.mockReturnValue({ hasAdminKey: true });
+        adminAccessMock.useAdminAccess.mockReturnValue({ hasAdminAccess: true });
         emailSettingsServiceMock.getSettings.mockResolvedValue(settingsFixture());
         emailSettingsServiceMock.updateSettings.mockResolvedValue(settingsFixture());
         emailSettingsServiceMock.testConnection.mockResolvedValue({

@@ -31,7 +31,7 @@ const server = vi.hoisted(() => ({
     writes: [] as string[],
 }));
 
-vi.mock('../../hooks/useAdminAccess', () => ({ useAdminAccess: () => ({ hasAdminKey: true }), useKeylessReader: () => ({ workViews: true }) }));
+vi.mock('../../hooks/useAdminAccess', () => ({ useAdminAccess: () => ({ hasAdminAccess: true }), useKeylessReader: () => ({ workViews: true }) }));
 vi.mock('../../hooks/useAgentAccess', () => ({ useAgentAccess: () => ({ hasAgentKey: false }) }));
 vi.mock('../../services/agentService', () => ({
     agentService: {

@@ -228,7 +228,9 @@ export const SETTINGS_FIELD_LABEL_KEYS: Readonly<Record<SettingsSectionId, reado
         'settingsPage.access.title',
         'teamwork.readersTitle',
         'agentAccess.title',
-        'settings.adminAccessField',
+        'adminView.access.title',
+        'adminView.keyUsage.title',
+        'adminView.members.title',
         'agentAccess.field',
     ],
     runtime: [

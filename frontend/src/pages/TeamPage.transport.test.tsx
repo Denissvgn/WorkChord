@@ -4,7 +4,7 @@ import { AxiosError } from 'axios';
 import type { AxiosAdapter, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import type { TeamMemberProfile } from '../types/team';
 import api, { IDENTITY_EXPIRED_EVENT } from '../services/api';
-import { clearAdminApiKey, setAdminApiKey } from '../utils/adminAccess';
+import { revokeTestAdmin } from '../test/adminSession';
 import { clearAgentApiKey, setAgentApiKey } from '../utils/agentAccess';
 import { IdentityProvider } from '../features/identity/IdentityProvider';
 import { renderWithProviders } from '../test/renderWithProviders';
@@ -58,7 +58,7 @@ describe('Team page roster read through the API client', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         sessionStorage.clear();
-        clearAdminApiKey();
+        revokeTestAdmin();
         clearAgentApiKey();
         services.identity.get.mockResolvedValue(managedSession);
         services.team.getProfiles.mockResolvedValue([agentProfile]);
@@ -68,13 +68,13 @@ describe('Team page roster read through the API client', () => {
     afterEach(() => {
         window.removeEventListener(IDENTITY_EXPIRED_EVENT, sessionEnded);
         api.defaults.adapter = originalAdapter;
-        clearAdminApiKey();
+        revokeTestAdmin();
         clearAgentApiKey();
     });
 
     it.each([
         ['a revoked agent key', () => setAgentApiKey('revoked-agent-key')],
-        ['a rejected admin key', () => setAdminApiKey('rejected-admin-key')],
+        ['a refused admin session', () => services.identity.get.mockResolvedValue({ ...managedSession, workspace_role: 'operator', admin: true })],
     ])('shows Unknown and no session-expired alert when the roster read is refused with %s', async (_name, storeKey) => {
         storeKey();
         const adapter = answerFromServer(401);
@@ -103,11 +103,10 @@ describe('Team page roster read through the API client', () => {
         expect(await screen.findByText(EXPIRED_TEXT)).toBeVisible();
     });
 
-    it('loads Models and creates a binding through the real request set with only the saved admin key', async () => {
+    it('loads Models and creates a binding through the real request set with only the admin session', async () => {
         services.identity.get.mockResolvedValue({
-            ...managedSession, mode: 'trusted_local', principal: null, workspace_role: null,
+            ...managedSession, mode: 'trusted_local', principal: null, workspace_role: null, admin: true, local_admin_confirmed: true,
         });
-        setAdminApiKey('operator-key');
         const catalog: AgentModelCatalogEntry = {
             id: 21, key: 'reasoner', provider: 'configured-provider', configured_model_alias: 'Reasoner',
             reasoning_tier: 3, context_tier: 'large', modality_tags: ['text'], cost_tier: 'medium',
@@ -123,7 +122,7 @@ describe('Team page roster read through the API client', () => {
         const requests: InternalAxiosRequestConfig[] = [];
         api.defaults.adapter = async config => {
             requests.push(config);
-            expect(config.headers.get('X-Admin-API-Key')).toBe('operator-key');
+            expect(config.headers.has('X-Admin-API-Key')).toBe(false);
             expect(config.headers.has('X-Agent-API-Key')).toBe(false);
             let data: unknown;
             if (config.method === 'get' && config.url === '/agent/actors') {

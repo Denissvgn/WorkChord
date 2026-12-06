@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, within } from '@testing-library/react';
 import { renderWithProviders } from '../test/renderWithProviders';
-import { IdentityContext } from '../features/identity/identityContext';
+import { identityService } from '../features/identity/identityService';
+import { confirmedLocalIdentity } from '../test/identityFixtures';
 import type { WorkspaceIdentity } from '../features/identity/identityService';
 import type { WorkTemplate } from '../types/template';
 import type { LabelGroup } from '../types/label';
@@ -17,8 +18,6 @@ const labelServiceMock = vi.hoisted(() => ({
     getGroups: vi.fn(), getLabels: vi.fn(), createGroup: vi.fn(), updateGroup: vi.fn(), createLabel: vi.fn(), updateLabel: vi.fn(),
 }));
 const rulesServiceMock = vi.hoisted(() => ({ getRules: vi.fn(), updateRules: vi.fn(), resetRules: vi.fn() }));
-const verifyKey = vi.hoisted(() => vi.fn());
-vi.mock('../services/adminAccessService', () => ({ verifyAdminApiKey: verifyKey }));
 const webhookServiceMock = vi.hoisted(() => ({
     getTargets: vi.fn(), createTarget: vi.fn(), updateTarget: vi.fn(), deleteTarget: vi.fn(),
     testTarget: vi.fn(), getDeliveries: vi.fn(), retryDelivery: vi.fn(),
@@ -91,27 +90,30 @@ const systemSettings: SystemSettings = {
     restart_required: [],
 };
 
-/** A trusted-local browser: may read settings without the admin key, but not change them. */
+/** A trusted-local browser: may read settings without the admin view, but not change them. */
 const reader: WorkspaceIdentity = {
     mode: 'trusted_local', authenticated: false, configured: false, principal: null, profile: null,
     workspace_role: null, projects: {}, csrf_token: null,
 };
 
-const renderSettings = (tab: string) => renderWithProviders(
-    <IdentityContext.Provider value={{ identity: reader, refresh: vi.fn(), signOut: async () => undefined }}>
-        <SettingsPage />
-    </IdentityContext.Provider>,
-    { initialEntries: [`/settings?tab=${tab}`] },
-);
+let session: WorkspaceIdentity = reader;
+const renderSettings = (tab: string) => {
+    session = reader;
+    // Once the server accepts the code, the identity is read again and the page follows it.
+    const view = renderWithProviders(<SettingsPage />, {
+        initialEntries: [`/settings?tab=${tab}`], identity: () => session,
+        refreshIdentity: () => { session = confirmedLocalIdentity(); view.rerender(<SettingsPage />); },
+    });
+    return view;
+};
 
 const header = () => screen.getByTestId('page-header');
 
 const unlock = async (user: ReturnType<typeof renderSettings>['user']) => {
     await user.click(within(header()).getByRole('button', { name: 'Unlock admin view' }));
-    await user.type(screen.getByLabelText('Admin key'), 'operator-key');
-    await user.click(screen.getByRole('button', { name: 'Save key' }));
+    await user.type(screen.getByLabelText('Admin code'), 'GOODCODE1');
+    await user.click(screen.getByRole('button', { name: 'Confirm' }));
     expect(await screen.findByText('Editing unlocked')).toBeVisible();
-    expect(verifyKey).toHaveBeenCalledWith('operator-key');
 };
 
 const menuItem = (name: string) => screen.getByRole('menuitem', { name });
@@ -124,7 +126,7 @@ describe('SettingsPage read-only panels', () => {
         templateServiceMock.getAll.mockResolvedValue([template(1, 'Bug report', 'task'), template(2, 'Client launch', 'project')]);
         labelServiceMock.getGroups.mockResolvedValue([labelGroup]);
         rulesServiceMock.getRules.mockResolvedValue(rules);
-        verifyKey.mockResolvedValue(undefined);
+        vi.spyOn(identityService, 'confirmLocalAdmin').mockResolvedValue({ local_admin_confirmed: true, elevated_until: null, csrf_token: 'fresh' });
         webhookServiceMock.getTargets.mockResolvedValue([webhookTarget]);
         webhookServiceMock.getDeliveries.mockResolvedValue([]);
         githubServiceMock.getStatusAutomationRules.mockResolvedValue([githubRule]);

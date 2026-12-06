@@ -1,4 +1,3 @@
-import { useEffect, useReducer } from 'react';
 import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClientProvider } from '@tanstack/react-query';
@@ -16,7 +15,11 @@ import { ToastProvider } from '../feedback/ToastProvider';
 import { AgentModelAdministration } from './AgentModelAdministration';
 import TeamPage from '../../pages/TeamPage';
 import { changeAppLanguage } from '../../i18n/i18n';
-import { ADMIN_API_KEY_CHANGED_EVENT, hasAdminApiKey } from '../../utils/adminAccess';
+import { setTestIdentity, testAdminIdentity } from '../../test/adminSession';
+import { confirmedLocalIdentity, localIdentity } from '../../test/identityFixtures';
+import { identityService } from '../../features/identity/identityService';
+import { useIdentity } from '../../features/identity/identityContext';
+import { isAdminIdentity } from '../../features/identity/adminState';
 
 const agentAccessMock = vi.hoisted(() => ({
     useAgentAccess: vi.fn(),
@@ -24,6 +27,8 @@ const agentAccessMock = vi.hoisted(() => ({
 const adminAccessMock = vi.hoisted(() => ({
     useAdminAccess: vi.fn(),
 }));
+
+const localSession = () => testAdminIdentity() ?? localIdentity();
 
 const agentServiceMock = vi.hoisted(() => ({
     getCapabilities: vi.fn(),
@@ -38,7 +43,6 @@ const agentServiceMock = vi.hoisted(() => ({
     disableModelBinding: vi.fn(),
 }));
 
-vi.mock('../../services/adminAccessService', () => ({ verifyAdminApiKey: vi.fn().mockResolvedValue(undefined) }));
 vi.mock('../../hooks/useAgentAccess', () => agentAccessMock);
 vi.mock('../../hooks/useAdminAccess', () => adminAccessMock);
 vi.mock('../../services/agentService', () => ({
@@ -170,9 +174,11 @@ const capabilitiesFixture = (scopes: string[]): AgentCapabilities => ({
 
 describe('AgentModelAdministration', () => {
     beforeEach(() => {
+        // Locked is a trusted-local browser the server has not confirmed; tests that unlock switch it.
+        setTestIdentity(localIdentity());
         vi.clearAllMocks();
         agentAccessMock.useAgentAccess.mockReturnValue({ hasAgentKey: true });
-        adminAccessMock.useAdminAccess.mockReturnValue({ hasAdminKey: false });
+        adminAccessMock.useAdminAccess.mockReturnValue({ hasAdminAccess: false });
         agentServiceMock.getCapabilities.mockResolvedValue(capabilitiesFixture(['admin']));
         agentServiceMock.getActorRoster.mockResolvedValue([rosterFixture()]);
         agentServiceMock.getModelCatalog.mockResolvedValue([catalogFixture()]);
@@ -523,7 +529,7 @@ describe('AgentModelAdministration', () => {
 
     it('loads catalog and bindings and creates a binding with only the saved admin key', async () => {
         agentAccessMock.useAgentAccess.mockReturnValue({ hasAgentKey: false });
-        adminAccessMock.useAdminAccess.mockReturnValue({ hasAdminKey: true });
+        adminAccessMock.useAdminAccess.mockReturnValue({ hasAdminAccess: true });
         agentServiceMock.createModelBinding.mockResolvedValue({});
         const { user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
         expect(await screen.findByRole('heading', { name: 'Model catalog' })).toBeVisible();
@@ -547,7 +553,7 @@ describe('AgentModelAdministration', () => {
 
     it('tells actors with the same display name and role apart in the picker and the bindings table', async () => {
         agentAccessMock.useAgentAccess.mockReturnValue({ hasAgentKey: false });
-        adminAccessMock.useAdminAccess.mockReturnValue({ hasAdminKey: true });
+        adminAccessMock.useAdminAccess.mockReturnValue({ hasAdminAccess: true });
         const twin = (id: number, name: string) => rosterFixture({ id, name, display_name: 'Project Manager', role: 'pm' });
         agentServiceMock.getActorRoster.mockResolvedValue([twin(31, 'pm-one'), twin(32, 'pm-two'), rosterFixture({ id: 33, name: 'solo', display_name: 'Solo', role: 'worker' })]);
         agentServiceMock.getModelBindings.mockResolvedValue([bindingFixture({ id: 91, actor_id: 32 })]);
@@ -852,32 +858,31 @@ describe('AgentModelAdministration', () => {
         expect(within(screen.getByTestId('page-header')).queryByRole('button', { name: 'Unlock admin view' })).not.toBeInTheDocument();
         expect(screen.queryByRole('link', { name: 'Unlock admin view' })).not.toBeInTheDocument();
         expect(emptyCard).toHaveTextContent('planning:read');
-        expect(emptyCard).toHaveTextContent('admin key');
+        expect(emptyCard).toHaveTextContent('one-time code');
         await user.click(unlock);
         expect(unlock).toHaveAttribute('aria-expanded', 'true');
-        expect(screen.getByLabelText(/Admin key/i)).toHaveAttribute('type', 'password');
+        expect(screen.getByLabelText('Admin code')).toBeVisible();
+        expect(screen.queryByLabelText(/Admin key/i)).not.toBeInTheDocument();
         expect(screen.getByRole('tab', { name: 'Models' })).toHaveAttribute('aria-selected', 'true');
     });
 
     it('closes the unlock panel, announces the result and returns focus to the tab after unlocking', async () => {
         agentAccessMock.useAgentAccess.mockReturnValue({ hasAgentKey: false });
-        // The saved key reaches the hook through the change event, as it does outside a test.
-        adminAccessMock.useAdminAccess.mockImplementation(() => {
-            const [, refresh] = useReducer((count: number) => count + 1, 0);
-            useEffect(() => {
-                window.addEventListener(ADMIN_API_KEY_CHANGED_EVENT, refresh);
-                return () => window.removeEventListener(ADMIN_API_KEY_CHANGED_EVENT, refresh);
-            }, []);
-            return { hasAdminKey: hasAdminApiKey() };
+        vi.spyOn(identityService, 'confirmLocalAdmin').mockResolvedValue({ local_admin_confirmed: true, elevated_until: null, csrf_token: 'fresh' });
+        // The hook follows the identity the server describes, as it does outside a test.
+        adminAccessMock.useAdminAccess.mockImplementation(() => ({ hasAdminAccess: isAdminIdentity(useIdentity()?.identity) }));
+        const view = renderWithProviders(<TeamPage />, {
+            initialEntries: ['/team?tab=models'], identity: () => localSession(),
+            refreshIdentity: () => { setTestIdentity(confirmedLocalIdentity()); view.rerender(<TeamPage />); },
         });
-        const { container, user } = renderWithProviders(<TeamPage />, { initialEntries: ['/team?tab=models'] });
+        const { container, user } = view;
         const unlock = within(container.querySelector('[data-testid="admin-locked-surface"]') as HTMLElement).getByRole('button', { name: 'Unlock admin view' });
         await user.click(unlock);
-        expect(screen.getByLabelText(/Admin key/i)).toBeVisible();
+        expect(screen.getByLabelText('Admin code')).toBeVisible();
 
-        await user.type(screen.getByLabelText(/Admin key/i), 'operator-key');
-        await user.click(screen.getByRole('button', { name: 'Save key' }));
-        await waitFor(() => expect(screen.queryByLabelText(/Admin key/i)).not.toBeInTheDocument());
+        await user.type(screen.getByLabelText('Admin code'), 'GOODCODE1');
+        await user.click(screen.getByRole('button', { name: 'Confirm' }));
+        await waitFor(() => expect(screen.queryByLabelText('Admin code')).not.toBeInTheDocument());
         expect(await screen.findByText('Admin view is on.')).toBeVisible();
         expect(screen.getByRole('tab', { name: 'Models' })).toHaveFocus();
         expect(await within(screen.getByTestId('page-header')).findByRole('button', { name: 'Add a binding' })).toBeVisible();
@@ -928,7 +933,7 @@ describe('AgentModelAdministration', () => {
         expect(removeKey).toHaveClass('btn-primary');
         expect(removeKey).toHaveAttribute('href', '/settings?tab=access');
         expect(container.querySelectorAll('.btn-primary')).toHaveLength(1);
-        expect(screen.getByText(/uses an agent key, which takes precedence over the admin key here/)).toBeVisible();
+        expect(screen.getByText(/uses an agent key, which takes precedence over your admin session here/)).toBeVisible();
         expect(screen.queryByRole('button', { name: 'Unlock admin view' })).not.toBeInTheDocument();
         expect(header.queryByRole('button', { name: 'More actions' })).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: /^Edit / })).not.toBeInTheDocument();

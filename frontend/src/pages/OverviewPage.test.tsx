@@ -24,9 +24,9 @@ const api = vi.hoisted(() => ({
     create: vi.fn(),
     projects: vi.fn(),
 }));
-const access = vi.hoisted(() => ({ hasAdminKey: true }));
+const access = vi.hoisted(() => ({ hasAdminAccess: true }));
 
-vi.mock('../hooks/useAdminAccess', () => ({ useAdminAccess: () => access, useKeylessReader: () => ({ workViews: access.hasAdminKey }) }));
+vi.mock('../hooks/useAdminAccess', () => ({ useAdminAccess: () => access, useKeylessReader: () => ({ workViews: access.hasAdminAccess }) }));
 vi.mock('../hooks/useAgentAccess', () => ({ useAgentAccess: () => ({ hasAgentKey: false }) }));
 vi.mock('../services/agentService', () => ({ agentService: { getPipeline: api.pipeline, getTaskTimeline: vi.fn().mockResolvedValue({ items: [] }) } }));
 vi.mock('../services/iterationService', () => ({
@@ -246,7 +246,7 @@ describe('Overview', () => {
         vi.useFakeTimers({ toFake: ['Date'] });
         vi.setSystemTime(new Date(`${TODAY}T10:00:00`));
         vi.clearAllMocks();
-        access.hasAdminKey = true;
+        access.hasAdminAccess = true;
         useScopeStore.setState({ project: null, iteration: null });
         api.iterations.mockResolvedValue(ITERATIONS);
         api.readiness.mockResolvedValue(readinessResponse());
@@ -788,7 +788,7 @@ describe('Overview', () => {
     });
 
     it('says what is needed when the pipeline cannot be read', async () => {
-        access.hasAdminKey = false;
+        access.hasAdminAccess = false;
         renderOverview();
         expect(await screen.findByRole('heading', { name: 'Hidden: The agent pipeline' })).toBeInTheDocument();
         expect(await figure('overview-figure-done')).toHaveTextContent('2');

@@ -12,12 +12,12 @@ interface SystemLanguageProviderProps {
 
 export const SystemLanguageProvider = ({ children }: SystemLanguageProviderProps) => {
     const { i18n, t } = useTranslation();
-    const { hasAdminKey } = useAdminAccess();
+    const { hasAdminAccess } = useAdminAccess();
 
     const { data, error, isError, isLoading, refetch } = useQuery({
         queryKey: ['system-settings'],
         queryFn: systemSettingsService.getSettings,
-        enabled: hasAdminKey,
+        enabled: hasAdminAccess,
         staleTime: 60000,
     });
 
@@ -38,10 +38,10 @@ export const SystemLanguageProvider = ({ children }: SystemLanguageProviderProps
     return (
         <>
             {children}
-            {hasAdminKey && isLoading && (
+            {hasAdminAccess && isLoading && (
                 <QueryLoadingState className="fixed bottom-4 left-4 z-50 min-h-0 py-3" />
             )}
-            {hasAdminKey && isError && (
+            {hasAdminAccess && isError && (
                 <QueryErrorState
                     className="fixed bottom-4 left-4 z-50 max-w-md shadow-lg"
                     error={error}
