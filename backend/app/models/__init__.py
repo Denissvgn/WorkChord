@@ -178,6 +178,7 @@ from app.models.supplier_quota import (
     SupplierCostAllocation,
     SupplierDispatchHold,
     SupplierLimitNotice,
+    SupplierModelSetting,
     SupplierQuotaLedgerEntry,
     SupplierQuotaWindow,
     SupplierQuotaWindowState,

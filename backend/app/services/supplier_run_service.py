@@ -5,7 +5,8 @@ by the run's identity (the same identity its usage reports carry), so a run is
 counted once however often it is reported, resent or reconciled.
 
 Subscription accounts are measured by the agent itself. A run carries an
-estimate (the account's ``default_run_percent``) on every window that applies
+estimate (the model's weight × the task's remaining effort, at most 8 hours,
+else the account's ``default_run_percent``) on every window that applies
 to its model from its start until a measurement taken after it ends replaces
 the estimate. The run is linked to the measurements before and after it, and a
 run measured in isolation writes one weight sample: the weekly percent it used
@@ -13,8 +14,8 @@ per hour. A run with no measurement within 30 minutes of its end is flagged
 ``unmeasured`` and keeps its estimate until the next measurement.
 
 API accounts are billed by cost. A run carries its expected charge (the
-account's ``default_run_charge``) as an estimate until its usage report is
-converted to the account's currency (reported cost, else the single active
+model's weight × remaining effort, else the account's ``default_run_charge``)
+as an estimate until its usage report is converted to the account's currency (reported cost, else the single active
 model card's list prices, else the report's own pricing basis) and booked.
 A correction books only the difference to what was booked before; a report
 that cannot be converted, or none within 30 minutes of the run's end, books the
@@ -190,12 +191,16 @@ class SupplierRunService:
             .order_by(SupplierQuotaLedgerEntry.id.desc()).limit(10))).all()
         return next((entry for entry in entries if not (entry.details or {}).get("superseded")), None)
 
-    @staticmethod
-    def expected_charge(account: SupplierAccount) -> Decimal:
-        """What a new run is expected to charge until it is measured or reported."""
-        if account.kind == "subscription":
-            return account.default_run_percent
-        return account.default_run_charge or ZERO
+    async def expected_charge(self, account: SupplierAccount, run: AgentRun,
+                              catalog_entry_id: Optional[int]) -> tuple[Decimal, dict[str, Any]]:
+        """What a new run is expected to charge until it is measured or reported, and how that was decided.
+
+        The model's weight × the task's remaining effort (at most 8 hours) when
+        both are known, else the account's default.
+        """
+        from app.services.supplier_capacity_service import SupplierCapacityService
+
+        return await SupplierCapacityService(self.db, self.quota).expected_charge(account, run, catalog_entry_id)
 
     async def _ensure_charge(self, account: SupplierAccount, run: AgentRun, *,
                              expected: Optional[Decimal] = None,
@@ -206,11 +211,13 @@ class SupplierRunService:
         charge = await self._charge(account.id, identity)
         if charge is not None:
             return charge, False
+        catalog_entry_id = await self._catalog_entry_id(run)
         if expected is None:
-            expected = self.expected_charge(account)
+            expected, basis = await self.expected_charge(account, run, catalog_entry_id)
+            details = {**basis, **(details or {})}
         charge = SupplierRunCharge(
             account_id=account.id, run_identity=identity, run_id=run.id, actor_id=run.actor_id,
-            catalog_entry_id=await self._catalog_entry_id(run), run_started_at=as_utc(run.started_at),
+            catalog_entry_id=catalog_entry_id, run_started_at=as_utc(run.started_at),
             run_ended_at=as_utc(run.ended_at) if run.ended_at else None, expected_amount=_amount(expected),
             estimate_open=True, booked_total=ZERO, estimate=False, flag="none", state="open",
             details=_json(details or {}), revision=1)
@@ -381,9 +388,11 @@ class SupplierRunService:
             if await self._charge(account.id, run_identity(run)) is None:
                 # Book what is due first, so the check sees every finished run as spent.
                 await self._sweep(account, now)
-                expected, sized = await limits.reserve(account, run.actor_id, self.expected_charge(account), now=now)
+                # The weight-based expected charge, capped by what the allocation and the total have left.
+                expected, basis = await self.expected_charge(account, run, await self._catalog_entry_id(run))
+                expected, sized = await limits.reserve(account, run.actor_id, expected, now=now)
                 _, created = await self._ensure_charge(account, run, expected=expected,
-                                                       details={"reservation": sized} if sized else None)
+                                                       details={**basis, **({"reservation": sized} if sized else {})})
             if created:
                 await self.refresh_estimates(account, at=now, cause=f"run_started:{run.id}", actor_id=run.actor_id,
                                              mark_estimated=True)
@@ -468,6 +477,10 @@ class SupplierRunService:
                          at=at, basis=basis, estimate=estimate, flag=flag,
                          state_name="provisional" if provisional else "settled",
                          snapshot=conversion.price_snapshot, details=details)
+        if not provisional:
+            # A settled report is a cost-per-hour sample of the run's model.
+            from app.services.supplier_capacity_service import SupplierCapacityService
+            await SupplierCapacityService(self.db, self.quota).refresh_weight(account, charge.catalog_entry_id)
 
     async def after_measurement(self, account: SupplierAccount, actor_id: int, observed_at: datetime,
                                 entry: Optional[SupplierQuotaLedgerEntry], *, agent: bool = True) -> None:
@@ -571,6 +584,8 @@ class SupplierRunService:
             run_id=charge.run_id, window_key=SUBSCRIPTION_WINDOW, used_before=before.used_after,
             used_after=after.used_after, run_hours=run_hours, sample=sample))
         charge.details = {**(charge.details or {}), "weight_sample": format(sample, "f")}
+        from app.services.supplier_capacity_service import SupplierCapacityService
+        await SupplierCapacityService(self.db, self.quota).refresh_weight(account, charge.catalog_entry_id)
         return used
 
     # ------------------------------------------------------------------ lazy sweep

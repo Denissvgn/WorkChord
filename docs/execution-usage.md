@@ -53,9 +53,10 @@ never converted. A correction books only the difference to the previous
 revision, and both bookings stay visible in the account's ledger. Resending a
 report, or reading and reconciling the run, books nothing more.
 
-A run's expected charge (the account's default run charge) is reserved from
-the run's start until its report is booked; the booking releases the
-reservation. A report with unavailable
+A run's expected charge is the model's weight times the task's remaining effort
+(at most 8 hours) when the model has a weight, else the account's default run
+charge. It is reserved from the run's start until its report is booked; the
+booking releases the reservation. A report with unavailable
 coverage or that cannot be converted, or no report within 30 minutes of the
 run's end, books the expected charge as provisional and flags the run
 (`unreported` or `unconvertible`); a later usable report books the difference
@@ -64,11 +65,36 @@ and the expected charge and flags the run `partial`. Simulated reports are
 never charged.
 
 Subscription accounts are measured by the agent instead of priced from reports:
-a run counts the account's default run percent as estimated until a quota
-measurement taken after it ends replaces the estimate. The run is linked to the
+a run counts the same weight-based estimate (else the account's default run
+percent) as estimated until a quota measurement taken after it ends replaces
+the estimate. The run is linked to the
 measurements before and after it, and a run measured without other runs of
 the account in between records a weight sample (weekly percent per hour). A
 run with no measurement within 30 minutes of its end is flagged `unmeasured`.
+
+## Model capacity
+
+Each catalog model has a consumption weight per supplier account: quota units
+per hour of planned work (percent of the weekly window, or money for API
+accounts). It is learned from recorded usage, as the median of the model's last
+10 samples once 3 exist: subscription runs measured on their own, and API runs
+settled from a usage report (booked cost per run hour). An operator can enter a
+weight with `PUT /api/supplier-accounts/{id}/models/{catalog_key}`
+(`person_weight`, `default_target_utilization_percent`; null clears); it wins
+until cleared, and the learned weight stays visible as the suggestion.
+
+`GET /api/supplier-capacity` (filters `account_id`, `catalog_key`, `actor_id`)
+returns, per model and per agent, the windows that apply to the model, the
+smallest remainder among them, the weight with its source and sample count, and
+the available units and hours (units divided by the weight). Subscription
+agents share their account's remainder; an agent never sees more than its
+account has left. An API agent's available units are the lesser of its
+account's remainder and its allocation's remainder (`allocation_remaining`);
+an API agent without an allocation has none available
+(`agent_cost_allocation_missing`). Without an account or a measurement the capacity is
+`unknown`; without a weight it is `learning`; neither reads as zero. Catalog
+and binding reads include the same `capacity`. Planning readers see hours, not
+money or weights.
 
 `GET /api/supplier-accounts/{id}/runs` lists each run's charge: its estimate,
 the measurements around it, the booked total, the basis and the flag. The

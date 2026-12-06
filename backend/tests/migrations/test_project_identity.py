@@ -129,7 +129,8 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
             assert after_rows.pop(table) == []
         for table in ("supplier_accounts", "supplier_quota_windows", "supplier_quota_window_states",
                       "supplier_quota_ledger", "supplier_run_charges", "supplier_weight_samples",
-                      "supplier_cost_allocations", "supplier_dispatch_holds", "supplier_limit_notices"):
+                      "supplier_model_settings", "supplier_cost_allocations", "supplier_dispatch_holds",
+                      "supplier_limit_notices"):
             assert after_rows.pop(table) == []
         for table in ("routing_qualification_keys", "routing_qualification_key_revisions",
                       "routing_calibration_contracts", "routing_calibration_contract_revisions"):
@@ -271,6 +272,8 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         # A later revision keeps what each run charged to its account and the weight samples around runs.
         assert "ck_supplier_run_charges_flag" in after_catalog.pop("supplier_run_charges")["checks"]
         assert after_catalog.pop("supplier_weight_samples")["checks"] == ["ck_supplier_weight_samples_hours"]
+        # A later revision keeps each catalog model's consumption weight per account.
+        assert "ck_supplier_model_settings_weight" in after_catalog.pop("supplier_model_settings")["checks"]
         # A later revision keeps each API agent's cost allocation, weekly dispatch holds and limit notices.
         assert after_catalog.pop("supplier_cost_allocations")["checks"] == [
             "ck_supplier_cost_allocations_amount", "ck_supplier_cost_allocations_revision"]

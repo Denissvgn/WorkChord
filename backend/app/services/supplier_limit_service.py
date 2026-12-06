@@ -337,7 +337,24 @@ class SupplierLimitService:
 
     async def _api_blockers(self, api: list[int], links: dict[int, int], accounts: dict[int, SupplierAccount],
                             now: datetime, result: dict[int, Optional[str]]) -> None:
-        account_ids = {links[actor_id] for actor_id in api}
+        positions = await self.agent_positions({actor_id: accounts[links[actor_id]] for actor_id in api}, now=now)
+        for actor_id, position in positions.items():
+            account = accounts[links[actor_id]]
+            refusal = self._cost_refusal(position, _amount(account.default_run_charge or ZERO))
+            result[actor_id] = refusal.code if refusal is not None else None
+
+    async def agent_positions(self, agents: dict[int, SupplierAccount], *,
+                              now: Optional[datetime] = None) -> dict[int, CostPosition]:
+        """Each API agent's month position on its account, in a fixed number of queries however many agents."""
+        now = as_utc(now or utc_now())
+        agents = {actor_id: account for actor_id, account in agents.items() if account.kind == "api"}
+        if not agents:
+            return {}
+        api = list(agents)
+        links = {actor_id: account.id for actor_id, account in agents.items()}
+        accounts = {account.id: account for account in agents.values()}
+        positions: dict[int, CostPosition] = {}
+        account_ids = set(accounts)
         windows = {row.account_id: (row.id, _amount(Decimal(str(row.quota_limit)))) for row in (await self.db.execute(
             select(SupplierQuotaWindow.account_id, SupplierQuotaWindow.id, SupplierQuotaWindow.quota_limit).where(
                 SupplierQuotaWindow.account_id.in_(account_ids), SupplierQuotaWindow.key == API_WINDOW))).all()}
@@ -389,8 +406,8 @@ class SupplierLimitService:
                 allocation=allocations.get((account.id, actor_id)),
                 agent_spent=booked.get((actor_id, state_id), ZERO) if state_id is not None else ZERO,
                 agent_reserved=reserved.get((account.id, actor_id), ZERO))
-            refusal = self._cost_refusal(position, _amount(account.default_run_charge or ZERO))
-            result[actor_id] = refusal.code if refusal is not None else None
+            positions[actor_id] = position
+        return positions
 
     async def blocker(self, actor: AgentActor, *, now: Optional[datetime] = None, cache: Optional[dict] = None
                       ) -> Optional[str]:
