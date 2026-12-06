@@ -11,6 +11,7 @@ Strict mutation revision enforcement defaults to compatibility false. Base and p
 | Source | Symbols |
 |--------|---------|
 | `app.database_config` | `parse_database_configuration` |
+| `app.demo_mode` | `is_demo_admin_key` |
 | `functools` | `lru_cache` |
 | `ipaddress` | `ip_network` |
 | `pydantic` | `field_validator`, `model_validator` |
@@ -38,9 +39,9 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (131) |
+| Inbound | `backend` (133) |
 | Inbound | `scripts` (2) |
-| Outbound | `backend` (1) |
+| Outbound | `backend` (2) |
 
 ### External packages
 
@@ -48,13 +49,13 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 134 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 137 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [Settings](../entities/Settings.md) | 12 | `BaseSettings` | Application settings. |
+| [Settings](../entities/Settings.md) | 13 | `BaseSettings` | Application settings. |
 
 ## Functions
 

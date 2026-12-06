@@ -31,7 +31,7 @@ A plan request may carry `expected_topology_key`, the key of the team the caller
 | `app.refusal_next_steps` | `with_next_step` |
 | `app.schemas.agent_planning` | `AgentPlanningCommandContext` |
 | `app.schemas.agent_skill_bundle` | `SkillBundleCatalogResponse` |
-| `app.schemas.agent_team_setup` | `AGENT_TEAM_PLAN_SCHEMA_VERSION`, `AGENT_TEAM_ROLE_RULE_FIELDS`, `MAX_AGENT_TEAM_ACTIONS`, `ROLE_SCOPE_PRESETS`, `AgentTeamActionReceipt`, `AgentTeamActionStatus`, `AgentTeamApplyRequest`, `AgentTeamApplyResponse`, `AgentTeamCurrentMember`, `AgentTeamCurrentSnapshot`, `AgentTeamManifestRequest`, `AgentTeamMaster`, `AgentTeamMemberLifecycle`, `AgentTeamMemberSpec`, `AgentTeamMemberStatus`, `AgentTeamPlanAction`, `AgentTeamPlanRequest`, `AgentTeamReconciliationClass`, `AgentTeamReconciliationPlan`, `AgentTeamRuntimeAcknowledgement`, `AgentTeamRuntimeAcknowledgementResponse`, `AgentTeamRuntimeHandoff`, `AgentTeamRuntimeIdentityStatus`, `AgentTeamDispatchAvailability`, `AgentTeamSetupReport`, `AgentTeamSetupReportCounts`, `AgentTeamSetupReportEvidence`, `AgentTeamSetupStep`, `AgentTeamSkillPackage`, `AgentTeamStatusResponse`, `AgentTeamTopologyMemberRead`, `AgentTeamTopologyResponse`, `AgentTeamValidateResponse`, `ensure_agent_team_secret_free`, `load_stored_agent_team_master`, `load_stored_agent_team_member`, `parse_agent_team_master`, `reconcile_agent_team_master` |
+| `app.schemas.agent_team_setup` | `AGENT_TEAM_PLAN_SCHEMA_VERSION`, `AGENT_TEAM_ROLE_RULE_FIELDS`, `MAX_AGENT_TEAM_ACTIONS`, `ROLE_SCOPE_PRESETS`, `AgentTeamActionReceipt`, `AgentTeamActionStatus`, `AgentTeamApplyRequest`, `AgentTeamApplyResponse`, `AgentTeamCurrentMember`, `AgentTeamCurrentSnapshot`, `AgentTeamManifestRequest`, `AgentTeamMaster`, `AgentTeamMemberLifecycle`, `AgentTeamMemberSpec`, `AgentTeamMemberStatus`, `AgentTeamPlanAction`, `AgentTeamPlanRequest`, `AgentTeamPlanWarning`, `AgentTeamReconciliationClass`, `AgentTeamReconciliationPlan`, `AgentTeamRuntimeAcknowledgement`, `AgentTeamRuntimeAcknowledgementResponse`, `AgentTeamRuntimeHandoff`, `AgentTeamRuntimeIdentityChangeAcknowledgement`, `AgentTeamRuntimeIdentityChangeReceipt`, `AgentTeamRuntimeIdentityStatus`, `AgentTeamDispatchAvailability`, `AgentTeamSetupReport`, `AgentTeamSetupReportCounts`, `AgentTeamSetupReportEvidence`, `AgentTeamSetupStep`, `AgentTeamSkillPackage`, `AgentTeamStatusResponse`, `AgentTeamTopologyMemberRead`, `AgentTeamTopologyResponse`, `AgentTeamValidateResponse`, `ensure_agent_team_secret_free`, `load_stored_agent_team_master`, `load_stored_agent_team_member`, `parse_agent_team_master`, `reconcile_agent_team_master` |
 | `app.services.agent_profile_catalog_service` | `ALL_PROFILE_PRESETS`, `AgentProfileCatalogService` |
 | `app.services.agent_routing_rollout` | `AgentRoutingTopologyReadiness` |
 | `app.services.agent_service` | `AgentConflictError`, `AgentPermissionError`, `AgentService`, `actor_scopes`, `hash_api_key`, `require_scope`, `validate_idempotency_key` |
@@ -69,7 +69,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (23) |
+| Inbound | `backend` (26) |
 | Outbound | `backend` (19) |
 
 ### External packages
@@ -78,16 +78,17 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 41 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 44 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [AgentTeamSetupConflictError](../entities/AgentTeamSetupConflictError.md) | 110 | `AgentConflictError` | Stable conflict envelope shared by setup REST and MCP reads. |
-| [AgentTeamCallerUnboundError](../entities/AgentTeamCallerUnboundError.md) | 128 | `AgentPermissionError` | A PM asked for team status but is not bound to any live topology. |
-| [AgentTeamMembershipBoundary](../entities/AgentTeamMembershipBoundary.md) | 133 | — | Current topology/revision and active member set for exact-actor routing. |
-| [AgentTeamSetupService](../entities/AgentTeamSetupService.md) | 234 | — | Reconcile one portable topology without making the UI a control plane. |
+| [AgentTeamSetupConflictError](../entities/AgentTeamSetupConflictError.md) | 113 | `AgentConflictError` | Stable conflict envelope shared by setup REST and MCP reads. |
+| [AgentTeamSetupPermissionError](../entities/AgentTeamSetupPermissionError.md) | 128 | `AgentPermissionError` | A refused setup command with a stable code of its own, reported as 403. |
+| [AgentTeamCallerUnboundError](../entities/AgentTeamCallerUnboundError.md) | 139 | `AgentPermissionError` | A PM asked for team status but is not bound to any live topology. |
+| [AgentTeamMembershipBoundary](../entities/AgentTeamMembershipBoundary.md) | 144 | — | Current topology/revision and active member set for exact-actor routing. |
+| [AgentTeamSetupService](../entities/AgentTeamSetupService.md) | 245 | — | Reconcile one portable topology without making the UI a control plane. |
 
 ## Functions
 

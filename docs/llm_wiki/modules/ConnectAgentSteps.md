@@ -45,7 +45,7 @@ After an apply the page shows `ConnectionSteps` for the new member: install the 
 | Signal | Values |
 |--------|--------|
 | Exports | `ConnectActorSelection`, `ConnectAgentSteps`, `ConnectOrigin` |
-| Constants | `emptyModel`, `tierOptions`, `tierLabels`, `P`, `MODEL_ERROR_MESSAGES`, `PREREQUISITES_URL`, `DELIVERY_UNCONFIRMED` |
+| Constants | `emptyModel`, `tierOptions`, `tierLabels`, `P`, `MODEL_ERROR_MESSAGES`, `PREREQUISITES_URL`, `DELIVERY_UNCONFIRMED`, `DELIVERY_WARNING_CODE` |
 
 ## Local dependency map
 
@@ -84,8 +84,8 @@ flowchart LR
 |-------|------|------|----------------|-------------|
 | [Candidate](../entities/ConnectAgentSteps_Candidate.md) | Type alias | 32 | `{ manifest: AgentTeamMaster; member: AgentTeamMemberSpec; plan?: AgentTeamPlan }` | A member the Connect steps are working on. A resumed member has no plan: it already exists and only waits for its runtime. |
 | [ModelErrorKind](../entities/ModelErrorKind.md) | Type alias | 41 | `'refused' \| 'input' \| 'unavailable'` | — |
-| [ConnectOrigin](../entities/ConnectOrigin.md) | Type alias | 71 | `{ project?: string \| null; iteration?: string \| null }` | Where Connect was opened from, shown apart from the team it would change. |
-| [ConnectActorSelection](../entities/ConnectActorSelection.md) | Type alias | 77 | `{ selectedActor?: string \| null; onSelectActor?: (actorKey: string \| null, options?: { replace?: boolean }) => void }` | Which waiting actor a handoff is open for. A host that keeps it in the address passes `selectedActor` (the actor key) and |
+| [ConnectOrigin](../entities/ConnectOrigin.md) | Type alias | 73 | `{ project?: string \| null; iteration?: string \| null }` | Where Connect was opened from, shown apart from the team it would change. |
+| [ConnectActorSelection](../entities/ConnectActorSelection.md) | Type alias | 79 | `{ selectedActor?: string \| null; onSelectActor?: (actorKey: string \| null, options?: { replace?: boolean }) => void }` | Which waiting actor a handoff is open for. A host that keeps it in the address passes `selectedActor` (the actor key) and |
 
 ## Functions
 

@@ -2,7 +2,7 @@
 
 **Entry point:** `main` (`process`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [agent_key_file](../modules/agent_key_file.md), [app_database](../modules/app_database.md), [config](../modules/config.md), [database_config](../modules/database_config.md), and 2 more
+**Modules touched:** [agent_key_file](../modules/agent_key_file.md), [app_database](../modules/app_database.md), [config](../modules/config.md), [database_config](../modules/database_config.md), and 3 more
 
 **Complete modules touched:**
 
@@ -10,6 +10,7 @@
 - [app_database](../modules/app_database.md)
 - [config](../modules/config.md)
 - [database_config](../modules/database_config.md)
+- [demo_mode](../modules/demo_mode.md)
 - [mcp_server](../modules/mcp_server.md)
 - [upgrade_service](../modules/upgrade_service.md)
 
@@ -53,62 +54,64 @@ sequenceDiagram
     participant p3 as _run_standalone_transport
     participant p4 as assert_database_current
     participant p5 as read_agent_key_file
-    participant p6 as inspect_database
-    participant p7 as _inspect_database_connection
-    participant p8 as _sync_engine
-    participant p9 as database_configuration
-    participant p10 as head_revision
-    participant p11 as close_database
-    participant p12 as UpgradeError
-    participant p13 as AgentKeyFileError
-    participant p14 as _current_revision
-    participant p15 as DatabaseStatus
-    participant p16 as parse_database_configuration
-    participant p17 as alembic_config
-    participant p18 as get_settings
-    participant p19 as argparse.ArgumentParser
-    participant p20 as parser.add_argument
-    participant p21 as parser.parse_args
-    participant p22 as print
-    participant p23 as str
-    participant p24 as SystemExit
-    participant p25 as redirect_stdout
-    participant p26 as asyncio.run
+    participant p6 as assert_demo_database
+    participant p7 as inspect_database
+    participant p8 as _inspect_database_connection
+    participant p9 as _sync_engine
+    participant p10 as database_configuration
+    participant p11 as head_revision
+    participant p12 as get_settings
+    participant p13 as close_database
+    participant p14 as has_demo_marker
+    participant p15 as UpgradeError
+    participant p16 as DemoWorkspaceRefusal
+    participant p17 as AgentKeyFileError
+    participant p18 as _current_revision
+    participant p19 as DatabaseStatus
+    participant p20 as parse_database_configuration
+    participant p21 as alembic_config
+    participant p22 as argparse.ArgumentParser
+    participant p23 as parser.add_argument
+    participant p24 as parser.parse_args
+    participant p25 as print
+    participant p26 as str
+    participant p27 as SystemExit
+    participant p28 as redirect_stdout
     p0->>p1: _load_stdio_agent_key
     p0->>p2: init_db
     p0->>p3: _run_standalone_transport
     p2->>p4: assert_database_current
     p1->>p5: read_agent_key_file
-    p4->>p6: inspect_database
-    p6->>p7: _inspect_database_connection
-    p6->>p8: _sync_engine
-    p8->>p9: database_configuration
-    p7->>p10: head_revision
-    p3->>p11: close_database
-    p4->>p12: UpgradeError
-    p5->>p13: AgentKeyFileError
-    p7->>p14: _current_revision
-    p7->>p15: DatabaseStatus
-    p9->>p16: parse_database_configuration
-    p10->>p17: alembic_config
-    p9->>p18: get_settings
-    p0-->>p19: argparse.ArgumentParser(description='Run WorkChord MCP server')
-    p0-->>p20: parser.add_argument('--transport', choices=[...], default='stdio', help='MCP transport to run')
-    p0-->>p21: parser.parse_args(argv)
-    p0-->>p22: print(str(...), file=sys.stderr)
-    p0-->>p23: str(exc)
-    p0-->>p24: SystemExit(2)
-    p0-->>p22: print(..., file=sys.stderr)
-    p0-->>p24: SystemExit(2)
-    p0-->>p25: redirect_stdout(sys.stderr)
-    p0-->>p26: asyncio.run(init_db(...))
-    p0-->>p26: asyncio.run(init_db(...))
-    p0-->>p26: asyncio.run(_run_standalone_transport(...))
+    p2->>p6: assert_demo_database
+    p4->>p7: inspect_database
+    p7->>p8: _inspect_database_connection
+    p7->>p9: _sync_engine
+    p9->>p10: database_configuration
+    p8->>p11: head_revision
+    p2->>p12: get_settings
+    p3->>p13: close_database
+    p6->>p14: has_demo_marker
+    p4->>p15: UpgradeError
+    p6->>p16: DemoWorkspaceRefusal
+    p5->>p17: AgentKeyFileError
+    p8->>p18: _current_revision
+    p8->>p19: DatabaseStatus
+    p10->>p20: parse_database_configuration
+    p11->>p21: alembic_config
+    p0-->>p22: argparse.ArgumentParser(description='Run WorkChord MCP server')
+    p0-->>p23: parser.add_argument('--transport', choices=[...], default='stdio', help='MCP transport to run')
+    p0-->>p24: parser.parse_args(argv)
+    p0-->>p25: print(str(...), file=sys.stderr)
+    p0-->>p26: str(exc)
+    p0-->>p27: SystemExit(2)
+    p0-->>p25: print(..., file=sys.stderr)
+    p0-->>p27: SystemExit(2)
+    p0-->>p28: redirect_stdout(sys.stderr)
 ```
 
-> Call sequence diagram shows 30 of 73 interactions; 43 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 81 interactions; 51 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 10 of 27 (17 omitted); unresolved 2 of 20 (18 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 7 of 28 (21 omitted); unresolved 2 of 23 (21 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -118,11 +121,11 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/agent_key_file.py:read_agent_key_file` | 8 | - | unresolved | 6 |
 | `backend/app/agent_key_file.py:read_agent_key_file` | 8 | - | external | 3 |
 | `backend/app/agent_key_file.py:read_agent_key_file` | 8 | [backend/app/agent_key_file.py](../modules/agent_key_file.md) | internal | 5 |
+| `backend/app/mcp_server.py:main` | 1 | - | external | 3 |
 | `backend/app/services/upgrade_service.py:_inspect_database_connection` | 34 | - | external | 4 |
 | `backend/app/services/upgrade_service.py:_inspect_database_connection` | 34 | - | unresolved | 1 |
 | `backend/app/services/upgrade_service.py:_current_revision` | 38 | - | external | 4 |
-| `backend/app/services/upgrade_service.py:_current_revision` | 38 | - | unresolved | 4 |
-> Omission summary shows 8 of 17 groups; 9 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 22 groups; 14 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -135,9 +138,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 27; effect analysis evaluated: 18, partial: 0, unavailable: 9. Counts include steps omitted from the displayed trace.
+Source steps: 31; effect analysis evaluated: 21, partial: 0, unavailable: 10. Counts include steps omitted from the displayed trace.
 
-Collector observations for 18 source steps with known totals: observed: 55, emitted: 55, omitted: 0. Unavailable totals are excluded.
+Collector observations for 21 source steps with known totals: observed: 60, emitted: 60, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.

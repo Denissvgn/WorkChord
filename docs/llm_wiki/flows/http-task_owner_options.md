@@ -170,7 +170,7 @@ flowchart LR
 | task_owner_options | require_project | 176 | `require_project(db, project_id)` |
 | require_project | db.info.get (backend/app/authority.py:require_project) | 82 | `db.info.get('authority')` |
 | require_project | get_settings | 84 | `get_settings(data not statically known)` |
-| get_settings | Settings | 528 | `Settings(data not statically known)` |
+| get_settings | Settings | 539 | `Settings(data not statically known)` |
 | require_project | AuthorityError | 86 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
 | require_project | authority.allows | 87 | `authority.allows(project_id, action)` |
 | require_project | AuthorityError | 88 | `AuthorityError(data not statically known)` |

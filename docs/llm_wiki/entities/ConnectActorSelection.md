@@ -1,6 +1,6 @@
 # ConnectActorSelection
 
-**Location:** `frontend/src/components/team/ConnectAgentSteps.tsx:77`
+**Location:** `frontend/src/components/team/ConnectAgentSteps.tsx:79`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [ConnectAgentSteps](../modules/ConnectAgentSteps.md)

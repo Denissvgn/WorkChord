@@ -16,42 +16,44 @@ sequenceDiagram
     participant p2 as _handle_agent_error
     participant p3 as service.task_service.task_to_response
     participant p4 as isinstance
-    participant p5 as str
-    participant p6 as HTTPException
-    participant p7 as exc.detail
+    participant p5 as getattr
+    participant p6 as str
+    participant p7 as HTTPException
+    participant p8 as exc.detail
     p0-->>p1: service.list_ready_tasks(…)
     p0->>p2: _handle_agent_error
     p0-->>p3: service.task_service.task_to_response(task)
     p2-->>p4: isinstance(exc, AgentPermissionError)
-    p2-->>p5: str(exc)
-    p2-->>p5: str(exc)
-    p2-->>p6: HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
+    p2-->>p5: getattr(exc, 'code', 'agent_permission_denied')
+    p2-->>p6: str(exc)
+    p2-->>p6: str(exc)
+    p2-->>p7: HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
     p2-->>p4: isinstance(exc, AgentRoutingConflictError)
-    p2-->>p6: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p2-->>p7: exc.detail
+    p2-->>p7: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p2-->>p8: exc.detail
     p2-->>p4: isinstance(exc, AgentTeamSetupConflictError)
-    p2-->>p6: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p2-->>p7: exc.detail
+    p2-->>p7: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p2-->>p8: exc.detail
     p2-->>p4: isinstance(exc, TaskVersionConflictError)
-    p2-->>p6: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p2-->>p7: exc.detail
+    p2-->>p7: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p2-->>p8: exc.detail
     p2-->>p4: isinstance(exc, AgentConflictError)
-    p2-->>p5: str(exc)
-    p2-->>p5: str(exc)
-    p2-->>p6: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=detail)
+    p2-->>p6: str(exc)
+    p2-->>p6: str(exc)
+    p2-->>p7: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=detail)
     p2-->>p4: isinstance(exc, LookupError)
-    p2-->>p5: str(exc)
-    p2-->>p5: str(exc)
-    p2-->>p6: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=detail)
+    p2-->>p6: str(exc)
+    p2-->>p6: str(exc)
+    p2-->>p7: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=detail)
     p2-->>p4: isinstance(exc, ValueError)
-    p2-->>p5: str(exc)
-    p2-->>p5: str(exc)
-    p2-->>p6: HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=detail)
+    p2-->>p6: str(exc)
+    p2-->>p6: str(exc)
+    p2-->>p7: HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=detail)
 ```
 
-> Call sequence diagram shows 28 of 28 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 29 of 29 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 22 of 22 (0 omitted); unresolved 5 of 5 (0 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 23 of 23 (0 omitted); unresolved 5 of 5 (0 omitted). These counts cover the captured static trace.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -74,6 +76,7 @@ Collector observations for 2 source steps with known totals: observed: 24, emitt
 | `service.list_ready_tasks` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `_handle_agent_error` | `available` | `partial` | `available` | `14` | `10` | `4` |
 | `isinstance` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `getattr` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -81,7 +84,6 @@ Collector observations for 2 source steps with known totals: observed: 24, emitt
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `isinstance` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -89,25 +91,25 @@ flowchart LR
     s2["2. service.list_ready_tasks"]
     s3["3. _handle_agent_error"]
     s4["4. isinstance"]
-    s5["5. str"]
+    s5["5. getattr"]
     s6["6. str"]
-    s7["7. HTTPException"]
-    s8["8. isinstance"]
-    s9["9. HTTPException"]
-    s10["10. exc.detail"]
-    s11["11. isinstance"]
-    s12["12. HTTPException"]
+    s7["7. str"]
+    s8["8. HTTPException"]
+    s9["9. isinstance"]
+    s10["10. HTTPException"]
+    s11["11. exc.detail"]
+    s12["12. isinstance"]
     s1 -. "service.list_ready_tasks(…)" .-> s2
     s1 -->|"_handle_agent_error(exc)"| s3
     s3 -. "isinstance(exc, AgentPermissionError)" .-> s4
-    s3 -. "str(exc)" .-> s5
+    s3 -. "getattr(exc, 'code', 'agent_permission_denied')" .-> s5
     s3 -. "str(exc)" .-> s6
-    s3 -. "HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)" .-> s7
-    s3 -. "isinstance(exc, AgentRoutingConflictError)" .-> s8
-    s3 -. "HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))" .-> s9
-    s3 -. "exc.detail(data not statically known)" .-> s10
-    s3 -. "isinstance(exc, AgentTeamSetupConflictError)" .-> s11
-    s3 -. "HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))" .-> s12
+    s3 -. "str(exc)" .-> s7
+    s3 -. "HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)" .-> s8
+    s3 -. "isinstance(exc, AgentRoutingConflictError)" .-> s9
+    s3 -. "HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))" .-> s10
+    s3 -. "exc.detail(data not statically known)" .-> s11
+    s3 -. "isinstance(exc, AgentTeamSetupConflictError)" .-> s12
     click s1 "../modules/routers_agent.md"
     click s3 "../modules/routers_agent.md"
 ```
@@ -120,6 +122,7 @@ flowchart LR
 | `service.list_ready_tasks` | - | - | - | - |
 | `_handle_agent_error` | `exc: Exception`, `structured: bool` | `AgentPermissionError`, `status`, `AgentRoutingConflictError`, `status`, `AgentTeamSetupConflictError`, `status`, `TaskVersionConflictError`, `status` | - | - |
 | `isinstance` | - | - | - | - |
+| `getattr` | - | - | - | - |
 | `str` | - | - | - | - |
 | `str` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
@@ -127,23 +130,22 @@ flowchart LR
 | `HTTPException` | - | - | - | - |
 | `exc.detail` | - | - | - | - |
 | `isinstance` | - | - | - | - |
-| `HTTPException` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_ready_tasks | service.list_ready_tasks | 899 | `service.list_ready_tasks(actor, iteration_id=iteration_id, tags=tags, priority_min=priority_min, priority_max=priority_max, assignee_id=assignee_id, capabilities=capabilities, limit=limit)` |
-| list_ready_tasks | _handle_agent_error | 910 | `_handle_agent_error(exc)` |
-| _handle_agent_error | isinstance | 340 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | str | 342 | `str(exc)` |
+| list_ready_tasks | service.list_ready_tasks | 933 | `service.list_ready_tasks(actor, iteration_id=iteration_id, tags=tags, priority_min=priority_min, priority_max=priority_max, assignee_id=assignee_id, capabilities=capabilities, limit=limit)` |
+| list_ready_tasks | _handle_agent_error | 944 | `_handle_agent_error(exc)` |
+| _handle_agent_error | isinstance | 342 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | getattr | 344 | `getattr(exc, 'code', 'agent_permission_denied')` |
 | _handle_agent_error | str | 344 | `str(exc)` |
-| _handle_agent_error | HTTPException | 346 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
-| _handle_agent_error | isinstance | 347 | `isinstance(exc, AgentRoutingConflictError)` |
-| _handle_agent_error | HTTPException | 348 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_agent_error | exc.detail | 348 | `exc.detail(data not statically known)` |
-| _handle_agent_error | isinstance | 349 | `isinstance(exc, AgentTeamSetupConflictError)` |
+| _handle_agent_error | str | 346 | `str(exc)` |
+| _handle_agent_error | HTTPException | 348 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
+| _handle_agent_error | isinstance | 349 | `isinstance(exc, AgentRoutingConflictError)` |
 | _handle_agent_error | HTTPException | 350 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_agent_error | exc.detail | 350 | `exc.detail(data not statically known)` |
+| _handle_agent_error | isinstance | 351 | `isinstance(exc, AgentTeamSetupConflictError)` |
 
 ### Boundary effects
 
@@ -153,14 +155,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `list_ready_tasks` | `service.list_ready_tasks` | 899 |
-| external_call | `_handle_agent_error` | `isinstance` | 340 |
-| external_call | `_handle_agent_error` | `HTTPException` | 346 |
-| external_call | `_handle_agent_error` | `isinstance` | 347 |
+| unresolved_call | `list_ready_tasks` | `service.list_ready_tasks` | 933 |
+| external_call | `_handle_agent_error` | `isinstance` | 342 |
+| external_call | `_handle_agent_error` | `getattr` | 344 |
 | external_call | `_handle_agent_error` | `HTTPException` | 348 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 348 |
 | external_call | `_handle_agent_error` | `isinstance` | 349 |
 | external_call | `_handle_agent_error` | `HTTPException` | 350 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 350 |
+| external_call | `_handle_agent_error` | `isinstance` | 351 |
 | step_limit | `list_ready_tasks` | `first 12 steps` | 0 |
 
 ## Behavior

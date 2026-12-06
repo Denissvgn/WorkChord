@@ -14,7 +14,7 @@ Focused Wave 2 model administration and actor-roster qualification.
 | `app` | `mcp_agent_tools` |
 | `app.agent_contract` | `MODEL_AWARE_ROUTING_FEATURE`, `agent_contract_features` |
 | `app.config` | `get_settings` |
-| `app.database` | `get_db` |
+| `app.database` | `get_db`, `Base` |
 | `app.main` | `app` |
 | `app.mcp_server` | `_structured_tool_error`, `mcp` |
 | `app.models.agent` | `AgentActor`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRun`, `AgentTaskAssignment`, `TaskEvent` |
@@ -23,7 +23,7 @@ Focused Wave 2 model administration and actor-roster qualification.
 | `app.routers` | `agent`, `agent_planning` |
 | `app.schemas.agent` | `AgentActorCreate`, `AgentTaskAssignmentCreate`, `AgentTaskAssignmentUpdate`, `AgentWorkBegin`, `ModelAwareAgentTaskAssignmentCreate`, `ModelAwareAgentTaskAssignmentUpdate`, `ModelAwareAgentWorkBegin` |
 | `app.schemas.agent_planning` | `AgentPlanningCommandContext` |
-| `app.schemas.agent_routing` | `AgentModelBindingDisable`, `AgentModelBindingUpdate`, `AgentModelCatalogUpdate` |
+| `app.schemas.agent_routing` | `AgentModelBindingDisable`, `AgentModelBindingUpdate`, `AgentModelCatalogResponse`, `AgentModelCatalogUpdate` |
 | `app.services.agent_model_catalog_service` | `AgentModelCatalogService`, `AgentModelConflictError` |
 | `app.services.agent_routing_service` | `AgentRoutingConflictError` |
 | `app.services.agent_service` | `AgentPermissionError`, `AgentService`, `hash_api_key` |
@@ -37,7 +37,7 @@ Focused Wave 2 model administration and actor-roster qualification.
 | `pathlib` | `Path` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `event`, `select` |
-| `sqlalchemy.ext.asyncio` | `AsyncEngine`, `AsyncSession`, `async_sessionmaker` |
+| `sqlalchemy.ext.asyncio` | `AsyncEngine`, `AsyncSession`, `async_sessionmaker`, `create_async_engine` |
 | `typing` | `Any` |
 
 ## Local dependency map
@@ -86,6 +86,8 @@ flowchart LR
 | `test_binding_and_preset_routes_preserve_credential_permissions` | *(async)* `(db_session: AsyncSession, monkeypatch: pytest.MonkeyPatch, auth_mode: str, credential: str, mutation_status: int, read_status: int) -> None` | `@pytest.mark.sqlite`, `@pytest.mark.asyncio`, `@pytest.mark.parametrize('auth_mode', ['managed', 'trusted_local'])`, `@pytest.mark.parametrize(('credential', 'mutation_status', 'read_status'), [('admin', 200, 200), ('agent', 200, 200), ('reader', 403, 200), ('reader_with_admin', 401, 401), ('none', 401, 401), ('wrong_admin', 401, 401), ('wrong_agent', 401, 401)])` | — |
 | `test_binding_disable_requires_explicit_reconciliation_and_marks_queue_stale` | *(async)* `(db_session: AsyncSession, actor_factory, task_factory) -> None` | `@pytest.mark.sqlite`, `@pytest.mark.asyncio` | — |
 | `test_rest_and_mcp_rosters_are_identical_and_secret_free` | *(async)* `(db_session: AsyncSession) -> None` | `@pytest.mark.sqlite`, `@pytest.mark.asyncio` | — |
+| `db_session_factory` | *(async)* `(request, db_session_factory)` | `@pytest.fixture` | The SQLite factory, or a fresh PostgreSQL database for a test run on both. |
+| `test_roster_carries_default_binding_of_waiting_actor` | *(async)* `(db_session: AsyncSession) -> None` | `@both_databases`, `@pytest.mark.asyncio` | — |
 | `_seed_roster_actors` | *(async)* `(db: AsyncSession, *, catalog_id: int, start: int, count: int) -> None` | — | — |
 | `_roster_query_count` | *(async)* `(factory: async_sessionmaker[AsyncSession], engine: AsyncEngine) -> tuple[int, int]` | — | — |
 | `test_roster_query_count_is_cardinality_constant` | *(async)* `(db_session_factory: async_sessionmaker[AsyncSession], sqlite_engine: AsyncEngine) -> None` | `@pytest.mark.sqlite`, `@pytest.mark.asyncio` | — |

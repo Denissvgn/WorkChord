@@ -63,11 +63,11 @@ flowchart LR
 | [RoutingTermsRefusedError](../entities/RoutingTermsRefusedError.md) | Class | 492 | `ValueError` | Routing terms that pass request validation but name something the server refuses. |
 | [UnknownRoutingKeyError](../entities/UnknownRoutingKeyError.md) | Class | 499 | `RoutingTermsRefusedError` | A key is neither a built-in routing skill key nor a declared qualification key. |
 | [ReasonCodeRule](../entities/ReasonCodeRule.md) | Class | 535 | — | Minimum band/review requirements attached to one governed reason. |
-| [RoutingProfileEvidence](../entities/RoutingProfileEvidence.md) | Class | 608 | — | Secret-free profile evidence used by compatibility decisions. |
-| [RoutingEligibilityDecision](../entities/RoutingEligibilityDecision.md) | Class | 620 | — | Separated authority/compatibility evidence for one candidate. |
-| [RoutingSkillDecision](../entities/RoutingSkillDecision.md) | Class | 693 | — | Deterministic required-skill evidence for one profile. |
-| [RoutingModelEnvelopeDecision](../entities/RoutingModelEnvelopeDecision.md) | Class | 708 | — | Deterministic binding/catalog capability evidence for one candidate. |
-| [RoutingPacketSizeError](../entities/RoutingPacketSizeError.md) | Class | 1299 | `ValueError` | The canonical UTF-8 representation exceeds its routing boundary. |
+| [RoutingProfileEvidence](../entities/RoutingProfileEvidence.md) | Class | 640 | — | Secret-free profile evidence used by compatibility decisions. |
+| [RoutingEligibilityDecision](../entities/RoutingEligibilityDecision.md) | Class | 652 | — | Separated authority/compatibility evidence for one candidate. |
+| [RoutingSkillDecision](../entities/RoutingSkillDecision.md) | Class | 725 | — | Deterministic required-skill evidence for one profile. |
+| [RoutingModelEnvelopeDecision](../entities/RoutingModelEnvelopeDecision.md) | Class | 740 | — | Deterministic binding/catalog capability evidence for one candidate. |
+| [RoutingPacketSizeError](../entities/RoutingPacketSizeError.md) | Class | 1331 | `ValueError` | The canonical UTF-8 representation exceeds its routing boundary. |
 
 ## Functions
 
@@ -76,6 +76,7 @@ flowchart LR
 | `normalize_model_failure_category` | `(value: Any) -> str` | — | Project untrusted failure evidence into the closed escalation taxonomy. |
 | `known_routing_keys` | `(declared_keys: Iterable[str] = ()) -> frozenset[str]` | — | Return the built-in routing skill keys plus a deployment's declared keys. |
 | `require_known_routing_keys` | `(keys: Iterable[str], declared_keys: Iterable[str] = ()) -> tuple[str, ...]` | — | Return keys sorted, refusing any outside built-in plus declared keys. |
+| `required_assignment_mode` | `(intent: str) -> str` | — | Return the profile assignment mode routing requires for one intent. |
 | `_axis_values` | `(axes: Mapping[str, Any] \| Any) -> dict[str, int]` | — | — |
 | `_reason_values` | `(reason_codes: Iterable[str]) -> tuple[str, ...]` | — | — |
 | `derive_difficulty_band` | `(axes: Mapping[str, Any] \| Any, reason_codes: Iterable[str] = ()) -> str` | — | Derive the only valid band without averaging decisive axes. |

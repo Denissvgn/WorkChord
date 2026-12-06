@@ -1,6 +1,6 @@
 # ObservedProfile
 
-**Location:** `frontend/src/components/team/TeamProfileManager.tsx:106`
+**Location:** `frontend/src/components/team/TeamProfileManager.tsx:108`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [TeamProfileManager](../modules/TeamProfileManager.md)
