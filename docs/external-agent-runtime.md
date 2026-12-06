@@ -216,7 +216,11 @@ WorkChord checks the fulfilled assignment, its matching verdict receipt and
 the task timeline before counting acceptance.
 
 Repository approvals and reviewer reports document the repository review.
-A direct status closure leaves independent acceptance unknown. An owner
+A task closes only through a review. A plain status change to closed is
+refused and names `POST /api/tasks/{task_id}/review`. For a task that was
+already closed without an acceptance record, a person with review authority
+who did not contribute to the work can record the acceptance that was given
+with `POST /api/tasks/{task_id}/acceptance`. An owner
 override remains visible in review history and contributes zero to the release's
 independent acceptance count.
 
