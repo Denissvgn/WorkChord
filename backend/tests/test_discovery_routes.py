@@ -22,6 +22,7 @@ SKILLS_DOCUMENT = "/.well-known/workchord-agent-skills.json"
 CONNECT_DOCUMENT = "/.well-known/workchord/agent-connect.json"
 READER_KEY = "discovery-reader-key"
 PLAIN_KEY = "discovery-plain-key"
+DISABLED_KEY = "discovery-disabled-key"
 
 
 @pytest_asyncio.fixture
@@ -48,6 +49,7 @@ async def managed_client(
     for name, key, scopes in (
         ("discovery-reader", READER_KEY, '["skills:read"]'),
         ("discovery-plain", PLAIN_KEY, '["tasks:read"]'),
+        ("discovery-disabled", DISABLED_KEY, '["skills:read"]'),
     ):
         actor = AgentActor(
             name=name, display_name=name, api_key_hash=hash_api_key(key),
@@ -55,7 +57,10 @@ async def managed_client(
         )
         db_session.add(actor)
         await db_session.flush()
-        db_session.add(Principal(kind="agent", display_name=name, agent_actor_id=actor.id))
+        db_session.add(Principal(
+            kind="agent", display_name=name, agent_actor_id=actor.id,
+            enabled=key != DISABLED_KEY,
+        ))
     await db_session.commit()
 
     async def override_db():
@@ -96,3 +101,10 @@ async def test_skill_discovery_keeps_its_normal_access_decisions(managed_client:
     without_scope = await managed_client.get(SKILLS_DOCUMENT, headers={"X-Agent-API-Key": PLAIN_KEY})
     assert without_scope.status_code == 403
     assert "skills:read" in without_scope.json()["detail"]
+
+
+async def test_skill_discovery_refuses_an_actor_whose_identity_is_disabled(managed_client: httpx.AsyncClient) -> None:
+    disabled = await managed_client.get(SKILLS_DOCUMENT, headers={"X-Agent-API-Key": DISABLED_KEY})
+    assert disabled.status_code == 401
+    catalog = await managed_client.get("/api/agent/skill-bundles", headers={"X-Agent-API-Key": DISABLED_KEY})
+    assert catalog.status_code == 401

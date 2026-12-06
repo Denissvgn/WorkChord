@@ -22,7 +22,7 @@ PUBLIC_PATHS = {"/health", "/health/live", "/health/ready", "/.well-known/workch
 # Outside the API prefix and checked by their own handler: the skill discovery document
 # answers 401 without a key and 403 without skills:read, like the skill-bundle routes it points to.
 HANDLER_AUTHORIZED_PATHS = {"/.well-known/workchord-agent-skills.json"}
-AUTH_PUBLIC_PATHS ={"/auth/me", "/auth/login", "/auth/callback", "/auth/bootstrap"}
+AUTH_PUBLIC_PATHS = {"/auth/me", "/auth/login", "/auth/callback", "/auth/bootstrap"}
 OPERATOR_PREFIXES = ("/system-settings", "/settings", "/email-settings", "/scheduling-rules", "/outbound-webhooks", "/github/status-automation-rules", "/maintenance-windows")
 KNOWN_PREFIXES = ("/tasks", "/time-entries", "/notifications", "/iterations", "/projects", "/initiatives", "/milestones", "/releases", "/roadmap", "/team", "/calendars",
                   "/employees", "/vacations", "/request-source-links",
