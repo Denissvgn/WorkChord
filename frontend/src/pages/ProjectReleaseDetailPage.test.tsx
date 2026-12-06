@@ -205,7 +205,8 @@ it('moves the release after the person deliberately unlinks tasks from another p
     await waitFor(() => expect(services.release.move).toHaveBeenCalledWith(2, {
         target_project_id: 3, expected_project_id: 1, unlink_task_ids: [5], reason: 'Belongs with harbor' }));
     expect(await screen.findByText('Moved from Atlas to Harbor')).toBeVisible();
-    expect(services.project.getById).toHaveBeenCalledWith(3);
+    // The project of the moved release loads in an effect after the history shows.
+    await waitFor(() => expect(services.project.getById).toHaveBeenCalledWith(3));
 });
 
 it('shows a version conflict as the server words it and keeps the move disabled', async () => {
