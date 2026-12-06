@@ -929,6 +929,18 @@ export interface AgentTeamRuntimeIdentityStatus {
     refused_at: string | null;
 }
 
+/** The receipt of an operator's acknowledgement that settled a member's changed runtime identity. */
+export interface AgentTeamRuntimeIdentityChangeReceipt {
+    schema_version: 'agent-team-runtime-identity-change-receipt-v1';
+    topology_key: string;
+    actor_key: string;
+    actor_id: number | null;
+    previous_instance_id: string;
+    acknowledged_instance_id: string | null;
+    changed_at: string;
+    settled_at: string;
+}
+
 export interface AgentTeamMemberStatus {
     actor_key: string;
     actor_id: number | null;

@@ -32,6 +32,7 @@ import { UNKNOWN_STATUS, actorIdentityLabel, actorName, connectionLabelKey, mode
 import { useWaitingAgents } from '../../features/agentTeamSetup/useWaitingAgents';
 import { ConnectionSteps } from './ConnectionSteps';
 import { MemberConnectionSummary } from './ConnectionState';
+import { IdentityChangeRemedy } from './IdentityChangeRemedy';
 import type { AgentActorRosterItem, AgentTeamMemberSpec } from '../../types/agent';
 
 import { Select } from '../../components/common/Select';
@@ -246,6 +247,7 @@ const ActorBinding = ({ entry }: { entry: DirectoryActor }) => {
     return (
         <>
             <StatusList status={entry.status} lastSeenAt={entry.actor.last_seen_at} />
+            <IdentityChangeRemedy actorId={entry.actor.id} />
             {bindings.length > 0 && (
                 <ul className="space-y-1 text-sm" aria-label={t('teamProfiles.modelBinding')}>
                     {bindings.map(binding => (
