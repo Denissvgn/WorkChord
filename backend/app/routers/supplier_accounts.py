@@ -1,0 +1,191 @@
+"""Supplier accounts: agent quota measurements, admin commands and reads for operators and PM agents."""
+
+from typing import Annotated, NoReturn, Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.database import get_db
+from app.models.agent import AgentActor
+from app.routers.agent import get_agent_actor
+from app.schemas.supplier_quota import (
+    SupplierAccountCreate,
+    SupplierAccountMerge,
+    SupplierAccountResponse,
+    SupplierAccountUpdate,
+    SupplierActorLink,
+    SupplierCorrectionCreate,
+    SupplierLedgerPage,
+    SupplierMeasurementResponse,
+    SupplierObservationCreate,
+    SupplierQuotaMeasurement,
+    SupplierResolution,
+    SupplierWindowUpdate,
+)
+from app.services.supplier_quota_service import SupplierQuotaError, SupplierQuotaService, read_access, require_admin
+
+router = APIRouter()
+Database = Annotated[AsyncSession, Depends(get_db, scope="function")]
+
+
+def _refuse(exc: Exception) -> NoReturn:
+    if isinstance(exc, SupplierQuotaError):
+        raise HTTPException(status_code=exc.status, detail=exc.detail())
+    if isinstance(exc, LookupError):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
+                            detail={"code": "supplier_account_not_found", "message": str(exc)})
+    raise exc
+
+
+def _access(request: Request) -> str:
+    return read_access(getattr(request.state, "authority", None))
+
+
+def _admin(request: Request) -> None:
+    require_admin(getattr(request.state, "authority", None))
+
+
+Admin = Depends(_admin)
+
+
+@router.post("/agent/supplier-quota/measurements", response_model=SupplierMeasurementResponse)
+async def record_supplier_quota_measurement(
+    data: SupplierQuotaMeasurement,
+    actor: Annotated[AgentActor, Depends(get_agent_actor)],
+    db: Database,
+):
+    """Record the weekly windows the agent's harness shows (percent used, reset time) and any session limit.
+
+    The first measurement of an agent without an account creates its
+    subscription account (``<provider>-<harness>-subscription``) and links it.
+    A session limit is informational only and is cleared by the next
+    measurement that does not report one.
+    """
+    try:
+        return await SupplierQuotaService(db).record_measurement(actor, data)
+    except Exception as exc:
+        _refuse(exc)
+
+
+@router.get("/supplier-accounts", response_model=list[SupplierAccountResponse])
+async def list_supplier_accounts(request: Request, db: Database):
+    """Every supplier account with its windows (used, remaining, reset time, source, age, stale) and actors."""
+    return await SupplierQuotaService(db).list_accounts(access=_access(request))
+
+
+@router.get("/supplier-accounts/resolve", response_model=SupplierResolution)
+async def resolve_supplier_account(
+    request: Request,
+    db: Database,
+    actor_id: Optional[int] = Query(default=None, gt=0),
+    catalog_key: Optional[str] = Query(default=None, min_length=1, max_length=120),
+):
+    """The one account an actor or catalog model draws on, or why none (not set, ambiguous, local model)."""
+    _access(request)
+    try:
+        return await SupplierQuotaService(db).resolve(actor_id=actor_id, catalog_key=catalog_key)
+    except Exception as exc:
+        _refuse(exc)
+
+
+@router.post("/supplier-accounts", response_model=SupplierAccountResponse, status_code=status.HTTP_201_CREATED,
+             dependencies=[Admin])
+async def create_supplier_account(data: SupplierAccountCreate, db: Database):
+    """Create an account; API accounts need the month limit a person sets and its currency."""
+    try:
+        return await SupplierQuotaService(db).create_account(data)
+    except Exception as exc:
+        _refuse(exc)
+
+
+@router.get("/supplier-accounts/{account_id}", response_model=SupplierAccountResponse)
+async def get_supplier_account(account_id: int, request: Request, db: Database):
+    try:
+        return await SupplierQuotaService(db).get_account(account_id, access=_access(request))
+    except Exception as exc:
+        _refuse(exc)
+
+
+@router.patch("/supplier-accounts/{account_id}", response_model=SupplierAccountResponse, dependencies=[Admin])
+async def update_supplier_account(account_id: int, data: SupplierAccountUpdate, db: Database):
+    """Rename an account, change its defaults or billing day, or disable it."""
+    try:
+        return await SupplierQuotaService(db).update_account(account_id, data)
+    except Exception as exc:
+        _refuse(exc)
+
+
+@router.patch("/supplier-accounts/{account_id}/windows/{window_key}", response_model=SupplierAccountResponse,
+              dependencies=[Admin])
+async def update_supplier_window(account_id: int, window_key: str, data: SupplierWindowUpdate, db: Database):
+    """Set an API month limit or a window's catalog keys; declares a subscription sub-limit window if missing."""
+    try:
+        return await SupplierQuotaService(db).update_window(account_id, window_key, data)
+    except Exception as exc:
+        _refuse(exc)
+
+
+@router.post("/supplier-accounts/{account_id}/observations", response_model=SupplierAccountResponse,
+             dependencies=[Admin])
+async def record_supplier_observation(account_id: int, data: SupplierObservationCreate, db: Database):
+    """Enter an observed used or remaining amount when no agent can measure it."""
+    try:
+        return await SupplierQuotaService(db).record_observation(account_id, data)
+    except Exception as exc:
+        _refuse(exc)
+
+
+@router.post("/supplier-accounts/{account_id}/corrections", response_model=SupplierAccountResponse,
+             dependencies=[Admin])
+async def record_supplier_correction(account_id: int, data: SupplierCorrectionCreate, db: Database):
+    """Correct the amount used, with a reason and optionally the run it concerns."""
+    try:
+        return await SupplierQuotaService(db).record_correction(account_id, data)
+    except Exception as exc:
+        _refuse(exc)
+
+
+@router.put("/supplier-accounts/{account_id}/actors/{actor_id}", response_model=SupplierAccountResponse,
+            dependencies=[Admin])
+async def link_supplier_actor(account_id: int, actor_id: int, db: Database, data: Optional[SupplierActorLink] = None):
+    try:
+        return await SupplierQuotaService(db).link_actor(account_id, actor_id, data or SupplierActorLink())
+    except Exception as exc:
+        _refuse(exc)
+
+
+@router.delete("/supplier-accounts/{account_id}/actors/{actor_id}", response_model=SupplierAccountResponse,
+               dependencies=[Admin])
+async def unlink_supplier_actor(account_id: int, actor_id: int, db: Database,
+                                expected_revision: Optional[int] = Query(default=None, ge=1)):
+    """Unlink an agent and keep it day-based; its later measurements do not link it again."""
+    try:
+        return await SupplierQuotaService(db).unlink_actor(account_id, actor_id,
+                                                           SupplierActorLink(expected_revision=expected_revision))
+    except Exception as exc:
+        _refuse(exc)
+
+
+@router.post("/supplier-accounts/{account_id}/merge", response_model=SupplierAccountResponse, dependencies=[Admin])
+async def merge_supplier_accounts(account_id: int, data: SupplierAccountMerge, db: Database):
+    """Move every agent of the source account to this account and disable the source."""
+    try:
+        return await SupplierQuotaService(db).merge_accounts(account_id, data)
+    except Exception as exc:
+        _refuse(exc)
+
+
+@router.get("/supplier-accounts/{account_id}/ledger", response_model=SupplierLedgerPage)
+async def list_supplier_ledger(
+    account_id: int,
+    request: Request,
+    db: Database,
+    before_id: Optional[int] = Query(default=None, gt=0),
+    limit: int = Query(default=50, ge=1, le=200),
+):
+    """Ledger entries, newest first; PM agents see entries without the principal."""
+    try:
+        return await SupplierQuotaService(db).ledger(account_id, access=_access(request), before_id=before_id,
+                                                     limit=limit)
+    except Exception as exc:
+        _refuse(exc)

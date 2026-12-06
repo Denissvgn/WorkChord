@@ -127,6 +127,9 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
             assert after_rows.pop(table) == []
         for table in ("release_deployments",):
             assert after_rows.pop(table) == []
+        for table in ("supplier_accounts", "supplier_quota_windows", "supplier_quota_window_states",
+                      "supplier_quota_ledger"):
+            assert after_rows.pop(table) == []
         for table in ("routing_qualification_keys", "routing_qualification_key_revisions",
                       "routing_calibration_contracts", "routing_calibration_contract_revisions"):
             assert after_rows.pop(table) == []
@@ -251,6 +254,19 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         # A later revision records each deployment of a release and its receipt digest.
         assert after_catalog.pop("release_deployments")["checks"] == [
             "ck_release_deployments_decision", "ck_release_deployments_downtime", "ck_release_deployments_receipt"]
+        # A later revision keeps supplier accounts, their quota windows and the quota ledger,
+        # and links each agent actor to the account it draws on.
+        actor_catalog = after_catalog["agent_actors"]
+        assert actor_catalog["columns"].pop("supplier_account_id") == {"type": {"family": "integer"}, "nullable": True}
+        assert actor_catalog["columns"].pop("supplier_account_opt_out") == {"type": {"family": "boolean"}, "nullable": False}
+        assert actor_catalog["columns"].pop("session_limited_until")["nullable"] is True
+        actor_catalog["foreign_keys"].remove((("supplier_account_id",), "supplier_accounts", ("id",), "SET NULL"))
+        actor_catalog["indexes"].remove(("ix_agent_actors_supplier_account_id", ("supplier_account_id",), False))
+        assert "ck_supplier_accounts_kind_unit" in after_catalog.pop("supplier_accounts")["checks"]
+        assert after_catalog.pop("supplier_quota_windows")["checks"] == [
+            "ck_supplier_quota_windows_limit", "ck_supplier_quota_windows_revision"]
+        assert "ck_supplier_quota_window_states_span" in after_catalog.pop("supplier_quota_window_states")["checks"]
+        assert after_catalog.pop("supplier_quota_ledger")["checks"] == ["ck_supplier_quota_ledger_kind"]
         assert after_catalog == before_catalog
         with engine.begin() as db:
             assert "AUTOINCREMENT" in db.scalar(text("SELECT sql FROM sqlite_master WHERE name='projects'"))

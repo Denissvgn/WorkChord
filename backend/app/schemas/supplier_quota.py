@@ -1,0 +1,253 @@
+"""Supplier accounts, their quota windows, agent measurements and the quota ledger."""
+
+from datetime import datetime
+from decimal import Decimal
+from typing import Annotated, Any, Literal, Optional
+
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
+
+# Amounts keep six decimal places and at most 15 significant digits (exact on every database).
+Amount = Annotated[Decimal, Field(ge=0, max_digits=15, decimal_places=6, allow_inf_nan=False)]
+SignedAmount = Annotated[Decimal, Field(max_digits=15, decimal_places=6, allow_inf_nan=False)]
+Percent = Annotated[Decimal, Field(ge=0, le=100, max_digits=9, decimal_places=6, allow_inf_nan=False)]
+PositiveAmount = Annotated[Decimal, Field(gt=0, max_digits=15, decimal_places=6, allow_inf_nan=False)]
+AccountKey = Annotated[str, Field(min_length=1, max_length=120, pattern=r"^[a-z0-9][a-z0-9._-]*$")]
+WindowKey = Annotated[str, Field(min_length=1, max_length=60, pattern=r"^[a-z0-9][a-z0-9._-]*$")]
+Slug = Annotated[str, Field(min_length=1, max_length=120, pattern=r"^[a-z0-9][a-z0-9._-]*$")]
+HarnessKind = Annotated[str, Field(min_length=1, max_length=40, pattern=r"^[a-z0-9][a-z0-9._-]{0,39}$")]
+Currency = Annotated[str, Field(pattern=r"^[A-Z]{3}$")]
+Reason = Annotated[str, Field(min_length=1, max_length=2000)]
+CatalogKeys = Annotated[list[Annotated[str, Field(min_length=1, max_length=120)]], Field(max_length=50)]
+
+
+class MeasuredWindow(BaseModel):
+    """One weekly window as the harness shows it: percent used and when it resets."""
+
+    model_config = ConfigDict(extra="forbid")
+    key: WindowKey
+    used_percent: Percent
+    resets_at: AwareDatetime
+    applies_to: Optional[CatalogKeys] = None
+
+
+class SupplierQuotaMeasurement(BaseModel):
+    """What the connected agent read from its harness usage display."""
+
+    model_config = ConfigDict(extra="forbid")
+    windows: list[MeasuredWindow] = Field(default_factory=list, max_length=10)
+    observed_at: AwareDatetime
+    session_limited_until: Optional[AwareDatetime] = None
+    # The harness that measured, e.g. claude-code; defaults to the one the agent last declared on a run.
+    harness: Optional[HarnessKind] = None
+
+    @field_validator("windows")
+    @classmethod
+    def unique_windows(cls, value: list[MeasuredWindow]) -> list[MeasuredWindow]:
+        if len({window.key for window in value}) != len(value):
+            raise ValueError("Each window may be measured once per measurement")
+        return value
+
+
+class SupplierAccountCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    key: Optional[AccountKey] = None
+    name: str = Field(min_length=1, max_length=255)
+    provider: Slug
+    harness: Optional[HarnessKind] = None
+    kind: Literal["subscription", "api"]
+    currency: Optional[Currency] = None
+    billing_cycle_day: Optional[int] = Field(default=None, ge=1, le=28)
+    month_limit: Optional[PositiveAmount] = None
+    default_target_utilization_percent: Optional[Percent] = None
+    default_run_percent: Optional[Percent] = None
+    default_run_charge: Optional[Amount] = None
+    reason: Optional[Reason] = None
+
+    @model_validator(mode="after")
+    def validate_kind(self):
+        if self.kind == "api":
+            if self.currency is None or self.month_limit is None:
+                raise ValueError("An API account needs its currency and the month limit a person sets")
+        else:
+            if any(value is not None for value in (self.currency, self.billing_cycle_day, self.month_limit,
+                                                   self.default_run_charge)):
+                raise ValueError("A subscription account is measured in percent: no currency, billing day, "
+                                 "month limit or run charge")
+            if self.key is None and self.harness is None:
+                raise ValueError("A subscription account needs a key or the harness its agents run in")
+        return self
+
+
+class SupplierAccountUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    expected_revision: int = Field(ge=1)
+    key: Optional[AccountKey] = None
+    name: Optional[str] = Field(default=None, min_length=1, max_length=255)
+    harness: Optional[HarnessKind] = None
+    state: Optional[Literal["active", "disabled"]] = None
+    billing_cycle_day: Optional[int] = Field(default=None, ge=0, le=28, description="0 returns to the calendar month")
+    default_target_utilization_percent: Optional[Percent] = None
+    default_run_percent: Optional[Percent] = None
+    default_run_charge: Optional[Amount] = None
+    reason: Optional[Reason] = None
+
+
+class SupplierWindowUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    expected_revision: Optional[int] = Field(default=None, ge=1)
+    limit: Optional[PositiveAmount] = None
+    applies_to: Optional[CatalogKeys] = None
+    reason: Optional[Reason] = None
+
+
+class SupplierObservationCreate(BaseModel):
+    """A person's observation of a window: exactly one of used or remaining."""
+
+    model_config = ConfigDict(extra="forbid")
+    window_key: WindowKey
+    used: Optional[Amount] = None
+    remaining: Optional[SignedAmount] = None
+    resets_at: Optional[AwareDatetime] = None
+    observed_at: Optional[AwareDatetime] = None
+    reason: Optional[Reason] = None
+
+    @model_validator(mode="after")
+    def one_amount(self):
+        if (self.used is None) == (self.remaining is None):
+            raise ValueError("Enter exactly one of used or remaining")
+        return self
+
+
+class SupplierCorrectionCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    window_key: WindowKey
+    amount: SignedAmount
+    reason: Reason
+    run_id: Optional[int] = Field(default=None, gt=0)
+
+    @field_validator("amount")
+    @classmethod
+    def nonzero(cls, value: Decimal) -> Decimal:
+        if value == 0:
+            raise ValueError("A correction changes the amount used")
+        return value
+
+
+class SupplierActorLink(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    expected_revision: Optional[int] = Field(default=None, ge=1)
+    reason: Optional[Reason] = None
+
+
+class SupplierAccountMerge(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    source_account_id: int = Field(gt=0)
+    expected_revision: Optional[int] = Field(default=None, ge=1)
+    reason: Optional[Reason] = None
+
+
+class SupplierWindowStateResponse(BaseModel):
+    starts_at: datetime
+    resets_at: datetime
+    used: Optional[Decimal]
+    estimated: Optional[Decimal]
+    reserved: Optional[Decimal]
+    remaining: Optional[Decimal]
+    used_percent: Decimal
+    remaining_percent: Decimal
+    source: Literal["measured", "person", "estimated", "window_reset"]
+    observed_at: Optional[datetime]
+    age_seconds: Optional[int]
+    stale: bool
+    # True when the stored instance has passed its reset time and this is the next instance, not yet written.
+    reset_pending: bool
+    revision: Optional[int]
+
+
+class SupplierWindowResponse(BaseModel):
+    key: str
+    applies_to: list[str]
+    limit: Optional[Decimal]
+    revision: int
+    state: Optional[SupplierWindowStateResponse]
+
+
+class SupplierActorSummary(BaseModel):
+    id: int
+    name: str
+    display_name: str
+    enabled: bool
+    session_limited_until: Optional[datetime]
+
+
+class SupplierAccountResponse(BaseModel):
+    id: int
+    key: str
+    name: str
+    provider: str
+    harness: Optional[str]
+    kind: Literal["subscription", "api"]
+    quota_unit: Literal["percent", "cost"]
+    currency: Optional[str]
+    billing_cycle_day: Optional[int]
+    default_target_utilization_percent: Decimal
+    default_run_percent: Decimal
+    default_run_charge: Optional[Decimal]
+    state: Literal["active", "disabled"]
+    created_by: Literal["auto", "person"]
+    revision: int
+    created_at: datetime
+    updated_at: datetime
+    amounts_visible: bool
+    windows: list[SupplierWindowResponse]
+    actors: list[SupplierActorSummary]
+
+
+class SupplierLedgerEntryResponse(BaseModel):
+    id: int
+    account_id: int
+    window_key: Optional[str]
+    window_state_id: Optional[int]
+    kind: str
+    amount: Decimal
+    used_after: Optional[Decimal]
+    source_ref: str
+    run_id: Optional[int]
+    actor_id: Optional[int]
+    catalog_entry_id: Optional[int]
+    estimate: bool
+    price_snapshot: Optional[dict[str, Any]]
+    principal_id: Optional[int]
+    reason: Optional[str]
+    details: dict[str, Any]
+    created_at: datetime
+
+
+class SupplierLedgerPage(BaseModel):
+    items: list[SupplierLedgerEntryResponse]
+    has_more: bool
+    next_before_id: Optional[int]
+    limit: int
+
+
+class SupplierMeasurementResponse(BaseModel):
+    actor_id: int
+    quota_recorded: bool
+    # Why the windows were not recorded: supplier_account_unlinked, supplier_account_disabled or local_model.
+    reason: Optional[str]
+    account_created: bool
+    account: Optional[SupplierAccountResponse]
+    session_limited_until: Optional[datetime]
+
+
+class SupplierResolution(BaseModel):
+    """Which account an actor or a catalog model draws on: set, none, or ambiguous."""
+
+    status: Literal["set", "none", "ambiguous"]
+    reason: Optional[str]
+    actor_id: Optional[int] = None
+    catalog_key: Optional[str] = None
+    account_id: Optional[int]
+    account_key: Optional[str]
+    candidates: list[dict[str, Any]] = Field(default_factory=list)
+    session_limited_until: Optional[datetime] = None
