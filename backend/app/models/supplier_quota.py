@@ -295,6 +295,47 @@ class SupplierWeightSample(Base):
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now, nullable=False)
 
 
+WEIGHT_SOURCES = ("measured", "person")
+
+
+class SupplierModelSetting(Base):
+    """How fast one catalog model (and effort) consumes an account's quota, per hour of planned work.
+
+    ``weight_per_hour`` is the weight in use: the person-entered weight while
+    one is set, else the median of the model's last measured samples once there
+    are enough of them, else null (the model is still learning).
+    """
+
+    __tablename__ = "supplier_model_settings"
+    __table_args__ = (
+        UniqueConstraint("account_id", "catalog_entry_id", name="uq_supplier_model_settings_account_entry"),
+        CheckConstraint(f"weight_source IS NULL OR weight_source IN ({_quoted(WEIGHT_SOURCES)})",
+                        name="ck_supplier_model_settings_source"),
+        CheckConstraint("(weight_per_hour IS NULL) = (weight_source IS NULL)",
+                        name="ck_supplier_model_settings_weight_source"),
+        CheckConstraint("weight_per_hour IS NULL OR weight_per_hour > 0", name="ck_supplier_model_settings_weight"),
+        CheckConstraint("person_weight IS NULL OR person_weight > 0", name="ck_supplier_model_settings_person_weight"),
+        CheckConstraint("measured_weight IS NULL OR measured_weight >= 0",
+                        name="ck_supplier_model_settings_measured_weight"),
+        CheckConstraint("revision >= 1", name="ck_supplier_model_settings_revision"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    account_id: Mapped[int] = mapped_column(ForeignKey("supplier_accounts.id", ondelete="RESTRICT"), nullable=False)
+    catalog_entry_id: Mapped[int] = mapped_column(
+        ForeignKey("agent_model_catalog_entries.id", ondelete="RESTRICT"), nullable=False)
+    weight_per_hour: Mapped[Optional[Decimal]] = mapped_column(Amount(), nullable=True)
+    weight_source: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
+    person_weight: Mapped[Optional[Decimal]] = mapped_column(Amount(), nullable=True)
+    # The median of the last measured samples (the suggested weight), and how many samples there were.
+    measured_weight: Mapped[Optional[Decimal]] = mapped_column(Amount(), nullable=True)
+    sample_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default=text("0"))
+    default_target_utilization_percent: Mapped[Optional[Decimal]] = mapped_column(Amount(), nullable=True)
+    revision: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now, onupdate=utc_now, nullable=False)
+
+
 SUPPLIER_QUOTA_TABLES = frozenset({
     SupplierAccount.__tablename__,
     SupplierQuotaWindow.__tablename__,
@@ -302,4 +343,5 @@ SUPPLIER_QUOTA_TABLES = frozenset({
     SupplierQuotaLedgerEntry.__tablename__,
     SupplierRunCharge.__tablename__,
     SupplierWeightSample.__tablename__,
+    SupplierModelSetting.__tablename__,
 })

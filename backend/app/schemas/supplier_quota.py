@@ -304,3 +304,87 @@ class SupplierRunPage(BaseModel):
     has_more: bool
     next_before_id: Optional[int]
     limit: int
+
+
+class SupplierModelSettingUpdate(BaseModel):
+    """Set or clear a model's person weight and target; a field left out keeps its value, null clears it."""
+
+    model_config = ConfigDict(extra="forbid")
+    expected_revision: Optional[int] = Field(default=None, ge=1)
+    person_weight: Optional[PositiveAmount] = None
+    default_target_utilization_percent: Optional[Percent] = None
+    reason: Optional[Reason] = None
+
+    @model_validator(mode="after")
+    def require_change(self) -> "SupplierModelSettingUpdate":
+        if not self.model_fields_set.intersection({"person_weight", "default_target_utilization_percent"}):
+            raise ValueError("Set person_weight or default_target_utilization_percent (null clears it).")
+        return self
+
+
+class SupplierCapacityWindow(BaseModel):
+    """A window that applies to the model, with what is left of its current instance."""
+
+    key: str
+    applies_to: list[str]
+    limit: Optional[Decimal]
+    used: Optional[Decimal]
+    estimated: Optional[Decimal]
+    reserved: Optional[Decimal]
+    remaining: Optional[Decimal]
+    remaining_percent: Optional[Decimal]
+    resets_at: Optional[datetime]
+    source: Optional[str]
+    observed_at: Optional[datetime]
+    stale: bool
+    reset_pending: bool
+
+
+class SupplierCapacityWeight(BaseModel):
+    """Quota units per hour of planned work: the weight in use, the person's entry and the measured suggestion."""
+
+    weight_per_hour: Optional[Decimal]
+    source: Optional[Literal["measured", "person"]]
+    person_weight: Optional[Decimal]
+    suggested_weight_per_hour: Optional[Decimal]
+    sample_count: int
+    samples_required: int
+    revision: Optional[int]
+
+
+class SupplierCapacity(BaseModel):
+    """What a model, or an agent bound to it, can still take from its supplier account, with every input used.
+
+    ``status`` is ``available`` when both the remaining quota and a weight are
+    known, ``learning`` while the model has no weight yet, and ``unknown`` when
+    there is no account or no measured quota; a missing input never reads as zero.
+    """
+
+    status: Literal["available", "learning", "unknown"]
+    reason: Optional[str]
+    account_id: Optional[int] = None
+    account_key: Optional[str] = None
+    account_kind: Optional[Literal["subscription", "api"]] = None
+    quota_unit: Optional[Literal["percent", "cost"]] = None
+    currency: Optional[str] = None
+    account_revision: Optional[int] = None
+    catalog_entry_id: Optional[int] = None
+    catalog_key: Optional[str] = None
+    actor_id: Optional[int] = None
+    # Subscription agents share the account pool; API agents draw on their allocation.
+    share: Optional[Literal["pool", "allocation"]] = None
+    windows: list[SupplierCapacityWindow] = Field(default_factory=list)
+    binding_window: Optional[str] = None
+    account_remaining_units: Optional[Decimal] = None
+    allocation_remaining: Optional[Decimal] = None
+    available_units: Optional[Decimal] = None
+    weight: Optional[SupplierCapacityWeight] = None
+    available_hours: Optional[Decimal] = None
+    target_utilization_percent: Optional[Decimal] = None
+    computed_at: datetime
+
+
+class SupplierCapacityRead(BaseModel):
+    computed_at: datetime
+    models: list[SupplierCapacity]
+    agents: list[SupplierCapacity]

@@ -13,16 +13,20 @@ from app.schemas.supplier_quota import (
     SupplierAccountMerge,
     SupplierAccountResponse,
     SupplierAccountUpdate,
+    SupplierCapacity,
+    SupplierCapacityRead,
     SupplierActorLink,
     SupplierCorrectionCreate,
     SupplierLedgerPage,
     SupplierMeasurementResponse,
+    SupplierModelSettingUpdate,
     SupplierObservationCreate,
     SupplierQuotaMeasurement,
     SupplierResolution,
     SupplierRunPage,
     SupplierWindowUpdate,
 )
+from app.services.supplier_capacity_service import SupplierCapacityService
 from app.services.supplier_quota_service import SupplierQuotaError, SupplierQuotaService, read_access, require_admin
 from app.services.supplier_run_service import SupplierRunService
 
@@ -210,5 +214,42 @@ async def list_supplier_runs(
     try:
         return await SupplierRunService(db).list_runs(account_id, access=_access(request), before_id=before_id,
                                                       limit=limit, flag=flag)
+    except Exception as exc:
+        _refuse(exc)
+
+
+@router.put("/supplier-accounts/{account_id}/models/{catalog_key}", response_model=SupplierCapacity,
+            dependencies=[Admin])
+async def set_supplier_model(account_id: int, catalog_key: str, data: SupplierModelSettingUpdate, db: Database):
+    """Set or clear a model's person weight (units per planned hour) and target utilization on an account.
+
+    A person weight wins over the measured weight until it is cleared with null;
+    the measured weight stays visible as the suggestion.
+    """
+    try:
+        return await SupplierCapacityService(db).set_model(account_id, catalog_key, data)
+    except Exception as exc:
+        _refuse(exc)
+
+
+@router.get("/supplier-capacity", response_model=SupplierCapacityRead)
+async def read_supplier_capacity(
+    request: Request,
+    db: Database,
+    account_id: Optional[int] = Query(default=None, gt=0),
+    catalog_key: Optional[str] = Query(default=None, min_length=1, max_length=120),
+    actor_id: Optional[int] = Query(default=None, gt=0),
+):
+    """What each model, and each agent bound to it, can still take, with every input of the calculation.
+
+    Available units are the smallest remainder of the windows that apply to the
+    model (capped by the agent's allocation where one exists); available hours
+    divide them by the model's weight. No account or measurement reads as
+    ``unknown`` and no weight as ``learning``, never as zero.
+    """
+    access = _access(request)
+    try:
+        return await SupplierCapacityService(db).read(account_id=account_id, catalog_key=catalog_key,
+                                                      actor_id=actor_id, access=access)
     except Exception as exc:
         _refuse(exc)

@@ -38,6 +38,7 @@ from app.schemas.agent_routing import (
     AgentModelCatalogUpdate,
     AgentModelMutationReceipt,
 )
+from app.schemas.supplier_quota import SupplierCapacity
 from app.services.agent_service import (
     AgentConflictError,
     AgentPermissionError,
@@ -473,7 +474,7 @@ class AgentModelCatalogService:
                 "agent model catalog",
                 MAX_BOUNDED_LIST_ITEMS,
             )
-        return [self._catalog_response(entry) for entry in entries]
+        return [await self._with_model_capacity(entry) for entry in entries]
 
     async def get_catalog(
         self,
@@ -486,7 +487,36 @@ class AgentModelCatalogService:
         entry = await self._catalog_entry(catalog_key=catalog_key)
         if entry is None:
             raise LookupError("Model catalog entry not found")
-        return self._catalog_response(entry)
+        return await self._with_model_capacity(entry)
+
+    async def _with_model_capacity(
+        self,
+        entry: AgentModelCatalogEntry,
+    ) -> AgentModelCatalogResponse:
+        from app.services.supplier_capacity_service import SupplierCapacityService
+
+        capacity = await SupplierCapacityService(self.db).model_capacity(entry)
+        return self._catalog_response(entry).model_copy(
+            update={"capacity": SupplierCapacity.model_validate(capacity)}
+        )
+
+    async def _with_binding_capacity(
+        self,
+        binding: AgentModelBinding,
+        response: AgentModelBindingResponse,
+    ) -> AgentModelBindingResponse:
+        from app.services.supplier_capacity_service import SupplierCapacityService
+
+        bound = await self.db.get(AgentActor, binding.actor_id)
+        if bound is None or binding.model_catalog is None:
+            return response
+        capacity = await SupplierCapacityService(self.db).agent_capacity(
+            bound,
+            binding.model_catalog,
+        )
+        return response.model_copy(
+            update={"capacity": SupplierCapacity.model_validate(capacity)}
+        )
 
     async def list_bindings(
         self,
@@ -518,9 +548,12 @@ class AgentModelCatalogService:
             [binding.id for binding in bindings]
         )
         return [
-            self.binding_response(
+            await self._with_binding_capacity(
                 binding,
-                reference_counts=counts.get(binding.id, (0, 0, 0)),
+                self.binding_response(
+                    binding,
+                    reference_counts=counts.get(binding.id, (0, 0, 0)),
+                ),
             )
             for binding in bindings
         ]
@@ -537,9 +570,12 @@ class AgentModelCatalogService:
         if binding is None:
             raise LookupError("Model binding not found")
         counts = await self._binding_reference_counts([binding.id])
-        return self.binding_response(
+        return await self._with_binding_capacity(
             binding,
-            reference_counts=counts.get(binding.id, (0, 0, 0)),
+            self.binding_response(
+                binding,
+                reference_counts=counts.get(binding.id, (0, 0, 0)),
+            ),
         )
 
     async def _live_assignments(
