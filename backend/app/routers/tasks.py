@@ -50,6 +50,8 @@ from app.services.task_service import TaskService, TaskVersionConflictError
 from app.services.iteration_service import IterationService
 from app.services.scheduler_service import SchedulerService
 
+from app.services.accepted_prerequisites import PrerequisitesNotClosed, with_acceptance_state
+
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
@@ -113,6 +115,7 @@ async def get_scheduler_service(
 
 
 @router.get("/iterations/{iteration_id}/tasks", response_model=list[TaskResponse])
+@with_acceptance_state
 async def get_tasks(
     iteration_id: int,
     service: Annotated[TaskService, Depends(get_task_service)],
@@ -138,6 +141,7 @@ async def get_tasks(
     response_model=TaskResponse,
     status_code=status.HTTP_201_CREATED
 )
+@with_acceptance_state
 async def create_task(
     iteration_id: int,
     data: TaskCreate,
@@ -232,6 +236,7 @@ async def apply_batch_update_items(
 
 
 @router.post("/iterations/{iteration_id}/tasks/batch-update", response_model=TaskBatchUpdateResponse)
+@with_acceptance_state
 async def batch_update_tasks(
     iteration_id: int,
     data: TaskBatchUpdateRequest,
@@ -276,6 +281,7 @@ async def batch_update_tasks(
 
 
 @router.post("/tasks/bulk-operations", response_model=TaskBulkOperationResponse)
+@with_acceptance_state
 async def run_task_bulk_operation(
     data: TaskBulkOperationRequest,
     service: Annotated[TaskBulkOperationService, Depends(get_task_bulk_operation_service)],
@@ -285,6 +291,7 @@ async def run_task_bulk_operation(
 
 
 @router.get("/tasks/{task_id}", response_model=TaskResponse)
+@with_acceptance_state
 async def get_task(
     task_id: int,
     service: Annotated[TaskService, Depends(get_task_service)],
@@ -304,6 +311,8 @@ async def get_task(
     response = service.task_to_response(task, iteration.end_date if iteration else None)
     from app.services.task_routing_service import routing_check_on_read
     response.routing_check = await routing_check_on_read(db, task)
+    from app.services.accepted_prerequisites import annotate
+    await annotate(db, [response])
     return response
 
 
@@ -326,6 +335,7 @@ async def get_task_assignee_recommendations(
 
 
 @router.put("/tasks/{task_id}", response_model=TaskResponse)
+@with_acceptance_state
 async def update_task(
     task_id: int,
     data: TaskUpdate,
@@ -351,10 +361,14 @@ async def update_task(
     iteration_service = IterationService(db)
     iteration = await iteration_service.get_by_id(task.iteration_id)
 
-    return service.task_to_response(task, iteration.end_date if iteration else None)
+    response = service.task_to_response(task, iteration.end_date if iteration else None)
+    from app.services.accepted_prerequisites import annotate
+    await annotate(db, [response])
+    return response
 
 
 @router.post("/tasks/{task_id}/move", response_model=TaskResponse)
+@with_acceptance_state
 async def move_task(
     task_id: int,
     data: TaskMoveRequest,
@@ -568,6 +582,7 @@ async def delete_external_link(
     response_model=TaskResponse,
     status_code=status.HTTP_201_CREATED
 )
+@with_acceptance_state
 async def create_subtask(
     task_id: int,
     data: TaskCreate,
@@ -591,10 +606,14 @@ async def create_subtask(
     iteration_service = IterationService(db)
     iteration = await iteration_service.get_by_id(task.iteration_id)
 
-    return service.task_to_response(task, iteration.end_date if iteration else None)
+    response = service.task_to_response(task, iteration.end_date if iteration else None)
+    from app.services.accepted_prerequisites import annotate
+    await annotate(db, [response])
+    return response
 
 
 @router.get("/tasks/{task_id}/subtasks", response_model=list[TaskResponse])
+@with_acceptance_state
 async def get_subtasks(
     task_id: int,
     service: Annotated[TaskService, Depends(get_task_service)],
@@ -696,6 +715,7 @@ async def reorder_tasks(
     response_model=TaskResponse,
     status_code=status.HTTP_201_CREATED
 )
+@with_acceptance_state
 async def merge_tasks(
     iteration_id: int,
     data: TaskMerge,
@@ -740,6 +760,7 @@ async def merge_tasks(
     response_model=list[TaskResponse],
     status_code=status.HTTP_200_OK
 )
+@with_acceptance_state
 async def unmerge_task(
     task_id: int,
     data: TaskUnmerge,
@@ -921,6 +942,8 @@ async def _close_as_review(task_id: int, data: TaskStatusChange, db: AsyncSessio
             artifact_revision=data.artifact_revision, verdict="accept", reason=data.reason, evidence=data.evidence))
     except TaskVersionConflictError as exc:
         _raise_task_version_conflict(exc)
+    except PrerequisitesNotClosed as exc:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail()) from exc
     except ValueError as e:
         if str(e) == "Task not found or inaccessible":
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=await _not_found_detail(db, "task", task_id))
@@ -928,6 +951,7 @@ async def _close_as_review(task_id: int, data: TaskStatusChange, db: AsyncSessio
 
 
 @router.put("/tasks/{task_id}/status", response_model=TaskStatusChangeResponse)
+@with_acceptance_state
 async def change_task_status(
     task_id: int,
     data: TaskStatusChange,
@@ -1106,6 +1130,7 @@ async def get_iteration_status_history(
 
 
 @router.get("/iterations/{iteration_id}/overdue", response_model=list[TaskResponse])
+@with_acceptance_state
 async def get_overdue_tasks(
     iteration_id: int,
     service: Annotated[TaskService, Depends(get_task_service)],

@@ -132,6 +132,8 @@ from app.services.runtime_observation_service import RuntimeObservationService
 from app.schemas.agent_run_read import AgentRunReadItem
 from app.services.agent_run_read_service import AgentRunReadService, run_harness_sessions
 
+from app.services.accepted_prerequisites import with_acceptance_state
+
 router = APIRouter()
 logger = logging.getLogger(__name__)
 
@@ -883,6 +885,7 @@ async def update_agent_assignment(
 
 
 @router.get("/agent/tasks/ready", response_model=list[TaskResponse])
+@with_acceptance_state
 async def list_ready_tasks(
     actor: Annotated[AgentActor, Depends(get_agent_actor)],
     service: Annotated[AgentService, Depends(get_agent_service)],
@@ -1413,6 +1416,7 @@ async def renew_task_claim(
 
 
 @router.post("/agent/tasks/{task_id}/release", response_model=TaskResponse)
+@with_acceptance_state
 async def release_task_claim(
     task_id: int,
     actor: Annotated[AgentActor, Depends(get_agent_actor)],
@@ -1434,6 +1438,7 @@ async def release_task_claim(
     response_model=TaskResponse,
     status_code=status.HTTP_201_CREATED,
 )
+@with_acceptance_state
 async def create_agent_task(
     iteration_id: int,
     data: AgentTaskCreate,
@@ -1450,6 +1455,7 @@ async def create_agent_task(
 
 
 @router.patch("/agent/tasks/{task_id}", response_model=TaskResponse)
+@with_acceptance_state
 async def patch_agent_task(
     task_id: int,
     data: AgentTaskPatch,

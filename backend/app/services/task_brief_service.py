@@ -10,6 +10,7 @@ from app.authority import AuthorityError, require_owner_override, require_projec
 from app.commands import atomic_command
 from app.models.task import Task
 from app.models.task_brief import TaskBriefRevision, TaskProgressRecord, TaskReviewRecord
+from app.services.accepted_prerequisites import require_closed_prerequisites
 from app.services.identity_service import acting_principal_id
 from app.services.task_review_projection import acting_reviewer_contributed
 from app.schemas.task_brief import ClosedAcceptanceWrite, TaskBrief, OwnerAcceptanceWrite, ProgressWrite, TaskReviewWrite
@@ -441,11 +442,14 @@ class TaskBriefService:
         if not accepting:
             return
         from app.services.delivery_dependency_service import DeliveryDependencyService
-        if not await DeliveryDependencyService(self.db).ready(task.id):
+        if not await DeliveryDependencyService(self.db).ready(task.id, for_acceptance=True):
             raise ValueError("Delivery prerequisites must be accepted before this work can be accepted")
         if merge_gate:
             from app.services.delivery_merge_gate import require_merged_delivery
             await require_merged_delivery(self.db, task)
+            # Work may start on a prerequisite that is accepted and awaiting its merge; it is
+            # accepted only after every prerequisite closed. A non-closing approval waits with it.
+            await require_closed_prerequisites(self.db, task)
         from app.models.autonomy import AgentWorkPackage
         package = await self.db.scalar(select(AgentWorkPackage).where(AgentWorkPackage.execution_task_id == task.id)
             .order_by(AgentWorkPackage.id.desc()).limit(1))

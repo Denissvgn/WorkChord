@@ -3,6 +3,7 @@ import { screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import type { Task } from '../../../types/task';
 import { renderWithProviders } from '../../../test/renderWithProviders';
+import i18n, { ensureLanguageResources } from '../../../i18n/i18n';
 import { KanbanColumn } from './KanbanColumn';
 import { KanbanCard } from './KanbanCard';
 import { formatClaimUntil } from './claimTime';
@@ -61,5 +62,40 @@ describe('Board card', () => {
         expect(formatClaimUntil(new Date(2030, 0, 2, 18, 42).toISOString(), 'en-GB', now)).toMatch(/^18:42 \S+/);
         expect(formatClaimUntil(new Date(2030, 0, 3, 18, 42).toISOString(), 'en-GB', now)).toContain('2030');
         expect(formatClaimUntil('not a date', 'en-GB', now)).toBeNull();
+    });
+});
+
+describe('Board card acceptance awaiting merge', () => {
+    const readiness = { is_ready: false, definition_ready: true, start_ready: false, blocker_codes: [], blockers: [], warnings: [], criteria: [] };
+    const accepted = task(11, { status: 'resolved', accepted_awaiting_merge: true, agent_readiness: readiness } as Partial<Task>);
+    const reviewed = task(12, { status: 'resolved', agent_readiness: readiness } as Partial<Task>);
+    const flagged = task(13, { status: 'active', dependencies: [11], agent_readiness: readiness, prerequisite_acceptance_flags: [
+        { task_id: 11, title: 'Task 11', reason: 'acceptance_superseded', approval_id: 3, current_approval_id: 4 }] } as Partial<Task>);
+    const context = { taskMap: new Map([[11, accepted], [12, reviewed], [13, flagged]]) };
+
+    it('marks a prerequisite accepted and awaiting merge, and work whose prerequisite acceptance changed', () => {
+        renderWithProviders(<>
+            <KanbanCard task={accepted} context={context} />
+            <KanbanCard task={reviewed} context={context} />
+            <KanbanCard task={flagged} context={context} />
+        </>);
+        expect(screen.getByText('Accepted, awaiting merge')).toBeInTheDocument();
+        expect(screen.getByText('In review')).toBeInTheDocument();
+        expect(screen.getByText('Prerequisite acceptance changed')).toBeInTheDocument();
+    });
+
+    it('names both states in Russian', async () => {
+        await ensureLanguageResources('ru');
+        await i18n.changeLanguage('ru');
+        try {
+            renderWithProviders(<>
+                <KanbanCard task={accepted} context={context} />
+                <KanbanCard task={flagged} context={context} />
+            </>);
+            expect(screen.getByText('Принято, ждёт слияния')).toBeInTheDocument();
+            expect(screen.getByText('Приёмка предпосылки изменилась')).toBeInTheDocument();
+        } finally {
+            await i18n.changeLanguage('en');
+        }
     });
 });

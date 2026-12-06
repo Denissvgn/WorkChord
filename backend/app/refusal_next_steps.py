@@ -63,6 +63,11 @@ _READY_TEAM_ACTOR = _step(
     " Ready those actors, then repeat the request.", _TEAM_STATUS_COMMANDS)
 
 NEXT_STEPS: dict[str, dict[str, Any]] = {
+    # Acceptance waits for the work's prerequisites.
+    "prerequisites_not_closed": _step(
+        "close_prerequisites", AUTHORITY_REVIEWER,
+        "Close each prerequisite the refusal names first: it is accepted once its own delivery merge is verified."
+        " Then accept this work again.", {"rest": "GET /api/tasks/{task_id}"}),
     # Verification: publisher, candidate, independence.
     "verification_publisher_unverifiable": _step(
         "refresh_verifier_binding", AUTHORITY_VERIFIER,
