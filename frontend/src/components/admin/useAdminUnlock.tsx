@@ -2,6 +2,7 @@ import { useCallback, useContext, useId, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ToastContext } from '../feedback/toast';
 import { AdminAccessPanel } from '../settings/AdminAccessPanel';
+import { useAgentAdminSession } from '../../hooks/useAdminView';
 
 interface AdminUnlockOptions {
     /** Id of the element that takes focus once the view is on, because the opener goes away with the lock. */
@@ -33,13 +34,20 @@ export const useAdminUnlock = ({ returnFocusTo, defaultOpen = false, headingLeve
     };
     const toggle = useCallback(() => setOpen(value => !value), []);
     const close = useCallback(() => setOpen(false), []);
+    // An agent's read-only admin session never unlocks: every unlock control is disabled and says why.
+    const agentReadOnly = useAgentAdminSession() !== null;
+    const unavailable = agentReadOnly ? t('adminView.agentSession.unlockUnavailable') : undefined;
     // Stable while the open state holds, so a header that holds the button does not rebuild on every render.
-    const controls = useMemo(() => ({ 'aria-expanded': open, 'aria-controls': panelId, onClick: toggle }), [open, panelId, toggle]);
+    const controls = useMemo(() => (agentReadOnly
+        ? { 'aria-expanded': false, 'aria-controls': undefined, onClick: undefined, disabled: true, title: unavailable }
+        : { 'aria-expanded': open, 'aria-controls': panelId, onClick: toggle }), [agentReadOnly, unavailable, open, panelId, toggle]);
     return {
-        open,
+        open: open && !agentReadOnly,
         close,
         controls,
-        panel: open ? <div id={panelId}><AdminAccessPanel headingLevel={headingLevel} saveVariant={saveVariant} onAccepted={accepted} /></div> : null,
+        panel: open && !agentReadOnly
+            ? <div id={panelId}><AdminAccessPanel headingLevel={headingLevel} saveVariant={saveVariant} onAccepted={accepted} /></div>
+            : null,
     };
 };
 

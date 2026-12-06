@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { KeyRound, ShieldCheck, Trash2 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -28,6 +28,9 @@ export const AdminAccessPanel = ({
     const { hasAdminKey, actingAsOperator } = useAdminAccess();
     const identity = useIdentity()?.identity;
     const signedInPerson = identity?.principal?.kind === 'human';
+    // An agent's read-only admin session takes no key: the field and its actions stay disabled and say why.
+    const agentReadOnly = identity?.principal?.kind === 'agent' && Boolean(identity.agent_admin_session);
+    const agentNoteId = useId();
     const [draftKey, setDraftKey] = useState('');
     const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
     const [verifying, setVerifying] = useState(false);
@@ -121,6 +124,7 @@ export const AdminAccessPanel = ({
             </div>
 
             {actingAsOperator && <OperatorIdentityNotice />}
+            {agentReadOnly && <p id={agentNoteId} className="text-sm text-content-secondary">{t('adminView.agentSession.keyEntryUnavailable')}</p>}
             {message && (
                 <div
                     className={`flex items-center gap-2 rounded-md border px-3 py-2 text-sm ${
@@ -141,12 +145,14 @@ export const AdminAccessPanel = ({
                     autoComplete="off"
                     spellCheck={false}
                     value={draftKey}
-                    disabled={verifying}
+                    disabled={verifying || agentReadOnly}
+                    aria-describedby={agentReadOnly ? agentNoteId : undefined}
                     onChange={(event) => setDraftKey(event.target.value)}
                     placeholder={t('settings.adminAccessPlaceholder')}
                 />
                 <div className="flex shrink-0 items-end gap-2">
-                    <Button type="button" variant={saveVariant} onClick={() => void saveKey()} isLoading={verifying} className="inline-flex items-center gap-2">
+                    <Button type="button" variant={saveVariant} onClick={() => void saveKey()} isLoading={verifying} disabled={agentReadOnly}
+                        aria-describedby={agentReadOnly ? agentNoteId : undefined} className="inline-flex items-center gap-2">
                         <KeyRound className="h-4 w-4" />
                         {t('settings.adminAccessSave')}
                     </Button>

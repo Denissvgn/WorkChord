@@ -20,6 +20,8 @@ export interface WorkspaceIdentity {
     features?: string[];
     /** Whether the server grants the admin view to this session; absent on servers that do not say. */
     admin?: boolean;
+    /** Set on an agent's short read-only admin browser session: it reads admin screens and changes nothing. */
+    agent_admin_session?: { actor_id: number; expires_at: string; renewable: false } | null;
 }
 
 /** One session of this account, or on a trusted-local server, one paired reader. */

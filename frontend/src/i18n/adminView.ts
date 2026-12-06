@@ -20,6 +20,16 @@ export const adminViewEnglish = {
     unlockAbove: 'Use Unlock admin view at the top of this page; it covers every section here.',
     unlockAction: 'Unlock admin view',
     unlocked: 'Admin view is on.',
+    agentSession: {
+        indicator: 'Read-only admin view (agent)',
+        indicatorDetail: 'An agent is looking at admin screens with its own key. Nothing can be changed in this session.',
+        title: 'Read-only admin view (agent)',
+        body: 'This browser session belongs to the agent {{name}}. It shows admin screens with secrets withheld, and the server turns away every change.',
+        expiry: 'It ends at {{time}} and is not renewed.',
+        lockedWhy: 'This read-only agent session does not show it and cannot unlock the admin view.',
+        unlockUnavailable: 'A read-only agent session cannot unlock the admin view.',
+        keyEntryUnavailable: 'A read-only agent session cannot take an admin key. Sign out to end the session.',
+    },
     surfaces: {
         connect: { name: 'Connecting an agent', hidden: 'The steps for connecting an agent and editing its runtime.' },
         models: { name: 'The model catalog and bindings', hidden: 'The catalog of models and the bindings that give each agent its models. An agent key with planning:read scope can view them but not change them.' },
@@ -51,6 +61,16 @@ export const adminViewRussian = {
     unlockAbove: 'Нажмите «Включить режим администратора» вверху страницы: это открывает все разделы здесь.',
     unlockAction: 'Включить режим администратора',
     unlocked: 'Режим администратора включён.',
+    agentSession: {
+        indicator: 'Режим администратора только для чтения (агент)',
+        indicatorDetail: 'Агент просматривает разделы администратора со своим ключом. В этом сеансе ничего нельзя изменить.',
+        title: 'Режим администратора только для чтения (агент)',
+        body: 'Этот сеанс браузера принадлежит агенту {{name}}. Он показывает разделы администратора без секретов, а сервер отклоняет любые изменения.',
+        expiry: 'Сеанс закончится в {{time}} и не продлевается.',
+        lockedWhy: 'Сеанс агента только для чтения не показывает этот раздел и не может включить режим администратора.',
+        unlockUnavailable: 'Сеанс агента только для чтения не может включить режим администратора.',
+        keyEntryUnavailable: 'Сеанс агента только для чтения не принимает ключ администратора. Выйдите, чтобы завершить сеанс.',
+    },
     surfaces: {
         connect: { name: 'Подключение агента', hidden: 'Шаги подключения агента и изменения его среды выполнения.' },
         models: { name: 'Каталог моделей и привязки', hidden: 'Каталог моделей и привязки, которые дают каждому агенту его модели. Ключ агента со scope planning:read может их просматривать, но не менять.' },

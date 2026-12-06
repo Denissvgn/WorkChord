@@ -95,10 +95,12 @@ export const IdentityBadge = () => {
     const signedIn = identity.mode === 'managed' && identity.authenticated;
     // The browser sends the admin key only outside a person's own session (see services/api.ts), so a signed-in person unlocks by role.
     const signedInPerson = identity.principal?.kind === 'human';
+    // An agent's read-only admin session takes no key: it has no unlock here.
+    const agentReadOnly = identity.principal?.kind === 'agent' && Boolean(identity.agent_admin_session);
     const roleEditing = identity.workspace_role === 'owner' || identity.workspace_role === 'operator';
     // Lock clears the key in this tab; it can end the editing only when no role grants it.
     const lockable = keyStored && !roleEditing;
-    const editingNote = hasAdminKey
+    const editingNote = agentReadOnly ? t('adminView.agentSession.keyEntryUnavailable') : hasAdminKey
         ? (lockable ? t('identity.editingNote') : t('identity.editingByRole'))
         : (signedInPerson ? t('identity.editingFollowsRole') : t('identity.editingNote'));
 
@@ -204,14 +206,14 @@ export const IdentityBadge = () => {
                     </h3>
                     {hasAdminKey
                         ? lockable && !actingAsOperator && <Button size="sm" variant="secondary" onClick={lock}>{t('identity.lock')}</Button>
-                        : !signedInPerson && !unlockOpen && <Button size="sm" variant="secondary" aria-expanded={unlockOpen} aria-controls={`${panelId}-unlock`}
+                        : !signedInPerson && !agentReadOnly && !unlockOpen && <Button size="sm" variant="secondary" aria-expanded={unlockOpen} aria-controls={`${panelId}-unlock`}
                             onClick={() => setUnlockOpen(true)}>{t('identity.unlock')}</Button>}
                 </div>
                 <p className="text-xs text-content-secondary">{editingNote}</p>
                 {signedInPerson && <Link className="text-xs underline" to="/team" onClick={() => close(false)}>
                     {t('identity.manageInTeam', { team: t('nav.team') })}
                 </Link>}
-                {!hasAdminKey && !signedInPerson && unlockOpen && <form id={`${panelId}-unlock`} className="space-y-2" onSubmit={unlock}>
+                {!hasAdminKey && !signedInPerson && !agentReadOnly && unlockOpen && <form id={`${panelId}-unlock`} className="space-y-2" onSubmit={unlock}>
                     <p className="text-xs text-content-secondary">{t('identity.unlockHelp')}</p>
                     <Input
                         label={t('settings.adminAccessField')}
