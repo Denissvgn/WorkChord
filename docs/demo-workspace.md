@@ -21,14 +21,9 @@ backend, `--backend-port` or `--frontend-port` to move a port, and
 `--data-dir DIRECTORY` to keep the data in a new, empty directory.
 
 Open [localhost:5173](http://localhost:5173). The browser starts as a trusted-local
-workspace without admin access. To see admin states, choose Unlock admin view
-(or Enable admin mode) and enter the one-time code that the server prints. Mint
-one in a second terminal, from `backend/`, with the same environment the demo
-uses (the database path is printed in the start output, or use `--data-dir`):
-
-```bash
-python -m app.cli.local_admin_code
-```
+workspace without admin access. To see admin states, choose Unlock admin view.
+When the launcher is ready it prints the data directory and a mint command; copy
+that command into a second terminal and enter the code it prints.
 
 The code is valid for five minutes, once. Scripts and API calls use the
 published admin key in the `X-Admin-API-Key` header instead:

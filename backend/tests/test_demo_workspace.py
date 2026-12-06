@@ -194,6 +194,18 @@ def test_the_start_command_fixes_the_settings_that_choose_data_and_keys(monkeypa
     assert environment["UNRELATED_SETTING"] == "kept"
 
 
+def test_the_start_command_prints_a_mint_command_for_its_own_database(tmp_path):
+    spec = importlib.util.spec_from_file_location("start_demo_workspace", ROOT / "scripts/demo/start_demo_workspace.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    environment = module.demo_environment(tmp_path, 8001, 5173, tmp_path / "skills")
+    command = module.mint_admin_code_command(tmp_path, environment)
+    assert command.startswith(f"cd {tmp_path / 'run'} && ")
+    assert f"DATABASE_URL=sqlite+aiosqlite:///{tmp_path / 'workchord-demo.db'}" in command
+    assert "WORKCHORD_AUTH_MODE=trusted_local" in command and "WORKCHORD_DEMO_MODE=true" in command
+    assert command.endswith("-m app.cli.local_admin_code")
+
+
 def test_a_backend_env_file_does_not_reach_the_demo_server(tmp_path):
     import os
     import subprocess

@@ -14,6 +14,7 @@ and remove the data.
 import argparse
 import os
 from pathlib import Path
+import shlex
 import shutil
 import subprocess
 import sys
@@ -47,6 +48,20 @@ def demo_environment(data_dir: Path, backend_port: int, frontend_port: int, skil
         "VITE_API_URL": f"http://localhost:{backend_port}",
     })
     return environment
+
+
+def mint_admin_code_command(data_dir: Path, environment: dict) -> str:
+    """A shell line that mints a one-time admin code for this demo's database, from its run directory."""
+    settings = {
+        "PYTHONPATH": environment["PYTHONPATH"],
+        "DATABASE_URL": environment["DATABASE_URL"],
+        "DEPLOYMENT_ENVIRONMENT": environment["DEPLOYMENT_ENVIRONMENT"],
+        "WORKCHORD_AUTH_MODE": "trusted_local",
+        "WORKCHORD_DEMO_MODE": "true",
+        "WORKCHORD_ADMIN_API_KEY": environment["WORKCHORD_ADMIN_API_KEY"],
+    }
+    assignments = " ".join(f"{name}={shlex.quote(value)}" for name, value in settings.items())
+    return f"cd {shlex.quote(str(run_directory(data_dir)))} && {assignments} {shlex.quote(sys.executable)} -m app.cli.local_admin_code"
 
 
 def run_directory(data_dir: Path) -> Path:
@@ -120,7 +135,10 @@ def main() -> int:
             ))
             address = f"http://localhost:{args.frontend_port}"
         print(f"\nWorkChord demo workspace: {address}", flush=True)
-        print(f"Admin key (published, valid only on this demo server): {DEMO_ADMIN_API_KEY}", flush=True)
+        print(f"Admin key for scripts (published, valid only on this demo server): {DEMO_ADMIN_API_KEY}", flush=True)
+        print(f"Data directory: {data_dir}", flush=True)
+        print("To unlock the admin view in the browser, run this in a second terminal and enter the code it prints:", flush=True)
+        print(f"  {mint_admin_code_command(data_dir, environment)}", flush=True)
         print("Press Ctrl-C to stop and remove the demo data." if remove else f"Data kept in {data_dir}. Press Ctrl-C to stop.")
         while all(child.poll() is None for child in children):
             time.sleep(1)
