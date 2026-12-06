@@ -124,6 +124,14 @@ class AgentTeamSetupConflictError(AgentConflictError):
         return with_next_step({"code": self.code, "message": self.message, **self.context})
 
 
+class AgentTeamSetupPermissionError(AgentPermissionError):
+    """A refused setup command with a stable code of its own, reported as 403."""
+
+    def __init__(self, code: str, message: str):
+        self.code = code
+        super().__init__(message)
+
+
 CALLER_NOT_BOUND_BLOCKER = "caller_not_bound_to_topology"
 
 
@@ -4250,6 +4258,26 @@ class AgentTeamSetupService:
                 "agent_team_topology_not_found",
                 "No agent-team topology matches the request",
             )
+        record = await self._member_record(topology.id, actor_key, for_update=True)
+        if record is None:
+            raise AgentTeamSetupConflictError(
+                "agent_team_member_not_found",
+                "No member of this topology has that actor key",
+                actor_key=actor_key,
+            )
+        # The topology read above may have loaded this row before the lock was taken: read it again under the lock,
+        # so a concurrent settlement that committed meanwhile is seen.
+        await self.db.refresh(
+            record,
+            attribute_names=["runtime_identity_changed_at", "previous_runtime_instance_id", "acknowledged_runtime_instance_id"],
+        )
+        if actor.id > 0 and actor.id == record.actor_id:
+            # The member whose seat changed cannot vouch for the instance that took it.
+            raise AgentTeamSetupPermissionError(
+                "agent_team_runtime_identity_self_acknowledgement",
+                "A member cannot acknowledge a change of its own runtime identity; an operator must",
+            )
+        # Looked up under the member lock, so a concurrent duplicate waits for the first and then replays its receipt.
         prior = (
             await self.db.scalars(
                 select(TaskEvent)
@@ -4278,13 +4306,6 @@ class AgentTeamSetupService:
                 )
             return AgentTeamRuntimeIdentityChangeReceipt.model_validate(
                 {key: settled.get(key) for key in AgentTeamRuntimeIdentityChangeReceipt.model_fields if key in settled}
-            )
-        record = await self._member_record(topology.id, actor_key, for_update=True)
-        if record is None:
-            raise AgentTeamSetupConflictError(
-                "agent_team_member_not_found",
-                "No member of this topology has that actor key",
-                actor_key=actor_key,
             )
         if record.runtime_identity_changed_at is None or record.previous_runtime_instance_id is None:
             raise AgentTeamSetupConflictError(

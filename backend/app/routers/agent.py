@@ -341,7 +341,7 @@ def _handle_agent_error(exc: Exception, *, structured: bool = False) -> NoReturn
     """Convert service errors to HTTP errors."""
     if isinstance(exc, AgentPermissionError):
         detail: Any = (
-            {"code": "agent_permission_denied", "message": str(exc)}
+            {"code": getattr(exc, "code", "agent_permission_denied"), "message": str(exc)}
             if structured
             else str(exc)
         )

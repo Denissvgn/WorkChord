@@ -14,7 +14,7 @@ from app.models.identity import CommandAudit
 from app.schemas.agent_planning import AgentPlanningCommandContext
 from app.schemas.agent_team_setup import AgentTeamRuntimeIdentityChangeAcknowledgement
 from app.services.agent_service import AgentService
-from app.services.agent_team_setup_service import AgentTeamSetupConflictError
+from app.services.agent_team_setup_service import AgentTeamSetupConflictError, AgentTeamSetupService
 from app.utils.time import utc_now
 from tests.test_agent_team_runtime_identity import (
     WORKER,
@@ -168,6 +168,34 @@ async def test_only_an_operator_settles_a_change(db_session: AsyncSession) -> No
     assert (await worker_status(service)).runtime_identity.state == "changed"
 
 
+async def test_a_member_cannot_settle_a_change_of_its_own_identity(db_session: AsyncSession) -> None:
+    from fastapi import HTTPException
+
+    from app.routers.agent import _handle_agent_error
+    from app.services.agent_team_setup_service import AgentTeamSetupPermissionError
+
+    service, _, handoff, _ = await changed_team(db_session)
+    record = await stored(db_session)
+    member = await db_session.get(AgentActor, record.actor_id)
+    # Even with operator scope, the member whose seat changed cannot vouch for the instance that took it.
+    member_as_admin = AgentActor(
+        id=member.id, name=member.name, display_name=member.display_name, api_key_hash="x",
+        scopes='["admin"]', enabled=True, lifecycle_state="active", role=member.role, created_at=utc_now(),
+    )
+    with pytest.raises(AgentTeamSetupPermissionError) as refused:
+        await service.acknowledge_runtime_identity_change(
+            member_as_admin, WORKER, settle_request(handoff.runtime_instance_id, None), command=command()
+        )
+    assert refused.value.code == "agent_team_runtime_identity_self_acknowledgement"
+    with pytest.raises(HTTPException) as http:
+        _handle_agent_error(refused.value, structured=True)
+    assert http.value.status_code == 403
+    assert http.value.detail["code"] == "agent_team_runtime_identity_self_acknowledgement"
+    await db_session.rollback()
+    assert (await worker_status(service)).runtime_identity.state == "changed"
+    assert not (await db_session.scalars(select(TaskEvent).where(TaskEvent.event_type == EVENT))).all()
+
+
 async def test_the_operator_command_over_http_is_audited(
     db_session: AsyncSession, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -271,3 +299,38 @@ async def test_settling_and_refused_contact_on_each_database(delivery_store) -> 
         # Settling the change is not contact either: the refusal still stands.
         assert member.connection_state == "stale"
         assert member.runtime_identity.refused_instance_id is not None
+
+
+@pytest.mark.postgresql
+@pytest.mark.allow_network
+async def test_a_concurrent_duplicate_replays_the_receipt(postgres_database) -> None:
+    """Two requests with one idempotency key: the second waits on the member lock and replays the first's receipt."""
+
+    import asyncio
+
+    from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+
+    from app.database import Base
+
+    engine = create_async_engine(postgres_database.url)
+    try:
+        async with engine.begin() as connection:
+            await connection.run_sync(Base.metadata.create_all)
+        factory = async_sessionmaker(engine, expire_on_commit=False)
+        async with factory() as db:
+            _, _, handoff, _ = await changed_team(db)
+        request = settle_request(handoff.runtime_instance_id, None)
+
+        async def settle():
+            async with factory() as db:
+                return await AgentTeamSetupService(db).acknowledge_runtime_identity_change(
+                    operator(), WORKER, request, command=command("concurrent")
+                )
+
+        first, second = await asyncio.gather(settle(), settle())
+        assert first == second
+        async with factory() as db:
+            events = (await db.scalars(select(TaskEvent).where(TaskEvent.event_type == EVENT))).all()
+            assert len(events) == 1
+    finally:
+        await engine.dispose()
