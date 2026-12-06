@@ -422,3 +422,50 @@ describe('Gantt drag in Try changes', () => {
         expect(onSaveSandbox).not.toHaveBeenCalled();
     });
 });
+
+describe('Gantt bar geometry for active work', () => {
+    const barFor = (id: number) => {
+        const bar = document.querySelector<HTMLElement>(`[data-gantt-task-id="${id}"]`);
+        if (!bar) throw new Error(`No bar for task ${id}`);
+        return bar;
+    };
+    const activeTask = (id: number, start: string, end: string): GanttTask => ({
+        ...taskFixture, id, title: `Active ${id}`, status: 'active', start_date: start, end_date: end,
+    });
+
+    it('draws an active task inside the window from its start to its end', () => {
+        renderChart(false, [activeTask(201, '2026-01-07', '2026-01-08')]);
+        // Default zoom is 40 px a day; the window opens on 2026-01-05.
+        expect(barFor(201).style.left).toBe('80px');
+        expect(barFor(201).style.width).toBe('80px');
+        expect(screen.queryByTestId('gantt-started-earlier')).not.toBeInTheDocument();
+    });
+
+    it('does not stretch an active task dated wholly before the window across the chart', () => {
+        renderChart(false, [activeTask(202, '2025-12-22', '2025-12-23')]);
+        expect(barFor(202).style.left).toBe('0px');
+        expect(barFor(202).style.width).toBe('40px');
+        expect(screen.getByTestId('gantt-started-earlier')).toBeInTheDocument();
+        const note = i18n.t('gantt.startedEarlier', { date: formatDate('2025-12-22') });
+        expect(barFor(202).getAttribute('aria-label')).toContain(note);
+        expect(barFor(202).getAttribute('title')).toContain(note);
+    });
+
+    it('does not stretch a task scheduled after the window across the chart', () => {
+        // The window runs 2026-01-05 to 2026-01-23 and is sized from stored end dates, not projected ones.
+        const later: GanttTask = {
+            ...activeTask(204, '2026-01-07', '2026-01-08'),
+            schedule_result: { scheduled_start: '2026-03-02', scheduled_end: '2026-03-03', issues: [] },
+        };
+        renderChart(false, [later]);
+        expect(barFor(204).style.left).toBe(`${18 * 40}px`);
+        expect(barFor(204).style.width).toBe('40px');
+    });
+
+    it('clips an active task that started before the window at the left edge and keeps its own end', () => {
+        renderChart(false, [activeTask(203, '2025-12-30', '2026-01-07')]);
+        expect(barFor(203).style.left).toBe('0px');
+        expect(barFor(203).style.width).toBe('120px');
+        expect(screen.getByTestId('gantt-started-earlier')).toBeInTheDocument();
+    });
+});
