@@ -15,6 +15,7 @@ from sqlalchemy import create_engine, func, inspect, select
 from app.commands import command_transaction
 from app.main import app
 from app.models.agent import AgentActor, AgentRun
+from app.models.model_card import ModelCard, ModelCardCatalogLink
 from app.models.supplier_quota import (
     SupplierQuotaLedgerEntry,
     SupplierQuotaWindowState,
@@ -435,6 +436,43 @@ async def test_card_estimates_use_the_single_active_card_and_snapshot_its_prices
     # A later price edit never reprices what was booked.
     card.price_input_per_million = Decimal("20")
     assert (await _charge(factory, run_id)).booked_total == Decimal("12.000000")
+
+
+async def test_card_estimates_read_the_linked_model_card_row(delivery_store, clock):
+    factory, scenario, _ = delivery_store
+    _, _, entry_id, _ = await _store(factory, scenario)
+    await _grant(factory, scenario)
+    worker = scenario.actors[0]
+    async with factory() as db:
+        assert await linked_model_card(db, entry_id) == (None, "model_card_missing")
+        card = ModelCard(key="card-estimate-model", name="Card estimate model", provider="openai",
+                         price_currency="USD", price_input_per_million=Decimal("2"),
+                         price_output_per_million=Decimal("10"), price_cached_input_per_million=Decimal("0.10"))
+        db.add(card)
+        await db.flush()
+        db.add(ModelCardCatalogLink(card_id=card.id, catalog_entry_id=entry_id))
+        retired = ModelCard(key="retired-card", name="Retired card", provider="openai", state="retired",
+                            price_currency="USD", price_input_per_million=Decimal("99"))
+        db.add(retired)
+        await db.flush()
+        db.add(ModelCardCatalogLink(card_id=retired.id, catalog_entry_id=entry_id, active=False))
+        await db.commit()
+        card_id = card.id
+    async with factory() as db:
+        found, reason = await linked_model_card(db, entry_id)
+        assert reason is None and found.id == card_id
+    account_id = await _api_account(factory, [worker])
+    run_id = await _start(factory, worker, scenario.tasks["planned"], NOW)
+    clock(hours=1)
+    report = _report(NOW, NOW + timedelta(hours=1), quantities={
+        "input_tokens": Decimal("3000000"), "cached_input_tokens": Decimal("10000000"),
+        "output_tokens": Decimal("500000"), "cache_write_tokens": Decimal("0")})
+    await _report_usage(factory, worker, run_id, report)
+    charge = await _charge(factory, run_id)
+    assert (charge.basis, charge.booked_total, charge.estimate) == ("card_estimate", Decimal("12.000000"), True)
+    entry = (await _entries(factory, account_id, ["run_usage"]))[-1]
+    assert entry.estimate is True and entry.price_snapshot["card_id"] == card_id
+    assert entry.price_snapshot["card_key"] == "card-estimate-model"
 
 
 def test_card_estimate_rules():
