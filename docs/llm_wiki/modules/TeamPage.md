@@ -4,7 +4,7 @@
 
 ## Description
 
-The Team tabs share the current URL. Members opens the people and agent directory, Models manages catalog entries and actor bindings, and Connect guides the operator through team setup. The active tab supplies its own header action. Returning to Plan keeps the iteration context.
+The Team tabs share the current URL: Members opens the people and agent directory, Models manages catalog entries and actor bindings, and Connect guides the operator through connecting an agent. Switching tabs drops the selected waiting actor, which belongs to the Connect step it was chosen in. The active tab supplies its own header action, and the Members drawer target is held here so the header can open it. Returning to Plan keeps the iteration context.
 
 ## Imports
 

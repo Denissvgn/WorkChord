@@ -4,7 +4,7 @@
 
 ## Description
 
-_Auto-generated from `frontend/src/utils/formatDate.ts`._
+Shared date formatting in the active application language. Date-only values keep their written day and timestamps are shown by their UTC day, so output never depends on the browser time zone. `formatDateTime` shows the instant in UTC and `formatDateTimeWithSeconds` adds seconds for results that can repeat within a minute (the connection check). Empty or invalid values use the shared dash.
 
 ## Imports
 

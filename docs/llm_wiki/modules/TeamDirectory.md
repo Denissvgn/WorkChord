@@ -4,7 +4,9 @@
 
 ## Description
 
-_Auto-generated from `frontend/src/components/team/TeamDirectory.tsx`._
+The Members tab: one table of everyone who can do work, people and agents together, built by `buildDirectory` from the profiles, the actor roster, the bound models and the server's team status. Selecting a row opens the member drawer (a profile editor with connection steps for an agent), and the drawer target is held by the page so the header can open it.
+
+Agent connection cells show the shared state from the team status where it covers the actor and fall back to the roster's last contact otherwise; when the roster cannot be read every agent shows Unknown rather than a cached state. The roster, bindings and team status are read again on a timer while the page is open. Last contact never says an agent is connected or can take work.
 
 ## Imports
 

@@ -4,7 +4,9 @@
 
 ## Description
 
-Team’s Models tab reads the catalog and actor bindings through their separate APIs. An operator creates or edits the selected record in a drawer and confirms the audited command. A revision conflict exposes the current revision so the operator can reload. Successful changes invalidate the catalog, bindings, roster and routing previews.
+The Models tab. It reads the catalog, the actor bindings and the roster through their separate APIs, and lets an administrator create or edit a catalog entry or binding in a drawer. Every change is confirmed through `AuditedChangeDialog`, which names the operation, the exact model (and actor) and the live assignments it touches, and asks for a rationale. Successful changes invalidate the catalog, bindings, roster and routing previews.
+
+A revision conflict exposes the current revision; taking the latest keeps the draft and only the editable fields count as edits. Each drawer is guarded by `useDraftDismissal`, so closing or leaving with unsaved edits asks first (`DraftDismissalDialog`). Editing a field that makes the entry a different model run clears its verification keys on the server unless the operator keeps them. The admin key is requested on this tab itself.
 
 ## Imports
 

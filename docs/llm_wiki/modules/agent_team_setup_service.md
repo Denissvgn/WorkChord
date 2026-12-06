@@ -14,6 +14,8 @@ Runtime acknowledgement remains scoped to its exact issued handoff credential. R
 
 Stored contracts are read with the stored-contract loaders, so a team stored under earlier role rules stays readable. Status and acknowledgement judge a member by the same contract, its member row: an outdated member carries `stored_contract_outdated`, gets no handoff, is refused acknowledgement with `agent_team_ack_contract_outdated`, and stays out of dispatch while the rest of the team works. The plan replaces the contract with an ordinary update, and credential recovery on an outdated contract may also take the role-governed fields of the current master.
 
+A plan request may carry `expected_topology_key`, the key of the team the caller means to change. A draft naming another topology, or an expected existing team that has no topology under the draft's key, is refused with the 409 `agent_team_topology_identity_mismatch` (listing the draft key, the configured keys and the expected key) before any plan is built; refreshing cannot clear it, only naming the right `topology_key` can. A changed revision of the named topology remains `agent_team_topology_revision_conflict`.
+
 ## Imports
 
 | Source | Symbols |

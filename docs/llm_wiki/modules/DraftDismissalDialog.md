@@ -4,7 +4,7 @@
 
 ## Description
 
-_Auto-generated from `frontend/src/components/tasks/DraftDismissalDialog.tsx`._
+The leave guard for an unsaved draft: it asks to discard or keep editing when a `useDraftDismissal` guard is dirty, and blocks router navigation while the draft is unsaved or a save is pending. The optional title names the subject when the draft is not a task. Team drawers (profiles, model catalog and bindings) use it with the task editor.
 
 ## Imports
 

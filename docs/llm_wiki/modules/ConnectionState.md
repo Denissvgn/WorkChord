@@ -4,7 +4,7 @@
 
 ## Description
 
-_Auto-generated from `frontend/src/components/team/ConnectionState.tsx`._
+Renders a member's shared connection state (from `memberConnection`) as its label, what remains to do and any runtime identity condition. Members, the member drawer and Connect use this one component so the state is worded the same everywhere; it holds no logic of its own.
 
 ## Imports
 

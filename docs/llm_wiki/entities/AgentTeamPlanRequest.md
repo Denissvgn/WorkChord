@@ -7,7 +7,7 @@
 
 ## Description
 
-_Auto-generated from `AgentTeamPlanRequest` in `backend/app/schemas/agent_team_setup.py`._
+The request to preview a team manifest: the manifest, the topology revision the caller expects, and optionally `expected_topology_key`, the key of the team the caller means to change. A draft naming another topology than the expected key, or an expected existing team (revision above 0) whose key matches no topology, is refused with a 409 `agent_team_topology_identity_mismatch`; a changed revision of the named topology stays `agent_team_topology_revision_conflict`. The Advanced manifest workflow sends both; the setup script sends only the revision.
 
 ## Attributes
 

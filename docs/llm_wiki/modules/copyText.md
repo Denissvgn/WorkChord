@@ -4,7 +4,7 @@
 
 ## Description
 
-_Auto-generated from `frontend/src/utils/copyText.ts`._
+Copies text to the clipboard: the asynchronous clipboard API first, then a hidden selection-based copy that restores focus. It returns whether the copy succeeded so callers (such as `CopyableBlock`) can report the result.
 
 ## Module Signals
 

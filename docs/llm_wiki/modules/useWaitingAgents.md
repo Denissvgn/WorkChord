@@ -4,7 +4,7 @@
 
 ## Description
 
-_Auto-generated from `frontend/src/features/agentTeamSetup/useWaitingAgents.ts`._
+Reads the team status and, when the team can be changed, the topology, under the same query keys the Connect tab uses, so the member drawer and Connect share one set of reads. Returns the status, the manifest and the members whose handoff can be resumed. Nothing is read without the admin key, and only a refused key (401 or 403) stops the optional polling.
 
 ## Imports
 

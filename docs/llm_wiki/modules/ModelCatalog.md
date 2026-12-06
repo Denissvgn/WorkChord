@@ -4,7 +4,7 @@
 
 ## Description
 
-_Auto-generated from `frontend/src/components/team/ModelCatalog.tsx`._
+The catalog table of the Models tab: one row per model with provider, tiers, effort and verification time, and Edit and Enable or Disable actions for administrators. The first cell is pinned while the table scrolls sideways, and the action labels name the model and key so entries that share an alias stay distinct. `PINNED_HEADER` and `PINNED_CELL` are shared with `ModelBindings`.
 
 ## Imports
 
