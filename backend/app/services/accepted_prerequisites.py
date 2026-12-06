@@ -20,7 +20,7 @@ from __future__ import annotations
 import json
 from typing import Any, Iterable, Optional
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.models.agent import TaskEvent
 from app.models.task import Task, TaskDependency
@@ -35,11 +35,10 @@ async def _latest_approvals(db, task_ids: Iterable[int]) -> dict[int, TaskMergeA
     ids = sorted(set(task_ids))
     if not ids:
         return {}
-    latest: dict[int, TaskMergeApproval] = {}
-    for approval in (await db.scalars(select(TaskMergeApproval).where(TaskMergeApproval.task_id.in_(ids))
-                                      .order_by(TaskMergeApproval.id))).all():
-        latest[approval.task_id] = approval
-    return latest
+    newest = (select(func.max(TaskMergeApproval.id)).where(TaskMergeApproval.task_id.in_(ids))
+              .group_by(TaskMergeApproval.task_id))
+    rows = (await db.scalars(select(TaskMergeApproval).where(TaskMergeApproval.id.in_(newest)))).all()
+    return {approval.task_id: approval for approval in rows}
 
 
 async def _current(db, task: Task, approval: Optional[TaskMergeApproval]) -> Optional[TaskMergeApproval]:
@@ -128,13 +127,17 @@ async def _latest_start_records(db, task_ids: list[int]) -> dict[int, list[dict[
     return records
 
 
-async def acceptance_flags(db, tasks: Iterable[Task]) -> dict[int, list[dict[str, Any]]]:
+
+async def acceptance_flags(db, tasks: Iterable[Task], *,
+                           approvals: Optional[dict[int, Optional[TaskMergeApproval]]] = None) -> dict[int, list[dict[str, Any]]]:
     """Open work started on an accepted prerequisite whose acceptance was later withdrawn or superseded.
 
     A prerequisite that closed meanwhile is satisfied. One that still has the very approval
     the start relied on is still awaiting its merge. Any other state is flagged: a newer
     approval of another candidate supersedes the one the work started on; no current
     approval means the acceptance was withdrawn (rejected, resubmitted, reopened or canceled).
+    ``approvals`` may map task IDs already read to their current approval (None for none);
+    prerequisites not in it are read.
     """
     open_work = [task for task in tasks if task.status in {"active", "resolved"} and task.canceled_at is None]
     records = await _latest_start_records(db, [task.id for task in open_work])
@@ -142,7 +145,9 @@ async def acceptance_flags(db, tasks: Iterable[Task]) -> dict[int, list[dict[str
     if not prerequisite_ids:
         return {}
     prerequisites = {item.id: item for item in (await db.scalars(select(Task).where(Task.id.in_(prerequisite_ids)))).all()}
-    approvals = await awaiting_merge_approvals(db, prerequisites.values())
+    known = dict(approvals or {})
+    missing = [item for item_id, item in prerequisites.items() if approvals is None or item_id not in approvals]
+    known.update(await awaiting_merge_approvals(db, missing))
     flags: dict[int, list[dict[str, Any]]] = {}
     for task_id, entries in records.items():
         for entry in entries:
@@ -151,7 +156,7 @@ async def acceptance_flags(db, tasks: Iterable[Task]) -> dict[int, list[dict[str
                 continue  # Not readable here; the reader learns nothing about it.
             if prerequisite.status == "closed" and prerequisite.canceled_at is None:
                 continue
-            current = approvals.get(prerequisite.id)
+            current = known.get(prerequisite.id)
             if current is not None and current.id == entry.get("approval_id"):
                 continue
             flags.setdefault(task_id, []).append({
@@ -163,34 +168,124 @@ async def acceptance_flags(db, tasks: Iterable[Task]) -> dict[int, list[dict[str
     return flags
 
 
+PREREQUISITES_NOT_CLOSED = "prerequisites_not_closed"
+
+
+class PrerequisitesNotClosed(ValueError):
+    """Accepting work refused while prerequisites it links to are still open."""
+
+    code = PREREQUISITES_NOT_CLOSED
+
+    def __init__(self, task_id: int, visible: list[dict[str, Any]], hidden: int):
+        self.task_id, self.prerequisites, self.hidden = task_id, visible, hidden
+        parts = [f"task {item['task_id']} '{item['title']}' ({item['status']})" for item in visible]
+        if hidden:
+            parts.append(f"{hidden} more you cannot read")
+        steps = " ".join(f"Close task {item['task_id']} first." for item in visible)
+        super().__init__("Prerequisites must be closed before this work can be accepted: "
+                         + ", ".join(parts) + "." + (f" {steps}" if steps else ""))
+
+    def detail(self) -> dict[str, Any]:
+        from app.refusal_next_steps import next_step_for
+        return {"code": self.code, "message": str(self), "prerequisites": self.prerequisites,
+                "hidden_prerequisites": self.hidden, "next_step": next_step_for(self.code, task_id=self.task_id)}
+
+
 async def require_closed_prerequisites(db, task: Task) -> None:
     """Refuse accepting a task while a prerequisite it links to is still open.
 
     Work may start on a prerequisite that is only implemented, or accepted and awaiting
     its merge; accepting the work waits until each such prerequisite closed. A canceled
-    prerequisite does not hold acceptance.
+    prerequisite does not hold acceptance. The refusal names each open prerequisite the
+    caller can read and only counts the others.
     """
-    open_ids = (await db.scalars(select(Task.id).join(TaskDependency, TaskDependency.depends_on_id == Task.id).where(
-        TaskDependency.task_id == task.id, Task.status != "closed", Task.canceled_at.is_(None))
-        .order_by(Task.id))).all()
-    if open_ids:
-        names = ", ".join(f"task {task_id}" for task_id in open_ids)
-        raise ValueError(f"Prerequisites must be closed before this work can be accepted: {names} is still open.")
+    from app.authority import internal_authority
+    with internal_authority(db):
+        rows = (await db.execute(select(Task.id, Task.title, Task.status, Task.project_id)
+                                 .join(TaskDependency, TaskDependency.depends_on_id == Task.id).where(
+            TaskDependency.task_id == task.id, Task.status != "closed", Task.canceled_at.is_(None))
+            .order_by(Task.id))).all()
+    if not rows:
+        return
+    authority = db.info.get("authority")
+    visible = [{"task_id": row.id, "title": row.title, "status": row.status} for row in rows
+               if authority is None or authority.allows(row.project_id, "read")]
+    raise PrerequisitesNotClosed(task.id, visible, len(rows) - len(visible))
 
 
 async def annotate(db, responses: Iterable[Any]) -> None:
     """Fill the accepted-awaiting-merge state and prerequisite flags on response trees (tasks or Gantt rows)."""
-    nodes, pending = [], list(responses)
+    nodes, seen, pending = [], set(), list(responses)
     while pending:
         node = pending.pop()
+        if id(node) in seen:
+            continue
+        seen.add(id(node))
         nodes.append(node)
         pending.extend(getattr(node, "children", None) or [])
-    candidates = [node.id for node in nodes if node.status in {"active", "resolved"}]
+    candidates = {node.id for node in nodes if node.status in {"active", "resolved"}}
     if not candidates:
         return
     tasks = (await db.scalars(select(Task).where(Task.id.in_(candidates)))).all()
-    approvals = await awaiting_merge_approvals(db, tasks)
-    flags = await acceptance_flags(db, tasks)
+    records = await _latest_start_records(db, [task.id for task in tasks])
+    prerequisite_ids = {entry["task_id"] for entries in records.values() for entry in entries} - candidates
+    prerequisites = (await db.scalars(select(Task).where(Task.id.in_(prerequisite_ids)))).all() if prerequisite_ids else []
+    # One read of the current approvals serves both the rows and their prerequisites.
+    approvals = await awaiting_merge_approvals(db, [*tasks, *prerequisites])
+    scanned = {item.id for item in (*tasks, *prerequisites)}
+    flags = await acceptance_flags(db, tasks, approvals={**dict.fromkeys(scanned), **approvals})
     for node in nodes:
         node.accepted_awaiting_merge = node.id in approvals
         node.prerequisite_acceptance_flags = flags.get(node.id, [])
+
+
+def _collect(value, nodes, depth=0):
+    from pydantic import BaseModel
+    from app.schemas.gantt import GanttTask
+    from app.schemas.task import TaskResponse
+    if depth > 6 or value is None:
+        return
+    if isinstance(value, (TaskResponse, GanttTask)):
+        nodes.append(value)
+    elif isinstance(value, BaseModel):
+        for name in type(value).model_fields:
+            _collect(getattr(value, name, None), nodes, depth + 1)
+    elif isinstance(value, (list, tuple)):
+        for item in value:
+            _collect(item, nodes, depth + 1)
+    elif isinstance(value, dict):
+        for item in value.values():
+            _collect(item, nodes, depth + 1)
+
+
+async def annotate_result(db, result):
+    """Annotate every task row a route returns; a returned task model becomes its response first."""
+    from app.schemas.task import TaskResponse
+    if isinstance(result, Task):
+        result = TaskResponse.model_validate(result, from_attributes=True)
+    elif isinstance(result, list) and result and all(isinstance(item, Task) for item in result):
+        result = [TaskResponse.model_validate(item, from_attributes=True) for item in result]
+    nodes: list[Any] = []
+    _collect(result, nodes)
+    if nodes:
+        await annotate(db, nodes)
+    return result
+
+
+def with_acceptance_state(endpoint):
+    """Route decorator: fill accepted_awaiting_merge and prerequisite_acceptance_flags on its task rows.
+
+    The database session of the route (a session parameter, or a service's ``db``) is used
+    while it is still open, before the response is serialized.
+    """
+    import functools
+    from sqlalchemy.ext.asyncio import AsyncSession
+
+    @functools.wraps(endpoint)
+    async def wrapper(*args, **kwargs):
+        result = await endpoint(*args, **kwargs)
+        values = [*args, *kwargs.values()]
+        db = next((value for value in values if isinstance(value, AsyncSession)), None) or next(
+            (value.db for value in values if isinstance(getattr(value, "db", None), AsyncSession)), None)
+        return result if db is None else await annotate_result(db, result)
+    return wrapper

@@ -20,7 +20,10 @@ from app.models.task import Task, TaskDependency
 from app.models.task_merge_approval import TaskMergeApproval
 from app.schemas.agent import AgentTaskPatch
 from app.schemas.task import TaskCreate
-from app.services.accepted_prerequisites import START_EVENT, acceptance_flags, awaiting_merge_approval
+from app.authority import Authority
+from app.services.accepted_prerequisites import (
+    START_EVENT, PrerequisitesNotClosed, acceptance_flags, awaiting_merge_approval, require_closed_prerequisites,
+)
 from app.services.agent_service import AgentService, hash_api_key
 from app.services.delivery_dependency_service import DeliveryDependencyService
 from app.services.execution_planning_window import task_context
@@ -173,18 +176,88 @@ async def test_the_dependant_is_accepted_only_after_its_prerequisites_close(deli
         dependant.status = "resolved"
         await db.commit()
 
-        with pytest.raises(ValueError, match=f"Prerequisites must be closed before this work can be accepted: task {prerequisite.id}"):
+        with pytest.raises(PrerequisitesNotClosed) as refused:
             await TaskBriefService(db).require_review(dependant, accepting=True)
+        assert refused.value.code == "prerequisites_not_closed"
+        assert refused.value.prerequisites == [{"task_id": prerequisite.id, "title": "Shared parser", "status": "resolved"}]
+        assert str(refused.value) == (f"Prerequisites must be closed before this work can be accepted: task {prerequisite.id} "
+                                      f"'Shared parser' (resolved). Close task {prerequisite.id} first.")
         # A non-closing approval of the dependant may wait for its merge beside the prerequisite.
         await TaskBriefService(db).require_review(dependant, accepting=True, merge_gate=False)
         actions = await TaskDomainService(db).allowed_actions(dependant.id)
         accept = next(item for item in actions.actions if item.action == "accept_review")
-        assert not accept.allowed and "Prerequisites must be closed" in accept.blockers[0].message
+        (blocker,) = accept.blockers
+        assert not accept.allowed and blocker.code == "prerequisites_not_closed"
+        assert f"Close task {prerequisite.id} first." in blocker.message
+        assert blocker.next_step.kind == "close_prerequisites"
 
-        prerequisite = await db.get(Task, prerequisite.id)
+        # Over HTTP the review is refused with the code, the named prerequisite and the next step.
+        dependant_id, prerequisite_id = dependant.id, prerequisite.id
+        await db.refresh(dependant)
+        body = {"expected_version": dependant.version, "brief_revision": dependant.brief_revision,
+                "artifact_revision": dependant.artifact_revision, "verdict": "accept", "reason": "Checked", "evidence": "Ran it"}
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+            response = await client.post(f"/api/tasks/{dependant_id}/review", json=body)
+        assert response.status_code == 409, response.text
+        detail = response.json()["detail"]
+        assert detail["code"] == "prerequisites_not_closed" and detail["hidden_prerequisites"] == 0
+        assert detail["prerequisites"] == [{"task_id": prerequisite_id, "title": "Shared parser", "status": "resolved"}]
+        assert detail["next_step"]["kind"] == "close_prerequisites"
+
+        prerequisite = await db.get(Task, prerequisite_id)
         prerequisite.status, prerequisite.accepted_at, prerequisite.accepted_version = "closed", utc_now(), prerequisite.version
         await db.commit()
-        await TaskBriefService(db).require_review(dependant, accepting=True)
+        await TaskBriefService(db).require_review(await db.get(Task, dependant_id), accepting=True)
+
+
+async def test_the_refusal_names_only_prerequisites_the_reviewer_can_read(delivery_store):
+    factory, scenario, _ = delivery_store
+    async with factory() as db:
+        readable = await work(db, scenario, "Shared parser")
+        hidden = await work(db, scenario, "Harbor migration")
+        dependant = await work(db, scenario, "Report export", depends_on=[readable.id, hidden.id])
+        # The second prerequisite belongs to a project the reviewer cannot read.
+        readable.status, hidden.status, hidden.project_id = "resolved", "active", scenario.projects[1]
+        await db.commit()
+        db.info["authority"] = Authority(None, "human", projects={scenario.projects[0]: "manager"})
+        try:
+            with pytest.raises(PrerequisitesNotClosed) as refused:
+                await require_closed_prerequisites(db, dependant)
+        finally:
+            db.info.pop("authority", None)
+        assert refused.value.prerequisites == [{"task_id": readable.id, "title": "Shared parser", "status": "resolved"}]
+        assert refused.value.hidden == 1 and "Harbor" not in str(refused.value)
+        assert "1 more you cannot read" in str(refused.value)
+        assert refused.value.detail()["hidden_prerequisites"] == 1
+
+
+async def test_the_project_tree_and_status_change_show_the_acceptance_state(delivery_store):
+    factory, scenario, _ = delivery_store
+    async with factory() as db:
+        prerequisite = await work(db, scenario, "Shared parser")
+        dependant = await work(db, scenario, "Report export", depends_on=[prerequisite.id])
+        await approve(db, prerequisite, scenario.actors[1])
+        prerequisite_id, dependant_id = prerequisite.id, dependant.id
+        await db.refresh(dependant)
+        version = dependant.version
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+        started = await client.put(f"/api/tasks/{dependant_id}/status", json={"status": "active", "expected_version": version})
+        assert started.status_code == 200, started.text
+        assert started.json()["task"]["prerequisite_acceptance_flags"] == []
+        tree = await client.get(f"/api/projects/{scenario.projects[0]}/tasks")
+        assert tree.status_code == 200, tree.text
+        rows = {row["id"]: row for row in tree.json()}
+        assert rows[prerequisite_id]["accepted_awaiting_merge"] is True
+        assert rows[dependant_id]["accepted_awaiting_merge"] is False
+    async with factory() as db:
+        prerequisite = await db.get(Task, prerequisite_id)
+        prerequisite.status = "active"
+        await db.commit()
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+        rows = {row["id"]: row for row in (await client.get(f"/api/projects/{scenario.projects[0]}/tasks")).json()}
+        (flag,) = rows[dependant_id]["prerequisite_acceptance_flags"]
+        assert (flag["task_id"], flag["reason"]) == (prerequisite_id, "acceptance_withdrawn")
+        assert rows[prerequisite_id]["accepted_awaiting_merge"] is False
 
 
 async def test_an_iteration_that_requires_merged_prerequisites_still_refuses(delivery_store):

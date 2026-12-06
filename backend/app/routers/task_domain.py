@@ -49,10 +49,15 @@ async def member_planning_context(resource_id: int, data: MemberPlanningIntent, 
         intent=data.model_dump(exclude_unset=True)))
 
 
+from app.services.accepted_prerequisites import PrerequisitesNotClosed, with_acceptance_state
+
+
 async def domain_result(awaitable):
     try:
         result = await awaitable
     except TaskVersionConflictError as exc:
+        raise HTTPException(409, detail=exc.detail()) from exc
+    except PrerequisitesNotClosed as exc:
         raise HTTPException(409, detail=exc.detail()) from exc
     except LookupError as exc:
         raise HTTPException(404, detail=str(exc)) from exc
@@ -227,6 +232,7 @@ async def task_detail(task_id: int, db: DB, limit: int = Query(default=50, ge=1,
 
 
 @router.post("/projects/{project_id}/backlog", response_model=TaskResponse, status_code=201)
+@with_acceptance_state
 async def create_backlog_task(project_id: int, data: TaskCreate, db: DB):
     if data.project_id is not None and data.project_id != project_id:
         raise HTTPException(422, detail=[{"type": "value_error", "loc": ["body", "project_id"], "msg": "Task project must match the destination project"}])
@@ -240,12 +246,14 @@ async def task_actions(task_id: int, db: DB):
 
 
 @router.post("/tasks/{task_id}/commands", response_model=TaskResponse)
+@with_acceptance_state
 async def task_command(task_id: int, data: TaskActionRequest, db: DB):
     task = await domain_result(TaskDomainService(db).command(task_id, data))
     return TaskService(db).task_to_response(task)
 
 
 @router.put("/tasks/{task_id}/brief", response_model=TaskResponse)
+@with_acceptance_state
 async def write_task_brief(task_id: int, data: BriefWrite, db: DB):
     task = await domain_result(TaskBriefService(db).write(task_id, data))
     return TaskService(db).task_to_response(task)
@@ -270,18 +278,21 @@ async def convert_task_routing(task_id: int, data: RoutingConvert, db: DB):
 
 
 @router.post("/tasks/{task_id}/progress", response_model=TaskResponse)
+@with_acceptance_state
 async def record_task_progress(task_id: int, data: ProgressWrite, db: DB):
     task = await domain_result(TaskBriefService(db).write_progress(task_id, data))
     return TaskService(db).task_to_response(task)
 
 
 @router.post("/tasks/{task_id}/review", response_model=TaskResponse)
+@with_acceptance_state
 async def review_task(task_id: int, data: TaskReviewWrite, db: DB):
     task = await domain_result(TaskBriefService(db).review(task_id, data))
     return TaskService(db).task_to_response(task)
 
 
 @router.post("/tasks/{task_id}/owner-acceptance", response_model=TaskResponse)
+@with_acceptance_state
 async def owner_accept_task(task_id: int, data: OwnerAcceptanceWrite, db: DB):
     """Accept resolved work as a signed-in owner while the different-publisher policy stays on.
 
@@ -292,6 +303,7 @@ async def owner_accept_task(task_id: int, data: OwnerAcceptanceWrite, db: DB):
 
 
 @router.post("/tasks/{task_id}/acceptance", response_model=TaskResponse)
+@with_acceptance_state
 async def record_closed_acceptance(task_id: int, data: ClosedAcceptanceWrite, db: DB):
     """Record the acceptance that was given for closed work whose acceptance is unknown.
 
@@ -355,6 +367,7 @@ async def backlog_snapshots(project_id: int, db: DB):
 
 
 @router.post("/projects/{project_id}/backlog/snapshots/{snapshot_id}/restore", response_model=list[TaskResponse])
+@with_acceptance_state
 async def restore_backlog(project_id: int, snapshot_id: int, data: BacklogRestoreRequest, db: DB):
     from app.services.backlog_snapshot_service import BacklogSnapshotService
     return await domain_result(BacklogSnapshotService(db).restore(project_id, snapshot_id, data.expected_versions, reason=data.reason))
