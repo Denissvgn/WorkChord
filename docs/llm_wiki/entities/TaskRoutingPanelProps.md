@@ -1,6 +1,6 @@
 # TaskRoutingPanelProps
 
-**Location:** `frontend/src/components/agent/TaskRoutingPanel.tsx:58`
+**Location:** `frontend/src/components/agent/TaskRoutingPanel.tsx:59`
 **Kind:** Interface
 **Bases:** —
 **Module:** [TaskRoutingPanel](../modules/TaskRoutingPanel.md)
