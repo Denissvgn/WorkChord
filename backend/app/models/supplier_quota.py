@@ -427,7 +427,8 @@ class IterationModelTarget(Base):
     __table_args__ = (
         UniqueConstraint("iteration_id", "account_id", "catalog_entry_id",
                          name="uq_iteration_model_targets_iteration_account_model"),
-        CheckConstraint("target_utilization_percent > 0 AND target_utilization_percent <= 100",
+        CheckConstraint("target_utilization_percent IS NULL OR (target_utilization_percent > 0"
+                        " AND target_utilization_percent <= 100)",
                         name="ck_iteration_model_targets_percent"),
         CheckConstraint("revision >= 1", name="ck_iteration_model_targets_revision"),
     )
@@ -438,7 +439,8 @@ class IterationModelTarget(Base):
     account_id: Mapped[int] = mapped_column(ForeignKey("supplier_accounts.id", ondelete="RESTRICT"), nullable=False)
     catalog_entry_id: Mapped[int] = mapped_column(
         ForeignKey("agent_model_catalog_entries.id", ondelete="RESTRICT"), nullable=False)
-    target_utilization_percent: Mapped[Decimal] = mapped_column(Amount(), nullable=False)
+    # Null once cleared: the row stays so its revision keeps counting up.
+    target_utilization_percent: Mapped[Optional[Decimal]] = mapped_column(Amount(), nullable=True)
     revision: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     set_by_principal_id: Mapped[Optional[int]] = mapped_column(
         ForeignKey("principals.id", ondelete="RESTRICT"), nullable=True)

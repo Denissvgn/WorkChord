@@ -21,7 +21,7 @@ def upgrade() -> None:
         sa.Column("account_id", sa.Integer(), sa.ForeignKey("supplier_accounts.id", ondelete="RESTRICT"), nullable=False),
         sa.Column("catalog_entry_id", sa.Integer(),
                   sa.ForeignKey("agent_model_catalog_entries.id", ondelete="RESTRICT"), nullable=False),
-        sa.Column("target_utilization_percent", sa.Numeric(18, 6), nullable=False),
+        sa.Column("target_utilization_percent", sa.Numeric(18, 6), nullable=True),
         sa.Column("revision", sa.Integer(), nullable=False),
         sa.Column("set_by_principal_id", sa.Integer(), sa.ForeignKey("principals.id", ondelete="RESTRICT"),
                   nullable=True),
@@ -29,7 +29,8 @@ def upgrade() -> None:
         sa.Column("updated_at", sa.DateTime(timezone=True), nullable=False),
         sa.UniqueConstraint("iteration_id", "account_id", "catalog_entry_id",
                             name="uq_iteration_model_targets_iteration_account_model"),
-        sa.CheckConstraint("target_utilization_percent > 0 AND target_utilization_percent <= 100",
+        sa.CheckConstraint("target_utilization_percent IS NULL OR (target_utilization_percent > 0"
+                           " AND target_utilization_percent <= 100)",
                            name="ck_iteration_model_targets_percent"),
         sa.CheckConstraint("revision >= 1", name="ck_iteration_model_targets_revision"),
     )

@@ -24,8 +24,11 @@ from app.models.supplier_quota import (
     SupplierQuotaWindow,
     SupplierQuotaWindowState,
 )
+from app.authority import Authority
+from app.models.project import Project
+from app.models.supplier_quota import SupplierCostAllocation
 from app.models.task import Task
-from app.models.team_member import TeamMember, TeamMemberProfile
+from app.models.team_member import TeamMember, TeamMemberCapacityAdjustment, TeamMemberProfile, Vacation
 from app.services import quota_planning, work_metrics
 from app.services.agent_service import hash_api_key
 from app.services.capacity_service import CapacityService
@@ -443,3 +446,211 @@ def test_quota_findings_are_reported_on_capacity_without_hiding_the_schedule():
     assert (team["state"], team["reason_codes"], team["counts"]) == (
         "warn", ["supplier_quota_drift"], {"supplier_quota_drift": 1})
     assert schedule["state"] == "done"
+
+
+async def _in_project(db, iteration: Iteration, name: str) -> Project:
+    project = Project(name=name)
+    db.add(project)
+    await db.flush()
+    iteration.project_id = project.id
+    for task in (await db.scalars(select(Task).where(Task.iteration_id == iteration.id))).all():
+        task.project_id = project.id
+    await db.flush()
+    return project
+
+
+async def _put(factory, iteration_id, catalog_key, body, authority=None, monkeypatch=None):
+    """PUT a model target; ``authority`` is who the HTTP layer resolves the request to."""
+    async def isolated_db(request: Request):
+        async with factory() as db:
+            async with command_transaction(db, mode="write"):
+                yield db
+
+    if authority is not None:
+        from app import http_authority
+
+        async def resolved(request, db):
+            return authority
+        monkeypatch.setattr(http_authority, "resolve_http_identity", resolved)
+    previous = app.dependency_overrides.copy()
+    app.dependency_overrides[get_db] = isolated_db
+    try:
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:
+            return await client.put(f"/api/iterations/{iteration_id}/model-targets/{catalog_key}", json=body)
+    finally:
+        app.dependency_overrides.clear()
+        app.dependency_overrides.update(previous)
+
+
+async def test_setting_a_target_needs_planning_write_on_the_project(factory, monkeypatch):
+    async with factory() as db:
+        iteration, account, rows, entries = await _a2(db, targets=False)
+        project = await _in_project(db, iteration, "Delivery")
+        await db.commit()
+        iteration_id, project_id = iteration.id, project.id
+    key, body = MODELS["opus"][0], {"target_utilization_percent": "60"}
+    refused = [
+        Authority(None, "human", projects={project_id: "viewer"}),
+        Authority(None, "human", projects={project_id: "editor"}),
+        Authority(None, "agent", projects={project_id: "manager"}, scopes=frozenset({"planning:read"})),
+    ]
+    for authority in refused:
+        response = await _put(factory, iteration_id, key, body, authority, monkeypatch)
+        assert response.status_code == 403, (authority, response.text)
+    allowed = [
+        Authority(None, "human", projects={project_id: "manager"}),
+        Authority(None, "agent", projects={project_id: "manager"},
+                  scopes=frozenset({"planning:read", "planning:write"})),
+    ]
+    for revision, authority in enumerate(allowed, start=1):
+        body = {"target_utilization_percent": str(50 + revision)}
+        response = await _put(factory, iteration_id, key, body, authority, monkeypatch)
+        assert response.status_code == 200, (authority, response.text)
+        assert response.json()["targets"][0]["revision"] == revision
+
+
+async def test_target_revisions_only_count_up_and_the_account_must_serve_the_model(factory):
+    async with factory() as db:
+        iteration, account, rows, entries = await _a2(db, targets=False)
+        other = SupplierAccount(key="openai-api-team", name="OpenAI API", provider="openai", kind="api",
+                                quota_unit="cost", currency="USD", created_by="person", revision=1)
+        db.add(other)
+        await db.commit()
+        iteration_id, other_id = iteration.id, other.id
+    key = MODELS["opus"][0]
+    first = await _put(factory, iteration_id, key, {"target_utilization_percent": "60"})
+    cleared = await _put(factory, iteration_id, key, {"target_utilization_percent": None, "expected_revision": 1})
+    assert cleared.status_code == 200, cleared.text
+    (target,) = cleared.json()["targets"]
+    assert (target["target_utilization_percent"], target["revision"]) == (None, 2)
+    assert target["utilization"]["target_source"] == "default"
+    # A stale revision from before the clear cannot match the target set again.
+    stale = await _put(factory, iteration_id, key, {"target_utilization_percent": "40", "expected_revision": 1})
+    assert stale.status_code == 409 and stale.json()["detail"]["code"] == "model_target_revision_conflict"
+    again = await _put(factory, iteration_id, key, {"target_utilization_percent": "40", "expected_revision": 2})
+    assert again.json()["targets"][0]["revision"] == 3 and first.json()["targets"][0]["revision"] == 1
+    foreign = await _put(factory, iteration_id, key, {"target_utilization_percent": "40", "account_id": other_id})
+    assert foreign.status_code == 409
+    assert foreign.json()["detail"]["code"] == "supplier_account_not_serving_model"
+
+
+async def test_a_closed_iteration_takes_no_target(factory):
+    async with factory() as db:
+        iteration, *_ = await _a2(db, targets=False)
+        iteration.closed_on = date(2026, 12, 7)
+        await db.commit()
+        iteration_id = iteration.id
+    response = await _put(factory, iteration_id, MODELS["opus"][0], {"target_utilization_percent": "60"})
+    assert response.status_code == 409 and response.json()["detail"]["code"] == "iteration_closed"
+
+
+async def test_shared_overcommit_counts_iterations_the_reader_cannot_read_without_naming_them(factory):
+    async with factory() as db:
+        account = await _account(db)
+        calendar = _calendar()
+        own = _iteration("Readable", date(2026, 12, 7), date(2026, 12, 10), calendar)
+        hidden = _iteration("Private", date(2026, 12, 7), date(2026, 12, 10), calendar)
+        db.add_all([own, hidden])
+        await db.flush()
+        readable = await _in_project(db, own, "Readable project")
+        await _in_project(db, hidden, "Private project")
+        own_profile, _ = await _agent(db, "opus-a", MODELS["opus"][0], account, "2.0")
+        hidden_profile, _ = await _agent(db, "opus-b", MODELS["opus"][0], account, "2.0")
+        own_row, hidden_row = _row(own, own_profile, "Opus A"), _row(hidden, hidden_profile, "Opus B")
+        db.add_all([own_row, hidden_row, _work(own_row, "Own work", 15), _work(hidden_row, "Private work", 15)])
+        await db.commit()
+        db.info["authority"] = Authority(None, "human", projects={readable.id: "viewer"})
+        try:
+            issues, _ = await _issues(db, own.id)
+        finally:
+            db.info.pop("authority", None)
+        (issue,) = [item for item in issues if item["code"] == "supplier_quota_shared_overcommit"]
+        assert [row["name"] for row in issue["iterations"]] == ["Readable"]
+        assert issue["hidden_iteration_count"] == 1
+        assert "Private" not in issue["message"] and "1 more" in issue["message"]
+
+
+async def test_planning_readers_see_hours_and_percentages_never_money(factory):
+    async with factory() as db:
+        account = SupplierAccount(key="openai-api-team", name="OpenAI API", provider="openai", kind="api",
+                                  quota_unit="cost", currency="USD", created_by="person", revision=1)
+        db.add(account)
+        await db.flush()
+        window = SupplierQuotaWindow(account_id=account.id, key="month", applies_to=[], quota_limit=Decimal(500),
+                                     revision=1)
+        db.add(window)
+        await db.flush()
+        db.add(SupplierQuotaWindowState(
+            window_id=window.id, starts_at=datetime(2026, 12, 1, tzinfo=UTC), resets_at=datetime(2027, 1, 1, tzinfo=UTC),
+            used=Decimal(200), estimated=Decimal(0), reserved=Decimal(0), last_source="person", last_observed_at=NOW,
+            revision=1))
+        iteration = _iteration("API", date(2026, 12, 7), date(2026, 12, 18), _calendar())
+        db.add(iteration)
+        await db.flush()
+        project = await _in_project(db, iteration, "API project")
+        profile, _ = await _agent(db, "astra", "openai.gpt-test.high", account, "8")
+        actor = await db.scalar(select(AgentActor).where(AgentActor.name == "astra"))
+        db.add(SupplierCostAllocation(account_id=account.id, actor_id=actor.id, amount=Decimal(300), currency="USD",
+                                      revision=1))
+        row = _row(iteration, profile, "Astra agent")
+        db.add_all([row, _work(row, "Large work", 100)])
+        await db.commit()
+
+        issues, plan = await _issues(db, iteration.id)
+        (full,) = plan.utilization
+        assert full["projected_units"] is not None and full["weight_per_hour"] == Decimal("8.000000")
+        db.info["authority"] = Authority(None, "human", projects={project.id: "viewer"})
+        try:
+            issues, plan = await _issues(db, iteration.id)
+        finally:
+            db.info.pop("authority", None)
+        (usage,) = plan.utilization
+        assert usage["available_hours"] == full["available_hours"] and usage["planned_hours"] == Decimal("100.000000")
+        assert all(usage[field] is None for field in (
+            "projected_units", "allotment_units", "available_units", "planned_units", "weight_per_hour"))
+        overcommitted = [item for item in issues if item["code"] == "supplier_quota_overcommitted"]
+        # The model over its target, and the iteration over what the month has left.
+        assert {item["catalog_key"] for item in overcommitted} == {"openai.gpt-test.high", None}
+        assert all((item["planned_units"], item["available_units"]) == (None, None) for item in overcommitted)
+        (issue,) = [item for item in overcommitted if item["catalog_key"] is not None]
+        assert issue["planned_hours"] == 100.0 and "800" not in issue["message"]
+
+
+async def test_a_missing_calendar_year_with_quota_rows_is_reported_without_failing(factory):
+    async with factory() as db:
+        account = await _account(db)
+        iteration = _iteration("Into next year", date(2026, 12, 21), date(2027, 1, 8), _calendar())
+        profile, _ = await _agent(db, "opus", MODELS["opus"][0], account, "2.0")
+        row = _row(iteration, profile, "Opus agent")
+        db.add_all([row, _work(row, "Work", 8)])
+        await db.commit()
+        result = await SchedulerService(db).schedule_iteration(iteration.id)
+        assert not result.success
+        assert "calendar_outside_year" in {issue["code"] for issue in result.capacity_issues}
+        (usage,) = result.quota_utilization
+        assert usage.status == "available" and usage.pace_hours > 0
+        with pytest.raises(PlanningConflict) as refused:
+            await SchedulerService(db).schedule_iteration(iteration.id, commit_baseline=True)
+        assert refused.value.code == "calendar_outside_year"
+
+
+async def test_pace_follows_dated_adjustments_and_absences_as_the_layout_does(factory):
+    async with factory() as db:
+        iteration, account, rows, _ = await _a2(db)
+        opus = rows["opus"]
+        db.add_all([
+            Vacation(team_member_id=opus.id, start_date=date(2026, 12, 17), end_date=date(2026, 12, 18)),
+            TeamMemberCapacityAdjustment(team_member_id=opus.id, start_date=date(2026, 12, 14),
+                                         end_date=date(2026, 12, 16), availability_percent=50,
+                                         base_availability_percent=100, reason="Shared with review",
+                                         group_token="pace-test"),
+        ])
+        await db.commit()
+        _, plan = await _issues(db, iteration.id)
+        usage = _by_model(plan)["opus"]
+        # 10 days × 6.4 h, less two absent days and three days at half pace.
+        assert usage["pace_hours"] == Decimal("41.600000") and usage["limited_by"] == "quota"
+        await SchedulerService(db).schedule_iteration(iteration.id)
+        task = await db.scalar(select(Task).where(Task.title == "opus work 0"))
+        # 5 × 6.4 + 3 × 3.2 = 41.6 h ≥ 40 h: the layout ends on the last half-pace day.
+        assert (task.start_date, task.end_date) == (date(2026, 12, 7), date(2026, 12, 16))
