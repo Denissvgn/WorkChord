@@ -861,6 +861,7 @@ export const surfacesRussian = {
             githubPrClosed: "GitHub PR закрыт", githubPrMerged: "GitHub PR смержен",
             githubAutomationFailed: "Ошибка автоматизации GitHub", releaseShipped: "Релиз выпущен",
             ownerAcceptanceOverride: "Принято владельцем в обход независимой проверки",
+            closedAcceptanceRecorded: "Записана приёмка закрытой работы",
             agentProgress: "Ход работы", agentCheckpoint: "Контрольная точка", agentBlocker: "Сообщено о блокере",
         },
     },

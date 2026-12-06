@@ -903,6 +903,30 @@ async def bulk_update_tasks(
         )
 
 
+async def _close_as_review(task_id: int, data: TaskStatusChange, db: AsyncSession) -> None:
+    """Close through the review command when the status request carries its evidence fields."""
+    from app.schemas.task_brief import TaskReviewWrite
+    from app.services.task_brief_service import TaskBriefService
+    missing = [name for name, value in (("expected_version", data.expected_version), ("brief_revision", data.brief_revision),
+               ("artifact_revision", data.artifact_revision)) if value is None]
+    missing += [name for name, value in (("reason", data.reason), ("evidence", data.evidence)) if not (value or "").strip()]
+    closing = getattr(data.status, "value", data.status) == "closed"
+    if not closing or missing:
+        message = ("Review evidence applies only to closing" if not closing
+                   else "An accepting close needs " + ", ".join(missing))
+        raise HTTPException(status_code=422, detail=[{"type": "value_error", "loc": ["body"], "msg": message}])
+    try:
+        await TaskBriefService(db).review(task_id, TaskReviewWrite(
+            expected_version=data.expected_version, brief_revision=data.brief_revision,
+            artifact_revision=data.artifact_revision, verdict="accept", reason=data.reason, evidence=data.evidence))
+    except TaskVersionConflictError as exc:
+        _raise_task_version_conflict(exc)
+    except ValueError as e:
+        if str(e) == "Task not found or inaccessible":
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=await _not_found_detail(db, "task", task_id))
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=await _localized_detail(db, str(e)))
+
+
 @router.put("/tasks/{task_id}/status", response_model=TaskStatusChangeResponse)
 async def change_task_status(
     task_id: int,
@@ -920,7 +944,18 @@ async def change_task_status(
     - resolved -> closed: Full completion, sets actual_end_date
 
     Cascade updates: When dates shift, dependent tasks are automatically updated.
+
+    Closing records acceptance, so resolved -> closed is refused unless the request
+    carries the review evidence fields; it then records the same acceptance as
+    POST /api/tasks/{task_id}/review with an accept verdict.
     """
+    review_fields = (data.brief_revision, data.artifact_revision, data.evidence)
+    if any(value is not None for value in review_fields):
+        await _close_as_review(task_id, data, db)
+        task = await service.get_by_id(task_id)
+        iteration = await IterationService(db).get_by_id(task.iteration_id) if task.iteration_id else None
+        return TaskStatusChangeResponse(task=service.task_to_response(task, iteration.end_date if iteration else None),
+                                        cascade_updates=[], notifications_sent=False)
     try:
         task, cascade_updates, notification_sent = await service.change_status(
             task_id=task_id,

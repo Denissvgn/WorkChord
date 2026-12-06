@@ -14,7 +14,7 @@ from app.models.task_brief import TaskBriefRevision, TaskProgressRecord, TaskRev
 from app.models.task import Task
 from app.schemas.manual_provenance import ManualProvenanceResponse, ManualProvenanceWrite
 from app.schemas.task import TaskCreate, TaskResponse
-from app.schemas.task_brief import BriefWrite, BriefConvert, OwnerAcceptanceWrite, ProgressWrite, TaskReviewWrite, TaskReviewResponse, CurrentTaskReviewResponse
+from app.schemas.task_brief import BriefWrite, BriefConvert, ClosedAcceptanceWrite, OwnerAcceptanceWrite, ProgressWrite, TaskReviewWrite, TaskReviewResponse, CurrentTaskReviewResponse
 from app.schemas.task_routing import RoutingCheck, RoutingConvert, RoutingConvertResponse
 from app.schemas.task_domain import BacklogRestoreRequest, TaskActionRequest, TaskActionsResponse
 from app.schemas.task_detail import TaskDetailResponse, TaskReferencePage, HumanWorkResponse
@@ -288,6 +288,18 @@ async def owner_accept_task(task_id: int, data: OwnerAcceptanceWrite, db: DB):
     The acceptance is recorded as an owner override, never as an independent review.
     """
     task = await domain_result(TaskBriefService(db).owner_accept(task_id, data))
+    return TaskService(db).task_to_response(task)
+
+
+@router.post("/tasks/{task_id}/acceptance", response_model=TaskResponse)
+async def record_closed_acceptance(task_id: int, data: ClosedAcceptanceWrite, db: DB):
+    """Record the acceptance that was given for closed work whose acceptance is unknown.
+
+    Needs review authority in the task's project and the same reviewer independence as an
+    accepting review; under the different-publisher policy only a signed-in owner or operator
+    may record it, as an owner override. The status is unchanged and the task is never reopened.
+    """
+    task = await domain_result(TaskBriefService(db).record_closed_acceptance(task_id, data))
     return TaskService(db).task_to_response(task)
 
 

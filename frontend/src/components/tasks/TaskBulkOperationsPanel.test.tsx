@@ -40,6 +40,14 @@ describe('TaskBulkOperationsPanel more changes', () => {
         await user.click(await screen.findByRole('menuitem', { name }));
     };
 
+    it('never offers closing as a bulk status change', async () => {
+        const { user } = renderPanel();
+        await waitFor(() => expect(services.getById).toHaveBeenCalled());
+        await user.click(screen.getByRole('button', { name: 'Status' }));
+        const select = await screen.findByRole('combobox', { name: 'Status' });
+        expect(within(select).getAllByRole('option').map(option => option.getAttribute('value'))).toEqual(['', 'planned', 'active', 'resolved']);
+    });
+
     it('lists every change the bar used to offer, including the clearing ones', async () => {
         const { user } = renderPanel();
         await waitFor(() => expect(services.getById).toHaveBeenCalled());
