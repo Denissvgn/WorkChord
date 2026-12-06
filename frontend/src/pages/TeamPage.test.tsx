@@ -504,12 +504,20 @@ describe('Team page', () => {
                 ...PEOPLE, profile({ id: 4, display_name: 'Planner', profile_kind: 'agent', assignment_modes: ['ownership'] }),
                 profile({ id: 5, display_name: 'Operator Person', assignment_modes: ['ownership'] }),
             ]);
-            renderTeam();
+            services.planning.readInitial.mockImplementation(async (_kind: string, id: number) => ({
+                resource_id: id, resource: profile({ id, display_name: 'Planner', profile_kind: 'agent', assignment_modes: ['ownership'] }), expected_revisions: { [id]: 1 }, complete: true,
+            }));
+            const { user } = renderTeam();
 
             // The current PM is named by its actor, the way the role step names it; its profile stays beneath.
             await waitFor(() => expect(within(rowFor('Lead (lead)')).getByTestId('configured-roles')).toHaveTextContent('Current PM of the team'));
             expect(within(rowFor('Lead (lead)')).getByText('Profile: Planner')).toBeVisible();
             expect(within(rowFor('Lead (lead)')).getByTestId('allowed-roles')).toHaveTextContent('Can own work');
+            // The drawer it opens carries the same name, with the profile beneath as its subtitle.
+            await user.click(screen.getByRole('button', { name: 'Open Lead (lead)' }));
+            const drawer = await screen.findByRole('dialog', { name: 'Lead (lead)' });
+            expect(within(drawer).getByText(/Profile: Planner/)).toBeVisible();
+            expect(within(drawer).queryByRole('heading', { name: 'Planner' })).not.toBeInTheDocument();
             expect(within(rowFor('Spare PM (spare-pm)')).getByTestId('configured-roles')).toHaveTextContent('PM actor, not the current PM');
             // Allowing ownership work does not make a person the PM.
             const person = within(rowFor('Operator Person'));
