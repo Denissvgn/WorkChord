@@ -177,6 +177,7 @@ from app.models.native_connection import NativeConnection
 from app.models.delivery_observation import DeliveryObservation
 from app.models.execution_usage import ExecutionUsageRecord
 from app.models.supplier_quota import (
+    IterationModelTarget,
     SupplierAccount,
     SupplierCostAllocation,
     SupplierDispatchHold,

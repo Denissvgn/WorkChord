@@ -136,7 +136,7 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         for table in ("supplier_accounts", "supplier_quota_windows", "supplier_quota_window_states",
                       "supplier_quota_ledger", "supplier_run_charges", "supplier_weight_samples",
                       "supplier_model_settings", "supplier_cost_allocations", "supplier_dispatch_holds",
-                      "supplier_limit_notices"):
+                      "supplier_limit_notices", "iteration_model_targets"):
             assert after_rows.pop(table) == []
         for table in ("routing_qualification_keys", "routing_qualification_key_revisions",
                       "routing_calibration_contracts", "routing_calibration_contract_revisions"):
@@ -307,6 +307,9 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
             "ck_supplier_cost_allocations_amount", "ck_supplier_cost_allocations_revision"]
         assert after_catalog.pop("supplier_dispatch_holds")["checks"] == ["ck_supplier_dispatch_holds_reason"]
         assert after_catalog.pop("supplier_limit_notices")["checks"] == ["ck_supplier_limit_notices_kind"]
+        # A later revision keeps each iteration's planning target per catalog model and supplier account.
+        assert after_catalog.pop("iteration_model_targets")["checks"] == [
+            "ck_iteration_model_targets_percent", "ck_iteration_model_targets_revision"]
         assert after_catalog == before_catalog
         with engine.begin() as db:
             assert "AUTOINCREMENT" in db.scalar(text("SELECT sql FROM sqlite_master WHERE name='projects'"))

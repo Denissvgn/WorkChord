@@ -473,13 +473,20 @@ class SchedulerService:
         team_members = await self.team_service.get_by_iteration(iteration_id)
 
         from app.services.capacity_service import CapacityService
-        capacity_issues = await CapacityService(self.db).schedule_issues(iteration, team_members)
-        input_issues = [issue for issue in capacity_issues if issue["code"] != "committed_capacity_exceeded"]
+        from app.services.quota_planning import blocking
+        capacity = CapacityService(self.db)
+        capacity_issues = await capacity.schedule_issues(iteration, team_members)
+        # Agent rows that plan by supplier quota: their work is laid out at the row's pace, and the
+        # result states each supplier model's planned utilization.
+        self._quota_member_ids = capacity.quota_plan.member_ids
+        quota_utilization = capacity.quota_plan.utilization
+        input_issues = [issue for issue in blocking(capacity_issues) if issue["code"] != "committed_capacity_exceeded"]
         if commit_baseline and input_issues:
             raise PlanningConflict(input_issues[0]["code"], input_issues[0]["message"], input_issues)
         if any(issue["code"] in {"calendar_outside_year", "calendar_reconciliation_required"} for issue in input_issues):
             return ScheduleResult(success=False, planning_revision=planning_revision,
-                                  capacity_issues=capacity_issues, workload_balanced=False)
+                                  capacity_issues=capacity_issues, workload_balanced=False,
+                                  quota_utilization=quota_utilization)
 
         def uncovered_forecast(exc: MissingCalendarYear) -> ScheduleResult:
             # Forecasting can reach a later year than the configured iteration.
@@ -492,7 +499,8 @@ class SchedulerService:
             issue = {"code": exc.code, "message": str(exc), "missing_calendar_years": [exc.year], "scope": "forecast",
                      **({"forecast_date": exc.forecast_date.isoformat()} if exc.forecast_date else {})}
             return ScheduleResult(success=False, planning_revision=planning_revision,
-                                  capacity_issues=[*capacity_issues, issue], workload_balanced=False)
+                                  capacity_issues=[*capacity_issues, issue], workload_balanced=False,
+                                  quota_utilization=quota_utilization)
 
         # Build member schedules
         member_schedules = await self._build_member_schedules(
@@ -529,8 +537,9 @@ class SchedulerService:
         unavailable_ids = {task.id for task in unavailable_estimates}
         for task in leaf_tasks:
             dated = getattr(self, "_dated_availability", None)
+            # A quota row's capacity is its supplier quota: its availability percentage is not read.
             no_share = task.assignee is not None and task.assignee.availability_percent <= 0 and not (
-                dated is not None and dated.any_positive(task.assignee))
+                dated is not None and dated.any_positive(task.assignee)) and task.assignee_id not in self._quota_member_ids
             if task.assignee and (no_share or task.assignee.operational_utilization >= 100):
                 unavailable_ids.add(task.id)
                 unscheduled_reasons[task.id] = "no_capacity"
@@ -933,7 +942,7 @@ class SchedulerService:
 
         if commit_baseline:
             await self.db.flush()
-            committed_issues = await CapacityService(self.db).schedule_issues(iteration, team_members)
+            committed_issues = blocking(await CapacityService(self.db).schedule_issues(iteration, team_members))
             if committed_issues:
                 raise PlanningConflict(committed_issues[0]["code"], committed_issues[0]["message"], committed_issues)
 
@@ -968,6 +977,7 @@ class SchedulerService:
             unscheduled=unscheduled,
             kept_dates=kept_items,
             idle_days=idle_days,
+            quota_utilization=quota_utilization,
         )
 
     async def follow_actual_dates(self, task: Task, today: date, *, started: bool = False) -> list[int]:
@@ -1172,6 +1182,7 @@ class SchedulerService:
         from app.services.capacity_adjustments import load_dated_availability
         shared_capacity = CapacityService(self.db)
         self._dated_availability = dated = await load_dated_availability(self.db, [member.id for member in team_members])
+        quota_members = getattr(self, "_quota_member_ids", set())
         for member in team_members:
             coverage = await shared_capacity.coverage_for(member)
             calendar = coverage.primary
@@ -1187,14 +1198,18 @@ class SchedulerService:
 
             # Calculate capacity
             capacity = await self.team_service.calculate_capacity(member.id)
+            # A quota row is laid out at its pace (availability ignored); its capacity is the supplier
+            # quota, reported per model, so it takes no part in the day-based workload balance.
+            quota_row = member.id in quota_members
+            percent = 100 if quota_row else member.availability_percent
 
             schedule = MemberSchedule(
                 member_id=member.id,
                 member_name=member.name,
                 nominal_day_hours=calendar.nominal_day_hours,
-                productivity_factor=member.availability_percent / 100 * (1 - member.operational_utilization / 100) * member.professionalism_coefficient,
+                productivity_factor=percent / 100 * (1 - member.operational_utilization / 100) * member.professionalism_coefficient,
                 annual_calendars=coverage,
-                capacity_days=capacity.adjusted_days if capacity else 0,
+                capacity_days=capacity.adjusted_days if capacity and not quota_row else 0,
                 working_dates=working_dates.copy(),
                 vacation_dates=vacation_dates,
                 dated_factors={
@@ -1300,9 +1315,11 @@ class SchedulerService:
         # then places the task's effort hours with each date's own factor (dated_factors),
         # so forecast start and end dates honour every adjustment. A dated factor here would
         # need the start date being searched for and would reorder passes for adjusted rows.
+        quota_row = task.assignee_id in getattr(self, "_quota_member_ids", set())
         return self.rules_service.calculate_adjusted_effort(
             base_effort=(task.effort_hours / getattr(self, "_member_day_hours", {}).get(task.assignee_id, task.nominal_day_hours or 8))
-                / (task.assignee.availability_percent / 100 if task.assignee and task.assignee.availability_percent else 1),
+                / (task.assignee.availability_percent / 100
+                   if task.assignee and task.assignee.availability_percent and not quota_row else 1),
             professionalism_coefficient=coefficient,
             operational_utilization=operational_util,
         )

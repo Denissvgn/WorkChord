@@ -21,6 +21,7 @@ from app.schemas.iteration import (
     IterationPage,
 )
 from app.schemas.common import MessageResponse
+from app.schemas.supplier_quota import IterationModelTargetList, IterationModelTargetUpdate
 from app.query_limits import MAX_ITERATION_LIST_ITEMS
 from app.services.iteration_service import IterationService
 
@@ -244,3 +245,42 @@ async def get_iteration_planning_readiness(
             detail=f"Iteration with id {iteration_id} not found",
         )
     return summary
+
+
+def _target_not_found(exc: LookupError):
+    return HTTPException(status_code=status.HTTP_404_NOT_FOUND,
+                         detail={"code": "model_target_not_found", "message": str(exc)})
+
+
+@router.get("/iterations/{iteration_id}/model-targets", response_model=IterationModelTargetList)
+async def list_iteration_model_targets(iteration_id: int, db: Annotated[AsyncSession, Depends(get_db, scope="function")]):
+    """Each supplier model the iteration's quota rows plan with, its target and its planned utilization."""
+    from app.services.quota_planning import IterationModelTargetService
+    try:
+        return await IterationModelTargetService(db).list(iteration_id)
+    except LookupError as exc:
+        raise _target_not_found(exc)
+
+
+@router.get("/iterations/{iteration_id}/model-targets/{catalog_key}", response_model=IterationModelTargetList)
+async def get_iteration_model_target(iteration_id: int, catalog_key: str,
+                                     db: Annotated[AsyncSession, Depends(get_db, scope="function")]):
+    from app.services.quota_planning import IterationModelTargetService
+    try:
+        return await IterationModelTargetService(db).list(iteration_id, catalog_key=catalog_key)
+    except LookupError as exc:
+        raise _target_not_found(exc)
+
+
+@router.put("/iterations/{iteration_id}/model-targets/{catalog_key}", response_model=IterationModelTargetList)
+async def set_iteration_model_target(iteration_id: int, catalog_key: str, data: IterationModelTargetUpdate,
+                                     db: Annotated[AsyncSession, Depends(get_db, scope="function")]):
+    """Set the model's target (its share of the supplier's projected quota) for this iteration; null clears it.
+
+    The change applies on the next schedule preview or run; committed dates stay as they are.
+    """
+    from app.services.quota_planning import IterationModelTargetService
+    try:
+        return await IterationModelTargetService(db).set(iteration_id, catalog_key, data)
+    except LookupError as exc:
+        raise _target_not_found(exc)

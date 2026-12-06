@@ -127,6 +127,8 @@ class PeriodCommitments:
 class CapacityService:
     def __init__(self, db):
         self.db = db
+        # The supplier quota view of the iteration last checked by ``schedule_issues``.
+        self.quota_plan = None
 
     def require_owner(self, profile_id):
         authority = self.db.info.get("authority")
@@ -332,7 +334,38 @@ class CapacityService:
     async def projection(self, profile_id, start, end):
         if end < start or (end - start).days > 365:
             raise PlanningConflict("capacity_range_invalid", "Choose an inclusive date range of at most 366 days.")
-        return await self._projection(profile_id, start, end)
+        result = await self._projection(profile_id, start, end)
+        result.update(await self.capacity_basis(profile_id))
+        return result
+
+    async def capacity_basis(self, profile_id):
+        """Whether the profile's rows plan by days or by supplier quota, and the quota they draw on.
+
+        Quota rows lay out their days at their pace only; the day totals of this
+        projection are not their capacity (``capacity_basis: supplier_quota``).
+        """
+        from app.models.agent import AgentActor
+        from app.services.agent_dispatchability import requesting_dispatch_team
+        from app.services.quota_planning import resolve_quota_profiles
+        from app.services.supplier_capacity_service import SupplierCapacityService
+        from app.services.supplier_quota_service import PERCENT, read_access
+
+        basis = (await resolve_quota_profiles(self.db, [profile_id], team=await requesting_dispatch_team(self.db))
+                 ).get(profile_id)
+        if basis is None:
+            return {"capacity_basis": "day", "supplier_quota": None}
+        try:
+            access = read_access(self.db.info.get("authority"))
+        except AuthorityError:
+            access = PERCENT
+        with internal_authority(self.db):
+            actor = await self.db.get(AgentActor, basis.actor_id)
+        capacity = await SupplierCapacityService(self.db).agent_capacity(actor, access=access)
+        return {"capacity_basis": "supplier_quota", "supplier_quota": {
+            "actor_id": basis.actor_id, "account_id": basis.account_id, "account_key": capacity["account_key"],
+            "catalog_key": basis.catalog_key, "status": capacity.get("status"), "reason": capacity.get("reason"),
+            "available_hours": capacity.get("available_hours"),
+        }}
 
     async def _projection(self, profile_id, start, end):
         await self.require_visible(profile_id)
@@ -436,6 +469,9 @@ class CapacityService:
         if any(member.profile_id is None for member in members):
             issues.append({"profile_id": None, "code": "capacity_profile_required",
                 "message": "Link every allocation to a durable profile before committing shared capacity."})
+        # Agent rows that plan by supplier quota share the supplier's windows instead of the profile's days.
+        from app.services.quota_planning import QuotaPlanner
+        self.quota_plan = plan = await QuotaPlanner(self.db).plan(iteration, list(members))
         for profile_id in sorted({member.profile_id for member in members if member.profile_id is not None}):
             if missing and (iteration.end_date - iteration.start_date).days > 365:
                 # The forecast is already held. Avoid expanding an arbitrarily long
@@ -456,6 +492,8 @@ class CapacityService:
                 issues.append({"profile_id": profile_id, "code": "commitment_calendar_coverage_missing",
                     "message": "This person's saved commitment has an unknown distribution. Ask the capacity owner "
                                "to reconcile its annual rules before publishing a baseline. The draft forecast remains available."})
+            if profile_id in plan.profile_ids:
+                continue
             committed_overflow = [str(row["date"]) for row in projection["days"]
                 if row["productive_hours"] is not None and row["committed_effort_hours"] > row["productive_hours"] + .000001]
             if committed_overflow:
@@ -472,6 +510,7 @@ class CapacityService:
                                "Otherwise reduce overlapping allocations or change the plan dates before committing.")
                 issues.append({"profile_id": profile_id, "code": "shared_capacity_overallocated", "dates": dates,
                     **context, "message": message})
+        issues.extend(plan.issues)
         return issues
 
     async def _overallocation_context(self, profile_id, dates, iteration):

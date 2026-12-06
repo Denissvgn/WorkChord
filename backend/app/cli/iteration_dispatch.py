@@ -81,6 +81,16 @@ def _capacity(read, task, profile, now, project_day):
     if len(rows) != 1 or len(cap["days"]) != 1 or cap["days"][0]["date"] != today.isoformat():
         raise Hold("capacity_row_unavailable")
     row, day = rows[0], cap["days"][0]
+    if cap.get("capacity_basis") == "supplier_quota":
+        # A row that plans by supplier quota: its days are layout only, so the shared-profile day checks
+        # do not hold it. Its supplier quota does: none left for its model means no new work.
+        quota = cap.get("supplier_quota") or {}
+        hours = quota.get("available_hours")
+        if quota.get("status") == "available" and hours is not None and float(hours) <= 0:
+            raise Hold("supplier_quota_exhausted")
+        return {"member_id": member, "date": str(today), "capacity_basis": "supplier_quota",
+                "account_key": quota.get("account_key"), "catalog_key": quota.get("catalog_key"),
+                "available_hours": None if hours is None else float(hours)}
     if day["has_unknown_commitment"] is not False:
         raise Hold("capacity_commitment_unknown")
     overrides = [r for r in read(f"/team-members/{member}/capacity-adjustments")

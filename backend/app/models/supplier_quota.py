@@ -413,6 +413,40 @@ class SupplierLimitNotice(Base):
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now, nullable=False)
 
 
+
+class IterationModelTarget(Base):
+    """An iteration's planning target for one catalog model on one supplier account, set by a planner.
+
+    ``target_utilization_percent`` is the model's share of the account's projected
+    quota over the iteration (the "target" of the approved planning rule). Without
+    a row the model's whole projected quota is its share. How much of the share the
+    scheduler fills is the model's default target utilization on the account.
+    """
+
+    __tablename__ = "iteration_model_targets"
+    __table_args__ = (
+        UniqueConstraint("iteration_id", "account_id", "catalog_entry_id",
+                         name="uq_iteration_model_targets_iteration_account_model"),
+        CheckConstraint("target_utilization_percent IS NULL OR (target_utilization_percent > 0"
+                        " AND target_utilization_percent <= 100)",
+                        name="ck_iteration_model_targets_percent"),
+        CheckConstraint("revision >= 1", name="ck_iteration_model_targets_revision"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    iteration_id: Mapped[int] = mapped_column(ForeignKey("iterations.id", ondelete="CASCADE"), nullable=False,
+                                              index=True)
+    account_id: Mapped[int] = mapped_column(ForeignKey("supplier_accounts.id", ondelete="RESTRICT"), nullable=False)
+    catalog_entry_id: Mapped[int] = mapped_column(
+        ForeignKey("agent_model_catalog_entries.id", ondelete="RESTRICT"), nullable=False)
+    # Null once cleared: the row stays so its revision keeps counting up.
+    target_utilization_percent: Mapped[Optional[Decimal]] = mapped_column(Amount(), nullable=True)
+    revision: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    set_by_principal_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("principals.id", ondelete="RESTRICT"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now, onupdate=utc_now, nullable=False)
+
 SUPPLIER_QUOTA_TABLES = frozenset({
     SupplierAccount.__tablename__,
     SupplierQuotaWindow.__tablename__,
@@ -424,4 +458,5 @@ SUPPLIER_QUOTA_TABLES = frozenset({
     SupplierCostAllocation.__tablename__,
     SupplierDispatchHold.__tablename__,
     SupplierLimitNotice.__tablename__,
+    IterationModelTarget.__tablename__,
 })

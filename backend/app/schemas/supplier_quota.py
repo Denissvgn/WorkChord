@@ -462,5 +462,79 @@ class SupplierCapacityRead(BaseModel):
     agents: list[SupplierCapacity]
 
 
+class QuotaUtilization(BaseModel):
+    """One supplier model's planned utilization in an iteration whose agent rows plan by quota.
+
+    ``target_percent`` is the iteration's share of the account's projected quota for the model (100 when no
+    target is set); ``utilization_percent`` is how much of that share the scheduler fills. Available hours are
+    projected units × target × utilization ÷ weight. Planning readers see hours and percentages only: units of
+    API (money) accounts and the weight are null for them.
+    """
+
+    account_id: int
+    account_key: str
+    account_name: str
+    account_kind: Literal["subscription", "api"]
+    quota_unit: Literal["percent", "cost"]
+    currency: Optional[str] = None
+    catalog_entry_id: int
+    catalog_key: str
+    team_member_ids: list[int]
+    status: Literal["available", "unknown"]
+    reason: Optional[str] = None
+    target_percent: Decimal
+    target_source: Literal["iteration", "default"]
+    target_revision: Optional[int] = None
+    utilization_percent: Decimal
+    weight_per_hour: Optional[Decimal] = None
+    binding_window: Optional[str] = None
+    projected_units: Optional[Decimal] = None
+    allotment_units: Optional[Decimal] = None
+    capacity_hours: Optional[Decimal] = None
+    available_units: Optional[Decimal] = None
+    available_hours: Optional[Decimal] = None
+    planned_hours: Decimal
+    planned_units: Optional[Decimal] = None
+    # Planned units as a percentage of the model's share (allotment) of the projected quota.
+    planned_percent: Optional[Decimal] = None
+    unknown_effort_task_count: int = 0
+    # What the rows can lay out at their pace over the rest of the iteration.
+    pace_hours: Decimal
+    # ``quota`` when the quota allows less than the rows' pace, ``pace`` otherwise; null while unknown.
+    limited_by: Optional[Literal["quota", "pace"]] = None
+
+
+class IterationModelTargetUpdate(BaseModel):
+    """Set the iteration's target for one model (its share of the account's projected quota); null clears it."""
+
+    model_config = ConfigDict(extra="forbid")
+    target_utilization_percent: Optional[Annotated[Decimal, Field(
+        gt=0, le=100, max_digits=9, decimal_places=6, allow_inf_nan=False)]]
+    # Needed only when more than one supplier account serves the model.
+    account_id: Optional[int] = Field(default=None, ge=1)
+    expected_revision: Optional[int] = Field(default=None, ge=1)
+
+
+class IterationModelTarget(BaseModel):
+    iteration_id: int
+    account_id: int
+    account_key: str
+    catalog_entry_id: int
+    catalog_key: str
+    # The stored target; null when the iteration uses the default share (100%).
+    target_utilization_percent: Optional[Decimal] = None
+    revision: Optional[int] = None
+    updated_at: Optional[datetime] = None
+    # Whether a quota row of the iteration plans with this model now, and its utilization when it does.
+    in_use: bool
+    utilization: Optional[QuotaUtilization] = None
+
+
+class IterationModelTargetList(BaseModel):
+    iteration_id: int
+    iteration_revision: int
+    targets: list[IterationModelTarget]
+
+
 SupplierAccountResponse.model_rebuild()
 SupplierMeasurementResponse.model_rebuild()
