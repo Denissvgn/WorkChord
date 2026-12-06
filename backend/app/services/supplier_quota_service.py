@@ -383,7 +383,8 @@ class SupplierQuotaService:
         view["limit_notices"] = [notice for notice in limits["limit_notices"] if notice["actor_id"] == viewer.id]
         cost = limits["cost_limits"]
         if cost is not None:
-            own = [item for item in cost["allocations"] if item["actor_id"] == viewer.id]
+            own = [{**item, "share_of_total_percent": None}
+                   for item in cost["allocations"] if item["actor_id"] == viewer.id]
             cost = {**cost, "total": None, "spent": None, "reserved": None, "remaining": None,
                     "min_reservation": None, "allocated": None, "unallocated": None,
                     "spent_percent": None, "reserved_percent": None, "allocated_percent": None,

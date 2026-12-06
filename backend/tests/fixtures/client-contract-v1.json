@@ -6225,6 +6225,18 @@
             ],
             "title": "Currency"
           },
+          "limited_by": {
+            "anyOf": [
+              {
+                "const": "account",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Limited By"
+          },
           "quota_unit": {
             "anyOf": [
               {

@@ -1,13 +1,16 @@
 """MCP tools for supplier quota, model capacity and model cards: same content and authority as the HTTP reads."""
 
 import json
+from decimal import Decimal
 from datetime import timedelta
 
 import pytest
 from mcp.server.fastmcp.exceptions import ToolError
+from sqlalchemy import select
 
 from app import mcp_server
 from app.models.agent import AgentActor
+from app.models.supplier_quota import SupplierQuotaWindow, SupplierQuotaWindowState
 from app.services.agent_service import hash_api_key
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401  (fixture)
 from tests.test_supplier_quota import (  # noqa: F401  (fixtures and helpers)
@@ -255,6 +258,7 @@ async def test_a_worker_sees_only_its_own_allocation_and_agent_in_the_measuremen
             limits = account["cost_limits"]
             assert [item["actor_id"] for item in limits["allocations"]] == [first]
             assert limits["allocations"][0]["remaining"] is not None
+            assert limits["allocations"][0]["share_of_total_percent"] is None
             assert all(limits[key] is None for key in ("total", "spent", "remaining", "allocated", "unallocated",
                                                        "allocated_percent", "min_reservation"))
             assert account["min_reservation"] is None and account["default_run_charge"] is None
@@ -277,6 +281,7 @@ async def test_a_worker_reads_its_own_capacity_and_nobody_elses(mcp_store, clock
         agent = mine["agents"][0]
         assert agent["allocation_remaining"] is not None and agent["account_remaining_units"] is None
         assert "available_hours" in agent
+        assert agent["limited_by"] is None and Decimal(agent["available_units"]) == 40
         assert _without_clock(await call("agent_get_model_capacity", worker_key)) == _without_clock(mine)
         own = await client.get(f"/api/supplier-capacity?actor_id={first}", headers=_worker(scenario))
         assert own.status_code == 200
@@ -288,4 +293,18 @@ async def test_a_worker_reads_its_own_capacity_and_nobody_elses(mcp_store, clock
         # The PM read is unchanged: both agents, with the account amounts.
         pm = (await client.get("/api/supplier-capacity", headers=PM)).json()
         assert {item["actor_id"] for item in pm["agents"]} >= {first, second}
+
+        # When the account's remainder is the tighter limit, the worker is told so without the amount.
+        async with factory() as db:
+            state = await db.scalar(select(SupplierQuotaWindowState).join(
+                SupplierQuotaWindow, SupplierQuotaWindow.id == SupplierQuotaWindowState.window_id).where(
+                SupplierQuotaWindow.account_id == account_id))
+            state.used = Decimal("80")
+            await db.commit()
+        tight = (await client.get("/api/supplier-capacity", headers=_worker(scenario))).json()["agents"][0]
+        assert tight["limited_by"] == "account" and Decimal(tight["available_units"]) == 40
+        assert tight["account_remaining_units"] is None
+        pm_tight = next(item for item in (await client.get("/api/supplier-capacity", headers=PM)).json()["agents"]
+                        if item["actor_id"] == first)
+        assert Decimal(pm_tight["available_units"]) == 20 and pm_tight["limited_by"] is None
         assert (await client.get("/api/supplier-accounts", headers=_worker(scenario))).status_code == 403

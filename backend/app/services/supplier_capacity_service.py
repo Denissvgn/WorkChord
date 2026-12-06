@@ -297,7 +297,7 @@ class SupplierCapacityService:
         """One capacity from loaded rows; call ``_load`` for the account first."""
         result = {**EMPTY_CAPACITY, **self._calculate(account, entry, actor=actor, reason=reason, now=now)}
         if access == WORKER:
-            return self._mask(result, own=True)
+            return self._mask(self._own_allocation(result), own=True)
         return self._mask(result) if access == PERCENT else result
 
     def _calculate(self, account, entry, *, actor, reason, now) -> dict[str, Any]:
@@ -371,6 +371,23 @@ class SupplierCapacityService:
         if weight is None:
             return {**base, "status": "learning", "reason": "weight_learning"}
         return {**base, "status": "available", "reason": None, "available_hours": _amount(available / weight)}
+
+    @staticmethod
+    def _own_allocation(result: dict[str, Any]) -> dict[str, Any]:
+        """A worker's available units and hours come from its own allocation only.
+
+        The account's remainder would reveal the account; ``limited_by`` says only that it is the tighter limit."""
+        allocation = result.get("allocation_remaining")
+        if result.get("account_kind") != "api" or allocation is None:
+            return result
+        units = max(allocation, ZERO)
+        remaining = result.get("account_remaining_units")
+        result = {**result, "available_units": _amount(units),
+                  "limited_by": "account" if remaining is not None and max(remaining, ZERO) < units else None}
+        weight = (result.get("weight") or {}).get("weight_per_hour")
+        if result.get("status") == "available" and weight:
+            result["available_hours"] = _amount(units / weight)
+        return result
 
     @staticmethod
     def _mask(result: dict[str, Any], own: bool = False) -> dict[str, Any]:
