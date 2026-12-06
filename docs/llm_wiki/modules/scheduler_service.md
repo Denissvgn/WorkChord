@@ -82,13 +82,13 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [MissingCalendarYear](../entities/MissingCalendarYear.md) | Class | 28 | `PlanningConflict` | — |
-| [ChangeType](../entities/ChangeType.md) | Enum | 34 | `Enum` | Types of changes that trigger incremental rescheduling. |
-| [TaskChange](../entities/TaskChange.md) | Class | 48 | — | Represents a change to a task for incremental rescheduling. |
-| [RescheduleResult](../entities/RescheduleResult.md) | Class | 59 | — | Result of an incremental reschedule operation. |
-| [MemberSchedule](../entities/MemberSchedule.md) | Class | 69 | — | Optimized schedule tracking with O(D) slot finding using sliding window. |
-| [SchedulerService](../entities/SchedulerService.md) | Class | 389 | — | Service for automatic task scheduling. |
-| [IncrementalScheduler](../entities/IncrementalScheduler.md) | Class | 1747 | — | Handles incremental rescheduling when a single task changes. |
+| [MissingCalendarYear](../entities/MissingCalendarYear.md) | Class | 28 | `PlanningConflict` | The forecast reached a date in a year without a working calendar; the iteration itself may not. |
+| [ChangeType](../entities/ChangeType.md) | Enum | 45 | `Enum` | Types of changes that trigger incremental rescheduling. |
+| [TaskChange](../entities/TaskChange.md) | Class | 59 | — | Represents a change to a task for incremental rescheduling. |
+| [RescheduleResult](../entities/RescheduleResult.md) | Class | 70 | — | Result of an incremental reschedule operation. |
+| [MemberSchedule](../entities/MemberSchedule.md) | Class | 80 | — | Optimized schedule tracking with O(D) slot finding using sliding window. |
+| [SchedulerService](../entities/SchedulerService.md) | Class | 400 | — | Service for automatic task scheduling. |
+| [IncrementalScheduler](../entities/IncrementalScheduler.md) | Class | 1765 | — | Handles incremental rescheduling when a single task changes. |
 
 ## Functions
 

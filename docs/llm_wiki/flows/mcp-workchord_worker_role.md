@@ -215,16 +215,16 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| workchord_worker_role | _skill_bundle_prompt | 3053 | `_skill_bundle_prompt('Read workchord://agent/capabilities, resolve its recommended worker skill version, then read workchord://skill-bundles/workchord-worker/{version}/SKILL.md. Follow that skill, call workchord://agent/me/work, and execute only the exact server-selected assignment.')` |
-| _skill_bundle_prompt | _agent_context | 373 | `_agent_context(_skill_bundle_scope_requirement(...))` |
-| _agent_context | _current_agent_key | 279 | `_current_agent_key(data not statically known)` |
+| workchord_worker_role | _skill_bundle_prompt | 3082 | `_skill_bundle_prompt('Read workchord://agent/capabilities, resolve its recommended worker skill version, then read workchord://skill-bundles/workchord-worker/{version}/SKILL.md. Follow that skill, call workchord://agent/me/work, and execute only the exact server-selected assignment.')` |
+| _skill_bundle_prompt | _agent_context | 397 | `_agent_context(_skill_bundle_scope_requirement(...))` |
+| _agent_context | _current_agent_key | 303 | `_current_agent_key(data not statically known)` |
 | _current_agent_key | _http_agent_key.get | 206 | `_http_agent_key.get(data not statically known)` |
 | _current_agent_key | os.getenv | 206 | `os.getenv(MCP_AGENT_API_KEY_ENV)` |
-| _agent_context | MCPAuthError | 281 | `MCPAuthError(...)` |
-| _agent_context | _open_db_session | 282 | `_open_db_session(data not statically known)` |
+| _agent_context | MCPAuthError | 305 | `MCPAuthError(...)` |
+| _agent_context | _open_db_session | 306 | `_open_db_session(data not statically known)` |
 | _open_db_session | _session_factory | 187 | `_session_factory(data not statically known)` |
 | _open_db_session | hasattr | 188 | `hasattr(session_context, '__aenter__')` |
-| _agent_context | command_transaction | 283 | `command_transaction(db, mode=...)` |
+| _agent_context | command_transaction | 307 | `command_transaction(db, mode=...)` |
 | command_transaction | current_command | 112 | `current_command(db)` |
 
 ### Boundary effects

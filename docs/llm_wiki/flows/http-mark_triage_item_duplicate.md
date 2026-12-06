@@ -186,8 +186,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| mark_triage_item_duplicate | service.mark_duplicate | 338 | `service.mark_duplicate(triage_item_id, data)` |
-| mark_triage_item_duplicate | _bad_request | 340 | `_bad_request(service, e)` |
+| mark_triage_item_duplicate | service.mark_duplicate | 339 | `service.mark_duplicate(triage_item_id, data)` |
+| mark_triage_item_duplicate | _bad_request | 341 | `_bad_request(service, e)` |
 | _bad_request | isinstance (backend/app/routers/triage.py:_bad_request) | 67 | `isinstance(error, SourceLinkRefused)` |
 | _bad_request | HTTPException (backend/app/routers/triage.py:_bad_request) | 68 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=error.detail(...))` |
 | _bad_request | error.detail | 68 | `error.detail(data not statically known)` |
@@ -206,7 +206,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `mark_triage_item_duplicate` | `service.mark_duplicate` | 338 |
+| unresolved_call | `mark_triage_item_duplicate` | `service.mark_duplicate` | 339 |
 | external_call | `_bad_request` | `isinstance` | 67 |
 | external_call | `_bad_request` | `HTTPException` | 68 |
 | unresolved_call | `_bad_request` | `error.detail` | 68 |

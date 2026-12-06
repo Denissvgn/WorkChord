@@ -14,14 +14,14 @@ Triage retains the legacy iteration-required conversion route and adds an explic
 |--------|---------|
 | `app.commands` | `commit_or_flush`, `command_transaction`, `current_command` |
 | `app.models.iteration` | `Iteration` |
-| `app.models.label` | `LabelGroup` |
+| `app.models.label` | `LabelGroup`, `Label` |
 | `app.models.project` | `Project` |
 | `app.models.task` | `Task` |
 | `app.models.team_member` | `TeamMember`, `TeamMemberProfile` |
 | `app.models.template` | `TemplateType`, `WorkTemplate` |
 | `app.models.triage` | `TriageClassificationSuggestion`, `TriageItem`, `TriageItemStatus` |
 | `app.schemas.task` | `TaskCreate` |
-| `app.schemas.triage` | `TriageActionRequest`, `TriageClassificationDraft`, `TriageConvertToTaskRequest`, `TriageDuplicateSuggestion`, `TriageDuplicateSuggestionsResponse`, `TriageDuplicateRequest`, `TriageItemCreate`, `TriageItemUpdate`, `TriageSnoozeRequest`, `TriageTaskDraftRequest`, `TriageTaskDraftResponse`, `current_triage_brief` |
+| `app.schemas.triage` | `TriageActionRequest`, `TriageClassificationDraft`, `TriageConvertToTaskRequest`, `TriageDuplicateSuggestion`, `TriageDuplicateSuggestionsResponse`, `TriageDuplicateRequest`, `TriageItemCreate`, `TriageItemUpdate`, `TriageSnoozeRequest`, `TriageTaskDraftRequest`, `TriageTaskDraftResponse`, `missing_filing_fields`, `current_triage_brief` |
 | `app.services.llm_service` | `LLMService` |
 | `app.services.outbound_webhook_service` | `emit_outbound_webhook_event` |
 | `app.services.request_source_service` | `RequestSourceService` |
@@ -57,7 +57,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (11) |
+| Inbound | `backend` (12) |
 | Outbound | `backend` (20) |
 
 ### External packages
@@ -66,12 +66,12 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 31 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 32 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [TriageConflictError](../entities/TriageConflictError.md) | 47 | `Exception` | Raised when a triage action conflicts with current item state. |
-| [TriageDraftNotFoundError](../entities/TriageDraftNotFoundError.md) | 51 | `Exception` | Raised when referenced draft context does not exist. |
-| [TriageService](../entities/TriageService.md) | 55 | — | Service for triage CRUD, inbox filtering, lifecycle actions, and conversion. |
+| [TriageConflictError](../entities/TriageConflictError.md) | 48 | `Exception` | Raised when a triage action conflicts with current item state. |
+| [TriageDraftNotFoundError](../entities/TriageDraftNotFoundError.md) | 52 | `Exception` | Raised when referenced draft context does not exist. |
+| [TriageService](../entities/TriageService.md) | 56 | — | Service for triage CRUD, inbox filtering, lifecycle actions, and conversion. |

@@ -37,9 +37,10 @@ flowchart LR
     n5["backend/app/schemas/gantt.py"]
     n6["backend/app/services/scheduler_service.py"]
     n7["backend/app/services/work_metrics.py"]
-    n8["backend/tests/test_schedule_working_date.py"]
-    n9["backend/tests/test_scheduler_dependencies.py"]
-    n10["backend/tests/test_scheduler_free_days.py"]
+    n8["backend/tests/test_schedule_preview_allocation.py"]
+    n9["backend/tests/test_schedule_working_date.py"]
+    n10["backend/tests/test_scheduler_dependencies.py"]
+    n11["backend/tests/test_scheduler_free_days.py"]
     n0 --> n1
     n1 --> n0
     n1 --> n2
@@ -61,21 +62,24 @@ flowchart LR
     n7 --> n1
     n7 --> n2
     n8 --> n2
-    n8 --> n6
     n8 --> n7
-    n8 --> n9
-    n9 --> n0
-    n9 --> n1
+    n8 --> n10
     n9 --> n2
-    n9 --> n3
-    n9 --> n4
-    n9 --> n5
     n9 --> n6
     n9 --> n7
+    n9 --> n10
+    n10 --> n0
+    n10 --> n1
     n10 --> n2
+    n10 --> n3
+    n10 --> n4
+    n10 --> n5
     n10 --> n6
     n10 --> n7
-    n10 --> n9
+    n11 --> n2
+    n11 --> n6
+    n11 --> n7
+    n11 --> n10
     click n0 "../modules/models_calendar.md"
     click n1 "../modules/models_iteration.md"
     click n2 "../modules/models_task.md"
@@ -84,15 +88,17 @@ flowchart LR
     click n5 "../modules/schemas_gantt.md"
     click n6 "../modules/scheduler_service.md"
     click n7 "../modules/services_work_metrics.md"
-    click n8 "../modules/test_schedule_working_date.md"
-    click n9 "../modules/test_scheduler_dependencies.md"
-    click n10 "../modules/test_scheduler_free_days.md"
+    click n8 "../modules/test_schedule_preview_allocation.md"
+    click n9 "../modules/test_schedule_working_date.md"
+    click n10 "../modules/test_scheduler_dependencies.md"
+    click n11 "../modules/test_scheduler_free_days.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Inbound | [test_schedule_preview_allocation](../modules/test_schedule_preview_allocation.md) |
 | Inbound | [test_schedule_working_date](../modules/test_schedule_working_date.md) |
 | Inbound | [test_scheduler_free_days](../modules/test_scheduler_free_days.md) |
 | Outbound | [models_calendar](../modules/models_calendar.md) |

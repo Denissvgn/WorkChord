@@ -1,6 +1,6 @@
 # LabelOption
 
-**Location:** `frontend/src/components/labels/LabelSelector.tsx:22`
+**Location:** `frontend/src/components/labels/LabelSelector.tsx:27`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [LabelSelector](../modules/LabelSelector.md)

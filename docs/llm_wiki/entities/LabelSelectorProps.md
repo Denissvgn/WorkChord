@@ -1,6 +1,6 @@
 # LabelSelectorProps
 
-**Location:** `frontend/src/components/labels/LabelSelector.tsx:13`
+**Location:** `frontend/src/components/labels/LabelSelector.tsx:14`
 **Kind:** Interface
 **Bases:** —
 **Module:** [LabelSelector](../modules/LabelSelector.md)
@@ -19,6 +19,8 @@ _Auto-generated from `LabelSelectorProps` in `frontend/src/components/labels/Lab
 | `placeholder` | `string` | No | — | — |
 | `allowCustom` | `boolean` | No | — | — |
 | `className` | `string` | No | — | — |
+| `required` | `boolean` | No | — | — |
+| `error` | `string` | No | — | — |
 
 ## Methods
 
@@ -40,7 +42,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [LabelSelector](../modules/LabelSelector.md) | 0 | `allowCustom`, `className`, `label`, `onChange`, `placeholder`, `value` |
+| [LabelSelector](../modules/LabelSelector.md) | 0 | `allowCustom`, `className`, `error`, `label`, `onChange`, `placeholder`, `required`, `value` |
 
 ### References
 

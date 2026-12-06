@@ -37,7 +37,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (14) |
+| Inbound | `backend` (15) |
 | Outbound | `backend` (4) |
 
 ### External packages
@@ -46,32 +46,33 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
 | [TriageItemStatus](../entities/schemas_triage_TriageItemStatus.md) | Enum | 12 | `str`, `Enum` | Triage item lifecycle status. |
-| [TriageItemCreate](../entities/schemas_triage_TriageItemCreate.md) | Pydantic model | 33 | `BaseModel` | Schema for creating a triage item. |
-| [TriageItemUpdate](../entities/schemas_triage_TriageItemUpdate.md) | Pydantic model | 69 | `BaseModel` | Schema for updating a triage item. |
-| [TriageItemResponse](../entities/TriageItemResponse.md) | Pydantic model | 105 | `BaseModel` | Schema for triage item response. |
-| [TriageActionRequest](../entities/schemas_triage_TriageActionRequest.md) | Pydantic model | 137 | `BaseModel` | Request for simple triage status actions. |
-| [TriageSnoozeRequest](../entities/schemas_triage_TriageSnoozeRequest.md) | Pydantic model | 142 | `BaseModel` | Request for snoozing a triage item. |
-| [TriageDuplicateRequest](../entities/schemas_triage_TriageDuplicateRequest.md) | Pydantic model | 148 | `BaseModel` | Request for marking a triage item as duplicate. |
-| [TriageDuplicateSuggestion](../entities/schemas_triage_TriageDuplicateSuggestion.md) | Pydantic model | 165 | `BaseModel` | Candidate duplicate returned by advisory duplicate search. |
-| [TriageDuplicateSuggestionsResponse](../entities/schemas_triage_TriageDuplicateSuggestionsResponse.md) | Pydantic model | 182 | `BaseModel` | Response for advisory duplicate suggestions. |
-| [TriageClassificationDraft](../entities/TriageClassificationDraft.md) | Pydantic model | 189 | `BaseModel` | Internal normalized triage classification draft before persistence. |
-| [TriageClassificationSuggestionResponse](../entities/TriageClassificationSuggestionResponse.md) | Pydantic model | 209 | `BaseModel` | Stored advisory classification suggestion for a triage item. |
-| [TriageTaskDraftRequest](../entities/schemas_triage_TriageTaskDraftRequest.md) | Pydantic model | 234 | `BaseModel` | Request for transient AI-assisted triage task drafting. |
-| [TriageTaskDraftResponse](../entities/schemas_triage_TriageTaskDraftResponse.md) | Pydantic model | 244 | `BaseModel` | — |
-| [TriageConvertToTaskRequest](../entities/schemas_triage_TriageConvertToTaskRequest.md) | Pydantic model | 269 | `BaseModel` | — |
-| [TriageConvertToBacklogRequest](../entities/TriageConvertToBacklogRequest.md) | Pydantic model | 294 | `TriageConvertToTaskRequest` | Explicit project backlog destination; the legacy iteration contract stays required. |
-| [TriageSourceLinkOutcome](../entities/TriageSourceLinkOutcome.md) | Pydantic model | 301 | `BaseModel` | What conversion did with the intake's source link when it was not carried over unchanged. |
-| [TriageConvertToTaskResponse](../entities/schemas_triage_TriageConvertToTaskResponse.md) | Pydantic model | 322 | `BaseModel` | Response for triage item conversion. |
+| [TriageItemCreate](../entities/schemas_triage_TriageItemCreate.md) | Pydantic model | 45 | `BaseModel` | Schema for creating a triage item. |
+| [TriageItemUpdate](../entities/schemas_triage_TriageItemUpdate.md) | Pydantic model | 81 | `BaseModel` | Schema for updating a triage item. |
+| [TriageItemResponse](../entities/TriageItemResponse.md) | Pydantic model | 117 | `BaseModel` | Schema for triage item response. |
+| [TriageActionRequest](../entities/schemas_triage_TriageActionRequest.md) | Pydantic model | 160 | `BaseModel` | Request for simple triage status actions. |
+| [TriageSnoozeRequest](../entities/schemas_triage_TriageSnoozeRequest.md) | Pydantic model | 165 | `BaseModel` | Request for snoozing a triage item. |
+| [TriageDuplicateRequest](../entities/schemas_triage_TriageDuplicateRequest.md) | Pydantic model | 171 | `BaseModel` | Request for marking a triage item as duplicate. |
+| [TriageDuplicateSuggestion](../entities/schemas_triage_TriageDuplicateSuggestion.md) | Pydantic model | 188 | `BaseModel` | Candidate duplicate returned by advisory duplicate search. |
+| [TriageDuplicateSuggestionsResponse](../entities/schemas_triage_TriageDuplicateSuggestionsResponse.md) | Pydantic model | 205 | `BaseModel` | Response for advisory duplicate suggestions. |
+| [TriageClassificationDraft](../entities/TriageClassificationDraft.md) | Pydantic model | 212 | `BaseModel` | Internal normalized triage classification draft before persistence. |
+| [TriageClassificationSuggestionResponse](../entities/TriageClassificationSuggestionResponse.md) | Pydantic model | 232 | `BaseModel` | Stored advisory classification suggestion for a triage item. |
+| [TriageTaskDraftRequest](../entities/schemas_triage_TriageTaskDraftRequest.md) | Pydantic model | 257 | `BaseModel` | Request for transient AI-assisted triage task drafting. |
+| [TriageTaskDraftResponse](../entities/schemas_triage_TriageTaskDraftResponse.md) | Pydantic model | 267 | `BaseModel` | — |
+| [TriageConvertToTaskRequest](../entities/schemas_triage_TriageConvertToTaskRequest.md) | Pydantic model | 292 | `BaseModel` | — |
+| [TriageConvertToBacklogRequest](../entities/TriageConvertToBacklogRequest.md) | Pydantic model | 317 | `TriageConvertToTaskRequest` | Explicit project backlog destination; the legacy iteration contract stays required. |
+| [TriageSourceLinkOutcome](../entities/TriageSourceLinkOutcome.md) | Pydantic model | 324 | `BaseModel` | What conversion did with the intake's source link when it was not carried over unchanged. |
+| [TriageConvertToTaskResponse](../entities/schemas_triage_TriageConvertToTaskResponse.md) | Pydantic model | 345 | `BaseModel` | Response for triage item conversion. |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `current_triage_brief` | `(description, metadata)` | — | — |
+| `missing_filing_fields` | `(project_hint_id, labels, priority_hint) -> list[str]` | — | Names of the fields a filed item needs in order to be found and planned. |

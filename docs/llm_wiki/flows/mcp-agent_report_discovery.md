@@ -201,8 +201,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_report_discovery | _tool_call | 909 | `_tool_call('triage:write', ...)` |
-| _tool_call | enforce_mcp_access | 337 | `enforce_mcp_access(required_scope)` |
+| agent_report_discovery | _tool_call | 933 | `_tool_call('triage:write', ...)` |
+| _tool_call | enforce_mcp_access | 361 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 528 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

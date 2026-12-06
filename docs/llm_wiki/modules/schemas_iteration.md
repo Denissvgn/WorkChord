@@ -62,12 +62,13 @@ flowchart LR
 | [InvertedDependency](../entities/schemas_iteration_InvertedDependency.md) | 157 | `BaseModel` | A saved dependency whose dates start the dependent on or before its prerequisite's last day. |
 | [AgentDefinitionCriterion](../entities/AgentDefinitionCriterion.md) | 167 | `BaseModel` | One failed definition criterion, worded as the task's own readiness states it. |
 | [AgentDefinitionBlocker](../entities/schemas_iteration_AgentDefinitionBlocker.md) | 174 | `BaseModel` | A planned, agent-assigned task that does not pass the agent definition check. |
-| [IterationClosure](../entities/schemas_iteration_IterationClosure.md) | 181 | `BaseModel` | — |
-| [IterationPlanningReadinessSummary](../entities/schemas_iteration_IterationPlanningReadinessSummary.md) | 189 | `BaseModel` | Compact planning inputs used by persistent navigation. |
-| [IterationPage](../entities/IterationPage.md) | 222 | `BaseModel` | — |
-| [IterationDateMoveRequest](../entities/IterationDateMoveRequest.md) | 230 | `PlanningInputRevisions` | A proposed iteration start, end and calendar to check against shared capacity. |
-| [IterationPeriod](../entities/IterationPeriod.md) | 255 | `BaseModel` | An iteration's dates and annual calendars. |
-| [DateMoveBooking](../entities/DateMoveBooking.md) | 266 | `BaseModel` | Hours one other iteration books from the same person on one date. |
-| [DateMoveShortfall](../entities/DateMoveShortfall.md) | 274 | `BaseModel` | One person and date where the proposed period requests more than the person has. |
-| [DateMoveProfile](../entities/DateMoveProfile.md) | 291 | `BaseModel` | How the proposed period fits one person of the iteration team. |
-| [IterationDateMovePreview](../entities/IterationDateMovePreview.md) | 303 | `BaseModel` | Shared capacity for a proposed iteration period. Nothing is saved. |
+| [UndispatchableAgentRow](../entities/schemas_iteration_UndispatchableAgentRow.md) | 181 | `BaseModel` | An agent capacity row carrying open work whose profile has no agent the team's PM can dispatch. |
+| [IterationClosure](../entities/schemas_iteration_IterationClosure.md) | 200 | `BaseModel` | — |
+| [IterationPlanningReadinessSummary](../entities/schemas_iteration_IterationPlanningReadinessSummary.md) | 208 | `BaseModel` | Compact planning inputs used by persistent navigation. |
+| [IterationPage](../entities/IterationPage.md) | 246 | `BaseModel` | — |
+| [IterationDateMoveRequest](../entities/IterationDateMoveRequest.md) | 254 | `PlanningInputRevisions` | A proposed iteration start, end and calendar to check against shared capacity. |
+| [IterationPeriod](../entities/IterationPeriod.md) | 279 | `BaseModel` | An iteration's dates and annual calendars. |
+| [DateMoveBooking](../entities/DateMoveBooking.md) | 290 | `BaseModel` | Hours one other iteration books from the same person on one date. |
+| [DateMoveShortfall](../entities/DateMoveShortfall.md) | 298 | `BaseModel` | One person and date where the proposed period requests more than the person has. |
+| [DateMoveProfile](../entities/DateMoveProfile.md) | 315 | `BaseModel` | How the proposed period fits one person of the iteration team. |
+| [IterationDateMovePreview](../entities/IterationDateMovePreview.md) | 327 | `BaseModel` | Shared capacity for a proposed iteration period. Nothing is saved. |

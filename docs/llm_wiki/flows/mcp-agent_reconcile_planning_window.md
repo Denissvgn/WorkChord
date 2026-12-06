@@ -198,8 +198,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_reconcile_planning_window | _tool_call | 572 | `_tool_call('admin:write', ...)` |
-| _tool_call | enforce_mcp_access | 337 | `enforce_mcp_access(required_scope)` |
+| agent_reconcile_planning_window | _tool_call | 596 | `_tool_call('admin:write', ...)` |
+| _tool_call | enforce_mcp_access | 361 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 528 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

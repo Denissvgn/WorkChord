@@ -1,6 +1,6 @@
 # TriageConvertToBacklogRequest
 
-**Location:** `backend/app/schemas/triage.py:294`
+**Location:** `backend/app/schemas/triage.py:317`
 **Kind:** Pydantic model
 **Bases:** `TriageConvertToTaskRequest`
 **Module:** [schemas_triage](../modules/schemas_triage.md)

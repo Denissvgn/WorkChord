@@ -88,30 +88,30 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| update_external_link | ExternalLinkUpdate.model_validate | 529 | `ExternalLinkUpdate.model_validate(raw_data)` |
-| update_external_link | HTTPException | 531 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
-| update_external_link | str | 533 | `str(e)` |
-| update_external_link | link_service.update | 537 | `link_service.update(link_id, data)` |
-| update_external_link | HTTPException | 539 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
-| update_external_link | str | 539 | `str(e)` |
-| update_external_link | HTTPException | 541 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| update_external_link | link_service.link_to_response | 545 | `link_service.link_to_response(link)` |
+| update_external_link | ExternalLinkUpdate.model_validate | 532 | `ExternalLinkUpdate.model_validate(raw_data)` |
+| update_external_link | HTTPException | 534 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
+| update_external_link | str | 536 | `str(e)` |
+| update_external_link | link_service.update | 540 | `link_service.update(link_id, data)` |
+| update_external_link | HTTPException | 542 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
+| update_external_link | str | 542 | `str(e)` |
+| update_external_link | HTTPException | 544 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| update_external_link | link_service.link_to_response | 548 | `link_service.link_to_response(link)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `link_service.update` | `update_external_link` | 537 |
+| mutation | `link_service.update` | `update_external_link` | 540 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `update_external_link` | `ExternalLinkUpdate.model_validate` | 529 |
-| external_call | `update_external_link` | `HTTPException` | 531 |
-| external_call | `update_external_link` | `HTTPException` | 539 |
-| external_call | `update_external_link` | `HTTPException` | 541 |
-| unresolved_call | `update_external_link` | `link_service.link_to_response` | 545 |
+| unresolved_call | `update_external_link` | `ExternalLinkUpdate.model_validate` | 532 |
+| external_call | `update_external_link` | `HTTPException` | 534 |
+| external_call | `update_external_link` | `HTTPException` | 542 |
+| external_call | `update_external_link` | `HTTPException` | 544 |
+| unresolved_call | `update_external_link` | `link_service.link_to_response` | 548 |
 
 ## Behavior
 

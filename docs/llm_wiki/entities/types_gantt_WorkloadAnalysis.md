@@ -1,6 +1,6 @@
 # WorkloadAnalysis
 
-**Location:** `frontend/src/types/gantt.ts:217`
+**Location:** `frontend/src/types/gantt.ts:228`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_gantt](../modules/types_gantt.md)

@@ -80,6 +80,7 @@ the same audited command and read-model paths.
 | `app.services.task_domain_service` | `domain_capabilities`, `TaskDomainService`, `TaskDomainService` |
 | `app.services.task_postponement_service` | `TaskPostponementService` |
 | `app.services.task_replacement_service` | `TaskReplacementService` |
+| `app.services.task_routing_service` | `routing_check_on_read` |
 | `app.services.task_service` | `TaskService` |
 | `app.services.team_service` | `TeamService` |
 | `app.services.template_service` | `TemplateService` |
@@ -119,8 +120,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (28) |
-| Outbound | `backend` (71) |
+| Inbound | `backend` (29) |
+| Outbound | `backend` (72) |
 
 ### External packages
 
@@ -128,7 +129,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 0 |
 
-> All 99 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 101 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

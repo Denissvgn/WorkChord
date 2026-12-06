@@ -45,17 +45,17 @@ flowchart LR
     n0["AgentModelCatalogEntry (backend/app/models/agent.py)"]
     n1["Base (backend/app/database.py)"]
     n2["backend/app/models/__init__.py"]
-    n3["AgentModelCatalogService._catalog_entry (backend/app/services/agent_model_catalog_service.py)"]
-    n4["AgentModelCatalogService._catalog_response (backend/app/services/agent_model_catalog_service.py)"]
-    n5["backend/app/services/agent_service.py"]
-    n6["AgentTeamSetupService._catalog_entries (backend/app/services/agent_team_setup_service.py)"]
-    n7["AgentTeamSetupService._reconcile_bindings (backend/app/services/agent_team_setup_service.py)"]
-    n8["backend/app/services/execution_planning_window.py"]
-    n9["backend/app/services/manual_provenance_service.py"]
-    n10["backend/app/services/review_evidence.py"]
-    n11["backend/app/services/review_provenance.py"]
-    n12["RoutingQualificationKeyService._bounded_usage (backend/app/services/routing_qualification_key_service.py)"]
-    n13["RoutingQualificationKeyService._references (backend/app/services/routing_qualification_key_service.py)"]
+    n3["backend/app/services/agent_dispatchability.py"]
+    n4["AgentModelCatalogService._catalog_entry (backend/app/services/agent_model_catalog_service.py)"]
+    n5["AgentModelCatalogService._catalog_response (backend/app/services/agent_model_catalog_service.py)"]
+    n6["backend/app/services/agent_service.py"]
+    n7["AgentTeamSetupService._catalog_entries (backend/app/services/agent_team_setup_service.py)"]
+    n8["AgentTeamSetupService._reconcile_bindings (backend/app/services/agent_team_setup_service.py)"]
+    n9["backend/app/services/execution_planning_window.py"]
+    n10["backend/app/services/manual_provenance_service.py"]
+    n11["backend/app/services/review_evidence.py"]
+    n12["backend/app/services/review_provenance.py"]
+    n13["RoutingQualificationKeyService._bounded_usage (backend/app/services/routing_qualification_key_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -72,16 +72,16 @@ flowchart LR
     click n0 "../modules/models_agent.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
-    click n3 "../modules/agent_model_catalog_service.md"
+    click n3 "../modules/agent_dispatchability.md"
     click n4 "../modules/agent_model_catalog_service.md"
-    click n5 "../modules/agent_service.md"
-    click n6 "../modules/agent_team_setup_service.md"
+    click n5 "../modules/agent_model_catalog_service.md"
+    click n6 "../modules/agent_service.md"
     click n7 "../modules/agent_team_setup_service.md"
-    click n8 "../modules/execution_planning_window.md"
-    click n9 "../modules/manual_provenance_service.md"
-    click n10 "../modules/services_review_evidence.md"
-    click n11 "../modules/review_provenance.md"
-    click n12 "../modules/routing_qualification_key_service.md"
+    click n8 "../modules/agent_team_setup_service.md"
+    click n9 "../modules/execution_planning_window.md"
+    click n10 "../modules/manual_provenance_service.md"
+    click n11 "../modules/services_review_evidence.md"
+    click n12 "../modules/review_provenance.md"
     click n13 "../modules/routing_qualification_key_service.md"
 ```
 
@@ -102,6 +102,7 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
+| `agent_dispatchability` | import | [agent_dispatchability](../modules/agent_dispatchability.md) | — |
 | `AgentModelCatalogService._catalog_entry` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `AgentModelCatalogService._catalog_response` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `agent_service` | import | [agent_service](../modules/agent_service.md) | — |
@@ -112,6 +113,5 @@ flowchart LR
 | `review_evidence` | import | [services_review_evidence](../modules/services_review_evidence.md) | — |
 | `review_provenance` | import | [review_provenance](../modules/review_provenance.md) | — |
 | `RoutingQualificationKeyService._bounded_usage` | type_reference | [routing_qualification_key_service](../modules/routing_qualification_key_service.md) | — |
-| `RoutingQualificationKeyService._references` | type_reference | [routing_qualification_key_service](../modules/routing_qualification_key_service.md) | — |
 
-> References: showing 12 of 65 logical references; 53 omitted by the 12-row generated summary limit.
+> References: showing 12 of 67 logical references; 55 omitted by the 12-row generated summary limit.
