@@ -1,6 +1,6 @@
 # RoutingDecision
 
-**Location:** `frontend/src/components/tasks/TaskBulkOperationsPanel.tsx:49`
+**Location:** `frontend/src/components/tasks/TaskBulkOperationsPanel.tsx:50`
 **Kind:** Interface
 **Bases:** —
 **Module:** [TaskBulkOperationsPanel](../modules/TaskBulkOperationsPanel.md)

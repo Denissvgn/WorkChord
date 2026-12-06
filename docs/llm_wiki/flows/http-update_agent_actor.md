@@ -153,17 +153,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| update_agent_actor | require_scope | 736 | `require_scope(actor, 'admin')` |
+| update_agent_actor | require_scope | 738 | `require_scope(actor, 'admin')` |
 | require_scope | actor_has_scope | 118 | `actor_has_scope(actor, scope)` |
 | actor_has_scope | actor_scopes | 100 | `actor_scopes(actor)` |
 | actor_scopes | json.loads | 92 | `json.loads(actor.scopes)` |
 | actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 95 | `isinstance(scopes, list)` |
 | require_scope | AgentPermissionError | 119 | `AgentPermissionError(...)` |
-| update_agent_actor | service.db.get | 737 | `service.db.get(AgentActor, actor_id)` |
-| update_agent_actor | ValueError | 738 | `ValueError('Agent actor not found')` |
-| update_agent_actor | service.update_actor | 739 | `service.update_actor(actor, actor_id, data, drain_held_work=drain_held_work)` |
-| update_agent_actor | _handle_agent_error | 741 | `_handle_agent_error(exc, structured=True)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 340 | `isinstance(exc, AgentPermissionError)` |
+| update_agent_actor | service.db.get | 739 | `service.db.get(AgentActor, actor_id)` |
+| update_agent_actor | ValueError | 740 | `ValueError('Agent actor not found')` |
+| update_agent_actor | service.update_actor | 741 | `service.update_actor(actor, actor_id, data, drain_held_work=drain_held_work)` |
+| update_agent_actor | _handle_agent_error | 743 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 342 | `isinstance(exc, AgentPermissionError)` |
 
 ### Boundary effects
 
@@ -175,10 +175,10 @@ flowchart LR
 |---|---|---|---:|
 | external_call | `actor_scopes` | `json.loads` | 92 |
 | external_call | `actor_scopes` | `isinstance` | 95 |
-| unresolved_call | `update_agent_actor` | `service.db.get` | 737 |
-| external_call | `update_agent_actor` | `ValueError` | 738 |
-| unresolved_call | `update_agent_actor` | `service.update_actor` | 739 |
-| external_call | `_handle_agent_error` | `isinstance` | 340 |
+| unresolved_call | `update_agent_actor` | `service.db.get` | 739 |
+| external_call | `update_agent_actor` | `ValueError` | 740 |
+| unresolved_call | `update_agent_actor` | `service.update_actor` | 741 |
+| external_call | `_handle_agent_error` | `isinstance` | 342 |
 | step_limit | `update_agent_actor` | `first 12 steps` | 0 |
 
 ## Behavior

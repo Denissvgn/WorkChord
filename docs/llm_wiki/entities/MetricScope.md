@@ -1,6 +1,6 @@
 # MetricScope
 
-**Location:** `frontend/src/services/taskService.ts:290`
+**Location:** `frontend/src/services/taskService.ts:291`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [taskService](../modules/taskService.md)

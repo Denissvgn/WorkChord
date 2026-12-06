@@ -187,16 +187,16 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| record_release_deployment | getattr (backend/app/routers/proje…record_release_deployment) | 546 | `getattr(request.state, 'authority', None)` |
-| record_release_deployment | service.record | 549 | `service.record(project_id, release_id, data, recorded_via=recorded_via)` |
-| record_release_deployment | HTTPException | 551 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=...)` |
-| record_release_deployment | _localized_detail | 553 | `_localized_detail(service, str(...))` |
-| _localized_detail | resolve_runtime_ui_language | 77 | `resolve_runtime_ui_language(service.db)` |
-| resolve_runtime_ui_language | normalize_language | 407 | `normalize_language(default)` |
+| record_release_deployment | getattr (backend/app/routers/proje…record_release_deployment) | 548 | `getattr(request.state, 'authority', None)` |
+| record_release_deployment | service.record | 551 | `service.record(project_id, release_id, data, recorded_via=recorded_via)` |
+| record_release_deployment | HTTPException | 553 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=...)` |
+| record_release_deployment | _localized_detail | 555 | `_localized_detail(service, str(...))` |
+| _localized_detail | resolve_runtime_ui_language | 79 | `resolve_runtime_ui_language(service.db)` |
+| resolve_runtime_ui_language | normalize_language | 411 | `normalize_language(default)` |
 | normalize_language | str(…).strip().lower | 35 | `str(value or '').strip().lower(data not statically known)` |
 | normalize_language | str(…).strip (backend/app/services/lang…ice.py:normalize_language) | 35 | `str(value or '').strip(data not statically known)` |
 | normalize_language | str (backend/app/services/lang…ice.py:normalize_language) | 35 | `str(...)` |
-| resolve_runtime_ui_language | RuntimeSettingsService.get_app_settings | 412 | `RuntimeSettingsService(db).get_app_settings(data not statically known)` |
+| resolve_runtime_ui_language | RuntimeSettingsService.get_app_settings | 416 | `RuntimeSettingsService(db).get_app_settings(data not statically known)` |
 | RuntimeSettingsService.get_app_settings | RuntimeSettingsService.resolve | 337 | `self.resolve('app.ui_language')` |
 
 ### Boundary effects
@@ -207,9 +207,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `record_release_deployment` | `getattr` | 546 |
-| unresolved_call | `record_release_deployment` | `service.record` | 549 |
-| external_call | `record_release_deployment` | `HTTPException` | 551 |
+| external_call | `record_release_deployment` | `getattr` | 548 |
+| unresolved_call | `record_release_deployment` | `service.record` | 551 |
+| external_call | `record_release_deployment` | `HTTPException` | 553 |
 | unresolved_call | `normalize_language` | `str(value or '').strip().lower` | 35 |
 | unresolved_call | `normalize_language` | `str(value or '').strip` | 35 |
 | step_limit | `record_release_deployment` | `first 12 steps` | 0 |

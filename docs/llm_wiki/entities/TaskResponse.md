@@ -1,7 +1,7 @@
 # TaskResponse
 
-**Location:** `backend/app/schemas/task.py:195`
-**Kind:** Pydantic model
+**Location:** `backend/app/schemas/task.py:207`
+**Kind:** Class
 **Bases:** `TaskMetricSignals`
 **Module:** [schemas_task](../modules/schemas_task.md)
 
@@ -17,79 +17,81 @@ Schema for task response.
 
 ## Attributes
 
-| Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
-|------|------|-----------|----------|----------|---------|-------------|-------------|----------|
-| `iteration_revision` | `Optional[int]` | `iteration_revision` | No | Yes | `None` | — | — | — |
-| `baseline_start_date` | `Optional[date]` | `baseline_start_date` | No | Yes | `None` | — | — | — |
-| `baseline_end_date` | `Optional[date]` | `baseline_end_date` | No | Yes | `None` | — | — | — |
-| `baseline_revision` | `int` | `baseline_revision` | No | No | `0` | — | — | — |
-| `baseline_provenance` | `str` | `baseline_provenance` | No | No | `'legacy_unknown'` | — | — | — |
-| `started_at` | `Optional[datetime]` | `started_at` | No | Yes | `None` | — | — | — |
-| `resolved_at` | `Optional[datetime]` | `resolved_at` | No | Yes | `None` | — | — | — |
-| `accepted_at` | `Optional[datetime]` | `accepted_at` | No | Yes | `None` | — | — | — |
-| `id` | `int` | `id` | Yes | No | — | — | — | — |
-| `iteration_id` | `Optional[int]` | `iteration_id` | Yes | Yes | — | — | — | — |
-| `project_id` | `Optional[int]` | `project_id` | No | Yes | `None` | — | — | — |
-| `milestone_id` | `Optional[int]` | `milestone_id` | No | Yes | `None` | — | — | — |
-| `parent_id` | `Optional[int]` | `parent_id` | Yes | Yes | — | — | — | — |
-| `title` | `str` | `title` | Yes | No | — | — | — | — |
-| `description` | `Optional[str]` | `description` | Yes | Yes | — | — | — | — |
-| `priority` | `int` | `priority` | Yes | No | — | — | — | — |
-| `effort_days` | `Optional[float]` | `effort_days` | Yes | Yes | — | — | — | — |
-| `effort_hours` | `Optional[float]` | `effort_hours` | Yes | Yes | — | — | — | — |
-| `nominal_day_hours` | `float` | `nominal_day_hours` | No | No | `8` | — | — | — |
-| `estimate_provenance` | `str` | `estimate_provenance` | No | No | `'unknown'` | — | — | — |
-| `owner_profile_id` | `Optional[int]` | `owner_profile_id` | No | Yes | `None` | — | — | — |
-| `owner` | `Optional[TaskAssignee]` | `owner` | No | Yes | `None` | — | — | — |
-| `ownership_provenance` | `str` | `ownership_provenance` | No | No | `'unassigned'` | — | — | — |
-| `agent_working` | `Optional[bool]` | `agent_working` | No | Yes | `None` | — | — | — |
-| `blocked_reason` | `Optional[str]` | `blocked_reason` | No | Yes | `None` | — | — | — |
-| `canceled_at` | `Optional[datetime]` | `canceled_at` | No | Yes | `None` | — | — | — |
-| `canceled_reason` | `Optional[str]` | `canceled_reason` | No | Yes | `None` | — | — | — |
-| `execution_mode` | `str` | `execution_mode` | No | No | `'scheduled'` | — | — | — |
-| `brief` | `Optional[TaskBrief]` | `brief` | No | Yes | `None` | — | — | — |
-| `brief_revision` | `int` | `brief_revision` | No | No | `0` | — | — | — |
-| `brief_provenance` | `str` | `brief_provenance` | No | No | `'legacy_text'` | — | — | — |
-| `legacy_description` | `Optional[str]` | `legacy_description` | No | Yes | `None` | — | — | — |
-| `brief_migration_notes` | `list[str]` | `brief_migration_notes` | No | No | factory: `list` | — | — | — |
-| `artifact_revision` | `int` | `artifact_revision` | No | No | `0` | — | — | — |
-| `progress` | `Optional[dict[str, Any]]` | `progress` | No | Yes | `None` | — | — | — |
-| `project` | `Optional[TaskProject]` | `project` | No | Yes | `None` | — | — | — |
-| `milestone` | `Optional[TaskMilestone]` | `milestone` | No | Yes | `None` | — | — | — |
-| `assignee` | `Optional[TaskAssignee]` | `assignee` | No | Yes | `None` | — | — | — |
-| `status` | `str` | `status` | Yes | No | — | — | — | — |
-| `displayed_state` | `Optional[str]` | `displayed_state` | No | Yes | `None` | — | — | The state to show: the stored status, or canceled / superseded for withdrawn work. Canceled work keeps the status it had when it was canceled; read this instead of status to count or show it. |
-| `successor_task_id` | `Optional[int]` | `successor_task_id` | No | Yes | `None` | — | — | The task that delivers this task's work instead, for superseded work. |
-| `successor_kind` | `Optional[Literal['replacement', 'supersession']]` | `successor_kind` | No | Yes | `None` | — | — | How the successor delivers it: a clean replacement or an earlier supersession. |
-| `start_date` | `Optional[date]` | `start_date` | Yes | Yes | — | — | — | — |
-| `end_date` | `Optional[date]` | `end_date` | Yes | Yes | — | — | — | — |
-| `actual_start_date` | `Optional[date]` | `actual_start_date` | No | Yes | `None` | — | — | — |
-| `actual_end_date` | `Optional[date]` | `actual_end_date` | No | Yes | `None` | — | — | — |
-| `min_start_date` | `Optional[date]` | `min_start_date` | No | Yes | `None` | — | — | — |
-| `max_end_date` | `Optional[date]` | `max_end_date` | No | Yes | `None` | — | — | — |
-| `is_overdue` | `bool` | `is_overdue` | No | No | `False` | — | — | — |
-| `is_delayed` | `bool` | `is_delayed` | No | No | `False` | — | — | — |
-| `is_composite` | `bool` | `is_composite` | No | No | `False` | — | — | — |
-| `is_optional` | `bool` | `is_optional` | No | No | `False` | — | — | — |
-| `is_deferred` | `bool` | `is_deferred` | No | No | `False` | — | — | — |
-| `is_outside_constraints` | `bool` | `is_outside_constraints` | No | No | `False` | — | — | — |
-| `tags` | `list[str]` | `tags` | No | No | `[]` | — | — | — |
-| `sort_order` | `int` | `sort_order` | No | No | `0` | — | — | — |
-| `external_key` | `Optional[str]` | `external_key` | No | Yes | `None` | — | — | — |
-| `source` | `Optional[str]` | `source` | No | Yes | `None` | — | — | — |
-| `source_url` | `Optional[str]` | `source_url` | No | Yes | `None` | — | — | — |
-| `external_links` | `list[ExternalLinkResponse]` | `external_links` | No | No | factory: `list` | — | — | — |
-| `request_count` | `int` | `request_count` | No | No | `0` | — | — | — |
-| `agent_readiness` | `TaskAgentReadiness` | `agent_readiness` | No | No | factory: `TaskAgentReadiness` | — | — | — |
-| `delivery_holds` | `list[dict[str, Any]]` | `delivery_holds` | No | No | factory: `list` | — | — | Delivery prerequisites not yet satisfied, each with reason, hold case and next owner. Filled on the agent pipeline and task context. |
-| `merge_hold` | `Optional[dict[str, Any]]` | `merge_hold` | No | Yes | `None` | — | — | Why Implemented work cannot be accepted yet: its delivery pull request is not verified as merged into the intended target. Filled on the agent pipeline, task detail and a pass recorded as a merge approval. |
-| `version` | `int` | `version` | No | No | `1` | — | — | — |
-| `claimed_by` | `Optional[TaskClaimedBy]` | `claimed_by` | No | Yes | `None` | — | — | — |
-| `claim_expires_at` | `Optional[datetime]` | `claim_expires_at` | No | Yes | `None` | — | — | — |
-| `updated_at` | `Optional[datetime]` | `updated_at` | No | Yes | `None` | — | — | — |
-| `children` | `list['TaskResponse']` | `children` | No | No | `[]` | — | — | — |
-| `dependencies` | `list[int]` | `dependencies` | No | No | `[]` | — | — | — |
-| `routing_check` | `Optional[RoutingCheck]` | `routing_check` | No | Yes | `None` | — | — | Present on a single-task read (the task, its detail and the agent task read) and on a write that changed the assignee or routing: whether the routing is consistent, its issues and a consistent replacement with a suggested reviewer. GET /api/tasks/{id}/routing/check reads it alone, also for a proposed assignee. |
+| Name | Type | Default | Description |
+|------|------|---------|-------------|
+| `iteration_revision` | `Optional[int]` | `None` | — |
+| `baseline_start_date` | `Optional[date]` | `None` | — |
+| `baseline_end_date` | `Optional[date]` | `None` | — |
+| `baseline_revision` | `int` | `0` | — |
+| `baseline_provenance` | `str` | `'legacy_unknown'` | — |
+| `started_at` | `Optional[datetime]` | `None` | — |
+| `resolved_at` | `Optional[datetime]` | `None` | — |
+| `accepted_at` | `Optional[datetime]` | `None` | — |
+| `id` | `int` | *required* | — |
+| `iteration_id` | `Optional[int]` | *required* | — |
+| `project_id` | `Optional[int]` | `None` | — |
+| `milestone_id` | `Optional[int]` | `None` | — |
+| `parent_id` | `Optional[int]` | *required* | — |
+| `title` | `str` | *required* | — |
+| `description` | `Optional[str]` | *required* | — |
+| `priority` | `int` | *required* | — |
+| `effort_days` | `Optional[float]` | *required* | — |
+| `effort_hours` | `Optional[float]` | *required* | — |
+| `nominal_day_hours` | `float` | `8` | — |
+| `estimate_provenance` | `str` | `'unknown'` | — |
+| `owner_profile_id` | `Optional[int]` | `None` | — |
+| `owner` | `Optional[TaskAssignee]` | `None` | — |
+| `ownership_provenance` | `str` | `'unassigned'` | — |
+| `agent_working` | `Optional[bool]` | `None` | — |
+| `blocked_reason` | `Optional[str]` | `None` | — |
+| `canceled_at` | `Optional[datetime]` | `None` | — |
+| `canceled_reason` | `Optional[str]` | `None` | — |
+| `execution_mode` | `str` | `'scheduled'` | — |
+| `brief` | `Optional[TaskBrief]` | `None` | — |
+| `brief_revision` | `int` | `0` | — |
+| `brief_provenance` | `str` | `'legacy_text'` | — |
+| `legacy_description` | `Optional[str]` | `None` | — |
+| `brief_migration_notes` | `list[str]` | *required* | — |
+| `artifact_revision` | `int` | `0` | — |
+| `progress` | `Optional[dict[str, Any]]` | `None` | — |
+| `project` | `Optional[TaskProject]` | `None` | — |
+| `milestone` | `Optional[TaskMilestone]` | `None` | — |
+| `assignee` | `Optional[TaskAssignee]` | `None` | — |
+| `status` | `str` | *required* | — |
+| `displayed_state` | `Optional[str]` | `None` | The state to show: the stored status, or canceled / superseded for withdrawn work. Canceled work keeps the status it had when it was canceled; read this instead of status to count or show it. |
+| `successor_task_id` | `Optional[int]` | `None` | The task that delivers this task's work instead, for superseded work. |
+| `successor_kind` | `Optional[Literal['replacement', 'supersession']]` | `None` | How the successor delivers it: a clean replacement or an earlier supersession. |
+| `start_date` | `Optional[date]` | *required* | — |
+| `end_date` | `Optional[date]` | *required* | — |
+| `actual_start_date` | `Optional[date]` | `None` | — |
+| `actual_end_date` | `Optional[date]` | `None` | — |
+| `min_start_date` | `Optional[date]` | `None` | — |
+| `max_end_date` | `Optional[date]` | `None` | — |
+| `is_overdue` | `bool` | `False` | — |
+| `is_delayed` | `bool` | `False` | — |
+| `is_composite` | `bool` | `False` | — |
+| `is_optional` | `bool` | `False` | — |
+| `is_deferred` | `bool` | `False` | — |
+| `is_outside_constraints` | `bool` | `False` | — |
+| `tags` | `list[str]` | `[]` | — |
+| `sort_order` | `int` | `0` | — |
+| `external_key` | `Optional[str]` | `None` | — |
+| `source` | `Optional[str]` | `None` | — |
+| `source_url` | `Optional[str]` | `None` | — |
+| `external_links` | `list[ExternalLinkResponse]` | *required* | — |
+| `request_count` | `int` | `0` | — |
+| `agent_readiness` | `TaskAgentReadiness` | *required* | — |
+| `delivery_holds` | `list[dict[str, Any]]` | *required* | Delivery prerequisites not yet satisfied, each with reason, hold case and next owner. Filled on the agent pipeline and task context. |
+| `merge_hold` | `Optional[dict[str, Any]]` | `None` | Why Implemented work cannot be accepted yet: its delivery pull request is not verified as merged into the intended target. Filled on the agent pipeline, task detail and a pass recorded as a merge approval. |
+| `accepted_awaiting_merge` | `bool` | `False` | Implemented work with a current independent approval that waits only for its delivery merge. Work that depends on it may start; none of it can be accepted until this task closes. Filled on iteration task lists, task reads and the Gantt. |
+| `prerequisite_acceptance_flags` | `list[PrerequisiteAcceptanceFlag]` | *required* | Prerequisites this open work started on while they were accepted, awaiting merge, whose acceptance was later withdrawn or superseded. The work is not changed; review whether it still builds on the right base. |
+| `version` | `int` | `1` | — |
+| `claimed_by` | `Optional[TaskClaimedBy]` | `None` | — |
+| `claim_expires_at` | `Optional[datetime]` | `None` | — |
+| `updated_at` | `Optional[datetime]` | `None` | — |
+| `children` | `list['TaskResponse']` | `[]` | — |
+| `dependencies` | `list[int]` | `[]` | — |
+| `routing_check` | `Optional[RoutingCheck]` | `None` | Present on a single-task read (the task, its detail and the agent task read) and on a write that changed the assignee or routing: whether the routing is consistent, its issues and a consistent replacement with a suggested reviewer. GET /api/tasks/{id}/routing/check reads it alone, also for a proposed assignee. |
 
 ## Methods
 
@@ -110,11 +112,11 @@ flowchart LR
     n7["get_project_tasks (backend/app/routers/projects.py)"]
     n8["create_backlog_task (backend/app/routers/task_domain.py)"]
     n9["owner_accept_task (backend/app/routers/task_domain.py)"]
-    n10["record_task_progress (backend/app/routers/task_domain.py)"]
-    n11["restore_backlog (backend/app/routers/task_domain.py)"]
-    n12["review_task (backend/app/routers/task_domain.py)"]
-    n13["task_command (backend/app/routers/task_domain.py)"]
-    n14["write_task_brief (backend/app/routers/task_domain.py)"]
+    n10["record_closed_acceptance (backend/app/routers/task_domain.py)"]
+    n11["record_task_progress (backend/app/routers/task_domain.py)"]
+    n12["restore_backlog (backend/app/routers/task_domain.py)"]
+    n13["review_task (backend/app/routers/task_domain.py)"]
+    n14["task_command (backend/app/routers/task_domain.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -150,7 +152,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_task](../modules/schemas_task.md) | 0 | `accepted_at`, `actual_end_date`, `actual_start_date`, `agent_readiness`, `agent_working`, `artifact_revision`, `assignee`, `baseline_end_date`, `baseline_provenance`, `baseline_revision`, `baseline_start_date`, `blocked_reason` |
+| [schemas_task](../modules/schemas_task.md) | 0 | `accepted_at`, `accepted_awaiting_merge`, `actual_end_date`, `actual_start_date`, `agent_readiness`, `agent_working`, `artifact_revision`, `assignee`, `baseline_end_date`, `baseline_provenance`, `baseline_revision`, `baseline_start_date` |
 
 ### Structure
 
@@ -170,10 +172,10 @@ flowchart LR
 | `get_project_tasks` | type_reference | [projects](../modules/projects.md) | — |
 | `create_backlog_task` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
 | `owner_accept_task` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
+| `record_closed_acceptance` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
 | `record_task_progress` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
 | `restore_backlog` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
 | `review_task` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
 | `task_command` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
-| `write_task_brief` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
 
-> References: showing 12 of 37 logical references; 25 omitted by the 12-row generated summary limit.
+> References: showing 12 of 39 logical references; 27 omitted by the 12-row generated summary limit.

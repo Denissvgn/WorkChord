@@ -1,6 +1,6 @@
 # TaskBriefService
 
-**Location:** `backend/app/services/task_brief_service.py:211`
+**Location:** `backend/app/services/task_brief_service.py:212`
 **Kind:** Class
 **Bases:** —
 **Module:** [task_brief_service](../modules/task_brief_service.md)
@@ -32,6 +32,8 @@ _Auto-generated from `TaskBriefService` in `backend/app/services/task_brief_serv
 | `owner_accept` | *(async)* `(task_id: int, data: OwnerAcceptanceWrite)` | — | Accept one resolved task as an owner override of publisher independence. |
 | `_owner_accept` | *(async)* `(task_id, data, reason)` | `@atomic_command` | — |
 | `review` | *(async)* `(task_id: int, data: TaskReviewWrite)` | `@atomic_command` | — |
+| `record_closed_acceptance` | *(async)* `(task_id: int, data: ClosedAcceptanceWrite)` | — | Record an acceptance that was really given for work that is already closed. |
+| `_record_closed_acceptance` | *(async)* `(task_id, data, reason, accountable)` | `@atomic_command` | — |
 
 ## Relationships
 
@@ -46,11 +48,11 @@ flowchart LR
     n5["convert_task_brief (backend/app/routers/task_domain.py)"]
     n6["convert_task_routing (backend/app/routers/task_domain.py)"]
     n7["owner_accept_task (backend/app/routers/task_domain.py)"]
-    n8["record_task_progress (backend/app/routers/task_domain.py)"]
-    n9["review_task (backend/app/routers/task_domain.py)"]
-    n10["write_task_brief (backend/app/routers/task_domain.py)"]
-    n11["AgentWorkService._terminal_work (backend/app/services/agent_work_service.py)"]
-    n12["AgentWorkService.review (backend/app/services/agent_work_service.py)"]
+    n8["record_closed_acceptance (backend/app/routers/task_domain.py)"]
+    n9["record_task_progress (backend/app/routers/task_domain.py)"]
+    n10["review_task (backend/app/routers/task_domain.py)"]
+    n11["write_task_brief (backend/app/routers/task_domain.py)"]
+    n12["_close_as_review (backend/app/routers/tasks.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -74,15 +76,15 @@ flowchart LR
     click n8 "../modules/routers_task_domain.md"
     click n9 "../modules/routers_task_domain.md"
     click n10 "../modules/routers_task_domain.md"
-    click n11 "../modules/agent_work_service.md"
-    click n12 "../modules/agent_work_service.md"
+    click n11 "../modules/routers_task_domain.md"
+    click n12 "../modules/tasks.md"
 ```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [task_brief_service](../modules/task_brief_service.md) | 15 | — |
+| [task_brief_service](../modules/task_brief_service.md) | 17 | — |
 
 ### References
 
@@ -95,10 +97,10 @@ flowchart LR
 | `convert_task_brief` | call | [routers_task_domain](../modules/routers_task_domain.md) | 1 |
 | `convert_task_routing` | call | [routers_task_domain](../modules/routers_task_domain.md) | 1 |
 | `owner_accept_task` | call | [routers_task_domain](../modules/routers_task_domain.md) | 1 |
+| `record_closed_acceptance` | call | [routers_task_domain](../modules/routers_task_domain.md) | 1 |
 | `record_task_progress` | call | [routers_task_domain](../modules/routers_task_domain.md) | 1 |
 | `review_task` | call | [routers_task_domain](../modules/routers_task_domain.md) | 1 |
 | `write_task_brief` | call | [routers_task_domain](../modules/routers_task_domain.md) | 1 |
-| `AgentWorkService._terminal_work` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
-| `AgentWorkService.review` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
+| `_close_as_review` | call | [tasks](../modules/tasks.md) | 1 |
 
-> References: showing 12 of 51 logical references; 39 omitted by the 12-row generated summary limit.
+> References: showing 12 of 54 logical references; 42 omitted by the 12-row generated summary limit.

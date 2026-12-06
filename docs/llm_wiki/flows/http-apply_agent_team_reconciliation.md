@@ -136,17 +136,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| apply_agent_team_reconciliation | AgentPlanningCommandContext | 547 | `AgentPlanningCommandContext(idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
-| apply_agent_team_reconciliation | service.apply | 552 | `service.apply(actor, data, command=command)` |
-| apply_agent_team_reconciliation | _handle_agent_error | 554 | `_handle_agent_error(exc, structured=True)` |
-| _handle_agent_error | isinstance | 340 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | str | 342 | `str(exc)` |
+| apply_agent_team_reconciliation | AgentPlanningCommandContext | 549 | `AgentPlanningCommandContext(idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
+| apply_agent_team_reconciliation | service.apply | 554 | `service.apply(actor, data, command=command)` |
+| apply_agent_team_reconciliation | _handle_agent_error | 556 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance | 342 | `isinstance(exc, AgentPermissionError)` |
 | _handle_agent_error | str | 344 | `str(exc)` |
-| _handle_agent_error | HTTPException | 346 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
-| _handle_agent_error | isinstance | 347 | `isinstance(exc, AgentRoutingConflictError)` |
-| _handle_agent_error | HTTPException | 348 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_agent_error | exc.detail | 348 | `exc.detail(data not statically known)` |
-| _handle_agent_error | isinstance | 349 | `isinstance(exc, AgentTeamSetupConflictError)` |
+| _handle_agent_error | str | 346 | `str(exc)` |
+| _handle_agent_error | HTTPException | 348 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
+| _handle_agent_error | isinstance | 349 | `isinstance(exc, AgentRoutingConflictError)` |
+| _handle_agent_error | HTTPException | 350 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_agent_error | exc.detail | 350 | `exc.detail(data not statically known)` |
+| _handle_agent_error | isinstance | 351 | `isinstance(exc, AgentTeamSetupConflictError)` |
 
 ### Boundary effects
 
@@ -156,13 +156,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `apply_agent_team_reconciliation` | `service.apply` | 552 |
-| external_call | `_handle_agent_error` | `isinstance` | 340 |
-| external_call | `_handle_agent_error` | `HTTPException` | 346 |
-| external_call | `_handle_agent_error` | `isinstance` | 347 |
+| unresolved_call | `apply_agent_team_reconciliation` | `service.apply` | 554 |
+| external_call | `_handle_agent_error` | `isinstance` | 342 |
 | external_call | `_handle_agent_error` | `HTTPException` | 348 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 348 |
 | external_call | `_handle_agent_error` | `isinstance` | 349 |
+| external_call | `_handle_agent_error` | `HTTPException` | 350 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 350 |
+| external_call | `_handle_agent_error` | `isinstance` | 351 |
 | step_limit | `apply_agent_team_reconciliation` | `first 12 steps` | 0 |
 
 ## Behavior

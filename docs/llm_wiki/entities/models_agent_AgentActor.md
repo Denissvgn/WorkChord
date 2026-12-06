@@ -118,4 +118,4 @@ flowchart LR
 | `apply_capacity_transfer` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `apply_planning_schedule` | type_reference | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 
-> References: showing 12 of 562 logical references; 550 omitted by the 12-row generated summary limit.
+> References: showing 12 of 563 logical references; 551 omitted by the 12-row generated summary limit.

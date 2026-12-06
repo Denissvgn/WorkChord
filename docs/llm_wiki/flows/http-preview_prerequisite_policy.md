@@ -2,19 +2,22 @@
 
 **Entry point:** `preview_prerequisite_policy` (`http`)
 **Source:** [iterations](../modules/iterations.md)
-**Modules touched:** [authority](../modules/authority.md), [config](../modules/config.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), and 13 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [authority](../modules/authority.md), [config](../modules/config.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), and 15 more
 
 **Complete modules touched:**
 
+- [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [authority](../modules/authority.md)
 - [config](../modules/config.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
+- [delivery_merge_gate](../modules/delivery_merge_gate.md)
 - [execution_planning_window](../modules/execution_planning_window.md)
 - [external_link_service](../modules/external_link_service.md)
 - [github_links](../modules/github_links.md)
 - [github_reconciliation_service](../modules/github_reconciliation_service.md)
 - [iteration_service](../modules/iteration_service.md)
 - [iterations](../modules/iterations.md)
+- [merge_approval_service](../modules/merge_approval_service.md)
 - [models_delivery_dependency](../modules/models_delivery_dependency.md)
 - [review_provenance](../modules/review_provenance.md)
 - [task_acceptance](../modules/task_acceptance.md)
@@ -39,26 +42,26 @@ sequenceDiagram
     participant p6 as get_settings
     participant p7 as DeliveryDependencyService._accepted
     participant p8 as DeliveryDependencyService.strict_delivery_evidence
-    participant p9 as DeliveryDependencyService._merge_evidence
-    participant p10 as DeliveryDependencyService._hold
-    participant p11 as has_current_acceptance
-    participant p12 as delivering_leaves
-    participant p13 as worker_submission_receipt
-    participant p14 as parse_github_url
-    participant p15 as GitHubReconciliationService._pull_links
-    participant p16 as current_link_observation
-    participant p17 as ExternalLinkService.iter_task_pull_links
-    participant p18 as acceptance_exists
-    participant p19 as _commit
-    participant p20 as candidate_version
-    participant p21 as current_window
-    participant p22 as qualifying_acceptance
-    participant p23 as pull_request_key
-    participant p24 as AuthorityError
-    participant p25 as DeliveryDependency
-    participant p26 as reopen_step
-    participant p27 as Settings
-    participant p28 as TaskService._task_subtree_ids
+    participant p9 as awaiting_merge_approval
+    participant p10 as DeliveryDependencyService._merge_evidence
+    participant p11 as DeliveryDependencyService._hold
+    participant p12 as has_current_acceptance
+    participant p13 as _current
+    participant p14 as delivering_leaves
+    participant p15 as worker_submission_receipt
+    participant p16 as parse_github_url
+    participant p17 as GitHubReconciliationService._pull_links
+    participant p18 as current_link_observation
+    participant p19 as stale_reasons
+    participant p20 as ExternalLinkService.iter_task_pull_links
+    participant p21 as acceptance_exists
+    participant p22 as _commit
+    participant p23 as candidate_version
+    participant p24 as current_window
+    participant p25 as current_submission
+    participant p26 as qualifying_acceptance
+    participant p27 as pull_request_key
+    participant p28 as AuthorityError
     participant p29 as HTTPException
     participant p30 as (…).all (backend/app/routers/itera…eview_prerequisite_policy)
     p0->>p1: require_project
@@ -69,33 +72,33 @@ sequenceDiagram
     p1->>p6: get_settings
     p2->>p7: DeliveryDependencyService._accepted
     p2->>p8: DeliveryDependencyService.strict_delivery_evidence
-    p2->>p9: DeliveryDependencyService._merge_evidence
-    p2->>p10: DeliveryDependencyService._hold
-    p7->>p11: has_current_acceptance
-    p7->>p12: delivering_leaves
-    p8->>p13: worker_submission_receipt
-    p8->>p14: parse_github_url
-    p8->>p15: GitHubReconciliationService._pull_links
-    p8->>p16: current_link_observation
-    p15->>p17: ExternalLinkService.iter_task_pull_links
-    p11->>p18: acceptance_exists
-    p14->>p19: _commit
-    p13->>p20: candidate_version
-    p20->>p21: current_window
-    p18->>p22: qualifying_acceptance
-    p17->>p23: pull_request_key
-    p1->>p24: AuthorityError
-    p2->>p25: DeliveryDependency
-    p2->>p26: reopen_step
-    p6->>p27: Settings
-    p7->>p28: TaskService._task_subtree_ids
+    p2->>p9: awaiting_merge_approval
+    p2->>p10: DeliveryDependencyService._merge_evidence
+    p2->>p11: DeliveryDependencyService._hold
+    p7->>p12: has_current_acceptance
+    p9->>p13: _current
+    p7->>p14: delivering_leaves
+    p8->>p15: worker_submission_receipt
+    p8->>p16: parse_github_url
+    p8->>p17: GitHubReconciliationService._pull_links
+    p8->>p18: current_link_observation
+    p13->>p19: stale_reasons
+    p17->>p20: ExternalLinkService.iter_task_pull_links
+    p12->>p21: acceptance_exists
+    p16->>p22: _commit
+    p15->>p23: candidate_version
+    p23->>p24: current_window
+    p19->>p25: current_submission
+    p21->>p26: qualifying_acceptance
+    p20->>p27: pull_request_key
+    p1->>p28: AuthorityError
     p0-->>p29: HTTPException(status_code=404, detail='Iteration not found')
     p0-->>p30: (…).all (backend/app/routers/itera…eview_prerequisite_policy)
 ```
 
-> Call sequence diagram shows 30 of 328 interactions; 298 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 365 interactions; 335 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 76 (75 omitted); unresolved 1 of 182 (181 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 85 (84 omitted); unresolved 1 of 200 (199 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -104,12 +107,12 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/iteration_service.py:IterationService.get_by_id` | 2 | - | unresolved | 5 |
 | `backend/app/services/iteration_service.py:IterationService.get_by_id` | 2 | - | external | 3 |
 | `backend/app/authority.py:require_project` | 13 | - | unresolved | 2 |
+| `backend/app/config.py:get_settings` | 15 | [backend/app/config.py](../modules/config.md) | internal | 1 |
 | `backend/app/authority.py:require_project` | 13 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
 | `backend/app/routers/iterations.py:preview_prerequisite_policy` | 1 | - | unresolved | 5 |
 | `backend/app/routers/iterations.py:preview_prerequisite_policy` | 1 | - | external | 3 |
 | `backend/app/services/delivery_dependency_service.py:DeliveryDependencyService.projection` | 30 | - | unresolved | 24 |
-| `backend/app/services/delivery_dependency_service.py:DeliveryDependencyService.projection` | 30 | - | external | 7 |
-> Omission summary shows 8 of 68 groups; 60 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 82 groups; 74 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -122,9 +125,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 71; effect analysis evaluated: 50, partial: 1, unavailable: 20. Counts include steps omitted from the displayed trace.
+Source steps: 81; effect analysis evaluated: 60, partial: 1, unavailable: 20. Counts include steps omitted from the displayed trace.
 
-Collector observations for 51 source steps with known totals: observed: 292, emitted: 286, omitted: 6. Unavailable totals are excluded.
+Collector observations for 61 source steps with known totals: observed: 336, emitted: 330, omitted: 6. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

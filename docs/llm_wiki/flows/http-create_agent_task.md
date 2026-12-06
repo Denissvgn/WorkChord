@@ -131,17 +131,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| create_agent_task | service.create_task | 1446 | `service.create_task(iteration_id, actor, data, idempotency_key)` |
-| create_agent_task | _handle_agent_error | 1448 | `_handle_agent_error(exc)` |
-| _handle_agent_error | isinstance | 340 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | str | 342 | `str(exc)` |
+| create_agent_task | service.create_task | 1451 | `service.create_task(iteration_id, actor, data, idempotency_key)` |
+| create_agent_task | _handle_agent_error | 1453 | `_handle_agent_error(exc)` |
+| _handle_agent_error | isinstance | 342 | `isinstance(exc, AgentPermissionError)` |
 | _handle_agent_error | str | 344 | `str(exc)` |
-| _handle_agent_error | HTTPException | 346 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
-| _handle_agent_error | isinstance | 347 | `isinstance(exc, AgentRoutingConflictError)` |
-| _handle_agent_error | HTTPException | 348 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_agent_error | exc.detail | 348 | `exc.detail(data not statically known)` |
-| _handle_agent_error | isinstance | 349 | `isinstance(exc, AgentTeamSetupConflictError)` |
+| _handle_agent_error | str | 346 | `str(exc)` |
+| _handle_agent_error | HTTPException | 348 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
+| _handle_agent_error | isinstance | 349 | `isinstance(exc, AgentRoutingConflictError)` |
 | _handle_agent_error | HTTPException | 350 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_agent_error | exc.detail | 350 | `exc.detail(data not statically known)` |
+| _handle_agent_error | isinstance | 351 | `isinstance(exc, AgentTeamSetupConflictError)` |
+| _handle_agent_error | HTTPException | 352 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
 
 ### Boundary effects
 
@@ -151,14 +151,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `create_agent_task` | `service.create_task` | 1446 |
-| external_call | `_handle_agent_error` | `isinstance` | 340 |
-| external_call | `_handle_agent_error` | `HTTPException` | 346 |
-| external_call | `_handle_agent_error` | `isinstance` | 347 |
+| unresolved_call | `create_agent_task` | `service.create_task` | 1451 |
+| external_call | `_handle_agent_error` | `isinstance` | 342 |
 | external_call | `_handle_agent_error` | `HTTPException` | 348 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 348 |
 | external_call | `_handle_agent_error` | `isinstance` | 349 |
 | external_call | `_handle_agent_error` | `HTTPException` | 350 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 350 |
+| external_call | `_handle_agent_error` | `isinstance` | 351 |
+| external_call | `_handle_agent_error` | `HTTPException` | 352 |
 | step_limit | `create_agent_task` | `first 12 steps` | 0 |
 
 ## Behavior

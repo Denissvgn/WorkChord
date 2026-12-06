@@ -1,7 +1,7 @@
 # TaskStatusService_change_status
 
 **Entry point:** `task_status_service.TaskStatusService.change_status`
-**Modules involved:** [authority](../modules/authority.md), [commands](../modules/commands.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), [language_service](../modules/language_service.md), [services_work_metrics](../modules/services_work_metrics.md), [snapshot_service](../modules/snapshot_service.md), [task_brief_service](../modules/task_brief_service.md), [task_root_blocker_service](../modules/task_root_blocker_service.md), [task_status_service](../modules/task_status_service.md)
+**Modules involved:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [authority](../modules/authority.md), [commands](../modules/commands.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), [language_service](../modules/language_service.md), [services_work_metrics](../modules/services_work_metrics.md), [snapshot_service](../modules/snapshot_service.md), [task_brief_service](../modules/task_brief_service.md), [task_root_blocker_service](../modules/task_root_blocker_service.md), [task_status_service](../modules/task_status_service.md)
 
 > Apply one valid direct transition and reconcile its ancestor chain.
 
@@ -26,13 +26,16 @@
 16. `task_root_blocker_service.TaskRootBlockerService.root_blocker`
 17. `task_root_blocker_service.TaskRootBlockerService`
 18. `task_root_blocker_service.root_blocker_suffix`
-19. `snapshot_service.SnapshotService`
-20. `task_brief_service.TaskBriefService.record_review`
-21. `task_brief_service.TaskBriefService`
-22. `commands.commit_or_flush`
+19. `accepted_prerequisites.accepted_unmerged`
+20. `snapshot_service.SnapshotService`
+21. `accepted_prerequisites.record_start`
+22. `task_brief_service.TaskBriefService.record_review`
+23. `task_brief_service.TaskBriefService`
+24. `commands.commit_or_flush`
 
 ## Touches
 
+- [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [authority](../modules/authority.md)
 - [commands](../modules/commands.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)

@@ -11,6 +11,7 @@ A release counts the current independent decisions on its linked work.
 | Source | Symbols |
 |--------|---------|
 | `app` | `mcp_server`, `database` |
+| `app.authority` | `internal_authority` |
 | `app.config` | `get_settings` |
 | `app.main` | `app` |
 | `app.models.agent` | `AgentTaskAssignment`, `TaskEvent`, `AgentIdempotencyRecord`, `AgentIdempotencyRecord` |
@@ -18,6 +19,7 @@ A release counts the current independent decisions on its linked work.
 | `app.models.iteration` | `Iteration`, `Iteration` |
 | `app.models.project` | `Project` |
 | `app.models.release` | `Release` |
+| `app.models.task` | `Task` |
 | `app.models.task_brief` | `TaskReviewRecord`, `TaskReviewRecord` |
 | `app.models.team_member` | `TeamMemberProfile` |
 | `app.routers.task_domain` | `current_task_review`, `task_reviews`, `current_task_review` |
@@ -66,7 +68,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (1) |
-| Outbound | `backend` (32) |
+| Outbound | `backend` (34) |
 
 ### External packages
 
@@ -74,7 +76,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 33 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 35 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

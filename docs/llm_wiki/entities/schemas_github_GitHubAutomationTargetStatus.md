@@ -1,10 +1,10 @@
 # GitHubAutomationTargetStatus
 
-**Location:** `backend/app/schemas/github.py:18`
+**Location:** `backend/app/schemas/github.py:19`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [schemas_github](../modules/schemas_github.md)
-**Target:** `Literal['active', 'resolved', 'closed']`
+**Target:** `Literal['active', 'resolved']`
 
 ## Description
 

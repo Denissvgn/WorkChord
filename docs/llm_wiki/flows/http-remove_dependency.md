@@ -92,12 +92,12 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| remove_dependency | service.remove_dependency | 657 | `service.remove_dependency(task_id, depends_on_id, expected_version=expected_version)` |
-| remove_dependency | _raise_task_version_conflict | 659 | `_raise_task_version_conflict(exc)` |
-| _raise_task_version_conflict | HTTPException (backend/app/routers/tasks…aise_task_version_conflict) | 59 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _raise_task_version_conflict | exc.detail | 61 | `exc.detail(data not statically known)` |
-| remove_dependency | HTTPException (backend/app/routers/tasks.py:remove_dependency) | 661 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| remove_dependency | MessageResponse | 665 | `MessageResponse(message=..., success=True)` |
+| remove_dependency | service.remove_dependency | 676 | `service.remove_dependency(task_id, depends_on_id, expected_version=expected_version)` |
+| remove_dependency | _raise_task_version_conflict | 678 | `_raise_task_version_conflict(exc)` |
+| _raise_task_version_conflict | HTTPException (backend/app/routers/tasks…aise_task_version_conflict) | 61 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _raise_task_version_conflict | exc.detail | 63 | `exc.detail(data not statically known)` |
+| remove_dependency | HTTPException (backend/app/routers/tasks.py:remove_dependency) | 680 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| remove_dependency | MessageResponse | 684 | `MessageResponse(message=..., success=True)` |
 
 ### Boundary effects
 
@@ -107,10 +107,10 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `remove_dependency` | `service.remove_dependency` | 657 |
-| external_call | `_raise_task_version_conflict` | `HTTPException` | 59 |
-| unresolved_call | `_raise_task_version_conflict` | `exc.detail` | 61 |
-| external_call | `remove_dependency` | `HTTPException` | 661 |
+| unresolved_call | `remove_dependency` | `service.remove_dependency` | 676 |
+| external_call | `_raise_task_version_conflict` | `HTTPException` | 61 |
+| unresolved_call | `_raise_task_version_conflict` | `exc.detail` | 63 |
+| external_call | `remove_dependency` | `HTTPException` | 680 |
 
 ## Behavior
 

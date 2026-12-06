@@ -118,4 +118,4 @@ flowchart LR
 | `ReleaseService._emit_release_shipped_events` | type_reference | [release_service](../modules/release_service.md) | — |
 | `ReleaseService._emit_update_events` | type_reference | [release_service](../modules/release_service.md) | — |
 
-> References: showing 12 of 50 logical references; 38 omitted by the 12-row generated summary limit.
+> References: showing 12 of 51 logical references; 39 omitted by the 12-row generated summary limit.

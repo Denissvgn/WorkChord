@@ -71,12 +71,12 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [BulkRejected](../entities/BulkRejected.md) | Class | 59 | `Error` | — |
+| [BulkRejected](../entities/BulkRejected.md) | Class | 60 | `Error` | — |
 | [TaskBulkOperationsPanelProps](../entities/TaskBulkOperationsPanelProps.md) | Interface | 24 | — | — |
-| [RoutingDecision](../entities/RoutingDecision.md) | Interface | 49 | — | A dry run that found tasks whose reviewer would no longer fit; nothing was written. It keeps the |
+| [RoutingDecision](../entities/RoutingDecision.md) | Interface | 50 | — | A dry run that found tasks whose reviewer would no longer fit; nothing was written. It keeps the |
 | [BulkKind](../entities/BulkKind.md) | Type alias | 19 | `'assign' \| 'status' \| 'priority' \| 'iteration' \| 'project' \| 'clearProject' \| 'milestone' \| 'clearMilestone' \| 'addLabels' \| 'removeLabels' \| 'flags' \| 'delete'` | — |
 | [BulkSelectedTask](../entities/BulkSelectedTask.md) | Type alias | 22 | `Pick<Task, 'id' \| 'title' \| 'version'>` | What the bar needs of a selected task. |
-| [RoutingChoice](../entities/RoutingChoice.md) | Type alias | 43 | `'apply_suggestion' \| 'keep'` | — |
+| [RoutingChoice](../entities/RoutingChoice.md) | Type alias | 44 | `'apply_suggestion' \| 'keep'` | — |
 
 ## Functions
 

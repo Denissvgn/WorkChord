@@ -189,17 +189,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_agent_runs | get_agent_actor | 1674 | `get_agent_actor(service, agent_api_key)` |
-| get_agent_actor | HTTPException (backend/app/routers/agent.py:get_agent_actor) | 187 | `HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Missing X-Agent-API-Key header')` |
-| get_agent_actor | service.authenticate | 191 | `service.authenticate(api_key)` |
-| get_agent_actor | HTTPException (backend/app/routers/agent.py:get_agent_actor) | 193 | `HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Invalid or disabled agent API key')` |
-| list_agent_runs | require_scope | 1676 | `require_scope(actor, 'planning:read')` |
+| list_agent_runs | get_agent_actor | 1680 | `get_agent_actor(service, agent_api_key)` |
+| get_agent_actor | HTTPException (backend/app/routers/agent.py:get_agent_actor) | 189 | `HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Missing X-Agent-API-Key header')` |
+| get_agent_actor | service.authenticate | 193 | `service.authenticate(api_key)` |
+| get_agent_actor | HTTPException (backend/app/routers/agent.py:get_agent_actor) | 195 | `HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Invalid or disabled agent API key')` |
+| list_agent_runs | require_scope | 1682 | `require_scope(actor, 'planning:read')` |
 | require_scope | actor_has_scope | 118 | `actor_has_scope(actor, scope)` |
 | actor_has_scope | actor_scopes | 100 | `actor_scopes(actor)` |
 | actor_scopes | json.loads | 92 | `json.loads(actor.scopes)` |
 | actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 95 | `isinstance(scopes, list)` |
 | require_scope | AgentPermissionError | 119 | `AgentPermissionError(...)` |
-| list_agent_runs | _handle_agent_error | 1678 | `_handle_agent_error(exc)` |
+| list_agent_runs | _handle_agent_error | 1684 | `_handle_agent_error(exc)` |
 
 ### Boundary effects
 
@@ -209,9 +209,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `get_agent_actor` | `HTTPException` | 187 |
-| unresolved_call | `get_agent_actor` | `service.authenticate` | 191 |
-| external_call | `get_agent_actor` | `HTTPException` | 193 |
+| external_call | `get_agent_actor` | `HTTPException` | 189 |
+| unresolved_call | `get_agent_actor` | `service.authenticate` | 193 |
+| external_call | `get_agent_actor` | `HTTPException` | 195 |
 | external_call | `actor_scopes` | `json.loads` | 92 |
 | external_call | `actor_scopes` | `isinstance` | 95 |
 | step_limit | `list_agent_runs` | `first 12 steps` | 0 |
