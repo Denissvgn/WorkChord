@@ -347,7 +347,7 @@ describe('Team page', () => {
     it('opens the agent connection steps from the header and the model catalog from its tab', async () => {
         const { user } = renderTeam();
         await screen.findByRole('button', { name: 'Open Ada Lovelace' });
-        expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Members', 'Models', 'Connect']);
+        expect(screen.getAllByRole('tab').map(tab => tab.textContent)).toEqual(['Members', 'Models', 'Quotas', 'Connect']);
         expect(screen.getByRole('tab', { name: 'Members' })).toHaveAttribute('aria-selected', 'true');
 
         await user.click(screen.getByRole('button', { name: 'Connect an agent' }));

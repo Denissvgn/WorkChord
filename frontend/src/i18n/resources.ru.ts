@@ -7,6 +7,7 @@ import { planningInputRussian } from './planningInputMessages';
 import { paginationRU } from './pagination';
 import { timeEntriesRU } from './timeEntries';
 import { teamworkRussian } from './teamwork.ru';
+import { quotaAdminRussian } from './quotaAdmin.ru';
 import { landingRussian } from './landing.ru';
 import { agentTeamSetupRussian } from './agentTeamSetup.ru';
 import { planRussian } from './plan.ru';
@@ -150,6 +151,7 @@ export const russianResources = {
             planningInput: planningInputRussian,
 
             teamwork: teamworkRussian,
+            quotaAdmin: quotaAdminRussian,
             landing: landingRussian,
             pagination: paginationRU,
             timeEntries: timeEntriesRU,
@@ -1352,7 +1354,7 @@ export const russianResources = {
                 addPerson: 'Добавить человека или агента',
                 connectAgent: 'Подключить агента',
                 tabsLabel: 'Разделы команды',
-                tabs: { members: 'Участники', models: 'Модели', connect: 'Подключение' },
+                tabs: { members: 'Участники', models: 'Модели', quotas: 'Квоты', connect: 'Подключение' },
                 capacityNote: 'Мощность задаётся для каждой итерации в Плане.',
                 columns: { name: 'Имя', kind: 'Тип', role: 'Роль', capabilities: 'Компетенции', model: 'Модель', connection: 'Подключение' },
                 kinds: { person: 'Человек', agent: 'Агент', hybrid: 'Гибрид' },

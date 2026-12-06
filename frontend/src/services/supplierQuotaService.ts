@@ -1,0 +1,52 @@
+import api from './api';
+import type {
+    SupplierAccount,
+    SupplierAccountCreate,
+    SupplierCapacity,
+    SupplierCapacityRead,
+    SupplierLedgerPage,
+    SupplierObservationCreate,
+} from '../types/supplierQuota';
+
+const base = (accountId: number) => `/supplier-accounts/${accountId}`;
+
+/**
+ * Supplier accounts: reads for everyone who may see quota, writes for the admin capability. A sensitive
+ * write the server refuses with `step_up_required` is confirmed and sent again by the API client.
+ */
+export const supplierQuotaService = {
+    list: async () => (await api.get<SupplierAccount[]>('/supplier-accounts')).data,
+    create: async (data: SupplierAccountCreate) => (await api.post<SupplierAccount>('/supplier-accounts', data)).data,
+    rename: async (accountId: number, expectedRevision: number, name: string) => (
+        await api.patch<SupplierAccount>(base(accountId), { expected_revision: expectedRevision, name })
+    ).data,
+    merge: async (accountId: number, sourceAccountId: number, expectedRevision: number, reason?: string) => (
+        await api.post<SupplierAccount>(`${base(accountId)}/merge`, {
+            source_account_id: sourceAccountId, expected_revision: expectedRevision, ...(reason ? { reason } : {}),
+        })
+    ).data,
+    setMonthLimit: async (accountId: number, windowKey: string, limit: number, expectedRevision: number, reason?: string) => (
+        await api.patch<SupplierAccount>(`${base(accountId)}/windows/${encodeURIComponent(windowKey)}`, {
+            limit, expected_revision: expectedRevision, ...(reason ? { reason } : {}),
+        })
+    ).data,
+    observe: async (accountId: number, data: SupplierObservationCreate) => (
+        await api.post<SupplierAccount>(`${base(accountId)}/observations`, data)
+    ).data,
+    setAllocation: async (accountId: number, actorId: number, amount: number, expectedRevision?: number, reason?: string) => (
+        await api.put<SupplierAccount>(`${base(accountId)}/allocations/${actorId}`, {
+            amount, ...(expectedRevision ? { expected_revision: expectedRevision } : {}), ...(reason ? { reason } : {}),
+        })
+    ).data,
+    ledger: async (accountId: number, beforeId?: number) => (
+        await api.get<SupplierLedgerPage>(`${base(accountId)}/ledger`, { params: { limit: 25, ...(beforeId ? { before_id: beforeId } : {}) } })
+    ).data,
+    capacity: async (accountId: number) => (
+        await api.get<SupplierCapacityRead>('/supplier-capacity', { params: { account_id: accountId } })
+    ).data,
+    setModelWeight: async (accountId: number, catalogKey: string, personWeight: number | null, expectedRevision?: number | null) => (
+        await api.put<SupplierCapacity>(`${base(accountId)}/models/${encodeURIComponent(catalogKey)}`, {
+            person_weight: personWeight, ...(expectedRevision ? { expected_revision: expectedRevision } : {}),
+        })
+    ).data,
+};
