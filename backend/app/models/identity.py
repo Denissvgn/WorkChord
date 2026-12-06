@@ -51,6 +51,11 @@ class WorkspaceAuthorityState(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     bootstrap_principal_id: Mapped[int | None] = mapped_column(ForeignKey("principals.id", ondelete="RESTRICT"))
     operator_principal_id: Mapped[int | None] = mapped_column(ForeignKey("principals.id", ondelete="RESTRICT"))
+    # The last request made with the static admin key: when, and what kind of
+    # client sent it (cli, script, browser or other). Never the key or the
+    # full User-Agent.
+    admin_key_last_used_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
+    admin_key_last_client: Mapped[str | None] = mapped_column(String(16))
 
 
 class ProjectMembership(Base):

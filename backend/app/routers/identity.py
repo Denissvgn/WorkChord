@@ -16,7 +16,8 @@ from app.database import get_db
 from app.http_authority import is_workspace_admin, require_workspace_admin_authority, resolve_http_identity
 from app.models.identity import Principal, WorkspaceMembership, WorkspaceAuthorityState, ProjectMembership, PrincipalProfileLink, CommandAudit
 from app.models.user_session import UserSession
-from app.security import require_admin_api_key
+from app.security import admin_api_key_is_valid, require_admin_api_key
+from app.services.admin_key_usage import admin_key_client_kind, admin_key_usage, record_admin_key_use
 from app.server_features import SERVER_FEATURES
 from app.services.identity_service import IdentityService, local_work_profile, renewable_until, require_identity_writes, session_grant
 from app.services.session_service import _cookie_options, _get_session_by_token, get_client_ip, get_current_session
@@ -237,7 +238,9 @@ async def callback(request: Request, db: Database, code: str, state: str):
 
 
 @router.post("/bootstrap")
-async def bootstrap(data: BootstrapOwner, db: Database, _operator: Annotated[None, Depends(require_admin_api_key)]):
+async def bootstrap(data: BootstrapOwner, request: Request, db: Database, _operator: Annotated[None, Depends(require_admin_api_key)]):
+    """Make a signed-in person the first owner, with the admin key; only while no person is an admin."""
+    await record_admin_key_use(db, request.headers.get("User-Agent"))
     require_identity_writes()
     with internal_authority(db):
         principal = await db.get(Principal, data.principal_id)
@@ -248,6 +251,8 @@ async def bootstrap(data: BootstrapOwner, db: Database, _operator: Annotated[Non
             raise AuthorityError("identity_migration_required", "Apply the identity migration first.", 503)
         if state.bootstrap_principal_id == principal.id:
             return {"bootstrapped": False, "already_bootstrapped": True}
+        if state.bootstrap_principal_id is None and await _enabled_human_admins(db):
+            raise AuthorityError("admin_already_present", ADMIN_ALREADY_PRESENT, 409)
         changed = await db.execute(update(WorkspaceAuthorityState).where(WorkspaceAuthorityState.id == 1, WorkspaceAuthorityState.bootstrap_principal_id.is_(None))
                                   .values(bootstrap_principal_id=principal.id))
         if changed.rowcount != 1:
@@ -258,6 +263,76 @@ async def bootstrap(data: BootstrapOwner, db: Database, _operator: Annotated[Non
                             correlation_id=secrets.token_hex(16), reason="One-time owner bootstrap using the configured operator credential",
                             details={"principal_id": principal.id}))
         return {"bootstrapped": True, "principal_id": principal.id}
+
+
+ADMIN_ALREADY_PRESENT = "A person already administers this workspace. Ask an owner to grant access."
+
+
+async def _enabled_human_admins(db):
+    """How many enabled people hold an admin role (owner or operator)."""
+    return await db.scalar(select(func.count()).select_from(WorkspaceMembership)
+        .join(Principal, Principal.id == WorkspaceMembership.principal_id)
+        .where(WorkspaceMembership.role.in_(("owner", "operator")), Principal.kind == "human", Principal.enabled.is_(True)))
+
+
+class AdminClaim(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    admin_key: str = Field(min_length=1, max_length=1024)
+
+
+@router.post("/admin-claim")
+async def claim_admin(data: AdminClaim, request: Request, response: Response, db: Database):
+    """Become the workspace owner by presenting the admin key from your own session.
+
+    For a server where no person administers the workspace yet. It succeeds
+    only while no enabled person holds the owner or operator role; afterwards
+    it is refused with ``admin_already_present``. The key travels in the body,
+    never in the header, so the request carries one identity: the caller's.
+    """
+    response.headers["Cache-Control"] = "no-store"
+    authority = db.info.get("authority")
+    if authority is None or authority.kind != "human" or authority.session_id is None or authority.read_only:
+        raise AuthorityError("signed_in_person_required", "Sign in with your own account to claim admin access.")
+    require_identity_writes()
+    if not get_settings().workchord_admin_api_key:
+        raise AuthorityError("admin_key_not_configured", "This server has no admin key configured.", 503)
+    if not admin_api_key_is_valid(data.admin_key):
+        raise AuthorityError("admin_key_invalid", "The admin key is not valid.")
+    now = utc_now()
+    with internal_authority(db):
+        # Recording this use of the key also locks the workspace state row, so
+        # two claims cannot both pass the "no admin yet" check below.
+        recorded = await db.execute(update(WorkspaceAuthorityState).where(WorkspaceAuthorityState.id == 1).values(
+            admin_key_last_used_at=now, admin_key_last_client=admin_key_client_kind(request.headers.get("User-Agent"))))
+        if recorded.rowcount != 1:
+            raise AuthorityError("identity_migration_required", "Apply the identity migration first.", 503)
+        if await _enabled_human_admins(db):
+            raise AuthorityError("admin_already_present", ADMIN_ALREADY_PRESENT, 409)
+        state = await db.get(WorkspaceAuthorityState, 1, populate_existing=True)
+        existing = await db.get(WorkspaceMembership, authority.principal_id)
+        previous_role = existing.role if existing else None
+        if existing is None:
+            db.add(WorkspaceMembership(principal_id=authority.principal_id, role="owner",
+                                       granted_by_principal_id=state.operator_principal_id, granted_at=now))
+        else:
+            existing.role, existing.granted_by_principal_id, existing.granted_at = "owner", state.operator_principal_id, now
+        bootstrap_set = state.bootstrap_principal_id is None
+        if bootstrap_set:
+            state.bootstrap_principal_id = authority.principal_id
+        db.add(CommandAudit(principal_id=authority.principal_id, action="workspace_admin_claimed", source=authority.source,
+                            correlation_id=authority.correlation_id, reason="Admin claim with the configured admin key",
+                            details={"principal_id": authority.principal_id, "role": "owner", "previous_role": previous_role,
+                                     "bootstrap_principal_set": bootstrap_set}))
+        await db.flush()
+    return {"claimed": True, "principal_id": authority.principal_id, "role": "owner"}
+
+
+@router.get("/admin-key-usage")
+async def get_admin_key_usage(response: Response, db: Database):
+    """Whether the admin key is configured and when and from what kind of client it was last used."""
+    require_workspace_admin_authority(db.info.get("authority"), write=False)
+    response.headers["Cache-Control"] = "no-store"
+    return await admin_key_usage(db)
 
 
 @router.get("/principals")

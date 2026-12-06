@@ -99,6 +99,7 @@ LATER_COLUMNS = {
     "github_status_automation_rules": {"project_id": None, "target_branch": None},
     "external_links": {"github_merge_observation": None},
     "workspace_memberships": {"granted_by_principal_id": None, "granted_at": None},
+    "workspace_authority_state": {"admin_key_last_used_at": None, "admin_key_last_client": None},
 }
 
 
@@ -257,6 +258,10 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         assert memberships["columns"].pop("granted_by_principal_id") == {"type": {"family": "integer"}, "nullable": True}
         assert memberships["columns"].pop("granted_at")["nullable"] is True
         memberships["foreign_keys"].remove((("granted_by_principal_id",), "principals", ("id",), "RESTRICT"))
+        # A later revision records the last use of the static admin key.
+        authority_state = after_catalog["workspace_authority_state"]
+        assert authority_state["columns"].pop("admin_key_last_used_at")["nullable"] is True
+        assert authority_state["columns"].pop("admin_key_last_client") == {"type": {"family": "text"}, "nullable": True}
         assert after_catalog == before_catalog
         with engine.begin() as db:
             assert "AUTOINCREMENT" in db.scalar(text("SELECT sql FROM sqlite_master WHERE name='projects'"))

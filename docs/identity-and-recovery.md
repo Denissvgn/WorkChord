@@ -42,7 +42,7 @@ rather than sharing one.
 
 1. Set a strong `WORKCHORD_ADMIN_API_KEY` through your deployment's secret store. This key represents an audited system operator. Keep it separate from `AGENT_BOOTSTRAP_API_KEY`.
 2. Sign in once. `/api/auth/me` returns the new durable principal ID even before membership is granted.
-3. From an operator client without a conflicting browser cookie, POST `/api/auth/bootstrap` with `X-Admin-API-Key` and `{"principal_id":123}`. This can establish the first owner only once. It cannot replace an existing owner.
+3. From an operator client without a conflicting browser cookie, POST `/api/auth/bootstrap` with `X-Admin-API-Key` and `{"principal_id":123}`. This can establish the first owner only once, and only while no enabled person holds the owner or operator role. It cannot replace an existing owner. The person can instead claim the workspace from their own session; see [The admin key](#the-admin-key).
 4. Use PUT `/api/auth/project-members/{project_id}/{principal_id}` with `{"role":"editor","reason":"Approved team membership"}`. Roles are viewer, editor, executor, reviewer, or manager. Use `role:null` to revoke. Only workspace operators or the project's manager may administer that project.
 5. Link a verified human to a work profile using PUT `/api/auth/principals/{principal_id}/profile`, `{"profile_id":456,"reason":"Confirmed profile ownership"}`. A profile links to at most one human principal. The owner account menu also provides explicit profile linking. Profile and iteration capacity rows remain separate from login identity.
 
@@ -51,6 +51,31 @@ Workspace PUT `/api/auth/workspace-members/{principal_id}` accepts owner, operat
 The AI authoring helpers (formalize, improve description and suggest, for a draft or a saved task, and explain schedule for an iteration) need edit access to the project whose work they read, not the admin key. Each call is recorded in the command audit as `ai_authoring_requested` under the caller.
 
 Read results are scoped on the server, including child records and snapshot payloads. Scheduling a shared iteration requires access to its entire input graph. A partial authorized graph cannot be scheduled as though it were complete. Public plan links expose a frozen projection, expire after 30 days, and can be revoked. Existing links with no historical expiry remain revocable. Intake and GitHub webhook exceptions require their own configured token or signature and execute under a verified system identity. Restricted agent onboarding acknowledgements verify the exact handoff credential before acquiring integration authority; that credential cannot use ordinary agent APIs while onboarding. Principal account disablement and actor runtime enablement remain separate, so onboarding never revives an explicitly disabled principal. Public skill bundles retain their checksum requirement; see [role-package delivery](external-agent-runtime.md#provision-and-connect).
+
+## The admin key
+
+`WORKCHORD_ADMIN_API_KEY` is the break-glass and automation credential. People administer the workspace with their own signed-in account (an owner or operator role); the key is for what has no person behind it, and for recovery:
+
+- the command-line tools and deployment scripts that send `X-Admin-API-Key`, such as the iteration release, publish, dispatch, watch and supervisor commands and the self-hosted acceptance script;
+- recovery when no admin can sign in (below);
+- claiming the workspace on a server that no person administers yet (below).
+
+Requests made with the key act as the audited system operator and need no further confirmation. Keep the key in your secret store, give it only to the scripts and people who run them, and never send it in a browser address.
+
+**Last use.** Each request made with the key records when it was used and what kind of client sent it: `cli` (the WorkChord command-line tools), `script` (curl or wget), `browser`, or `other`, read from the request's `User-Agent`. The record is updated at most once a minute unless the kind of client changes. The key itself and the full `User-Agent` are never stored or logged. A workspace admin reads it with GET `/api/auth/admin-key-usage`, which returns `configured` (whether the server has a key), `last_used_at` and `last_client`. A `browser` last use means someone pasted the key into a browser; prefer signing in with an admin account there, and rotate the key if you do not know who it was.
+
+**Claim the workspace.** On a server where no enabled person holds the owner or operator role, sign in with your own account, then POST `/api/auth/admin-claim` from that session (with its `X-CSRF-Token`) and the key in the body: `{"admin_key":"..."}`. Do not also send the key in the `X-Admin-API-Key` header: one request carries one identity. You become the owner. The claim is recorded in the command audit as `workspace_admin_claimed`. Once any enabled person is an owner or operator, the claim is refused with `admin_already_present` (409), and POST `/api/auth/bootstrap` follows the same rule. A trusted-local workspace has no signed-in people, so there is nobody to claim it: scripts keep using the key.
+
+**Rotate the key.**
+
+1. Generate a new random value of at least 32 characters and store it in your secret store.
+2. Set `WORKCHORD_ADMIN_API_KEY` to the new value and restart every web replica, so no replica accepts the old value.
+3. Update every script and command-line configuration that sends the key, then run one of them to confirm it works.
+4. Check GET `/api/auth/admin-key-usage` afterwards: a use you do not recognize means a client still holds the key, or someone else does.
+
+Rotate at once when the key may have been exposed, when someone who held it leaves, or when the last use shows a client you do not expect.
+
+**Recover when no admin can sign in.** If every owner has lost access to their sign-in (the identity provider account is gone, or the owner was disabled), the key holder grants owner again from a terminal: PUT `/api/auth/workspace-members/{principal_id}` with `X-Admin-API-Key` and `{"role":"owner","reason":"Owner access recovered"}`. The person must have signed in once so that their principal exists; GET `/api/auth/principals` with the key lists principals. Re-enable a disabled account with PUT `/api/auth/principals/{principal_id}` and `{"enabled":true,"reason":"..."}`. If the key is lost as well, access to the server host is the root of trust: set a new `WORKCHORD_ADMIN_API_KEY`, restart, and recover as above.
 
 ## Sessions, guest data, and recovery
 

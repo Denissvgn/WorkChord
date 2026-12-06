@@ -113,6 +113,8 @@ async def resolve_http_identity(request, db):
             principal = await db.get(Principal, state.operator_principal_id)
             if principal is None or principal.kind != "system" or not principal.enabled:
                 raise AuthorityError("authentication_required", "The operator identity is disabled.", 401)
+            from app.services.admin_key_usage import record_admin_key_use
+            await record_admin_key_use(db, request.headers.get("User-Agent"))
             contexts.append(Authority(state.operator_principal_id, "system", workspace_role="operator"))
         raw_cookie = request.cookies.get(settings.session_cookie_name)
         cookie_session = await _get_session_by_token(db, raw_cookie)
