@@ -98,8 +98,8 @@ WORKCHORD_TEST_WORKERS=4 NODE_OPTIONS="--no-experimental-webstorage" npx vitest 
 
 Agents and reviewers should always set it (4 is a good value; use 2 when more
 than three suites run at once) and run focused test files while working, the
-whole suite once before they finish. Tests time out after 30 seconds and
-`findBy`/`waitFor` wait up to 10 seconds, so a timeout means a test is stuck, not
+whole suite once before they finish. Tests time out after 15 seconds and
+`findBy`/`waitFor` wait up to 5 seconds, so a timeout means a test is stuck, not
 that the machine is busy: rerun the failing file alone and report both results.
 Wrap assertions on state that an effect changes (a URL, a loaded list) in
 `waitFor` or a `findBy` query. To test an unsaved-changes route blocker, render

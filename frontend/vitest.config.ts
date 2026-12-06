@@ -13,8 +13,8 @@ export default defineConfig({
     exclude: [...configDefaults.exclude, 'src/navigation/*.check.test.ts'],
     // The slowest files take 5 to 12 seconds on an idle machine and several times that when
     // other suites compete for the cores; a timeout only needs to catch a test that hangs.
-    testTimeout: 30_000,
-    hookTimeout: 30_000,
+    testTimeout: 15_000,
+    hookTimeout: 15_000,
     ...(workerCap > 0 ? { maxWorkers: workerCap } : {}),
     clearMocks: true,
     restoreMocks: true,

@@ -5,7 +5,7 @@ import i18n from '../i18n/i18n';
 
 // findBy and waitFor give up after one second by default, which a loaded machine can exceed
 // before a render settles. A query that never matches still fails, only later.
-configure({ asyncUtilTimeout: 10_000 });
+configure({ asyncUtilTimeout: 5_000 });
 
 afterEach(async () => {
     cleanup();
