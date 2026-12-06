@@ -1,6 +1,6 @@
 {
   "contract": {
-    "api_version": "1.12.0",
+    "api_version": "1.13.0",
     "components": {
       "schemas": {
         "AgentDefinitionBlocker": {
