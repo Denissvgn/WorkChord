@@ -46,17 +46,22 @@ const commandHeaders = (metadata: AgentCommandMetadata) => ({
     'X-Correlation-ID': metadata.correlationId,
 });
 
+/**
+ * Reads under /agent are gated by an admin or agent key. A refused key is reported to the
+ * caller, which shows its unknown or locked state; it does not mean the signed-in session ended.
+ */
+const keyGatedRead = { skipIdentityExpiry: true } as const;
+
 export const agentService = {
     async getCapabilities(): Promise<AgentCapabilities> {
-        const response = await api.get<AgentCapabilities>('/agent/capabilities');
+        const response = await api.get<AgentCapabilities>('/agent/capabilities', keyGatedRead);
         return response.data;
     },
 
-    /** Reads the team status. With `optional`, a rejected credential is reported only to the caller, as for the roster. */
-    async getAgentTeamStatus(topologyKey?: string, { optional = false }: { optional?: boolean } = {}): Promise<AgentTeamStatus> {
+    async getAgentTeamStatus(topologyKey?: string): Promise<AgentTeamStatus> {
         const response = await api.get<AgentTeamStatus>('/agent/team-setup/status', {
             params: topologyKey ? { topology_key: topologyKey } : undefined,
-            ...(optional ? { skipIdentityExpiry: true } : {}),
+            ...keyGatedRead,
         });
         return response.data;
     },
@@ -133,18 +138,14 @@ export const agentService = {
 
     /** The applied manifest and a catalog-filled template to start editing from. */
     async getAgentTeamStartingPoints(): Promise<{ current: AgentTeamMaster | null; template: AgentTeamMaster }> {
-        const response = await api.get<{ current: AgentTeamMaster | null; template: AgentTeamMaster }>('/agent/team-setup/starting-points');
+        const response = await api.get<{ current: AgentTeamMaster | null; template: AgentTeamMaster }>('/agent/team-setup/starting-points', keyGatedRead);
         return response.data;
     },
 
-    /**
-     * Reads the agent roster. With `optional`, a rejected credential is reported only to the caller,
-     * which shows what it cannot read as unknown; it does not mean the signed-in session ended.
-     */
-    async getActorRoster(includeDisabled = false, { optional = false }: { optional?: boolean } = {}): Promise<AgentActorRosterItem[]> {
+    async getActorRoster(includeDisabled = false): Promise<AgentActorRosterItem[]> {
         const response = await api.get<AgentActorRosterItem[]>('/agent/actors', {
             params: { include_disabled: includeDisabled },
-            ...(optional ? { skipIdentityExpiry: true } : {}),
+            ...keyGatedRead,
         });
         return response.data;
     },
@@ -157,19 +158,21 @@ export const agentService = {
     async getProfileSkillCatalog(): Promise<AgentProfileSkillCatalogItem[]> {
         const response = await api.get<AgentProfileSkillCatalogItem[]>(
             '/agent/profile-skill-catalog',
+            keyGatedRead,
         );
         return response.data;
     },
 
     /** Reusable agent profile presets; a preset's display name is the name of the profile the server creates from it. */
     async getProfilePresets(): Promise<{ key: string; display_name: string }[]> {
-        const response = await api.get<{ key: string; display_name: string }[]>('/agent/profile-presets');
+        const response = await api.get<{ key: string; display_name: string }[]>('/agent/profile-presets', keyGatedRead);
         return response.data;
     },
 
     async getModelCatalog(includeDisabled = false): Promise<AgentModelCatalogEntry[]> {
         const response = await api.get<AgentModelCatalogEntry[]>('/agent/model-catalog', {
             params: { include_disabled: includeDisabled },
+            ...keyGatedRead,
         });
         return response.data;
     },
@@ -177,6 +180,7 @@ export const agentService = {
     async getModelCatalogEntry(catalogKey: string): Promise<AgentModelCatalogEntry> {
         const response = await api.get<AgentModelCatalogEntry>(
             `/agent/model-catalog/${encodeURIComponent(catalogKey)}`,
+            keyGatedRead,
         );
         return response.data;
     },
@@ -222,6 +226,7 @@ export const agentService = {
     async getQualificationKeys(includeRetired = false): Promise<RoutingQualificationKeyRegistry> {
         const response = await api.get<RoutingQualificationKeyRegistry>('/agent/routing-qualification-keys', {
             params: { include_retired: includeRetired },
+            ...keyGatedRead,
         });
         return response.data;
     },
@@ -229,6 +234,7 @@ export const agentService = {
     async getQualificationKey(key: string): Promise<RoutingQualificationKeyDetail> {
         const response = await api.get<RoutingQualificationKeyDetail>(
             `/agent/routing-qualification-keys/${encodeURIComponent(key)}`,
+            keyGatedRead,
         );
         return response.data;
     },
@@ -273,14 +279,13 @@ export const agentService = {
 
     async getModelBindings(
         filters: AgentModelBindingListParams = {},
-        { optional = false }: { optional?: boolean } = {},
     ): Promise<AgentModelBinding[]> {
         const response = await api.get<AgentModelBinding[]>('/agent/model-bindings', {
             params: {
                 actor_id: filters.actorId,
                 include_disabled: filters.includeDisabled ?? false,
             },
-            ...(optional ? { skipIdentityExpiry: true } : {}),
+            ...keyGatedRead,
         });
         return response.data;
     },
@@ -288,6 +293,7 @@ export const agentService = {
     async getModelBinding(bindingId: number): Promise<AgentModelBinding> {
         const response = await api.get<AgentModelBinding>(
             `/agent/model-bindings/${bindingId}`,
+            keyGatedRead,
         );
         return response.data;
     },
@@ -333,6 +339,7 @@ export const agentService = {
     async getTaskRoutingAssessment(taskId: number): Promise<TaskRoutingAssessmentState> {
         const response = await api.get<TaskRoutingAssessmentState>(
             `/agent/planning/tasks/${taskId}/routing-assessment`,
+            keyGatedRead,
         );
         return response.data;
     },
@@ -343,7 +350,7 @@ export const agentService = {
     ): Promise<TaskRoutingAssessmentHistory> {
         const response = await api.get<TaskRoutingAssessmentHistory>(
             `/agent/planning/tasks/${taskId}/routing-assessments`,
-            { params: { limit } },
+            { params: { limit }, ...keyGatedRead },
         );
         return response.data;
     },
@@ -408,6 +415,7 @@ export const agentService = {
                 state: filters.state,
                 limit: filters.limit ?? 200,
             },
+            ...keyGatedRead,
         });
         return response.data;
     },
@@ -422,12 +430,12 @@ export const agentService = {
     },
 
     async getPipeline(): Promise<AgentPipeline> {
-        const response = await api.get<AgentPipeline>('/agent/pipeline');
+        const response = await api.get<AgentPipeline>('/agent/pipeline', keyGatedRead);
         return response.data;
     },
 
     async getRunDetail(runId: number): Promise<AgentRun> {
-        const response = await api.get<AgentRun>(`/agent/runs/${runId}`);
+        const response = await api.get<AgentRun>(`/agent/runs/${runId}`, keyGatedRead);
         return response.data;
     },
 

@@ -11,6 +11,8 @@ import {
 } from '../../features/agentTeamSetup/connectAgent';
 import { assertAgentTeamMasterSecretFree } from '../../features/agentTeamSetup/manifest';
 import { useAdminAccess } from '../../hooks/useAdminAccess';
+import { useIdentity } from '../../features/identity/identityContext';
+import { hasAdminApiKey } from '../../utils/adminAccess';
 import { createAgentCommandMetadata } from '../../utils/modelRouting';
 import { Button } from '../common/Button';
 import { Input } from '../common/Input';
@@ -77,6 +79,7 @@ export type ConnectActorSelection = { selectedActor?: string | null; onSelectAct
 export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onSelectActor }: { showTitle?: boolean; origin?: ConnectOrigin } & ConnectActorSelection) => {
     const { t } = useTranslation();
     const { hasAdminKey } = useAdminAccess();
+    const person = useIdentity()?.identity?.principal?.kind === 'human';
     const unlock = useAdminUnlock({ keepOpenAfterUnlock: true });
     const [advanced, setAdvanced] = useState(false);
     const [step, setStep] = useState(0);
@@ -289,7 +292,11 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
         finally { inFlight.current = false; setBusy(false); }
     };
     const loading = status.isPending || (status.data?.can_mutate && (points.isPending || catalog.isPending));
-    const failed = status.isError || points.isError || catalog.isError;
+    // A refused key leaves the session alone: Connect shows the same locked state as without a key.
+    // Only a key that was sent can be refused; a person's own role sends none, so a 401 there is the session.
+    const keyRefused = hasAdminKey && hasAdminApiKey() && !person && axios.isAxiosError(status.error) && status.error.response?.status === 401;
+    const unlocked = hasAdminKey && !keyRefused;
+    const failed = !keyRefused && (status.isError || points.isError || catalog.isError);
     const loadReasons = [status, points, catalog].map(query => (query.isError ? serverReason(query.error) : null))
         .filter((reason): reason is NonNullable<typeof reason> => Boolean(reason && (reason.message || reason.code)))
         .filter((reason, index, all) => all.findIndex(item => item.code === reason.code && item.message === reason.message) === index);
@@ -373,7 +380,7 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
             : t(`${P}.teamSummary.${rosterScope === 'none' ? 'unbound' : 'noTopology'}`)}</p>
         {rosterScope !== 'none' && <p className="text-content-secondary">{t(`${P}.teamSummary.scope.${rosterScope}`, { count: status.data.members.length })}</p>}
     </section> : null;
-    const originLine = hasAdminKey && !advanced && (origin?.project || origin?.iteration)
+    const originLine = unlocked && !advanced && (origin?.project || origin?.iteration)
         ? <p className="text-sm text-content-secondary wrap-break-word">{t(`${P}.teamSummary.origin`, { place: [origin.project, origin.iteration].filter(Boolean).join(' · ') })}</p> : null;
     /** An existing actor reopened from the waiting list: it has no plan, so nothing is created and no question is asked again. */
     const resumed = Boolean(candidate && applied && !candidate.plan);
@@ -387,14 +394,14 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                     {showTitle && !resumed && <h2 className="text-lg font-semibold">{t(`${P}.title`)}</h2>}
                     <p id="connect-unlock-note" className="mt-1 text-sm text-content-secondary">{t(`${P}.${resumed ? 'resumeStatus' : 'intro'}`)}</p>
                 </div>
-                {hasAdminKey && (status.isError || status.data?.can_mutate === false) && (
+                {unlocked && (status.isError || status.data?.can_mutate === false) && (
                     <AdminUnlockButton controls={unlock.controls} />
                 )}
             </div>
             {originLine}
-            {hasAdminKey && !advanced && !confirming && teamSummary('connect-team-header')}
+            {unlocked && !advanced && !confirming && teamSummary('connect-team-header')}
             {unlock.panel}
-            {!hasAdminKey ? <AdminLockedSurface surface="connect" returnFocusTo="team-tab-connect" /> : <>
+            {!unlocked ? <AdminLockedSurface surface="connect" returnFocusTo="team-tab-connect" /> : <>
                 {loading && <p role="status" className="text-sm">{t(`${P}.loading`)}</p>}
                 {failed && <div role="alert" className="space-y-2 text-sm">
                     <p>{t(`${P}.loadFailed`)}</p>
