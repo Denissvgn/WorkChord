@@ -18,7 +18,7 @@ _Auto-generated from `frontend/src/services/agentService.ts`._
 | Signal | Values |
 |--------|--------|
 | Exports | `agentService` |
-| Constants | `agentService` |
+| Constants | `keyGatedRead`, `agentService` |
 
 ## Local dependency map
 
@@ -40,7 +40,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (17) |
+| Inbound | `frontend` (18) |
 | Outbound | `frontend` (2) |
 
-> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

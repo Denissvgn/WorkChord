@@ -17,6 +17,8 @@ _Auto-generated from `frontend/vitest.config.ts`._
 | Signal | Values |
 |--------|--------|
 | Exports | `default` |
+| Constants | `workerCap` |
+| Module calls | `workerCap = parseInt` |
 
 ## Local dependency map
 

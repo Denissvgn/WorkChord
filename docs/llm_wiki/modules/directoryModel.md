@@ -44,28 +44,28 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (10) |
+| Inbound | `frontend` (12) |
 | Outbound | `frontend` (3) |
 
-> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [AgentStatus](../entities/AgentStatus.md) | Interface | 33 | — | What an agent's model and connection cells show. |
-| [DirectoryActor](../entities/DirectoryActor.md) | Interface | 56 | — | One agent actor as read from the roster: a profile can have several, for example a Worker and a Reviewer. |
-| [DirectoryRow](../entities/DirectoryRow.md) | Interface | 69 | — | — |
-| [ActorIdentity](../entities/ActorIdentity.md) | Interface | 178 | — | What an actor identity label is made of; the caller passes role, runtime and model already translated. |
-| [DirectoryKind](../entities/DirectoryKind.md) | Type alias | 5 | `'person' \| 'agent'` | — |
-| [DirectoryRole](../entities/DirectoryRole.md) | Type alias | 6 | `'pm' \| 'worker' \| 'reviewer'` | — |
-| [RosterContact](../entities/RosterContact.md) | Type alias | 12 | `'recent_contact' \| 'no_recent_contact' \| 'never_seen' \| 'disabled'` | Where only the roster is readable, an agent's last contact within `CONTACT_WINDOW_MS`: seen within it, |
-| [DirectoryConnection](../entities/DirectoryConnection.md) | Type alias | 20 | <pre><code>&#124; &#123; basis&#58; &#39;team&#39;&#59; member&#58; MemberConnection &#125;&#10;    &#124; &#123; basis&#58; &#39;roster&#39;&#59; contact&#58; RosterContact &#125;&#10;    &#124; &#123; basis&#58; &#39;none&#39; &#125;&#10;    &#124; &#123; basis&#58; &#39;unknown&#39; &#125;</code></pre> | What a connection cell shows. `team`: the shared state from the server's team status, judged by the |
-| [RosterState](../entities/RosterState.md) | Type alias | 30 | `'loaded' \| 'loading' \| 'unavailable'` | Loaded: the roster was read in this request. Loading: the first read is under way. Unavailable: no key, or the read failed. |
-| [TeamStatusIndex](../entities/TeamStatusIndex.md) | Type alias | 49 | `ReadonlyMap<number, AgentTeamMemberStatus> \| null` | The server's team status, by actor id; null when it cannot be read, so every agent falls back to last contact. |
-| [ControllerState](../entities/ControllerState.md) | Type alias | 67 | `'current' \| 'not_current' \| 'unknown'` | — |
-| [ModelBindingIndex](../entities/ModelBindingIndex.md) | Type alias | 119 | `AgentModelBinding[] \| null` | The enabled bindings of every actor as the model bindings read returns them; null when that read is not available. |
-| [ReasoningTier](../entities/directoryModel_ReasoningTier.md) | Type alias | 155 | `(typeof REASONING_TIERS)[number]` | — |
+| [AgentStatus](../entities/AgentStatus.md) | Interface | 37 | — | What an agent's model and connection cells show. |
+| [DirectoryActor](../entities/DirectoryActor.md) | Interface | 60 | — | One agent actor as read from the roster: a profile can have several, for example a Worker and a Reviewer. |
+| [DirectoryRow](../entities/DirectoryRow.md) | Interface | 73 | — | — |
+| [ActorIdentity](../entities/ActorIdentity.md) | Interface | 182 | — | What an actor identity label is made of; the caller passes role, runtime and model already translated. |
+| [DirectoryKind](../entities/DirectoryKind.md) | Type alias | 9 | `'person' \| 'agent' \| 'hybrid'` | What a row is, from its profile's kind: a hybrid profile is a hybrid whether or not its agent is linked and |
+| [DirectoryRole](../entities/DirectoryRole.md) | Type alias | 10 | `'pm' \| 'worker' \| 'reviewer'` | — |
+| [RosterContact](../entities/RosterContact.md) | Type alias | 16 | `'recent_contact' \| 'no_recent_contact' \| 'never_seen' \| 'disabled'` | Where only the roster is readable, an agent's last contact within `CONTACT_WINDOW_MS`: seen within it, |
+| [DirectoryConnection](../entities/DirectoryConnection.md) | Type alias | 24 | <pre><code>&#124; &#123; basis&#58; &#39;team&#39;&#59; member&#58; MemberConnection &#125;&#10;    &#124; &#123; basis&#58; &#39;roster&#39;&#59; contact&#58; RosterContact &#125;&#10;    &#124; &#123; basis&#58; &#39;none&#39; &#125;&#10;    &#124; &#123; basis&#58; &#39;unknown&#39; &#125;</code></pre> | What a connection cell shows. `team`: the shared state from the server's team status, judged by the |
+| [RosterState](../entities/RosterState.md) | Type alias | 34 | `'loaded' \| 'loading' \| 'unavailable'` | Loaded: the roster was read in this request. Loading: the first read is under way. Unavailable: no key, or the read failed. |
+| [TeamStatusIndex](../entities/TeamStatusIndex.md) | Type alias | 53 | `ReadonlyMap<number, AgentTeamMemberStatus> \| null` | The server's team status, by actor id; null when it cannot be read, so every agent falls back to last contact. |
+| [ControllerState](../entities/ControllerState.md) | Type alias | 71 | `'current' \| 'not_current' \| 'unknown'` | — |
+| [ModelBindingIndex](../entities/ModelBindingIndex.md) | Type alias | 123 | `AgentModelBinding[] \| null` | The enabled bindings of every actor as the model bindings read returns them; null when that read is not available. |
+| [ReasoningTier](../entities/directoryModel_ReasoningTier.md) | Type alias | 159 | `(typeof REASONING_TIERS)[number]` | — |
 
 ## Functions
 
