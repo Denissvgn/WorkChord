@@ -1,6 +1,6 @@
 # AgentWorkDecisionResponse
 
-**Location:** `backend/app/schemas/agent.py:1038`
+**Location:** `backend/app/schemas/agent.py:1039`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)

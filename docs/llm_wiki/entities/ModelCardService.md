@@ -1,0 +1,68 @@
+# ModelCardService
+
+**Location:** `backend/app/services/model_card_service.py:85`
+**Kind:** Class
+**Bases:** —
+**Module:** [model_card_service](../modules/model_card_service.md)
+
+## Description
+
+Read cards and run the audited card commands.
+
+## Attributes
+
+*No annotated attributes found.*
+
+## Methods
+
+| Method | Signature | Decorators | Description |
+|--------|-----------|------------|-------------|
+| `__init__` | `(db: AsyncSession)` | — | — |
+| `_require_read` | `(actor: AgentActor) -> None` | `@staticmethod` | — |
+| `_require_write` | `(actor: AgentActor) -> None` | `@staticmethod` | — |
+| `_content` | `(row: ModelCard) -> dict[str, Any]` | `@staticmethod` | The card's described content, in the shape a create body takes. |
+| `_response` | `(row: ModelCard) -> ModelCardResponse` | — | — |
+| `_comparable` | `(row: ModelCard) -> dict[str, Any]` | — | The card as a create body would state it, validated against the card rules. |
+| `_query` | `()` | — | — |
+| `_card` | *(async)* `(key: str, *, for_update: bool = False) -> ModelCard \| None` | — | — |
+| `_entries` | *(async)* `(keys: list[str], *, own_card_id: int \| None = None, held_by: dict[str, str \| None] \| None = None, card_key: str \| None = None) -> dict[str, AgentModelCatalogEntry]` | — | Resolve catalog keys, refusing unknown ones and ones another active card holds. |
+| `list_cards` | *(async)* `(actor: AgentActor, *, provider: str \| None = None, domain: str \| None = None, modality: str \| None = None, max_input_price: Decimal \| None = None, max_output_price: Decimal \| None = None, catalog_key: str \| None = None, include_retired: bool = False) -> list[ModelCardResponse]` | — | List cards by key. Every filter given must match. |
+| `get_card` | *(async)* `(actor: AgentActor, key: str) -> ModelCardResponse` | — | — |
+| `_audit` | `(principal: AgentActor, command: AgentPlanningCommandContext, *, operation: str, payload: dict[str, Any]) -> TaskEvent` | — | — |
+| `_apply_fields` | `(row: ModelCard, values: dict[str, Any]) -> None` | `@staticmethod` | Set the named fields; ``values`` holds validated schema objects. |
+| `_apply_links` | `(row: ModelCard, entries: dict[str, AgentModelCatalogEntry], keys: list[str]) -> None` | — | — |
+| `_result` | *(async)* `(row: ModelCard, event: TaskEvent) -> _MutationResult` | — | — |
+| `_stale` | `(row: ModelCard, expected: int) -> AgentModelConflictError` | `@staticmethod` | — |
+| `_retired` | `(row: ModelCard, message: str) -> AgentModelConflictError` | `@staticmethod` | — |
+| `create` | *(async)* `(actor: AgentActor, data: ModelCardCreate, *, command: AgentPlanningCommandContext) -> AgentModelMutationReceipt` | — | — |
+| `_typed` | `(data: Any, names: set[str] \| None = None) -> dict[str, Any]` | `@staticmethod` | The schema objects of a body, keeping nested models instead of dumping them. |
+| `_target_id` | *(async)* `(key: str) -> int` | — | — |
+| `update` | *(async)* `(key: str, actor: AgentActor, data: ModelCardUpdate, *, command: AgentPlanningCommandContext) -> AgentModelMutationReceipt` | — | — |
+| `retire` | *(async)* `(key: str, actor: AgentActor, data: ModelCardRetire, *, command: AgentPlanningCommandContext) -> AgentModelMutationReceipt` | — | — |
+| `_field_errors` | `(exc: ValidationError) -> list[ModelCardFieldError]` | `@staticmethod` | — |
+| `import_cards` | *(async)* `(actor: AgentActor, request: ModelCardImportRequest, *, command: AgentPlanningCommandContext) -> ModelCardImportReport` | — | Create new cards and replace existing ones from a batch. |
+
+## Relationships
+
+<!-- Auto-generated relationship summary. Do not edit by hand. -->
+```mermaid
+flowchart LR
+    n0["ModelCardService (backend/app/services/model_card_service.py)"]
+    n1["get_model_card_service (backend/app/routers/agent_catalog.py)"]
+    n1 --> n0
+    click n0 "../modules/model_card_service.md"
+    click n1 "../modules/agent_catalog.md"
+```
+
+### Summary
+
+| Module | Methods | Attributes |
+|---|---:|---|
+| [model_card_service](../modules/model_card_service.md) | 24 | — |
+
+### References
+
+| Reference | Kind | Source | Call sites |
+|---|---|---|---:|
+| `get_model_card_service` | call | [agent_catalog](../modules/agent_catalog.md) | 1 |
+| `get_model_card_service` | type_reference | [agent_catalog](../modules/agent_catalog.md) | — |

@@ -17,6 +17,7 @@ Agent capability, profile, and operator-owned model catalog API.
 | `app.schemas.agent_planning` | `AgentPlanningCommandContext` |
 | `app.schemas.agent_routing` | `AgentModelBindingCreate`, `AgentModelBindingDisable`, `AgentModelBindingResponse`, `AgentModelBindingUpdate`, `AgentModelCatalogCreate`, `AgentModelCatalogDisable`, `AgentModelCatalogResponse`, `AgentModelCatalogUpdate`, `AgentModelMutationReceipt` |
 | `app.schemas.agent_team_setup` | `AgentTeamRuntimeAcknowledgement` |
+| `app.schemas.model_card` | `ModelCardCreate`, `ModelCardImportReport`, `ModelCardImportRequest`, `ModelCardResponse`, `ModelCardRetire`, `ModelCardUpdate` |
 | `app.schemas.review_evidence` | `ReviewEvidenceCommand` |
 | `app.schemas.routing_calibration` | `RoutingCalibrationContractApprove`, `RoutingCalibrationContractDetail`, `RoutingCalibrationContractListResponse`, `RoutingCalibrationContractRevise`, `RoutingCalibrationContractSubmit` |
 | `app.schemas.routing_qualification` | `RoutingQualificationKeyDeclare`, `RoutingQualificationKeyDetail`, `RoutingQualificationKeyRegistryResponse`, `RoutingQualificationKeyRetire`, `RoutingQualificationKeyRevise` |
@@ -27,10 +28,12 @@ Agent capability, profile, and operator-owned model catalog API.
 | `app.services.agent_profile_catalog_service` | `AgentProfileCatalogService` |
 | `app.services.agent_service` | `AgentService`, `actor_has_scope` |
 | `app.services.execution_reconciliation` | `reconcile_execution_request` |
+| `app.services.model_card_service` | `ModelCardRefusedError`, `ModelCardService` |
 | `app.services.planning_window_reconciliation` | `reconcile_window` |
 | `app.services.review_evidence` | `record_review_evidence` |
 | `app.services.routing_calibration_contract_service` | `RoutingCalibrationContractService` |
 | `app.services.routing_qualification_key_service` | `RoutingQualificationKeyService` |
+| `decimal` | `Decimal` |
 | `fastapi` | `APIRouter`, `Depends`, `Header`, `HTTPException`, `Query`, `status` |
 | `sqlalchemy.ext.asyncio` | `AsyncSession` |
 | `typing` | `Annotated`, `Any`, `NoReturn`, `Optional` |
@@ -54,7 +57,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (1) |
-| Outbound | `backend` (21) |
+| Outbound | `backend` (23) |
 
 ### External packages
 
@@ -62,7 +65,15 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 24 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+
+## Classes
+
+| Class | Kind | Line | Bases / Target | Description |
+|-------|------|------|----------------|-------------|
+| [CardService](../entities/CardService.md) | Type alias | 773 | `Annotated[ModelCardService, Depends(get_model_card_service)]` | — |
+| [CardActor](../entities/CardActor.md) | Type alias | 774 | `Annotated[AgentActor, Depends(get_model_catalog_principal)]` | — |
+| [CardCommand](../entities/CardCommand.md) | Type alias | 775 | `Annotated[AgentPlanningCommandContext, Depends(get_agent_planning_command_context)]` | — |
 
 ## Functions
 
@@ -101,3 +112,11 @@ flowchart LR
 | `submit_routing_calibration_contract` | *(async)* `(data: RoutingCalibrationContractSubmit, actor: Annotated[AgentActor, Depends(get_model_catalog_principal)], service: Annotated[RoutingCalibrationContractService, Depends(get_routing_calibration_contract_service)], command: Annotated[AgentPlanningCommandContext, Depends(get_agent_planning_command_context)])` | `@router.post('/agent/routing-calibration-contracts', response_model=AgentModelMutationReceipt, status_code=status.HTTP_201_CREATED)` | Submit a new calibration contract as the operator; it starts unapproved. |
 | `revise_routing_calibration_contract` | *(async)* `(key: str, data: RoutingCalibrationContractRevise, actor: Annotated[AgentActor, Depends(get_model_catalog_principal)], service: Annotated[RoutingCalibrationContractService, Depends(get_routing_calibration_contract_service)], command: Annotated[AgentPlanningCommandContext, Depends(get_agent_planning_command_context)])` | `@router.put('/agent/routing-calibration-contracts/{key}', response_model=AgentModelMutationReceipt)` | Submit complete new terms as the next revision; an earlier approval lapses. |
 | `approve_routing_calibration_contract` | *(async)* `(key: str, data: RoutingCalibrationContractApprove, actor: Annotated[AgentActor, Depends(get_model_catalog_principal)], service: Annotated[RoutingCalibrationContractService, Depends(get_routing_calibration_contract_service)], command: Annotated[AgentPlanningCommandContext, Depends(get_agent_planning_command_context)])` | `@router.post('/agent/routing-calibration-contracts/{key}/approve', response_model=AgentModelMutationReceipt)` | Approve the submitted terms by revision and digest, as a principal other than the submitter. |
+| `get_model_card_service` | *(async)* `(db: Annotated[AsyncSession, Depends(get_db, scope='function')]) -> ModelCardService` | — | Return the request-scoped model card service. |
+| `_handle_card_error` | `(exc: Exception) -> NoReturn` | — | Name the offending field for a refused link, as request validation does. |
+| `list_model_cards` | *(async)* `(actor: CardActor, service: CardService, provider: Annotated[str \| None, Query(max_length=120)] = None, domain: Annotated[str \| None, Query(max_length=80)] = None, modality: Annotated[str \| None, Query(max_length=120)] = None, max_input_price: Annotated[Decimal \| None, Query(ge=0, max_digits=24, decimal_places=12)] = None, max_output_price: Annotated[Decimal \| None, Query(ge=0, max_digits=24, decimal_places=12)] = None, catalog_key: Annotated[str \| None, Query(max_length=120)] = None, include_retired: Annotated[bool, Query()] = False)` | `@router.get('/agent/model-cards', response_model=list[ModelCardResponse])` | List model cards; every filter given must match. Retired cards only on request. |
+| `import_model_cards` | *(async)* `(data: ModelCardImportRequest, actor: CardActor, service: CardService, command: CardCommand)` | `@router.post('/agent/model-cards/import', response_model=ModelCardImportReport)` | Create or replace cards from a batch; a dry run reports the outcome and writes nothing. |
+| `get_model_card` | *(async)* `(card_key: str, actor: CardActor, service: CardService)` | `@router.get('/agent/model-cards/{card_key}', response_model=ModelCardResponse)` | Return one card by key, retired or not. |
+| `create_model_card` | *(async)* `(data: ModelCardCreate, actor: CardActor, service: CardService, command: CardCommand)` | `@router.post('/agent/model-cards', response_model=AgentModelMutationReceipt, status_code=status.HTTP_201_CREATED)` | Add a card at revision 1; a key already in use is refused with 409. |
+| `update_model_card` | *(async)* `(card_key: str, data: ModelCardUpdate, actor: CardActor, service: CardService, command: CardCommand)` | `@router.patch('/agent/model-cards/{card_key}', response_model=AgentModelMutationReceipt)` | Replace the named fields of a card at its expected revision. |
+| `retire_model_card` | *(async)* `(card_key: str, data: ModelCardRetire, actor: CardActor, service: CardService, command: CardCommand)` | `@router.post('/agent/model-cards/{card_key}/retire', response_model=AgentModelMutationReceipt)` | Retire a card; it stays readable and marked retired. |
