@@ -73,6 +73,9 @@ DEFAULT_GITHUB_STATUS_AUTOMATION_RULE_TUPLES = {
     for rule in DEFAULT_GITHUB_STATUS_AUTOMATION_RULES
 }
 
+RULE_CANNOT_CLOSE_MESSAGE = ("A GitHub rule cannot close work, because closing records acceptance and needs a review. "
+                             "Change this rule's target status, and accept the work with POST /api/tasks/{task_id}/review.")
+
 
 class _SafeFormatDict(defaultdict):
     """Leave unknown reason-template placeholders readable."""
@@ -354,6 +357,8 @@ class GitHubStatusAutomationService:
                 continue
 
             try:
+                if rule.target_status == TaskStatus.CLOSED.value:
+                    raise ValueError(RULE_CANNOT_CLOSE_MESSAGE)
                 changed_task, _, _ = await self.task_service.change_status(
                     task_id=task_id,
                     new_status=TaskStatus(rule.target_status),

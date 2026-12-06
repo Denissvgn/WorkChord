@@ -3537,6 +3537,7 @@ export const englishResources = {
                 branchRequired: 'Enter a target branch.',
                 mergeCondition: 'Moves Active tasks to Implemented when every linked pull request has merged into this branch.',
                 configureMergeRule: 'Edit this rule to set its project and target branch.',
+                cannotClose: 'This rule cannot apply: a rule cannot close work, because closing records acceptance and needs a review. Edit it to choose another target status.',
                 name: 'Name',
                 namePlaceholder: 'PR merged resolves task',
                 event: 'Event',

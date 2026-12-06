@@ -35,7 +35,8 @@ const eventOptions: Array<{ value: GitHubAutomationEventType; labelKey: string }
 ];
 
 const statusOptions: TaskStatus[] = ['planned', 'active', 'resolved', 'closed'];
-const targetStatusOptions: GitHubAutomationTargetStatus[] = ['active', 'resolved', 'closed'];
+// A rule cannot close work: closing records acceptance and needs a review.
+const targetStatusOptions: GitHubAutomationTargetStatus[] = ['active', 'resolved'];
 
 const emptyForm = (reasonTemplate: string): GitHubStatusAutomationRuleCreate => ({
     name: '',
@@ -580,6 +581,7 @@ export const GitHubSettingsPanel = () => {
                                                 <div className="mt-1 max-w-xs wrap-break-word text-xs text-content-secondary">{display.description}</div>
                                             )}
                                             {needsMergeScope && <div className="mt-1 text-xs text-content-secondary">{t('settingsGithubAutomation.configureMergeRule')}</div>}
+                                            {rule.target_status === 'closed' && <div className="mt-1 text-xs text-feedback-warning-foreground">{t('settingsGithubAutomation.cannotClose')}</div>}
                                         </td>
                                         <td className="px-3 py-3 text-content-primary">{eventLabel(rule.github_event_type)}</td>
                                         <td className="px-3 py-3">

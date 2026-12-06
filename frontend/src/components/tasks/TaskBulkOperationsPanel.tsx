@@ -35,7 +35,8 @@ interface TaskBulkOperationsPanelProps {
     openAssign?: boolean;
 }
 
-const STATUS_OPTIONS: TaskStatus[] = ['planned', 'active', 'resolved', 'closed'];
+// Closing records acceptance, so it is done one task at a time with Accept, never in bulk.
+const STATUS_OPTIONS: TaskStatus[] = ['planned', 'active', 'resolved'];
 const AUTO = '__auto__';
 const NONE = '__none__';
 const selectClassName = 'h-8 rounded-md border border-border-strong bg-surface-card px-2 text-sm text-content-primary focus:outline-hidden focus-visible:ring-2 focus-visible:ring-focus';

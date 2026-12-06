@@ -2,14 +2,18 @@
 
 import json
 
+import pytest
 from sqlalchemy import select, update
 
 from app.models.agent import TaskEvent
-from app.models.identity import CommandAudit, ProjectMembership, WorkspaceMembership
+from app.models.github import GitHubStatusAutomationRule
+from app.models.identity import CommandAudit, ProjectMembership, WorkspaceAuthorityState, WorkspaceMembership
+from app.models.iteration import Iteration
 from app.models.project import Project
 from app.models.release import Release
 from app.models.task import Task
 from app.models.task_brief import TaskReviewRecord
+from app.services.github_status_automation_service import RULE_CANNOT_CLOSE_MESSAGE, GitHubStatusAutomationService
 from app.services.language_service import backend_error_message
 from app.services.task_status_service import CLOSE_NEEDS_REVIEW_MESSAGE
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401
@@ -190,3 +194,81 @@ async def test_status_route_refuses_a_plain_close_and_closes_as_a_review_with_ev
 def test_the_refusal_names_the_review_route_in_russian():
     translated = backend_error_message(CLOSE_NEEDS_REVIEW_MESSAGE, "ru")
     assert translated != CLOSE_NEEDS_REVIEW_MESSAGE and "POST /api/tasks/{task_id}/review" in translated
+
+
+async def test_an_operator_key_records_it_with_an_accountable_override(managed_store):
+    factory, _, _, _ = managed_store
+    task_id, _, release_id = await closed_without_acceptance(managed_store)
+    async with factory() as db:
+        operator_id = (await db.get(WorkspaceAuthorityState, 1)).operator_principal_id
+    headers = {"X-Admin-API-Key": "managed-operator-fixture", "X-Review-Override": "true",
+               "X-Command-Reason": "Owner asked to record the given acceptance", "X-Correlation-ID": "operator-closed-acceptance"}
+    async with client(**headers) as operator_key:
+        recorded = await operator_key.post(f"/api/tasks/{task_id}/acceptance", json=await body_for(factory, task_id))
+        assert recorded.status_code == 200, recorded.text
+        assert (recorded.json()["is_accepted"], recorded.json()["acceptance_unknown"]) == (True, False)
+        current = (await operator_key.get(f"/api/tasks/{task_id}/reviews/current")).json()["review"]
+        assert (current["kind"], current["principal_id"], current["evidence"]) == ("owner_override", operator_id, EVIDENCE)
+        # An operator key is not an independent reviewer, so the release still waits for one.
+        counts = (await operator_key.get(f"/api/releases/{release_id}")).json()
+        assert (counts["accepted_tasks"], counts["acceptance_unknown_tasks"]) == (0, 1)
+    async with factory() as db:
+        audits = (await db.scalars(select(CommandAudit).where(CommandAudit.correlation_id == "operator-closed-acceptance"))).all()
+        assert audits and all(row.principal_id == operator_id and row.details["review_override"] for row in audits)
+
+
+@pytest.mark.parametrize("path", ["batch-update", "bulk-operations"])
+async def test_batch_and_bulk_status_changes_refuse_a_plain_close(managed_store, path):
+    factory, scenario, _, _ = managed_store
+    _, open_id, _ = await closed_without_acceptance(managed_store)
+    async with factory() as db:
+        version = (await db.get(Task, open_id)).version
+        revision = (await db.get(Iteration, scenario.iterations[0])).revision
+    async with client(**{"X-Admin-API-Key": "managed-operator-fixture"}) as operator_key:
+        if path == "batch-update":
+            refused = await operator_key.post(f"/api/iterations/{scenario.iterations[0]}/tasks/batch-update", json={
+                "expected_revision": revision,
+                "tasks": [{"task_id": open_id, "expected_version": version, "update": {"status": "closed"}}]})
+        else:
+            refused = await operator_key.post("/api/tasks/bulk-operations", json={
+                "task_ids": [open_id], "action": "change_status", "payload": {"status": "closed"},
+                "dry_run": False, "expected_versions": {str(open_id): version}})
+        assert refused.status_code == 400, refused.text
+        assert "/review" in refused.text
+    async with factory() as db:
+        task = await db.get(Task, open_id)
+        assert (task.status, task.accepted_at) == ("resolved", None)
+
+
+async def test_a_stored_rule_targeting_closed_loads_and_reports_why_it_cannot_apply(managed_store):
+    factory, _, _, _ = managed_store
+    _, open_id, _ = await closed_without_acceptance(managed_store)
+    async with factory() as db:
+        rule = GitHubStatusAutomationRule(name="Close on PR close", enabled=True, github_event_type="github_pr_closed",
+                                          from_status="resolved", target_status="closed", sort_order=1)
+        db.add(rule)
+        await db.commit()
+    rules_path = "/api/" + "github/status-automation-rules"
+    async with client(**{"X-Admin-API-Key": "managed-operator-fixture"}) as operator_key:
+        listed = (await operator_key.get(rules_path)).json()
+        assert next(item for item in listed if item["id"] == rule.id)["target_status"] == "closed"
+        created = await operator_key.post(rules_path, json={
+            "name": "Another closing rule", "github_event_type": "github_pr_closed", "target_status": "closed"})
+        assert created.status_code == 400 and "target_status" in created.text, created.text
+        changed = await operator_key.put(f"{rules_path}/{rule.id}", json={"target_status": "closed"})
+        assert changed.status_code == 400 and "target_status" in changed.text, changed.text
+        # The stored rule can still be edited in other ways, such as being switched off and on.
+        for enabled in (False, True):
+            toggled = await operator_key.put(f"{rules_path}/{rule.id}", json={"enabled": enabled})
+            assert toggled.status_code == 200 and toggled.json()["target_status"] == "closed", toggled.text
+    async with factory() as db:
+        results = await GitHubStatusAutomationService(db).apply_rules(
+            task_id=open_id, github_event_type="github_pr_closed", delivery_id="closing-rule", context={})
+        result, = [item for item in results if item.rule_id == rule.id]
+        assert (result.outcome, result.error) == ("failed", RULE_CANNOT_CLOSE_MESSAGE)
+    async with factory() as db:
+        assert (await db.get(Task, open_id)).status == "resolved"
+        failure = await db.scalar(select(TaskEvent).where(TaskEvent.task_id == open_id,
+                                                          TaskEvent.event_type == "github_status_automation_failed"))
+        assert failure is not None and "A GitHub rule cannot close work" in failure.payload
+    assert backend_error_message(RULE_CANNOT_CLOSE_MESSAGE, "ru") != RULE_CANNOT_CLOSE_MESSAGE
