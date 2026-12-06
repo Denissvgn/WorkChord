@@ -9,7 +9,7 @@ from fastapi.routing import APIRoute
 from sqlalchemy import select
 from starlette.requests import Request
 
-from app.admin_read import ADMIN_READ_ROUTES, ADMIN_READ_SCOPE, admin_read_route, redact_admin_read
+from app.admin_read import ADMIN_READ_ROUTES, ADMIN_READ_SCOPE, admin_read_route, redact_admin_read, secret_field_name
 from app.authority import Authority
 from app.config import get_settings
 from app.main import app
@@ -181,21 +181,53 @@ async def test_an_agent_with_the_scope_reads_every_listed_route_and_without_it_i
 
 
 async def test_the_scope_never_satisfies_a_write(managed_store):
-    """Every route of the app with a method other than GET refuses an agent that holds only admin:read."""
-    factory, _, _, _ = managed_store
+    """Every route of the app with a method other than GET refuses an agent that holds only admin:read.
+
+    The refusal is 401 or 403 wherever the server decides authority before it
+    reads the request (or 404 resource_unavailable, where the authority check
+    hides a task outside the credential's projects). Two kinds of route decide later, and for them the reader
+    must get exactly what an agent with no scopes at all gets, so the scope
+    adds nothing:
+
+    - public capabilities (native connection pairing, web intake, the GitHub
+      webhook) need no credential and refuse a malformed request with 400/422;
+    - agent protocol routes under /api/agent/ authorize the actor inside the
+      handler, after FastAPI has validated the body and path, so an empty body
+      is refused with 422 (and a missing path row with 404) before any
+      authorization decision is reached.
+    """
+    from app.http_authority import public_capability
+
+    factory, scenario, _, _ = managed_store
     reader_id, reader_key = await create_agent("write-probe", [ADMIN_READ_SCOPE])
+    _, scopeless_key = await create_agent("scopeless-probe", [])
     async with factory() as db:
         before = await db.scalar(select(AgentActor.scopes).where(AgentActor.id == reader_id))
-    attempted = 0
-    async with agent_client(reader_key) as reader:
+    ids = {"task_id": next(iter(scenario.tasks.values())), "iteration_id": scenario.iterations[0], "project_id": scenario.projects[0]}
+    prefix = get_settings().api_prefix
+    attempted, authority_refusals, deferred = 0, 0, []
+    async with agent_client(reader_key) as reader, agent_client(scopeless_key) as scopeless:
         for template, route in api_routes():
             for method in sorted(route.methods - {"GET", "HEAD"}):
-                path = re.sub(r"\{(\w+)\}", "1", template)
+                path = re.sub(r"\{(\w+)\}", lambda match: str(ids.get(match.group(1), 1)), template)
                 result = await reader.request(method, path, json={})
                 attempted += 1
-                assert result.status_code >= 400, (method, template, result.status_code, result.text)
-                assert result.status_code < 500, (method, template, result.status_code, result.text)
+                case = (method, template, result.status_code, result.text[:300])
+                assert 400 <= result.status_code < 500, case
+                # A task outside the credential's projects is hidden: the authority
+                # check answers 404 resource_unavailable instead of disclosing it.
+                hidden = result.status_code == 404 and result.json()["detail"].get("code") == "resource_unavailable"
+                if result.status_code in {401, 403} or hidden:
+                    authority_refusals += 1
+                    continue
+                public = public_capability(path[len(prefix):], method)
+                handler_checked = template.startswith(prefix + "/agent/") and result.status_code in {404, 422}
+                assert public or handler_checked, case
+                baseline = await scopeless.request(method, path, json={})
+                assert (baseline.status_code, baseline.json()) == (result.status_code, result.json()), case
+                deferred.append((method, template))
     assert attempted > 100
+    assert authority_refusals > len(deferred) / 2, deferred
     async with factory() as db:
         assert await db.scalar(select(AgentActor.scopes).where(AgentActor.id == reader_id)) == before
         assert not (await db.scalars(select(CommandAudit).where(CommandAudit.action == "admin_read"))).all()
@@ -268,6 +300,66 @@ def test_redaction_drops_secret_fields_and_credential_shaped_values():
         "usage": {"input_tokens": 12, "output_tokens": 3}, "csrf_token": None,
         "notes": ["deploy with [redacted]", "ok"], "private": "[redacted]",
     }
+
+
+@pytest.mark.parametrize("name", [
+    "APIKeys", "apiKey", "x-api-key", "sshKey", "ssh_key", "PrivateKey", "userPwd", "pwd", "auth", "auth_header", "jwt",
+    "idJwt", "bearer", "bearerValue", "signature", "webhookSignature", "clientSecret", "refreshToken", "Cookie", "otp",
+    "credentialRef", "passphrase",
+])
+def test_secret_names_match_whatever_their_case_and_separators(name):
+    assert secret_field_name(name)
+
+
+@pytest.mark.parametrize("name", ["catalog_key", "actorKey", "topology_key", "key", "author", "authority", "display_name",
+                                  "keyboard", "passed", "otpimal"])
+def test_ordinary_names_are_kept(name):
+    assert not secret_field_name(name)
+
+
+def test_secret_named_fields_holding_objects_go_whole():
+    payload = {"Credentials": {"user": "u", "nested": {"value": "v"}}, "apiKeys": [{"id": 1, "value": "abc"}],
+               "authHeader": {"scheme": "Basic"}, "sshKey": {"fingerprint": "SHA256:abc"},
+               "headers": {"X-Api-Key": {"value": "k"}, "Accept": "application/json"}, "has_api_key": True}
+    assert redact_admin_read(payload) == {"headers": {"Accept": "application/json"}, "has_api_key": True}
+
+
+@pytest.mark.parametrize(("text", "leaked"), [
+    ("charged with sk_live_51HabcdEFGhijkLMNop", "sk_live_51HabcdEFGhijkLMNop"),
+    ("test key rk_test_abcdefgh12345678 set", "rk_test_abcdefgh12345678"),
+    ("aws AKIAIOSFODNN7EXAMPLE configured", "AKIAIOSFODNN7EXAMPLE"),
+    ("session ASIAY34FZKBOKMUTVV7A expires", "ASIAY34FZKBOKMUTVV7A"),
+    ("got eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0In0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U back",
+     "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0In0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U"),
+    ("Authorization: Basic dXNlcjpwYXNzd29yZA==", "dXNlcjpwYXNzd29yZA=="),
+    ("Authorization: Bearer abcdefghij.klmnop", "abcdefghij.klmnop"),
+    ("login password=hunter2secret now", "hunter2secret"),
+    ("with token: tok-12345678 ok", "tok-12345678"),
+    ("retry secret=\"quoted value\"", "quoted value"),
+    ("set DB_PASSWORD='p@ss w0rd'", "p@ss w0rd"),
+    ("call ?api_key=abc123&page=2", "abc123"),
+    ("json {\"client_secret\": \"cs-value\"}", "cs-value"),
+    ("clone https://deploy:s3cr3tpass@git.example.com/repo.git", "s3cr3tpass"),
+    ("notify https://hooks.slack.com/services/T000/B000/XXXXXXXXXXXXXXXX", "XXXXXXXXXXXXXXXX"),
+    ("notify https://discord.com/api/webhooks/123/abcDEF", "abcDEF"),
+    ("whsec_abcdefgh12345678 signing", "whsec_abcdefgh12345678"),
+])
+def test_credentials_in_free_text_are_replaced(text, leaked):
+    redacted = redact_admin_read({"message": text, "events": [{"line": text}]})
+    assert leaked not in json.dumps(redacted), redacted
+    assert "[redacted]" in redacted["message"]
+
+
+@pytest.mark.parametrize("text", [
+    "Basic settings were applied", "The author: Bob", "Basic Configuration", "https://git.example.com/repo.git",
+    "used 1200 input tokens", "task 42 resolved",
+])
+def test_ordinary_text_is_kept(text):
+    assert redact_admin_read(text) == text
+
+
+def test_url_user_information_keeps_the_host():
+    assert redact_admin_read("https://deploy:pw@git.example.com/repo") == "https://[redacted]@git.example.com/repo"
 
 
 def test_admin_read_is_not_preset_drift():

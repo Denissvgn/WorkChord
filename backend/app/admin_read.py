@@ -80,27 +80,53 @@ def admin_read_route(authority, request) -> str | None:
     return template if template in ADMIN_READ_ROUTES else None
 
 
-# A field is removed when a part of its name says it holds secret or credential
-# material and its value is not a plain flag or count.
-_SECRET_NAME_PARTS = frozenset({"token", "tokens", "secret", "secrets", "password", "passwords", "passwd", "passphrase",
-                                "credential", "credentials", "apikey", "authorization", "cookie", "csrf", "otp"})
-_SECRET_NAME_PHRASES = ("api_key", "private_key", "access_key", "secret_key", "signing_key", "key_hash", "key_material",
-                        "key_prefix", "session_key")
-# Values shaped like a credential are replaced wherever they appear.
-_SECRET_VALUE = re.compile(
-    r"pmag_[A-Za-z0-9_\-]{8,}"
-    r"|gh[pousr]_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{16,}"
-    r"|sk-[A-Za-z0-9_\-]{16,}|xox[abprs]-[A-Za-z0-9\-]{8,}"
-    r"|(?i:bearer)\s+[A-Za-z0-9._~+/\-]{8,}=*"
-    r"|-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)"
-)
+# A field is removed when its name says it holds secret or credential material
+# and its value is not a plain flag or count. Names are compared with case,
+# underscores and hyphens removed (APIKeys, ssh-key and api_key all match);
+# the short words are compared as whole name parts only.
+_SECRET_NAME_FRAGMENTS = ("apikey", "privatekey", "accesskey", "secretkey", "signingkey", "sshkey", "sessionkey", "keyhash",
+                          "keymaterial", "keyprefix", "token", "secret", "password", "passwd", "passphrase", "credential",
+                          "authorization", "cookie", "csrf", "jwt", "bearer", "signature")
+_SECRET_NAME_PARTS = frozenset({"pwd", "auth", "otp"})
 REDACTED = "[redacted]"
+_SECRET_WORD = (r"(?:[a-z0-9]+[_\-])*(?:password|passwd|pwd|passphrase|token|secret|api[_\-]?key|access[_\-]?key|"
+                r"private[_\-]?key|auth|credential|signature)s?")
+# Values shaped like a credential are replaced wherever they appear, free text
+# (run logs, trace messages) included. Each pattern keeps any surrounding text.
+_SECRET_VALUES = (
+    (re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]*PRIVATE KEY-----|$)"), REDACTED),
+    # URL user information: https://user:password@host keeps the host.
+    (re.compile(r"(?<=://)[^/\s:@]+:[^/\s@]+@"), REDACTED + "@"),
+    # Incoming webhook URLs carry their secret in the path.
+    (re.compile(r"https://hooks\.slack\.com/(?:services|workflows|triggers)/[A-Za-z0-9/_\-]+"), REDACTED),
+    (re.compile(r"https://(?:ptb\.|canary\.)?discord(?:app)?\.com/api/webhooks/[A-Za-z0-9/_\-]+"), REDACTED),
+    # password=..., token: ..., "api_key": "..." keep the name and lose the value.
+    (re.compile(r"(?i)\b(" + _SECRET_WORD + r")(\"?\s*[=:]\s*)(\"[^\"]*\"|'[^']*'|[^\s&,;\"']+)"), r"\1\2" + REDACTED),
+    (re.compile(
+        r"pmag_[A-Za-z0-9_\-]{8,}"
+        r"|gh[pousr]_[A-Za-z0-9]{16,}|github_pat_[A-Za-z0-9_]{16,}"
+        r"|sk-[A-Za-z0-9_\-]{16,}|\b[rsp]k_(?:live|test)_[A-Za-z0-9]{8,}|\bwhsec_[A-Za-z0-9]{8,}"
+        r"|xox[abprs]-[A-Za-z0-9\-]{8,}"
+        r"|\b(?:AKIA|ASIA|AGPA|AIDA|AROA)[A-Z0-9]{16}\b"
+        r"|\beyJ[A-Za-z0-9_\-]{5,}\.[A-Za-z0-9_\-]{5,}\.[A-Za-z0-9_\-]*"
+        r"|(?i:bearer)\s+[A-Za-z0-9._~+/\-]{8,}=*"
+        # Basic credentials are base64: mixed case past the first character tells
+        # them from an ordinary word ("Basic dXNlcjpwYXNz", not "Basic settings").
+        r"|(?i:basic)\s+(?=[A-Za-z0-9+/]+[A-Z0-9+/=])[A-Za-z0-9+/]{8,}={0,2}"
+    ), REDACTED),
+)
 
 
 def secret_field_name(name: str) -> bool:
-    lowered = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", name).lower().replace("-", "_")
-    parts = set(lowered.split("_"))
-    return bool(parts & _SECRET_NAME_PARTS) or any(phrase in lowered for phrase in _SECRET_NAME_PHRASES)
+    compact = re.sub(r"[^a-z0-9]", "", name.lower())
+    parts = set(re.sub(r"(?<=[a-z0-9])(?=[A-Z])", "_", name).lower().replace("-", "_").split("_"))
+    return any(fragment in compact for fragment in _SECRET_NAME_FRAGMENTS) or bool(parts & _SECRET_NAME_PARTS)
+
+
+def redact_text(value: str) -> str:
+    for pattern, replacement in _SECRET_VALUES:
+        value = pattern.sub(replacement, value)
+    return value
 
 
 def redact_admin_read(value: Any) -> Any:
@@ -108,8 +134,9 @@ def redact_admin_read(value: Any) -> Any:
 
     Fields named as keys, tokens, secrets, passwords or credential delivery are
     dropped unless they hold only a flag, a count or nothing (``api_key_set``
-    stays, ``api_key`` goes). Strings shaped like a credential are replaced
-    wherever they appear.
+    stays, ``api_key`` goes); a secret-named field holding an object or a list
+    goes whole. Strings shaped like a credential are replaced wherever they
+    appear.
     """
     if isinstance(value, dict):
         result = {}
@@ -121,7 +148,7 @@ def redact_admin_read(value: Any) -> Any:
     if isinstance(value, list):
         return [redact_admin_read(item) for item in value]
     if isinstance(value, str):
-        return _SECRET_VALUE.sub(REDACTED, value)
+        return redact_text(value)
     return value
 
 
