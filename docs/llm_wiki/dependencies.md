@@ -856,6 +856,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [sql_semantics](modules/sql_semantics.md) | 12 | 0 |
 | [url_policy](modules/url_policy.md) | 12 | 1 |
 | [taskStateChip](modules/taskStateChip.md) | 12 | 2 |
+| [directoryModel](modules/directoryModel.md) | 12 | 3 |
 | [triageUtils](modules/triageUtils.md) | 12 | 4 |
 | [NextStepEmptyState](modules/NextStepEmptyState.md) | 12 | 4 |
 | [usePlanningNavigationSummary](modules/usePlanningNavigationSummary.md) | 12 | 4 |
@@ -883,7 +884,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [Textarea](modules/Textarea.md) | 10 | 1 |
 | [ScopeBar](modules/ScopeBar.md) | 10 | 8 |
 | [TaskRow](modules/TaskRow.md) | 10 | 10 |
-| [directoryModel](modules/directoryModel.md) | 10 | 3 |
 | [types_github](modules/types_github.md) | 10 | 1 |
 | [schedulingRules](modules/schedulingRules.md) | 10 | 0 |
 | [database_config](modules/database_config.md) | 9 | 0 |
@@ -1255,8 +1255,8 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_task_postponement](modules/test_task_postponement.md) | 2 | 25 |
 | [UserSessionBadge](modules/UserSessionBadge.md) | 2 | 3 |
 | [AssignedAgentsSummary](modules/AssignedAgentsSummary.md) | 2 | 4 |
-| [RoutingCandidateComparison](modules/RoutingCandidateComparison.md) | 2 | 2 |
-| [TaskRoutingPanel](modules/TaskRoutingPanel.md) | 2 | 18 |
+| [RoutingCandidateComparison](modules/RoutingCandidateComparison.md) | 2 | 3 |
+| [TaskRoutingPanel](modules/TaskRoutingPanel.md) | 2 | 19 |
 | [DeliveryAnalytics](modules/DeliveryAnalytics.md) | 2 | 6 |
 | [ExecutionUsagePanel](modules/ExecutionUsagePanel.md) | 2 | 5 |
 | [useAnalyticsScope](modules/useAnalyticsScope.md) | 2 | 2 |

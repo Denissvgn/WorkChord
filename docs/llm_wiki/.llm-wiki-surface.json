@@ -99959,6 +99959,7 @@
       "mcp_uri": "llm-wiki://modules/RoutingCandidateComparison",
       "outgoing_internal_links": [
         "entities/RoutingCandidateComparisonProps.md",
+        "modules/directoryModel.md",
         "modules/modelRouting.md",
         "modules/RoutingCandidateComparison.md",
         "modules/RoutingCandidateComparison.test.md",
@@ -132460,5 +132461,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:93b6ad650f7ab03ef6470c3bfbd90791bb101f1f7444f5bf79819b76217028c2"
+  "source_hash": "sha256:965bf975db26bb53dae9de92aa90976187e239c06943904029407649441e712d"
 }
