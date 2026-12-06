@@ -430,6 +430,23 @@ describe('Team page', () => {
         expect(within(row.closest('tr') as HTMLElement).getByText('Reviewer')).toBeVisible();
     });
 
+    it('shows a hybrid profile as Hybrid in the Kind column whether the page is locked or unlocked', async () => {
+        const hybrid = profile({ id: 4, display_name: 'Pair Lead', profile_kind: 'hybrid', assignment_modes: ['execution'] });
+        services.team.getProfiles.mockResolvedValue([...PEOPLE, hybrid]);
+
+        setAdminApiKey('operator-key');
+        const unlocked = renderTeam();
+        await screen.findByRole('button', { name: 'Open Pair Lead' });
+        expect(within(rowFor('Pair Lead')).getByText('Hybrid')).toBeVisible();
+        unlocked.unmount();
+
+        clearAdminApiKey();
+        renderTeam();
+        await screen.findByRole('button', { name: 'Open Pair Lead' });
+        expect(within(rowFor('Pair Lead')).getByText('Hybrid')).toBeVisible();
+        expect(within(rowFor('Pair Lead')).queryByText('Agent')).not.toBeInTheDocument();
+    });
+
     it('keeps actors with the same display name and role apart in the directory and the drawer', async () => {
         setAdminApiKey('operator-key');
         services.agent.getActorRoster.mockResolvedValue([

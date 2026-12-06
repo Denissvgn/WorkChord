@@ -2,7 +2,11 @@ import type { AgentActorRosterItem, AgentModelBinding, AgentModelCatalogEntry, A
 import type { TeamMemberProfile, TeamMemberProfileSkill } from '../../types/team';
 import { memberConnection, type MemberConnection, type RuntimeIdentityCondition } from '../../features/agentTeamSetup/connectAgent';
 
-export type DirectoryKind = 'person' | 'agent';
+/**
+ * What a row is, from its profile's kind: a hybrid profile is a hybrid whether or not its agent is linked and
+ * the roster is readable, so it never depends on the lock state. A row with no profile is an agent.
+ */
+export type DirectoryKind = 'person' | 'agent' | 'hybrid';
 export type DirectoryRole = 'pm' | 'worker' | 'reviewer';
 /**
  * Where only the roster is readable, an agent's last contact within `CONTACT_WINDOW_MS`: seen within it,
@@ -296,7 +300,7 @@ export const buildDirectory = (
         const shown = current ? actorIdentityLabel({ displayName: current.actor.display_name, actorName: current.actor.name }) : name;
         return {
             key,
-            kind: 'agent',
+            kind: profile?.profile_kind === 'hybrid' ? 'hybrid' : 'agent',
             name: shown,
             profile,
             actors,
@@ -309,7 +313,7 @@ export const buildDirectory = (
 
     const rows: DirectoryRow[] = profiles.map(profile => {
         const linked = actorsByProfile.get(profile.id) ?? [];
-        if (linked.length || profile.profile_kind === 'agent') return agentRow(`profile-${profile.id}`, profile.display_name, profile, linked);
+        if (linked.length || profile.profile_kind === 'agent' || profile.profile_kind === 'hybrid') return agentRow(`profile-${profile.id}`, profile.display_name, profile, linked);
         return {
             key: `profile-${profile.id}`,
             kind: 'person',

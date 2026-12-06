@@ -48,6 +48,24 @@ describe('team directory model', () => {
         expect(row.status).toEqual({ model: row.actors[0].status.model, connection: { basis: 'roster', contact: 'recent_contact' }, identity: null });
     });
 
+    it('gives a hybrid profile the hybrid kind whether or not its roster is loaded or its agent is linked', () => {
+        const hybrid = profile({ id: 5, display_name: 'Pair Lead', profile_kind: 'hybrid' });
+        const kinds = (roster: AgentActorRosterItem[], state: 'loaded' | 'unavailable') => buildDirectory([hybrid], roster, state, NOW).map(row => row.kind);
+
+        expect(kinds([], 'loaded')).toEqual(['hybrid']);
+        expect(kinds([], 'unavailable')).toEqual(['hybrid']);
+        expect(kinds([actor({ profile_id: 5 })], 'loaded')).toEqual(['hybrid']);
+        expect(kinds([actor({ profile_id: 5 })], 'unavailable')).toEqual(['hybrid']);
+    });
+
+    it('keeps a person as a person and an agent profile as an agent, with or without a linked actor', () => {
+        const person = profile({ id: 6, display_name: 'Ada', profile_kind: 'human', automation_enabled: false });
+        const agentProfile = profile({ id: 7, display_name: 'Builder', profile_kind: 'agent' });
+        const rows = buildDirectory([person, agentProfile], [], 'unavailable', NOW);
+
+        expect(rows.map(row => [row.name, row.kind])).toEqual([['Ada', 'person'], ['Builder', 'agent']]);
+    });
+
     it('keeps two actors with the same role on one profile', () => {
         const rows = buildDirectory([profile({})], [actor({}), actor({ id: 11, name: 'second' })], 'loaded', NOW);
         expect(rows).toHaveLength(1);

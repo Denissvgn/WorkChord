@@ -1266,7 +1266,7 @@ export const russianResources = {
                 tabs: { members: 'Участники', models: 'Модели', connect: 'Подключение' },
                 capacityNote: 'Мощность задаётся для каждой итерации в Плане.',
                 columns: { name: 'Имя', kind: 'Тип', role: 'Роль', capabilities: 'Компетенции', model: 'Модель', connection: 'Подключение' },
-                kinds: { person: 'Человек', agent: 'Агент' },
+                kinds: { person: 'Человек', agent: 'Агент', hybrid: 'Гибрид' },
                 roles: { pm: 'Менеджер проекта', worker: 'Исполнитель', reviewer: 'Проверяющий' },
                 controller: { current: 'Текущий менеджер проекта команды', not_current: 'Агент-менеджер проекта, не текущий', unknown: 'Агент-менеджер проекта, текущий неизвестен' },
                 allowedRoles: { pm: 'Может вести работу', worker: 'Может выполнять работу', reviewer: 'Может проверять работу' },
