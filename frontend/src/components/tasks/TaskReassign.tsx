@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import type { RoutingCheck, TaskRoutingResolution, Task, TaskRouting } from '../../types/task';
+import type { RoutingCheck, TaskBrief, TaskRoutingResolution, Task, TaskRouting } from '../../types/task';
 import { taskService } from '../../services/taskService';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { routingCheckFromError, routingNeedsResolution, routingShape } from '../../utils/routingCheck';
@@ -21,6 +21,15 @@ import { useAssigneeOptions } from './useTaskRowEdits';
  * suggested reviewer are shown first; the person then reassigns with the suggestion, or, where
  * the project only warns, without it.
  */
+const FIRST_RUNG_CONFLICT = 'first_rung_not_assignee_model';
+
+/** The check without the conflict a staged first rung removes; the rest of the check stands. */
+const withoutResolvedFirstRung = (check: RoutingCheck): RoutingCheck => {
+    const issues = check.issues.filter(issue => issue.code !== FIRST_RUNG_CONFLICT);
+    if (issues.length === check.issues.length) return check;
+    return { ...check, issues, consistent: !issues.some(issue => issue.severity === 'conflict') };
+};
+
 export const TaskReassign = ({ task, disabled = false, focusOnMount = false, onTaskUpdated, onPending, onSaved }: {
     task: Task;
     disabled?: boolean;
@@ -53,30 +62,35 @@ export const TaskReassign = ({ task, disabled = false, focusOnMount = false, onT
         queryFn: () => taskService.routingCheck(task.id, assigneeToCheck),
         enabled: assigneeToCheck !== null,
     });
-    const activeCheck = refused ?? (assigneeToCheck !== null ? check.data ?? null : null);
+    // The preview is computed against the saved first rung; a staged rung resolves its first-rung conflict, and the
+    // server checks the whole change again on save.
+    const previewCheck = check.data && rungChanging ? withoutResolvedFirstRung(check.data) : check.data;
+    const activeCheck = refused ?? (assigneeToCheck !== null ? previewCheck ?? null : null);
     const needsResolution = routingNeedsResolution(activeCheck);
     const chosenName = options.find(option => option.id === choice)?.name ?? t('common.unassigned');
 
     // feedback-policy: mutation pending,inline - the result is announced here and the refused change keeps its conflict on screen.
     const save = useMutation({
-        mutationFn: async ({ resolution }: { resolution: TaskRoutingResolution; shown: TaskRouting | null }) => {
-            let current = task;
+        mutationFn: ({ resolution }: { resolution: TaskRoutingResolution; shown: TaskRouting | null }) => {
+            // One request: the server applies the brief, sets the assignee, then checks the routing once.
+            let brief: TaskBrief | undefined;
             if (rungChanging && staged && task.brief) {
                 const entry = staged.binding.model_catalog;
+                const previous = task.brief.routing?.first_rung;
                 const routing: TaskRouting = {
                     escalation: [], escalate_after_failed_runs: 2, ...task.brief.routing, schema_version: 1,
-                    first_rung: { catalog_key: staged.catalogKey, effort: entry?.effort ?? null, configured_model_alias: entry?.configured_model_alias ?? null },
+                    first_rung: {
+                        catalog_key: staged.catalogKey, effort: entry?.effort ?? null, configured_model_alias: entry?.configured_model_alias ?? null,
+                        harness: previous?.harness || staged.actor.display_name || staged.actor.name,
+                    },
                 };
-                current = await taskService.writeBrief(task.id, task.version, { ...task.brief, routing });
+                brief = { ...task.brief, routing };
             }
-            if (!assigneeChanging) return current;
-            try {
-                return await taskService.update(task.id, { assignee_id: choice ?? null, expected_version: current.version, routing_resolution: resolution });
-            } catch (error) {
-                // The new first rung is already saved; show the task as it now is, then the refusal of the assignee.
-                if (current !== task) onTaskUpdated(current);
-                throw error;
-            }
+            return taskService.update(task.id, {
+                ...(brief ? { brief } : {}),
+                ...(assigneeChanging ? { assignee_id: choice ?? null } : {}),
+                expected_version: task.version, routing_resolution: resolution,
+            });
         },
         onMutate: () => onPending(true),
         onSuccess: (updated, { resolution, shown }) => {
@@ -136,7 +150,7 @@ export const TaskReassign = ({ task, disabled = false, focusOnMount = false, onT
                         onChange={choose} />
                 </label>
             </div>
-            {staged && (
+            {staged && task.brief && (
                 <p role="status" className="text-sm text-content-primary">
                     {t('taskReassign.stagedChoice', { model: staged.card.name, agent: staged.actor.display_name || staged.actor.name })}
                     {' '}<span className="text-content-secondary">{t('taskReassign.stagedUnsaved')}</span>

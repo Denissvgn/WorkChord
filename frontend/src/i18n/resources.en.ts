@@ -701,7 +701,7 @@ export const englishResources = {
                 chooseByCapability: 'Choose by capability',
                 chooseByCapabilityHelp: 'Compare models, then choose one with an agent that runs it. Nothing is saved until you save the task.',
                 stagedChoice: '{{model}} as first rung, with {{agent}} as assignee.',
-                stagedUnsaved: 'Not saved yet.',
+                stagedUnsaved: 'Not saved yet. The routing is checked again when you save.',
                 saveChoice: 'Save first rung and assignee',
                 routingSaved: 'Saved the routing of {{title}}.',
                 agentNotInIteration: '{{agent}} is not on this iteration\'s team, so it cannot be assigned here. Choose another agent or add it to the iteration first.',

@@ -53,8 +53,10 @@ beforeEach(async () => {
     ] as unknown as AgentActorRosterItem[]);
     agents.getModelBindings.mockResolvedValue([binding(1, 1, 'alpha-large.high'), binding(2, 2, 'alpha-large.high'), binding(3, 1, 'alpha-retired.high')]);
     tasks.routingCheck.mockResolvedValue({ task_id: 312, assignee_id: 9, assignee_publishers: [], assignee_catalog_keys: [], different_publisher_required: false, conflict_mode: 'refuse', structured: true, text_routing: false, consistent: true, issues: [], applied: false });
-    tasks.writeBrief.mockImplementation(async (_id: number, _version: number, brief: Task['brief']) => ({ ...task, version: 5, brief }));
-    tasks.update.mockImplementation(async (_id: number, data: { assignee_id: number }) => ({ ...task, version: 6, assignee: { id: data.assignee_id, name: 'Vendor Agent' } }));
+    // The brief route checks routing against the current assignee, so a new model with a new agent is refused there.
+    tasks.writeBrief.mockRejectedValue(Object.assign(new Error('first_rung_not_assignee_model'), { response: { status: 409, data: { detail: { code: 'routing_inconsistent' } } } }));
+    // The task update applies the brief, sets the assignee, then checks the routing once.
+    tasks.update.mockImplementation(async (_id: number, data: { assignee_id?: number; brief?: Task['brief'] }) => ({ ...task, version: 5, brief: data.brief ?? task.brief, assignee: { id: data.assignee_id ?? 7, name: 'Vendor Agent' } }));
 });
 
 const open = async () => {
@@ -84,11 +86,32 @@ describe('choosing a model and agent by capability from the routing section', ()
 
         await user.click(await screen.findByRole('button', { name: 'Save first rung and assignee' }));
         await waitFor(() => expect(tasks.update).toHaveBeenCalledTimes(1));
-        expect(tasks.writeBrief).toHaveBeenCalledTimes(1);
-        const [, version, brief] = tasks.writeBrief.mock.calls[0];
-        expect(version).toBe(4);
-        expect(brief.routing.first_rung).toMatchObject({ catalog_key: 'alpha-large.high', effort: 'high' });
-        expect(tasks.update).toHaveBeenCalledWith(312, expect.objectContaining({ assignee_id: 9, expected_version: 5 }));
+        expect(tasks.writeBrief).not.toHaveBeenCalled();
+        const [id, data] = tasks.update.mock.calls[0];
+        expect(id).toBe(312);
+        expect(data).toMatchObject({ assignee_id: 9, expected_version: 4 });
+        expect(data.brief.routing.first_rung).toMatchObject({ catalog_key: 'alpha-large.high', effort: 'high', harness: 'Vendor Agent' });
+    });
+
+    it('keeps Save available when the preview check, made against the old first rung, flags the new one', async () => {
+        tasks.routingCheck.mockResolvedValue({
+            task_id: 312, assignee_id: 9, assignee_publishers: [], assignee_catalog_keys: ['alpha-large.high'], different_publisher_required: false,
+            conflict_mode: 'refuse', structured: true, text_routing: false, consistent: false, applied: false,
+            issues: [{ code: 'first_rung_not_assignee_model', severity: 'conflict', field: 'first_rung', message: 'The first rung old.model is not a model the assignee runs.', catalog_key: 'old.model' }],
+        });
+        const { user } = await open();
+        await user.click(await screen.findByRole('button', { name: 'Choose Alpha Large with Vendor Agent' }));
+        expect(await screen.findByRole('button', { name: 'Save first rung and assignee' })).toBeEnabled();
+        expect(screen.queryByRole('group', { name: 'Routing check' })).not.toBeInTheDocument();
+        expect(screen.getByText(/checked again when you save/)).toBeVisible();
+    });
+
+    it('shows no staged first rung for a task without a brief', async () => {
+        const view = renderWithProviders(<TaskReassign task={{ ...task, brief: null } as unknown as Task} onTaskUpdated={vi.fn()} onPending={vi.fn()} />);
+        await view.user.click(await screen.findByRole('button', { name: 'Choose by capability' }));
+        await view.user.click(await screen.findByRole('button', { name: 'Choose Alpha Large with Vendor Agent' }));
+        expect(screen.queryByText(/as first rung/)).not.toBeInTheDocument();
+        expect(screen.getByRole('combobox', { name: 'Reassign to' })).toHaveValue('9');
     });
 
     it('drops the staged choice when the change is cancelled, saving nothing', async () => {
