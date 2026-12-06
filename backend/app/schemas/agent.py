@@ -946,6 +946,9 @@ class AgentActorRosterItem(AgentActorResponse):
     actor_revision: int = 1
     profile_revision: Optional[str] = None
     profile: Optional[AgentActorRosterProfile] = None
+    # Selectable bindings of an enabled actor or of one waiting to be connected
+    # (onboarding), default first; empty for a disabled actor. The projection is
+    # secret-free for every reader, with or without the admin key.
     eligible_model_bindings: list[AgentModelBindingResponse] = Field(
         default_factory=list
     )

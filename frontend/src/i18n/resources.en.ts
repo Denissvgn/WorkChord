@@ -1234,6 +1234,7 @@ export const englishResources = {
                     recent_contact: 'Seen in the last 15 min',
                     no_recent_contact: 'Not seen in the last 15 min',
                     never_seen: 'Never seen',
+                    waiting: 'Waiting to be connected',
                     disabled: 'Disabled',
                     no_actor: 'No agent linked',
                     unknown: 'Unknown',
