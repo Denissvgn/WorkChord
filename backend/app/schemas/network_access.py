@@ -2,9 +2,9 @@
 from __future__ import annotations
 
 import re
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class NetworkAccessModel(BaseModel):
@@ -23,6 +23,17 @@ class NetworkAccessCertificate(NetworkAccessModel):
     self_signed: bool | None = None
     source: Literal["certificate_file", "configured_fingerprint"]
 
+    # The same fingerprint as `openssl x509 -fingerprint -sha256` prints it (uppercase, colons).
+    sha256_fingerprint_openssl: str = ""
+
+    @model_validator(mode="before")
+    @classmethod
+    def _fill_openssl_form(cls, data: Any) -> Any:
+        if isinstance(data, dict) and isinstance(data.get("sha256_fingerprint"), str):
+            digest = data["sha256_fingerprint"].upper()
+            data = {**data, "sha256_fingerprint_openssl": ":".join(digest[i : i + 2] for i in range(0, len(digest), 2))}
+        return data
+
 
 class NetworkAccessPlatformSteps(NetworkAccessModel):
     """Short steps for one operating system or client runtime."""
@@ -34,7 +45,7 @@ class NetworkAccessPlatformSteps(NetworkAccessModel):
 class NetworkAccess(NetworkAccessModel):
     """The origin a remote host must use, and what it must trust and resolve."""
 
-    mode: Literal["loopback_only", "lan"]
+    mode: Literal["loopback_only", "lan", "public"]
     public_origin: str | None = None
     host: str | None = None
     port: int | None = None

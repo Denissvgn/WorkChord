@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import ipaddress
 import re
+import socket
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -21,6 +22,9 @@ from app.schemas.network_access import (
 
 
 _LOOPBACK_NAMES = {"localhost", "localhost.localdomain"}
+_SHARED_ADDRESS_SPACE = ipaddress.ip_network("100.64.0.0/10")
+_UNIQUE_LOCAL = ipaddress.ip_network("fc00::/7")
+_PRIVATE_SUFFIXES = (".local", ".lan", ".home.arpa", ".internal", ".localdomain", ".home", ".intranet")
 _MAX_CERTIFICATE_FILE_BYTES = 256 * 1024
 _CERTIFICATE_BEGIN = b"-----BEGIN CERTIFICATE-----"
 _PRIVATE_KEY_MARKER = b"PRIVATE KEY-----"
@@ -33,22 +37,47 @@ _RESOLVES_TO = "The name must answer with the server's LAN address, not a public
 _NO_RECORD = "If it does not resolve, ask the operator for the name record; a hosts line is the last resort:"
 
 
+def _parse_ip(host: str) -> ipaddress.IPv4Address | ipaddress.IPv6Address | None:
+    text = host.strip("[]")
+    try:
+        return ipaddress.ip_address(text)
+    except ValueError:
+        pass
+    try:  # shorthand and numeric IPv4 forms such as 127.1 or 0x7f.1
+        return ipaddress.IPv4Address(socket.inet_aton(text))
+    except (OSError, ValueError):
+        return None
+
+
 def _is_loopback_host(host: str) -> bool:
+    """Loopback and unspecified addresses name this machine, never a remote server."""
     lowered = host.strip("[]").lower().rstrip(".")
     if lowered in _LOOPBACK_NAMES or lowered.endswith(".localhost"):
         return True
-    try:
-        return ipaddress.ip_address(lowered).is_loopback
-    except ValueError:
+    address = _parse_ip(lowered)
+    if address is None:
         return False
+    if isinstance(address, ipaddress.IPv6Address) and address.ipv4_mapped is not None:
+        address = address.ipv4_mapped
+    return address.is_loopback or address.is_unspecified
 
 
 def _is_ip_literal(host: str) -> bool:
-    try:
-        ipaddress.ip_address(host.strip("[]"))
-    except ValueError:
-        return False
-    return True
+    return _parse_ip(host) is not None
+
+
+def _is_private_host(host: str) -> bool:
+    """True for a name or address that only a private network can resolve or route."""
+    lowered = host.strip("[]").lower().rstrip(".")
+    address = _parse_ip(lowered)
+    if address is not None:
+        return (
+            address.is_private
+            or address.is_link_local
+            or address in _SHARED_ADDRESS_SPACE
+            or address in _UNIQUE_LOCAL
+        )
+    return "." not in lowered or lowered.endswith(_PRIVATE_SUFFIXES)
 
 
 def _name_text(name: x509.Name) -> str | None:
@@ -99,38 +128,52 @@ def _configured_certificate(path: str, fingerprint: str) -> NetworkAccessCertifi
     return None
 
 
-def _name_resolution_steps(host: str) -> list[NetworkAccessPlatformSteps]:
-    unix_hosts = f"echo '<server-lan-address> {host}' | sudo tee -a /etc/hosts"
+def _name_resolution_steps(host: str, *, private: bool) -> list[NetworkAccessPlatformSteps]:
+    if private:
+        expect = "The name must answer with the server's address on this network, not a public or IPv6 one."
+        fallback = "If it does not resolve, ask the operator for the name record; a hosts line is the last resort:"
+    else:
+        expect = "The name is public: any resolver that serves public DNS should answer. If it does not, check your DNS settings."
+        fallback = ""
+    unix_hosts = f"{fallback} echo '<server-address> {host}' | sudo tee -a /etc/hosts" if private else ""
+    windows_hosts = (
+        f"{fallback} add '<server-address> {host}' to C:\\Windows\\System32\\drivers\\etc\\hosts "
+        "from an elevated editor."
+        if private
+        else ""
+    )
     return [
         NetworkAccessPlatformSteps(
             platform="macos",
-            steps=[f"Check: dscacheutil -q host -a name {host}", _RESOLVES_TO, f"{_NO_RECORD} {unix_hosts}"],
+            steps=[s for s in (f"Check: dscacheutil -q host -a name {host}", expect, unix_hosts.strip()) if s],
         ),
         NetworkAccessPlatformSteps(
             platform="linux",
-            steps=[f"Check: getent hosts {host}", _RESOLVES_TO, f"{_NO_RECORD} {unix_hosts}"],
+            steps=[s for s in (f"Check: getent hosts {host}", expect, unix_hosts.strip()) if s],
         ),
         NetworkAccessPlatformSteps(
             platform="windows",
-            steps=[
-                f"Check: Resolve-DnsName {host} -Type A",
-                _RESOLVES_TO,
-                f"{_NO_RECORD} add '<server-lan-address> {host}' to "
-                "C:\\Windows\\System32\\drivers\\etc\\hosts from an elevated editor.",
-            ],
+            steps=[s for s in (f"Check: Resolve-DnsName {host} -Type A", expect, windows_hosts.strip()) if s],
         ),
     ]
 
 
 def _trust_steps(
-    origin: str, host: str, port: int | None, fingerprint: str | None
+    origin: str, host: str, port: int | None, certificate: NetworkAccessCertificate | None
 ) -> list[NetworkAccessPlatformSteps]:
     target = f"{host}:{port}" if port else f"{host}:443"
-    verify = (
-        f"Compare the certificate's SHA-256 fingerprint with {fingerprint} before trusting it."
-        if fingerprint
-        else "Ask the operator for the certificate's SHA-256 fingerprint and compare it before trusting it."
+    conditional = (
+        "Install trust only if your client does not already trust this issuer: run the Check step first, "
+        "and skip the install if it succeeds."
     )
+    if certificate is not None:
+        verify = (
+            "Compare the certificate's SHA-256 fingerprint with "
+            f"{certificate.sha256_fingerprint_openssl} (the form `openssl x509 -fingerprint -sha256` prints: "
+            f"uppercase, colon-separated; the same value as {certificate.sha256_fingerprint}) before trusting it."
+        )
+    else:
+        verify = "Ask the operator for the certificate's SHA-256 fingerprint and compare it before trusting it."
     show = (
         f"Show what the server presents: openssl s_client -connect {target} -servername {host} "
         "</dev/null 2>/dev/null | openssl x509 -noout -fingerprint -sha256"
@@ -144,51 +187,58 @@ def _trust_steps(
         NetworkAccessPlatformSteps(
             platform="macos",
             steps=[
+                conditional,
+                check,
                 verify,
                 show,
                 obtain,
                 "Install: sudo security add-trusted-cert -d -r trustRoot "
                 "-k /Library/Keychains/System.keychain <certificate-file>",
-                check,
             ],
         ),
         NetworkAccessPlatformSteps(
             platform="linux",
             steps=[
+                conditional,
+                check,
                 verify,
                 show,
                 obtain,
                 "Debian or Ubuntu: copy it to /usr/local/share/ca-certificates/<name>.crt, then run "
                 "sudo update-ca-certificates. Fedora or RHEL: copy it to /etc/pki/ca-trust/source/anchors/, "
                 "then run sudo update-ca-trust.",
-                check,
             ],
         ),
         NetworkAccessPlatformSteps(
             platform="windows",
             steps=[
+                conditional,
+                f'Check: curl.exe -sS -o NUL -w "%{{http_code}}" {origin}/health',
                 verify,
                 obtain,
                 "Install from an elevated PowerShell: Import-Certificate -FilePath <certificate-file> "
                 "-CertStoreLocation Cert:\\LocalMachine\\Root",
-                f'Check: curl.exe -sS -o NUL -w "%{{http_code}}" {origin}/health',
             ],
         ),
         NetworkAccessPlatformSteps(
             platform="node",
             steps=[
-                "Node does not use the system store by default. Set NODE_EXTRA_CA_CERTS=<path-to-certificate-file> "
-                "before starting the client (this includes Claude Code and MCP clients run by Node).",
+                conditional,
+                "Node does not use the system store by default. If it must trust this issuer, set "
+                "NODE_EXTRA_CA_CERTS=<path-to-certificate-file> before starting the client (this adds to the "
+                "built-in roots; it includes Claude Code and MCP clients run by Node).",
                 "Never turn off verification with NODE_TLS_REJECT_UNAUTHORIZED=0.",
             ],
         ),
         NetworkAccessPlatformSteps(
             platform="python",
             steps=[
-                "Point the client at the certificate: SSL_CERT_FILE=<path-to-certificate-file> for urllib and httpx, "
-                "or REQUESTS_CA_BUNDLE=<path-to-certificate-file> for requests.",
-                "The file must hold the CA certificate (or the self-signed certificate). "
-                "Never pass verify=False.",
+                conditional,
+                "SSL_CERT_FILE and REQUESTS_CA_BUNDLE replace the default roots, so do not point them at the "
+                "certificate alone. Build a combined bundle: "
+                "cat \"$(python -c 'import certifi; print(certifi.where())')\" <certificate-file> > <bundle-file>",
+                "Then set SSL_CERT_FILE=<bundle-file> for urllib and httpx, or REQUESTS_CA_BUNDLE=<bundle-file> "
+                "for requests. Never pass verify=False.",
             ],
         ),
     ]
@@ -208,6 +258,7 @@ def build_network_access() -> NetworkAccess:
         return NetworkAccess(mode="loopback_only", summary=LOOPBACK_SUMMARY)
     shown_host = f"[{host}]" if ":" in host else host
     origin = f"{parts.scheme}://{shown_host}" + (f":{port}" if port else "")
+    private = _is_private_host(host)
     notes = [
         "Use this origin, not 127.0.0.1 or localhost: on a remote host those name that host itself.",
         "The server's loopback address stays for maintenance on the server machine only.",
@@ -218,23 +269,27 @@ def build_network_access() -> NetworkAccess:
         certificate = _configured_certificate(
             settings.public_tls_certificate_path, settings.public_tls_fingerprint_sha256
         )
-        trust = _trust_steps(
-            origin, shown_host, port, certificate.sha256_fingerprint if certificate else None
-        )
+        trust = _trust_steps(origin, shown_host, port, certificate)
         if certificate is None:
             notes.append(
                 "The server does not know its certificate; ask the operator for the issuer and SHA-256 fingerprint."
             )
     else:
         notes.append("This origin is plain HTTP. Do not send an agent key over it outside a network you fully control.")
+    summary = (
+        f"Connect to {origin}. It is a private-network origin: reachable from approved hosts on that network, "
+        "not from the internet."
+        if private
+        else f"Connect to {origin}."
+    )
     return NetworkAccess(
-        mode="lan",
+        mode="lan" if private else "public",
         public_origin=origin,
         host=host,
         port=port,
-        summary=f"Connect to {origin}. It is reachable from approved hosts on the same network, not from the internet.",
+        summary=summary,
         certificate=certificate,
-        name_resolution_steps=[] if _is_ip_literal(host) else _name_resolution_steps(shown_host),
+        name_resolution_steps=[] if _is_ip_literal(host) else _name_resolution_steps(shown_host, private=private),
         trust_steps=trust,
         notes=notes,
     )

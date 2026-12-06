@@ -253,13 +253,13 @@ handoff (Team, Connect) and the public agent-connect document
 (`<origin>/.well-known/workchord/agent-connect.json`) carry a `network_access`
 section built from that setting alone:
 
-- the URL to use;
+- the URL to use, and whether it is a private-network (`lan`) or `public` origin (a public name gets neutral resolution text and no hosts-line advice);
 - the certificate issuer and SHA-256 fingerprint, when the server knows them
   (from `PUBLIC_TLS_CERTIFICATE_PATH` or `PUBLIC_TLS_FINGERPRINT_SHA256`);
 - short name-resolution and trust steps for macOS, Linux, Windows, Node and
   Python.
 
-When no such origin is configured, or it is a loopback host, the section says
+When no such origin is configured, or it is a loopback or unspecified address (`127.0.0.0/8` in any form, `0.0.0.0`, `::`), the section says
 `loopback_only`, with no origin, no certificate and no steps. It never holds a
 private key or secret; a certificate file that contains a key is ignored.
 Check the fingerprint it shows against the one printed in step 4 before
@@ -286,17 +286,18 @@ record. Add a hosts line only as a last resort, on your own machine:
 
 ### 3. Establish trust
 
+Only if needed: Install trust only if your client does not already trust the issuer: run the check in step 4 first, and skip the install if it succeeds. (A server on a public name with a public CA certificate needs none.)
 1. Get `<certificate-file>` (the certificate or the CA certificate) from the
    operator, and the expected SHA-256 fingerprint through a separate channel.
 2. Compare the fingerprint of what the server presents with it (the command in
-   operator step 4). Stop if they differ.
+   operator step 4). `openssl x509 -fingerprint -sha256` prints uppercase hex pairs separated by colons; the server's handoff shows both that form and plain lowercase hex, which are the same value. Stop if they differ.
 3. Install it once:
    - macOS: `sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain <certificate-file>`
    - Debian or Ubuntu: copy to `/usr/local/share/ca-certificates/<name>.crt`, then `sudo update-ca-certificates`
    - Fedora or RHEL: copy to `/etc/pki/ca-trust/source/anchors/`, then `sudo update-ca-trust`
    - Windows (elevated PowerShell): `Import-Certificate -FilePath <certificate-file> -CertStoreLocation Cert:\LocalMachine\Root`
    - Node clients (including Claude Code and MCP clients run by Node), which do not read the system store: `NODE_EXTRA_CA_CERTS=<certificate-file>`
-   - Python clients: `SSL_CERT_FILE=<certificate-file>` (httpx, urllib) or `REQUESTS_CA_BUNDLE=<certificate-file>` (requests)
+   - Python clients: those variables replace the default roots, so do not point them at the certificate alone. Build a combined bundle, `cat "$(python -c 'import certifi; print(certifi.where())')" <certificate-file> > <bundle-file>`, then set `SSL_CERT_FILE=<bundle-file>` (httpx, urllib) or `REQUESTS_CA_BUNDLE=<bundle-file>` (requests)
 4. Check: `curl -sS -o /dev/null -w '%{http_code} %{ssl_verify_result}\n' <origin>/health` returns `200 0`.
 
 Never fix a trust failure with `curl -k`, `verify=False` or

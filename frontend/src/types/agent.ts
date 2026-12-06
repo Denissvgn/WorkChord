@@ -905,13 +905,14 @@ export interface NetworkAccessPlatformSteps {
 
 /** How a remote host reaches the server, generated from its configured public origin. */
 export interface NetworkAccess {
-    mode: 'loopback_only' | 'lan';
+    mode: 'loopback_only' | 'lan' | 'public';
     public_origin: string | null;
     host: string | null;
     port: number | null;
     summary: string;
     certificate: {
         sha256_fingerprint: string;
+        sha256_fingerprint_openssl?: string;
         issuer: string | null;
         subject: string | null;
         not_after: string | null;

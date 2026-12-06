@@ -1579,7 +1579,7 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                                                 <div>
                                                     <dt>{t('agentTeamSetup.networkAccess')}</dt>
                                                     <dd className="mono">
-                                                        {member.handoff.network_access.mode === 'lan'
+                                                        {member.handoff.network_access.mode !== 'loopback_only'
                                                             ? member.handoff.network_access.public_origin
                                                             : t('agentTeamSetup.networkLoopbackOnly')}
                                                     </dd>

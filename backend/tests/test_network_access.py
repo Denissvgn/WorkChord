@@ -57,7 +57,19 @@ def _configure(monkeypatch: pytest.MonkeyPatch, **values: str) -> None:
 
 
 @pytest.mark.parametrize(
-    "origin", ["", "http://127.0.0.1:8480", "https://localhost:8443", "http://[::1]:8480", "not a url"]
+    "origin",
+    [
+        "",
+        "http://127.0.0.1:8480",
+        "https://localhost:8443",
+        "http://[::1]:8480",
+        "not a url",
+        "http://127.1:8480",
+        "http://127.255.0.9",
+        "http://0.0.0.0:8480",
+        "http://[::]:8480",
+        "http://[::ffff:127.0.0.1]:8480",
+    ],
 )
 def test_without_a_lan_origin_the_section_says_loopback_only(
     monkeypatch: pytest.MonkeyPatch, origin: str
@@ -71,6 +83,65 @@ def test_without_a_lan_origin_the_section_says_loopback_only(
     assert access.public_origin is None
     assert access.certificate is None
     assert access.trust_steps == [] and access.name_resolution_steps == []
+
+
+@pytest.mark.parametrize(
+    "origin",
+    [
+        "https://workchord.home.arpa:8443",
+        "https://workchord.lan",
+        "https://box.local:8443",
+        "https://wc.internal",
+        "https://workchord",
+        "https://10.1.2.3:8443",
+        "https://192.0.2.10",
+        "https://172.20.0.5",
+        "https://100.64.1.1",
+        "https://[fd12:3456::1]:8443",
+    ],
+)
+def test_private_origins_are_lan(monkeypatch: pytest.MonkeyPatch, origin: str) -> None:
+    _configure(monkeypatch, public_base_url=origin)
+
+    access = build_network_access()
+
+    assert access.mode == "lan"
+    assert "not from the internet" in access.summary
+
+
+def test_public_origin_gets_neutral_text_and_conditional_trust(monkeypatch: pytest.MonkeyPatch) -> None:
+    _configure(monkeypatch, public_base_url="https://workchord.example.com")
+
+    access = build_network_access()
+
+    assert access.mode == "public"
+    assert access.public_origin == "https://workchord.example.com"
+    assert "internet" not in access.summary
+    text = " ".join(step for item in access.name_resolution_steps for step in item.steps)
+    assert "public DNS" in text and "/etc/hosts" not in text and "LAN" not in text
+    for item in access.trust_steps:
+        assert item.steps[0].startswith("Install trust only if your client does not already trust")
+
+
+def test_python_trust_builds_a_combined_bundle_and_fingerprint_has_both_forms(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    path, digest = _certificate_pem(tmp_path)
+    _configure(
+        monkeypatch,
+        public_base_url="https://workchord.home.arpa",
+        public_tls_certificate_path=str(path),
+    )
+
+    access = build_network_access()
+
+    python = next(item for item in access.trust_steps if item.platform == "python")
+    assert any("certifi" in step and "<bundle-file>" in step for step in python.steps)
+    assert not any("SSL_CERT_FILE=<path-to-certificate-file>" in step for step in python.steps)
+    assert access.certificate is not None
+    colon = ":".join(digest.upper()[i : i + 2] for i in range(0, 64, 2))
+    assert access.certificate.sha256_fingerprint_openssl == colon
+    assert colon in " ".join(step for item in access.trust_steps for step in item.steps)
 
 
 def test_lan_origin_lists_url_certificate_and_per_os_steps(
