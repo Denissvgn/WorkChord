@@ -887,15 +887,21 @@ class SchedulerService:
                 assignment_refreshes.extend(await rebind_queued_assignments(self.db, task.id, previous_version, task.version,
                     protect_issued=commit_baseline or protect_issued))
 
+        # Only dates the run calculated are checked; dates it kept as saved are reported with their rule.
+        # A preview reports the refusal the apply would give, so a plan is never shown as applicable when it is not.
+        outside_ids = sorted(task.id for task in leaf_tasks
+            if task.start_date is not None and task.end_date is not None and task.id not in kept_dates
+            and (task.start_date < iteration.start_date or task.end_date > iteration.end_date))
+        outside_allocation_issue = {"profile_id": None, "code": "schedule_outside_allocation", "task_ids": outside_ids,
+            "message": "The forecast exceeds its allocation dates. Extend the iteration or move the work before committing."} if outside_ids else None
+        if outside_allocation_issue is not None and not commit_baseline:
+            capacity_issues = [*capacity_issues, outside_allocation_issue]
+
         if commit_baseline:
             from app.models.recovery import TaskScheduleBaseline
             from app.models.project import Project
-            # Only dates the run calculated are checked; dates it kept as saved are reported with their rule.
-            if any(task.start_date is not None and task.end_date is not None and task.id not in kept_dates and
-                   (task.start_date < iteration.start_date or task.end_date > iteration.end_date)
-                   for task in leaf_tasks):
-                raise PlanningConflict("schedule_outside_allocation",
-                    "The forecast exceeds its allocation dates. Extend the iteration or move the work before committing.")
+            if outside_allocation_issue is not None:
+                raise PlanningConflict(outside_allocation_issue["code"], outside_allocation_issue["message"], [outside_allocation_issue])
             authority = self.db.info.get("authority")
             timezone = await self.db.scalar(select(Project.timezone).where(Project.id == iteration.project_id)) if iteration.project_id else iteration.calendar.timezone
             for task in all_leaf_tasks:
