@@ -89,9 +89,13 @@ def require_project(db, project_id, action="read"):
 
 
 def require_operator(db):
-    authority = db.info.get("authority")
-    if authority is None or not authority.operator:
-        raise AuthorityError("operator_required", "Workspace operator permission is required.")
+    """Require a workspace admin for a command on this session.
+
+    The same predicate as the HTTP admin check. A read-only credential passes
+    here only to read: the transport and the ORM write guard refuse its writes.
+    """
+    from app.http_authority import require_workspace_admin_authority
+    return require_workspace_admin_authority(db.info.get("authority"), write=False)
 
 
 def require_owner_override(db):

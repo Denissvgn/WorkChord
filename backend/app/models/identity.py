@@ -39,6 +39,10 @@ class WorkspaceMembership(Base):
     principal_id: Mapped[int] = mapped_column(ForeignKey("principals.id", ondelete="CASCADE"), primary_key=True)
     role: Mapped[str] = mapped_column(String(16), nullable=False)
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now)
+    # Who set the current role and when; empty for roles granted before grants were tracked.
+    granted_by_principal_id: Mapped[int | None] = mapped_column(
+        ForeignKey("principals.id", ondelete="RESTRICT", name="fk_workspace_memberships_granted_by_principal_id"))
+    granted_at: Mapped[datetime | None] = mapped_column(UTCDateTime())
 
 
 class WorkspaceAuthorityState(Base):

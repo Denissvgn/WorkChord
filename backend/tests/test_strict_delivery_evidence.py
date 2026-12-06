@@ -181,8 +181,8 @@ async def test_iteration_policy_rest_round_trip_preserves_task_versions(delivery
 
 
 async def test_preview_and_export_import_ordinary_prerequisites(delivery_store, monkeypatch):
-    from app.security import require_admin_api_key
-    monkeypatch.setitem(app.dependency_overrides, require_admin_api_key, lambda: None)
+    from app.http_authority import require_workspace_admin
+    monkeypatch.setitem(app.dependency_overrides, require_workspace_admin, lambda: None)
     factory, scenario, _ = delivery_store
     iteration_id = scenario.iterations[0]
     async with factory() as db:
@@ -545,8 +545,8 @@ async def test_two_provider_merges_follow_independent_agent_acceptance(
 
 
 async def test_import_refuses_a_non_boolean_merge_policy(delivery_store, monkeypatch):
-    from app.security import require_admin_api_key
-    monkeypatch.setitem(app.dependency_overrides, require_admin_api_key, lambda: None)
+    from app.http_authority import require_workspace_admin
+    monkeypatch.setitem(app.dependency_overrides, require_workspace_admin, lambda: None)
     payload = {"iteration": {"name": "Policy", "start_date": "2026-01-05", "end_date": "2026-01-16",
                              "require_merged_prerequisites": "yes"}, "tasks": [], "team_members": []}
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as client:

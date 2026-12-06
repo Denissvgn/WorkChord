@@ -37,6 +37,37 @@ def observer_may_send(method, relative):
     return method in {"GET", "HEAD"} or (method, relative) in OBSERVER_COMMANDS
 
 
+def is_workspace_admin(authority, *, write=True):
+    """Whether this credential may do workspace admin work.
+
+    A workspace admin is a signed-in person whose workspace role is owner or
+    operator, or the static admin key (the system principal). The role is read
+    from the membership on every request, so a revoked role ends admin access on
+    the next request of every existing session. A read-only credential holding
+    the role may read admin data but never change it.
+    """
+    if authority is None or not authority.operator:
+        return False
+    return not (write and authority.read_only)
+
+
+def require_workspace_admin_authority(authority, *, write=True):
+    """Refuse a credential that is not a workspace admin for this read or write."""
+    if not is_workspace_admin(authority, write=write):
+        raise AuthorityError("operator_required", "Workspace operator permission is required.")
+    return authority
+
+
+async def require_workspace_admin(request: Request):
+    """Route dependency: admin reads for GET and HEAD, admin writes for every other method.
+
+    A write from a cookie session has already passed the request-integrity
+    (CSRF and origin) check in resolve_http_identity before any route runs.
+    """
+    write = request.method not in {"GET", "HEAD"}
+    return require_workspace_admin_authority(getattr(request.state, "authority", None), write=write)
+
+
 def public_capability(path, method):
     if path in {"/auth/native-connections/start", "/auth/native-connections/exchange"} and method == "POST":
         return True
@@ -226,8 +257,8 @@ async def enforce_http_authority(request: Request, db: Annotated[object, Depends
     if relative.startswith("/llm") and request.method not in {"GET", "HEAD"} and not (authority.operator or authority.local or any(role in {"editor", "manager"} for role in authority.projects.values()) or authority.allows(None, "edit")):
         raise AuthorityError()
     settings_read = request.method in {"GET", "HEAD"} and relative in READABLE_SETTINGS_PATHS and settings_reader(authority)
-    if relative.startswith(OPERATOR_PREFIXES) and not authority.operator and not settings_read:
-        raise AuthorityError("operator_required", "Workspace operator permission is required.")
+    if relative.startswith(OPERATOR_PREFIXES) and not settings_read:
+        require_workspace_admin_authority(authority, write=request.method not in {"GET", "HEAD"})
     if relative.startswith("/agent") and authority.kind not in {"agent", "system"} and not authority.operator and not authority.local:
         if request.method not in {"GET", "HEAD"} and not (authority.read_only and observer_may_send(request.method, relative)):
             raise AuthorityError()

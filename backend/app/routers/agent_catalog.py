@@ -11,6 +11,7 @@ from app.routers.agent import (
     _admin_header_actor,
     get_agent_actor,
     get_agent_service,
+    workspace_admin_actor,
 )
 from app.routers.agent_planning import (
     _handle_agent_error,
@@ -73,16 +74,20 @@ async def get_model_catalog_principal(
     agent_api_key: Annotated[Optional[str], Header(alias="X-Agent-API-Key")] = None,
     admin_api_key: Annotated[Optional[str], Header(alias=ADMIN_API_KEY_HEADER)] = None,
 ) -> AgentActor:
-    """Use the catalog with an agent key, or with the operator's admin key.
+    """Use the catalog with an agent key, or as a workspace admin.
 
     An agent key is authenticated exactly as on every other agent route. Without
-    one, a valid admin key acts as the operator, as it does for team setup, so
-    an operator can declare models and connect the first agent before any agent
-    key exists.
+    one, a workspace admin (a signed-in person or the admin key) acts as the
+    operator, as for team setup, so an operator can declare models and connect
+    the first agent before any agent key exists.
     """
 
-    if not agent_api_key and admin_api_key_is_valid(admin_api_key):
-        return _admin_header_actor()
+    if not agent_api_key:
+        actor = await workspace_admin_actor(service.db, service.db.info.get("authority"))
+        if actor is not None:
+            return actor
+        if admin_api_key_is_valid(admin_api_key):
+            return _admin_header_actor()
     return await get_agent_actor(service, agent_api_key)
 
 

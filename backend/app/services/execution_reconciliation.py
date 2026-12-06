@@ -18,7 +18,7 @@ from app.schemas.agent_planning import AgentPlanningCommandContext
 from app.schemas.agent_team_setup import AgentTeamRuntimeAcknowledgement
 from app.services.agent_model_catalog_service import AgentModelConflictError
 from app.services.agent_routing_policy import ROUTING_DECISION_AUTHORITY
-from app.services.agent_service import actor_has_scope, is_admin_key_principal
+from app.services.agent_service import acts_as_authenticated_operator, actor_has_scope
 from app.services.agent_team_setup_service import _digest
 from app.sql_semantics import json_text_field
 from app.utils.time import as_utc
@@ -462,8 +462,7 @@ async def reconcile_execution_request(
     require_operator(db)
     authority = db.info["authority"]
     if not (
-        is_admin_key_principal(actor)
-        and authority.kind == "system"
+        acts_as_authenticated_operator(actor, authority)
         or actor.id > 0
         and authority.actor_id == actor.id
         and actor_has_scope(actor, "admin")

@@ -113,6 +113,40 @@ def is_admin_key_principal(actor: AgentActor) -> bool:
     return actor.id == 0 and actor.name == ADMIN_KEY_PRINCIPAL_NAME
 
 
+PERSON_OPERATOR_NAME_PREFIX = "principal:"
+
+
+def person_operator_name(principal_id: int) -> str:
+    """The transient actor name of a signed-in workspace admin acting in person."""
+    return f"{PERSON_OPERATOR_NAME_PREFIX}{principal_id}"
+
+
+def is_operator_principal(actor: AgentActor) -> bool:
+    """Return whether the actor is a transient workspace operator.
+
+    That is the admin key, or a signed-in workspace admin acting in person. Neither
+    has a stored actor row; the person's actor names their principal, so records
+    keyed by the actor name it.
+    """
+    return actor.id == 0 and (
+        actor.name == ADMIN_KEY_PRINCIPAL_NAME
+        or actor.name.startswith(PERSON_OPERATOR_NAME_PREFIX)
+    )
+
+
+def acts_as_authenticated_operator(actor: AgentActor, authority) -> bool:
+    """Whether a transient operator actor belongs to this request's own credential."""
+    if authority is None or authority.read_only or not is_operator_principal(actor):
+        return False
+    if actor.name == ADMIN_KEY_PRINCIPAL_NAME:
+        return authority.kind == "system"
+    return (
+        authority.kind == "human"
+        and authority.principal_id is not None
+        and actor.name == person_operator_name(authority.principal_id)
+    )
+
+
 def require_scope(actor: AgentActor, scope: str) -> None:
     """Raise if actor does not have scope."""
     if not actor_has_scope(actor, scope):

@@ -7,13 +7,13 @@ import secrets
 from fastapi import APIRouter, Depends, Request, Response, Query
 from fastapi.responses import RedirectResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 
-from app.authority import Authority, AuthorityError, internal_authority, require_operator
+from app.authority import Authority, AuthorityError, internal_authority
 from app.commands import commit_or_flush
 from app.config import get_settings
 from app.database import get_db
-from app.http_authority import resolve_http_identity
+from app.http_authority import is_workspace_admin, require_workspace_admin_authority, resolve_http_identity
 from app.models.identity import Principal, WorkspaceMembership, WorkspaceAuthorityState, ProjectMembership, PrincipalProfileLink, CommandAudit
 from app.models.user_session import UserSession
 from app.security import require_admin_api_key
@@ -170,7 +170,7 @@ async def me(request: Request, response: Response, db: Database):
     result = {"mode": settings.workchord_auth_mode, "authenticated": authority is not None and authority.principal_id is not None,
               "configured": bool(settings.oidc_issuer_url and settings.oidc_client_id and settings.oidc_redirect_uri),
               "principal": None, "profile": None, "csrf_token": None, "workspace_role": None, "projects": {}, "authentication_error": authentication_error,
-              "access": None, "observer": None, "features": list(SERVER_FEATURES)}
+              "access": None, "observer": None, "admin": is_workspace_admin(authority), "features": list(SERVER_FEATURES)}
     if authority is not None and authority.session_id is not None:
         current = await db.get(UserSession, authority.session_id)
         if current is not None:
@@ -252,7 +252,8 @@ async def bootstrap(data: BootstrapOwner, db: Database, _operator: Annotated[Non
                                   .values(bootstrap_principal_id=principal.id))
         if changed.rowcount != 1:
             raise AuthorityError("owner_already_bootstrapped", "An owner has already been bootstrapped. Use explicit membership administration.", 409)
-        db.add(WorkspaceMembership(principal_id=principal.id, role="owner"))
+        db.add(WorkspaceMembership(principal_id=principal.id, role="owner",
+                                   granted_by_principal_id=state.operator_principal_id, granted_at=utc_now()))
         db.add(CommandAudit(principal_id=state.operator_principal_id, action="workspace_owner_bootstrapped", source="operator",
                             correlation_id=secrets.token_hex(16), reason="One-time owner bootstrap using the configured operator credential",
                             details={"principal_id": principal.id}))
@@ -261,33 +262,56 @@ async def bootstrap(data: BootstrapOwner, db: Database, _operator: Annotated[Non
 
 @router.get("/principals")
 async def list_principals(db: Database, limit: int = Query(100, ge=1, le=500)):
-    require_operator(db)
+    require_workspace_admin_authority(db.info.get("authority"), write=False)
     rows = (await db.scalars(select(Principal).order_by(Principal.id).limit(limit))).all()
     return [{"id": p.id, "kind": p.kind, "display_name": p.display_name, "enabled": p.enabled, "agent_actor_id": p.agent_actor_id} for p in rows]
 
 
+WORKSPACE_ADMIN_ROLES = frozenset({"owner", "operator"})
+
+
+async def _other_enabled_human_owners(db, principal_id):
+    return await db.scalar(select(func.count()).select_from(WorkspaceMembership)
+        .join(Principal, Principal.id == WorkspaceMembership.principal_id)
+        .where(WorkspaceMembership.role == "owner", WorkspaceMembership.principal_id != principal_id,
+               Principal.kind == "human", Principal.enabled.is_(True)))
+
+
 @router.put("/workspace-members/{principal_id}")
 async def workspace_member(principal_id: int, data: MembershipChange, db: Database):
-    require_operator(db)
+    """Grant, change or revoke a workspace role.
+
+    The admin roles (owner and operator) are granted and revoked only by a
+    signed-in owner or the admin key. At least one enabled human owner remains
+    unless the admin key makes the change.
+    """
+    authority = require_workspace_admin_authority(db.info.get("authority"))
     require_identity_writes()
-    authority = db.info["authority"]
     if data.role not in {None, "owner", "operator", "member"}:
         raise AuthorityError("invalid_workspace_role", "Choose a workspace role.", 422)
-    if data.role == "owner" and authority.workspace_role != "owner" and authority.kind != "system":
-        raise AuthorityError()
+    owner_caller = authority.kind == "system" or authority.kind == "human" and authority.workspace_role == "owner"
     with internal_authority(db):
         if await db.get(Principal, principal_id) is None:
             raise AuthorityError("principal_not_found", "Principal not found.", 404)
         existing = await db.get(WorkspaceMembership, principal_id)
+        previous_role = existing.role if existing else None
+        if (data.role in WORKSPACE_ADMIN_ROLES or previous_role in WORKSPACE_ADMIN_ROLES) and data.role != previous_role and not owner_caller:
+            raise AuthorityError("owner_required", "Only a workspace owner can grant or revoke admin access.")
+        if (previous_role == "owner" and data.role != "owner" and authority.kind != "system"
+                and not await _other_enabled_human_owners(db, principal_id)):
+            raise AuthorityError("last_owner_required", "Keep at least one owner: make someone else an owner first.", 409)
         if data.role is None:
             if existing:
                 await db.delete(existing)
         elif existing:
-            existing.role = data.role
+            if existing.role != data.role:
+                existing.role, existing.granted_by_principal_id, existing.granted_at = data.role, authority.principal_id, utc_now()
         else:
-            db.add(WorkspaceMembership(principal_id=principal_id, role=data.role))
+            db.add(WorkspaceMembership(principal_id=principal_id, role=data.role,
+                                       granted_by_principal_id=authority.principal_id, granted_at=utc_now()))
         db.add(CommandAudit(principal_id=authority.principal_id, action="workspace_membership_changed", source=authority.source,
-            correlation_id=authority.correlation_id, reason=data.reason, details={"principal_id": principal_id, "role": data.role}))
+            correlation_id=authority.correlation_id, reason=data.reason,
+            details={"principal_id": principal_id, "role": data.role, "previous_role": previous_role}))
         await db.flush()
     return {"principal_id": principal_id, "role": data.role}
 
@@ -320,7 +344,7 @@ async def project_member(project_id: int, principal_id: int, data: MembershipCha
 
 @router.put("/principals/{principal_id}/profile")
 async def link_profile(principal_id: int, data: ProfileLinkRequest, db: Database):
-    require_operator(db)
+    require_workspace_admin_authority(db.info.get("authority"))
     require_identity_writes()
     from app.models.team_member import TeamMemberProfile
     with internal_authority(db):
@@ -451,7 +475,7 @@ class PrincipalRecoveryRequest(BaseModel):
 
 @router.put("/principals/{principal_id}")
 async def recover_principal(principal_id: int, data: PrincipalRecoveryRequest, db: Database):
-    require_operator(db)
+    require_workspace_admin_authority(db.info.get("authority"))
     require_identity_writes()
     authority = db.info["authority"]
     with internal_authority(db):

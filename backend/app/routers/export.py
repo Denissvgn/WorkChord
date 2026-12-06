@@ -11,14 +11,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
 from app.database import get_db
-from app.security import require_admin_api_key
+from app.http_authority import require_workspace_admin
 from app.query_limits import MAX_SYNC_EXPORT_TASKS
 from app.schemas.common import MessageResponse
 from app.services.iteration_service import IterationService
 from app.services.task_service import TaskService
 from app.services.team_service import TeamService
 
-router = APIRouter(dependencies=[Depends(require_admin_api_key)])
+router = APIRouter(dependencies=[Depends(require_workspace_admin)])
 
 MAX_JSON_IMPORT_BYTES = 2 * 1024 * 1024
 MAX_JSON_IMPORT_TASKS = 5000

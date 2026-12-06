@@ -1,19 +1,16 @@
 """Read-only settings for people without the admin key.
 
 Workspace members and trusted-local sessions may read the settings that explain
-how the workspace behaves. Every change still needs the admin key. Values that
+how the workspace behaves. Every change needs a workspace admin. Values that
 are not secrets but are still sensitive are withheld from these readers:
 endpoint URLs are reduced to their host, and the mail host and login, webhook
 header values, and delivery response bodies and errors are left out. Secrets
 are never returned to anyone; responses only say whether one is set.
 """
 
-from typing import Annotated, Optional
 from urllib.parse import urlsplit
 
-from fastapi import Header, Request
-
-from app.security import ADMIN_API_KEY_HEADER, require_admin_api_key
+from fastapi import Request
 
 READABLE_SETTINGS_PATHS = frozenset({
     "/system-settings", "/email-settings", "/scheduling-rules",
@@ -38,14 +35,12 @@ def host_only(url: str | None) -> str:
         return ""
 
 
-async def require_settings_access(
-    request: Request,
-    api_key: Annotated[Optional[str], Header(alias=ADMIN_API_KEY_HEADER)] = None,
-) -> None:
-    """Let settings readers read; every other request needs the admin key."""
+async def require_settings_access(request: Request) -> None:
+    """Let settings readers read; every other request needs a workspace admin."""
     if request.method in {"GET", "HEAD"} and settings_reader(getattr(request.state, "authority", None)):
         return
-    await require_admin_api_key(api_key, request)
+    from app.http_authority import require_workspace_admin
+    await require_workspace_admin(request)
 
 
 def redact_system_settings(response):

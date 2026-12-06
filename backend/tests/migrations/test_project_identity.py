@@ -98,6 +98,7 @@ LATER_COLUMNS = {
     "task_review_records": {"kind": "review", "reviewed_task_version": None},
     "github_status_automation_rules": {"project_id": None, "target_branch": None},
     "external_links": {"github_merge_observation": None},
+    "workspace_memberships": {"granted_by_principal_id": None, "granted_at": None},
 }
 
 
@@ -251,6 +252,11 @@ def test_upgrade_preserves_dependents_and_retained_allocation_floor(tmp_path, co
         # A later revision records each deployment of a release and its receipt digest.
         assert after_catalog.pop("release_deployments")["checks"] == [
             "ck_release_deployments_decision", "ck_release_deployments_downtime", "ck_release_deployments_receipt"]
+        # A later revision records who granted a workspace role and when.
+        memberships = after_catalog["workspace_memberships"]
+        assert memberships["columns"].pop("granted_by_principal_id") == {"type": {"family": "integer"}, "nullable": True}
+        assert memberships["columns"].pop("granted_at")["nullable"] is True
+        memberships["foreign_keys"].remove((("granted_by_principal_id",), "principals", ("id",), "RESTRICT"))
         assert after_catalog == before_catalog
         with engine.begin() as db:
             assert "AUTOINCREMENT" in db.scalar(text("SELECT sql FROM sqlite_master WHERE name='projects'"))
