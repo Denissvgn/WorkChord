@@ -28,6 +28,7 @@ from app.models.agent import (
 from app.query_limits import CollectionLimitExceededError, MAX_BOUNDED_LIST_ITEMS
 from app.schemas.agent_planning import AgentPlanningCommandContext
 from app.schemas.agent_routing import (
+    AgentModelCardReference,
     AgentModelBindingCreate,
     AgentModelBindingDisable,
     AgentModelBindingResponse,
@@ -75,7 +76,7 @@ class AgentModelConflictError(AgentConflictError):
 @dataclass(frozen=True)
 class _MutationResult:
     target_type: Literal[
-        "model_catalog", "model_binding", "routing_qualification_key", "routing_calibration_contract"
+        "model_catalog", "model_binding", "routing_qualification_key", "routing_calibration_contract", "model_card"
     ]
     target_id: int
     authoritative_revision: int
@@ -180,8 +181,9 @@ class AgentModelCatalogService:
         request_payload: dict[str, Any],
         mutate: Mutation,
         integrity_conflict: Callable[[], AgentModelConflictError] | None = None,
+        required_scope: str = "admin",
     ) -> AgentModelMutationReceipt:
-        require_scope(actor, "admin")
+        require_scope(actor, required_scope)
         operator = is_admin_key_principal(actor)
         actor_id = actor.id
         if actor_id <= 0 and not operator:
@@ -473,7 +475,36 @@ class AgentModelCatalogService:
                 "agent model catalog",
                 MAX_BOUNDED_LIST_ITEMS,
             )
-        return [self._catalog_response(entry) for entry in entries]
+        return await self._with_model_cards([self._catalog_response(entry) for entry in entries])
+
+    async def _with_model_cards(
+        self,
+        responses: list[AgentModelCatalogResponse],
+    ) -> list[AgentModelCatalogResponse]:
+        """Name the model cards that describe each entry, retired ones included."""
+
+        from app.models.model_card import ModelCard, ModelCardCatalogLink
+
+        if not responses:
+            return responses
+        rows = await self.db.execute(
+            select(ModelCardCatalogLink.catalog_entry_id, ModelCard)
+            .join(ModelCard, ModelCard.id == ModelCardCatalogLink.card_id)
+            .where(ModelCardCatalogLink.catalog_entry_id.in_([item.id for item in responses]))
+            .order_by(ModelCard.key)
+        )
+        cards: dict[int, list[AgentModelCardReference]] = {}
+        for entry_id, card in rows.all():
+            cards.setdefault(entry_id, []).append(
+                AgentModelCardReference(
+                    key=card.key,
+                    name=card.name,
+                    provider=card.provider,
+                    state=card.state,
+                    revision=card.revision,
+                )
+            )
+        return [item.model_copy(update={"model_cards": cards.get(item.id, [])}) for item in responses]
 
     async def get_catalog(
         self,
@@ -486,7 +517,7 @@ class AgentModelCatalogService:
         entry = await self._catalog_entry(catalog_key=catalog_key)
         if entry is None:
             raise LookupError("Model catalog entry not found")
-        return self._catalog_response(entry)
+        return (await self._with_model_cards([self._catalog_response(entry)]))[0]
 
     async def list_bindings(
         self,

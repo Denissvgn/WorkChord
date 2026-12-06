@@ -1,5 +1,6 @@
 """Agent capability, profile, and operator-owned model catalog API."""
 
+from decimal import Decimal
 from typing import Annotated, Any, NoReturn, Optional
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Query, status
@@ -44,12 +45,21 @@ from app.schemas.routing_qualification import (
     RoutingQualificationKeyRetire,
     RoutingQualificationKeyRevise,
 )
+from app.schemas.model_card import (
+    ModelCardCreate,
+    ModelCardImportReport,
+    ModelCardImportRequest,
+    ModelCardResponse,
+    ModelCardRetire,
+    ModelCardUpdate,
+)
 from app.schemas.team import TeamMemberProfileResponse
 from app.services.agent_model_catalog_service import (
     AgentModelCatalogService,
     AgentModelConflictError,
 )
 from app.services.agent_planning_service import AgentPlanningService
+from app.services.model_card_service import ModelCardRefusedError, ModelCardService
 from app.services.agent_profile_catalog_service import AgentProfileCatalogService
 from app.services.routing_calibration_contract_service import RoutingCalibrationContractService
 from app.services.routing_qualification_key_service import RoutingQualificationKeyService
@@ -739,3 +749,135 @@ async def approve_routing_calibration_contract(
         return await service.approve(key, actor, data, command=command)
     except Exception as exc:
         _handle_model_error(exc)
+
+
+async def get_model_card_service(
+    db: Annotated[AsyncSession, Depends(get_db, scope="function")],
+) -> ModelCardService:
+    """Return the request-scoped model card service."""
+
+    return ModelCardService(db)
+
+
+def _handle_card_error(exc: Exception) -> NoReturn:
+    """Name the offending field for a refused link, as request validation does."""
+
+    if isinstance(exc, ModelCardRefusedError):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail=exc.detail(),
+        )
+    _handle_model_error(exc)
+
+
+CardService = Annotated[ModelCardService, Depends(get_model_card_service)]
+CardActor = Annotated[AgentActor, Depends(get_model_catalog_principal)]
+CardCommand = Annotated[AgentPlanningCommandContext, Depends(get_agent_planning_command_context)]
+
+
+@router.get("/agent/model-cards", response_model=list[ModelCardResponse])
+async def list_model_cards(
+    actor: CardActor,
+    service: CardService,
+    provider: Annotated[str | None, Query(max_length=120)] = None,
+    domain: Annotated[str | None, Query(max_length=80)] = None,
+    modality: Annotated[str | None, Query(max_length=120)] = None,
+    max_input_price: Annotated[Decimal | None, Query(ge=0, max_digits=24, decimal_places=12)] = None,
+    max_output_price: Annotated[Decimal | None, Query(ge=0, max_digits=24, decimal_places=12)] = None,
+    catalog_key: Annotated[str | None, Query(max_length=120)] = None,
+    include_retired: Annotated[bool, Query()] = False,
+):
+    """List model cards; every filter given must match. Retired cards only on request."""
+
+    try:
+        return await service.list_cards(
+            actor,
+            provider=provider,
+            domain=domain,
+            modality=modality,
+            max_input_price=max_input_price,
+            max_output_price=max_output_price,
+            catalog_key=catalog_key,
+            include_retired=include_retired,
+        )
+    except Exception as exc:
+        _handle_card_error(exc)
+
+
+@router.post(
+    "/agent/model-cards/import",
+    response_model=ModelCardImportReport,
+)
+async def import_model_cards(
+    data: ModelCardImportRequest,
+    actor: CardActor,
+    service: CardService,
+    command: CardCommand,
+):
+    """Create or replace cards from a batch; a dry run reports the outcome and writes nothing."""
+
+    try:
+        return await service.import_cards(actor, data, command=command)
+    except Exception as exc:
+        _handle_card_error(exc)
+
+
+@router.get("/agent/model-cards/{card_key}", response_model=ModelCardResponse)
+async def get_model_card(card_key: str, actor: CardActor, service: CardService):
+    """Return one card by key, retired or not."""
+
+    try:
+        return await service.get_card(actor, card_key.strip().lower())
+    except Exception as exc:
+        _handle_card_error(exc)
+
+
+@router.post(
+    "/agent/model-cards",
+    response_model=AgentModelMutationReceipt,
+    status_code=status.HTTP_201_CREATED,
+)
+async def create_model_card(
+    data: ModelCardCreate,
+    actor: CardActor,
+    service: CardService,
+    command: CardCommand,
+):
+    """Add a card at revision 1; a key already in use is refused with 409."""
+
+    try:
+        return await service.create(actor, data, command=command)
+    except Exception as exc:
+        _handle_card_error(exc)
+
+
+@router.patch("/agent/model-cards/{card_key}", response_model=AgentModelMutationReceipt)
+async def update_model_card(
+    card_key: str,
+    data: ModelCardUpdate,
+    actor: CardActor,
+    service: CardService,
+    command: CardCommand,
+):
+    """Replace the named fields of a card at its expected revision."""
+
+    try:
+        return await service.update(card_key, actor, data, command=command)
+    except Exception as exc:
+        _handle_card_error(exc)
+
+
+@router.post("/agent/model-cards/{card_key}/retire", response_model=AgentModelMutationReceipt)
+async def retire_model_card(
+    card_key: str,
+    data: ModelCardRetire,
+    actor: CardActor,
+    service: CardService,
+    command: CardCommand,
+):
+    """Retire a card; it stays readable and marked retired."""
+
+    try:
+        return await service.retire(card_key, actor, data, command=command)
+    except Exception as exc:
+        _handle_card_error(exc)
