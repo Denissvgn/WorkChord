@@ -527,7 +527,7 @@ describe('Team page', () => {
                 memberStatus({ actor_key: 'lead', actor_id: 31, actor_name: 'lead', display_name: 'Lead', role: 'pm' }),
             ]));
             services.team.getProfiles.mockResolvedValue([
-                ...PEOPLE, profile({ id: 4, display_name: 'Planner', profile_kind: 'agent', assignment_modes: ['ownership'] }),
+                ...PEOPLE, profile({ id: 4, display_name: 'Planner', profile_kind: 'agent', assignment_modes: ['ownership', 'execution'] }),
             ]);
             const { user } = renderTeam();
 

@@ -32,6 +32,7 @@ import type { MutationFeedbackMeta } from '../../features/mutationFeedback';
 import { UNKNOWN_STATUS, actorIdentityLabel, actorName, connectionLabelKey, modelName, profileBeneath, rosterActorLabel, rowProfileName, statusKnown, type AgentStatus, type DirectoryActor, type DirectoryRow } from './directoryModel';
 import { useWaitingAgents } from '../../features/agentTeamSetup/useWaitingAgents';
 import { ConnectionSteps } from './ConnectionSteps';
+import { ASSIGNMENT_MODES_FOR_ROLE } from './roleAssignmentModes';
 import { MemberConnectionSummary } from './ConnectionState';
 import { IdentityChangeRemedy } from './IdentityChangeRemedy';
 import type { AgentActorRosterItem, AgentTeamMemberSpec } from '../../types/agent';
@@ -114,8 +115,6 @@ interface FormBase {
 }
 
 const sameFields = (a: TeamMemberProfileCreate, b: TeamMemberProfileCreate) => JSON.stringify(a) === JSON.stringify(b);
-
-const MODE_FOR_ROLE: Record<string, TeamMemberAssignmentMode> = { pm: 'ownership', worker: 'execution', verifier: 'verification' };
 
 const useInvalidateTeam = () => {
     const queryClient = useQueryClient();
@@ -308,14 +307,14 @@ const ObservedProfileDrawer = ({ row, profileId, onClose, onCreated, fallbackFoc
 
 /**
  * The profiles an agent without one can be linked to: those routing can give it work through. That is an agent or
- * hybrid profile with automation on and the assignment mode of the agent's role; when the role has no known mode,
- * any mode at all. A person's profile is never offered, even when another agent already uses it.
+ * hybrid profile with automation on and every assignment mode of the agent's role; when the role has no known
+ * modes, any mode at all. A person's profile is never offered, even when another agent already uses it.
  */
-const reusableProfiles = (directory: DirectoryRow[], mode: TeamMemberAssignmentMode | undefined) => directory
+const reusableProfiles = (directory: DirectoryRow[], modes: readonly TeamMemberAssignmentMode[] | undefined) => directory
     .filter((entry): entry is DirectoryRow & { profile: TeamMemberProfile } => entry.profile !== null
         && (entry.profile.profile_kind === 'agent' || entry.profile.profile_kind === 'hybrid')
         && entry.profile.automation_enabled
-        && (mode ? entry.profile.assignment_modes.includes(mode) : entry.profile.assignment_modes.length > 0))
+        && (modes ? modes.every(mode => entry.profile?.assignment_modes.includes(mode)) : entry.profile.assignment_modes.length > 0))
     .sort((a, b) => rowProfileName(a).localeCompare(rowProfileName(b)) || a.profile.id - b.profile.id);
 
 /** The choice for an agent without a profile: an existing profile by id, or a new profile created for it. */
@@ -335,8 +334,8 @@ const AgentWithoutProfileDrawer = ({ row, directory = [], onClose, onCreated, fa
     const [createdProfile, setCreatedProfile] = useState<{ id: number; name: string } | null>(null);
     const createdProfileId = createdProfile?.id ?? null;
     const actor: AgentActorRosterItem | null = row.actors[0]?.actor ?? null;
-    const roleMode = actor ? MODE_FOR_ROLE[actor.role] : undefined;
-    const reusable = reusableProfiles(directory, roleMode);
+    const roleModes = actor ? ASSIGNMENT_MODES_FOR_ROLE[actor.role] : undefined;
+    const reusable = reusableProfiles(directory, roleModes);
     const [picked, setPicked] = useState<ProfileChoice | null>(null);
     // With nothing to reuse, creating a profile is the only path. A profile created by an earlier attempt holds the choice.
     const choice: ProfileChoice | null = createdProfileId !== null || reusable.length === 0 ? { kind: 'new' } : picked;
@@ -389,7 +388,6 @@ const AgentWithoutProfileDrawer = ({ row, directory = [], onClose, onCreated, fa
             }
             let profileId = createdProfileId;
             if (profileId === null) {
-                const mode = roleMode;
                 const profile = await teamService.createProfile({
                     ...emptyProfileForm,
                     seed_key: null,
@@ -399,7 +397,7 @@ const AgentWithoutProfileDrawer = ({ row, directory = [], onClose, onCreated, fa
                     summary: null,
                     notes: null,
                     profile_kind: 'agent',
-                    assignment_modes: mode ? [mode] : [],
+                    assignment_modes: roleModes ? [...roleModes] : [],
                 });
                 profileId = profile.id;
                 setCreatedProfile({ id: profile.id, name: profile.display_name });
@@ -487,7 +485,7 @@ const AgentWithoutProfileDrawer = ({ row, directory = [], onClose, onCreated, fa
                             {chosenRow?.profile.profile_kind === 'hybrid' && (
                                 <p className="text-sm text-content-secondary">{t('teamProfiles.linkEffectHybrid', { agent: actorLabel, profile: rowProfileName(chosenRow) })}</p>
                             )}
-                            {chosenRow && !roleMode && <p className="text-sm text-content-secondary">{t('teamProfiles.linkRoutingUnconfirmed')}</p>}
+                            {chosenRow && !roleModes && <p className="text-sm text-content-secondary">{t('teamProfiles.linkRoutingUnconfirmed')}</p>}
                             <p className="text-sm text-content-secondary">{t('teamProfiles.linkEffectNothingRemoved', { agent: actorLabel })}</p>
                         </div>
                     )}

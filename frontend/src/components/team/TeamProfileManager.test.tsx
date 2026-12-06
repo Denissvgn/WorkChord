@@ -4,6 +4,8 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import type { AgentActorRosterItem, AgentModelBinding, AgentTeamMaster, AgentTeamMemberSpec, AgentTeamMemberStatus, AgentTeamStatus } from '../../types/agent';
 import type {
     TeamMemberProfile,
@@ -13,6 +15,7 @@ import type {
 import { createTestQueryClient, renderWithProviders } from '../../test/renderWithProviders';
 import { ToastProvider } from '../feedback/ToastProvider';
 import { TeamProfileManager } from './TeamProfileManager';
+import { ASSIGNMENT_MODES_FOR_ROLE } from './roleAssignmentModes';
 import { buildDirectory, indexTeamStatus, type DirectoryRow } from './directoryModel';
 import { clearAdminApiKey, setAdminApiKey } from '../../utils/adminAccess';
 import i18n, { ensureLanguageResources } from '../../i18n/i18n';
@@ -626,6 +629,42 @@ describe('agent without a profile', () => {
         expect(review).toHaveTextContent('Review Bot (review-bot) · Reviewer');
         expect(review).toHaveTextContent('A new agent profile named Review Bot will be created and linked to Review Bot (review-bot) · Reviewer.');
         expect(review).toHaveTextContent('has no profile now, so no existing link is removed');
+    });
+
+    describe('for a PM agent', () => {
+        // The backend routing policy test reads the same file, so the page and routing cannot change apart.
+        const shared = JSON.parse(readFileSync(resolve(process.cwd(), '../config/role-profile-assignment-modes.json'), 'utf8')) as {
+            roles: Record<string, TeamMemberProfile['assignment_modes']>;
+        };
+        const pmModes = shared.roles.pm;
+        const pmActor = (): AgentActorRosterItem => ({ ...profilelessActor(), id: 13, name: 'planner-bot', display_name: 'Planner Bot', role: 'pm' });
+        const renderPm = () => {
+            const rows = buildDirectory([
+                profileFixture({ id: 51, seed_key: null, display_name: 'Owner Only', assignment_modes: ['ownership'] }),
+                profileFixture({ id: 52, seed_key: null, display_name: 'Planner Desk', assignment_modes: ['ownership', 'execution'] }),
+            ], [pmActor()], 'loaded', Date.parse('2026-07-28T10:05:00Z'));
+            const row = rows.find(entry => entry.key === 'actor-13')!;
+            return renderWithProviders(<TeamProfileManager row={row} directory={rows} onClose={vi.fn()} onCreated={vi.fn()} />);
+        };
+
+        it('uses the role to assignment mode mapping routing uses', () => {
+            expect(Object.fromEntries(Object.entries(ASSIGNMENT_MODES_FOR_ROLE).map(([role, modes]) => [role, [...modes].sort()])))
+                .toEqual(shared.roles);
+        });
+
+        it('offers only profiles with every mode routing needs for a PM, and gives a new PM profile those modes', async () => {
+            agentServiceMock.getActorRoster.mockImplementation(async () => [pmActor()]);
+            const { user } = renderPm();
+
+            expect(screen.getByRole('radio', { name: /^Planner Desk/ })).toBeVisible();
+            expect(screen.queryByRole('radio', { name: /^Owner Only/ })).not.toBeInTheDocument();
+            await user.click(screen.getByRole('radio', { name: /^Create a new profile/ }));
+            await user.click(screen.getByRole('button', { name: 'Create and link profile' }));
+
+            await waitFor(() => expect(agentServiceMock.linkActorProfile).toHaveBeenCalledWith(13, 101));
+            const created = teamServiceMock.createProfile.mock.calls[0][0] as TeamMemberProfileCreate;
+            expect([...created.assignment_modes].sort()).toEqual(pmModes);
+        });
     });
 
     describe('with reusable profiles in the directory', () => {

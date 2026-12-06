@@ -127,7 +127,7 @@ export const REVIEWED_HOOK_FINGERPRINTS = {
     'src/components/capacity/TeamForm.tsx': '52d7886942492305',
     'src/components/capacity/TeamList.tsx': '3729e8c0dcce00b3',
     'src/components/team/TeamDirectory.tsx': '696ad23c7c94f162',
-    'src/components/team/TeamProfileManager.tsx': '37817966bf9e5a26',
+    'src/components/team/TeamProfileManager.tsx': '0e987835e0dacd09',
     'src/components/capacity/VacationManager.tsx': 'f8414b0f137392f9',
     'src/i18n/SystemLanguageProvider.tsx': '52087c287c3e9315',
     'src/components/layout/AppSidebar.tsx': '78ebdb449b4d7743',
