@@ -14,6 +14,7 @@ import type {
     AgentModelCatalogDisable,
     AgentModelCatalogEntry,
     AgentModelCatalogUpdate,
+    ModelCard,
     AgentModelMutationReceipt,
     AgentPipeline,
     AgentProfileSkillCatalogItem,
@@ -172,6 +173,15 @@ export const agentService = {
     async getModelCatalog(includeDisabled = false): Promise<AgentModelCatalogEntry[]> {
         const response = await api.get<AgentModelCatalogEntry[]>('/agent/model-catalog', {
             params: { include_disabled: includeDisabled },
+            ...keyGatedRead,
+        });
+        return response.data;
+    },
+
+    /** Model cards, retired ones included; filtering is done by the caller so a retired card can be shown marked. */
+    async getModelCards(): Promise<ModelCard[]> {
+        const response = await api.get<ModelCard[]>('/agent/model-cards', {
+            params: { include_retired: true },
             ...keyGatedRead,
         });
         return response.data;
