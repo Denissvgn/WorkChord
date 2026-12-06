@@ -1,0 +1,3548 @@
+{
+  "cards": [
+    {
+      "key": "claude-fable-5-2",
+      "name": "Claude Fable 5.2 (and Mythos 5.2)",
+      "provider": "Anthropic",
+      "tier_label": "Flagship / Frontier Ceiling",
+      "api_model_ids": [
+        "claude-fable-5-2",
+        "claude-mythos-5-2"
+      ],
+      "weights": "closed",
+      "license": "Proprietary API (Mythos 5.2 restricted to vetted security/bio orgs)",
+      "pricing": {
+        "currency": "USD",
+        "input_per_million": "8.00",
+        "output_per_million": "40.00",
+        "cached_input_per_million": "0.20",
+        "cliffs": []
+      },
+      "context_window": 1000000,
+      "max_output_tokens": 128000,
+      "knowledge_cutoff": "2026-06-01",
+      "modalities": [
+        "text",
+        "image"
+      ],
+      "speed": {
+        "output_tokens_per_second": 107.0,
+        "typical_task_seconds": 2532.0
+      },
+      "benchmarks": [
+        {
+          "name": "AA Index v5.0.1",
+          "score": 64.6,
+          "unit": "score",
+          "rank": 1,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "BenchLM",
+          "score": 93.3,
+          "unit": "score",
+          "rank": 1,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "LiveBench 2.0 (xhigh)",
+          "score": 84.9,
+          "unit": "score",
+          "rank": 1,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "LMArena Text",
+          "score": 1538.0,
+          "unit": "Elo",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "WebDev Arena",
+          "score": 1824.0,
+          "unit": "Elo",
+          "rank": 1,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "HLE",
+          "score": 74.3,
+          "unit": "percent",
+          "rank": 1,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "FrontierMath T1–3",
+          "score": 95.1,
+          "unit": "percent",
+          "rank": 1,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "FrontierPhysics",
+          "score": 33.3,
+          "unit": "percent",
+          "rank": 1,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Vals Index",
+          "score": 71.31,
+          "unit": "percent",
+          "rank": 1,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "FrontierCode-AA",
+          "score": 48.8,
+          "unit": "percent",
+          "rank": 1,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "FrontierCode 2.0 (xhigh)",
+          "score": 49.1,
+          "unit": "percent",
+          "rank": 1,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "OSWorld 2.1 (offline partial)",
+          "score": 89.3,
+          "unit": "percent",
+          "rank": 1,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Terminal-Bench-Science",
+          "score": 74.6,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "BenchCAD 2.1",
+          "score": 83.5,
+          "unit": "score",
+          "rank": 1,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "RoboDojo Sim",
+          "score": 64.9,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Mythos 5.2 CVE Rediscovery",
+          "score": 89.6,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "domain_strengths": [
+        {
+          "domain": "software engineering",
+          "role": "ceiling",
+          "note": "49.1% FrontierCode 2.0 (#1); 65.8% TB 4.1; 57.8% CursorBench 4.0. Run Fable at xhigh ($14.19/task) rather than max ($44.70/task)."
+        },
+        {
+          "domain": "web and design",
+          "role": "ceiling",
+          "note": "Opus: #1 DesignArena (1,439); Fable: #1 WebDev (1,824); Astra: #1 AA-3D (1,318). Unmatched visual polish and 3D CAD/scene synthesis."
+        },
+        {
+          "domain": "science and math",
+          "role": "ceiling",
+          "note": "Astra: #1 TB-Science (78.1%), 97% GPQA; Fable: #1 HLE (74.3%), FrontierMath 95.1%. Astra leads terminal science; Fable leads pure math/physics."
+        },
+        {
+          "domain": "computer use",
+          "role": "ceiling",
+          "note": "Neon: #1 AutomationBench-AA (79.34%), #1 LB2 Browser (95.6); Fable: #1 OSWorld 2.1 (89.3%). Neon leads multi-app APIs; Fable leads pixel-level desktop OS."
+        },
+        {
+          "domain": "cybersecurity",
+          "role": "ceiling",
+          "note": "Neon: 90.5% SEC-bench Pro; Carbon: 0.0% IPI ASR; Mythos 5.2 (vetted): 89.6% CVE. Mythos 5.2 and GPT-6 Cyber require vetted security org access."
+        }
+      ],
+      "highlights": [
+        "AA v5.0.1: 64.6–65 (#1)",
+        "BenchLM: 93.3 (#1)",
+        "FrontierCode 2.0: 49.1% (#1)",
+        "Note: Flat rate up to 1M tokens (no long-context surcharge). Fast mode (2.5x): $16/$80."
+      ],
+      "verdict": "Highest measured ceiling in general reasoning, formal theorem proving, merge-ready software engineering, and desktop control. Always run at xhigh ($14.19/task, 49.1% FrontierCode) rather than max ($44.70/task, 45.7% due to timeouts)."
+    },
+    {
+      "key": "gpt-6-2-astra",
+      "name": "GPT-6.2 Astra",
+      "provider": "OpenAI",
+      "tier_label": "Flagship / Science, Legal & 3D Leader",
+      "api_model_ids": [
+        "gpt-6.2-astra"
+      ],
+      "weights": "closed",
+      "license": "Proprietary API (Responses API required for tools)",
+      "pricing": {
+        "currency": "USD",
+        "input_per_million": "8.00",
+        "output_per_million": "40.00",
+        "cached_input_per_million": "0.40",
+        "cliffs": [
+          {
+            "threshold_tokens": 272000,
+            "input_per_million": "16",
+            "output_per_million": "60"
+          }
+        ]
+      },
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "knowledge_cutoff": "2026-05-18",
+      "modalities": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "speed": {
+        "output_tokens_per_second": 49.0,
+        "typical_task_seconds": 852.0
+      },
+      "benchmarks": [
+        {
+          "name": "AA Index v5.0.1",
+          "score": 62.1,
+          "unit": "score",
+          "rank": 2,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "BenchLM",
+          "score": 90.8,
+          "unit": "score",
+          "rank": 3,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "LiveBench 2.0",
+          "score": 84.9,
+          "unit": "score",
+          "rank": 1,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "ARC-AGI-2",
+          "score": 95.8,
+          "unit": "percent",
+          "rank": 1,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "ARC-AGI-3",
+          "score": 99.8,
+          "unit": "percent",
+          "rank": 1,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Terminal-Bench 4.0",
+          "score": 64.1,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Terminal-Bench-Science",
+          "score": 78.1,
+          "unit": "percent",
+          "rank": 1,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "AA-3D",
+          "score": 1318.0,
+          "unit": "Elo",
+          "rank": 1,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "GPQA Diamond",
+          "score": 97.0,
+          "unit": "percent",
+          "rank": 1,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Vals Science Index",
+          "score": 68.4,
+          "unit": "percent",
+          "rank": 1,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Agents' Last Exam v1.1",
+          "score": 78.3,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Harvey LAB-AA v1.1 (Legal)",
+          "score": 15.0,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "FrontierCode 2.0",
+          "score": 44.2,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "BenchCAD 2.1",
+          "score": 82.5,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "LifeVal",
+          "score": 86.1,
+          "unit": "percent",
+          "rank": 1,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "HealthBench Pro",
+          "score": 66.3,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "domain_strengths": [
+        {
+          "domain": "web and design",
+          "role": "ceiling",
+          "note": "Opus: #1 DesignArena (1,439); Fable: #1 WebDev (1,824); Astra: #1 AA-3D (1,318). Unmatched visual polish and 3D CAD/scene synthesis."
+        },
+        {
+          "domain": "science and math",
+          "role": "ceiling",
+          "note": "Astra: #1 TB-Science (78.1%), 97% GPQA; Fable: #1 HLE (74.3%), FrontierMath 95.1%. Astra leads terminal science; Fable leads pure math/physics."
+        },
+        {
+          "domain": "legal and finance",
+          "role": "ceiling",
+          "note": "Astra: 15.0% Harvey LAB #1 (Law 6.2: 0.03 errors); Opus: #1 GDPval 1,866 & Briefcase 1,801. Astra for strict zero-miss compliance; Opus for executive polish."
+        }
+      ],
+      "highlights": [
+        "AA v5.0.1: 62.1 (#2, $4.00/task)",
+        "TB-Science: 78.1% (#1)",
+        "Harvey LAB: 15.0% (#1)",
+        "Note: <=272K: $8/$40. >272K: entire call reprices 2x/1.5x to $16/$60. Background 8h: -40%."
+      ],
+      "verdict": "Current leader for terminal-based computational science, strict zero-miss legal compliance, executive deliverables, and 3D/CAD design, emitting 4x fewer tokens than Fable 5.2. Avoid uncached prompts >272K due to the $16/M input cliff."
+    },
+    {
+      "key": "gemini-4-neon",
+      "name": "Gemini 4 Neon",
+      "provider": "Google",
+      "tier_label": "Flagship Workhorse & Orchestrator",
+      "api_model_ids": [
+        "gemini-4-neon"
+      ],
+      "weights": "closed",
+      "license": "Proprietary API (GA Nov 18, 2026; replaces Argon in Gemini app)",
+      "pricing": {
+        "currency": "USD",
+        "input_per_million": "3.00",
+        "output_per_million": "15.00",
+        "cached_input_per_million": "0.15",
+        "cliffs": []
+      },
+      "context_window": 1000000,
+      "max_output_tokens": 64000,
+      "knowledge_cutoff": "2026-03-01",
+      "modalities": [
+        "text",
+        "image",
+        "audio",
+        "video",
+        "pdf",
+        "office",
+        "odf"
+      ],
+      "speed": {
+        "output_tokens_per_second": 101.0,
+        "typical_task_seconds": 888.0
+      },
+      "benchmarks": [
+        {
+          "name": "AA Index v5.0.1",
+          "score": 61.4,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "BenchLM",
+          "score": 91.3,
+          "unit": "score",
+          "rank": 2,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "LiveBench 2.0",
+          "score": 87.4,
+          "unit": "score",
+          "rank": 1,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "AutomationBench-AA",
+          "score": 79.34,
+          "unit": "percent",
+          "rank": 1,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "AA Coding Agent Index",
+          "score": 58.6,
+          "unit": "score",
+          "rank": 1,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Terminal-Bench 4.0",
+          "score": 63.6,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Vals Index v2.2",
+          "score": 70.9,
+          "unit": "percent",
+          "rank": 2,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "CursorBench 4.1",
+          "score": 63.7,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Terminal-Bench 4.1",
+          "score": 65.2,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "FrontierCode 2.0 (high)",
+          "score": 46.2,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "SWE-sweep",
+          "score": 39.0,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Terminal-Bench-Science",
+          "score": 70.5,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "RiemannBench",
+          "score": 84.0,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "HLE-Diamond",
+          "score": 71.3,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "GraphWalks (256K–1M)",
+          "score": 95.2,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "SEC-bench Pro",
+          "score": 90.5,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "domain_strengths": [
+        {
+          "domain": "software engineering",
+          "role": "default",
+          "note": "Neon: #1 AA Coding Agent (58.6, $3.74); Sol: 43.8% FrontierCode ($1.01). Sol matches Astra within 0.4 pp at ~1/5 the spend."
+        },
+        {
+          "domain": "science and math",
+          "role": "default",
+          "note": "Neon: 84% RiemannBench, 70.5% TB-Science; Sol: 96% GPQA Diamond. Over 50% lower token rate than Astra or Fable."
+        },
+        {
+          "domain": "legal and finance",
+          "role": "default",
+          "note": "Neon: #1 Vals Legal Research (56.25%) & #1 Tax Agent (54.89%). Cap Sonnet 5.5 at medium effort to save ~50% vs max."
+        },
+        {
+          "domain": "computer use",
+          "role": "ceiling",
+          "note": "Neon: #1 AutomationBench-AA (79.34%), #1 LB2 Browser (95.6); Fable: #1 OSWorld 2.1 (89.3%). Neon leads multi-app APIs; Fable leads pixel-level desktop OS."
+        },
+        {
+          "domain": "cybersecurity",
+          "role": "ceiling",
+          "note": "Neon: 90.5% SEC-bench Pro; Carbon: 0.0% IPI ASR; Mythos 5.2 (vetted): 89.6% CVE. Mythos 5.2 and GPT-6 Cyber require vetted security org access."
+        },
+        {
+          "domain": "cybersecurity",
+          "role": "default",
+          "note": "Carbon: 71.0% CWE-bench, 54.8% ExploitGym; Neon: 90.5% SEC-bench Pro. Switch default to Neon on Dec 1 when Carbon doubles to $4/$20."
+        },
+        {
+          "domain": "long context",
+          "role": "ceiling",
+          "note": "Carbon: 96.2% GraphWalks (256K–1M); Neon: 95.2% GraphWalks; flat 1M pricing. Zero retroactive surcharge up to 1,048,576 tokens."
+        },
+        {
+          "domain": "multimodal and voice",
+          "role": "ceiling",
+          "note": "Native Text+Image+Audio+Video+PDF; Argon: 91.7% LVBench video. Claude 5.x and GPT-6.2 lack native audio/video input."
+        }
+      ],
+      "highlights": [
+        "LiveBench 2.0: 87.4 (#1)",
+        "AutomationBench-AA: 79.34% (#1)",
+        "AA Coding Agent: 58.6 (#1)",
+        "Note: Flat $3/$15 up to 1M unified context (no Dec 1 hike). Batch/Flex: $1.50/$7.50."
+      ],
+      "verdict": "The practical workhorse of Google's lineup: matches Carbon's rounded score at high effort in less than half the time (14.8 vs 36.1 min) and undercuts Carbon's Dec 1 list price by 25%. Ideal multi-agent orchestrator and enterprise automation engine."
+    },
+    {
+      "key": "gemini-4-carbon",
+      "name": "Gemini 4 Carbon",
+      "provider": "Google",
+      "tier_label": "Deliberate Reasoning & Cyber Flagship",
+      "api_model_ids": [
+        "gemini-4-carbon"
+      ],
+      "weights": "closed",
+      "license": "Proprietary API (GA Nov 10, 2026; cyber-permissive via Fairwind)",
+      "pricing": {
+        "currency": "USD",
+        "input_per_million": "2.00",
+        "output_per_million": "10.00",
+        "cached_input_per_million": "0.10",
+        "cliffs": []
+      },
+      "context_window": 1000000,
+      "max_output_tokens": 64000,
+      "knowledge_cutoff": "2026-03-01",
+      "modalities": [
+        "text",
+        "image",
+        "audio",
+        "video",
+        "pdf"
+      ],
+      "speed": {
+        "output_tokens_per_second": 90.0,
+        "typical_task_seconds": 2166.0
+      },
+      "benchmarks": [
+        {
+          "name": "AA Index v5.0.1",
+          "score": 60.0,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "BenchLM",
+          "score": 88.3,
+          "unit": "score",
+          "rank": 4,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "LiveBench 2.0",
+          "score": 83.3,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "LMArena Text",
+          "score": 1526.0,
+          "unit": "Elo",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "ARC-AGI-2",
+          "score": 94.2,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "AutomationBench-AA",
+          "score": 77.8,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "FrontierMath T1–3 / T4",
+          "score": 90.5,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "AA-Omniscience hallucination rate",
+          "score": 11.4,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Terminal-Bench 4.0",
+          "score": 65.2,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Agents' Last Exam v1.1",
+          "score": 77.4,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "GraphWalks (256K–1M)",
+          "score": 96.2,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "SEC-bench Pro",
+          "score": 88.2,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "ExploitGym",
+          "score": 54.8,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "CWE-bench",
+          "score": 71.0,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Gray Swan IPI",
+          "score": 0.0,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "domain_strengths": [
+        {
+          "domain": "cybersecurity",
+          "role": "ceiling",
+          "note": "Neon: 90.5% SEC-bench Pro; Carbon: 0.0% IPI ASR; Mythos 5.2 (vetted): 89.6% CVE. Mythos 5.2 and GPT-6 Cyber require vetted security org access."
+        },
+        {
+          "domain": "cybersecurity",
+          "role": "default",
+          "note": "Carbon: 71.0% CWE-bench, 54.8% ExploitGym; Neon: 90.5% SEC-bench Pro. Switch default to Neon on Dec 1 when Carbon doubles to $4/$20."
+        },
+        {
+          "domain": "long context",
+          "role": "ceiling",
+          "note": "Carbon: 96.2% GraphWalks (256K–1M); Neon: 95.2% GraphWalks; flat 1M pricing. Zero retroactive surcharge up to 1,048,576 tokens."
+        },
+        {
+          "domain": "multimodal and voice",
+          "role": "ceiling",
+          "note": "Native Text+Image+Audio+Video+PDF; Argon: 91.7% LVBench video. Claude 5.x and GPT-6.2 lack native audio/video input."
+        }
+      ],
+      "highlights": [
+        "GraphWalks 1M: 96.2% (#1)",
+        "Gray Swan IPI: 0.0% ASR",
+        "Doubles to $4/$20 on Dec 1",
+        "Note: PROMO $2/$10 through Nov 30 -> DOUBLES Dec 1, 2026 to $4.00/$20.00 (flat to 1M)."
+      ],
+      "verdict": "Google's most deliberate architecture for deep verification, 256K–1M long-context graph reasoning (96.2%), and defensive cybersecurity (0.0% indirect prompt injection ASR). Budget against its $4/$20 December 1 rate."
+    },
+    {
+      "key": "claude-opus-5-5",
+      "name": "Claude Opus 5.5",
+      "provider": "Anthropic",
+      "tier_label": "Coding Agent & Design Standard",
+      "api_model_ids": [
+        "claude-opus-5-5"
+      ],
+      "weights": "closed",
+      "license": "Proprietary API (Recommended default in Claude Code)",
+      "pricing": {
+        "currency": "USD",
+        "input_per_million": "4.00",
+        "output_per_million": "20.00",
+        "cached_input_per_million": "0.20",
+        "cliffs": []
+      },
+      "context_window": 1000000,
+      "max_output_tokens": 128000,
+      "knowledge_cutoff": "2026-06-01",
+      "modalities": [
+        "text",
+        "image"
+      ],
+      "speed": {
+        "output_tokens_per_second": 113.0,
+        "typical_task_seconds": 1536.0
+      },
+      "benchmarks": [
+        {
+          "name": "AA Index v5.0.1",
+          "score": 59.1,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "BenchLM",
+          "score": 82.8,
+          "unit": "score",
+          "rank": 6,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "LiveBench 2.0",
+          "score": 83.4,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "DesignArena",
+          "score": 1439.0,
+          "unit": "Elo",
+          "rank": 1,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "WebDev Arena",
+          "score": 1818.0,
+          "unit": "Elo",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "GDPval-AA v2.1",
+          "score": 1866.0,
+          "unit": "Elo",
+          "rank": 1,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "AA-Briefcase",
+          "score": 1801.0,
+          "unit": "Elo",
+          "rank": 1,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "APEX-Agents",
+          "score": 73.5,
+          "unit": "percent",
+          "rank": 1,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "ProgramBench",
+          "score": 18.5,
+          "unit": "percent",
+          "rank": 1,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "AA-Omniscience hallucination",
+          "score": 50.3,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Terminal-Bench 4.0 (Claude Code)",
+          "score": 66.4,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Terminal-Bench 4.1",
+          "score": 65.8,
+          "unit": "percent",
+          "rank": 1,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "CursorBench 4.0",
+          "score": 57.8,
+          "unit": "percent",
+          "rank": 1,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "FrontierCode 2.0",
+          "score": 45.5,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "OSWorld 2.1",
+          "score": 87.2,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "domain_strengths": [
+        {
+          "domain": "software engineering",
+          "role": "ceiling",
+          "note": "49.1% FrontierCode 2.0 (#1); 65.8% TB 4.1; 57.8% CursorBench 4.0. Run Fable at xhigh ($14.19/task) rather than max ($44.70/task)."
+        },
+        {
+          "domain": "web and design",
+          "role": "ceiling",
+          "note": "Opus: #1 DesignArena (1,439); Fable: #1 WebDev (1,824); Astra: #1 AA-3D (1,318). Unmatched visual polish and 3D CAD/scene synthesis."
+        },
+        {
+          "domain": "legal and finance",
+          "role": "ceiling",
+          "note": "Astra: 15.0% Harvey LAB #1 (Law 6.2: 0.03 errors); Opus: #1 GDPval 1,866 & Briefcase 1,801. Astra for strict zero-miss compliance; Opus for executive polish."
+        }
+      ],
+      "highlights": [
+        "DesignArena: 1,439 Elo (#1)",
+        "GDPval-AA: 1,866 Elo (#1)",
+        "AA-Briefcase: 1,801 Elo (#1)",
+        "Note: Flat $4/$20 up to 1M tokens. Fast mode (2.5x): $8/$40."
+      ],
+      "verdict": "Proven production standard for autonomous coding agents (Claude Code), UI design (#1 DesignArena), and human-preference corporate deliverables (#1 Briefcase & GDPval) at half Fable 5.2's token rate.",
+      "catalog_keys": [
+        "anthropic.claude-opus-5-5.medium"
+      ]
+    },
+    {
+      "key": "gpt-6-2-sol",
+      "name": "GPT-6.2 Sol",
+      "provider": "OpenAI",
+      "tier_label": "High-Value General & Coding Default",
+      "api_model_ids": [
+        "gpt-6.2-sol"
+      ],
+      "weights": "closed",
+      "license": "Proprietary API (Default in ChatGPT Work & Codex)",
+      "pricing": {
+        "currency": "USD",
+        "input_per_million": "2.00",
+        "output_per_million": "10.00",
+        "cached_input_per_million": "0.10",
+        "cliffs": [
+          {
+            "threshold_tokens": 272000,
+            "input_per_million": "4",
+            "output_per_million": "15"
+          }
+        ]
+      },
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "knowledge_cutoff": "2026-06-01",
+      "modalities": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "speed": {
+        "output_tokens_per_second": 91.0,
+        "typical_task_seconds": 588.0
+      },
+      "benchmarks": [
+        {
+          "name": "AA Index v5.0.1",
+          "score": 57.3,
+          "unit": "score",
+          "rank": 7,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "BenchLM",
+          "score": 82.3,
+          "unit": "score",
+          "rank": 7,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "LiveBench 2.0",
+          "score": 80.3,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "AA-Omniscience hallucination rate",
+          "score": 55.4,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "GPQA Diamond",
+          "score": 96.0,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "FrontierCode 2.0",
+          "score": 43.8,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Chartography",
+          "score": 75.1,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Terminal-Bench-Science",
+          "score": 68.0,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Agents' Last Exam v1.1",
+          "score": 73.0,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "LifeVal",
+          "score": 83.8,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "HealthBench Pro",
+          "score": 65.9,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "domain_strengths": [
+        {
+          "domain": "software engineering",
+          "role": "default",
+          "note": "Neon: #1 AA Coding Agent (58.6, $3.74); Sol: 43.8% FrontierCode ($1.01). Sol matches Astra within 0.4 pp at ~1/5 the spend."
+        },
+        {
+          "domain": "science and math",
+          "role": "default",
+          "note": "Neon: 84% RiemannBench, 70.5% TB-Science; Sol: 96% GPQA Diamond. Over 50% lower token rate than Astra or Fable."
+        }
+      ],
+      "highlights": [
+        "AA v5.0.1: 57.3 ($1.01/task)",
+        "9.8 min wall-time",
+        "FrontierCode 2.0: 43.8%",
+        "Note: <=272K: $2/$10. >272K: reprices to $4/$15 (nearly matching Opus 5.5 at 400K)."
+      ],
+      "verdict": "Best value-per-real-dollar general model for daily software engineering and multi-step agents ($1.01/task). Pair with RAG grounding on open factual queries (55.4% hallucination rate) and keep prompts <=272K."
+    },
+    {
+      "key": "claude-sonnet-5-5",
+      "name": "Claude Sonnet 5.5",
+      "provider": "Anthropic",
+      "tier_label": "Mid-Tier Extraction, SQL & Long-Ctx",
+      "api_model_ids": [
+        "claude-sonnet-5-5"
+      ],
+      "weights": "closed",
+      "license": "Proprietary API (Replaces Sonnet 4.5)",
+      "pricing": {
+        "currency": "USD",
+        "input_per_million": "2.00",
+        "output_per_million": "10.00",
+        "cached_input_per_million": "0.10",
+        "cliffs": []
+      },
+      "context_window": 1000000,
+      "max_output_tokens": 128000,
+      "knowledge_cutoff": "2026-06-01",
+      "modalities": [
+        "text",
+        "image"
+      ],
+      "speed": {
+        "output_tokens_per_second": 144.0,
+        "typical_task_seconds": 1836.0
+      },
+      "benchmarks": [
+        {
+          "name": "AA Index v5.0.1",
+          "score": 54.5,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "BenchLM",
+          "score": 77.8,
+          "unit": "score",
+          "rank": 13,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "LiveBench 2.0",
+          "score": 76.8,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Vals Index v2.2",
+          "score": 70.85,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "GDPval-AA v2.1",
+          "score": 1844.0,
+          "unit": "Elo",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "WebDev Arena",
+          "score": 1773.0,
+          "unit": "Elo",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Terminal-Bench 4.0",
+          "score": 70.6,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Terminal-Bench 4.1",
+          "score": 63.9,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "CursorBench 4.0",
+          "score": 55.5,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Toolathlon Verified",
+          "score": 77.8,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "HealthBench Pro",
+          "score": 65.4,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "domain_strengths": [
+        {
+          "domain": "web and design",
+          "role": "default",
+          "note": "Qwen4-Max: #5 DesignArena, #6 WebDev & Image-to-WebDev, 86.7% Vibe Code. Qwen4-Max delivers top-6 UI aesthetics at $1.50/$4.50."
+        },
+        {
+          "domain": "legal and finance",
+          "role": "default",
+          "note": "Neon: #1 Vals Legal Research (56.25%) & #1 Tax Agent (54.89%). Cap Sonnet 5.5 at medium effort to save ~50% vs max."
+        },
+        {
+          "domain": "long context",
+          "role": "default",
+          "note": "Sonnet 5.5: flat $2/$10 ($0.90/400K call); Hydrogen: flat $1.50/$7.50. Avoids OpenAI's 272K 2x/1.5x pricing cliff."
+        },
+        {
+          "domain": "classification and extraction",
+          "role": "ceiling",
+          "note": "#1 structured file extraction & #1 SQL/Python analytics on BenchLM. Use for complex nested schema extraction."
+        }
+      ],
+      "highlights": [
+        "BenchLM #1 SQL & Extraction",
+        "144 tok/s throughput",
+        "Flat $2/$10 to 1M ctx",
+        "Note: Flat $2/$10 up to 1M tokens (no surcharge). Cap effort at low/medium to avoid $10/task max trap."
+      ],
+      "verdict": "Excels at structured extraction, SQL/Python analytics, and >272K long-context calls ($0.90 vs GPT-6.2 Sol's $1.75 at 400K). Always pin effort to low/medium; max effort costs as much as Opus 5.5.",
+      "catalog_keys": [
+        "anthropic.claude-sonnet-5-5.medium"
+      ]
+    },
+    {
+      "key": "gemini-4-hydrogen",
+      "name": "Gemini 4 Hydrogen",
+      "provider": "Google",
+      "tier_label": "High-Speed Multimodal Subagent",
+      "api_model_ids": [
+        "gemini-4-hydrogen"
+      ],
+      "weights": "closed",
+      "license": "Proprietary API (Free tier available; replaces 3.8 Flash)",
+      "pricing": {
+        "currency": "USD",
+        "input_per_million": "1.50",
+        "output_per_million": "7.50",
+        "cached_input_per_million": "0.075",
+        "cliffs": []
+      },
+      "context_window": 1000000,
+      "max_output_tokens": 64000,
+      "knowledge_cutoff": "2026-03-01",
+      "modalities": [
+        "text",
+        "image",
+        "audio",
+        "video",
+        "pdf"
+      ],
+      "speed": {
+        "output_tokens_per_second": 188.0,
+        "typical_task_seconds": 726.0
+      },
+      "benchmarks": [
+        {
+          "name": "AA Index v5.0.1",
+          "score": 53.9,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "BenchLM",
+          "score": 78.8,
+          "unit": "score",
+          "rank": 11,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "LiveBench 2.0",
+          "score": 77.0,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "AutomationBench-AA",
+          "score": 76.1,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "HLE-Diamond",
+          "score": 58.8,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "AA-Omniscience hallucination rate",
+          "score": 8.5,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Terminal-Bench 4.1",
+          "score": 57.0,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "OSWorld 2.1",
+          "score": 77.6,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Agents' Last Exam v1.1",
+          "score": 71.6,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Vals Tax Agent",
+          "score": 52.3,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "domain_strengths": [
+        {
+          "domain": "software engineering",
+          "role": "subagent",
+          "note": "Hydrogen: 188 tok/s; Haiku 5.5: 83.7% SWE Multilingual (<=100K). Keep Haiku prompts strictly <=100K tokens."
+        },
+        {
+          "domain": "science and math",
+          "role": "subagent",
+          "note": "58.8% HLE-Diamond at 188 tok/s ($1.87/task). Fast hypothesis verification and literature triage."
+        },
+        {
+          "domain": "computer use",
+          "role": "default",
+          "note": "Terra ($1/$5): 74.2% OSWorld 2.1, 93.1 Browser; Hydrogen: 77.6% OSWorld, 76.1% AutoBench. Terra supports 'none' reasoning for rapid UI clicks."
+        },
+        {
+          "domain": "long context",
+          "role": "default",
+          "note": "Sonnet 5.5: flat $2/$10 ($0.90/400K call); Hydrogen: flat $1.50/$7.50. Avoids OpenAI's 272K 2x/1.5x pricing cliff."
+        },
+        {
+          "domain": "multimodal and voice",
+          "role": "default",
+          "note": "Hydrogen: 188 tok/s audio+video+img; GPT-Live-1.1: $0.05/min full-duplex voice. Use GPT-Live-1.1 or Gemini 3.8 Live for sub-second duplex voice."
+        }
+      ],
+      "highlights": [
+        "188 tok/s native multimodal",
+        "AA v5.0.1: 53.9 ($1.87 high)",
+        "8.5% hallucination rate",
+        "Note: Flat $1.50/$7.50 up to 1M unified context. Batch/Flex: $0.75/$3.75."
+      ],
+      "verdict": "Fourth-gen Flash successor: 188 tok/s speed, full native audio+video+PDF ingestion, and 8.5% hallucination rate. Trails Sonnet 5.5 by <1 point on AA v5 at roughly one-third the task cost."
+    },
+    {
+      "key": "gpt-6-1-terra",
+      "name": "GPT-6.1 Terra",
+      "provider": "OpenAI",
+      "tier_label": "Computer Use & Browser Specialist",
+      "api_model_ids": [
+        "gpt-6.1-terra"
+      ],
+      "weights": "closed",
+      "license": "Proprietary API (Supports 'none' reasoning effort)",
+      "pricing": {
+        "currency": "USD",
+        "input_per_million": "1.00",
+        "output_per_million": "5.00",
+        "cached_input_per_million": "0.05",
+        "cliffs": [
+          {
+            "threshold_tokens": 272000,
+            "input_per_million": "2",
+            "output_per_million": "7.50"
+          }
+        ]
+      },
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "knowledge_cutoff": "2026-06-01",
+      "modalities": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "speed": {
+        "output_tokens_per_second": 105.0,
+        "typical_task_seconds": 684.0
+      },
+      "benchmarks": [
+        {
+          "name": "AA Index v5.0.1",
+          "score": 51.3,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "BenchLM",
+          "score": 80.8,
+          "unit": "score",
+          "rank": 9,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "LiveBench 2.0",
+          "score": 78.6,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Terminal-Bench 4.0",
+          "score": 55.6,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "FrontierCode 2.0",
+          "score": 42.0,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "OSWorld 2.1",
+          "score": 74.2,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "domain_strengths": [
+        {
+          "domain": "computer use",
+          "role": "default",
+          "note": "Terra ($1/$5): 74.2% OSWorld 2.1, 93.1 Browser; Hydrogen: 77.6% OSWorld, 76.1% AutoBench. Terra supports 'none' reasoning for rapid UI clicks."
+        }
+      ],
+      "highlights": [
+        "AA v5.0.1: 51.3 ($0.96/task)",
+        "OSWorld 2.1: 74.2%",
+        "LB2 Browser Use: 93.1",
+        "Note: <=272K: $1/$5. >272K: $2/$7.50."
+      ],
+      "verdict": "Cost-effective GUI/browser automation and visual form-filling specialist at half Sol's token rate, with 'none' effort toggle for ultra-low-latency hybrid pipelines."
+    },
+    {
+      "key": "gemini-4-argon",
+      "name": "Gemini 4 Argon",
+      "provider": "Google",
+      "tier_label": "Low-Hallucination & Video API Model",
+      "api_model_ids": [
+        "gemini-4-argon"
+      ],
+      "weights": "closed",
+      "license": "Proprietary API (Paid API active; replaced by Neon in consumer app)",
+      "pricing": {
+        "currency": "USD",
+        "input_per_million": "2.00",
+        "output_per_million": "10.00",
+        "cached_input_per_million": "0.10",
+        "cliffs": []
+      },
+      "context_window": 1000000,
+      "max_output_tokens": 64000,
+      "knowledge_cutoff": "2026-03-01",
+      "modalities": [
+        "text",
+        "image",
+        "audio",
+        "video",
+        "pdf"
+      ],
+      "speed": {
+        "output_tokens_per_second": 88.0,
+        "typical_task_seconds": 1080.0
+      },
+      "benchmarks": [
+        {
+          "name": "AA Index v5.0.1",
+          "score": 50.4,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "BenchLM",
+          "score": 79.1,
+          "unit": "score",
+          "rank": 10,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "LiveBench 2.0",
+          "score": 77.7,
+          "unit": "score",
+          "rank": 1,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "GPQA Diamond (Epoch)",
+          "score": 96.4,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "SWE-Bench Pro V2 HARD",
+          "score": 92.16,
+          "unit": "percent",
+          "rank": 3,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "AA-Omniscience hallucination rate",
+          "score": 4.3,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "DeepSWE v1.1",
+          "score": 77.9,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "LVBench (video)",
+          "score": 91.7,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Harvey Legal Agent",
+          "score": 19.6,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "domain_strengths": [
+        {
+          "domain": "multimodal and voice",
+          "role": "ceiling",
+          "note": "Native Text+Image+Audio+Video+PDF; Argon: 91.7% LVBench video. Claude 5.x and GPT-6.2 lack native audio/video input."
+        }
+      ],
+      "highlights": [
+        "4.3% hallucination (lowest G4)",
+        "LVBench video: 91.7%",
+        "LB2 Reasoning: 95.1 (#1)",
+        "Note: PROMO $2/$10 through Nov 30 -> DOUBLES Dec 1, 2026 to $4.00/$20.00."
+      ],
+      "verdict": "Largely superseded by Neon and Hydrogen ahead of its Dec 1 hike to $4/$20, except where its ultra-low 4.3% hallucination rate or 91.7% LVBench video comprehension is decisive."
+    },
+    {
+      "key": "kimi-k3-1-pro",
+      "name": "Kimi K3.1 Pro",
+      "provider": "Moonshot AI",
+      "tier_label": "#1 Open-Weights Frontier (Moonshot AI)",
+      "api_model_ids": [
+        "kimi-k3.1-pro"
+      ],
+      "weights": "open",
+      "license": "Open-Weights (2.8T / 104B MoE; custom MaaS license)",
+      "pricing": {
+        "currency": "USD",
+        "input_per_million": "2.00",
+        "output_per_million": "10.00",
+        "cached_input_per_million": "0.20",
+        "cliffs": []
+      },
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "knowledge_cutoff": null,
+      "modalities": [
+        "text",
+        "image",
+        "video"
+      ],
+      "speed": {
+        "output_tokens_per_second": 78.0,
+        "typical_task_seconds": 1170.0
+      },
+      "benchmarks": [
+        {
+          "name": "AA Index v5.0.1",
+          "score": 46.5,
+          "unit": "score",
+          "rank": 1,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Terminal-Bench 4.0 (AA)",
+          "score": 67.0,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "DeepSWE",
+          "score": 75.5,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "GPQA Diamond",
+          "score": 94.2,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "HLE w/ tools",
+          "score": 70.0,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "GDPval-AA",
+          "score": 1846.0,
+          "unit": "Elo",
+          "rank": 2,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "OSWorld 2.1",
+          "score": 79.6,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "MMMU-Pro",
+          "score": 90.0,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "OfficeQA Pro",
+          "score": 64.4,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "AutomationBench",
+          "score": 73.3,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "domain_strengths": [
+        {
+          "domain": "software engineering",
+          "role": "open_weights",
+          "note": "Kimi: 67% TB 4.0; Flash-Next: 91.9% LCB v6 (128 GB); Qwen4-35B-A3B: 61.8% DeepSWE & 21.2% TB 4.1 #1 <128B (24 GB GPU, Apache 2.0). Qwen4-35B-A3B UD-IQ4_XS (20.5 GB) is fully Apache 2.0 ungated."
+        },
+        {
+          "domain": "science and math",
+          "role": "open_weights",
+          "note": "Kimi: 94.2% GPQA; Flash-Next: 92.3% GPQA & 90.6% MathVision; Gemma 31B: 89.2% AIME. Flash-Next runs in 93.7 GB 4-bit; Gemma 31B in 20 GB."
+        },
+        {
+          "domain": "legal and finance",
+          "role": "open_weights",
+          "note": "Kimi: 1,858 Elo GDPval; GLM-5.3-Flash (MIT): 83.9% LegalBench (Vals). Strong on-premise audit performance."
+        },
+        {
+          "domain": "computer use",
+          "role": "open_weights",
+          "note": "Kimi: 79.6% OSWorld; GLM-Flash: 78.4% Toolathlon; Qwen4-35B-A3B: 57.9% AutomationBench-AA & 59.0% APEX. Qwen4-35B-A3B outperforms Flash-Next on AutomationBench-AA on 24 GB GPU."
+        }
+      ],
+      "highlights": [
+        "#1 Open-Weights AA v5 (46.5)",
+        "Terminal-Bench 4.0: 67.0%",
+        "GDPval-AA: 1,858 Elo (#2)",
+        "Note: API $2/$10 (Highspeed $4/$20; Batch 60% off). Multi-node H200/B200 cluster for local."
+      ],
+      "verdict": "Global #1 open-weights model, matching closed-source frontier performance on Terminal-Bench 4.0 (67.0%) and ranking #2 overall in corporate document preference (GDPval 1,858 Elo)."
+    },
+    {
+      "key": "qwen4-max",
+      "name": "Qwen4-Max",
+      "provider": "Alibaba",
+      "tier_label": "Flagship Web, Design & Enterprise API",
+      "api_model_ids": [
+        "qwen4-max"
+      ],
+      "weights": "closed",
+      "license": "Proprietary API (GA Nov 16, 2026; 2.4T / 71B active + 328B N-gram)",
+      "pricing": {
+        "currency": "USD",
+        "input_per_million": "1.50",
+        "output_per_million": "4.50",
+        "cached_input_per_million": "0.075",
+        "cliffs": []
+      },
+      "context_window": 1000000,
+      "max_output_tokens": 131000,
+      "knowledge_cutoff": "2026-10-01",
+      "modalities": [
+        "text",
+        "image",
+        "video"
+      ],
+      "speed": {
+        "output_tokens_per_second": 47.0,
+        "typical_task_seconds": 1758.0
+      },
+      "benchmarks": [
+        {
+          "name": "AA Index v5.0.1",
+          "score": 42.9,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "BenchLM",
+          "score": 74.8,
+          "unit": "score",
+          "rank": 17,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "LiveBench 2.0",
+          "score": 73.1,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Vals Index v2.2",
+          "score": 63.2,
+          "unit": "percent",
+          "rank": 1,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "DesignArena",
+          "score": 1351.0,
+          "unit": "Elo",
+          "rank": 5,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "WebDev Arena",
+          "score": 1750.0,
+          "unit": "Elo",
+          "rank": 6,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Image-to-WebDev",
+          "score": 1674.0,
+          "unit": "Elo",
+          "rank": 6,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Terminal-Bench 4.0",
+          "score": 48.5,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "AutomationBench-AA",
+          "score": 72.6,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "DeepSWE v1.1",
+          "score": 75.7,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "APEX-Agents v1.1",
+          "score": 72.1,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "HealthBench Pro",
+          "score": 60.0,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Chartography",
+          "score": 54.2,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "domain_strengths": [
+        {
+          "domain": "web and design",
+          "role": "default",
+          "note": "Qwen4-Max: #5 DesignArena, #6 WebDev & Image-to-WebDev, 86.7% Vibe Code. Qwen4-Max delivers top-6 UI aesthetics at $1.50/$4.50."
+        },
+        {
+          "domain": "legal and finance",
+          "role": "subagent",
+          "note": "Qwen4-Max: 70.7% Vals Legal, 66.7% Finance Agent; FlashX-Legal: $0.37/$1.25. Dedicated MCP legal contract review endpoint."
+        }
+      ],
+      "highlights": [
+        "DesignArena #5 & WebDev #6",
+        "Vals Index: 63.20% (#1 CN)",
+        "Freshest Oct 2026 cutoff",
+        "Note: Flat $1.50/$4.50 Singapore ($1.413/$4.24 Global) up to 1M tokens. Cutoff: Oct 2026."
+      ],
+      "verdict": "Compelling economics for frontend/web engineering (#5 DesignArena, #6 WebDev), enterprise automation, and multimodal image/video tasks at <1/2 Western output rates, though trailing Opus/Astra on deep terminal science (23.3%) and chart reading."
+    },
+    {
+      "key": "claude-haiku-5-5",
+      "name": "Claude Haiku 5.5",
+      "provider": "Anthropic",
+      "tier_label": "Lightweight Desktop & Code Subagent",
+      "api_model_ids": [
+        "claude-haiku-5-5"
+      ],
+      "weights": "closed",
+      "license": "Proprietary API (First Haiku with reasoning effort controls)",
+      "pricing": {
+        "currency": "USD",
+        "input_per_million": "0.10",
+        "output_per_million": "0.50",
+        "cached_input_per_million": "0.01",
+        "cliffs": [
+          {
+            "threshold_tokens": 100000,
+            "input_per_million": "0.50",
+            "output_per_million": "2.50"
+          }
+        ]
+      },
+      "context_window": 1000000,
+      "max_output_tokens": 128000,
+      "knowledge_cutoff": "2026-06-01",
+      "modalities": [
+        "text",
+        "image"
+      ],
+      "speed": {
+        "output_tokens_per_second": 237.5,
+        "typical_task_seconds": 672.0
+      },
+      "benchmarks": [
+        {
+          "name": "AA Index v5.0.1",
+          "score": 36.2,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "LiveBench 2.0",
+          "score": 68.9,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "FrontierCode-AA 2.0",
+          "score": 34.9,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Terminal-Bench 4.0",
+          "score": 33.0,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Vibe Code web app",
+          "score": 90.44,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "OSWorld 2.1",
+          "score": 72.4,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Terminal-Bench 4.0",
+          "score": 39.2,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "SWE-bench Multilingual",
+          "score": 83.7,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "GDPval-AA v2.1",
+          "score": 1620.0,
+          "unit": "Elo",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "HLE",
+          "score": 57.4,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "domain_strengths": [
+        {
+          "domain": "software engineering",
+          "role": "subagent",
+          "note": "Hydrogen: 188 tok/s; Haiku 5.5: 83.7% SWE Multilingual (<=100K). Keep Haiku prompts strictly <=100K tokens."
+        },
+        {
+          "domain": "web and design",
+          "role": "subagent",
+          "note": "GLM-5V-Turbo: 94.8 Design2Code; Haiku 5.5: 90.44% Vibe Code web app. Purpose-built screenshot-to-code and bounding-box debugging."
+        },
+        {
+          "domain": "computer use",
+          "role": "subagent",
+          "note": "Haiku: 72.4% OSWorld (<=100K); Muse Ember: 37.8% AutoBench at $0.14/task. Muse Ember is 3x cheaper per task than Haiku 5.5."
+        }
+      ],
+      "highlights": [
+        "OSWorld 2.1: 72.4% (vs 48.9% Luna)",
+        "SWE Multilingual: 83.7%",
+        "237.5 tok/s ($0.41/task)",
+        "Note: <=100K: $0.10/$0.50. >100K: 5x JUMP to $0.50/$2.50 across entire request."
+      ],
+      "verdict": "Strongest lightweight model for desktop OS control (72.4% OSWorld) and multilingual code fixes under 100K tokens. Strictly guard prompt length below 100K to avoid the 5x pricing cliff.",
+      "catalog_keys": [
+        "anthropic.claude-haiku-5-5.medium"
+      ]
+    },
+    {
+      "key": "meta-muse-ember",
+      "name": "Meta Muse Ember 1.0",
+      "provider": "Meta AI",
+      "tier_label": "Ultra-Cheap Multimodal Subagent (Meta AI)",
+      "api_model_ids": [
+        "muse-ember-1.0"
+      ],
+      "weights": "closed",
+      "license": "Proprietary API (Nov 9, 2026)",
+      "pricing": {
+        "currency": "USD",
+        "input_per_million": "0.10",
+        "output_per_million": "0.50",
+        "cached_input_per_million": "0.004",
+        "cliffs": [
+          {
+            "threshold_tokens": 200000,
+            "input_per_million": "0.30",
+            "output_per_million": "1.50"
+          }
+        ]
+      },
+      "context_window": 1000000,
+      "max_output_tokens": 512000,
+      "knowledge_cutoff": null,
+      "modalities": [
+        "text",
+        "image",
+        "audio",
+        "video",
+        "pdf"
+      ],
+      "speed": {
+        "output_tokens_per_second": 185.0,
+        "typical_task_seconds": 390.0
+      },
+      "benchmarks": [
+        {
+          "name": "AA Index v5.0.1",
+          "score": 35.8,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "AutomationBench-AA",
+          "score": 37.8,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "FrontierCode-AA 2.0",
+          "score": 27.2,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "domain_strengths": [
+        {
+          "domain": "computer use",
+          "role": "subagent",
+          "note": "Haiku: 72.4% OSWorld (<=100K); Muse Ember: 37.8% AutoBench at $0.14/task. Muse Ember is 3x cheaper per task than Haiku 5.5."
+        },
+        {
+          "domain": "multimodal and voice",
+          "role": "subagent",
+          "note": "Omni-Flash: $0.15/$0.47 audio+video+img; Muse Ember: $0.10/$0.50 (<=200K). Lowest-cost native audio+video APIs."
+        },
+        {
+          "domain": "classification and extraction",
+          "role": "default",
+          "note": "Muse Ember: $0.14/task (185 tok/s); Luna: $0.07–$0.15/task (5.82M out tokens). Luna has no 100K cliff (flat up to 272K)."
+        }
+      ],
+      "highlights": [
+        "AA v5: 35.9 at $0.14/task",
+        "185 tok/s multimodal",
+        "3x cheaper/task than Haiku 5.5",
+        "Note: <=200K: $0.10/$0.50 ($0.004 cached). >200K: 3x jump to $0.30/$1.50."
+      ],
+      "verdict": "Pareto-frontier subagent efficiency leader: matches Haiku 5.5's composite score at $0.14/task while natively ingesting audio and video up to 200K tokens."
+    },
+    {
+      "key": "glm-5-3",
+      "name": "GLM-5.3",
+      "provider": "Z.AI",
+      "tier_label": "Open-Weights Defensive Cyber & Code Flagship",
+      "api_model_ids": [
+        "glm-5.3",
+        "zai-org/GLM-5.3"
+      ],
+      "weights": "open",
+      "license": "Open-Weights GLM-5.3 License (MIT-style; security review if MaaS >$10B rev)",
+      "pricing": {
+        "currency": "USD",
+        "input_per_million": "1.40",
+        "output_per_million": "4.40",
+        "cached_input_per_million": "0.26",
+        "cliffs": []
+      },
+      "context_window": 1048576,
+      "max_output_tokens": 128000,
+      "knowledge_cutoff": null,
+      "modalities": [
+        "text"
+      ],
+      "speed": {
+        "output_tokens_per_second": 73.0,
+        "typical_task_seconds": 1626.0
+      },
+      "benchmarks": [
+        {
+          "name": "AA Index v5.0.1",
+          "score": 32.0,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "SWE-Bench Pro V2 HARD",
+          "score": 84.3,
+          "unit": "percent",
+          "rank": 10,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Terminal-Bench 4.0",
+          "score": 41.9,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "GPQA Diamond",
+          "score": 91.7,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "AutomationBench-AA",
+          "score": 62.2,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "GDPval-AA v2.1",
+          "score": 1650.0,
+          "unit": "Elo",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "CyberGym",
+          "score": 84.5,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "ExploitBench",
+          "score": 54.4,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "ExploitGym",
+          "score": 105.0,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Terminal-Bench 2.1",
+          "score": 88.2,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "FrontierSWE",
+          "score": 78.1,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Toolathlon",
+          "score": 73.0,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "domain_strengths": [
+        {
+          "domain": "cybersecurity",
+          "role": "subagent",
+          "note": "$1.40/$4.40 API; 84.5% CyberGym. High-throughput static & dynamic triage."
+        },
+        {
+          "domain": "cybersecurity",
+          "role": "open_weights",
+          "note": "GLM-5.3: 84.5% CyberGym, 54.4% ExploitBench; Mistral Large 4: 97.1% Lakera B3. Air-gapped vulnerability reproduction without cloud guardrails."
+        }
+      ],
+      "highlights": [
+        "CyberGym: 84.5% (Open SOTA)",
+        "SWE-Bench Pro V2 HARD: 84.3%",
+        "744B / 40B active MoE",
+        "Note: 744B–753B / ~40B active MoE. Local: 8x H200/B200 (FP8) or 239 GB 2-bit GGUF."
+      ],
+      "verdict": "Top open-weights benchmark for defensive cybersecurity (84.5% CyberGym) and private multi-GPU repository auditing, though text-only and verbose on general API tasks."
+    },
+    {
+      "key": "deepseek-v4-1-flash",
+      "name": "DeepSeek V4.1 Flash 1017",
+      "provider": "DeepSeek",
+      "tier_label": "Open-Weights MIT Pareto Flash (DeepSeek)",
+      "api_model_ids": [
+        "deepseek-flash"
+      ],
+      "weights": "open",
+      "license": "Open-Weights MIT License (552B + 197B Engram; 8B prefill / 16B decode)",
+      "pricing": {
+        "currency": "USD",
+        "input_per_million": "0.15",
+        "output_per_million": "0.60",
+        "cached_input_per_million": "0.003",
+        "cliffs": []
+      },
+      "context_window": 1000000,
+      "max_output_tokens": 128000,
+      "knowledge_cutoff": null,
+      "modalities": [
+        "text",
+        "image"
+      ],
+      "speed": {
+        "output_tokens_per_second": 118.0,
+        "typical_task_seconds": 840.0
+      },
+      "benchmarks": [
+        {
+          "name": "AA Index v5.0.1",
+          "score": 32.0,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "LiveBench 2.0",
+          "score": 70.3,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "DeepSWE",
+          "score": 74.2,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "GPQA Diamond",
+          "score": 90.9,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "domain_strengths": [
+        {
+          "domain": "long context",
+          "role": "open_weights",
+          "note": "Qwen4-35B-A3B: Apache 2.0 native 1M QSA + NVFP4 KV cache (20.5 GB 4-bit); DeepSeek: MIT 1M. Native 1M context without YaRN scaling."
+        }
+      ],
+      "highlights": [
+        "LiveBench 2.0: 70.3 ($0.195/task)",
+        "DeepSWE: 74.2%–77.0%",
+        "MIT License + $0.003 cache",
+        "Note: Off-peak $0.15/$0.60 ($0.003 cached); Peak $0.30/$1.20. Flat to 1M."
+      ],
+      "verdict": "Exceptional MIT-licensed open-weights value for coding and reasoning at $0.195/task on LiveBench 2.0 and $0.003/M cached input."
+    },
+    {
+      "key": "gemini-3-8-flash",
+      "name": "Gemini 3.8 Flash",
+      "provider": "Google",
+      "tier_label": "Transitional High-Speed Tier",
+      "api_model_ids": [
+        "gemini-3.8-flash"
+      ],
+      "weights": "closed",
+      "license": "Proprietary API (Free tier available; promo ends Dec 31, 2026)",
+      "pricing": {
+        "currency": "USD",
+        "input_per_million": "0.75",
+        "output_per_million": "3.75",
+        "cached_input_per_million": "0.075",
+        "cliffs": []
+      },
+      "context_window": 1000000,
+      "max_output_tokens": 64000,
+      "knowledge_cutoff": "2026-03-01",
+      "modalities": [
+        "text",
+        "image",
+        "audio",
+        "video",
+        "pdf"
+      ],
+      "speed": {
+        "output_tokens_per_second": 237.0,
+        "typical_task_seconds": 552.0
+      },
+      "benchmarks": [
+        {
+          "name": "AA Index v5.0.1",
+          "score": 30.8,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "LiveBench 2.0",
+          "score": 57.3,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "LMArena Text",
+          "score": 1497.0,
+          "unit": "Elo",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "HLE (Scale)",
+          "score": 44.52,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "DeepSWE v1.1",
+          "score": 73.7,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Terminal-Bench 4.0",
+          "score": 19.1,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "domain_strengths": [],
+      "highlights": [
+        "237 tok/s speed",
+        "Receives 2.5-Pro traffic Dec 1",
+        "Migrate to Hydrogen by Jan 1",
+        "Note: PROMO $0.75/$3.75 through Dec 31, 2026 -> DOUBLES Jan 1, 2027 to $1.50/$7.50 (matching Hydrogen)."
+      ],
+      "verdict": "Useful through Dec 31, 2026 at $0.75/$3.75, but on Jan 1, 2027 it rises to $1.50/$7.50—matching Gemini 4 Hydrogen, which scores 23 points higher on AA v5."
+    },
+    {
+      "key": "qwen3-8-flash-next",
+      "name": "Qwen3.8-Flash-Next (Qwen4 Arch Preview)",
+      "provider": "Alibaba",
+      "tier_label": "Ultra-Sparse Open-Weights Workstation SOTA",
+      "api_model_ids": [
+        "Qwen/Qwen3.8-Flash-Next",
+        "qwen3.8-flash"
+      ],
+      "weights": "open",
+      "license": "Qwen Community License 1.0 (Internal/embedded OK; separate license required for MaaS or standalone AI assistant at $0 threshold)",
+      "pricing": {
+        "currency": "USD",
+        "input_per_million": "0.15",
+        "output_per_million": "0.47",
+        "cached_input_per_million": "0.016",
+        "cliffs": []
+      },
+      "context_window": 262000,
+      "max_output_tokens": 131000,
+      "knowledge_cutoff": null,
+      "modalities": [
+        "text",
+        "image",
+        "video"
+      ],
+      "speed": {
+        "output_tokens_per_second": 80.0,
+        "typical_task_seconds": 1998.0
+      },
+      "benchmarks": [
+        {
+          "name": "AA Index v5.0.1",
+          "score": 28.6,
+          "unit": "score",
+          "rank": 10,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "BenchLM",
+          "score": 60.8,
+          "unit": "score",
+          "rank": 52,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "GPQA Diamond",
+          "score": 92.3,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Terminal-Bench 2.1",
+          "score": 86.1,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "FrontierCode-AA 2.0",
+          "score": 27.1,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "AutomationBench-AA",
+          "score": 55.9,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "AA-LCR",
+          "score": 79.7,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "MMMU-Pro",
+          "score": 78.6,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "ExtractBench (LlamaIndex)",
+          "score": 89.88,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "LiveCodeBench v6",
+          "score": 91.9,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "SWE-bench Pro",
+          "score": 62.5,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "SWE-bench Multilingual",
+          "score": 81.0,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "DeepSWE",
+          "score": 58.7,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Toolathlon Verified",
+          "score": 73.5,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "CoWorkBench",
+          "score": 73.9,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "AndroidWorld",
+          "score": 84.5,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "MathVision",
+          "score": 90.6,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "CharXiv",
+          "score": 90.6,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "RealWorldQA",
+          "score": 88.5,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "LVBench",
+          "score": 76.6,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "domain_strengths": [
+        {
+          "domain": "software engineering",
+          "role": "open_weights",
+          "note": "Kimi: 67% TB 4.0; Flash-Next: 91.9% LCB v6 (128 GB); Qwen4-35B-A3B: 61.8% DeepSWE & 21.2% TB 4.1 #1 <128B (24 GB GPU, Apache 2.0). Qwen4-35B-A3B UD-IQ4_XS (20.5 GB) is fully Apache 2.0 ungated."
+        },
+        {
+          "domain": "web and design",
+          "role": "open_weights",
+          "note": "GLM-5.3-Flash (MIT): 77.8% Vision2Web; Qwen4-35B-A3B (Apache 2.0): MMMU-Pro 76%. All three natively accept images and video."
+        },
+        {
+          "domain": "science and math",
+          "role": "open_weights",
+          "note": "Kimi: 94.2% GPQA; Flash-Next: 92.3% GPQA & 90.6% MathVision; Gemma 31B: 89.2% AIME. Flash-Next runs in 93.7 GB 4-bit; Gemma 31B in 20 GB."
+        },
+        {
+          "domain": "classification and extraction",
+          "role": "open_weights",
+          "note": "Qwen4-35B-A3B: Apache 2.0, 3B active, 118–224 tok/s local MTP, 79.56% non-hallucination; Flash-Next: 89.88% ExtractBench. Prefer 4-bit GGUF over 2-bit for strict JSON schema fidelity."
+        }
+      ],
+      "highlights": [
+        "180B / 6B active QSA+N-gram",
+        "LiveCodeBench v6: 91.9%",
+        "ExtractBench: 89.88% (#10 Open)",
+        "Note: 180B total (125B MoE / 6B active + 51B N-gram + 4B MTP). Local: 93.7 GB 4-bit GGUF runs on 128 GB Mac Studio or DGX Spark (~25–64 tok/s); FP8 186 GB on 1x GB300 / 8x H200."
+      ],
+      "verdict": "Breakthrough efficiency-per-active-parameter (6B active): delivers 91.9% LiveCodeBench v6, 92.3% GPQA Diamond, and 89.88% ExtractBench on a single 128 GB Mac Studio/DGX Spark (93.7 GB 4-bit). Cap vLLM thinking_token_budget (16K–24K) to tame 156M-token verbosity, and verify Qwen Community License 1.0 MaaS/assistant restrictions."
+    },
+    {
+      "key": "qwen4-35b-a3b",
+      "name": "Qwen4-35B-A3B / unsloth/Qwen4-35B-A3B-GGUF (Dec 4)",
+      "provider": "Alibaba",
+      "tier_label": "Dec 4 Open-Weights Apache 2.0 Sub-100B SOTA",
+      "api_model_ids": [
+        "Qwen/Qwen4-35B-A3B",
+        "unsloth/Qwen4-35B-A3B-GGUF",
+        "qwen4-35b-a3b"
+      ],
+      "weights": "open",
+      "license": "Apache 2.0 (Fully permissive & ungated for commercial use, MaaS, and fine-tuning)",
+      "pricing": {
+        "currency": "USD",
+        "input_per_million": "0.06",
+        "output_per_million": "0.36",
+        "cached_input_per_million": "0.003",
+        "cliffs": []
+      },
+      "context_window": 1000000,
+      "max_output_tokens": 131000,
+      "knowledge_cutoff": null,
+      "modalities": [
+        "text",
+        "image",
+        "video"
+      ],
+      "speed": {
+        "output_tokens_per_second": 218.0,
+        "typical_task_seconds": 858.0
+      },
+      "benchmarks": [
+        {
+          "name": "AA Intelligence Index v5.0.2 (Dec 4, xhigh)",
+          "score": 25.0,
+          "unit": "score",
+          "rank": 1,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Terminal-Bench 4.1",
+          "score": 21.2,
+          "unit": "percent",
+          "rank": 1,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "AutomationBench-AA",
+          "score": 57.9,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "MMMU-Pro",
+          "score": 76.0,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "AA-Briefcase v1.1",
+          "score": 1486.0,
+          "unit": "Elo",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "AA-Omniscience Acc / Non-Hallucination",
+          "score": 18.93,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "FrontierCode-AA 2.0",
+          "score": 16.1,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "BenchLM",
+          "score": 52.3,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "DeepSWE v1.1",
+          "score": 61.8,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "NL2Repo",
+          "score": 51.7,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "APEX-Agents v1.1",
+          "score": 59.0,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "HealthBench Pro",
+          "score": 47.4,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "GPQA",
+          "score": 86.9,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "VideoIndex",
+          "score": 52.9,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Work360",
+          "score": 42.9,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Chartography",
+          "score": 27.8,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "domain_strengths": [
+        {
+          "domain": "software engineering",
+          "role": "open_weights",
+          "note": "Kimi: 67% TB 4.0; Flash-Next: 91.9% LCB v6 (128 GB); Qwen4-35B-A3B: 61.8% DeepSWE & 21.2% TB 4.1 #1 <128B (24 GB GPU, Apache 2.0). Qwen4-35B-A3B UD-IQ4_XS (20.5 GB) is fully Apache 2.0 ungated."
+        },
+        {
+          "domain": "web and design",
+          "role": "open_weights",
+          "note": "GLM-5.3-Flash (MIT): 77.8% Vision2Web; Qwen4-35B-A3B (Apache 2.0): MMMU-Pro 76%. All three natively accept images and video."
+        },
+        {
+          "domain": "computer use",
+          "role": "open_weights",
+          "note": "Kimi: 79.6% OSWorld; GLM-Flash: 78.4% Toolathlon; Qwen4-35B-A3B: 57.9% AutomationBench-AA & 59.0% APEX. Qwen4-35B-A3B outperforms Flash-Next on AutomationBench-AA on 24 GB GPU."
+        },
+        {
+          "domain": "long context",
+          "role": "subagent",
+          "note": "qwen4-35b-a3b: flat $0.06/$0.36 to 1M ($0.0276/400K call, 8x cheaper than Haiku 5.5). Ideal for bulk repository and contract ingestion."
+        },
+        {
+          "domain": "long context",
+          "role": "open_weights",
+          "note": "Qwen4-35B-A3B: Apache 2.0 native 1M QSA + NVFP4 KV cache (20.5 GB 4-bit); DeepSeek: MIT 1M. Native 1M context without YaRN scaling."
+        },
+        {
+          "domain": "classification and extraction",
+          "role": "subagent",
+          "note": "qwen4-35b-a3b: $0.06/$0.36 ($0.003 cached, 218 tok/s, 30K RPM); 3.5 Flash-Lite: 400 tok/s. Maximum throughput and lowest cached token cost."
+        },
+        {
+          "domain": "classification and extraction",
+          "role": "open_weights",
+          "note": "Qwen4-35B-A3B: Apache 2.0, 3B active, 118–224 tok/s local MTP, 79.56% non-hallucination; Flash-Next: 89.88% ExtractBench. Prefer 4-bit GGUF over 2-bit for strict JSON schema fidelity."
+        }
+      ],
+      "highlights": [
+        "Apache 2.0 + 1M native QSA",
+        "#1 40B–150B AA v5.0.2 (25)",
+        "20.5 GB UD-IQ4_XS (24 GB GPU)",
+        "Note: 35B MoE (3B active) + 20.5B Engram + 2B MTP = 56.8B stored. Local Unsloth GGUF (SSD Engram offload): 20.5 GB resident (UD-IQ4_XS, 32 GB disk) on 24 GB RTX 4090/Mac; 24.7 GB (UD-Q4_K_XL) on 32 GB GPU. API: $0.06/$0.36 Intl ($0.057/$0.339 Global), $0.003 cached, 30K RPM."
+      ],
+      "verdict": "Alibaba's strongest sub-100B open-weights agentic model under clean Apache 2.0 licensing, replacing Qwen3.8-27B across coding, SaaS automation, and 1M-context tasks. Locally, use Unsloth Dynamic v3.1 UD-IQ4_XS (20.5 GB resident) or UD-Q4_K_XL (24.7 GB) with SSD Engram offloading and MTP depth 2 (118–224 tok/s)—avoid 2-bit quants which degrade JSON formatting. Via API ($0.06/$0.36), keep routine loops on high/low rather than verbose xhigh."
+    },
+    {
+      "key": "gpt-6-luna",
+      "name": "GPT-6 Luna",
+      "provider": "OpenAI",
+      "tier_label": "Ultra-Concise Routing & Extraction Tier",
+      "api_model_ids": [
+        "gpt-6-luna"
+      ],
+      "weights": "closed",
+      "license": "Proprietary API (Replaces GPT-4o and GPT-4.1, which retire Jan 14, 2027)",
+      "pricing": {
+        "currency": "USD",
+        "input_per_million": "0.10",
+        "output_per_million": "0.50",
+        "cached_input_per_million": "0.01",
+        "cliffs": [
+          {
+            "threshold_tokens": 272000,
+            "input_per_million": "0.20",
+            "output_per_million": "0.75"
+          }
+        ]
+      },
+      "context_window": 1050000,
+      "max_output_tokens": 128000,
+      "knowledge_cutoff": "2026-05-18",
+      "modalities": [
+        "text",
+        "image",
+        "pdf"
+      ],
+      "speed": {
+        "output_tokens_per_second": 136.9,
+        "typical_task_seconds": 270.0
+      },
+      "benchmarks": [
+        {
+          "name": "AA Index v5.0.1",
+          "score": 28.0,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "LiveBench 2.0",
+          "score": 60.4,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "GDPval-AA v2.1",
+          "score": 1437.0,
+          "unit": "Elo",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "DeepSWE (max)",
+          "score": 66.6,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "HealthBench Pro",
+          "score": 61.2,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "OSWorld 2.1 (Anthropic run)",
+          "score": 48.9,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "domain_strengths": [
+        {
+          "domain": "classification and extraction",
+          "role": "default",
+          "note": "Muse Ember: $0.14/task (185 tok/s); Luna: $0.07–$0.15/task (5.82M out tokens). Luna has no 100K cliff (flat up to 272K)."
+        }
+      ],
+      "highlights": [
+        "$0.07–$0.15/task (lowest AA)",
+        "5.82M out tokens (ultra-concise)",
+        "No 100K cliff (flat to 272K)",
+        "Note: <=272K: $0.10/$0.50 (no 100K cliff like Haiku 5.5). >272K: $0.20/$0.75. Batch: $0.05/$0.25."
+      ],
+      "verdict": "Ideal OpenAI tier for high-volume classification, routing, extraction, and 100K–272K prompts (avoiding Haiku 5.5's 5x cliff), cutting task bills to 1/3 of Haiku's."
+    },
+    {
+      "key": "glm-5-3-flash",
+      "name": "GLM-5.3-Flash (and FlashX / Legal)",
+      "provider": "Z.AI",
+      "tier_label": "MIT-Licensed Multimodal Value SOTA",
+      "api_model_ids": [
+        "glm-5.3-flash",
+        "glm-5.3-flashx",
+        "glm-5.3-flashx-legal"
+      ],
+      "weights": "open",
+      "license": "Open-Weights MIT License (Flash); Closed API (FlashX ~200 tok/s & FlashX-Legal)",
+      "pricing": {
+        "currency": "USD",
+        "input_per_million": "0.15",
+        "output_per_million": "0.50",
+        "cached_input_per_million": "0.03",
+        "cliffs": []
+      },
+      "context_window": 1000000,
+      "max_output_tokens": 128000,
+      "knowledge_cutoff": null,
+      "modalities": [
+        "text",
+        "image",
+        "video",
+        "files"
+      ],
+      "speed": {
+        "output_tokens_per_second": 51.0,
+        "typical_task_seconds": 1440.0
+      },
+      "benchmarks": [
+        {
+          "name": "LiveBench 2.0",
+          "score": 60.7,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Arena Text",
+          "score": 1477.0,
+          "unit": "Elo",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "GPQA Diamond (Vals)",
+          "score": 86.4,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "SWE-bench Verified (Vals)",
+          "score": 92.0,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "LegalBench (Vals)",
+          "score": 83.9,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Toolathlon Verified",
+          "score": 78.4,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Terminal-Bench 2.1",
+          "score": 84.3,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "GDPval-AA v2",
+          "score": 1773.0,
+          "unit": "Elo",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "CharXiv-R",
+          "score": 89.4,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Chartography w/ tools",
+          "score": 78.0,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "MMVU",
+          "score": 80.5,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "domain_strengths": [
+        {
+          "domain": "web and design",
+          "role": "open_weights",
+          "note": "GLM-5.3-Flash (MIT): 77.8% Vision2Web; Qwen4-35B-A3B (Apache 2.0): MMMU-Pro 76%. All three natively accept images and video."
+        },
+        {
+          "domain": "legal and finance",
+          "role": "subagent",
+          "note": "Qwen4-Max: 70.7% Vals Legal, 66.7% Finance Agent; FlashX-Legal: $0.37/$1.25. Dedicated MCP legal contract review endpoint."
+        },
+        {
+          "domain": "legal and finance",
+          "role": "open_weights",
+          "note": "Kimi: 1,858 Elo GDPval; GLM-5.3-Flash (MIT): 83.9% LegalBench (Vals). Strong on-premise audit performance."
+        },
+        {
+          "domain": "computer use",
+          "role": "open_weights",
+          "note": "Kimi: 79.6% OSWorld; GLM-Flash: 78.4% Toolathlon; Qwen4-35B-A3B: 57.9% AutomationBench-AA & 59.0% APEX. Qwen4-35B-A3B outperforms Flash-Next on AutomationBench-AA on 24 GB GPU."
+        },
+        {
+          "domain": "long context",
+          "role": "subagent",
+          "note": "qwen4-35b-a3b: flat $0.06/$0.36 to 1M ($0.0276/400K call, 8x cheaper than Haiku 5.5). Ideal for bulk repository and contract ingestion."
+        }
+      ],
+      "highlights": [
+        "MIT License + Image/Video",
+        "Toolathlon: 78.4% (beats GLM-5.3)",
+        "LegalBench (Vals): 83.9%",
+        "Note: Flash: $0.15/$0.50 ($0.05/$0.20 Wafer). FlashX & Legal: $0.37/$1.25. 320B/18B MoE (120 GB 3-bit)."
+      ],
+      "verdict": "Unbeatable MIT-licensed price-to-capability ratio with native image/video input, outperforming flagship GLM-5.3 on Toolathlon and GDPval at 1/9 the token rate. Cap max_tokens in async pipelines or use FlashX (~200 tok/s) for interactive apps."
+    },
+    {
+      "key": "qwen3-8-27b",
+      "name": "Qwen3.8-27B",
+      "provider": "Alibaba",
+      "tier_label": "Single-GPU Dense Apache 2.0 Multimodal",
+      "api_model_ids": [
+        "qwen3.8-27b"
+      ],
+      "weights": "open",
+      "license": "Open-Weights Apache 2.0 (27.8B dense; 19 GB Q4 / 31 GB FP8)",
+      "pricing": {
+        "currency": "USD",
+        "input_per_million": "0.50",
+        "output_per_million": "3.00",
+        "cached_input_per_million": "0.05",
+        "cliffs": []
+      },
+      "context_window": 262000,
+      "max_output_tokens": 131000,
+      "knowledge_cutoff": null,
+      "modalities": [
+        "text",
+        "image",
+        "video"
+      ],
+      "speed": {
+        "output_tokens_per_second": 95.0,
+        "typical_task_seconds": 960.0
+      },
+      "benchmarks": [
+        {
+          "name": "AA Index v5.0.1 (xhigh)",
+          "score": 20.1,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "GPQA Diamond",
+          "score": 90.5,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "SWE-bench Verified (Vals)",
+          "score": 85.8,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "MMLU-Pro",
+          "score": 84.3,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "MMMU-Pro",
+          "score": 76.3,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Terminal-Bench 2.1",
+          "score": 79.8,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "domain_strengths": [],
+      "highlights": [
+        "Apache 2.0 single-GPU (19 GB Q4)",
+        "GPQA Diamond: 90.5% (AA)",
+        "SWE-bench Verified: 86.0%",
+        "Note: Local: single 32–80 GB GPU. API: $0.50/$3.00 flat to 1M."
+      ],
+      "verdict": "Strong dense multimodal Apache 2.0 option for a single 32–80 GB GPU alongside Gemma 4 31B, though largely superseded on coding/automation by Dec 4's Qwen4-35B-A3B."
+    },
+    {
+      "key": "gemma-4-31b-12b",
+      "name": "Gemma 4 Family (31B IT & 12B Unified IT)",
+      "provider": "Google",
+      "tier_label": "Open-Weights Apache 2.0 Local & Edge",
+      "api_model_ids": [
+        "google/gemma-4-31b-it",
+        "gemma-4-12b-it"
+      ],
+      "weights": "open",
+      "license": "Open-Weights Apache 2.0 (Free on Google AI Studio without SLA)",
+      "pricing": {
+        "currency": "USD",
+        "input_per_million": "0.12",
+        "output_per_million": "0.35",
+        "cached_input_per_million": "0.01",
+        "cliffs": []
+      },
+      "context_window": 256000,
+      "max_output_tokens": 64000,
+      "knowledge_cutoff": null,
+      "modalities": [
+        "text",
+        "image",
+        "audio",
+        "video"
+      ],
+      "speed": {
+        "output_tokens_per_second": 110.0,
+        "typical_task_seconds": 720.0
+      },
+      "benchmarks": [
+        {
+          "name": "LiveBench 2.0 (31B)",
+          "score": 32.4,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "domain_strengths": [
+        {
+          "domain": "science and math",
+          "role": "open_weights",
+          "note": "Kimi: 94.2% GPQA; Flash-Next: 92.3% GPQA & 90.6% MathVision; Gemma 31B: 89.2% AIME. Flash-Next runs in 93.7 GB 4-bit; Gemma 31B in 20 GB."
+        },
+        {
+          "domain": "multimodal and voice",
+          "role": "open_weights",
+          "note": "Apache 2.0 encoder-free audio+video+image in 8–16 GB RAM. Runs locally on consumer GPUs and edge devices."
+        }
+      ],
+      "highlights": [
+        "Apache 2.0 (8 GB to 20 GB 4-bit)",
+        "12B Unified: Audio+Video in 8 GB",
+        "31B: LiveCodeBench v6 80.0%",
+        "Note: 31B: 20 GB (4-bit) / 62 GB (BF16). 12B Unified: 8 GB VRAM (IQ4_XS) with native Audio+Video+Image."
+      ],
+      "verdict": "Gemma 4 31B leads compact single-GPU math/coding under Apache 2.0, while Gemma 4 12B Unified brings native audio+video+image understanding onto 8–16 GB consumer GPUs and Macs."
+    },
+    {
+      "key": "gpt-oss-120b-20b",
+      "name": "gpt-oss-120b & gpt-oss-20b",
+      "provider": "OpenAI",
+      "tier_label": "Open-Weights Apache 2.0 MXFP4 MoE",
+      "api_model_ids": [
+        "gpt-oss-120b",
+        "gpt-oss-20b"
+      ],
+      "weights": "open",
+      "license": "Open-Weights Apache 2.0 (Native MXFP4 quantization)",
+      "pricing": {
+        "currency": "USD",
+        "input_per_million": "0.03",
+        "output_per_million": "0.14",
+        "cached_input_per_million": "0.005",
+        "cliffs": []
+      },
+      "context_window": 128000,
+      "max_output_tokens": 64000,
+      "knowledge_cutoff": null,
+      "modalities": [
+        "text"
+      ],
+      "speed": {
+        "output_tokens_per_second": 500.0,
+        "typical_task_seconds": 300.0
+      },
+      "benchmarks": [
+        {
+          "name": "Groq hosted throughput",
+          "score": 500.0,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "domain_strengths": [
+        {
+          "domain": "classification and extraction",
+          "role": "open_weights",
+          "note": "Qwen4-35B-A3B: Apache 2.0, 3B active, 118–224 tok/s local MTP, 79.56% non-hallucination; Flash-Next: 89.88% ExtractBench. Prefer 4-bit GGUF over 2-bit for strict JSON schema fidelity."
+        }
+      ],
+      "highlights": [
+        "Apache 2.0 single 80 GB GPU",
+        "~1,000 tok/s (20b on Groq)",
+        "120b: AIME 97.9% w/ tools",
+        "Note: 120b (5.1B active): fits single 80 GB GPU (~500 tok/s Groq). 20b (3.6B active): 16 GB RAM (~1,000 tok/s Groq)."
+      ],
+      "verdict": "Unrestricted Apache 2.0 text reasoning engines engineered to fit a single 80 GB H100/A100 (120b) or 16 GB laptop (20b) with extreme inference throughput."
+    },
+    {
+      "key": "mistral-large-4",
+      "name": "Mistral Large 4",
+      "provider": "Mistral AI",
+      "tier_label": "European Sovereign Open-Weights (Mistral AI)",
+      "api_model_ids": [
+        "mistral-large-4"
+      ],
+      "weights": "open",
+      "license": "Open-Weights (1.05T / 49–52B MoE; EU-hosted sovereign option)",
+      "pricing": {
+        "currency": "USD",
+        "input_per_million": "0.70",
+        "output_per_million": "2.10",
+        "cached_input_per_million": "0.07",
+        "cliffs": []
+      },
+      "context_window": 1000000,
+      "max_output_tokens": 128000,
+      "knowledge_cutoff": null,
+      "modalities": [
+        "text",
+        "image"
+      ],
+      "speed": {
+        "output_tokens_per_second": 92.0,
+        "typical_task_seconds": 900.0
+      },
+      "benchmarks": [
+        {
+          "name": "AA Index v5.0.1",
+          "score": 26.0,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "LiveBench 2.0",
+          "score": 60.3,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "GPQA Diamond",
+          "score": 90.2,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "BrowseComp",
+          "score": 84.5,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "CyberGym",
+          "score": 82.0,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Lakera B3 prompt-attack resistance",
+          "score": 97.1,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "domain_strengths": [
+        {
+          "domain": "cybersecurity",
+          "role": "open_weights",
+          "note": "GLM-5.3: 84.5% CyberGym, 54.4% ExploitBench; Mistral Large 4: 97.1% Lakera B3. Air-gapped vulnerability reproduction without cloud guardrails."
+        }
+      ],
+      "highlights": [
+        "EU Sovereign AI standard",
+        "Lakera B3 attack resist: 97.1%",
+        "CyberGym: 82.0%",
+        "Note: Flat $0.70/$2.10 up to 1M tokens."
+      ],
+      "verdict": "Premier European sovereign open-weights deployment choice with top-tier prompt-injection resistance (97.1% Lakera B3) and strong cybersecurity performance."
+    },
+    {
+      "key": "grok-4-7",
+      "name": "Grok 4.7",
+      "provider": "xAI",
+      "tier_label": "Electrical Eng. & Legal Specialist (xAI)",
+      "api_model_ids": [
+        "grok-4.7"
+      ],
+      "weights": "closed",
+      "license": "Proprietary API (Sep 21, 2026)",
+      "pricing": {
+        "currency": "USD",
+        "input_per_million": "2.00",
+        "output_per_million": "6.00",
+        "cached_input_per_million": "0.50",
+        "cliffs": [
+          {
+            "threshold_tokens": 200000,
+            "input_per_million": "4",
+            "output_per_million": "12"
+          }
+        ]
+      },
+      "context_window": 500000,
+      "max_output_tokens": 128000,
+      "knowledge_cutoff": "2026-06-01",
+      "modalities": [
+        "text",
+        "image"
+      ],
+      "speed": {
+        "output_tokens_per_second": 149.0,
+        "typical_task_seconds": 1320.0
+      },
+      "benchmarks": [
+        {
+          "name": "AA Index v5.0.1",
+          "score": 35.0,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "LiveBench 2.0",
+          "score": 67.9,
+          "unit": "score",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "DeepSWE",
+          "score": 71.0,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "CyberGym",
+          "score": 80.3,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "GPQA Diamond",
+          "score": 92.7,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "independent",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "EEBench (electrical engineering)",
+          "score": 64.0,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        },
+        {
+          "name": "Harvey LAB",
+          "score": 19.6,
+          "unit": "percent",
+          "rank": null,
+          "source_kind": "vendor",
+          "as_of": "2026-12-06"
+        }
+      ],
+      "domain_strengths": [],
+      "highlights": [
+        "EEBench (Elec. Eng.): 64.0%",
+        "Harvey LAB: 19.6% (xAI)",
+        "149 tok/s throughput",
+        "Note: <=200K: $2/$6. >=200K: 2x jump to $4/$12."
+      ],
+      "verdict": "Notable domain specialist in electrical engineering (64.0% EEBench) and legal compliance, though watch its >=200K 2x pricing cliff."
+    }
+  ]
+}
