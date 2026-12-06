@@ -108,6 +108,28 @@ UNSPLIT_BENCHMARK_FIELDS: dict[str, tuple[str, ...]] = {
     "gpt-oss-120b-20b": ("vendorBench",),
 }
 
+# Items that state two figures for two benchmarks ("A / B: x% / y%"). Each figure becomes its own
+# benchmark; text after the item (a comparison, say) is kept as a note.
+PAIRED_BENCHMARKS: dict[str, list[tuple[str, list[tuple[str, str]]]]] = {
+    "gemini-4-carbon": [
+        ("FrontierMath T1–3 / T4: 90.5% / 95.1%", [("FrontierMath T1–3", "90.5%"), ("FrontierMath T4", "95.1%")]),
+    ],
+    "qwen4-35b-a3b": [
+        (
+            "AA-Omniscience Acc / Non-Hallucination: 18.93% / 79.56%",
+            [("AA-Omniscience Acc", "18.93%"), ("AA-Omniscience Non-Hallucination", "79.56%")],
+        ),
+    ],
+}
+
+# Values that state an overall rank: "(#N)", "#N overall", or "(#N of M;" / "(#N of M)".
+# A bucket or subscore rank ("#1 of 6 open-weights ...", "#1 Agentic ...") is not an overall rank.
+_OVERALL_RANK_PATTERNS = (
+    re.compile(r"\(#(\d+)\)"),
+    re.compile(r"#(\d+) overall\b"),
+    re.compile(r"\(#(\d+) of \d+[);]"),
+)
+
 # Modality statements the input-side parse cannot read. The two Gemma sizes state different
 # inputs; the card lists their union.
 MODALITY_OVERRIDES: dict[str, list[str]] = {
@@ -170,7 +192,7 @@ DOMAIN_ROLES: dict[str, dict[str, list[str]]] = {
     "long context": {
         "ceiling": ["gemini-4-carbon", "gemini-4-neon"],
         "default": ["claude-sonnet-5-5", "gemini-4-hydrogen"],
-        "subagent": ["qwen4-35b-a3b", "glm-5-3-flash"],
+        "subagent": ["qwen4-35b-a3b", "qwen3-8-flash-next", "glm-5-3-flash"],
         "open_weights": ["qwen4-35b-a3b", "deepseek-v4-1-flash"],
     },
     "multimodal and voice": {
@@ -295,40 +317,64 @@ def _split_items(text: str) -> list[str]:
     return [item for item in items if item]
 
 
-def _benchmarks(model: dict[str, Any], skipped: list[str]) -> list[dict[str, Any]]:
+def _overall_rank(value: str) -> int | None:
+    for pattern in _OVERALL_RANK_PATTERNS:
+        match = pattern.search(value)
+        if match:
+            return int(match.group(1))
+    return None
+
+
+def _benchmarks(model: dict[str, Any], skipped: list[str], notes: list[str]) -> list[dict[str, Any]]:
+    """Benchmarks from the document's text. Non-overall ranks and paired-figure remainders go to notes."""
     benchmarks: list[dict[str, Any]] = []
     seen: set[tuple[str, str]] = set()
+
+    def add(item: str, source_kind: str) -> None:
+        name, separator, value = item.partition(": ")
+        number = re.search(r"\d[\d,]*(?:\.\d+)?", value)
+        if not separator or number is None:
+            skipped.append(f"{model['id']} {source_kind}: {item}")
+            return
+        name = name.strip()
+        marker = (name.lower(), source_kind)
+        if marker in seen:
+            skipped.append(f"{model['id']} {source_kind} duplicate name: {item}")
+            return
+        seen.add(marker)
+        if "%" in value[number.end():number.end() + 2]:
+            unit = "percent"
+        elif "Elo" in value:
+            unit = "Elo"
+        else:
+            unit = "score"
+        rank = _overall_rank(value)
+        if len(re.findall(r"#\d+", value)) > (1 if rank is not None else 0):
+            notes.append(f"{name}: {value}")
+        benchmarks.append({
+            "name": name,
+            "score": float(number.group(0).replace(",", "")),
+            "unit": unit,
+            "rank": rank,
+            "source_kind": source_kind,
+            "as_of": DOCUMENT_AS_OF,
+        })
+
     for field, source_kind in (("independentBench", "independent"), ("vendorBench", "vendor")):
         if field in UNSPLIT_BENCHMARK_FIELDS.get(model["id"], ()):
             skipped.append(f"{model['id']} {source_kind} (whole text, several benchmarks in one run): {model[field]}")
             continue
         for item in _split_items(model.get(field, "")):
-            name, separator, value = item.partition(": ")
-            number = re.search(r"\d[\d,]*(?:\.\d+)?", value)
-            if not separator or number is None:
-                skipped.append(f"{model['id']} {source_kind}: {item}")
-                continue
-            name = name.strip()
-            marker = (name.lower(), source_kind)
-            if marker in seen:
-                skipped.append(f"{model['id']} {source_kind} duplicate name: {item}")
-                continue
-            seen.add(marker)
-            if "%" in value[number.end():number.end() + 2]:
-                unit = "percent"
-            elif "Elo" in value:
-                unit = "Elo"
+            for prefix, pieces in PAIRED_BENCHMARKS.get(model["id"], []):
+                if item.startswith(prefix):
+                    remainder = item[len(prefix):].strip(" ()")
+                    if remainder:
+                        notes.append(f"{pieces[0][0]}: {remainder}")
+                    for name, value in pieces:
+                        add(f"{name}: {value}", source_kind)
+                    break
             else:
-                unit = "score"
-            rank = re.search(r"#(\d+)", value)
-            benchmarks.append({
-                "name": name,
-                "score": float(number.group(0).replace(",", "")),
-                "unit": unit,
-                "rank": int(rank.group(1)) if rank else None,
-                "source_kind": source_kind,
-                "as_of": DOCUMENT_AS_OF,
-            })
+                add(item, source_kind)
     return benchmarks
 
 
@@ -344,6 +390,7 @@ def _provider(model: dict[str, Any]) -> str:
 
 
 def _card(model: dict[str, Any], skipped: list[str]) -> dict[str, Any]:
+    notes: list[str] = []
     key = model["id"]
     weights = "open" if model["weights"] == "OPEN" else "closed"
     price_cliffs = [
@@ -377,11 +424,12 @@ def _card(model: dict[str, Any], skipped: list[str]) -> dict[str, Any]:
         "knowledge_cutoff": cutoff,
         "modalities": _modalities(key, model["modalities"]),
         "speed": speed,
-        "benchmarks": _benchmarks(model, skipped),
+        "benchmarks": _benchmarks(model, skipped, notes),
         "domain_strengths": [],
         "highlights": [
             *model.get("highlights", []),
             f"Note: {model['cliffNote']}",
+            *[f"Benchmark detail: {note}" for note in notes],
             *([PROMO_HIGHLIGHT] if key in CURRENT_LIST_PRICES else []),
             UNDATED_HIGHLIGHT,
         ],
