@@ -511,11 +511,15 @@ def _schedule_blocker_text(issue: dict, language: LanguageCode) -> str:
 
         ranges = ", ".join(span(row) for row in issue.get("date_ranges") or [])
         names = ", ".join(row["name"] for row in issue.get("iterations") or [])
+        closable = [row["name"] for row in issue.get("iterations") or [] if row.get("closable")]
+        finished = ", ".join(closable)
         if ru:
-            return (f"{profile} занят(а) более чем доступно ({ranges}); итерации с общей занятостью: {names}."
+            text = (f"{profile} занят(а) более чем доступно ({ranges}); итерации с общей занятостью: {names}."
                     if names else f"{profile} занят(а) более чем доступно ({ranges}).")
-        return (f"{profile} is allocated beyond available capacity on {ranges}; shared by iterations {names}."
+            return f"{text} Вся работа завершена в итерациях: {finished}; закройте их, чтобы освободить ёмкость." if finished else text
+        text = (f"{profile} is allocated beyond available capacity on {ranges}; shared by iterations {names}."
                 if names else f"{profile} is allocated beyond available capacity on {ranges}.")
+        return f"{text} All work is finished in {finished}: close {'it' if len(closable) == 1 else 'them'} to release the capacity." if finished else text
     if code in _SCHEDULE_BLOCKER_TEXT:
         return _SCHEDULE_BLOCKER_TEXT[code][1 if ru else 0]
     return str(issue.get("message") or code or "")

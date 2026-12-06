@@ -26,9 +26,17 @@ from app.schemas.gantt import AssigneeIdleDays, IdleGap, KeptDatesTask, Scheduli
 
 
 class MissingCalendarYear(PlanningConflict):
-    def __init__(self, year: int):
+    """The forecast reached a date in a year without a working calendar; the iteration itself may not."""
+
+    def __init__(self, year: int, forecast_date: date | None = None):
         self.year = year
-        super().__init__("calendar_outside_year", f"No working calendar is selected for {year}.")
+        self.forecast_date = forecast_date
+        if forecast_date is None:
+            message = f"The forecast reaches {year}, for which no working calendar is selected."
+        else:
+            message = (f"The forecast reaches {year}, for which no working calendar is selected: "
+                       f"its last forecast date is {forecast_date.isoformat()}.")
+        super().__init__("calendar_outside_year", f"{message} Select an annual calendar for {year} or plan less work.")
 
 
 class ChangeType(Enum):
@@ -263,7 +271,7 @@ class MemberSchedule:
         if self.annual_calendars is not None:
             hours = self.annual_calendars.hours(day)
             if hours is None:
-                raise MissingCalendarYear(day.year)
+                raise MissingCalendarYear(day.year, day)
             return hours > 0 and day not in self.vacation_dates
         return (
             day.weekday() not in self.weekend_days
@@ -478,7 +486,8 @@ class SchedulerService:
             for row in all_tasks:
                 row.start_date, row.end_date = before_dates[row.id]
                 row.calculated_effort_days = before_effort[row.id]
-            issue = {"code": exc.code, "message": str(exc), "missing_calendar_years": [exc.year]}
+            issue = {"code": exc.code, "message": str(exc), "missing_calendar_years": [exc.year], "scope": "forecast",
+                     **({"forecast_date": exc.forecast_date.isoformat()} if exc.forecast_date else {})}
             return ScheduleResult(success=False, planning_revision=planning_revision,
                                   capacity_issues=[*capacity_issues, issue], workload_balanced=False)
 
@@ -600,7 +609,7 @@ class SchedulerService:
             if schedule.annual_calendars:
                 missing = schedule.annual_calendars.missing_years(day, last_day)
                 if missing:
-                    return uncovered_forecast(MissingCalendarYear(missing[0]))
+                    return uncovered_forecast(MissingCalendarYear(missing[0], min(last_day, date(missing[0], 12, 31))))
             while day <= last_day:
                 if schedule._is_projectable_working_day(day):
                     schedule.allocated_dates.setdefault(day, task.id)

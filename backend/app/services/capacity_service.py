@@ -463,16 +463,27 @@ class CapacityService:
                     "message": "Saved commitments exceed productive capacity. Reconcile them before publishing another schedule."})
             dates = [str(row["date"]) for row in projection["days"] if row["overallocated_hours"] and row["overallocated_hours"] > .000001]
             if dates:
+                context = await self._overallocation_context(profile_id, dates, iteration)
+                finished = [row["name"] for row in context["iterations"] if row["closable"]]
+                message = "Reduce overlapping allocations or change the plan dates before committing."
+                if finished:
+                    message = (f"All work in {', '.join(finished)} is finished: close "
+                               f"{'it' if len(finished) == 1 else 'them'} to release the capacity they hold. "
+                               "Otherwise reduce overlapping allocations or change the plan dates before committing.")
                 issues.append({"profile_id": profile_id, "code": "shared_capacity_overallocated", "dates": dates,
-                    **await self._overallocation_context(profile_id, dates, iteration),
-                    "message": "Reduce overlapping allocations or change the plan dates before committing."})
+                    **context, "message": message})
         return issues
 
     async def _overallocation_context(self, profile_id, dates, iteration):
         """Name the profile, the conflicting day ranges and the iterations that share the profile on them.
 
-        Iterations of projects the caller cannot read are counted, never named.
+        Iterations of projects the caller cannot read are counted, never named. Another open iteration
+        whose applicable work exists and is all terminal is marked closable: closing it releases its rows
+        from the closing date. A closable entry carries the revision a close needs and whether the caller
+        may close it. An iteration with any open applicable work, or with none at all, is never closable.
         """
+        from app.config import get_settings
+
         days = [date.fromisoformat(value) for value in dates]
         ranges = []
         for day in days:
@@ -499,10 +510,35 @@ class CapacityService:
                 continue
             shared[other.id] = {"iteration_id": other.id, "name": other.name, "start_date": other.start_date.isoformat(),
                 "end_date": other.capacity_end_date.isoformat(), "availability_percent": row.availability_percent,
-                "is_current": other.id == iteration.id}
+                "is_current": other.id == iteration.id, "closable": False}
+        candidates = {row.iteration for row in rows if row.iteration_id in shared and row.iteration_id != iteration.id
+                      and row.iteration.closed_on is None}
+        for other in sorted(await self._finished_iterations(candidates), key=lambda item: item.id):
+            shared[other.id].update(closable=True, revision=other.revision, can_close=(
+                authority.allows(other.project_id, "manage") if authority
+                else get_settings().workchord_auth_mode == "trusted_local"))
         context = {"profile_name": profile.display_name if profile else None,
             "date_ranges": [{"start_date": a.isoformat(), "end_date": b.isoformat()} for a, b in ranges],
             "iterations": sorted(shared.values(), key=lambda item: (item["start_date"], item["iteration_id"]))}
         if hidden:
             context["hidden_iteration_count"] = hidden
         return context
+
+    async def _finished_iterations(self, iterations):
+        """Return the iterations whose applicable work exists and is all closed or canceled."""
+        from sqlalchemy import func
+        from app.models.task import Task
+        from app.services.work_metrics import included_work_ids
+
+        finished = []
+        with internal_authority(self.db):
+            for other in iterations:
+                try:
+                    included = await included_work_ids(self.db, {other.id})
+                except PlanningConflict:
+                    continue
+                total, remaining = (await self.db.execute(select(func.count(), func.count().filter(Task.status != "closed"))
+                                                          .where(Task.id.in_(included)))).one()
+                if total and not remaining:
+                    finished.append(other)
+        return finished

@@ -1,26 +1,59 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import type { CapacityIssue } from '../../types/gantt';
+import { Button } from '../common/Button';
+import { iterationService } from '../../services/iterationService';
+import type { CapacityIssue, CapacityIssueIteration } from '../../types/gantt';
+import { getApiErrorMessage } from '../../utils/apiError';
 import { formatDate } from '../../utils/formatDate';
 
 /**
  * Lists what blocks a schedule: for a shared-capacity conflict the person, the days in conflict and the iterations
- * that share them; any other issue shows the server's sentence.
+ * that share them; any other issue shows the server's sentence. A sharing iteration whose work is all finished is
+ * named as closable, with a close action for a reader who may close it. A calendar year the forecast reaches is
+ * named as the forecast's, with its last forecast date.
  */
-export const CapacityIssueList = ({ issues }: { issues: CapacityIssue[] }) => {
+export const CapacityIssueList = ({ issues, onIterationClosed }: {
+    issues: CapacityIssue[];
+    /** Called after a finished iteration named here is closed; the shown schedule is then out of date. */
+    onIterationClosed?: (name: string) => void;
+}) => {
     const { t, i18n } = useTranslation();
+    const client = useQueryClient();
+    // feedback-policy: mutation pending,inline - disable a repeat close and show the refusal beside the conflict.
+    const close = useMutation({
+        mutationFn: (row: CapacityIssueIteration) => iterationService.close(row.iteration_id, row.revision ?? 0),
+        onSuccess: (_result, row) => onIterationClosed?.(row.name),
+        onSettled: () => Promise.all(['iterations', 'planning-navigation-summary', 'profile-capacity',
+            'workload', 'capacity', 'plan-schedule-workloads', 'gantt', 'iterationSummary', 'projectSummary'].map(key =>
+            client.invalidateQueries({ queryKey: [key] }))),
+    });
     if (issues.length === 0) return null;
     const day = (value: string) => formatDate(value, i18n.language);
     return <section aria-label={t('planSchedule.capacityIssues')} className="space-y-2">
         <h3 className="text-sm font-semibold">{t('planSchedule.capacityIssues')}</h3>
         <ul className="plan-schedule-reasons">{issues.map((issue, index) => {
+            if (issue.code === 'calendar_outside_year' && issue.scope === 'forecast' && issue.forecast_date && issue.missing_calendar_years?.length) {
+                return <li key={index}>{t('planSchedule.forecastOutsideYear', { year: issue.missing_calendar_years[0], date: day(issue.forecast_date) })}</li>;
+            }
             const ranges = (issue.date_ranges ?? []).map(row => row.start_date === row.end_date ? day(row.start_date) : `${day(row.start_date)} – ${day(row.end_date)}`);
             if (issue.code !== 'shared_capacity_overallocated' || ranges.length === 0) return <li key={index}>{issue.message}</li>;
             const sharing = (issue.iterations ?? []).map(row => row.name).join(', ');
+            const finished = (issue.iterations ?? []).filter(row => row.closable && !row.is_current);
+            const closable = finished.filter(row => row.can_close && row.revision !== undefined);
             return <li key={index}>
                 <p>{t('planSchedule.capacityConflict', { profile: issue.profile_name ?? t('planSchedule.capacityConflictProfile', { id: issue.profile_id }), ranges: ranges.join(', ') })}</p>
                 {sharing && <p>{t('planSchedule.capacitySharedBy', { iterations: sharing })}</p>}
                 {Boolean(issue.hidden_iteration_count) && <p>{t('planSchedule.capacityHidden', { count: issue.hidden_iteration_count })}</p>}
-                <p>{issue.message}</p>
+                {finished.length > 0 && <p>{t('planSchedule.capacityFinished', { iterations: finished.map(row => row.name).join(', ') })}</p>}
+                {closable.length > 0 && <div className="flex flex-wrap items-center gap-2">{closable.map(row =>
+                    <Button key={row.iteration_id} variant="secondary" size="sm" disabled={close.isPending}
+                        isLoading={close.isPending && close.variables?.iteration_id === row.iteration_id}
+                        onClick={() => close.mutate(row)}>
+                        {t('planSchedule.closeFinished', { name: row.name })}
+                    </Button>)}</div>}
+                {close.isError && close.variables && finished.some(row => row.iteration_id === close.variables?.iteration_id) &&
+                    <p role="alert">{getApiErrorMessage(close.error, t('planSchedule.closeFinishedFailed', { name: close.variables.name }))}</p>}
+                {finished.length === 0 && <p>{issue.message}</p>}
             </li>;
         })}</ul>
     </section>;
