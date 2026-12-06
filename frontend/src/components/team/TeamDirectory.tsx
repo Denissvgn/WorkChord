@@ -208,7 +208,7 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
                                 const beneath = profileBeneath(row);
                                 return (
                                     <tr key={row.key} data-testid="team-row" className="border-b border-border align-top last:border-0">
-                                        <th scope="row" className="min-w-32 px-3 py-3 font-medium [overflow-wrap:anywhere]">
+                                        <th scope="row" className="min-w-40 px-3 py-3 font-medium [overflow-wrap:break-word]">
                                             {/* A long name wraps inside its row, so the button grows with it instead of its fixed small height; the full name is also the button's accessible name and its hover title. */}
                                             <Button type="button" variant="ghost" size="sm" className="h-auto max-w-full px-1! text-left whitespace-normal!"
                                                 aria-label={t('teamPage.openProfile', { name: row.name })} title={row.name}

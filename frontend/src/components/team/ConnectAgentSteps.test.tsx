@@ -706,6 +706,8 @@ describe('Connect agent steps', () => {
         expect(screen.getByRole('button', { name: '3. Model' })).toBeInTheDocument();
         // The labels return from the small breakpoint up, so desktop is unchanged.
         expect(steps[1].querySelector('[data-testid="step-name"]')).toHaveClass('sm:not-sr-only');
+        // The current step keeps a readable color on the hover surface of the dark theme.
+        expect(within(steps[0]).getByRole('button')).toHaveClass('hover:text-action-hover');
     });
 
     it('pads the add-model drawer body like the Models edit drawers', async () => {
