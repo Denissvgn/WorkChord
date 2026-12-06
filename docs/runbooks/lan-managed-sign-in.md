@@ -1,0 +1,221 @@
+# Managed sign-in on a private network
+
+This runbook moves a self-hosted WorkChord server from `trusted_local` to
+managed sign-in when it becomes reachable from other machines on a private
+home or office network. People sign in through a local OpenID Connect provider,
+[Dex](https://dexidp.io/), that runs next to the server. It builds on
+[identity and recovery](../identity-and-recovery.md) and
+[self-hosted server acceptance](self-hosted-server-acceptance.md).
+
+It contains no secret values. The Dex configuration (client and user list), the
+TLS key and the client secret live in host-owned files and in `server.env`,
+never in the repository, a pull request or a report.
+
+The examples use the canonical origin `https://workchord.lan:8443`. Replace it
+with the name, port and certificate chosen for your network.
+
+## What runs where
+
+```text
+browser ──HTTPS──> host TLS proxy  https://workchord.lan:8443
+                      ├─ /dex/  ─> Dex plain HTTP      127.0.0.1:5556
+                      └─ /      ─> WorkChord frontend  127.0.0.1:<http port>
+
+backend ──HTTPS──> https://workchord.lan:8443/dex  (inside the Compose "identity"
+                   network, where workchord.lan is an alias of the Dex container)
+```
+
+- `docker-compose.dex.yml` adds the `dex` service and connects the backend to
+  an `identity` network. Layer it after `docker-compose.yml` and
+  `docker-compose.server.yml`. `scripts/server/accept_self_hosted.sh` layers it
+  whenever `WORKCHORD_DEX_CONFIG_FILE` is set, and keeps the `OIDC_*` and
+  `WORKCHORD_DEX_*` settings when it rewrites `server.env`.
+- Dex serves the same issuer URL twice: on plain HTTP published only on
+  `127.0.0.1` (for the host proxy), and on HTTPS inside the `identity` network
+  with the same certificate the browser sees. WorkChord checks that the
+  discovery document's issuer is exactly `OIDC_ISSUER_URL`, so the browser and
+  the backend must reach one issuer string.
+- The backend verifies that certificate through `SSL_CERT_FILE`, a bundle made
+  of the public CAs the backend image ships plus your private CA. No other
+  service trusts the private CA.
+- The image is pinned by digest (multi-architecture index; the `linux/arm64`
+  and `linux/amd64` images are both listed). Check the architecture after a
+  pull with `docker image inspect <image> --format '{{.Architecture}}'`.
+
+## Prepare the provider files (owner)
+
+Keep these under the instance's own ignored runtime folder, for example
+`.runtime/identity/` in the server checkout, mode `700`.
+
+1. **Client secret.** `openssl rand -hex 32`. Store it only as
+   `OIDC_CLIENT_SECRET` in `server.env`; Dex reads it from there.
+2. **Configuration.** Copy `deploy/identity/dex-config.example.yaml` to
+   `.runtime/identity/dex-config.yaml` and replace every `REPLACE_` value:
+   the host in `issuer` and in the redirect URI, and one `staticPasswords`
+   entry per person. If the canonical port is not `8443`, change the port in
+   `issuer`, the redirect URI and `web.https` together.
+3. **People.** For each person: an email (the sign-in name), a username (the
+   display name WorkChord shows), a new `userID` from `uuidgen`, and a bcrypt
+   hash created on the host with `htpasswd -nBC 12 "" | tr -d ':\n'`. Give the
+   person their password directly. **Never change or reuse a `userID`**: it is
+   the identity WorkChord links to. A changed `userID` signs in as a new,
+   unprivileged account.
+4. **TLS.** Put `fullchain.pem` (leaf then CA) and `privkey.pem` for the
+   canonical name in `.runtime/identity/tls/`. Use the same certificate as the
+   host proxy. Dex runs as uid 1001, so the files must be readable inside the
+   container.
+5. **CA bundle for the backend.** Concatenate the public CA bundle of the
+   backend image you run and your private CA certificate:
+
+   ```bash
+   docker run --rm --entrypoint sh "$BACKEND_IMAGE" -c 'cat "$(python -m certifi)"' \
+     > .runtime/identity/ca-bundle.pem
+   cat /path/to/private-ca.pem >> .runtime/identity/ca-bundle.pem
+   ```
+
+   Regenerate it after each upgrade so the public CAs stay current.
+
+## Settings
+
+Add to `server.env` (names only shown with example values; secrets elided):
+
+```dotenv
+WORKCHORD_AUTH_MODE='managed'
+OIDC_ISSUER_URL='https://workchord.lan:8443/dex'
+OIDC_CLIENT_ID='workchord'
+OIDC_CLIENT_SECRET='<from step 1>'
+OIDC_REDIRECT_URI='https://workchord.lan:8443/api/auth/callback'
+CORS_ORIGINS='["https://workchord.lan:8443"]'
+MCP_ALLOWED_HOSTS='["workchord.lan:8443","workchord.lan","localhost:*","127.0.0.1:*","[::1]:*"]'
+MCP_ALLOWED_ORIGINS='["https://workchord.lan:8443","http://localhost:*","http://127.0.0.1:*"]'
+WORKCHORD_DEX_CONFIG_FILE='<instance>/.runtime/identity/dex-config.yaml'
+WORKCHORD_DEX_TLS_DIR='<instance>/.runtime/identity/tls'
+WORKCHORD_DEX_CA_BUNDLE_FILE='<instance>/.runtime/identity/ca-bundle.pem'
+WORKCHORD_DEX_ISSUER_HOST='workchord.lan'
+WORKCHORD_DEX_HTTP_PORT='5556'
+```
+
+Keep `WORKCHORD_SESSION_COOKIE_SECURE=true` and `WORKCHORD_HTTP_BIND=127.0.0.1`.
+Keep the loopback MCP entries only if host-local agents use the maintenance
+address. Do not set `OIDC_ALLOW_HTTP_LOOPBACK`.
+
+Add the issuer path to the host TLS proxy, next to the existing `/` location:
+
+```nginx
+location /dex/ {
+    proxy_pass http://127.0.0.1:5556;
+    proxy_http_version 1.1;
+    proxy_set_header Host workchord.lan:8443;
+    proxy_set_header X-Forwarded-Proto https;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+}
+```
+
+Do not log query strings for `/dex/` and `/api/auth/callback`: they carry
+one-time codes.
+
+## Rehearse first
+
+Run the same configuration on an isolated Compose project with its own name,
+loopback ports and a fresh database before touching the server. Copy no live
+data or secrets into it. A rehearsal TLS proxy can be a container of the
+frontend image with its own `default.conf`; reach it with
+`curl --connect-to workchord.lan:8443:127.0.0.1:<port> --cacert <rehearsal CA>`
+or a browser started with a host-resolver rule, never with `-k`.
+
+Record these outcomes, with cookies, codes and secrets omitted:
+
+| Check | Expected |
+| --- | --- |
+| `GET /api/auth/me` signed out | `mode` `managed`, `configured` true, `authenticated` false |
+| Private reads signed out (`/api/projects`, `/api/tasks/{id}`) | 401 |
+| `GET /dex/.well-known/openid-configuration` | issuer is exactly `OIDC_ISSUER_URL`; `S256`; `RS256` |
+| Sign in from the page | 303 to `/dex/auth`, provider form, 303 to `/api/auth/callback`, 303 back to the page on the canonical origin |
+| Session cookie | `Secure`, `HttpOnly`, path `/api`; not visible to page scripts |
+| Signed in without a role | sees no projects |
+| After a project grant | sees that project only; other projects' records answer 404 |
+| Browser write without `X-CSRF-Token`, or with another `Origin` | 403 |
+| Sign-out | 200; later reads 401; the old cookie reports `session_revoked` |
+| Provider stopped | sign-in answers 503 `identity_provider_unavailable`; existing sessions and the admin key keep working |
+
+## Live switch
+
+1. **Backups.** Copy `server.env` into `.runtime/autonomy/backup-<timestamp>/`
+   and take a base backup as in
+   [PostgreSQL backup and restore](postgresql-backup-restore.md). Write the
+   backup path and checksum into the deployment notes.
+2. **Settings.** Add the settings above and the `/dex/` proxy location.
+3. **Start.** Rerun `accept_self_hosted.sh` as for an upgrade, or apply the
+   overlay directly:
+
+   ```bash
+   docker compose --project-name workchord-server --env-file .runtime/autonomy/server.env \
+     -f docker-compose.yml -f docker-compose.server.yml [-f docker-compose.credential-sink.yml] \
+     -f docker-compose.dex.yml --profile autonomy \
+     up -d --wait --no-deps dex backend delivery-worker
+   docker compose ... restart frontend
+   ```
+
+   Restart the frontend whenever the backend container is recreated: the
+   frontend gateway resolves the backend address when it starts, and answers
+   502 for `/api` until it is restarted. Reload the host proxy.
+4. **Owner.** The owner signs in once at the canonical origin. From the host,
+   with the admin key and no browser cookie, POST `/api/auth/bootstrap` with
+   `{"principal_id":<the owner's id from /api/auth/me>}` on the host-local
+   maintenance address. This works once; it cannot replace an existing owner.
+5. **People.** Each person signs in once; the owner then grants project roles
+   (PUT `/api/auth/project-members/{project_id}/{principal_id}`) and links the
+   account to that person's existing work profile (PUT
+   `/api/auth/principals/{principal_id}/profile`). Linking keeps their My Work
+   queue, task ownership and history.
+6. **Agents and readers**, as below.
+7. **Verify** the rehearsal table against the live origin.
+
+## Reconnecting existing users and clients
+
+| Before (trusted-local) | After (managed) |
+| --- | --- |
+| A browser that chose a person profile ("local, not verified") | Signs in through Dex. The owner links the new account to the same profile. The local choice is not carried over. |
+| Agent API keys (REST `X-Agent-API-Key`, MCP `Authorization: Bearer`) | Keep working with the same key, but see only projects their principal is a member of. Grant each approved agent's principal a project role (the principal id is in `/api/auth/me` with the agent key). Remote agents use the canonical origin; MCP is under `/api/mcp`. |
+| Observers (dashboards) paired from a local browser | Stop working (`authentication_required`). Pair them again from a signed-in person; they then read what that person can read. |
+| Admin key | Unchanged. Use it from the host-local maintenance address. |
+
+## Recovery
+
+- **Break-glass.** The admin key keeps operator access on the host-local
+  maintenance address when sign-in is broken or the provider is down: list
+  principals (GET `/api/auth/principals`), change memberships, disable or
+  enable accounts. Keep it in the host credential store.
+- **A person is locked out or leaves.** PUT `/api/auth/principals/{id}` with
+  `{"enabled":false,"reason":"..."}` revokes their sessions; their sign-in is
+  then refused. Enabling again does not revive old sessions.
+- **Forgotten password.** Replace that person's `hash` in the Dex
+  configuration and restart the `dex` service. The `userID` stays, so the same
+  WorkChord account and role return.
+- **Lost owner identity.** If the owner's Dex entry is lost, create a new
+  entry, sign in, then with the admin key PUT
+  `/api/auth/workspace-members/{new_principal_id}` with
+  `{"role":"owner","reason":"..."}`, relink the profile, and disable the old
+  principal. Do not edit identity rows by name.
+- **Provider down.** Signed-in sessions continue until they expire (eight
+  hours by default); new sign-ins wait for Dex. Check `docker compose ... ps
+  dex` and its logs.
+
+## Rollback
+
+The switch changes no schema; identity tables only gain rows.
+
+1. While the managed `server.env` is still in place, stop and remove the
+   `dex` container (`docker compose ... -f docker-compose.dex.yml rm -sf dex`)
+   and remove the `/dex/` proxy location.
+2. Restore the saved `server.env` copy (it has no `WORKCHORD_DEX_CONFIG_FILE`,
+   so the overlay is no longer layered), recreate `backend` and
+   `delivery-worker` without the overlay, and restart `frontend`.
+3. Confirm `GET /api/auth/me` reports `trusted_local`. Agent keys, observers
+   paired before the switch and each browser's chosen profile work again.
+4. Only if managed-mode writes must be undone, restore the base backup from
+   step 1 of the switch with its matching image, as described in
+   [identity and recovery](../identity-and-recovery.md#backup-and-deployment-rollback).
+   Restore into an isolated target first and compare project, iteration, task,
+   profile and agent identifiers and the agent credential digests with the
+   running copy.
