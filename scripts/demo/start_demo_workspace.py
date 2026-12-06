@@ -36,7 +36,7 @@ def demo_environment(data_dir: Path, backend_port: int, frontend_port: int, skil
         if not key.startswith(("WORKCHORD_", "DATABASE_", "OIDC_", "SMTP_", "SETTINGS_", "AGENT_"))
     }
     environment.update({
-        "PYTHONPATH": str(ROOT),
+        "PYTHONPATH": os.pathsep.join([str(BACKEND), str(ROOT)]),
         "DATABASE_URL": f"sqlite+aiosqlite:///{data_dir / 'workchord-demo.db'}",
         "DEPLOYMENT_ENVIRONMENT": "development",
         "WORKCHORD_DEMO_MODE": "true",
@@ -49,8 +49,15 @@ def demo_environment(data_dir: Path, backend_port: int, frontend_port: int, skil
     return environment
 
 
-def run(command: list[str], environment: dict, **extra: object) -> None:
-    subprocess.run(command, cwd=BACKEND, env=environment, check=True, **extra)
+def run_directory(data_dir: Path) -> Path:
+    """Where backend processes run: settings read ``.env`` from the working directory, and this one has none."""
+    path = data_dir / "run"
+    path.mkdir(exist_ok=True)
+    return path
+
+
+def run(command: list[str], environment: dict, cwd: Path, **extra: object) -> None:
+    subprocess.run(command, cwd=cwd, env=environment, check=True, **extra)
 
 
 def wait_ready(url: str, process: subprocess.Popen, seconds: float = 60) -> None:
@@ -83,6 +90,7 @@ def main() -> int:
         data_dir, remove = Path(tempfile.mkdtemp(prefix="workchord-demo-")), True
     skills_dir = data_dir / "agent-skills"
     environment = demo_environment(data_dir, args.backend_port, args.frontend_port, skills_dir)
+    cwd = run_directory(data_dir)
     children: list[subprocess.Popen] = []
     try:
         subprocess.run(
@@ -93,11 +101,11 @@ def main() -> int:
         for role, flag in (("migration", "--no-repairs"), ("repair", "--repairs-only")):
             run([sys.executable, "-m", "app.cli.upgrade", flag],
                 {**environment, "DATABASE_PROCESS_ROLE": role, "DATABASE_POOL_SIZE": "1", "DATABASE_MAX_OVERFLOW": "0"},
-                stdout=subprocess.DEVNULL)
-        run([sys.executable, "-m", "app.cli.demo_workspace", "seed"], environment, stdout=subprocess.DEVNULL)
+                cwd, stdout=subprocess.DEVNULL)
+        run([sys.executable, "-m", "app.cli.demo_workspace", "seed"], environment, cwd, stdout=subprocess.DEVNULL)
         backend = subprocess.Popen(
             [sys.executable, "-m", "uvicorn", "app.main:app", "--port", str(args.backend_port)],
-            cwd=BACKEND, env=environment,
+            cwd=cwd, env=environment,
         )
         children.append(backend)
         wait_ready(f"http://localhost:{args.backend_port}/health/ready", backend)

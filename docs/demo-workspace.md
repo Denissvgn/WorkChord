@@ -54,8 +54,8 @@ The key is public on purpose and is valid only on a server that runs in demo mod
 
 The start command sets the database, the key and demo mode itself and drops any
 `WORKCHORD_*`, `DATABASE_*`, `OIDC_*`, `SMTP_*`, `SETTINGS_*` and `AGENT_*`
-variables it inherits, so a real configuration in your shell or in
-`backend/.env` is not used.
+variables it inherits, and runs the backend from a directory that has no `.env` file, so a real
+configuration in your shell or in `backend/.env` is not used.
 
 To run the steps yourself, start from a database you have just upgraded, set
 `WORKCHORD_DEMO_MODE=true`, `WORKCHORD_ADMIN_API_KEY` to the key above and

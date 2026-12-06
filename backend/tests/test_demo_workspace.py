@@ -192,3 +192,46 @@ def test_the_start_command_fixes_the_settings_that_choose_data_and_keys(monkeypa
     assert environment["DATABASE_URL"] == f"sqlite+aiosqlite:///{tmp_path / 'workchord-demo.db'}"
     assert "SETTINGS_ENCRYPTION_KEY" not in environment
     assert environment["UNRELATED_SETTING"] == "kept"
+
+
+def test_a_backend_env_file_does_not_reach_the_demo_server(tmp_path):
+    import os
+    import subprocess
+
+    backend_env = ROOT / "backend" / ".env"
+    if backend_env.exists():
+        pytest.skip("a developer .env exists; not overwriting it")
+    spec = importlib.util.spec_from_file_location("start_demo_workspace", ROOT / "scripts/demo/start_demo_workspace.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    environment = module.demo_environment(tmp_path, 8001, 5173, tmp_path / "skills")
+    backend_env.write_text("SMTP_HOST=leaked.example.test\n")
+    try:
+        code = "from app.config import get_settings; print(get_settings().smtp_host)"
+        for cwd, expected in ((ROOT / "backend", "leaked.example.test"), (module.run_directory(tmp_path), "")):
+            result = subprocess.run([os.sys.executable, "-c", code], cwd=cwd, env=environment,
+                                    capture_output=True, text=True, check=True)
+            assert result.stdout.strip() == expected
+    finally:
+        backend_env.unlink()
+
+
+async def test_init_db_requires_the_marker_in_demo_mode(demo_session, monkeypatch):
+    from app import database
+
+    class Factory:
+        def __call__(self):
+            return self
+
+        async def __aenter__(self):
+            return demo_session
+
+        async def __aexit__(self, *exc):
+            return False
+
+    monkeypatch.setattr("app.services.upgrade_service.assert_database_current", lambda: None)
+    monkeypatch.setattr(database, "async_session_maker", Factory())
+    with pytest.raises(DemoWorkspaceRefusal, match="no demo marker"):
+        await database.init_db()
+    await seed_demo_workspace(demo_session)
+    await database.init_db()
