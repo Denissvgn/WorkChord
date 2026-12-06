@@ -67,8 +67,8 @@ Three server rules decide the shape:
 
 When two agents share one profile, they share one row, and the schedule shows their work as one sequence. Ask the operator for a profile per agent when they must work side by side.
 
-1. Read the agent roster. List every enabled worker and reviewer with its profile binding. An agent without a profile cannot carry planned effort; ask the operator to bind it.
-2. Read each profile. An agent profile has kind `agent` or `hybrid`, automation enabled, and an assignment mode of `execution` for workers or `verification` for reviewers. Enforced model-aware routing refuses anything else with `profile_kind_human`, `profile_automation_disabled`, or `profile_assignment_mode_missing`.
+1. Read the agent roster. List every enabled worker and reviewer with its profile binding. An agent without a profile cannot carry planned effort; ask the operator to bind it. `GET /api/agent/actors?include_disabled=true` also lists the bindings of actors waiting to be connected (`lifecycle_state: onboarding`); `eligible_model_bindings` on a roster item never makes that actor dispatchable, so dispatch only to items that are `enabled` with `lifecycle_state` `active`, as the default roster already does.
+2. Read each profile. An agent profile has kind `agent` or `hybrid`, automation enabled, and an assignment mode of `execution` for workers or `verification` for reviewers. A PM agent's profile holds `ownership` and `execution`; routing can give a PM actor execution, rework and recovery work when its scopes allow it. Give a PM profile `verification` only when that PM is meant to review tasks. Enforced model-aware routing refuses anything else with `profile_kind_human`, `profile_automation_disabled`, or `profile_assignment_mode_missing`.
 3. Create one capacity row per profile and pass its `profile_id`. A row created without `profile_id` is matched to a profile by email or name, and otherwise creates a new human profile that no agent is bound to.
 4. Set `availability_percent`, `operational_utilization`, and `professionalism_coefficient` from the team's policy. New rows reserve 20 percent for operations; keep that only when the agent really has other duties in this period.
 5. Add the reviewer profiles as rows too. Verification routing finds a reviewer's row by its profile, and review load is then visible beside the work.
@@ -193,6 +193,8 @@ Read these values and put them in your report. A plan passes when every row hold
 | Schedule | Schedule preview | `unscheduled` is empty, or each entry has a recorded reason and owner |
 | Checkpoints | `plan-readiness` | 6 of 6. When `review` is `warn`, report 5 of 6 and name every risk it counts |
 | Gantt | Gantt | Every planned leaf has dates; no leaf is dated without an assignee |
+
+Plan readiness also lists `undispatchable_agent_rows` (reason code `agent_rows_not_dispatchable` on the Capacity checkpoint): agent rows with open work that no agent in your team can take. The finding does not block the schedule, but before you commit it, connect or bind an agent for each row or move its work to another row. Every single-task read (`GET /api/tasks/{task_id}`, its detail read, the MCP resource `workchord://tasks/{task_id}`) carries `routing_check`, so you can see `assignee_models_unknown` or a reviewer warning without updating the task.
 
 Report the result as numbers: tasks, assigned, scheduled, milestones, calculated end, and "n of 6". When a row fails, name it, the count, and the person who must act.
 

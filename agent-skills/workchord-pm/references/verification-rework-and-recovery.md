@@ -10,6 +10,7 @@ Use this reference to route resolved work to an independent reviewer, follow its
 - [Close work with its delivery trace](#close-work-with-its-delivery-trace)
 - [Close out a release](#close-out-a-release)
 - [Move tasks through their statuses](#move-tasks-through-their-statuses)
+- [Record acceptance on closed work](#record-acceptance-on-closed-work)
 - [Gate every merge on the head's CI run](#gate-every-merge-on-the-heads-ci-run)
 - [Merge pull requests that share regenerated files](#merge-pull-requests-that-share-regenerated-files)
 - [Return work for rework](#return-work-for-rework)
@@ -193,7 +194,7 @@ projection's current task version while preserving that verdict. Review history
 retains older decisions. Compare `accepted_tasks` and `acceptance_unknown_tasks`
 from `GET /api/releases/{release_id}` with the task IDs from
 `GET /api/tasks/metric-matches?release_id={release_id}&metric=accepted` or
-`metric=acceptance_unknown`. Direct closure leaves independent
+`metric=acceptance_unknown`. A task closed without a review record shows
 acceptance unknown, and a task whose pull request is not verified as merged is
 not counted accepted. Report `kind=owner_override` separately.
 
@@ -235,14 +236,15 @@ merge never closes a task by itself.
   When the queued verification is stale after the merge, see [Renew and read
   review through the iteration CLI](#renew-and-read-review-through-the-iteration-cli).
 - Every acceptance route is refused with `delivery_merge_pending` while the merge
-  is not verified: an agent verdict, a person's Accept, a direct status closure
-  and an owner acceptance. A rejection is never held for the merge. Work that has
+  is not verified: an agent verdict, a person's Accept (including a status close
+  that carries review evidence) and an owner acceptance. A rejection is never held for the merge. Work that has
   no pull request in its newest submission is not held.
 - Report acceptance only from the current review
   (`GET /api/tasks/{task_id}/reviews/current` with `kind=review` and
-  `verdict=accept`) on a task that is closed. A task closed by a direct status
-  change or an owner override is not independently accepted; the first leaves
-  acceptance unknown and the second is an owner override.
+  `verdict=accept`) on a task that is closed. A task closed before plain status
+  closes were refused can show acceptance unknown, and an owner override is not
+  independently accepted; see [Record acceptance on closed
+  work](#record-acceptance-on-closed-work).
 - Work that was closed before its pull request merged returns to Implemented with
   the task command `hold_for_merge`: `POST /api/tasks/{task_id}/commands` with
   `{"action": "hold_for_merge", "expected_version": <closed version>, "reason": ...}`.
@@ -405,11 +407,29 @@ A pass verdict moves `resolved` to `closed` in one step when the work has no
 pull request or WorkChord has verified its merge; otherwise the pass is kept as an
 approval, the task stays `resolved`, and the reviewer closes it after the merge
 (see [Wait for the merge before acceptance](#wait-for-the-merge-before-acceptance)).
-Owner acceptance closes it too. A direct status closure still needs review
-authority and the project's review checks, and it is refused with
-`delivery_merge_pending` while a pull request is not verified as merged. It leaves
-acceptance unknown. Closed is therefore not the same as accepted: the release's
+Owner acceptance closes it too. A plain status close (`PUT /api/tasks/{task_id}/status`
+with `closed`) is refused, and the refusal names `POST /api/tasks/{task_id}/review`.
+Close only through a review: a person's Review action (`POST /api/tasks/{task_id}/review`),
+owner acceptance, or the assigned reviewer's verdict. A status close that carries
+`brief_revision`, `artifact_revision`, `reason` and `evidence` is the same
+accepting review; sending only some of them is refused. Batch updates, bulk status
+changes and GitHub automation rules cannot close a task. In supervised mode the
+person or coordinator who closes work uses `POST /api/tasks/{task_id}/review`,
+never a status change. Closed is still not the same as accepted: the release's
 accepted count requires a current independent verdict.
+
+### Record acceptance on closed work
+
+A task that was closed without an acceptance record (acceptance unknown) is not
+reopened. A person with review authority who did not contribute to the work, or
+an owner under the different-publisher policy, records the acceptance that was
+really given with `POST /api/tasks/{task_id}/acceptance` (`expected_version`,
+`brief_revision`, `artifact_revision`, `verdict=accept`, `reason`, `evidence`).
+Agents are refused with `agent_protocol_required`, so hand each such task to that
+person; the owner decides each task, and there is no bulk record. A record made
+with an operator credential needs `X-Review-Override: true` and
+`X-Command-Reason`, and it is not an independent release verdict. A second record
+is refused with `acceptance_already_recorded`.
 
 A task whose prerequisites are still open cannot start, so work begun early on
 an unmerged branch stays `planned` until they are resolved or, for delivery prerequisites,

@@ -123,6 +123,32 @@ MCP HTTP normally uses `/api/mcp` and either a bearer token or
 `X-Agent-API-Key`; stdio uses `MCP_AGENT_API_KEY`. Use a real enabled reviewer
 key, not `AGENT_BOOTSTRAP_API_KEY`. Keep all values in the runtime secret store.
 
+## Use The Network Access The Server States
+
+The runtime handoff (`network_access`) and
+`/.well-known/workchord/agent-connect.json` state the origin to use. When `mode`
+is `loopback_only`, the server is reachable only from its own machine: do not use
+it from another host. When `mode` is `lan`, use `public_origin`, never
+`127.0.0.1` or `localhost`; resolve `host` with the `name_resolution_steps` for
+your operating system; and trust the certificate with `trust_steps` after you
+compare `certificate.sha256_fingerprint` with what the server presents. Node
+runtimes need `NODE_EXTRA_CA_CERTS`, Python runtimes `SSL_CERT_FILE` or
+`REQUESTS_CA_BUNDLE`. Never disable certificate verification, and never ask for a
+private key.
+
+## Read Admin Facts Without The Admin Key
+
+Never request, receive, store, or send the workspace admin key, and never type a
+shared or production server's admin key into a page. An owner or workspace admin
+can grant your actor the read-only `admin:read` scope. With it, your own agent key
+reads admin facts: over MCP `system_get_admin_settings`,
+`system_get_admin_team_setup_status` and `system_get_admin_model_catalog`, over
+REST the same GET reads that Team, Models, Access and Settings use. The
+`admin_read` entry of the agent-connect document lists the scope and tools.
+Responses leave out secrets, every read is audited under your identity, and the
+scope never permits a write. A `step_up_required` refusal means a person must
+confirm in the browser; report it and do not retry.
+
 ## Use These Operations
 
 | Step | REST/MCP contract | Scope |
@@ -134,6 +160,7 @@ key, not `AGENT_BOOTSTRAP_API_KEY`. Keep all values in the runtime secret store.
 | Verdict | `POST /api/agent/me/reviews/verdict`; `agent_submit_review_verdict` | `verification:write` |
 | Read merge approval | `GET /api/agent/me/reviews/{assignment_id}/merge-approval`; `agent_get_merge_approval(assignment_id)` | `verification:read` or `verification:write`; feature `merge-approval-receipt-v1` |
 | Close after the merge | `POST /api/agent/me/reviews/merge-close` body `{assignment_id, approval_id}`; `agent_close_review_after_merge` | `verification:write`; feature `merge-approval-receipt-v1` |
+| Report quota | `POST /api/agent/supplier-quota/measurements` body `{windows, observed_at, harness, session_limited_until?}`; `agent_report_supplier_quota(payload)` with the same body | any |
 
 A feature that `GET /api/auth/me` lists is not in the capability response. Read
 that list too, and use an operation only when its feature is in the list that

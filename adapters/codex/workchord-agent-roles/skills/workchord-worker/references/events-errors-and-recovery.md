@@ -10,7 +10,12 @@ When `execution-usage-v1` is advertised, report usage for the exact run through
 Declare `reporting_mode: attempt_total`, source, provenance, UTC interval and
 coverage. Send provider/runtime-reported counters as named quantities; an
 unavailable counter is `null`, while an observed zero is `0`. Do not derive
-usage from planned effort, elapsed workflow time or model cost tiers.
+usage from planned effort, elapsed workflow time or model cost tiers. Name token
+counts `input_tokens` (uncached input), `output_tokens`, `cached_input_tokens`
+and `cache_write_tokens`; other names are kept but not priced. Add
+`reported_cost` only when the harness shows real billed cost. On an API account,
+send the report within 30 minutes of the run's end; until it arrives the default
+run charge is booked as provisional.
 
 Use a deterministic `report_id`. Exact replay returns the same receipt;
 changed content under that ID conflicts. Append a correction with a new ID
@@ -72,6 +77,35 @@ logical request. The server resolves an exact receipt before checking a
 now-terminal fence, but rejects a changed event type, payload, trace data, or
 fence request under the same key.
 
+## Report Harness Quota
+
+Read your harness usage display (Claude Code `/usage`, Codex `/status`) right
+after begin (within 10 minutes of the start) and again right after submit or
+fail (within 30 minutes of the end). The pair gives the run's measured share and
+the model's weight; without the second measurement the run is flagged
+`unmeasured`. Send each measurement with `agent_report_supplier_quota` or
+`POST /api/agent/supplier-quota/measurements`:
+
+- `windows`: every weekly window the display shows, each with `key` (`weekly`,
+  or the sub-limit's name such as `weekly-opus`), `used_percent` and
+  `resets_at`. Report a model-specific weekly limit as its own window, with
+  `applies_to` naming its catalog keys. Send the windows even when nothing
+  changed.
+- `observed_at`, and always `harness` (for example `claude-code` or `codex`). A
+  first measurement without a declared harness is refused with
+  `supplier_harness_unknown`.
+- `session_limited_until` only when the harness stops you at a short session
+  limit (for example a five-hour window). Never report such a session window as
+  a window.
+
+When the harness stops you at a session limit, send the measurement with
+`session_limited_until` set to the reset time it shows, record it in your
+hand-off, and stop without retrying. The PM restarts your runtime at that time
+and you resume the same assignment from the work decision; the next measurement
+without the field clears it. When a weekly limit refuses the work, report the
+window at its real percent and stop; the server holds dispatch until its
+`resets_at`.
+
 ## Classify Discoveries
 
 - **Blocking:** invalidates safe execution or an acceptance criterion. Stop and
@@ -93,6 +127,8 @@ Do not create replacement tasks or self-assign discovery work.
 | assignment/claim/version/fence `409` | Refetch full work and context; re-evaluate; never blind-retry |
 | pagination `409 stale_cursor` | Discard the opaque cursor and restart the same read from its first page |
 | `409 maintenance_window_admission_closed` | Start nothing new; keep renewing and submit or fail live work; retry the start after the window closes |
+| `supplier_quota_exhausted`, `supplier_cost_limit_reached`, `agent_cost_allocation_reached`, `agent_cost_allocation_missing` | Stop; do not retry. Report the refusal detail to the PM; a weekly hold ends at its `resets_at` |
+| `step_up_required` | A person must confirm in the browser; report it and do not retry |
 | `400`/`422` validation | Correct the request or escalate; never retry unchanged |
 | `429` | Honor retry timing; reuse the same key only for an identical idempotent request |
 | timeout/`5xx` | Back off; re-read state before retrying; preserve the key for an identical supported operation |

@@ -9,6 +9,7 @@ Use this reference to choose the correct WorkChord object, establish authority, 
 - [Establish authority and scope](#establish-authority-and-scope)
 - [Select an operating mode](#select-an-operating-mode)
 - [Enforce role ownership](#enforce-role-ownership)
+- [Admin access and admin reads](#admin-access-and-admin-reads)
 - [Stop and escalate](#stop-and-escalate)
 
 ## Map Decisions to Objects
@@ -141,6 +142,54 @@ event or project update with owner identity, decision, date, affected boundary,
 test/rollback conditions, source/correlation link, and reviewer identity. If the
 organization's authoritative security owner cannot be identified or the
 approval cannot be recorded durably, keep the task out of executable queues.
+
+## Admin Access and Admin Reads
+
+The workspace admin key is for scripts, the CLI and break-glass recovery run by
+a person. Never request, receive, store, paste, or send it, and never ask a
+person to type it into a page for you.
+
+- **Read admin facts with your own key.** An owner or workspace admin can grant
+  your actor the `admin:read` scope (`PATCH /api/agent/actors/{actor_id}` with the
+  full scope list). With it, your agent key can GET the admin reads that Team,
+  Models, Access and Settings use: team-setup status, report and starting points,
+  actors, model catalog and bindings, routing keys and calibration contracts,
+  settings, maintenance windows, principals, hierarchy audit and migration
+  diagnostics. Over MCP use `system_get_admin_settings`,
+  `system_get_admin_team_setup_status` and `system_get_admin_model_catalog`; the
+  `admin_read` entry of the agent-connect document lists the scope and tools.
+  Responses leave out keys, tokens, passwords and credential-delivery references,
+  and every read is audited under your identity. The scope never permits a write;
+  it is not part of any scope preset and is not team-setup drift.
+- **Leave admin changes to people.** A signed-in owner or operator administers
+  with their own session (`GET /api/auth/me` reports `admin`); in a
+  trusted-local workspace a person confirms with a one-time code from
+  `python -m app.cli.local_admin_code` on the server. Sensitive changes ask for a
+  fresh confirmation: a `step_up_required` refusal means a person must sign in
+  again or enter a new code in the browser. Report it; do not retry. Only an owner,
+  or the key, grants or revokes `owner` and `operator`, and the last owner cannot
+  be removed except with the key (`last_owner_required`). The AI authoring
+  helpers need project edit, not the key.
+- **Report key use you did not expect.** `GET /api/auth/admin-key-usage` shows the
+  key's last use; a `browser` last use means someone pasted it into a page, and
+  the owner should rotate it if that was not expected. On a managed server with no
+  admin, a person signs in and claims it with `POST /api/auth/admin-claim`, the
+  key in the body.
+- **Runtime identity changes are settled by an operator.** When a member's
+  `runtime_identity.state` is `changed`, the operator confirms that the new
+  instance is theirs and settles it with
+  `POST /api/agent/team-setup/members/{actor_key}/runtime-identity/acknowledge-change`,
+  sending `previous_instance_id` and `acknowledged_instance_id` exactly as the
+  status shows them (`null` for a runtime that sent no identity). Nothing the
+  runtime sends settles it. While a refused instance is on record, requests with
+  the member's key do not refresh `last_seen_at`; the accepted runtime acknowledges
+  again to clear the refusal.
+- **Unconfirmed key delivery blocks only that member.** A team setup plan is
+  blocked by a member whose key delivery is unconfirmed only when the plan changes
+  that member or reuses its credential or runtime reference. Otherwise the plan
+  carries a `warnings` entry naming the member and proceeds. The operator recovers
+  the member separately: a new `credential_ref` in Advanced, then approve and
+  confirm its `replace_member` action.
 
 ## Stop and Escalate
 
