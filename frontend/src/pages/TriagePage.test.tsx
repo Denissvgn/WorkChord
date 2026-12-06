@@ -213,7 +213,10 @@ describe('Triage shared page parts', () => {
         await user.click(screen.getByRole('button', { name: 'Send to Triage' }));
         expect(await screen.findByText(/Choose a project\. Add at least one label\. Enter a priority from 1 to 10\./)).toBeInTheDocument();
         expect(api.post).not.toHaveBeenCalledWith('/triage', expect.anything());
-        await user.click(screen.getByRole('button', { name: 'More' }));
+        // The refusal opens the More section so the missing fields are on screen.
+        expect(screen.getByRole('combobox', { name: 'Project' })).toBeVisible();
+        expect(screen.getByRole('spinbutton', { name: 'Priority' })).toBeVisible();
+        expect(screen.getByRole('textbox', { name: 'Add custom label' })).toBeVisible();
         await user.selectOptions(screen.getByRole('combobox', { name: 'Project' }), '1');
         await user.type(screen.getByRole('spinbutton', { name: 'Priority' }), '4');
         await user.type(screen.getByRole('textbox', { name: 'Add custom label' }), 'calendar{Enter}');

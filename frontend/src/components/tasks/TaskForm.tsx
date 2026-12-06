@@ -630,6 +630,7 @@ export const TaskForm = ({
             !(Number.isInteger(priority) && (priority as number) >= 1 && (priority as number) <= 10) && t('surfaces.triagePage.missingPriority'),
         ].filter(Boolean);
         if (missing.length > 0) {
+            setMoreOpen(true);
             setError(missing.join(' '));
             return;
         }

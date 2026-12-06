@@ -5,7 +5,6 @@ import { CornerDownLeft, Plus } from 'lucide-react';
 import clsx from 'clsx';
 import { Button } from '../common/Button';
 import { taskService } from '../../services/taskService';
-import { triageService } from '../../services/triageService';
 import { iterationService } from '../../services/iterationService';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { feedbackMessage, type MutationFeedbackMeta } from '../../features/mutationFeedback';
@@ -40,7 +39,8 @@ export const QuickCapture = ({ target, onExpand, listRow = false }: {
                 : undefined,
         } satisfies MutationFeedbackMeta,
         mutationFn: async (value: string): Promise<Task | TriageItem> => {
-            if (target.kind === 'triage') return triageService.create({ title: value });
+            // Requests never reach this mutation: submit hands them to the full form (see submit).
+            if (target.kind !== 'task') throw new Error('Requests are filed from the full form.');
             // Read the plan right before writing so the capture is checked against its current revision.
             const iteration = await iterationService.getById(target.iterationId);
             return taskService.create(target.iterationId, { title: value, effort_days: null, depends_on: [], expected_revision: iteration.revision });
