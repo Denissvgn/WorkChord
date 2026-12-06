@@ -33,6 +33,13 @@ class AgentConnectRole(AgentConnectModel):
     optional_scopes: list[str]
 
 
+class AgentConnectAdminRead(AgentConnectModel):
+    """The scope an owner may grant for redacted admin reads, and the MCP tools that use it."""
+
+    scope: str
+    mcp_tools: list[str]
+
+
 class AgentConnectResponse(AgentConnectModel):
     """How to reach this server as an agent; never holds credentials or instance data."""
 
@@ -45,3 +52,4 @@ class AgentConnectResponse(AgentConnectModel):
     credential: AgentConnectCredential
     roles: list[AgentConnectRole]
     provisioning: list[str]
+    admin_read: AgentConnectAdminRead

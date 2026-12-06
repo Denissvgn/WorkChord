@@ -331,6 +331,51 @@ def _structured_tool_error(exc: Exception) -> str:
     return json.dumps(payload, ensure_ascii=False, sort_keys=True, default=str)
 
 
+@asynccontextmanager
+async def _admin_read_context(*routes: str) -> AsyncIterator[tuple[Any, AgentActor]]:
+    """Open the context of an admin:read read: the agent's own key, read-only, audited per route.
+
+    It mirrors what the REST transport does for the listed admin reads: the
+    authority is marked admin_read, the read services see the transient admin
+    reader (never the stored actor), and one admin_read audit row names each
+    route template read. Callers pass the result through the same redaction.
+    """
+    from dataclasses import replace
+    from app.admin_read import ADMIN_READ_SCOPE, record_admin_read
+    from app.routers.agent import admin_reader_actor
+    from app.services.agent_service import actor_scopes
+    api_key = _current_agent_key()
+    if not api_key:
+        raise MCPAuthError(f"Missing {MCP_AGENT_API_KEY_ENV} or HTTP agent key")
+    async with _open_db_session() as db:
+        async with command_transaction(db, mode="apply"):
+            actor = await _authenticate_agent_key(db, api_key)
+            scopes = actor_scopes(actor)
+            if ADMIN_READ_SCOPE not in scopes:
+                raise AgentPermissionError(f"Missing required scope: {ADMIN_READ_SCOPE}")
+            authority = await IdentityService(db).actor_context(actor, source="mcp")
+            authority = replace(authority, admin_read=True, read_only=True)
+            db.info["authority"] = authority
+            for route in routes:
+                await record_admin_read(db, authority, route)
+            yield db, admin_reader_actor(actor)
+
+
+async def _admin_read_call(routes: tuple[str, ...], func: Callable[[Any, AgentActor], Any]) -> Any:
+    """Run an admin:read tool with the same error mapping as every service-backed tool."""
+    try:
+        enforce_mcp_access(None)
+        async with _admin_read_context(*routes) as (db, reader):
+            return await func(db, reader)
+    except ToolError:
+        raise
+    except (AuthorityError, MCPAuthError, MaintenanceModeError, AgentRoutingConflictError, AgentTeamSetupConflictError,
+            AgentModelConflictError, AgentConflictError, AgentPermissionError, ValueError, LookupError) as exc:
+        raise ToolError(_structured_tool_error(exc)) from exc
+    except Exception as exc:  # pragma: no cover - defensive redaction boundary
+        raise ToolError("MCP tool failed") from exc
+
+
 async def _tool_call(required_scope: ScopeRequirement, func: Callable[[Any, AgentActor], Any], *, preview=False) -> Any:
     """Run a service-backed MCP tool and return MCP-safe errors."""
     try:
@@ -2831,6 +2876,42 @@ def create_mcp_server() -> FastMCP:
     async def system_get_runtime_config_status() -> dict[str, Any]:
         """Return redacted runtime configuration status. Requires admin scope."""
         return await _tool_call("admin", lambda db, actor: mcp_agent_tools.system_runtime_config_status(db))
+
+    @mcp.tool(annotations=READ_ONLY_TOOL)
+    async def system_get_admin_settings() -> dict[str, Any]:
+        """Return the runtime settings as an admin reader sees them. Requires the admin:read scope.
+
+        Redacted: provider and GitHub endpoint URLs are reduced to their host, anything named or
+        shaped like a key, token, password or credential is removed, and secrets appear only as
+        set or unset flags. Each call is recorded in the command audit.
+        """
+        return await _admin_read_call(("/system-settings",), lambda db, reader: mcp_agent_tools.admin_read_settings(db, reader))
+
+    @mcp.tool(annotations=READ_ONLY_TOOL)
+    async def system_get_admin_team_setup_status(topology_key: str | None = None) -> dict[str, Any]:
+        """Return desired, configured and runtime readiness of the agent team. Requires the admin:read scope.
+
+        Redacted: fields that hold keys, tokens, secrets, passwords or credential delivery are
+        removed and credential-shaped text is replaced. The read never changes the team and each
+        call is recorded in the command audit.
+        """
+        return await _admin_read_call(
+            ("/agent/team-setup/status",),
+            lambda db, reader: mcp_agent_tools.admin_read_team_setup_status(db, reader, topology_key),
+        )
+
+    @mcp.tool(annotations=READ_ONLY_TOOL)
+    async def system_get_admin_model_catalog(include_disabled: bool = False) -> dict[str, Any]:
+        """Return the model catalog and the actor model bindings. Requires the admin:read scope.
+
+        Returns {"catalog": [...], "bindings": [...]}. Redacted: fields that hold keys, tokens,
+        secrets, passwords or credential references are removed and credential-shaped text is
+        replaced. Each call is recorded in the command audit.
+        """
+        return await _admin_read_call(
+            ("/agent/model-catalog", "/agent/model-bindings"),
+            lambda db, reader: mcp_agent_tools.admin_read_model_catalog(db, reader, include_disabled),
+        )
 
     @mcp.resource("workchord://tasks/{task_id}", mime_type="application/json")
     async def task_resource(task_id: str) -> str:

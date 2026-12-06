@@ -8,7 +8,7 @@ from typing import Annotated
 from fastapi import Depends, Request
 from sqlalchemy import select
 
-from app.admin_read import ADMIN_READ_AUDIT_ACTION, admin_read_route
+from app.admin_read import admin_read_route, record_admin_read
 from app.authority import AGENT_TASK_READ_SCOPES, AGENT_TASK_WRITE_SCOPES, Authority, AuthorityError, internal_authority
 from app.database import get_db
 from app.config import get_settings
@@ -214,12 +214,7 @@ async def enforce_http_authority(request: Request, db: Annotated[object, Depends
         if not authority.scopes.intersection(required) and not relative.endswith("/status"):
             raise AuthorityError("agent_scope_required", "The agent credential does not permit this operation.")
     if admin_read is not None:
-        from app.models.identity import CommandAudit
-        with internal_authority(db):
-            db.add(CommandAudit(principal_id=authority.principal_id, action=ADMIN_READ_AUDIT_ACTION, source=authority.source,
-                                correlation_id=authority.correlation_id,
-                                details={"actor_id": authority.actor_id, "method": request.method, "route": admin_read}))
-            await db.flush()
+        await record_admin_read(db, authority, admin_read, request.method)
     request.state.authority = authority
     db.info["authority"] = authority
     revision_header = request.headers.get("X-Expected-Revisions")

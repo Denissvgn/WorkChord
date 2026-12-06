@@ -237,3 +237,14 @@ def record_admin_read_grant(db, actor_id: int, previous_scopes, scopes) -> None:
         reason=authority.reason if authority is not None else None,
         details={"actor_id": actor_id, "previous_scopes": sorted(previous_scopes), "scopes": sorted(scopes)},
     ))
+
+
+async def record_admin_read(db, authority, route: str, method: str = "GET") -> None:
+    """Audit one admin read by route template (never query values); REST and MCP share it."""
+    from app.authority import internal_authority
+    from app.models.identity import CommandAudit
+    with internal_authority(db):
+        db.add(CommandAudit(principal_id=authority.principal_id, action=ADMIN_READ_AUDIT_ACTION, source=authority.source,
+                            correlation_id=authority.correlation_id,
+                            details={"actor_id": authority.actor_id, "method": method, "route": route}))
+        await db.flush()

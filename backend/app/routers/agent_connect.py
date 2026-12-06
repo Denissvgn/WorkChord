@@ -5,8 +5,10 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends
 
+from app.admin_read import ADMIN_READ_SCOPE
 from app.config import get_settings
 from app.schemas.agent_connect import (
+    AgentConnectAdminRead,
     AgentConnectCredential,
     AgentConnectResponse,
     AgentConnectRole,
@@ -63,6 +65,13 @@ def _roles(service: AgentSkillBundleService) -> list[AgentConnectRole]:
     ]
 
 
+ADMIN_READ_MCP_TOOLS = [
+    "system_get_admin_settings",
+    "system_get_admin_team_setup_status",
+    "system_get_admin_model_catalog",
+]
+
+
 @router.get("/.well-known/workchord/agent-connect.json", response_model=AgentConnectResponse)
 async def get_agent_connect_hint(
     service: Annotated[AgentSkillBundleService, Depends(get_agent_connect_bundle_service)],
@@ -83,4 +92,5 @@ async def get_agent_connect_hint(
         ),
         roles=_roles(service),
         provisioning=PROVISIONING,
+        admin_read=AgentConnectAdminRead(scope=ADMIN_READ_SCOPE, mcp_tools=ADMIN_READ_MCP_TOOLS),
     )
