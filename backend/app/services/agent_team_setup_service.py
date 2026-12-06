@@ -97,10 +97,21 @@ from app.services.agent_service import (
     AgentService,
     actor_scopes,
     hash_api_key,
+    is_admin_reader,
     require_scope,
     validate_idempotency_key,
 )
+from app.admin_read import ADMIN_READ_SCOPE
 from app.utils.time import as_utc, utc_now
+
+
+def preset_scopes_held(actor: AgentActor) -> set[str]:
+    """The actor's scopes that its scope preset governs.
+
+    admin:read is an owner's grant to one actor, outside every preset, so it is
+    neither drift nor removed when the team setup is applied again.
+    """
+    return set(actor_scopes(actor)) - {ADMIN_READ_SCOPE}
 
 
 ACK_WINDOW_SECONDS = 60
@@ -530,7 +541,7 @@ class AgentTeamSetupService:
             blockers.add("actor_role_mismatch")
             authority_change = True
         expected_scopes = set(ROLE_SCOPE_PRESETS[desired.scope_preset])
-        if set(actor_scopes(actor)) != expected_scopes:
+        if preset_scopes_held(actor) != expected_scopes:
             blockers.add("actor_scope_mismatch")
             authority_change = True
         if actor.profile is None or actor.profile.seed_key != desired.profile_key:
@@ -1675,6 +1686,7 @@ class AgentTeamSetupService:
             actor.role = member.role
             actor.scopes = _canonical_json(
                 list(ROLE_SCOPE_PRESETS[member.scope_preset])
+                + ([ADMIN_READ_SCOPE] if ADMIN_READ_SCOPE in actor_scopes(actor) else [])
             )
             actor.profile_id = profile.id
             actor.work_policy = "assigned_only"
@@ -3031,11 +3043,13 @@ class AgentTeamSetupService:
         actor: AgentActor,
         topology_key: str | None,
     ) -> tuple[AgentTeamTopology | None, bool]:
-        if "admin" in actor_scopes(actor):
+        if "admin" in actor_scopes(actor) or is_admin_reader(actor):
+            # An admin reader reads any topology, as an operator does, and changes none.
+            can_mutate = not is_admin_reader(actor)
             if topology_key is not None:
                 return (
                     await self._topology(topology_key, load_members=True),
-                    True,
+                    can_mutate,
                 )
             result = await self.db.execute(
                 select(AgentTeamTopology.topology_key).order_by(
@@ -3047,7 +3061,7 @@ class AgentTeamSetupService:
                 await self._topology(first, load_members=True)
                 if first is not None
                 else None,
-                True,
+                can_mutate,
             )
         require_scope(actor, "planning:read")
         result = await self.db.execute(
@@ -3470,7 +3484,7 @@ class AgentTeamSetupService:
                     blockers.add("runtime_instance_not_issued")
                 if actor.role != desired.role:
                     blockers.add("actor_role_mismatch")
-                if set(actor_scopes(actor)) != set(
+                if preset_scopes_held(actor) != set(
                     ROLE_SCOPE_PRESETS[desired.scope_preset]
                 ):
                     blockers.add("actor_scope_mismatch")

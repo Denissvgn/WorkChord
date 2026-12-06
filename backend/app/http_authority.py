@@ -8,6 +8,7 @@ from typing import Annotated
 from fastapi import Depends, Request
 from sqlalchemy import select
 
+from app.admin_read import ADMIN_READ_AUDIT_ACTION, admin_read_route
 from app.authority import AGENT_TASK_READ_SCOPES, AGENT_TASK_WRITE_SCOPES, Authority, AuthorityError, internal_authority
 from app.database import get_db
 from app.config import get_settings
@@ -44,9 +45,16 @@ def is_workspace_admin(authority, *, write=True):
     operator, or the static admin key (the system principal). The role is read
     from the membership on every request, so a revoked role ends admin access on
     the next request of every existing session. A read-only credential holding
-    the role may read admin data but never change it.
+    the role may read admin data but never change it. An agent holding
+    admin:read passes the read half on the listed admin reads only
+    (app.admin_read); it never passes a write.
     """
-    if authority is None or not authority.operator:
+    if authority is None:
+        return False
+    if not write and authority.admin_read:
+        # An agent's admin:read, admitted for this listed admin read only.
+        return True
+    if not authority.operator:
         return False
     return not (write and authority.read_only)
 
@@ -193,15 +201,25 @@ async def enforce_http_authority(request: Request, db: Annotated[object, Depends
         raise AuthorityError("authentication_required", "Sign in to continue.", 401)
     if authority.read_only and not observer_may_send(request.method, relative):
         raise AuthorityError("read_only_credential", "This credential can only read.")
+    admin_read = admin_read_route(authority, request)
+    if admin_read is not None:
+        authority = replace(authority, admin_read=True, read_only=True)
     if relative.startswith("/agent/"):
         authority = replace(authority, source="agent_rest")
-    elif authority.kind == "agent":
+    elif authority.kind == "agent" and admin_read is None:
         read = request.method in {"GET", "HEAD"}
         required = set(AGENT_TASK_READ_SCOPES if read else AGENT_TASK_WRITE_SCOPES)
         if relative.startswith(("/team", "/employees", "/vacations")):
             required = {"team:read", "admin"} if read else {"team:write", "admin"}
         if not authority.scopes.intersection(required) and not relative.endswith("/status"):
             raise AuthorityError("agent_scope_required", "The agent credential does not permit this operation.")
+    if admin_read is not None:
+        from app.models.identity import CommandAudit
+        with internal_authority(db):
+            db.add(CommandAudit(principal_id=authority.principal_id, action=ADMIN_READ_AUDIT_ACTION, source=authority.source,
+                                correlation_id=authority.correlation_id,
+                                details={"actor_id": authority.actor_id, "method": request.method, "route": admin_read}))
+            await db.flush()
     request.state.authority = authority
     db.info["authority"] = authority
     revision_header = request.headers.get("X-Expected-Revisions")

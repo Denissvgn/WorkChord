@@ -87,6 +87,7 @@ from app.schemas.agent import (
     ModelAwareAgentWorkBegin,
 )
 from app.schemas.agent_planning import AgentPlanningCommandContext
+from app.admin_read import record_admin_read_grant
 from app.services.agent_service import (
     AgentConflictError,
     AgentPermissionError,
@@ -5222,6 +5223,7 @@ class AgentWorkService:
                 )
         queue_policy_fields = {"enabled", "role", "profile_id", "scopes", "work_policy", "max_parallel_work"}
         queue_policy_changed = False
+        previous_scopes = actor_scopes(actor)
         for field_name in data.model_fields_set:
             value = getattr(data, field_name)
             stored_value = json.dumps(value) if field_name == "scopes" else value
@@ -5232,6 +5234,7 @@ class AgentWorkService:
                 queue_policy_changed = queue_policy_changed or field_name in queue_policy_fields
         if queue_policy_changed:
             actor.queue_revision += 1
+        record_admin_read_grant(self.db, actor.id, previous_scopes, actor_scopes(actor))
         await commit_or_flush(self.db)
         return self.actor_response(actor)
 

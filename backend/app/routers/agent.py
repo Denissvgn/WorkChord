@@ -11,6 +11,7 @@ from app.config import get_settings
 from app.database import get_db
 from app.models.agent import AgentActor
 from app.models.team_member import TeamMemberProfile
+from app.admin_read import ADMIN_READ_SCOPE, ADMIN_READ_SERVICE_SCOPES
 from app.http_authority import is_workspace_admin
 from app.security import ADMIN_API_KEY_HEADER, admin_api_key_is_valid
 from app.schemas.agent import (
@@ -229,6 +230,26 @@ def _person_admin_actor(principal_id: int, display_name: str) -> AgentActor:
     )
 
 
+def admin_reader_actor(stored: AgentActor) -> AgentActor:
+    """Build the transient actor an agent reads as on one admin:read request.
+
+    It carries the stored actor's identity and only the read scopes the admin
+    read services check, never admin; it is not added to the session.
+    """
+    reader = AgentActor(
+        id=stored.id,
+        name=stored.name,
+        display_name=stored.display_name,
+        api_key_hash="admin-read",
+        scopes=json.dumps([ADMIN_READ_SCOPE, *ADMIN_READ_SERVICE_SCOPES]),
+        enabled=True,
+        role=stored.role,
+        created_at=stored.created_at,
+    )
+    reader.admin_reader = True
+    return reader
+
+
 async def workspace_admin_actor(db, authority) -> AgentActor | None:
     """The actor agent-service code acts as for a workspace admin, or None.
 
@@ -239,6 +260,8 @@ async def workspace_admin_actor(db, authority) -> AgentActor | None:
     """
     if not is_workspace_admin(authority, write=False):
         return None
+    if authority.admin_read:
+        return admin_reader_actor(await db.get(AgentActor, authority.actor_id))
     if authority.actor_id is not None:
         return await db.get(AgentActor, authority.actor_id)
     if authority.kind == "human" and authority.principal_id is not None:

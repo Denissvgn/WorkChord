@@ -19,6 +19,7 @@ from app.observability import collect_metrics, readiness_snapshot
 from app.query_limits import CollectionLimitExceededError
 from app.commands import AggregateVersionConflict, HierarchyScopeError, PlanningConflict
 from app.authority import AuthorityError
+from app.admin_read import AdminReadRedactionMiddleware
 from app.http_authority import enforce_http_authority
 from app.routers import identity, task_domain, capacity, delivery_dependencies, discussion, time_entries
 from app.runtime_telemetry import metrics
@@ -196,6 +197,9 @@ async def database_pool_timeout_error(
         headers={"Cache-Control": "no-store", "Retry-After": "1"},
     )
 
+
+# Admin reads by an agent's admin:read scope leave only through the redaction layer.
+app.add_middleware(AdminReadRedactionMiddleware)
 
 # CORS
 app.add_middleware(
