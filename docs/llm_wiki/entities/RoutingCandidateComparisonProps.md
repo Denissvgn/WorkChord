@@ -1,6 +1,6 @@
 # RoutingCandidateComparisonProps
 
-**Location:** `frontend/src/components/agent/RoutingCandidateComparison.tsx:16`
+**Location:** `frontend/src/components/agent/RoutingCandidateComparison.tsx:15`
 **Kind:** Interface
 **Bases:** —
 **Module:** [RoutingCandidateComparison](../modules/RoutingCandidateComparison.md)

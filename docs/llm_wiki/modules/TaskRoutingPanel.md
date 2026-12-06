@@ -26,7 +26,6 @@ _Auto-generated from `frontend/src/components/agent/TaskRoutingPanel.tsx`._
 | `../feedback/QueryState` | `QueryEmptyState`, `QueryErrorState`, `QueryLoadingState` | — | compiler-dependent |
 | `../feedback/toast` | `useToast` | — | compiler-dependent |
 | `../tasks/RefusalNextStepNote` | `RefusalNextStepNote` | — | compiler-dependent |
-| `../team/directoryModel` | `REASONING_TIERS`, `reasoningTierLabel` | — | compiler-dependent |
 | `./AssignedAgentsSummary` | `AssignedAgentsSummary` | — | compiler-dependent |
 | `./RoutingCandidateComparison` | `RoutingCandidateComparison` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation`, `useQuery`, `useQueryClient` | — | compiler-dependent |
@@ -64,7 +63,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (19) |
+| Outbound | `frontend` (18) |
 
 ### External packages
 
@@ -72,14 +71,14 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [TaskRoutingPanelProps](../entities/TaskRoutingPanelProps.md) | Interface | 59 | — | — |
-| [AssessmentDraft](../entities/AssessmentDraft.md) | Interface | 64 | — | — |
+| [TaskRoutingPanelProps](../entities/TaskRoutingPanelProps.md) | Interface | 58 | — | — |
+| [AssessmentDraft](../entities/AssessmentDraft.md) | Interface | 63 | — | — |
 
 ## Functions
 
