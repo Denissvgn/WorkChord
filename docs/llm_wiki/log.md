@@ -6395,3 +6395,28 @@ Refreshed against the 1.10.0 code. New and changed subjects: delivery prerequisi
 ### Team connection state and handoff
 
 Members, the member drawer and Connect read one shared connection state from `connectAgent` (including unconfirmed key delivery, recovery members, runtime identity conditions and the intended model), shown through `ConnectionState` and `ConnectionSteps` with copy-ready blocks. Models administration confirms every catalog or binding change through an audited dialog and guards unsaved drawer edits. A setup plan request may name the team it expects, and a draft for another topology is refused as an identity mismatch.
+
+## 2026-12-06
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:1018521571887208337e077b01aa66de0e4bc6ed64df4520cbd3f11e95262d03`
+- Pages created: 0
+- Pages updated: 3
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4392
+- Pages deprecated: 0
+- Semantic fields preserved: 0
+- Moved entities: none
+- Flow pages initialized: 0 (none)
+- Workflow pages created: 0
+- Dependency pages initialized: 0
+- Surface policy updated: no
+- Infrastructure added: 0
+- Infrastructure changed: 3
+- Infrastructure moved: 0
+- Infrastructure removed: 0
+- Unsupported infrastructure YAML: 9
