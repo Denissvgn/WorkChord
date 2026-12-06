@@ -1,6 +1,6 @@
 # TaskEventCreate
 
-**Location:** `backend/app/schemas/agent.py:322`
+**Location:** `backend/app/schemas/agent.py:323`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)
