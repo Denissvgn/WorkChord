@@ -82,6 +82,11 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
+    # An older server has nowhere to keep cards, and dropping the tables would lose them.
+    connection = op.get_bind()
+    cards = sa.table("model_cards", sa.column("id"))
+    if connection.scalar(sa.select(sa.literal(1)).select_from(cards).limit(1)):
+        raise RuntimeError("Model cards exist; export them before downgrading.")
     op.drop_index("uq_model_card_catalog_links_active_entry", table_name="model_card_catalog_links")
     op.drop_index("ix_model_card_catalog_links_entry", table_name="model_card_catalog_links")
     op.drop_table("model_card_catalog_links")

@@ -56,7 +56,7 @@ Body `{"expected_revision": 3}`.
 
 ### Import: `POST /agent/model-cards/import`
 
-Body `{"dry_run": true, "cards": [ ... ]}` with 1 to 100 cards, each shaped like a new card. A card whose key is new is created; a card whose key exists replaces it. An item may carry `expected_revision` to be refused when the stored card has moved on. Each card is checked alone, so a refused card does not stop the others. The report lists `created`, `updated`, `unchanged` (content already matches; the revision stays) and `refused` (with `index`, `key`, `code`, `message` and per-field `errors`). A dry run returns the same report and writes nothing; a real import applies the created and updated cards and records one audit event.
+Body `{"dry_run": true, "cards": [ ... ]}` with 1 to 100 cards, each shaped like a new card. A card whose key is new is created; a card whose key exists replaces it. An item may carry `expected_revision` to be refused when the stored card has moved on. Each card is checked alone, so a refused card does not stop the others. The report lists `created`, `updated`, `unchanged` (content already matches; the revision stays) and `refused` (with `index`, `key`, `code`, `message` and per-field `errors`). A dry run returns the same report and writes nothing; a real import applies the created and updated cards and records one audit event. An import stores no replay receipt; repeating a batch is safe because cards whose content already matches come back as `unchanged` and keep their revision. A change that breaks a rule between fields (for example `max_output_tokens` above `context_window`, or open weights without a `license`) is refused with 422 naming the field.
 
 ## Card fields
 

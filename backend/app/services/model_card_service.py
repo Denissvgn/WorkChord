@@ -69,13 +69,17 @@ _PLAIN_COLUMNS = (
 class ModelCardRefusedError(Exception):
     """A request whose body is well formed but names something that does not exist."""
 
-    def __init__(self, field: str, message: str):
+    def __init__(self, field: str, message: str, *, more: list[tuple[str, str]] | None = None):
         self.field = field
         self.message = message
+        self.more = more or []
         super().__init__(message)
 
     def detail(self) -> list[dict[str, Any]]:
-        return [{"type": "value_error", "loc": ["body", self.field], "msg": self.message}]
+        return [
+            {"type": "value_error", "loc": ["body", field], "msg": message}
+            for field, message in [(self.field, self.message), *self.more]
+        ]
 
 
 class ModelCardService:
@@ -141,7 +145,24 @@ class ModelCardService:
         )
 
     def _comparable(self, row: ModelCard) -> dict[str, Any]:
-        return ModelCardCreate.model_validate(self._content(row)).model_dump()
+        """The card as a create body would state it, validated against the card rules.
+
+        A change that breaks a rule spanning several fields is refused here, naming
+        the field, without echoing the card.
+        """
+
+        try:
+            return ModelCardCreate.model_validate(self._content(row)).model_dump()
+        except ValidationError as exc:
+            errors: list[tuple[str, str]] = []
+            for error in exc.errors():
+                field = ".".join(str(part) for part in error["loc"])
+                if not field:
+                    first = str(error["msg"]).removeprefix("Value error, ").split(" ", 1)[0]
+                    field = first if first in ModelCardCreate.model_fields else "body"
+                errors.append((field, str(error["msg"]).removeprefix("Value error, ")))
+            first_field, first_message = errors[0]
+            raise ModelCardRefusedError(first_field, first_message, more=errors[1:]) from None
 
     # -- lookups ---------------------------------------------------------
 
@@ -171,7 +192,7 @@ class ModelCardService:
         keys: list[str],
         *,
         own_card_id: int | None = None,
-        claimed: dict[str, str] | None = None,
+        held_by: dict[str, str | None] | None = None,
         card_key: str | None = None,
     ) -> dict[str, AgentModelCatalogEntry]:
         """Resolve catalog keys, refusing unknown ones and ones another active card holds."""
@@ -200,9 +221,15 @@ class ModelCardService:
             )
         ).all()
         holders = {entry_key: holder for entry_key, holder in taken}
-        for entry_key, holder in (claimed or {}).items():
-            if entry_key in keys and holder != card_key:
-                holders.setdefault(entry_key, holder)
+        # Earlier cards of the same batch have claimed or released keys that are not yet stored;
+        # a dry run and a real import must see the same thing, so the batch's own view wins.
+        for entry_key, holder in (held_by or {}).items():
+            if entry_key not in keys:
+                continue
+            if holder is None or holder == card_key:
+                holders.pop(entry_key, None)
+            else:
+                holders[entry_key] = holder
         if holders:
             raise AgentModelConflictError(
                 "model_card_catalog_key_in_use",
@@ -556,7 +583,7 @@ class ModelCardService:
         report = ModelCardImportReport(dry_run=dry)
         seen: set[str] = set()
         changed: list[str] = []
-        claimed: dict[str, str] = {}
+        held_by: dict[str, str | None] = {}
         try:
             with internal_authority(self.db.sync_session):
                 for index, raw in enumerate(request.cards):
@@ -595,7 +622,7 @@ class ModelCardService:
                         entries = await self._entries(
                             item.catalog_keys,
                             own_card_id=row.id if row is not None else None,
-                            claimed=claimed,
+                            held_by=held_by,
                             card_key=item.key,
                         )
                     except ModelCardRefusedError as exc:
@@ -613,7 +640,7 @@ class ModelCardService:
                             )
                             continue
                         report.created.append(item.key)
-                        claimed.update({key: item.key for key in item.catalog_keys})
+                        held_by.update({key: item.key for key in item.catalog_keys})
                         if not dry:
                             row = ModelCard(key=item.key, state="active", revision=1)
                             self._apply_fields(row, self._typed(item))
@@ -635,8 +662,10 @@ class ModelCardService:
                     if incoming == self._comparable(row):
                         report.unchanged.append(item.key)
                         continue
+                    held_before = {link.catalog_entry.key for link in row.catalog_links}
                     report.updated.append(item.key)
-                    claimed.update({key: item.key for key in item.catalog_keys})
+                    held_by.update({key: None for key in held_before - set(item.catalog_keys)})
+                    held_by.update({key: item.key for key in item.catalog_keys})
                     if not dry:
                         self._apply_fields(row, self._typed(item))
                         self._apply_links(row, entries, item.catalog_keys)
