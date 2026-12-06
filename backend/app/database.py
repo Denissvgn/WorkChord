@@ -71,6 +71,13 @@ async def init_db() -> None:
     from app.services.upgrade_service import assert_database_current
 
     assert_database_current()
+    from app.config import get_settings
+
+    if get_settings().workchord_demo_mode:
+        from app.demo_mode import assert_demo_database
+
+        async with async_session_maker() as db:
+            await assert_demo_database(db)
 
 
 async def close_database() -> None:
