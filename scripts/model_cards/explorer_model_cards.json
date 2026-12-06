@@ -190,9 +190,13 @@
         "AA v5.0.1: 64.6–65 (#1)",
         "BenchLM: 93.3 (#1)",
         "FrontierCode 2.0: 49.1% (#1)",
-        "Note: Flat rate up to 1M tokens (no long-context surcharge). Fast mode (2.5x): $16/$80."
+        "Note: Flat rate up to 1M tokens (no long-context surcharge). Fast mode (2.5x): $16/$80.",
+        "Source: the explorer document is undated; benchmark dates are the extraction date (2026-12-06)."
       ],
-      "verdict": "Highest measured ceiling in general reasoning, formal theorem proving, merge-ready software engineering, and desktop control. Always run at xhigh ($14.19/task, 49.1% FrontierCode) rather than max ($44.70/task, 45.7% due to timeouts)."
+      "verdict": "Highest measured ceiling in general reasoning, formal theorem proving, merge-ready software engineering, and desktop control. Always run at xhigh ($14.19/task, 49.1% FrontierCode) rather than max ($44.70/task, 45.7% due to timeouts).",
+      "catalog_keys": [
+        "anthropic.claude-fable-5-2.xhigh"
+      ]
     },
     {
       "key": "gpt-6-2-astra",
@@ -380,7 +384,8 @@
         "AA v5.0.1: 62.1 (#2, $4.00/task)",
         "TB-Science: 78.1% (#1)",
         "Harvey LAB: 15.0% (#1)",
-        "Note: <=272K: $8/$40. >272K: entire call reprices 2x/1.5x to $16/$60. Background 8h: -40%."
+        "Note: <=272K: $8/$40. >272K: entire call reprices 2x/1.5x to $16/$60. Background 8h: -40%.",
+        "Source: the explorer document is undated; benchmark dates are the extraction date (2026-12-06)."
       ],
       "verdict": "Current leader for terminal-based computational science, strict zero-miss legal compliance, executive deliverables, and 3D/CAD design, emitting 4x fewer tokens than Fable 5.2. Avoid uncached prompts >272K due to the $16/M input cliff."
     },
@@ -593,7 +598,8 @@
         "LiveBench 2.0: 87.4 (#1)",
         "AutomationBench-AA: 79.34% (#1)",
         "AA Coding Agent: 58.6 (#1)",
-        "Note: Flat $3/$15 up to 1M unified context (no Dec 1 hike). Batch/Flex: $1.50/$7.50."
+        "Note: Flat $3/$15 up to 1M unified context (no Dec 1 hike). Batch/Flex: $1.50/$7.50.",
+        "Source: the explorer document is undated; benchmark dates are the extraction date (2026-12-06)."
       ],
       "verdict": "The practical workhorse of Google's lineup: matches Carbon's rounded score at high effort in less than half the time (14.8 vs 36.1 min) and undercuts Carbon's Dec 1 list price by 25%. Ideal multi-agent orchestrator and enterprise automation engine."
     },
@@ -609,8 +615,8 @@
       "license": "Proprietary API (GA Nov 10, 2026; cyber-permissive via Fairwind)",
       "pricing": {
         "currency": "USD",
-        "input_per_million": "2.00",
-        "output_per_million": "10.00",
+        "input_per_million": "4.00",
+        "output_per_million": "20.00",
         "cached_input_per_million": "0.10",
         "cliffs": []
       },
@@ -776,7 +782,9 @@
         "GraphWalks 1M: 96.2% (#1)",
         "Gray Swan IPI: 0.0% ASR",
         "Doubles to $4/$20 on Dec 1",
-        "Note: PROMO $2/$10 through Nov 30 -> DOUBLES Dec 1, 2026 to $4.00/$20.00 (flat to 1M)."
+        "Note: PROMO $2/$10 through Nov 30 -> DOUBLES Dec 1, 2026 to $4.00/$20.00 (flat to 1M).",
+        "Pricing: the list price from 1 Dec 2026 is $4/$20. The promo of $2/$10 ran through 30 Nov 2026. The cached input rate is the promo figure; the document states no later cached rate.",
+        "Source: the explorer document is undated; benchmark dates are the extraction date (2026-12-06)."
       ],
       "verdict": "Google's most deliberate architecture for deep verification, 256K–1M long-context graph reasoning (96.2%), and defensive cybersecurity (0.0% indirect prompt injection ASR). Budget against its $4/$20 December 1 rate."
     },
@@ -951,11 +959,15 @@
         "DesignArena: 1,439 Elo (#1)",
         "GDPval-AA: 1,866 Elo (#1)",
         "AA-Briefcase: 1,801 Elo (#1)",
-        "Note: Flat $4/$20 up to 1M tokens. Fast mode (2.5x): $8/$40."
+        "Note: Flat $4/$20 up to 1M tokens. Fast mode (2.5x): $8/$40.",
+        "Source: the explorer document is undated; benchmark dates are the extraction date (2026-12-06)."
       ],
       "verdict": "Proven production standard for autonomous coding agents (Claude Code), UI design (#1 DesignArena), and human-preference corporate deliverables (#1 Briefcase & GDPval) at half Fable 5.2's token rate.",
       "catalog_keys": [
-        "anthropic.claude-opus-5-5.medium"
+        "anthropic.claude-opus-5-5.high",
+        "anthropic.claude-opus-5-5.medium",
+        "pi.anthropic.claude-opus-5-5.high",
+        "pi.anthropic.claude-opus-5-5.medium"
       ]
     },
     {
@@ -1099,7 +1111,8 @@
         "AA v5.0.1: 57.3 ($1.01/task)",
         "9.8 min wall-time",
         "FrontierCode 2.0: 43.8%",
-        "Note: <=272K: $2/$10. >272K: reprices to $4/$15 (nearly matching Opus 5.5 at 400K)."
+        "Note: <=272K: $2/$10. >272K: reprices to $4/$15 (nearly matching Opus 5.5 at 400K).",
+        "Source: the explorer document is undated; benchmark dates are the extraction date (2026-12-06)."
       ],
       "verdict": "Best value-per-real-dollar general model for daily software engineering and multi-step agents ($1.01/task). Pair with RAG grounding on open factual queries (55.4% hallucination rate) and keep prompts <=272K."
     },
@@ -1247,11 +1260,16 @@
         "BenchLM #1 SQL & Extraction",
         "144 tok/s throughput",
         "Flat $2/$10 to 1M ctx",
-        "Note: Flat $2/$10 up to 1M tokens (no surcharge). Cap effort at low/medium to avoid $10/task max trap."
+        "Note: Flat $2/$10 up to 1M tokens (no surcharge). Cap effort at low/medium to avoid $10/task max trap.",
+        "Source: the explorer document is undated; benchmark dates are the extraction date (2026-12-06)."
       ],
       "verdict": "Excels at structured extraction, SQL/Python analytics, and >272K long-context calls ($0.90 vs GPT-6.2 Sol's $1.75 at 400K). Always pin effort to low/medium; max effort costs as much as Opus 5.5.",
       "catalog_keys": [
-        "anthropic.claude-sonnet-5-5.medium"
+        "anthropic.claude-sonnet-5-5.high",
+        "anthropic.claude-sonnet-5-5.low",
+        "anthropic.claude-sonnet-5-5.medium",
+        "pi.anthropic.claude-sonnet-5-5.high",
+        "pi.anthropic.claude-sonnet-5-5.medium"
       ]
     },
     {
@@ -1398,7 +1416,8 @@
         "188 tok/s native multimodal",
         "AA v5.0.1: 53.9 ($1.87 high)",
         "8.5% hallucination rate",
-        "Note: Flat $1.50/$7.50 up to 1M unified context. Batch/Flex: $0.75/$3.75."
+        "Note: Flat $1.50/$7.50 up to 1M unified context. Batch/Flex: $0.75/$3.75.",
+        "Source: the explorer document is undated; benchmark dates are the extraction date (2026-12-06)."
       ],
       "verdict": "Fourth-gen Flash successor: 188 tok/s speed, full native audio+video+PDF ingestion, and 8.5% hallucination rate. Trails Sonnet 5.5 by <1 point on AA v5 at roughly one-third the task cost."
     },
@@ -1498,7 +1517,8 @@
         "AA v5.0.1: 51.3 ($0.96/task)",
         "OSWorld 2.1: 74.2%",
         "LB2 Browser Use: 93.1",
-        "Note: <=272K: $1/$5. >272K: $2/$7.50."
+        "Note: <=272K: $1/$5. >272K: $2/$7.50.",
+        "Source: the explorer document is undated; benchmark dates are the extraction date (2026-12-06)."
       ],
       "verdict": "Cost-effective GUI/browser automation and visual form-filling specialist at half Sol's token rate, with 'none' effort toggle for ultra-low-latency hybrid pipelines."
     },
@@ -1514,8 +1534,8 @@
       "license": "Proprietary API (Paid API active; replaced by Neon in consumer app)",
       "pricing": {
         "currency": "USD",
-        "input_per_million": "2.00",
-        "output_per_million": "10.00",
+        "input_per_million": "4.00",
+        "output_per_million": "20.00",
         "cached_input_per_million": "0.10",
         "cliffs": []
       },
@@ -1618,7 +1638,9 @@
         "4.3% hallucination (lowest G4)",
         "LVBench video: 91.7%",
         "LB2 Reasoning: 95.1 (#1)",
-        "Note: PROMO $2/$10 through Nov 30 -> DOUBLES Dec 1, 2026 to $4.00/$20.00."
+        "Note: PROMO $2/$10 through Nov 30 -> DOUBLES Dec 1, 2026 to $4.00/$20.00.",
+        "Pricing: the list price from 1 Dec 2026 is $4/$20. The promo of $2/$10 ran through 30 Nov 2026. The cached input rate is the promo figure; the document states no later cached rate.",
+        "Source: the explorer document is undated; benchmark dates are the extraction date (2026-12-06)."
       ],
       "verdict": "Largely superseded by Neon and Hydrogen ahead of its Dec 1 hike to $4/$20, except where its ultra-low 4.3% hallucination rate or 91.7% LVBench video comprehension is decisive."
     },
@@ -1759,7 +1781,8 @@
         "#1 Open-Weights AA v5 (46.5)",
         "Terminal-Bench 4.0: 67.0%",
         "GDPval-AA: 1,858 Elo (#2)",
-        "Note: API $2/$10 (Highspeed $4/$20; Batch 60% off). Multi-node H200/B200 cluster for local."
+        "Note: API $2/$10 (Highspeed $4/$20; Batch 60% off). Multi-node H200/B200 cluster for local.",
+        "Source: the explorer document is undated; benchmark dates are the extraction date (2026-12-06)."
       ],
       "verdict": "Global #1 open-weights model, matching closed-source frontier performance on Terminal-Bench 4.0 (67.0%) and ranking #2 overall in corporate document preference (GDPval 1,858 Elo)."
     },
@@ -1914,7 +1937,8 @@
         "DesignArena #5 & WebDev #6",
         "Vals Index: 63.20% (#1 CN)",
         "Freshest Oct 2026 cutoff",
-        "Note: Flat $1.50/$4.50 Singapore ($1.413/$4.24 Global) up to 1M tokens. Cutoff: Oct 2026."
+        "Note: Flat $1.50/$4.50 Singapore ($1.413/$4.24 Global) up to 1M tokens. Cutoff: Oct 2026.",
+        "Source: the explorer document is undated; benchmark dates are the extraction date (2026-12-06)."
       ],
       "verdict": "Compelling economics for frontend/web engineering (#5 DesignArena, #6 WebDev), enterprise automation, and multimodal image/video tasks at <1/2 Western output rates, though trailing Opus/Astra on deep terminal science (23.3%) and chart reading."
     },
@@ -2055,11 +2079,15 @@
         "OSWorld 2.1: 72.4% (vs 48.9% Luna)",
         "SWE Multilingual: 83.7%",
         "237.5 tok/s ($0.41/task)",
-        "Note: <=100K: $0.10/$0.50. >100K: 5x JUMP to $0.50/$2.50 across entire request."
+        "Note: <=100K: $0.10/$0.50. >100K: 5x JUMP to $0.50/$2.50 across entire request.",
+        "Source: the explorer document is undated; benchmark dates are the extraction date (2026-12-06)."
       ],
       "verdict": "Strongest lightweight model for desktop OS control (72.4% OSWorld) and multilingual code fixes under 100K tokens. Strictly guard prompt length below 100K to avoid the 5x pricing cliff.",
       "catalog_keys": [
-        "anthropic.claude-haiku-5-5.medium"
+        "anthropic.claude-haiku-5-5.low",
+        "anthropic.claude-haiku-5-5.medium",
+        "pi.anthropic.claude-haiku-5-5.low",
+        "pi.anthropic.claude-haiku-5-5.medium"
       ]
     },
     {
@@ -2146,7 +2174,8 @@
         "AA v5: 35.9 at $0.14/task",
         "185 tok/s multimodal",
         "3x cheaper/task than Haiku 5.5",
-        "Note: <=200K: $0.10/$0.50 ($0.004 cached). >200K: 3x jump to $0.30/$1.50."
+        "Note: <=200K: $0.10/$0.50 ($0.004 cached). >200K: 3x jump to $0.30/$1.50.",
+        "Source: the explorer document is undated; benchmark dates are the extraction date (2026-12-06)."
       ],
       "verdict": "Pareto-frontier subagent efficiency leader: matches Haiku 5.5's composite score at $0.14/task while natively ingesting audio and video up to 200K tokens."
     },
@@ -2292,7 +2321,8 @@
         "CyberGym: 84.5% (Open SOTA)",
         "SWE-Bench Pro V2 HARD: 84.3%",
         "744B / 40B active MoE",
-        "Note: 744B–753B / ~40B active MoE. Local: 8x H200/B200 (FP8) or 239 GB 2-bit GGUF."
+        "Note: 744B–753B / ~40B active MoE. Local: 8x H200/B200 (FP8) or 239 GB 2-bit GGUF.",
+        "Source: the explorer document is undated; benchmark dates are the extraction date (2026-12-06)."
       ],
       "verdict": "Top open-weights benchmark for defensive cybersecurity (84.5% CyberGym) and private multi-GPU repository auditing, though text-only and verbose on general API tasks."
     },
@@ -2369,7 +2399,8 @@
         "LiveBench 2.0: 70.3 ($0.195/task)",
         "DeepSWE: 74.2%–77.0%",
         "MIT License + $0.003 cache",
-        "Note: Off-peak $0.15/$0.60 ($0.003 cached); Peak $0.30/$1.20. Flat to 1M."
+        "Note: Off-peak $0.15/$0.60 ($0.003 cached); Peak $0.30/$1.20. Flat to 1M.",
+        "Source: the explorer document is undated; benchmark dates are the extraction date (2026-12-06)."
       ],
       "verdict": "Exceptional MIT-licensed open-weights value for coding and reasoning at $0.195/task on LiveBench 2.0 and $0.003/M cached input."
     },
@@ -2459,7 +2490,8 @@
         "237 tok/s speed",
         "Receives 2.5-Pro traffic Dec 1",
         "Migrate to Hydrogen by Jan 1",
-        "Note: PROMO $0.75/$3.75 through Dec 31, 2026 -> DOUBLES Jan 1, 2027 to $1.50/$7.50 (matching Hydrogen)."
+        "Note: PROMO $0.75/$3.75 through Dec 31, 2026 -> DOUBLES Jan 1, 2027 to $1.50/$7.50 (matching Hydrogen).",
+        "Source: the explorer document is undated; benchmark dates are the extraction date (2026-12-06)."
       ],
       "verdict": "Useful through Dec 31, 2026 at $0.75/$3.75, but on Jan 1, 2027 it rises to $1.50/$7.50—matching Gemini 4 Hydrogen, which scores 23 points higher on AA v5."
     },
@@ -2681,7 +2713,8 @@
         "180B / 6B active QSA+N-gram",
         "LiveCodeBench v6: 91.9%",
         "ExtractBench: 89.88% (#10 Open)",
-        "Note: 180B total (125B MoE / 6B active + 51B N-gram + 4B MTP). Local: 93.7 GB 4-bit GGUF runs on 128 GB Mac Studio or DGX Spark (~25–64 tok/s); FP8 186 GB on 1x GB300 / 8x H200."
+        "Note: 180B total (125B MoE / 6B active + 51B N-gram + 4B MTP). Local: 93.7 GB 4-bit GGUF runs on 128 GB Mac Studio or DGX Spark (~25–64 tok/s); FP8 186 GB on 1x GB300 / 8x H200.",
+        "Source: the explorer document is undated; benchmark dates are the extraction date (2026-12-06)."
       ],
       "verdict": "Breakthrough efficiency-per-active-parameter (6B active): delivers 91.9% LiveCodeBench v6, 92.3% GPQA Diamond, and 89.88% ExtractBench on a single 128 GB Mac Studio/DGX Spark (93.7 GB 4-bit). Cap vLLM thinking_token_budget (16K–24K) to tame 156M-token verbosity, and verify Qwen Community License 1.0 MaaS/assistant restrictions."
     },
@@ -2887,7 +2920,8 @@
         "Apache 2.0 + 1M native QSA",
         "#1 40B–150B AA v5.0.2 (25)",
         "20.5 GB UD-IQ4_XS (24 GB GPU)",
-        "Note: 35B MoE (3B active) + 20.5B Engram + 2B MTP = 56.8B stored. Local Unsloth GGUF (SSD Engram offload): 20.5 GB resident (UD-IQ4_XS, 32 GB disk) on 24 GB RTX 4090/Mac; 24.7 GB (UD-Q4_K_XL) on 32 GB GPU. API: $0.06/$0.36 Intl ($0.057/$0.339 Global), $0.003 cached, 30K RPM."
+        "Note: 35B MoE (3B active) + 20.5B Engram + 2B MTP = 56.8B stored. Local Unsloth GGUF (SSD Engram offload): 20.5 GB resident (UD-IQ4_XS, 32 GB disk) on 24 GB RTX 4090/Mac; 24.7 GB (UD-Q4_K_XL) on 32 GB GPU. API: $0.06/$0.36 Intl ($0.057/$0.339 Global), $0.003 cached, 30K RPM.",
+        "Source: the explorer document is undated; benchmark dates are the extraction date (2026-12-06)."
       ],
       "verdict": "Alibaba's strongest sub-100B open-weights agentic model under clean Apache 2.0 licensing, replacing Qwen3.8-27B across coding, SaaS automation, and 1M-context tasks. Locally, use Unsloth Dynamic v3.1 UD-IQ4_XS (20.5 GB resident) or UD-Q4_K_XL (24.7 GB) with SSD Engram offloading and MTP depth 2 (118–224 tok/s)—avoid 2-bit quants which degrade JSON formatting. Via API ($0.06/$0.36), keep routine loops on high/low rather than verbose xhigh."
     },
@@ -2987,7 +3021,8 @@
         "$0.07–$0.15/task (lowest AA)",
         "5.82M out tokens (ultra-concise)",
         "No 100K cliff (flat to 272K)",
-        "Note: <=272K: $0.10/$0.50 (no 100K cliff like Haiku 5.5). >272K: $0.20/$0.75. Batch: $0.05/$0.25."
+        "Note: <=272K: $0.10/$0.50 (no 100K cliff like Haiku 5.5). >272K: $0.20/$0.75. Batch: $0.05/$0.25.",
+        "Source: the explorer document is undated; benchmark dates are the extraction date (2026-12-06)."
       ],
       "verdict": "Ideal OpenAI tier for high-volume classification, routing, extraction, and 100K–272K prompts (avoiding Haiku 5.5's 5x cliff), cutting task bills to 1/3 of Haiku's."
     },
@@ -3144,7 +3179,8 @@
         "MIT License + Image/Video",
         "Toolathlon: 78.4% (beats GLM-5.3)",
         "LegalBench (Vals): 83.9%",
-        "Note: Flash: $0.15/$0.50 ($0.05/$0.20 Wafer). FlashX & Legal: $0.37/$1.25. 320B/18B MoE (120 GB 3-bit)."
+        "Note: Flash: $0.15/$0.50 ($0.05/$0.20 Wafer). FlashX & Legal: $0.37/$1.25. 320B/18B MoE (120 GB 3-bit).",
+        "Source: the explorer document is undated; benchmark dates are the extraction date (2026-12-06)."
       ],
       "verdict": "Unbeatable MIT-licensed price-to-capability ratio with native image/video input, outperforming flagship GLM-5.3 on Toolathlon and GDPval at 1/9 the token rate. Cap max_tokens in async pipelines or use FlashX (~200 tok/s) for interactive apps."
     },
@@ -3232,7 +3268,8 @@
         "Apache 2.0 single-GPU (19 GB Q4)",
         "GPQA Diamond: 90.5% (AA)",
         "SWE-bench Verified: 86.0%",
-        "Note: Local: single 32–80 GB GPU. API: $0.50/$3.00 flat to 1M."
+        "Note: Local: single 32–80 GB GPU. API: $0.50/$3.00 flat to 1M.",
+        "Source: the explorer document is undated; benchmark dates are the extraction date (2026-12-06)."
       ],
       "verdict": "Strong dense multimodal Apache 2.0 option for a single 32–80 GB GPU alongside Gemma 4 31B, though largely superseded on coding/automation by Dec 4's Qwen4-35B-A3B."
     },
@@ -3293,7 +3330,8 @@
         "Apache 2.0 (8 GB to 20 GB 4-bit)",
         "12B Unified: Audio+Video in 8 GB",
         "31B: LiveCodeBench v6 80.0%",
-        "Note: 31B: 20 GB (4-bit) / 62 GB (BF16). 12B Unified: 8 GB VRAM (IQ4_XS) with native Audio+Video+Image."
+        "Note: 31B: 20 GB (4-bit) / 62 GB (BF16). 12B Unified: 8 GB VRAM (IQ4_XS) with native Audio+Video+Image.",
+        "Source: the explorer document is undated; benchmark dates are the extraction date (2026-12-06)."
       ],
       "verdict": "Gemma 4 31B leads compact single-GPU math/coding under Apache 2.0, while Gemma 4 12B Unified brings native audio+video+image understanding onto 8–16 GB consumer GPUs and Macs."
     },
@@ -3346,7 +3384,8 @@
         "Apache 2.0 single 80 GB GPU",
         "~1,000 tok/s (20b on Groq)",
         "120b: AIME 97.9% w/ tools",
-        "Note: 120b (5.1B active): fits single 80 GB GPU (~500 tok/s Groq). 20b (3.6B active): 16 GB RAM (~1,000 tok/s Groq)."
+        "Note: 120b (5.1B active): fits single 80 GB GPU (~500 tok/s Groq). 20b (3.6B active): 16 GB RAM (~1,000 tok/s Groq).",
+        "Source: the explorer document is undated; benchmark dates are the extraction date (2026-12-06)."
       ],
       "verdict": "Unrestricted Apache 2.0 text reasoning engines engineered to fit a single 80 GB H100/A100 (120b) or 16 GB laptop (20b) with extreme inference throughput."
     },
@@ -3439,7 +3478,8 @@
         "EU Sovereign AI standard",
         "Lakera B3 attack resist: 97.1%",
         "CyberGym: 82.0%",
-        "Note: Flat $0.70/$2.10 up to 1M tokens."
+        "Note: Flat $0.70/$2.10 up to 1M tokens.",
+        "Source: the explorer document is undated; benchmark dates are the extraction date (2026-12-06)."
       ],
       "verdict": "Premier European sovereign open-weights deployment choice with top-tier prompt-injection resistance (97.1% Lakera B3) and strong cybersecurity performance."
     },
@@ -3540,7 +3580,8 @@
         "EEBench (Elec. Eng.): 64.0%",
         "Harvey LAB: 19.6% (xAI)",
         "149 tok/s throughput",
-        "Note: <=200K: $2/$6. >=200K: 2x jump to $4/$12."
+        "Note: <=200K: $2/$6. >=200K: 2x jump to $4/$12.",
+        "Source: the explorer document is undated; benchmark dates are the extraction date (2026-12-06)."
       ],
       "verdict": "Notable domain specialist in electrical engineering (64.0% EEBench) and legal compliance, though watch its >=200K 2x pricing cliff."
     }

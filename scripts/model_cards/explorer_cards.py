@@ -38,13 +38,44 @@ IMPORT_PATH = "/api/agent/model-cards/import"
 # the date the document was handed over, so the stamp is a handover date, not a source date.
 DOCUMENT_AS_OF = "2026-12-06"
 
-# Routing catalog keys that describe the Claude cards. The explorer names no key for
-# Claude Fable 5.2, so that card is left unlinked.
+# Routing catalog keys that describe the Claude cards: every catalog entry of each model,
+# in both harnesses and at every effort the catalog holds.
 CLAUDE_CATALOG_KEYS = {
-    "claude-opus-5-5": ["anthropic.claude-opus-5-5.medium"],
-    "claude-sonnet-5-5": ["anthropic.claude-sonnet-5-5.medium"],
-    "claude-haiku-5-5": ["anthropic.claude-haiku-5-5.medium"],
+    "claude-fable-5-2": ["anthropic.claude-fable-5-2.xhigh"],
+    "claude-opus-5-5": [
+        "anthropic.claude-opus-5-5.high",
+        "anthropic.claude-opus-5-5.medium",
+        "pi.anthropic.claude-opus-5-5.high",
+        "pi.anthropic.claude-opus-5-5.medium",
+    ],
+    "claude-sonnet-5-5": [
+        "anthropic.claude-sonnet-5-5.high",
+        "anthropic.claude-sonnet-5-5.low",
+        "anthropic.claude-sonnet-5-5.medium",
+        "pi.anthropic.claude-sonnet-5-5.high",
+        "pi.anthropic.claude-sonnet-5-5.medium",
+    ],
+    "claude-haiku-5-5": [
+        "anthropic.claude-haiku-5-5.low",
+        "anthropic.claude-haiku-5-5.medium",
+        "pi.anthropic.claude-haiku-5-5.low",
+        "pi.anthropic.claude-haiku-5-5.medium",
+    ],
 }
+
+# Gemini 4 Carbon and Argon: the promo ended 30 Nov 2026, so the current list price is stored.
+# The promo history is kept as a highlight.
+CURRENT_LIST_PRICES: dict[str, tuple[str, str]] = {
+    "gemini-4-carbon": ("4.00", "20.00"),
+    "gemini-4-argon": ("4.00", "20.00"),
+}
+PROMO_HIGHLIGHT = (
+    "Pricing: the list price from 1 Dec 2026 is $4/$20. The promo of $2/$10 ran through 30 Nov 2026. "
+    "The cached input rate is the promo figure; the document states no later cached rate."
+)
+UNDATED_HIGHLIGHT = (
+    f"Source: the explorer document is undated; benchmark dates are the extraction date ({DOCUMENT_AS_OF})."
+)
 
 # Price cliffs stated in the document as a token threshold. The threshold is the input size
 # above which the repriced rates apply. Cached rates are not stated for these cliffs.
@@ -320,10 +351,11 @@ def _card(model: dict[str, Any], skipped: list[str]) -> dict[str, Any]:
          "output_per_million": _decimal_text(out, key)}
         for threshold, inp, out in PRICE_CLIFFS.get(key, [])
     ]
+    price_in, price_out = CURRENT_LIST_PRICES.get(key, (model["priceIn"], model["priceOut"]))
     pricing: dict[str, Any] = {
         "currency": "USD",
-        "input_per_million": _decimal_text(model["priceIn"], key),
-        "output_per_million": _decimal_text(model["priceOut"], key),
+        "input_per_million": _decimal_text(price_in, key),
+        "output_per_million": _decimal_text(price_out, key),
         "cached_input_per_million": _decimal_text(model["cachedIn"], key),
         "cliffs": price_cliffs,
     }
@@ -347,7 +379,12 @@ def _card(model: dict[str, Any], skipped: list[str]) -> dict[str, Any]:
         "speed": speed,
         "benchmarks": _benchmarks(model, skipped),
         "domain_strengths": [],
-        "highlights": list(model.get("highlights", [])) + [f"Note: {model['cliffNote']}"],
+        "highlights": [
+            *model.get("highlights", []),
+            f"Note: {model['cliffNote']}",
+            *([PROMO_HIGHLIGHT] if key in CURRENT_LIST_PRICES else []),
+            UNDATED_HIGHLIGHT,
+        ],
         "verdict": model["verdict"],
     }
     if key in CLAUDE_CATALOG_KEYS:
