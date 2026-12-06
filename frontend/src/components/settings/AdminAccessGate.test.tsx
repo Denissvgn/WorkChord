@@ -22,14 +22,14 @@ describe('admin access gate', () => {
         expect(screen.getByRole('textbox', { name: 'Rule' })).toBeDisabled();
         expect(screen.getByText('Read-only')).toBeInTheDocument();
         expect(screen.queryByText('Admin key form')).toBeNull();
-        await user.click(screen.getByRole('button', { name: 'Unlock editing' }));
+        await user.click(screen.getByRole('button', { name: 'Unlock admin view' }));
         expect(screen.getByText('Admin key form')).toBeInTheDocument();
     });
 
     it('keeps the gate for people who cannot read without the key', () => {
         renderGate(identity({ mode: 'managed', authenticated: true, principal: { id: 3, kind: 'human', display_name: 'Guest' } }));
         expect(screen.queryByRole('textbox', { name: 'Rule' })).toBeNull();
-        expect(screen.getByRole('heading', { name: 'Admin key required' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Hidden: This settings section' })).toBeInTheDocument();
     });
 
     it('keeps the gate for panels that are not marked readable', () => {

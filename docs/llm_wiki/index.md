@@ -6,8 +6,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2096 | [Open section](#entities) |
-| Modules | 1333 | [Open section](#modules) |
+| Entities | 2099 | [Open section](#entities) |
+| Modules | 1343 | [Open section](#modules) |
 | Workflows | 300 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 690 | [Open section](#entry-point-flows) |
@@ -32,6 +32,9 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ActorResponse](entities/ActorResponse.md)
 - [AdminAccessErrorMessages](entities/AdminAccessErrorMessages.md)
 - [AdminAccessGateProps](entities/AdminAccessGateProps.md)
+- [AdminSurface](entities/AdminSurface.md)
+- [AdminUnlockOptions](entities/AdminUnlockOptions.md)
+- [AdminUnlockState](entities/AdminUnlockState.md)
 - [AgentActorCreate](entities/AgentActorCreate.md)
 - [AgentActorCreatedResponse](entities/AgentActorCreatedResponse.md)
 - [AgentActorDrain](entities/AgentActorDrain.md)
@@ -2174,6 +2177,11 @@ Retained history; these declarations are absent from the selected source invento
 - [AdminAccessGate.test](modules/AdminAccessGate.test.md) - `frontend/src/components/settings/AdminAccessGate.test.tsx`
 - [AdminAccessPanel](modules/AdminAccessPanel.md) - `frontend/src/components/settings/AdminAccessPanel.tsx`
 - [AdminAccessPanel.test](modules/AdminAccessPanel.test.md) - `frontend/src/components/settings/AdminAccessPanel.test.tsx`
+- [AdminLockedSurface](modules/AdminLockedSurface.md) - `frontend/src/components/admin/AdminLockedSurface.tsx`
+- [AdminLockedSurface.test](modules/AdminLockedSurface.test.md) - `frontend/src/components/admin/AdminLockedSurface.test.tsx`
+- [AdminUnlockButton](modules/AdminUnlockButton.md) - `frontend/src/components/admin/AdminUnlockButton.tsx`
+- [AdminViewIndicator](modules/AdminViewIndicator.md) - `frontend/src/components/admin/AdminViewIndicator.tsx`
+- [AdminViewIndicator.test](modules/AdminViewIndicator.test.md) - `frontend/src/components/admin/AdminViewIndicator.test.tsx`
 - [AgentAccessPanel](modules/AgentAccessPanel.md) - `frontend/src/components/settings/AgentAccessPanel.tsx`
 - [AgentAccessPanel.test](modules/AgentAccessPanel.test.md) - `frontend/src/components/settings/AgentAccessPanel.test.tsx`
 - [AgentManifestWorkflow](modules/AgentManifestWorkflow.md) - `frontend/src/components/team/AgentManifestWorkflow.tsx`
@@ -2566,6 +2574,8 @@ Retained history; these declarations are absent from the selected source invento
 - [accountMenuRow](modules/accountMenuRow.md) - `frontend/src/features/identity/accountMenuRow.ts`
 - [adminAccess](modules/adminAccess.md) - `frontend/src/utils/adminAccess.ts`
 - [adminAccessService](modules/adminAccessService.md) - `frontend/src/services/adminAccessService.ts`
+- [adminUnlockOwnership.test](modules/adminUnlockOwnership.test.md) - `frontend/src/components/admin/adminUnlockOwnership.test.ts`
+- [adminView](modules/adminView.md) - /** * Copy for the admin view: the indicator in the page chrome and the explanation shown in place of * anything that needs it. How the view is unlocked is worded only in `unlockHow`, `unlockAction` * and `unlocked`, so a change of method touches those three strings and the unlock component. */
 - [agentAccess](modules/agentAccess.md) - `frontend/src/utils/agentAccess.ts`
 - [agentDispatch](modules/agentDispatch.md) - `frontend/src/features/agentDispatch.ts`
 - [agentDispatch.test](modules/agentDispatch.test.md) - `frontend/src/features/agentDispatch.test.ts`
@@ -3400,6 +3410,9 @@ Retained history; these declarations are absent from the selected source invento
 - [upgrade_service](modules/upgrade_service.md) - Database upgrade and schema-version helpers.
 - [url_policy](modules/url_policy.md) - Centralized outbound URL and host validation.
 - [useAdminAccess](modules/useAdminAccess.md) - `frontend/src/hooks/useAdminAccess.ts`
+- [useAdminUnlock](modules/useAdminUnlock.md) - `frontend/src/components/admin/useAdminUnlock.tsx`
+- [useAdminView](modules/useAdminView.md) - `frontend/src/hooks/useAdminView.ts`
+- [useAdminView.test](modules/useAdminView.test.md) - `frontend/src/hooks/useAdminView.test.tsx`
 - [useAgentAccess](modules/useAgentAccess.md) - `frontend/src/hooks/useAgentAccess.ts`
 - [useAgentRowFacts](modules/useAgentRowFacts.md) - `frontend/src/components/tasks/useAgentRowFacts.ts`
 - [useAgentTeamReadiness](modules/useAgentTeamReadiness.md) - `frontend/src/features/agentTeamSetup/useAgentTeamReadiness.ts`

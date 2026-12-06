@@ -1,10 +1,10 @@
 import { useAdminAccess } from '../hooks/useAdminAccess';
+import { AdminLockedSurface } from '../components/admin/AdminLockedSurface';
 import { planningInputService } from '../services/planningInputService';
 import type { Iteration } from '../types/iteration';
 import { useState, useMemo, useCallback, useRef, useId } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
 import { NextStepEmptyState } from '../features/firstRun/NextStepEmptyState';
 import { firstRunPlanHref } from '../features/firstRun/firstRunSteps';
 import { useScopeLink } from '../features/scope/useScopeLink';
@@ -730,12 +730,7 @@ const GanttPage = () => {
                         ))}
                     </ul>
                 )}
-                {!hasAdminAccess && (
-                    <div className="mt-4 rounded-md border border-feedback-warning-border bg-feedback-warning-muted p-3 text-sm text-feedback-warning-foreground">
-                        <p>{t('snapshots.adminRequired')}</p>
-                        <Link className="mt-2 inline-block font-medium underline" to="/settings?tab=admin_access">{t('snapshots.goToSettings')}</Link>
-                    </div>
-                )}
+                {!hasAdminAccess && <AdminLockedSurface surface="snapshots" compact className="mt-4" />}
             </Modal>
 
             <ConfirmDialog

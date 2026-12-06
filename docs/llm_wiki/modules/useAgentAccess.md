@@ -31,16 +31,20 @@ flowchart LR
     n4["frontend/src/components/team/AgentModelAdministration.tsx"]
     n5["frontend/src/components/team/TeamDirectory.tsx"]
     n6["frontend/src/hooks/useAgentAccess.ts"]
-    n7["frontend/src/utils/agentAccess.ts"]
+    n7["frontend/src/pages/TasksPage.tsx"]
+    n8["frontend/src/utils/agentAccess.ts"]
     n0 --> n6
     n1 --> n6
-    n1 --> n7
+    n1 --> n8
     n2 --> n0
     n2 --> n6
     n3 --> n6
     n4 --> n6
     n5 --> n6
-    n6 --> n7
+    n6 --> n8
+    n7 --> n2
+    n7 --> n3
+    n7 --> n6
     click n0 "../modules/TaskRoutingPanel.md"
     click n1 "../modules/AgentAccessPanel.md"
     click n2 "../modules/PipelineTaskEvidence.md"
@@ -48,7 +52,8 @@ flowchart LR
     click n4 "../modules/AgentModelAdministration.md"
     click n5 "../modules/TeamDirectory.md"
     click n6 "../modules/useAgentAccess.md"
-    click n7 "../modules/agentAccess.md"
+    click n7 "../modules/TasksPage.md"
+    click n8 "../modules/agentAccess.md"
 ```
 
 ### Internal neighbors
@@ -61,6 +66,7 @@ flowchart LR
 | Inbound | [usePipeline](../modules/usePipeline.md) |
 | Inbound | [AgentModelAdministration](../modules/AgentModelAdministration.md) |
 | Inbound | [TeamDirectory](../modules/TeamDirectory.md) |
+| Inbound | [TasksPage](../modules/TasksPage.md) |
 | Outbound | [agentAccess](../modules/agentAccess.md) |
 
 ### External packages

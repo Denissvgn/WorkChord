@@ -39,10 +39,10 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (23) |
+| Inbound | `frontend` (24) |
 | Outbound | `frontend` (1) |
 
-> All 24 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 25 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -50,4 +50,4 @@ flowchart LR
 |-------|------|------|----------------|-------------|
 | [WorkProfile](../entities/WorkProfile.md) | Interface | 4 | — | A linked profile is verified; a trusted-local session's own choice is not. |
 | [WorkspaceIdentity](../entities/WorkspaceIdentity.md) | Interface | 6 | — | — |
-| [AccountSession](../entities/AccountSession.md) | Interface | 24 | — | One session of this account, or on a trusted-local server, one paired reader. |
+| [AccountSession](../entities/AccountSession.md) | Interface | 26 | — | One session of this account, or on a trusted-local server, one paired reader. |

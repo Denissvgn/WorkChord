@@ -10,6 +10,8 @@ _Auto-generated from `frontend/src/pages/SettingsPage.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../components/admin/AdminUnlockButton` | `AdminUnlockButton` | — | compiler-dependent |
+| `../components/admin/useAdminUnlock` | `useAdminUnlock` | — | compiler-dependent |
 | `../components/common/Button` | `Button` | — | compiler-dependent |
 | `../components/common/Checkbox` | `Checkbox` | — | compiler-dependent |
 | `../components/settings/AccessKeysSummary` | `AccessKeysSummary` | — | compiler-dependent |
@@ -71,7 +73,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (5) |
-| Outbound | `frontend` (24) |
+| Outbound | `frontend` (26) |
 
 ### External packages
 
@@ -79,14 +81,14 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 29 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 31 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [SavedInPart](../entities/SavedInPart.md) | Interface | 59 | — | One part of a section whose parts are kept in different places. |
-| [SettingsSection](../entities/SettingsSection.md) | Interface | 65 | — | — |
-| [SettingsGroup](../entities/SettingsGroup.md) | Interface | 77 | — | — |
-| [SettingsGroupId](../entities/SettingsGroupId.md) | Type alias | 55 | `'myPreferences' \| 'workspace' \| 'connections' \| 'accessSystem'` | — |
-| [SavedIn](../entities/SavedIn.md) | Type alias | 57 | `'browser' \| 'workspace'` | Where a section's values are kept: in this browser only, or on the server for everyone. |
+| [SavedInPart](../entities/SavedInPart.md) | Interface | 61 | — | One part of a section whose parts are kept in different places. |
+| [SettingsSection](../entities/SettingsSection.md) | Interface | 67 | — | — |
+| [SettingsGroup](../entities/SettingsGroup.md) | Interface | 79 | — | — |
+| [SettingsGroupId](../entities/SettingsGroupId.md) | Type alias | 57 | `'myPreferences' \| 'workspace' \| 'connections' \| 'accessSystem'` | — |
+| [SavedIn](../entities/SavedIn.md) | Type alias | 59 | `'browser' \| 'workspace'` | Where a section's values are kept: in this browser only, or on the server for everyone. |

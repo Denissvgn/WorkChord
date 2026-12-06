@@ -37,6 +37,8 @@ import { RuntimeConfigSettings } from '../components/settings/RuntimeConfigSetti
 import { InterfaceLanguageSettings } from '../components/settings/InterfaceLanguageSettings';
 import { AdminAccessPanel } from '../components/settings/AdminAccessPanel';
 import { AdminAccessGate } from '../components/settings/AdminAccessGate';
+import { AdminUnlockButton } from '../components/admin/AdminUnlockButton';
+import { useAdminUnlock } from '../components/admin/useAdminUnlock';
 import { AgentAccessPanel } from '../components/settings/AgentAccessPanel';
 import { AccessKeysSummary } from '../components/settings/AccessKeysSummary';
 import { ConnectedReadersPanel } from '../components/settings/ConnectedReadersPanel';
@@ -210,7 +212,8 @@ const SavedInNote = ({ savedIn }: { savedIn: SettingsSection['savedIn'] }) => {
 const SettingsPage = () => {
     const [searchParams, setSearchParams] = useSearchParams();
     const [destinationSearch, setDestinationSearch] = useState('');
-    const [unlockOpen, setUnlockOpen] = useState(false);
+    const unlock = useAdminUnlock({ headingLevel: 2, keepOpenAfterUnlock: true });
+    const unlockOpen = unlock.open;
     const [initialSection] = useState(() => readLastSection() ?? DEFAULT_SECTION);
     const lockNoteId = useId();
     const rawTab = searchParams.get('tab');
@@ -317,15 +320,7 @@ const SettingsPage = () => {
                 <span className="sr-only">. {t('settings.readOnlyBody')}</span>
             </span>
             <span aria-hidden="true">·</span>
-            <Button
-                size="sm"
-                variant="secondary"
-                aria-expanded={unlockOpen}
-                aria-controls="settings-unlock-panel"
-                onClick={() => setUnlockOpen(open => !open)}
-            >
-                {t('settings.unlockEditing')}
-            </Button>
+            <AdminUnlockButton controls={unlock.controls} size="sm" />
         </div>
     ) : !locked && unlockOpen ? (
         <div className="settings-edit-lock">
@@ -333,7 +328,7 @@ const SettingsPage = () => {
                 <Check aria-hidden="true" className="h-3.5 w-3.5" />
                 {t('settings.editingUnlocked')}
             </span>
-            <Button size="sm" variant="secondary" onClick={() => setUnlockOpen(false)}>
+            <Button size="sm" variant="secondary" onClick={unlock.close}>
                 {t('actions.close')}
             </Button>
         </div>
@@ -497,11 +492,7 @@ const SettingsPage = () => {
                 secondaryActions={editLock}
             />
 
-            {unlockOpen && (
-                <div id="settings-unlock-panel">
-                    <AdminAccessPanel headingLevel={2} />
-                </div>
-            )}
+            {unlock.panel}
 
             <div className="settings-shell">
                 <div className="settings-local-nav">

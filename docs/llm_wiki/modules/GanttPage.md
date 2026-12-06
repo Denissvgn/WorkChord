@@ -10,6 +10,7 @@ Snapshot restore captures the target iteration identity and its observed revisio
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../components/admin/AdminLockedSurface` | `AdminLockedSurface` | — | compiler-dependent |
 | `../components/common/Button` | `Button` | — | compiler-dependent |
 | `../components/common/ConfirmDialog` | `ConfirmDialog` | — | compiler-dependent |
 | `../components/common/FullscreenWorkspace` | `FullscreenWorkspace` | — | compiler-dependent |
@@ -43,7 +44,6 @@ Snapshot restore captures the target iteration identity and its observed revisio
 | `lucide-react` | `AlertTriangle`, `Sparkles`, `Maximize2`, `Minimize2`, `FlaskConical`, `Undo2`, `Check`, `History`, `RefreshCw` | — | compiler-dependent |
 | `react` | `useState`, `useMemo`, `useCallback`, `useRef`, `useId` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
-| `react-router-dom` | `Link` | — | compiler-dependent |
 
 ## Module Signals
 
@@ -73,12 +73,12 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (4) |
-| Outbound | `frontend` (27) |
+| Outbound | `frontend` (28) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
-| typescript | 6 | 0 |
+| typescript | 5 | 0 |
 
-> All 31 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 32 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

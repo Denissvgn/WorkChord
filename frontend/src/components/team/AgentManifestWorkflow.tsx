@@ -1126,7 +1126,7 @@ const AgentManifestWorkflow = ({ embedded = false }: { embedded?: boolean }) => 
                                 </div>
                             </div>
                         ) : (
-                        <AdminAccessGate accessGranted={canMutate} headingLevel={3}>
+                        <AdminAccessGate accessGranted={canMutate} headingLevel={3} surface="setup">
                             <div className="col" style={{ gap: 16 }}>
                             <section className="card card-pad agent-team-master-card">
                                 <div className="between agent-team-master-panel-head">
