@@ -878,7 +878,7 @@ describe('AgentModelAdministration', () => {
         await user.type(screen.getByLabelText(/Admin key/i), 'operator-key');
         await user.click(screen.getByRole('button', { name: 'Save key' }));
         await waitFor(() => expect(screen.queryByLabelText(/Admin key/i)).not.toBeInTheDocument());
-        expect(await screen.findByText(/Key accepted/)).toBeVisible();
+        expect(await screen.findByText('Admin view is on.')).toBeVisible();
         expect(screen.getByRole('tab', { name: 'Models' })).toHaveFocus();
         expect(await within(screen.getByTestId('page-header')).findByRole('button', { name: 'Add a binding' })).toBeVisible();
         expect(screen.getByRole('tab', { name: 'Models' })).toHaveAttribute('aria-selected', 'true');

@@ -110,7 +110,7 @@ describe('SettingsPage editing lock', () => {
             mode: 'managed', authenticated: true, principal: { id: 3, kind: 'human', display_name: 'Guest' },
         }));
         expect(screen.queryByRole('textbox', { name: 'Working hours' })).toBeNull();
-        expect(within(content()).getByRole('heading', { name: 'This settings section is hidden' })).toBeVisible();
+        expect(within(content()).getByRole('heading', { name: 'Hidden: This settings section' })).toBeVisible();
         expect(within(header()).getByText('Locked')).toBeVisible();
         expect(screen.getAllByRole('button', { name: 'Unlock admin view' })).toHaveLength(1);
     });

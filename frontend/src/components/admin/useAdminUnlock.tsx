@@ -28,7 +28,7 @@ export const useAdminUnlock = ({ returnFocusTo, defaultOpen = false, headingLeve
     const accepted = () => {
         if (keepOpenAfterUnlock) return;
         setOpen(false);
-        toast?.success(t('settings.adminAccessAccepted'));
+        toast?.success(t('adminView.unlocked'));
         if (returnFocusTo) document.getElementById(returnFocusTo)?.focus();
     };
     const toggle = useCallback(() => setOpen(value => !value), []);

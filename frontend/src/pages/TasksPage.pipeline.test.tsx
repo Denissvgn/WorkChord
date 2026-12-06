@@ -12,8 +12,8 @@ import TasksPage from './TasksPage';
 import i18n from '../i18n/i18n';
 
 const api = vi.hoisted(() => ({ pipeline: vi.fn(), iterations: vi.fn(), task: vi.fn(), snapshot: vi.fn() }));
-const access = vi.hoisted(() => ({ hasAdminKey: true, hasAdminAccess: true }));
-vi.mock('../hooks/useAdminAccess', () => ({ useAdminAccess: () => access, useKeylessReader: () => ({ workViews: true }) }));
+const access = vi.hoisted(() => ({ hasAdminKey: true, hasAdminAccess: true, workViews: true }));
+vi.mock('../hooks/useAdminAccess', () => ({ useAdminAccess: () => access, useKeylessReader: () => ({ workViews: access.workViews }) }));
 vi.mock('../hooks/useAgentAccess', () => ({ useAgentAccess: () => ({ hasAgentKey: false }) }));
 vi.mock('../services/agentService', () => ({ agentService: { getPipeline: api.pipeline, getTaskTimeline: vi.fn().mockResolvedValue({ items: [] }) } }));
 vi.mock('../services/iterationService', () => ({ iterationService: { getAll: api.iterations } }));
@@ -66,6 +66,7 @@ describe('Tasks pipeline view', () => {
         vi.clearAllMocks();
         access.hasAdminKey = true;
         access.hasAdminAccess = true;
+        access.workViews = true;
         useScopeStore.setState({ project: null, iteration: null });
         api.iterations.mockResolvedValue([
             { id: 1, project_id: 3, name: 'Orchard iteration', start_date: '2026-11-01', end_date: '2026-11-30' },
@@ -259,8 +260,18 @@ describe('Tasks pipeline view', () => {
         renderTasks();
         await strip();
         expect(screen.getByTestId('task-card-1')).toBeVisible();
-        expect(screen.getByRole('heading', { name: 'Run logs and run actions is hidden' })).toBeVisible();
+        expect(screen.getByRole('heading', { name: 'Hidden: Run logs and run actions' })).toBeVisible();
         expect(screen.getByRole('button', { name: 'Unlock admin view' })).toBeVisible();
+    });
+
+    it('offers one unlock, not two, when the pipeline itself cannot be read', async () => {
+        access.hasAdminKey = false;
+        access.hasAdminAccess = false;
+        access.workViews = false;
+        renderTasks();
+        await screen.findByTestId('admin-locked-surface');
+        expect(screen.getAllByRole('button', { name: 'Unlock admin view' })).toHaveLength(1);
+        expect(screen.getAllByTestId('admin-locked-surface')).toHaveLength(1);
     });
 });
 

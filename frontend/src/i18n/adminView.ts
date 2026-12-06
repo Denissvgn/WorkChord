@@ -12,7 +12,7 @@ export const adminViewEnglish = {
         offDetail: 'Admin-only parts of this workspace are hidden or read-only.',
     },
     locked: {
-        title: '{{surface}} is hidden',
+        title: 'Hidden: {{surface}}',
         why: 'It is part of the admin view, which is off in this browser tab. The feature is built; it appears here once you unlock the admin view.',
         whyRefused: 'The admin view is on, but the server did not allow this part for this session. The feature is built; check your access, then try again.',
     },

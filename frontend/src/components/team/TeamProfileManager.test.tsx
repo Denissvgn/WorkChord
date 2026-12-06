@@ -185,7 +185,7 @@ describe('team profile drawer', () => {
         await screen.findByRole('textbox', { name: 'Display name' });
 
         expect(screen.getAllByText('Unknown')).toHaveLength(2);
-        expect(screen.getByRole('heading', { name: 'This agent\'s connection steps is hidden' })).toBeVisible();
+        expect(screen.getByRole('heading', { name: 'Hidden: This agent\'s connection steps' })).toBeVisible();
         expect(screen.getByRole('button', { name: 'Unlock admin view' })).toBeVisible();
     });
 
@@ -604,7 +604,7 @@ describe('agent without a profile', () => {
         renderDrawer(profilelessRow());
 
         expect(screen.getByRole('button', { name: 'Create and link profile' })).toBeDisabled();
-        expect(screen.getByRole('heading', { name: 'Linking a profile is hidden' })).toBeVisible();
+        expect(screen.getByRole('heading', { name: 'Hidden: Linking a profile' })).toBeVisible();
         expect(screen.getByRole('button', { name: 'Unlock admin view' })).toBeVisible();
     });
 

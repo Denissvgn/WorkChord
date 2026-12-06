@@ -1,11 +1,13 @@
 import { useAdminAccess } from './useAdminAccess';
+import { useIdentity } from '../features/identity/identityContext';
 
 /**
  * Whether the admin view is on in this browser tab. Every surface that explains why it is
- * locked, and the indicator in the page chrome, read this one answer, so a change in how the
- * view is obtained happens in `useAdminAccess` and the unlock component, not on each surface.
+ * locked, and the indicator in the page chrome, read this one answer. The server's own answer
+ * (`admin` on the identity) wins when it gives one; otherwise it follows key presence or role.
  */
 export const useAdminView = () => {
     const { hasAdminAccess } = useAdminAccess();
-    return { on: hasAdminAccess };
+    const admin = useIdentity()?.identity?.admin;
+    return { on: admin ?? hasAdminAccess };
 };

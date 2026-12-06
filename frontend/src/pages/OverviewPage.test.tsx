@@ -790,7 +790,7 @@ describe('Overview', () => {
     it('says what is needed when the pipeline cannot be read', async () => {
         access.hasAdminKey = false;
         renderOverview();
-        expect(await screen.findByRole('heading', { name: 'The agent pipeline is hidden' })).toBeInTheDocument();
+        expect(await screen.findByRole('heading', { name: 'Hidden: The agent pipeline' })).toBeInTheDocument();
         expect(await figure('overview-figure-done')).toHaveTextContent('2');
     });
 

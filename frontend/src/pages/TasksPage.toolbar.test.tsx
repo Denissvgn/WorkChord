@@ -428,7 +428,7 @@ describe('Tasks header and toolbar', () => {
 
         await user.click(screen.getByRole('button', { name: 'Pipeline' }));
         expect(screen.getByTestId('location-search')).toHaveTextContent('layout=pipeline');
-        expect(screen.getByRole('heading', { name: 'Run logs and run actions is hidden' })).toBeInTheDocument();
+        expect(screen.getByRole('heading', { name: 'Hidden: The agent pipeline' })).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'View options' })).not.toBeInTheDocument();
     });
 });

@@ -1,4 +1,5 @@
 import { AdminLockedSurface } from '../components/admin/AdminLockedSurface';
+import { useKeylessReader } from '../hooks/useAdminAccess';
 import { useAdminView } from '../hooks/useAdminView';
 import { useAgentAccess } from '../hooks/useAgentAccess';
 import { ButtonLink } from '../components/common/ButtonLink';
@@ -123,6 +124,7 @@ const writeViewToSearchParams = (params: URLSearchParams, view: SavedView | null
 
 const TasksPage = () => {
     const adminView = useAdminView();
+    const reader = useKeylessReader();
     const { hasAgentKey } = useAgentAccess();
     const [searchParams, setSearchParams] = useSearchParams();
     const { search: locationSearch } = useLocation();
@@ -662,7 +664,7 @@ const TasksPage = () => {
                             />
                         ) : undefined}
                     />
-                    {viewMode === 'pipeline' && !adminView.on && !hasAgentKey && <AdminLockedSurface surface="evidence" compact className="px-4 py-2" />}
+                    {viewMode === 'pipeline' && reader.workViews && !adminView.on && !hasAgentKey && <AdminLockedSurface surface="evidence" compact className="px-4 py-2" />}
                     {requestedSavedViewId && savedViewsLoading && (
                         <p role="status" className="tasks-view-notice">{t('tasks.loadingSavedView')}</p>
                     )}

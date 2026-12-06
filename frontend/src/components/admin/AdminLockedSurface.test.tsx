@@ -36,7 +36,7 @@ describe('admin locked surface', () => {
 
     it('says the feature exists, so locked is not mistaken for not built', () => {
         renderWithProviders(<AdminLockedSurface surface="models" />);
-        expect(screen.getByRole('region', { name: 'The model catalog and bindings is hidden' })).toHaveTextContent('The feature is built');
+        expect(screen.getByRole('region', { name: 'Hidden: The model catalog and bindings' })).toHaveTextContent('The feature is built');
     });
 
     it('opens the unlock in place and closes it once the view is on', async () => {

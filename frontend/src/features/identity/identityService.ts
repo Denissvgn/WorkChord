@@ -18,6 +18,8 @@ export interface WorkspaceIdentity {
     observer?: { client_label: string | null; expires_at: string; renewable_until: string } | null;
     /** Server features a client may use, such as `person-run-reads-v1`. */
     features?: string[];
+    /** Whether the server grants the admin view to this session; absent on servers that do not say. */
+    admin?: boolean;
 }
 
 /** One session of this account, or on a trusted-local server, one paired reader. */
