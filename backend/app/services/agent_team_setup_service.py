@@ -91,6 +91,7 @@ from app.services.agent_profile_catalog_service import (
     AgentProfileCatalogService,
 )
 from app.services.agent_routing_rollout import AgentRoutingTopologyReadiness
+from app.services.network_access import build_network_access
 from app.services.agent_service import (
     AgentConflictError,
     AgentPermissionError,
@@ -2607,6 +2608,7 @@ class AgentTeamSetupService:
             previous_acknowledgement_digest=member_record.runtime_acknowledgement_digest,
             role=member.role,
             server_url=manifest.server_url,
+            network_access=build_network_access(),
             required_server_features=manifest.required_server_features,
             skill_package=member.skill_package,
             profile_key=member.profile_key,

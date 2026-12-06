@@ -95,6 +95,17 @@ const runtimeMemberFixture = (
         runtime_instance_id: 'rti-00000000000000000000000000000001',
         role: 'worker',
         server_url: `https://agents.example.test/${actorKey}`,
+        network_access: {
+            mode: 'loopback_only',
+            public_origin: null,
+            host: null,
+            port: null,
+            summary: 'Loopback only',
+            certificate: null,
+            name_resolution_steps: [],
+            trust_steps: [],
+            notes: [],
+        },
         required_server_features: ['assignments'],
         skill_package: {
             name: 'workchord-worker',
@@ -549,6 +560,24 @@ describe('AgentManifestWorkflow authority and readiness', () => {
                     actor_id: 9,
                     role: 'worker',
                     server_url: 'https://agents.example.test/backend-worker',
+                    network_access: {
+                        mode: 'lan',
+                        public_origin: 'https://workchord.home.arpa:8443',
+                        host: 'workchord.home.arpa',
+                        port: 8443,
+                        summary: 'Connect to https://workchord.home.arpa:8443.',
+                        certificate: {
+                            sha256_fingerprint: 'c'.repeat(64),
+                            issuer: 'Example Home CA',
+                            subject: null,
+                            not_after: null,
+                            self_signed: false,
+                            source: 'certificate_file',
+                        },
+                        name_resolution_steps: [],
+                        trust_steps: [],
+                        notes: [],
+                    },
                     required_server_features: ['assignments'],
                     skill_package: {
                         name: 'workchord-worker',
@@ -592,6 +621,11 @@ describe('AgentManifestWorkflow authority and readiness', () => {
                 name: 'Backend Worker',
             }),
         ).closest('summary')).not.toBeNull();
+        expect(memberView.getByText('https://workchord.home.arpa:8443')).toBeInTheDocument();
+        expect(memberView.getByText(i18n.t('agentTeamSetup.networkCertificate', {
+            issuer: 'Example Home CA',
+            fingerprint: 'c'.repeat(64),
+        }))).toBeInTheDocument();
         expect(memberView.getByText(i18n.t('agentTeamSetup.acknowledgementStates.stale'))).toBeVisible();
         expect(memberView.getByText(i18n.t('agentTeamSetup.runtimeIdentity.states.changed'))).toBeVisible();
         expect(memberView.getByText('rti-first')).toBeVisible();
@@ -623,6 +657,7 @@ describe('AgentManifestWorkflow authority and readiness', () => {
             name: 'Shared Worker Name',
         }))).toBeVisible();
         expect(summaryNameViolations(container)).toEqual([]);
+        expect(screen.getAllByText(i18n.t('agentTeamSetup.networkLoopbackOnly'))).toHaveLength(2);
     });
 
     it('requires the current server action and explicit confirmation before apply', async () => {

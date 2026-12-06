@@ -17,6 +17,7 @@ from pydantic import (
     model_validator,
 )
 
+from app.schemas.network_access import NetworkAccess
 from app.autonomy.canonical import (
     StrictContractModel,
     canonical_json_bytes,
@@ -989,6 +990,8 @@ class AgentTeamRuntimeHandoff(AgentTeamSetupModel):
     previous_acknowledgement_digest: str | None = Field(default=None, pattern=SHA256_PATTERN)
     role: Literal["pm", "worker", "verifier"]
     server_url: str
+    # Generated from the server's configured public origin, never from the manifest.
+    network_access: NetworkAccess
     required_server_features: tuple[str, ...]
     skill_package: AgentTeamSkillPackage
     profile_key: str = Field(pattern=STABLE_KEY_PATTERN)

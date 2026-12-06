@@ -364,6 +364,9 @@ async def test_fresh_apply_replay_onboarding_and_runtime_readiness(
     assert status.runtime_ready is False
     assert all(member.handoff is not None for member in status.members)
     assert all(
+        member.handoff.network_access.mode == "loopback_only" for member in status.members
+    )
+    assert all(
         member.availability == "availability_unknown"
         for member in status.members
     )
