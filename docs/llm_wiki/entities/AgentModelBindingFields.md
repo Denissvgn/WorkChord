@@ -1,6 +1,6 @@
 # AgentModelBindingFields
 
-**Location:** `backend/app/schemas/agent_routing.py:425`
+**Location:** `backend/app/schemas/agent_routing.py:439`
 **Kind:** Pydantic model
 **Bases:** `RoutingContractModel`
 **Module:** [agent_routing](../modules/agent_routing.md)

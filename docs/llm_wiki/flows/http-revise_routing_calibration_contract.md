@@ -146,15 +146,15 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| revise_routing_calibration_contract | service.revise | 714 | `service.revise(key, actor, data, command=command)` |
-| revise_routing_calibration_contract | _handle_model_error | 716 | `_handle_model_error(exc)` |
-| _handle_model_error | isinstance (backend/app/routers/agent…log.py:_handle_model_error) | 158 | `isinstance(exc, AgentModelConflictError)` |
-| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 159 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_model_error | exc.detail (backend/app/routers/agent…log.py:_handle_model_error) | 161 | `exc.detail(data not statically known)` |
-| _handle_model_error | isinstance (backend/app/routers/agent…log.py:_handle_model_error) | 163 | `isinstance(exc, LookupError)` |
-| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 164 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
-| _handle_model_error | str (backend/app/routers/agent…log.py:_handle_model_error) | 168 | `str(exc)` |
-| _handle_model_error | _handle_agent_error | 171 | `_handle_agent_error(exc)` |
+| revise_routing_calibration_contract | service.revise | 724 | `service.revise(key, actor, data, command=command)` |
+| revise_routing_calibration_contract | _handle_model_error | 726 | `_handle_model_error(exc)` |
+| _handle_model_error | isinstance (backend/app/routers/agent…log.py:_handle_model_error) | 168 | `isinstance(exc, AgentModelConflictError)` |
+| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 169 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_model_error | exc.detail (backend/app/routers/agent…log.py:_handle_model_error) | 171 | `exc.detail(data not statically known)` |
+| _handle_model_error | isinstance (backend/app/routers/agent…log.py:_handle_model_error) | 173 | `isinstance(exc, LookupError)` |
+| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 174 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
+| _handle_model_error | str (backend/app/routers/agent…log.py:_handle_model_error) | 178 | `str(exc)` |
+| _handle_model_error | _handle_agent_error | 181 | `_handle_agent_error(exc)` |
 | _handle_agent_error | isinstance (backend/app/routers/agent…ing.py:_handle_agent_error) | 111 | `isinstance(exc, AgentPermissionError)` |
 | _handle_agent_error | HTTPException (backend/app/routers/agent…ing.py:_handle_agent_error) | 112 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(...))` |
 
@@ -166,12 +166,12 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `revise_routing_calibration_contract` | `service.revise` | 714 |
-| external_call | `_handle_model_error` | `isinstance` | 158 |
-| external_call | `_handle_model_error` | `HTTPException` | 159 |
-| unresolved_call | `_handle_model_error` | `exc.detail` | 161 |
-| external_call | `_handle_model_error` | `isinstance` | 163 |
-| external_call | `_handle_model_error` | `HTTPException` | 164 |
+| unresolved_call | `revise_routing_calibration_contract` | `service.revise` | 724 |
+| external_call | `_handle_model_error` | `isinstance` | 168 |
+| external_call | `_handle_model_error` | `HTTPException` | 169 |
+| unresolved_call | `_handle_model_error` | `exc.detail` | 171 |
+| external_call | `_handle_model_error` | `isinstance` | 173 |
+| external_call | `_handle_model_error` | `HTTPException` | 174 |
 | external_call | `_handle_agent_error` | `isinstance` | 111 |
 | external_call | `_handle_agent_error` | `HTTPException` | 112 |
 | step_limit | `revise_routing_calibration_contract` | `first 12 steps` | 0 |
