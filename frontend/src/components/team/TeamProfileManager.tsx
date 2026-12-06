@@ -313,7 +313,7 @@ const reusableProfiles = (directory: DirectoryRow[], mode: TeamMemberAssignmentM
         && (entry.profile.profile_kind === 'agent' || entry.profile.profile_kind === 'hybrid')
         && entry.profile.automation_enabled
         && (mode ? entry.profile.assignment_modes.includes(mode) : entry.profile.assignment_modes.length > 0))
-    .sort((a, b) => a.name.localeCompare(b.name) || a.profile.id - b.profile.id);
+    .sort((a, b) => rowProfileName(a).localeCompare(rowProfileName(b)) || a.profile.id - b.profile.id);
 
 /** The choice for an agent without a profile: an existing profile by id, or a new profile created for it. */
 type ProfileChoice = { kind: 'existing'; profileId: number } | { kind: 'new' };
@@ -448,7 +448,7 @@ const AgentWithoutProfileDrawer = ({ row, directory = [], onClose, onCreated, fa
                                             aria-describedby={`team-drawer-profile-${entry.profile.id}-users`}
                                             checked={choice?.kind === 'existing' && choice.profileId === entry.profile.id}
                                             onChange={() => pick({ kind: 'existing', profileId: entry.profile.id })} />
-                                        {entry.name}
+                                        {rowProfileName(entry)}
                                     </label>
                                     <p id={`team-drawer-profile-${entry.profile.id}-users`} className="pl-6 text-content-secondary">
                                         {entry.actors.length > 0 ? t('teamProfiles.profileUsedBy', { agents: usersOf(entry) }) : t('teamProfiles.profileUnused')}
