@@ -311,17 +311,26 @@ class QuotaPlanner:
         return days
 
     async def _pace_hours(self, members: list[TeamMember], first: date, last: date) -> Decimal:
-        """What the rows can lay out at their pace from ``first`` to ``last`` (availability ignored)."""
+        """What the rows can lay out at their pace from ``first`` to ``last``, as the scheduler lays them out.
+
+        The row's availability percentage is ignored; a dated adjustment still sets the percentage of its
+        dates, and absences give no hours.
+        """
+        from app.services.capacity_adjustments import load_dated_availability
         from app.services.capacity_service import CapacityService
 
         total = 0.0
         service = CapacityService(self.db)
+        dated = await load_dated_availability(self.db, [member.id for member in members])
         for member in members:
             coverage = await service.coverage_for(member)
             factor = (1 - member.operational_utilization / 100) * member.professionalism_coefficient
+            adjusted = dict(dated.adjusted_days(member))
+            absent = await service.absence_ranges(member)
             day = first
             while day <= last:
-                total += (coverage.hours(day) or 0) * factor
+                if not any(start <= day <= end for start, end in absent):
+                    total += (coverage.hours(day) or 0) * adjusted.get(day, 100) / 100 * factor
                 day += timedelta(days=1)
         return _hours(Decimal(str(max(total, 0.0))))
 
@@ -372,6 +381,8 @@ class QuotaPlanner:
                            if setting is not None and setting.default_target_utilization_percent is not None
                            else account.default_target_utilization_percent)
             target = targets.get((account_id, entry_id))
+            if target is not None and target.target_utilization_percent is None:
+                target = None  # A cleared target: the default share applies.
             share = target.target_utilization_percent if target is not None else HUNDRED
             tasks = [row for member in rows for row in work_by_member.get(member.id, [])]
             planned_hours = _hours(sum((Decimal(str(row.effort_hours)) for row in tasks
@@ -681,29 +692,35 @@ class IterationModelTargetService:
 
     async def _account_for(self, iteration: Iteration, entry: AgentModelCatalogEntry,
                            account_id: Optional[int]) -> SupplierAccount:
-        from app.services.supplier_capacity_service import SupplierCapacityService
-
-        with internal_authority(self.db):
-            if account_id is not None:
-                account = await self.db.get(SupplierAccount, account_id)
-                if account is None:
-                    raise LookupError("Supplier account not found")
-                return account
+        """The account the target applies to: one that serves the model, named or the only one."""
         plan = await self._plan(iteration)
         used = {basis.account_id for basis in plan.bases.values() if basis.catalog_entry_id == entry.id}
-        if len(used) > 1:
+        with internal_authority(self.db):
+            # Active accounts with an enabled agent bound to the model (as model capacity resolves them).
+            serving = set((await self.db.scalars(
+                select(SupplierAccount.id)
+                .join(AgentActor, AgentActor.supplier_account_id == SupplierAccount.id)
+                .join(AgentModelBinding, AgentModelBinding.actor_id == AgentActor.id)
+                .where(AgentModelBinding.model_catalog_id == entry.id, AgentModelBinding.enabled.is_(True),
+                       AgentActor.enabled.is_(True), SupplierAccount.state == "active"))).all()) | used
+        if account_id is not None:
+            if account_id not in serving:
+                raise PlanningConflict("supplier_account_not_serving_model",
+                                       "This supplier account does not serve the model. Name an account "
+                                       "whose agents are bound to it.")
+            chosen = account_id
+        elif len(used) == 1:
+            chosen = next(iter(used))
+        elif len(used) > 1 or len(serving) > 1:
             raise PlanningConflict("supplier_account_required",
                                    "More than one supplier account serves this model. Name the account.")
-        if not used:
-            with internal_authority(self.db):
-                resolved, reason = (await SupplierCapacityService(self.db)._resolve_entries([entry])).get(
-                    entry.id, (None, "supplier_account_not_set"))
-            if resolved is None:
-                raise PlanningConflict("supplier_account_required",
-                                       "No single supplier account serves this model. Name the account.")
-            used = {resolved}
+        elif serving:
+            chosen = next(iter(serving))
+        else:
+            raise PlanningConflict("supplier_account_required",
+                                   "No supplier account serves this model. Link an agent bound to it to an account.")
         with internal_authority(self.db):
-            return await self.db.get(SupplierAccount, next(iter(used)))
+            return await self.db.get(SupplierAccount, chosen)
 
     @atomic_command
     async def set(self, iteration_id: int, catalog_key: str, data) -> dict[str, Any]:
@@ -731,13 +748,13 @@ class IterationModelTargetService:
             authority = self.db.info.get("authority")
             principal = getattr(authority, "principal_id", None)
             value = data.target_utilization_percent
-            if value is None:
-                if row is not None:
-                    await self.db.delete(row)
-            elif row is None:
-                self.db.add(IterationModelTarget(iteration_id=iteration.id, account_id=account.id,
-                                                 catalog_entry_id=entry.id, target_utilization_percent=value,
-                                                 revision=1, set_by_principal_id=principal))
+            # A cleared target keeps its row (target null), so revisions only ever count up and a stale
+            # expected_revision can never match a recreated target.
+            if row is None:
+                if value is not None:
+                    self.db.add(IterationModelTarget(iteration_id=iteration.id, account_id=account.id,
+                                                     catalog_entry_id=entry.id, target_utilization_percent=value,
+                                                     revision=1, set_by_principal_id=principal))
             elif row.target_utilization_percent != value:
                 row.target_utilization_percent, row.set_by_principal_id = value, principal
                 row.revision += 1
