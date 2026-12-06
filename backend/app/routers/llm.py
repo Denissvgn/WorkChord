@@ -21,9 +21,17 @@ from app.services.scheduler_service import SchedulerService
 
 
 def _writes_some_project(authority) -> bool:
-    """Whether the caller may edit work somewhere: the floor for the authoring helpers."""
-    return authority is not None and (authority.allows(None, "edit")
-        or any(authority.allows(project_id, "edit") for project_id in authority.projects))
+    """Whether the caller may edit work in at least one project: the floor for the authoring helpers.
+
+    A workspace member without a project role edits only unscoped work, so it
+    does not qualify; a workspace admin and a trusted-local session edit every
+    project.
+    """
+    if authority is None or authority.read_only:
+        return False
+    if authority.operator or authority.local:
+        return authority.allows(None, "edit")
+    return any(authority.allows(project_id, "edit") for project_id in authority.projects)
 
 
 async def require_authoring_access(request: Request) -> None:

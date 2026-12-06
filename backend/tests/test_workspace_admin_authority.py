@@ -362,3 +362,54 @@ async def test_authoring_helpers_need_project_edit_not_the_admin_key(managed_sto
                            (f"/api/iterations/{scenario.iterations[0]}/explain-schedule", None)):
             result = await viewer.post(path, json=body)
             assert result.status_code == 403, (path, result.text)
+
+
+async def test_disabling_an_admin_follows_the_grant_rules(managed_store):
+    factory, _, tokens, ids = managed_store
+    await set_role(factory, ids[0], "owner")
+    await set_role(factory, ids[1], "operator")
+    disable = {"enabled": False, "reason": "Account is no longer in use"}
+    async with client(tokens[1], csrf="csrf-1") as operator:
+        for target in (ids[0], ids[1]):
+            result = await operator.put(f"/api/auth/principals/{target}", json=disable)
+            assert result.status_code == 403, result.text
+            assert result.json()["detail"]["code"] == "owner_required"
+    async with client(tokens[0], csrf="csrf-0") as owner:
+        result = await owner.put(f"/api/auth/principals/{ids[0]}", json=disable)
+        assert result.status_code == 409, result.text
+        assert result.json()["detail"]["code"] == "last_owner_required"
+        assert (await owner.put(f"/api/auth/principals/{ids[1]}", json=disable)).status_code == 200
+    async with factory() as db:
+        assert (await db.get(Principal, ids[0])).enabled is True
+        assert (await db.get(Principal, ids[1])).enabled is False
+    async with key_client() as key:
+        assert (await key.put(f"/api/auth/principals/{ids[0]}", json=disable)).status_code == 200
+    async with factory() as db:
+        assert (await db.get(Principal, ids[0])).enabled is False
+
+
+async def test_a_member_without_a_project_role_cannot_use_the_authoring_helpers(managed_store):
+    factory, scenario, tokens, ids = managed_store
+    await set_role(factory, ids[0], "member")
+    async with factory() as db:
+        await db.delete(await db.get(ProjectMembership, (ids[0], scenario.projects[0])))
+        await db.commit()
+    async with client(tokens[0], csrf="csrf-0") as member:
+        for path, body in (("/api/tasks/draft/improve-description", {"current_description": "Draft"}),
+                           ("/api/tasks/draft/formalize", {"title": "Draft"}),
+                           ("/api/tasks/ai/suggest", {"title": "Draft"})):
+            result = await member.post(path, json=body)
+            assert result.status_code == 403, (path, result.text)
+            assert result.json()["detail"]["code"] == "project_write_required"
+    async with factory() as db:
+        assert (await db.scalars(select(CommandAudit).where(CommandAudit.action == "ai_authoring_requested"))).all() == []
+
+
+async def test_explain_schedule_does_not_reveal_a_foreign_iteration(managed_store):
+    _, scenario, tokens, _ = managed_store
+    async with client(tokens[0], csrf="csrf-0") as editor:
+        foreign = await editor.post(f"/api/iterations/{scenario.iterations[1]}/explain-schedule")
+        missing = await editor.post("/api/iterations/999999/explain-schedule")
+    assert foreign.status_code == missing.status_code == 404, (foreign.text, missing.text)
+    assert (foreign.json()["detail"].replace(str(scenario.iterations[1]), "N")
+            == missing.json()["detail"].replace("999999", "N"))

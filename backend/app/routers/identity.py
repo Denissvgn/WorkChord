@@ -277,6 +277,11 @@ async def _other_enabled_human_owners(db, principal_id):
                Principal.kind == "human", Principal.enabled.is_(True)))
 
 
+def _owner_caller(authority):
+    """A signed-in owner, or the admin key: the only callers that grant or end admin access."""
+    return authority.kind == "system" or authority.kind == "human" and authority.workspace_role == "owner"
+
+
 @router.put("/workspace-members/{principal_id}")
 async def workspace_member(principal_id: int, data: MembershipChange, db: Database):
     """Grant, change or revoke a workspace role.
@@ -289,7 +294,7 @@ async def workspace_member(principal_id: int, data: MembershipChange, db: Databa
     require_identity_writes()
     if data.role not in {None, "owner", "operator", "member"}:
         raise AuthorityError("invalid_workspace_role", "Choose a workspace role.", 422)
-    owner_caller = authority.kind == "system" or authority.kind == "human" and authority.workspace_role == "owner"
+    owner_caller = _owner_caller(authority)
     with internal_authority(db):
         if await db.get(Principal, principal_id) is None:
             raise AuthorityError("principal_not_found", "Principal not found.", 404)
@@ -482,6 +487,15 @@ async def recover_principal(principal_id: int, data: PrincipalRecoveryRequest, d
         principal = await db.get(Principal, principal_id)
         if principal is None:
             raise AuthorityError("principal_not_found", "Principal not found.", 404)
+        if not data.enabled and principal.enabled:
+            # Disabling an admin ends their admin access, so it follows the grant rules.
+            membership = await db.get(WorkspaceMembership, principal_id)
+            role = membership.role if membership else None
+            if role in WORKSPACE_ADMIN_ROLES and not _owner_caller(authority):
+                raise AuthorityError("owner_required", "Only a workspace owner can disable an owner or operator.")
+            if (role == "owner" and principal.kind == "human" and authority.kind != "system"
+                    and not await _other_enabled_human_owners(db, principal_id)):
+                raise AuthorityError("last_owner_required", "Keep at least one owner: make someone else an owner first.", 409)
         principal.enabled = data.enabled
         if not data.enabled:
             await db.execute(update(UserSession).where(UserSession.principal_id == principal_id, UserSession.revoked_at.is_(None))
