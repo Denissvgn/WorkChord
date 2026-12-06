@@ -40,7 +40,10 @@ export const QuotaModelWeights = ({ account, canEdit }: { account: SupplierAccou
             setDrafts(current => Object.fromEntries(Object.entries(current).filter(([key]) => key !== model.catalog_key)));
             void queryClient.invalidateQueries({ queryKey: ['supplier-capacity', account.id] });
         },
-        onError: error => toast.error(getApiErrorMessage(error, t('quotaAdmin.weights.saveFailed'))),
+        onError: error => {
+            toast.error(getApiErrorMessage(error, t('quotaAdmin.weights.saveFailed')));
+            void queryClient.invalidateQueries({ queryKey: ['supplier-capacity', account.id] });
+        },
     });
 
     if (capacity.isPending) return <QueryLoadingState message={t('quotaAdmin.weights.loading')} />;

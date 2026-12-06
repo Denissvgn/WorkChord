@@ -12,7 +12,7 @@ import { checkAllocations, formatQuotaAmount, monthWindow, parseAmount, toNumber
 
 type Pending =
     | { kind: 'total'; amount: number; change: QuotaChange }
-    | { kind: 'allocation'; actorId: number; amount: number; revision?: number; change: QuotaChange };
+    | { kind: 'allocation'; actorId: number; amount: number; change: QuotaChange };
 
 /**
  * An API account's total cost limit and each agent's share of it. The page refuses shares that sum above the
@@ -42,9 +42,9 @@ export const QuotaCostLimits = ({ account, canEdit }: { account: SupplierAccount
     const save = useMutation({
         mutationFn: async (next: Pending & { reason: string }) => {
             if (next.kind === 'total') {
-                return supplierQuotaService.setMonthLimit(account.id, window?.key ?? 'month', next.amount, window?.revision ?? 1, next.reason || undefined);
+                return supplierQuotaService.setMonthLimit(account.id, window?.key ?? 'month', next.amount, account.revision, next.reason || undefined);
             }
-            return supplierQuotaService.setAllocation(account.id, next.actorId, next.amount, next.revision, next.reason || undefined);
+            return supplierQuotaService.setAllocation(account.id, next.actorId, next.amount, account.revision, next.reason || undefined);
         },
         onSuccess: (_data, next) => {
             toast.success(t(next.kind === 'total' ? 'quotaAdmin.limits.totalSaved' : 'quotaAdmin.limits.allocationSaved'));
@@ -56,6 +56,7 @@ export const QuotaCostLimits = ({ account, canEdit }: { account: SupplierAccount
         onError: error => {
             toast.error(getApiErrorMessage(error, t('quotaAdmin.limits.saveFailed')));
             setPending(null);
+            void queryClient.invalidateQueries({ queryKey: ['supplier-accounts'] });
         },
     });
 
@@ -75,12 +76,12 @@ export const QuotaCostLimits = ({ account, canEdit }: { account: SupplierAccount
             },
         });
     };
-    const askAllocation = (actorId: number, label: string, previous: number | null, revision?: number) => {
+    const askAllocation = (actorId: number, label: string, previous: number | null) => {
         const amount = parseAmount(drafts[actorId] ?? '');
         if (amount === null) return;
         setPending({
-            kind: 'allocation', actorId, amount, revision,
-            change: { subject: label, from: previous === null ? null : shown(previous), to: shown(amount), raises: previous !== null && amount > previous, sensitive: true },
+            kind: 'allocation', actorId, amount,
+            change: { subject: label, from: previous === null ? null : shown(previous), to: shown(amount), raises: previous === null || amount > previous, sensitive: true },
         });
     };
 
@@ -149,7 +150,7 @@ export const QuotaCostLimits = ({ account, canEdit }: { account: SupplierAccount
                                             type="button"
                                             variant="secondary"
                                             disabled={parsed === null || !check.ok || save.isPending}
-                                            onClick={() => askAllocation(actor.id, label, amount, saved?.revision)}
+                                            onClick={() => askAllocation(actor.id, label, amount)}
                                         >
                                             {t('quotaAdmin.limits.setAllocation')}
                                         </Button>

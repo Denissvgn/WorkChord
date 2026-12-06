@@ -88,10 +88,17 @@ export const QuotaAccountPanel = ({
     const [mode, setMode] = useState<'used' | 'remaining'>('used');
     const [amount, setAmount] = useState('');
     const [reason, setReason] = useState('');
-    const close = () => { setDialog(null); setReason(''); setAmount(''); };
+    const [resetsAt, setResetsAt] = useState('');
+    const close = () => { setDialog(null); setReason(''); setAmount(''); setResetsAt(''); };
     const refresh = () => queryClient.invalidateQueries({ queryKey: ['supplier-accounts'] });
-    const failed = (fallback: string) => (error: unknown) => toast.error(getApiErrorMessage(error, fallback));
+    // A refused write may have used a stale revision, so every failure reads the accounts again.
+    const failed = (fallback: string) => (error: unknown) => {
+        toast.error(getApiErrorMessage(error, fallback));
+        void refresh();
+    };
 
+    const needsReset = account.kind === 'subscription' && !account.windows.find(item => item.key === windowKey)?.state;
+    const resetValid = !needsReset || (resetsAt !== '' && !Number.isNaN(Date.parse(resetsAt)));
     // feedback-policy: mutation pending,toast
     const rename = useMutation({
         mutationFn: () => supplierQuotaService.rename(account.id, account.revision, name.trim()),
@@ -107,7 +114,7 @@ export const QuotaAccountPanel = ({
     // feedback-policy: mutation pending,toast
     const observe = useMutation({
         mutationFn: () => supplierQuotaService.observe(account.id, {
-            window_key: windowKey, [mode]: parseAmount(amount) as number, ...(reason.trim() ? { reason: reason.trim() } : {}),
+            window_key: windowKey, [mode]: parseAmount(amount) as number, ...(needsReset ? { resets_at: new Date(resetsAt).toISOString() } : {}), ...(reason.trim() ? { reason: reason.trim() } : {}),
         }),
         onSuccess: () => { toast.success(t('quotaAdmin.observation.saved')); close(); void refresh(); },
         onError: failed(t('quotaAdmin.observation.failed')),
@@ -207,7 +214,7 @@ export const QuotaAccountPanel = ({
                 </form>
             </Modal>
             <Modal open={dialog === 'observe'} title={t('quotaAdmin.observation.title')} onClose={close} closeLabel={t('actions.close')}>
-                <form className="space-y-3" onSubmit={event => submit(event, () => observe.mutate(), parseAmount(amount) !== null)}>
+                <form className="space-y-3" onSubmit={event => submit(event, () => observe.mutate(), parseAmount(amount) !== null && resetValid)}>
                     <p className="text-sm text-content-secondary">{t('quotaAdmin.observation.help')}</p>
                     <Select label={t('quotaAdmin.observation.window')} value={windowKey} onChange={event => setWindowKey(event.target.value)} disabled={busy}>
                         {account.windows.map(item => <option key={item.key} value={item.key}>{item.key}</option>)}
@@ -224,10 +231,20 @@ export const QuotaAccountPanel = ({
                         required
                         disabled={busy}
                     />
+                    {needsReset && (
+                        <Input
+                            type="datetime-local"
+                            label={t('quotaAdmin.observation.resetsAt')}
+                            value={resetsAt}
+                            onChange={event => setResetsAt(event.target.value)}
+                            required
+                            disabled={busy}
+                        />
+                    )}
                     <Input label={t('quotaAdmin.change.reason')} value={reason} onChange={event => setReason(event.target.value)} disabled={busy} />
                     <div className="flex flex-wrap justify-end gap-2">
                         <Button type="button" variant="ghost" onClick={close}>{t('actions.cancel')}</Button>
-                        <Button type="submit" disabled={busy || parseAmount(amount) === null}>{t('quotaAdmin.observation.save')}</Button>
+                        <Button type="submit" disabled={busy || parseAmount(amount) === null || !resetValid}>{t('quotaAdmin.observation.save')}</Button>
                     </div>
                 </form>
             </Modal>

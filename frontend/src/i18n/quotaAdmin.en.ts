@@ -85,6 +85,7 @@ export const quotaAdminEnglish = {
         used: 'The amount used',
         remaining: 'The amount remaining',
         amount: 'Amount ({{unit}})',
+        resetsAt: 'When the window resets (your local time, required for a window not measured yet)',
         save: 'Save observation',
         saved: 'Observation saved.',
         failed: 'Could not save the observation.',

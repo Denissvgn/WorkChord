@@ -153,8 +153,11 @@ describe('QuotaAdministration', () => {
         await user.click(within(beta).getByRole('button', { name: 'Set share' }));
         const dialog = await screen.findByRole('dialog');
         expect(within(dialog).getByTestId('quota-change-summary')).toHaveTextContent('Set Beta to $50.00.');
+        // A new share needs a reason on the server.
+        expect(within(dialog).getByRole('button', { name: 'Confirm change' })).toBeDisabled();
+        await user.type(within(dialog).getByLabelText(/^Reason/), 'New share for Beta');
         await user.click(within(dialog).getByRole('button', { name: 'Confirm change' }));
-        await waitFor(() => expect(service.setAllocation).toHaveBeenCalledWith(2, 12, 50, undefined, undefined));
+        await waitFor(() => expect(service.setAllocation).toHaveBeenCalledWith(2, 12, 50, 9, 'New share for Beta'));
     });
 
     it('names the old and new amounts when raising the total and requires a reason', async () => {
@@ -169,7 +172,7 @@ describe('QuotaAdministration', () => {
         expect(confirm).toBeDisabled();
         await user.type(within(dialog).getByLabelText(/^Reason/), 'Budget raised for December');
         await user.click(confirm);
-        await waitFor(() => expect(service.setMonthLimit).toHaveBeenCalledWith(2, 'month', 150, 5, 'Budget raised for December'));
+        await waitFor(() => expect(service.setMonthLimit).toHaveBeenCalledWith(2, 'month', 150, 9, 'Budget raised for December'));
     });
 
     it('refuses a total below the shares already given', async () => {
@@ -178,6 +181,32 @@ describe('QuotaAdministration', () => {
         await user.type(within(account).getByLabelText(/^New monthly total/), '30');
         expect(within(account).getByRole('button', { name: 'Change total' })).toBeDisabled();
         expect(within(account).getByText(/below what the agents’ shares already add up to/)).toBeInTheDocument();
+    });
+
+    it('asks when an unmeasured subscription window resets and sends it with the observation', async () => {
+        service.list.mockResolvedValue([subscription({ windows: [{ key: 'weekly', applies_to: [], limit: '100', revision: 1, state: null }] })]);
+        service.observe.mockResolvedValue(subscription());
+        const { user } = renderQuotas();
+        const account = await screen.findByTestId('quota-account-1');
+        await user.click(within(account).getByRole('button', { name: 'Enter an observed quota' }));
+        await user.type(screen.getByLabelText(/^Amount/), '30');
+        expect(screen.getByRole('button', { name: 'Save observation' })).toBeDisabled();
+        await user.type(screen.getByLabelText(/^When the window resets/), '2999-01-01T00:00');
+        await user.click(screen.getByRole('button', { name: 'Save observation' }));
+        await waitFor(() => expect(service.observe).toHaveBeenCalledWith(1, { window_key: 'weekly', used: 30, resets_at: new Date('2999-01-01T00:00').toISOString() }));
+    });
+
+    it('reads the accounts again when a write is refused', async () => {
+        service.rename.mockRejectedValue({ response: { status: 409, data: { detail: { code: 'supplier_account_revision_conflict', message: 'changed' } } } });
+        const { user } = renderQuotas();
+        const account = await screen.findByTestId('quota-account-1');
+        await user.click(within(account).getByRole('button', { name: 'Rename' }));
+        const input = screen.getByLabelText(/^Account name/);
+        await user.clear(input);
+        await user.type(input, 'Renamed');
+        const calls = service.list.mock.calls.length;
+        await user.click(screen.getByRole('button', { name: 'Save name' }));
+        await waitFor(() => expect(service.list.mock.calls.length).toBeGreaterThan(calls));
     });
 
     it('sets and clears a person weight', async () => {
