@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AxiosError } from 'axios';
 import type { AxiosAdapter, InternalAxiosRequestConfig } from 'axios';
-import api, { IDENTITY_EXPIRED_EVENT } from './api';
+import api, { IDENTITY_EXPIRED_EVENT, setSessionIntegrity } from './api';
 import { agentService } from './agentService';
 
 const originalAdapter = api.defaults.adapter;
@@ -51,6 +51,7 @@ describe('refused reads through the API client', () => {
         window.removeEventListener(IDENTITY_EXPIRED_EVENT, ended);
         api.defaults.adapter = originalAdapter;
         ended.mockClear();
+        setSessionIntegrity(null, false);
     });
 
     it.each(keyGatedReads)('reports a refused key on the %s read to its caller without ending the session', async (_name, read, url) => {
@@ -64,6 +65,13 @@ describe('refused reads through the API client', () => {
         const adapter = answer(401);
         await expect(read()).rejects.toMatchObject({ response: { status: 401 } });
         expect(adapter).toHaveBeenCalledWith(expect.objectContaining({ url }));
+        expect(ended).toHaveBeenCalledTimes(1);
+    });
+
+    it.each(keyGatedReads)('ends the session when the %s read is refused for a person, who sends no key', async (_name, read) => {
+        setSessionIntegrity('token', true);
+        answer(401);
+        await expect(read()).rejects.toMatchObject({ response: { status: 401 } });
         expect(ended).toHaveBeenCalledTimes(1);
     });
 });
