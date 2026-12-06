@@ -3031,6 +3031,8 @@ class AgentWorkService:
         )
         self.db.add(run)
         await self.db.flush()
+        from app.services.supplier_run_service import SupplierRunService
+        await SupplierRunService(self.db).on_run_started(run)
         response = AgentWorkBeginResponse(
             assignment=self._execution_assignment_view(
                 assignment, run,

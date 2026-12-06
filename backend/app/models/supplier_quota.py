@@ -213,9 +213,93 @@ def immutable_ledger(*_args):
 event.listen(SupplierQuotaLedgerEntry, "before_update", immutable_ledger)
 event.listen(SupplierQuotaLedgerEntry, "before_delete", immutable_ledger)
 
+CHARGE_STATES = ("open", "provisional", "settled")
+CHARGE_BASES = ("measured", "reported_cost", "card_estimate", "pricing_basis", "provisional", "simulated")
+CHARGE_FLAGS = ("none", "unmeasured", "unreported", "partial", "unconvertible")
+
+
+class SupplierRunCharge(Base):
+    """What one agent run charged to its supplier account, keyed by the run's identity.
+
+    A subscription run carries an estimate from its start until a measurement
+    after it replaces the estimate, and is linked to the measurements before
+    and after it. An API run carries its expected charge until its usage
+    report is converted and booked; corrections book only the difference.
+    """
+
+    __tablename__ = "supplier_run_charges"
+    __table_args__ = (
+        UniqueConstraint("account_id", "run_identity", name="uq_supplier_run_charges_account_run"),
+        CheckConstraint(f"state IN ({_quoted(CHARGE_STATES)})", name="ck_supplier_run_charges_state"),
+        CheckConstraint(f"basis IS NULL OR basis IN ({_quoted(CHARGE_BASES)})", name="ck_supplier_run_charges_basis"),
+        CheckConstraint(f"flag IN ({_quoted(CHARGE_FLAGS)})", name="ck_supplier_run_charges_flag"),
+        CheckConstraint("expected_amount >= 0", name="ck_supplier_run_charges_expected"),
+        CheckConstraint("revision >= 1", name="ck_supplier_run_charges_revision"),
+        Index("ix_supplier_run_charges_account_state", "account_id", "state"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    account_id: Mapped[int] = mapped_column(ForeignKey("supplier_accounts.id", ondelete="RESTRICT"), nullable=False)
+    run_identity: Mapped[str] = mapped_column(String(64), nullable=False)
+    run_id: Mapped[Optional[int]] = mapped_column(ForeignKey("agent_runs.id", ondelete="SET NULL"), nullable=True,
+                                                  index=True)
+    actor_id: Mapped[Optional[int]] = mapped_column(ForeignKey("agent_actors.id", ondelete="SET NULL"), nullable=True)
+    catalog_entry_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("agent_model_catalog_entries.id", ondelete="SET NULL"), nullable=True)
+    # The window instance an API booking went to (the one containing the report's interval end).
+    window_state_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("supplier_quota_window_states.id", ondelete="RESTRICT"), nullable=True)
+    run_started_at: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False)
+    run_ended_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime(), nullable=True)
+    # The amount counted as ``estimated`` on the account's windows while ``estimate_open``.
+    expected_amount: Mapped[Decimal] = mapped_column(Amount(), nullable=False, default=Decimal("0"))
+    estimate_open: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    booked_total: Mapped[Decimal] = mapped_column(Amount(), nullable=False, default=Decimal("0"))
+    basis: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
+    estimate: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=false())
+    flag: Mapped[str] = mapped_column(String(20), nullable=False, default="none", server_default="none")
+    last_sequence: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
+    state: Mapped[str] = mapped_column(String(20), nullable=False, default="open", server_default="open")
+    measured_before_entry_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("supplier_quota_ledger.id", ondelete="RESTRICT"), nullable=True)
+    measured_after_entry_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("supplier_quota_ledger.id", ondelete="RESTRICT"), nullable=True)
+    details: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    revision: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now, onupdate=utc_now, nullable=False)
+
+
+class SupplierWeightSample(Base):
+    """Percent of a weekly window one run consumed per hour, from the measurements around it."""
+
+    __tablename__ = "supplier_weight_samples"
+    __table_args__ = (
+        UniqueConstraint("run_charge_id", name="uq_supplier_weight_samples_charge"),
+        CheckConstraint("run_hours > 0", name="ck_supplier_weight_samples_hours"),
+        Index("ix_supplier_weight_samples_account_entry", "account_id", "catalog_entry_id", "id"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    account_id: Mapped[int] = mapped_column(ForeignKey("supplier_accounts.id", ondelete="RESTRICT"), nullable=False)
+    catalog_entry_id: Mapped[int] = mapped_column(
+        ForeignKey("agent_model_catalog_entries.id", ondelete="RESTRICT"), nullable=False)
+    run_charge_id: Mapped[int] = mapped_column(ForeignKey("supplier_run_charges.id", ondelete="RESTRICT"),
+                                               nullable=False)
+    run_id: Mapped[Optional[int]] = mapped_column(ForeignKey("agent_runs.id", ondelete="SET NULL"), nullable=True)
+    window_key: Mapped[str] = mapped_column(String(60), nullable=False)
+    used_before: Mapped[Decimal] = mapped_column(Amount(), nullable=False)
+    used_after: Mapped[Decimal] = mapped_column(Amount(), nullable=False)
+    run_hours: Mapped[Decimal] = mapped_column(Amount(), nullable=False)
+    sample: Mapped[Decimal] = mapped_column(Amount(), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now, nullable=False)
+
+
 SUPPLIER_QUOTA_TABLES = frozenset({
     SupplierAccount.__tablename__,
     SupplierQuotaWindow.__tablename__,
     SupplierQuotaWindowState.__tablename__,
     SupplierQuotaLedgerEntry.__tablename__,
+    SupplierRunCharge.__tablename__,
+    SupplierWeightSample.__tablename__,
 })

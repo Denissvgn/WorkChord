@@ -199,6 +199,8 @@ class SupplierAccountResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
     amounts_visible: bool
+    # Runs of the last 7 days by flag (unmeasured, unreported, partial, unconvertible); hidden from planning readers.
+    flagged_runs: Optional[dict[str, int]] = None
     windows: list[SupplierWindowResponse]
     actors: list[SupplierActorSummary]
 
@@ -251,3 +253,54 @@ class SupplierResolution(BaseModel):
     account_key: Optional[str]
     candidates: list[dict[str, Any]] = Field(default_factory=list)
     session_limited_until: Optional[datetime] = None
+
+
+class SupplierRunMeasurement(BaseModel):
+    ledger_entry_id: int
+    observed_at: datetime
+    used_percent: Optional[Decimal]
+
+
+class SupplierWeightSampleResponse(BaseModel):
+    window_key: str
+    used_before: Decimal
+    used_after: Decimal
+    run_hours: Decimal
+    # Percent of the weekly window per hour of the run.
+    sample: Decimal
+
+
+class SupplierRunChargeResponse(BaseModel):
+    """What one run charged to its account: open while its estimate counts, provisional or settled after."""
+
+    id: int
+    account_id: int
+    run_id: Optional[int]
+    run_identity: str
+    actor_id: Optional[int]
+    catalog_key: Optional[str]
+    run_started_at: datetime
+    run_ended_at: Optional[datetime]
+    state: Literal["open", "provisional", "settled"]
+    basis: Optional[Literal["measured", "reported_cost", "card_estimate", "pricing_basis", "provisional", "simulated"]]
+    flag: Literal["none", "unmeasured", "unreported", "partial", "unconvertible"]
+    estimate: bool
+    estimate_open: bool
+    expected_amount: Decimal
+    booked_total: Decimal
+    last_sequence: Optional[int]
+    window_state_id: Optional[int]
+    measured_before: Optional[SupplierRunMeasurement]
+    measured_after: Optional[SupplierRunMeasurement]
+    weight_sample: Optional[SupplierWeightSampleResponse]
+    details: dict[str, Any]
+    revision: int
+    created_at: datetime
+    updated_at: datetime
+
+
+class SupplierRunPage(BaseModel):
+    items: list[SupplierRunChargeResponse]
+    has_more: bool
+    next_before_id: Optional[int]
+    limit: int

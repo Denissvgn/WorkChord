@@ -1116,6 +1116,8 @@ class AgentService:
         )
         self.db.add(run)
         await self.db.flush()
+        from app.services.supplier_run_service import SupplierRunService
+        await SupplierRunService(self.db).on_run_started(run)
         if data.task_id:
             await self.task_service.record_task_event(
                 data.task_id,

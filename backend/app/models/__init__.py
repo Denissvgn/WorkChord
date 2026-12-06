@@ -178,6 +178,8 @@ from app.models.supplier_quota import (
     SupplierQuotaLedgerEntry,
     SupplierQuotaWindow,
     SupplierQuotaWindowState,
+    SupplierRunCharge,
+    SupplierWeightSample,
 )
 from app.models.runtime_observation import AgentRuntimeObservation
 from app.models.time_entry import TimeEntry, TimeEntryRevision

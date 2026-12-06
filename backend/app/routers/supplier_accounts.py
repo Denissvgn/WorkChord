@@ -1,6 +1,6 @@
 """Supplier accounts: agent quota measurements, admin commands and reads for operators and PM agents."""
 
-from typing import Annotated, NoReturn, Optional
+from typing import Annotated, Literal, NoReturn, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -20,9 +20,11 @@ from app.schemas.supplier_quota import (
     SupplierObservationCreate,
     SupplierQuotaMeasurement,
     SupplierResolution,
+    SupplierRunPage,
     SupplierWindowUpdate,
 )
 from app.services.supplier_quota_service import SupplierQuotaError, SupplierQuotaService, read_access, require_admin
+from app.services.supplier_run_service import SupplierRunService
 
 router = APIRouter()
 Database = Annotated[AsyncSession, Depends(get_db, scope="function")]
@@ -187,5 +189,26 @@ async def list_supplier_ledger(
     try:
         return await SupplierQuotaService(db).ledger(account_id, access=_access(request), before_id=before_id,
                                                      limit=limit)
+    except Exception as exc:
+        _refuse(exc)
+
+
+@router.get("/supplier-accounts/{account_id}/runs", response_model=SupplierRunPage)
+async def list_supplier_runs(
+    account_id: int,
+    request: Request,
+    db: Database,
+    before_id: Optional[int] = Query(default=None, gt=0),
+    limit: int = Query(default=50, ge=1, le=200),
+    flag: Optional[Literal["none", "unmeasured", "unreported", "partial", "unconvertible"]] = Query(default=None),
+):
+    """What each run charged, newest first: estimate, measurements around it, booked total, basis and flag.
+
+    Runs that ended over 30 minutes ago without a measurement (subscription) or
+    a usable usage report (API) are flagged before the page is read.
+    """
+    try:
+        return await SupplierRunService(db).list_runs(account_id, access=_access(request), before_id=before_id,
+                                                      limit=limit, flag=flag)
     except Exception as exc:
         _refuse(exc)

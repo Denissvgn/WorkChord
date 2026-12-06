@@ -316,6 +316,8 @@ class SupplierQuotaService:
         actors = (await self.db.scalars(select(AgentActor).where(AgentActor.supplier_account_id == account.id)
                                         .order_by(AgentActor.id))).all()
         hidden_charge = not amounts and account.kind == "api"
+        from app.services.supplier_run_service import SupplierRunService
+        flagged = None if not amounts else await SupplierRunService(self.db, self).flag_counts(account.id, now)
         return {
             "id": account.id, "key": account.key, "name": account.name, "provider": account.provider,
             "harness": account.harness, "kind": account.kind, "quota_unit": account.quota_unit,
@@ -324,6 +326,7 @@ class SupplierQuotaService:
             "default_run_percent": account.default_run_percent,
             "default_run_charge": None if hidden_charge else account.default_run_charge,
             "state": account.state, "created_by": account.created_by, "revision": account.revision,
+            "flagged_runs": flagged,
             "created_at": account.created_at, "updated_at": account.updated_at, "amounts_visible": amounts,
             "windows": windows,
             "actors": [{"id": actor.id, "name": actor.name, "display_name": actor.display_name,
@@ -512,9 +515,14 @@ class SupplierQuotaService:
             elif account.kind != "subscription":
                 reason = "supplier_account_not_measured"
             elif data.windows:
+                weekly = None
                 for measured in data.windows:
-                    await self._apply_measured_window(account, measured, observed_at, actor.id)
+                    applied = await self._apply_measured_window(account, measured, observed_at, actor.id)
+                    if measured.key == SUBSCRIPTION_WINDOW:
+                        weekly = applied
                 recorded = True
+                from app.services.supplier_run_service import SupplierRunService
+                await SupplierRunService(self.db, self).after_measurement(account, actor.id, observed_at, weekly)
         await self._set_actor(actor.id, session_limited_until=data.session_limited_until)
         await self.db.flush()
         view = None
@@ -525,7 +533,8 @@ class SupplierQuotaService:
                 "account": view, "session_limited_until": self.session_limit(actor)}
 
     async def _apply_measured_window(self, account: SupplierAccount, measured, observed_at: datetime,
-                                     actor_id: int) -> None:
+                                     actor_id: int) -> Optional[SupplierQuotaLedgerEntry]:
+        """Set the window from the measurement; return its observation entry when it set the state."""
         source_ref = f"measurement:{actor_id}:{observed_at.isoformat()}:{measured.key}"
         used = _amount(measured.used_percent)
         resets_at = as_utc(measured.resets_at)
@@ -539,7 +548,7 @@ class SupplierQuotaService:
                 raise SupplierQuotaError("supplier_measurement_conflict",
                                          f"A different measurement of {measured.key} at this time was recorded.",
                                          window_key=measured.key)
-            return
+            return None
         window = await self.db.scalar(select(SupplierQuotaWindow).where(
             SupplierQuotaWindow.account_id == account.id, SupplierQuotaWindow.key == measured.key))
         if window is None:
@@ -560,15 +569,14 @@ class SupplierQuotaService:
         if state is None:
             state = await self._new_state(window, resets_at - WEEK, resets_at, source="measured",
                                           observed_at=observed_at, used=used)
-            self._entry(account, "observation", used, state=state, used_after=used, source_ref=source_ref,
-                        actor_id=actor_id, details={**record, "first_measurement": True})
-            return
+            return self._entry(account, "observation", used, state=state, used_after=used, source_ref=source_ref,
+                               actor_id=actor_id, details={**record, "first_measurement": True})
         last = as_utc(state.last_observed_at) if state.last_observed_at else None
         if last is not None and observed_at < last or resets_at <= as_utc(state.starts_at):
             # The newest observation wins: an older one is recorded and changes nothing.
             self._entry(account, "observation", ZERO, state=state, used_after=state.used, source_ref=source_ref,
                         actor_id=actor_id, details={**record, "superseded": True})
-            return
+            return None
         stored_reset = as_utc(state.resets_at)
         if observed_at >= stored_reset or resets_at >= stored_reset + EARLY_RESET:
             if observed_at < stored_reset:
@@ -592,8 +600,8 @@ class SupplierQuotaService:
         state.used, state.estimated = used, ZERO
         state.last_source, state.last_observed_at = "measured", observed_at
         state.revision += 1
-        self._entry(account, "observation", drift, state=state, used_after=used, source_ref=source_ref,
-                    actor_id=actor_id, details={**record, "previous_used": previous_used})
+        return self._entry(account, "observation", drift, state=state, used_after=used, source_ref=source_ref,
+                           actor_id=actor_id, details={**record, "previous_used": previous_used})
 
     # ------------------------------------------------------------------ admin commands
     def _check_revision(self, account: SupplierAccount, expected: Optional[int]) -> None:
@@ -754,6 +762,9 @@ class SupplierQuotaService:
         state.revision += 1
         self._entry(account, "person_entry", drift, state=state, used_after=state.used, reason=data.reason,
                     details=record)
+        # The observation replaces the estimates of runs that ended before it; runs still in flight count again.
+        from app.services.supplier_run_service import SupplierRunService
+        await SupplierRunService(self.db, self).after_measurement(account, None, observed_at, None, agent=False)
         await self.db.flush()
         return await self.account_view(account)
 

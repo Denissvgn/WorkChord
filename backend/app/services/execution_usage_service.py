@@ -150,6 +150,9 @@ class ExecutionUsageService:
             await self.db.flush()
         finally:
             approved.discard(authorization)
+        # The accepted report changes the run's supplier quota once, in this transaction.
+        from app.services.supplier_run_service import SupplierRunService
+        await SupplierRunService(self.db).on_usage_report(run, row, data)
         return self.response(row)
 
     async def summary(self, *, project_id=None, iteration_id=None, lookback_days=30, budget_amount=None, budget_currency=None,
