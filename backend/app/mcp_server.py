@@ -16,7 +16,7 @@ from app.services.identity_service import IdentityService
 from mcp.server.fastmcp.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp.types import ToolAnnotations
-from pydantic import ValidationError as PydanticValidationError, WithJsonSchema
+from pydantic import Field, ValidationError as PydanticValidationError, WithJsonSchema
 from starlette.responses import PlainTextResponse
 from starlette.routing import Route
 from starlette.types import ASGIApp, Receive, Scope, Send
@@ -524,7 +524,7 @@ def create_mcp_server() -> FastMCP:
         )
 
     @mcp.tool(annotations=READ_ONLY_TOOL)
-    async def agent_get_supplier_quota(account_id: int | None = None) -> dict[str, Any] | list[dict[str, Any]]:
+    async def agent_get_supplier_quota(account_id: Annotated[int | None, Field(gt=0)] = None) -> dict[str, Any] | list[dict[str, Any]]:
         """Read supplier accounts with their quota windows (used, remaining, reset time, source, age)."""
         return await _tool_call(
             QUOTA_READ_SCOPES,
@@ -533,13 +533,15 @@ def create_mcp_server() -> FastMCP:
 
     @mcp.tool(annotations=READ_ONLY_TOOL)
     async def agent_get_model_capacity(
-        account_id: int | None = None,
-        catalog_key: str | None = None,
-        actor_id: int | None = None,
+        account_id: Annotated[int | None, Field(gt=0)] = None,
+        catalog_key: Annotated[str | None, Field(min_length=1, max_length=120)] = None,
+        actor_id: Annotated[int | None, Field(gt=0)] = None,
     ) -> dict[str, Any]:
-        """Read what each model and each agent bound to it can still take, with the inputs of the calculation."""
+        """Read what each model and agent can still take, with the inputs of the calculation.
+
+        An agent without a planning or team scope reads only its own capacity (leave the filters empty)."""
         return await _tool_call(
-            QUOTA_READ_SCOPES,
+            None,
             lambda db, actor: mcp_agent_tools.get_model_capacity(
                 db, actor, account_id=account_id, catalog_key=catalog_key, actor_id=actor_id
             ),
@@ -547,12 +549,12 @@ def create_mcp_server() -> FastMCP:
 
     @mcp.tool(annotations=READ_ONLY_TOOL)
     async def agent_list_model_cards(
-        provider: str | None = None,
-        domain: str | None = None,
-        modality: str | None = None,
-        max_input_price: Decimal | None = None,
-        max_output_price: Decimal | None = None,
-        catalog_key: str | None = None,
+        provider: Annotated[str | None, Field(max_length=120)] = None,
+        domain: Annotated[str | None, Field(max_length=80)] = None,
+        modality: Annotated[str | None, Field(max_length=120)] = None,
+        max_input_price: Annotated[Decimal | None, Field(ge=0, max_digits=24, decimal_places=12)] = None,
+        max_output_price: Annotated[Decimal | None, Field(ge=0, max_digits=24, decimal_places=12)] = None,
+        catalog_key: Annotated[str | None, Field(max_length=120)] = None,
         include_retired: bool = False,
     ) -> list[dict[str, Any]]:
         """List model cards (capability, list price, speed); every filter given must match."""

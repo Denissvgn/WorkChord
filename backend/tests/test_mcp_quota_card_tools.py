@@ -157,9 +157,10 @@ async def test_quota_and_capacity_reads_name_the_missing_scope(mcp_store, clock,
     factory, scenario, _ = mcp_store
     await _store(factory, scenario)
     worker_key = scenario.actor_keys[0]
-    for name in ("agent_get_supplier_quota", "agent_get_model_capacity"):
-        message = await refusal(name, worker_key)
-        assert "agent_permission_denied" in message and "planning:read" in message
+    message = await refusal("agent_get_supplier_quota", worker_key)
+    assert "planning:read" in message
+    # Capacity of other agents, accounts or models needs the planning scope; a worker's own does not.
+    assert "planning:read" in await refusal("agent_get_model_capacity", worker_key, catalog_key=CATALOG_KEY)
     # An unauthenticated call is refused before any read.
     assert "agent_authentication_failed" in await refusal("agent_get_supplier_quota", "")
 
@@ -215,3 +216,76 @@ async def test_creating_a_card_needs_the_catalog_scope_and_refuses_what_http_ref
     invalid = await refusal("agent_create_model_card", AUTHOR_KEY, payload={**CARD, "key": "bad", "name": ""},
                             **_command("invalid"))
     assert "agent_validation_error" in invalid
+
+
+async def test_card_reads_refuse_the_input_http_refuses(mcp_store, operator_key):
+    factory, scenario, _ = mcp_store
+    await _store(factory, scenario)
+    for arguments in ({"max_input_price": "-1"}, {"max_output_price": "-0.5"}, {"provider": "x" * 121},
+                      {"domain": "x" * 81}, {"modality": "x" * 121}, {"catalog_key": "x" * 121}):
+        await refusal("agent_list_model_cards", PM_KEY, **arguments)
+    for arguments in ({"account_id": 0}, {"actor_id": 0}, {"catalog_key": ""}):
+        await refusal("agent_get_model_capacity", PM_KEY, **arguments)
+    await refusal("agent_get_supplier_quota", PM_KEY, account_id=0)
+
+
+async def _api_scenario(factory, scenario):
+    """An API account with two bound agents holding different allocations."""
+    from tests.test_supplier_cost_limits import _allocate, _api_account
+
+    await _store(factory, scenario)
+    first, second = scenario.actors[0], scenario.actors[1]
+    account_id = await _api_account(factory, [first, second], limit="100", charge="10")
+    await _allocate(factory, account_id, first, "40")
+    await _allocate(factory, account_id, second, "35")
+    return account_id, first, second
+
+
+async def test_a_worker_sees_only_its_own_allocation_and_agent_in_the_measurement_response(
+        mcp_store, clock, operator_key):
+    factory, scenario, _ = mcp_store
+    account_id, first, second = await _api_scenario(factory, scenario)
+    body = _measurement("10")
+    async with _client() as client:
+        http = await client.post("/api/agent/supplier-quota/measurements", headers=_worker(scenario), json=body)
+        assert http.status_code == 200, http.text
+        via_mcp = await call("agent_report_supplier_quota", scenario.actor_keys[0], payload=body)
+        for account in (http.json()["account"], via_mcp["account"]):
+            assert [item["id"] for item in account["actors"]] == [first]
+            limits = account["cost_limits"]
+            assert [item["actor_id"] for item in limits["allocations"]] == [first]
+            assert limits["allocations"][0]["remaining"] is not None
+            assert all(limits[key] is None for key in ("total", "spent", "remaining", "allocated", "unallocated",
+                                                       "allocated_percent", "min_reservation"))
+            assert account["min_reservation"] is None and account["default_run_charge"] is None
+            assert all(window["limit"] is None for window in account["windows"])
+            assert str(second) not in json.dumps(account["limit_notices"])
+        pm = (await client.get(f"/api/supplier-accounts/{account_id}", headers=PM)).json()
+        assert sorted(item["actor_id"] for item in pm["cost_limits"]["allocations"]) == sorted([first, second])
+        assert pm["cost_limits"]["total"] is not None and len(pm["actors"]) == 2
+
+
+async def test_a_worker_reads_its_own_capacity_and_nobody_elses(mcp_store, clock, operator_key):
+    factory, scenario, _ = mcp_store
+    account_id, first, second = await _api_scenario(factory, scenario)
+    worker_key = scenario.actor_keys[0]
+    async with _client() as client:
+        http = await client.get("/api/supplier-capacity", headers=_worker(scenario))
+        assert http.status_code == 200, http.text
+        mine = http.json()
+        assert mine["models"] == [] and [item["actor_id"] for item in mine["agents"]] == [first]
+        agent = mine["agents"][0]
+        assert agent["allocation_remaining"] is not None and agent["account_remaining_units"] is None
+        assert "available_hours" in agent
+        assert _without_clock(await call("agent_get_model_capacity", worker_key)) == _without_clock(mine)
+        own = await client.get(f"/api/supplier-capacity?actor_id={first}", headers=_worker(scenario))
+        assert own.status_code == 200
+        for query in (f"actor_id={second}", f"account_id={account_id}", f"catalog_key={CATALOG_KEY}"):
+            other = await client.get(f"/api/supplier-capacity?{query}", headers=_worker(scenario))
+            assert other.status_code == 403, query
+            assert "planning:read" in other.text
+        assert "planning:read" in await refusal("agent_get_model_capacity", worker_key, actor_id=second)
+        # The PM read is unchanged: both agents, with the account amounts.
+        pm = (await client.get("/api/supplier-capacity", headers=PM)).json()
+        assert {item["actor_id"] for item in pm["agents"]} >= {first, second}
+        assert (await client.get("/api/supplier-accounts", headers=_worker(scenario))).status_code == 403

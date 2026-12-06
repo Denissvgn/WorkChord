@@ -250,9 +250,10 @@ class SupplierCostLimits(BaseModel):
     min_reservation: Optional[Decimal]
     allocated: Optional[Decimal]
     unallocated: Optional[Decimal]
-    spent_percent: Decimal
-    reserved_percent: Decimal
-    allocated_percent: Decimal
+    # Hidden from worker agents, who see only their own allocation.
+    spent_percent: Optional[Decimal]
+    reserved_percent: Optional[Decimal]
+    allocated_percent: Optional[Decimal]
     # No work is handed to the account's agents: less than the smallest reservation is left.
     limit_reached: bool
     allocations: list[SupplierAllocationResponse]

@@ -1857,9 +1857,14 @@ async def get_model_capacity(
 ) -> dict[str, Any]:
     """MCP handler: what each model and bound agent can still take, as GET /supplier-capacity."""
 
-    access = read_access(db.info.get("authority"))
+    authority = db.info.get("authority")
+    access = read_access(authority, worker_ok=True)
     result = await SupplierCapacityService(db).read(
-        account_id=account_id, catalog_key=catalog_key, actor_id=actor_id, access=access
+        account_id=account_id,
+        catalog_key=catalog_key,
+        actor_id=actor_id,
+        access=access,
+        viewer_id=actor.id if access == "worker" else None,
     )
     return SupplierCapacityRead.model_validate(result).model_dump(mode="json")
 
