@@ -506,8 +506,10 @@ describe('Team page', () => {
             ]);
             renderTeam();
 
-            await waitFor(() => expect(within(rowFor('Planner')).getByTestId('configured-roles')).toHaveTextContent('Current PM of the team'));
-            expect(within(rowFor('Planner')).getByTestId('allowed-roles')).toHaveTextContent('Can own work');
+            // The current PM is named by its actor, the way the role step names it; its profile stays beneath.
+            await waitFor(() => expect(within(rowFor('Lead (lead)')).getByTestId('configured-roles')).toHaveTextContent('Current PM of the team'));
+            expect(within(rowFor('Lead (lead)')).getByText('Profile: Planner')).toBeVisible();
+            expect(within(rowFor('Lead (lead)')).getByTestId('allowed-roles')).toHaveTextContent('Can own work');
             expect(within(rowFor('Spare PM (spare-pm)')).getByTestId('configured-roles')).toHaveTextContent('PM actor, not the current PM');
             // Allowing ownership work does not make a person the PM.
             const person = within(rowFor('Operator Person'));
