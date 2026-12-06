@@ -27,7 +27,7 @@ Agent connection cells show the shared state from the team status where it cover
 | `../ui` | `Pill`, `TableFrame` | — | compiler-dependent |
 | `./TeamProfileManager` | `TeamProfileManager` | — | compiler-dependent |
 | `./directoryModel` | `AgentStatus`, `DirectoryActor`, `DirectoryConnection`, `DirectoryRow`, `RosterState` | Specifier | compiler-dependent |
-| `./directoryModel` | `buildDirectory`, `connectionLabelKey`, `distinctRole`, `indexTeamStatus`, `modelName`, `rosterActorLabel` | — | compiler-dependent |
+| `./directoryModel` | `buildDirectory`, `connectionLabelKey`, `distinctRole`, `indexTeamStatus`, `modelName`, `profileBeneath`, `rosterActorLabel` | — | compiler-dependent |
 | `@tanstack/react-query` | `useQuery` | — | compiler-dependent |
 | `lucide-react` | `Bot`, `User` | — | compiler-dependent |
 | `react` | `ReactNode`, `RefObject` | Specifier | compiler-dependent |

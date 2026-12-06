@@ -301,7 +301,10 @@ async def get_task(
     iteration_service = IterationService(db)
     iteration = await iteration_service.get_by_id(task.iteration_id)
 
-    return service.task_to_response(task, iteration.end_date if iteration else None)
+    response = service.task_to_response(task, iteration.end_date if iteration else None)
+    from app.services.task_routing_service import routing_check_on_read
+    response.routing_check = await routing_check_on_read(db, task)
+    return response
 
 
 @router.get(

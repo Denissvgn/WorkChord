@@ -210,6 +210,12 @@ export const rosterActorLabel = (actor: AgentActorRosterItem, translate?: (key: 
     });
 };
 
+/** The name a row's profile goes by, whatever the row is named by in the directory. */
+export const rowProfileName = (row: DirectoryRow) => row.profile?.display_name ?? row.name;
+
+/** The profile name to show beneath a row's name when the row is named by something else (the current PM by its actor); null otherwise. */
+export const profileBeneath = (row: DirectoryRow) => (row.profile && row.profile.display_name !== row.name ? row.profile.display_name : null);
+
 export const UNKNOWN_STATUS: AgentStatus = { model: undefined, connection: { basis: 'unknown' }, identity: null };
 
 /**
@@ -285,10 +291,13 @@ export const buildDirectory = (
 
     const agentRow = (key: string, name: string, profile: TeamMemberProfile | null, linked: DirectoryActor[]): DirectoryRow => {
         const actors = [...linked].sort((a, b) => rolePosition(a.role) - rolePosition(b.role) || a.actor.id - b.actor.id);
+        // The current PM is named by its actor, as the role step names it; its profile is shown beneath the name.
+        const current = actors.find(entry => entry.controller === 'current');
+        const shown = current ? actorIdentityLabel({ displayName: current.actor.display_name, actorName: current.actor.name }) : name;
         return {
             key,
             kind: 'agent',
-            name,
+            name: shown,
             profile,
             actors,
             allowedRoles: profile ? profileRoles(profile) : [],

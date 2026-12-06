@@ -384,6 +384,43 @@ describe('Plan is one page of six checkpoints', () => {
             await changeAppLanguage('en');
         }
     });
+
+    it.each([
+        ['en', '1 agent row without a dispatchable agent', 'Agent rows no agent can be dispatched for · 1',
+            'Builder row · Claude builder', 'No agent is connected to this profile · 2 open tasks', 'Connect an agent in Team'],
+        ['ru', '1 строка агента без агента для запуска', 'Строки агентов, для которых нельзя запустить агента · 1',
+            'Builder row · Claude builder', 'К профилю не подключён агент · 2 открытые задачи', 'Подключить агента в разделе «Команда»'],
+    ])('names agent rows no agent can be dispatched for on Capacity in %s, with the next action', async (
+        language, result, title, row, reason, action,
+    ) => {
+        services.iterations.getPlanningReadiness.mockResolvedValue(summary([
+            checkpoint('iteration', 'done'),
+            checkpoint('team', 'warn', ['agent_rows_not_dispatchable'], { agent_rows_not_dispatchable: 1 }),
+            checkpoint('work', 'done', [], { tasks: 2 }),
+            checkpoint('blockers', 'done'),
+            checkpoint('schedule', 'todo', ['schedule_not_built']),
+            checkpoint('review', 'blocked', ['build_schedule_first']),
+        ], {
+            team_member_count: 1, team_agent_count: 1, task_count: 2, agent_rows_undispatchable: 1,
+            undispatchable_agent_rows: [{ team_member_id: 5, row_name: 'Builder row', profile_id: 8,
+                profile_name: 'Claude builder', reason: 'no_agent', open_task_count: 2 }],
+        }));
+        await changeAppLanguage(language);
+        try {
+            renderPlan();
+            await screen.findByRole('list', { name: language === 'ru' ? 'Контрольные точки' : 'Checkpoints' });
+            const capacity = section('team');
+            expect(capacity).toHaveTextContent(result);
+            expect(within(capacity).getByRole('heading', { level: 3, name: title })).toBeVisible();
+            expect(within(capacity).getByText(row)).toBeVisible();
+            expect(within(capacity).getByText(reason)).toBeVisible();
+            expect(within(capacity).getByRole('link', { name: action })).toHaveAttribute('href', expect.stringMatching(/^\/team\?tab=connect/));
+            // Reported, not enforced: the schedule is the next step, not waiting on Capacity.
+            expect(stateText('schedule')).not.toMatch(/Waiting|Ждёт/);
+        } finally {
+            await changeAppLanguage('en');
+        }
+    });
 });
 
 const profile = (id: number, kind: 'human' | 'agent'): TeamMemberProfile => ({

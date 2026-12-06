@@ -17,7 +17,7 @@ import type { PillTone } from '../ui';
 import { TeamProfileManager } from './TeamProfileManager';
 import { useWaitingAgents } from '../../features/agentTeamSetup/useWaitingAgents';
 import {
-    buildDirectory, connectionLabelKey, distinctRole, indexTeamStatus, modelName, rosterActorLabel,
+    buildDirectory, connectionLabelKey, distinctRole, indexTeamStatus, modelName, profileBeneath, rosterActorLabel,
     type AgentStatus, type DirectoryActor, type DirectoryConnection, type DirectoryRow, type RosterState,
 } from './directoryModel';
 
@@ -231,6 +231,7 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
                             {rows.map(row => {
                                 const chips = chipSkills(row);
                                 const Icon = row.kind === 'agent' ? Bot : User;
+                                const beneath = profileBeneath(row);
                                 return (
                                     <tr key={row.key} data-testid="team-row" className="border-b border-border align-top last:border-0">
                                         <th scope="row" className="px-3 py-3 font-medium">
@@ -240,6 +241,7 @@ export const TeamDirectory = ({ drawer, onDrawerChange, onEmptyChange, drawerFal
                                                 <Icon className="h-4 w-4 shrink-0 text-content-secondary" aria-hidden="true" />
                                                 <span>{row.name}</span>
                                             </Button>
+                                            {beneath && <span className="block px-1 text-xs font-normal text-content-secondary">{t('agentTeamSetup.connect.profileName', { name: beneath })}</span>}
                                         </th>
                                         <td className="px-3 py-3">{t(`teamPage.kinds.${row.kind}`)}</td>
                                         <td className="px-3 py-3">
