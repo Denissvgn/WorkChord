@@ -120,10 +120,12 @@ describe('Team page', () => {
         expect(idle.getByText('No model')).toBeVisible();
     });
 
-    it('shows the bound default model of an agent waiting to be connected, in the row and the drawer', async () => {
+    it('shows the bound default model of an agent waiting to be connected from the roster alone, in the row and the drawer', async () => {
         setAdminApiKey('operator-key');
-        services.agent.getActorRoster.mockResolvedValue([actor({ id: 10, name: 'idle', display_name: 'Idle Agent', profile_id: 3, enabled: false, last_seen_at: null, eligible_model_bindings: [] })]);
-        services.agent.getModelBindings.mockResolvedValue([{ ...binding, actor_id: 10 }]);
+        services.agent.getActorRoster.mockResolvedValue([actor({
+            id: 10, name: 'idle', display_name: 'Idle Agent', profile_id: 3, enabled: false, lifecycle_state: 'onboarding', last_seen_at: null,
+            eligible_model_bindings: [{ ...binding, actor_id: 10 }],
+        })]);
         const { user } = renderTeam();
 
         await screen.findByRole('button', { name: 'Open Idle Agent' });
@@ -133,6 +135,29 @@ describe('Team page', () => {
         const drawer = within(await screen.findByRole('dialog', { name: 'Idle Agent' }));
         expect(drawer.getAllByText('claude-sonnet-5-5').length).toBeGreaterThan(0);
         expect(drawer.queryByText('No model')).not.toBeInTheDocument();
+        // Members reads the model from the roster; it does not read the bindings list the Models tab uses.
+        expect(services.agent.getModelBindings).not.toHaveBeenCalled();
+    });
+
+    it('shows an agent waiting to be connected as waiting, not disabled, to a reader with only an agent key', async () => {
+        setAgentApiKey('admin-scoped-agent-key');
+        services.agent.getActorRoster.mockResolvedValue([
+            actor({}),
+            actor({
+                id: 10, name: 'idle', display_name: 'Idle Agent', profile_id: 3, enabled: false, lifecycle_state: 'onboarding', last_seen_at: null,
+                eligible_model_bindings: [{ ...binding, actor_id: 10 }],
+            }),
+        ]);
+        renderTeam();
+
+        await screen.findByRole('button', { name: 'Open Idle Agent' });
+        const idle = within(rowFor('Idle Agent'));
+        await waitFor(() => expect(idle.getByText('Waiting to be connected')).toBeVisible());
+        expect(idle.queryByText('Disabled')).not.toBeInTheDocument();
+        expect(idle.getByText('claude-sonnet-5-5')).toBeVisible();
+        // Without the admin key the team status is not read; the roster alone tells waiting from disabled.
+        expect(services.agent.getAgentTeamStatus).not.toHaveBeenCalled();
+        expect(services.agent.getModelBindings).not.toHaveBeenCalled();
     });
 
     it('names a model by its recorded effort in the translated label, in the row and the drawer', async () => {
