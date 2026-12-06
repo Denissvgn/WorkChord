@@ -53,8 +53,9 @@ never converted. A correction books only the difference to the previous
 revision, and both bookings stay visible in the account's ledger. Resending a
 report, or reading and reconciling the run, books nothing more.
 
-A run's expected charge (the account's default run charge) counts as estimated
-from the run's start until its report is booked. A report with unavailable
+A run's expected charge (the account's default run charge) is reserved from
+the run's start until its report is booked; the booking releases the
+reservation. A report with unavailable
 coverage or that cannot be converted, or no report within 30 minutes of the
 run's end, books the expected charge as provisional and flags the run
 (`unreported` or `unconvertible`); a later usable report books the difference
@@ -72,6 +73,42 @@ run with no measurement within 30 minutes of its end is flagged `unmeasured`.
 `GET /api/supplier-accounts/{id}/runs` lists each run's charge: its estimate,
 the measurements around it, the booked total, the basis and the flag. The
 account read counts the flagged runs of the last 7 days.
+
+## Supplier limits
+
+An API account's month limit is the cost total a person sets. Each API agent
+gets an allocation out of that total (`PUT /api/supplier-accounts/{id}/allocations/{actor_id}`),
+and the allocations never sum above the total (`cost_allocation_exceeds_total`
+names the total, what is already allocated and the amount requested). Only a
+person with admin authority sets or raises the total and the allocations, never
+an agent key; raising either needs a reason, and every change is a ledger entry
+naming the person, the old and new amounts and the reason.
+
+Work is handed to an API agent only while its allocation and the account total
+both have at least the account's minimum reservation left (`min_reservation`,
+by default 1% of the total). Assignment creation and task claims check this
+without reserving anything. A run start checks it again under the account lock
+and reserves the smaller of the expected charge, what is left of the
+allocation and what is left of the total, so parallel starts of several agents
+cannot together reserve more than the total. A run whose actual cost exceeds
+its reservation is still booked in full; that overrun is the only way spending
+passes a limit. A refused start names the limit (`agent_cost_allocation_missing`,
+`agent_cost_allocation_reached` or `supplier_cost_limit_reached`) with the
+total, spent, reserved and remaining amounts, the agent's allocation, spent and
+reserved amounts, and the amount the run would have reserved. The agent's
+queue shows the same code as a blocker.
+
+A subscription account whose weekly window is measured at 100% holds new work
+for its agents (`supplier_quota_exhausted` with the window's reset time) until
+the measured reset; a sub-limit window holds only the agents whose model it
+applies to. A later measurement below the limit in the same week lifts the hold.
+
+Reaching a limit (a weekly window used up, the total, or an agent's allocation)
+is noticed once per window instance and limit: the account read lists the
+notice with the amounts, the PM agents and admins it is for, and an
+`agent.supplier_limit_reached` event is sent. The account read also shows each
+allocation's spent and remaining amounts and whether its limit is reached;
+planning readers see percentages only.
 
 ## Totals
 

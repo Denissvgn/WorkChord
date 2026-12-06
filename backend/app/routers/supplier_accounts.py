@@ -14,7 +14,9 @@ from app.schemas.supplier_quota import (
     SupplierAccountResponse,
     SupplierAccountUpdate,
     SupplierActorLink,
+    SupplierAllocationSet,
     SupplierCorrectionCreate,
+    SupplierCostLimits,
     SupplierLedgerPage,
     SupplierMeasurementResponse,
     SupplierObservationCreate,
@@ -24,6 +26,7 @@ from app.schemas.supplier_quota import (
     SupplierWindowUpdate,
 )
 from app.services.supplier_quota_service import SupplierQuotaError, SupplierQuotaService, read_access, require_admin
+from app.services.supplier_limit_service import SupplierLimitService
 from app.services.supplier_run_service import SupplierRunService
 
 router = APIRouter()
@@ -168,7 +171,43 @@ async def unlink_supplier_actor(account_id: int, actor_id: int, db: Database,
         _refuse(exc)
 
 
-@router.post("/supplier-accounts/{account_id}/merge", response_model=SupplierAccountResponse, dependencies=[Admin])
+@router.get("/supplier-accounts/{account_id}/allocations", response_model=SupplierCostLimits)
+async def list_supplier_allocations(account_id: int, request: Request, db: Database):
+    """An API account's month total, spent and reserved, and each agent's allocation; percentages for planning readers."""
+    try:
+        return await SupplierLimitService(db).list_allocations(account_id, access=_access(request))
+    except Exception as exc:
+        _refuse(exc)
+
+
+@router.put("/supplier-accounts/{account_id}/allocations/{actor_id}", response_model=SupplierAccountResponse,
+            dependencies=[Admin])
+async def set_supplier_allocation(account_id: int, actor_id: int, data: SupplierAllocationSet, db: Database):
+    """Set an API agent's share of the total. A person with admin authority only; raising it needs a reason.
+
+    Refused with ``cost_allocation_exceeds_total`` (total, allocated, requested) when the shares would sum above
+    the total. Every change is a ledger entry naming the person, the old and new amounts and the reason.
+    """
+    try:
+        return await SupplierLimitService(db).set_allocation(account_id, actor_id, data)
+    except Exception as exc:
+        _refuse(exc)
+
+
+@router.delete("/supplier-accounts/{account_id}/allocations/{actor_id}", response_model=SupplierAccountResponse,
+               dependencies=[Admin])
+async def remove_supplier_allocation(account_id: int, actor_id: int, db: Database,
+                                     expected_revision: Optional[int] = Query(default=None, ge=1),
+                                     reason: Optional[str] = Query(default=None, min_length=1, max_length=2000)):
+    """Remove an agent's allocation: it gets no API work until it has one again."""
+    try:
+        return await SupplierLimitService(db).remove_allocation(
+            account_id, actor_id, SupplierAllocationSet(amount=0, reason=reason, expected_revision=expected_revision))
+    except Exception as exc:
+        _refuse(exc)
+
+
+@router.post("/supplier-accounts/{account_id}/merge",response_model=SupplierAccountResponse, dependencies=[Admin])
 async def merge_supplier_accounts(account_id: int, data: SupplierAccountMerge, db: Database):
     """Move every agent of the source account to this account and disable the source."""
     try:

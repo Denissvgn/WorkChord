@@ -117,6 +117,8 @@ class SupplierAccount(Base):
     default_run_percent: Mapped[Decimal] = mapped_column(
         Amount(), nullable=False, default=Decimal("2"), server_default=text("2"))
     default_run_charge: Mapped[Optional[Decimal]] = mapped_column(Amount(), nullable=True)
+    # API accounts only: no work is handed out once less than this remains; null is 1% of the month limit.
+    min_reservation: Mapped[Optional[Decimal]] = mapped_column(Amount(), nullable=True)
     state: Mapped[str] = mapped_column(String(20), nullable=False, default="active", server_default="active")
     created_by: Mapped[str] = mapped_column(String(20), nullable=False)
     revision: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
@@ -295,6 +297,81 @@ class SupplierWeightSample(Base):
     created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now, nullable=False)
 
 
+HOLD_REASONS = ("weekly_exhausted",)
+LIMIT_KINDS = ("total", "allocation", "weekly")
+
+
+class SupplierCostAllocation(Base):
+    """An API agent's share of its account's month total, set by a person; the shares never sum above the total."""
+
+    __tablename__ = "supplier_cost_allocations"
+    __table_args__ = (
+        UniqueConstraint("account_id", "actor_id", name="uq_supplier_cost_allocations_account_actor"),
+        CheckConstraint("amount >= 0", name="ck_supplier_cost_allocations_amount"),
+        CheckConstraint("revision >= 1", name="ck_supplier_cost_allocations_revision"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    account_id: Mapped[int] = mapped_column(ForeignKey("supplier_accounts.id", ondelete="RESTRICT"), nullable=False)
+    actor_id: Mapped[int] = mapped_column(ForeignKey("agent_actors.id", ondelete="CASCADE"), nullable=False,
+                                          index=True)
+    # Per billing month, in the account's currency.
+    amount: Mapped[Decimal] = mapped_column(Amount(), nullable=False)
+    currency: Mapped[str] = mapped_column(String(3), nullable=False)
+    revision: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    set_by_principal_id: Mapped[Optional[int]] = mapped_column(
+        ForeignKey("principals.id", ondelete="RESTRICT"), nullable=True)
+    reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now, onupdate=utc_now, nullable=False)
+
+
+class SupplierDispatchHold(Base):
+    """No new work for a subscription account's agents while a weekly window is used up, until it resets."""
+
+    __tablename__ = "supplier_dispatch_holds"
+    __table_args__ = (
+        UniqueConstraint("window_state_id", "reason", name="uq_supplier_dispatch_holds_state_reason"),
+        CheckConstraint(f"reason IN ({_quoted(HOLD_REASONS)})", name="ck_supplier_dispatch_holds_reason"),
+        Index("ix_supplier_dispatch_holds_account", "account_id", "until"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    account_id: Mapped[int] = mapped_column(ForeignKey("supplier_accounts.id", ondelete="RESTRICT"), nullable=False)
+    window_state_id: Mapped[int] = mapped_column(
+        ForeignKey("supplier_quota_window_states.id", ondelete="RESTRICT"), nullable=False)
+    reason: Mapped[str] = mapped_column(String(40), nullable=False)
+    # The window's measured reset: the hold ends by itself then.
+    until: Mapped[datetime] = mapped_column(UTCDateTime(), nullable=False)
+    # Set when a later measurement of the same instance shows the window below its limit again.
+    lifted_at: Mapped[Optional[datetime]] = mapped_column(UTCDateTime(), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now, onupdate=utc_now, nullable=False)
+
+
+class SupplierLimitNotice(Base):
+    """One notice per window instance and limit reached, naming whom it was sent to."""
+
+    __tablename__ = "supplier_limit_notices"
+    __table_args__ = (
+        UniqueConstraint("window_state_id", "limit_ref", name="uq_supplier_limit_notices_state_limit"),
+        CheckConstraint(f"limit_kind IN ({_quoted(LIMIT_KINDS)})", name="ck_supplier_limit_notices_kind"),
+        Index("ix_supplier_limit_notices_account", "account_id", "id"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    account_id: Mapped[int] = mapped_column(ForeignKey("supplier_accounts.id", ondelete="RESTRICT"), nullable=False)
+    window_state_id: Mapped[int] = mapped_column(
+        ForeignKey("supplier_quota_window_states.id", ondelete="RESTRICT"), nullable=False)
+    limit_kind: Mapped[str] = mapped_column(String(20), nullable=False)
+    # ``total``, ``allocation:<actor id>`` or ``weekly:<window key>``: one notice each per window instance.
+    limit_ref: Mapped[str] = mapped_column(String(80), nullable=False)
+    actor_id: Mapped[Optional[int]] = mapped_column(ForeignKey("agent_actors.id", ondelete="SET NULL"), nullable=True)
+    # The amounts when the limit was reached, and the PM actors and admins it was sent to.
+    details: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(UTCDateTime(), default=utc_now, nullable=False)
+
+
 SUPPLIER_QUOTA_TABLES = frozenset({
     SupplierAccount.__tablename__,
     SupplierQuotaWindow.__tablename__,
@@ -302,4 +379,7 @@ SUPPLIER_QUOTA_TABLES = frozenset({
     SupplierQuotaLedgerEntry.__tablename__,
     SupplierRunCharge.__tablename__,
     SupplierWeightSample.__tablename__,
+    SupplierCostAllocation.__tablename__,
+    SupplierDispatchHold.__tablename__,
+    SupplierLimitNotice.__tablename__,
 })

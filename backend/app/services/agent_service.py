@@ -422,6 +422,9 @@ class AgentService:
             return existing
         from app.services.maintenance_window_service import require_start_admission
         await require_start_admission(self.db)
+        from app.services.supplier_limit_service import SupplierLimitService
+        # No lease for an agent whose supplier quota, cost total or allocation is used up; nothing is reserved yet.
+        await SupplierLimitService(self.db).require_dispatchable(actor)
 
         await self.db.execute(select(Task.id).where(Task.id == task_id).with_for_update())
         task = await self.task_service.get_by_id(task_id)

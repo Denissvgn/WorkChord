@@ -26,6 +26,10 @@ from app.services.work_metrics import working_today
 
 
 LANE_ERRORS = (Hold, httpx.HTTPError, OSError, subprocess.SubprocessError, AttributeError, KeyError, TypeError, ValueError)
+# Supplier limits WorkChord refuses work for: a used-up weekly quota (until its reset), or an API
+# agent's cost total or allocation. Each holds the lane for the PM, who raises the limit or waits.
+SUPPLIER_LIMIT_HOLDS = ("supplier_quota_exhausted", "supplier_cost_limit_reached", "agent_cost_allocation_reached",
+                        "agent_cost_allocation_missing")
 HANDOFF_FIELDS = ("begin", "actor_id", "slot", "profile_id", "reviewer_profile_id", "task_id", "task_version",
                   "queue_class", "queue_rank", "catalog_key", "model_alias", "source", "predecessor_versions")
 
@@ -476,6 +480,9 @@ def _candidate(worker, read, source, scope, policy, roster, lane, row, previous)
         # A pre-merge stack is a preparation artifact. It never authorizes a start under the policy.
         row["stack_approval"] = "preparation_only"
         approval = None
+    if supplier_hold := next((code for code in row["blockers"] if code in SUPPLIER_LIMIT_HOLDS), None):
+        row["next_owner"] = "pm"
+        raise Hold(supplier_hold)
     if decision["state"] != "start_assigned" or decision.get("current") or row["blockers"]:
         raise Hold((row["blockers"] or decision.get("recovery_codes") or [decision["state"]])[0])
     context = worker.get(context_path)
@@ -607,6 +614,7 @@ def _begin_refused(status, detail):
         (409, "model_aware_assignment_required"), (409, "model_aware_begin_required"),
         (409, "model_aware_assignment_inactive"), (409, "execution_publisher_unverifiable"),
         (409, "retained_output_attestation_required"),
+        *((409, code) for code in SUPPLIER_LIMIT_HOLDS),
     }
 
 
@@ -658,6 +666,8 @@ def _consume(handoff_id, old, rows, workers, policy, source, read, probe_slots, 
                 if probe_slots().get(basis["slot"], {}).get("state") == "free":
                     attempt["released"] = reason
         _withdraw(row, Hold(reason))
+        if reason in SUPPLIER_LIMIT_HOLDS:
+            row["next_owner"] = "pm"
         save()
         raise Hold(reason)
     try:

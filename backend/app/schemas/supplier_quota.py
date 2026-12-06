@@ -61,6 +61,8 @@ class SupplierAccountCreate(BaseModel):
     default_target_utilization_percent: Optional[Percent] = None
     default_run_percent: Optional[Percent] = None
     default_run_charge: Optional[Amount] = None
+    # API only: work stops once less than this is left; null is 1% of the month limit.
+    min_reservation: Optional[Amount] = None
     reason: Optional[Reason] = None
 
     @model_validator(mode="after")
@@ -70,9 +72,9 @@ class SupplierAccountCreate(BaseModel):
                 raise ValueError("An API account needs its currency and the month limit a person sets")
         else:
             if any(value is not None for value in (self.currency, self.billing_cycle_day, self.month_limit,
-                                                   self.default_run_charge)):
+                                                   self.default_run_charge, self.min_reservation)):
                 raise ValueError("A subscription account is measured in percent: no currency, billing day, "
-                                 "month limit or run charge")
+                                 "month limit, run charge or minimum reservation")
             if self.key is None and self.harness is None:
                 raise ValueError("A subscription account needs a key or the harness its agents run in")
         return self
@@ -89,7 +91,17 @@ class SupplierAccountUpdate(BaseModel):
     default_target_utilization_percent: Optional[Percent] = None
     default_run_percent: Optional[Percent] = None
     default_run_charge: Optional[Amount] = None
+    min_reservation: Optional[Amount] = Field(default=None, description="API only; null returns to 1% of the total")
     reason: Optional[Reason] = None
+
+
+class SupplierAllocationSet(BaseModel):
+    """An API agent's share of the account's month total, in the account currency; raising it needs a reason."""
+
+    model_config = ConfigDict(extra="forbid")
+    amount: Amount
+    reason: Optional[Reason] = None
+    expected_revision: Optional[int] = Field(default=None, ge=1)
 
 
 class SupplierWindowUpdate(BaseModel):
@@ -203,6 +215,67 @@ class SupplierAccountResponse(BaseModel):
     flagged_runs: Optional[dict[str, int]] = None
     windows: list[SupplierWindowResponse]
     actors: list[SupplierActorSummary]
+    # API only: the smallest reservation; hidden from planning readers.
+    min_reservation: Optional[Decimal] = None
+    # API only: the month total, what was spent and reserved, and each agent's allocation.
+    cost_limits: Optional["SupplierCostLimits"] = None
+    # Subscription only: weekly windows used up, holding new work until their reset.
+    dispatch_holds: list["SupplierDispatchHoldResponse"] = Field(default_factory=list)
+    # The latest limits reached, newest first: one per window instance and limit.
+    limit_notices: list["SupplierLimitNoticeResponse"] = Field(default_factory=list)
+
+
+class SupplierAllocationResponse(BaseModel):
+    actor_id: int
+    actor_name: str
+    revision: int
+    # Amounts are hidden from planning readers, who see percentages.
+    amount: Optional[Decimal]
+    spent: Optional[Decimal]
+    reserved: Optional[Decimal]
+    remaining: Optional[Decimal]
+    share_of_total_percent: Decimal
+    spent_percent: Decimal
+    limit_reached: bool
+    updated_at: datetime
+
+
+class SupplierCostLimits(BaseModel):
+    currency: Optional[str]
+    resets_at: datetime
+    total: Optional[Decimal]
+    spent: Optional[Decimal]
+    reserved: Optional[Decimal]
+    remaining: Optional[Decimal]
+    min_reservation: Optional[Decimal]
+    allocated: Optional[Decimal]
+    unallocated: Optional[Decimal]
+    spent_percent: Decimal
+    reserved_percent: Decimal
+    allocated_percent: Decimal
+    # No work is handed to the account's agents: less than the smallest reservation is left.
+    limit_reached: bool
+    allocations: list[SupplierAllocationResponse]
+
+
+class SupplierDispatchHoldResponse(BaseModel):
+    id: int
+    reason: Literal["weekly_exhausted"]
+    window_key: str
+    applies_to: list[str]
+    used_percent: Decimal
+    resets_at: datetime
+    since: datetime
+
+
+class SupplierLimitNoticeResponse(BaseModel):
+    id: int
+    limit_kind: Literal["total", "allocation", "weekly"]
+    limit_ref: str
+    actor_id: Optional[int]
+    window_state_id: int
+    created_at: datetime
+    details: dict[str, Any]
 
 
 class SupplierLedgerEntryResponse(BaseModel):
@@ -304,3 +377,7 @@ class SupplierRunPage(BaseModel):
     has_more: bool
     next_before_id: Optional[int]
     limit: int
+
+
+SupplierAccountResponse.model_rebuild()
+SupplierMeasurementResponse.model_rebuild()

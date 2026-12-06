@@ -338,7 +338,11 @@ class SupplierQuotaService:
         hidden_charge = not amounts and account.kind == "api"
         from app.services.supplier_run_service import SupplierRunService
         flagged = None if not amounts else await SupplierRunService(self.db, self).flag_counts(account.id, now)
+        from app.services.supplier_limit_service import SupplierLimitService
+        limits = await SupplierLimitService(self.db, self).view(account, access=access, now=now)
         return {
+            **limits,
+            "min_reservation": None if hidden_charge else account.min_reservation,
             "id": account.id, "key": account.key, "name": account.name, "provider": account.provider,
             "harness": account.harness, "kind": account.kind, "quota_unit": account.quota_unit,
             "currency": account.currency, "billing_cycle_day": account.billing_cycle_day,
@@ -644,6 +648,10 @@ class SupplierQuotaService:
     @atomic_command
     async def create_account(self, data: SupplierAccountCreate) -> dict[str, Any]:
         require_admin(self._authority)
+        if data.kind == "api":
+            from app.services.supplier_limit_service import require_person_admin
+            # The month limit of an API account is the cost total a person sets.
+            require_person_admin(self._authority)
         provider = data.provider
         key = data.key or (f"{provider}-{data.harness}-subscription" if data.kind == "subscription" else f"{provider}-api")
         await self._key_free(key)
@@ -653,7 +661,7 @@ class SupplierQuotaService:
             billing_cycle_day=data.billing_cycle_day, created_by="person", revision=1,
             default_target_utilization_percent=data.default_target_utilization_percent or Decimal("80"),
             default_run_percent=data.default_run_percent if data.default_run_percent is not None else Decimal("2"),
-            default_run_charge=data.default_run_charge,
+            default_run_charge=data.default_run_charge, min_reservation=data.min_reservation,
         )
         self.db.add(account)
         try:
@@ -692,24 +700,35 @@ class SupplierQuotaService:
         self._check_revision(account, data.expected_revision)
         changes: dict[str, list[Any]] = {}
         values = data.model_dump(exclude_unset=True, exclude={"expected_revision", "reason"})
-        if account.kind == "subscription" and ("billing_cycle_day" in values or values.get("default_run_charge") is not None):
+        if account.kind == "subscription" and ("billing_cycle_day" in values or values.get("default_run_charge") is not None
+                                               or values.get("min_reservation") is not None):
             raise SupplierQuotaError("supplier_account_kind_mismatch",
-                                     "A subscription account has no billing day or run charge.", 422)
+                                     "A subscription account has no billing day, run charge or minimum reservation.",
+                                     422)
         if "key" in values and values["key"] is not None:
             await self._key_free(values["key"], account.id)
         for field, value in values.items():
             if field == "billing_cycle_day":
                 value = value or None
-            elif value is None and field != "default_run_charge":
+            elif value is None and field not in {"default_run_charge", "min_reservation"}:
                 continue
             if getattr(account, field) != value:
                 changes[field] = [getattr(account, field), value]
                 setattr(account, field, value)
+        if "min_reservation" in changes:
+            from app.services.supplier_limit_service import require_person_admin
+            # The smallest reservation decides when an API agent stops getting work: a cost limit.
+            require_person_admin(self._authority)
         if changes:
             self._entry(account, "configuration", reason=data.reason, details={"action": "account_changed",
                                                                                "changes": changes})
+            await self._limits_changed(account)
         await self.db.flush()
         return await self.account_view(account)
+
+    async def _limits_changed(self, account: SupplierAccount) -> None:
+        from app.services.supplier_limit_service import SupplierLimitService
+        await SupplierLimitService(self.db, self).after_change(account)
 
     @atomic_command
     async def update_window(self, account_id: int, key: str, data: SupplierWindowUpdate) -> dict[str, Any]:
@@ -735,6 +754,10 @@ class SupplierQuotaService:
         else:
             changes: dict[str, list[Any]] = {}
             if data.limit is not None and data.limit != window.quota_limit:
+                from app.services.supplier_limit_service import SupplierLimitService
+                # The API month limit is the cost total: a person sets it, with a reason to raise it.
+                await SupplierLimitService(self.db, self).check_total_change(account, window.quota_limit, data.limit,
+                                                                             data.reason)
                 changes["limit"] = [window.quota_limit, data.limit]
                 window.quota_limit = data.limit
             if data.applies_to is not None and data.applies_to != list(window.applies_to or []):
@@ -744,6 +767,7 @@ class SupplierQuotaService:
                 window.revision += 1
                 self._entry(account, "configuration", reason=data.reason,
                             details={"action": "window_changed", "window_key": key, "changes": changes})
+                await self._limits_changed(account)
         await self.db.flush()
         return await self.account_view(account)
 
@@ -816,6 +840,7 @@ class SupplierQuotaService:
                     reason=data.reason, details={"window_key": window.key, "previous_used": used - data.amount})
         from app.services.supplier_run_service import SupplierRunService
         await SupplierRunService(self.db, self).refresh_estimates(account, at=utc_now(), cause="correction")
+        await self._limits_changed(account)
         await self.db.flush()
         return await self.account_view(account)
 

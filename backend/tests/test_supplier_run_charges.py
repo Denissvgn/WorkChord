@@ -26,6 +26,7 @@ from app.schemas.execution_usage import ExecutionUsageWrite, UsagePricingBasis
 from app.schemas.supplier_quota import (
     SupplierAccountCreate,
     SupplierActorLink,
+    SupplierAllocationSet,
     SupplierObservationCreate,
     SupplierQuotaMeasurement,
 )
@@ -33,6 +34,7 @@ from app.services import execution_usage_service, supplier_quota_service, suppli
 from app.services.agent_service import AgentService
 from app.services.execution_usage_service import ExecutionUsageService
 from app.services.supplier_quota_service import SupplierQuotaService
+from app.services.supplier_limit_service import SupplierLimitService
 from app.services.supplier_run_service import SupplierRunService, card_estimate, linked_model_card
 from app.services.upgrade_service import alembic_config
 from app.utils.time import as_utc, utc_now
@@ -131,6 +133,10 @@ async def _api_account(factory, actor_ids, *, charge="10"):
     for actor_id in actor_ids:
         async with factory() as db:
             await SupplierQuotaService(db).link_actor(created["id"], actor_id, SupplierActorLink())
+        async with factory() as db:
+            # An API agent gets work only with a share of the total.
+            await SupplierLimitService(db).set_allocation(created["id"], actor_id, SupplierAllocationSet(
+                amount=Decimal("200"), reason="Share of the team total"))
     return created["id"]
 
 
@@ -284,13 +290,13 @@ async def test_an_api_usage_report_changes_the_quota_exactly_once(delivery_store
     account_id = await _api_account(factory, [worker])
     run_id = await _start(factory, worker, scenario.tasks["planned"], NOW)
     month = await _month(factory, account_id)
-    assert (month.used, month.estimated) == (0, Decimal("10.000000"))
+    assert (month.used, month.reserved) == (0, Decimal("10.000000"))
     clock(hours=2)
     await _end(factory, run_id, NOW + timedelta(hours=2))
     report = _report(NOW, NOW + timedelta(hours=2), reported_cost=Decimal("46.10"), currency="USD")
     first = await _report_usage(factory, worker, run_id, report)
     month = await _month(factory, account_id)
-    assert (month.used, month.estimated) == (Decimal("46.100000"), 0)
+    assert (month.used, month.reserved) == (Decimal("46.100000"), 0)
 
     # Resending the report, sweeping and reading the run change nothing more.
     count = len(await _entries(factory, account_id))
@@ -334,7 +340,7 @@ async def test_unreported_unconvertible_partial_and_simulated_api_runs(delivery_
         runs.append(run_id)
     clock(hours=1)
     unreported, unconvertible, partial, simulated, priced = runs
-    assert (await _month(factory, account_id)).estimated == Decimal("50.000000")
+    assert (await _month(factory, account_id)).reserved == Decimal("50.000000")
 
     # No report 30 minutes after the end: the expected charge is booked as provisional.
     clock(minutes=31)
@@ -387,7 +393,7 @@ async def test_unreported_unconvertible_partial_and_simulated_api_runs(delivery_
     assert entry.price_snapshot["source"] == "pricing_basis" and entry.estimate is True
 
     month = await _month(factory, account_id)
-    assert month.estimated == 0
+    assert month.reserved == 0
     assert month.used == Decimal("12") + Decimal("10") + Decimal("10") + Decimal("0") + Decimal("2")
     async with factory() as db:
         flags = await SupplierRunService(db).flag_counts(account_id, clock.now())
@@ -453,7 +459,7 @@ async def test_parallel_reports_from_several_agents_of_one_supplier(delivery_sto
     plan = [(scenario.actors[index % 2], scenario.tasks[key]) for index, key in enumerate(keys)]
     # Runs of both agents start at once; every expected charge is counted.
     run_ids = await asyncio.gather(*(_start(factory, actor, task, NOW) for actor, task in plan))
-    assert (await _month(factory, account_id)).estimated == Decimal("20.000000")
+    assert (await _month(factory, account_id)).reserved == Decimal("20.000000")
     for run_id in run_ids:
         await _end(factory, run_id, NOW + timedelta(minutes=30))
     clock(minutes=30)
@@ -468,7 +474,7 @@ async def test_parallel_reports_from_several_agents_of_one_supplier(delivery_sto
     # The same reports again, in parallel, change nothing.
     await asyncio.gather(*(report(index) for index in range(4)))
     month = await _month(factory, account_id)
-    assert (month.used, month.estimated) == (Decimal("11.500000"), 0)
+    assert (month.used, month.reserved) == (Decimal("11.500000"), 0)
     usage = await _entries(factory, account_id, ["run_usage"])
     assert sorted(entry.run_id for entry in usage) == sorted(run_ids)
     # Every booking saw the previous one.
@@ -534,11 +540,12 @@ async def test_a_person_observation_overrides_the_calculated_api_total(delivery_
         view = await SupplierQuotaService(db).record_observation(account_id, SupplierObservationCreate(
             window_key="month", used=Decimal("9"), reason="Provider console"))
     state = view["windows"][0]["state"]
-    # The supplier's value replaces the calculated 7; the run still in flight is estimated again.
-    assert (Decimal(state["used"]), Decimal(state["estimated"]), state["source"]) == (9, 10, "person")
-    entries = await _entries(factory, account_id, ["person_entry", "estimate"])
+    # The supplier's value replaces the calculated 7; the run still in flight keeps its reservation.
+    assert (Decimal(state["used"]), Decimal(state["estimated"]), Decimal(state["reserved"]), state["source"]) == (
+        9, 0, 10, "person")
+    entries = await _entries(factory, account_id, ["person_entry", "reservation", "reservation_release"])
     assert [(entry.kind, entry.amount) for entry in entries[-2:]] == [
-        ("person_entry", Decimal("-8.000000")), ("estimate", Decimal("10.000000"))]
+        ("reservation", Decimal("10.000000")), ("person_entry", Decimal("2.000000"))]
     assert running
 
 

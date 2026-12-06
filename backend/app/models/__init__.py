@@ -175,6 +175,9 @@ from app.models.delivery_observation import DeliveryObservation
 from app.models.execution_usage import ExecutionUsageRecord
 from app.models.supplier_quota import (
     SupplierAccount,
+    SupplierCostAllocation,
+    SupplierDispatchHold,
+    SupplierLimitNotice,
     SupplierQuotaLedgerEntry,
     SupplierQuotaWindow,
     SupplierQuotaWindowState,

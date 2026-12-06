@@ -190,22 +190,30 @@ class SupplierRunService:
             .order_by(SupplierQuotaLedgerEntry.id.desc()).limit(10))).all()
         return next((entry for entry in entries if not (entry.details or {}).get("superseded")), None)
 
-    async def _ensure_charge(self, account: SupplierAccount, run: AgentRun) -> tuple[SupplierRunCharge, bool]:
+    @staticmethod
+    def expected_charge(account: SupplierAccount) -> Decimal:
+        """What a new run is expected to charge until it is measured or reported."""
+        if account.kind == "subscription":
+            return account.default_run_percent
+        return account.default_run_charge or ZERO
+
+    async def _ensure_charge(self, account: SupplierAccount, run: AgentRun, *,
+                             expected: Optional[Decimal] = None,
+                             details: Optional[dict[str, Any]] = None) -> tuple[SupplierRunCharge, bool]:
         from app.services.execution_usage_service import run_identity
 
         identity = run_identity(run)
         charge = await self._charge(account.id, identity)
         if charge is not None:
             return charge, False
-        if account.kind == "subscription":
-            expected = account.default_run_percent
-        else:
-            expected = account.default_run_charge or ZERO
+        if expected is None:
+            expected = self.expected_charge(account)
         charge = SupplierRunCharge(
             account_id=account.id, run_identity=identity, run_id=run.id, actor_id=run.actor_id,
             catalog_entry_id=await self._catalog_entry_id(run), run_started_at=as_utc(run.started_at),
             run_ended_at=as_utc(run.ended_at) if run.ended_at else None, expected_amount=_amount(expected),
-            estimate_open=True, booked_total=ZERO, estimate=False, flag="none", state="open", details={}, revision=1)
+            estimate_open=True, booked_total=ZERO, estimate=False, flag="none", state="open",
+            details=_json(details or {}), revision=1)
         if account.kind == "subscription":
             before = await self._latest_observation(account)
             if before is not None and _observed_at(before) <= as_utc(run.started_at) + MEASUREMENT_GRACE:
@@ -227,7 +235,11 @@ class SupplierRunService:
 
     async def refresh_estimates(self, account: SupplierAccount, *, at: datetime, cause: str,
                                 actor_id: Optional[int] = None, mark_estimated: bool = False) -> None:
-        """Make every window's ``estimated`` equal the open estimates that apply to it; book each change."""
+        """Make every window's ``estimated`` equal the open estimates that apply to it; book each change.
+
+        On an API account the open runs are reservations: they count as the
+        month's ``reserved``, booked as ``reservation`` and ``reservation_release``.
+        """
         in_flight = await self._in_flight(account)
         for window in await self.quota._windows(account.id):
             if account.kind == "api" and window.key != API_WINDOW:
@@ -236,6 +248,17 @@ class SupplierRunService:
             if state is None:
                 continue
             target = _amount(sum((amount for key, amount in in_flight.items() if self._applies(window, key)), ZERO))
+            if account.kind == "api":
+                if target == state.reserved:
+                    continue
+                previous = state.reserved
+                state.reserved = target
+                state.revision += 1
+                self.quota._entry(account, "reservation" if target > previous else "reservation_release",
+                                  target - previous, state=state, used_after=state.used, actor_id=actor_id,
+                                  details={"window_key": window.key, "cause": cause, "previous_reserved": previous,
+                                           "reserved_after": target})
+                continue
             if target == state.estimated:
                 continue
             delta = target - state.estimated
@@ -334,7 +357,15 @@ class SupplierRunService:
         return actor.supplier_account_id if actor is not None else None
 
     async def on_run_started(self, run: AgentRun) -> None:
-        """Start the run's charge: its estimate (subscription) or expected charge (API) counts from now."""
+        """Start the run's charge: its estimate (subscription) or reservation (API) counts from now.
+
+        The run is refused, and its transaction rolled back, when its account
+        holds dispatch (subscription) or its allocation or total cannot take
+        the smallest reservation (API).
+        """
+        from app.services.execution_usage_service import run_identity
+        from app.services.supplier_limit_service import SupplierLimitService
+
         await self.db.flush()
         # The actor before the account, as usage reports and measurements take them.
         actor = (await lock_actors(self.db, [run.actor_id])).get(run.actor_id)
@@ -344,12 +375,20 @@ class SupplierRunService:
             account = await lock_supplier_account(self.db, actor.supplier_account_id)
             if account.state != "active":
                 return
-            _, created = await self._ensure_charge(account, run)
             now = utc_now()
+            limits = SupplierLimitService(self.db, self.quota)
+            created = False
+            if await self._charge(account.id, run_identity(run)) is None:
+                # Book what is due first, so the check sees every finished run as spent.
+                await self._sweep(account, now)
+                expected, sized = await limits.reserve(account, run.actor_id, self.expected_charge(account), now=now)
+                _, created = await self._ensure_charge(account, run, expected=expected,
+                                                       details={"reservation": sized} if sized else None)
             if created:
                 await self.refresh_estimates(account, at=now, cause=f"run_started:{run.id}", actor_id=run.actor_id,
                                              mark_estimated=True)
             await self._sweep(account, now)
+            await limits.after_change(account, now=now)
             await self.db.flush()
 
     async def on_usage_report(self, run: AgentRun, row, report) -> None:
@@ -381,7 +420,13 @@ class SupplierRunService:
             await self.refresh_estimates(account, at=now, cause=f"usage_report:{identity}:{row.sequence}",
                                          actor_id=run.actor_id)
             await self._sweep(account, now)
+            await self._after_change(account, now)
             await self.db.flush()
+
+    async def _after_change(self, account: SupplierAccount, now: datetime) -> None:
+        from app.services.supplier_limit_service import SupplierLimitService
+
+        await SupplierLimitService(self.db, self.quota).after_change(account, now=now)
 
     async def _book_report(self, account: SupplierAccount, charge: SupplierRunCharge, run: AgentRun, row,
                            report) -> None:
@@ -445,6 +490,7 @@ class SupplierRunService:
             await self.refresh_estimates(account, at=now, cause=f"measurement:{actor_id}:{observed_at.isoformat()}",
                                          actor_id=actor_id)
             await self._sweep(account, now)
+            await self._after_change(account, now)
             await self.db.flush()
 
     async def _replace_estimates(self, account: SupplierAccount, observed_at: datetime,
@@ -555,7 +601,9 @@ class SupplierRunService:
         await self.db.flush()
         with internal_authority(self.db):
             account = await lock_supplier_account(self.db, account_id)
-            await self._sweep(account, utc_now())
+            now = utc_now()
+            if await self._sweep(account, now):
+                await self._after_change(account, now)
             await self.db.flush()
 
     # ------------------------------------------------------------------ reads
