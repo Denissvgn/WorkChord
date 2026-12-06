@@ -176,6 +176,8 @@ describe('team profile drawer', () => {
         expect(screen.queryByText(/Automation is only one routing prerequisite/)).not.toBeInTheDocument();
         expect(screen.queryByRole('note')).not.toBeInTheDocument();
         expect(screen.getByText('Default availability')).toBeVisible();
+        // The roster was read, so nothing in the drawer stands in for a hidden section.
+        expect(screen.queryByTestId('admin-locked-surface')).not.toBeInTheDocument();
     });
 
     it('says Unknown for the model and connection when the roster cannot be read', async () => {
@@ -183,7 +185,8 @@ describe('team profile drawer', () => {
         await screen.findByRole('textbox', { name: 'Display name' });
 
         expect(screen.getAllByText('Unknown')).toHaveLength(2);
-        expect(screen.getByText(/need the admin key/)).toBeVisible();
+        expect(screen.getByRole('heading', { name: 'This agent\'s connection steps is hidden' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Unlock admin view' })).toBeVisible();
     });
 
     it('does not describe a person with a model or routing sentence', async () => {
@@ -601,7 +604,16 @@ describe('agent without a profile', () => {
         renderDrawer(profilelessRow());
 
         expect(screen.getByRole('button', { name: 'Create and link profile' })).toBeDisabled();
-        expect(screen.getByText(/needs the admin key/)).toBeVisible();
+        expect(screen.getByRole('heading', { name: 'Linking a profile is hidden' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Unlock admin view' })).toBeVisible();
+    });
+
+    it('shows the profile choice with no locked explanation once the admin view is on', () => {
+        setAdminApiKey('operator-key');
+        renderDrawer(profilelessRow());
+
+        expect(screen.getByRole('button', { name: 'Create and link profile' })).toBeEnabled();
+        expect(screen.queryByTestId('admin-locked-surface')).not.toBeInTheDocument();
     });
 
     it('says before creating what the new profile is and that no existing link is removed', () => {

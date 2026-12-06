@@ -1,3 +1,4 @@
+import { AdminLockedSurface } from '../components/admin/AdminLockedSurface';
 import { ButtonLink } from '../components/common/ButtonLink';
 import { stateOf } from '../utils/taskState';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -780,7 +781,7 @@ const AgentsNow = ({ query, stageCount, scopeName }: {
             )}
         >
             {!canRead ? (
-                <p className="overview-note">{t('overview.agentsNowLocked')}</p>
+                <AdminLockedSurface surface="pipeline" compact />
             ) : isError && !usableData ? (
                 <QueryErrorState error={error} message={t('agentPipeline.pipelineUnavailable')} onRetry={() => { void refetch(); }} />
             ) : isPending && !usableData ? (

@@ -5,6 +5,7 @@ import { Plus, Trash2 } from 'lucide-react';
 import { teamService } from '../../services/teamService';
 import { agentService } from '../../services/agentService';
 import { useAdminAccess } from '../../hooks/useAdminAccess';
+import { AdminLockedSurface } from '../admin/AdminLockedSurface';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { formatDateTime } from '../../utils/formatDate';
 import { Button } from '../common/Button';
@@ -132,7 +133,7 @@ const AgentSection = ({ row }: { row: DirectoryRow }) => {
     const readable = statusKnown(row.status) && row.actors.length > 0;
     return (
         <section aria-labelledby="team-drawer-agent" className="space-y-2">
-            <h3 id="team-drawer-agent" className="text-sm font-semibold text-content-primary">{t('teamProfiles.modelBinding')}</h3>
+            <h3 id="team-drawer-agent" tabIndex={-1} className="text-sm font-semibold text-content-primary">{t('teamProfiles.modelBinding')}</h3>
             <p className="text-sm text-content-secondary">{t('teamProfiles.agentDispatchNote')}</p>
             {!readable && (
                 <StatusList status={row.status ?? UNKNOWN_STATUS} />
@@ -147,7 +148,7 @@ const AgentSection = ({ row }: { row: DirectoryRow }) => {
                     </div>
                 );
             })}
-            {row.rosterState === 'unavailable' && <p className="text-sm text-content-secondary">{t('teamPage.adminKeyNote')}</p>}
+            {row.rosterState === 'unavailable' && <AdminLockedSurface surface="memberConnection" headingLevel={4} compact returnFocusTo="team-drawer-agent" />}
             <WaitingConnection row={row} />
         </section>
     );
@@ -435,9 +436,9 @@ const AgentWithoutProfileDrawer = ({ row, directory = [], onClose, onCreated, fa
                 {error && <div className="rounded-md bg-feedback-danger-muted p-3 text-sm text-feedback-danger-foreground" role="alert">{error}</div>}
                 <AgentSection row={row} />
                 <section aria-labelledby="team-drawer-no-profile" className="space-y-3">
-                    <h3 id="team-drawer-no-profile" className="text-sm font-semibold text-content-primary">{t('teamProfiles.profile')}</h3>
+                    <h3 id="team-drawer-no-profile" tabIndex={-1} className="text-sm font-semibold text-content-primary">{t('teamProfiles.profile')}</h3>
                     <p className="text-sm text-content-secondary">{t('teamProfiles.noProfileYet')}</p>
-                    {!hasAdminAccess && <p className="text-sm text-content-secondary">{t('teamProfiles.linkProfileNeedsAdminKey')}</p>}
+                    {!hasAdminAccess && <AdminLockedSurface surface="profileLink" headingLevel={4} compact returnFocusTo="team-drawer-no-profile" />}
                     {reusable.length > 0 && (
                         <fieldset className="space-y-2 rounded-md border border-border-subtle p-3" disabled={choiceBusy || !hasAdminAccess || !actor}>
                             <legend className="px-1 text-sm font-medium text-content-primary">{t('teamProfiles.chooseProfileFor', { agent: actorLabel })}</legend>

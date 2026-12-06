@@ -255,6 +255,9 @@ describe('Pipeline task bounded run evidence', () => {
         useAgentAccessMock.mockReturnValue({ hasAgentKey: false });
         renderWithProviders(<PipelineTaskEvidence task={taskFixture} />);
         expect(screen.queryByText(i18n.t('agentPipeline.consoleTitle'))).not.toBeInTheDocument();
+        // The hidden console is explained in its place, with the unlock beside it, not left out.
+        expect(screen.getByRole('heading', { name: 'Run logs and run actions is hidden' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Unlock admin view' })).toBeVisible();
         expect(agentServiceMock.getTaskTimeline).not.toHaveBeenCalled();
         expect(agentServiceMock.getRunDetail).not.toHaveBeenCalled();
     });

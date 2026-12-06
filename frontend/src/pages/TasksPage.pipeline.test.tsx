@@ -12,7 +12,7 @@ import TasksPage from './TasksPage';
 import i18n from '../i18n/i18n';
 
 const api = vi.hoisted(() => ({ pipeline: vi.fn(), iterations: vi.fn(), task: vi.fn(), snapshot: vi.fn() }));
-const access = vi.hoisted(() => ({ hasAdminKey: true }));
+const access = vi.hoisted(() => ({ hasAdminKey: true, hasAdminAccess: true }));
 vi.mock('../hooks/useAdminAccess', () => ({ useAdminAccess: () => access, useKeylessReader: () => ({ workViews: true }) }));
 vi.mock('../hooks/useAgentAccess', () => ({ useAgentAccess: () => ({ hasAgentKey: false }) }));
 vi.mock('../services/agentService', () => ({ agentService: { getPipeline: api.pipeline, getTaskTimeline: vi.fn().mockResolvedValue({ items: [] }) } }));
@@ -65,6 +65,7 @@ describe('Tasks pipeline view', () => {
     beforeEach(() => {
         vi.clearAllMocks();
         access.hasAdminKey = true;
+        access.hasAdminAccess = true;
         useScopeStore.setState({ project: null, iteration: null });
         api.iterations.mockResolvedValue([
             { id: 1, project_id: 3, name: 'Orchard iteration', start_date: '2026-11-01', end_date: '2026-11-30' },
@@ -254,10 +255,12 @@ describe('Tasks pipeline view', () => {
 
     it('shows pipeline work to a keyless reader and leaves the key note beneath the toolbar', async () => {
         access.hasAdminKey = false;
+        access.hasAdminAccess = false;
         renderTasks();
         await strip();
         expect(screen.getByTestId('task-card-1')).toBeVisible();
-        expect(screen.getByText(i18n.t('agentPipeline.runLogsNeedKey'))).toBeVisible();
+        expect(screen.getByRole('heading', { name: 'Run logs and run actions is hidden' })).toBeVisible();
+        expect(screen.getByRole('button', { name: 'Unlock admin view' })).toBeVisible();
     });
 });
 

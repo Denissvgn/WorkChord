@@ -1,10 +1,11 @@
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import type { ReactNode } from 'react';
 import { LockKeyhole } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAdminAccess, useKeylessReader } from '../../hooks/useAdminAccess';
-import { Button } from '../common/Button';
-import { AdminAccessPanel } from './AdminAccessPanel';
+import { AdminLockedSurface, type AdminSurface } from '../admin/AdminLockedSurface';
+import { AdminUnlockButton } from '../admin/AdminUnlockButton';
+import { useAdminUnlock } from '../admin/useAdminUnlock';
 import { SettingsReadOnlyContext, useSharedUnlock } from './sharedUnlock';
 
 interface AdminAccessGateProps {
@@ -23,6 +24,8 @@ interface AdminAccessGateProps {
      * Without it, every control inside is disabled.
      */
     managesReadOnly?: boolean;
+    /** What the gate hides, named in the explanation it shows while locked. */
+    surface?: AdminSurface;
 }
 
 export const AdminAccessGate = ({
@@ -34,13 +37,12 @@ export const AdminAccessGate = ({
     saveVariant = 'primary',
     readable = false,
     managesReadOnly = false,
+    surface = 'settings',
 }: AdminAccessGateProps) => {
-    const { t } = useTranslation();
     const { hasAdminKey } = useAdminAccess();
     const reader = useKeylessReader();
     const shared = useSharedUnlock();
     const hasAccess = accessGranted ?? hasAdminKey;
-    const Heading = headingLevel === 2 ? 'h2' : 'h3';
 
     if (hasAccess) {
         // Same root as the read-only content, so unlocking keeps the panel's own state (open tab, filters).
@@ -54,41 +56,18 @@ export const AdminAccessGate = ({
         return <ReadOnlySettings headingLevel={headingLevel} managesReadOnly={managesReadOnly}>{children}</ReadOnlySettings>;
     }
     if (shared) {
-        return (
-            <div className="card card-pad max-w-3xl">
-                <div className="admin-access-gate">
-                    <div className="iconbox warn">
-                        <LockKeyhole aria-hidden="true" className="h-4 w-4" />
-                    </div>
-                    <div className="admin-access-gate-copy">
-                        <Heading>{t('settings.adminAccessProtectedTitle')}</Heading>
-                        <p>{t('settings.sharedUnlockProtectedDescription')}</p>
-                    </div>
-                </div>
-            </div>
-        );
+        return <AdminLockedSurface surface={surface} headingLevel={headingLevel} unlockElsewhere className="max-w-3xl" />;
     }
 
     return (
-        <div className="wc-panel-stack max-w-3xl">
-            <div className="card card-pad">
-                <div className="admin-access-gate">
-                    <div className="iconbox warn">
-                        <LockKeyhole aria-hidden="true" className="h-4 w-4" />
-                    </div>
-                    <div className="admin-access-gate-copy">
-                        <Heading>
-                            {t('settings.adminAccessProtectedTitle')}
-                        </Heading>
-                        <p>
-                            {t('settings.adminAccessProtectedDescription')}
-                        </p>
-                        {recovery && <div className="mt-3">{recovery}</div>}
-                    </div>
-                </div>
-            </div>
-            {showPanel && <AdminAccessPanel headingLevel={headingLevel} saveVariant={saveVariant} />}
-        </div>
+        <AdminLockedSurface
+            surface={surface}
+            headingLevel={headingLevel}
+            defaultOpen={showPanel}
+            saveVariant={saveVariant}
+            extra={recovery && <div className="mt-3">{recovery}</div>}
+            className="max-w-3xl"
+        />
     );
 };
 
@@ -111,7 +90,7 @@ const readOnlyContent = (children: ReactNode, noteId: string, managesReadOnly: b
 const ReadOnlySettings = ({ children, headingLevel, managesReadOnly }: { children: ReactNode; headingLevel: 2 | 3; managesReadOnly: boolean }) => {
     const { t } = useTranslation();
     const id = useId();
-    const [unlocking, setUnlocking] = useState(false);
+    const unlock = useAdminUnlock({ headingLevel });
     return (
         <div className="wc-panel-stack">
             <div className="flex flex-wrap items-center gap-3 rounded-md border border-border bg-surface-muted px-4 py-3 text-sm">
@@ -119,10 +98,9 @@ const ReadOnlySettings = ({ children, headingLevel, managesReadOnly }: { childre
                 <p id={`${id}-note`} className="min-w-0 flex-1">
                     <strong>{t('settings.readOnlyTitle')}</strong> · {t('settings.readOnlyBody')}
                 </p>
-                <Button type="button" size="sm" variant="secondary" aria-expanded={unlocking} aria-controls={`${id}-unlock`}
-                    onClick={() => setUnlocking(value => !value)}>{t('settings.unlockEditing')}</Button>
+                <AdminUnlockButton controls={unlock.controls} size="sm" />
             </div>
-            {unlocking && <div id={`${id}-unlock`}><AdminAccessPanel headingLevel={headingLevel} /></div>}
+            {unlock.panel}
             {readOnlyContent(children, `${id}-note`, managesReadOnly)}
         </div>
     );

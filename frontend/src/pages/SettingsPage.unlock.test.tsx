@@ -79,16 +79,16 @@ describe('SettingsPage editing lock', () => {
             expect(within(content()).getByRole('textbox', { name: label })).toBeDisabled();
             expect(within(header()).getByText('Read-only')).toBeVisible();
             // One control, in the Settings header, and none inside the section.
-            expect(screen.getAllByRole('button', { name: 'Unlock editing' })).toHaveLength(1);
-            expect(within(header()).getByRole('button', { name: 'Unlock editing' })).toBeVisible();
+            expect(screen.getAllByRole('button', { name: 'Unlock admin view' })).toHaveLength(1);
+            expect(within(header()).getByRole('button', { name: 'Unlock admin view' })).toBeVisible();
         }
 
-        await user.click(within(header()).getByRole('button', { name: 'Unlock editing' }));
+        await user.click(within(header()).getByRole('button', { name: 'Unlock admin view' }));
         await user.type(screen.getByLabelText('Admin key'), 'operator-key');
         await user.click(screen.getByRole('button', { name: 'Save key' }));
         expect(await screen.findByText('Editing unlocked')).toBeVisible();
         expect(verifyKey).toHaveBeenCalledWith('operator-key');
-        expect(screen.queryByRole('button', { name: 'Unlock editing' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Unlock admin view' })).toBeNull();
 
         for (const [section, label] of PROTECTED) {
             await user.click(within(navigation()).getByRole('link', { name: section }));
@@ -101,7 +101,7 @@ describe('SettingsPage editing lock', () => {
         const { user } = renderSettings(identity(), '/settings?tab=theme');
         for (const section of ['Theme', 'Keyboard shortcuts', 'Work calendar', 'Access', 'About']) {
             await user.click(within(navigation()).getByRole('link', { name: section }));
-            expect(screen.queryByRole('button', { name: 'Unlock editing' })).toBeNull();
+            expect(screen.queryByRole('button', { name: 'Unlock admin view' })).toBeNull();
         }
     });
 
@@ -110,15 +110,15 @@ describe('SettingsPage editing lock', () => {
             mode: 'managed', authenticated: true, principal: { id: 3, kind: 'human', display_name: 'Guest' },
         }));
         expect(screen.queryByRole('textbox', { name: 'Working hours' })).toBeNull();
-        expect(within(content()).getByRole('heading', { name: 'Admin key required' })).toBeVisible();
+        expect(within(content()).getByRole('heading', { name: 'This settings section is hidden' })).toBeVisible();
         expect(within(header()).getByText('Locked')).toBeVisible();
-        expect(screen.getAllByRole('button', { name: 'Unlock editing' })).toHaveLength(1);
+        expect(screen.getAllByRole('button', { name: 'Unlock admin view' })).toHaveLength(1);
     });
 
     it('edits protected sections directly when the admin key is already in this browser tab', () => {
         window.sessionStorage.setItem(ADMIN_API_KEY_STORAGE_KEY, 'operator-key');
         renderSettings(identity());
         expect(screen.getByRole('textbox', { name: 'Working hours' })).toBeEnabled();
-        expect(screen.queryByRole('button', { name: 'Unlock editing' })).toBeNull();
+        expect(screen.queryByRole('button', { name: 'Unlock admin view' })).toBeNull();
     });
 });

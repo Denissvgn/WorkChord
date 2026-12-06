@@ -237,7 +237,6 @@ const CASES: Case[] = [
     { name: 'Tasks pipeline', path: '/tasks?layout=pipeline', page: () => <TasksPage />, adminKey: true, copy: 'emptyStates.pipeline.body' },
     { name: 'Tasks pipeline filtered', path: '/tasks?layout=pipeline&q=no-such-task', page: () => <TasksPage />, adminKey: true, scenario: { pipeline: { executing: [task(1)] } }, filtered: true },
     { name: 'Team members', path: '/team', page: () => <TeamPage />, copy: 'emptyStates.team.membersBody' },
-    { name: 'Team models without the admin key', path: '/team?tab=models', page: () => <TeamPage />, copy: 'emptyStates.team.modelsBody' },
     { name: 'Team models with an empty catalog and no bindings', path: '/team?tab=models', page: () => <TeamPage />, agentKey: true,
         scenario: { models: { catalog: [], bindings: [] } }, copy: 'emptyStates.team.catalogBody' },
     // One list empty and the other filled: each empty state is checked on its own.
@@ -245,7 +244,6 @@ const CASES: Case[] = [
         scenario: { models: { catalog: [], bindings: [BINDING] } }, copy: 'emptyStates.team.catalogBody' },
     { name: 'Team models with an empty bindings list', path: '/team?tab=models', page: () => <TeamPage />, agentKey: true,
         scenario: { models: { catalog: [MODEL], bindings: [] } }, copy: 'emptyStates.team.bindingsBody' },
-    { name: 'Team connect without the admin key', path: '/team?tab=connect', page: () => <TeamPage />, copy: 'emptyStates.team.connectBody' },
 ];
 
 const LANGUAGES = ['en', 'ru'] as const;
