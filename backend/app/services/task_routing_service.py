@@ -396,10 +396,31 @@ async def check_routing(db, *, task=None, task_id=None, project_id, assignee_id,
     return check
 
 
-async def routing_check_on_read(db, task) -> RoutingCheck:
-    """The routing check of a task's current assignee and routing, carried on a single-task read."""
-    return await check_routing(db, task=task, project_id=task.project_id, assignee_id=task.assignee_id,
-                               routing=(task.brief or {}).get("routing"), brief_text=task.description)
+async def routing_check_on_read(db, task) -> RoutingCheck | None:
+    """The routing check of a task's current assignee and stored routing, carried on a single-task read.
+
+    Null, with no query, for a task without stored structured routing, and for a reader who could not read
+    ``GET /tasks/{id}/routing/check``. A stored routing that no longer validates gives a check with the issue
+    ``stored_routing_invalid`` instead of failing the read.
+    """
+    routing = task.brief.get("routing") if isinstance(task.brief, dict) else None
+    if not routing:
+        return None
+    authority = db.info.get("authority")
+    if authority is None:
+        from app.config import get_settings
+        if get_settings().workchord_auth_mode != "trusted_local":
+            return None
+    elif not authority.allows(task.project_id, "read"):
+        return None
+    try:
+        return await check_routing(db, task=task, project_id=task.project_id, assignee_id=task.assignee_id,
+                                   routing=routing, brief_text=task.description)
+    except (ValueError, TypeError):
+        # pydantic's ValidationError and unknown catalog keys are ValueErrors; database errors are not caught.
+        return RoutingCheck(task_id=task.id, assignee_id=task.assignee_id, structured=True, consistent=False,
+                            issues=[RoutingIssue(code="stored_routing_invalid", severity="conflict", field="routing",
+                                message="The stored routing no longer passes validation. Write the routing again.")])
 
 
 def routing_check_for(db, task_id) -> RoutingCheck | None:

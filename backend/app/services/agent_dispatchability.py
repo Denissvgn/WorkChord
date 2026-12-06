@@ -13,9 +13,18 @@ the assignment command checks (``AgentWorkService.create_assignment``):
   team: an actor outside every team counts, and an actor bound to a team counts
   while that team and its membership are not disabled.
 
-Runtime presence (a recent queue poll, a current acknowledgement) is checked when
-work is dispatched and is not part of this rule: a plan is made ahead of time.
-Model bindings belong to the routing check, not to this rule.
+* while model-aware routing is enforced (the deployment's configured
+  ``model_aware_routing_mode``), it also has an enabled model binding to an
+  enabled catalog entry, which ``validate_assignment_selection`` requires.
+  Without one the row's reason is ``no_model_binding``. In ``off`` and
+  ``shadow`` modes a binding is reported (``has_enabled_model_binding``) but not
+  required.
+
+Runtime presence (a recent queue poll, a current acknowledgement, and the team
+topology being runtime-ready, which decides whether the configured mode is the
+effective one) is checked when work is dispatched and is NOT part of this rule:
+a plan is made ahead of time. A dispatch can therefore still be refused for an
+agent that is not running at that moment.
 
 Only rows whose profile kind is ``agent`` need an agent. Person rows and hybrid
 rows can be worked by a person and are never reported as undispatchable.
@@ -34,7 +43,13 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.authority import internal_authority
-from app.models.agent import AgentActor, AgentTeamTopology, AgentTeamTopologyMember
+from app.models.agent import (
+    AgentActor,
+    AgentModelBinding,
+    AgentModelCatalogEntry,
+    AgentTeamTopology,
+    AgentTeamTopologyMember,
+)
 from app.models.team_member import TeamMember, TeamMemberProfile
 from app.services.agent_routing_policy import AssignmentIntent, evaluate_actor_authorization
 from app.services.agent_service import actor_scopes
@@ -45,6 +60,7 @@ AGENT_NOT_ACTIVE = "agent_not_active"
 AGENT_NOT_AUTHORIZED = "agent_not_authorized"
 AGENT_TEAM_DISABLED = "agent_team_disabled"
 AGENT_OUTSIDE_TEAM = "agent_outside_team"
+NO_MODEL_BINDING = "no_model_binding"
 
 # When no actor qualifies, the row names the reason of the actor closest to qualifying.
 _REASON_RANK = {
@@ -53,6 +69,7 @@ _REASON_RANK = {
     AGENT_NOT_AUTHORIZED: 3,
     AGENT_TEAM_DISABLED: 4,
     AGENT_OUTSIDE_TEAM: 5,
+    NO_MODEL_BINDING: 6,
 }
 UNDISPATCHABLE_REASONS = (NO_AGENT, *_REASON_RANK)
 
@@ -73,12 +90,20 @@ class ProfileDispatchability:
     """Whether work on one profile's rows can be dispatched, and to which actors."""
 
     profile_id: int
+    # Actors the PM can dispatch to under the rule, the model requirement included when enforced.
     actor_ids: tuple[int, ...]
     reason: str | None
+    # Actors that pass every other condition and hold an enabled model binding, in any routing mode.
+    model_bound_actor_ids: tuple[int, ...] = ()
+    model_binding_required: bool = False
 
     @property
     def dispatchable(self) -> bool:
         return bool(self.actor_ids)
+
+    @property
+    def has_enabled_model_binding(self) -> bool:
+        return bool(self.model_bound_actor_ids)
 
 
 @dataclass(frozen=True)
@@ -132,14 +157,26 @@ def _actor_reason(actor, member_state: str | None, topology_id: int | None, topo
     return None
 
 
+def model_binding_required() -> bool:
+    """Whether dispatch requires a model binding: the configured model-aware routing mode is enforced."""
+    from app.config import get_settings
+    return get_settings().model_aware_routing_mode == "enforced"
+
+
 async def profile_dispatchability(
     db: AsyncSession, profile_ids: Iterable[int], *, team: DispatchTeam = ANY_TEAM,
+    require_model_binding: bool | None = None,
 ) -> dict[int, ProfileDispatchability]:
-    """Judge each profile by the actors bound to it; every requested profile gets an entry."""
+    """Judge each profile by the actors bound to it; every requested profile gets an entry.
+
+    ``require_model_binding`` defaults to ``model_binding_required()``. Runtime presence is never judged.
+    """
 
     wanted = sorted({int(value) for value in profile_ids})
     if not wanted:
         return {}
+    if require_model_binding is None:
+        require_model_binding = model_binding_required()
     with internal_authority(db):
         rows = (await db.execute(
             select(
@@ -153,10 +190,22 @@ async def profile_dispatchability(
             .where(AgentActor.profile_id.in_(wanted))
             .order_by(AgentActor.id)
         )).all()
+        actor_ids = [row[0].id for row in rows]
+        bound = set((await db.scalars(
+            select(AgentModelBinding.actor_id)
+            .join(AgentModelCatalogEntry, AgentModelCatalogEntry.id == AgentModelBinding.model_catalog_id)
+            .where(AgentModelBinding.actor_id.in_(actor_ids), AgentModelBinding.enabled.is_(True),
+                   AgentModelCatalogEntry.enabled.is_(True))
+        )).all()) if actor_ids else set()
     actors: dict[int, list[int]] = {profile_id: [] for profile_id in wanted}
+    model_bound: dict[int, list[int]] = {profile_id: [] for profile_id in wanted}
     reasons: dict[int, str | None] = {profile_id: None for profile_id in wanted}
     for actor, member_state, topology_id, topology_state in rows:
         reason = _actor_reason(actor, member_state, topology_id, topology_state, team)
+        if reason is None and actor.id in bound:
+            model_bound[actor.profile_id].append(actor.id)
+        elif reason is None and require_model_binding:
+            reason = NO_MODEL_BINDING
         if reason is None:
             actors[actor.profile_id].append(actor.id)
         elif _REASON_RANK[reason] > _REASON_RANK.get(reasons[actor.profile_id] or "", 0):
@@ -166,6 +215,8 @@ async def profile_dispatchability(
             profile_id=profile_id,
             actor_ids=tuple(actors[profile_id]),
             reason=None if actors[profile_id] else (reasons[profile_id] or NO_AGENT),
+            model_bound_actor_ids=tuple(model_bound[profile_id]),
+            model_binding_required=require_model_binding,
         )
         for profile_id in wanted
     }
@@ -173,6 +224,7 @@ async def profile_dispatchability(
 
 async def agent_row_dispatchability(
     db: AsyncSession, iteration_id: int, *, team: DispatchTeam = ANY_TEAM, team_member_ids: Iterable[int] | None = None,
+    require_model_binding: bool | None = None,
 ) -> dict[int, RowDispatchability]:
     """Judge the iteration's agent capacity rows (profile kind ``agent``), keyed by row id.
 
@@ -189,7 +241,8 @@ async def agent_row_dispatchability(
         query = query.where(TeamMember.id.in_(list(team_member_ids)))
     with internal_authority(db):
         rows = (await db.execute(query)).all()
-    profiles = await profile_dispatchability(db, (row[2] for row in rows), team=team)
+    profiles = await profile_dispatchability(db, (row[2] for row in rows), team=team,
+                                             require_model_binding=require_model_binding)
     return {
         member_id: RowDispatchability(
             team_member_id=member_id, row_name=name, profile_id=profile_id, profile_name=profile_name,

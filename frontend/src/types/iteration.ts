@@ -145,7 +145,7 @@ export interface IterationPlanningReadinessSummary {
 
 export type UndispatchableReason =
     | 'no_agent' | 'agent_disabled' | 'agent_not_active' | 'agent_not_authorized'
-    | 'agent_team_disabled' | 'agent_outside_team';
+    | 'agent_team_disabled' | 'agent_outside_team' | 'no_model_binding';
 
 export interface UndispatchableAgentRow {
     team_member_id: number;

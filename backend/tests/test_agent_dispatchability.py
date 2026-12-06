@@ -4,7 +4,14 @@ import json
 from datetime import date
 
 from app.authority import Authority
-from app.models.agent import AgentActor, AgentTeamTopology, AgentTeamTopologyMember
+from app.config import get_settings
+from app.models.agent import (
+    AgentActor,
+    AgentModelBinding,
+    AgentModelCatalogEntry,
+    AgentTeamTopology,
+    AgentTeamTopologyMember,
+)
 from app.models.identity import ProjectMembership, Principal
 from app.models.task import Task
 from app.models.team_member import TeamMember, TeamMemberProfile
@@ -16,6 +23,7 @@ from app.services.agent_dispatchability import (
 )
 from app.services.agent_service import hash_api_key
 from app.services.iteration_service import IterationService
+from app.services.task_routing_service import routing_check_on_read
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401 - fixture used by managed_store
 from tests.test_managed_authority import client, managed_store  # noqa: F401 - fixture
 from tests.test_profile_capacity import allocation, db_session  # noqa: F401 - fixture
@@ -120,7 +128,7 @@ async def test_rows_without_a_dispatchable_agent_are_named_for_the_reading_team(
     assert reported == {"None row": "no_agent", "Disabled row": "agent_disabled", "Elsewhere row": "agent_outside_team"}
     assert summary.dispatch_team_key == home.topology_key
     # People, hybrid rows, the healthy row and a row with no open work are never reported.
-    assert not {"Person row", "Hybrid row", "Healthy agent", "Idle row"} & set(reported)
+    assert not {"Person row", "Hybrid row", "Sam", "Idle row"} & set(reported)
 
     checkpoints = {item.id: item for item in summary.checkpoints}
     assert checkpoints["team"].state == "warn"
@@ -193,16 +201,23 @@ async def _routed_task(factory, scenario):
         db.add(ProjectMembership(principal_id=principal.id, project_id=scenario.projects[0], role="manager"))
         agent = TeamMemberProfile(display_name="Unbound agent", profile_kind="agent")
         row = TeamMember(name="Unbound agent row", position="Agent", profile=agent, iteration_id=scenario.iterations[0])
-        task = Task(title="Routed leaf", status="planned", priority=3, effort_hours=4, iteration_id=scenario.iterations[0],
-                    project_id=scenario.projects[0], assignee=row)
-        db.add_all([agent, row, task])
+        tasks = {
+            name: Task(title=f"{name} leaf", status="planned", priority=3, effort_hours=4, iteration_id=scenario.iterations[0],
+                       project_id=scenario.projects[0], assignee=row, brief=brief)
+            for name, brief in (
+                ("routed", {"goal": "Ship it", "routing": {"notes": "The builder takes it first."}}),
+                ("plain", None),
+            )
+        }
+        db.add_all([agent, row, *tasks.values()])
         await db.commit()
-        return task.id, pm_key
+        return {name: task.id for name, task in tasks.items()}, pm_key
 
 
 async def test_routing_check_and_readiness_are_readable_by_the_admin_and_the_team_pm(managed_store):  # noqa: F811
     factory, scenario, _, _ = managed_store
-    task_id, pm_key = await _routed_task(factory, scenario)
+    task_ids, pm_key = await _routed_task(factory, scenario)
+    task_id = task_ids["routed"]
     readers = {"admin": client(**{"X-Admin-API-Key": "managed-operator-fixture"}),
                "pm": client(**{"X-Agent-API-Key": pm_key})}
     for name, reader in readers.items():
@@ -218,6 +233,12 @@ async def test_routing_check_and_readiness_are_readable_by_the_admin_and_the_tea
             assert detail.status_code == 200, (name, detail.text)
             assert detail.json()["task"]["routing_check"] == check.json()
             assert task.json()["version"] == detail.json()["task"]["version"]
+            assert check.json()["structured"] is True and check.json()["consistent"] is True
+
+            # Without stored routing the read carries no check.
+            plain = await caller.get(f"/api/tasks/{task_ids['plain']}")
+            assert plain.status_code == 200, (name, plain.text)
+            assert plain.json()["routing_check"] is None
 
             readiness = await caller.get(f"/api/iterations/{scenario.iterations[0]}/planning-readiness")
             assert readiness.status_code == 200, (name, readiness.text)
@@ -227,3 +248,101 @@ async def test_routing_check_and_readiness_are_readable_by_the_admin_and_the_tea
             # A project-scoped PM reads the row, not the profile behind it.
             assert body["undispatchable_agent_rows"][0]["profile_name"] == ("Unbound agent" if name == "admin" else None)
             assert body["dispatch_team_key"] == ("routing-team" if name == "pm" else None)
+
+
+async def test_routing_check_on_read_needs_stored_routing_and_read_authority(db_session):  # noqa: F811
+    class NoDatabase:
+        """Any attribute access fails: a task without routing must not touch the session."""
+        def __getattr__(self, name):
+            raise AssertionError(f"database used: {name}")
+
+    plain = Task(id=1, title="Plain", brief={"goal": "Ship it"}, project_id=None, assignee_id=None)
+    assert await routing_check_on_read(NoDatabase(), plain) is None
+    assert await routing_check_on_read(NoDatabase(), Task(id=2, title="No brief", brief=None)) is None
+
+    routed = Task(id=3, title="Routed", brief={"routing": {"notes": "First the builder."}}, project_id=7, assignee_id=None)
+    db_session.info["authority"] = Authority(11, "human", workspace_role=None, projects={})
+    try:
+        # A reader who could not read the routing check gets none on the task read either.
+        assert await routing_check_on_read(db_session, routed) is None
+        db_session.info["authority"] = Authority(11, "human", workspace_role=None, projects={7: "viewer"})
+        check = await routing_check_on_read(db_session, routed)
+        assert check is not None and check.structured and check.consistent
+    finally:
+        db_session.info.pop("authority", None)
+
+
+async def test_a_stored_routing_the_check_rejects_is_named_instead_of_failing_the_read(db_session, monkeypatch):  # noqa: F811
+    from app.schemas.task_routing import TaskRouting
+    from app.services import task_routing_service
+
+    async def rejects(*args, **kwargs):
+        TaskRouting.model_validate({"first_rung": {"catalog_key": ""}, "unexpected": True})
+
+    monkeypatch.setattr(task_routing_service, "check_routing", rejects)
+    stored = Task(id=4, title="Stored", brief={"routing": {"notes": "Older shape"}}, project_id=None, assignee_id=5)
+    check = await routing_check_on_read(db_session, stored)
+    assert check.routing is None and check.consistent is False and check.assignee_id == 5
+    assert [(issue.code, issue.field) for issue in check.issues] == [("stored_routing_invalid", "routing")]
+    # A database failure is not hidden.
+    async def fails(*args, **kwargs):
+        raise RuntimeError("connection lost")
+
+    monkeypatch.setattr(task_routing_service, "check_routing", fails)
+    try:
+        await routing_check_on_read(db_session, stored)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("expected the failure to propagate")
+
+
+async def _bind_model(db, actor):
+    entry = AgentModelCatalogEntry(key=f"anthropic.{actor.name}.high", provider="anthropic", publisher_key="anthropic",
+                                   configured_model_alias=f"{actor.name}-alias", reasoning_tier=2, effort="high",
+                                   context_tier="large", modality_tags=["text"], cost_tier="medium", latency_tier="balanced")
+    db.add(entry)
+    await db.flush()
+    binding = AgentModelBinding(actor_id=actor.id, model_catalog_id=entry.id, is_default=True)
+    db.add(binding)
+    await db.commit()
+    return entry, binding
+
+
+async def test_enforced_routing_requires_an_enabled_model_binding(db_session, monkeypatch):  # noqa: F811
+    rows, actors, profiles, (home, _) = await _seed(db_session)
+    healthy = profiles["healthy"].id
+    home_team = DispatchTeam(topology_id=home.id, topology_key=home.topology_key)
+
+    # Off and shadow: a binding is reported but not required.
+    off = (await profile_dispatchability(db_session, [healthy], team=home_team, require_model_binding=False))[healthy]
+    assert off.dispatchable and not off.has_enabled_model_binding and not off.model_binding_required
+    # Enforced: the same actor would be refused by model-aware assignment validation.
+    enforced = (await profile_dispatchability(db_session, [healthy], team=home_team, require_model_binding=True))[healthy]
+    assert not enforced.dispatchable and enforced.reason == "no_model_binding" and enforced.model_binding_required
+
+    entry, binding = await _bind_model(db_session, actors["healthy"])
+    for required in (False, True):
+        judged = (await profile_dispatchability(db_session, [healthy], team=home_team, require_model_binding=required))[healthy]
+        assert judged.dispatchable and judged.has_enabled_model_binding
+        assert judged.model_bound_actor_ids == (actors["healthy"].id,)
+    # A disabled binding or catalog entry does not count.
+    binding.enabled, binding.is_default = False, False
+    await db_session.commit()
+    judged = (await profile_dispatchability(db_session, [healthy], team=home_team, require_model_binding=True))[healthy]
+    assert judged.reason == "no_model_binding" and not judged.has_enabled_model_binding
+    binding.enabled, entry.enabled = True, False
+    await db_session.commit()
+    assert (await profile_dispatchability(db_session, [healthy], require_model_binding=True))[healthy].reason == "no_model_binding"
+
+    # Readiness follows the deployment's configured mode.
+    monkeypatch.setenv("MODEL_AWARE_ROUTING_MODE", "enforced")
+    get_settings.cache_clear()
+    try:
+        summary = await _readiness(db_session, rows["healthy"].iteration_id, actor_id=actors["pm"].id)
+        assert {item.row_name: item.reason for item in summary.undispatchable_agent_rows}["Sam"] == "no_model_binding"
+    finally:
+        monkeypatch.delenv("MODEL_AWARE_ROUTING_MODE")
+        get_settings.cache_clear()
+    summary = await _readiness(db_session, rows["healthy"].iteration_id, actor_id=actors["pm"].id)
+    assert "Sam" not in {item.row_name for item in summary.undispatchable_agent_rows}

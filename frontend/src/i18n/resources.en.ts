@@ -49,6 +49,7 @@ export const englishResources = {
                         agent_not_authorized: 'Its agent may not do execution work',
                         agent_team_disabled: 'Its agent team or team membership is disabled',
                         agent_outside_team: 'Its agent belongs to another team',
+                        no_model_binding: 'Its agent has no enabled model, which enforced routing requires',
                     },
                     connect: 'Connect an agent in Team',
                 },

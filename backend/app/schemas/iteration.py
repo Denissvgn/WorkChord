@@ -187,12 +187,13 @@ class UndispatchableAgentRow(BaseModel):
     profile_name: str | None = None
     reason: Literal[
         "no_agent", "agent_disabled", "agent_not_active", "agent_not_authorized",
-        "agent_team_disabled", "agent_outside_team",
+        "agent_team_disabled", "agent_outside_team", "no_model_binding",
     ] = Field(description=(
         "no_agent: no agent actor is bound to the profile; agent_disabled: every bound actor is disabled; "
         "agent_not_active: the bound actor is still onboarding; agent_not_authorized: its role or scopes do not "
         "allow execution; agent_team_disabled: its team or team membership is disabled; agent_outside_team: it "
-        "belongs to another team than the reading PM's."))
+        "belongs to another team than the reading PM's; no_model_binding: model-aware routing is enforced and no "
+        "otherwise dispatchable actor has an enabled model binding. Runtime presence is not judged."))
     open_task_count: int
 
 
