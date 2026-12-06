@@ -171,11 +171,18 @@ async def me(request: Request, response: Response, db: Database):
     result = {"mode": settings.workchord_auth_mode, "authenticated": authority is not None and authority.principal_id is not None,
               "configured": bool(settings.oidc_issuer_url and settings.oidc_client_id and settings.oidc_redirect_uri),
               "principal": None, "profile": None, "csrf_token": None, "workspace_role": None, "projects": {}, "authentication_error": authentication_error,
-              "access": None, "observer": None, "admin": is_workspace_admin(authority), "features": list(SERVER_FEATURES)}
+              "access": None, "observer": None, "admin": is_workspace_admin(authority), "features": list(SERVER_FEATURES),
+              "elevated_until": None, "local_admin_confirmed": False}
     if authority is not None and authority.session_id is not None:
+        from app.services.admin_elevation import current_elevation
         current = await db.get(UserSession, authority.session_id)
         if current is not None:
             result["access"] = current.access
+            if result["admin"]:
+                result["elevated_until"] = current_elevation(current)
+            if authority.local_admin_confirmed:
+                result["local_admin_confirmed"] = True
+                result["csrf_token"] = current.csrf_token
             if current.read_only:
                 result["observer"] = {"client_label": current.client_label, "expires_at": current.expires_at,
                                       "renewable_until": renewable_until(current)}
@@ -227,14 +234,72 @@ async def login(request: Request, db: Database, return_to: str = "/"):
 
 @router.get("/callback")
 async def callback(request: Request, db: Database, code: str, state: str):
+    settings = get_settings()
     session, raw, target = await IdentityService(db).finish_login(code, state, request.cookies.get("workchord_login"),
-        ip_address=await get_client_ip(request), user_agent=request.headers.get("User-Agent"))
+        ip_address=await get_client_ip(request), user_agent=request.headers.get("User-Agent"),
+        session_token=request.cookies.get(settings.session_cookie_name))
     response = RedirectResponse(target, status_code=303, headers={"Cache-Control": "no-store"})
     options = _cookie_options()
-    options["max_age"] = get_settings().auth_session_max_age_seconds
-    response.set_cookie(value=raw, **options)
+    options["max_age"] = settings.auth_session_max_age_seconds
+    if raw is not None:
+        # A completed elevation keeps the session it elevated.
+        response.set_cookie(value=raw, **options)
     response.delete_cookie("workchord_login", path=options["path"], secure=options["secure"], httponly=True, samesite="lax")
     return response
+
+
+@router.get("/elevate")
+async def elevate(request: Request, db: Database, return_to: str = "/"):
+    """Start a fresh sign-in that elevates this session for sensitive admin writes.
+
+    The person is sent to the identity provider to sign in again; the callback
+    elevates this session for the step-up lifetime and returns to return_to.
+    """
+    from app.services import admin_elevation
+    authority = db.info.get("authority")
+    settings = get_settings()
+    if authority is not None and authority.kind == "local":
+        raise AuthorityError("local_admin_code_required",
+                             "Confirm admin access with a code from the local admin code command on the server.", 409)
+    cookie = await _get_session_by_token(db, request.cookies.get(settings.session_cookie_name))
+    if (authority is None or authority.kind != "human" or authority.read_only or cookie is None
+            or cookie.id != authority.session_id):
+        raise AuthorityError("authentication_required", "Sign in in this browser before confirming admin access.", 401)
+    require_workspace_admin_authority(authority)
+    audit = {"principal_id": authority.principal_id, "session_id": authority.session_id, "method": "oidc",
+             "correlation_id": authority.correlation_id}
+    await admin_elevation.refuse_if_rate_limited(db, **audit)
+    url, browser = await IdentityService(db).begin_login(return_to, elevate_session_id=authority.session_id)
+    await admin_elevation.record(db, admin_elevation.ELEVATION_STARTED, **audit)
+    response = RedirectResponse(url, status_code=303, headers={"Cache-Control": "no-store"})
+    options = _cookie_options()
+    response.set_cookie("workchord_login", browser, max_age=600, httponly=True, secure=options["secure"], samesite="lax", path=options["path"])
+    return response
+
+
+class LocalAdminConfirmation(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    code: str = Field(min_length=8, max_length=16)
+
+
+@router.post("/local-admin/confirm")
+async def confirm_local_admin(data: LocalAdminConfirmation, response: Response, db: Database,
+                              session: Annotated[UserSession, Depends(get_current_session)]):
+    """Confirm this trusted-local browser as workspace admin with a code minted on the server.
+
+    The session is admin until it ends and may make sensitive admin writes for
+    the step-up lifetime; a new code elevates it again. Admin writes from it
+    carry the returned CSRF token.
+    """
+    from app.services import admin_elevation
+    response.headers["Cache-Control"] = "no-store"
+    authority = db.info.get("authority")
+    if (get_settings().workchord_auth_mode != "trusted_local" or authority is None or authority.kind != "local"
+            or authority.read_only or session.principal_id is not None or session.read_only):
+        raise AuthorityError("local_admin_unavailable", "Only a trusted-local browser confirms admin access with a local code.", 409)
+    require_identity_writes()
+    await admin_elevation.confirm_local_admin(db, session, data.code, correlation_id=authority.correlation_id)
+    return {"local_admin_confirmed": True, "elevated_until": session.elevated_until, "csrf_token": session.csrf_token}
 
 
 @router.post("/bootstrap")
@@ -393,6 +458,10 @@ async def workspace_member(principal_id: int, data: MembershipChange, db: Databa
             correlation_id=authority.correlation_id, reason=data.reason,
             details={"principal_id": principal_id, "role": data.role, "previous_role": previous_role}))
         await db.flush()
+        if data.role not in WORKSPACE_ADMIN_ROLES:
+            # Without the admin role no elevation of theirs may outlast it, even if the role returns.
+            from app.services.admin_elevation import end_elevation
+            await end_elevation(db, principal_id)
     return {"principal_id": principal_id, "role": data.role}
 
 
@@ -534,7 +603,7 @@ async def logout(response: Response, db: Database):
     if authority.session_id:
         with internal_authority(db):
             session = await db.get(UserSession, authority.session_id)
-            session.revoked_at, session.csrf_token = utc_now(), None
+            session.revoked_at, session.csrf_token, session.elevated_until = utc_now(), None, None
             # Flushed here, so an observer's own sign-out is not refused as a write.
             await db.flush()
     options = _cookie_options()
@@ -574,7 +643,7 @@ async def recover_principal(principal_id: int, data: PrincipalRecoveryRequest, d
         principal.enabled = data.enabled
         if not data.enabled:
             await db.execute(update(UserSession).where(UserSession.principal_id == principal_id, UserSession.revoked_at.is_(None))
-                             .values(revoked_at=utc_now(), csrf_token=None))
+                             .values(revoked_at=utc_now(), csrf_token=None, elevated_until=None))
         db.add(CommandAudit(principal_id=authority.principal_id, action="principal_access_changed", source=authority.source,
             correlation_id=authority.correlation_id, reason=data.reason, details={"principal_id": principal_id, "enabled": data.enabled}))
         await db.flush()

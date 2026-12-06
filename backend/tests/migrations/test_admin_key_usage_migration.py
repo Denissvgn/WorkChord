@@ -9,7 +9,7 @@ from sqlalchemy import create_engine, inspect, select
 
 from app.services.upgrade_service import alembic_config
 
-MIGRATION = importlib.import_module("app.migrations.versions.20261206_0049_admin_key_usage")
+MIGRATION = importlib.import_module("app.migrations.versions.20261206_0050_admin_key_usage")
 PREVIOUS, CURRENT = MIGRATION.down_revision, MIGRATION.revision
 COLUMNS = {"admin_key_last_used_at", "admin_key_last_client"}
 

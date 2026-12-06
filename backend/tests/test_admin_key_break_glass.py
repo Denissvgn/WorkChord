@@ -198,6 +198,49 @@ async def test_claim_refuses_a_wrong_key_and_other_credentials(managed_store):
     assert await claim_audits(factory) == []
 
 
+@pytest.mark.parametrize("key", ["ключ-администратора", ADMIN_KEY + "é", "é" * 40])
+async def test_a_non_ascii_key_is_an_ordinary_mismatch(managed_store, key):
+    factory, _, tokens, ids = managed_store
+    async with client(tokens[0], csrf="csrf-0") as person:
+        result = await claim(person, key=key)
+    assert result.status_code == 403, result.text
+    assert result.json()["detail"]["code"] == "admin_key_invalid"
+    async with factory() as db:
+        assert await db.get(WorkspaceMembership, ids[0]) is None
+    assert await key_state(factory) == (None, None)
+
+
+@pytest.mark.parametrize("attempt", range(3))
+async def test_two_concurrent_claims_make_exactly_one_owner(managed_store, attempt):
+    import asyncio
+    factory, _, tokens, ids = managed_store
+    async with client(tokens[0], csrf="csrf-0") as first, client(tokens[1], csrf="csrf-1") as second:
+        results = await asyncio.gather(claim(first), claim(second))
+    codes = sorted(result.status_code for result in results)
+    assert codes == [200, 409], [result.text for result in results]
+    refused = next(result for result in results if result.status_code == 409)
+    assert refused.json()["detail"]["code"] == "admin_already_present"
+    async with factory() as db:
+        owners = (await db.scalars(select(WorkspaceMembership).where(WorkspaceMembership.role == "owner"))).all()
+        assert len(owners) == 1 and owners[0].principal_id in ids
+        assert (await db.get(WorkspaceAuthorityState, 1)).bootstrap_principal_id == owners[0].principal_id
+    assert len(await claim_audits(factory)) == 1
+
+
+async def test_a_trusted_local_browser_has_no_person_to_claim_the_workspace(managed_store, monkeypatch):
+    from app.config import get_settings
+    factory, *_ = managed_store
+    monkeypatch.setenv("WORKCHORD_AUTH_MODE", "trusted_local")
+    get_settings.cache_clear()
+    async with client(**{"User-Agent": BROWSER}) as local:
+        result = await claim(local)
+    assert result.status_code == 403, result.text
+    assert result.json()["detail"]["code"] == "signed_in_person_required"
+    async with factory() as db:
+        assert (await db.scalars(select(WorkspaceMembership))).all() == []
+    assert await claim_audits(factory) == []
+
+
 async def test_bootstrap_follows_the_same_no_admin_yet_rule(managed_store):
     factory, _, _, ids = managed_store
     await set_role(factory, ids[1], "operator")

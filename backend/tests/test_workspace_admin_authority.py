@@ -24,6 +24,19 @@ ADMIN_KEY = "managed-operator-fixture"
 OBSERVER_TOKEN = "o" * 43
 
 
+@pytest.fixture(autouse=True)
+async def elevated_sessions(managed_store):
+    """Both people's sessions hold a live elevation, so these tests see the admin capability alone.
+
+    Sensitive writes without an elevation are covered with the step-up tests.
+    """
+    factory, _, _, ids = managed_store
+    async with factory() as db:
+        for session in (await db.scalars(select(UserSession).where(UserSession.principal_id.in_(ids)))).all():
+            session.elevated_until = utc_now() + timedelta(hours=1)
+        await db.commit()
+
+
 def client(token=None, csrf=None, **headers):
     if csrf is not None:
         headers.update({"X-CSRF-Token": csrf, "Origin": "https://test"})
