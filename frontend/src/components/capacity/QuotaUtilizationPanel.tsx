@@ -1,0 +1,161 @@
+import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
+import { ArrowRight } from 'lucide-react';
+import { Button } from '../common/Button';
+import { useScopeLink } from '../../features/scope/useScopeLink';
+import type { QuotaUtilization, SupplierQuotaIssue } from '../../types/quota';
+import { formatDate } from '../../utils/formatDate';
+import { formatDecimal } from '../../utils/workNumbers';
+import { currentEffect, PLANNED_SHARE_WARNING_PERCENT, quotaKey, quotaNumber } from './quotaPlanning';
+
+/** An amount of supplier quota: a percentage of a weekly window, or money for a reader allowed to see it. */
+const units = (value: number | null | undefined, unit: 'percent' | 'cost', currency: string | null | undefined, locale: string) => {
+    if (value === null || value === undefined) return null;
+    if (unit === 'percent') return `${formatDecimal(value, locale, 1)}%`;
+    try {
+        return new Intl.NumberFormat(locale, { style: 'currency', currency: currency ?? 'USD' }).format(value);
+    } catch {
+        return formatDecimal(value, locale, 2);
+    }
+};
+
+const hoursText = (value: number | null | undefined, locale: string) => `${formatDecimal(value ?? 0, locale, 1)} h`;
+
+/** One finding in words: which supplier, which model, the quantities and what to do next. */
+const IssueItem = ({ issue, quota, onEditTarget }: {
+    issue: SupplierQuotaIssue; quota: QuotaUtilization[]; onEditTarget: (key: string) => void;
+}) => {
+    const { t, i18n } = useTranslation();
+    const scopeLink = useScopeLink();
+    const locale = i18n.resolvedLanguage ?? i18n.language;
+    const currency = quota.find(item => item.account_id === issue.account_id)?.currency;
+    const amount = (value: number | null | undefined) => units(value, issue.quota_unit, currency, locale);
+    const supplier = issue.account_name || issue.account_key;
+    const model = issue.catalog_key ?? '';
+    const planned = amount(issue.planned_units);
+    const available = amount(issue.available_units);
+    const quantities = planned !== null && available !== null ? t('capacity.quota.issue.quantities', { planned, available }) : null;
+    const resets = issue.instance_resets_at ? formatDate(issue.instance_resets_at, i18n.language) : '';
+    const match = quota.find(item => item.account_id === issue.account_id && item.catalog_key === model);
+    const base = `capacity.quota.issue.${issue.code}`;
+    const title = issue.code === 'supplier_quota_overcommitted' && !model ? t(`${base}.accountTitle`) : t(`${base}.title`);
+    const action = issue.code === 'supplier_quota_overcommitted' && !model ? t(`${base}.accountAction`) : t(`${base}.action`);
+    let body: string;
+    if (issue.code === 'supplier_quota_overcommitted' && model) {
+        body = t(`${base}.body`, {
+            supplier, model, planned: hoursText(issue.planned_hours, locale), available: hoursText(issue.available_hours, locale),
+        }) + (quantities ? ` (${quantities})` : '');
+    } else if (issue.code === 'supplier_quota_overcommitted') {
+        body = t(`${base}.accountBody`, { supplier }) + (quantities ? ` ${quantities}.` : '');
+    } else if (issue.code === 'supplier_quota_shared_overcommit') {
+        const hidden = issue.hidden_iteration_count ?? 0;
+        body = t(`${base}.body`, { supplier, window: issue.window_key, resets }) + (quantities ? ` ${quantities}.` : '')
+            + (hidden ? ` ${t(`${base}.hidden`, { count: hidden })}` : '');
+    } else if (issue.code === 'supplier_quota_drift') {
+        body = t(`${base}.body`, { supplier, window: issue.window_key, resets }) + (quantities ? ` ${quantities}.` : '');
+    } else {
+        body = t(`${base}.body`, { supplier, model, reason: t(`capacity.quota.reason.${issue.reason ?? 'unknown'}`, { defaultValue: t('capacity.quota.reason.unknown') }) });
+    }
+    return (
+        <li className="space-y-1 py-3">
+            <p className="font-medium">{title}</p>
+            <p className="text-sm">{body}</p>
+            {issue.code === 'supplier_quota_shared_overcommit' && <ul className="list-disc space-y-0.5 pl-5 text-sm">
+                {(issue.iterations ?? []).map(row => <li key={row.iteration_id}>
+                    {row.is_current ? t(`${base}.thisIteration`, { name: row.name })
+                        : <Link className="text-action underline" to={scopeLink('/plan', { iteration: row.iteration_id })}>{row.name}</Link>}
+                    {' · '}{formatDate(row.start_date, i18n.language)} – {formatDate(row.end_date, i18n.language)}
+                    {amount(row.planned_units) !== null && <>{' · '}{amount(row.planned_units)}</>}
+                </li>)}
+            </ul>}
+            {issue.code === 'supplier_quota_drift' && <ul className="list-disc space-y-0.5 pl-5 text-sm">
+                {(issue.tasks_at_risk ?? []).map(row => <li key={row.task_id}>
+                    {t(`${base}.task`, { id: row.task_id, title: row.title, model: row.catalog_key, date: formatDate(row.start_date, i18n.language) })}
+                </li>)}
+            </ul>}
+            <p className="flex flex-wrap items-center gap-2 text-sm text-content-secondary">
+                <span><span className="font-medium text-content-primary">{t('capacity.quota.issue.nextAction')}</span> {action}</span>
+                {issue.code === 'supplier_quota_overcommitted' && match && <Button size="sm" variant="secondary" onClick={() => onEditTarget(quotaKey(match))}>
+                    {t('capacity.quota.editTarget', { model })}
+                </Button>}
+                {issue.code === 'supplier_quota_unknown' && <Link className="inline-flex items-center gap-1 text-action underline" to={scopeLink('/team')}>
+                    {t('capacity.quota.issue.supplier_quota_unknown.open')}<ArrowRight aria-hidden="true" size={13} />
+                </Link>}
+            </p>
+        </li>
+    );
+};
+
+const ModelLine = ({ item, onEditTarget, t, locale }: {
+    item: QuotaUtilization; onEditTarget: (key: string) => void; t: TFunction; locale: string;
+}) => {
+    const effect = currentEffect(item);
+    const width = effect ? Math.min(100, effect.availableHours > 0 ? effect.plannedHours / effect.availableHours * 100 : 100) : 0;
+    return (
+        <li className="space-y-1 py-3" data-testid="quota-model">
+            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                <span className="font-medium">{item.catalog_key}</span>
+                <span className="flex flex-wrap items-center gap-x-2 text-xs text-content-secondary">
+                    <span>
+                        {t('capacity.quota.target', { percent: formatDecimal(quotaNumber(item.target_percent), locale, 1) })}
+                        {' · '}{t('capacity.quota.fill', { fill: formatDecimal(quotaNumber(item.utilization_percent), locale, 0) })}
+                    </span>
+                    <Button size="sm" variant="ghost" onClick={() => onEditTarget(quotaKey(item))}
+                        aria-label={t('capacity.quota.editTarget', { model: item.catalog_key })}>{t('capacity.quota.edit')}</Button>
+                </span>
+            </div>
+            {effect ? <>
+                <div className="relative h-2 rounded-full bg-surface-subtle" aria-hidden="true">
+                    <span className={`absolute inset-y-0 left-0 rounded-full ${effect.overHours > 0 ? 'bg-feedback-danger' : 'bg-action'}`} style={{ width: `${width}%` }} />
+                </div>
+                <p className={`text-sm tabular-nums ${effect.overHours > 0 ? 'text-feedback-danger-foreground' : ''}`}>
+                    {t('capacity.quota.plannedOfAvailable', { planned: hoursText(effect.plannedHours, locale), available: hoursText(effect.availableHours, locale) })}
+                    {effect.overHours > 0 && <>{' · '}{t('teamCapacity.hoursOver', { hours: formatDecimal(effect.overHours, locale, 1) })}</>}
+                </p>
+                {effect.warnsShare && effect.plannedShareOfProjected !== null && <p className="text-sm text-feedback-warning-foreground">
+                    {t('capacity.quota.previewShareWarning', { share: formatDecimal(effect.plannedShareOfProjected, locale, 1), limit: PLANNED_SHARE_WARNING_PERCENT })}
+                </p>}
+                {item.unknown_effort_task_count > 0 && <p className="text-xs text-content-secondary">{t('capacity.quota.unknownEffort', { count: item.unknown_effort_task_count })}</p>}
+            </> : <p className="text-sm text-content-secondary">{t('capacity.quota.unknown', { reason: t(`capacity.quota.reason.${item.reason ?? 'unknown'}`, { defaultValue: t('capacity.quota.reason.unknown') }) })}</p>}
+        </li>
+    );
+};
+
+/**
+ * Planned work against what each supplier model allows in this iteration, with the over-commitment, sharing,
+ * drift and unknown-quota findings and what to do about each. Reported, not enforced here: planning readiness
+ * carries the findings and a schedule commitment refuses an over-commitment on its own.
+ */
+export const QuotaUtilizationPanel = ({ quota, issues, onEditTarget }: {
+    quota: QuotaUtilization[]; issues: SupplierQuotaIssue[]; onEditTarget: (key: string) => void;
+}) => {
+    const { t, i18n } = useTranslation();
+    const locale = i18n.resolvedLanguage ?? i18n.language;
+    if (quota.length === 0 && issues.length === 0) return null;
+    const accounts = [...new Map(quota.map(item => [item.account_id, item.account_name])).entries()];
+    const attention = issues.length > 0;
+    return (
+        <section aria-labelledby="capacity-quota" role="status"
+            className={`space-y-3 rounded-md border p-4 ${attention ? 'border-feedback-warning-border bg-feedback-warning-muted' : 'border-border bg-surface-muted'}`}>
+            <div className="space-y-1">
+                <h3 id="capacity-quota" className="font-semibold">{t('capacity.quota.title')}{attention && <> · {issues.length}</>}</h3>
+                <p className="text-sm text-content-secondary">{t('capacity.quota.intro')}</p>
+            </div>
+            {accounts.map(([accountId, name]) => <div key={accountId} className="space-y-1">
+                <h4 className="text-sm font-semibold text-content-secondary">{name}</h4>
+                <ul className="divide-y divide-border">
+                    {quota.filter(item => item.account_id === accountId).map(item =>
+                        <ModelLine key={quotaKey(item)} item={item} onEditTarget={onEditTarget} t={t} locale={locale} />)}
+                </ul>
+            </div>)}
+            {attention && <div className="space-y-1">
+                <h4 className="text-sm font-semibold text-feedback-warning-foreground">{t('capacity.quota.issuesTitle')}</h4>
+                <ul className="divide-y divide-border">
+                    {issues.map((issue, index) => <IssueItem key={`${issue.code}-${issue.account_id}-${issue.catalog_key ?? ''}-${issue.window_key ?? ''}-${index}`}
+                        issue={issue} quota={quota} onEditTarget={onEditTarget} />)}
+                </ul>
+            </div>}
+        </section>
+    );
+};
