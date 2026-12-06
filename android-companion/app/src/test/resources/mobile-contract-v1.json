@@ -308,6 +308,49 @@
           "title": "AgentModelBindingUpdate",
           "type": "object"
         },
+        "AgentModelCardReference": {
+          "additionalProperties": false,
+          "description": "A model card that describes a catalog entry, as named from the catalog read.",
+          "properties": {
+            "key": {
+              "maxLength": 120,
+              "minLength": 1,
+              "pattern": "^[a-z0-9](?:[a-z0-9._-]*[a-z0-9])?$",
+              "title": "Key",
+              "type": "string"
+            },
+            "name": {
+              "title": "Name",
+              "type": "string"
+            },
+            "provider": {
+              "title": "Provider",
+              "type": "string"
+            },
+            "revision": {
+              "minimum": 1.0,
+              "title": "Revision",
+              "type": "integer"
+            },
+            "state": {
+              "enum": [
+                "active",
+                "retired"
+              ],
+              "title": "State",
+              "type": "string"
+            }
+          },
+          "required": [
+            "key",
+            "name",
+            "provider",
+            "state",
+            "revision"
+          ],
+          "title": "AgentModelCardReference",
+          "type": "object"
+        },
         "AgentModelCatalogCreate": {
           "additionalProperties": false,
           "description": "Create payload for a catalog entry.",
@@ -509,6 +552,14 @@
                 "type": "string"
               },
               "title": "Modality Tags",
+              "type": "array"
+            },
+            "model_cards": {
+              "description": "Model cards linked to this entry by catalog key; filled on catalog reads.",
+              "items": {
+                "$ref": "#/components/schemas/AgentModelCardReference"
+              },
+              "title": "Model Cards",
               "type": "array"
             },
             "provider": {
@@ -819,7 +870,8 @@
                 "model_catalog",
                 "model_binding",
                 "routing_qualification_key",
-                "routing_calibration_contract"
+                "routing_calibration_contract",
+                "model_card"
               ],
               "title": "Target Type",
               "type": "string"

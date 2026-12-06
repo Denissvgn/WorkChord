@@ -1,6 +1,6 @@
 # AgentRoutingRolloutStatusResponse
 
-**Location:** `backend/app/schemas/agent.py:881`
+**Location:** `backend/app/schemas/agent.py:882`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)

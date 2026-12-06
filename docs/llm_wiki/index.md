@@ -6,11 +6,11 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2106 | [Open section](#entities) |
-| Modules | 1350 | [Open section](#modules) |
-| Workflows | 301 | [Open section](#workflows) |
+| Entities | 2138 | [Open section](#entities) |
+| Modules | 1357 | [Open section](#modules) |
+| Workflows | 302 | [Open section](#workflows) |
 | Guides | 0 | No pages |
-| Entry-point flows | 690 | [Open section](#entry-point-flows) |
+| Entry-point flows | 696 | [Open section](#entry-point-flows) |
 | Infrastructure | 13 | [Open section](#infrastructure) |
 | HTTP API contracts | 0 | No pages |
 | Dependency architecture | 2 | [Open section](#dependency-architecture) |
@@ -75,6 +75,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [AgentModelBindingListParams](entities/AgentModelBindingListParams.md)
 - [AgentModelBindingResponse](entities/AgentModelBindingResponse.md)
 - [AgentModelBindingStatus](entities/AgentModelBindingStatus.md)
+- [AgentModelCardReference](entities/AgentModelCardReference.md)
 - [AgentModelCatalogFields](entities/AgentModelCatalogFields.md)
 - [AgentModelCatalogResponse](entities/AgentModelCatalogResponse.md)
 - [AgentModelCatalogService](entities/AgentModelCatalogService.md)
@@ -262,6 +263,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [BalanceWorkloadSchema](entities/BalanceWorkloadSchema.md)
 - [Base](entities/Base.md)
 - [Batch](entities/Batch.md)
+- [BenchmarkSource](entities/BenchmarkSource.md)
 - [BindingForm](entities/BindingForm.md)
 - [BlockedServerAcceptance](entities/BlockedServerAcceptance.md)
 - [BoardCardContext](entities/BoardCardContext.md)
@@ -319,6 +321,12 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [CapacityTransferWithdrawal](entities/CapacityTransferWithdrawal.md)
 - [Capture](entities/Capture.md)
 - [CapturingCredentialSink](entities/CapturingCredentialSink.md)
+- [CardActor](entities/CardActor.md)
+- [CardCommand](entities/CardCommand.md)
+- [CardFields](entities/CardFields.md)
+- [CardModel](entities/CardModel.md)
+- [CardPrice](entities/CardPrice.md)
+- [CardService](entities/CardService.md)
 - [CasAcceptance](entities/CasAcceptance.md)
 - [CatalogEntry](entities/CatalogEntry.md)
 - [CatalogForm](entities/CatalogForm.md)
@@ -457,6 +465,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [DisposableProvider](entities/DisposableProvider.md)
 - [DndContextMockProps](entities/DndContextMockProps.md)
 - [DocumentationContractError](entities/DocumentationContractError.md)
+- [Domain](entities/Domain.md)
+- [DomainRole](entities/DomainRole.md)
 - [Draft](entities/Draft.md)
 - [DraftGuard](entities/DraftGuard.md)
 - [DraftSection](entities/DraftSection.md)
@@ -739,14 +749,35 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ModelAwareRoutingTopologyReadiness](entities/ModelAwareRoutingTopologyReadiness.md)
 - [ModelAwareRoutingTopologySource](entities/ModelAwareRoutingTopologySource.md)
 - [ModelAwareRoutingTopologyStatus](entities/ModelAwareRoutingTopologyStatus.md)
+- [ModelBenchmark](entities/ModelBenchmark.md)
 - [ModelBindingContract](entities/ModelBindingContract.md)
 - [ModelBindingIndex](entities/ModelBindingIndex.md)
+- [ModelCard](entities/ModelCard.md)
+- [ModelCardCatalogLink](entities/ModelCardCatalogLink.md)
+- [ModelCardCreate](entities/ModelCardCreate.md)
+- [ModelCardFieldError](entities/ModelCardFieldError.md)
+- [ModelCardImportItem](entities/ModelCardImportItem.md)
+- [ModelCardImportRefusal](entities/ModelCardImportRefusal.md)
+- [ModelCardImportReport](entities/ModelCardImportReport.md)
+- [ModelCardImportRequest](entities/ModelCardImportRequest.md)
+- [ModelCardRefusedError](entities/ModelCardRefusedError.md)
+- [ModelCardResponse](entities/ModelCardResponse.md)
+- [ModelCardRetire](entities/ModelCardRetire.md)
+- [ModelCardService](entities/ModelCardService.md)
+- [ModelCardState](entities/ModelCardState.md)
+- [ModelCardUpdate](entities/ModelCardUpdate.md)
 - [ModelContextTier](entities/ModelContextTier.md)
 - [ModelCostTier](entities/ModelCostTier.md)
+- [ModelDomainStrength](entities/ModelDomainStrength.md)
 - [ModelErrorKind](entities/ModelErrorKind.md)
 - [ModelHeaderActions](entities/ModelHeaderActions.md)
 - [ModelLatencyTier](entities/ModelLatencyTier.md)
+- [ModelPriceCliff](entities/ModelPriceCliff.md)
+- [ModelPricing](entities/ModelPricing.md)
 - [ModelReasoningTier](entities/ModelReasoningTier.md)
+- [ModelSource](entities/ModelSource.md)
+- [ModelSpeed](entities/ModelSpeed.md)
+- [ModelWeights](entities/ModelWeights.md)
 - [Money](entities/Money.md)
 - [MutationFeedbackMeta](entities/MutationFeedbackMeta.md)
 - [MutationResult](entities/MutationResult.md)
@@ -1371,6 +1402,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [TemplateRowProps](entities/TemplateRowProps.md)
 - [TemplateSeedBaseline](entities/TemplateSeedBaseline.md)
 - [TemplateService](entities/TemplateService.md)
+- [Text](entities/Text.md)
 - [TextareaProps](entities/TextareaProps.md)
 - [Theme](entities/Theme.md)
 - [ThemeState](entities/ThemeState.md)
@@ -2176,6 +2208,7 @@ Retained history; these declarations are absent from the selected source invento
 - [20261202_0045_project_github_repositories](modules/20261202_0045_project_github_repositories.md) - Map GitHub repositories to projects so a published GitHub release can ship a release.
 - [20261202_0046_task_merge_approvals](modules/20261202_0046_task_merge_approvals.md) - Keep an independent approval while the delivery pull request waits to merge.
 - [20261202_0047_iteration_merge_policy](modules/20261202_0047_iteration_merge_policy.md) - Persist the optional iteration prerequisite delivery policy.
+- [20261206_0048_model_cards](modules/20261206_0048_model_cards.md) - Keep model cards and the routing catalog entries they describe.
 - [AccessKeysSummary](modules/AccessKeysSummary.md) - `frontend/src/components/settings/AccessKeysSummary.tsx`
 - [AccountMenu](modules/AccountMenu.md) - `frontend/src/features/identity/AccountMenu.tsx`
 - [AccountMenu.test](modules/AccountMenu.test.md) - `frontend/src/features/identity/AccountMenu.test.tsx`
@@ -2834,6 +2867,7 @@ Retained history; these declarations are absent from the selected source invento
 - [modelAwareRouting](modules/modelAwareRouting.md) - `frontend/src/test/fixtures/modelAwareRouting.ts`
 - [modelRouting](modules/modelRouting.md) - `frontend/src/utils/modelRouting.ts`
 - [modelRouting.test](modules/modelRouting.test.md) - `frontend/src/utils/modelRouting.test.ts`
+- [model_card_service](modules/model_card_service.md) - Model cards: reads for planning readers, audited writes for catalog authors.
 - [models___init__](modules/models___init__.md) - Models package.
 - [models_agent](modules/models_agent.md) - Agent integration and tracing models.
 - [models_autonomy](modules/models_autonomy.md) - WorkChord mirror models for autonomous topology and verification state.
@@ -2849,6 +2883,7 @@ Retained history; these declarations are absent from the selected source invento
 - [models_iteration](modules/models_iteration.md) - Iteration model.
 - [models_label](modules/models_label.md) - Governed label taxonomy models.
 - [models_maintenance](modules/models_maintenance.md) - Coordinated control-plane maintenance windows and their attributable receipts.
+- [models_model_card](modules/models_model_card.md) - Model cards: what a model is good at, what it costs and how fast it is.
 - [models_outbound_webhook](modules/models_outbound_webhook.md) - Outbound webhook configuration and delivery log models.
 - [models_plan_share](modules/models_plan_share.md) - Immutable read-only plan snapshots shared through revocable links.
 - [models_project](modules/models_project.md) - Project model.
@@ -3023,6 +3058,7 @@ Retained history; these declarations are absent from the selected source invento
 - [schemas_label](modules/schemas_label.md) - Governed label taxonomy schemas.
 - [schemas_llm](modules/schemas_llm.md) - LLM integration schemas.
 - [schemas_maintenance](modules/schemas_maintenance.md) - Requests for coordinated control-plane maintenance windows.
+- [schemas_model_card](modules/schemas_model_card.md) - Contracts for model cards: what a model is good at, what it costs and how fast it is.
 - [schemas_outbound_webhook](modules/schemas_outbound_webhook.md) - Outbound webhook API schemas.
 - [schemas_plan_share](modules/schemas_plan_share.md) - Schemas for immutable read-only plan shares.
 - [schemas_project](modules/schemas_project.md) - Project schemas.
@@ -3259,6 +3295,9 @@ Retained history; these declarations are absent from the selected source invento
 - [test_mcp_tool_annotations](modules/test_mcp_tool_annotations.md) - Every MCP tool tells clients whether it reads, writes, or removes.
 - [test_metric_matches](modules/test_metric_matches.md) - A work-metric count and the list it opens are chosen by the same predicate.
 - [test_mobile_contract](modules/test_mobile_contract.md) - Android's golden examples are derived from current canonical backend schemas.
+- [test_model_cards](modules/test_model_cards.md) - Model cards: the catalog of what each model is good at, costs and how fast it is.
+- [test_model_cards_migration](modules/test_model_cards_migration.md) - The model card upgrade adds empty tables and its downgrade never drops stored cards silently.
+- [test_model_cards_rules](modules/test_model_cards_rules.md) - Model card rules that span a batch or several fields.
 - [test_mutation_versions](modules/test_mutation_versions.md) - Version rollout rejects missing inputs without weakening identity or rollback.
 - [test_native_connections](modules/test_native_connections.md) - Browser-approved native sessions preserve proof, identity and revocation.
 - [test_native_runtimes](modules/test_native_runtimes.md) - Native orchestration preserves isolation, real result requirements and cleanup.
@@ -3605,6 +3644,7 @@ Retained history; these declarations are absent from the selected source invento
 - [MaintenanceWindowService_announce](workflows/MaintenanceWindowService_announce.md) - entry: `maintenance_window_service.MaintenanceWindowService.announce`
 - [ManualProvenanceService__agent_recorder](workflows/ManualProvenanceService__agent_recorder.md) - entry: `manual_provenance_service.ManualProvenanceService._agent_recorder`
 - [ManualProvenanceService__verify_candidate](workflows/ManualProvenanceService__verify_candidate.md) - entry: `manual_provenance_service.ManualProvenanceService._verify_candidate`
+- [ModelCardService_import_cards](workflows/ModelCardService_import_cards.md) - entry: `model_card_service.ModelCardService.import_cards`
 - [NativeSessionService_approve](workflows/NativeSessionService_approve.md) - entry: `native_session_service.NativeSessionService.approve`
 - [NativeSessionService_connection](workflows/NativeSessionService_connection.md) - entry: `native_session_service.NativeSessionService.connection`
 - [NativeSessionService_deny](workflows/NativeSessionService_deny.md) - entry: `native_session_service.NativeSessionService.deny`
@@ -3862,6 +3902,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-create_iteration_series](flows/http-create_iteration_series.md) - entry: `create_iteration_series`
 - [http-create_label](flows/http-create_label.md) - entry: `create_label`
 - [http-create_label_group](flows/http-create_label_group.md) - entry: `create_label_group`
+- [http-create_model_card](flows/http-create_model_card.md) - entry: `create_model_card`
 - [http-create_outbound_webhook_target](flows/http-create_outbound_webhook_target.md) - entry: `create_outbound_webhook_target`
 - [http-create_plan_share](flows/http-create_plan_share.md) - entry: `create_plan_share`
 - [http-create_planning_task](flows/http-create_planning_task.md) - entry: `create_planning_task`
@@ -3967,6 +4008,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-get_maintenance_window](flows/http-get_maintenance_window.md) - entry: `get_maintenance_window`
 - [http-get_member_capacity](flows/http-get_member_capacity.md) - entry: `get_member_capacity`
 - [http-get_member_workload](flows/http-get_member_workload.md) - entry: `get_member_workload`
+- [http-get_model_card](flows/http-get_model_card.md) - entry: `get_model_card`
 - [http-get_my_agent_reviews](flows/http-get_my_agent_reviews.md) - entry: `get_my_agent_reviews`
 - [http-get_my_agent_work](flows/http-get_my_agent_work.md) - entry: `get_my_agent_work`
 - [http-get_my_maintenance_window](flows/http-get_my_maintenance_window.md) - entry: `get_my_maintenance_window`
@@ -4015,6 +4057,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-import_calendar_holidays](flows/http-import_calendar_holidays.md) - entry: `import_calendar_holidays`
 - [http-import_iteration](flows/http-import_iteration.md) - entry: `import_iteration`
 - [http-import_legacy_snapshots](flows/http-import_legacy_snapshots.md) - entry: `import_legacy_snapshots`
+- [http-import_model_cards](flows/http-import_model_cards.md) - entry: `import_model_cards`
 - [http-import_new_iteration](flows/http-import_new_iteration.md) - entry: `import_new_iteration`
 - [http-import_tasks](flows/http-import_tasks.md) - entry: `import_tasks`
 - [http-import_team_members](flows/http-import_team_members.md) - entry: `import_team_members`
@@ -4040,6 +4083,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-list_label_groups](flows/http-list_label_groups.md) - entry: `list_label_groups`
 - [http-list_labels](flows/http-list_labels.md) - entry: `list_labels`
 - [http-list_maintenance_windows](flows/http-list_maintenance_windows.md) - entry: `list_maintenance_windows`
+- [http-list_model_cards](flows/http-list_model_cards.md) - entry: `list_model_cards`
 - [http-list_my_agent_claims](flows/http-list_my_agent_claims.md) - entry: `list_my_agent_claims`
 - [http-list_my_agent_runs](flows/http-list_my_agent_runs.md) - entry: `list_my_agent_runs`
 - [http-list_outbound_webhook_deliveries](flows/http-list_outbound_webhook_deliveries.md) - entry: `list_outbound_webhook_deliveries`
@@ -4143,6 +4187,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-restore_backlog](flows/http-restore_backlog.md) - entry: `restore_backlog`
 - [http-restore_snapshot](flows/http-restore_snapshot.md) - entry: `restore_snapshot`
 - [http-retarget_delivery_dependency](flows/http-retarget_delivery_dependency.md) - entry: `retarget_delivery_dependency`
+- [http-retire_model_card](flows/http-retire_model_card.md) - entry: `retire_model_card`
 - [http-retire_routing_qualification_key](flows/http-retire_routing_qualification_key.md) - entry: `retire_routing_qualification_key`
 - [http-retry_outbound_webhook_delivery](flows/http-retry_outbound_webhook_delivery.md) - entry: `retry_outbound_webhook_delivery`
 - [http-retry_personal_notification](flows/http-retry_personal_notification.md) - entry: `retry_personal_notification`
@@ -4207,6 +4252,7 @@ Retained history; these declarations are absent from the selected source invento
 - [http-update_label](flows/http-update_label.md) - entry: `update_label`
 - [http-update_label_group](flows/http-update_label_group.md) - entry: `update_label_group`
 - [http-update_llm_settings](flows/http-update_llm_settings.md) - entry: `update_llm_settings`
+- [http-update_model_card](flows/http-update_model_card.md) - entry: `update_model_card`
 - [http-update_outbound_webhook_target](flows/http-update_outbound_webhook_target.md) - entry: `update_outbound_webhook_target`
 - [http-update_planning_triage_item](flows/http-update_planning_triage_item.md) - entry: `update_planning_triage_item`
 - [http-update_profile](flows/http-update_profile.md) - entry: `update_profile`

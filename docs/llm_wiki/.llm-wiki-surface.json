@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2106,
-      "flows": 690,
+      "entities": 2138,
+      "flows": 696,
       "guides": 0,
       "index": 1,
       "infrastructure": 13,
       "load-order": 1,
       "log": 1,
-      "modules": 1350,
-      "workflows": 301
+      "modules": 1357,
+      "workflows": 302
     },
     "dependency_architecture": 2,
-    "total": 4464
+    "total": 4510
   },
   "dependency_pages": {
     "count": 2,
@@ -1107,37 +1107,37 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 739,
+              "line": 749,
               "step": "approve_routing_calibration_contract",
               "target": "service.approve"
             },
             {
               "kind": "external_call",
-              "line": 158,
+              "line": 168,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 159,
+              "line": 169,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 161,
+              "line": 171,
               "step": "_handle_model_error",
               "target": "exc.detail"
             },
             {
               "kind": "external_call",
-              "line": 163,
+              "line": 173,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 164,
+              "line": 174,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
@@ -4144,37 +4144,37 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 434,
+              "line": 444,
               "step": "create_agent_model_binding",
               "target": "service.create_binding"
             },
             {
               "kind": "external_call",
-              "line": 158,
+              "line": 168,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 159,
+              "line": 169,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 161,
+              "line": 171,
               "step": "_handle_model_error",
               "target": "exc.detail"
             },
             {
               "kind": "external_call",
-              "line": 163,
+              "line": 173,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 164,
+              "line": 174,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
@@ -4228,37 +4228,37 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 304,
+              "line": 314,
               "step": "create_agent_model_catalog_entry",
               "target": "service.create_catalog"
             },
             {
               "kind": "external_call",
-              "line": 158,
+              "line": 168,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 159,
+              "line": 169,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 161,
+              "line": 171,
               "step": "_handle_model_error",
               "target": "exc.detail"
             },
             {
               "kind": "external_call",
-              "line": 163,
+              "line": 173,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 164,
+              "line": 174,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
@@ -5045,6 +5045,96 @@
         }
       },
       "id": "http-create_label_group",
+      "language": "python"
+    },
+    {
+      "category": "http",
+      "detector": "builtin",
+      "entry_point": {
+        "label": "create_model_card",
+        "source_path": "backend/app/routers/agent_catalog.py",
+        "symbol": "create_model_card"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "unresolved_call",
+              "line": 849,
+              "step": "create_model_card",
+              "target": "service.create"
+            },
+            {
+              "kind": "external_call",
+              "line": 765,
+              "step": "_handle_card_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 766,
+              "step": "_handle_card_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 768,
+              "step": "_handle_card_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 168,
+              "step": "_handle_model_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 169,
+              "step": "_handle_model_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 171,
+              "step": "_handle_model_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 173,
+              "step": "_handle_model_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 174,
+              "step": "_handle_model_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "step_limit",
+              "line": 0,
+              "step": "create_model_card",
+              "target": "first 12 steps"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": false
+        },
+        "flow": {
+          "modules_touched": [
+            "backend/app/routers/agent_catalog.py",
+            "backend/app/routers/agent_planning.py"
+          ],
+          "step_count": 41,
+          "truncated": false
+        }
+      },
+      "id": "http-create_model_card",
       "language": "python"
     },
     {
@@ -7373,37 +7463,37 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 567,
+              "line": 577,
               "step": "declare_routing_qualification_key",
               "target": "service.declare"
             },
             {
               "kind": "external_call",
-              "line": 158,
+              "line": 168,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 159,
+              "line": 169,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 161,
+              "line": 171,
               "step": "_handle_model_error",
               "target": "exc.detail"
             },
             {
               "kind": "external_call",
-              "line": 163,
+              "line": 173,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 164,
+              "line": 174,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
@@ -8678,37 +8768,37 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 489,
+              "line": 499,
               "step": "disable_agent_model_binding",
               "target": "service.disable_binding"
             },
             {
               "kind": "external_call",
-              "line": 158,
+              "line": 168,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 159,
+              "line": 169,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 161,
+              "line": 171,
               "step": "_handle_model_error",
               "target": "exc.detail"
             },
             {
               "kind": "external_call",
-              "line": 163,
+              "line": 173,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 164,
+              "line": 174,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
@@ -8762,37 +8852,37 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 359,
+              "line": 369,
               "step": "disable_agent_model_catalog_entry",
               "target": "service.disable_catalog"
             },
             {
               "kind": "external_call",
-              "line": 158,
+              "line": 168,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 159,
+              "line": 169,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 161,
+              "line": 171,
               "step": "_handle_model_error",
               "target": "exc.detail"
             },
             {
               "kind": "external_call",
-              "line": 163,
+              "line": 173,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 164,
+              "line": 174,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
@@ -10280,37 +10370,37 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 409,
+              "line": 419,
               "step": "get_agent_model_binding",
               "target": "service.get_binding"
             },
             {
               "kind": "external_call",
-              "line": 158,
+              "line": 168,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 159,
+              "line": 169,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 161,
+              "line": 171,
               "step": "_handle_model_error",
               "target": "exc.detail"
             },
             {
               "kind": "external_call",
-              "line": 163,
+              "line": 173,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 164,
+              "line": 174,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
@@ -10364,49 +10454,49 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 279,
+              "line": 289,
               "step": "get_agent_model_catalog_entry",
               "target": "service.get_catalog"
             },
             {
               "kind": "unresolved_call",
-              "line": 279,
+              "line": 289,
               "step": "get_agent_model_catalog_entry",
               "target": "catalog_key.strip().lower"
             },
             {
               "kind": "unresolved_call",
-              "line": 279,
+              "line": 289,
               "step": "get_agent_model_catalog_entry",
               "target": "catalog_key.strip"
             },
             {
               "kind": "external_call",
-              "line": 158,
+              "line": 168,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 159,
+              "line": 169,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 161,
+              "line": 171,
               "step": "_handle_model_error",
               "target": "exc.detail"
             },
             {
               "kind": "external_call",
-              "line": 163,
+              "line": 173,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 164,
+              "line": 174,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
@@ -10484,7 +10574,7 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 175,
+              "line": 185,
               "step": "_require_catalog_read",
               "target": "any"
             },
@@ -10502,7 +10592,7 @@
             },
             {
               "kind": "external_call",
-              "line": 179,
+              "line": 189,
               "step": "_require_catalog_read",
               "target": "HTTPException"
             }
@@ -10539,7 +10629,7 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 175,
+              "line": 185,
               "step": "_require_catalog_read",
               "target": "any"
             },
@@ -10557,7 +10647,7 @@
             },
             {
               "kind": "external_call",
-              "line": 179,
+              "line": 189,
               "step": "_require_catalog_read",
               "target": "HTTPException"
             }
@@ -12435,6 +12525,96 @@
       "category": "http",
       "detector": "builtin",
       "entry_point": {
+        "label": "get_model_card",
+        "source_path": "backend/app/routers/agent_catalog.py",
+        "symbol": "get_model_card"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "unresolved_call",
+              "line": 830,
+              "step": "get_model_card",
+              "target": "service.get_card"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 830,
+              "step": "get_model_card",
+              "target": "card_key.strip().lower"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 830,
+              "step": "get_model_card",
+              "target": "card_key.strip"
+            },
+            {
+              "kind": "external_call",
+              "line": 765,
+              "step": "_handle_card_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 766,
+              "step": "_handle_card_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 768,
+              "step": "_handle_card_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 168,
+              "step": "_handle_model_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 169,
+              "step": "_handle_model_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 171,
+              "step": "_handle_model_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "step_limit",
+              "line": 0,
+              "step": "get_model_card",
+              "target": "first 12 steps"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": false
+        },
+        "flow": {
+          "modules_touched": [
+            "backend/app/routers/agent_catalog.py",
+            "backend/app/routers/agent_planning.py"
+          ],
+          "step_count": 43,
+          "truncated": false
+        }
+      },
+      "id": "http-get_model_card",
+      "language": "python"
+    },
+    {
+      "category": "http",
+      "detector": "builtin",
+      "entry_point": {
         "label": "get_my_agent_reviews",
         "source_path": "backend/app/routers/agent.py",
         "symbol": "get_my_agent_reviews"
@@ -13103,7 +13283,7 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 175,
+              "line": 185,
               "step": "_require_catalog_read",
               "target": "any"
             },
@@ -13121,7 +13301,7 @@
             },
             {
               "kind": "external_call",
-              "line": 179,
+              "line": 189,
               "step": "_require_catalog_read",
               "target": "HTTPException"
             }
@@ -13539,37 +13719,37 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 664,
+              "line": 674,
               "step": "get_routing_calibration_contract",
               "target": "service.get_contract"
             },
             {
               "kind": "external_call",
-              "line": 158,
+              "line": 168,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 159,
+              "line": 169,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 161,
+              "line": 171,
               "step": "_handle_model_error",
               "target": "exc.detail"
             },
             {
               "kind": "external_call",
-              "line": 163,
+              "line": 173,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 164,
+              "line": 174,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
@@ -13623,37 +13803,37 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 542,
+              "line": 552,
               "step": "get_routing_qualification_key",
               "target": "service.get_key"
             },
             {
               "kind": "external_call",
-              "line": 158,
+              "line": 168,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 159,
+              "line": 169,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 161,
+              "line": 171,
               "step": "_handle_model_error",
               "target": "exc.detail"
             },
             {
               "kind": "external_call",
-              "line": 163,
+              "line": 173,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 164,
+              "line": 174,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
@@ -15907,6 +16087,96 @@
       "category": "http",
       "detector": "builtin",
       "entry_point": {
+        "label": "import_model_cards",
+        "source_path": "backend/app/routers/agent_catalog.py",
+        "symbol": "import_model_cards"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "unresolved_call",
+              "line": 820,
+              "step": "import_model_cards",
+              "target": "service.import_cards"
+            },
+            {
+              "kind": "external_call",
+              "line": 765,
+              "step": "_handle_card_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 766,
+              "step": "_handle_card_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 768,
+              "step": "_handle_card_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 168,
+              "step": "_handle_model_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 169,
+              "step": "_handle_model_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 171,
+              "step": "_handle_model_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 173,
+              "step": "_handle_model_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 174,
+              "step": "_handle_model_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "step_limit",
+              "line": 0,
+              "step": "import_model_cards",
+              "target": "first 12 steps"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": false
+        },
+        "flow": {
+          "modules_touched": [
+            "backend/app/routers/agent_catalog.py",
+            "backend/app/routers/agent_planning.py"
+          ],
+          "step_count": 41,
+          "truncated": false
+        }
+      },
+      "id": "http-import_model_cards",
+      "language": "python"
+    },
+    {
+      "category": "http",
+      "detector": "builtin",
+      "entry_point": {
         "label": "import_new_iteration",
         "source_path": "backend/app/routers/export.py",
         "symbol": "import_new_iteration"
@@ -16777,37 +17047,37 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 385,
+              "line": 395,
               "step": "list_agent_model_bindings",
               "target": "service.list_bindings"
             },
             {
               "kind": "external_call",
-              "line": 158,
+              "line": 168,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 159,
+              "line": 169,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 161,
+              "line": 171,
               "step": "_handle_model_error",
               "target": "exc.detail"
             },
             {
               "kind": "external_call",
-              "line": 163,
+              "line": 173,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 164,
+              "line": 174,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
@@ -16861,37 +17131,37 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 256,
+              "line": 266,
               "step": "list_agent_model_catalog",
               "target": "service.list_catalog"
             },
             {
               "kind": "external_call",
-              "line": 158,
+              "line": 168,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 159,
+              "line": 169,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 161,
+              "line": 171,
               "step": "_handle_model_error",
               "target": "exc.detail"
             },
             {
               "kind": "external_call",
-              "line": 163,
+              "line": 173,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 164,
+              "line": 174,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
@@ -17698,6 +17968,96 @@
         }
       },
       "id": "http-list_maintenance_windows",
+      "language": "python"
+    },
+    {
+      "category": "http",
+      "detector": "builtin",
+      "entry_point": {
+        "label": "list_model_cards",
+        "source_path": "backend/app/routers/agent_catalog.py",
+        "symbol": "list_model_cards"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "unresolved_call",
+              "line": 793,
+              "step": "list_model_cards",
+              "target": "service.list_cards"
+            },
+            {
+              "kind": "external_call",
+              "line": 765,
+              "step": "_handle_card_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 766,
+              "step": "_handle_card_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 768,
+              "step": "_handle_card_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 168,
+              "step": "_handle_model_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 169,
+              "step": "_handle_model_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 171,
+              "step": "_handle_model_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 173,
+              "step": "_handle_model_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 174,
+              "step": "_handle_model_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "step_limit",
+              "line": 0,
+              "step": "list_model_cards",
+              "target": "first 12 steps"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": false
+        },
+        "flow": {
+          "modules_touched": [
+            "backend/app/routers/agent_catalog.py",
+            "backend/app/routers/agent_planning.py"
+          ],
+          "step_count": 41,
+          "truncated": false
+        }
+      },
+      "id": "http-list_model_cards",
       "language": "python"
     },
     {
@@ -18739,37 +19099,37 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 644,
+              "line": 654,
               "step": "list_routing_calibration_contracts",
               "target": "service.list_contracts"
             },
             {
               "kind": "external_call",
-              "line": 158,
+              "line": 168,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 159,
+              "line": 169,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 161,
+              "line": 171,
               "step": "_handle_model_error",
               "target": "exc.detail"
             },
             {
               "kind": "external_call",
-              "line": 163,
+              "line": 173,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 164,
+              "line": 174,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
@@ -18823,37 +19183,37 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 522,
+              "line": 532,
               "step": "list_routing_qualification_keys",
               "target": "service.list_registry"
             },
             {
               "kind": "external_call",
-              "line": 158,
+              "line": 168,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 159,
+              "line": 169,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 161,
+              "line": 171,
               "step": "_handle_model_error",
               "target": "exc.detail"
             },
             {
               "kind": "external_call",
-              "line": 163,
+              "line": 173,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 164,
+              "line": 174,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
@@ -25159,6 +25519,96 @@
       "category": "http",
       "detector": "builtin",
       "entry_point": {
+        "label": "retire_model_card",
+        "source_path": "backend/app/routers/agent_catalog.py",
+        "symbol": "retire_model_card"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "unresolved_call",
+              "line": 881,
+              "step": "retire_model_card",
+              "target": "service.retire"
+            },
+            {
+              "kind": "external_call",
+              "line": 765,
+              "step": "_handle_card_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 766,
+              "step": "_handle_card_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 768,
+              "step": "_handle_card_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 168,
+              "step": "_handle_model_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 169,
+              "step": "_handle_model_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 171,
+              "step": "_handle_model_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 173,
+              "step": "_handle_model_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 174,
+              "step": "_handle_model_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "step_limit",
+              "line": 0,
+              "step": "retire_model_card",
+              "target": "first 12 steps"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": false
+        },
+        "flow": {
+          "modules_touched": [
+            "backend/app/routers/agent_catalog.py",
+            "backend/app/routers/agent_planning.py"
+          ],
+          "step_count": 41,
+          "truncated": false
+        }
+      },
+      "id": "http-retire_model_card",
+      "language": "python"
+    },
+    {
+      "category": "http",
+      "detector": "builtin",
+      "entry_point": {
         "label": "retire_routing_qualification_key",
         "source_path": "backend/app/routers/agent_catalog.py",
         "symbol": "retire_routing_qualification_key"
@@ -25169,37 +25619,37 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 617,
+              "line": 627,
               "step": "retire_routing_qualification_key",
               "target": "service.retire"
             },
             {
               "kind": "external_call",
-              "line": 158,
+              "line": 168,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 159,
+              "line": 169,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 161,
+              "line": 171,
               "step": "_handle_model_error",
               "target": "exc.detail"
             },
             {
               "kind": "external_call",
-              "line": 163,
+              "line": 173,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 164,
+              "line": 174,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
@@ -25485,37 +25935,37 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 714,
+              "line": 724,
               "step": "revise_routing_calibration_contract",
               "target": "service.revise"
             },
             {
               "kind": "external_call",
-              "line": 158,
+              "line": 168,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 159,
+              "line": 169,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 161,
+              "line": 171,
               "step": "_handle_model_error",
               "target": "exc.detail"
             },
             {
               "kind": "external_call",
-              "line": 163,
+              "line": 173,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 164,
+              "line": 174,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
@@ -25569,37 +26019,37 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 592,
+              "line": 602,
               "step": "revise_routing_qualification_key",
               "target": "service.revise"
             },
             {
               "kind": "external_call",
-              "line": 158,
+              "line": 168,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 159,
+              "line": 169,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 161,
+              "line": 171,
               "step": "_handle_model_error",
               "target": "exc.detail"
             },
             {
               "kind": "external_call",
-              "line": 163,
+              "line": 173,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 164,
+              "line": 174,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
@@ -26753,37 +27203,37 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 689,
+              "line": 699,
               "step": "submit_routing_calibration_contract",
               "target": "service.submit"
             },
             {
               "kind": "external_call",
-              "line": 158,
+              "line": 168,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 159,
+              "line": 169,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 161,
+              "line": 171,
               "step": "_handle_model_error",
               "target": "exc.detail"
             },
             {
               "kind": "external_call",
-              "line": 163,
+              "line": 173,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 164,
+              "line": 174,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
@@ -29160,37 +29610,37 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 459,
+              "line": 469,
               "step": "update_agent_model_binding",
               "target": "service.update_binding"
             },
             {
               "kind": "external_call",
-              "line": 158,
+              "line": 168,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 159,
+              "line": 169,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 161,
+              "line": 171,
               "step": "_handle_model_error",
               "target": "exc.detail"
             },
             {
               "kind": "external_call",
-              "line": 163,
+              "line": 173,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 164,
+              "line": 174,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
@@ -29244,37 +29694,37 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 329,
+              "line": 339,
               "step": "update_agent_model_catalog_entry",
               "target": "service.update_catalog"
             },
             {
               "kind": "external_call",
-              "line": 158,
+              "line": 168,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 159,
+              "line": 169,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
             {
               "kind": "unresolved_call",
-              "line": 161,
+              "line": 171,
               "step": "_handle_model_error",
               "target": "exc.detail"
             },
             {
               "kind": "external_call",
-              "line": 163,
+              "line": 173,
               "step": "_handle_model_error",
               "target": "isinstance"
             },
             {
               "kind": "external_call",
-              "line": 164,
+              "line": 174,
               "step": "_handle_model_error",
               "target": "HTTPException"
             },
@@ -30034,6 +30484,99 @@
         }
       },
       "id": "http-update_llm_settings",
+      "language": "python"
+    },
+    {
+      "category": "http",
+      "detector": "builtin",
+      "entry_point": {
+        "label": "update_model_card",
+        "source_path": "backend/app/routers/agent_catalog.py",
+        "symbol": "update_model_card"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [
+            {
+              "confidence": "unknown",
+              "kind": "mutation",
+              "line": 865,
+              "step": "update_model_card",
+              "step_index": 1,
+              "target": "service.update"
+            }
+          ],
+          "gaps": [
+            {
+              "kind": "external_call",
+              "line": 765,
+              "step": "_handle_card_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 766,
+              "step": "_handle_card_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 768,
+              "step": "_handle_card_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 168,
+              "step": "_handle_model_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 169,
+              "step": "_handle_model_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 171,
+              "step": "_handle_model_error",
+              "target": "exc.detail"
+            },
+            {
+              "kind": "external_call",
+              "line": 173,
+              "step": "_handle_model_error",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 174,
+              "step": "_handle_model_error",
+              "target": "HTTPException"
+            },
+            {
+              "kind": "step_limit",
+              "line": 0,
+              "step": "update_model_card",
+              "target": "first 12 steps"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": false
+        },
+        "flow": {
+          "modules_touched": [
+            "backend/app/routers/agent_catalog.py",
+            "backend/app/routers/agent_planning.py"
+          ],
+          "step_count": 41,
+          "truncated": false
+        }
+      },
+      "id": "http-update_model_card",
       "language": "python"
     },
     {
@@ -36059,9 +36602,10 @@
             "backend/app/utils/time.py",
             "backend/app/models/identity.py",
             "backend/app/mcp_agent_tools.py",
-            "backend/app/services/agent_model_catalog_service.py"
+            "backend/app/services/agent_model_catalog_service.py",
+            "backend/app/schemas/agent_routing.py"
           ],
-          "step_count": 317,
+          "step_count": 330,
           "truncated": true
         }
       },
@@ -37919,9 +38463,10 @@
             "backend/app/models/identity.py",
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/agent_model_catalog_service.py",
-            "backend/app/query_limits.py"
+            "backend/app/query_limits.py",
+            "backend/app/schemas/agent_routing.py"
           ],
-          "step_count": 312,
+          "step_count": 325,
           "truncated": true
         }
       },
@@ -38449,9 +38994,10 @@
             "backend/app/models/identity.py",
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/agent_model_catalog_service.py",
-            "backend/app/query_limits.py"
+            "backend/app/query_limits.py",
+            "backend/app/schemas/agent_routing.py"
           ],
-          "step_count": 255,
+          "step_count": 268,
           "truncated": true
         }
       },
@@ -55516,6 +56062,7 @@
         "entities/AgentModelBindingListParams.md",
         "entities/AgentModelBindingResponse.md",
         "entities/AgentModelBindingStatus.md",
+        "entities/AgentModelCardReference.md",
         "entities/AgentModelCatalogFields.md",
         "entities/AgentModelCatalogResponse.md",
         "entities/AgentModelCatalogService.md",
@@ -55704,6 +56251,7 @@
         "entities/BalanceWorkloadSchema.md",
         "entities/Base.md",
         "entities/Batch.md",
+        "entities/BenchmarkSource.md",
         "entities/BindingForm.md",
         "entities/BlockedServerAcceptance.md",
         "entities/BM25Similarity.md",
@@ -55763,6 +56311,12 @@
         "entities/CapacityTransferWithdrawal.md",
         "entities/Capture.md",
         "entities/CapturingCredentialSink.md",
+        "entities/CardActor.md",
+        "entities/CardCommand.md",
+        "entities/CardFields.md",
+        "entities/CardModel.md",
+        "entities/CardPrice.md",
+        "entities/CardService.md",
         "entities/CasAcceptance.md",
         "entities/CatalogEntry.md",
         "entities/CatalogForm.md",
@@ -55913,6 +56467,8 @@
         "entities/DisposableProvider.md",
         "entities/DndContextMockProps.md",
         "entities/DocumentationContractError.md",
+        "entities/Domain.md",
+        "entities/DomainRole.md",
         "entities/Draft.md",
         "entities/DraftGuard.md",
         "entities/DraftSection.md",
@@ -56213,13 +56769,31 @@
         "entities/ModelAwareRoutingTopologyReadiness.md",
         "entities/ModelAwareRoutingTopologySource.md",
         "entities/ModelAwareRoutingTopologyStatus.md",
+        "entities/ModelBenchmark.md",
         "entities/ModelBindingContract.md",
         "entities/ModelBindingIndex.md",
+        "entities/ModelCard.md",
+        "entities/ModelCardCatalogLink.md",
+        "entities/ModelCardCreate.md",
+        "entities/ModelCardFieldError.md",
+        "entities/ModelCardImportItem.md",
+        "entities/ModelCardImportRefusal.md",
+        "entities/ModelCardImportReport.md",
+        "entities/ModelCardImportRequest.md",
+        "entities/ModelCardRefusedError.md",
+        "entities/ModelCardResponse.md",
+        "entities/ModelCardRetire.md",
+        "entities/ModelCardService.md",
+        "entities/ModelCardState.md",
+        "entities/ModelCardUpdate.md",
         "entities/ModelContextTier.md",
         "entities/ModelCostTier.md",
+        "entities/ModelDomainStrength.md",
         "entities/ModelErrorKind.md",
         "entities/ModelHeaderActions.md",
         "entities/ModelLatencyTier.md",
+        "entities/ModelPriceCliff.md",
+        "entities/ModelPricing.md",
         "entities/ModelReasoningTier.md",
         "entities/modelRouting_AssessmentReasonCode.md",
         "entities/models_agent_AgentActor.md",
@@ -56273,6 +56847,9 @@
         "entities/models_triage_TriageClassificationSuggestion.md",
         "entities/models_triage_TriageItem.md",
         "entities/models_triage_TriageItemStatus.md",
+        "entities/ModelSource.md",
+        "entities/ModelSpeed.md",
+        "entities/ModelWeights.md",
         "entities/Money.md",
         "entities/MutationFeedbackMeta.md",
         "entities/MutationResult.md",
@@ -57170,6 +57747,7 @@
         "entities/test_iteration_profiles_Server.md",
         "entities/test_iteration_release_Provider.md",
         "entities/test_iteration_release_Server.md",
+        "entities/Text.md",
         "entities/TextareaProps.md",
         "entities/Theme.md",
         "entities/ThemeState.md",
@@ -57602,6 +58180,7 @@
         "flows/http-create_iteration_series.md",
         "flows/http-create_label.md",
         "flows/http-create_label_group.md",
+        "flows/http-create_model_card.md",
         "flows/http-create_outbound_webhook_target.md",
         "flows/http-create_plan_share.md",
         "flows/http-create_planning_task.md",
@@ -57707,6 +58286,7 @@
         "flows/http-get_maintenance_window.md",
         "flows/http-get_member_capacity.md",
         "flows/http-get_member_workload.md",
+        "flows/http-get_model_card.md",
         "flows/http-get_my_agent_reviews.md",
         "flows/http-get_my_agent_work.md",
         "flows/http-get_my_maintenance_window.md",
@@ -57755,6 +58335,7 @@
         "flows/http-import_calendar_holidays.md",
         "flows/http-import_iteration.md",
         "flows/http-import_legacy_snapshots.md",
+        "flows/http-import_model_cards.md",
         "flows/http-import_new_iteration.md",
         "flows/http-import_tasks.md",
         "flows/http-import_team_members.md",
@@ -57780,6 +58361,7 @@
         "flows/http-list_label_groups.md",
         "flows/http-list_labels.md",
         "flows/http-list_maintenance_windows.md",
+        "flows/http-list_model_cards.md",
         "flows/http-list_my_agent_claims.md",
         "flows/http-list_my_agent_runs.md",
         "flows/http-list_outbound_webhook_deliveries.md",
@@ -57883,6 +58465,7 @@
         "flows/http-restore_backlog.md",
         "flows/http-restore_snapshot.md",
         "flows/http-retarget_delivery_dependency.md",
+        "flows/http-retire_model_card.md",
         "flows/http-retire_routing_qualification_key.md",
         "flows/http-retry_outbound_webhook_delivery.md",
         "flows/http-retry_personal_notification.md",
@@ -57947,6 +58530,7 @@
         "flows/http-update_label.md",
         "flows/http-update_label_group.md",
         "flows/http-update_llm_settings.md",
+        "flows/http-update_model_card.md",
         "flows/http-update_outbound_webhook_target.md",
         "flows/http-update_planning_triage_item.md",
         "flows/http-update_profile.md",
@@ -58282,6 +58866,7 @@
         "modules/20261202_0045_project_github_repositories.md",
         "modules/20261202_0046_task_merge_approvals.md",
         "modules/20261202_0047_iteration_merge_policy.md",
+        "modules/20261206_0048_model_cards.md",
         "modules/acceptance_artifacts.md",
         "modules/accessibilityInvariants.md",
         "modules/accessibilityInvariants.test.md",
@@ -58689,6 +59274,7 @@
         "modules/MilestoneFormDrawer.md",
         "modules/MilestonesSection.md",
         "modules/Modal.md",
+        "modules/model_card_service.md",
         "modules/modelAwareRouting.md",
         "modules/ModelBindings.md",
         "modules/ModelCatalog.md",
@@ -58709,6 +59295,7 @@
         "modules/models_iteration.md",
         "modules/models_label.md",
         "modules/models_maintenance.md",
+        "modules/models_model_card.md",
         "modules/models_outbound_webhook.md",
         "modules/models_plan_share.md",
         "modules/models_project.md",
@@ -58985,6 +59572,7 @@
         "modules/schemas_label.md",
         "modules/schemas_llm.md",
         "modules/schemas_maintenance.md",
+        "modules/schemas_model_card.md",
         "modules/schemas_outbound_webhook.md",
         "modules/schemas_plan_share.md",
         "modules/schemas_project.md",
@@ -59330,6 +59918,9 @@
         "modules/test_mcp_tool_annotations.md",
         "modules/test_metric_matches.md",
         "modules/test_mobile_contract.md",
+        "modules/test_model_cards.md",
+        "modules/test_model_cards_migration.md",
+        "modules/test_model_cards_rules.md",
         "modules/test_mutation_versions.md",
         "modules/test_native_connections.md",
         "modules/test_native_runtimes.md",
@@ -59753,6 +60344,7 @@
         "workflows/merge.md",
         "workflows/merge_hold.md",
         "workflows/metric_matches.md",
+        "workflows/ModelCardService_import_cards.md",
         "workflows/native_token.md",
         "workflows/NativeSessionService_approve.md",
         "workflows/NativeSessionService_connection.md",
@@ -61162,6 +61754,19 @@
       "title": "AgentModelBindingStatus"
     },
     {
+      "canonical_path": "entities/AgentModelCardReference.md",
+      "id": "AgentModelCardReference",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/AgentModelCardReference",
+      "outgoing_internal_links": [
+        "modules/agent_model_catalog_service.md",
+        "modules/agent_routing.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/agent_routing.py",
+      "title": "AgentModelCardReference"
+    },
+    {
       "canonical_path": "entities/AgentModelCatalogFields.md",
       "id": "AgentModelCatalogFields",
       "kind": "entities",
@@ -61213,7 +61818,7 @@
         "modules/agent_service.md",
         "modules/execution_reconciliation.md",
         "modules/mcp_server.md",
-        "modules/planning_window_reconciliation.md"
+        "modules/model_card_service.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/services/agent_model_catalog_service.py",
@@ -63883,6 +64488,18 @@
       "title": "Batch"
     },
     {
+      "canonical_path": "entities/BenchmarkSource.md",
+      "id": "BenchmarkSource",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/BenchmarkSource",
+      "outgoing_internal_links": [
+        "modules/schemas_model_card.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/model_card.py",
+      "title": "BenchmarkSource"
+    },
+    {
       "canonical_path": "entities/BindingForm.md",
       "id": "BindingForm",
       "kind": "entities",
@@ -64669,6 +65286,78 @@
       "role": "semantic",
       "source_path": "backend/tests/test_agent_team_setup.py",
       "title": "CapturingCredentialSink"
+    },
+    {
+      "canonical_path": "entities/CardActor.md",
+      "id": "CardActor",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/CardActor",
+      "outgoing_internal_links": [
+        "modules/agent_catalog.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/routers/agent_catalog.py",
+      "title": "CardActor"
+    },
+    {
+      "canonical_path": "entities/CardCommand.md",
+      "id": "CardCommand",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/CardCommand",
+      "outgoing_internal_links": [
+        "modules/agent_catalog.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/routers/agent_catalog.py",
+      "title": "CardCommand"
+    },
+    {
+      "canonical_path": "entities/CardFields.md",
+      "id": "CardFields",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/CardFields",
+      "outgoing_internal_links": [
+        "modules/schemas_model_card.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/model_card.py",
+      "title": "_CardFields"
+    },
+    {
+      "canonical_path": "entities/CardModel.md",
+      "id": "CardModel",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/CardModel",
+      "outgoing_internal_links": [
+        "modules/schemas_model_card.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/model_card.py",
+      "title": "_CardModel"
+    },
+    {
+      "canonical_path": "entities/CardPrice.md",
+      "id": "CardPrice",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/CardPrice",
+      "outgoing_internal_links": [
+        "modules/schemas_model_card.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/model_card.py",
+      "title": "_CardPrice"
+    },
+    {
+      "canonical_path": "entities/CardService.md",
+      "id": "CardService",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/CardService",
+      "outgoing_internal_links": [
+        "modules/agent_catalog.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/routers/agent_catalog.py",
+      "title": "CardService"
     },
     {
       "canonical_path": "entities/CasAcceptance.md",
@@ -66622,6 +67311,30 @@
       "role": "semantic",
       "source_path": "scripts/ci/check_postgresql_documentation.py",
       "title": "DocumentationContractError"
+    },
+    {
+      "canonical_path": "entities/Domain.md",
+      "id": "Domain",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Domain",
+      "outgoing_internal_links": [
+        "modules/schemas_model_card.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/model_card.py",
+      "title": "_Domain"
+    },
+    {
+      "canonical_path": "entities/DomainRole.md",
+      "id": "DomainRole",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/DomainRole",
+      "outgoing_internal_links": [
+        "modules/schemas_model_card.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/model_card.py",
+      "title": "DomainRole"
     },
     {
       "canonical_path": "entities/Draft.md",
@@ -70572,6 +71285,18 @@
       "title": "ModelAwareRoutingTopologyStatus"
     },
     {
+      "canonical_path": "entities/ModelBenchmark.md",
+      "id": "ModelBenchmark",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ModelBenchmark",
+      "outgoing_internal_links": [
+        "modules/schemas_model_card.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/model_card.py",
+      "title": "ModelBenchmark"
+    },
+    {
       "canonical_path": "entities/ModelBindingContract.md",
       "id": "ModelBindingContract",
       "kind": "entities",
@@ -70598,6 +71323,199 @@
       "title": "ModelBindingIndex"
     },
     {
+      "canonical_path": "entities/ModelCard.md",
+      "id": "ModelCard",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ModelCard",
+      "outgoing_internal_links": [
+        "modules/agent_model_catalog_service.md",
+        "modules/app_database.md",
+        "modules/model_card_service.md",
+        "modules/models___init__.md",
+        "modules/models_model_card.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/models/model_card.py",
+      "title": "ModelCard"
+    },
+    {
+      "canonical_path": "entities/ModelCardCatalogLink.md",
+      "id": "ModelCardCatalogLink",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ModelCardCatalogLink",
+      "outgoing_internal_links": [
+        "modules/agent_model_catalog_service.md",
+        "modules/app_database.md",
+        "modules/model_card_service.md",
+        "modules/models___init__.md",
+        "modules/models_model_card.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/models/model_card.py",
+      "title": "ModelCardCatalogLink"
+    },
+    {
+      "canonical_path": "entities/ModelCardCreate.md",
+      "id": "ModelCardCreate",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ModelCardCreate",
+      "outgoing_internal_links": [
+        "modules/agent_catalog.md",
+        "modules/model_card_service.md",
+        "modules/schemas_model_card.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/model_card.py",
+      "title": "ModelCardCreate"
+    },
+    {
+      "canonical_path": "entities/ModelCardFieldError.md",
+      "id": "ModelCardFieldError",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ModelCardFieldError",
+      "outgoing_internal_links": [
+        "modules/model_card_service.md",
+        "modules/schemas_model_card.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/model_card.py",
+      "title": "ModelCardFieldError"
+    },
+    {
+      "canonical_path": "entities/ModelCardImportItem.md",
+      "id": "ModelCardImportItem",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ModelCardImportItem",
+      "outgoing_internal_links": [
+        "modules/model_card_service.md",
+        "modules/schemas_model_card.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/model_card.py",
+      "title": "ModelCardImportItem"
+    },
+    {
+      "canonical_path": "entities/ModelCardImportRefusal.md",
+      "id": "ModelCardImportRefusal",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ModelCardImportRefusal",
+      "outgoing_internal_links": [
+        "modules/model_card_service.md",
+        "modules/schemas_model_card.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/model_card.py",
+      "title": "ModelCardImportRefusal"
+    },
+    {
+      "canonical_path": "entities/ModelCardImportReport.md",
+      "id": "ModelCardImportReport",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ModelCardImportReport",
+      "outgoing_internal_links": [
+        "modules/agent_catalog.md",
+        "modules/model_card_service.md",
+        "modules/schemas_model_card.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/model_card.py",
+      "title": "ModelCardImportReport"
+    },
+    {
+      "canonical_path": "entities/ModelCardImportRequest.md",
+      "id": "ModelCardImportRequest",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ModelCardImportRequest",
+      "outgoing_internal_links": [
+        "modules/agent_catalog.md",
+        "modules/model_card_service.md",
+        "modules/schemas_model_card.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/model_card.py",
+      "title": "ModelCardImportRequest"
+    },
+    {
+      "canonical_path": "entities/ModelCardRefusedError.md",
+      "id": "ModelCardRefusedError",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ModelCardRefusedError",
+      "outgoing_internal_links": [
+        "modules/agent_catalog.md",
+        "modules/model_card_service.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/model_card_service.py",
+      "title": "ModelCardRefusedError"
+    },
+    {
+      "canonical_path": "entities/ModelCardResponse.md",
+      "id": "ModelCardResponse",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ModelCardResponse",
+      "outgoing_internal_links": [
+        "modules/agent_catalog.md",
+        "modules/model_card_service.md",
+        "modules/schemas_model_card.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/model_card.py",
+      "title": "ModelCardResponse"
+    },
+    {
+      "canonical_path": "entities/ModelCardRetire.md",
+      "id": "ModelCardRetire",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ModelCardRetire",
+      "outgoing_internal_links": [
+        "modules/agent_catalog.md",
+        "modules/model_card_service.md",
+        "modules/schemas_model_card.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/model_card.py",
+      "title": "ModelCardRetire"
+    },
+    {
+      "canonical_path": "entities/ModelCardService.md",
+      "id": "ModelCardService",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ModelCardService",
+      "outgoing_internal_links": [
+        "modules/agent_catalog.md",
+        "modules/model_card_service.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/model_card_service.py",
+      "title": "ModelCardService"
+    },
+    {
+      "canonical_path": "entities/ModelCardState.md",
+      "id": "ModelCardState",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ModelCardState",
+      "outgoing_internal_links": [
+        "modules/schemas_model_card.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/model_card.py",
+      "title": "ModelCardState"
+    },
+    {
+      "canonical_path": "entities/ModelCardUpdate.md",
+      "id": "ModelCardUpdate",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ModelCardUpdate",
+      "outgoing_internal_links": [
+        "modules/agent_catalog.md",
+        "modules/model_card_service.md",
+        "modules/schemas_model_card.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/model_card.py",
+      "title": "ModelCardUpdate"
+    },
+    {
       "canonical_path": "entities/ModelContextTier.md",
       "id": "ModelContextTier",
       "kind": "entities",
@@ -70621,6 +71539,18 @@
       "role": "semantic",
       "source_path": "frontend/src/types/agent.ts",
       "title": "ModelCostTier"
+    },
+    {
+      "canonical_path": "entities/ModelDomainStrength.md",
+      "id": "ModelDomainStrength",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ModelDomainStrength",
+      "outgoing_internal_links": [
+        "modules/schemas_model_card.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/model_card.py",
+      "title": "ModelDomainStrength"
     },
     {
       "canonical_path": "entities/ModelErrorKind.md",
@@ -70658,6 +71588,30 @@
       "role": "semantic",
       "source_path": "frontend/src/types/agent.ts",
       "title": "ModelLatencyTier"
+    },
+    {
+      "canonical_path": "entities/ModelPriceCliff.md",
+      "id": "ModelPriceCliff",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ModelPriceCliff",
+      "outgoing_internal_links": [
+        "modules/schemas_model_card.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/model_card.py",
+      "title": "ModelPriceCliff"
+    },
+    {
+      "canonical_path": "entities/ModelPricing.md",
+      "id": "ModelPricing",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ModelPricing",
+      "outgoing_internal_links": [
+        "modules/schemas_model_card.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/model_card.py",
+      "title": "ModelPricing"
     },
     {
       "canonical_path": "entities/ModelReasoningTier.md",
@@ -70748,11 +71702,10 @@
         "modules/app_database.md",
         "modules/execution_planning_window.md",
         "modules/manual_provenance_service.md",
+        "modules/model_card_service.md",
         "modules/models___init__.md",
         "modules/models_agent.md",
-        "modules/review_provenance.md",
-        "modules/routing_qualification_key_service.md",
-        "modules/services_review_evidence.md"
+        "modules/models_model_card.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/models/agent.py",
@@ -71575,6 +72528,42 @@
       "title": "TriageItemStatus"
     },
     {
+      "canonical_path": "entities/ModelSource.md",
+      "id": "ModelSource",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ModelSource",
+      "outgoing_internal_links": [
+        "modules/schemas_model_card.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/model_card.py",
+      "title": "ModelSource"
+    },
+    {
+      "canonical_path": "entities/ModelSpeed.md",
+      "id": "ModelSpeed",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ModelSpeed",
+      "outgoing_internal_links": [
+        "modules/schemas_model_card.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/model_card.py",
+      "title": "ModelSpeed"
+    },
+    {
+      "canonical_path": "entities/ModelWeights.md",
+      "id": "ModelWeights",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ModelWeights",
+      "outgoing_internal_links": [
+        "modules/schemas_model_card.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/model_card.py",
+      "title": "ModelWeights"
+    },
+    {
       "canonical_path": "entities/Money.md",
       "id": "Money",
       "kind": "entities",
@@ -71617,6 +72606,7 @@
       "mcp_uri": "llm-wiki://entities/MutationResult",
       "outgoing_internal_links": [
         "modules/agent_model_catalog_service.md",
+        "modules/model_card_service.md",
         "modules/routing_calibration_contract_service.md",
         "modules/routing_qualification_key_service.md"
       ],
@@ -73167,6 +74157,7 @@
       "mcp_uri": "llm-wiki://entities/PositiveRevision",
       "outgoing_internal_links": [
         "modules/agent_routing.md",
+        "modules/schemas_model_card.md",
         "modules/schemas_routing_calibration.md",
         "modules/schemas_routing_qualification.md"
       ],
@@ -75968,6 +76959,7 @@
       "mcp_uri": "llm-wiki://entities/RoutingKey",
       "outgoing_internal_links": [
         "modules/agent_routing.md",
+        "modules/schemas_model_card.md",
         "modules/schemas_routing_calibration.md",
         "modules/schemas_routing_qualification.md"
       ],
@@ -84011,6 +85003,18 @@
       "title": "Server"
     },
     {
+      "canonical_path": "entities/Text.md",
+      "id": "Text",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/Text",
+      "outgoing_internal_links": [
+        "modules/schemas_model_card.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/model_card.py",
+      "title": "_Text"
+    },
+    {
       "canonical_path": "entities/TextareaProps.md",
       "id": "TextareaProps",
       "kind": "entities",
@@ -88201,7 +89205,7 @@
         "modules/models_identity.md",
         "modules/models_label.md",
         "modules/models_maintenance.md",
-        "modules/native_connection.md",
+        "modules/models_model_card.md",
         "modules/time.md"
       ],
       "role": "semantic",
@@ -89615,6 +90619,16 @@
       "title": "20261202_0047_iteration_merge_policy Module"
     },
     {
+      "canonical_path": "modules/20261206_0048_model_cards.md",
+      "id": "20261206_0048_model_cards",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/20261206_0048_model_cards",
+      "outgoing_internal_links": [],
+      "role": "semantic",
+      "source_path": "backend/app/migrations/versions/20261206_0048_model_cards.py",
+      "title": "20261206_0048_model_cards Module"
+    },
+    {
       "canonical_path": "modules/acceptance_artifacts.md",
       "id": "acceptance_artifacts",
       "kind": "modules",
@@ -89953,6 +90967,9 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/agent_catalog",
       "outgoing_internal_links": [
+        "entities/CardActor.md",
+        "entities/CardCommand.md",
+        "entities/CardService.md",
         "modules/agent_catalog.md"
       ],
       "role": "semantic",
@@ -90128,6 +91145,7 @@
         "entities/agent_routing_TaskRoutingAssessmentState.md",
         "entities/AgentModelBindingFields.md",
         "entities/AgentModelBindingResponse.md",
+        "entities/AgentModelCardReference.md",
         "entities/AgentModelCatalogFields.md",
         "entities/AgentModelCatalogResponse.md",
         "entities/DifficultyScore.md",
@@ -96289,6 +97307,20 @@
       "title": "Modal Module"
     },
     {
+      "canonical_path": "modules/model_card_service.md",
+      "id": "model_card_service",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/model_card_service",
+      "outgoing_internal_links": [
+        "entities/ModelCardRefusedError.md",
+        "entities/ModelCardService.md",
+        "modules/model_card_service.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/services/model_card_service.py",
+      "title": "model_card_service Module"
+    },
+    {
       "canonical_path": "modules/modelAwareRouting.md",
       "id": "modelAwareRouting",
       "kind": "modules",
@@ -96649,6 +97681,27 @@
       "role": "semantic",
       "source_path": "backend/app/models/maintenance.py",
       "title": "maintenance Module"
+    },
+    {
+      "canonical_path": "modules/models_model_card.md",
+      "id": "models_model_card",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/models_model_card",
+      "outgoing_internal_links": [
+        "entities/ModelCard.md",
+        "entities/ModelCardCatalogLink.md",
+        "modules/agent_model_catalog_service.md",
+        "modules/app_database.md",
+        "modules/model_card_service.md",
+        "modules/models___init__.md",
+        "modules/models_agent.md",
+        "modules/models_model_card.md",
+        "modules/test_model_cards.md",
+        "modules/time.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/models/model_card.py",
+      "title": "model_card Module"
     },
     {
       "canonical_path": "modules/models_outbound_webhook.md",
@@ -101488,6 +102541,45 @@
       "role": "semantic",
       "source_path": "backend/app/schemas/maintenance.py",
       "title": "maintenance Module"
+    },
+    {
+      "canonical_path": "modules/schemas_model_card.md",
+      "id": "schemas_model_card",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/schemas_model_card",
+      "outgoing_internal_links": [
+        "entities/BenchmarkSource.md",
+        "entities/CardFields.md",
+        "entities/CardModel.md",
+        "entities/CardPrice.md",
+        "entities/Domain.md",
+        "entities/DomainRole.md",
+        "entities/ModelBenchmark.md",
+        "entities/ModelCardCreate.md",
+        "entities/ModelCardFieldError.md",
+        "entities/ModelCardImportItem.md",
+        "entities/ModelCardImportRefusal.md",
+        "entities/ModelCardImportReport.md",
+        "entities/ModelCardImportRequest.md",
+        "entities/ModelCardResponse.md",
+        "entities/ModelCardRetire.md",
+        "entities/ModelCardState.md",
+        "entities/ModelCardUpdate.md",
+        "entities/ModelDomainStrength.md",
+        "entities/ModelPriceCliff.md",
+        "entities/ModelPricing.md",
+        "entities/ModelSource.md",
+        "entities/ModelSpeed.md",
+        "entities/ModelWeights.md",
+        "entities/Text.md",
+        "modules/agent_catalog.md",
+        "modules/agent_routing.md",
+        "modules/model_card_service.md",
+        "modules/schemas_model_card.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/model_card.py",
+      "title": "model_card Module"
     },
     {
       "canonical_path": "modules/schemas_outbound_webhook.md",
@@ -107229,6 +108321,52 @@
       "role": "semantic",
       "source_path": "backend/tests/test_mobile_contract.py",
       "title": "test_mobile_contract Module"
+    },
+    {
+      "canonical_path": "modules/test_model_cards.md",
+      "id": "test_model_cards",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_model_cards",
+      "outgoing_internal_links": [
+        "modules/agent_service.md",
+        "modules/app_database.md",
+        "modules/app_main.md",
+        "modules/models_agent.md",
+        "modules/models_model_card.md",
+        "modules/test_model_cards.md",
+        "modules/test_model_cards_rules.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_model_cards.py",
+      "title": "test_model_cards Module"
+    },
+    {
+      "canonical_path": "modules/test_model_cards_migration.md",
+      "id": "test_model_cards_migration",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_model_cards_migration",
+      "outgoing_internal_links": [
+        "modules/test_model_cards_migration.md",
+        "modules/upgrade_service.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/migrations/test_model_cards_migration.py",
+      "title": "test_model_cards_migration Module"
+    },
+    {
+      "canonical_path": "modules/test_model_cards_rules.md",
+      "id": "test_model_cards_rules",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_model_cards_rules",
+      "outgoing_internal_links": [
+        "modules/app_database.md",
+        "modules/app_main.md",
+        "modules/test_model_cards.md",
+        "modules/test_model_cards_rules.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_model_cards_rules.py",
+      "title": "test_model_cards_rules Module"
     },
     {
       "canonical_path": "modules/test_mutation_versions.md",
@@ -114225,6 +115363,22 @@
       "title": "metric_matches"
     },
     {
+      "canonical_path": "workflows/ModelCardService_import_cards.md",
+      "id": "ModelCardService_import_cards",
+      "kind": "workflows",
+      "mcp_uri": "llm-wiki://workflows/ModelCardService_import_cards",
+      "outgoing_internal_links": [
+        "modules/authority.md",
+        "modules/commands.md",
+        "modules/model_card_service.md",
+        "modules/models_model_card.md",
+        "modules/schemas_model_card.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/services/model_card_service.py",
+      "title": "ModelCardService_import_cards"
+    },
+    {
       "canonical_path": "workflows/native_token.md",
       "id": "native_token",
       "kind": "workflows",
@@ -117552,6 +118706,19 @@
       "title": "create_label_group"
     },
     {
+      "canonical_path": "flows/http-create_model_card.md",
+      "id": "http-create_model_card",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/http-create_model_card",
+      "outgoing_internal_links": [
+        "modules/agent_catalog.md",
+        "modules/routers_agent_planning.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/routers/agent_catalog.py",
+      "title": "create_model_card"
+    },
+    {
       "canonical_path": "flows/http-create_outbound_webhook_target.md",
       "id": "http-create_outbound_webhook_target",
       "kind": "flows",
@@ -119110,6 +120277,19 @@
       "title": "get_member_workload"
     },
     {
+      "canonical_path": "flows/http-get_model_card.md",
+      "id": "http-get_model_card",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/http-get_model_card",
+      "outgoing_internal_links": [
+        "modules/agent_catalog.md",
+        "modules/routers_agent_planning.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/routers/agent_catalog.py",
+      "title": "get_model_card"
+    },
+    {
       "canonical_path": "flows/http-get_my_agent_reviews.md",
       "id": "http-get_my_agent_reviews",
       "kind": "flows",
@@ -119883,6 +121063,19 @@
       "title": "import_legacy_snapshots"
     },
     {
+      "canonical_path": "flows/http-import_model_cards.md",
+      "id": "http-import_model_cards",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/http-import_model_cards",
+      "outgoing_internal_links": [
+        "modules/agent_catalog.md",
+        "modules/routers_agent_planning.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/routers/agent_catalog.py",
+      "title": "import_model_cards"
+    },
+    {
       "canonical_path": "flows/http-import_new_iteration.md",
       "id": "http-import_new_iteration",
       "kind": "flows",
@@ -120258,6 +121451,19 @@
       "role": "mixed",
       "source_path": "backend/app/routers/maintenance_windows.py",
       "title": "list_maintenance_windows"
+    },
+    {
+      "canonical_path": "flows/http-list_model_cards.md",
+      "id": "http-list_model_cards",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/http-list_model_cards",
+      "outgoing_internal_links": [
+        "modules/agent_catalog.md",
+        "modules/routers_agent_planning.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/routers/agent_catalog.py",
+      "title": "list_model_cards"
     },
     {
       "canonical_path": "flows/http-list_my_agent_claims.md",
@@ -121827,6 +123033,19 @@
       "title": "retarget_delivery_dependency"
     },
     {
+      "canonical_path": "flows/http-retire_model_card.md",
+      "id": "http-retire_model_card",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/http-retire_model_card",
+      "outgoing_internal_links": [
+        "modules/agent_catalog.md",
+        "modules/routers_agent_planning.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/routers/agent_catalog.py",
+      "title": "retire_model_card"
+    },
+    {
       "canonical_path": "flows/http-retire_routing_qualification_key.md",
       "id": "http-retire_routing_qualification_key",
       "kind": "flows",
@@ -122868,6 +124087,19 @@
       "role": "mixed",
       "source_path": "backend/app/routers/system_settings.py",
       "title": "update_llm_settings"
+    },
+    {
+      "canonical_path": "flows/http-update_model_card.md",
+      "id": "http-update_model_card",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/http-update_model_card",
+      "outgoing_internal_links": [
+        "modules/agent_catalog.md",
+        "modules/routers_agent_planning.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/routers/agent_catalog.py",
+      "title": "update_model_card"
     },
     {
       "canonical_path": "flows/http-update_outbound_webhook_target.md",
@@ -124710,6 +125942,7 @@
       "mcp_uri": "llm-wiki://flows/mcp-agent_get_model_catalog_entry",
       "outgoing_internal_links": [
         "modules/agent_model_catalog_service.md",
+        "modules/agent_routing.md",
         "modules/agent_service.md",
         "modules/app_maintenance.md",
         "modules/authority.md",
@@ -125389,6 +126622,7 @@
       "mcp_uri": "llm-wiki://flows/mcp-agent_list_model_catalog",
       "outgoing_internal_links": [
         "modules/agent_model_catalog_service.md",
+        "modules/agent_routing.md",
         "modules/agent_service.md",
         "modules/app_maintenance.md",
         "modules/authority.md",
@@ -125571,6 +126805,7 @@
       "mcp_uri": "llm-wiki://flows/mcp-agent_model_catalog_resource",
       "outgoing_internal_links": [
         "modules/agent_model_catalog_service.md",
+        "modules/agent_routing.md",
         "modules/agent_service.md",
         "modules/app_maintenance.md",
         "modules/authority.md",
@@ -130353,6 +131588,7 @@
         "modules/20261202_0045_project_github_repositories.md",
         "modules/20261202_0046_task_merge_approvals.md",
         "modules/20261202_0047_iteration_merge_policy.md",
+        "modules/20261206_0048_model_cards.md",
         "modules/acceptance_artifacts.md",
         "modules/accessibilityInvariants.md",
         "modules/accessibilityInvariants.test.md",
@@ -130760,6 +131996,7 @@
         "modules/MilestoneFormDrawer.md",
         "modules/MilestonesSection.md",
         "modules/Modal.md",
+        "modules/model_card_service.md",
         "modules/modelAwareRouting.md",
         "modules/ModelBindings.md",
         "modules/ModelCatalog.md",
@@ -130780,6 +132017,7 @@
         "modules/models_iteration.md",
         "modules/models_label.md",
         "modules/models_maintenance.md",
+        "modules/models_model_card.md",
         "modules/models_outbound_webhook.md",
         "modules/models_plan_share.md",
         "modules/models_project.md",
@@ -131056,6 +132294,7 @@
         "modules/schemas_label.md",
         "modules/schemas_llm.md",
         "modules/schemas_maintenance.md",
+        "modules/schemas_model_card.md",
         "modules/schemas_outbound_webhook.md",
         "modules/schemas_plan_share.md",
         "modules/schemas_project.md",
@@ -131401,6 +132640,9 @@
         "modules/test_mcp_tool_annotations.md",
         "modules/test_metric_matches.md",
         "modules/test_mobile_contract.md",
+        "modules/test_model_cards.md",
+        "modules/test_model_cards_migration.md",
+        "modules/test_model_cards_rules.md",
         "modules/test_mutation_versions.md",
         "modules/test_native_connections.md",
         "modules/test_native_runtimes.md",
@@ -131714,6 +132956,7 @@
         "modules/20261202_0045_project_github_repositories.md",
         "modules/20261202_0046_task_merge_approvals.md",
         "modules/20261202_0047_iteration_merge_policy.md",
+        "modules/20261206_0048_model_cards.md",
         "modules/acceptance_artifacts.md",
         "modules/accessibilityInvariants.md",
         "modules/accessibilityInvariants.test.md",
@@ -132121,6 +133364,7 @@
         "modules/MilestoneFormDrawer.md",
         "modules/MilestonesSection.md",
         "modules/Modal.md",
+        "modules/model_card_service.md",
         "modules/modelAwareRouting.md",
         "modules/ModelBindings.md",
         "modules/ModelCatalog.md",
@@ -132141,6 +133385,7 @@
         "modules/models_iteration.md",
         "modules/models_label.md",
         "modules/models_maintenance.md",
+        "modules/models_model_card.md",
         "modules/models_outbound_webhook.md",
         "modules/models_plan_share.md",
         "modules/models_project.md",
@@ -132417,6 +133662,7 @@
         "modules/schemas_label.md",
         "modules/schemas_llm.md",
         "modules/schemas_maintenance.md",
+        "modules/schemas_model_card.md",
         "modules/schemas_outbound_webhook.md",
         "modules/schemas_plan_share.md",
         "modules/schemas_project.md",
@@ -132762,6 +134008,9 @@
         "modules/test_mcp_tool_annotations.md",
         "modules/test_metric_matches.md",
         "modules/test_mobile_contract.md",
+        "modules/test_model_cards.md",
+        "modules/test_model_cards_migration.md",
+        "modules/test_model_cards_rules.md",
         "modules/test_mutation_versions.md",
         "modules/test_native_connections.md",
         "modules/test_native_runtimes.md",
@@ -133027,5 +134276,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:09ef1b14e184b1a393ef36325b202ce0824f82bd8fffcb581f0cd16f391bc630"
+  "source_hash": "sha256:7518194e24d4302fb52f5fe4a6663fe87ced3e8fa7eea2a4312c2c464bad45e0"
 }
