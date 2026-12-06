@@ -416,9 +416,65 @@ async def test_a_trusted_local_browser_is_not_admin_before_a_local_code(local_st
         ("admin_elevation_granted", None, "local_code"),
     ]
     async with factory() as db:
+        # Minting the second code removed the used first one; only hashes are stored.
         codes = (await db.scalars(select(LocalAdminCode))).all()
-        assert len(codes) == 2 and all(row.used_at is not None for row in codes)
+        assert len(codes) == 1 and codes[0].used_at is not None
         assert code not in {row.code_hash for row in codes}
+
+
+async def test_minting_a_code_removes_used_and_expired_codes(local_store, clock):
+    factory, _, _ = local_store
+    async with client(LOCAL_TOKEN) as browser:
+        used = await mint(factory)
+        assert (await browser.post("/api/auth/local-admin/confirm", json={"code": used})).status_code == 200
+        await mint(factory)  # expires unused
+        clock.now += timedelta(minutes=5, seconds=1)
+        pending = await mint(factory)
+    async with factory() as db:
+        codes = (await db.scalars(select(LocalAdminCode))).all()
+        assert [row.code_hash for row in codes] == [admin_elevation.code_digest(pending)]
+
+
+async def test_wrong_codes_from_many_sessions_hit_a_workspace_limit(local_store, clock, monkeypatch):
+    factory, _, _ = local_store
+    monkeypatch.setattr(admin_elevation, "LOCAL_WORKSPACE_FAILURE_LIMIT", 3)
+    for _session in range(3):
+        async with client() as browser:
+            result = await browser.post("/api/auth/local-admin/confirm", json={"code": "WRONGCOD"})
+            assert result.json()["detail"]["code"] == "local_admin_code_invalid"
+    good = await mint(factory)
+    for _session in range(4):
+        async with client() as browser:
+            limited = await browser.post("/api/auth/local-admin/confirm", json={"code": good})
+            assert limited.status_code == 429 and limited.json()["detail"]["code"] == "elevation_rate_limited"
+    # The workspace limit is recorded once in the window, however many sessions try.
+    refused = await audits(factory, admin_elevation.ELEVATION_REFUSED)
+    assert [row.details["reason"] for row in refused] == ["local_admin_code_invalid"] * 3 + ["elevation_rate_limited"]
+    clock.now += timedelta(minutes=15, seconds=1)
+    fresh = await mint(factory)
+    async with client() as browser:
+        assert (await browser.post("/api/auth/local-admin/confirm", json={"code": fresh})).status_code == 200
+
+
+NON_ASCII = "csrf-é".encode("latin-1")
+
+
+async def test_a_non_ascii_csrf_token_or_key_is_an_ordinary_refusal(managed_store):
+    factory, _, tokens, ids = managed_store
+    await set_role(factory, ids[0], "operator")
+    async with client(tokens[0], **{"X-CSRF-Token": NON_ASCII, "Origin": "https://test"}) as admin:
+        result = await admin.post("/api/auth/sessions/cleanup")
+        assert result.status_code == 403 and result.json()["detail"]["code"] == "request_integrity_required"
+    async with client(**{"X-Admin-API-Key": NON_ASCII}) as key:
+        assert (await key.get("/api/auth/principals")).status_code == 401
+
+
+async def test_a_non_ascii_csrf_token_from_a_local_admin_is_an_ordinary_refusal(local_store):
+    factory, _, _ = local_store
+    async with client(LOCAL_TOKEN) as browser:
+        assert (await browser.post("/api/auth/local-admin/confirm", json={"code": await mint(factory)})).status_code == 200
+        result = await browser.post("/api/auth/sessions/cleanup", headers={"X-CSRF-Token": NON_ASCII})
+        assert result.status_code == 403 and result.json()["detail"]["code"] == "request_integrity_required"
 
 
 async def test_a_local_code_expires_and_wrong_codes_are_rate_limited(local_store, clock):

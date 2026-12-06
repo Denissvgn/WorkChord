@@ -10,7 +10,7 @@ audit; failed attempts are limited per person, or per session for local codes.
 from datetime import timedelta
 import secrets
 
-from sqlalchemy import select, update
+from sqlalchemy import delete, func, select, update
 
 from app.authority import AuthorityError, internal_authority
 from app.config import get_settings
@@ -26,6 +26,8 @@ FAILURE_LIMIT = 5
 FAILURE_WINDOW = timedelta(minutes=15)
 RATE_LIMITED = "elevation_rate_limited"
 LOCAL_CODE_LIFETIME = timedelta(minutes=5)
+# Wrong local codes across all browser sessions in the window; then every session waits.
+LOCAL_WORKSPACE_FAILURE_LIMIT = 50
 # No 0/O, 1/I/L: the code is read from a terminal and typed into a browser.
 LOCAL_CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 LOCAL_CODE_LENGTH = 8
@@ -84,28 +86,66 @@ async def refuse(db, error, *, principal_id, session_id, method, correlation_id)
     raise error
 
 
+def _refusals(*conditions, rate_limited=False):
+    """Count refused attempts in the window matching the conditions, in the database."""
+    reason = CommandAudit.details["reason"].as_string()
+    return (select(func.count()).select_from(CommandAudit)
+            .where(CommandAudit.action == ELEVATION_REFUSED, CommandAudit.created_at >= now() - FAILURE_WINDOW,
+                   reason == RATE_LIMITED if rate_limited else reason != RATE_LIMITED, *conditions))
+
+
+def _local_session(session_id):
+    return (CommandAudit.principal_id.is_(None), CommandAudit.details["method"].as_string() == "local_code",
+            CommandAudit.details["session_id"].as_integer() == session_id)
+
+
+def _local_workspace():
+    return (CommandAudit.principal_id.is_(None), CommandAudit.details["method"].as_string() == "local_code")
+
+
+async def _count(db, query):
+    with internal_authority(db):
+        return await db.scalar(query)
+
+
 async def recent_failures(db, *, principal_id=None, session_id=None):
     """Failed attempts in the window: by person, or by session for a local session.
 
     Refusals for the rate limit itself are not counted, so the limit lifts once
     the window has passed.
     """
-    query = (select(CommandAudit.principal_id, CommandAudit.details)
-             .where(CommandAudit.action == ELEVATION_REFUSED, CommandAudit.created_at >= now() - FAILURE_WINDOW)
-             .order_by(CommandAudit.id.desc()).limit(500))
-    query = query.where(CommandAudit.principal_id == principal_id) if principal_id is not None \
-        else query.where(CommandAudit.principal_id.is_(None))
-    with internal_authority(db):
-        rows = (await db.execute(query)).all()
-    return sum(1 for _, details in rows
-               if (details or {}).get("reason") != RATE_LIMITED
-               and (principal_id is not None or (details or {}).get("session_id") == session_id))
+    conditions = (CommandAudit.principal_id == principal_id,) if principal_id is not None else _local_session(session_id)
+    return await _count(db, _refusals(*conditions))
+
+
+def _rate_limited():
+    return AuthorityError(RATE_LIMITED, "Too many failed attempts. Wait 15 minutes, then try again.", 429)
 
 
 async def refuse_if_rate_limited(db, *, principal_id, session_id, method, correlation_id):
     if await recent_failures(db, principal_id=principal_id, session_id=session_id) >= FAILURE_LIMIT:
-        await refuse(db, AuthorityError(RATE_LIMITED, "Too many failed attempts. Wait 15 minutes, then try again.", 429),
-                     principal_id=principal_id, session_id=session_id, method=method, correlation_id=correlation_id)
+        await refuse(db, _rate_limited(), principal_id=principal_id, session_id=session_id, method=method,
+                     correlation_id=correlation_id)
+
+
+async def refuse_if_local_codes_rate_limited(db, *, session_id, correlation_id):
+    """Limit wrong local codes per browser session and across the workspace.
+
+    New sessions get their own five attempts, so the workspace as a whole also
+    stops after LOCAL_WORKSPACE_FAILURE_LIMIT failures in the window. While a
+    limit holds, one rate-limit refusal is recorded per session (or one for the
+    workspace) in the window, so repeated attempts cannot grow the audit without bound.
+    """
+    scopes = ((_local_workspace(), LOCAL_WORKSPACE_FAILURE_LIMIT, "workspace"),
+              (_local_session(session_id), FAILURE_LIMIT, "session"))
+    for conditions, limit, scope in scopes:
+        if await _count(db, _refusals(*conditions)) < limit:
+            continue
+        recorded = _local_workspace() if scope == "workspace" else _local_session(session_id)
+        if await _count(db, _refusals(*recorded, rate_limited=True)):
+            raise _rate_limited()
+        await refuse(db, _rate_limited(), principal_id=None, session_id=session_id, method="local_code",
+                     correlation_id=correlation_id)
 
 
 async def holds_admin_role(db, principal_id):
@@ -132,6 +172,9 @@ async def mint_local_admin_code(db):
     issued = now()
     expires = issued + LOCAL_CODE_LIFETIME
     with internal_authority(db):
+        # Used and expired codes prove nothing any more; keep the table small.
+        await db.execute(delete(LocalAdminCode).where(
+            (LocalAdminCode.used_at.is_not(None)) | (LocalAdminCode.expires_at <= issued)))
         db.add(LocalAdminCode(code_hash=code_digest(code), expires_at=expires, created_at=issued))
         state = await db.get(WorkspaceAuthorityState, 1)
         await db.flush()
@@ -149,7 +192,7 @@ async def confirm_local_admin(db, session, code, *, correlation_id):
     new code elevates it again.
     """
     method = "local_code"
-    await refuse_if_rate_limited(db, principal_id=None, session_id=session.id, method=method, correlation_id=correlation_id)
+    await refuse_if_local_codes_rate_limited(db, session_id=session.id, correlation_id=correlation_id)
     issued = now()
     with internal_authority(db):
         used = await db.execute(update(LocalAdminCode).where(

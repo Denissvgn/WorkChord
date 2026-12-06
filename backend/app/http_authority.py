@@ -15,7 +15,7 @@ from app.config import get_settings
 from app.models.identity import Principal, WorkspaceAuthorityState
 from app.services.identity_service import IdentityService
 from app.services.session_service import _get_session_by_token
-from app.security import admin_api_key_is_valid
+from app.security import admin_api_key_is_valid, same_secret
 from app.settings_read import READABLE_SETTINGS_PATHS, settings_reader
 
 
@@ -168,7 +168,7 @@ def local_request_integrity(request, session):
     origin = request.headers.get("Origin")
     allowed_origin = (not origin or origin in get_settings().cors_origins
                       or urlsplit(origin).netloc == request.headers.get("Host"))
-    return bool(allowed_origin and session.csrf_token and secrets.compare_digest(supplied, session.csrf_token))
+    return bool(allowed_origin and session.csrf_token and same_secret(supplied, session.csrf_token))
 
 
 async def resolve_http_identity(request, db):
@@ -183,7 +183,7 @@ async def resolve_http_identity(request, db):
             from app.services.agent_service import AgentService
             actor = await AgentService(db).authenticate(agent_key, touch=False)
             if actor is None:
-                bootstrap = settings.agent_bootstrap_api_key and secrets.compare_digest(agent_key, settings.agent_bootstrap_api_key)
+                bootstrap = settings.agent_bootstrap_api_key and same_secret(agent_key, settings.agent_bootstrap_api_key)
                 relative = request.url.path.removeprefix(settings.api_prefix)
                 allowed = relative.startswith(("/agent/actors", "/agent/team-setup", "/agent/model-catalog", "/agent/model-bindings"))
                 if not bootstrap or not allowed:
@@ -249,7 +249,7 @@ async def resolve_http_identity(request, db):
     if cookie_session is not None and cookie_session.principal_id is not None and request.method not in {"GET", "HEAD", "OPTIONS"}:
         supplied = request.headers.get("X-CSRF-Token", "")
         origin = request.headers.get("Origin")
-        if origin and origin not in settings.cors_origins or not cookie_session.csrf_token or not secrets.compare_digest(supplied, cookie_session.csrf_token):
+        if origin and origin not in settings.cors_origins or not cookie_session.csrf_token or not same_secret(supplied, cookie_session.csrf_token):
             raise AuthorityError("request_integrity_required", "Reload your session before submitting this change.")
     if authority is None and settings.workchord_auth_mode == "trusted_local":
         confirmed = (cookie_session is not None and cookie_session.principal_id is None and not cookie_session.read_only
