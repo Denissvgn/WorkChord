@@ -1,8 +1,7 @@
 import { useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useAdminAccess } from '../../hooks/useAdminAccess';
-import { useWaitingAgents } from '../../features/agentTeamSetup/useWaitingAgents';
 import { agentService } from '../../services/agentService';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { Button } from '../common/Button';
@@ -21,7 +20,17 @@ const commandId = (prefix: string): string => (
 export const IdentityChangeRemedy = ({ actorId }: { actorId: number }) => {
     const { t } = useTranslation();
     const { hasAdminAccess } = useAdminAccess();
-    const { status } = useWaitingAgents(hasAdminAccess);
+    // feedback-policy: query loading,error,retry,empty - nothing is shown until the status is read; the drawer states the connection.
+    // The same read as the directory and Connect. It does not read again on mount: the drawer opens on a status that is
+    // already shown, and a second read would put the directory back to Unknown while it runs.
+    const status = useQuery({
+        queryKey: ['agent-team-setup', 'current'],
+        queryFn: () => agentService.getAgentTeamStatus(undefined, { optional: true }),
+        enabled: hasAdminAccess,
+        retry: false,
+        refetchOnMount: false,
+        retryOnMount: false,
+    });
     const queryClient = useQueryClient();
     const [settled, setSettled] = useState(false);
     const member = status.data?.members.find(item => item.actor_id === actorId);

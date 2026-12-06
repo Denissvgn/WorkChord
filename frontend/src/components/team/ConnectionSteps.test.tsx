@@ -101,7 +101,7 @@ describe('the connection state shown with the connection steps', () => {
     it('states a changed runtime identity beside the state, with its recovery', () => {
         render(status(identity({ state: 'changed', acknowledged_instance_id: 'rti-second', previous_instance_id: 'rti-first', changed_at: '2026-11-26T10:00:00Z' })));
         expect(summary().querySelector('[data-identity-condition="changed"]')).toHaveTextContent(
-            'Runtime identity changed: another runtime instance acknowledged this member since an earlier one did. The server keeps this record; if you did not start the new instance, find out who did.',
+            'Runtime identity changed: another runtime instance acknowledged this member since an earlier one did. If you started the new instance, acknowledge the change in the member details; if you did not, find out who did.',
         );
         expect(pageStatus()).toHaveTextContent('Connected');
     });
@@ -109,7 +109,7 @@ describe('the connection state shown with the connection steps', () => {
     it('names a refused runtime as its own state that is not connected, and keeps the check', () => {
         render(status(identity({ state: 'current', acknowledged_instance_id: 'rti-first', refused_instance_id: 'rti-other', refused_at: '2026-11-26T10:00:00Z' })));
         expect(pageStatus()).toHaveTextContent('Another runtime was refused');
-        expect(summary()).toHaveTextContent('recent contact may have come from that runtime');
+        expect(summary()).toHaveTextContent('contact since then does not count as an observation');
         expect(screen.getByRole('button', { name: 'Check connection' })).toBeEnabled();
     });
 
