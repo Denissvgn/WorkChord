@@ -63,6 +63,7 @@ from app.schemas.agent_team_setup import (
     AgentTeamMemberStatus,
     AgentTeamPlanAction,
     AgentTeamPlanRequest,
+    AgentTeamPlanWarning,
     AgentTeamReconciliationClass,
     AgentTeamReconciliationPlan,
     AgentTeamRuntimeAcknowledgement,
@@ -690,6 +691,30 @@ class AgentTeamSetupService:
                 owner_topology_key,
             ) in reference_rows
         }
+        # Members of this topology whose key delivery is unconfirmed. Only a
+        # plan that changes one of them, or takes over its credential or
+        # runtime reference, is blocked; any other plan names them in a warning.
+        unconfirmed_delivery = {
+            record.actor_key: record
+            for record in (
+                await self.db.execute(
+                    select(AgentTeamTopologyMember)
+                    .join(
+                        AgentTeamTopology,
+                        AgentTeamTopology.id
+                        == AgentTeamTopologyMember.topology_id,
+                    )
+                    .where(
+                        AgentTeamTopology.topology_key
+                        == manifest.topology_key,
+                        AgentTeamTopologyMember.credential_delivery_state.in_(
+                            ("pending", "uncertain")
+                        ),
+                    )
+                )
+            ).scalars()
+        }
+        warnings: list[AgentTeamPlanWarning] = []
         actions: list[AgentTeamPlanAction] = []
         member_specific_blockers = {
             "required_server_feature_missing",
@@ -712,6 +737,30 @@ class AgentTeamSetupService:
                 None,
             )
             adjusted = action
+            if (
+                desired is not None
+                and action.operation != "no_change"
+                and any(
+                    record.actor_key != action.actor_key
+                    and (
+                        record.credential_ref == desired.credential_ref
+                        or record.runtime_ref == desired.runtime_ref
+                    )
+                    for record in unconfirmed_delivery.values()
+                )
+            ):
+                # This member would take over the credential or runtime of a
+                # member whose key delivery is unconfirmed; recover that one first.
+                adjusted = self._action_with(
+                    action,
+                    reconciliation_class=(
+                        AgentTeamReconciliationClass.BLOCKED_CONFLICT.value
+                    ),
+                    operation="blocked",
+                    blocker_code="credential_delivery_uncertain",
+                )
+                actions.append(adjusted)
+                continue
             if desired is not None:
                 expected_owner = (
                     manifest.topology_key,
@@ -887,6 +936,23 @@ class AgentTeamSetupService:
                         member_record is not None
                         and member_record.credential_delivery_state
                         in {"pending", "uncertain"}
+                        and action.operation == "no_change"
+                    ):
+                        # The plan leaves this member as it is: it stays
+                        # disabled until its delivery is recovered, and the
+                        # rest of the plan proceeds with a warning naming it.
+                        warnings.append(
+                            AgentTeamPlanWarning(
+                                code="credential_delivery_uncertain",
+                                actor_key=current.actor_key,
+                                actor_name=current.actor_name,
+                                display_name=current.desired_spec.display_name,
+                            )
+                        )
+                    elif (
+                        member_record is not None
+                        and member_record.credential_delivery_state
+                        in {"pending", "uncertain"}
                     ):
                         adjusted = self._action_with(
                             action,
@@ -989,6 +1055,12 @@ class AgentTeamSetupService:
             "actions": [item.model_dump(mode="json") for item in actions],
             "blocker_codes": list(blocker_codes),
         }
+        # A plan without warnings keeps the digest it had before warnings
+        # existed, so a plan read before an upgrade still applies after it.
+        if warnings:
+            core["warnings"] = [
+                item.model_dump(mode="json") for item in warnings
+            ]
         return AgentTeamReconciliationPlan(
             **core,
             plan_digest=_digest(core),

@@ -569,6 +569,19 @@ class AgentTeamPlanAction(AgentTeamSetupModel):
         return self
 
 
+class AgentTeamPlanWarning(AgentTeamSetupModel):
+    """A condition the plan leaves in place without being blocked by it.
+
+    A member whose key delivery is unconfirmed is named here when the plan
+    neither changes that member nor depends on its credential.
+    """
+
+    code: str = Field(pattern=FEATURE_PATTERN, max_length=128)
+    actor_key: str = Field(pattern=STABLE_KEY_PATTERN)
+    actor_name: str = Field(pattern=STABLE_KEY_PATTERN)
+    display_name: str = Field(min_length=1, max_length=255)
+
+
 class AgentTeamReconciliationPlan(AgentTeamSetupModel):
     """Digest-bound dry-run output applied only by exact action ID."""
 
@@ -584,6 +597,10 @@ class AgentTeamReconciliationPlan(AgentTeamSetupModel):
     blocker_codes: tuple[str, ...] = Field(
         default=(),
         max_length=MAX_AGENT_TEAM_BLOCKERS,
+    )
+    warnings: tuple[AgentTeamPlanWarning, ...] = Field(
+        default=(),
+        max_length=MAX_AGENT_TEAM_MEMBERS,
     )
     plan_digest: str = Field(pattern=SHA256_PATTERN)
 
