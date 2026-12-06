@@ -206,3 +206,39 @@ def test_runbook_puts_the_host_firewall_before_the_first_start() -> None:
     assert "RunAtLoad" in section
     assert "inet proto tcp" in section
     assert "negative check is required" in runbook
+
+
+def test_template_adds_no_location_that_could_shadow_discovery_or_deep_links() -> None:
+    template = _template()
+    locations = re.findall(r"^\s*location\s+(.+?)\s*\{", template, flags=re.MULTILINE)
+    # Only the three private health paths and the catch-all: well-known documents,
+    # MCP, REST and web deep links all travel to the loopback gateway unchanged.
+    assert sorted(locations) == sorted(
+        ["= /health/live", "= /health/ready", "= /metrics", "/"]
+    )
+    assert "try_files" not in template
+    assert "index.html" not in template
+    assert "rewrite " not in template
+
+
+def test_stock_frontend_gateway_routes_discovery_before_the_app_shell() -> None:
+    config = (ROOT / "frontend/nginx.conf").read_text(encoding="utf-8")
+    shell = config.index("location / {")
+    assert "try_files $uri $uri/ /index.html;" in config[shell:].split("}", 1)[0]
+    for location in (
+        "location ^~ /.well-known/workchord/ {",
+        "location = /.well-known/workchord-agent-skills.json {",
+    ):
+        block = config[config.index(location):].split("}", 1)[0]
+        assert "proxy_pass http://backend:8001;" in block
+        assert "try_files" not in block
+        assert "X-Forwarded-Proto $workchord_forwarded_proto" in block
+    # MCP keeps the client's port in Host so the allowlist matches name:port.
+    mcp = config[config.index("location ~ ^/api/mcp"):].split("}", 1)[0]
+    assert "proxy_set_header Host $http_host;" in mcp
+
+
+def test_runbook_names_the_public_origin_next_to_the_host_and_origin_allowlists() -> None:
+    runbook = (ROOT / "docs/runbooks/lan-https-gateway.md").read_text(encoding="utf-8")
+    assert "PUBLIC_BASE_URL='https://workchord.home.arpa:8443'" in runbook
+    assert "/.well-known/workchord/agent-connect.json" in runbook

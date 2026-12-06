@@ -48,7 +48,25 @@ add that exact value to the server's MCP allowlist. In the self-hosted
 MCP_ALLOWED_HOSTS='["workchord.home.arpa:8443","workchord.home.arpa"]'
 MCP_ALLOWED_ORIGINS='["https://workchord.home.arpa:8443"]'
 CORS_ORIGINS='["https://workchord.home.arpa:8443"]'
+PUBLIC_BASE_URL='https://workchord.home.arpa:8443'
 ```
+
+`PUBLIC_BASE_URL` is the one external origin the server writes into links it
+generates for clients (for example the `server_url` of
+`GET /api/agent/team-setup/starting-points`). Without it the server falls back
+to the request's own origin, which behind the gateway would advertise plain
+`http`. The three allowlists above must name the same origin: a client that
+opens the advertised link has to pass the host, origin and CORS checks.
+
+Both discovery documents are routed to the backend by the loopback frontend
+and the production template, so the gateway needs no extra route:
+`/.well-known/workchord/agent-connect.json` is public;
+`/.well-known/workchord-agent-skills.json` answers a caller with the
+`skills:read` scope, and everyone else with the normal access decision (`401`
+or `403`, unless skill bundles are public). Check both through the gateway with
+`curl --resolve <name>:<port>:<address> --cacert <cert>` and compare the
+content type (`application/json`, never `text/html`). Web deep links such as
+`/tasks` still load the frontend.
 
 Keep the loopback entries as well if host-local tools use them, and keep
 `WORKCHORD_HTTP_BIND=127.0.0.1`. Signed-in users on the network need managed

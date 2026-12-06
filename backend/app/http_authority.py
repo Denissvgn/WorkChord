@@ -19,7 +19,10 @@ from app.settings_read import READABLE_SETTINGS_PATHS, settings_reader
 
 
 PUBLIC_PATHS = {"/health", "/health/live", "/health/ready", "/.well-known/workchord-build.json", "/openapi.json", "/docs", "/redoc", "/docs/oauth2-redirect"}
-AUTH_PUBLIC_PATHS = {"/auth/me", "/auth/login", "/auth/callback", "/auth/bootstrap"}
+# Outside the API prefix and checked by their own handler: the skill discovery document
+# answers 401 without a key and 403 without skills:read, like the skill-bundle routes it points to.
+HANDLER_AUTHORIZED_PATHS = {"/.well-known/workchord-agent-skills.json"}
+AUTH_PUBLIC_PATHS ={"/auth/me", "/auth/login", "/auth/callback", "/auth/bootstrap"}
 OPERATOR_PREFIXES = ("/system-settings", "/settings", "/email-settings", "/scheduling-rules", "/outbound-webhooks", "/github/status-automation-rules", "/maintenance-windows")
 KNOWN_PREFIXES = ("/tasks", "/time-entries", "/notifications", "/iterations", "/projects", "/initiatives", "/milestones", "/releases", "/roadmap", "/team", "/calendars",
                   "/employees", "/vacations", "/request-source-links",
@@ -143,7 +146,7 @@ async def resolve_http_identity(request, db):
 
 async def enforce_http_authority(request: Request, db: Annotated[object, Depends(get_db, scope="function")]):
     path = request.url.path
-    if path in PUBLIC_PATHS or path.startswith("/.well-known/workchord/agent"):
+    if path in PUBLIC_PATHS or path in HANDLER_AUTHORIZED_PATHS or path.startswith("/.well-known/workchord/agent"):
         return
     prefix = get_settings().api_prefix
     relative = path[len(prefix):] if path.startswith(prefix + "/") else path
