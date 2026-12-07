@@ -210,6 +210,32 @@ async def test_the_dependant_is_accepted_only_after_its_prerequisites_close(deli
         await TaskBriefService(db).require_review(await db.get(Task, dependant_id), accepting=True)
 
 
+async def test_other_actions_on_a_dependant_with_open_prerequisites_still_apply(delivery_store):
+    """Only accepting waits for closed prerequisites; the availability probe of every command does not."""
+    from app.schemas.task_domain import TaskActionRequest
+    factory, scenario, _ = delivery_store
+    async with factory() as db:
+        prerequisite = await work(db, scenario, "Shared parser")
+        dependant = await work(db, scenario, "Report export", depends_on=[prerequisite.id])
+        await approve(db, prerequisite, scenario.actors[1])
+        await start(db, dependant)
+        dependant = await db.get(Task, dependant.id)
+        dependant.status = "resolved"
+        await db.commit()
+        dependant_id = dependant.id
+
+        blocked = await TaskDomainService(db).command(dependant_id, TaskActionRequest(
+            action="block", expected_version=dependant.version, reason="Supplier unavailable"))
+        assert blocked.blocked_reason == "Supplier unavailable" and blocked.status == "resolved"
+        unblocked = await TaskDomainService(db).command(dependant_id, TaskActionRequest(
+            action="unblock", expected_version=blocked.version, reason="Supplier back"))
+        assert unblocked.blocked_reason is None
+
+        actions = await TaskDomainService(db).allowed_actions(dependant_id)
+        accept = next(item for item in actions.actions if item.action == "accept_review")
+        assert not accept.allowed and [blocker.code for blocker in accept.blockers] == ["prerequisites_not_closed"]
+
+
 async def test_the_refusal_names_only_prerequisites_the_reviewer_can_read(delivery_store):
     factory, scenario, _ = delivery_store
     async with factory() as db:

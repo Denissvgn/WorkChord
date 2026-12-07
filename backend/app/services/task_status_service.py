@@ -156,7 +156,7 @@ class TaskStatusService:
             raise ValueError(CLOSE_NEEDS_REVIEW_MESSAGE)
         if new_status_value == "closed":
             from app.services.task_brief_service import TaskBriefService
-            await TaskBriefService(self.db).require_review(task, accepting=True)
+            await TaskBriefService(self.db).require_review(task, accepting=True, defer_prerequisites=True)
         ui_language = await resolve_runtime_ui_language(self.db)
         if task.status == TaskStatus.PLANNED.value:
             from app.services.delivery_dependency_service import DeliveryDependencyService

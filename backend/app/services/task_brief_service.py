@@ -405,11 +405,13 @@ class TaskBriefService:
         await self.db.flush()
         return task
 
-    async def require_review(self, task: Task, *, accepting: bool, merge_gate: bool = True):
+    async def require_review(self, task: Task, *, accepting: bool, merge_gate: bool = True, defer_prerequisites: bool = False):
         """One independence and evidence boundary for human and assigned-agent review.
 
         Acceptance also needs a verified merge of the delivery pull request. Only the
         assigned verifier's non-closing approval checks everything else without it.
+        ``defer_prerequisites`` is for a real acceptance: closed prerequisites are then
+        judged when its command finishes. Availability probes leave it off.
         """
         require_project(self.db, task.project_id, "review")
         from app.services.task_replacement_service import require_acceptable
@@ -449,7 +451,7 @@ class TaskBriefService:
             await require_merged_delivery(self.db, task)
             # Work may start on a prerequisite that is accepted and awaiting its merge; it is
             # accepted only after every prerequisite closed. A non-closing approval waits with it.
-            await require_closed_prerequisites(self.db, task)
+            await require_closed_prerequisites(self.db, task, defer=defer_prerequisites)
         from app.models.autonomy import AgentWorkPackage
         package = await self.db.scalar(select(AgentWorkPackage).where(AgentWorkPackage.execution_task_id == task.id)
             .order_by(AgentWorkPackage.id.desc()).limit(1))
@@ -531,7 +533,7 @@ class TaskBriefService:
             raise AuthorityError("agent_protocol_required", "Use the assigned verification command.")
         if (task.brief_revision, task.artifact_revision) != (data.brief_revision, data.artifact_revision):
             raise ValueError("Brief or artifact revision is stale")
-        await self.require_review(task, accepting=data.verdict == "accept")
+        await self.require_review(task, accepting=data.verdict == "accept", defer_prerequisites=True)
         task, _, _ = await self.tasks.change_status(task.id, "closed" if data.verdict == "accept" else "active",
             reason=data.reason, expected_version=task.version, review_evidence=data.evidence, review_rework=data.verdict == "reject", commit=False)
         return task

@@ -191,7 +191,7 @@ class PrerequisitesNotClosed(ValueError):
                 "hidden_prerequisites": self.hidden, "next_step": next_step_for(self.code, task_id=self.task_id)}
 
 
-async def require_closed_prerequisites(db, task: Task) -> None:
+async def require_closed_prerequisites(db, task: Task, *, defer: bool = False) -> None:
     """Refuse accepting a task while a prerequisite it links to is still open.
 
     Work may start on a prerequisite that is only implemented, or accepted and awaiting
@@ -199,11 +199,12 @@ async def require_closed_prerequisites(db, task: Task) -> None:
     prerequisite does not hold acceptance. The refusal names each open prerequisite the
     caller can read and only counts the others.
 
-    Inside a command the check runs when the command finishes, so one command may accept
-    a dependency chain in any order, and the other acceptance checks report first.
+    ``defer`` is for a real acceptance inside a command: the check then runs when the
+    command finishes, so one command may accept a dependency chain in any order, and the
+    other acceptance checks report first. Availability probes check immediately.
     """
     from app.commands import current_command
-    if current_command(db) is not None:
+    if defer and current_command(db) is not None:
         db.info.setdefault(PENDING_CHECKS, {})[task.id] = db.info.get("authority")
         return
     await _refuse_open_prerequisites(db, task.id, db.info.get("authority"))
