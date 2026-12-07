@@ -1,6 +1,6 @@
 # RenderWithProvidersOptions
 
-**Location:** `frontend/src/test/renderWithProviders.tsx:20`
+**Location:** `frontend/src/test/renderWithProviders.tsx:23`
 **Kind:** Interface
 **Bases:** `Omit<RenderOptions, 'wrapper'>`
 **Module:** [renderWithProviders](../modules/renderWithProviders.md)
@@ -15,6 +15,8 @@ _Auto-generated from `RenderWithProvidersOptions` in `frontend/src/test/renderWi
 |------|------|----------|---------|-------------|
 | `initialEntries` | `string[]` | No | — | — |
 | `queryClient` | `QueryClient` | No | — | — |
+| `identity` | `WorkspaceIdentity \| (() => WorkspaceIdentity)` | No | — | — |
+| `refreshIdentity` | `() => void` | No | — | — |
 
 ## Methods
 
@@ -38,7 +40,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [renderWithProviders](../modules/renderWithProviders.md) | 0 | `initialEntries`, `queryClient` |
+| [renderWithProviders](../modules/renderWithProviders.md) | 0 | `identity`, `initialEntries`, `queryClient`, `refreshIdentity` |
 
 ### Structure
 

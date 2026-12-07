@@ -1,6 +1,6 @@
 # AgentAssignmentModelSummary
 
-**Location:** `backend/app/schemas/agent.py:816`
+**Location:** `backend/app/schemas/agent.py:817`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)

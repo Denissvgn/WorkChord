@@ -47,13 +47,13 @@ sequenceDiagram
     participant p19 as _iso_or_none
     participant p20 as _member_contract_outdated
     participant p21 as AgentTeamSetupService._handoff
-    participant p22 as AgentTeamSetupService._runtime_identity_status
-    participant p23 as _canonical_json
-    participant p24 as AgentRoutingRolloutMode
-    participant p25 as internal_authority
-    participant p26 as AgentRoutingRolloutStatus
-    participant p27 as readiness_refusal_context
-    participant p28 as AgentRoutingTopologyReadiness
+    participant p22 as preset_scopes_held
+    participant p23 as AgentTeamSetupService._runtime_identity_status
+    participant p24 as _canonical_json
+    participant p25 as AgentRoutingRolloutMode
+    participant p26 as internal_authority
+    participant p27 as AgentRoutingRolloutStatus
+    participant p28 as readiness_refusal_context
     participant p29 as getattr
     participant p30 as (…).status
     p0->>p1: AgentRoutingRolloutService.status
@@ -77,20 +77,20 @@ sequenceDiagram
     p12->>p19: _iso_or_none
     p18->>p20: _member_contract_outdated
     p18->>p21: AgentTeamSetupService._handoff
-    p18->>p22: AgentTeamSetupService._runtime_identity_status
-    p18->>p23: _canonical_json
-    p1->>p24: AgentRoutingRolloutMode
-    p3->>p25: internal_authority
-    p1->>p26: AgentRoutingRolloutStatus
-    p11->>p27: readiness_refusal_context
-    p15->>p28: AgentRoutingTopologyReadiness
+    p18->>p22: preset_scopes_held
+    p18->>p23: AgentTeamSetupService._runtime_identity_status
+    p18->>p24: _canonical_json
+    p1->>p25: AgentRoutingRolloutMode
+    p3->>p26: internal_authority
+    p1->>p27: AgentRoutingRolloutStatus
+    p11->>p28: readiness_refusal_context
     p0-->>p29: getattr(service, 'db', None)
     p0-->>p30: (…).status
 ```
 
-> Call sequence diagram shows 30 of 264 interactions; 234 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 263 interactions; 233 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 76 (75 omitted); unresolved 1 of 106 (105 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 74 (73 omitted); unresolved 1 of 106 (105 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -104,7 +104,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/agent_team_setup_service.py:AgentTeamSetupService._topology` | 16 | - | external | 5 |
 | `backend/app/services/agent_team_setup_service.py:AgentTeamSetupService._status_for_topology` | 38 | [backend/app/schemas/agent_team_setup.py](../modules/agent_team_setup.md) | internal | 12 |
 | `backend/app/schemas/agent_team_setup.py:load_stored_agent_team_master` | 39 | - | unresolved | 1 |
-> Omission summary shows 8 of 51 groups; 43 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 52 groups; 44 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -117,9 +117,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 83; effect analysis evaluated: 54, partial: 1, unavailable: 28. Counts include steps omitted from the displayed trace.
+Source steps: 84; effect analysis evaluated: 55, partial: 1, unavailable: 28. Counts include steps omitted from the displayed trace.
 
-Collector observations for 55 source steps with known totals: observed: 258, emitted: 244, omitted: 14. Unavailable totals are excluded.
+Collector observations for 56 source steps with known totals: observed: 261, emitted: 247, omitted: 14. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -205,31 +205,31 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_agent_capabilities | AgentRoutingRolloutService.status | 425 | `AgentRoutingRolloutService().status(data not statically known)` |
+| get_agent_capabilities | AgentRoutingRolloutService.status | 485 | `AgentRoutingRolloutService().status(data not statically known)` |
 | AgentRoutingRolloutService.status | AgentRoutingRolloutMode | 253 | `AgentRoutingRolloutMode(self.settings.model_aware_routing_mode)` |
 | AgentRoutingRolloutService.status | AgentRoutingRolloutStatus | 258 | `AgentRoutingRolloutStatus(configured_mode=configured, effective_mode=AgentRoutingRolloutMode.OFF, feature_advertised=False, blocker_codes=(...), topology_readiness=readiness)` |
 | AgentRoutingRolloutService.status | AgentRoutingRolloutStatus | 266 | `AgentRoutingRolloutStatus(configured_mode=configured, effective_mode=AgentRoutingRolloutMode.OFF, feature_advertised=False, blocker_codes=(...), topology_readiness=readiness)` |
 | AgentRoutingRolloutService.status | AgentRoutingRolloutStatus | 273 | `AgentRoutingRolloutStatus(configured_mode=configured, effective_mode=configured, feature_advertised=True, blocker_codes=(...), topology_readiness=readiness)` |
-| get_agent_capabilities | AgentRoutingRolloutService | 425 | `AgentRoutingRolloutService(data not statically known)` |
-| get_agent_capabilities | AgentTeamSetupService.routing_readiness | 427 | `AgentTeamSetupService(service.db).routing_readiness(actor)` |
-| AgentTeamSetupService.routing_readiness | AgentTeamSetupService.readiness_gate | 4419 | `self.readiness_gate(actor, observed_boundaries=observed_boundaries)` |
-| AgentTeamSetupService.readiness_gate | AgentTeamSetupService.membership_boundary | 4359 | `self.membership_boundary(principal.id)` |
-| AgentTeamSetupService.membership_boundary | self.db.execute (backend/app/services/agen…rvice.membership_boundary) | 4225 | `self.db.execute(...)` |
-| AgentTeamSetupService.membership_boundary | select(…).join(…).where | 4226 | `select(AgentTeamTopology.topology_key).join(AgentTeamTopologyMember, AgentTeamTopologyMember.topology_id == AgentTeamTopology.id).where(..., ...)` |
+| get_agent_capabilities | AgentRoutingRolloutService | 485 | `AgentRoutingRolloutService(data not statically known)` |
+| get_agent_capabilities | AgentTeamSetupService.routing_readiness | 487 | `AgentTeamSetupService(service.db).routing_readiness(actor)` |
+| AgentTeamSetupService.routing_readiness | AgentTeamSetupService.readiness_gate | 4433 | `self.readiness_gate(actor, observed_boundaries=observed_boundaries)` |
+| AgentTeamSetupService.readiness_gate | AgentTeamSetupService.membership_boundary | 4373 | `self.membership_boundary(principal.id)` |
+| AgentTeamSetupService.membership_boundary | self.db.execute (backend/app/services/agen…rvice.membership_boundary) | 4239 | `self.db.execute(...)` |
+| AgentTeamSetupService.membership_boundary | select(…).join(…).where | 4240 | `select(AgentTeamTopology.topology_key).join(AgentTeamTopologyMember, AgentTeamTopologyMember.topology_id == AgentTeamTopology.id).where(..., ...)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `features.extend` | `get_agent_capabilities` | 443 |
-| mutation | `features.append` | `get_agent_capabilities` | 460 |
+| mutation | `features.extend` | `get_agent_capabilities` | 503 |
+| mutation | `features.append` | `get_agent_capabilities` | 520 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `AgentTeamSetupService.membership_boundary` | `self.db.execute` | 4225 |
-| unresolved_call | `AgentTeamSetupService.membership_boundary` | `select(AgentTeamTopology.topology_key).join(AgentTeamTopologyMember, AgentTeamTopologyMember.topology_id == AgentTeamTopology.id).where` | 4226 |
+| unresolved_call | `AgentTeamSetupService.membership_boundary` | `self.db.execute` | 4239 |
+| unresolved_call | `AgentTeamSetupService.membership_boundary` | `select(AgentTeamTopology.topology_key).join(AgentTeamTopologyMember, AgentTeamTopologyMember.topology_id == AgentTeamTopology.id).where` | 4240 |
 | step_limit | `get_agent_capabilities` | `first 12 steps` | 0 |
 | truncated_flow | `get_agent_capabilities` | `depth limit` | 0 |
 

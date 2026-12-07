@@ -1,6 +1,6 @@
 # Service
 
-**Location:** `backend/app/routers/maintenance_windows.py:34`
+**Location:** `backend/app/routers/maintenance_windows.py:28`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [maintenance_windows](../modules/maintenance_windows.md)

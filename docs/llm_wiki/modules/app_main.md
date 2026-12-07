@@ -10,6 +10,7 @@ _Auto-generated from `backend/app/main.py`._
 
 | Source | Symbols |
 |--------|---------|
+| `app.admin_read` | `AdminReadRedactionMiddleware` |
 | `app.authority` | `AuthorityError` |
 | `app.autonomy.contracts.postgresql` | `load_postgresql_contract_bundle` |
 | `app.build_identity` | `load_backend_build_identity` |
@@ -32,6 +33,7 @@ _Auto-generated from `backend/app/main.py`._
 | `fastapi.middleware.cors` | `CORSMiddleware` |
 | `fastapi.responses` | `JSONResponse`, `PlainTextResponse` |
 | `hmac` | `hmac` |
+| `logging` | `logging` |
 | `sqlalchemy.exc` | `TimeoutError` |
 
 ## Local dependency map
@@ -54,9 +56,9 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (85) |
+| Inbound | `backend` (90) |
 | Inbound | `scripts` (4) |
-| Outbound | `backend` (49) |
+| Outbound | `backend` (50) |
 
 ### External packages
 
@@ -64,7 +66,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 138 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 144 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

@@ -215,8 +215,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| workchord_worker_role | _skill_bundle_prompt | 3082 | `_skill_bundle_prompt('Read workchord://agent/capabilities, resolve its recommended worker skill version, then read workchord://skill-bundles/workchord-worker/{version}/SKILL.md. Follow that skill, call workchord://agent/me/work, and execute only the exact server-selected assignment.')` |
-| _skill_bundle_prompt | _agent_context | 397 | `_agent_context(_skill_bundle_scope_requirement(...))` |
+| workchord_worker_role | _skill_bundle_prompt | 3163 | `_skill_bundle_prompt('Read workchord://agent/capabilities, resolve its recommended worker skill version, then read workchord://skill-bundles/workchord-worker/{version}/SKILL.md. Follow that skill, call workchord://agent/me/work, and execute only the exact server-selected assignment.')` |
+| _skill_bundle_prompt | _agent_context | 442 | `_agent_context(_skill_bundle_scope_requirement(...))` |
 | _agent_context | _current_agent_key | 303 | `_current_agent_key(data not statically known)` |
 | _current_agent_key | _http_agent_key.get | 206 | `_http_agent_key.get(data not statically known)` |
 | _current_agent_key | os.getenv | 206 | `os.getenv(MCP_AGENT_API_KEY_ENV)` |

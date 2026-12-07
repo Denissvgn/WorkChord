@@ -10,9 +10,8 @@ _Auto-generated from `frontend/src/hooks/useAdminAccess.ts`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../features/identity/adminState` | `isAdminIdentity` | — | compiler-dependent |
 | `../features/identity/identityContext` | `useIdentity` | — | compiler-dependent |
-| `../utils/adminAccess` | `ADMIN_API_KEY_CHANGED_EVENT`, `hasAdminApiKey` | — | compiler-dependent |
-| `react` | `useEffect`, `useState` | — | compiler-dependent |
 
 ## Module Signals
 
@@ -38,21 +37,15 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (23) |
+| Inbound | `frontend` (22) |
 | Outbound | `frontend` (2) |
 
-### External packages
-
-| Language | Used packages | Undeclared packages |
-|---|---:|---:|
-| typescript | 1 | 0 |
-
-> All 25 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 24 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `useAdminAccess` | `()` | — | — |
-| `useKeylessReader` | `()` | — | Whether this person may read settings and views of work without the admin key: |
-| `useCanReadSettings` | `()` | — | Settings panels load for key holders and for keyless readers, who see them read-only. |
+| `useAdminAccess` | `()` | — | Whether this session holds the admin view; see `isAdminIdentity` for the one rule. |
+| `useKeylessReader` | `()` | — | Whether this person may read settings and views of work without the admin view: |
+| `useCanReadSettings` | `()` | — | Settings panels load for admins and for readers without the admin view, who see them read-only. |

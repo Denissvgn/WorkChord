@@ -12,7 +12,7 @@ _Auto-generated from `frontend/src/hooks/useAdminView.test.tsx`._
 |--------|---------|-----------|------------------|
 | `../features/identity/identityContext` | `IdentityContext` | — | compiler-dependent |
 | `../features/identity/identityService` | `WorkspaceIdentity` | Declaration | erased |
-| `../utils/adminAccess` | `clearAdminApiKey`, `setAdminApiKey` | — | compiler-dependent |
+| `./useAdminAccess` | `useAdminAccess` | — | compiler-dependent |
 | `./useAdminView` | `useAdminView` | — | compiler-dependent |
 | `@testing-library/react` | `renderHook` | — | compiler-dependent |
 | `react` | `ReactNode` | Declaration | erased |
@@ -33,20 +33,22 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 flowchart LR
     n0["frontend/src/features/identity/identityContext.ts"]
     n1["frontend/src/features/identity/identityService.ts"]
-    n2["frontend/src/hooks/useAdminView.test.tsx"]
-    n3["frontend/src/hooks/useAdminView.ts"]
-    n4["frontend/src/utils/adminAccess.ts"]
+    n2["frontend/src/hooks/useAdminAccess.ts"]
+    n3["frontend/src/hooks/useAdminView.test.tsx"]
+    n4["frontend/src/hooks/useAdminView.ts"]
     n0 --> n1
     n2 --> n0
-    n2 --> n1
-    n2 --> n3
-    n2 --> n4
     n3 --> n0
+    n3 --> n1
+    n3 --> n2
+    n3 --> n4
+    n4 --> n0
+    n4 --> n2
     click n0 "../modules/identityContext.md"
     click n1 "../modules/identityService.md"
-    click n2 "../modules/useAdminView.test.md"
-    click n3 "../modules/useAdminView.md"
-    click n4 "../modules/adminAccess.md"
+    click n2 "../modules/useAdminAccess.md"
+    click n3 "../modules/useAdminView.test.md"
+    click n4 "../modules/useAdminView.md"
 ```
 
 ### Internal neighbors
@@ -55,8 +57,8 @@ flowchart LR
 |---|---|
 | Outbound | [identityContext](../modules/identityContext.md) |
 | Outbound | [identityService](../modules/identityService.md) |
+| Outbound | [useAdminAccess](../modules/useAdminAccess.md) |
 | Outbound | [useAdminView](../modules/useAdminView.md) |
-| Outbound | [adminAccess](../modules/adminAccess.md) |
 
 ### External packages
 

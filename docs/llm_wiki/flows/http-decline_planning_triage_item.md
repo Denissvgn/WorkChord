@@ -158,11 +158,11 @@ flowchart LR
 |---|---|---:|---|
 | decline_planning_triage_item | _run_triage_action | 843 | `_run_triage_action(mcp_agent_tools.decline_triage_item, db=db, actor=actor, triage_item_id=triage_item_id, data=data, command=command)` |
 | _run_triage_action | require_scope | 792 | `require_scope(actor, 'planning:write')` |
-| require_scope | actor_has_scope | 118 | `actor_has_scope(actor, scope)` |
+| require_scope | actor_has_scope | 161 | `actor_has_scope(actor, scope)` |
 | actor_has_scope | actor_scopes | 100 | `actor_scopes(actor)` |
 | actor_scopes | json.loads | 92 | `json.loads(actor.scopes)` |
 | actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 95 | `isinstance(scopes, list)` |
-| require_scope | AgentPermissionError | 119 | `AgentPermissionError(...)` |
+| require_scope | AgentPermissionError | 162 | `AgentPermissionError(...)` |
 | _run_triage_action | adapter | 793 | `adapter(db, actor, triage_item_id, data.model_dump(...), idempotency_key=command.idempotency_key, rationale=command.rationale, correlation_id=command.correlation_id)` |
 | _run_triage_action | data.model_dump | 797 | `data.model_dump(mode='json', exclude_unset=True)` |
 | _run_triage_action | _require_triage_result | 802 | `_require_triage_result(result, triage_item_id)` |

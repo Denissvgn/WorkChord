@@ -113,15 +113,15 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_profile_skill_catalog | _require_catalog_read | 201 | `_require_catalog_read(actor)` |
-| _require_catalog_read | any | 185 | `any(...)` |
-| _require_catalog_read | actor_has_scope | 186 | `actor_has_scope(actor, scope)` |
+| get_profile_skill_catalog | _require_catalog_read | 208 | `_require_catalog_read(actor)` |
+| _require_catalog_read | any | 192 | `any(...)` |
+| _require_catalog_read | actor_has_scope | 193 | `actor_has_scope(actor, scope)` |
 | actor_has_scope | actor_scopes | 100 | `actor_scopes(actor)` |
 | actor_scopes | json.loads | 92 | `json.loads(actor.scopes)` |
 | actor_scopes | isinstance | 95 | `isinstance(scopes, list)` |
-| _require_catalog_read | HTTPException | 189 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Missing catalog read scope')` |
-| get_profile_skill_catalog | AgentProfileCatalogService.catalog | 202 | `AgentProfileCatalogService(db).catalog(data not statically known)` |
-| get_profile_skill_catalog | AgentProfileCatalogService | 202 | `AgentProfileCatalogService(db)` |
+| _require_catalog_read | HTTPException | 196 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Missing catalog read scope')` |
+| get_profile_skill_catalog | AgentProfileCatalogService.catalog | 209 | `AgentProfileCatalogService(db).catalog(data not statically known)` |
+| get_profile_skill_catalog | AgentProfileCatalogService | 209 | `AgentProfileCatalogService(db)` |
 
 ### Boundary effects
 
@@ -131,10 +131,10 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `_require_catalog_read` | `any` | 185 |
+| external_call | `_require_catalog_read` | `any` | 192 |
 | external_call | `actor_scopes` | `json.loads` | 92 |
 | external_call | `actor_scopes` | `isinstance` | 95 |
-| external_call | `_require_catalog_read` | `HTTPException` | 189 |
+| external_call | `_require_catalog_read` | `HTTPException` | 196 |
 
 ## Behavior
 

@@ -195,12 +195,12 @@ flowchart LR
 | ProjectGitHubRepositoryService.list_for_project | select(…).where (backend/app/services/proj…ryService.list_for_project) | 32 | `select(Project.id).where(...)` |
 | ProjectGitHubRepositoryService.list_for_project | select (backend/app/services/proj…ryService.list_for_project) | 32 | `select(Project.id)` |
 | ProjectGitHubRepositoryService.list_for_project | require_project | 34 | `require_project(self.db, project_id, 'read')` |
-| require_project | db.info.get | 82 | `db.info.get('authority')` |
-| require_project | get_settings | 84 | `get_settings(data not statically known)` |
-| get_settings | Settings | 528 | `Settings(data not statically known)` |
-| require_project | AuthorityError | 86 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
-| require_project | authority.allows | 87 | `authority.allows(project_id, action)` |
-| require_project | AuthorityError | 88 | `AuthorityError(data not statically known)` |
+| require_project | db.info.get | 98 | `db.info.get('authority')` |
+| require_project | get_settings | 100 | `get_settings(data not statically known)` |
+| get_settings | Settings | 551 | `Settings(data not statically known)` |
+| require_project | AuthorityError | 102 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
+| require_project | authority.allows | 103 | `authority.allows(project_id, action)` |
+| require_project | AuthorityError | 104 | `AuthorityError(data not statically known)` |
 
 ### Boundary effects
 
@@ -213,8 +213,8 @@ flowchart LR
 | unresolved_call | `ProjectGitHubRepositoryService.list_for_project` | `self.db.scalar` | 32 |
 | unresolved_call | `ProjectGitHubRepositoryService.list_for_project` | `select(Project.id).where` | 32 |
 | external_call | `ProjectGitHubRepositoryService.list_for_project` | `select` | 32 |
-| unresolved_call | `require_project` | `db.info.get` | 82 |
-| unresolved_call | `require_project` | `authority.allows` | 87 |
+| unresolved_call | `require_project` | `db.info.get` | 98 |
+| unresolved_call | `require_project` | `authority.allows` | 103 |
 | step_limit | `list_project_github_repositories` | `first 12 steps` | 0 |
 | truncated_flow | `list_project_github_repositories` | `depth limit` | 0 |
 

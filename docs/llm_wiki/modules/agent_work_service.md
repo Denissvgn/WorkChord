@@ -31,6 +31,7 @@ Work discovery, fencing and recovery read the same live assignment and run state
 | Source | Symbols |
 |--------|---------|
 | `__future__` | `annotations` |
+| `app.admin_read` | `record_admin_read_grant` |
 | `app.authority` | `internal_authority`, `internal_authority`, `internal_authority`, `internal_authority` |
 | `app.commands` | `PlanningConflict`, `atomic_command`, `commit_or_flush`, `current_command` |
 | `app.config` | `get_settings` |
@@ -107,7 +108,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (42) |
-| Outbound | `backend` (45) |
+| Outbound | `backend` (46) |
 
 ### External packages
 
@@ -115,14 +116,14 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 82 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 83 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [AgentHeldWorkConflict](../entities/AgentHeldWorkConflict.md) | 175 | `PlanningConflict` | A typed refusal that names the work an actor or task still holds. |
-| [AgentWorkService](../entities/AgentWorkService.md) | 235 | — | Coordinate PM dispatch and low-freedom worker lifecycle commands. |
+| [AgentHeldWorkConflict](../entities/AgentHeldWorkConflict.md) | 176 | `PlanningConflict` | A typed refusal that names the work an actor or task still holds. |
+| [AgentWorkService](../entities/AgentWorkService.md) | 236 | — | Coordinate PM dispatch and low-freedom worker lifecycle commands. |
 
 ## Functions
 

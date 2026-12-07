@@ -52,7 +52,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_maintenance_windows | service.list_windows | 52 | `service.list_windows(limit=limit)` |
+| list_maintenance_windows | service.list_windows | 46 | `service.list_windows(limit=limit)` |
 
 ### Boundary effects
 
@@ -62,7 +62,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `list_maintenance_windows` | `service.list_windows` | 52 |
+| unresolved_call | `list_maintenance_windows` | `service.list_windows` | 46 |
 
 ## Behavior
 

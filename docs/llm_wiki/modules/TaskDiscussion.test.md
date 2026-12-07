@@ -36,6 +36,7 @@ flowchart LR
     n0 --> n2
     n0 --> n3
     n1 --> n2
+    n3 --> n2
     click n0 "../modules/TaskDiscussion.test.md"
     click n1 "../modules/TaskDiscussion.md"
     click n2 "../modules/identityContext.md"

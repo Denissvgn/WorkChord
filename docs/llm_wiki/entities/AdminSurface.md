@@ -1,6 +1,6 @@
 # AdminSurface
 
-**Location:** `frontend/src/components/admin/AdminLockedSurface.tsx:11`
+**Location:** `frontend/src/components/admin/AdminLockedSurface.tsx:12`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [AdminLockedSurface](../modules/AdminLockedSurface.md)

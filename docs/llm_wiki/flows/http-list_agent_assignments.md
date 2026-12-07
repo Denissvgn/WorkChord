@@ -133,17 +133,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_agent_assignments | service.list_assignments_for_people | 839 | `service.list_assignments_for_people(task_id=task_id, actor_id=actor_id, purpose=purpose, state=state, limit=limit)` |
-| list_agent_assignments | service.list_assignments | 846 | `service.list_assignments(actor, task_id=task_id, actor_id=actor_id, purpose=purpose, state=state, limit=limit)` |
-| list_agent_assignments | _handle_agent_error | 855 | `_handle_agent_error(exc, structured=True)` |
-| _handle_agent_error | isinstance | 340 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | str | 342 | `str(exc)` |
-| _handle_agent_error | str | 344 | `str(exc)` |
-| _handle_agent_error | HTTPException | 346 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
-| _handle_agent_error | isinstance | 347 | `isinstance(exc, AgentRoutingConflictError)` |
-| _handle_agent_error | HTTPException | 348 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_agent_error | exc.detail | 348 | `exc.detail(data not statically known)` |
-| _handle_agent_error | isinstance | 349 | `isinstance(exc, AgentTeamSetupConflictError)` |
+| list_agent_assignments | service.list_assignments_for_people | 899 | `service.list_assignments_for_people(task_id=task_id, actor_id=actor_id, purpose=purpose, state=state, limit=limit)` |
+| list_agent_assignments | service.list_assignments | 906 | `service.list_assignments(actor, task_id=task_id, actor_id=actor_id, purpose=purpose, state=state, limit=limit)` |
+| list_agent_assignments | _handle_agent_error | 915 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance | 400 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | str | 402 | `str(exc)` |
+| _handle_agent_error | str | 404 | `str(exc)` |
+| _handle_agent_error | HTTPException | 406 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
+| _handle_agent_error | isinstance | 407 | `isinstance(exc, AgentRoutingConflictError)` |
+| _handle_agent_error | HTTPException | 408 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_agent_error | exc.detail | 408 | `exc.detail(data not statically known)` |
+| _handle_agent_error | isinstance | 409 | `isinstance(exc, AgentTeamSetupConflictError)` |
 
 ### Boundary effects
 
@@ -153,14 +153,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `list_agent_assignments` | `service.list_assignments_for_people` | 839 |
-| unresolved_call | `list_agent_assignments` | `service.list_assignments` | 846 |
-| external_call | `_handle_agent_error` | `isinstance` | 340 |
-| external_call | `_handle_agent_error` | `HTTPException` | 346 |
-| external_call | `_handle_agent_error` | `isinstance` | 347 |
-| external_call | `_handle_agent_error` | `HTTPException` | 348 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 348 |
-| external_call | `_handle_agent_error` | `isinstance` | 349 |
+| unresolved_call | `list_agent_assignments` | `service.list_assignments_for_people` | 899 |
+| unresolved_call | `list_agent_assignments` | `service.list_assignments` | 906 |
+| external_call | `_handle_agent_error` | `isinstance` | 400 |
+| external_call | `_handle_agent_error` | `HTTPException` | 406 |
+| external_call | `_handle_agent_error` | `isinstance` | 407 |
+| external_call | `_handle_agent_error` | `HTTPException` | 408 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 408 |
+| external_call | `_handle_agent_error` | `isinstance` | 409 |
 | step_limit | `list_agent_assignments` | `first 12 steps` | 0 |
 
 ## Behavior

@@ -120,7 +120,7 @@ flowchart LR
 | get_email_settings | withholds | 57 | `withholds(service.db.info.get(...))` |
 | get_email_settings | service.db.info.get | 57 | `service.db.info.get('authority')` |
 | get_email_settings | redact_email_settings | 57 | `redact_email_settings(response)` |
-| redact_email_settings | response.model_copy | 59 | `response.model_copy(update={...})` |
+| redact_email_settings | response.model_copy | 54 | `response.model_copy(update={...})` |
 
 ### Boundary effects
 
@@ -133,7 +133,7 @@ flowchart LR
 | unresolved_call | `get_email_settings` | `service.get_settings` | 49 |
 | external_call | `get_email_settings` | `HTTPException` | 51 |
 | unresolved_call | `get_email_settings` | `service.db.info.get` | 57 |
-| unresolved_call | `redact_email_settings` | `response.model_copy` | 59 |
+| unresolved_call | `redact_email_settings` | `response.model_copy` | 54 |
 
 ## Behavior
 

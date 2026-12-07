@@ -136,17 +136,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| record_execution_usage | ExecutionUsageService(…).write | 1715 | `ExecutionUsageService(db).write(actor, run_id, data)` |
-| record_execution_usage | ExecutionUsageService | 1715 | `ExecutionUsageService(db)` |
-| record_execution_usage | _handle_agent_error | 1717 | `_handle_agent_error(exc, structured=True)` |
-| _handle_agent_error | isinstance | 340 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | str | 342 | `str(exc)` |
-| _handle_agent_error | str | 344 | `str(exc)` |
-| _handle_agent_error | HTTPException | 346 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
-| _handle_agent_error | isinstance | 347 | `isinstance(exc, AgentRoutingConflictError)` |
-| _handle_agent_error | HTTPException | 348 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_agent_error | exc.detail | 348 | `exc.detail(data not statically known)` |
-| _handle_agent_error | isinstance | 349 | `isinstance(exc, AgentTeamSetupConflictError)` |
+| record_execution_usage | ExecutionUsageService(…).write | 1775 | `ExecutionUsageService(db).write(actor, run_id, data)` |
+| record_execution_usage | ExecutionUsageService | 1775 | `ExecutionUsageService(db)` |
+| record_execution_usage | _handle_agent_error | 1777 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance | 400 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | str | 402 | `str(exc)` |
+| _handle_agent_error | str | 404 | `str(exc)` |
+| _handle_agent_error | HTTPException | 406 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
+| _handle_agent_error | isinstance | 407 | `isinstance(exc, AgentRoutingConflictError)` |
+| _handle_agent_error | HTTPException | 408 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_agent_error | exc.detail | 408 | `exc.detail(data not statically known)` |
+| _handle_agent_error | isinstance | 409 | `isinstance(exc, AgentTeamSetupConflictError)` |
 
 ### Boundary effects
 
@@ -156,13 +156,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `record_execution_usage` | `ExecutionUsageService(db).write` | 1715 |
-| external_call | `_handle_agent_error` | `isinstance` | 340 |
-| external_call | `_handle_agent_error` | `HTTPException` | 346 |
-| external_call | `_handle_agent_error` | `isinstance` | 347 |
-| external_call | `_handle_agent_error` | `HTTPException` | 348 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 348 |
-| external_call | `_handle_agent_error` | `isinstance` | 349 |
+| unresolved_call | `record_execution_usage` | `ExecutionUsageService(db).write` | 1775 |
+| external_call | `_handle_agent_error` | `isinstance` | 400 |
+| external_call | `_handle_agent_error` | `HTTPException` | 406 |
+| external_call | `_handle_agent_error` | `isinstance` | 407 |
+| external_call | `_handle_agent_error` | `HTTPException` | 408 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 408 |
+| external_call | `_handle_agent_error` | `isinstance` | 409 |
 | step_limit | `record_execution_usage` | `first 12 steps` | 0 |
 
 ## Behavior

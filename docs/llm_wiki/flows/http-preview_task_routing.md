@@ -131,17 +131,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| preview_task_routing | service.preview_task_routing | 756 | `service.preview_task_routing(task_id, actor, data)` |
-| preview_task_routing | _handle_agent_error | 758 | `_handle_agent_error(exc, structured=True)` |
-| _handle_agent_error | isinstance | 340 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | str | 342 | `str(exc)` |
-| _handle_agent_error | str | 344 | `str(exc)` |
-| _handle_agent_error | HTTPException | 346 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
-| _handle_agent_error | isinstance | 347 | `isinstance(exc, AgentRoutingConflictError)` |
-| _handle_agent_error | HTTPException | 348 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_agent_error | exc.detail | 348 | `exc.detail(data not statically known)` |
-| _handle_agent_error | isinstance | 349 | `isinstance(exc, AgentTeamSetupConflictError)` |
-| _handle_agent_error | HTTPException | 350 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| preview_task_routing | service.preview_task_routing | 816 | `service.preview_task_routing(task_id, actor, data)` |
+| preview_task_routing | _handle_agent_error | 818 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance | 400 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | str | 402 | `str(exc)` |
+| _handle_agent_error | str | 404 | `str(exc)` |
+| _handle_agent_error | HTTPException | 406 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
+| _handle_agent_error | isinstance | 407 | `isinstance(exc, AgentRoutingConflictError)` |
+| _handle_agent_error | HTTPException | 408 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_agent_error | exc.detail | 408 | `exc.detail(data not statically known)` |
+| _handle_agent_error | isinstance | 409 | `isinstance(exc, AgentTeamSetupConflictError)` |
+| _handle_agent_error | HTTPException | 410 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
 
 ### Boundary effects
 
@@ -151,14 +151,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `preview_task_routing` | `service.preview_task_routing` | 756 |
-| external_call | `_handle_agent_error` | `isinstance` | 340 |
-| external_call | `_handle_agent_error` | `HTTPException` | 346 |
-| external_call | `_handle_agent_error` | `isinstance` | 347 |
-| external_call | `_handle_agent_error` | `HTTPException` | 348 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 348 |
-| external_call | `_handle_agent_error` | `isinstance` | 349 |
-| external_call | `_handle_agent_error` | `HTTPException` | 350 |
+| unresolved_call | `preview_task_routing` | `service.preview_task_routing` | 816 |
+| external_call | `_handle_agent_error` | `isinstance` | 400 |
+| external_call | `_handle_agent_error` | `HTTPException` | 406 |
+| external_call | `_handle_agent_error` | `isinstance` | 407 |
+| external_call | `_handle_agent_error` | `HTTPException` | 408 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 408 |
+| external_call | `_handle_agent_error` | `isinstance` | 409 |
+| external_call | `_handle_agent_error` | `HTTPException` | 410 |
 | step_limit | `preview_task_routing` | `first 12 steps` | 0 |
 
 ## Behavior

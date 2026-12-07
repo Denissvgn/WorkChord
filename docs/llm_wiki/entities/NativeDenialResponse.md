@@ -1,6 +1,6 @@
 # NativeDenialResponse
 
-**Location:** `backend/app/routers/identity.py:82`
+**Location:** `backend/app/routers/identity.py:84`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [routers_identity](../modules/routers_identity.md)

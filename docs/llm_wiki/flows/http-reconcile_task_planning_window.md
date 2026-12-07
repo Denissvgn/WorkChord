@@ -2,7 +2,7 @@
 
 **Entry point:** `reconcile_task_planning_window` (`http`)
 **Source:** [agent_catalog](../modules/agent_catalog.md)
-**Modules touched:** [agent_catalog](../modules/agent_catalog.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_planning_service](../modules/agent_planning_service.md), and 28 more
+**Modules touched:** [agent_catalog](../modules/agent_catalog.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_planning_service](../modules/agent_planning_service.md), and 29 more
 
 **Complete modules touched:**
 
@@ -20,6 +20,7 @@
 - [discussion_service](../modules/discussion_service.md)
 - [execution_planning_window](../modules/execution_planning_window.md)
 - [execution_reconciliation](../modules/execution_reconciliation.md)
+- [http_authority](../modules/http_authority.md)
 - [identity_service](../modules/identity_service.md)
 - [models_agent](../modules/models_agent.md)
 - [models_identity](../modules/models_identity.md)
@@ -49,82 +50,82 @@ sequenceDiagram
     participant p1 as reconcile_window
     participant p2 as _handle_model_error
     participant p3 as require_operator
-    participant p4 as actor_has_scope
-    participant p5 as command_transaction
-    participant p6 as source_receipt_id
-    participant p7 as TaskService.get_by_id
-    participant p8 as _planning_proof
-    participant p9 as original_ownership
-    participant p10 as make_window
-    participant p11 as seal_authority
-    participant p12 as assignment_context
-    participant p13 as authority_stamp
-    participant p14 as TaskService._load_iteration_tree
-    participant p15 as task_context
-    participant p16 as process_reactivation_checks
-    participant p17 as authority_matches
-    participant p18 as DeliveryDependencyService.reconcile
-    participant p19 as DiscussionService.enqueue
-    participant p20 as SnapshotService._task_to_export
-    participant p21 as actor_provenance
-    participant p22 as _json_value
-    participant p23 as _snapshot_task
-    participant p24 as TaskHierarchyService._load_iteration_tree
-    participant p25 as json_text_field
-    participant p26 as _authority_basis
-    participant p27 as ReactivationService.evaluate_waiting
-    participant p28 as DeliveryDependencyService.validate_cycles
+    participant p4 as acts_as_authenticated_operator
+    participant p5 as actor_has_scope
+    participant p6 as command_transaction
+    participant p7 as source_receipt_id
+    participant p8 as TaskService.get_by_id
+    participant p9 as _planning_proof
+    participant p10 as original_ownership
+    participant p11 as make_window
+    participant p12 as seal_authority
+    participant p13 as require_workspace_admin_authority
+    participant p14 as assignment_context
+    participant p15 as authority_stamp
+    participant p16 as TaskService._load_iteration_tree
+    participant p17 as task_context
+    participant p18 as process_reactivation_checks
+    participant p19 as authority_matches
+    participant p20 as DeliveryDependencyService.reconcile
+    participant p21 as DiscussionService.enqueue
+    participant p22 as SnapshotService._task_to_export
+    participant p23 as actor_provenance
+    participant p24 as _json_value
+    participant p25 as _snapshot_task
+    participant p26 as TaskHierarchyService._load_iteration_tree
+    participant p27 as json_text_field
+    participant p28 as _authority_basis
     participant p29 as HTTPException (backend/app/routers/agent…cile_task_planning_window)
     participant p30 as _EVIDENCE_DIGEST.fullmatch
     p0->>p1: reconcile_window
     p0->>p2: _handle_model_error
     p1->>p3: require_operator
-    p1->>p4: actor_has_scope
-    p1->>p5: command_transaction
-    p1->>p6: source_receipt_id
-    p1->>p7: TaskService.get_by_id
-    p1->>p8: _planning_proof
-    p1->>p9: original_ownership
-    p1->>p10: make_window
-    p1->>p11: seal_authority
-    p10->>p12: assignment_context
-    p11->>p13: authority_stamp
-    p7->>p14: TaskService._load_iteration_tree
-    p10->>p15: task_context
-    p5->>p16: process_reactivation_checks
-    p11->>p17: authority_matches
-    p5->>p18: DeliveryDependencyService.reconcile
-    p5->>p19: DiscussionService.enqueue
-    p8->>p20: SnapshotService._task_to_export
-    p9->>p21: actor_provenance
-    p9->>p22: _json_value
-    p8->>p23: _snapshot_task
-    p14->>p24: TaskHierarchyService._load_iteration_tree
-    p22->>p25: json_text_field
-    p13->>p26: _authority_basis
-    p16->>p27: ReactivationService.evaluate_waiting
-    p18->>p28: DeliveryDependencyService.validate_cycles
+    p1->>p4: acts_as_authenticated_operator
+    p1->>p5: actor_has_scope
+    p1->>p6: command_transaction
+    p1->>p7: source_receipt_id
+    p1->>p8: TaskService.get_by_id
+    p1->>p9: _planning_proof
+    p1->>p10: original_ownership
+    p1->>p11: make_window
+    p1->>p12: seal_authority
+    p3->>p13: require_workspace_admin_authority
+    p11->>p14: assignment_context
+    p12->>p15: authority_stamp
+    p8->>p16: TaskService._load_iteration_tree
+    p11->>p17: task_context
+    p6->>p18: process_reactivation_checks
+    p12->>p19: authority_matches
+    p6->>p20: DeliveryDependencyService.reconcile
+    p6->>p21: DiscussionService.enqueue
+    p9->>p22: SnapshotService._task_to_export
+    p10->>p23: actor_provenance
+    p10->>p24: _json_value
+    p9->>p25: _snapshot_task
+    p16->>p26: TaskHierarchyService._load_iteration_tree
+    p24->>p27: json_text_field
+    p15->>p28: _authority_basis
     p0-->>p29: HTTPException (backend/app/routers/agent…cile_task_planning_window)(status_code=422, detail=str(...))
     p1-->>p30: _EVIDENCE_DIGEST.fullmatch(expected_evidence_digest)
 ```
 
-> Call sequence diagram shows 30 of 791 interactions; 761 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 797 interactions; 767 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 254 (253 omitted); unresolved 1 of 400 (399 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 254 (253 omitted); unresolved 1 of 401 (400 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
 | `backend/app/services/planning_window_reconciliation.py:reconcile_window` | 2 | - | external | 21 |
+| `backend/app/http_authority.py:require_workspace_admin_authority` | 7 | [backend/app/http_authority.py](../modules/http_authority.md) | internal | 1 |
+| `backend/app/http_authority.py:require_workspace_admin_authority` | 7 | [backend/app/authority.py](../modules/authority.md) | internal | 2 |
 | `backend/app/authority.py:require_operator` | 6 | - | unresolved | 1 |
-| `backend/app/authority.py:require_operator` | 6 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
-| `backend/app/services/planning_window_reconciliation.py:reconcile_window` | 2 | [backend/app/services/agent_service.py](../modules/agent_service.md) | internal | 1 |
-| `backend/app/services/agent_service.py:actor_has_scope` | 10 | [backend/app/services/agent_service.py](../modules/agent_service.md) | internal | 1 |
-| `backend/app/services/agent_service.py:actor_scopes` | 11 | - | external | 2 |
-| `backend/app/services/planning_window_reconciliation.py:reconcile_window` | 2 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
-| `backend/app/services/planning_window_reconciliation.py:reconcile_window` | 2 | [backend/app/schemas/agent_planning.py](../modules/schemas_agent_planning.md) | internal | 1 |
-> Omission summary shows 8 of 163 groups; 155 further groups are not expanded here. Counts above include all omitted interactions.
+| `backend/app/services/agent_service.py:acts_as_authenticated_operator` | 12 | [backend/app/services/agent_service.py](../modules/agent_service.md) | internal | 2 |
+| `backend/app/services/agent_service.py:is_operator_principal` | 13 | - | unresolved | 1 |
+| `backend/app/services/agent_service.py:actor_has_scope` | 16 | [backend/app/services/agent_service.py](../modules/agent_service.md) | internal | 1 |
+| `backend/app/services/agent_service.py:actor_scopes` | 17 | - | external | 2 |
+> Omission summary shows 8 of 165 groups; 157 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -137,9 +138,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 138; effect analysis evaluated: 95, partial: 10, unavailable: 33. Counts include steps omitted from the displayed trace.
+Source steps: 143; effect analysis evaluated: 99, partial: 10, unavailable: 34. Counts include steps omitted from the displayed trace.
 
-Collector observations for 105 source steps with known totals: observed: 676, emitted: 603, omitted: 73. Unavailable totals are excluded.
+Collector observations for 109 source steps with known totals: observed: 696, emitted: 623, omitted: 73. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -152,13 +153,13 @@ Collector observations for 105 source steps with known totals: observed: 676, em
 | `isinstance (backend/app/services/plan…ation.py:reconcile_window)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `_EVIDENCE_DIGEST.fullmatch` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `ValueError (backend/app/services/plan…ation.py:reconcile_window)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `require_operator` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
-| `db.info.get (backend/app/authority.py:require_operator)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `require_operator` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
+| `require_workspace_admin_authority` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
+| `is_workspace_admin` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 | `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `is_admin_key_principal` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `actor_has_scope` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `actor_scopes` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `json.loads (backend/app/services/agent_service.py:actor_scopes)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `db.info.get (backend/app/authority.py:require_operator)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `acts_as_authenticated_operator` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 
 ```mermaid
 flowchart LR
@@ -168,23 +169,23 @@ flowchart LR
     s4["4. _EVIDENCE_DIGEST.fullmatch"]
     s5["5. ValueError (backend/app/services/plan…ation.py:reconcile_window)"]
     s6["6. require_operator"]
-    s7["7. db.info.get (backend/app/authority.py:require_operator)"]
-    s8["8. AuthorityError"]
-    s9["9. is_admin_key_principal"]
-    s10["10. actor_has_scope"]
-    s11["11. actor_scopes"]
-    s12["12. json.loads (backend/app/services/agent_service.py:actor_scopes)"]
+    s7["7. require_workspace_admin_authority"]
+    s8["8. is_workspace_admin"]
+    s9["9. AuthorityError"]
+    s10["10. AuthorityError"]
+    s11["11. db.info.get (backend/app/authority.py:require_operator)"]
+    s12["12. acts_as_authenticated_operator"]
     s1 -->|"reconcile_window(…)"| s2
     s2 -. "isinstance (backend/app/services/plan…ation.py:reconcile_window)(expected_evidence_digest, str)" .-> s3
     s2 -. "_EVIDENCE_DIGEST.fullmatch(expected_evidence_digest)" .-> s4
     s2 -. "ValueError (backend/app/services/plan…ation.py:reconcile_window)(INVALID_EVIDENCE_DIGEST_MESSAGE)" .-> s5
     s2 -->|"require_operator(db)"| s6
-    s6 -. "db.info.get (backend/app/authority.py:require_operator)('authority')" .-> s7
-    s6 -->|"AuthorityError('operator_required', 'Workspace operator permission is required.')"| s8
-    s2 -->|"is_admin_key_principal(actor)"| s9
-    s2 -->|"actor_has_scope(actor, 'admin')"| s10
-    s10 -->|"actor_scopes(actor)"| s11
-    s11 -. "json.loads (backend/app/services/agent_service.py:actor_scopes)(actor.scopes)" .-> s12
+    s6 -->|"require_workspace_admin_authority(db.info.get(...), write=False)"| s7
+    s7 -->|"is_workspace_admin(authority, write=write)"| s8
+    s7 -->|"AuthorityError('request_integrity_required', 'Reload your session before submitting this change.')"| s9
+    s7 -->|"AuthorityError('operator_required', 'Workspace operator permission is required.')"| s10
+    s6 -. "db.info.get (backend/app/authority.py:require_operator)('authority')" .-> s11
+    s2 -->|"acts_as_authenticated_operator(actor, principal)"| s12
     b0["mutation db.add"]
     s2 -. "mutation db.add" .-> b0
     b1["mutation result.update"]
@@ -194,10 +195,11 @@ flowchart LR
     click s1 "../modules/agent_catalog.md"
     click s2 "../modules/planning_window_reconciliation.md"
     click s6 "../modules/authority.md"
-    click s8 "../modules/authority.md"
-    click s9 "../modules/agent_service.md"
-    click s10 "../modules/agent_service.md"
-    click s11 "../modules/agent_service.md"
+    click s7 "../modules/http_authority.md"
+    click s8 "../modules/http_authority.md"
+    click s9 "../modules/authority.md"
+    click s10 "../modules/authority.md"
+    click s12 "../modules/agent_service.md"
     classDef boundary stroke:#b45309,stroke-dasharray: 4 2
     class b0 boundary
     class b1 boundary
@@ -213,37 +215,37 @@ flowchart LR
 | `isinstance (backend/app/services/plan…ation.py:reconcile_window)` | - | - | - | - |
 | `_EVIDENCE_DIGEST.fullmatch` | - | - | - | - |
 | `ValueError (backend/app/services/plan…ation.py:reconcile_window)` | - | - | - | - |
-| `require_operator` | `db` | - | - | - |
-| `db.info.get (backend/app/authority.py:require_operator)` | - | - | - | - |
+| `require_operator` | `db` | - | - | `require_workspace_admin_authority(...)` |
+| `require_workspace_admin_authority` | `authority`, `write` | - | - | `authority` |
+| `is_workspace_admin` | `authority`, `write` | - | - | `False`, `True`, `False`, `...` |
 | `AuthorityError` | - | - | - | - |
-| `is_admin_key_principal` | `actor: AgentActor` | `ADMIN_KEY_PRINCIPAL_NAME` | - | `...` |
-| `actor_has_scope` | `actor: AgentActor`, `scope: str` | - | - | `...` |
-| `actor_scopes` | `actor: AgentActor` | `json` | - | `...` |
-| `json.loads (backend/app/services/agent_service.py:actor_scopes)` | - | - | - | - |
+| `AuthorityError` | - | - | - | - |
+| `db.info.get (backend/app/authority.py:require_operator)` | - | - | - | - |
+| `acts_as_authenticated_operator` | `actor: AgentActor`, `authority` | `ADMIN_KEY_PRINCIPAL_NAME` | - | `False`, `...`, `...` |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| reconcile_task_planning_window | reconcile_window | 156 | `reconcile_window(db, actor, task_id, planning_receipt_id, apply=apply, planning_actor_id=planning_actor_id, planning_command_key=planning_command_key, expected_evidence_digest=expected_evidence_digest, idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
+| reconcile_task_planning_window | reconcile_window | 163 | `reconcile_window(db, actor, task_id, planning_receipt_id, apply=apply, planning_actor_id=planning_actor_id, planning_command_key=planning_command_key, expected_evidence_digest=expected_evidence_digest, idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
 | reconcile_window | isinstance (backend/app/services/plan…ation.py:reconcile_window) | 318 | `isinstance(expected_evidence_digest, str)` |
 | reconcile_window | _EVIDENCE_DIGEST.fullmatch | 319 | `_EVIDENCE_DIGEST.fullmatch(expected_evidence_digest)` |
 | reconcile_window | ValueError (backend/app/services/plan…ation.py:reconcile_window) | 321 | `ValueError(INVALID_EVIDENCE_DIGEST_MESSAGE)` |
 | reconcile_window | require_operator | 322 | `require_operator(db)` |
-| require_operator | db.info.get (backend/app/authority.py:require_operator) | 92 | `db.info.get('authority')` |
-| require_operator | AuthorityError | 94 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
-| reconcile_window | is_admin_key_principal | 328 | `is_admin_key_principal(actor)` |
-| reconcile_window | actor_has_scope | 332 | `actor_has_scope(actor, 'admin')` |
-| actor_has_scope | actor_scopes | 100 | `actor_scopes(actor)` |
-| actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 92 | `json.loads(actor.scopes)` |
+| require_operator | require_workspace_admin_authority | 114 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
+| require_workspace_admin_authority | is_workspace_admin | 121 | `is_workspace_admin(authority, write=write)` |
+| require_workspace_admin_authority | AuthorityError | 124 | `AuthorityError('request_integrity_required', 'Reload your session before submitting this change.')` |
+| require_workspace_admin_authority | AuthorityError | 125 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
+| require_operator | db.info.get (backend/app/authority.py:require_operator) | 114 | `db.info.get('authority')` |
+| reconcile_window | acts_as_authenticated_operator | 328 | `acts_as_authenticated_operator(actor, principal)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `db.add` | `reconcile_window` | 459 |
-| mutation | `result.update` | `reconcile_window` | 461 |
-| mutation | `db.add` | `reconcile_window` | 462 |
+| mutation | `db.add` | `reconcile_window` | 458 |
+| mutation | `result.update` | `reconcile_window` | 460 |
+| mutation | `db.add` | `reconcile_window` | 461 |
 
 ### Static analysis gaps
 
@@ -252,8 +254,7 @@ flowchart LR
 | external_call | `reconcile_window` | `isinstance` | 318 |
 | unresolved_call | `reconcile_window` | `_EVIDENCE_DIGEST.fullmatch` | 319 |
 | external_call | `reconcile_window` | `ValueError` | 321 |
-| unresolved_call | `require_operator` | `db.info.get` | 92 |
-| external_call | `actor_scopes` | `json.loads` | 92 |
+| unresolved_call | `require_operator` | `db.info.get` | 114 |
 | step_limit | `reconcile_task_planning_window` | `first 12 steps` | 0 |
 | truncated_flow | `reconcile_task_planning_window` | `depth limit` | 0 |
 
