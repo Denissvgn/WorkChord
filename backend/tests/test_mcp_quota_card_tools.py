@@ -6,11 +6,14 @@ from datetime import timedelta
 
 import pytest
 from mcp.server.fastmcp.exceptions import ToolError
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from app import mcp_server
-from app.models.agent import AgentActor
+from app.config import get_settings
+from app.maintenance import scope_requirement_is_mutating
+from app.models.agent import AgentActor, AgentModelBinding
 from app.models.supplier_quota import SupplierQuotaWindow, SupplierQuotaWindowState
+from app.schemas.agent_team_setup import ROLE_SCOPE_PRESET_BY_ROLE, ROLE_SCOPE_PRESETS
 from app.services.agent_service import hash_api_key
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401  (fixture)
 from tests.test_supplier_quota import (  # noqa: F401  (fixtures and helpers)
@@ -78,6 +81,15 @@ async def _author(factory):
         await db.commit()
 
 
+async def _role_scopes(factory, scenario):
+    """Give the scenario's worker and verifier the scopes their role preset grants."""
+    async with factory() as db:
+        for actor_id, role in zip(scenario.actors, ("worker", "verifier"), strict=True):
+            scopes = ROLE_SCOPE_PRESETS[ROLE_SCOPE_PRESET_BY_ROLE[role]]
+            await db.execute(update(AgentActor).where(AgentActor.id == actor_id).values(scopes=json.dumps(scopes)))
+        await db.commit()
+
+
 def _detail(message):
     return json.loads(message[message.index("{"):])
 
@@ -110,6 +122,7 @@ async def test_a_worker_reports_a_measurement_and_a_pm_reads_the_same_quota_and_
         mcp_store, clock, operator_key):
     factory, scenario, _ = mcp_store
     await _store(factory, scenario)
+    await _role_scopes(factory, scenario)
     worker_key = scenario.actor_keys[0]
     session_end = (NOW + timedelta(hours=2)).isoformat()
     async with _client() as client:
@@ -148,12 +161,46 @@ async def test_a_worker_reports_a_measurement_and_a_pm_reads_the_same_quota_and_
 async def test_a_bad_measurement_is_refused_with_the_http_code(mcp_store, clock, operator_key):
     factory, scenario, _ = mcp_store
     await _store(factory, scenario)
+    await _role_scopes(factory, scenario)
     future = _measurement("10", observed=NOW + timedelta(days=2))
     async with _client() as client:
         http = await client.post("/api/agent/supplier-quota/measurements", headers=_worker(scenario), json=future)
     assert http.status_code == 422
     message = await refusal("agent_report_supplier_quota", scenario.actor_keys[0], payload=future)
     assert _detail(message) == http.json()["detail"]
+
+
+async def test_every_role_preset_reports_its_usage_and_the_report_is_a_fenced_mutation(
+        mcp_store, clock, operator_key, monkeypatch):
+    assert scope_requirement_is_mutating(mcp_server.QUOTA_REPORT_SCOPES)
+    for preset in ROLE_SCOPE_PRESETS.values():
+        assert set(preset) & set(mcp_server.QUOTA_REPORT_SCOPES), preset
+    factory, scenario, _ = mcp_store
+    _, pm_id, entry_id, _ = await _store(factory, scenario)
+    worker_key, verifier_key = scenario.actor_keys
+    # Without a write scope the report is refused and the refusal names what is needed.
+    message = await refusal("agent_report_supplier_quota", worker_key, payload=_measurement("5"))
+    assert "work:execute" in message and "verification:write" in message and "planning:write" in message
+
+    await _role_scopes(factory, scenario)
+    async with factory() as db:
+        await db.execute(update(AgentActor).where(AgentActor.id == pm_id).values(
+            scopes=json.dumps(ROLE_SCOPE_PRESETS[ROLE_SCOPE_PRESET_BY_ROLE["pm"]])))
+        db.add(AgentModelBinding(actor_id=pm_id, model_catalog_id=entry_id, is_default=True))
+        await db.commit()
+    for key in (worker_key, verifier_key, PM_KEY):
+        reported = await call("agent_report_supplier_quota", key, payload=_measurement("12"))
+        assert reported["quota_recorded"] is True, key
+
+    # In maintenance mode the report is refused before any transaction, like every MCP mutation.
+    monkeypatch.setenv("MAINTENANCE_MODE", "read-only-maintenance")
+    get_settings.cache_clear()
+    try:
+        fenced = await refusal("agent_report_supplier_quota", worker_key, payload=_measurement("13"))
+    finally:
+        monkeypatch.setenv("MAINTENANCE_MODE", "off")
+        get_settings.cache_clear()
+    assert "maintenance_mode" in fenced
 
 
 async def test_quota_and_capacity_reads_name_the_missing_scope(mcp_store, clock, operator_key):
@@ -248,6 +295,7 @@ async def test_a_worker_sees_only_its_own_allocation_and_agent_in_the_measuremen
         mcp_store, clock, operator_key):
     factory, scenario, _ = mcp_store
     account_id, first, second = await _api_scenario(factory, scenario)
+    await _role_scopes(factory, scenario)
     body = _measurement("10")
     async with _client() as client:
         http = await client.post("/api/agent/supplier-quota/measurements", headers=_worker(scenario), json=body)

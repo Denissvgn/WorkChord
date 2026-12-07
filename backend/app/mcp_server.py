@@ -276,6 +276,10 @@ TRIAGE_CREATE_PAYLOAD_SCHEMA: dict[str, Any] = {
 }
 
 QUOTA_READ_SCOPES = ("planning:read", "team:read", "admin")
+# Every agent reports the usage its own harness shows. Each role preset holds one of
+# these (worker: work:execute, verifier: verification:write, PM: planning:write), and
+# all are write scopes, so the report is fenced as a mutation in maintenance mode.
+QUOTA_REPORT_SCOPES = ("work:execute", "verification:write", *AGENT_TASK_WRITE_SCOPES)
 READ_ONLY_TOOL = ToolAnnotations(readOnlyHint=True, openWorldHint=False)
 # Creates or changes records; the change is attributed and nothing is removed.
 WRITE_TOOL = ToolAnnotations(readOnlyHint=False, destructiveHint=False, openWorldHint=False)
@@ -519,7 +523,7 @@ def create_mcp_server() -> FastMCP:
         """Report what the harness usage display shows: weekly windows (key, used_percent, resets_at),
         observed_at, optional harness, and session_limited_until when a 5-hour session limit stopped you."""
         return await _tool_call(
-            None,
+            QUOTA_REPORT_SCOPES,
             lambda db, actor: mcp_agent_tools.report_supplier_quota(db, actor, payload),
         )
 
