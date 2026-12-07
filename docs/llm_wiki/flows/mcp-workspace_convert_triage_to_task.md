@@ -77,8 +77,8 @@ sequenceDiagram
     participant p23 as current_triage_brief
     participant p24 as brief_from_draft
     participant p25 as evaluate_agent_readiness
-    participant p26 as ExternalLinkService.task_links_to_response
-    participant p27 as RequestSourceService.copy_triage_links_to_task
+    participant p26 as RequestSourceService.copy_triage_links_to_task
+    participant p27 as ExternalLinkService.task_links_to_response
     participant p28 as TriageService._record_triage_event
     participant p29 as ToolError
     participant p30 as func
@@ -107,16 +107,16 @@ sequenceDiagram
     p8->>p23: current_triage_brief
     p8->>p24: brief_from_draft
     p9->>p25: evaluate_agent_readiness
-    p9->>p26: ExternalLinkService.task_links_to_response
-    p8->>p27: RequestSourceService.copy_triage_links_to_task
+    p8->>p26: RequestSourceService.copy_triage_links_to_task
+    p9->>p27: ExternalLinkService.task_links_to_response
     p8->>p28: TriageService._record_triage_event
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 763 interactions; 733 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 765 interactions; 735 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 180 (179 omitted); unresolved 1 of 349 (348 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 182 (181 omitted); unresolved 1 of 349 (348 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 

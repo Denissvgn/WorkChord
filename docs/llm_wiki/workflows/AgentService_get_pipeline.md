@@ -1,7 +1,7 @@
 # AgentService_get_pipeline
 
 **Entry point:** `agent_service.AgentService.get_pipeline`
-**Modules involved:** [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [authority](../modules/authority.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), [delivery_merge_gate](../modules/delivery_merge_gate.md), [query_limits](../modules/query_limits.md), [review_provenance](../modules/review_provenance.md), [schemas_agent](../modules/schemas_agent.md), [time](../modules/time.md)
+**Modules involved:** [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [authority](../modules/authority.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), [delivery_merge_gate](../modules/delivery_merge_gate.md), [query_limits](../modules/query_limits.md), [review_provenance](../modules/review_provenance.md), [schemas_agent](../modules/schemas_agent.md), [services_work_metrics](../modules/services_work_metrics.md), [time](../modules/time.md)
 
 > Fetch and segment all tasks in the agent pipeline columns.
 
@@ -14,14 +14,16 @@
 4. `review_provenance.ReworkReadCache`
 5. `agent_work_service.AgentWorkService.latest_recovery_events`
 6. `authority.internal_authority`
-7. `delivery_dependency_service.DeliveryDependencyService.holds`
-8. `delivery_dependency_service.DeliveryDependencyService`
-9. `delivery_merge_gate.merge_hold`
-10. `schemas_agent.AgentPipelineRecoveryTask`
-11. `agent_work_service.AgentWorkService._start_blockers`
-12. `time.as_utc`
-13. `agent_work_service.AgentWorkService.recovery_signal`
-14. `schemas_agent.AgentPipelineRecoveryTask`
+7. `agent_work_service.AgentWorkService.policy_ancestry`
+8. `services_work_metrics.effective_work_flags`
+9. `delivery_dependency_service.DeliveryDependencyService.holds`
+10. `delivery_dependency_service.DeliveryDependencyService`
+11. `delivery_merge_gate.merge_hold`
+12. `schemas_agent.AgentPipelineRecoveryTask`
+13. `agent_work_service.AgentWorkService._start_blockers`
+14. `time.as_utc`
+15. `agent_work_service.AgentWorkService.recovery_signal`
+16. `schemas_agent.AgentPipelineRecoveryTask`
 
 ## Touches
 
@@ -33,6 +35,7 @@
 - [query_limits](../modules/query_limits.md)
 - [review_provenance](../modules/review_provenance.md)
 - [schemas_agent](../modules/schemas_agent.md)
+- [services_work_metrics](../modules/services_work_metrics.md)
 - [time](../modules/time.md)
 
 ## Behavior

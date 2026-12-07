@@ -65,24 +65,24 @@ sequenceDiagram
     participant p8 as _authenticate_agent_key
     participant p9 as _require_scope_requirement
     participant p10 as IdentityService.actor_context
-    participant p11 as DeliveryDependencyService.holds
-    participant p12 as merge_hold
-    participant p13 as AgentWorkService._start_blockers
-    participant p14 as AgentWorkService.recovery_signal
-    participant p15 as DeliveryDependencyService.projection
-    participant p16 as current_submission
-    participant p17 as window_authority_matches
-    participant p18 as require_scope
-    participant p19 as AgentService.authenticate
-    participant p20 as AgentWorkService._rework_recovery
-    participant p21 as require_identity_writes
-    participant p22 as _hold
-    participant p23 as recovery_attestation_hint
-    participant p24 as process_reactivation_checks
-    participant p25 as AgentWorkService._resolve_rework_mode
-    participant p26 as DeliveryDependencyService.reconcile
-    participant p27 as AgentWorkService._supervised_handoff
-    participant p28 as AgentWorkService._selection_pending
+    participant p11 as AgentWorkService.policy_ancestry
+    participant p12 as DeliveryDependencyService.holds
+    participant p13 as merge_hold
+    participant p14 as AgentWorkService._start_blockers
+    participant p15 as AgentWorkService.recovery_signal
+    participant p16 as DeliveryDependencyService.projection
+    participant p17 as current_submission
+    participant p18 as window_authority_matches
+    participant p19 as require_scope
+    participant p20 as AgentService.authenticate
+    participant p21 as AgentWorkService._rework_recovery
+    participant p22 as require_identity_writes
+    participant p23 as _hold
+    participant p24 as recovery_attestation_hint
+    participant p25 as process_reactivation_checks
+    participant p26 as AgentWorkService._resolve_rework_mode
+    participant p27 as DeliveryDependencyService.reconcile
+    participant p28 as AgentWorkService._supervised_handoff
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -95,31 +95,31 @@ sequenceDiagram
     p5->>p8: _authenticate_agent_key
     p5->>p9: _require_scope_requirement
     p5->>p10: IdentityService.actor_context
-    p4->>p11: DeliveryDependencyService.holds
-    p4->>p12: merge_hold
-    p4->>p13: AgentWorkService._start_blockers
-    p4->>p14: AgentWorkService.recovery_signal
-    p11->>p15: DeliveryDependencyService.projection
-    p12->>p16: current_submission
-    p13->>p17: window_authority_matches
-    p9->>p18: require_scope
-    p8->>p19: AgentService.authenticate
-    p14->>p20: AgentWorkService._rework_recovery
-    p10->>p21: require_identity_writes
-    p12->>p22: _hold
-    p13->>p23: recovery_attestation_hint
-    p7->>p24: process_reactivation_checks
-    p13->>p25: AgentWorkService._resolve_rework_mode
-    p7->>p26: DeliveryDependencyService.reconcile
-    p13->>p27: AgentWorkService._supervised_handoff
-    p13->>p28: AgentWorkService._selection_pending
+    p4->>p11: AgentWorkService.policy_ancestry
+    p4->>p12: DeliveryDependencyService.holds
+    p4->>p13: merge_hold
+    p4->>p14: AgentWorkService._start_blockers
+    p4->>p15: AgentWorkService.recovery_signal
+    p12->>p16: DeliveryDependencyService.projection
+    p13->>p17: current_submission
+    p14->>p18: window_authority_matches
+    p9->>p19: require_scope
+    p8->>p20: AgentService.authenticate
+    p15->>p21: AgentWorkService._rework_recovery
+    p10->>p22: require_identity_writes
+    p13->>p23: _hold
+    p14->>p24: recovery_attestation_hint
+    p7->>p25: process_reactivation_checks
+    p14->>p26: AgentWorkService._resolve_rework_mode
+    p7->>p27: DeliveryDependencyService.reconcile
+    p14->>p28: AgentWorkService._supervised_handoff
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 1149 interactions; 1119 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1167 interactions; 1137 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 269 (268 omitted); unresolved 1 of 595 (594 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 274 (273 omitted); unresolved 1 of 605 (604 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -133,7 +133,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 259 groups; 251 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 263 groups; 255 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -146,9 +146,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 286; effect analysis evaluated: 223, partial: 11, unavailable: 52. Counts include steps omitted from the displayed trace.
+Source steps: 289; effect analysis evaluated: 225, partial: 11, unavailable: 53. Counts include steps omitted from the displayed trace.
 
-Collector observations for 234 source steps with known totals: observed: 1481, emitted: 1366, omitted: 115. Unavailable totals are excluded.
+Collector observations for 236 source steps with known totals: observed: 1492, emitted: 1377, omitted: 115. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

@@ -57,7 +57,7 @@ sequenceDiagram
     participant p14 as AgentWorkService.assignment_response
     participant p15 as AgentWorkService.run_response
     participant p16 as AgentWorkService._paginate_single_collection
-    participant p17 as AgentWorkService._recovery_ancestry
+    participant p17 as AgentWorkService.policy_ancestry
     participant p18 as require_scope
     participant p19 as evaluate_actor_authorization
     participant p20 as AgentWorkService._decode_page_cursor
@@ -87,7 +87,7 @@ sequenceDiagram
     p5->>p14: AgentWorkService.assignment_response
     p5->>p15: AgentWorkService.run_response
     p5->>p16: AgentWorkService._paginate_single_collection
-    p5->>p17: AgentWorkService._recovery_ancestry
+    p5->>p17: AgentWorkService.policy_ancestry
     p10->>p18: require_scope
     p12->>p19: evaluate_actor_authorization
     p16->>p20: AgentWorkService._decode_page_cursor
@@ -134,7 +134,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 156; effect analysis evaluated: 109, partial: 5, unavailable: 42. Counts include steps omitted from the displayed trace.
 
-Collector observations for 114 source steps with known totals: observed: 662, emitted: 605, omitted: 57. Unavailable totals are excluded.
+Collector observations for 114 source steps with known totals: observed: 663, emitted: 606, omitted: 57. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
