@@ -70,8 +70,8 @@ sequenceDiagram
     participant p17 as current_triage_brief
     participant p18 as brief_from_draft
     participant p19 as evaluate_agent_readiness
-    participant p20 as ExternalLinkService.task_links_to_response
-    participant p21 as RequestSourceService.copy_triage_links_to_task
+    participant p20 as RequestSourceService.copy_triage_links_to_task
+    participant p21 as ExternalLinkService.task_links_to_response
     participant p22 as TriageService._record_triage_event
     participant p23 as emit_outbound_webhook_event
     participant p24 as TriageService._request_reactivation_check
@@ -100,22 +100,22 @@ sequenceDiagram
     p4->>p17: current_triage_brief
     p4->>p18: brief_from_draft
     p6->>p19: evaluate_agent_readiness
-    p6->>p20: ExternalLinkService.task_links_to_response
-    p4->>p21: RequestSourceService.copy_triage_links_to_task
+    p4->>p20: RequestSourceService.copy_triage_links_to_task
+    p6->>p21: ExternalLinkService.task_links_to_response
     p4->>p22: TriageService._record_triage_event
     p4->>p23: emit_outbound_webhook_event
     p4->>p24: TriageService._request_reactivation_check
     p23->>p25: OutboundWebhookService.safe_emit_event
     p14->>p26: working_today
-    p20->>p27: ExternalLinkService.link_to_response
+    p21->>p27: ExternalLinkService.link_to_response
     p12->>p28: require_scope
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 709 interactions; 679 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 711 interactions; 681 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 165 (164 omitted); unresolved 1 of 334 (333 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 167 (166 omitted); unresolved 1 of 334 (333 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 

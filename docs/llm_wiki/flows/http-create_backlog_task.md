@@ -88,9 +88,9 @@ sequenceDiagram
     p0-->>p30: TaskService(…).create(None, data.model_copy(...))
 ```
 
-> Call sequence diagram shows 30 of 165 interactions; 135 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 167 interactions; 137 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 53 (52 omitted); unresolved 1 of 66 (65 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 55 (54 omitted); unresolved 1 of 66 (65 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -102,7 +102,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/commands.py:current_command` | 17 | - | external | 2 |
 | `backend/app/commands.py:current_command` | 17 | - | unresolved | 1 |
 | `backend/app/services/task_service.py:TaskService.task_to_response` | 16 | - | unresolved | 10 |
-| `backend/app/services/task_service.py:TaskService.task_to_response` | 16 | - | external | 5 |
+| `backend/app/services/task_service.py:TaskService.task_to_response` | 16 | - | external | 7 |
 | `backend/app/services/work_metrics.py:working_today` | 26 | - | unresolved | 2 |
 > Omission summary shows 8 of 41 groups; 33 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.

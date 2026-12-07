@@ -92,7 +92,7 @@ Coordinate PM dispatch and low-freedom worker lifecycle commands.
 | `close_after_merge` | *(async)* `(actor: AgentActor, data: AgentMergeClose, *, idempotency_key: str, rationale: str, correlation_id: str) -> AgentMergeCloseResponse` | `@atomic_command` | Close a task from the reviewer's pending approval once the merge of that candidate is verified. |
 | `list_my_claims` | *(async)* `(actor: AgentActor) -> list[dict[str, Any]]` | — | Return current claims owned by an actor. |
 | `list_my_runs` | *(async)* `(actor: AgentActor, *, limit: int = 50) -> list[AgentRunResponse]` | — | Return recent runs owned by an actor. |
-| `_recovery_ancestry` | *(async)* `(tasks: list[Task]) -> dict[int, Any]` | — | Load the complete ancestry of recovery candidates in one bounded read. |
+| `policy_ancestry` | *(async)* `(tasks: list[Task], *, collection: str) -> dict[int, Any]` | — | Load the complete ancestry of listed tasks in one bounded read. |
 | `list_recovery_tasks` | *(async)* `(actor: AgentActor, *, limit: int = 50, cursor: Optional[str] = None) -> AgentRecoveryListResponse` | — | Return typed active/resolved recovery diagnoses and ownership tuples. |
 | `_rework_recovery` | *(async)* `(task, queued, verdict, now, read)` | — | Diagnose both blocked handbacks and rejected work whose queue entry was released. |
 | `_live_claim` | `(task: Task, locked_actors: dict[int, AgentActor], now: datetime) -> bool` | — | Whether the task's claim is unexpired and held by an actor that may still execute. |

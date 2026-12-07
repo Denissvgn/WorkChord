@@ -783,7 +783,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [QueryState](modules/QueryState.md) | 92 | 2 |
 | [apiError](modules/apiError.md) | 92 | 4 |
 | [i18n](modules/i18n.md) | 89 | 1 |
-| [agent_service](modules/agent_service.md) | 87 | 27 |
+| [agent_service](modules/agent_service.md) | 87 | 28 |
 | [task_service](modules/task_service.md) | 87 | 32 |
 | [formatDate](modules/formatDate.md) | 67 | 1 |
 | [identity_service](modules/identity_service.md) | 66 | 11 |
@@ -797,7 +797,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [types_agent](modules/types_agent.md) | 52 | 1 |
 | [api](modules/api.md) | 51 | 3 |
 | [schemas_task](modules/schemas_task.md) | 49 | 6 |
-| [services_work_metrics](modules/services_work_metrics.md) | 47 | 10 |
+| [services_work_metrics](modules/services_work_metrics.md) | 48 | 10 |
 | [useScopeLink](modules/useScopeLink.md) | 47 | 3 |
 | [models_calendar](modules/models_calendar.md) | 46 | 2 |
 | [test_managed_authority](modules/test_managed_authority.md) | 45 | 16 |
