@@ -198,19 +198,39 @@ async def require_closed_prerequisites(db, task: Task) -> None:
     its merge; accepting the work waits until each such prerequisite closed. A canceled
     prerequisite does not hold acceptance. The refusal names each open prerequisite the
     caller can read and only counts the others.
+
+    Inside a command the check runs when the command finishes, so one command may accept
+    a dependency chain in any order, and the other acceptance checks report first.
     """
+    from app.commands import current_command
+    if current_command(db) is not None:
+        db.info.setdefault(PENDING_CHECKS, {})[task.id] = db.info.get("authority")
+        return
+    await _refuse_open_prerequisites(db, task.id, db.info.get("authority"))
+
+
+PENDING_CHECKS = "closed_prerequisite_checks"
+
+
+async def check_pending_prerequisites(db) -> None:
+    """Run the closed-prerequisite checks a command deferred, against its final state."""
+    pending = db.info.pop(PENDING_CHECKS, None) or {}
+    for task_id, authority in sorted(pending.items()):
+        await _refuse_open_prerequisites(db, task_id, authority)
+
+
+async def _refuse_open_prerequisites(db, task_id: int, authority) -> None:
     from app.authority import internal_authority
     with internal_authority(db):
         rows = (await db.execute(select(Task.id, Task.title, Task.status, Task.project_id)
                                  .join(TaskDependency, TaskDependency.depends_on_id == Task.id).where(
-            TaskDependency.task_id == task.id, Task.status != "closed", Task.canceled_at.is_(None))
+            TaskDependency.task_id == task_id, Task.status != "closed", Task.canceled_at.is_(None))
             .order_by(Task.id))).all()
     if not rows:
         return
-    authority = db.info.get("authority")
     visible = [{"task_id": row.id, "title": row.title, "status": row.status} for row in rows
                if authority is None or authority.allows(row.project_id, "read")]
-    raise PrerequisitesNotClosed(task.id, visible, len(rows) - len(visible))
+    raise PrerequisitesNotClosed(task_id, visible, len(rows) - len(visible))
 
 
 async def annotate(db, responses: Iterable[Any]) -> None:
