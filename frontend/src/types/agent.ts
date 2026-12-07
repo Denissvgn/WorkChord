@@ -210,12 +210,12 @@ export interface AgentModelCatalogEntry {
     created_at: string;
     updated_at: string;
     /** Cards that describe this entry; filled on catalog reads. */
-    model_cards?: { key: string; name: string; provider: string; state: ModelCardState; revision: number }[];
+    model_cards?: { key: string; name: string; provider: string; state: ModelCardLifecycleState; revision: number }[];
     /** What the model can still take from its supplier account; hours and percent only are read here. */
     capacity?: SupplierCapacity | null;
 }
 
-export type ModelCardState = 'active' | 'retired';
+export type ModelCardLifecycleState = 'active' | 'retired';
 
 export interface SupplierCapacityWindow {
     key: string;
@@ -281,7 +281,7 @@ export interface ModelCard {
     verdict: string | null;
     verified_on: string | null;
     catalog_keys: string[];
-    state: ModelCardState;
+    state: ModelCardLifecycleState;
     revision: number;
 }
 
