@@ -17,11 +17,11 @@ so an operator never settles a change they have not seen.
 
 ## Attributes
 
-| Name | Type | Default | Description |
-|------|------|---------|-------------|
-| `topology_key` | `str \| None` | `None` | — |
-| `previous_instance_id` | `str` | *required* | — |
-| `acknowledged_instance_id` | `str \| None` | *required* | — |
+| Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
+|------|------|-----------|----------|----------|---------|-------------|-------------|----------|
+| `topology_key` | `str \| None` | `topology_key` | No | Yes | `None` | pattern=unknown (STABLE_KEY_PATTERN) | — | — |
+| `previous_instance_id` | `str` | `previous_instance_id` | Yes | No | — | pattern=unknown (RUNTIME_INSTANCE_ID_PATTERN) | — | — |
+| `acknowledged_instance_id` | `str \| None` | `acknowledged_instance_id` | Yes | Yes | — | pattern=unknown (RUNTIME_INSTANCE_ID_PATTERN) | — | — |
 
 ## Methods
 

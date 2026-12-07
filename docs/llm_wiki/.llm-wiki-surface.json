@@ -54158,15 +54158,7 @@
             {
               "confidence": "unknown",
               "kind": "filesystem_write",
-              "line": 201,
-              "step": "main",
-              "step_index": 1,
-              "target": "shutil.copyfile"
-            },
-            {
-              "confidence": "unknown",
-              "kind": "filesystem_write",
-              "line": 217,
+              "line": 203,
               "step": "main",
               "step_index": 1,
               "target": "shutil.copyfile"
@@ -54181,8 +54173,16 @@
             },
             {
               "confidence": "unknown",
+              "kind": "filesystem_write",
+              "line": 221,
+              "step": "main",
+              "step_index": 1,
+              "target": "shutil.copyfile"
+            },
+            {
+              "confidence": "unknown",
               "kind": "mutation",
-              "line": 225,
+              "line": 227,
               "step": "main",
               "step_index": 1,
               "target": "app_env.update"
@@ -135085,5 +135085,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:1931d0610646e56b6b63ec0911bb6ebb91bcba87873dfbe7168881b9fc8dc812"
+  "source_hash": "sha256:d9477c955b4132435ed098d6eacafcff1f08c1557a196941055064bc57862a87"
 }
