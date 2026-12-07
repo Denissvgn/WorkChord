@@ -206,8 +206,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| workspace_get_team_member_capacity | _tool_call | 2305 | `_tool_call((...), ...)` |
-| _tool_call | enforce_mcp_access | 412 | `enforce_mcp_access(required_scope)` |
+| workspace_get_team_member_capacity | _tool_call | 2309 | `_tool_call((...), ...)` |
+| _tool_call | enforce_mcp_access | 416 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

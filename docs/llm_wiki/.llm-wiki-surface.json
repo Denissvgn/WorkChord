@@ -57038,7 +57038,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 3369,
+              "line": 3373,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -57046,7 +57046,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 3372,
+              "line": 3376,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -57079,19 +57079,19 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 3356,
+              "line": 3360,
               "step": "main",
               "target": "argparse.ArgumentParser"
             },
             {
               "kind": "unresolved_call",
-              "line": 3357,
+              "line": 3361,
               "step": "main",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 3363,
+              "line": 3367,
               "step": "main",
               "target": "parser.parse_args"
             },
@@ -99168,18 +99168,7 @@
       "outgoing_internal_links": [
         "entities/MaintenanceModeError.md",
         "entities/RuntimeBoundaryMiddleware.md",
-        "modules/app_main.md",
-        "modules/app_maintenance.md",
-        "modules/config.md",
-        "modules/identity_service.md",
-        "modules/mcp_server.md",
-        "modules/observability.md",
-        "modules/outbound_webhook_service.md",
-        "modules/runtime_telemetry.md",
-        "modules/session_service.md",
-        "modules/task_reactivation_service.md",
-        "modules/test_runtime_boundaries.md",
-        "modules/upgrade_service.md"
+        "modules/app_maintenance.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/maintenance.py",
@@ -116514,6 +116503,9 @@
       "mcp_uri": "llm-wiki://modules/test_mcp_quota_card_tools",
       "outgoing_internal_links": [
         "modules/agent_service.md",
+        "modules/agent_team_setup.md",
+        "modules/app_maintenance.md",
+        "modules/config.md",
         "modules/mcp_server.md",
         "modules/models_agent.md",
         "modules/models_supplier_quota.md",
@@ -144752,5 +144744,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:b1e9206c91577ed3a8ae36d5d1012b05b1a68c9a84fd356c7f2d70dd21e12de8"
+  "source_hash": "sha256:a7b0d1ce011e8c4faa4dbf33ed3509d401b2073515445e890c5f18b838973b66"
 }

@@ -6655,3 +6655,19 @@ Members, the member drawer and Connect read one shared connection state from `co
 - Workflow pages created: 0
 - Dependency pages initialized: 0
 - Surface policy updated: no
+
+## 2026-12-07
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:76ac33e5bdb23b2db3c2f733f981585d2d94244e0c5db98aa175ae690f2476fd`
+- Pages created: 0
+- Pages updated: 203
+- Pages metadata-only: 2
+- Pages skipped (unchanged): 4585
+- Pages deprecated: 0
+- Semantic fields preserved: 1
+- Moved entities: none

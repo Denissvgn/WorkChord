@@ -769,7 +769,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [Button](modules/Button.md) | 191 | 1 |
 | [time](modules/time.md) | 172 | 0 |
 | [renderWithProviders](modules/renderWithProviders.md) | 164 | 5 |
-| [config](modules/config.md) | 150 | 2 |
+| [config](modules/config.md) | 151 | 2 |
 | [authority](modules/authority.md) | 146 | 8 |
 | [types_task](modules/types_task.md) | 142 | 2 |
 | [commands](modules/commands.md) | 138 | 20 |
@@ -836,9 +836,9 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_agent_team_setup_qualification](modules/test_agent_team_setup_qualification.md) | 27 | 18 |
 | [ButtonLink](modules/ButtonLink.md) | 25 | 1 |
 | [useAdminAccess](modules/useAdminAccess.md) | 25 | 2 |
+| [agent_team_setup](modules/agent_team_setup.md) | 24 | 2 |
 | [review_provenance](modules/review_provenance.md) | 24 | 24 |
 | [types_gantt](modules/types_gantt.md) | 24 | 2 |
-| [agent_team_setup](modules/agent_team_setup.md) | 23 | 2 |
 | [models_delivery_dependency](modules/models_delivery_dependency.md) | 22 | 3 |
 | [models_release](modules/models_release.md) | 22 | 5 |
 | [schemas_team](modules/schemas_team.md) | 22 | 2 |
@@ -932,6 +932,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [pageChrome](modules/pageChrome.md) | 11 | 0 |
 | [quota](modules/quota.md) | 11 | 0 |
 | [load_common](modules/load_common.md) | 11 | 1 |
+| [app_maintenance](modules/app_maintenance.md) | 10 | 2 |
 | [models_task_postponement](modules/models_task_postponement.md) | 10 | 2 |
 | [schemas_execution_usage](modules/schemas_execution_usage.md) | 10 | 0 |
 | [schemas_project](modules/schemas_project.md) | 10 | 3 |
@@ -945,7 +946,6 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [types_github](modules/types_github.md) | 10 | 1 |
 | [schedulingRules](modules/schedulingRules.md) | 10 | 0 |
 | [database_config](modules/database_config.md) | 9 | 0 |
-| [app_maintenance](modules/app_maintenance.md) | 9 | 2 |
 | [models___init__](modules/models___init__.md) | 9 | 41 |
 | [delivery_observation](modules/delivery_observation.md) | 9 | 6 |
 | [models_time_entry](modules/models_time_entry.md) | 9 | 2 |
@@ -1820,7 +1820,7 @@ Type-only bindings and declaration-file dependencies remain part of the coupling
 | [test_manual_provenance_record](modules/test_manual_provenance_record.md) | 0 | 27 |
 | [test_manual_review_provenance](modules/test_manual_review_provenance.md) | 0 | 18 |
 | [test_mcp_proxy_host_header](modules/test_mcp_proxy_host_header.md) | 0 | 1 |
-| [test_mcp_quota_card_tools](modules/test_mcp_quota_card_tools.md) | 0 | 7 |
+| [test_mcp_quota_card_tools](modules/test_mcp_quota_card_tools.md) | 0 | 10 |
 | [test_mcp_tool_annotations](modules/test_mcp_tool_annotations.md) | 0 | 1 |
 | [test_metric_matches](modules/test_metric_matches.md) | 0 | 4 |
 | [test_mobile_contract](modules/test_mobile_contract.md) | 0 | 0 |

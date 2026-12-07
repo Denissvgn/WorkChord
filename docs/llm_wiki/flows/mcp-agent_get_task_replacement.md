@@ -205,8 +205,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_get_task_replacement | _tool_call | 1948 | `_tool_call('planning:read', ...)` |
-| _tool_call | enforce_mcp_access | 412 | `enforce_mcp_access(required_scope)` |
+| agent_get_task_replacement | _tool_call | 1952 | `_tool_call('planning:read', ...)` |
+| _tool_call | enforce_mcp_access | 416 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

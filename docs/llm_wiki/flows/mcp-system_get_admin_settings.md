@@ -207,8 +207,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| system_get_admin_settings | _admin_read_call | 3012 | `_admin_read_call((...), ...)` |
-| _admin_read_call | enforce_mcp_access | 397 | `enforce_mcp_access(None)` |
+| system_get_admin_settings | _admin_read_call | 3016 | `_admin_read_call((...), ...)` |
+| _admin_read_call | enforce_mcp_access | 401 | `enforce_mcp_access(None)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

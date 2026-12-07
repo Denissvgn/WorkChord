@@ -202,9 +202,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| triage_resource | _json_resource | 3067 | `_json_resource('tasks:read', ...)` |
-| _json_resource | _tool_call | 444 | `_tool_call(required_scope, func)` |
-| _tool_call | enforce_mcp_access | 412 | `enforce_mcp_access(required_scope)` |
+| triage_resource | _json_resource | 3071 | `_json_resource('tasks:read', ...)` |
+| _json_resource | _tool_call | 448 | `_tool_call(required_scope, func)` |
+| _tool_call | enforce_mcp_access | 416 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

@@ -202,8 +202,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_get_task_routing_assessment | _tool_call | 665 | `_tool_call(ROUTING_READ_SCOPE_REQUIREMENT, ...)` |
-| _tool_call | enforce_mcp_access | 412 | `enforce_mcp_access(required_scope)` |
+| agent_get_task_routing_assessment | _tool_call | 669 | `_tool_call(ROUTING_READ_SCOPE_REQUIREMENT, ...)` |
+| _tool_call | enforce_mcp_access | 416 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

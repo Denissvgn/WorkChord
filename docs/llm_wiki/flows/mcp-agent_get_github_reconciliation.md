@@ -214,8 +214,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_get_github_reconciliation | _tool_call | 2052 | `_tool_call(AGENT_TASK_READ_SCOPES, ...)` |
-| _tool_call | enforce_mcp_access | 412 | `enforce_mcp_access(required_scope)` |
+| agent_get_github_reconciliation | _tool_call | 2056 | `_tool_call(AGENT_TASK_READ_SCOPES, ...)` |
+| _tool_call | enforce_mcp_access | 416 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

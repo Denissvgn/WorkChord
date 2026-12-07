@@ -216,16 +216,16 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| workchord_reviewer_role | _skill_bundle_prompt | 3268 | `_skill_bundle_prompt('Read workchord://agent/capabilities, resolve its recommended verifier skill version, then read workchord://skill-bundles/workchord-reviewer/{version}/SKILL.md. Follow that skill, read your review queue, and record a verdict only for the exact review assignment it returns.')` |
-| _skill_bundle_prompt | _agent_context | 450 | `_agent_context(_skill_bundle_scope_requirement(...))` |
-| _agent_context | _current_agent_key | 307 | `_current_agent_key(data not statically known)` |
+| workchord_reviewer_role | _skill_bundle_prompt | 3272 | `_skill_bundle_prompt('Read workchord://agent/capabilities, resolve its recommended verifier skill version, then read workchord://skill-bundles/workchord-reviewer/{version}/SKILL.md. Follow that skill, read your review queue, and record a verdict only for the exact review assignment it returns.')` |
+| _skill_bundle_prompt | _agent_context | 454 | `_agent_context(_skill_bundle_scope_requirement(...))` |
+| _agent_context | _current_agent_key | 311 | `_current_agent_key(data not statically known)` |
 | _current_agent_key | _http_agent_key.get | 209 | `_http_agent_key.get(data not statically known)` |
 | _current_agent_key | os.getenv | 209 | `os.getenv(MCP_AGENT_API_KEY_ENV)` |
-| _agent_context | MCPAuthError | 309 | `MCPAuthError(...)` |
-| _agent_context | _open_db_session | 310 | `_open_db_session(data not statically known)` |
+| _agent_context | MCPAuthError | 313 | `MCPAuthError(...)` |
+| _agent_context | _open_db_session | 314 | `_open_db_session(data not statically known)` |
 | _open_db_session | _session_factory | 190 | `_session_factory(data not statically known)` |
 | _open_db_session | hasattr | 191 | `hasattr(session_context, '__aenter__')` |
-| _agent_context | command_transaction | 311 | `command_transaction(db, mode=...)` |
+| _agent_context | command_transaction | 315 | `command_transaction(db, mode=...)` |
 | command_transaction | current_command | 112 | `current_command(db)` |
 
 ### Boundary effects
