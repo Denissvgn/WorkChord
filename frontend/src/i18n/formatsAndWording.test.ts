@@ -5,6 +5,7 @@ import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import i18n from './i18n';
 import { englishResources } from './resources.en';
+import { russianResources } from './resources.ru';
 
 const flatten = (value: unknown, prefix = ''): [string, string][] => (
     value && typeof value === 'object' && !Array.isArray(value)
@@ -53,5 +54,11 @@ describe('formats and wording', () => {
         const raw = sources(resolve(process.cwd(), 'src'))
             .filter(file => /new Date\([^)]*\)\.toLocale(String|DateString|TimeString)\(/.test(readFileSync(file, 'utf8')));
         expect(raw).toEqual([]);
+    });
+
+    it('names access areas in Russian instead of mixing in the English word scope', () => {
+        const russian = flatten(russianResources.translation);
+        expect(russian.filter(([, text]) => /(?:со|требуется) scope\b/.test(text)).map(([key]) => key)).toEqual([]);
+        expect(russian.filter(([key]) => key.endsWith('teamProfiles.profileEmail')).map(([, text]) => text)).not.toContain('Email');
     });
 });

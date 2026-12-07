@@ -20,8 +20,13 @@ It needs `npm ci --prefix frontend` once. Pass `--no-frontend` to run only the
 backend, `--backend-port` or `--frontend-port` to move a port, and
 `--data-dir DIRECTORY` to keep the data in a new, empty directory.
 
-Open [localhost:5173](http://localhost:5173). To see admin states, open
-Settings, then Access, and enter this admin key:
+Open [localhost:5173](http://localhost:5173). The browser starts as a trusted-local
+workspace without admin access. To see admin states, choose Unlock admin view.
+When the launcher is ready it prints the data directory and a mint command; copy
+that command into a second terminal and enter the code it prints.
+
+The code is valid for five minutes, once. Scripts and API calls use the
+published admin key in the `X-Admin-API-Key` header instead:
 
 ```text
 workchord-demo-admin-key-published-not-a-secret
@@ -65,7 +70,7 @@ To run the steps yourself, start from a database you have just upgraded, set
 ## Checking an interface change
 
 A worker or reviewer who changes an admin-only screen starts the demo workspace,
-opens the screen with the demo key and looks at each state the change touches.
-The Team, Models, Access and Settings screens all render there with the demo
-key. Record what was seen in the evidence for the task, and do not use a real
+confirms the browser with a local admin code and looks at each state the change touches.
+The Team, Models, Access and Settings screens all render there once the
+browser is confirmed. Record what was seen in the evidence for the task, and do not use a real
 server's key for this.
