@@ -46,7 +46,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (11) |
+| Inbound | `frontend` (12) |
 | Outbound | `frontend` (4) |
 
 ### External packages
@@ -55,13 +55,13 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [AdminSurface](../entities/AdminSurface.md) | Type alias | 12 | <pre><code>&#124; &#39;connect&#39; &#124; &#39;models&#39; &#124; &#39;members&#39; &#124; &#39;memberConnection&#39; &#124; &#39;profileLink&#39;&#10;    &#124; &#39;setup&#39; &#124; &#39;pipeline&#39; &#124; &#39;evidence&#39; &#124; &#39;snapshots&#39; &#124; &#39;settings&#39;</code></pre> | The admin-only surfaces that share the explanation. Each has a name and a line on what is hidden. |
+| [AdminSurface](../entities/AdminSurface.md) | Type alias | 12 | <pre><code>&#124; &#39;connect&#39; &#124; &#39;models&#39; &#124; &#39;members&#39; &#124; &#39;memberConnection&#39; &#124; &#39;profileLink&#39;&#10;    &#124; &#39;quotas&#39; &#124; &#39;setup&#39; &#124; &#39;pipeline&#39; &#124; &#39;evidence&#39; &#124; &#39;snapshots&#39; &#124; &#39;settings&#39;</code></pre> | The admin-only surfaces that share the explanation. Each has a name and a line on what is hidden. |
 
 ## Functions
 

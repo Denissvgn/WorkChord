@@ -32,7 +32,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (12) |
+| Inbound | `backend` (13) |
 
 ### External packages
 
@@ -40,7 +40,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -59,36 +59,36 @@ flowchart LR
 | [CatalogKeys](../entities/CatalogKeys.md) | Type alias | 20 | `Annotated[list[Annotated[str, Field(min_length=1, max_length=120)]], Field(max_length=50)]` | — |
 | [MeasuredWindow](../entities/MeasuredWindow.md) | Pydantic model | 23 | `BaseModel` | One weekly window as the harness shows it: percent used and when it resets. |
 | [SupplierQuotaMeasurement](../entities/SupplierQuotaMeasurement.md) | Pydantic model | 33 | `BaseModel` | What the connected agent read from its harness usage display. |
-| [SupplierAccountCreate](../entities/SupplierAccountCreate.md) | Pydantic model | 51 | `BaseModel` | — |
+| [SupplierAccountCreate](../entities/schemas_supplier_quota_SupplierAccountCreate.md) | Pydantic model | 51 | `BaseModel` | — |
 | [SupplierAccountUpdate](../entities/SupplierAccountUpdate.md) | Pydantic model | 83 | `BaseModel` | — |
 | [SupplierAllocationSet](../entities/SupplierAllocationSet.md) | Pydantic model | 98 | `BaseModel` | An API agent's share of the account's month total, in the account currency; raising it needs a reason. |
 | [SupplierWindowUpdate](../entities/SupplierWindowUpdate.md) | Pydantic model | 107 | `BaseModel` | — |
-| [SupplierObservationCreate](../entities/SupplierObservationCreate.md) | Pydantic model | 115 | `BaseModel` | A person's observation of a window: exactly one of used or remaining. |
+| [SupplierObservationCreate](../entities/schemas_supplier_quota_SupplierObservationCreate.md) | Pydantic model | 115 | `BaseModel` | A person's observation of a window: exactly one of used or remaining. |
 | [SupplierCorrectionCreate](../entities/SupplierCorrectionCreate.md) | Pydantic model | 133 | `BaseModel` | — |
 | [SupplierActorLink](../entities/SupplierActorLink.md) | Pydantic model | 148 | `BaseModel` | — |
 | [SupplierAccountMerge](../entities/SupplierAccountMerge.md) | Pydantic model | 154 | `BaseModel` | — |
 | [SupplierWindowStateResponse](../entities/SupplierWindowStateResponse.md) | Pydantic model | 161 | `BaseModel` | — |
 | [SupplierWindowResponse](../entities/SupplierWindowResponse.md) | Pydantic model | 179 | `BaseModel` | — |
-| [SupplierActorSummary](../entities/SupplierActorSummary.md) | Pydantic model | 187 | `BaseModel` | — |
+| [SupplierActorSummary](../entities/schemas_supplier_quota_SupplierActorSummary.md) | Pydantic model | 187 | `BaseModel` | — |
 | [SupplierAccountResponse](../entities/SupplierAccountResponse.md) | Pydantic model | 195 | `BaseModel` | — |
 | [SupplierAllocationResponse](../entities/SupplierAllocationResponse.md) | Pydantic model | 228 | `BaseModel` | — |
-| [SupplierCostLimits](../entities/SupplierCostLimits.md) | Pydantic model | 243 | `BaseModel` | — |
-| [SupplierDispatchHoldResponse](../entities/SupplierDispatchHoldResponse.md) | Pydantic model | 261 | `BaseModel` | — |
-| [SupplierLimitNoticeResponse](../entities/SupplierLimitNoticeResponse.md) | Pydantic model | 271 | `BaseModel` | — |
-| [SupplierLedgerEntryResponse](../entities/SupplierLedgerEntryResponse.md) | Pydantic model | 281 | `BaseModel` | — |
-| [SupplierLedgerPage](../entities/SupplierLedgerPage.md) | Pydantic model | 301 | `BaseModel` | — |
-| [SupplierMeasurementResponse](../entities/SupplierMeasurementResponse.md) | Pydantic model | 308 | `BaseModel` | — |
-| [SupplierResolution](../entities/SupplierResolution.md) | Pydantic model | 318 | `BaseModel` | Which account an actor or a catalog model draws on: set, none, or ambiguous. |
-| [SupplierRunMeasurement](../entities/SupplierRunMeasurement.md) | Pydantic model | 331 | `BaseModel` | — |
-| [SupplierWeightSampleResponse](../entities/SupplierWeightSampleResponse.md) | Pydantic model | 337 | `BaseModel` | — |
-| [SupplierRunChargeResponse](../entities/SupplierRunChargeResponse.md) | Pydantic model | 346 | `BaseModel` | What one run charged to its account: open while its estimate counts, provisional or settled after. |
-| [SupplierRunPage](../entities/SupplierRunPage.md) | Pydantic model | 375 | `BaseModel` | — |
-| [SupplierModelSettingUpdate](../entities/SupplierModelSettingUpdate.md) | Pydantic model | 382 | `BaseModel` | Set or clear a model's person weight and target; a field left out keeps its value, null clears it. |
-| [SupplierCapacityWindow](../entities/SupplierCapacityWindow.md) | Pydantic model | 398 | `BaseModel` | A window that applies to the model, with what is left of its current instance. |
-| [SupplierCapacityWeight](../entities/SupplierCapacityWeight.md) | Pydantic model | 416 | `BaseModel` | Quota units per hour of planned work: the weight in use, the person's entry and the measured suggestion. |
-| [SupplierCapacity](../entities/SupplierCapacity.md) | Pydantic model | 428 | `BaseModel` | What a model, or an agent bound to it, can still take from its supplier account, with every input used. |
-| [SupplierCapacityRead](../entities/SupplierCapacityRead.md) | Pydantic model | 459 | `BaseModel` | — |
-| [QuotaUtilization](../entities/schemas_supplier_quota_QuotaUtilization.md) | Pydantic model | 465 | `BaseModel` | One supplier model's planned utilization in an iteration whose agent rows plan by quota. |
-| [IterationModelTargetUpdate](../entities/schemas_supplier_quota_IterationModelTargetUpdate.md) | Pydantic model | 507 | `BaseModel` | Set the iteration's target for one model (its share of the account's projected quota); null clears it. |
-| [IterationModelTarget](../entities/schemas_supplier_quota_IterationModelTarget.md) | Pydantic model | 518 | `BaseModel` | — |
-| [IterationModelTargetList](../entities/IterationModelTargetList.md) | Pydantic model | 533 | `BaseModel` | — |
+| [SupplierCostLimits](../entities/schemas_supplier_quota_SupplierCostLimits.md) | Pydantic model | 244 | `BaseModel` | — |
+| [SupplierDispatchHoldResponse](../entities/SupplierDispatchHoldResponse.md) | Pydantic model | 263 | `BaseModel` | — |
+| [SupplierLimitNoticeResponse](../entities/SupplierLimitNoticeResponse.md) | Pydantic model | 273 | `BaseModel` | — |
+| [SupplierLedgerEntryResponse](../entities/SupplierLedgerEntryResponse.md) | Pydantic model | 283 | `BaseModel` | — |
+| [SupplierLedgerPage](../entities/schemas_supplier_quota_SupplierLedgerPage.md) | Pydantic model | 303 | `BaseModel` | — |
+| [SupplierMeasurementResponse](../entities/SupplierMeasurementResponse.md) | Pydantic model | 310 | `BaseModel` | — |
+| [SupplierResolution](../entities/SupplierResolution.md) | Pydantic model | 320 | `BaseModel` | Which account an actor or a catalog model draws on: set, none, or ambiguous. |
+| [SupplierRunMeasurement](../entities/SupplierRunMeasurement.md) | Pydantic model | 333 | `BaseModel` | — |
+| [SupplierWeightSampleResponse](../entities/SupplierWeightSampleResponse.md) | Pydantic model | 339 | `BaseModel` | — |
+| [SupplierRunChargeResponse](../entities/SupplierRunChargeResponse.md) | Pydantic model | 348 | `BaseModel` | What one run charged to its account: open while its estimate counts, provisional or settled after. |
+| [SupplierRunPage](../entities/SupplierRunPage.md) | Pydantic model | 377 | `BaseModel` | — |
+| [SupplierModelSettingUpdate](../entities/SupplierModelSettingUpdate.md) | Pydantic model | 384 | `BaseModel` | Set or clear a model's person weight and target; a field left out keeps its value, null clears it. |
+| [SupplierCapacityWindow](../entities/schemas_supplier_quota_SupplierCapacityWindow.md) | Pydantic model | 400 | `BaseModel` | A window that applies to the model, with what is left of its current instance. |
+| [SupplierCapacityWeight](../entities/schemas_supplier_quota_SupplierCapacityWeight.md) | Pydantic model | 418 | `BaseModel` | Quota units per hour of planned work: the weight in use, the person's entry and the measured suggestion. |
+| [SupplierCapacity](../entities/schemas_supplier_quota_SupplierCapacity.md) | Pydantic model | 430 | `BaseModel` | What a model, or an agent bound to it, can still take from its supplier account, with every input used. |
+| [SupplierCapacityRead](../entities/schemas_supplier_quota_SupplierCapacityRead.md) | Pydantic model | 463 | `BaseModel` | — |
+| [QuotaUtilization](../entities/schemas_supplier_quota_QuotaUtilization.md) | Pydantic model | 469 | `BaseModel` | One supplier model's planned utilization in an iteration whose agent rows plan by quota. |
+| [IterationModelTargetUpdate](../entities/schemas_supplier_quota_IterationModelTargetUpdate.md) | Pydantic model | 511 | `BaseModel` | Set the iteration's target for one model (its share of the account's projected quota); null clears it. |
+| [IterationModelTarget](../entities/schemas_supplier_quota_IterationModelTarget.md) | Pydantic model | 522 | `BaseModel` | — |
+| [IterationModelTargetList](../entities/IterationModelTargetList.md) | Pydantic model | 537 | `BaseModel` | — |

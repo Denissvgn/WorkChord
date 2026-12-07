@@ -26,7 +26,8 @@ closes the old one.
 | `app.models.agent` | `AgentActor`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRun` |
 | `app.models.supplier_quota` | `AMOUNT_SCALE`, `SupplierAccount`, `SupplierQuotaLedgerEntry`, `SupplierQuotaWindow`, `SupplierQuotaWindowState` |
 | `app.schemas.supplier_quota` | `SupplierAccountCreate`, `SupplierAccountMerge`, `SupplierAccountUpdate`, `SupplierActorLink`, `SupplierCorrectionCreate`, `SupplierObservationCreate`, `SupplierQuotaMeasurement`, `SupplierWindowUpdate` |
-| `app.services.supplier_limit_service` | `SupplierLimitService`, `require_person_admin`, `require_person_admin`, `SupplierLimitService`, `SupplierLimitService`, `SupplierLimitService` |
+| `app.services.agent_service` | `actor_has_scope` |
+| `app.services.supplier_limit_service` | `SupplierLimitService`, `SupplierLimitService`, `require_person_admin`, `require_person_admin`, `SupplierLimitService`, `SupplierLimitService`, `SupplierLimitService` |
 | `app.services.supplier_run_service` | `SupplierRunService`, `SupplierRunService`, `SupplierRunService`, `SupplierRunService` |
 | `app.utils.time` | `as_utc`, `utc_now` |
 | `datetime` | `UTC`, `datetime`, `timedelta` |
@@ -55,8 +56,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (10) |
-| Outbound | `backend` (8) |
+| Inbound | `backend` (12) |
+| Outbound | `backend` (9) |
 
 ### External packages
 
@@ -64,14 +65,14 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [SupplierQuotaError](../entities/SupplierQuotaError.md) | 64 | `RuntimeError` | A refusal with a stable code, an HTTP status and the context needed to act on it. |
-| [SupplierQuotaService](../entities/SupplierQuotaService.md) | 187 | — | — |
+| [SupplierQuotaError](../entities/SupplierQuotaError.md) | 65 | `RuntimeError` | A refusal with a stable code, an HTTP status and the context needed to act on it. |
+| [SupplierQuotaService](../entities/SupplierQuotaService.md) | 190 | — | — |
 
 ## Functions
 
@@ -85,5 +86,5 @@ flowchart LR
 | `next_instance` | `(account: SupplierAccount, state: SupplierQuotaWindowState, at: datetime) -> tuple[datetime, datetime]` | — | Bounds of the instance containing ``at`` after ``state`` has reset. |
 | `lock_supplier_account` | *(async)* `(db, account_id: int) -> SupplierAccount` | — | Lock the account row for the rest of the transaction and return it freshly read. |
 | `lock_actors` | *(async)* `(db, actor_ids) -> dict[int, AgentActor]` | — | Lock agent actor rows, in id order, for the rest of the transaction and return them freshly read. |
-| `read_access` | `(authority) -> str` | — | full (operators, trusted local), agent (PM readers: amounts, ledger without principal), percent (people). |
+| `read_access` | `(authority, *, worker_ok: bool = False) -> str` | — | full (operators, trusted local), agent (PM readers: amounts, ledger without principal), percent (people). |
 | `require_admin` | `(authority) -> None` | — | — |

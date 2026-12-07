@@ -21,6 +21,7 @@ _Auto-generated from `frontend/src/i18n/resources.ru.ts`._
 | `./planSchedule` | `planScheduleRussian` | — | compiler-dependent |
 | `./planWork` | `planWorkRussian` | — | compiler-dependent |
 | `./planningInputMessages` | `planningInputRussian` | — | compiler-dependent |
+| `./quotaAdmin.ru` | `quotaAdminRussian` | — | compiler-dependent |
 | `./surfaces.ru` | `surfacesRussian` | — | compiler-dependent |
 | `./teamwork.ru` | `teamworkRussian` | — | compiler-dependent |
 | `./timeEntries` | `timeEntriesRU` | — | compiler-dependent |
@@ -50,7 +51,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (6) |
-| Outbound | `frontend` (14) |
+| Inbound | `frontend` (7) |
+| Outbound | `frontend` (15) |
 
-> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

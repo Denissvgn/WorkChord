@@ -1,6 +1,6 @@
 # MCPHostValidationMiddleware
 
-**Location:** `backend/app/mcp_server.py:76`
+**Location:** `backend/app/mcp_server.py:79`
 **Kind:** Class
 **Bases:** —
 **Module:** [mcp_server](../modules/mcp_server.md)

@@ -99,7 +99,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 14; effect analysis evaluated: 10, partial: 0, unavailable: 4. Counts include steps omitted from the displayed trace.
 
-Collector observations for 10 source steps with known totals: observed: 49, emitted: 49, omitted: 0. Unavailable totals are excluded.
+Collector observations for 10 source steps with known totals: observed: 52, emitted: 52, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -108,7 +108,7 @@ Collector observations for 10 source steps with known totals: observed: 49, emit
 |---|---|---|---|---:|---:|---:|
 | `resolve_supplier_account` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
 | `_access` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
-| `read_access` | `available` | `evaluated` | `available` | `10` | `10` | `0` |
+| `read_access` | `available` | `evaluated` | `available` | `13` | `13` | `0` |
 | `authority.scopes.intersection` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `any` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -160,7 +160,7 @@ flowchart LR
 |---|---|---|---|---|
 | `resolve_supplier_account` | `request: Request`, `db: Database`, `actor_id: Optional[int]`, `catalog_key: Optional[str]` | - | - | `...` |
 | `_access` | `request: Request` | - | - | `read_access(...)` |
-| `read_access` | `authority` | `FULL`, `FULL`, `AGENT`, `FULL`, `PERCENT` | - | `FULL`, `...`, `FULL`, `PERCENT` |
+| `read_access` | `authority`, `worker_ok: bool` | `FULL`, `WORKER`, `FULL`, `AGENT`, `FULL`, `PERCENT` | - | `FULL`, `WORKER`, `...`, `FULL`, `PERCENT` |
 | `authority.scopes.intersection` | - | - | - | - |
 | `AuthorityError` | - | - | - | - |
 | `any` | - | - | - | - |
@@ -177,15 +177,15 @@ flowchart LR
 |---|---|---:|---|
 | resolve_supplier_account | _access | 93 | `_access(request)` |
 | _access | read_access | 50 | `read_access(getattr(...))` |
-| read_access | authority.scopes.intersection | 167 | `authority.scopes.intersection({...})` |
-| read_access | AuthorityError | 168 | `AuthorityError('agent_scope_required', 'Reading supplier accounts needs planning:read or team:read.')` |
-| read_access | any | 174 | `any(...)` |
-| read_access | authority.allows | 174 | `authority.allows(project_id, 'read')` |
-| read_access | AuthorityError | 177 | `AuthorityError(data not statically known)` |
+| read_access | authority.scopes.intersection | 168 | `authority.scopes.intersection({...})` |
+| read_access | AuthorityError | 171 | `AuthorityError('agent_scope_required', 'Reading supplier accounts needs planning:read or team:read.')` |
+| read_access | any | 177 | `any(...)` |
+| read_access | authority.allows | 177 | `authority.allows(project_id, 'read')` |
+| read_access | AuthorityError | 180 | `AuthorityError(data not statically known)` |
 | _access | getattr | 50 | `getattr(request.state, 'authority', None)` |
 | resolve_supplier_account | SupplierQuotaService.resolve | 95 | `SupplierQuotaService(db).resolve(actor_id=actor_id, catalog_key=catalog_key)` |
-| SupplierQuotaService.resolve | SupplierQuotaError | 409 | `SupplierQuotaError('supplier_resolution_target', 'Name exactly one actor or catalog key.', 422)` |
-| SupplierQuotaService.resolve | internal_authority | 410 | `internal_authority(self.db)` |
+| SupplierQuotaService.resolve | SupplierQuotaError | 443 | `SupplierQuotaError('supplier_resolution_target', 'Name exactly one actor or catalog key.', 422)` |
+| SupplierQuotaService.resolve | internal_authority | 444 | `internal_authority(self.db)` |
 
 ### Boundary effects
 
@@ -195,9 +195,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `read_access` | `authority.scopes.intersection` | 167 |
-| external_call | `read_access` | `any` | 174 |
-| unresolved_call | `read_access` | `authority.allows` | 174 |
+| unresolved_call | `read_access` | `authority.scopes.intersection` | 168 |
+| external_call | `read_access` | `any` | 177 |
+| unresolved_call | `read_access` | `authority.allows` | 177 |
 | external_call | `_access` | `getattr` | 50 |
 | step_limit | `resolve_supplier_account` | `first 12 steps` | 0 |
 

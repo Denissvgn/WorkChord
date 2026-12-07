@@ -18,6 +18,7 @@ _Auto-generated from `frontend/src/i18n/resources.en.ts`._
 | `./planSchedule` | `planScheduleEnglish` | — | compiler-dependent |
 | `./planWork` | `planWorkEnglish` | — | compiler-dependent |
 | `./planningInputMessages` | `planningInputEnglish` | — | compiler-dependent |
+| `./quotaAdmin.en` | `quotaAdminEnglish` | — | compiler-dependent |
 | `./teamwork.en` | `teamworkEnglish` | — | compiler-dependent |
 | `./timeEntries` | `timeEntriesEN` | — | compiler-dependent |
 
@@ -47,6 +48,6 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (9) |
-| Outbound | `frontend` (10) |
+| Outbound | `frontend` (11) |
 
-> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.

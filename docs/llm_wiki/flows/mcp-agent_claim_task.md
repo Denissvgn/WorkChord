@@ -102,9 +102,9 @@ sequenceDiagram
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 558 interactions; 528 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 561 interactions; 531 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 139 (138 omitted); unresolved 1 of 255 (254 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 141 (140 omitted); unresolved 1 of 256 (255 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -133,7 +133,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 165; effect analysis evaluated: 125, partial: 2, unavailable: 38. Counts include steps omitted from the displayed trace.
 
-Collector observations for 127 source steps with known totals: observed: 623, emitted: 610, omitted: 13. Unavailable totals are excluded.
+Collector observations for 127 source steps with known totals: observed: 627, emitted: 610, omitted: 17. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -142,7 +142,7 @@ Collector observations for 127 source steps with known totals: observed: 623, em
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `agent_claim_task` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
-| `_tool_call` | `available` | `partial` | `available` | `19` | `12` | `7` |
+| `_tool_call` | `available` | `partial` | `available` | `21` | `12` | `9` |
 | `enforce_mcp_access` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `Settings` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
@@ -208,8 +208,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_claim_task | _tool_call | 1316 | `_tool_call('tasks:write', ...)` |
-| _tool_call | enforce_mcp_access | 406 | `enforce_mcp_access(required_scope)` |
+| agent_claim_task | _tool_call | 1411 | `_tool_call('tasks:write', ...)` |
+| _tool_call | enforce_mcp_access | 412 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

@@ -48,7 +48,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (11) |
+| Inbound | `backend` (12) |
 | Outbound | `backend` (2) |
 
 ### External packages
@@ -57,14 +57,14 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 14 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
 | [Amount](../entities/models_supplier_quota_Amount.md) | 55 | `TypeDecorator[Decimal]` | An exact decimal amount (percent of a window or money), six decimal places. |
-| [SupplierAccount](../entities/SupplierAccount.md) | 84 | `Base` | — |
+| [SupplierAccount](../entities/models_supplier_quota_SupplierAccount.md) | 84 | `Base` | — |
 | [SupplierQuotaWindow](../entities/SupplierQuotaWindow.md) | 129 | `Base` | A window of an account: ``weekly`` (and weekly sub-limits) for subscriptions, ``month`` for API. |
 | [SupplierQuotaWindowState](../entities/SupplierQuotaWindowState.md) | 151 | `Base` | One instance of a window, from ``starts_at`` until ``resets_at``. |
 | [SupplierQuotaLedgerEntry](../entities/SupplierQuotaLedgerEntry.md) | 178 | `Base` | An append-only record of one change; ``source_ref`` makes each change idempotent per account and kind. |
@@ -72,7 +72,7 @@ flowchart LR
 | [SupplierWeightSample](../entities/SupplierWeightSample.md) | 275 | `Base` | Percent of a weekly window one run consumed per hour, from the measurements around it. |
 | [SupplierModelSetting](../entities/SupplierModelSetting.md) | 303 | `Base` | How fast one catalog model (and effort) consumes an account's quota, per hour of planned work. |
 | [SupplierCostAllocation](../entities/SupplierCostAllocation.md) | 345 | `Base` | An API agent's share of its account's month total, set by a person; the shares never sum above the total. |
-| [SupplierDispatchHold](../entities/SupplierDispatchHold.md) | 370 | `Base` | No new work for a subscription account's agents while a weekly window is used up, until it resets. |
+| [SupplierDispatchHold](../entities/models_supplier_quota_SupplierDispatchHold.md) | 370 | `Base` | No new work for a subscription account's agents while a weekly window is used up, until it resets. |
 | [SupplierLimitNotice](../entities/SupplierLimitNotice.md) | 393 | `Base` | One notice per window instance and limit reached, naming whom it was sent to. |
 | [IterationModelTarget](../entities/models_supplier_quota_IterationModelTarget.md) | 417 | `Base` | An iteration's planning target for one catalog model on one supplier account, set by a planner. |
 

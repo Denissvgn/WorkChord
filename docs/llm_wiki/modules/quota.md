@@ -26,33 +26,38 @@ flowchart LR
     n4["frontend/src/components/capacity/QuotaTargetEditor.tsx"]
     n5["frontend/src/components/capacity/QuotaUtilizationPanel.tsx"]
     n6["frontend/src/components/capacity/TeamList.tsx"]
-    n7["frontend/src/services/iterationService.ts"]
-    n8["frontend/src/types/iteration.ts"]
-    n9["frontend/src/types/quota.ts"]
+    n7["frontend/src/components/team/quotaAdminModel.ts"]
+    n8["frontend/src/services/iterationService.ts"]
+    n9["frontend/src/types/iteration.ts"]
+    n10["frontend/src/types/quota.ts"]
+    n11["frontend/src/types/supplierQuota.ts"]
     n0 --> n3
     n0 --> n5
     n0 --> n6
-    n0 --> n8
     n0 --> n9
+    n0 --> n10
     n1 --> n3
     n1 --> n4
-    n1 --> n9
+    n1 --> n10
     n2 --> n0
     n2 --> n3
     n2 --> n6
-    n2 --> n8
     n2 --> n9
-    n3 --> n9
+    n2 --> n10
+    n3 --> n10
     n4 --> n3
-    n4 --> n7
-    n4 --> n9
+    n4 --> n8
+    n4 --> n10
     n5 --> n3
-    n5 --> n9
+    n5 --> n10
     n6 --> n1
-    n6 --> n9
-    n7 --> n8
-    n7 --> n9
+    n6 --> n10
+    n7 --> n10
+    n7 --> n11
     n8 --> n9
+    n8 --> n10
+    n9 --> n10
+    n11 --> n10
     click n0 "../modules/CapacitySection.md"
     click n1 "../modules/CapacityTable.md"
     click n2 "../modules/QuotaCapacity.test.md"
@@ -60,9 +65,11 @@ flowchart LR
     click n4 "../modules/QuotaTargetEditor.md"
     click n5 "../modules/QuotaUtilizationPanel.md"
     click n6 "../modules/TeamList.md"
-    click n7 "../modules/iterationService.md"
-    click n8 "../modules/types_iteration.md"
-    click n9 "../modules/quota.md"
+    click n7 "../modules/quotaAdminModel.md"
+    click n8 "../modules/iterationService.md"
+    click n9 "../modules/types_iteration.md"
+    click n10 "../modules/quota.md"
+    click n11 "../modules/supplierQuota.md"
 ```
 
 ### Internal neighbors
@@ -76,8 +83,10 @@ flowchart LR
 | Inbound | [QuotaTargetEditor](../modules/QuotaTargetEditor.md) |
 | Inbound | [QuotaUtilizationPanel](../modules/QuotaUtilizationPanel.md) |
 | Inbound | [TeamList](../modules/TeamList.md) |
+| Inbound | [quotaAdminModel](../modules/quotaAdminModel.md) |
 | Inbound | [iterationService](../modules/iterationService.md) |
 | Inbound | [types_iteration](../modules/types_iteration.md) |
+| Inbound | [supplierQuota](../modules/supplierQuota.md) |
 
 ## Classes
 

@@ -15,6 +15,8 @@ The Team tabs share the current URL: Members opens the people and agent director
 | `../components/team/AgentModelAdministration` | `ModelHeaderActions` | Specifier | compiler-dependent |
 | `../components/team/AgentModelAdministration` | `AgentModelAdministration` | — | compiler-dependent |
 | `../components/team/ConnectAgentSteps` | `ConnectAgentSteps` | — | compiler-dependent |
+| `../components/team/ModelCardsView` | `ModelCardsView` | — | compiler-dependent |
+| `../components/team/QuotaAdministration` | `QuotaAdministration` | — | compiler-dependent |
 | `../components/team/TeamDirectory` | `DrawerTarget` | Specifier | compiler-dependent |
 | `../components/team/TeamDirectory` | `TeamDirectory` | — | compiler-dependent |
 | `../components/ui` | `PageHeader`, `PageLayout` | — | compiler-dependent |
@@ -38,64 +40,21 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 
 ```mermaid
 flowchart LR
-    n0["frontend/src/components/common/Button.tsx"]
-    n1["frontend/src/components/planning/PlanReturnBar.tsx"]
-    n2["frontend/src/components/team/AgentModelAdministration.test.tsx"]
-    n3["frontend/src/components/team/AgentModelAdministration.tsx"]
-    n4["frontend/src/components/team/ConnectAgentSteps.tsx"]
-    n5["frontend/src/components/team/TeamDirectory.tsx"]
-    n6["frontend/src/components/ui/index.ts"]
-    n7["frontend/src/features/identity/IdentityProvider.keepRoute.test.tsx"]
-    n8["frontend/src/pages/destinationEmptyStates.test.tsx"]
-    n9["frontend/src/pages/TeamPage.test.tsx"]
-    n10["frontend/src/pages/TeamPage.transport.test.tsx"]
-    n11["frontend/src/pages/TeamPage.tsx"]
-    n2 --> n3
-    n2 --> n11
-    n3 --> n0
-    n3 --> n6
-    n4 --> n0
-    n5 --> n0
-    n5 --> n6
-    n7 --> n11
-    n8 --> n11
-    n9 --> n11
-    n10 --> n11
-    n11 --> n0
-    n11 --> n1
-    n11 --> n3
-    n11 --> n4
-    n11 --> n5
-    n11 --> n6
-    click n0 "../modules/Button.md"
-    click n1 "../modules/PlanReturnBar.md"
-    click n2 "../modules/AgentModelAdministration.test.md"
-    click n3 "../modules/AgentModelAdministration.md"
-    click n4 "../modules/ConnectAgentSteps.md"
-    click n5 "../modules/TeamDirectory.md"
-    click n6 "../modules/index.md"
-    click n7 "../modules/IdentityProvider.keepRoute.test.md"
-    click n8 "../modules/destinationEmptyStates.test.md"
-    click n9 "../modules/TeamPage.test.md"
-    click n10 "../modules/TeamPage.transport.test.md"
-    click n11 "../modules/TeamPage.md"
+    n0["frontend"]
+    n1["frontend/src/pages/TeamPage.tsx"]
+    n0 --> n1
+    n1 --> n0
+    click n1 "../modules/TeamPage.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [AgentModelAdministration.test](../modules/AgentModelAdministration.test.md) |
-| Inbound | [IdentityProvider.keepRoute.test](../modules/IdentityProvider.keepRoute.test.md) |
-| Inbound | [destinationEmptyStates.test](../modules/destinationEmptyStates.test.md) |
-| Inbound | [TeamPage.test](../modules/TeamPage.test.md) |
-| Inbound | [TeamPage.transport.test](../modules/TeamPage.transport.test.md) |
-| Outbound | [Button](../modules/Button.md) |
-| Outbound | [PlanReturnBar](../modules/PlanReturnBar.md) |
-| Outbound | [AgentModelAdministration](../modules/AgentModelAdministration.md) |
-| Outbound | [ConnectAgentSteps](../modules/ConnectAgentSteps.md) |
-| Outbound | [TeamDirectory](../modules/TeamDirectory.md) |
-| Outbound | [index](../modules/index.md) |
+| Inbound | `frontend` (5) |
+| Outbound | `frontend` (8) |
 
 ### External packages
 
@@ -103,8 +62,10 @@ flowchart LR
 |---|---:|---:|
 | typescript | 5 | 0 |
 
+> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [TeamTab](../entities/TeamTab.md) | Type alias | 14 | `(typeof TEAM_TABS)[number]` | — |
+| [TeamTab](../entities/TeamTab.md) | Type alias | 16 | `(typeof TEAM_TABS)[number]` | — |

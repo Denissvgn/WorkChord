@@ -11,12 +11,16 @@ _Auto-generated from `frontend/src/components/tasks/TaskReassign.tsx`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../services/taskService` | `taskService` | — | compiler-dependent |
-| `../../types/task` | `RoutingCheck`, `TaskRoutingResolution`, `Task`, `TaskRouting` | Declaration | erased |
+| `../../types/task` | `RoutingCheck`, `TaskBrief`, `TaskRoutingResolution`, `Task`, `TaskRouting` | Declaration | erased |
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
 | `../../utils/routingCheck` | `routingCheckFromError`, `routingNeedsResolution`, `routingShape` | — | compiler-dependent |
 | `../common/Button` | `Button` | — | compiler-dependent |
+| `../common/Modal` | `Modal` | — | compiler-dependent |
 | `../feedback/QueryState` | `QueryErrorState` | — | compiler-dependent |
 | `../feedback/toast` | `useToast` | — | compiler-dependent |
+| `../team/ModelCardsView` | `ModelCardChoice` | Specifier | compiler-dependent |
+| `../team/ModelCardsView` | `ModelCardsView` | — | compiler-dependent |
+| `../team/modelCardsModel` | `taskCardDomain` | — | compiler-dependent |
 | `./AssigneeSelect` | `AssigneeSelect` | — | compiler-dependent |
 | `./RoutingCheckNotice` | `RoutingCheckNotice` | — | compiler-dependent |
 | `./useTaskRowEdits` | `useAssigneeOptions` | — | compiler-dependent |
@@ -29,6 +33,7 @@ _Auto-generated from `frontend/src/components/tasks/TaskReassign.tsx`._
 | Signal | Values |
 |--------|--------|
 | Exports | `TaskReassign` |
+| Constants | `FIRST_RUNG_CONFLICT` |
 
 ## Local dependency map
 
@@ -50,8 +55,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (2) |
-| Outbound | `frontend` (10) |
+| Inbound | `frontend` (3) |
+| Outbound | `frontend` (13) |
 
 ### External packages
 
@@ -59,10 +64,10 @@ flowchart LR
 |---|---:|---:|
 | typescript | 3 | 0 |
 
-> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `TaskReassign` | <pre><code>&#40;&#123; task&#44; disabled &#61; false&#44; focusOnMount &#61; false&#44; onTaskUpdated&#44; onPending&#44; onSaved &#125;&#58; &#123;&#10;    task&#58; Task&#59;&#10;    disabled&#63;&#58; boolean&#59;&#10;    onTaskUpdated&#58; &#40;task&#58; Task&#41; &#61;&#62; void&#59;&#10;    onPending&#58; &#40;pending&#58; boolean&#41; &#61;&#62; void&#59;&#10;    &#47;&#42;&#42; Put focus on the assignee control when this mounts&#44; after a save that replaced the view&#46; &#42;&#47;&#10;    focusOnMount&#63;&#58; boolean&#59;&#10;    &#47;&#42;&#42; The reassignment was saved&#59; called before the updated task is handed on&#46; &#42;&#47;&#10;    onSaved&#63;&#58; &#40;updated&#58; Task&#41; &#61;&#62; void&#59;&#10;&#125;&#41;</code></pre> | — | Reassigns one task from its page. Before anything is saved the server checks the task's |
+| `TaskReassign` | <pre><code>&#40;&#123; task&#44; disabled &#61; false&#44; focusOnMount &#61; false&#44; onTaskUpdated&#44; onPending&#44; onSaved &#125;&#58; &#123;&#10;    task&#58; Task&#59;&#10;    disabled&#63;&#58; boolean&#59;&#10;    onTaskUpdated&#58; &#40;task&#58; Task&#41; &#61;&#62; void&#59;&#10;    onPending&#58; &#40;pending&#58; boolean&#41; &#61;&#62; void&#59;&#10;    &#47;&#42;&#42; Put focus on the assignee control when this mounts&#44; after a save that replaced the view&#46; &#42;&#47;&#10;    focusOnMount&#63;&#58; boolean&#59;&#10;    &#47;&#42;&#42; The reassignment was saved&#59; called before the updated task is handed on&#46; &#42;&#47;&#10;    onSaved&#63;&#58; &#40;updated&#58; Task&#41; &#61;&#62; void&#59;&#10;&#125;&#41;</code></pre> | — | — |

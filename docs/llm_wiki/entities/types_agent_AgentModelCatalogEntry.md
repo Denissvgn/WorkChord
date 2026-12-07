@@ -30,6 +30,8 @@ _Auto-generated from `AgentModelCatalogEntry` in `frontend/src/types/agent.ts`._
 | `last_verified_at` | `string \| null` | Yes | — | — |
 | `created_at` | `string` | Yes | — | — |
 | `updated_at` | `string` | Yes | — | — |
+| `model_cards` | `{ key: string; name: string; provider: string; state: ModelCardLifecycleState; revision: number }[]` | No | — | — |
+| `capacity` | `SupplierCapacity \| null` | No | — | — |
 
 ## Methods
 
@@ -84,7 +86,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_agent](../modules/types_agent.md) | 0 | `configured_model_alias`, `context_tier`, `cost_tier`, `created_at`, `effort`, `enabled`, `id`, `key`, `last_verified_at`, `latency_tier`, `local_first`, `modality_tags` |
+| [types_agent](../modules/types_agent.md) | 0 | `capacity`, `configured_model_alias`, `context_tier`, `cost_tier`, `created_at`, `effort`, `enabled`, `id`, `key`, `last_verified_at`, `latency_tier`, `local_first` |
 
 ### References
 

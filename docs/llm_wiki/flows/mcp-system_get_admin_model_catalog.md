@@ -102,9 +102,9 @@ sequenceDiagram
     p1-->>p30: func(db, reader)
 ```
 
-> Call sequence diagram shows 30 of 514 interactions; 484 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 519 interactions; 489 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 132 (131 omitted); unresolved 1 of 249 (248 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 134 (133 omitted); unresolved 1 of 250 (249 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -131,9 +131,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 134; effect analysis evaluated: 95, partial: 3, unavailable: 36. Counts include steps omitted from the displayed trace.
+Source steps: 136; effect analysis evaluated: 97, partial: 3, unavailable: 36. Counts include steps omitted from the displayed trace.
 
-Collector observations for 98 source steps with known totals: observed: 455, emitted: 447, omitted: 8. Unavailable totals are excluded.
+Collector observations for 100 source steps with known totals: observed: 476, emitted: 466, omitted: 10. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -208,8 +208,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| system_get_admin_model_catalog | _admin_read_call | 2940 | `_admin_read_call((...), ...)` |
-| _admin_read_call | enforce_mcp_access | 391 | `enforce_mcp_access(None)` |
+| system_get_admin_model_catalog | _admin_read_call | 3035 | `_admin_read_call((...), ...)` |
+| _admin_read_call | enforce_mcp_access | 397 | `enforce_mcp_access(None)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

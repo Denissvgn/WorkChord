@@ -8,7 +8,7 @@
 
 ```typescript
 | 'connect' | 'models' | 'members' | 'memberConnection' | 'profileLink'
-    | 'setup' | 'pipeline' | 'evidence' | 'snapshots' | 'settings'
+    | 'quotas' | 'setup' | 'pipeline' | 'evidence' | 'snapshots' | 'settings'
 ```
 
 ## Description

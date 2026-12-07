@@ -50,18 +50,18 @@ _Auto-generated from `SupplierAccountResponse` in `backend/app/schemas/supplier_
 flowchart LR
     n0["SupplierAccountResponse (backend/app/schemas/supplier_quota.py)"]
     n1["BaseModel"]
-    n2["create_supplier_account (backend/app/routers/supplier_accounts.py)"]
-    n3["get_supplier_account (backend/app/routers/supplier_accounts.py)"]
-    n4["link_supplier_actor (backend/app/routers/supplier_accounts.py)"]
-    n5["list_supplier_accounts (backend/app/routers/supplier_accounts.py)"]
-    n6["merge_supplier_accounts (backend/app/routers/supplier_accounts.py)"]
-    n7["record_supplier_correction (backend/app/routers/supplier_accounts.py)"]
-    n8["record_supplier_observation (backend/app/routers/supplier_accounts.py)"]
-    n9["remove_supplier_allocation (backend/app/routers/supplier_accounts.py)"]
-    n10["set_supplier_allocation (backend/app/routers/supplier_accounts.py)"]
-    n11["unlink_supplier_actor (backend/app/routers/supplier_accounts.py)"]
-    n12["update_supplier_account (backend/app/routers/supplier_accounts.py)"]
-    n13["update_supplier_window (backend/app/routers/supplier_accounts.py)"]
+    n2["backend/app/mcp_agent_tools.py"]
+    n3["create_supplier_account (backend/app/routers/supplier_accounts.py)"]
+    n4["get_supplier_account (backend/app/routers/supplier_accounts.py)"]
+    n5["link_supplier_actor (backend/app/routers/supplier_accounts.py)"]
+    n6["list_supplier_accounts (backend/app/routers/supplier_accounts.py)"]
+    n7["merge_supplier_accounts (backend/app/routers/supplier_accounts.py)"]
+    n8["record_supplier_correction (backend/app/routers/supplier_accounts.py)"]
+    n9["record_supplier_observation (backend/app/routers/supplier_accounts.py)"]
+    n10["remove_supplier_allocation (backend/app/routers/supplier_accounts.py)"]
+    n11["set_supplier_allocation (backend/app/routers/supplier_accounts.py)"]
+    n12["unlink_supplier_actor (backend/app/routers/supplier_accounts.py)"]
+    n13["update_supplier_account (backend/app/routers/supplier_accounts.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -76,7 +76,7 @@ flowchart LR
     n12 --> n0
     n13 --> n0
     click n0 "../modules/schemas_supplier_quota.md"
-    click n2 "../modules/supplier_accounts.md"
+    click n2 "../modules/mcp_agent_tools.md"
     click n3 "../modules/supplier_accounts.md"
     click n4 "../modules/supplier_accounts.md"
     click n5 "../modules/supplier_accounts.md"
@@ -106,6 +106,7 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `mcp_agent_tools` | import | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `create_supplier_account` | type_reference | [supplier_accounts](../modules/supplier_accounts.md) | — |
 | `get_supplier_account` | type_reference | [supplier_accounts](../modules/supplier_accounts.md) | — |
 | `link_supplier_actor` | type_reference | [supplier_accounts](../modules/supplier_accounts.md) | — |
@@ -117,4 +118,5 @@ flowchart LR
 | `set_supplier_allocation` | type_reference | [supplier_accounts](../modules/supplier_accounts.md) | — |
 | `unlink_supplier_actor` | type_reference | [supplier_accounts](../modules/supplier_accounts.md) | — |
 | `update_supplier_account` | type_reference | [supplier_accounts](../modules/supplier_accounts.md) | — |
-| `update_supplier_window` | type_reference | [supplier_accounts](../modules/supplier_accounts.md) | — |
+
+> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.

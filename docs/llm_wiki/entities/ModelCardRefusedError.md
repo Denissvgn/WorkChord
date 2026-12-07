@@ -27,17 +27,20 @@ A request whose body is well formed but names something that does not exist.
 flowchart LR
     n0["ModelCardRefusedError (backend/app/services/model_card_service.py)"]
     n1["Exception"]
-    n2["backend/app/routers/agent_catalog.py"]
-    n3["ModelCardService._comparable (backend/app/services/model_card_service.py)"]
-    n4["ModelCardService._entries (backend/app/services/model_card_service.py)"]
+    n2["backend/app/mcp_server.py"]
+    n3["backend/app/routers/agent_catalog.py"]
+    n4["ModelCardService._comparable (backend/app/services/model_card_service.py)"]
+    n5["ModelCardService._entries (backend/app/services/model_card_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
     n4 --> n0
+    n5 --> n0
     click n0 "../modules/model_card_service.md"
-    click n2 "../modules/agent_catalog.md"
-    click n3 "../modules/model_card_service.md"
+    click n2 "../modules/mcp_server.md"
+    click n3 "../modules/agent_catalog.md"
     click n4 "../modules/model_card_service.md"
+    click n5 "../modules/model_card_service.md"
 ```
 
 ### Summary
@@ -56,6 +59,7 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `mcp_server` | import | [mcp_server](../modules/mcp_server.md) | — |
 | `agent_catalog` | import | [agent_catalog](../modules/agent_catalog.md) | — |
 | `ModelCardService._comparable` | call | [model_card_service](../modules/model_card_service.md) | 1 |
 | `ModelCardService._entries` | call | [model_card_service](../modules/model_card_service.md) | 1 |

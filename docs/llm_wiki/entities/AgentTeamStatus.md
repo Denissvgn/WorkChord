@@ -1,6 +1,6 @@
 # AgentTeamStatus
 
-**Location:** `frontend/src/types/agent.ts:1021`
+**Location:** `frontend/src/types/agent.ts:1097`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)
@@ -43,14 +43,14 @@ flowchart LR
     n2["frontend/src/components/team/ConnectAgentSteps.test.tsx"]
     n3["frontend/src/components/team/directoryModel.test.ts"]
     n4["indexTeamStatus (frontend/src/components/team/directoryModel.ts)"]
-    n5["frontend/src/components/team/TeamProfileManager.test.tsx"]
-    n6["frontend/src/features/agentTeamSetup/connectAgent.test.ts"]
-    n7["buildConnectedMember (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n8["currentPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n9["hasPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n10["recoveryMembers (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n11["replacesPendingPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n12["waitingMembers (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n5["frontend/src/components/team/IdentityChangeRemedy.test.tsx"]
+    n6["frontend/src/components/team/TeamProfileManager.test.tsx"]
+    n7["frontend/src/features/agentTeamSetup/connectAgent.test.ts"]
+    n8["buildConnectedMember (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n9["currentPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n10["hasPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n11["recoveryMembers (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n12["replacesPendingPM (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -68,9 +68,9 @@ flowchart LR
     click n2 "../modules/ConnectAgentSteps.test.md"
     click n3 "../modules/directoryModel.test.md"
     click n4 "../modules/directoryModel.md"
-    click n5 "../modules/TeamProfileManager.test.md"
-    click n6 "../modules/connectAgent.test.md"
-    click n7 "../modules/connectAgent.md"
+    click n5 "../modules/IdentityChangeRemedy.test.md"
+    click n6 "../modules/TeamProfileManager.test.md"
+    click n7 "../modules/connectAgent.test.md"
     click n8 "../modules/connectAgent.md"
     click n9 "../modules/connectAgent.md"
     click n10 "../modules/connectAgent.md"
@@ -92,6 +92,7 @@ flowchart LR
 | `ConnectAgentSteps.test` | import | [ConnectAgentSteps.test](../modules/ConnectAgentSteps.test.md) | — |
 | `directoryModel.test` | import | [directoryModel.test](../modules/directoryModel.test.md) | — |
 | `indexTeamStatus` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
+| `IdentityChangeRemedy.test` | import | [IdentityChangeRemedy.test](../modules/IdentityChangeRemedy.test.md) | — |
 | `TeamProfileManager.test` | import | [TeamProfileManager.test](../modules/TeamProfileManager.test.md) | — |
 | `connectAgent.test` | import | [connectAgent.test](../modules/connectAgent.test.md) | — |
 | `buildConnectedMember` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
@@ -99,6 +100,5 @@ flowchart LR
 | `hasPM` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `recoveryMembers` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 | `replacesPendingPM` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
-| `waitingMembers` | type_reference | [connectAgent](../modules/connectAgent.md) | — |
 
-> References: showing 12 of 16 logical references; 4 omitted by the 12-row generated summary limit.
+> References: showing 12 of 17 logical references; 5 omitted by the 12-row generated summary limit.

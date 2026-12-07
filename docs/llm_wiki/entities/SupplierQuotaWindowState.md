@@ -104,4 +104,4 @@ flowchart LR
 | `SupplierQuotaService.current_state` | type_reference | [supplier_quota_service](../modules/supplier_quota_service.md) | — |
 | `SupplierRunService._state_at` | type_reference | [supplier_run_service](../modules/supplier_run_service.md) | — |
 
-> References: showing 12 of 17 logical references; 5 omitted by the 12-row generated summary limit.
+> References: showing 12 of 18 logical references; 6 omitted by the 12-row generated summary limit.

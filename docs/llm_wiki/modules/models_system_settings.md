@@ -49,6 +49,7 @@ flowchart LR
     n9 --> n1
     n9 --> n2
     n9 --> n4
+    n9 --> n6
     click n0 "../modules/demo_workspace.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/demo_mode.md"

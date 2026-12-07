@@ -18,18 +18,18 @@
     "by_kind": {
       "api-contracts": 0,
       "dependencies": 1,
-      "entities": 2253,
-      "flows": 733,
+      "entities": 2286,
+      "flows": 739,
       "guides": 0,
       "index": 1,
       "infrastructure": 15,
       "load-order": 1,
       "log": 1,
-      "modules": 1433,
+      "modules": 1451,
       "workflows": 342
     },
     "dependency_architecture": 2,
-    "total": 4780
+    "total": 4837
   },
   "dependency_pages": {
     "count": 2,
@@ -14119,7 +14119,7 @@
             "backend/app/utils/time.py",
             "backend/app/services/supplier_limit_service.py"
           ],
-          "step_count": 350,
+          "step_count": 352,
           "truncated": true
         }
       },
@@ -14952,7 +14952,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 331,
+              "line": 337,
               "step": "SupplierQuotaService.account_view",
               "step_index": 5,
               "target": "windows.append"
@@ -15010,7 +15010,7 @@
             "backend/app/services/supplier_run_service.py",
             "backend/app/services/supplier_limit_service.py"
           ],
-          "step_count": 172,
+          "step_count": 185,
           "truncated": true
         }
       },
@@ -20765,7 +20765,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 331,
+              "line": 337,
               "step": "SupplierQuotaService.account_view",
               "step_index": 9,
               "target": "windows.append"
@@ -20780,25 +20780,25 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 371,
+              "line": 405,
               "step": "SupplierQuotaService.list_accounts",
               "target": "(await self.db.scalars(select(SupplierAccount).order_by(SupplierAccount.key))).all"
             },
             {
               "kind": "unresolved_call",
-              "line": 371,
+              "line": 405,
               "step": "SupplierQuotaService.list_accounts",
               "target": "self.db.scalars"
             },
             {
               "kind": "unresolved_call",
-              "line": 371,
+              "line": 405,
               "step": "SupplierQuotaService.list_accounts",
               "target": "select(SupplierAccount).order_by"
             },
             {
               "kind": "external_call",
-              "line": 371,
+              "line": 405,
               "step": "SupplierQuotaService.list_accounts",
               "target": "select"
             },
@@ -20841,7 +20841,7 @@
             "backend/app/services/supplier_run_service.py",
             "backend/app/services/supplier_limit_service.py"
           ],
-          "step_count": 166,
+          "step_count": 179,
           "truncated": true
         }
       },
@@ -20934,7 +20934,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 393,
+              "line": 427,
               "step": "SupplierQuotaService.ledger",
               "step_index": 2,
               "target": "items.append"
@@ -20949,37 +20949,37 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 221,
+              "line": 224,
               "step": "SupplierQuotaService._account",
               "target": "self.db.get"
             },
             {
               "kind": "external_call",
-              "line": 223,
+              "line": 226,
               "step": "SupplierQuotaService._account",
               "target": "LookupError"
             },
             {
               "kind": "unresolved_call",
-              "line": 384,
+              "line": 418,
               "step": "SupplierQuotaService.ledger",
               "target": "select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin(SupplierQuotaWindowState, SupplierQuotaWindowState.id == SupplierQuotaLedgerEntry.window_state_id).outerjoin(SupplierQuotaWindow, SupplierQuotaWindow.id == SupplierQuotaWindowState.window_id).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 384,
+              "line": 418,
               "step": "SupplierQuotaService.ledger",
               "target": "select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin(SupplierQuotaWindowState, SupplierQuotaWindowState.id == SupplierQuotaLedgerEntry.window_state_id).outerjoin"
             },
             {
               "kind": "unresolved_call",
-              "line": 384,
+              "line": 418,
               "step": "SupplierQuotaService.ledger",
               "target": "select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin"
             },
             {
               "kind": "external_call",
-              "line": 384,
+              "line": 418,
               "step": "SupplierQuotaService.ledger",
               "target": "select"
             },
@@ -21049,13 +21049,13 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 126,
+              "line": 127,
               "step": "lock_supplier_account",
               "target": "db.flush"
             },
             {
               "kind": "unresolved_call",
-              "line": 128,
+              "line": 129,
               "step": "lock_supplier_account",
               "target": "db.scalar"
             },
@@ -22103,7 +22103,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 262,
+              "line": 263,
               "step": "resolve_http_identity",
               "step_index": 2,
               "target": "contexts.append"
@@ -22111,7 +22111,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 264,
+              "line": 265,
               "step": "resolve_http_identity",
               "step_index": 2,
               "target": "contexts.append"
@@ -22119,7 +22119,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 276,
+              "line": 277,
               "step": "resolve_http_identity",
               "step_index": 2,
               "target": "contexts.append"
@@ -22127,7 +22127,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 288,
+              "line": 289,
               "step": "resolve_http_identity",
               "step_index": 2,
               "target": "tokens.append"
@@ -22135,7 +22135,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 297,
+              "line": 298,
               "step": "resolve_http_identity",
               "step_index": 2,
               "target": "tokens.append"
@@ -22143,7 +22143,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 307,
+              "line": 308,
               "step": "resolve_http_identity",
               "step_index": 2,
               "target": "contexts.append"
@@ -22151,19 +22151,13 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 312,
+              "line": 313,
               "step": "resolve_http_identity",
               "step_index": 2,
               "target": "contexts.append"
             }
           ],
           "gaps": [
-            {
-              "kind": "unresolved_call",
-              "line": 245,
-              "step": "resolve_http_identity",
-              "target": "request.headers.get"
-            },
             {
               "kind": "unresolved_call",
               "line": 246,
@@ -22173,6 +22167,12 @@
             {
               "kind": "unresolved_call",
               "line": 247,
+              "step": "resolve_http_identity",
+              "target": "request.headers.get"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 248,
               "step": "resolve_http_identity",
               "target": "request.headers.get"
             },
@@ -24603,51 +24603,51 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 508,
+              "line": 540,
               "step": "SupplierCapacityService.read",
-              "step_index": 10,
+              "step_index": 9,
               "target": "models.append"
             },
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 535,
+              "line": 567,
               "step": "SupplierCapacityService.read",
-              "step_index": 10,
+              "step_index": 9,
               "target": "pairs.update"
             },
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 547,
+              "line": 579,
               "step": "SupplierCapacityService.read",
-              "step_index": 10,
+              "step_index": 9,
               "target": "models.append"
             }
           ],
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 167,
+              "line": 168,
               "step": "read_access",
               "target": "authority.scopes.intersection"
             },
             {
               "kind": "external_call",
-              "line": 174,
+              "line": 177,
               "step": "read_access",
               "target": "any"
             },
             {
               "kind": "unresolved_call",
-              "line": 174,
+              "line": 177,
               "step": "read_access",
               "target": "authority.allows"
             },
             {
               "kind": "external_call",
-              "line": 50,
-              "step": "_access",
+              "line": 289,
+              "step": "read_supplier_capacity",
               "target": "getattr"
             },
             {
@@ -24655,6 +24655,12 @@
               "line": 24,
               "step": "as_utc",
               "target": "value.replace"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 25,
+              "step": "as_utc",
+              "target": "value.astimezone"
             },
             {
               "kind": "step_limit",
@@ -24683,7 +24689,7 @@
             "backend/app/utils/time.py",
             "backend/app/services/supplier_limit_service.py"
           ],
-          "step_count": 312,
+          "step_count": 325,
           "truncated": true
         }
       },
@@ -27543,19 +27549,19 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 167,
+              "line": 168,
               "step": "read_access",
               "target": "authority.scopes.intersection"
             },
             {
               "kind": "external_call",
-              "line": 174,
+              "line": 177,
               "step": "read_access",
               "target": "any"
             },
             {
               "kind": "unresolved_call",
-              "line": 174,
+              "line": 177,
               "step": "read_access",
               "target": "authority.allows"
             },
@@ -35248,7 +35254,7 @@
             "backend/app/schemas/agent.py",
             "backend/app/schemas/agent_routing.py"
           ],
-          "step_count": 509,
+          "step_count": 512,
           "truncated": true
         }
       },
@@ -35338,7 +35344,7 @@
             "backend/app/schemas/agent_planning.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 358,
+          "step_count": 361,
           "truncated": true
         }
       },
@@ -35428,7 +35434,7 @@
             "backend/app/services/outbound_webhook_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 387,
+          "step_count": 390,
           "truncated": true
         }
       },
@@ -35516,7 +35522,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 314,
+          "step_count": 317,
           "truncated": true
         }
       },
@@ -35606,7 +35612,7 @@
             "backend/app/schemas/agent_planning.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 358,
+          "step_count": 361,
           "truncated": true
         }
       },
@@ -35696,7 +35702,7 @@
             "backend/app/schemas/agent_planning.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 358,
+          "step_count": 361,
           "truncated": true
         }
       },
@@ -35786,7 +35792,7 @@
             "backend/app/schemas/agent_planning.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 358,
+          "step_count": 361,
           "truncated": true
         }
       },
@@ -35880,7 +35886,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 452,
+          "step_count": 455,
           "truncated": true
         }
       },
@@ -35966,7 +35972,7 @@
             "backend/app/utils/time.py",
             "backend/app/models/identity.py"
           ],
-          "step_count": 307,
+          "step_count": 310,
           "truncated": true
         }
       },
@@ -36052,7 +36058,7 @@
             "backend/app/utils/time.py",
             "backend/app/models/identity.py"
           ],
-          "step_count": 306,
+          "step_count": 309,
           "truncated": true
         }
       },
@@ -36140,7 +36146,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/agent_work_service.py"
           ],
-          "step_count": 310,
+          "step_count": 313,
           "truncated": true
         }
       },
@@ -36229,7 +36235,7 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 478,
+          "step_count": 481,
           "truncated": true
         }
       },
@@ -36324,7 +36330,7 @@
             "backend/app/services/outbound_webhook_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 559,
+          "step_count": 562,
           "truncated": true
         }
       },
@@ -36413,7 +36419,7 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 310,
+          "step_count": 313,
           "truncated": true
         }
       },
@@ -36505,7 +36511,7 @@
             "backend/app/models/task_brief.py",
             "backend/app/services/snapshot_service.py"
           ],
-          "step_count": 699,
+          "step_count": 702,
           "truncated": true
         }
       },
@@ -36611,7 +36617,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 707,
+          "step_count": 710,
           "truncated": true
         }
       },
@@ -36699,7 +36705,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/agent_work_service.py"
           ],
-          "step_count": 310,
+          "step_count": 313,
           "truncated": true
         }
       },
@@ -36792,7 +36798,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 454,
+          "step_count": 457,
           "truncated": true
         }
       },
@@ -36882,7 +36888,7 @@
             "backend/app/schemas/agent_planning.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 358,
+          "step_count": 361,
           "truncated": true
         }
       },
@@ -36973,11 +36979,101 @@
             "backend/app/models/agent.py",
             "backend/app/schemas/agent_planning.py"
           ],
-          "step_count": 349,
+          "step_count": 352,
           "truncated": true
         }
       },
       "id": "mcp-agent_create_model_binding",
+      "language": "python"
+    },
+    {
+      "category": "mcp",
+      "detector": "builtin",
+      "entry_point": {
+        "label": "agent_create_model_card",
+        "source_path": "backend/app/mcp_server.py",
+        "symbol": "agent_create_model_card"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "external_call",
+              "line": 100,
+              "step": "scope_requirement_is_mutating",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 101,
+              "step": "scope_requirement_is_mutating",
+              "target": "any"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 101,
+              "step": "scope_requirement_is_mutating",
+              "target": "scope.endswith"
+            },
+            {
+              "kind": "external_call",
+              "line": 102,
+              "step": "scope_requirement_is_mutating",
+              "target": "any"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 103,
+              "step": "scope_requirement_is_mutating",
+              "target": "scope.endswith"
+            },
+            {
+              "kind": "step_limit",
+              "line": 0,
+              "step": "agent_create_model_card",
+              "target": "first 12 steps"
+            },
+            {
+              "kind": "truncated_flow",
+              "line": 0,
+              "step": "agent_create_model_card",
+              "target": "depth limit"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": true
+        },
+        "flow": {
+          "modules_touched": [
+            "backend/app/mcp_server.py",
+            "backend/app/maintenance.py",
+            "backend/app/config.py",
+            "backend/app/commands.py",
+            "backend/app/services/task_reactivation_service.py",
+            "backend/app/authority.py",
+            "backend/app/services/delivery_dependency_service.py",
+            "backend/app/services/task_service.py",
+            "backend/app/services/task_brief_service.py",
+            "backend/app/services/accepted_prerequisites.py",
+            "backend/app/services/discussion_service.py",
+            "backend/app/models/outbound_webhook.py",
+            "backend/app/services/identity_service.py",
+            "backend/app/services/agent_service.py",
+            "backend/app/utils/time.py",
+            "backend/app/models/identity.py",
+            "backend/app/mcp_agent_tools.py",
+            "backend/app/services/model_card_service.py",
+            "backend/app/services/agent_model_catalog_service.py",
+            "backend/app/schemas/agent_planning.py"
+          ],
+          "step_count": 322,
+          "truncated": true
+        }
+      },
+      "id": "mcp-agent_create_model_card",
       "language": "python"
     },
     {
@@ -37064,7 +37160,7 @@
             "backend/app/models/agent.py",
             "backend/app/schemas/agent_planning.py"
           ],
-          "step_count": 349,
+          "step_count": 352,
           "truncated": true
         }
       },
@@ -37154,7 +37250,7 @@
             "backend/app/schemas/agent_planning.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 358,
+          "step_count": 361,
           "truncated": true
         }
       },
@@ -37244,7 +37340,7 @@
             "backend/app/schemas/agent_planning.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 358,
+          "step_count": 361,
           "truncated": true
         }
       },
@@ -37334,7 +37430,7 @@
             "backend/app/schemas/agent_planning.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 358,
+          "step_count": 361,
           "truncated": true
         }
       },
@@ -37423,7 +37519,7 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 310,
+          "step_count": 313,
           "truncated": true
         }
       },
@@ -37513,7 +37609,7 @@
             "backend/app/models/agent.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 355,
+          "step_count": 358,
           "truncated": true
         }
       },
@@ -37612,7 +37708,7 @@
             "backend/app/services/outbound_webhook_service.py",
             "backend/app/schemas/agent_planning.py"
           ],
-          "step_count": 640,
+          "step_count": 643,
           "truncated": true
         }
       },
@@ -37702,7 +37798,7 @@
             "backend/app/schemas/agent_planning.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 358,
+          "step_count": 361,
           "truncated": true
         }
       },
@@ -37792,7 +37888,7 @@
             "backend/app/schemas/agent_planning.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 358,
+          "step_count": 361,
           "truncated": true
         }
       },
@@ -37882,7 +37978,7 @@
             "backend/app/schemas/agent_planning.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 358,
+          "step_count": 361,
           "truncated": true
         }
       },
@@ -37970,7 +38066,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/agent_work_service.py"
           ],
-          "step_count": 310,
+          "step_count": 313,
           "truncated": true
         }
       },
@@ -38060,7 +38156,7 @@
             "backend/app/models/agent.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 359,
+          "step_count": 362,
           "truncated": true
         }
       },
@@ -38150,7 +38246,7 @@
             "backend/app/schemas/agent_planning.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 356,
+          "step_count": 359,
           "truncated": true
         }
       },
@@ -38241,7 +38337,7 @@
             "backend/app/models/agent.py",
             "backend/app/schemas/agent_planning.py"
           ],
-          "step_count": 349,
+          "step_count": 352,
           "truncated": true
         }
       },
@@ -38332,7 +38428,7 @@
             "backend/app/models/agent.py",
             "backend/app/schemas/agent_planning.py"
           ],
-          "step_count": 349,
+          "step_count": 352,
           "truncated": true
         }
       },
@@ -38421,7 +38517,7 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 310,
+          "step_count": 313,
           "truncated": true
         }
       },
@@ -38510,7 +38606,7 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 310,
+          "step_count": 313,
           "truncated": true
         }
       },
@@ -38599,7 +38695,7 @@
             "backend/app/services/outbound_webhook_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 355,
+          "step_count": 358,
           "truncated": true
         }
       },
@@ -38694,7 +38790,7 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 549,
+          "step_count": 552,
           "truncated": true
         }
       },
@@ -38803,7 +38899,7 @@
             "backend/app/services/external_link_service.py",
             "backend/app/refusal_next_steps.py"
           ],
-          "step_count": 1144,
+          "step_count": 1147,
           "truncated": true
         }
       },
@@ -38893,7 +38989,7 @@
             "backend/app/query_limits.py",
             "backend/app/schemas/execution_usage.py"
           ],
-          "step_count": 351,
+          "step_count": 354,
           "truncated": true
         }
       },
@@ -38985,7 +39081,7 @@
             "backend/app/schemas/delivery_metrics.py",
             "backend/app/schemas/execution_usage.py"
           ],
-          "step_count": 605,
+          "step_count": 608,
           "truncated": true
         }
       },
@@ -39086,7 +39182,7 @@
             "backend/app/services/merge_approval_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 620,
+          "step_count": 623,
           "truncated": true
         }
       },
@@ -39193,7 +39289,7 @@
             "backend/app/schemas/task.py",
             "backend/app/services/plan_checkpoints.py"
           ],
-          "step_count": 1232,
+          "step_count": 1235,
           "truncated": true
         }
       },
@@ -39289,7 +39385,7 @@
             "backend/app/refusal_next_steps.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 409,
+          "step_count": 412,
           "truncated": true
         }
       },
@@ -39379,11 +39475,190 @@
             "backend/app/services/supplier_capacity_service.py",
             "backend/app/schemas/agent_routing.py"
           ],
-          "step_count": 394,
+          "step_count": 397,
           "truncated": true
         }
       },
       "id": "mcp-agent_get_model_binding",
+      "language": "python"
+    },
+    {
+      "category": "mcp",
+      "detector": "builtin",
+      "entry_point": {
+        "label": "agent_get_model_capacity",
+        "source_path": "backend/app/mcp_server.py",
+        "symbol": "agent_get_model_capacity"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "external_call",
+              "line": 100,
+              "step": "scope_requirement_is_mutating",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 101,
+              "step": "scope_requirement_is_mutating",
+              "target": "any"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 101,
+              "step": "scope_requirement_is_mutating",
+              "target": "scope.endswith"
+            },
+            {
+              "kind": "external_call",
+              "line": 102,
+              "step": "scope_requirement_is_mutating",
+              "target": "any"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 103,
+              "step": "scope_requirement_is_mutating",
+              "target": "scope.endswith"
+            },
+            {
+              "kind": "step_limit",
+              "line": 0,
+              "step": "agent_get_model_capacity",
+              "target": "first 12 steps"
+            },
+            {
+              "kind": "truncated_flow",
+              "line": 0,
+              "step": "agent_get_model_capacity",
+              "target": "depth limit"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": true
+        },
+        "flow": {
+          "modules_touched": [
+            "backend/app/mcp_server.py",
+            "backend/app/maintenance.py",
+            "backend/app/config.py",
+            "backend/app/commands.py",
+            "backend/app/services/task_reactivation_service.py",
+            "backend/app/authority.py",
+            "backend/app/services/delivery_dependency_service.py",
+            "backend/app/services/task_service.py",
+            "backend/app/services/task_brief_service.py",
+            "backend/app/services/accepted_prerequisites.py",
+            "backend/app/services/discussion_service.py",
+            "backend/app/models/outbound_webhook.py",
+            "backend/app/services/identity_service.py",
+            "backend/app/services/agent_service.py",
+            "backend/app/utils/time.py",
+            "backend/app/models/identity.py",
+            "backend/app/mcp_agent_tools.py",
+            "backend/app/services/supplier_quota_service.py",
+            "backend/app/services/supplier_capacity_service.py",
+            "backend/app/services/supplier_limit_service.py"
+          ],
+          "step_count": 603,
+          "truncated": true
+        }
+      },
+      "id": "mcp-agent_get_model_capacity",
+      "language": "python"
+    },
+    {
+      "category": "mcp",
+      "detector": "builtin",
+      "entry_point": {
+        "label": "agent_get_model_card",
+        "source_path": "backend/app/mcp_server.py",
+        "symbol": "agent_get_model_card"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "external_call",
+              "line": 100,
+              "step": "scope_requirement_is_mutating",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 101,
+              "step": "scope_requirement_is_mutating",
+              "target": "any"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 101,
+              "step": "scope_requirement_is_mutating",
+              "target": "scope.endswith"
+            },
+            {
+              "kind": "external_call",
+              "line": 102,
+              "step": "scope_requirement_is_mutating",
+              "target": "any"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 103,
+              "step": "scope_requirement_is_mutating",
+              "target": "scope.endswith"
+            },
+            {
+              "kind": "step_limit",
+              "line": 0,
+              "step": "agent_get_model_card",
+              "target": "first 12 steps"
+            },
+            {
+              "kind": "truncated_flow",
+              "line": 0,
+              "step": "agent_get_model_card",
+              "target": "depth limit"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": true
+        },
+        "flow": {
+          "modules_touched": [
+            "backend/app/mcp_server.py",
+            "backend/app/maintenance.py",
+            "backend/app/config.py",
+            "backend/app/commands.py",
+            "backend/app/services/task_reactivation_service.py",
+            "backend/app/authority.py",
+            "backend/app/services/delivery_dependency_service.py",
+            "backend/app/services/task_service.py",
+            "backend/app/services/task_brief_service.py",
+            "backend/app/services/accepted_prerequisites.py",
+            "backend/app/services/discussion_service.py",
+            "backend/app/models/outbound_webhook.py",
+            "backend/app/services/identity_service.py",
+            "backend/app/services/agent_service.py",
+            "backend/app/utils/time.py",
+            "backend/app/models/identity.py",
+            "backend/app/mcp_agent_tools.py",
+            "backend/app/services/model_card_service.py",
+            "backend/app/schemas/model_card.py"
+          ],
+          "step_count": 343,
+          "truncated": true
+        }
+      },
+      "id": "mcp-agent_get_model_card",
       "language": "python"
     },
     {
@@ -39470,7 +39745,7 @@
             "backend/app/services/supplier_capacity_service.py",
             "backend/app/services/supplier_limit_service.py"
           ],
-          "step_count": 427,
+          "step_count": 432,
           "truncated": true
         }
       },
@@ -39569,7 +39844,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/services/supplier_limit_service.py"
           ],
-          "step_count": 717,
+          "step_count": 720,
           "truncated": true
         }
       },
@@ -39668,7 +39943,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/services/supplier_limit_service.py"
           ],
-          "step_count": 795,
+          "step_count": 798,
           "truncated": true
         }
       },
@@ -39778,7 +40053,7 @@
             "backend/app/services/supplier_limit_service.py",
             "backend/app/services/work_metrics.py"
           ],
-          "step_count": 1147,
+          "step_count": 1150,
           "truncated": true
         }
       },
@@ -39868,11 +40143,101 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 338,
+          "step_count": 341,
           "truncated": true
         }
       },
       "id": "mcp-agent_get_run_detail",
+      "language": "python"
+    },
+    {
+      "category": "mcp",
+      "detector": "builtin",
+      "entry_point": {
+        "label": "agent_get_supplier_quota",
+        "source_path": "backend/app/mcp_server.py",
+        "symbol": "agent_get_supplier_quota"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "external_call",
+              "line": 100,
+              "step": "scope_requirement_is_mutating",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 101,
+              "step": "scope_requirement_is_mutating",
+              "target": "any"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 101,
+              "step": "scope_requirement_is_mutating",
+              "target": "scope.endswith"
+            },
+            {
+              "kind": "external_call",
+              "line": 102,
+              "step": "scope_requirement_is_mutating",
+              "target": "any"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 103,
+              "step": "scope_requirement_is_mutating",
+              "target": "scope.endswith"
+            },
+            {
+              "kind": "step_limit",
+              "line": 0,
+              "step": "agent_get_supplier_quota",
+              "target": "first 12 steps"
+            },
+            {
+              "kind": "truncated_flow",
+              "line": 0,
+              "step": "agent_get_supplier_quota",
+              "target": "depth limit"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": true
+        },
+        "flow": {
+          "modules_touched": [
+            "backend/app/mcp_server.py",
+            "backend/app/maintenance.py",
+            "backend/app/config.py",
+            "backend/app/commands.py",
+            "backend/app/services/task_reactivation_service.py",
+            "backend/app/authority.py",
+            "backend/app/services/delivery_dependency_service.py",
+            "backend/app/services/task_service.py",
+            "backend/app/services/task_brief_service.py",
+            "backend/app/services/accepted_prerequisites.py",
+            "backend/app/services/discussion_service.py",
+            "backend/app/models/outbound_webhook.py",
+            "backend/app/services/identity_service.py",
+            "backend/app/services/agent_service.py",
+            "backend/app/utils/time.py",
+            "backend/app/models/identity.py",
+            "backend/app/mcp_agent_tools.py",
+            "backend/app/services/supplier_quota_service.py",
+            "backend/app/services/supplier_run_service.py",
+            "backend/app/services/supplier_limit_service.py"
+          ],
+          "step_count": 449,
+          "truncated": true
+        }
+      },
+      "id": "mcp-agent_get_supplier_quota",
       "language": "python"
     },
     {
@@ -39986,7 +40351,7 @@
             "backend/app/refusal_next_steps.py",
             "backend/app/schemas/task_domain.py"
           ],
-          "step_count": 1469,
+          "step_count": 1472,
           "truncated": true
         }
       },
@@ -40075,7 +40440,7 @@
             "backend/app/services/task_timeline_service.py",
             "backend/app/query_limits.py"
           ],
-          "step_count": 422,
+          "step_count": 425,
           "truncated": true
         }
       },
@@ -40179,7 +40544,7 @@
             "backend/app/models/task_acceptance.py",
             "backend/app/services/task_postponement_service.py"
           ],
-          "step_count": 818,
+          "step_count": 821,
           "truncated": true
         }
       },
@@ -40267,7 +40632,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/task_postponement_service.py"
           ],
-          "step_count": 349,
+          "step_count": 352,
           "truncated": true
         }
       },
@@ -40355,7 +40720,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/routers/task_domain.py"
           ],
-          "step_count": 337,
+          "step_count": 340,
           "truncated": true
         }
       },
@@ -40447,7 +40812,7 @@
             "backend/app/services/task_review_projection.py",
             "backend/app/models/task_acceptance.py"
           ],
-          "step_count": 401,
+          "step_count": 404,
           "truncated": true
         }
       },
@@ -40536,7 +40901,7 @@
             "backend/app/services/agent_routing_service.py",
             "backend/app/schemas/agent_routing.py"
           ],
-          "step_count": 341,
+          "step_count": 344,
           "truncated": true
         }
       },
@@ -40627,7 +40992,7 @@
             "backend/app/services/review_provenance.py",
             "backend/app/services/task_replacement_service.py"
           ],
-          "step_count": 468,
+          "step_count": 471,
           "truncated": true
         }
       },
@@ -40719,7 +41084,7 @@
             "backend/app/schemas/network_access.py",
             "backend/app/autonomy/canonical.py"
           ],
-          "step_count": 557,
+          "step_count": 560,
           "truncated": true
         }
       },
@@ -40811,7 +41176,7 @@
             "backend/app/schemas/network_access.py",
             "backend/app/autonomy/canonical.py"
           ],
-          "step_count": 562,
+          "step_count": 565,
           "truncated": true
         }
       },
@@ -40906,7 +41271,7 @@
             "backend/app/schemas/agent.py",
             "backend/app/schemas/agent_routing.py"
           ],
-          "step_count": 582,
+          "step_count": 585,
           "truncated": true
         }
       },
@@ -40995,7 +41360,7 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 363,
+          "step_count": 366,
           "truncated": true
         }
       },
@@ -41084,7 +41449,7 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 381,
+          "step_count": 384,
           "truncated": true
         }
       },
@@ -41182,7 +41547,7 @@
             "backend/app/services/merge_approval_service.py",
             "backend/app/services/delivery_merge_gate.py"
           ],
-          "step_count": 623,
+          "step_count": 626,
           "truncated": true
         }
       },
@@ -41273,11 +41638,101 @@
             "backend/app/services/supplier_capacity_service.py",
             "backend/app/schemas/agent_routing.py"
           ],
-          "step_count": 396,
+          "step_count": 399,
           "truncated": true
         }
       },
       "id": "mcp-agent_list_model_bindings",
+      "language": "python"
+    },
+    {
+      "category": "mcp",
+      "detector": "builtin",
+      "entry_point": {
+        "label": "agent_list_model_cards",
+        "source_path": "backend/app/mcp_server.py",
+        "symbol": "agent_list_model_cards"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "external_call",
+              "line": 100,
+              "step": "scope_requirement_is_mutating",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 101,
+              "step": "scope_requirement_is_mutating",
+              "target": "any"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 101,
+              "step": "scope_requirement_is_mutating",
+              "target": "scope.endswith"
+            },
+            {
+              "kind": "external_call",
+              "line": 102,
+              "step": "scope_requirement_is_mutating",
+              "target": "any"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 103,
+              "step": "scope_requirement_is_mutating",
+              "target": "scope.endswith"
+            },
+            {
+              "kind": "step_limit",
+              "line": 0,
+              "step": "agent_list_model_cards",
+              "target": "first 12 steps"
+            },
+            {
+              "kind": "truncated_flow",
+              "line": 0,
+              "step": "agent_list_model_cards",
+              "target": "depth limit"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": true
+        },
+        "flow": {
+          "modules_touched": [
+            "backend/app/mcp_server.py",
+            "backend/app/maintenance.py",
+            "backend/app/config.py",
+            "backend/app/commands.py",
+            "backend/app/services/task_reactivation_service.py",
+            "backend/app/authority.py",
+            "backend/app/services/delivery_dependency_service.py",
+            "backend/app/services/task_service.py",
+            "backend/app/services/task_brief_service.py",
+            "backend/app/services/accepted_prerequisites.py",
+            "backend/app/services/discussion_service.py",
+            "backend/app/models/outbound_webhook.py",
+            "backend/app/services/identity_service.py",
+            "backend/app/services/agent_service.py",
+            "backend/app/utils/time.py",
+            "backend/app/models/identity.py",
+            "backend/app/mcp_agent_tools.py",
+            "backend/app/services/model_card_service.py",
+            "backend/app/query_limits.py",
+            "backend/app/schemas/model_card.py"
+          ],
+          "step_count": 354,
+          "truncated": true
+        }
+      },
+      "id": "mcp-agent_list_model_cards",
       "language": "python"
     },
     {
@@ -41365,7 +41820,7 @@
             "backend/app/services/supplier_capacity_service.py",
             "backend/app/services/supplier_limit_service.py"
           ],
-          "step_count": 422,
+          "step_count": 427,
           "truncated": true
         }
       },
@@ -41453,7 +41908,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/agent_work_service.py"
           ],
-          "step_count": 329,
+          "step_count": 332,
           "truncated": true
         }
       },
@@ -41543,7 +41998,7 @@
             "backend/app/services/agent_run_read_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 349,
+          "step_count": 352,
           "truncated": true
         }
       },
@@ -41633,7 +42088,7 @@
             "backend/app/services/work_metrics.py",
             "backend/app/schemas/task.py"
           ],
-          "step_count": 438,
+          "step_count": 441,
           "truncated": true
         }
       },
@@ -41729,7 +42184,7 @@
             "backend/app/schemas/agent.py",
             "backend/app/query_limits.py"
           ],
-          "step_count": 660,
+          "step_count": 663,
           "truncated": true
         }
       },
@@ -41819,7 +42274,7 @@
             "backend/app/schemas/agent_routing.py",
             "backend/app/services/agent_routing_policy.py"
           ],
-          "step_count": 387,
+          "step_count": 390,
           "truncated": true
         }
       },
@@ -41905,7 +42360,7 @@
             "backend/app/services/supplier_capacity_service.py",
             "backend/app/services/supplier_limit_service.py"
           ],
-          "step_count": 349,
+          "step_count": 354,
           "truncated": true
         }
       },
@@ -41995,7 +42450,7 @@
             "backend/app/schemas/agent_planning.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 362,
+          "step_count": 365,
           "truncated": true
         }
       },
@@ -42086,7 +42541,7 @@
             "backend/app/models/agent.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 373,
+          "step_count": 376,
           "truncated": true
         }
       },
@@ -42190,7 +42645,7 @@
             "backend/app/services/supplier_limit_service.py",
             "backend/app/services/work_metrics.py"
           ],
-          "step_count": 1074,
+          "step_count": 1077,
           "truncated": true
         }
       },
@@ -42280,7 +42735,7 @@
             "backend/app/schemas/agent_planning.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 355,
+          "step_count": 358,
           "truncated": true
         }
       },
@@ -42368,7 +42823,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/capacity_adjustments.py"
           ],
-          "step_count": 312,
+          "step_count": 315,
           "truncated": true
         }
       },
@@ -42456,7 +42911,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/capacity_transfers.py"
           ],
-          "step_count": 312,
+          "step_count": 315,
           "truncated": true
         }
       },
@@ -42544,7 +42999,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/capacity_transfers.py"
           ],
-          "step_count": 312,
+          "step_count": 315,
           "truncated": true
         }
       },
@@ -42632,7 +43087,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/iteration_date_move.py"
           ],
-          "step_count": 312,
+          "step_count": 315,
           "truncated": true
         }
       },
@@ -42728,7 +43183,7 @@
             "backend/app/services/team_service.py",
             "backend/app/schemas/iteration.py"
           ],
-          "step_count": 834,
+          "step_count": 837,
           "truncated": true
         }
       },
@@ -42817,7 +43272,7 @@
             "backend/app/services/agent_planning_service.py",
             "backend/app/schemas/agent_planning.py"
           ],
-          "step_count": 311,
+          "step_count": 314,
           "truncated": true
         }
       },
@@ -42924,7 +43379,7 @@
             "backend/app/models/agent.py",
             "backend/app/services/outbound_webhook_service.py"
           ],
-          "step_count": 1310,
+          "step_count": 1313,
           "truncated": true
         }
       },
@@ -43006,7 +43461,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/agent_profile_catalog_service.py"
           ],
-          "step_count": 235,
+          "step_count": 238,
           "truncated": true
         }
       },
@@ -43096,7 +43551,7 @@
             "backend/app/schemas/agent_planning.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 355,
+          "step_count": 358,
           "truncated": true
         }
       },
@@ -43182,7 +43637,7 @@
             "backend/app/utils/time.py",
             "backend/app/models/identity.py"
           ],
-          "step_count": 306,
+          "step_count": 309,
           "truncated": true
         }
       },
@@ -43268,7 +43723,7 @@
             "backend/app/utils/time.py",
             "backend/app/models/identity.py"
           ],
-          "step_count": 306,
+          "step_count": 309,
           "truncated": true
         }
       },
@@ -43356,7 +43811,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/execution_usage_service.py"
           ],
-          "step_count": 310,
+          "step_count": 313,
           "truncated": true
         }
       },
@@ -43446,7 +43901,7 @@
             "backend/app/schemas/agent_planning.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 360,
+          "step_count": 363,
           "truncated": true
         }
       },
@@ -43536,7 +43991,7 @@
             "backend/app/schemas/agent_planning.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 358,
+          "step_count": 361,
           "truncated": true
         }
       },
@@ -43625,7 +44080,7 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 310,
+          "step_count": 313,
           "truncated": true
         }
       },
@@ -43713,7 +44168,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/outbound_webhook_service.py"
           ],
-          "step_count": 345,
+          "step_count": 348,
           "truncated": true
         }
       },
@@ -43802,7 +44257,7 @@
             "backend/app/services/outbound_webhook_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 352,
+          "step_count": 355,
           "truncated": true
         }
       },
@@ -43891,7 +44346,7 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 310,
+          "step_count": 313,
           "truncated": true
         }
       },
@@ -43980,11 +44435,99 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 310,
+          "step_count": 313,
           "truncated": true
         }
       },
       "id": "mcp-agent_report_discovery",
+      "language": "python"
+    },
+    {
+      "category": "mcp",
+      "detector": "builtin",
+      "entry_point": {
+        "label": "agent_report_supplier_quota",
+        "source_path": "backend/app/mcp_server.py",
+        "symbol": "agent_report_supplier_quota"
+      },
+      "evidence": {
+        "data_flow": {
+          "boundary_effects": [],
+          "gaps": [
+            {
+              "kind": "external_call",
+              "line": 100,
+              "step": "scope_requirement_is_mutating",
+              "target": "isinstance"
+            },
+            {
+              "kind": "external_call",
+              "line": 101,
+              "step": "scope_requirement_is_mutating",
+              "target": "any"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 101,
+              "step": "scope_requirement_is_mutating",
+              "target": "scope.endswith"
+            },
+            {
+              "kind": "external_call",
+              "line": 102,
+              "step": "scope_requirement_is_mutating",
+              "target": "any"
+            },
+            {
+              "kind": "unresolved_call",
+              "line": 103,
+              "step": "scope_requirement_is_mutating",
+              "target": "scope.endswith"
+            },
+            {
+              "kind": "step_limit",
+              "line": 0,
+              "step": "agent_report_supplier_quota",
+              "target": "first 12 steps"
+            },
+            {
+              "kind": "truncated_flow",
+              "line": 0,
+              "step": "agent_report_supplier_quota",
+              "target": "depth limit"
+            }
+          ],
+          "generated": true,
+          "step_count": 12,
+          "transfer_count": 11,
+          "truncated": true
+        },
+        "flow": {
+          "modules_touched": [
+            "backend/app/mcp_server.py",
+            "backend/app/maintenance.py",
+            "backend/app/config.py",
+            "backend/app/commands.py",
+            "backend/app/services/task_reactivation_service.py",
+            "backend/app/authority.py",
+            "backend/app/services/delivery_dependency_service.py",
+            "backend/app/services/task_service.py",
+            "backend/app/services/task_brief_service.py",
+            "backend/app/services/accepted_prerequisites.py",
+            "backend/app/services/discussion_service.py",
+            "backend/app/models/outbound_webhook.py",
+            "backend/app/services/identity_service.py",
+            "backend/app/services/agent_service.py",
+            "backend/app/utils/time.py",
+            "backend/app/models/identity.py",
+            "backend/app/mcp_agent_tools.py",
+            "backend/app/services/supplier_quota_service.py"
+          ],
+          "step_count": 314,
+          "truncated": true
+        }
+      },
+      "id": "mcp-agent_report_supplier_quota",
       "language": "python"
     },
     {
@@ -44069,7 +44612,7 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 310,
+          "step_count": 313,
           "truncated": true
         }
       },
@@ -44159,7 +44702,7 @@
             "backend/app/schemas/agent_planning.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 358,
+          "step_count": 361,
           "truncated": true
         }
       },
@@ -44252,7 +44795,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/services/supplier_limit_service.py"
           ],
-          "step_count": 646,
+          "step_count": 649,
           "truncated": true
         }
       },
@@ -44334,7 +44877,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/agent_profile_catalog_service.py"
           ],
-          "step_count": 235,
+          "step_count": 238,
           "truncated": true
         }
       },
@@ -44436,7 +44979,7 @@
             "backend/app/services/merge_approval_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 593,
+          "step_count": 596,
           "truncated": true
         }
       },
@@ -44518,7 +45061,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/agent_skill_bundle_service.py"
           ],
-          "step_count": 248,
+          "step_count": 251,
           "truncated": true
         }
       },
@@ -44606,7 +45149,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/agent_skill_bundle_service.py"
           ],
-          "step_count": 322,
+          "step_count": 325,
           "truncated": true
         }
       },
@@ -44688,7 +45231,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/agent_skill_bundle_service.py"
           ],
-          "step_count": 248,
+          "step_count": 251,
           "truncated": true
         }
       },
@@ -44776,7 +45319,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/agent_skill_bundle_service.py"
           ],
-          "step_count": 324,
+          "step_count": 327,
           "truncated": true
         }
       },
@@ -44873,7 +45416,7 @@
             "backend/app/models/supplier_quota.py",
             "backend/app/services/outbound_webhook_service.py"
           ],
-          "step_count": 640,
+          "step_count": 643,
           "truncated": true
         }
       },
@@ -44962,7 +45505,7 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 310,
+          "step_count": 313,
           "truncated": true
         }
       },
@@ -45051,7 +45594,7 @@
             "backend/app/services/agent_work_service.py",
             "backend/app/schemas/agent.py"
           ],
-          "step_count": 310,
+          "step_count": 313,
           "truncated": true
         }
       },
@@ -45139,7 +45682,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/agent_work_service.py"
           ],
-          "step_count": 310,
+          "step_count": 313,
           "truncated": true
         }
       },
@@ -45229,7 +45772,7 @@
             "backend/app/schemas/agent_planning.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 358,
+          "step_count": 361,
           "truncated": true
         }
       },
@@ -45320,7 +45863,7 @@
             "backend/app/models/agent.py",
             "backend/app/schemas/agent_planning.py"
           ],
-          "step_count": 349,
+          "step_count": 352,
           "truncated": true
         }
       },
@@ -45411,7 +45954,7 @@
             "backend/app/models/agent.py",
             "backend/app/schemas/agent_planning.py"
           ],
-          "step_count": 349,
+          "step_count": 352,
           "truncated": true
         }
       },
@@ -45501,7 +46044,7 @@
             "backend/app/schemas/agent_planning.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 358,
+          "step_count": 361,
           "truncated": true
         }
       },
@@ -45591,7 +46134,7 @@
             "backend/app/schemas/agent_planning.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 358,
+          "step_count": 361,
           "truncated": true
         }
       },
@@ -45681,7 +46224,7 @@
             "backend/app/schemas/agent_planning.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 358,
+          "step_count": 361,
           "truncated": true
         }
       },
@@ -45771,7 +46314,7 @@
             "backend/app/schemas/agent_planning.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 358,
+          "step_count": 361,
           "truncated": true
         }
       },
@@ -45861,7 +46404,7 @@
             "backend/app/schemas/agent_planning.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 358,
+          "step_count": 361,
           "truncated": true
         }
       },
@@ -45951,7 +46494,7 @@
             "backend/app/schemas/agent_planning.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 358,
+          "step_count": 361,
           "truncated": true
         }
       },
@@ -46044,7 +46587,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/services/supplier_limit_service.py"
           ],
-          "step_count": 724,
+          "step_count": 727,
           "truncated": true
         }
       },
@@ -46137,7 +46680,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 452,
+          "step_count": 455,
           "truncated": true
         }
       },
@@ -46268,7 +46811,7 @@
             "backend/app/services/external_link_service.py",
             "backend/app/refusal_next_steps.py"
           ],
-          "step_count": 1074,
+          "step_count": 1077,
           "truncated": true
         }
       },
@@ -46351,7 +46894,7 @@
             "backend/app/services/iteration_service.py",
             "backend/app/services/calendar_rules.py"
           ],
-          "step_count": 250,
+          "step_count": 253,
           "truncated": true
         }
       },
@@ -46433,7 +46976,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/agent_profile_catalog_service.py"
           ],
-          "step_count": 235,
+          "step_count": 238,
           "truncated": true
         }
       },
@@ -46515,7 +47058,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/project_service.py"
           ],
-          "step_count": 256,
+          "step_count": 259,
           "truncated": true
         }
       },
@@ -46604,7 +47147,7 @@
             "backend/app/services/assignee_recommendation_service.py",
             "backend/app/schemas/team.py"
           ],
-          "step_count": 406,
+          "step_count": 409,
           "truncated": true
         }
       },
@@ -46693,7 +47236,7 @@
             "backend/app/services/assignee_recommendation_service.py",
             "backend/app/schemas/team.py"
           ],
-          "step_count": 411,
+          "step_count": 414,
           "truncated": true
         }
       },
@@ -46779,7 +47322,7 @@
             "backend/app/services/task_display_state.py",
             "backend/app/models/task_acceptance.py"
           ],
-          "step_count": 567,
+          "step_count": 570,
           "truncated": true
         }
       },
@@ -46902,7 +47445,7 @@
             "backend/app/services/supplier_capacity_service.py",
             "backend/app/services/supplier_limit_service.py"
           ],
-          "step_count": 515,
+          "step_count": 520,
           "truncated": true
         }
       },
@@ -46996,7 +47539,7 @@
             "backend/app/utils/url_policy.py",
             "backend/app/settings_read.py"
           ],
-          "step_count": 420,
+          "step_count": 423,
           "truncated": true
         }
       },
@@ -47091,7 +47634,7 @@
             "backend/app/schemas/network_access.py",
             "backend/app/autonomy/canonical.py"
           ],
-          "step_count": 585,
+          "step_count": 588,
           "truncated": true
         }
       },
@@ -47181,7 +47724,7 @@
             "backend/app/schemas/system_settings.py",
             "backend/app/utils/url_policy.py"
           ],
-          "step_count": 389,
+          "step_count": 392,
           "truncated": true
         }
       },
@@ -47322,7 +47865,7 @@
             "backend/app/services/review_provenance.py",
             "backend/app/services/task_replacement_service.py"
           ],
-          "step_count": 401,
+          "step_count": 404,
           "truncated": true
         }
       },
@@ -47405,7 +47948,7 @@
             "backend/app/services/agent_routing_service.py",
             "backend/app/schemas/agent_routing.py"
           ],
-          "step_count": 269,
+          "step_count": 272,
           "truncated": true
         }
       },
@@ -47488,7 +48031,7 @@
             "backend/app/services/task_timeline_service.py",
             "backend/app/query_limits.py"
           ],
-          "step_count": 351,
+          "step_count": 354,
           "truncated": true
         }
       },
@@ -47570,7 +48113,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/triage_service.py"
           ],
-          "step_count": 248,
+          "step_count": 251,
           "truncated": true
         }
       },
@@ -47619,7 +48162,7 @@
             {
               "confidence": "unknown",
               "kind": "environment_read",
-              "line": 206,
+              "line": 209,
               "step": "_current_agent_key",
               "step_index": 4,
               "target": "os.getenv"
@@ -47660,13 +48203,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 187,
+              "line": 190,
               "step": "_open_db_session",
               "target": "_session_factory"
             },
             {
               "kind": "external_call",
-              "line": 188,
+              "line": 191,
               "step": "_open_db_session",
               "target": "hasattr"
             },
@@ -47728,7 +48271,7 @@
             {
               "confidence": "unknown",
               "kind": "environment_read",
-              "line": 206,
+              "line": 209,
               "step": "_current_agent_key",
               "step_index": 4,
               "target": "os.getenv"
@@ -47769,13 +48312,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 187,
+              "line": 190,
               "step": "_open_db_session",
               "target": "_session_factory"
             },
             {
               "kind": "external_call",
-              "line": 188,
+              "line": 191,
               "step": "_open_db_session",
               "target": "hasattr"
             },
@@ -47837,7 +48380,7 @@
             {
               "confidence": "unknown",
               "kind": "environment_read",
-              "line": 206,
+              "line": 209,
               "step": "_current_agent_key",
               "step_index": 4,
               "target": "os.getenv"
@@ -47878,13 +48421,13 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 187,
+              "line": 190,
               "step": "_open_db_session",
               "target": "_session_factory"
             },
             {
               "kind": "external_call",
-              "line": 188,
+              "line": 191,
               "step": "_open_db_session",
               "target": "hasattr"
             },
@@ -48016,7 +48559,7 @@
             "backend/app/models/agent.py",
             "backend/app/schemas/triage.py"
           ],
-          "step_count": 375,
+          "step_count": 378,
           "truncated": true
         }
       },
@@ -48106,7 +48649,7 @@
             "backend/app/services/agent_planning_service.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 354,
+          "step_count": 357,
           "truncated": true
         }
       },
@@ -48197,7 +48740,7 @@
             "backend/app/services/release_service.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 351,
+          "step_count": 354,
           "truncated": true
         }
       },
@@ -48293,7 +48836,7 @@
             "backend/app/services/outbound_webhook_service.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 552,
+          "step_count": 555,
           "truncated": true
         }
       },
@@ -48400,7 +48943,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 761,
+          "step_count": 764,
           "truncated": true
         }
       },
@@ -48498,7 +49041,7 @@
             "backend/app/services/outbound_webhook_service.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 503,
+          "step_count": 506,
           "truncated": true
         }
       },
@@ -48596,7 +49139,7 @@
             "backend/app/models/request_source.py",
             "backend/app/services/outbound_webhook_service.py"
           ],
-          "step_count": 491,
+          "step_count": 494,
           "truncated": true
         }
       },
@@ -48690,7 +49233,7 @@
             "backend/app/schemas/external_link.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 461,
+          "step_count": 464,
           "truncated": true
         }
       },
@@ -48785,7 +49328,7 @@
             "backend/app/services/outbound_webhook_service.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 521,
+          "step_count": 524,
           "truncated": true
         }
       },
@@ -48876,7 +49419,7 @@
             "backend/app/models/agent.py",
             "backend/app/schemas/triage.py"
           ],
-          "step_count": 375,
+          "step_count": 378,
           "truncated": true
         }
       },
@@ -48972,7 +49515,7 @@
             "backend/app/models/agent.py",
             "backend/app/services/outbound_webhook_service.py"
           ],
-          "step_count": 431,
+          "step_count": 434,
           "truncated": true
         }
       },
@@ -49064,7 +49607,7 @@
             "backend/app/schemas/task_brief.py",
             "backend/app/schemas/triage.py"
           ],
-          "step_count": 380,
+          "step_count": 383,
           "truncated": true
         }
       },
@@ -49152,7 +49695,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/agent_profile_catalog_service.py"
           ],
-          "step_count": 308,
+          "step_count": 311,
           "truncated": true
         }
       },
@@ -49240,7 +49783,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/agent_profile_catalog_service.py"
           ],
-          "step_count": 308,
+          "step_count": 311,
           "truncated": true
         }
       },
@@ -49329,7 +49872,7 @@
             "backend/app/services/iteration_service.py",
             "backend/app/services/calendar_rules.py"
           ],
-          "step_count": 322,
+          "step_count": 325,
           "truncated": true
         }
       },
@@ -49430,7 +49973,7 @@
             "backend/app/schemas/iteration.py",
             "backend/app/services/merge_approval_service.py"
           ],
-          "step_count": 636,
+          "step_count": 639,
           "truncated": true
         }
       },
@@ -49530,7 +50073,7 @@
             "backend/app/services/capacity_adjustments.py",
             "backend/app/schemas/iteration.py"
           ],
-          "step_count": 785,
+          "step_count": 788,
           "truncated": true
         }
       },
@@ -49618,7 +50161,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/agent_profile_catalog_service.py"
           ],
-          "step_count": 308,
+          "step_count": 311,
           "truncated": true
         }
       },
@@ -49706,7 +50249,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/project_service.py"
           ],
-          "step_count": 328,
+          "step_count": 331,
           "truncated": true
         }
       },
@@ -49794,7 +50337,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/project_service.py"
           ],
-          "step_count": 315,
+          "step_count": 318,
           "truncated": true
         }
       },
@@ -49888,7 +50431,7 @@
             "backend/app/schemas/project.py",
             "backend/app/services/request_source_service.py"
           ],
-          "step_count": 701,
+          "step_count": 704,
           "truncated": true
         }
       },
@@ -49980,7 +50523,7 @@
             "backend/app/services/task_display_state.py",
             "backend/app/models/task_acceptance.py"
           ],
-          "step_count": 639,
+          "step_count": 642,
           "truncated": true
         }
       },
@@ -50071,7 +50614,7 @@
             "backend/app/services/task_display_state.py",
             "backend/app/models/task_acceptance.py"
           ],
-          "step_count": 555,
+          "step_count": 558,
           "truncated": true
         }
       },
@@ -50164,7 +50707,7 @@
             "backend/app/services/calendar_service.py",
             "backend/app/services/capacity_adjustments.py"
           ],
-          "step_count": 419,
+          "step_count": 422,
           "truncated": true
         }
       },
@@ -50252,7 +50795,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/team_service.py"
           ],
-          "step_count": 319,
+          "step_count": 322,
           "truncated": true
         }
       },
@@ -50346,7 +50889,7 @@
             "backend/app/services/capacity_adjustments.py",
             "backend/app/services/work_metrics.py"
           ],
-          "step_count": 481,
+          "step_count": 484,
           "truncated": true
         }
       },
@@ -50434,7 +50977,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/triage_service.py"
           ],
-          "step_count": 320,
+          "step_count": 323,
           "truncated": true
         }
       },
@@ -50524,7 +51067,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 363,
+          "step_count": 366,
           "truncated": true
         }
       },
@@ -50614,7 +51157,7 @@
             "backend/app/query_limits.py",
             "backend/app/schemas/team.py"
           ],
-          "step_count": 338,
+          "step_count": 341,
           "truncated": true
         }
       },
@@ -50703,7 +51246,7 @@
             "backend/app/services/iteration_service.py",
             "backend/app/query_limits.py"
           ],
-          "step_count": 325,
+          "step_count": 328,
           "truncated": true
         }
       },
@@ -50791,7 +51334,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/label_service.py"
           ],
-          "step_count": 327,
+          "step_count": 330,
           "truncated": true
         }
       },
@@ -50880,7 +51423,7 @@
             "backend/app/services/label_service.py",
             "backend/app/sql_semantics.py"
           ],
-          "step_count": 352,
+          "step_count": 355,
           "truncated": true
         }
       },
@@ -50969,7 +51512,7 @@
             "backend/app/services/project_service.py",
             "backend/app/query_limits.py"
           ],
-          "step_count": 331,
+          "step_count": 334,
           "truncated": true
         }
       },
@@ -51065,7 +51608,7 @@
             "backend/app/utils/github_links.py",
             "backend/app/schemas/external_link.py"
           ],
-          "step_count": 585,
+          "step_count": 588,
           "truncated": true
         }
       },
@@ -51154,7 +51697,7 @@
             "backend/app/services/project_service.py",
             "backend/app/query_limits.py"
           ],
-          "step_count": 329,
+          "step_count": 332,
           "truncated": true
         }
       },
@@ -51243,7 +51786,7 @@
             "backend/app/services/project_service.py",
             "backend/app/query_limits.py"
           ],
-          "step_count": 338,
+          "step_count": 341,
           "truncated": true
         }
       },
@@ -51331,7 +51874,7 @@
             "backend/app/mcp_agent_tools.py",
             "backend/app/services/release_deployment_service.py"
           ],
-          "step_count": 324,
+          "step_count": 327,
           "truncated": true
         }
       },
@@ -51423,7 +51966,7 @@
             "backend/app/services/task_display_state.py",
             "backend/app/models/task_acceptance.py"
           ],
-          "step_count": 655,
+          "step_count": 658,
           "truncated": true
         }
       },
@@ -51512,7 +52055,7 @@
             "backend/app/services/request_source_service.py",
             "backend/app/schemas/request_source.py"
           ],
-          "step_count": 336,
+          "step_count": 339,
           "truncated": true
         }
       },
@@ -51601,7 +52144,7 @@
             "backend/app/services/saved_view_service.py",
             "backend/app/schemas/saved_view.py"
           ],
-          "step_count": 378,
+          "step_count": 381,
           "truncated": true
         }
       },
@@ -51690,7 +52233,7 @@
             "backend/app/services/team_service.py",
             "backend/app/query_limits.py"
           ],
-          "step_count": 325,
+          "step_count": 328,
           "truncated": true
         }
       },
@@ -51779,7 +52322,7 @@
             "backend/app/services/team_service.py",
             "backend/app/schemas/team.py"
           ],
-          "step_count": 333,
+          "step_count": 336,
           "truncated": true
         }
       },
@@ -51868,7 +52411,7 @@
             "backend/app/schemas/template.py",
             "backend/app/services/template_service.py"
           ],
-          "step_count": 324,
+          "step_count": 327,
           "truncated": true
         }
       },
@@ -51958,7 +52501,7 @@
             "backend/app/services/triage_service.py",
             "backend/app/sql_semantics.py"
           ],
-          "step_count": 361,
+          "step_count": 364,
           "truncated": true
         }
       },
@@ -52049,7 +52592,7 @@
             "backend/app/models/agent.py",
             "backend/app/schemas/triage.py"
           ],
-          "step_count": 375,
+          "step_count": 378,
           "truncated": true
         }
       },
@@ -52140,7 +52683,7 @@
             "backend/app/services/release_service.py",
             "backend/app/models/agent.py"
           ],
-          "step_count": 351,
+          "step_count": 354,
           "truncated": true
         }
       },
@@ -52232,7 +52775,7 @@
             "backend/app/models/task_acceptance.py",
             "backend/app/schemas/release.py"
           ],
-          "step_count": 588,
+          "step_count": 591,
           "truncated": true
         }
       },
@@ -52322,7 +52865,7 @@
             "backend/app/models/release.py",
             "backend/app/schemas/release.py"
           ],
-          "step_count": 347,
+          "step_count": 350,
           "truncated": true
         }
       },
@@ -52411,7 +52954,7 @@
             "backend/app/services/request_source_service.py",
             "backend/app/sql_semantics.py"
           ],
-          "step_count": 345,
+          "step_count": 348,
           "truncated": true
         }
       },
@@ -52502,7 +53045,7 @@
             "backend/app/models/agent.py",
             "backend/app/schemas/triage.py"
           ],
-          "step_count": 375,
+          "step_count": 378,
           "truncated": true
         }
       },
@@ -52598,7 +53141,7 @@
             "backend/app/models/agent.py",
             "backend/app/services/outbound_webhook_service.py"
           ],
-          "step_count": 432,
+          "step_count": 435,
           "truncated": true
         }
       },
@@ -52689,7 +53232,7 @@
             "backend/app/models/agent.py",
             "backend/app/schemas/triage.py"
           ],
-          "step_count": 375,
+          "step_count": 378,
           "truncated": true
         }
       },
@@ -56495,7 +57038,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 3274,
+              "line": 3369,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -56503,7 +57046,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 3277,
+              "line": 3372,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -56511,7 +57054,7 @@
             {
               "confidence": "unknown",
               "kind": "environment_read",
-              "line": 216,
+              "line": 219,
               "step": "_load_stdio_agent_key",
               "step_index": 5,
               "target": "os.getenv"
@@ -56519,7 +57062,7 @@
             {
               "confidence": "unknown",
               "kind": "environment_read",
-              "line": 218,
+              "line": 221,
               "step": "_load_stdio_agent_key",
               "step_index": 5,
               "target": "os.getenv"
@@ -56536,19 +57079,19 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 3261,
+              "line": 3356,
               "step": "main",
               "target": "argparse.ArgumentParser"
             },
             {
               "kind": "unresolved_call",
-              "line": 3262,
+              "line": 3357,
               "step": "main",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 3268,
+              "line": 3363,
               "step": "main",
               "target": "parser.parse_args"
             },
@@ -58960,7 +59503,7 @@
             {
               "confidence": "unknown",
               "kind": "process",
-              "line": 96,
+              "line": 148,
               "step": "main",
               "step_index": 1,
               "target": "subprocess.run"
@@ -58968,7 +59511,7 @@
             {
               "confidence": "unknown",
               "kind": "process",
-              "line": 106,
+              "line": 158,
               "step": "main",
               "step_index": 1,
               "target": "subprocess.Popen"
@@ -58976,7 +59519,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 110,
+              "line": 162,
               "step": "main",
               "step_index": 1,
               "target": "children.append"
@@ -58984,7 +59527,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 117,
+              "line": 169,
               "step": "main",
               "step_index": 1,
               "target": "children.append"
@@ -58992,7 +59535,7 @@
             {
               "confidence": "unknown",
               "kind": "process",
-              "line": 117,
+              "line": 169,
               "step": "main",
               "step_index": 1,
               "target": "subprocess.Popen"
@@ -59000,7 +59543,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 122,
+              "line": 175,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -59008,7 +59551,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 123,
+              "line": 176,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -59016,7 +59559,7 @@
             {
               "confidence": "unknown",
               "kind": "output",
-              "line": 124,
+              "line": 177,
               "step": "main",
               "step_index": 1,
               "target": "print"
@@ -59025,67 +59568,67 @@
           "gaps": [
             {
               "kind": "external_call",
-              "line": 77,
+              "line": 129,
               "step": "main",
               "target": "argparse.ArgumentParser"
             },
             {
               "kind": "external_call",
-              "line": 77,
+              "line": 129,
               "step": "main",
               "target": "__doc__.splitlines"
             },
             {
               "kind": "unresolved_call",
-              "line": 78,
+              "line": 130,
               "step": "main",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 79,
+              "line": 131,
               "step": "main",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 80,
+              "line": 132,
               "step": "main",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 81,
+              "line": 133,
               "step": "main",
               "target": "parser.add_argument"
             },
             {
               "kind": "unresolved_call",
-              "line": 82,
+              "line": 134,
               "step": "main",
               "target": "parser.parse_args"
             },
             {
               "kind": "unresolved_call",
-              "line": 85,
+              "line": 137,
               "step": "main",
               "target": "args.data_dir.exists"
             },
             {
               "kind": "external_call",
-              "line": 85,
+              "line": 137,
               "step": "main",
               "target": "any"
             },
             {
               "kind": "unresolved_call",
-              "line": 85,
+              "line": 137,
               "step": "main",
               "target": "args.data_dir.iterdir"
             },
             {
               "kind": "external_call",
-              "line": 86,
+              "line": 138,
               "step": "main",
               "target": "SystemExit"
             },
@@ -59105,7 +59648,7 @@
           "modules_touched": [
             "scripts/demo/start_demo_workspace.py"
           ],
-          "step_count": 60,
+          "step_count": 82,
           "truncated": false
         }
       },
@@ -60099,8 +60642,10 @@
         "entities/AgentWorkSubmit.md",
         "entities/AgentWorkTerminal.md",
         "entities/AgentWorkTerminalResponse.md",
+        "entities/AgeParts.md",
         "entities/AggregateVersionConflict.md",
         "entities/AllIterationsDrawerProps.md",
+        "entities/AllocationCheck.md",
         "entities/AllocationHistory.md",
         "entities/AnalyticsScope.md",
         "entities/AndroidArtifacts.md",
@@ -60220,6 +60765,7 @@
         "entities/Capture.md",
         "entities/CapturingCredentialSink.md",
         "entities/CardActor.md",
+        "entities/CardAgent.md",
         "entities/CardCommand.md",
         "entities/CardFields.md",
         "entities/CardModel.md",
@@ -60292,6 +60838,7 @@
         "entities/CorrelatedProviderAction.md",
         "entities/CostPosition.md",
         "entities/CostTier.md",
+        "entities/CreateForm.md",
         "entities/CreateTriageDrawerProps.md",
         "entities/CreateTriageModalProps.md",
         "entities/CredentialDeliveryError.md",
@@ -60362,7 +60909,6 @@
         "entities/DestinationId.md",
         "entities/destinations.test_Vocabulary.md",
         "entities/DetachedSignatureEnvelope.md",
-        "entities/Dialog.md",
         "entities/DialogLayerOptions.md",
         "entities/DifficultyAxis.md",
         "entities/DifficultyBand.md",
@@ -60698,14 +61244,20 @@
         "entities/ModelBenchmark.md",
         "entities/ModelBindingContract.md",
         "entities/ModelBindingIndex.md",
-        "entities/ModelCard.md",
+        "entities/ModelCardBenchmark.md",
         "entities/ModelCardCatalogLink.md",
+        "entities/ModelCardChoice.md",
         "entities/ModelCardCreate.md",
+        "entities/ModelCardDomainStrength.md",
         "entities/ModelCardFieldError.md",
+        "entities/ModelCardFilters.md",
         "entities/ModelCardImportItem.md",
         "entities/ModelCardImportRefusal.md",
         "entities/ModelCardImportReport.md",
         "entities/ModelCardImportRequest.md",
+        "entities/ModelCardLifecycleState.md",
+        "entities/ModelCardPriceCliff.md",
+        "entities/ModelCardPricing.md",
         "entities/ModelCardRefusedError.md",
         "entities/ModelCardResponse.md",
         "entities/ModelCardRetire.md",
@@ -60740,6 +61292,7 @@
         "entities/models_iteration_Iteration.md",
         "entities/models_label_Label.md",
         "entities/models_label_LabelGroup.md",
+        "entities/models_model_card_ModelCard.md",
         "entities/models_outbound_webhook_OutboundWebhookDelivery.md",
         "entities/models_outbound_webhook_OutboundWebhookDeliveryStatus.md",
         "entities/models_outbound_webhook_OutboundWebhookEvent.md",
@@ -60766,6 +61319,8 @@
         "entities/models_saved_view_SavedViewType.md",
         "entities/models_supplier_quota_Amount.md",
         "entities/models_supplier_quota_IterationModelTarget.md",
+        "entities/models_supplier_quota_SupplierAccount.md",
+        "entities/models_supplier_quota_SupplierDispatchHold.md",
         "entities/models_task_brief_TaskReviewRecord.md",
         "entities/models_task_Task.md",
         "entities/models_task_TaskStatus.md",
@@ -60853,7 +61408,6 @@
         "entities/ParsedTeamMember.md",
         "entities/PartialWorkScope.md",
         "entities/PathRules.md",
-        "entities/Pending.md",
         "entities/PendingTaskWrite.md",
         "entities/Percent.md",
         "entities/PeriodCommitments.md",
@@ -60969,6 +61523,7 @@
         "entities/QualificationKeyAction.md",
         "entities/QualificationKeyCalibrationReference.md",
         "entities/QualificationKeyCatalogReference.md",
+        "entities/QualificationKeysPanel_Dialog.md",
         "entities/QualificationKeyState.md",
         "entities/Quantity.md",
         "entities/QueryEmptyStateProps.md",
@@ -60981,7 +61536,10 @@
         "entities/QuickCaptureTarget.md",
         "entities/quota_IterationModelTargetUpdate.md",
         "entities/quota_QuotaUtilization.md",
+        "entities/QuotaAccountPanel_Dialog.md",
         "entities/QuotaBasis.md",
+        "entities/QuotaChange.md",
+        "entities/QuotaCostLimits_Pending.md",
         "entities/QuotaDecimal.md",
         "entities/QuotaEffect.md",
         "entities/QuotaPlan.md",
@@ -61338,6 +61896,15 @@
         "entities/schemas_supplier_quota_IterationModelTarget.md",
         "entities/schemas_supplier_quota_IterationModelTargetUpdate.md",
         "entities/schemas_supplier_quota_QuotaUtilization.md",
+        "entities/schemas_supplier_quota_SupplierAccountCreate.md",
+        "entities/schemas_supplier_quota_SupplierActorSummary.md",
+        "entities/schemas_supplier_quota_SupplierCapacity.md",
+        "entities/schemas_supplier_quota_SupplierCapacityRead.md",
+        "entities/schemas_supplier_quota_SupplierCapacityWeight.md",
+        "entities/schemas_supplier_quota_SupplierCapacityWindow.md",
+        "entities/schemas_supplier_quota_SupplierCostLimits.md",
+        "entities/schemas_supplier_quota_SupplierLedgerPage.md",
+        "entities/schemas_supplier_quota_SupplierObservationCreate.md",
         "entities/schemas_system_settings_AILanguageMode.md",
         "entities/schemas_system_settings_AppRuntimeSettingsUpdate.md",
         "entities/schemas_system_settings_GitHubRuntimeSettingsUpdate.md",
@@ -61509,6 +62076,7 @@
         "entities/StatusSegment.md",
         "entities/StatusTone.md",
         "entities/StepState.md",
+        "entities/stepUp_Pending.md",
         "entities/StepUpKind.md",
         "entities/StepUpRequest.md",
         "entities/StopMode.md",
@@ -61520,34 +62088,36 @@
         "entities/SubscriptionInput.md",
         "entities/SupervisorNextAction.md",
         "entities/supplier_accounts_Database.md",
-        "entities/SupplierAccount.md",
-        "entities/SupplierAccountCreate.md",
+        "entities/SupplierAccountKind.md",
         "entities/SupplierAccountMerge.md",
         "entities/SupplierAccountResponse.md",
         "entities/SupplierAccountUpdate.md",
         "entities/SupplierActorLink.md",
-        "entities/SupplierActorSummary.md",
+        "entities/SupplierAllocation.md",
         "entities/SupplierAllocationResponse.md",
         "entities/SupplierAllocationSet.md",
-        "entities/SupplierCapacity.md",
-        "entities/SupplierCapacityRead.md",
         "entities/SupplierCapacityService.md",
-        "entities/SupplierCapacityWeight.md",
-        "entities/SupplierCapacityWindow.md",
         "entities/SupplierCorrectionCreate.md",
         "entities/SupplierCostAllocation.md",
-        "entities/SupplierCostLimits.md",
-        "entities/SupplierDispatchHold.md",
         "entities/SupplierDispatchHoldResponse.md",
+        "entities/SupplierLedgerEntry.md",
         "entities/SupplierLedgerEntryResponse.md",
-        "entities/SupplierLedgerPage.md",
         "entities/SupplierLimitNotice.md",
         "entities/SupplierLimitNoticeResponse.md",
         "entities/SupplierLimitService.md",
         "entities/SupplierMeasurementResponse.md",
         "entities/SupplierModelSetting.md",
         "entities/SupplierModelSettingUpdate.md",
-        "entities/SupplierObservationCreate.md",
+        "entities/supplierQuota_SupplierAccount.md",
+        "entities/supplierQuota_SupplierAccountCreate.md",
+        "entities/supplierQuota_SupplierActorSummary.md",
+        "entities/supplierQuota_SupplierCapacity.md",
+        "entities/supplierQuota_SupplierCapacityRead.md",
+        "entities/supplierQuota_SupplierCapacityWeight.md",
+        "entities/supplierQuota_SupplierCostLimits.md",
+        "entities/supplierQuota_SupplierDispatchHold.md",
+        "entities/supplierQuota_SupplierLedgerPage.md",
+        "entities/supplierQuota_SupplierObservationCreate.md",
         "entities/SupplierQuotaError.md",
         "entities/SupplierQuotaIssue.md",
         "entities/SupplierQuotaIssueCode.md",
@@ -61564,7 +62134,10 @@
         "entities/SupplierRunService.md",
         "entities/SupplierWeightSample.md",
         "entities/SupplierWeightSampleResponse.md",
+        "entities/SupplierWindow.md",
         "entities/SupplierWindowResponse.md",
+        "entities/SupplierWindowSource.md",
+        "entities/SupplierWindowState.md",
         "entities/SupplierWindowStateResponse.md",
         "entities/SupplierWindowUpdate.md",
         "entities/SupportedLanguage.md",
@@ -61842,6 +62415,7 @@
         "entities/types_agent_AssessmentReasonCode.md",
         "entities/types_agent_ModelAwareAgentTaskAssignmentCreate.md",
         "entities/types_agent_ModelAwareAgentTaskAssignmentUpdate.md",
+        "entities/types_agent_ModelCard.md",
         "entities/types_agent_ModelEffort.md",
         "entities/types_agent_NetworkAccess.md",
         "entities/types_agent_NetworkAccessPlatformSteps.md",
@@ -61853,6 +62427,8 @@
         "entities/types_agent_RoutingQualificationKeyRevise.md",
         "entities/types_agent_RoutingQualificationKeyRevision.md",
         "entities/types_agent_RoutingQualificationKeyUsage.md",
+        "entities/types_agent_SupplierCapacity.md",
+        "entities/types_agent_SupplierCapacityWindow.md",
         "entities/types_agent_TaskDifficultyAxes.md",
         "entities/types_agent_TaskRoutingAssessment.md",
         "entities/types_agent_TaskRoutingAssessmentCommand.md",
@@ -62618,6 +63194,7 @@
         "flows/mcp-agent_create_backlog_task.md",
         "flows/mcp-agent_create_iteration.md",
         "flows/mcp-agent_create_model_binding.md",
+        "flows/mcp-agent_create_model_card.md",
         "flows/mcp-agent_create_model_catalog_entry.md",
         "flows/mcp-agent_create_planning_task.md",
         "flows/mcp-agent_create_project.md",
@@ -62644,11 +63221,14 @@
         "flows/mcp-agent_get_iteration_plan_readiness.md",
         "flows/mcp-agent_get_merge_approval.md",
         "flows/mcp-agent_get_model_binding.md",
+        "flows/mcp-agent_get_model_capacity.md",
+        "flows/mcp-agent_get_model_card.md",
         "flows/mcp-agent_get_model_catalog_entry.md",
         "flows/mcp-agent_get_my_reviews.md",
         "flows/mcp-agent_get_my_work.md",
         "flows/mcp-agent_get_pipeline.md",
         "flows/mcp-agent_get_run_detail.md",
+        "flows/mcp-agent_get_supplier_quota.md",
         "flows/mcp-agent_get_task_actions.md",
         "flows/mcp-agent_get_task_context.md",
         "flows/mcp-agent_get_task_detail.md",
@@ -62664,6 +63244,7 @@
         "flows/mcp-agent_list_assignments_page.md",
         "flows/mcp-agent_list_delivery_dependencies.md",
         "flows/mcp-agent_list_model_bindings.md",
+        "flows/mcp-agent_list_model_cards.md",
         "flows/mcp-agent_list_model_catalog.md",
         "flows/mcp-agent_list_my_claims.md",
         "flows/mcp-agent_list_my_runs.md",
@@ -62694,6 +63275,7 @@
         "flows/mcp-agent_renew_claim.md",
         "flows/mcp-agent_renew_my_work.md",
         "flows/mcp-agent_report_discovery.md",
+        "flows/mcp-agent_report_supplier_quota.md",
         "flows/mcp-agent_requeue_recovery.md",
         "flows/mcp-agent_retarget_delivery_dependency.md",
         "flows/mcp-agent_reviews_resource.md",
@@ -63252,6 +63834,7 @@
         "modules/iconButtonTooltips.test.md",
         "modules/identity_service.md",
         "modules/IdentityChangeRemedy.md",
+        "modules/IdentityChangeRemedy.test.md",
         "modules/identityContext.md",
         "modules/identityFixtures.md",
         "modules/IdentityProvider.keepRoute.test.md",
@@ -63356,6 +63939,9 @@
         "modules/model_card_service.md",
         "modules/modelAwareRouting.md",
         "modules/ModelBindings.md",
+        "modules/modelCardsModel.md",
+        "modules/ModelCardsView.md",
+        "modules/ModelCardsView.test.md",
         "modules/ModelCatalog.md",
         "modules/modelRouting.md",
         "modules/modelRouting.test.md",
@@ -63544,7 +64130,17 @@
         "modules/QuickCapture.test.md",
         "modules/quota.md",
         "modules/quota_planning.md",
+        "modules/QuotaAccountPanel.md",
+        "modules/quotaAdmin.en.md",
+        "modules/quotaAdmin.ru.md",
+        "modules/QuotaAdministration.md",
+        "modules/QuotaAdministration.test.md",
+        "modules/quotaAdminModel.md",
         "modules/QuotaCapacity.test.md",
+        "modules/QuotaChangeDialog.md",
+        "modules/QuotaCostLimits.md",
+        "modules/QuotaLedger.md",
+        "modules/QuotaModelWeights.md",
         "modules/quotaPlanning.md",
         "modules/QuotaTargetEditor.md",
         "modules/QuotaUtilizationPanel.md",
@@ -63770,6 +64366,8 @@
         "modules/supplier_limit_service.md",
         "modules/supplier_quota_service.md",
         "modules/supplier_run_service.md",
+        "modules/supplierQuota.md",
+        "modules/supplierQuotaService.md",
         "modules/support___init__.md",
         "modules/support_database.md",
         "modules/surfaces.ru.md",
@@ -63849,6 +64447,7 @@
         "modules/TaskReadView.drafts.test.md",
         "modules/TaskReadView.md",
         "modules/TaskReadView.test.md",
+        "modules/TaskReassign.capability.test.md",
         "modules/TaskReassign.md",
         "modules/TaskReassign.test.md",
         "modules/TaskRecordAcceptance.md",
@@ -64029,6 +64628,7 @@
         "modules/test_manual_provenance_record.md",
         "modules/test_manual_review_provenance.md",
         "modules/test_mcp_proxy_host_header.md",
+        "modules/test_mcp_quota_card_tools.md",
         "modules/test_mcp_tool_annotations.md",
         "modules/test_metric_matches.md",
         "modules/test_mobile_contract.md",
@@ -67570,6 +68170,7 @@
         "modules/ConnectAgentSteps.test.md",
         "modules/directoryModel.md",
         "modules/directoryModel.test.md",
+        "modules/IdentityChangeRemedy.test.md",
         "modules/TeamProfileManager.test.md",
         "modules/types_agent.md"
       ],
@@ -67975,6 +68576,18 @@
       "title": "AgentWorkTerminalResponse"
     },
     {
+      "canonical_path": "entities/AgeParts.md",
+      "id": "AgeParts",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/AgeParts",
+      "outgoing_internal_links": [
+        "modules/quotaAdminModel.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/quotaAdminModel.ts",
+      "title": "AgeParts"
+    },
+    {
       "canonical_path": "entities/AggregateVersionConflict.md",
       "id": "AggregateVersionConflict",
       "kind": "entities",
@@ -68006,6 +68619,18 @@
       "role": "semantic",
       "source_path": "frontend/src/components/iteration/AllIterationsDrawer.tsx",
       "title": "AllIterationsDrawerProps"
+    },
+    {
+      "canonical_path": "entities/AllocationCheck.md",
+      "id": "AllocationCheck",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/AllocationCheck",
+      "outgoing_internal_links": [
+        "modules/quotaAdminModel.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/quotaAdminModel.ts",
+      "title": "AllocationCheck"
     },
     {
       "canonical_path": "entities/AllocationHistory.md",
@@ -69626,6 +70251,19 @@
       "title": "CardActor"
     },
     {
+      "canonical_path": "entities/CardAgent.md",
+      "id": "CardAgent",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/CardAgent",
+      "outgoing_internal_links": [
+        "modules/modelCardsModel.md",
+        "modules/ModelCardsView.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/modelCardsModel.ts",
+      "title": "CardAgent"
+    },
+    {
       "canonical_path": "entities/CardCommand.md",
       "id": "CardCommand",
       "kind": "entities",
@@ -70530,6 +71168,18 @@
       "role": "semantic",
       "source_path": "backend/app/services/agent_routing_policy.py",
       "title": "CostTier"
+    },
+    {
+      "canonical_path": "entities/CreateForm.md",
+      "id": "CreateForm",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/CreateForm",
+      "outgoing_internal_links": [
+        "modules/QuotaAdministration.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/QuotaAdministration.tsx",
+      "title": "CreateForm"
     },
     {
       "canonical_path": "entities/CreateTriageDrawerProps.md",
@@ -71469,18 +72119,6 @@
       "role": "semantic",
       "source_path": "backend/app/autonomy/signing.py",
       "title": "DetachedSignatureEnvelope"
-    },
-    {
-      "canonical_path": "entities/Dialog.md",
-      "id": "Dialog",
-      "kind": "entities",
-      "mcp_uri": "llm-wiki://entities/Dialog",
-      "outgoing_internal_links": [
-        "modules/QualificationKeysPanel.md"
-      ],
-      "role": "semantic",
-      "source_path": "frontend/src/components/settings/QualificationKeysPanel.tsx",
-      "title": "Dialog"
     },
     {
       "canonical_path": "entities/DialogLayerOptions.md",
@@ -75872,20 +76510,16 @@
       "title": "ModelBindingIndex"
     },
     {
-      "canonical_path": "entities/ModelCard.md",
-      "id": "ModelCard",
+      "canonical_path": "entities/ModelCardBenchmark.md",
+      "id": "ModelCardBenchmark",
       "kind": "entities",
-      "mcp_uri": "llm-wiki://entities/ModelCard",
+      "mcp_uri": "llm-wiki://entities/ModelCardBenchmark",
       "outgoing_internal_links": [
-        "modules/agent_model_catalog_service.md",
-        "modules/app_database.md",
-        "modules/model_card_service.md",
-        "modules/models___init__.md",
-        "modules/models_model_card.md"
+        "modules/types_agent.md"
       ],
       "role": "semantic",
-      "source_path": "backend/app/models/model_card.py",
-      "title": "ModelCard"
+      "source_path": "frontend/src/types/agent.ts",
+      "title": "ModelCardBenchmark"
     },
     {
       "canonical_path": "entities/ModelCardCatalogLink.md",
@@ -75906,18 +76540,44 @@
       "title": "ModelCardCatalogLink"
     },
     {
+      "canonical_path": "entities/ModelCardChoice.md",
+      "id": "ModelCardChoice",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ModelCardChoice",
+      "outgoing_internal_links": [
+        "modules/ModelCardsView.md",
+        "modules/TaskReassign.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/ModelCardsView.tsx",
+      "title": "ModelCardChoice"
+    },
+    {
       "canonical_path": "entities/ModelCardCreate.md",
       "id": "ModelCardCreate",
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/ModelCardCreate",
       "outgoing_internal_links": [
         "modules/agent_catalog.md",
+        "modules/mcp_agent_tools.md",
         "modules/model_card_service.md",
         "modules/schemas_model_card.md"
       ],
       "role": "semantic",
       "source_path": "backend/app/schemas/model_card.py",
       "title": "ModelCardCreate"
+    },
+    {
+      "canonical_path": "entities/ModelCardDomainStrength.md",
+      "id": "ModelCardDomainStrength",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ModelCardDomainStrength",
+      "outgoing_internal_links": [
+        "modules/types_agent.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/agent.ts",
+      "title": "ModelCardDomainStrength"
     },
     {
       "canonical_path": "entities/ModelCardFieldError.md",
@@ -75931,6 +76591,19 @@
       "role": "semantic",
       "source_path": "backend/app/schemas/model_card.py",
       "title": "ModelCardFieldError"
+    },
+    {
+      "canonical_path": "entities/ModelCardFilters.md",
+      "id": "ModelCardFilters",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ModelCardFilters",
+      "outgoing_internal_links": [
+        "modules/modelCardsModel.md",
+        "modules/ModelCardsView.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/modelCardsModel.ts",
+      "title": "ModelCardFilters"
     },
     {
       "canonical_path": "entities/ModelCardImportItem.md",
@@ -75988,12 +76661,50 @@
       "title": "ModelCardImportRequest"
     },
     {
+      "canonical_path": "entities/ModelCardLifecycleState.md",
+      "id": "ModelCardLifecycleState",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ModelCardLifecycleState",
+      "outgoing_internal_links": [
+        "modules/types_agent.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/agent.ts",
+      "title": "ModelCardLifecycleState"
+    },
+    {
+      "canonical_path": "entities/ModelCardPriceCliff.md",
+      "id": "ModelCardPriceCliff",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ModelCardPriceCliff",
+      "outgoing_internal_links": [
+        "modules/types_agent.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/agent.ts",
+      "title": "ModelCardPriceCliff"
+    },
+    {
+      "canonical_path": "entities/ModelCardPricing.md",
+      "id": "ModelCardPricing",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/ModelCardPricing",
+      "outgoing_internal_links": [
+        "modules/modelCardsModel.md",
+        "modules/types_agent.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/agent.ts",
+      "title": "ModelCardPricing"
+    },
+    {
       "canonical_path": "entities/ModelCardRefusedError.md",
       "id": "ModelCardRefusedError",
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/ModelCardRefusedError",
       "outgoing_internal_links": [
         "modules/agent_catalog.md",
+        "modules/mcp_server.md",
         "modules/model_card_service.md"
       ],
       "role": "semantic",
@@ -76007,6 +76718,7 @@
       "mcp_uri": "llm-wiki://entities/ModelCardResponse",
       "outgoing_internal_links": [
         "modules/agent_catalog.md",
+        "modules/mcp_agent_tools.md",
         "modules/model_card_service.md",
         "modules/schemas_model_card.md"
       ],
@@ -76035,6 +76747,7 @@
       "mcp_uri": "llm-wiki://entities/ModelCardService",
       "outgoing_internal_links": [
         "modules/agent_catalog.md",
+        "modules/mcp_agent_tools.md",
         "modules/model_card_service.md"
       ],
       "role": "semantic",
@@ -76513,6 +77226,22 @@
       "title": "LabelGroup"
     },
     {
+      "canonical_path": "entities/models_model_card_ModelCard.md",
+      "id": "models_model_card_ModelCard",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/models_model_card_ModelCard",
+      "outgoing_internal_links": [
+        "modules/agent_model_catalog_service.md",
+        "modules/app_database.md",
+        "modules/model_card_service.md",
+        "modules/models___init__.md",
+        "modules/models_model_card.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/models/model_card.py",
+      "title": "ModelCard"
+    },
+    {
       "canonical_path": "entities/models_outbound_webhook_OutboundWebhookDelivery.md",
       "id": "models_outbound_webhook_OutboundWebhookDelivery",
       "kind": "entities",
@@ -76932,6 +77661,38 @@
       "role": "semantic",
       "source_path": "backend/app/models/supplier_quota.py",
       "title": "IterationModelTarget"
+    },
+    {
+      "canonical_path": "entities/models_supplier_quota_SupplierAccount.md",
+      "id": "models_supplier_quota_SupplierAccount",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/models_supplier_quota_SupplierAccount",
+      "outgoing_internal_links": [
+        "modules/app_database.md",
+        "modules/models___init__.md",
+        "modules/models_supplier_quota.md",
+        "modules/quota_planning.md",
+        "modules/supplier_capacity_service.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/models/supplier_quota.py",
+      "title": "SupplierAccount"
+    },
+    {
+      "canonical_path": "entities/models_supplier_quota_SupplierDispatchHold.md",
+      "id": "models_supplier_quota_SupplierDispatchHold",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/models_supplier_quota_SupplierDispatchHold",
+      "outgoing_internal_links": [
+        "modules/app_database.md",
+        "modules/models___init__.md",
+        "modules/models_supplier_quota.md",
+        "modules/supplier_limit_service.md",
+        "modules/test_supplier_cost_limits.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/models/supplier_quota.py",
+      "title": "SupplierDispatchHold"
     },
     {
       "canonical_path": "entities/models_task_brief_TaskReviewRecord.md",
@@ -78142,18 +78903,6 @@
       "role": "semantic",
       "source_path": "scripts/ci/tests/test_classify_change_scope.py",
       "title": "PathRules"
-    },
-    {
-      "canonical_path": "entities/Pending.md",
-      "id": "Pending",
-      "kind": "entities",
-      "mcp_uri": "llm-wiki://entities/Pending",
-      "outgoing_internal_links": [
-        "modules/stepUp.md"
-      ],
-      "role": "semantic",
-      "source_path": "frontend/src/services/stepUp.ts",
-      "title": "Pending"
     },
     {
       "canonical_path": "entities/PendingTaskWrite.md",
@@ -79754,6 +80503,18 @@
       "title": "QualificationKeyCatalogReference"
     },
     {
+      "canonical_path": "entities/QualificationKeysPanel_Dialog.md",
+      "id": "QualificationKeysPanel_Dialog",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/QualificationKeysPanel_Dialog",
+      "outgoing_internal_links": [
+        "modules/QualificationKeysPanel.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/settings/QualificationKeysPanel.tsx",
+      "title": "Dialog"
+    },
+    {
       "canonical_path": "entities/QualificationKeyState.md",
       "id": "QualificationKeyState",
       "kind": "entities",
@@ -79907,6 +80668,18 @@
       "title": "QuotaUtilization"
     },
     {
+      "canonical_path": "entities/QuotaAccountPanel_Dialog.md",
+      "id": "QuotaAccountPanel_Dialog",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/QuotaAccountPanel_Dialog",
+      "outgoing_internal_links": [
+        "modules/QuotaAccountPanel.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/QuotaAccountPanel.tsx",
+      "title": "Dialog"
+    },
+    {
       "canonical_path": "entities/QuotaBasis.md",
       "id": "QuotaBasis",
       "kind": "entities",
@@ -79919,13 +80692,40 @@
       "title": "QuotaBasis"
     },
     {
+      "canonical_path": "entities/QuotaChange.md",
+      "id": "QuotaChange",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/QuotaChange",
+      "outgoing_internal_links": [
+        "modules/QuotaChangeDialog.md",
+        "modules/QuotaCostLimits.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/QuotaChangeDialog.tsx",
+      "title": "QuotaChange"
+    },
+    {
+      "canonical_path": "entities/QuotaCostLimits_Pending.md",
+      "id": "QuotaCostLimits_Pending",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/QuotaCostLimits_Pending",
+      "outgoing_internal_links": [
+        "modules/QuotaCostLimits.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/QuotaCostLimits.tsx",
+      "title": "Pending"
+    },
+    {
       "canonical_path": "entities/QuotaDecimal.md",
       "id": "QuotaDecimal",
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/QuotaDecimal",
       "outgoing_internal_links": [
         "modules/quota.md",
-        "modules/quotaPlanning.md"
+        "modules/quotaAdminModel.md",
+        "modules/quotaPlanning.md",
+        "modules/supplierQuota.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/types/quota.ts",
@@ -84754,6 +85554,130 @@
       "title": "QuotaUtilization"
     },
     {
+      "canonical_path": "entities/schemas_supplier_quota_SupplierAccountCreate.md",
+      "id": "schemas_supplier_quota_SupplierAccountCreate",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/schemas_supplier_quota_SupplierAccountCreate",
+      "outgoing_internal_links": [
+        "modules/schemas_supplier_quota.md",
+        "modules/supplier_accounts.md",
+        "modules/supplier_quota_service.md",
+        "modules/test_supplier_capacity.md",
+        "modules/test_supplier_cost_limits.md",
+        "modules/test_supplier_quota.md",
+        "modules/test_supplier_run_charges.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/supplier_quota.py",
+      "title": "SupplierAccountCreate"
+    },
+    {
+      "canonical_path": "entities/schemas_supplier_quota_SupplierActorSummary.md",
+      "id": "schemas_supplier_quota_SupplierActorSummary",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/schemas_supplier_quota_SupplierActorSummary",
+      "outgoing_internal_links": [
+        "modules/schemas_supplier_quota.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/supplier_quota.py",
+      "title": "SupplierActorSummary"
+    },
+    {
+      "canonical_path": "entities/schemas_supplier_quota_SupplierCapacity.md",
+      "id": "schemas_supplier_quota_SupplierCapacity",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/schemas_supplier_quota_SupplierCapacity",
+      "outgoing_internal_links": [
+        "modules/agent_model_catalog_service.md",
+        "modules/agent_routing.md",
+        "modules/schemas_supplier_quota.md",
+        "modules/supplier_accounts.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/supplier_quota.py",
+      "title": "SupplierCapacity"
+    },
+    {
+      "canonical_path": "entities/schemas_supplier_quota_SupplierCapacityRead.md",
+      "id": "schemas_supplier_quota_SupplierCapacityRead",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/schemas_supplier_quota_SupplierCapacityRead",
+      "outgoing_internal_links": [
+        "modules/mcp_agent_tools.md",
+        "modules/schemas_supplier_quota.md",
+        "modules/supplier_accounts.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/supplier_quota.py",
+      "title": "SupplierCapacityRead"
+    },
+    {
+      "canonical_path": "entities/schemas_supplier_quota_SupplierCapacityWeight.md",
+      "id": "schemas_supplier_quota_SupplierCapacityWeight",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/schemas_supplier_quota_SupplierCapacityWeight",
+      "outgoing_internal_links": [
+        "modules/schemas_supplier_quota.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/supplier_quota.py",
+      "title": "SupplierCapacityWeight"
+    },
+    {
+      "canonical_path": "entities/schemas_supplier_quota_SupplierCapacityWindow.md",
+      "id": "schemas_supplier_quota_SupplierCapacityWindow",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/schemas_supplier_quota_SupplierCapacityWindow",
+      "outgoing_internal_links": [
+        "modules/schemas_supplier_quota.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/supplier_quota.py",
+      "title": "SupplierCapacityWindow"
+    },
+    {
+      "canonical_path": "entities/schemas_supplier_quota_SupplierCostLimits.md",
+      "id": "schemas_supplier_quota_SupplierCostLimits",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/schemas_supplier_quota_SupplierCostLimits",
+      "outgoing_internal_links": [
+        "modules/schemas_supplier_quota.md",
+        "modules/supplier_accounts.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/supplier_quota.py",
+      "title": "SupplierCostLimits"
+    },
+    {
+      "canonical_path": "entities/schemas_supplier_quota_SupplierLedgerPage.md",
+      "id": "schemas_supplier_quota_SupplierLedgerPage",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/schemas_supplier_quota_SupplierLedgerPage",
+      "outgoing_internal_links": [
+        "modules/schemas_supplier_quota.md",
+        "modules/supplier_accounts.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/supplier_quota.py",
+      "title": "SupplierLedgerPage"
+    },
+    {
+      "canonical_path": "entities/schemas_supplier_quota_SupplierObservationCreate.md",
+      "id": "schemas_supplier_quota_SupplierObservationCreate",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/schemas_supplier_quota_SupplierObservationCreate",
+      "outgoing_internal_links": [
+        "modules/schemas_supplier_quota.md",
+        "modules/supplier_accounts.md",
+        "modules/supplier_quota_service.md",
+        "modules/test_supplier_run_charges.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/app/schemas/supplier_quota.py",
+      "title": "SupplierObservationCreate"
+    },
+    {
       "canonical_path": "entities/schemas_system_settings_AILanguageMode.md",
       "id": "schemas_system_settings_AILanguageMode",
       "kind": "entities",
@@ -87143,6 +88067,18 @@
       "title": "StepState"
     },
     {
+      "canonical_path": "entities/stepUp_Pending.md",
+      "id": "stepUp_Pending",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/stepUp_Pending",
+      "outgoing_internal_links": [
+        "modules/stepUp.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/services/stepUp.ts",
+      "title": "Pending"
+    },
+    {
       "canonical_path": "entities/StepUpKind.md",
       "id": "StepUpKind",
       "kind": "entities",
@@ -87287,38 +88223,17 @@
       "title": "Database"
     },
     {
-      "canonical_path": "entities/SupplierAccount.md",
-      "id": "SupplierAccount",
+      "canonical_path": "entities/SupplierAccountKind.md",
+      "id": "SupplierAccountKind",
       "kind": "entities",
-      "mcp_uri": "llm-wiki://entities/SupplierAccount",
+      "mcp_uri": "llm-wiki://entities/SupplierAccountKind",
       "outgoing_internal_links": [
-        "modules/app_database.md",
-        "modules/models___init__.md",
-        "modules/models_supplier_quota.md",
-        "modules/quota_planning.md",
-        "modules/supplier_capacity_service.md"
+        "modules/QuotaAdministration.md",
+        "modules/supplierQuota.md"
       ],
       "role": "semantic",
-      "source_path": "backend/app/models/supplier_quota.py",
-      "title": "SupplierAccount"
-    },
-    {
-      "canonical_path": "entities/SupplierAccountCreate.md",
-      "id": "SupplierAccountCreate",
-      "kind": "entities",
-      "mcp_uri": "llm-wiki://entities/SupplierAccountCreate",
-      "outgoing_internal_links": [
-        "modules/schemas_supplier_quota.md",
-        "modules/supplier_accounts.md",
-        "modules/supplier_quota_service.md",
-        "modules/test_supplier_capacity.md",
-        "modules/test_supplier_cost_limits.md",
-        "modules/test_supplier_quota.md",
-        "modules/test_supplier_run_charges.md"
-      ],
-      "role": "semantic",
-      "source_path": "backend/app/schemas/supplier_quota.py",
-      "title": "SupplierAccountCreate"
+      "source_path": "frontend/src/types/supplierQuota.ts",
+      "title": "SupplierAccountKind"
     },
     {
       "canonical_path": "entities/SupplierAccountMerge.md",
@@ -87340,6 +88255,7 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/SupplierAccountResponse",
       "outgoing_internal_links": [
+        "modules/mcp_agent_tools.md",
         "modules/schemas_supplier_quota.md",
         "modules/supplier_accounts.md"
       ],
@@ -87380,16 +88296,16 @@
       "title": "SupplierActorLink"
     },
     {
-      "canonical_path": "entities/SupplierActorSummary.md",
-      "id": "SupplierActorSummary",
+      "canonical_path": "entities/SupplierAllocation.md",
+      "id": "SupplierAllocation",
       "kind": "entities",
-      "mcp_uri": "llm-wiki://entities/SupplierActorSummary",
+      "mcp_uri": "llm-wiki://entities/SupplierAllocation",
       "outgoing_internal_links": [
-        "modules/schemas_supplier_quota.md"
+        "modules/supplierQuota.md"
       ],
       "role": "semantic",
-      "source_path": "backend/app/schemas/supplier_quota.py",
-      "title": "SupplierActorSummary"
+      "source_path": "frontend/src/types/supplierQuota.ts",
+      "title": "SupplierAllocation"
     },
     {
       "canonical_path": "entities/SupplierAllocationResponse.md",
@@ -87420,34 +88336,6 @@
       "title": "SupplierAllocationSet"
     },
     {
-      "canonical_path": "entities/SupplierCapacity.md",
-      "id": "SupplierCapacity",
-      "kind": "entities",
-      "mcp_uri": "llm-wiki://entities/SupplierCapacity",
-      "outgoing_internal_links": [
-        "modules/agent_model_catalog_service.md",
-        "modules/agent_routing.md",
-        "modules/schemas_supplier_quota.md",
-        "modules/supplier_accounts.md"
-      ],
-      "role": "semantic",
-      "source_path": "backend/app/schemas/supplier_quota.py",
-      "title": "SupplierCapacity"
-    },
-    {
-      "canonical_path": "entities/SupplierCapacityRead.md",
-      "id": "SupplierCapacityRead",
-      "kind": "entities",
-      "mcp_uri": "llm-wiki://entities/SupplierCapacityRead",
-      "outgoing_internal_links": [
-        "modules/schemas_supplier_quota.md",
-        "modules/supplier_accounts.md"
-      ],
-      "role": "semantic",
-      "source_path": "backend/app/schemas/supplier_quota.py",
-      "title": "SupplierCapacityRead"
-    },
-    {
       "canonical_path": "entities/SupplierCapacityService.md",
       "id": "SupplierCapacityService",
       "kind": "entities",
@@ -87455,6 +88343,7 @@
       "outgoing_internal_links": [
         "modules/agent_model_catalog_service.md",
         "modules/capacity_service.md",
+        "modules/mcp_agent_tools.md",
         "modules/quota_planning.md",
         "modules/supplier_accounts.md",
         "modules/supplier_capacity_service.md",
@@ -87464,30 +88353,6 @@
       "role": "semantic",
       "source_path": "backend/app/services/supplier_capacity_service.py",
       "title": "SupplierCapacityService"
-    },
-    {
-      "canonical_path": "entities/SupplierCapacityWeight.md",
-      "id": "SupplierCapacityWeight",
-      "kind": "entities",
-      "mcp_uri": "llm-wiki://entities/SupplierCapacityWeight",
-      "outgoing_internal_links": [
-        "modules/schemas_supplier_quota.md"
-      ],
-      "role": "semantic",
-      "source_path": "backend/app/schemas/supplier_quota.py",
-      "title": "SupplierCapacityWeight"
-    },
-    {
-      "canonical_path": "entities/SupplierCapacityWindow.md",
-      "id": "SupplierCapacityWindow",
-      "kind": "entities",
-      "mcp_uri": "llm-wiki://entities/SupplierCapacityWindow",
-      "outgoing_internal_links": [
-        "modules/schemas_supplier_quota.md"
-      ],
-      "role": "semantic",
-      "source_path": "backend/app/schemas/supplier_quota.py",
-      "title": "SupplierCapacityWindow"
     },
     {
       "canonical_path": "entities/SupplierCorrectionCreate.md",
@@ -87525,35 +88390,6 @@
       "title": "SupplierCostAllocation"
     },
     {
-      "canonical_path": "entities/SupplierCostLimits.md",
-      "id": "SupplierCostLimits",
-      "kind": "entities",
-      "mcp_uri": "llm-wiki://entities/SupplierCostLimits",
-      "outgoing_internal_links": [
-        "modules/schemas_supplier_quota.md",
-        "modules/supplier_accounts.md"
-      ],
-      "role": "semantic",
-      "source_path": "backend/app/schemas/supplier_quota.py",
-      "title": "SupplierCostLimits"
-    },
-    {
-      "canonical_path": "entities/SupplierDispatchHold.md",
-      "id": "SupplierDispatchHold",
-      "kind": "entities",
-      "mcp_uri": "llm-wiki://entities/SupplierDispatchHold",
-      "outgoing_internal_links": [
-        "modules/app_database.md",
-        "modules/models___init__.md",
-        "modules/models_supplier_quota.md",
-        "modules/supplier_limit_service.md",
-        "modules/test_supplier_cost_limits.md"
-      ],
-      "role": "semantic",
-      "source_path": "backend/app/models/supplier_quota.py",
-      "title": "SupplierDispatchHold"
-    },
-    {
       "canonical_path": "entities/SupplierDispatchHoldResponse.md",
       "id": "SupplierDispatchHoldResponse",
       "kind": "entities",
@@ -87566,6 +88402,18 @@
       "title": "SupplierDispatchHoldResponse"
     },
     {
+      "canonical_path": "entities/SupplierLedgerEntry.md",
+      "id": "SupplierLedgerEntry",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/SupplierLedgerEntry",
+      "outgoing_internal_links": [
+        "modules/supplierQuota.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/supplierQuota.ts",
+      "title": "SupplierLedgerEntry"
+    },
+    {
       "canonical_path": "entities/SupplierLedgerEntryResponse.md",
       "id": "SupplierLedgerEntryResponse",
       "kind": "entities",
@@ -87576,19 +88424,6 @@
       "role": "semantic",
       "source_path": "backend/app/schemas/supplier_quota.py",
       "title": "SupplierLedgerEntryResponse"
-    },
-    {
-      "canonical_path": "entities/SupplierLedgerPage.md",
-      "id": "SupplierLedgerPage",
-      "kind": "entities",
-      "mcp_uri": "llm-wiki://entities/SupplierLedgerPage",
-      "outgoing_internal_links": [
-        "modules/schemas_supplier_quota.md",
-        "modules/supplier_accounts.md"
-      ],
-      "role": "semantic",
-      "source_path": "backend/app/schemas/supplier_quota.py",
-      "title": "SupplierLedgerPage"
     },
     {
       "canonical_path": "entities/SupplierLimitNotice.md",
@@ -87641,6 +88476,7 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/SupplierMeasurementResponse",
       "outgoing_internal_links": [
+        "modules/mcp_agent_tools.md",
         "modules/schemas_supplier_quota.md",
         "modules/supplier_accounts.md"
       ],
@@ -87682,18 +88518,137 @@
       "title": "SupplierModelSettingUpdate"
     },
     {
-      "canonical_path": "entities/SupplierObservationCreate.md",
-      "id": "SupplierObservationCreate",
+      "canonical_path": "entities/supplierQuota_SupplierAccount.md",
+      "id": "supplierQuota_SupplierAccount",
       "kind": "entities",
-      "mcp_uri": "llm-wiki://entities/SupplierObservationCreate",
+      "mcp_uri": "llm-wiki://entities/supplierQuota_SupplierAccount",
       "outgoing_internal_links": [
-        "modules/schemas_supplier_quota.md",
-        "modules/supplier_accounts.md",
-        "modules/supplier_quota_service.md",
-        "modules/test_supplier_run_charges.md"
+        "modules/QuotaAccountPanel.md",
+        "modules/QuotaAdministration.test.md",
+        "modules/quotaAdminModel.md",
+        "modules/QuotaCostLimits.md",
+        "modules/QuotaLedger.md",
+        "modules/QuotaModelWeights.md",
+        "modules/supplierQuota.md",
+        "modules/supplierQuotaService.md"
       ],
       "role": "semantic",
-      "source_path": "backend/app/schemas/supplier_quota.py",
+      "source_path": "frontend/src/types/supplierQuota.ts",
+      "title": "SupplierAccount"
+    },
+    {
+      "canonical_path": "entities/supplierQuota_SupplierAccountCreate.md",
+      "id": "supplierQuota_SupplierAccountCreate",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/supplierQuota_SupplierAccountCreate",
+      "outgoing_internal_links": [
+        "modules/supplierQuota.md",
+        "modules/supplierQuotaService.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/supplierQuota.ts",
+      "title": "SupplierAccountCreate"
+    },
+    {
+      "canonical_path": "entities/supplierQuota_SupplierActorSummary.md",
+      "id": "supplierQuota_SupplierActorSummary",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/supplierQuota_SupplierActorSummary",
+      "outgoing_internal_links": [
+        "modules/supplierQuota.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/supplierQuota.ts",
+      "title": "SupplierActorSummary"
+    },
+    {
+      "canonical_path": "entities/supplierQuota_SupplierCapacity.md",
+      "id": "supplierQuota_SupplierCapacity",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/supplierQuota_SupplierCapacity",
+      "outgoing_internal_links": [
+        "modules/QuotaModelWeights.md",
+        "modules/supplierQuota.md",
+        "modules/supplierQuotaService.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/supplierQuota.ts",
+      "title": "SupplierCapacity"
+    },
+    {
+      "canonical_path": "entities/supplierQuota_SupplierCapacityRead.md",
+      "id": "supplierQuota_SupplierCapacityRead",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/supplierQuota_SupplierCapacityRead",
+      "outgoing_internal_links": [
+        "modules/QuotaAdministration.test.md",
+        "modules/supplierQuota.md",
+        "modules/supplierQuotaService.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/supplierQuota.ts",
+      "title": "SupplierCapacityRead"
+    },
+    {
+      "canonical_path": "entities/supplierQuota_SupplierCapacityWeight.md",
+      "id": "supplierQuota_SupplierCapacityWeight",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/supplierQuota_SupplierCapacityWeight",
+      "outgoing_internal_links": [
+        "modules/supplierQuota.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/supplierQuota.ts",
+      "title": "SupplierCapacityWeight"
+    },
+    {
+      "canonical_path": "entities/supplierQuota_SupplierCostLimits.md",
+      "id": "supplierQuota_SupplierCostLimits",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/supplierQuota_SupplierCostLimits",
+      "outgoing_internal_links": [
+        "modules/supplierQuota.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/supplierQuota.ts",
+      "title": "SupplierCostLimits"
+    },
+    {
+      "canonical_path": "entities/supplierQuota_SupplierDispatchHold.md",
+      "id": "supplierQuota_SupplierDispatchHold",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/supplierQuota_SupplierDispatchHold",
+      "outgoing_internal_links": [
+        "modules/supplierQuota.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/supplierQuota.ts",
+      "title": "SupplierDispatchHold"
+    },
+    {
+      "canonical_path": "entities/supplierQuota_SupplierLedgerPage.md",
+      "id": "supplierQuota_SupplierLedgerPage",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/supplierQuota_SupplierLedgerPage",
+      "outgoing_internal_links": [
+        "modules/supplierQuota.md",
+        "modules/supplierQuotaService.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/supplierQuota.ts",
+      "title": "SupplierLedgerPage"
+    },
+    {
+      "canonical_path": "entities/supplierQuota_SupplierObservationCreate.md",
+      "id": "supplierQuota_SupplierObservationCreate",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/supplierQuota_SupplierObservationCreate",
+      "outgoing_internal_links": [
+        "modules/supplierQuota.md",
+        "modules/supplierQuotaService.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/supplierQuota.ts",
       "title": "SupplierObservationCreate"
     },
     {
@@ -87702,6 +88657,7 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/SupplierQuotaError",
       "outgoing_internal_links": [
+        "modules/mcp_server.md",
         "modules/supplier_accounts.md",
         "modules/supplier_capacity_service.md",
         "modules/supplier_limit_service.md",
@@ -87764,6 +88720,7 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/SupplierQuotaMeasurement",
       "outgoing_internal_links": [
+        "modules/mcp_agent_tools.md",
         "modules/schemas_supplier_quota.md",
         "modules/supplier_accounts.md",
         "modules/supplier_quota_service.md",
@@ -87781,6 +88738,7 @@
       "kind": "entities",
       "mcp_uri": "llm-wiki://entities/SupplierQuotaService",
       "outgoing_internal_links": [
+        "modules/mcp_agent_tools.md",
         "modules/supplier_accounts.md",
         "modules/supplier_quota_service.md"
       ],
@@ -87942,6 +88900,20 @@
       "title": "SupplierWeightSampleResponse"
     },
     {
+      "canonical_path": "entities/SupplierWindow.md",
+      "id": "SupplierWindow",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/SupplierWindow",
+      "outgoing_internal_links": [
+        "modules/QuotaAccountPanel.md",
+        "modules/quotaAdminModel.md",
+        "modules/supplierQuota.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/supplierQuota.ts",
+      "title": "SupplierWindow"
+    },
+    {
       "canonical_path": "entities/SupplierWindowResponse.md",
       "id": "SupplierWindowResponse",
       "kind": "entities",
@@ -87952,6 +88924,30 @@
       "role": "semantic",
       "source_path": "backend/app/schemas/supplier_quota.py",
       "title": "SupplierWindowResponse"
+    },
+    {
+      "canonical_path": "entities/SupplierWindowSource.md",
+      "id": "SupplierWindowSource",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/SupplierWindowSource",
+      "outgoing_internal_links": [
+        "modules/supplierQuota.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/supplierQuota.ts",
+      "title": "SupplierWindowSource"
+    },
+    {
+      "canonical_path": "entities/SupplierWindowState.md",
+      "id": "SupplierWindowState",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/SupplierWindowState",
+      "outgoing_internal_links": [
+        "modules/supplierQuota.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/supplierQuota.ts",
+      "title": "SupplierWindowState"
     },
     {
       "canonical_path": "entities/SupplierWindowStateResponse.md",
@@ -91358,11 +92354,11 @@
         "modules/AgentModelAdministration.test.md",
         "modules/directoryModel.md",
         "modules/directoryModel.test.md",
+        "modules/modelCardsModel.md",
+        "modules/ModelCardsView.test.md",
         "modules/RoutingCandidateComparison.md",
+        "modules/TaskReassign.capability.test.md",
         "modules/TaskRoutingPanel.test.md",
-        "modules/TeamPage.test.md",
-        "modules/TeamProfileManager.md",
-        "modules/TeamProfileManager.test.md",
         "modules/types_agent.md"
       ],
       "role": "semantic",
@@ -91465,14 +92461,15 @@
       "outgoing_internal_links": [
         "modules/AgentModelAdministration.md",
         "modules/AgentModelAdministration.test.md",
-        "modules/agentService.md",
         "modules/auditedChange.md",
         "modules/directoryModel.md",
         "modules/directoryModel.test.md",
         "modules/ModelBindings.md",
+        "modules/modelCardsModel.md",
+        "modules/ModelCardsView.md",
+        "modules/ModelCardsView.test.md",
+        "modules/TaskReassign.capability.test.md",
         "modules/TaskRoutingPanel.test.md",
-        "modules/TeamPage.test.md",
-        "modules/TeamPage.transport.test.md",
         "modules/TeamProfileManager.test.md",
         "modules/types_agent.md"
       ],
@@ -91778,6 +92775,7 @@
         "modules/ConnectionSteps.test.md",
         "modules/directoryModel.md",
         "modules/directoryModel.test.md",
+        "modules/IdentityChangeRemedy.test.md",
         "modules/TeamPage.test.md",
         "modules/TeamProfileManager.test.md",
         "modules/types_agent.md"
@@ -91931,6 +92929,23 @@
       "title": "ModelAwareAgentTaskAssignmentUpdate"
     },
     {
+      "canonical_path": "entities/types_agent_ModelCard.md",
+      "id": "types_agent_ModelCard",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/types_agent_ModelCard",
+      "outgoing_internal_links": [
+        "modules/agentService.md",
+        "modules/modelCardsModel.md",
+        "modules/ModelCardsView.md",
+        "modules/ModelCardsView.test.md",
+        "modules/TaskReassign.capability.test.md",
+        "modules/types_agent.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/agent.ts",
+      "title": "ModelCard"
+    },
+    {
       "canonical_path": "entities/types_agent_ModelEffort.md",
       "id": "types_agent_ModelEffort",
       "kind": "entities",
@@ -92073,6 +93088,31 @@
       "role": "semantic",
       "source_path": "frontend/src/types/agent.ts",
       "title": "RoutingQualificationKeyUsage"
+    },
+    {
+      "canonical_path": "entities/types_agent_SupplierCapacity.md",
+      "id": "types_agent_SupplierCapacity",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/types_agent_SupplierCapacity",
+      "outgoing_internal_links": [
+        "modules/modelCardsModel.md",
+        "modules/types_agent.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/agent.ts",
+      "title": "SupplierCapacity"
+    },
+    {
+      "canonical_path": "entities/types_agent_SupplierCapacityWindow.md",
+      "id": "types_agent_SupplierCapacityWindow",
+      "kind": "entities",
+      "mcp_uri": "llm-wiki://entities/types_agent_SupplierCapacityWindow",
+      "outgoing_internal_links": [
+        "modules/types_agent.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/agent.ts",
+      "title": "SupplierCapacityWindow"
     },
     {
       "canonical_path": "entities/types_agent_TaskDifficultyAxes.md",
@@ -93826,6 +94866,7 @@
         "modules/taskEditorContract.md",
         "modules/TaskEvidenceHistory.md",
         "modules/TaskReadView.md",
+        "modules/TaskReassign.md",
         "modules/taskService.md",
         "modules/TriageDraftPreview.md",
         "modules/types_task.md",
@@ -99573,18 +100614,7 @@
         "entities/MemberConnectionAction.md",
         "entities/MemberConnectionState.md",
         "entities/RuntimeIdentityCondition.md",
-        "modules/agentTeamSetup_manifest.md",
-        "modules/connectAgent.md",
-        "modules/connectAgent.test.md",
-        "modules/ConnectAgentSteps.md",
-        "modules/ConnectAgentSteps.test.md",
-        "modules/ConnectionState.md",
-        "modules/ConnectionSteps.md",
-        "modules/ConnectionSteps.test.md",
-        "modules/directoryModel.md",
-        "modules/runtimeOfMember.test.md",
-        "modules/types_agent.md",
-        "modules/useWaitingAgents.md"
+        "modules/connectAgent.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/features/agentTeamSetup/connectAgent.ts",
@@ -101193,7 +102223,8 @@
       "outgoing_internal_links": [
         "modules/formatsAndWording.test.md",
         "modules/i18n.md",
-        "modules/resources.en.md"
+        "modules/resources.en.md",
+        "modules/resources.ru.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/i18n/formatsAndWording.test.ts",
@@ -101824,12 +102855,34 @@
         "modules/apiError.md",
         "modules/Button.md",
         "modules/IdentityChangeRemedy.md",
+        "modules/IdentityChangeRemedy.test.md",
+        "modules/stepUp.md",
         "modules/TeamProfileManager.md",
         "modules/useAdminAccess.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/components/team/IdentityChangeRemedy.tsx",
       "title": "IdentityChangeRemedy Module"
+    },
+    {
+      "canonical_path": "modules/IdentityChangeRemedy.test.md",
+      "id": "IdentityChangeRemedy.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/IdentityChangeRemedy.test",
+      "outgoing_internal_links": [
+        "modules/api.md",
+        "modules/i18n.md",
+        "modules/IdentityChangeRemedy.md",
+        "modules/IdentityChangeRemedy.test.md",
+        "modules/identityFixtures.md",
+        "modules/renderWithProviders.md",
+        "modules/stepUp.md",
+        "modules/StepUpPrompt.md",
+        "modules/types_agent.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/IdentityChangeRemedy.test.tsx",
+      "title": "IdentityChangeRemedy.test Module"
     },
     {
       "canonical_path": "modules/identityContext.md",
@@ -103573,6 +104626,53 @@
       "title": "ModelBindings Module"
     },
     {
+      "canonical_path": "modules/modelCardsModel.md",
+      "id": "modelCardsModel",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/modelCardsModel",
+      "outgoing_internal_links": [
+        "entities/CardAgent.md",
+        "entities/ModelCardFilters.md",
+        "modules/modelCardsModel.md",
+        "modules/ModelCardsView.md",
+        "modules/TaskReassign.md",
+        "modules/types_agent.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/modelCardsModel.ts",
+      "title": "modelCardsModel Module"
+    },
+    {
+      "canonical_path": "modules/ModelCardsView.md",
+      "id": "ModelCardsView",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/ModelCardsView",
+      "outgoing_internal_links": [
+        "entities/ModelCardChoice.md",
+        "modules/ModelCardsView.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/ModelCardsView.tsx",
+      "title": "ModelCardsView Module"
+    },
+    {
+      "canonical_path": "modules/ModelCardsView.test.md",
+      "id": "ModelCardsView.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/ModelCardsView.test",
+      "outgoing_internal_links": [
+        "modules/i18n.md",
+        "modules/ModelCardsView.md",
+        "modules/ModelCardsView.test.md",
+        "modules/renderWithProviders.md",
+        "modules/types_agent.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/ModelCardsView.test.tsx",
+      "title": "ModelCardsView.test Module"
+    },
+    {
       "canonical_path": "modules/ModelCatalog.md",
       "id": "ModelCatalog",
       "kind": "modules",
@@ -103910,8 +105010,8 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/models_model_card",
       "outgoing_internal_links": [
-        "entities/ModelCard.md",
         "entities/ModelCardCatalogLink.md",
+        "entities/models_model_card_ModelCard.md",
         "modules/agent_model_catalog_service.md",
         "modules/app_database.md",
         "modules/model_card_service.md",
@@ -104115,9 +105215,9 @@
       "outgoing_internal_links": [
         "entities/models_supplier_quota_Amount.md",
         "entities/models_supplier_quota_IterationModelTarget.md",
-        "entities/SupplierAccount.md",
+        "entities/models_supplier_quota_SupplierAccount.md",
+        "entities/models_supplier_quota_SupplierDispatchHold.md",
         "entities/SupplierCostAllocation.md",
-        "entities/SupplierDispatchHold.md",
         "entities/SupplierLimitNotice.md",
         "entities/SupplierModelSetting.md",
         "entities/SupplierQuotaLedgerEntry.md",
@@ -105104,6 +106204,7 @@
       "mcp_uri": "llm-wiki://modules/Pill",
       "outgoing_internal_links": [
         "modules/Pill.md",
+        "modules/QuotaAccountPanel.md",
         "modules/tone.md"
       ],
       "role": "semantic",
@@ -106634,8 +107735,8 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/QualificationKeysPanel",
       "outgoing_internal_links": [
-        "entities/Dialog.md",
         "entities/InUseDetail.md",
+        "entities/QualificationKeysPanel_Dialog.md",
         "modules/QualificationKeysPanel.md"
       ],
       "role": "semantic",
@@ -106767,10 +107868,12 @@
         "modules/CapacityTable.md",
         "modules/iterationService.md",
         "modules/quota.md",
+        "modules/quotaAdminModel.md",
         "modules/QuotaCapacity.test.md",
         "modules/quotaPlanning.md",
         "modules/QuotaTargetEditor.md",
         "modules/QuotaUtilizationPanel.md",
+        "modules/supplierQuota.md",
         "modules/TeamList.md",
         "modules/types_iteration.md"
       ],
@@ -106797,6 +107900,98 @@
       "title": "quota_planning Module"
     },
     {
+      "canonical_path": "modules/QuotaAccountPanel.md",
+      "id": "QuotaAccountPanel",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/QuotaAccountPanel",
+      "outgoing_internal_links": [
+        "entities/QuotaAccountPanel_Dialog.md",
+        "modules/QuotaAccountPanel.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/QuotaAccountPanel.tsx",
+      "title": "QuotaAccountPanel Module"
+    },
+    {
+      "canonical_path": "modules/quotaAdmin.en.md",
+      "id": "quotaAdmin.en",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/quotaAdmin.en",
+      "outgoing_internal_links": [
+        "modules/quotaAdmin.en.md",
+        "modules/resources.en.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/i18n/quotaAdmin.en.ts",
+      "title": "quotaAdmin.en Module"
+    },
+    {
+      "canonical_path": "modules/quotaAdmin.ru.md",
+      "id": "quotaAdmin.ru",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/quotaAdmin.ru",
+      "outgoing_internal_links": [
+        "modules/quotaAdmin.ru.md",
+        "modules/resources.ru.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/i18n/quotaAdmin.ru.ts",
+      "title": "quotaAdmin.ru Module"
+    },
+    {
+      "canonical_path": "modules/QuotaAdministration.md",
+      "id": "QuotaAdministration",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/QuotaAdministration",
+      "outgoing_internal_links": [
+        "entities/CreateForm.md",
+        "modules/QuotaAdministration.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/QuotaAdministration.tsx",
+      "title": "QuotaAdministration Module"
+    },
+    {
+      "canonical_path": "modules/QuotaAdministration.test.md",
+      "id": "QuotaAdministration.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/QuotaAdministration.test",
+      "outgoing_internal_links": [
+        "modules/i18n.md",
+        "modules/identityFixtures.md",
+        "modules/QuotaAdministration.md",
+        "modules/QuotaAdministration.test.md",
+        "modules/quotaAdminModel.md",
+        "modules/renderWithProviders.md",
+        "modules/supplierQuota.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/QuotaAdministration.test.tsx",
+      "title": "QuotaAdministration.test Module"
+    },
+    {
+      "canonical_path": "modules/quotaAdminModel.md",
+      "id": "quotaAdminModel",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/quotaAdminModel",
+      "outgoing_internal_links": [
+        "entities/AgeParts.md",
+        "entities/AllocationCheck.md",
+        "modules/quota.md",
+        "modules/QuotaAccountPanel.md",
+        "modules/QuotaAdministration.md",
+        "modules/QuotaAdministration.test.md",
+        "modules/quotaAdminModel.md",
+        "modules/QuotaCostLimits.md",
+        "modules/QuotaLedger.md",
+        "modules/QuotaModelWeights.md",
+        "modules/supplierQuota.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/quotaAdminModel.ts",
+      "title": "quotaAdminModel Module"
+    },
+    {
       "canonical_path": "modules/QuotaCapacity.test.md",
       "id": "QuotaCapacity.test",
       "kind": "modules",
@@ -106815,6 +108010,87 @@
       "role": "semantic",
       "source_path": "frontend/src/components/capacity/QuotaCapacity.test.tsx",
       "title": "QuotaCapacity.test Module"
+    },
+    {
+      "canonical_path": "modules/QuotaChangeDialog.md",
+      "id": "QuotaChangeDialog",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/QuotaChangeDialog",
+      "outgoing_internal_links": [
+        "entities/QuotaChange.md",
+        "modules/Button.md",
+        "modules/Input.md",
+        "modules/Modal.md",
+        "modules/QuotaChangeDialog.md",
+        "modules/QuotaCostLimits.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/QuotaChangeDialog.tsx",
+      "title": "QuotaChangeDialog Module"
+    },
+    {
+      "canonical_path": "modules/QuotaCostLimits.md",
+      "id": "QuotaCostLimits",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/QuotaCostLimits",
+      "outgoing_internal_links": [
+        "entities/QuotaCostLimits_Pending.md",
+        "modules/apiError.md",
+        "modules/Button.md",
+        "modules/Input.md",
+        "modules/QuotaAccountPanel.md",
+        "modules/quotaAdminModel.md",
+        "modules/QuotaChangeDialog.md",
+        "modules/QuotaCostLimits.md",
+        "modules/supplierQuota.md",
+        "modules/supplierQuotaService.md",
+        "modules/toast.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/QuotaCostLimits.tsx",
+      "title": "QuotaCostLimits Module"
+    },
+    {
+      "canonical_path": "modules/QuotaLedger.md",
+      "id": "QuotaLedger",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/QuotaLedger",
+      "outgoing_internal_links": [
+        "modules/Button.md",
+        "modules/formatDate.md",
+        "modules/protectedQueries.md",
+        "modules/QueryState.md",
+        "modules/QuotaAccountPanel.md",
+        "modules/quotaAdminModel.md",
+        "modules/QuotaLedger.md",
+        "modules/supplierQuota.md",
+        "modules/supplierQuotaService.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/QuotaLedger.tsx",
+      "title": "QuotaLedger Module"
+    },
+    {
+      "canonical_path": "modules/QuotaModelWeights.md",
+      "id": "QuotaModelWeights",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/QuotaModelWeights",
+      "outgoing_internal_links": [
+        "modules/apiError.md",
+        "modules/Button.md",
+        "modules/Input.md",
+        "modules/protectedQueries.md",
+        "modules/QueryState.md",
+        "modules/QuotaAccountPanel.md",
+        "modules/quotaAdminModel.md",
+        "modules/QuotaModelWeights.md",
+        "modules/supplierQuota.md",
+        "modules/supplierQuotaService.md",
+        "modules/toast.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/team/QuotaModelWeights.tsx",
+      "title": "QuotaModelWeights Module"
     },
     {
       "canonical_path": "modules/quotaPlanning.md",
@@ -108996,6 +110272,7 @@
         "entities/Text.md",
         "modules/agent_catalog.md",
         "modules/agent_routing.md",
+        "modules/mcp_agent_tools.md",
         "modules/model_card_service.md",
         "modules/schemas_model_card.md",
         "modules/test_model_card_explorer_converter.md"
@@ -109352,29 +110629,29 @@
         "entities/schemas_supplier_quota_IterationModelTarget.md",
         "entities/schemas_supplier_quota_IterationModelTargetUpdate.md",
         "entities/schemas_supplier_quota_QuotaUtilization.md",
+        "entities/schemas_supplier_quota_SupplierAccountCreate.md",
+        "entities/schemas_supplier_quota_SupplierActorSummary.md",
+        "entities/schemas_supplier_quota_SupplierCapacity.md",
+        "entities/schemas_supplier_quota_SupplierCapacityRead.md",
+        "entities/schemas_supplier_quota_SupplierCapacityWeight.md",
+        "entities/schemas_supplier_quota_SupplierCapacityWindow.md",
+        "entities/schemas_supplier_quota_SupplierCostLimits.md",
+        "entities/schemas_supplier_quota_SupplierLedgerPage.md",
+        "entities/schemas_supplier_quota_SupplierObservationCreate.md",
         "entities/SignedAmount.md",
         "entities/Slug.md",
-        "entities/SupplierAccountCreate.md",
         "entities/SupplierAccountMerge.md",
         "entities/SupplierAccountResponse.md",
         "entities/SupplierAccountUpdate.md",
         "entities/SupplierActorLink.md",
-        "entities/SupplierActorSummary.md",
         "entities/SupplierAllocationResponse.md",
         "entities/SupplierAllocationSet.md",
-        "entities/SupplierCapacity.md",
-        "entities/SupplierCapacityRead.md",
-        "entities/SupplierCapacityWeight.md",
-        "entities/SupplierCapacityWindow.md",
         "entities/SupplierCorrectionCreate.md",
-        "entities/SupplierCostLimits.md",
         "entities/SupplierDispatchHoldResponse.md",
         "entities/SupplierLedgerEntryResponse.md",
-        "entities/SupplierLedgerPage.md",
         "entities/SupplierLimitNoticeResponse.md",
         "entities/SupplierMeasurementResponse.md",
         "entities/SupplierModelSettingUpdate.md",
-        "entities/SupplierObservationCreate.md",
         "entities/SupplierQuotaMeasurement.md",
         "entities/SupplierResolution.md",
         "entities/SupplierRunChargeResponse.md",
@@ -110878,7 +112155,7 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/stepUp",
       "outgoing_internal_links": [
-        "entities/Pending.md",
+        "entities/stepUp_Pending.md",
         "entities/StepUpKind.md",
         "entities/StepUpRequest.md",
         "modules/AccountMenu.md",
@@ -110886,6 +112163,8 @@
         "modules/AdminAccessPanel.test.md",
         "modules/api.md",
         "modules/api.stepUp.test.md",
+        "modules/IdentityChangeRemedy.md",
+        "modules/IdentityChangeRemedy.test.md",
         "modules/IdentityProvider.md",
         "modules/stepUp.md",
         "modules/StepUpPrompt.md",
@@ -110903,6 +112182,7 @@
       "outgoing_internal_links": [
         "entities/SignInState.md",
         "modules/Button.md",
+        "modules/IdentityChangeRemedy.test.md",
         "modules/identityContext.md",
         "modules/IdentityProvider.md",
         "modules/identityService.md",
@@ -111051,6 +112331,62 @@
       "role": "semantic",
       "source_path": "backend/app/services/supplier_run_service.py",
       "title": "supplier_run_service Module"
+    },
+    {
+      "canonical_path": "modules/supplierQuota.md",
+      "id": "supplierQuota",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/supplierQuota",
+      "outgoing_internal_links": [
+        "entities/SupplierAccountKind.md",
+        "entities/SupplierAllocation.md",
+        "entities/SupplierLedgerEntry.md",
+        "entities/supplierQuota_SupplierAccount.md",
+        "entities/supplierQuota_SupplierAccountCreate.md",
+        "entities/supplierQuota_SupplierActorSummary.md",
+        "entities/supplierQuota_SupplierCapacity.md",
+        "entities/supplierQuota_SupplierCapacityRead.md",
+        "entities/supplierQuota_SupplierCapacityWeight.md",
+        "entities/supplierQuota_SupplierCostLimits.md",
+        "entities/supplierQuota_SupplierDispatchHold.md",
+        "entities/supplierQuota_SupplierLedgerPage.md",
+        "entities/supplierQuota_SupplierObservationCreate.md",
+        "entities/SupplierWindow.md",
+        "entities/SupplierWindowSource.md",
+        "entities/SupplierWindowState.md",
+        "modules/quota.md",
+        "modules/QuotaAccountPanel.md",
+        "modules/QuotaAdministration.md",
+        "modules/QuotaAdministration.test.md",
+        "modules/quotaAdminModel.md",
+        "modules/QuotaCostLimits.md",
+        "modules/QuotaLedger.md",
+        "modules/QuotaModelWeights.md",
+        "modules/supplierQuota.md",
+        "modules/supplierQuotaService.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/types/supplierQuota.ts",
+      "title": "supplierQuota Module"
+    },
+    {
+      "canonical_path": "modules/supplierQuotaService.md",
+      "id": "supplierQuotaService",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/supplierQuotaService",
+      "outgoing_internal_links": [
+        "modules/api.md",
+        "modules/QuotaAccountPanel.md",
+        "modules/QuotaAdministration.md",
+        "modules/QuotaCostLimits.md",
+        "modules/QuotaLedger.md",
+        "modules/QuotaModelWeights.md",
+        "modules/supplierQuota.md",
+        "modules/supplierQuotaService.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/services/supplierQuotaService.ts",
+      "title": "supplierQuotaService Module"
     },
     {
       "canonical_path": "modules/support___init__.md",
@@ -112433,6 +113769,24 @@
       "title": "TaskReadView.test Module"
     },
     {
+      "canonical_path": "modules/TaskReassign.capability.test.md",
+      "id": "TaskReassign.capability.test",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/TaskReassign.capability.test",
+      "outgoing_internal_links": [
+        "modules/i18n.md",
+        "modules/renderWithProviders.md",
+        "modules/taskEditorContract.md",
+        "modules/TaskReassign.capability.test.md",
+        "modules/TaskReassign.md",
+        "modules/types_agent.md",
+        "modules/types_task.md"
+      ],
+      "role": "semantic",
+      "source_path": "frontend/src/components/tasks/TaskReassign.capability.test.tsx",
+      "title": "TaskReassign.capability.test Module"
+    },
+    {
       "canonical_path": "modules/TaskReassign.md",
       "id": "TaskReassign",
       "kind": "modules",
@@ -113235,18 +114589,7 @@
       "mcp_uri": "llm-wiki://modules/TeamPage",
       "outgoing_internal_links": [
         "entities/TeamTab.md",
-        "modules/AgentModelAdministration.md",
-        "modules/AgentModelAdministration.test.md",
-        "modules/Button.md",
-        "modules/ConnectAgentSteps.md",
-        "modules/destinationEmptyStates.test.md",
-        "modules/IdentityProvider.keepRoute.test.md",
-        "modules/index.md",
-        "modules/PlanReturnBar.md",
-        "modules/TeamDirectory.md",
-        "modules/TeamPage.md",
-        "modules/TeamPage.test.md",
-        "modules/TeamPage.transport.test.md"
+        "modules/TeamPage.md"
       ],
       "role": "semantic",
       "source_path": "frontend/src/pages/TeamPage.tsx",
@@ -114577,17 +115920,6 @@
       "kind": "modules",
       "mcp_uri": "llm-wiki://modules/test_demo_workspace",
       "outgoing_internal_links": [
-        "modules/agent_team_setup_service.md",
-        "modules/app_database.md",
-        "modules/config.md",
-        "modules/demo_mode.md",
-        "modules/demo_workspace.md",
-        "modules/models_agent.md",
-        "modules/models_project.md",
-        "modules/models_system_settings.md",
-        "modules/models_task.md",
-        "modules/security.md",
-        "modules/team_member.md",
         "modules/test_demo_workspace.md"
       ],
       "role": "semantic",
@@ -115174,6 +116506,25 @@
       "role": "semantic",
       "source_path": "backend/tests/test_mcp_proxy_host_header.py",
       "title": "test_mcp_proxy_host_header Module"
+    },
+    {
+      "canonical_path": "modules/test_mcp_quota_card_tools.md",
+      "id": "test_mcp_quota_card_tools",
+      "kind": "modules",
+      "mcp_uri": "llm-wiki://modules/test_mcp_quota_card_tools",
+      "outgoing_internal_links": [
+        "modules/agent_service.md",
+        "modules/mcp_server.md",
+        "modules/models_agent.md",
+        "modules/models_supplier_quota.md",
+        "modules/test_delivery_scenarios.md",
+        "modules/test_mcp_quota_card_tools.md",
+        "modules/test_supplier_cost_limits.md",
+        "modules/test_supplier_quota.md"
+      ],
+      "role": "semantic",
+      "source_path": "backend/tests/test_mcp_quota_card_tools.py",
+      "title": "test_mcp_quota_card_tools Module"
     },
     {
       "canonical_path": "modules/test_mcp_tool_annotations.md",
@@ -117978,6 +119329,11 @@
         "entities/ModelAwareRoutingTopologyReadiness.md",
         "entities/ModelAwareRoutingTopologySource.md",
         "entities/ModelAwareRoutingTopologyStatus.md",
+        "entities/ModelCardBenchmark.md",
+        "entities/ModelCardDomainStrength.md",
+        "entities/ModelCardLifecycleState.md",
+        "entities/ModelCardPriceCliff.md",
+        "entities/ModelCardPricing.md",
         "entities/ModelContextTier.md",
         "entities/ModelCostTier.md",
         "entities/ModelLatencyTier.md",
@@ -118031,6 +119387,7 @@
         "entities/types_agent_AssessmentReasonCode.md",
         "entities/types_agent_ModelAwareAgentTaskAssignmentCreate.md",
         "entities/types_agent_ModelAwareAgentTaskAssignmentUpdate.md",
+        "entities/types_agent_ModelCard.md",
         "entities/types_agent_ModelEffort.md",
         "entities/types_agent_NetworkAccess.md",
         "entities/types_agent_NetworkAccessPlatformSteps.md",
@@ -118042,6 +119399,8 @@
         "entities/types_agent_RoutingQualificationKeyRevise.md",
         "entities/types_agent_RoutingQualificationKeyRevision.md",
         "entities/types_agent_RoutingQualificationKeyUsage.md",
+        "entities/types_agent_SupplierCapacity.md",
+        "entities/types_agent_SupplierCapacityWindow.md",
         "entities/types_agent_TaskDifficultyAxes.md",
         "entities/types_agent_TaskRoutingAssessment.md",
         "entities/types_agent_TaskRoutingAssessmentCommand.md",
@@ -118630,6 +119989,7 @@
         "modules/agentAccess.md",
         "modules/AgentAccessPanel.md",
         "modules/AgentModelAdministration.md",
+        "modules/ModelCardsView.md",
         "modules/PipelineTaskEvidence.md",
         "modules/TaskRoutingPanel.md",
         "modules/TasksPage.md",
@@ -124245,6 +125605,7 @@
       "kind": "workflows",
       "mcp_uri": "llm-wiki://workflows/SupplierQuotaService_record_measurement",
       "outgoing_internal_links": [
+        "modules/agent_service.md",
         "modules/authority.md",
         "modules/supplier_quota_service.md",
         "modules/supplier_run_service.md",
@@ -133416,6 +134777,37 @@
       "title": "agent_create_model_binding"
     },
     {
+      "canonical_path": "flows/mcp-agent_create_model_card.md",
+      "id": "mcp-agent_create_model_card",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/mcp-agent_create_model_card",
+      "outgoing_internal_links": [
+        "modules/accepted_prerequisites.md",
+        "modules/agent_model_catalog_service.md",
+        "modules/agent_service.md",
+        "modules/app_maintenance.md",
+        "modules/authority.md",
+        "modules/commands.md",
+        "modules/config.md",
+        "modules/delivery_dependency_service.md",
+        "modules/discussion_service.md",
+        "modules/identity_service.md",
+        "modules/mcp_agent_tools.md",
+        "modules/mcp_server.md",
+        "modules/model_card_service.md",
+        "modules/models_identity.md",
+        "modules/models_outbound_webhook.md",
+        "modules/schemas_agent_planning.md",
+        "modules/task_brief_service.md",
+        "modules/task_reactivation_service.md",
+        "modules/task_service.md",
+        "modules/time.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/mcp_server.py",
+      "title": "agent_create_model_card"
+    },
+    {
       "canonical_path": "flows/mcp-agent_create_model_catalog_entry.md",
       "id": "mcp-agent_create_model_catalog_entry",
       "kind": "flows",
@@ -134288,6 +135680,67 @@
       "title": "agent_get_model_binding"
     },
     {
+      "canonical_path": "flows/mcp-agent_get_model_capacity.md",
+      "id": "mcp-agent_get_model_capacity",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/mcp-agent_get_model_capacity",
+      "outgoing_internal_links": [
+        "modules/accepted_prerequisites.md",
+        "modules/agent_service.md",
+        "modules/app_maintenance.md",
+        "modules/authority.md",
+        "modules/commands.md",
+        "modules/config.md",
+        "modules/delivery_dependency_service.md",
+        "modules/discussion_service.md",
+        "modules/identity_service.md",
+        "modules/mcp_agent_tools.md",
+        "modules/mcp_server.md",
+        "modules/models_identity.md",
+        "modules/models_outbound_webhook.md",
+        "modules/supplier_capacity_service.md",
+        "modules/supplier_limit_service.md",
+        "modules/supplier_quota_service.md",
+        "modules/task_brief_service.md",
+        "modules/task_reactivation_service.md",
+        "modules/task_service.md",
+        "modules/time.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/mcp_server.py",
+      "title": "agent_get_model_capacity"
+    },
+    {
+      "canonical_path": "flows/mcp-agent_get_model_card.md",
+      "id": "mcp-agent_get_model_card",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/mcp-agent_get_model_card",
+      "outgoing_internal_links": [
+        "modules/accepted_prerequisites.md",
+        "modules/agent_service.md",
+        "modules/app_maintenance.md",
+        "modules/authority.md",
+        "modules/commands.md",
+        "modules/config.md",
+        "modules/delivery_dependency_service.md",
+        "modules/discussion_service.md",
+        "modules/identity_service.md",
+        "modules/mcp_agent_tools.md",
+        "modules/mcp_server.md",
+        "modules/model_card_service.md",
+        "modules/models_identity.md",
+        "modules/models_outbound_webhook.md",
+        "modules/schemas_model_card.md",
+        "modules/task_brief_service.md",
+        "modules/task_reactivation_service.md",
+        "modules/task_service.md",
+        "modules/time.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/mcp_server.py",
+      "title": "agent_get_model_card"
+    },
+    {
       "canonical_path": "flows/mcp-agent_get_model_catalog_entry.md",
       "id": "mcp-agent_get_model_catalog_entry",
       "kind": "flows",
@@ -134480,6 +135933,37 @@
       "role": "mixed",
       "source_path": "backend/app/mcp_server.py",
       "title": "agent_get_run_detail"
+    },
+    {
+      "canonical_path": "flows/mcp-agent_get_supplier_quota.md",
+      "id": "mcp-agent_get_supplier_quota",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/mcp-agent_get_supplier_quota",
+      "outgoing_internal_links": [
+        "modules/accepted_prerequisites.md",
+        "modules/agent_service.md",
+        "modules/app_maintenance.md",
+        "modules/authority.md",
+        "modules/commands.md",
+        "modules/config.md",
+        "modules/delivery_dependency_service.md",
+        "modules/discussion_service.md",
+        "modules/identity_service.md",
+        "modules/mcp_agent_tools.md",
+        "modules/mcp_server.md",
+        "modules/models_identity.md",
+        "modules/models_outbound_webhook.md",
+        "modules/supplier_limit_service.md",
+        "modules/supplier_quota_service.md",
+        "modules/supplier_run_service.md",
+        "modules/task_brief_service.md",
+        "modules/task_reactivation_service.md",
+        "modules/task_service.md",
+        "modules/time.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/mcp_server.py",
+      "title": "agent_get_supplier_quota"
     },
     {
       "canonical_path": "flows/mcp-agent_get_task_actions.md",
@@ -135000,6 +136484,37 @@
       "role": "mixed",
       "source_path": "backend/app/mcp_server.py",
       "title": "agent_list_model_bindings"
+    },
+    {
+      "canonical_path": "flows/mcp-agent_list_model_cards.md",
+      "id": "mcp-agent_list_model_cards",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/mcp-agent_list_model_cards",
+      "outgoing_internal_links": [
+        "modules/accepted_prerequisites.md",
+        "modules/agent_service.md",
+        "modules/app_maintenance.md",
+        "modules/authority.md",
+        "modules/commands.md",
+        "modules/config.md",
+        "modules/delivery_dependency_service.md",
+        "modules/discussion_service.md",
+        "modules/identity_service.md",
+        "modules/mcp_agent_tools.md",
+        "modules/mcp_server.md",
+        "modules/model_card_service.md",
+        "modules/models_identity.md",
+        "modules/models_outbound_webhook.md",
+        "modules/query_limits.md",
+        "modules/schemas_model_card.md",
+        "modules/task_brief_service.md",
+        "modules/task_reactivation_service.md",
+        "modules/task_service.md",
+        "modules/time.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/mcp_server.py",
+      "title": "agent_list_model_cards"
     },
     {
       "canonical_path": "flows/mcp-agent_list_model_catalog.md",
@@ -135955,6 +137470,35 @@
       "role": "mixed",
       "source_path": "backend/app/mcp_server.py",
       "title": "agent_report_discovery"
+    },
+    {
+      "canonical_path": "flows/mcp-agent_report_supplier_quota.md",
+      "id": "mcp-agent_report_supplier_quota",
+      "kind": "flows",
+      "mcp_uri": "llm-wiki://flows/mcp-agent_report_supplier_quota",
+      "outgoing_internal_links": [
+        "modules/accepted_prerequisites.md",
+        "modules/agent_service.md",
+        "modules/app_maintenance.md",
+        "modules/authority.md",
+        "modules/commands.md",
+        "modules/config.md",
+        "modules/delivery_dependency_service.md",
+        "modules/discussion_service.md",
+        "modules/identity_service.md",
+        "modules/mcp_agent_tools.md",
+        "modules/mcp_server.md",
+        "modules/models_identity.md",
+        "modules/models_outbound_webhook.md",
+        "modules/supplier_quota_service.md",
+        "modules/task_brief_service.md",
+        "modules/task_reactivation_service.md",
+        "modules/task_service.md",
+        "modules/time.md"
+      ],
+      "role": "mixed",
+      "source_path": "backend/app/mcp_server.py",
+      "title": "agent_report_supplier_quota"
     },
     {
       "canonical_path": "flows/mcp-agent_requeue_recovery.md",
@@ -139607,6 +141151,7 @@
         "modules/http_authority.md",
         "modules/identity_service.md",
         "modules/mcp_server.md",
+        "modules/model_card_service.md",
         "modules/models_agent.md",
         "modules/mutation_versions.md",
         "modules/planning_window_reconciliation.md",
@@ -139615,6 +141160,7 @@
         "modules/schemas_agent.md",
         "modules/services_review_evidence.md",
         "modules/source_link_policy.md",
+        "modules/supplier_quota_service.md",
         "modules/task_service.md",
         "modules/triage_service.md",
         "modules/upgrade_service.md"
@@ -140666,6 +142212,7 @@
         "modules/iconButtonTooltips.test.md",
         "modules/identity_service.md",
         "modules/IdentityChangeRemedy.md",
+        "modules/IdentityChangeRemedy.test.md",
         "modules/identityContext.md",
         "modules/identityFixtures.md",
         "modules/IdentityProvider.keepRoute.test.md",
@@ -140770,6 +142317,9 @@
         "modules/model_card_service.md",
         "modules/modelAwareRouting.md",
         "modules/ModelBindings.md",
+        "modules/modelCardsModel.md",
+        "modules/ModelCardsView.md",
+        "modules/ModelCardsView.test.md",
         "modules/ModelCatalog.md",
         "modules/modelRouting.md",
         "modules/modelRouting.test.md",
@@ -140958,7 +142508,17 @@
         "modules/QuickCapture.test.md",
         "modules/quota.md",
         "modules/quota_planning.md",
+        "modules/QuotaAccountPanel.md",
+        "modules/quotaAdmin.en.md",
+        "modules/quotaAdmin.ru.md",
+        "modules/QuotaAdministration.md",
+        "modules/QuotaAdministration.test.md",
+        "modules/quotaAdminModel.md",
         "modules/QuotaCapacity.test.md",
+        "modules/QuotaChangeDialog.md",
+        "modules/QuotaCostLimits.md",
+        "modules/QuotaLedger.md",
+        "modules/QuotaModelWeights.md",
         "modules/quotaPlanning.md",
         "modules/QuotaTargetEditor.md",
         "modules/QuotaUtilizationPanel.md",
@@ -141184,6 +142744,8 @@
         "modules/supplier_limit_service.md",
         "modules/supplier_quota_service.md",
         "modules/supplier_run_service.md",
+        "modules/supplierQuota.md",
+        "modules/supplierQuotaService.md",
         "modules/support___init__.md",
         "modules/support_database.md",
         "modules/surfaces.ru.md",
@@ -141263,6 +142825,7 @@
         "modules/TaskReadView.drafts.test.md",
         "modules/TaskReadView.md",
         "modules/TaskReadView.test.md",
+        "modules/TaskReassign.capability.test.md",
         "modules/TaskReassign.md",
         "modules/TaskReassign.test.md",
         "modules/TaskRecordAcceptance.md",
@@ -141443,6 +143006,7 @@
         "modules/test_manual_provenance_record.md",
         "modules/test_manual_review_provenance.md",
         "modules/test_mcp_proxy_host_header.md",
+        "modules/test_mcp_quota_card_tools.md",
         "modules/test_mcp_tool_annotations.md",
         "modules/test_metric_matches.md",
         "modules/test_mobile_contract.md",
@@ -142110,6 +143674,7 @@
         "modules/iconButtonTooltips.test.md",
         "modules/identity_service.md",
         "modules/IdentityChangeRemedy.md",
+        "modules/IdentityChangeRemedy.test.md",
         "modules/identityContext.md",
         "modules/identityFixtures.md",
         "modules/IdentityProvider.keepRoute.test.md",
@@ -142214,6 +143779,9 @@
         "modules/model_card_service.md",
         "modules/modelAwareRouting.md",
         "modules/ModelBindings.md",
+        "modules/modelCardsModel.md",
+        "modules/ModelCardsView.md",
+        "modules/ModelCardsView.test.md",
         "modules/ModelCatalog.md",
         "modules/modelRouting.md",
         "modules/modelRouting.test.md",
@@ -142402,7 +143970,17 @@
         "modules/QuickCapture.test.md",
         "modules/quota.md",
         "modules/quota_planning.md",
+        "modules/QuotaAccountPanel.md",
+        "modules/quotaAdmin.en.md",
+        "modules/quotaAdmin.ru.md",
+        "modules/QuotaAdministration.md",
+        "modules/QuotaAdministration.test.md",
+        "modules/quotaAdminModel.md",
         "modules/QuotaCapacity.test.md",
+        "modules/QuotaChangeDialog.md",
+        "modules/QuotaCostLimits.md",
+        "modules/QuotaLedger.md",
+        "modules/QuotaModelWeights.md",
         "modules/quotaPlanning.md",
         "modules/QuotaTargetEditor.md",
         "modules/QuotaUtilizationPanel.md",
@@ -142628,6 +144206,8 @@
         "modules/supplier_limit_service.md",
         "modules/supplier_quota_service.md",
         "modules/supplier_run_service.md",
+        "modules/supplierQuota.md",
+        "modules/supplierQuotaService.md",
         "modules/support___init__.md",
         "modules/support_database.md",
         "modules/surfaces.ru.md",
@@ -142707,6 +144287,7 @@
         "modules/TaskReadView.drafts.test.md",
         "modules/TaskReadView.md",
         "modules/TaskReadView.test.md",
+        "modules/TaskReassign.capability.test.md",
         "modules/TaskReassign.md",
         "modules/TaskReassign.test.md",
         "modules/TaskRecordAcceptance.md",
@@ -142887,6 +144468,7 @@
         "modules/test_manual_provenance_record.md",
         "modules/test_manual_review_provenance.md",
         "modules/test_mcp_proxy_host_header.md",
+        "modules/test_mcp_quota_card_tools.md",
         "modules/test_mcp_tool_annotations.md",
         "modules/test_metric_matches.md",
         "modules/test_mobile_contract.md",
@@ -143170,5 +144752,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:395211baec2b20d3b23b4a4e5216823cafae9d05a589066ac7506b9e2658eb9e"
+  "source_hash": "sha256:b1e9206c91577ed3a8ae36d5d1012b05b1a68c9a84fd356c7f2d70dd21e12de8"
 }

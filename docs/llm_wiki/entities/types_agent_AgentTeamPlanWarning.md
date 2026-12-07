@@ -1,6 +1,6 @@
 # AgentTeamPlanWarning
 
-**Location:** `frontend/src/types/agent.ts:875`
+**Location:** `frontend/src/types/agent.ts:951`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)
