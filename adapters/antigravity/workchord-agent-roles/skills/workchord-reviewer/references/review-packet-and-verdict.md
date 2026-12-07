@@ -52,7 +52,9 @@ Read the complete context with the review assignment ID, then record:
    `completed` and non-empty evidence for the current revisions.
 4. The timeline: the submission summary, artifact, commit, and pull request
    links, and the latest run's terminal result. No run may still be active.
-5. Dependencies: every delivery prerequisite must already be Accepted.
+5. Dependencies: every delivery prerequisite must already be Accepted. A
+   dependent and its prerequisite accepted in one command count in either
+   order: the closed-prerequisite check runs when the command finishes.
 6. For each criterion, check the evidence yourself. Re-run or inspect the
    stated verification when authorized and safe. Record the check, environment,
    result, and limitations.
@@ -240,14 +242,15 @@ describes. Always look for:
 
 ## Check Interface Changes
 
-- Run the frontend suite as
-  `WORKCHORD_TEST_WORKERS=4 NODE_OPTIONS="--no-experimental-webstorage" npx vitest run`.
-  Rerun a failing file alone before you treat it as a failure, and name both runs
-  in your evidence.
-- To check an admin-only screen, start the demo workspace
-  (`.venv/bin/python scripts/demo/start_demo_workspace.py`) and follow
-  `docs/demo-workspace.md` to open its admin screens. Its published demo values
-  are not credentials; never enter a shared or production server's admin key in a
+- Run the frontend suite with the project's documented test command. Rerun a
+  failing file alone before you treat it as a failure, and name both runs in
+  your evidence.
+- To check an admin-only screen, use a disposable seeded workspace when the
+  project provides one (for the WorkChord repository see `AGENTS.md`) and open
+  its admin screens there. In the WorkChord demo workspace the browser turns
+  admin with the one-time local admin code its start script prints, not with a
+  published admin key; the published demo key serves scripts and API calls
+  only. Never enter a shared or production server's admin key or code in a
   page.
 - To check or screenshot an admin screen of a real workspace, ask an owner to
   grant your actor `admin:read`, then `POST /api/auth/agent-admin-session` with

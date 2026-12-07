@@ -181,7 +181,9 @@ person to type it into a page for you.
   `POST /api/agent/team-setup/members/{actor_key}/runtime-identity/acknowledge-change`,
   sending `previous_instance_id` and `acknowledged_instance_id` exactly as the
   status shows them (`null` for a runtime that sent no identity). Nothing the
-  runtime sends settles it. While a refused instance is on record, requests with
+  runtime sends settles it. It is a sensitive admin write: an admin browser
+  session needs a fresh step-up first (a new sign-in, or a local admin code in a
+  trusted-local workspace); the admin key and agent keys are not asked. While a refused instance is on record, requests with
   the member's key do not refresh `last_seen_at`; the accepted runtime acknowledges
   again to clear the refusal.
 - **Unconfirmed key delivery blocks only that member.** A team setup plan is

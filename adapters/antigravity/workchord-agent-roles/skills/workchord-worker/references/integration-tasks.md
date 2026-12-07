@@ -75,9 +75,9 @@ Decide each conflict by what the file is, in this order:
 Skip this section when the project keeps no generated directories in the
 repository. Otherwise, taking one side only for the conflicted files leaves a
 mixed state: a member's edits to generated files that did not conflict stay in
-the tree, and the result matches no run of the generator. After the last merge, replace each generated
-directory with the base's copy exactly, then regenerate or leave it to its
-owner:
+the tree, and the result matches no run of the generator. After the last merge,
+replace each generated directory with the base's copy exactly, then regenerate
+or leave it to its owner:
 
 ```text
 git rm -r -q --cached <generated-dir>

@@ -149,11 +149,10 @@ in the receipt before reporting the verdict to the PM.
 
 ## Check Interfaces, Admin Screens And Usage
 
-- Run the frontend suite as
-  `WORKCHORD_TEST_WORKERS=4 NODE_OPTIONS="--no-experimental-webstorage" npx vitest run`
-  and rerun a failing file alone before you report a failure.
-- Check an admin-only screen in the demo workspace or through a read-only agent
-  admin session, as in
+- Run the frontend suite with the project's documented test command and rerun
+  a failing file alone before you report a failure.
+- Check an admin-only screen in a disposable seeded workspace when the project
+  provides one, or through a read-only agent admin session, as in
   [Check Interface Changes](references/review-packet-and-verdict.md#check-interface-changes).
   Never request, receive, or send the workspace admin key; read admin facts only
   with your own key and the `admin:read` scope, as in

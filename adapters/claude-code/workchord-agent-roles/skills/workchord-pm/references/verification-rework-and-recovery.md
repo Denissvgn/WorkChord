@@ -419,6 +419,11 @@ person or coordinator who closes work uses `POST /api/tasks/{task_id}/review`,
 never a status change. Closed is still not the same as accepted: the release's
 accepted count requires a current independent verdict.
 
+A dependent task cannot be accepted while a prerequisite is still open
+(`prerequisites_not_closed`). A dependent and its prerequisite can be accepted
+in one command, in either order: the closed-prerequisite check runs when the
+command finishes, against its final state.
+
 ### Record acceptance on closed work
 
 A task that was closed without an acceptance record (acceptance unknown) is not
@@ -472,8 +477,9 @@ the predecessor's changes as out of scope.
 
 ## Merge Pull Requests That Share Regenerated Files
 
-Pull requests that regenerate shared files (generated documentation, contract
-fixtures) conflict with each other: every merge makes the remaining ones
+When the project keeps generated files in the repository, pull requests that
+regenerate shared files (generated documentation, contract fixtures) conflict
+with each other: every merge makes the remaining ones
 conflict, and a conflicting pull request gets no CI on GitHub. Merge them one at a time,
 or stacked so each one is prepared on top of the one below it and merges bottom
 first. Ask the worker to regenerate the shared files before opening the pull
@@ -508,9 +514,10 @@ still open, and a task risky enough that you may have to drop it.
    comments.
 5. **Review the merge resolution.** Route the batch to an independent reviewer,
    on a different model from the ones that implemented and integrated it when
-   the team has one. A reviewer on the same model tends to share their blind
-   spots: a fix that defers a check can also delay a read-only probe that must
-   answer immediately, and a reviewer reasoning the same way accepts it.
+   the team has one, otherwise an independent reviewer session or a person. A
+   reviewer on the same model tends to share their blind spots: a fix that
+   defers a check can also delay a read-only probe that must answer
+   immediately, and a reviewer reasoning the same way accepts it.
 6. **Merge on the gate.** Merge only when the batch head has a completed,
    successful CI run for that exact SHA, as in [Gate every merge on the head's
    CI run](#gate-every-merge-on-the-heads-ci-run), the independent review passed

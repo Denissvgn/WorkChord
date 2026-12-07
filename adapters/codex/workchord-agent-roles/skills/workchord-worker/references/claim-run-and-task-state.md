@@ -217,8 +217,8 @@ Before you submit:
 
 - test against the server's real response shapes, not mocks of data the server
   never sends;
-- run the project's real type check, the full lint, and the contract
-  regeneration, and commit what they change;
+- run the project's real type check, the full lint, and, when the project
+  keeps generated contracts, their regeneration, and commit what they change;
 - when a migration depends on one that is not merged, commit the real
   `down_revision` of the unmerged migration, and point at a local chain only
   uncommitted, for your own run;
