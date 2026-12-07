@@ -1,9 +1,10 @@
 # Demo workspace
 
-The demo workspace is a throwaway WorkChord with seed data and a published admin
-key. Use it to look at every admin screen, or to check an interface change in a
-browser, without the key of a real server. Never type the key of a shared or
-production server into a page for this.
+The demo workspace is a throwaway WorkChord with seed data. Use it to look at
+every admin screen, or to check an interface change in a browser, without access
+to a real server. The browser becomes admin with a local admin code, the same way
+as in any trusted-local workspace; a published admin key is there for scripts and
+API calls only.
 
 ## Start it
 
@@ -20,19 +21,44 @@ It needs `npm ci --prefix frontend` once. Pass `--no-frontend` to run only the
 backend, `--backend-port` or `--frontend-port` to move a port, and
 `--data-dir DIRECTORY` to keep the data in a new, empty directory.
 
-Open [localhost:5173](http://localhost:5173). The browser starts as a trusted-local
-workspace without admin access. To see admin states, choose Unlock admin view.
-When the launcher is ready it prints the data directory and a mint command; copy
-that command into a second terminal and enter the code it prints.
+## Turn the admin view on
 
-The code is valid for five minutes, once. Scripts and API calls use the
-published admin key in the `X-Admin-API-Key` header instead:
+Once the backend is ready, the command issues a local admin code against the demo
+database and prints it with its expiry and a command for a fresh one:
+
+```text
+Local admin code: JNVHP7UA
+It works once, until 09:30:45 (five minutes).
+To turn the admin view on in the browser, open http://localhost:5173, then Settings, then Access: enter it under Admin access in the Admin code field and choose Confirm.
+Unlock admin view on any hidden admin section opens the same field.
+For a fresh code while the demo runs:
+  cd /tmp/workchord-demo-.../run && env -i PYTHONPATH=... DATABASE_URL=sqlite+aiosqlite:///... ... python -m app.cli.local_admin_code
+```
+
+Open [localhost:5173](http://localhost:5173), then Settings, then Access. Under
+Admin access, enter the code in the Admin code field and choose Confirm. The
+browser session is then admin until it ends. Unlock admin view on any hidden
+admin section opens the same field.
+
+A code works once and expires after five minutes. If it has expired or was used,
+copy the printed command into another terminal: it issues a fresh code for the
+same demo database, with the demo settings and nothing from your shell. Sensitive
+changes ask for a code again after 15 minutes; the same command gives you one.
+The command only works while the demo runs, because stopping it removes the
+data unless you passed `--data-dir`.
+
+## The demo admin key
+
+Scripts and API calls can use the published demo admin key in the
+`X-Admin-API-Key` header:
 
 ```text
 workchord-demo-admin-key-published-not-a-secret
 ```
 
-The key is public on purpose and is valid only on a server that runs in demo mode.
+The key is public on purpose and is valid only on a server that runs in demo
+mode. The browser does not take an admin key, and never type the key of a shared
+or production server anywhere for this.
 
 ## What it holds
 
@@ -65,12 +91,15 @@ configuration in your shell or in `backend/.env` is not used.
 To run the steps yourself, start from a database you have just upgraded, set
 `WORKCHORD_DEMO_MODE=true`, `WORKCHORD_ADMIN_API_KEY` to the key above and
 `WORKCHORD_AUTH_MODE=trusted_local`, then run
-`python -m app.cli.demo_workspace seed` from `backend/`.
+`python -m app.cli.demo_workspace seed` from `backend/`. With the same settings,
+`python -m app.cli.local_admin_code` issues a local admin code for that database.
+There is no demo-only way into the admin view: the browser uses the same local
+admin code as any trusted-local workspace.
 
 ## Checking an interface change
 
 A worker or reviewer who changes an admin-only screen starts the demo workspace,
-confirms the browser with a local admin code and looks at each state the change touches.
-The Team, Models, Access and Settings screens all render there once the
-browser is confirmed. Record what was seen in the evidence for the task, and do not use a real
-server's key for this.
+turns the admin view on with the printed local admin code, opens the screen and
+looks at each state the change touches. The Team, Models, Access and Settings
+screens all render there once the admin view is on. Record what was seen in the
+evidence for the task, and do not use a real server's key or code for this.
