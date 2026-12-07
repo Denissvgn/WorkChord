@@ -144,7 +144,7 @@ flowchart LR
 | download_agent_skill_bundle | service.archive_payload | 186 | `service.archive_payload(skill_name, version, archive_format)` |
 | download_agent_skill_bundle | _response | 188 | `_response(payload, request)` |
 | _response | get_settings | 108 | `get_settings(data not statically known)` |
-| get_settings | Settings | 528 | `Settings(data not statically known)` |
+| get_settings | Settings | 562 | `Settings(data not statically known)` |
 | _response | cache_control.replace | 109 | `cache_control.replace('public,', 'private,', 1)` |
 
 ### Boundary effects

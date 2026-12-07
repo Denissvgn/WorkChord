@@ -133,6 +133,10 @@ async def command_transaction(db: AsyncSession, *, mode="apply", commit=True):
         if db.info.get("delivery_changed_nodes") or db.info.get("delivery_graph_changed") or db.info.get("delivery_scope_changed"):
             from app.services.delivery_dependency_service import DeliveryDependencyService
             await DeliveryDependencyService(db).reconcile()
+        if db.info.get("closed_prerequisite_checks"):
+            # Acceptance waits for closed prerequisites; judge them once the whole command applied.
+            from app.services.accepted_prerequisites import check_pending_prerequisites
+            await check_pending_prerequisites(db)
         for task_id, version, kind in sorted(db.info.pop("discussion_events", set())):
             from app.services.discussion_service import DiscussionService
             await DiscussionService(db).enqueue(task_id, kind, f"task:{task_id}:{version}:{kind}")
@@ -148,7 +152,7 @@ async def command_transaction(db: AsyncSession, *, mode="apply", commit=True):
     finally:
         db.info.pop("command", None)
         db.info.pop("time_entry_commands", None)
-        for key in ["request_expected_revisions", "command_triage_projects", "review_rework_tasks", "domain_queue_actors", "command_task_projects", "derived_rollups", "claim_bound_discovery", "authority_audited", "authority_audit_pending", "delivery_changed_nodes", "delivery_graph_changed", "delivery_reconciling", "delivery_scope_changed", "discussion_events", "observation_acceptance_preservations", "reactivation_checks", "supplier_measurement_actor"]:
+        for key in ["request_expected_revisions", "command_triage_projects", "review_rework_tasks", "domain_queue_actors", "command_task_projects", "derived_rollups", "claim_bound_discovery", "authority_audited", "authority_audit_pending", "closed_prerequisite_checks", "delivery_changed_nodes", "delivery_graph_changed", "delivery_reconciling", "delivery_scope_changed", "discussion_events", "observation_acceptance_preservations", "reactivation_checks", "supplier_measurement_actor"]:
             db.info.pop(key, None)
 
 

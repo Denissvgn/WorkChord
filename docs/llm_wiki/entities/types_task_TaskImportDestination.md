@@ -1,6 +1,6 @@
 # TaskImportDestination
 
-**Location:** `frontend/src/types/task.ts:310`
+**Location:** `frontend/src/types/task.ts:323`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

@@ -206,10 +206,10 @@ flowchart LR
 | mutation | `run.validators.append` | `main` | 165 |
 | mutation | `run.validators.append` | `main` | 194 |
 | filesystem_write | `shutil.copytree` | `main` | 197 |
-| filesystem_write | `shutil.copyfile` | `main` | 201 |
-| filesystem_write | `shutil.copyfile` | `main` | 217 |
+| filesystem_write | `shutil.copyfile` | `main` | 203 |
 | filesystem_write | `shutil.copyfile` | `main` | 219 |
-| mutation | `app_env.update` | `main` | 225 |
+| filesystem_write | `shutil.copyfile` | `main` | 221 |
+| mutation | `app_env.update` | `main` | 227 |
 
 ### Static analysis gaps
 

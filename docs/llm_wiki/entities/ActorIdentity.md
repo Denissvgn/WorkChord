@@ -1,6 +1,6 @@
 # ActorIdentity
 
-**Location:** `frontend/src/components/team/directoryModel.ts:182`
+**Location:** `frontend/src/components/team/directoryModel.ts:174`
 **Kind:** Interface
 **Bases:** —
 **Module:** [directoryModel](../modules/directoryModel.md)

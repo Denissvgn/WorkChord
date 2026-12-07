@@ -1,6 +1,6 @@
 # AgentTeamSetupConflictError
 
-**Location:** `backend/app/services/agent_team_setup_service.py:110`
+**Location:** `backend/app/services/agent_team_setup_service.py:124`
 **Kind:** Class
 **Bases:** `AgentConflictError`
 **Module:** [agent_team_setup_service](../modules/agent_team_setup_service.md)
@@ -97,4 +97,4 @@ flowchart LR
 | `AgentTeamSetupService._current_snapshot` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 1 |
 | `AgentTeamSetupService._ensure_topology_for_apply` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 2 |
 
-> References: showing 12 of 33 logical references; 21 omitted by the 12-row generated summary limit.
+> References: showing 12 of 35 logical references; 23 omitted by the 12-row generated summary limit.

@@ -1,6 +1,6 @@
 # GitHubStatusAutomationRuleBase
 
-**Location:** `backend/app/schemas/github.py:23`
+**Location:** `backend/app/schemas/github.py:26`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_github](../modules/schemas_github.md)

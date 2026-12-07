@@ -1,7 +1,7 @@
 # command_transaction
 
 **Entry point:** `commands.command_transaction`
-**Modules involved:** [commands](../modules/commands.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), [discussion_service](../modules/discussion_service.md), [task_reactivation_service](../modules/task_reactivation_service.md)
+**Modules involved:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [commands](../modules/commands.md), [delivery_dependency_service](../modules/delivery_dependency_service.md), [discussion_service](../modules/discussion_service.md), [task_reactivation_service](../modules/task_reactivation_service.md)
 
 ## Sequence
 
@@ -9,11 +9,13 @@
 1. `task_reactivation_service.process_reactivation_checks`
 2. `delivery_dependency_service.DeliveryDependencyService.reconcile`
 3. `delivery_dependency_service.DeliveryDependencyService`
-4. `discussion_service.DiscussionService.enqueue`
-5. `discussion_service.DiscussionService`
+4. `accepted_prerequisites.check_pending_prerequisites`
+5. `discussion_service.DiscussionService.enqueue`
+6. `discussion_service.DiscussionService`
 
 ## Touches
 
+- [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [commands](../modules/commands.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
 - [discussion_service](../modules/discussion_service.md)

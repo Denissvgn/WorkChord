@@ -10,6 +10,7 @@ _Auto-generated from `frontend/src/components/admin/AdminLockedSurface.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
+| `../../features/identity/adminUnlockPath` | `useAdminUnlockPath` | — | compiler-dependent |
 | `../../hooks/useAdminView` | `useAdminView` | — | compiler-dependent |
 | `./AdminUnlockButton` | `AdminUnlockButton` | — | compiler-dependent |
 | `./useAdminUnlock` | `useAdminUnlock` | — | compiler-dependent |
@@ -45,8 +46,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (10) |
-| Outbound | `frontend` (3) |
+| Inbound | `frontend` (11) |
+| Outbound | `frontend` (4) |
 
 ### External packages
 
@@ -54,13 +55,13 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [AdminSurface](../entities/AdminSurface.md) | Type alias | 11 | <pre><code>&#124; &#39;connect&#39; &#124; &#39;models&#39; &#124; &#39;members&#39; &#124; &#39;memberConnection&#39; &#124; &#39;profileLink&#39;&#10;    &#124; &#39;setup&#39; &#124; &#39;pipeline&#39; &#124; &#39;evidence&#39; &#124; &#39;snapshots&#39; &#124; &#39;settings&#39;</code></pre> | The admin-only surfaces that share the explanation. Each has a name and a line on what is hidden. |
+| [AdminSurface](../entities/AdminSurface.md) | Type alias | 12 | <pre><code>&#124; &#39;connect&#39; &#124; &#39;models&#39; &#124; &#39;members&#39; &#124; &#39;memberConnection&#39; &#124; &#39;profileLink&#39;&#10;    &#124; &#39;setup&#39; &#124; &#39;pipeline&#39; &#124; &#39;evidence&#39; &#124; &#39;snapshots&#39; &#124; &#39;settings&#39;</code></pre> | The admin-only surfaces that share the explanation. Each has a name and a line on what is hidden. |
 
 ## Functions
 

@@ -2,10 +2,11 @@
 
 **Entry point:** `agent_get_merge_approval` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), and 21 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [agent_work_service](../modules/agent_work_service.md), and 23 more
 
 **Complete modules touched:**
 
+- [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [agent_service](../modules/agent_service.md)
 - [agent_work_service](../modules/agent_work_service.md)
 - [app_maintenance](../modules/app_maintenance.md)
@@ -59,15 +60,15 @@ sequenceDiagram
     participant p17 as require_identity_writes
     participant p18 as process_reactivation_checks
     participant p19 as DeliveryDependencyService.reconcile
-    participant p20 as DiscussionService.enqueue
-    participant p21 as actor_has_scope
-    participant p22 as GitHubReconciliationService._pull_links
-    participant p23 as task_context
-    participant p24 as ReactivationService.evaluate_waiting
-    participant p25 as current_submission
-    participant p26 as _hold
-    participant p27 as current_link_observation
-    participant p28 as commit_or_flush
+    participant p20 as check_pending_prerequisites
+    participant p21 as DiscussionService.enqueue
+    participant p22 as actor_has_scope
+    participant p23 as GitHubReconciliationService._pull_links
+    participant p24 as task_context
+    participant p25 as ReactivationService.evaluate_waiting
+    participant p26 as _refuse_open_prerequisites
+    participant p27 as current_submission
+    participant p28 as _hold
     participant p29 as ToolError
     participant p30 as (…).model_dump
     p0->>p1: _tool_call
@@ -89,22 +90,22 @@ sequenceDiagram
     p12->>p17: require_identity_writes
     p8->>p18: process_reactivation_checks
     p8->>p19: DeliveryDependencyService.reconcile
-    p8->>p20: DiscussionService.enqueue
-    p14->>p21: actor_has_scope
-    p15->>p22: GitHubReconciliationService._pull_links
-    p13->>p23: task_context
-    p18->>p24: ReactivationService.evaluate_waiting
-    p13->>p25: current_submission
-    p15->>p26: _hold
-    p15->>p27: current_link_observation
-    p16->>p28: commit_or_flush
+    p8->>p20: check_pending_prerequisites
+    p8->>p21: DiscussionService.enqueue
+    p14->>p22: actor_has_scope
+    p15->>p23: GitHubReconciliationService._pull_links
+    p13->>p24: task_context
+    p18->>p25: ReactivationService.evaluate_waiting
+    p20->>p26: _refuse_open_prerequisites
+    p13->>p27: current_submission
+    p15->>p28: _hold
     p1-->>p29: ToolError(_structured_tool_error(...))
     p2-->>p30: (…).model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 385 interactions; 355 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 408 interactions; 378 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 103 (102 omitted); unresolved 1 of 167 (166 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 108 (107 omitted); unresolved 1 of 179 (178 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -118,7 +119,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 115 groups; 107 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 126 groups; 118 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -131,9 +132,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 116; effect analysis evaluated: 84, partial: 2, unavailable: 30. Counts include steps omitted from the displayed trace.
+Source steps: 122; effect analysis evaluated: 89, partial: 2, unavailable: 31. Counts include steps omitted from the displayed trace.
 
-Collector observations for 86 source steps with known totals: observed: 426, emitted: 413, omitted: 13. Unavailable totals are excluded.
+Collector observations for 91 source steps with known totals: observed: 444, emitted: 431, omitted: 13. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -208,10 +209,10 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_get_merge_approval | _tool_call | 1034 | `_tool_call((...), ...)` |
-| _tool_call | enforce_mcp_access | 361 | `enforce_mcp_access(required_scope)` |
+| agent_get_merge_approval | _tool_call | 1079 | `_tool_call((...), ...)` |
+| _tool_call | enforce_mcp_access | 406 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
-| get_settings | Settings | 528 | `Settings(data not statically known)` |
+| get_settings | Settings | 562 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |
 | scope_requirement_is_mutating | isinstance (backend/app/maintenance.p…e_requirement_is_mutating) | 100 | `isinstance(required_scope, str)` |
 | scope_requirement_is_mutating | tuple | 100 | `tuple(required_scope)` |

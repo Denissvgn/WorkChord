@@ -6508,3 +6508,85 @@ Members, the member drawer and Connect read one shared connection state from `co
 - Workflow pages created: 1
 - Dependency pages initialized: 0
 - Surface policy updated: no
+
+## 2026-12-06
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:0ccd6188b78204ff8888409056455b84f7b9a1cdf2c64394f9d24852a591ddd0`
+- Pages created: 23
+- Pages updated: 431
+- Pages metadata-only: 37
+- Pages skipped (unchanged): 3998
+- Pages deprecated: 0
+- Semantic fields preserved: 22
+- Moved entities: none
+- Flow pages initialized: 4 (http=2, process=2)
+- Workflow pages created: 4
+- Dependency pages initialized: 0
+- Surface policy updated: no
+
+## 2026-12-07
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:d635f64871858892822221bfce5d1a1783a747a4d7eafed09a89dcbdb37a7dd4`
+- Pages created: 0
+- Pages updated: 7
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4481
+- Pages deprecated: 0
+- Semantic fields preserved: 1
+- Moved entities: none
+
+## 2026-12-07
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:14379ffcdf1e6e583aa70359c04f74667eab8ca3f6fc6094b1a6b2fa3f174c69`
+- Pages created: 18
+- Pages updated: 680
+- Pages metadata-only: 6
+- Pages skipped (unchanged): 3802
+- Pages deprecated: 0
+- Semantic fields preserved: 15
+- Moved entities: none
+- Flow pages initialized: 2 (http=1, process=1)
+- Workflow pages created: 3
+- Dependency pages initialized: 0
+- Surface policy updated: no
+
+## 2026-12-07
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:1911025b413e16b8cb2130b4905c81ff28f688afc77eeaddbfbba69860c207e3`
+- Pages created: 74
+- Pages updated: 593
+- Pages metadata-only: 83
+- Pages skipped (unchanged): 3827
+- Pages deprecated: 5
+- Semantic fields preserved: 30
+- Moved entities: none
+- Flow pages initialized: 9 (http=5, mcp=3, process=1)
+- Workflow pages created: 14
+- Dependency pages initialized: 0
+- Surface policy updated: no
+- Infrastructure added: 0
+- Infrastructure changed: 2
+- Infrastructure moved: 0
+- Infrastructure removed: 0
+- Unsupported infrastructure YAML: 9
+- Generated surface pages retired: 2

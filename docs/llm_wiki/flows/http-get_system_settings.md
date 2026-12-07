@@ -89,9 +89,9 @@ flowchart LR
 | get_system_settings | withholds | 42 | `withholds(service.db.info.get(...))` |
 | get_system_settings | service.db.info.get | 42 | `service.db.info.get('authority')` |
 | get_system_settings | redact_system_settings | 42 | `redact_system_settings(response)` |
-| redact_system_settings | host_only | 52 | `host_only(response.llm.api_url)` |
-| host_only | urlsplit | 36 | `urlsplit(...)` |
-| redact_system_settings | host_only | 53 | `host_only(response.github.api_url)` |
+| redact_system_settings | host_only | 47 | `host_only(response.llm.api_url)` |
+| host_only | urlsplit | 33 | `urlsplit(...)` |
+| redact_system_settings | host_only | 48 | `host_only(response.github.api_url)` |
 
 ### Boundary effects
 
@@ -103,7 +103,7 @@ flowchart LR
 |---|---|---|---:|
 | unresolved_call | `get_system_settings` | `service.system_response` | 41 |
 | unresolved_call | `get_system_settings` | `service.db.info.get` | 42 |
-| external_call | `host_only` | `urlsplit` | 36 |
+| external_call | `host_only` | `urlsplit` | 33 |
 
 ## Behavior
 

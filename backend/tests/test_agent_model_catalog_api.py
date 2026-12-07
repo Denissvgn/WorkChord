@@ -49,6 +49,7 @@ from app.schemas.agent_planning import AgentPlanningCommandContext
 from app.schemas.agent_routing import (
     AgentModelBindingDisable,
     AgentModelBindingUpdate,
+    AgentModelCatalogResponse,
     AgentModelCatalogUpdate,
 )
 from app.services.agent_model_catalog_service import (
@@ -896,6 +897,194 @@ async def test_rest_and_mcp_rosters_are_identical_and_secret_free(
     )
     assert disabled_item.enabled is False
     assert disabled_item.eligible_model_bindings == []
+
+
+# What the roster shows of one binding, to every reader with or without the admin key.
+_ROSTER_BINDING_FIELDS = {
+    "id",
+    "actor_id",
+    "model_catalog_id",
+    "model_catalog_key",
+    "is_default",
+    "enabled",
+    "selectable",
+    "tool_tags",
+    "data_policy_tags",
+    "revision",
+    "model_catalog",
+    "live_assignment_count",
+    "capacity",
+    "historical_assignment_count",
+    "run_reference_count",
+    "created_at",
+    "updated_at",
+}
+
+
+@pytest.fixture
+async def db_session_factory(request, db_session_factory):
+    """The SQLite factory, or a fresh PostgreSQL database for a test run on both."""
+
+    if getattr(request, "param", "sqlite") == "sqlite":
+        yield db_session_factory
+        return
+    from sqlalchemy.ext.asyncio import create_async_engine
+
+    from app.database import Base
+
+    database_target = request.getfixturevalue("postgres_database")
+    engine = create_async_engine(database_target.url)
+    try:
+        async with engine.begin() as connection:
+            await connection.run_sync(Base.metadata.create_all)
+        yield async_sessionmaker(engine, expire_on_commit=False)
+    finally:
+        await engine.dispose()
+
+
+both_databases = pytest.mark.parametrize(
+    "db_session_factory",
+    [
+        pytest.param("sqlite", marks=pytest.mark.sqlite),
+        pytest.param(
+            "postgresql",
+            marks=[pytest.mark.postgresql, pytest.mark.allow_network],
+        ),
+    ],
+    indirect=True,
+)
+
+
+@both_databases
+@pytest.mark.asyncio
+async def test_roster_carries_default_binding_of_waiting_actor(
+    db_session: AsyncSession,
+) -> None:
+    pm_key = "waiting-roster-pm-key"
+    pm = AgentActor(
+        name="waiting-roster-pm",
+        display_name="Waiting Roster PM",
+        api_key_hash=hash_api_key(pm_key),
+        scopes='["planning:read"]',
+        enabled=True,
+        role="pm",
+    )
+    waiting = AgentActor(
+        name="waiting-roster-worker",
+        display_name="Waiting Roster Worker",
+        api_key_hash=hash_api_key("waiting-roster-worker-key"),
+        scopes='["assignments:read","work:execute"]',
+        enabled=False,
+        lifecycle_state="onboarding",
+        role="worker",
+    )
+    disabled_actor = AgentActor(
+        name="retired-roster-worker",
+        display_name="Retired Roster Worker",
+        api_key_hash=hash_api_key("retired-roster-worker-key"),
+        scopes='["assignments:read","work:execute"]',
+        enabled=False,
+        lifecycle_state="disabled",
+        role="worker",
+    )
+    catalog = AgentModelCatalogEntry(**_catalog_values())
+    second_catalog = AgentModelCatalogEntry(**_catalog_values("fast-code"))
+    off_catalog = AgentModelCatalogEntry(
+        **_catalog_values("retired-code", enabled=False)
+    )
+    db_session.add_all(
+        [pm, waiting, disabled_actor, catalog, second_catalog, off_catalog]
+    )
+    await db_session.flush()
+    other_binding = AgentModelBinding(
+        actor_id=waiting.id,
+        model_catalog_id=second_catalog.id,
+        is_default=False,
+        enabled=True,
+        tool_tags=[],
+        data_policy_tags=[],
+        revision=1,
+    )
+    default_binding = AgentModelBinding(
+        actor_id=waiting.id,
+        model_catalog_id=catalog.id,
+        is_default=True,
+        enabled=True,
+        tool_tags=["code-edit"],
+        data_policy_tags=[],
+        revision=2,
+    )
+    unselectable_binding = AgentModelBinding(
+        actor_id=waiting.id,
+        model_catalog_id=off_catalog.id,
+        is_default=False,
+        enabled=True,
+        tool_tags=[],
+        data_policy_tags=[],
+        revision=1,
+    )
+    disabled_actor_binding = AgentModelBinding(
+        actor_id=disabled_actor.id,
+        model_catalog_id=catalog.id,
+        is_default=True,
+        enabled=True,
+        tool_tags=[],
+        data_policy_tags=[],
+        revision=1,
+    )
+    db_session.add_all(
+        [other_binding, default_binding, unselectable_binding, disabled_actor_binding]
+    )
+    await db_session.commit()
+
+    client = await _http_client(main_app, db_session)
+    try:
+        # A planning reader's own agent key, no admin key.
+        response = await client.get(
+            "/api/agent/actors",
+            params={"include_disabled": "true"},
+            headers=_headers(pm_key),
+        )
+        assert response.status_code == 200
+        roster = response.json()
+        dispatch_response = await client.get(
+            "/api/agent/actors",
+            headers=_headers(pm_key),
+        )
+        assert dispatch_response.status_code == 200
+        dispatch_roster = dispatch_response.json()
+    finally:
+        await client.aclose()
+        main_app.dependency_overrides.clear()
+
+    _assert_secret_free(roster)
+    waiting_item = next(item for item in roster if item["id"] == waiting.id)
+    assert waiting_item["enabled"] is False
+    assert waiting_item["lifecycle_state"] == "onboarding"
+    bindings = waiting_item["eligible_model_bindings"]
+    # The enabled default first, then the other selectable binding; never the unselectable one.
+    assert [item["id"] for item in bindings] == [
+        default_binding.id,
+        other_binding.id,
+    ]
+    assert bindings[0]["is_default"] is True
+    assert bindings[0]["model_catalog"]["configured_model_alias"] == (
+        "balanced-code-alias"
+    )
+    assert bindings[0]["model_catalog"]["reasoning_tier"] == 2
+    for binding in bindings:
+        assert set(binding) == _ROSTER_BINDING_FIELDS
+        # The catalog entry is the same provider-neutral declaration the catalog read returns.
+        assert set(binding["model_catalog"]) == set(
+            AgentModelCatalogResponse.model_fields
+        )
+
+    disabled_item = next(
+        item for item in roster if item["id"] == disabled_actor.id
+    )
+    assert disabled_item["eligible_model_bindings"] == []
+    # The dispatch roster still lists only enabled, active actors.
+    assert waiting.id not in {item["id"] for item in dispatch_roster}
 
 
 async def _seed_roster_actors(

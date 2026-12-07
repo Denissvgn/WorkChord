@@ -27,6 +27,7 @@ A capacity allocation removal reserves the shared planning input and affected it
 | `app.mutation_versions` | `require_mutation_revision`, `require_mutation_revision` |
 | `app.refusal_next_steps` | `with_next_step` |
 | `app.runtime_telemetry` | `metrics` |
+| `app.services.accepted_prerequisites` | `check_pending_prerequisites` |
 | `app.services.allocation_removal` | `inspect_allocation_history`, `is_unused_allocation` |
 | `app.services.calendar_rules` | `reserve_iteration_annuals` |
 | `app.services.capacity_transfers` | `transfer_iteration_ids` |
@@ -66,8 +67,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (128) |
-| Outbound | `backend` (19) |
+| Inbound | `backend` (130) |
+| Outbound | `backend` (20) |
 
 ### External packages
 
@@ -75,7 +76,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 138 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 140 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

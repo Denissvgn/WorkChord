@@ -36,13 +36,11 @@ sequenceDiagram
     participant p13 as HTTPException
     participant p14 as exc.detail
     participant p15 as ValueError (backend/app/services/time…e.py:TimeEntryService.list)
-    participant p16 as str
-    participant p17 as TimeEntry.project_id.in_
+    participant p16 as TimeEntry.project_id.in_
+    participant p17 as str
     participant p18 as select (backend/app/services/time…e.py:TimeEntryService.list)
     participant p19 as conditions.append
     participant p20 as TimeEntry.voided.is_
-    participant p21 as self.db.scalar (backend/app/services/time…e.py:TimeEntryService.list)
-    participant p22 as select(…).where (backend/app/services/time…y:TimeEntryService.list, 1)
     p0->>p1: TimeEntryService.list
     p0->>p2: domain_result
     p0->>p3: TimeEntryService
@@ -57,40 +55,40 @@ sequenceDiagram
     p7->>p12: Settings
     p2-->>p13: HTTPException(409, detail=exc.detail(...))
     p2-->>p14: exc.detail
-    p2-->>p13: HTTPException(404, detail=str(...))
+    p2-->>p13: HTTPException(409, detail=exc.detail(...))
     p1-->>p15: ValueError (backend/app/services/time…e.py:TimeEntryService.list)('Use bounded time-entry page parameters')
-    p2-->>p16: str(exc)
-    p2-->>p13: HTTPException(422, detail=[...])
-    p1-->>p17: TimeEntry.project_id.in_(select(...))
-    p2-->>p16: str(exc)
+    p2-->>p14: exc.detail
+    p2-->>p13: HTTPException(404, detail=str(...))
+    p1-->>p16: TimeEntry.project_id.in_(select(...))
+    p2-->>p17: str(exc)
     p1-->>p18: select (backend/app/services/time…e.py:TimeEntryService.list)(Project.id)
+    p2-->>p13: HTTPException(422, detail=[...])
+    p1-->>p19: conditions.append(...)
+    p2-->>p17: str(exc)
+    p1-->>p19: conditions.append(...)
     p2-->>p13: HTTPException(404, detail='Task not found or inaccessible')
-    p1-->>p19: conditions.append(...)
-    p1-->>p19: conditions.append(...)
     p1-->>p19: conditions.append(...)
     p1-->>p19: conditions.append(...)
     p1-->>p19: conditions.append(TimeEntry.voided.is_(...))
     p1-->>p20: TimeEntry.voided.is_(False)
-    p1-->>p21: self.db.scalar (backend/app/services/time…e.py:TimeEntryService.list)(...)
-    p1-->>p22: select(…).where (backend/app/services/time…y:TimeEntryService.list, 1)(...)
 ```
 
-> Call sequence diagram shows 30 of 57 interactions; 27 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 59 interactions; 29 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 8 of 18 (10 omitted); unresolved 10 of 22 (12 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 9 of 19 (10 omitted); unresolved 9 of 23 (14 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/services/time_entry_service.py:TimeEntryService.principal_id` | 11 | - | unresolved | 1 |
-| `backend/app/services/time_entry_service.py:TimeEntryService.principal_id` | 11 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
-| `backend/app/services/time_entry_service.py:TimeEntryService.check_window` | 17 | - | external | 1 |
-| `backend/app/authority.py:require_project` | 21 | - | unresolved | 2 |
-| `backend/app/authority.py:require_project` | 21 | [backend/app/config.py](../modules/config.md) | internal | 1 |
-| `backend/app/authority.py:require_project` | 21 | [backend/app/authority.py](../modules/authority.md) | internal | 2 |
-| `backend/app/services/time_entry_service.py:TimeEntryService.project` | 20 | - | unresolved | 3 |
-| `backend/app/services/time_entry_service.py:TimeEntryService.project` | 20 | - | external | 3 |
+| `backend/app/services/time_entry_service.py:TimeEntryService.principal_id` | 13 | - | unresolved | 1 |
+| `backend/app/services/time_entry_service.py:TimeEntryService.principal_id` | 13 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
+| `backend/app/services/time_entry_service.py:TimeEntryService.check_window` | 19 | - | external | 1 |
+| `backend/app/authority.py:require_project` | 23 | - | unresolved | 2 |
+| `backend/app/authority.py:require_project` | 23 | [backend/app/config.py](../modules/config.md) | internal | 1 |
+| `backend/app/authority.py:require_project` | 23 | [backend/app/authority.py](../modules/authority.md) | internal | 2 |
+| `backend/app/services/time_entry_service.py:TimeEntryService.project` | 22 | - | unresolved | 3 |
+| `backend/app/services/time_entry_service.py:TimeEntryService.project` | 22 | - | external | 3 |
 > Omission summary shows 8 of 13 groups; 5 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
@@ -104,7 +102,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 18; effect analysis evaluated: 9, partial: 1, unavailable: 8. Counts include steps omitted from the displayed trace.
 
-Collector observations for 10 source steps with known totals: observed: 50, emitted: 49, omitted: 1. Unavailable totals are excluded.
+Collector observations for 10 source steps with known totals: observed: 51, emitted: 50, omitted: 1. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -113,7 +111,9 @@ Collector observations for 10 source steps with known totals: observed: 50, emit
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `list_entries` | `available` | `partial` | `available` | `10` | `9` | `1` |
-| `domain_result` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
+| `domain_result` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
+| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -122,8 +122,6 @@ Collector observations for 10 source steps with known totals: observed: 50, emit
 | `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `TimeEntryService.list` | `available` | `evaluated` | `available` | `20` | `20` | `0` |
-| `TimeEntryService.principal_id` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
-| `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 
 ```mermaid
 flowchart LR
@@ -132,39 +130,37 @@ flowchart LR
     s3["3. HTTPException"]
     s4["4. exc.detail"]
     s5["5. HTTPException"]
-    s6["6. str"]
+    s6["6. exc.detail"]
     s7["7. HTTPException"]
     s8["8. str"]
     s9["9. HTTPException"]
-    s10["10. TimeEntryService.list"]
-    s11["11. TimeEntryService.principal_id"]
-    s12["12. get_settings"]
+    s10["10. str"]
+    s11["11. HTTPException"]
+    s12["12. TimeEntryService.list"]
     s1 -->|"domain_result(...)"| s2
     s2 -. "HTTPException(409, detail=exc.detail(...))" .-> s3
     s2 -. "exc.detail(data not statically known)" .-> s4
-    s2 -. "HTTPException(404, detail=str(...))" .-> s5
-    s2 -. "str(exc)" .-> s6
-    s2 -. "HTTPException(422, detail=[...])" .-> s7
+    s2 -. "HTTPException(409, detail=exc.detail(...))" .-> s5
+    s2 -. "exc.detail(data not statically known)" .-> s6
+    s2 -. "HTTPException(404, detail=str(...))" .-> s7
     s2 -. "str(exc)" .-> s8
-    s2 -. "HTTPException(404, detail='Task not found or inaccessible')" .-> s9
-    s1 -->|"TimeEntryService.list(…)"| s10
-    s10 -->|"TimeEntryService.principal_id(data not statically known)"| s11
-    s11 -->|"get_settings(data not statically known)"| s12
+    s2 -. "HTTPException(422, detail=[...])" .-> s9
+    s2 -. "str(exc)" .-> s10
+    s2 -. "HTTPException(404, detail='Task not found or inaccessible')" .-> s11
+    s1 -->|"TimeEntryService.list(…)"| s12
     b0["mutation conditions.append"]
-    s10 -. "mutation conditions.append" .-> b0
+    s12 -. "mutation conditions.append" .-> b0
     b1["mutation conditions.append"]
-    s10 -. "mutation conditions.append" .-> b1
+    s12 -. "mutation conditions.append" .-> b1
     b2["mutation conditions.append"]
-    s10 -. "mutation conditions.append" .-> b2
+    s12 -. "mutation conditions.append" .-> b2
     b3["mutation conditions.append"]
-    s10 -. "mutation conditions.append" .-> b3
+    s12 -. "mutation conditions.append" .-> b3
     b4["mutation conditions.append"]
-    s10 -. "mutation conditions.append" .-> b4
+    s12 -. "mutation conditions.append" .-> b4
     click s1 "../modules/time_entries.md"
     click s2 "../modules/routers_task_domain.md"
-    click s10 "../modules/time_entry_service.md"
-    click s11 "../modules/time_entry_service.md"
-    click s12 "../modules/config.md"
+    click s12 "../modules/time_entry_service.md"
     classDef boundary stroke:#b45309,stroke-dasharray: 4 2
     class b0 boundary
     class b1 boundary
@@ -178,7 +174,9 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `list_entries` | `db: DB`, `project_id: int \| None`, `task_id: int \| None`, `start: date \| None`, `end: date \| None`, `after_id: int`, `upper_id: int \| None`, `limit: int` | - | - | `...` |
-| `domain_result` | `awaitable` | `TaskVersionConflictError` | - | `result` |
+| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed` | - | `result` |
+| `HTTPException` | - | - | - | - |
+| `exc.detail` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
 | `exc.detail` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
@@ -187,24 +185,22 @@ flowchart LR
 | `str` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
 | `TimeEntryService.list` | `project_id`, `task_id`, `start`, `end`, `after_id`, `upper_id`, `limit`, `include_voided` | `TimeEntry`, `Project`, `TimeEntry`, `TimeEntry`, `TimeEntry`, `TimeEntry` | - | `{...}` |
-| `TimeEntryService.principal_id` | - | - | - | `authority.principal_id` |
-| `get_settings` | - | - | - | `Settings(...)` |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
 | list_entries | domain_result | 39 | `domain_result(...)` |
-| domain_result | HTTPException | 56 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 56 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 58 | `HTTPException(404, detail=str(...))` |
-| domain_result | str | 58 | `str(exc)` |
-| domain_result | HTTPException | 60 | `HTTPException(422, detail=[...])` |
-| domain_result | str | 60 | `str(exc)` |
-| domain_result | HTTPException | 62 | `HTTPException(404, detail='Task not found or inaccessible')` |
+| domain_result | HTTPException | 59 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 59 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 61 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 61 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 63 | `HTTPException(404, detail=str(...))` |
+| domain_result | str | 63 | `str(exc)` |
+| domain_result | HTTPException | 65 | `HTTPException(422, detail=[...])` |
+| domain_result | str | 65 | `str(exc)` |
+| domain_result | HTTPException | 67 | `HTTPException(404, detail='Task not found or inaccessible')` |
 | list_entries | TimeEntryService.list | 39 | `TimeEntryService(db).list(project_id=project_id, task_id=task_id, start=start, end=end, after_id=after_id, upper_id=upper_id, limit=limit, include_voided=include_voided)` |
-| TimeEntryService.list | TimeEntryService.principal_id | 85 | `self.principal_id(data not statically known)` |
-| TimeEntryService.principal_id | get_settings | 34 | `get_settings(data not statically known)` |
 
 ### Boundary effects
 
@@ -220,11 +216,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `domain_result` | `HTTPException` | 56 |
-| unresolved_call | `domain_result` | `exc.detail` | 56 |
-| external_call | `domain_result` | `HTTPException` | 58 |
-| external_call | `domain_result` | `HTTPException` | 60 |
-| external_call | `domain_result` | `HTTPException` | 62 |
+| external_call | `domain_result` | `HTTPException` | 59 |
+| unresolved_call | `domain_result` | `exc.detail` | 59 |
+| external_call | `domain_result` | `HTTPException` | 61 |
+| unresolved_call | `domain_result` | `exc.detail` | 61 |
+| external_call | `domain_result` | `HTTPException` | 63 |
+| external_call | `domain_result` | `HTTPException` | 65 |
+| external_call | `domain_result` | `HTTPException` | 67 |
 | step_limit | `list_entries` | `first 12 steps` | 0 |
 
 ## Behavior

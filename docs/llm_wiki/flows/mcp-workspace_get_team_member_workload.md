@@ -2,10 +2,11 @@
 
 **Entry point:** `workspace_get_team_member_workload` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [calendar_rules](../modules/calendar_rules.md), and 19 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), and 20 more
 
 **Complete modules touched:**
 
+- [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [agent_service](../modules/agent_service.md)
 - [app_maintenance](../modules/app_maintenance.md)
 - [authority](../modules/authority.md)
@@ -63,9 +64,9 @@ sequenceDiagram
     participant p23 as load_dated_availability
     participant p24 as TeamService._attach_assignee_profiles
     participant p25 as DeliveryDependencyService.reconcile
-    participant p26 as DiscussionService.enqueue
-    participant p27 as actor_has_scope
-    participant p28 as ReactivationService.evaluate_waiting
+    participant p26 as check_pending_prerequisites
+    participant p27 as DiscussionService.enqueue
+    participant p28 as actor_has_scope
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -93,16 +94,16 @@ sequenceDiagram
     p8->>p23: load_dated_availability
     p7->>p24: TeamService._attach_assignee_profiles
     p10->>p25: DeliveryDependencyService.reconcile
-    p10->>p26: DiscussionService.enqueue
-    p15->>p27: actor_has_scope
-    p21->>p28: ReactivationService.evaluate_waiting
+    p10->>p26: check_pending_prerequisites
+    p10->>p27: DiscussionService.enqueue
+    p15->>p28: actor_has_scope
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 457 interactions; 427 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 480 interactions; 450 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 135 (134 omitted); unresolved 1 of 205 (204 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 140 (139 omitted); unresolved 1 of 217 (216 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -116,7 +117,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 128 groups; 120 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 138 groups; 130 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -129,9 +130,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 118; effect analysis evaluated: 77, partial: 2, unavailable: 39. Counts include steps omitted from the displayed trace.
+Source steps: 124; effect analysis evaluated: 82, partial: 2, unavailable: 40. Counts include steps omitted from the displayed trace.
 
-Collector observations for 79 source steps with known totals: observed: 341, emitted: 328, omitted: 13. Unavailable totals are excluded.
+Collector observations for 84 source steps with known totals: observed: 359, emitted: 346, omitted: 13. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -206,10 +207,10 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| workspace_get_team_member_workload | _tool_call | 2173 | `_tool_call((...), ...)` |
-| _tool_call | enforce_mcp_access | 361 | `enforce_mcp_access(required_scope)` |
+| workspace_get_team_member_workload | _tool_call | 2218 | `_tool_call((...), ...)` |
+| _tool_call | enforce_mcp_access | 406 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
-| get_settings | Settings | 528 | `Settings(data not statically known)` |
+| get_settings | Settings | 562 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |
 | scope_requirement_is_mutating | isinstance (backend/app/maintenance.p…e_requirement_is_mutating) | 100 | `isinstance(required_scope, str)` |
 | scope_requirement_is_mutating | tuple | 100 | `tuple(required_scope)` |

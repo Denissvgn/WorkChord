@@ -1,7 +1,7 @@
 # TaskResponse
 
-**Location:** `backend/app/schemas/task.py:195`
-**Kind:** Pydantic model
+**Location:** `backend/app/schemas/task.py:207`
+**Kind:** Class
 **Bases:** `TaskMetricSignals`
 **Module:** [schemas_task](../modules/schemas_task.md)
 
@@ -83,6 +83,8 @@ Schema for task response.
 | `agent_readiness` | `TaskAgentReadiness` | `agent_readiness` | No | No | factory: `TaskAgentReadiness` | — | — | — |
 | `delivery_holds` | `list[dict[str, Any]]` | `delivery_holds` | No | No | factory: `list` | — | — | Delivery prerequisites not yet satisfied, each with reason, hold case and next owner. Filled on the agent pipeline and task context. |
 | `merge_hold` | `Optional[dict[str, Any]]` | `merge_hold` | No | Yes | `None` | — | — | Why Implemented work cannot be accepted yet: its delivery pull request is not verified as merged into the intended target. Filled on the agent pipeline, task detail and a pass recorded as a merge approval. |
+| `accepted_awaiting_merge` | `bool` | `accepted_awaiting_merge` | No | No | `False` | — | — | Implemented work with a current independent approval that waits only for its delivery merge. Work that depends on it may start; none of it can be accepted until this task closes. Filled on iteration task lists, task reads and the Gantt. |
+| `prerequisite_acceptance_flags` | `list[PrerequisiteAcceptanceFlag]` | `prerequisite_acceptance_flags` | No | No | factory: `list` | — | — | Prerequisites this open work started on while they were accepted, awaiting merge, whose acceptance was later withdrawn or superseded. The work is not changed; review whether it still builds on the right base. |
 | `version` | `int` | `version` | No | No | `1` | — | — | — |
 | `claimed_by` | `Optional[TaskClaimedBy]` | `claimed_by` | No | Yes | `None` | — | — | — |
 | `claim_expires_at` | `Optional[datetime]` | `claim_expires_at` | No | Yes | `None` | — | — | — |
@@ -110,11 +112,11 @@ flowchart LR
     n7["get_project_tasks (backend/app/routers/projects.py)"]
     n8["create_backlog_task (backend/app/routers/task_domain.py)"]
     n9["owner_accept_task (backend/app/routers/task_domain.py)"]
-    n10["record_task_progress (backend/app/routers/task_domain.py)"]
-    n11["restore_backlog (backend/app/routers/task_domain.py)"]
-    n12["review_task (backend/app/routers/task_domain.py)"]
-    n13["task_command (backend/app/routers/task_domain.py)"]
-    n14["write_task_brief (backend/app/routers/task_domain.py)"]
+    n10["record_closed_acceptance (backend/app/routers/task_domain.py)"]
+    n11["record_task_progress (backend/app/routers/task_domain.py)"]
+    n12["restore_backlog (backend/app/routers/task_domain.py)"]
+    n13["review_task (backend/app/routers/task_domain.py)"]
+    n14["task_command (backend/app/routers/task_domain.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -150,7 +152,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_task](../modules/schemas_task.md) | 0 | `accepted_at`, `actual_end_date`, `actual_start_date`, `agent_readiness`, `agent_working`, `artifact_revision`, `assignee`, `baseline_end_date`, `baseline_provenance`, `baseline_revision`, `baseline_start_date`, `blocked_reason` |
+| [schemas_task](../modules/schemas_task.md) | 0 | `accepted_at`, `accepted_awaiting_merge`, `actual_end_date`, `actual_start_date`, `agent_readiness`, `agent_working`, `artifact_revision`, `assignee`, `baseline_end_date`, `baseline_provenance`, `baseline_revision`, `baseline_start_date` |
 
 ### Structure
 
@@ -170,10 +172,10 @@ flowchart LR
 | `get_project_tasks` | type_reference | [projects](../modules/projects.md) | — |
 | `create_backlog_task` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
 | `owner_accept_task` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
+| `record_closed_acceptance` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
 | `record_task_progress` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
 | `restore_backlog` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
 | `review_task` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
 | `task_command` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
-| `write_task_brief` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
 
-> References: showing 12 of 37 logical references; 25 omitted by the 12-row generated summary limit.
+> References: showing 12 of 39 logical references; 27 omitted by the 12-row generated summary limit.

@@ -1,6 +1,6 @@
 # Authority
 
-**Location:** `backend/app/authority.py:32`
+**Location:** `backend/app/authority.py:35`
 **Kind:** Class
 **Bases:** —
 **Module:** [authority](../modules/authority.md)
@@ -32,6 +32,10 @@ Managed authority combines a durable principal, workspace/project roles, and act
 | `local` | `bool` | `False` | — |
 | `scopes` | `frozenset[str]` | `frozenset()` | — |
 | `read_only` | `bool` | `False` | — |
+| `elevated_until` | `datetime \| None` | `None` | — |
+| `local_admin_confirmed` | `bool` | `False` | — |
+| `local_admin` | `bool` | `False` | — |
+| `admin_read` | `bool` | `False` | — |
 
 ## Methods
 
@@ -86,7 +90,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [authority](../modules/authority.md) | 2 | `actor_id`, `actor_role`, `correlation_id`, `kind`, `local`, `principal_id`, `profile_id`, `projects`, `read_only`, `reason`, `review_override`, `scopes` |
+| [authority](../modules/authority.md) | 2 | `actor_id`, `actor_role`, `admin_read`, `correlation_id`, `elevated_until`, `kind`, `local`, `local_admin`, `local_admin_confirmed`, `principal_id`, `profile_id`, `projects` |
 
 ### References
 
@@ -105,4 +109,4 @@ flowchart LR
 | `test_historical_progress_attribution_uses_the_matching_audit_event` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 5 |
 | `test_local_executor_identity_on_review_and_release` | call | [test_acceptance_attribution](../modules/test_acceptance_attribution.md) | 2 |
 
-> References: showing 12 of 106 logical references; 94 omitted by the 12-row generated summary limit.
+> References: showing 12 of 109 logical references; 97 omitted by the 12-row generated summary limit.

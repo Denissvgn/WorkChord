@@ -2,10 +2,11 @@
 
 **Entry point:** `agent_get_task_routing_check` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [commands](../modules/commands.md), and 16 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), and 17 more
 
 **Complete modules touched:**
 
+- [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [agent_service](../modules/agent_service.md)
 - [app_maintenance](../modules/app_maintenance.md)
 - [authority](../modules/authority.md)
@@ -53,16 +54,16 @@ sequenceDiagram
     participant p16 as process_reactivation_checks
     participant p17 as assignee_models
     participant p18 as DeliveryDependencyService.reconcile
-    participant p19 as DiscussionService.enqueue
+    participant p19 as check_pending_prerequisites
     participant p20 as _contributor_publishers
-    participant p21 as _issues
-    participant p22 as suggest_routing
-    participant p23 as actor_has_scope
-    participant p24 as different_publisher_required
-    participant p25 as ReactivationService.evaluate_waiting
-    participant p26 as _rung_from
-    participant p27 as review_history
-    participant p28 as commit_or_flush
+    participant p21 as DiscussionService.enqueue
+    participant p22 as _issues
+    participant p23 as suggest_routing
+    participant p24 as actor_has_scope
+    participant p25 as different_publisher_required
+    participant p26 as ReactivationService.evaluate_waiting
+    participant p27 as _refuse_open_prerequisites
+    participant p28 as _rung_from
     participant p29 as ToolError
     participant p30 as (…).model_dump
     p0->>p1: _tool_call
@@ -83,23 +84,23 @@ sequenceDiagram
     p7->>p16: process_reactivation_checks
     p8->>p17: assignee_models
     p7->>p18: DeliveryDependencyService.reconcile
-    p7->>p19: DiscussionService.enqueue
+    p7->>p19: check_pending_prerequisites
     p8->>p20: _contributor_publishers
-    p8->>p21: _issues
-    p8->>p22: suggest_routing
-    p12->>p23: actor_has_scope
-    p14->>p24: different_publisher_required
-    p16->>p25: ReactivationService.evaluate_waiting
-    p22->>p26: _rung_from
-    p20->>p27: review_history
-    p13->>p28: commit_or_flush
+    p7->>p21: DiscussionService.enqueue
+    p8->>p22: _issues
+    p8->>p23: suggest_routing
+    p12->>p24: actor_has_scope
+    p14->>p25: different_publisher_required
+    p16->>p26: ReactivationService.evaluate_waiting
+    p19->>p27: _refuse_open_prerequisites
+    p23->>p28: _rung_from
     p1-->>p29: ToolError(_structured_tool_error(...))
     p2-->>p30: (…).model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 444 interactions; 414 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 467 interactions; 437 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 105 (104 omitted); unresolved 1 of 218 (217 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 110 (109 omitted); unresolved 1 of 230 (229 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -113,7 +114,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 115 groups; 107 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 126 groups; 118 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -126,9 +127,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 122; effect analysis evaluated: 81, partial: 3, unavailable: 38. Counts include steps omitted from the displayed trace.
+Source steps: 128; effect analysis evaluated: 86, partial: 3, unavailable: 39. Counts include steps omitted from the displayed trace.
 
-Collector observations for 84 source steps with known totals: observed: 408, emitted: 393, omitted: 15. Unavailable totals are excluded.
+Collector observations for 89 source steps with known totals: observed: 426, emitted: 411, omitted: 15. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -203,10 +204,10 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_get_task_routing_check | _tool_call | 1249 | `_tool_call('tasks:read', ...)` |
-| _tool_call | enforce_mcp_access | 361 | `enforce_mcp_access(required_scope)` |
+| agent_get_task_routing_check | _tool_call | 1294 | `_tool_call('tasks:read', ...)` |
+| _tool_call | enforce_mcp_access | 406 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
-| get_settings | Settings | 528 | `Settings(data not statically known)` |
+| get_settings | Settings | 562 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |
 | scope_requirement_is_mutating | isinstance (backend/app/maintenance.p…e_requirement_is_mutating) | 100 | `isinstance(required_scope, str)` |
 | scope_requirement_is_mutating | tuple | 100 | `tuple(required_scope)` |

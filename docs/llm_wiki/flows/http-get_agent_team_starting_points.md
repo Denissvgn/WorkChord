@@ -17,43 +17,45 @@ sequenceDiagram
     participant p3 as str (backend/app/routers/agent…agent_team_starting_points)
     participant p4 as _handle_agent_error
     participant p5 as isinstance
-    participant p6 as str (backend/app/routers/agent.py:_handle_agent_error)
-    participant p7 as HTTPException
-    participant p8 as exc.detail
+    participant p6 as getattr
+    participant p7 as str (backend/app/routers/agent.py:_handle_agent_error)
+    participant p8 as HTTPException
+    participant p9 as exc.detail
     p0-->>p1: service.starting_points(actor, server_url=...)
     p0-->>p2: str(…).rstrip('/')
     p0-->>p3: str (backend/app/routers/agent…agent_team_starting_points)(request.base_url)
     p0->>p4: _handle_agent_error
     p4-->>p5: isinstance(exc, AgentPermissionError)
-    p4-->>p6: str (backend/app/routers/agent.py:_handle_agent_error)(exc)
-    p4-->>p6: str (backend/app/routers/agent.py:_handle_agent_error)(exc)
-    p4-->>p7: HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
+    p4-->>p6: getattr(exc, 'code', 'agent_permission_denied')
+    p4-->>p7: str (backend/app/routers/agent.py:_handle_agent_error)(exc)
+    p4-->>p7: str (backend/app/routers/agent.py:_handle_agent_error)(exc)
+    p4-->>p8: HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
     p4-->>p5: isinstance(exc, AgentRoutingConflictError)
-    p4-->>p7: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p4-->>p8: exc.detail
+    p4-->>p8: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p4-->>p9: exc.detail
     p4-->>p5: isinstance(exc, AgentTeamSetupConflictError)
-    p4-->>p7: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p4-->>p8: exc.detail
+    p4-->>p8: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p4-->>p9: exc.detail
     p4-->>p5: isinstance(exc, TaskVersionConflictError)
-    p4-->>p7: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p4-->>p8: exc.detail
+    p4-->>p8: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p4-->>p9: exc.detail
     p4-->>p5: isinstance(exc, AgentConflictError)
-    p4-->>p6: str (backend/app/routers/agent.py:_handle_agent_error)(exc)
-    p4-->>p6: str (backend/app/routers/agent.py:_handle_agent_error)(exc)
-    p4-->>p7: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=detail)
+    p4-->>p7: str (backend/app/routers/agent.py:_handle_agent_error)(exc)
+    p4-->>p7: str (backend/app/routers/agent.py:_handle_agent_error)(exc)
+    p4-->>p8: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=detail)
     p4-->>p5: isinstance(exc, LookupError)
-    p4-->>p6: str (backend/app/routers/agent.py:_handle_agent_error)(exc)
-    p4-->>p6: str (backend/app/routers/agent.py:_handle_agent_error)(exc)
-    p4-->>p7: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=detail)
+    p4-->>p7: str (backend/app/routers/agent.py:_handle_agent_error)(exc)
+    p4-->>p7: str (backend/app/routers/agent.py:_handle_agent_error)(exc)
+    p4-->>p8: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=detail)
     p4-->>p5: isinstance(exc, ValueError)
-    p4-->>p6: str (backend/app/routers/agent.py:_handle_agent_error)(exc)
-    p4-->>p6: str (backend/app/routers/agent.py:_handle_agent_error)(exc)
-    p4-->>p7: HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=detail)
+    p4-->>p7: str (backend/app/routers/agent.py:_handle_agent_error)(exc)
+    p4-->>p7: str (backend/app/routers/agent.py:_handle_agent_error)(exc)
+    p4-->>p8: HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=detail)
 ```
 
-> Call sequence diagram shows 29 of 29 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 30 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 23 of 23 (0 omitted); unresolved 5 of 5 (0 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 24 of 24 (0 omitted); unresolved 5 of 5 (0 omitted). These counts cover the captured static trace.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -78,12 +80,12 @@ Collector observations for 2 source steps with known totals: observed: 20, emitt
 | `str (backend/app/routers/agent…agent_team_starting_points)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `_handle_agent_error` | `available` | `partial` | `available` | `14` | `10` | `4` |
 | `isinstance` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `getattr` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `str (backend/app/routers/agent.py:_handle_agent_error)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `str (backend/app/routers/agent.py:_handle_agent_error)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `isinstance` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -93,23 +95,23 @@ flowchart LR
     s4["4. str (backend/app/routers/agent…agent_team_starting_points)"]
     s5["5. _handle_agent_error"]
     s6["6. isinstance"]
-    s7["7. str (backend/app/routers/agent.py:_handle_agent_error)"]
+    s7["7. getattr"]
     s8["8. str (backend/app/routers/agent.py:_handle_agent_error)"]
-    s9["9. HTTPException"]
-    s10["10. isinstance"]
-    s11["11. HTTPException"]
-    s12["12. exc.detail"]
+    s9["9. str (backend/app/routers/agent.py:_handle_agent_error)"]
+    s10["10. HTTPException"]
+    s11["11. isinstance"]
+    s12["12. HTTPException"]
     s1 -. "service.starting_points(actor, server_url=...)" .-> s2
     s1 -. "str(…).rstrip('/')" .-> s3
     s1 -. "str (backend/app/routers/agent…agent_team_starting_points)(request.base_url)" .-> s4
     s1 -->|"_handle_agent_error(exc, structured=True)"| s5
     s5 -. "isinstance(exc, AgentPermissionError)" .-> s6
-    s5 -. "str (backend/app/routers/agent.py:_handle_agent_error)(exc)" .-> s7
+    s5 -. "getattr(exc, 'code', 'agent_permission_denied')" .-> s7
     s5 -. "str (backend/app/routers/agent.py:_handle_agent_error)(exc)" .-> s8
-    s5 -. "HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)" .-> s9
-    s5 -. "isinstance(exc, AgentRoutingConflictError)" .-> s10
-    s5 -. "HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))" .-> s11
-    s5 -. "exc.detail(data not statically known)" .-> s12
+    s5 -. "str (backend/app/routers/agent.py:_handle_agent_error)(exc)" .-> s9
+    s5 -. "HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)" .-> s10
+    s5 -. "isinstance(exc, AgentRoutingConflictError)" .-> s11
+    s5 -. "HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))" .-> s12
     click s1 "../modules/routers_agent.md"
     click s5 "../modules/routers_agent.md"
 ```
@@ -124,28 +126,28 @@ flowchart LR
 | `str (backend/app/routers/agent…agent_team_starting_points)` | - | - | - | - |
 | `_handle_agent_error` | `exc: Exception`, `structured: bool` | `AgentPermissionError`, `status`, `AgentRoutingConflictError`, `status`, `AgentTeamSetupConflictError`, `status`, `TaskVersionConflictError`, `status` | - | - |
 | `isinstance` | - | - | - | - |
+| `getattr` | - | - | - | - |
 | `str (backend/app/routers/agent.py:_handle_agent_error)` | - | - | - | - |
 | `str (backend/app/routers/agent.py:_handle_agent_error)` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
 | `isinstance` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
-| `exc.detail` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_agent_team_starting_points | service.starting_points | 569 | `service.starting_points(actor, server_url=...)` |
-| get_agent_team_starting_points | str(…).rstrip | 569 | `str(request.base_url).rstrip('/')` |
-| get_agent_team_starting_points | str (backend/app/routers/agent…agent_team_starting_points) | 569 | `str(request.base_url)` |
-| get_agent_team_starting_points | _handle_agent_error | 571 | `_handle_agent_error(exc, structured=True)` |
-| _handle_agent_error | isinstance | 340 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | str (backend/app/routers/agent.py:_handle_agent_error) | 342 | `str(exc)` |
-| _handle_agent_error | str (backend/app/routers/agent.py:_handle_agent_error) | 344 | `str(exc)` |
-| _handle_agent_error | HTTPException | 346 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
-| _handle_agent_error | isinstance | 347 | `isinstance(exc, AgentRoutingConflictError)` |
-| _handle_agent_error | HTTPException | 348 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_agent_error | exc.detail | 348 | `exc.detail(data not statically known)` |
+| get_agent_team_starting_points | service.starting_points | 633 | `service.starting_points(actor, server_url=...)` |
+| get_agent_team_starting_points | str(…).rstrip | 633 | `str(request.base_url).rstrip('/')` |
+| get_agent_team_starting_points | str (backend/app/routers/agent…agent_team_starting_points) | 633 | `str(request.base_url)` |
+| get_agent_team_starting_points | _handle_agent_error | 635 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance | 404 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | getattr | 406 | `getattr(exc, 'code', 'agent_permission_denied')` |
+| _handle_agent_error | str (backend/app/routers/agent.py:_handle_agent_error) | 406 | `str(exc)` |
+| _handle_agent_error | str (backend/app/routers/agent.py:_handle_agent_error) | 408 | `str(exc)` |
+| _handle_agent_error | HTTPException | 410 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
+| _handle_agent_error | isinstance | 411 | `isinstance(exc, AgentRoutingConflictError)` |
+| _handle_agent_error | HTTPException | 412 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
 
 ### Boundary effects
 
@@ -155,13 +157,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_agent_team_starting_points` | `service.starting_points` | 569 |
-| unresolved_call | `get_agent_team_starting_points` | `str(request.base_url).rstrip` | 569 |
-| external_call | `_handle_agent_error` | `isinstance` | 340 |
-| external_call | `_handle_agent_error` | `HTTPException` | 346 |
-| external_call | `_handle_agent_error` | `isinstance` | 347 |
-| external_call | `_handle_agent_error` | `HTTPException` | 348 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 348 |
+| unresolved_call | `get_agent_team_starting_points` | `service.starting_points` | 633 |
+| unresolved_call | `get_agent_team_starting_points` | `str(request.base_url).rstrip` | 633 |
+| external_call | `_handle_agent_error` | `isinstance` | 404 |
+| external_call | `_handle_agent_error` | `getattr` | 406 |
+| external_call | `_handle_agent_error` | `HTTPException` | 410 |
+| external_call | `_handle_agent_error` | `isinstance` | 411 |
+| external_call | `_handle_agent_error` | `HTTPException` | 412 |
 | step_limit | `get_agent_team_starting_points` | `first 12 steps` | 0 |
 
 ## Behavior

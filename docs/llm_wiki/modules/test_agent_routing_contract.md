@@ -15,13 +15,14 @@ Focused contract tests for model-aware routing vocabulary and compatibility.
 | `app.schemas.agent` | `MAX_AGENT_JSON_BYTES`, `AgentTaskAssignmentCreate` |
 | `app.schemas.agent_routing` | `MAX_ROUTING_JSON_BYTES`, `MAX_ROUTING_TAGS`, `AgentModelBindingCreate`, `AgentModelCatalogCreate`, `TaskRoutingAssessmentCreate`, `TaskRoutingAssessmentResponse` |
 | `app.services.agent_profile_catalog_service` | `AgentProfileCatalogService`, `CAPABILITY_SKILLS` |
-| `app.services.agent_routing_policy` | `ASSESSMENT_REASON_CODES`, `CAPABILITY_LABEL_SKILL_KEYS`, `COST_TIER_ORDER`, `LATENCY_TIER_ORDER`, `MAX_ROUTING_PACKET_BYTES`, `MAX_ROUTING_SNAPSHOT_BYTES`, `AssessmentReasonCode`, `AssignmentIntent`, `ContextTier`, `CostTier`, `DifficultyAxis`, `DifficultyBand`, `LatencyTier`, `ROUTING_POLICY_VERSION`, `ROUTING_SKILL_KEYS`, `ReasoningTier`, `ReviewMode`, `RoutingBlockerCode`, `RoutingProfileEvidence`, `assignment_intent`, `canonical_routing_json_bytes`, `context_tier_meets`, `derive_difficulty_band`, `evaluate_actor_authorization`, `evaluate_assignment_compatibility`, `minimum_review_mode`, `routing_skills_for_capability_labels`, `validate_routing_packet_size` |
+| `app.services.agent_routing_policy` | `ASSESSMENT_REASON_CODES`, `CAPABILITY_LABEL_SKILL_KEYS`, `COST_TIER_ORDER`, `LATENCY_TIER_ORDER`, `MAX_ROUTING_PACKET_BYTES`, `MAX_ROUTING_SNAPSHOT_BYTES`, `AssessmentReasonCode`, `AssignmentIntent`, `ContextTier`, `CostTier`, `DifficultyAxis`, `DifficultyBand`, `LatencyTier`, `ROLE_PROFILE_ASSIGNMENT_MODES`, `ROUTING_POLICY_VERSION`, `ROUTING_SKILL_KEYS`, `ReasoningTier`, `ReviewMode`, `RoutingBlockerCode`, `RoutingProfileEvidence`, `assignment_intent`, `canonical_routing_json_bytes`, `context_tier_meets`, `derive_difficulty_band`, `evaluate_actor_authorization`, `evaluate_assignment_compatibility`, `minimum_review_mode`, `routing_skills_for_capability_labels`, `validate_routing_packet_size` |
 | `app.services.agent_work_service` | `AgentWorkService` |
 | `app.services.label_service` | `CAPABILITY_LABEL_DESCRIPTIONS` |
 | `collections` | `UserDict` |
 | `copy` | `deepcopy` |
 | `datetime` | `UTC`, `datetime` |
 | `json` | `json` |
+| `pathlib` | `Path` |
 | `pydantic` | `ValidationError` |
 | `pytest` | `pytest` |
 | `types` | `MappingProxyType` |
@@ -117,6 +118,8 @@ flowchart LR
 | `test_verification_rejects_execution_only_queue_classes` | `(queue_class: str) -> None` | `@pytest.mark.contract`, `@pytest.mark.parametrize('queue_class', ['rework', 'recovery'])` | — |
 | `test_actor_authorization_decision_table` | `(intent: str, enabled: bool, role: str, scopes: set[str], expected: tuple[str, ...]) -> None` | `@pytest.mark.contract`, `@pytest.mark.parametrize(('intent', 'enabled', 'role', 'scopes', 'expected'), [('execution', True, 'worker', {'work:execute'}, ()), ('rework', True, 'pm', {'work:execute'}, ()), ('recovery', True, 'worker', {'admin'}, ()), ('verification', True, 'verifier', {'verification:write'}, ()), ('execution', False, 'worker', {'work:execute'}, ('actor_disabled',)), ('execution', True, 'verifier', {'work:execute'}, ('actor_role_incompatible',)), ('verification', True, 'verifier', {'tasks:read'}, ('actor_scope_missing',))])` | — |
 | `test_execution_intents_share_capacity_profile_rules` | `(intent: str) -> None` | `@pytest.mark.contract`, `@pytest.mark.parametrize('intent', [AssignmentIntent.EXECUTION.value, AssignmentIntent.REWORK.value, AssignmentIntent.RECOVERY.value])` | — |
+| `test_role_profile_assignment_modes_match_the_shared_mapping` | `() -> None` | `@pytest.mark.contract` | The Team page test reads the same file, so neither side can change alone. |
+| `test_role_profile_modes_cover_every_intent_the_role_receives` | `(role: str, intent: str) -> None` | `@pytest.mark.contract`, `@pytest.mark.parametrize('role', sorted(ROLE_PROFILE_ASSIGNMENT_MODES))`, `@pytest.mark.parametrize('intent', [intent.value for intent in AssignmentIntent])` | — |
 | `test_profile_and_capacity_compatibility_blockers` | `(profile: RoutingProfileEvidence \| None, owner_id: int \| None, owner_profile_id: int \| None, expected: str) -> None` | `@pytest.mark.contract`, `@pytest.mark.parametrize(('profile', 'owner_id', 'owner_profile_id', 'expected'), [(None, 5, 11, 'actor_profile_missing'), (_profile(profile_kind='human'), 5, 10, 'profile_kind_human'), (_profile(profile_kind='hybrid', automation_enabled=False), 5, 10, 'profile_automation_disabled'), (_profile(profile_kind='hybrid', assignment_modes=frozenset()), 5, 10, 'profile_assignment_mode_missing'), (_profile(), None, None, 'capacity_owner_missing'), (_profile(), 5, None, 'capacity_owner_profile_missing'), (_profile(profile_id=10), 5, 12, 'actor_capacity_profile_mismatch')])` | — |
 | `test_hybrid_profile_requires_explicit_automation_and_mode` | `() -> None` | `@pytest.mark.contract` | — |
 | `test_verifier_must_be_actor_and_profile_independent` | `() -> None` | `@pytest.mark.contract` | — |

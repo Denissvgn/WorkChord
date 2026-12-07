@@ -128,4 +128,4 @@ flowchart LR
 | `AgentService.append_run_event` | type_reference | [agent_service](../modules/agent_service.md) | — |
 | `AgentService.declare_run_harness_session` | type_reference | [agent_service](../modules/agent_service.md) | — |
 
-> References: showing 12 of 116 logical references; 104 omitted by the 12-row generated summary limit.
+> References: showing 12 of 118 logical references; 106 omitted by the 12-row generated summary limit.

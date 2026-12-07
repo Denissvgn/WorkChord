@@ -15,6 +15,7 @@ _Auto-generated from `frontend/src/pages/MyWorkPage.test.tsx`._
 | `../features/identity/identityContext` | `IdentityContext` | — | compiler-dependent |
 | `../i18n/i18n` | `i18n`, `ensureLanguageResources` | — | compiler-dependent |
 | `../test/fixtures/taskDetail` | `taskDetailResponse` | — | compiler-dependent |
+| `../test/identityFixtures` | `confirmedLocalIdentity` | — | compiler-dependent |
 | `../test/pageChrome` | `expectPageChrome` | — | compiler-dependent |
 | `../test/renderWithProviders` | `createTestQueryClient`, `renderWithProviders` | — | compiler-dependent |
 | `../types/task` | `Task` | Declaration | erased |
@@ -28,7 +29,7 @@ _Auto-generated from `frontend/src/pages/MyWorkPage.test.tsx`._
 | Signal | Values |
 |--------|--------|
 | Constants | `api`, `signedInIdentity` |
-| Module calls | `api = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `it`, `it`, `it`, `it`, `it.each(['active', 'review', 'inbox'])`, `describe`, `describe`, `it.each(['active', 'queued', 'blocked', 'awaiting_review', 'review'])`, `it`, `it.each(['active', 'inbox'])`, `it`, `it`, `it` |
+| Module calls | `api = hoisted`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `mock`, `it`, `it`, `it`, `it`, `it`, `describe`, `describe`, `it.each(['active', 'queued', 'blocked', 'awaiting_review', 'review'])`, `it`, `it.each(['active', 'inbox'])`, `it`, `it`, `it` |
 
 ## Local dependency map
 
@@ -44,11 +45,12 @@ flowchart LR
     n4["frontend/src/pages/MyWorkPage.test.tsx"]
     n5["frontend/src/pages/MyWorkPage.tsx"]
     n6["frontend/src/test/fixtures/taskDetail.ts"]
-    n7["frontend/src/test/pageChrome.ts"]
-    n8["frontend/src/test/renderWithProviders.tsx"]
-    n9["frontend/src/types/task.ts"]
+    n7["frontend/src/test/identityFixtures.ts"]
+    n8["frontend/src/test/pageChrome.ts"]
+    n9["frontend/src/test/renderWithProviders.tsx"]
+    n10["frontend/src/types/task.ts"]
     n0 --> n1
-    n1 --> n9
+    n1 --> n10
     n4 --> n0
     n4 --> n1
     n4 --> n2
@@ -58,10 +60,12 @@ flowchart LR
     n4 --> n7
     n4 --> n8
     n4 --> n9
+    n4 --> n10
     n5 --> n2
-    n5 --> n9
-    n6 --> n9
-    n8 --> n3
+    n5 --> n10
+    n6 --> n10
+    n9 --> n2
+    n9 --> n3
     click n0 "../modules/taskDraftStorage.md"
     click n1 "../modules/taskEditorContract.md"
     click n2 "../modules/identityContext.md"
@@ -69,9 +73,10 @@ flowchart LR
     click n4 "../modules/MyWorkPage.test.md"
     click n5 "../modules/MyWorkPage.md"
     click n6 "../modules/taskDetail.md"
-    click n7 "../modules/pageChrome.md"
-    click n8 "../modules/renderWithProviders.md"
-    click n9 "../modules/types_task.md"
+    click n7 "../modules/identityFixtures.md"
+    click n8 "../modules/pageChrome.md"
+    click n9 "../modules/renderWithProviders.md"
+    click n10 "../modules/types_task.md"
 ```
 
 ### Internal neighbors
@@ -84,6 +89,7 @@ flowchart LR
 | Outbound | [i18n](../modules/i18n.md) |
 | Outbound | [MyWorkPage](../modules/MyWorkPage.md) |
 | Outbound | [taskDetail](../modules/taskDetail.md) |
+| Outbound | [identityFixtures](../modules/identityFixtures.md) |
 | Outbound | [pageChrome](../modules/pageChrome.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 | Outbound | [types_task](../modules/types_task.md) |

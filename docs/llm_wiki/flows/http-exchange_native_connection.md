@@ -129,14 +129,14 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| exchange_native_connection | NativeSessionService(…).exchange | 111 | `NativeSessionService(db).exchange(data.request_id, data.code_verifier, ..., request.headers.get(...))` |
-| exchange_native_connection | NativeSessionService | 111 | `NativeSessionService(db)` |
-| exchange_native_connection | get_client_ip | 112 | `get_client_ip(request)` |
+| exchange_native_connection | NativeSessionService(…).exchange | 113 | `NativeSessionService(db).exchange(data.request_id, data.code_verifier, ..., request.headers.get(...))` |
+| exchange_native_connection | NativeSessionService | 113 | `NativeSessionService(db)` |
+| exchange_native_connection | get_client_ip | 114 | `get_client_ip(request)` |
 | get_client_ip | ip_address | 52 | `ip_address(direct_ip)` |
 | get_client_ip | any | 53 | `any(...)` |
 | get_client_ip | ip_network | 54 | `ip_network(network, strict=False)` |
 | get_client_ip | get_settings | 55 | `get_settings(data not statically known)` |
-| get_settings | Settings | 528 | `Settings(data not statically known)` |
+| get_settings | Settings | 562 | `Settings(data not statically known)` |
 | get_client_ip | request.headers.get (backend/app/services/sess…n_service.py:get_client_ip) | 60 | `request.headers.get('X-Forwarded-For')` |
 | get_client_ip | forwarded_for.split(…)[…].strip | 62 | `forwarded_for.split(',')[0].strip(data not statically known)` |
 | get_client_ip | forwarded_for.split | 62 | `forwarded_for.split(',')` |
@@ -149,7 +149,7 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `exchange_native_connection` | `NativeSessionService(db).exchange` | 111 |
+| unresolved_call | `exchange_native_connection` | `NativeSessionService(db).exchange` | 113 |
 | external_call | `get_client_ip` | `ip_address` | 52 |
 | external_call | `get_client_ip` | `any` | 53 |
 | external_call | `get_client_ip` | `ip_network` | 54 |

@@ -10,6 +10,7 @@ _Auto-generated from `backend/app/main.py`._
 
 | Source | Symbols |
 |--------|---------|
+| `app.admin_read` | `AdminReadRedactionMiddleware` |
 | `app.authority` | `AuthorityError` |
 | `app.autonomy.contracts.postgresql` | `load_postgresql_contract_bundle` |
 | `app.build_identity` | `load_backend_build_identity` |
@@ -25,6 +26,7 @@ _Auto-generated from `backend/app/main.py`._
 | `app.query_limits` | `CollectionLimitExceededError` |
 | `app.routers` | `identity`, `task_domain`, `capacity`, `delivery_dependencies`, `discussion`, `time_entries`, `agent`, `agent_catalog`, `agent_connect`, `agent_planning`, `agent_skill_bundles`, `calendars`, `iterations`, `team`, `tasks`, `projects`, `gantt`, `github`, `intake`, `llm`, `export`, `snapshots`, `plan_shares`, `session`, `scheduling_rules`, `email_settings`, `triage`, `templates`, `labels`, `saved_views`, `request_sources`, `outbound_webhooks`, `system_settings`, `maintenance_windows` |
 | `app.runtime_telemetry` | `metrics` |
+| `app.services.accepted_prerequisites` | `PrerequisitesNotClosed` |
 | `app.services.planning_input_context` | `PlanningInputUnavailable` |
 | `contextlib` | `asynccontextmanager` |
 | `fastapi` | `FastAPI`, `Request`, `status`, `Depends` |
@@ -32,6 +34,7 @@ _Auto-generated from `backend/app/main.py`._
 | `fastapi.middleware.cors` | `CORSMiddleware` |
 | `fastapi.responses` | `JSONResponse`, `PlainTextResponse` |
 | `hmac` | `hmac` |
+| `logging` | `logging` |
 | `sqlalchemy.exc` | `TimeoutError` |
 
 ## Local dependency map
@@ -54,9 +57,9 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (85) |
+| Inbound | `backend` (91) |
 | Inbound | `scripts` (4) |
-| Outbound | `backend` (49) |
+| Outbound | `backend` (51) |
 
 ### External packages
 
@@ -64,7 +67,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 138 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 146 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -77,6 +80,7 @@ flowchart LR
 | `aggregate_version_conflict` | *(async)* `(request: Request, exc: AggregateVersionConflict)` | `@app.exception_handler(AggregateVersionConflict)` | — |
 | `authority_error` | *(async)* `(request: Request, exc: AuthorityError)` | `@app.exception_handler(AuthorityError)` | — |
 | `hierarchy_scope_error` | *(async)* `(request: Request, exc: HierarchyScopeError)` | `@app.exception_handler(HierarchyScopeError)` | — |
+| `prerequisites_not_closed` | *(async)* `(request: Request, exc: PrerequisitesNotClosed)` | `@app.exception_handler(PrerequisitesNotClosed)` | — |
 | `redact_request_validation_input` | *(async)* `(request: Request, exc: RequestValidationError) -> JSONResponse` | `@app.exception_handler(RequestValidationError)` | Return useful validation locations without echoing credentials or fences. |
 | `maintenance_mode_error` | *(async)* `(request: Request, exc: MaintenanceModeError) -> JSONResponse` | `@app.exception_handler(MaintenanceModeError)` | Keep hidden-write fences typed even when raised by a dependency. |
 | `collection_limit_error` | *(async)* `(request: Request, exc: CollectionLimitExceededError) -> JSONResponse` | `@app.exception_handler(CollectionLimitExceededError)` | Refuse oversized synchronous graphs without silent truncation. |

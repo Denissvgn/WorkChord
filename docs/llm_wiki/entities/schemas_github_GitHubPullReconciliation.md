@@ -1,6 +1,6 @@
 # GitHubPullReconciliation
 
-**Location:** `backend/app/schemas/github.py:134`
+**Location:** `backend/app/schemas/github.py:138`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_github](../modules/schemas_github.md)

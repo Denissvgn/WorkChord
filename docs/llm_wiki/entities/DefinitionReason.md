@@ -1,6 +1,6 @@
 # DefinitionReason
 
-**Location:** `frontend/src/components/tasks/taskStateChip.ts:19`
+**Location:** `frontend/src/components/tasks/taskStateChip.ts:22`
 **Kind:** Interface
 **Bases:** —
 **Module:** [taskStateChip](../modules/taskStateChip.md)

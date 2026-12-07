@@ -1,6 +1,6 @@
 # ApiFieldError
 
-**Location:** `frontend/src/utils/apiError.ts:7`
+**Location:** `frontend/src/utils/apiError.ts:8`
 **Kind:** Interface
 **Bases:** —
 **Module:** [apiError](../modules/apiError.md)

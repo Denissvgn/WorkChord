@@ -13,7 +13,7 @@
 ## Description
 
 A runtime identity condition shown beside the state: acknowledged under an earlier identity, replaced by another
-instance (a record the server keeps, which no action clears), or an instance refused.
+instance (kept until an operator acknowledges the change in the member drawer), or an instance refused.
 
 ## Attributes
 

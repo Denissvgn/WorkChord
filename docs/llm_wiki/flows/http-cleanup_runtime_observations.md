@@ -2,7 +2,16 @@
 
 **Entry point:** `cleanup_runtime_observations` (`http`)
 **Source:** [routers_agent](../modules/routers_agent.md)
-**Modules touched:** [authority](../modules/authority.md), [config](../modules/config.md), [routers_agent](../modules/routers_agent.md), [runtime_observation_service](../modules/runtime_observation_service.md), [time](../modules/time.md)
+**Modules touched:** [authority](../modules/authority.md), [config](../modules/config.md), [http_authority](../modules/http_authority.md), [routers_agent](../modules/routers_agent.md), and 2 more
+
+**Complete modules touched:**
+
+- [authority](../modules/authority.md)
+- [config](../modules/config.md)
+- [http_authority](../modules/http_authority.md)
+- [routers_agent](../modules/routers_agent.md)
+- [runtime_observation_service](../modules/runtime_observation_service.md)
+- [time](../modules/time.md)
 
 ## Call sequence
 
@@ -31,11 +40,13 @@ sequenceDiagram
     participant p17 as delete
     participant p18 as AgentRuntimeObservation.id.in_
     participant p19 as len
-    participant p20 as db.info.get (backend/app/authority.py:require_operator)
+    participant p20 as require_workspace_admin_authority
     participant p21 as Settings
     participant p22 as datetime.now
     participant p23 as db.info.get (backend/app/authority.py:internal_authority)
-    participant p24 as AuthorityError
+    participant p24 as db.info.get (backend/app/authority.py:require_operator)
+    participant p25 as is_workspace_admin
+    participant p26 as AuthorityError
     p0->>p1: RuntimeObservationService.cleanup
     p0->>p2: RuntimeObservationService
     p1->>p3: require_operator
@@ -56,14 +67,17 @@ sequenceDiagram
     p1-->>p17: delete(AgentRuntimeObservation)
     p1-->>p18: AgentRuntimeObservation.id.in_(ids)
     p1-->>p19: len(ids)
-    p3-->>p20: db.info.get (backend/app/authority.py:require_operator)('authority')
+    p3->>p20: require_workspace_admin_authority
     p4->>p21: Settings
     p5-->>p22: datetime.now(UTC)
     p7-->>p23: db.info.get (backend/app/authority.py:internal_authority)('authority_internal', False)
-    p3->>p24: AuthorityError
+    p3-->>p24: db.info.get (backend/app/authority.py:require_operator)('authority')
+    p20->>p25: is_workspace_admin
+    p20->>p26: AuthorityError
+    p20->>p26: AuthorityError
 ```
 
-> Call sequence diagram shows 25 of 25 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 28 of 28 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
 > Captured boundary calls: external 6 of 6 (0 omitted); unresolved 11 of 11 (0 omitted). These counts cover the captured static trace.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
@@ -76,9 +90,9 @@ sequenceDiagram
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 9; effect analysis evaluated: 6, partial: 0, unavailable: 3. Counts include steps omitted from the displayed trace.
+Source steps: 12; effect analysis evaluated: 8, partial: 0, unavailable: 4. Counts include steps omitted from the displayed trace.
 
-Collector observations for 6 source steps with known totals: observed: 14, emitted: 14, omitted: 0. Unavailable totals are excluded.
+Collector observations for 8 source steps with known totals: observed: 24, emitted: 24, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -87,50 +101,52 @@ Collector observations for 6 source steps with known totals: observed: 14, emitt
 |---|---|---|---|---:|---:|---:|
 | `cleanup_runtime_observations` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `RuntimeObservationService.cleanup` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
-| `require_operator` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
-| `db.info.get (backend/app/authority.py:require_operator)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `require_operator` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
+| `require_workspace_admin_authority` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
+| `is_workspace_admin` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 | `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `db.info.get (backend/app/authority.py:require_operator)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `Settings` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `utc_now` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `datetime.now` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `timedelta` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `internal_authority` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `db.info.get (backend/app/authority.py:internal_authority)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
     s1["1. cleanup_runtime_observations"]
     s2["2. RuntimeObservationService.cleanup"]
     s3["3. require_operator"]
-    s4["4. db.info.get (backend/app/authority.py:require_operator)"]
-    s5["5. AuthorityError"]
-    s6["6. get_settings"]
-    s7["7. Settings"]
-    s8["8. utc_now"]
-    s9["9. datetime.now"]
-    s10["10. timedelta"]
-    s11["11. internal_authority"]
-    s12["12. db.info.get (backend/app/authority.py:internal_authority)"]
+    s4["4. require_workspace_admin_authority"]
+    s5["5. is_workspace_admin"]
+    s6["6. AuthorityError"]
+    s7["7. AuthorityError"]
+    s8["8. db.info.get (backend/app/authority.py:require_operator)"]
+    s9["9. get_settings"]
+    s10["10. Settings"]
+    s11["11. utc_now"]
+    s12["12. datetime.now"]
     s1 -->|"RuntimeObservationService.cleanup(limit=limit)"| s2
     s2 -->|"require_operator(self.db)"| s3
-    s3 -. "db.info.get (backend/app/authority.py:require_operator)('authority')" .-> s4
-    s3 -->|"AuthorityError('operator_required', 'Workspace operator permission is required.')"| s5
-    s2 -->|"get_settings(data not statically known)"| s6
-    s6 -->|"Settings(data not statically known)"| s7
-    s2 -->|"utc_now(data not statically known)"| s8
-    s8 -. "datetime.now(UTC)" .-> s9
-    s2 -. "timedelta(days=retention)" .-> s10
-    s2 -->|"internal_authority(self.db)"| s11
-    s11 -. "db.info.get (backend/app/authority.py:internal_authority)('authority_internal', False)" .-> s12
+    s3 -->|"require_workspace_admin_authority(db.info.get(...), write=False)"| s4
+    s4 -->|"is_workspace_admin(authority, write=write)"| s5
+    s4 -->|"AuthorityError('request_integrity_required', 'Reload your session before submitting this change.')"| s6
+    s4 -->|"AuthorityError('operator_required', 'Workspace operator permission is required.')"| s7
+    s3 -. "db.info.get (backend/app/authority.py:require_operator)('authority')" .-> s8
+    s2 -->|"get_settings(data not statically known)"| s9
+    s9 -->|"Settings(data not statically known)"| s10
+    s2 -->|"utc_now(data not statically known)"| s11
+    s11 -. "datetime.now(UTC)" .-> s12
     click s1 "../modules/routers_agent.md"
     click s2 "../modules/runtime_observation_service.md"
     click s3 "../modules/authority.md"
-    click s5 "../modules/authority.md"
-    click s6 "../modules/config.md"
-    click s7 "../modules/config.md"
-    click s8 "../modules/time.md"
-    click s11 "../modules/authority.md"
+    click s4 "../modules/http_authority.md"
+    click s5 "../modules/http_authority.md"
+    click s6 "../modules/authority.md"
+    click s7 "../modules/authority.md"
+    click s9 "../modules/config.md"
+    click s10 "../modules/config.md"
+    click s11 "../modules/time.md"
 ```
 
 ### Step data
@@ -139,32 +155,32 @@ flowchart LR
 |---|---|---|---|---|
 | `cleanup_runtime_observations` | `db: Annotated[AsyncSession, Depends(get_db, scope='function')]`, `limit: int` | - | - | `...` |
 | `RuntimeObservationService.cleanup` | `limit` | `self.db`, `self.db` | - | `{...}` |
-| `require_operator` | `db` | - | - | - |
-| `db.info.get (backend/app/authority.py:require_operator)` | - | - | - | - |
+| `require_operator` | `db` | - | - | `require_workspace_admin_authority(...)` |
+| `require_workspace_admin_authority` | `authority`, `write` | - | - | `authority` |
+| `is_workspace_admin` | `authority`, `write` | - | - | `False`, `True`, `False`, `...` |
 | `AuthorityError` | - | - | - | - |
+| `AuthorityError` | - | - | - | - |
+| `db.info.get (backend/app/authority.py:require_operator)` | - | - | - | - |
 | `get_settings` | - | - | - | `Settings(...)` |
 | `Settings` | - | - | - | - |
 | `utc_now` | - | `UTC` | - | `datetime.now(...)` |
 | `datetime.now` | - | - | - | - |
-| `timedelta` | - | - | - | - |
-| `internal_authority` | `db` | - | `db.info[...]`, `db.info[...]` | - |
-| `db.info.get (backend/app/authority.py:internal_authority)` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| cleanup_runtime_observations | RuntimeObservationService.cleanup | 1780 | `RuntimeObservationService(db).cleanup(limit=limit)` |
+| cleanup_runtime_observations | RuntimeObservationService.cleanup | 1880 | `RuntimeObservationService(db).cleanup(limit=limit)` |
 | RuntimeObservationService.cleanup | require_operator | 115 | `require_operator(self.db)` |
-| require_operator | db.info.get (backend/app/authority.py:require_operator) | 92 | `db.info.get('authority')` |
-| require_operator | AuthorityError | 94 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
+| require_operator | require_workspace_admin_authority | 114 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
+| require_workspace_admin_authority | is_workspace_admin | 121 | `is_workspace_admin(authority, write=write)` |
+| require_workspace_admin_authority | AuthorityError | 124 | `AuthorityError('request_integrity_required', 'Reload your session before submitting this change.')` |
+| require_workspace_admin_authority | AuthorityError | 125 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
+| require_operator | db.info.get (backend/app/authority.py:require_operator) | 114 | `db.info.get('authority')` |
 | RuntimeObservationService.cleanup | get_settings | 116 | `get_settings(data not statically known)` |
-| get_settings | Settings | 528 | `Settings(data not statically known)` |
+| get_settings | Settings | 562 | `Settings(data not statically known)` |
 | RuntimeObservationService.cleanup | utc_now | 117 | `utc_now(data not statically known)` |
 | utc_now | datetime.now | 13 | `datetime.now(UTC)` |
-| RuntimeObservationService.cleanup | timedelta | 117 | `timedelta(days=retention)` |
-| RuntimeObservationService.cleanup | internal_authority | 118 | `internal_authority(self.db)` |
-| internal_authority | db.info.get (backend/app/authority.py:internal_authority) | 114 | `db.info.get('authority_internal', False)` |
 
 ### Boundary effects
 
@@ -174,10 +190,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `require_operator` | `db.info.get` | 92 |
+| unresolved_call | `require_operator` | `db.info.get` | 114 |
 | external_call | `utc_now` | `datetime.now` | 13 |
-| external_call | `RuntimeObservationService.cleanup` | `timedelta` | 117 |
-| unresolved_call | `internal_authority` | `db.info.get` | 114 |
 | step_limit | `cleanup_runtime_observations` | `first 12 steps` | 0 |
 
 ## Behavior

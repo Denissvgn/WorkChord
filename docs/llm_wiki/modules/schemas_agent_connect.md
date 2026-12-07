@@ -45,4 +45,5 @@ flowchart LR
 | [AgentConnectModel](../entities/AgentConnectModel.md) | 9 | `BaseModel` | Reject undeclared fields so nothing extra is ever published here. |
 | [AgentConnectCredential](../entities/AgentConnectCredential.md) | 15 | `AgentConnectModel` | Where an agent sends its key and where its runtime may read it from. |
 | [AgentConnectRole](../entities/AgentConnectRole.md) | 26 | `AgentConnectModel` | The actor role and scopes an operator provisions for one role skill. |
-| [AgentConnectResponse](../entities/AgentConnectResponse.md) | 36 | `AgentConnectModel` | How to reach this server as an agent; never holds credentials or instance data. |
+| [AgentConnectAdminRead](../entities/AgentConnectAdminRead.md) | 36 | `AgentConnectModel` | The scope an owner may grant for redacted admin reads, and the MCP tools that use it. |
+| [AgentConnectResponse](../entities/AgentConnectResponse.md) | 43 | `AgentConnectModel` | How to reach this server as an agent; never holds credentials or instance data. |

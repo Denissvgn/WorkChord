@@ -1,6 +1,6 @@
 # AgentActorUpdate
 
-**Location:** `backend/app/schemas/agent.py:226`
+**Location:** `backend/app/schemas/agent.py:227`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)

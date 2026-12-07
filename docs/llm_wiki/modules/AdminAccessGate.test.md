@@ -40,6 +40,8 @@ flowchart LR
     n0 --> n3
     n0 --> n4
     n2 --> n3
+    n4 --> n2
+    n4 --> n3
     click n0 "../modules/AdminAccessGate.test.md"
     click n1 "../modules/AdminAccessGate.md"
     click n2 "../modules/identityContext.md"

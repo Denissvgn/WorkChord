@@ -196,9 +196,11 @@ def main():
             frontend = scratch / 'frontend'
             shutil.copytree(ROOT / 'frontend', frontend, ignore=shutil.ignore_patterns(
                 'node_modules', 'dist', 'coverage', 'test-results', '.env', '.env.*', '*.tsbuildinfo', '.DS_Store'))
-            # Frontend tests compare interface labels with the shared workflow vocabulary.
+            # Frontend tests compare interface labels with the shared workflow vocabulary, and
+            # the Team page's role assignment modes with the mapping routing is checked against.
             (scratch / 'config').mkdir(exist_ok=True)
-            shutil.copyfile(ROOT / 'config/workflow-vocabulary.json', scratch / 'config/workflow-vocabulary.json')
+            for shared_config in ('workflow-vocabulary.json', 'role-profile-assignment-modes.json'):
+                shutil.copyfile(ROOT / 'config' / shared_config, scratch / 'config' / shared_config)
             run.run('frontend-install', ['npm', 'ci'], cwd=frontend, env=env, timeout=300)
             run.run('node-version', ['node', '--version'], cwd=frontend, env=env, timeout=30)
             if 'frontend' in selected:

@@ -1,6 +1,6 @@
 # AgentMergeCloseResponse
 
-**Location:** `backend/app/schemas/agent.py:1391`
+**Location:** `backend/app/schemas/agent.py:1395`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)

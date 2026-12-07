@@ -1,6 +1,6 @@
 # AdminUnlockOptions
 
-**Location:** `frontend/src/components/admin/useAdminUnlock.tsx:6`
+**Location:** `frontend/src/components/admin/useAdminUnlock.tsx:8`
 **Kind:** Interface
 **Bases:** —
 **Module:** [useAdminUnlock](../modules/useAdminUnlock.md)

@@ -53,6 +53,8 @@ flowchart LR
     n1 --> n6
     n1 --> n7
     n3 --> n4
+    n5 --> n3
+    n5 --> n4
     n6 --> n7
     click n0 "../modules/GitHubReconciliationPanel.test.md"
     click n1 "../modules/GitHubReconciliationPanel.md"

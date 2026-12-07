@@ -1157,6 +1157,13 @@ class AgentWorkService:
                 if item.profile is not None
                 else None
             )
+            # An actor waiting to be connected (created disabled, onboarding) carries
+            # its bindings too, so a reader sees the model it will run without a
+            # second read. A plainly disabled actor carries none. Every reader of
+            # this roster gets the same secret-free binding projection: catalog
+            # metadata (key, provider, alias, tiers, tags) and revisions, never a
+            # credential or provider secret.
+            carries_bindings = item.enabled or item.lifecycle_state == "onboarding"
             eligible_bindings = [
                 model_catalog_service.binding_response(binding)
                 for binding in sorted(
@@ -1166,7 +1173,7 @@ class AgentWorkService:
                         binding.id,
                     ),
                 )
-                if item.enabled and binding.selectable
+                if carries_bindings and binding.selectable
             ]
             roster.append(
                 AgentActorRosterItem(
@@ -3651,7 +3658,8 @@ class AgentWorkService:
         if data.verdict == "pass":
             from app.services.delivery_merge_gate import merge_hold
             merge_pending = await merge_hold(self.db, task)
-        await brief_service.require_review(task, accepting=data.verdict == "pass", merge_gate=merge_pending is None)
+        await brief_service.require_review(task, accepting=data.verdict == "pass", merge_gate=merge_pending is None,
+                                           defer_prerequisites=True)
         reviewed_submission = None
         if findings or data.verdict == "reject" or (not verified_review and candidate and candidate["pr_url"]):
             reviewed_submission = self._reviewed_submission(task, submitted_run, submission, candidate, submission_sha256)

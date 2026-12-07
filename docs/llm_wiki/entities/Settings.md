@@ -1,6 +1,6 @@
 # Settings
 
-**Location:** `backend/app/config.py:12`
+**Location:** `backend/app/config.py:13`
 **Kind:** Pydantic model
 **Bases:** `BaseSettings`
 **Module:** [config](../modules/config.md)
@@ -33,6 +33,8 @@ Application settings.
 | `validate_session_cookie_name` | field | session_cookie_name | after | — |
 | `validate_session_lifetime` | field | session_max_age_seconds | after | — |
 | `validate_signed_in_lifetime` | field | auth_session_max_age_seconds, auth_session_absolute_max_age_seconds, auth_observer_session_max_age_seconds, auth_observer_absolute_max_age_seconds | after | — |
+| `validate_step_up_lifetime` | field | auth_step_up_seconds | after | — |
+| `validate_agent_admin_session_lifetime` | field | auth_agent_admin_session_seconds | after | — |
 | `validate_signed_in_renewal_caps` | model | — | after | — |
 | `validate_observation_retention` | field | agent_observation_retention_days | after | — |
 | `validate_observation_hourly_limit` | field | agent_observation_hourly_limit | after | — |
@@ -117,6 +119,7 @@ Application settings.
 | `mcp_http_host` | `str` | `mcp_http_host` | No | No | `'127.0.0.1'` | — | — | — |
 | `mcp_unsafe_allow_public_binding` | `bool` | `mcp_unsafe_allow_public_binding` | No | No | `False` | — | — | — |
 | `workchord_admin_api_key` | `str` | `workchord_admin_api_key` | No | No | `''` | — | — | — |
+| `workchord_demo_mode` | `bool` | `workchord_demo_mode` | No | No | `False` | — | — | — |
 | `workchord_auth_mode` | `Literal['managed', 'trusted_local']` | `workchord_auth_mode` | No | No | `'managed'` | — | — | — |
 | `readiness_detail_token` | `str` | `readiness_detail_token` | No | No | `''` | — | — | — |
 | `time_entries_enabled` | `bool` | `time_entries_enabled` | No | No | `False` | — | — | — |
@@ -129,6 +132,9 @@ Application settings.
 | `auth_session_absolute_max_age_seconds` | `int` | `auth_session_absolute_max_age_seconds` | No | No | `7 * 24 * 60 * 60` | — | — | — |
 | `auth_observer_session_max_age_seconds` | `int` | `auth_observer_session_max_age_seconds` | No | No | `24 * 60 * 60` | — | — | — |
 | `auth_observer_absolute_max_age_seconds` | `int` | `auth_observer_absolute_max_age_seconds` | No | No | `30 * 24 * 60 * 60` | — | — | — |
+| `auth_step_up_seconds` | `int` | `auth_step_up_seconds` | No | No | `15 * 60` | — | — | — |
+| `workchord_admin_step_up_enabled` | `bool` | `workchord_admin_step_up_enabled` | No | No | `True` | — | — | — |
+| `auth_agent_admin_session_seconds` | `int` | `auth_agent_admin_session_seconds` | No | No | `30 * 60` | — | — | — |
 | `session_metadata_retention_days` | `int` | `session_metadata_retention_days` | No | No | `30` | — | — | — |
 | `snapshot_retention_count` | `int` | `snapshot_retention_count` | No | No | `10` | — | — | — |
 | `snapshot_max_bytes` | `int` | `snapshot_max_bytes` | No | No | `8 * 1024 * 1024` | — | — | — |
@@ -172,6 +178,8 @@ Application settings.
 | `validate_session_cookie_name` | `(value: str) -> str` | `@field_validator('session_cookie_name')`, `@classmethod` | Reject cookie names that could create malformed response headers. |
 | `validate_session_lifetime` | `(value: int) -> int` | `@field_validator('session_max_age_seconds')`, `@classmethod` | Session lifetime must be positive and no longer than one year. |
 | `validate_signed_in_lifetime` | `(value: int) -> int` | `@field_validator('auth_session_max_age_seconds', 'auth_session_absolute_max_age_seconds', 'auth_observer_session_max_age_seconds', 'auth_observer_absolute_max_age_seconds')`, `@classmethod` | — |
+| `validate_step_up_lifetime` | `(value: int) -> int` | `@field_validator('auth_step_up_seconds')`, `@classmethod` | — |
+| `validate_agent_admin_session_lifetime` | `(value: int) -> int` | `@field_validator('auth_agent_admin_session_seconds')`, `@classmethod` | Short by design: at least one minute, at most thirty. |
 | `validate_signed_in_renewal_caps` | `() -> 'Settings'` | `@model_validator(mode='after')` | — |
 | `validate_observation_retention` | `(value: int) -> int` | `@field_validator('agent_observation_retention_days')`, `@classmethod` | — |
 | `validate_observation_hourly_limit` | `(value: int) -> int` | `@field_validator('agent_observation_hourly_limit')`, `@classmethod` | — |
@@ -197,9 +205,10 @@ flowchart LR
     n4["Settings.validate_release_security_boundaries (backend/app/config.py)"]
     n5["Settings.validate_signed_in_renewal_caps (backend/app/config.py)"]
     n6["settings (backend/tests/database/test_database_configuration.py)"]
-    n7["_settings (backend/tests/test_agent_routing_rollout.py)"]
-    n8["test_public_skill_bundles_require_the_trusted_checksum (backend/tests/test_client_contract.py)"]
-    n9["test_renewal_caps_cannot_be_shorter_than_one_session (backend/tests/test_observer_sessions.py)"]
+    n7["test_the_step_up_lifetime_is_bounded (backend/tests/test_admin_step_up.py)"]
+    n8["test_the_lifetime_is_short_by_construction (backend/tests/test_agent_admin_session.py)"]
+    n9["_settings (backend/tests/test_agent_routing_rollout.py)"]
+    n10["test_public_skill_bundles_require_the_trusted_checksum (backend/tests/test_client_contract.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -209,22 +218,24 @@ flowchart LR
     n7 --> n0
     n8 --> n0
     n9 --> n0
+    n10 --> n0
     click n0 "../modules/config.md"
     click n2 "../modules/config.md"
     click n3 "../modules/config.md"
     click n4 "../modules/config.md"
     click n5 "../modules/config.md"
     click n6 "../modules/test_database_configuration.md"
-    click n7 "../modules/test_agent_routing_rollout.md"
-    click n8 "../modules/test_client_contract.md"
-    click n9 "../modules/test_observer_sessions.md"
+    click n7 "../modules/test_admin_step_up.md"
+    click n8 "../modules/test_agent_admin_session.md"
+    click n9 "../modules/test_agent_routing_rollout.md"
+    click n10 "../modules/test_client_contract.md"
 ```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [config](../modules/config.md) | 32 | `agent_bootstrap_api_key`, `agent_last_seen_interval_seconds`, `agent_observation_hourly_limit`, `agent_observation_retention_days`, `agent_skill_bundle_max_artifact_bytes`, `agent_skill_bundle_max_artifacts`, `agent_skill_bundle_max_file_bytes`, `agent_skill_bundle_max_metadata_bytes`, `agent_skill_bundle_max_total_bytes`, `agent_skill_bundle_trusted_checksums_sha256`, `agent_skill_bundles_public`, `agent_team_credential_sink_dir` |
+| [config](../modules/config.md) | 34 | `agent_bootstrap_api_key`, `agent_last_seen_interval_seconds`, `agent_observation_hourly_limit`, `agent_observation_retention_days`, `agent_skill_bundle_max_artifact_bytes`, `agent_skill_bundle_max_artifacts`, `agent_skill_bundle_max_file_bytes`, `agent_skill_bundle_max_metadata_bytes`, `agent_skill_bundle_max_total_bytes`, `agent_skill_bundle_trusted_checksums_sha256`, `agent_skill_bundles_public`, `agent_team_credential_sink_dir` |
 
 ### Structure
 
@@ -243,7 +254,10 @@ flowchart LR
 | `Settings.validate_signed_in_renewal_caps` | type_reference | [config](../modules/config.md) | — |
 | `settings` | call | [test_database_configuration](../modules/test_database_configuration.md) | 1 |
 | `settings` | type_reference | [test_database_configuration](../modules/test_database_configuration.md) | — |
+| `test_the_step_up_lifetime_is_bounded` | call | [test_admin_step_up](../modules/test_admin_step_up.md) | 2 |
+| `test_the_lifetime_is_short_by_construction` | call | [test_agent_admin_session](../modules/test_agent_admin_session.md) | 2 |
 | `_settings` | call | [test_agent_routing_rollout](../modules/test_agent_routing_rollout.md) | 1 |
 | `_settings` | type_reference | [test_agent_routing_rollout](../modules/test_agent_routing_rollout.md) | — |
 | `test_public_skill_bundles_require_the_trusted_checksum` | call | [test_client_contract](../modules/test_client_contract.md) | 2 |
-| `test_renewal_caps_cannot_be_shorter_than_one_session` | call | [test_observer_sessions](../modules/test_observer_sessions.md) | 3 |
+
+> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.

@@ -1,6 +1,6 @@
 # CommandAudit
 
-**Location:** `backend/app/models/identity.py:89`
+**Location:** `backend/app/models/identity.py:118`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_identity](../modules/models_identity.md)
@@ -34,18 +34,18 @@ Append-only command attribution with principal, source, correlation and reason. 
 flowchart LR
     n0["CommandAudit (backend/app/models/identity.py)"]
     n1["Base (backend/app/database.py)"]
-    n2["append_command_audit (backend/app/authority.py)"]
-    n3["backend/app/models/__init__.py"]
-    n4["bootstrap (backend/app/routers/identity.py)"]
-    n5["link_profile (backend/app/routers/identity.py)"]
-    n6["project_member (backend/app/routers/identity.py)"]
-    n7["recover_principal (backend/app/routers/identity.py)"]
-    n8["workspace_member (backend/app/routers/identity.py)"]
-    n9["CapacityAdjustmentService._change (backend/app/services/capacity_adjustments.py)"]
-    n10["CapacityTransferService._audit (backend/app/services/capacity_transfers.py)"]
-    n11["reconcile_execution (backend/app/services/execution_reconciliation.py)"]
-    n12["IdentityService.transfer_guest (backend/app/services/identity_service.py)"]
-    n13["IterationService.close (backend/app/services/iteration_service.py)"]
+    n2["record_admin_read (backend/app/admin_read.py)"]
+    n3["record_admin_read_grant (backend/app/admin_read.py)"]
+    n4["append_command_audit (backend/app/authority.py)"]
+    n5["backend/app/models/__init__.py"]
+    n6["bootstrap (backend/app/routers/identity.py)"]
+    n7["claim_admin (backend/app/routers/identity.py)"]
+    n8["link_profile (backend/app/routers/identity.py)"]
+    n9["project_member (backend/app/routers/identity.py)"]
+    n10["recover_principal (backend/app/routers/identity.py)"]
+    n11["workspace_member (backend/app/routers/identity.py)"]
+    n12["_record_authoring_call (backend/app/routers/llm.py)"]
+    n13["record (backend/app/services/admin_elevation.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -61,18 +61,18 @@ flowchart LR
     n13 --> n0
     click n0 "../modules/models_identity.md"
     click n1 "../modules/app_database.md"
-    click n2 "../modules/authority.md"
-    click n3 "../modules/models___init__.md"
-    click n4 "../modules/routers_identity.md"
-    click n5 "../modules/routers_identity.md"
+    click n2 "../modules/admin_read.md"
+    click n3 "../modules/admin_read.md"
+    click n4 "../modules/authority.md"
+    click n5 "../modules/models___init__.md"
     click n6 "../modules/routers_identity.md"
     click n7 "../modules/routers_identity.md"
     click n8 "../modules/routers_identity.md"
-    click n9 "../modules/capacity_adjustments.md"
-    click n10 "../modules/capacity_transfers.md"
-    click n11 "../modules/execution_reconciliation.md"
-    click n12 "../modules/identity_service.md"
-    click n13 "../modules/iteration_service.md"
+    click n9 "../modules/routers_identity.md"
+    click n10 "../modules/routers_identity.md"
+    click n11 "../modules/routers_identity.md"
+    click n12 "../modules/routers_llm.md"
+    click n13 "../modules/admin_elevation.md"
 ```
 
 ### Summary
@@ -91,17 +91,17 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `record_admin_read` | call | [admin_read](../modules/admin_read.md) | 1 |
+| `record_admin_read_grant` | call | [admin_read](../modules/admin_read.md) | 1 |
 | `append_command_audit` | call | [authority](../modules/authority.md) | 1 |
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `bootstrap` | call | [routers_identity](../modules/routers_identity.md) | 1 |
+| `claim_admin` | call | [routers_identity](../modules/routers_identity.md) | 1 |
 | `link_profile` | call | [routers_identity](../modules/routers_identity.md) | 1 |
 | `project_member` | call | [routers_identity](../modules/routers_identity.md) | 1 |
 | `recover_principal` | call | [routers_identity](../modules/routers_identity.md) | 1 |
 | `workspace_member` | call | [routers_identity](../modules/routers_identity.md) | 1 |
-| `CapacityAdjustmentService._change` | call | [capacity_adjustments](../modules/capacity_adjustments.md) | 1 |
-| `CapacityTransferService._audit` | call | [capacity_transfers](../modules/capacity_transfers.md) | 1 |
-| `reconcile_execution` | call | [execution_reconciliation](../modules/execution_reconciliation.md) | 1 |
-| `IdentityService.transfer_guest` | call | [identity_service](../modules/identity_service.md) | 1 |
-| `IterationService.close` | call | [iteration_service](../modules/iteration_service.md) | 1 |
+| `_record_authoring_call` | call | [routers_llm](../modules/routers_llm.md) | 1 |
+| `record` | call | [admin_elevation](../modules/admin_elevation.md) | 1 |
 
-> References: showing 12 of 33 logical references; 21 omitted by the 12-row generated summary limit.
+> References: showing 12 of 47 logical references; 35 omitted by the 12-row generated summary limit.

@@ -87,6 +87,8 @@ from app.schemas.agent_team_setup import (
     AgentTeamReconciliationPlan,
     AgentTeamRuntimeAcknowledgement,
     AgentTeamRuntimeAcknowledgementResponse,
+    AgentTeamRuntimeIdentityChangeAcknowledgement,
+    AgentTeamRuntimeIdentityChangeReceipt,
     AgentTeamSetupReport,
     AgentTeamStatusResponse,
     AgentTeamTopologyResponse,
@@ -134,6 +136,8 @@ from app.schemas.runtime_observation import (
 from app.services.runtime_observation_service import RuntimeObservationService
 from app.schemas.agent_run_read import AgentRunReadItem
 from app.services.agent_run_read_service import AgentRunReadService, run_harness_sessions
+
+from app.services.accepted_prerequisites import with_acceptance_state
 
 router = APIRouter()
 logger = logging.getLogger(__name__)
@@ -399,7 +403,7 @@ def _handle_agent_error(exc: Exception, *, structured: bool = False) -> NoReturn
     """Convert service errors to HTTP errors."""
     if isinstance(exc, AgentPermissionError):
         detail: Any = (
-            {"code": "agent_permission_denied", "message": str(exc)}
+            {"code": getattr(exc, "code", "agent_permission_denied"), "message": str(exc)}
             if structured
             else str(exc)
         )
@@ -697,6 +701,38 @@ async def get_agent_team_setup_report(
 
 
 @router.post(
+    "/agent/team-setup/members/{actor_key}/runtime-identity/acknowledge-change",
+    response_model=AgentTeamRuntimeIdentityChangeReceipt,
+)
+async def acknowledge_agent_team_runtime_identity_change(
+    actor_key: str,
+    data: AgentTeamRuntimeIdentityChangeAcknowledgement,
+    response: Response,
+    actor: Annotated[AgentActor, Depends(get_agent_admin_actor)],
+    service: Annotated[
+        AgentTeamSetupService, Depends(get_agent_team_setup_service)
+    ],
+    idempotency_key: Annotated[str, Header(alias="Idempotency-Key")],
+    rationale: Annotated[str, Header(alias="X-Agent-Rationale")],
+    correlation_id: Annotated[str, Header(alias="X-Correlation-ID")],
+):
+    """Settle a member's changed runtime identity: an operator names the member and both identities."""
+    try:
+        command = AgentPlanningCommandContext(
+            idempotency_key=idempotency_key,
+            rationale=rationale,
+            correlation_id=correlation_id,
+        )
+        result = await service.acknowledge_runtime_identity_change(
+            actor, actor_key, data, command=command
+        )
+    except Exception as exc:
+        _handle_agent_error(exc, structured=True)
+    response.headers["Cache-Control"] = "no-store"
+    return result
+
+
+@router.post(
     "/agent/team-setup/onboarding/acknowledge",
     response_model=AgentTeamRuntimeAcknowledgementResponse,
 )
@@ -943,6 +979,7 @@ async def update_agent_assignment(
 
 
 @router.get("/agent/tasks/ready", response_model=list[TaskResponse])
+@with_acceptance_state
 async def list_ready_tasks(
     actor: Annotated[AgentActor, Depends(get_agent_actor)],
     service: Annotated[AgentService, Depends(get_agent_service)],
@@ -1473,6 +1510,7 @@ async def renew_task_claim(
 
 
 @router.post("/agent/tasks/{task_id}/release", response_model=TaskResponse)
+@with_acceptance_state
 async def release_task_claim(
     task_id: int,
     actor: Annotated[AgentActor, Depends(get_agent_actor)],
@@ -1494,6 +1532,7 @@ async def release_task_claim(
     response_model=TaskResponse,
     status_code=status.HTTP_201_CREATED,
 )
+@with_acceptance_state
 async def create_agent_task(
     iteration_id: int,
     data: AgentTaskCreate,
@@ -1510,6 +1549,7 @@ async def create_agent_task(
 
 
 @router.patch("/agent/tasks/{task_id}", response_model=TaskResponse)
+@with_acceptance_state
 async def patch_agent_task(
     task_id: int,
     data: AgentTaskPatch,

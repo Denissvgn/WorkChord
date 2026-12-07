@@ -2,10 +2,11 @@
 
 **Entry point:** `__main__` (`process`)
 **Source:** [runtime_peer](../modules/runtime_peer.md)
-**Modules touched:** [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), [agent_service](../modules/agent_service.md), and 28 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_rollout](../modules/agent_routing_rollout.md), and 29 more
 
 **Complete modules touched:**
 
+- [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [agent_routing_policy](../modules/agent_routing_policy.md)
 - [agent_routing_rollout](../modules/agent_routing_rollout.md)
 - [agent_service](../modules/agent_service.md)
@@ -56,26 +57,26 @@ sequenceDiagram
     participant p6 as AgentWorkService._require_any_scope
     participant p7 as process_reactivation_checks
     participant p8 as DeliveryDependencyService.reconcile
-    participant p9 as commit_or_flush
-    participant p10 as DiscussionService.enqueue
-    participant p11 as AgentWorkService._current_recovery_codes
-    participant p12 as AgentWorkService._work_item
-    participant p13 as AgentWorkService._definition_blockers
-    participant p14 as AgentWorkService._paginate_work_collections
-    participant p15 as AgentWorkService._read_actor_queue_revision
-    participant p16 as AgentWorkService.actor_response
-    participant p17 as AgentWorkService._execution_assignment_view
-    participant p18 as AgentService.get_task_timeline
-    participant p19 as merge_hold
-    participant p20 as AgentWorkService._validate_assignment_actor
-    participant p21 as current_submission
-    participant p22 as actor_has_scope
-    participant p23 as GitHubReconciliationService._pull_links
-    participant p24 as AgentWorkService.assignment_response
-    participant p25 as ReactivationService.evaluate_waiting
-    participant p26 as TaskTimelineService.page
-    participant p27 as AgentWorkService._decode_page_cursor
-    participant p28 as _hold
+    participant p9 as AgentService._runtime_instance_refused
+    participant p10 as commit_or_flush
+    participant p11 as check_pending_prerequisites
+    participant p12 as DiscussionService.enqueue
+    participant p13 as AgentWorkService._current_recovery_codes
+    participant p14 as AgentWorkService._work_item
+    participant p15 as AgentWorkService._definition_blockers
+    participant p16 as AgentWorkService._paginate_work_collections
+    participant p17 as AgentWorkService._read_actor_queue_revision
+    participant p18 as AgentWorkService.actor_response
+    participant p19 as AgentWorkService._execution_assignment_view
+    participant p20 as AgentService.get_task_timeline
+    participant p21 as merge_hold
+    participant p22 as AgentWorkService._validate_assignment_actor
+    participant p23 as current_submission
+    participant p24 as actor_has_scope
+    participant p25 as GitHubReconciliationService._pull_links
+    participant p26 as AgentWorkService.assignment_response
+    participant p27 as ReactivationService.evaluate_waiting
+    participant p28 as _refuse_open_prerequisites
     participant p29 as print
     participant p30 as <dynamic>
     p0->>p1: execute
@@ -86,33 +87,33 @@ sequenceDiagram
     p4->>p6: AgentWorkService._require_any_scope
     p2->>p7: process_reactivation_checks
     p2->>p8: DeliveryDependencyService.reconcile
-    p3->>p9: commit_or_flush
-    p2->>p10: DiscussionService.enqueue
-    p4->>p11: AgentWorkService._current_recovery_codes
-    p4->>p12: AgentWorkService._work_item
-    p5->>p13: AgentWorkService._definition_blockers
-    p4->>p14: AgentWorkService._paginate_work_collections
-    p4->>p15: AgentWorkService._read_actor_queue_revision
-    p4->>p16: AgentWorkService.actor_response
-    p5->>p17: AgentWorkService._execution_assignment_view
-    p5->>p18: AgentService.get_task_timeline
-    p5->>p19: merge_hold
-    p11->>p20: AgentWorkService._validate_assignment_actor
-    p19->>p21: current_submission
-    p6->>p22: actor_has_scope
-    p19->>p23: GitHubReconciliationService._pull_links
-    p12->>p24: AgentWorkService.assignment_response
-    p7->>p25: ReactivationService.evaluate_waiting
-    p18->>p26: TaskTimelineService.page
-    p14->>p27: AgentWorkService._decode_page_cursor
-    p19->>p28: _hold
+    p3->>p9: AgentService._runtime_instance_refused
+    p3->>p10: commit_or_flush
+    p2->>p11: check_pending_prerequisites
+    p2->>p12: DiscussionService.enqueue
+    p4->>p13: AgentWorkService._current_recovery_codes
+    p4->>p14: AgentWorkService._work_item
+    p5->>p15: AgentWorkService._definition_blockers
+    p4->>p16: AgentWorkService._paginate_work_collections
+    p4->>p17: AgentWorkService._read_actor_queue_revision
+    p4->>p18: AgentWorkService.actor_response
+    p5->>p19: AgentWorkService._execution_assignment_view
+    p5->>p20: AgentService.get_task_timeline
+    p5->>p21: merge_hold
+    p13->>p22: AgentWorkService._validate_assignment_actor
+    p21->>p23: current_submission
+    p6->>p24: actor_has_scope
+    p21->>p25: GitHubReconciliationService._pull_links
+    p14->>p26: AgentWorkService.assignment_response
+    p7->>p27: ReactivationService.evaluate_waiting
+    p11->>p28: _refuse_open_prerequisites
     p0-->>p29: print(json.dumps(...))
     p1-->>p30: <dynamic>
 ```
 
-> Call sequence diagram shows 30 of 1062 interactions; 1032 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 1085 interactions; 1055 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 279 (278 omitted); unresolved 1 of 500 (499 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 284 (283 omitted); unresolved 1 of 512 (511 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -124,9 +125,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/commands.py:current_command` | 10 | - | external | 2 |
 | `backend/app/commands.py:current_command` | 10 | - | unresolved | 1 |
 | `backend/app/commands.py:command_transaction` | 9 | - | external | 4 |
-| `backend/app/commands.py:command_transaction` | 9 | - | unresolved | 13 |
+| `backend/app/commands.py:command_transaction` | 9 | - | unresolved | 14 |
 | `backend/app/services/task_reactivation_service.py:process_reactivation_checks` | 19 | [backend/app/services/task_reactivation_service.py](../modules/task_reactivation_service.md) | internal | 1 |
-> Omission summary shows 8 of 257 groups; 249 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 266 groups; 258 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -139,9 +140,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 284; effect analysis evaluated: 216, partial: 7, unavailable: 61. Counts include steps omitted from the displayed trace.
+Source steps: 290; effect analysis evaluated: 221, partial: 7, unavailable: 62. Counts include steps omitted from the displayed trace.
 
-Collector observations for 223 source steps with known totals: observed: 1390, emitted: 1316, omitted: 74. Unavailable totals are excluded.
+Collector observations for 228 source steps with known totals: observed: 1411, emitted: 1337, omitted: 74. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -243,10 +244,10 @@ flowchart LR
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `db.info.pop` | `command_transaction` | 136 |
-| mutation | `db.info.pop` | `command_transaction` | 149 |
-| mutation | `db.info.pop` | `command_transaction` | 150 |
-| mutation | `db.info.pop` | `command_transaction` | 152 |
+| mutation | `db.info.pop` | `command_transaction` | 140 |
+| mutation | `db.info.pop` | `command_transaction` | 153 |
+| mutation | `db.info.pop` | `command_transaction` | 154 |
+| mutation | `db.info.pop` | `command_transaction` | 156 |
 
 ### Static analysis gaps
 

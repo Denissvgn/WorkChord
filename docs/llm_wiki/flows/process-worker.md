@@ -2,7 +2,7 @@
 
 **Entry point:** `main` (`process`)
 **Source:** [worker](../modules/worker.md)
-**Modules touched:** [app_database](../modules/app_database.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [commands](../modules/commands.md), and 8 more
+**Modules touched:** [app_database](../modules/app_database.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [commands](../modules/commands.md), and 9 more
 
 **Complete modules touched:**
 
@@ -12,6 +12,7 @@
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
 - [database_runtime](../modules/database_runtime.md)
+- [demo_mode](../modules/demo_mode.md)
 - [discussion_service](../modules/discussion_service.md)
 - [outbound_webhook_service](../modules/outbound_webhook_service.md)
 - [task_reactivation_service](../modules/task_reactivation_service.md)
@@ -40,23 +41,23 @@ sequenceDiagram
     participant p9 as require_background_writes_enabled
     participant p10 as run_due_postponement_checks
     participant p11 as OutboundWebhookService.run_due_jobs
-    participant p12 as inspect_database
-    participant p13 as OutboundWebhookService.claim_due_deliveries
-    participant p14 as OutboundWebhookService.process_claimed_delivery
-    participant p15 as ReactivationService.run_date_check
-    participant p16 as _inspect_database_connection
-    participant p17 as _sync_engine
-    participant p18 as OutboundWebhookService._claim_due_postgresql
-    participant p19 as ReactivationService._due
-    participant p20 as commit_or_flush
-    participant p21 as OutboundWebhookService._attempt_delivery
-    participant p22 as ReactivationService.evaluate_one
-    participant p23 as OutboundWebhookService._claim_delivery_id
-    participant p24 as close_database
-    participant p25 as Settings
-    participant p26 as OutboundWebhookService
-    participant p27 as UpgradeError
-    participant p28 as MaintenanceModeError
+    participant p12 as assert_demo_database
+    participant p13 as inspect_database
+    participant p14 as OutboundWebhookService.claim_due_deliveries
+    participant p15 as OutboundWebhookService.process_claimed_delivery
+    participant p16 as ReactivationService.run_date_check
+    participant p17 as _inspect_database_connection
+    participant p18 as _sync_engine
+    participant p19 as OutboundWebhookService._claim_due_postgresql
+    participant p20 as ReactivationService._due
+    participant p21 as commit_or_flush
+    participant p22 as OutboundWebhookService._attempt_delivery
+    participant p23 as ReactivationService.evaluate_one
+    participant p24 as OutboundWebhookService._claim_delivery_id
+    participant p25 as close_database
+    participant p26 as Settings
+    participant p27 as OutboundWebhookService
+    participant p28 as has_demo_marker
     participant p29 as asyncio.run
     participant p30 as build_parser().parse_args
     p0->>p1: _run
@@ -70,30 +71,30 @@ sequenceDiagram
     p5->>p9: require_background_writes_enabled
     p7->>p10: run_due_postponement_checks
     p5->>p11: OutboundWebhookService.run_due_jobs
-    p8->>p12: inspect_database
-    p11->>p13: OutboundWebhookService.claim_due_deliveries
-    p11->>p14: OutboundWebhookService.process_claimed_delivery
-    p10->>p15: ReactivationService.run_date_check
-    p12->>p16: _inspect_database_connection
-    p12->>p17: _sync_engine
-    p13->>p18: OutboundWebhookService._claim_due_postgresql
-    p15->>p19: ReactivationService._due
-    p14->>p20: commit_or_flush
-    p14->>p21: OutboundWebhookService._attempt_delivery
-    p15->>p22: ReactivationService.evaluate_one
-    p13->>p23: OutboundWebhookService._claim_delivery_id
-    p1->>p24: close_database
-    p3->>p25: Settings
-    p5->>p26: OutboundWebhookService
-    p8->>p27: UpgradeError
-    p9->>p28: MaintenanceModeError
+    p4->>p12: assert_demo_database
+    p8->>p13: inspect_database
+    p11->>p14: OutboundWebhookService.claim_due_deliveries
+    p11->>p15: OutboundWebhookService.process_claimed_delivery
+    p10->>p16: ReactivationService.run_date_check
+    p13->>p17: _inspect_database_connection
+    p13->>p18: _sync_engine
+    p14->>p19: OutboundWebhookService._claim_due_postgresql
+    p16->>p20: ReactivationService._due
+    p15->>p21: commit_or_flush
+    p15->>p22: OutboundWebhookService._attempt_delivery
+    p16->>p23: ReactivationService.evaluate_one
+    p14->>p24: OutboundWebhookService._claim_delivery_id
+    p1->>p25: close_database
+    p3->>p26: Settings
+    p5->>p27: OutboundWebhookService
+    p12->>p28: has_demo_marker
     p0-->>p29: asyncio.run(_run(...))
     p0-->>p30: build_parser().parse_args(argv)
 ```
 
-> Call sequence diagram shows 30 of 178 interactions; 148 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 186 interactions; 156 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 39 (38 omitted); unresolved 1 of 76 (75 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 40 (39 omitted); unresolved 1 of 79 (78 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -107,7 +108,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/upgrade_service.py:_inspect_database_connection` | 16 | [backend/app/services/upgrade_service.py](../modules/upgrade_service.md) | internal | 3 |
 | `backend/app/services/upgrade_service.py:_sync_engine` | 25 | [backend/app/services/upgrade_service.py](../modules/upgrade_service.md) | internal | 1 |
 | `backend/app/services/upgrade_service.py:_sync_engine` | 25 | - | external | 2 |
-> Omission summary shows 8 of 60 groups; 52 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 67 groups; 59 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -120,9 +121,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 64; effect analysis evaluated: 55, partial: 1, unavailable: 8. Counts include steps omitted from the displayed trace.
+Source steps: 68; effect analysis evaluated: 58, partial: 1, unavailable: 9. Counts include steps omitted from the displayed trace.
 
-Collector observations for 56 source steps with known totals: observed: 236, emitted: 224, omitted: 12. Unavailable totals are excluded.
+Collector observations for 59 source steps with known totals: observed: 241, emitted: 229, omitted: 12. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -216,7 +217,7 @@ flowchart LR
 | main | asyncio.run | 82 | `asyncio.run(_run(...))` |
 | main | _run | 82 | `_run(once=args.once)` |
 | _run | get_settings | 33 | `get_settings(data not statically known)` |
-| get_settings | Settings | 528 | `Settings(data not statically known)` |
+| get_settings | Settings | 562 | `Settings(data not statically known)` |
 | _run | print | 35 | `print('DATABASE_PROCESS_ROLE=delivery_worker is required', file=sys.stderr)` |
 | _run | print | 41 | `print('Outbound delivery worker is disabled', file=sys.stderr)` |
 | _run | print | 44 | `print(..., file=sys.stderr)` |

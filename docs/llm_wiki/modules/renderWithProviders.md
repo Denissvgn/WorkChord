@@ -11,7 +11,10 @@ _Auto-generated from `frontend/src/test/renderWithProviders.tsx`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../components/feedback/ToastProvider` | `ToastProvider` | — | compiler-dependent |
+| `../features/identity/identityContext` | `IdentityContext` | — | compiler-dependent |
+| `../features/identity/identityService` | `WorkspaceIdentity` | Declaration | erased |
 | `../i18n/i18n` | — | — | present |
+| `./adminSession` | `testAdminIdentity` | — | compiler-dependent |
 | `@tanstack/react-query` | `QueryClient`, `QueryClientProvider` | — | compiler-dependent |
 | `@testing-library/react` | `RenderOptions` | Specifier | compiler-dependent |
 | `@testing-library/react` | `render` | — | compiler-dependent |
@@ -29,6 +32,8 @@ _Auto-generated from `frontend/src/test/renderWithProviders.tsx`._
 ## Local dependency map
 
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
+This graph shows full source coupling. Type dependencies can be erased; compiler-dependent cycle groups are runtime candidates, not confirmed initialization cycles.
+
 ```mermaid
 flowchart LR
     n0["frontend"]
@@ -44,8 +49,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (155) |
-| Outbound | `frontend` (2) |
+| Inbound | `frontend` (159) |
+| Outbound | `frontend` (5) |
 
 ### External packages
 
@@ -53,19 +58,19 @@ flowchart LR
 |---|---:|---:|
 | typescript | 5 | 0 |
 
-> All 157 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 164 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [RenderWithProvidersOptions](../entities/RenderWithProvidersOptions.md) | Interface | 20 | `Omit<RenderOptions, 'wrapper'>` | — |
-| [RenderWithDataRouterOptions](../entities/RenderWithDataRouterOptions.md) | Interface | 48 | — | — |
+| [RenderWithProvidersOptions](../entities/RenderWithProvidersOptions.md) | Interface | 23 | `Omit<RenderOptions, 'wrapper'>` | — |
+| [RenderWithDataRouterOptions](../entities/RenderWithDataRouterOptions.md) | Interface | 64 | — | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `createTestQueryClient` | `()` | — | — |
-| `renderWithProviders` | <pre><code>&#40;ui&#58; ReactElement&#44; &#123;&#10;        initialEntries &#61; &#91;&#39;&#47;&#39;&#93;&#44;&#10;        queryClient &#61; createTestQueryClient&#40;&#41;&#44;&#10;        &#46;&#46;&#46;renderOptions&#10;    &#125;&#58; RenderWithProvidersOptions &#61; &#123;&#125;&#41;</code></pre> | — | — |
+| `renderWithProviders` | <pre><code>&#40;ui&#58; ReactElement&#44; &#123;&#10;        initialEntries &#61; &#91;&#39;&#47;&#39;&#93;&#44;&#10;        queryClient &#61; createTestQueryClient&#40;&#41;&#44;&#10;        identity &#61; testAdminIdentity&#40;&#41; &#63;&#63; undefined&#44;&#10;        refreshIdentity &#61; &#40;&#41; &#61;&#62; undefined&#44;&#10;        &#46;&#46;&#46;renderOptions&#10;    &#125;&#58; RenderWithProvidersOptions &#61; &#123;&#125;&#41;</code></pre> | — | — |
 | `renderWithDataRouter` | <pre><code>&#40;routes&#58; RouteObject&#91;&#93;&#44; &#123;&#10;        initialEntries &#61; &#91;&#39;&#47;&#39;&#93;&#44;&#10;        queryClient &#61; createTestQueryClient&#40;&#41;&#44;&#10;    &#125;&#58; RenderWithDataRouterOptions &#61; &#123;&#125;&#41;</code></pre> | — | Like renderWithProviders, but inside a data router (createMemoryRouter), the way the app runs. |

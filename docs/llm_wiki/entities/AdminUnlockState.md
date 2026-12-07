@@ -1,6 +1,6 @@
 # AdminUnlockState
 
-**Location:** `frontend/src/components/admin/useAdminUnlock.tsx:46`
+**Location:** `frontend/src/components/admin/useAdminUnlock.tsx:60`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [useAdminUnlock](../modules/useAdminUnlock.md)

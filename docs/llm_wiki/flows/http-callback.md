@@ -12,50 +12,51 @@
 ```mermaid
 sequenceDiagram
     participant p0 as callback
-    participant p1 as IdentityService(…).finish_login
-    participant p2 as IdentityService
-    participant p3 as request.cookies.get
-    participant p4 as get_client_ip
-    participant p5 as request.headers.get (backend/app/routers/identity.py:callback)
-    participant p6 as RedirectResponse
-    participant p7 as _cookie_options
-    participant p8 as get_settings
+    participant p1 as get_settings
+    participant p2 as IdentityService(…).finish_login
+    participant p3 as IdentityService
+    participant p4 as request.cookies.get
+    participant p5 as get_client_ip
+    participant p6 as request.headers.get (backend/app/routers/identity.py:callback)
+    participant p7 as RedirectResponse
+    participant p8 as _cookie_options
     participant p9 as response.set_cookie
     participant p10 as response.delete_cookie
-    participant p11 as ip_address
-    participant p12 as any
-    participant p13 as ip_network
-    participant p14 as request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)
-    participant p15 as forwarded_for.split(…)[…].strip
-    participant p16 as forwarded_for.split
-    participant p17 as real_ip.strip
-    participant p18 as Settings
-    p0-->>p1: IdentityService(…).finish_login(code, state, request.cookies.get(...), ip_address=..., user_agent=request.headers.get(...))
-    p0->>p2: IdentityService
-    p0-->>p3: request.cookies.get('workchord_login')
-    p0->>p4: get_client_ip
-    p0-->>p5: request.headers.get (backend/app/routers/identity.py:callback)('User-Agent')
-    p0-->>p6: RedirectResponse(target, status_code=303, headers={...})
-    p0->>p7: _cookie_options
-    p0->>p8: get_settings
+    participant p11 as Settings
+    participant p12 as ip_address
+    participant p13 as any
+    participant p14 as ip_network
+    participant p15 as request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)
+    participant p16 as forwarded_for.split(…)[…].strip
+    participant p17 as forwarded_for.split
+    participant p18 as real_ip.strip
+    p0->>p1: get_settings
+    p0-->>p2: IdentityService(…).finish_login(…)
+    p0->>p3: IdentityService
+    p0-->>p4: request.cookies.get('workchord_login')
+    p0->>p5: get_client_ip
+    p0-->>p6: request.headers.get (backend/app/routers/identity.py:callback)('User-Agent')
+    p0-->>p4: request.cookies.get(settings.session_cookie_name)
+    p0-->>p7: RedirectResponse(target, status_code=303, headers={...})
+    p0->>p8: _cookie_options
     p0-->>p9: response.set_cookie(value=raw, **=options)
     p0-->>p10: response.delete_cookie('workchord_login', path=options[...], secure=options[...], httponly=True, samesite='lax')
-    p4-->>p11: ip_address(direct_ip)
-    p7->>p8: get_settings
-    p4-->>p12: any(...)
-    p4-->>p13: ip_network(network, strict=False)
-    p4->>p8: get_settings
-    p4-->>p14: request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)('X-Forwarded-For')
-    p4-->>p15: forwarded_for.split(…)[…].strip
-    p4-->>p16: forwarded_for.split(',')
-    p4-->>p14: request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)('X-Real-IP')
-    p4-->>p17: real_ip.strip
-    p8->>p18: Settings
+    p1->>p11: Settings
+    p5-->>p12: ip_address(direct_ip)
+    p8->>p1: get_settings
+    p5-->>p13: any(...)
+    p5-->>p14: ip_network(network, strict=False)
+    p5->>p1: get_settings
+    p5-->>p15: request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)('X-Forwarded-For')
+    p5-->>p16: forwarded_for.split(…)[…].strip
+    p5-->>p17: forwarded_for.split(',')
+    p5-->>p15: request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)('X-Real-IP')
+    p5-->>p18: real_ip.strip
 ```
 
-> Call sequence diagram shows 21 of 21 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 22 of 22 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 4 of 4 (0 omitted); unresolved 10 of 10 (0 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 4 of 4 (0 omitted); unresolved 11 of 11 (0 omitted). These counts cover the captured static trace.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -76,6 +77,8 @@ Collector observations for 6 source steps with known totals: observed: 14, emitt
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `callback` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
+| `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
+| `Settings` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `IdentityService(…).finish_login` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `IdentityService` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `request.cookies.get` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -84,40 +87,39 @@ Collector observations for 6 source steps with known totals: observed: 14, emitt
 | `any` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `ip_network` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
-| `Settings` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `forwarded_for.split(…)[…].strip` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
     s1["1. callback"]
-    s2["2. IdentityService(…).finish_login"]
-    s3["3. IdentityService"]
-    s4["4. request.cookies.get"]
-    s5["5. get_client_ip"]
-    s6["6. ip_address"]
-    s7["7. any"]
-    s8["8. ip_network"]
-    s9["9. get_settings"]
-    s10["10. Settings"]
-    s11["11. request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)"]
-    s12["12. forwarded_for.split(…)[…].strip"]
-    s1 -. "IdentityService(…).finish_login(code, state, request.cookies.get(...), ip_address=..., user_agent=request.headers.get(...))" .-> s2
-    s1 -->|"IdentityService(db)"| s3
-    s1 -. "request.cookies.get('workchord_login')" .-> s4
-    s1 -->|"get_client_ip(request)"| s5
-    s5 -. "ip_address(direct_ip)" .-> s6
-    s5 -. "any(...)" .-> s7
-    s5 -. "ip_network(network, strict=False)" .-> s8
-    s5 -->|"get_settings(data not statically known)"| s9
-    s9 -->|"Settings(data not statically known)"| s10
-    s5 -. "request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)('X-Forwarded-For')" .-> s11
-    s5 -. "forwarded_for.split(…)[…].strip(data not statically known)" .-> s12
+    s2["2. get_settings"]
+    s3["3. Settings"]
+    s4["4. IdentityService(…).finish_login"]
+    s5["5. IdentityService"]
+    s6["6. request.cookies.get"]
+    s7["7. get_client_ip"]
+    s8["8. ip_address"]
+    s9["9. any"]
+    s10["10. ip_network"]
+    s11["11. get_settings"]
+    s12["12. request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)"]
+    s1 -->|"get_settings(data not statically known)"| s2
+    s2 -->|"Settings(data not statically known)"| s3
+    s1 -. "IdentityService(…).finish_login(…)" .-> s4
+    s1 -->|"IdentityService(db)"| s5
+    s1 -. "request.cookies.get('workchord_login')" .-> s6
+    s1 -->|"get_client_ip(request)"| s7
+    s7 -. "ip_address(direct_ip)" .-> s8
+    s7 -. "any(...)" .-> s9
+    s7 -. "ip_network(network, strict=False)" .-> s10
+    s7 -->|"get_settings(data not statically known)"| s11
+    s7 -. "request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)('X-Forwarded-For')" .-> s12
     click s1 "../modules/routers_identity.md"
-    click s3 "../modules/identity_service.md"
-    click s5 "../modules/session_service.md"
-    click s9 "../modules/config.md"
-    click s10 "../modules/config.md"
+    click s2 "../modules/config.md"
+    click s3 "../modules/config.md"
+    click s5 "../modules/identity_service.md"
+    click s7 "../modules/session_service.md"
+    click s11 "../modules/config.md"
 ```
 
 ### Step data
@@ -125,6 +127,8 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `callback` | `request: Request`, `db: Database`, `code: str`, `state: str` | - | `options[...]` | `response` |
+| `get_settings` | - | - | - | `Settings(...)` |
+| `Settings` | - | - | - | - |
 | `IdentityService(…).finish_login` | - | - | - | - |
 | `IdentityService` | - | - | - | - |
 | `request.cookies.get` | - | - | - | - |
@@ -133,25 +137,23 @@ flowchart LR
 | `any` | - | - | - | - |
 | `ip_network` | - | - | - | - |
 | `get_settings` | - | - | - | `Settings(...)` |
-| `Settings` | - | - | - | - |
 | `request.headers.get (backend/app/services/sess…n_service.py:get_client_ip)` | - | - | - | - |
-| `forwarded_for.split(…)[…].strip` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| callback | IdentityService(…).finish_login | 229 | `IdentityService(db).finish_login(code, state, request.cookies.get(...), ip_address=..., user_agent=request.headers.get(...))` |
-| callback | IdentityService | 229 | `IdentityService(db)` |
-| callback | request.cookies.get | 229 | `request.cookies.get('workchord_login')` |
-| callback | get_client_ip | 230 | `get_client_ip(request)` |
+| callback | get_settings | 243 | `get_settings(data not statically known)` |
+| get_settings | Settings | 562 | `Settings(data not statically known)` |
+| callback | IdentityService(…).finish_login | 244 | `IdentityService(db).finish_login(code, state, request.cookies.get(...), ip_address=..., user_agent=request.headers.get(...), session_token=request.cookies.get(...))` |
+| callback | IdentityService | 244 | `IdentityService(db)` |
+| callback | request.cookies.get | 244 | `request.cookies.get('workchord_login')` |
+| callback | get_client_ip | 245 | `get_client_ip(request)` |
 | get_client_ip | ip_address | 52 | `ip_address(direct_ip)` |
 | get_client_ip | any | 53 | `any(...)` |
 | get_client_ip | ip_network | 54 | `ip_network(network, strict=False)` |
 | get_client_ip | get_settings | 55 | `get_settings(data not statically known)` |
-| get_settings | Settings | 528 | `Settings(data not statically known)` |
 | get_client_ip | request.headers.get (backend/app/services/sess…n_service.py:get_client_ip) | 60 | `request.headers.get('X-Forwarded-For')` |
-| get_client_ip | forwarded_for.split(…)[…].strip | 62 | `forwarded_for.split(',')[0].strip(data not statically known)` |
 
 ### Boundary effects
 
@@ -161,13 +163,12 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `callback` | `IdentityService(db).finish_login` | 229 |
-| unresolved_call | `callback` | `request.cookies.get` | 229 |
+| unresolved_call | `callback` | `IdentityService(db).finish_login` | 244 |
+| unresolved_call | `callback` | `request.cookies.get` | 244 |
 | external_call | `get_client_ip` | `ip_address` | 52 |
 | external_call | `get_client_ip` | `any` | 53 |
 | external_call | `get_client_ip` | `ip_network` | 54 |
 | unresolved_call | `get_client_ip` | `request.headers.get` | 60 |
-| unresolved_call | `get_client_ip` | `forwarded_for.split(',')[0].strip` | 62 |
 | step_limit | `callback` | `first 12 steps` | 0 |
 
 ## Behavior

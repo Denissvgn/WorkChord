@@ -44,8 +44,9 @@ sequenceDiagram
     participant p19 as Settings
     participant p20 as isinstance (backend/app/routers/agent.py:_handle_agent_error)
     participant p21 as exc.detail
-    participant p22 as str
-    participant p23 as HTTPException
+    participant p22 as getattr
+    participant p23 as str
+    participant p24 as HTTPException
     p0->>p1: ExecutionUsageService.latest
     p0->>p2: ExecutionUsageService
     p0->>p3: _handle_agent_error
@@ -67,20 +68,20 @@ sequenceDiagram
     p11->>p19: Settings
     p3-->>p20: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentPermissionError)
     p3-->>p21: exc.detail
-    p3-->>p22: str(exc)
-    p3-->>p22: str(exc)
-    p3-->>p23: HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
+    p3-->>p22: getattr(exc, 'code', 'agent_permission_denied')
+    p3-->>p23: str(exc)
+    p3-->>p23: str(exc)
+    p3-->>p24: HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
     p3-->>p20: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentRoutingConflictError)
-    p3-->>p23: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p3-->>p24: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
     p3-->>p20: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentTeamSetupConflictError)
-    p3-->>p23: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p3-->>p24: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
     p3-->>p21: exc.detail
-    p3-->>p20: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, TaskVersionConflictError)
 ```
 
-> Call sequence diagram shows 30 of 77 interactions; 47 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 78 interactions; 48 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 9 of 32 (23 omitted); unresolved 2 of 21 (19 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 9 of 33 (24 omitted); unresolved 2 of 21 (19 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -182,13 +183,13 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_execution_usage | ExecutionUsageService.latest | 1706 | `ExecutionUsageService(db).latest(actor, run_id)` |
+| get_execution_usage | ExecutionUsageService.latest | 1806 | `ExecutionUsageService(db).latest(actor, run_id)` |
 | ExecutionUsageService.latest | ExecutionUsageService._run | 93 | `self._run(actor, run_id)` |
 | ExecutionUsageService._run | any | 62 | `any(...)` |
 | ExecutionUsageService._run | actor_has_scope | 62 | `actor_has_scope(actor, scope)` |
-| actor_has_scope | actor_scopes | 100 | `actor_scopes(actor)` |
-| actor_scopes | json.loads | 92 | `json.loads(actor.scopes)` |
-| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 95 | `isinstance(scopes, list)` |
+| actor_has_scope | actor_scopes | 101 | `actor_scopes(actor)` |
+| actor_scopes | json.loads | 93 | `json.loads(actor.scopes)` |
+| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 96 | `isinstance(scopes, list)` |
 | ExecutionUsageService._run | AgentPermissionError | 63 | `AgentPermissionError('The actor cannot access execution usage')` |
 | ExecutionUsageService._run | select(…).where (backend/app/services/exec…ExecutionUsageService._run) | 64 | `select(AgentRun).where(...)` |
 | ExecutionUsageService._run | select (backend/app/services/exec…ExecutionUsageService._run) | 64 | `select(AgentRun)` |
@@ -203,8 +204,8 @@ flowchart LR
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | external_call | `ExecutionUsageService._run` | `any` | 62 |
-| external_call | `actor_scopes` | `json.loads` | 92 |
-| external_call | `actor_scopes` | `isinstance` | 95 |
+| external_call | `actor_scopes` | `json.loads` | 93 |
+| external_call | `actor_scopes` | `isinstance` | 96 |
 | unresolved_call | `ExecutionUsageService._run` | `select(AgentRun).where` | 64 |
 | external_call | `ExecutionUsageService._run` | `select` | 64 |
 | unresolved_call | `ExecutionUsageService._run` | `statement.with_for_update` | 66 |

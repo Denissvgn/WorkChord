@@ -2,10 +2,11 @@
 
 **Entry point:** `recommendations_for_task` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [assignee_recommendation_service](../modules/assignee_recommendation_service.md), and 15 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), and 16 more
 
 **Complete modules touched:**
 
+- [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [agent_service](../modules/agent_service.md)
 - [app_maintenance](../modules/app_maintenance.md)
 - [assignee_recommendation_service](../modules/assignee_recommendation_service.md)
@@ -51,16 +52,16 @@ sequenceDiagram
     participant p16 as require_identity_writes
     participant p17 as process_reactivation_checks
     participant p18 as DeliveryDependencyService.reconcile
-    participant p19 as AssigneeRecommendationService._score_candidate
-    participant p20 as DiscussionService.enqueue
-    participant p21 as actor_has_scope
-    participant p22 as ReactivationService.evaluate_waiting
-    participant p23 as commit_or_flush
-    participant p24 as DeliveryDependencyService.validate_cycles
-    participant p25 as DiscussionService.recipient_authorized
-    participant p26 as TaskService.reserve_task_version
-    participant p27 as clear_execution_evidence
-    participant p28 as AssigneeRecommendationService
+    participant p19 as check_pending_prerequisites
+    participant p20 as AssigneeRecommendationService._score_candidate
+    participant p21 as DiscussionService.enqueue
+    participant p22 as actor_has_scope
+    participant p23 as ReactivationService.evaluate_waiting
+    participant p24 as _refuse_open_prerequisites
+    participant p25 as AgentService._runtime_instance_refused
+    participant p26 as commit_or_flush
+    participant p27 as DeliveryDependencyService.validate_cycles
+    participant p28 as DiscussionService.recipient_authorized
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -81,23 +82,23 @@ sequenceDiagram
     p11->>p16: require_identity_writes
     p8->>p17: process_reactivation_checks
     p8->>p18: DeliveryDependencyService.reconcile
-    p13->>p19: AssigneeRecommendationService._score_candidate
-    p8->>p20: DiscussionService.enqueue
-    p14->>p21: actor_has_scope
-    p17->>p22: ReactivationService.evaluate_waiting
-    p15->>p23: commit_or_flush
-    p18->>p24: DeliveryDependencyService.validate_cycles
-    p20->>p25: DiscussionService.recipient_authorized
-    p18->>p26: TaskService.reserve_task_version
-    p18->>p27: clear_execution_evidence
-    p2->>p28: AssigneeRecommendationService
+    p8->>p19: check_pending_prerequisites
+    p13->>p20: AssigneeRecommendationService._score_candidate
+    p8->>p21: DiscussionService.enqueue
+    p14->>p22: actor_has_scope
+    p17->>p23: ReactivationService.evaluate_waiting
+    p19->>p24: _refuse_open_prerequisites
+    p15->>p25: AgentService._runtime_instance_refused
+    p15->>p26: commit_or_flush
+    p18->>p27: DeliveryDependencyService.validate_cycles
+    p21->>p28: DiscussionService.recipient_authorized
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 382 interactions; 352 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 405 interactions; 375 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 104 (103 omitted); unresolved 1 of 180 (179 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 109 (108 omitted); unresolved 1 of 192 (191 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -111,7 +112,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 100 groups; 92 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 111 groups; 103 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -124,9 +125,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 99; effect analysis evaluated: 68, partial: 3, unavailable: 28. Counts include steps omitted from the displayed trace.
+Source steps: 105; effect analysis evaluated: 73, partial: 3, unavailable: 29. Counts include steps omitted from the displayed trace.
 
-Collector observations for 71 source steps with known totals: observed: 324, emitted: 303, omitted: 21. Unavailable totals are excluded.
+Collector observations for 76 source steps with known totals: observed: 342, emitted: 321, omitted: 21. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -201,10 +202,10 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| recommendations_for_task | _tool_call | 2846 | `_tool_call('tasks:read', ...)` |
-| _tool_call | enforce_mcp_access | 361 | `enforce_mcp_access(required_scope)` |
+| recommendations_for_task | _tool_call | 2891 | `_tool_call('tasks:read', ...)` |
+| _tool_call | enforce_mcp_access | 406 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
-| get_settings | Settings | 528 | `Settings(data not statically known)` |
+| get_settings | Settings | 562 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |
 | scope_requirement_is_mutating | isinstance (backend/app/maintenance.p…e_requirement_is_mutating) | 100 | `isinstance(required_scope, str)` |
 | scope_requirement_is_mutating | tuple | 100 | `tuple(required_scope)` |

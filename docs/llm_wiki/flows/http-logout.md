@@ -65,14 +65,14 @@ sequenceDiagram
 
 Source steps: 10; effect analysis evaluated: 8, partial: 0, unavailable: 2. Counts include steps omitted from the displayed trace.
 
-Collector observations for 8 source steps with known totals: observed: 16, emitted: 16, omitted: 0. Unavailable totals are excluded.
+Collector observations for 8 source steps with known totals: observed: 17, emitted: 17, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
 
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
-| `logout` | `available` | `evaluated` | `available` | `7` | `7` | `0` |
+| `logout` | `available` | `evaluated` | `available` | `8` | `8` | `0` |
 | `require_identity_writes` | `available` | `evaluated` | `available` | `0` | `0` | `0` |
 | `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `Settings` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
@@ -124,7 +124,7 @@ flowchart LR
 
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
-| `logout` | `response: Response`, `db: Database` | `UserSession` | `session.revoked_at`, `session.csrf_token`, `response.headers[...]` | `{...}` |
+| `logout` | `response: Response`, `db: Database` | `UserSession` | `session.revoked_at`, `session.csrf_token`, `session.elevated_until`, `response.headers[...]` | `{...}` |
 | `require_identity_writes` | - | - | - | - |
 | `get_settings` | - | - | - | `Settings(...)` |
 | `Settings` | - | - | - | - |
@@ -141,17 +141,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| logout | require_identity_writes | 428 | `require_identity_writes(data not statically known)` |
-| require_identity_writes | get_settings | 31 | `get_settings(data not statically known)` |
-| get_settings | Settings | 528 | `Settings(data not statically known)` |
-| require_identity_writes | MaintenanceModeError | 32 | `MaintenanceModeError(operation='identity lifecycle', mode=...)` |
-| require_identity_writes | get_settings | 32 | `get_settings(data not statically known)` |
-| logout | internal_authority | 431 | `internal_authority(db)` |
-| internal_authority | db.info.get | 114 | `db.info.get('authority_internal', False)` |
-| logout | db.get | 432 | `db.get(UserSession, authority.session_id)` |
-| logout | utc_now | 433 | `utc_now(data not statically known)` |
+| logout | require_identity_writes | 636 | `require_identity_writes(data not statically known)` |
+| require_identity_writes | get_settings | 35 | `get_settings(data not statically known)` |
+| get_settings | Settings | 562 | `Settings(data not statically known)` |
+| require_identity_writes | MaintenanceModeError | 36 | `MaintenanceModeError(operation='identity lifecycle', mode=...)` |
+| require_identity_writes | get_settings | 36 | `get_settings(data not statically known)` |
+| logout | internal_authority | 639 | `internal_authority(db)` |
+| internal_authority | db.info.get | 134 | `db.info.get('authority_internal', False)` |
+| logout | db.get | 640 | `db.get(UserSession, authority.session_id)` |
+| logout | utc_now | 641 | `utc_now(data not statically known)` |
 | utc_now | datetime.now | 13 | `datetime.now(UTC)` |
-| logout | db.flush | 435 | `db.flush(data not statically known)` |
+| logout | db.flush | 643 | `db.flush(data not statically known)` |
 
 ### Boundary effects
 
@@ -161,10 +161,10 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `internal_authority` | `db.info.get` | 114 |
-| unresolved_call | `logout` | `db.get` | 432 |
+| unresolved_call | `internal_authority` | `db.info.get` | 134 |
+| unresolved_call | `logout` | `db.get` | 640 |
 | external_call | `utc_now` | `datetime.now` | 13 |
-| unresolved_call | `logout` | `db.flush` | 435 |
+| unresolved_call | `logout` | `db.flush` | 643 |
 | step_limit | `logout` | `first 12 steps` | 0 |
 
 ## Behavior

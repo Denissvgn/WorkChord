@@ -12,10 +12,8 @@ Lets a trusted-local browser choose the person profile it works as, or add one w
 |--------|---------|-----------|------------------|
 | `../../components/common/Button` | `Button` | — | compiler-dependent |
 | `../../components/common/Select` | `Select` | — | compiler-dependent |
-| `../../hooks/useAdminAccess` | `useAdminAccess` | — | compiler-dependent |
 | `../../services/teamService` | `teamService` | — | compiler-dependent |
 | `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
-| `./OperatorIdentityNotice` | `OperatorIdentityNotice` | — | compiler-dependent |
 | `./identityService` | `WorkProfile` | Declaration | erased |
 | `./identityService` | `identityService` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation`, `useQuery` | — | compiler-dependent |
@@ -42,11 +40,9 @@ flowchart LR
     n3["frontend/src/features/identity/AccountMenu.tsx"]
     n4["frontend/src/features/identity/identityService.ts"]
     n5["frontend/src/features/identity/LocalProfilePicker.tsx"]
-    n6["frontend/src/features/identity/OperatorIdentityNotice.tsx"]
-    n7["frontend/src/hooks/useAdminAccess.ts"]
-    n8["frontend/src/pages/MyWorkPage.tsx"]
-    n9["frontend/src/services/teamService.ts"]
-    n10["frontend/src/utils/apiError.ts"]
+    n6["frontend/src/pages/MyWorkPage.tsx"]
+    n7["frontend/src/services/teamService.ts"]
+    n8["frontend/src/utils/apiError.ts"]
     n2 --> n0
     n2 --> n5
     n3 --> n0
@@ -54,33 +50,25 @@ flowchart LR
     n3 --> n4
     n3 --> n5
     n3 --> n7
-    n3 --> n9
-    n3 --> n10
+    n3 --> n8
     n5 --> n0
     n5 --> n1
     n5 --> n4
-    n5 --> n6
     n5 --> n7
-    n5 --> n9
-    n5 --> n10
+    n5 --> n8
     n6 --> n0
-    n8 --> n0
-    n8 --> n1
-    n8 --> n5
-    n8 --> n6
-    n8 --> n7
-    n8 --> n10
+    n6 --> n1
+    n6 --> n5
+    n6 --> n8
     click n0 "../modules/Button.md"
     click n1 "../modules/Select.md"
     click n2 "../modules/GetStartedPanel.md"
     click n3 "../modules/AccountMenu.md"
     click n4 "../modules/identityService.md"
     click n5 "../modules/LocalProfilePicker.md"
-    click n6 "../modules/OperatorIdentityNotice.md"
-    click n7 "../modules/useAdminAccess.md"
-    click n8 "../modules/MyWorkPage.md"
-    click n9 "../modules/teamService.md"
-    click n10 "../modules/apiError.md"
+    click n6 "../modules/MyWorkPage.md"
+    click n7 "../modules/teamService.md"
+    click n8 "../modules/apiError.md"
 ```
 
 ### Internal neighbors
@@ -93,8 +81,6 @@ flowchart LR
 | Outbound | [Button](../modules/Button.md) |
 | Outbound | [Select](../modules/Select.md) |
 | Outbound | [identityService](../modules/identityService.md) |
-| Outbound | [OperatorIdentityNotice](../modules/OperatorIdentityNotice.md) |
-| Outbound | [useAdminAccess](../modules/useAdminAccess.md) |
 | Outbound | [teamService](../modules/teamService.md) |
 | Outbound | [apiError](../modules/apiError.md) |
 

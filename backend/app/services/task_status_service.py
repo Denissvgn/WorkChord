@@ -28,6 +28,10 @@ if TYPE_CHECKING:
     from app.services.task_service import TaskService
 
 
+CLOSE_NEEDS_REVIEW_MESSAGE = ("Closing records acceptance and needs review evidence. Accept the work with "
+                              "POST /api/tasks/{task_id}/review, giving the brief revision, artifact revision, reason and evidence.")
+
+
 class TaskStatusService:
     """Own status transitions, dependent cascades, and parent reconciliation."""
 
@@ -146,9 +150,13 @@ class TaskStatusService:
         if new_status_value not in self.VALID_TRANSITIONS.get(task.status, set()):
             return None, [], False
 
+        if new_status_value == "closed" and review_evidence is None:
+            # Closing is accepting: only a review, an assigned verdict or an owner override
+            # carries the evidence an acceptance record needs, so a plain close is refused.
+            raise ValueError(CLOSE_NEEDS_REVIEW_MESSAGE)
         if new_status_value == "closed":
             from app.services.task_brief_service import TaskBriefService
-            await TaskBriefService(self.db).require_review(task, accepting=True)
+            await TaskBriefService(self.db).require_review(task, accepting=True, defer_prerequisites=True)
         ui_language = await resolve_runtime_ui_language(self.db)
         if task.status == TaskStatus.PLANNED.value:
             from app.services.delivery_dependency_service import DeliveryDependencyService
@@ -172,6 +180,10 @@ class TaskStatusService:
                     )
                     root = await TaskRootBlockerService(self.db).root_blocker(task.id, language=ui_language)
                     raise ValueError(message + (root_blocker_suffix(root, ui_language) if root else ""))
+        start_record = None
+        if task.status == TaskStatus.PLANNED.value and new_status_value == TaskStatus.ACTIVE.value:
+            from app.services.accepted_prerequisites import accepted_unmerged
+            start_record = await accepted_unmerged(self.db, task)
 
         from app.services.snapshot_service import SnapshotService
         await SnapshotService(self.db).create_snapshot(task.iteration_id, "before_status_change")
@@ -192,6 +204,9 @@ class TaskStatusService:
             reserve_version=reserve_version,
             accepting=accepting,
         )
+        if start_record is not None:
+            from app.services.accepted_prerequisites import record_start
+            await record_start(self.db, self.task_service, updated, start_record)
         if accepting or review_rework:
             from app.services.task_brief_service import TaskBriefService
             await TaskBriefService(self.db).record_review(

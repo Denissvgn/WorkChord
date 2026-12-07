@@ -20,6 +20,7 @@ _Auto-generated from `AgentTeamPlan` in `frontend/src/types/agent.ts`._
 | `plan_digest` | `string` | Yes | — | — |
 | `actions` | `AgentTeamPlanAction[]` | Yes | — | — |
 | `blocker_codes` | `string[]` | Yes | — | — |
+| `warnings` | `AgentTeamPlanWarning[]` | No | — | — |
 
 ## Methods
 
@@ -53,7 +54,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_agent](../modules/types_agent.md) | 0 | `actions`, `blocker_codes`, `expected_topology_revision`, `manifest_digest`, `plan_digest`, `schema_version`, `topology_key` |
+| [types_agent](../modules/types_agent.md) | 0 | `actions`, `blocker_codes`, `expected_topology_revision`, `manifest_digest`, `plan_digest`, `schema_version`, `topology_key`, `warnings` |
 
 ### References
 

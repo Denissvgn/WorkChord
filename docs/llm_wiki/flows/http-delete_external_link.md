@@ -73,9 +73,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| delete_external_link | link_service.delete_link | 557 | `link_service.delete_link(link_id)` |
-| delete_external_link | HTTPException | 559 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| delete_external_link | MessageResponse | 563 | `MessageResponse(message=..., success=True)` |
+| delete_external_link | link_service.delete_link | 571 | `link_service.delete_link(link_id)` |
+| delete_external_link | HTTPException | 573 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| delete_external_link | MessageResponse | 577 | `MessageResponse(message=..., success=True)` |
 
 ### Boundary effects
 
@@ -85,8 +85,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `delete_external_link` | `link_service.delete_link` | 557 |
-| external_call | `delete_external_link` | `HTTPException` | 559 |
+| unresolved_call | `delete_external_link` | `link_service.delete_link` | 571 |
+| external_call | `delete_external_link` | `HTTPException` | 573 |
 
 ## Behavior
 

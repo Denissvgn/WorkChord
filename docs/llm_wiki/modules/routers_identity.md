@@ -12,17 +12,21 @@ Exposes sign-in, one-time owner bootstrap, scoped membership administration, exp
 
 | Source | Symbols |
 |--------|---------|
-| `app.authority` | `Authority`, `AuthorityError`, `internal_authority`, `require_operator` |
+| `app.admin_read` | `ADMIN_READ_SCOPE` |
+| `app.authority` | `Authority`, `AuthorityError`, `internal_authority` |
 | `app.commands` | `commit_or_flush` |
 | `app.config` | `get_settings` |
 | `app.database` | `get_db` |
-| `app.http_authority` | `resolve_http_identity` |
+| `app.http_authority` | `is_agent_admin_session`, `is_workspace_admin`, `require_workspace_admin_authority`, `resolve_http_identity` |
 | `app.models.identity` | `Principal`, `WorkspaceMembership`, `WorkspaceAuthorityState`, `ProjectMembership`, `PrincipalProfileLink`, `CommandAudit` |
 | `app.models.project` | `Project` |
 | `app.models.team_member` | `TeamMemberProfile`, `TeamMemberProfile` |
 | `app.models.user_session` | `UserSession` |
-| `app.security` | `require_admin_api_key` |
+| `app.security` | `admin_api_key_is_valid`, `require_admin_api_key` |
 | `app.server_features` | `SERVER_FEATURES` |
+| `app.services` | `admin_elevation`, `admin_elevation` |
+| `app.services.admin_elevation` | `current_elevation`, `end_elevation` |
+| `app.services.admin_key_usage` | `admin_key_client_kind`, `admin_key_usage`, `record_admin_key_use` |
 | `app.services.identity_service` | `IdentityService`, `local_work_profile`, `renewable_until`, `require_identity_writes`, `session_grant` |
 | `app.services.native_session_service` | `NativeSessionService`, `NativeSessionService`, `NativeSessionService`, `NativeSessionService`, `NativeSessionService` |
 | `app.services.session_service` | `_cookie_options`, `_get_session_by_token`, `get_client_ip`, `get_current_session`, `_get_session_by_token` |
@@ -32,7 +36,7 @@ Exposes sign-in, one-time owner bootstrap, scoped membership administration, exp
 | `fastapi.responses` | `RedirectResponse` |
 | `pydantic` | `BaseModel`, `ConfigDict`, `Field`, `field_validator` |
 | `secrets` | `secrets` |
-| `sqlalchemy` | `select`, `update` |
+| `sqlalchemy` | `func`, `select`, `update` |
 | `typing` | `Annotated`, `Literal` |
 
 ## Local dependency map
@@ -54,7 +58,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (2) |
-| Outbound | `backend` (15) |
+| Outbound | `backend` (18) |
 
 ### External packages
 
@@ -62,28 +66,30 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 0 |
 
-> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [Database](../entities/routers_identity_Database.md) | Type alias | 26 | `Annotated[object, Depends(get_db, scope='function')]` | — |
-| [BootstrapOwner](../entities/BootstrapOwner.md) | Pydantic model | 29 | `BaseModel` | — |
-| [NativeConnectionStart](../entities/NativeConnectionStart.md) | Pydantic model | 33 | `BaseModel` | — |
-| [NativeConnectionExchange](../entities/NativeConnectionExchange.md) | Pydantic model | 51 | `BaseModel` | — |
-| [NativeConnectionApproval](../entities/NativeConnectionApproval.md) | Pydantic model | 57 | `BaseModel` | — |
-| [NativeConnectionResponse](../entities/NativeConnectionResponse.md) | Pydantic model | 62 | `BaseModel` | — |
-| [NativeConnectionDetails](../entities/NativeConnectionDetails.md) | Pydantic model | 70 | `BaseModel` | — |
-| [NativeApprovalResponse](../entities/NativeApprovalResponse.md) | Pydantic model | 78 | `BaseModel` | — |
-| [NativeDenialResponse](../entities/NativeDenialResponse.md) | Pydantic model | 82 | `BaseModel` | — |
-| [NativePendingResponse](../entities/NativePendingResponse.md) | Pydantic model | 86 | `BaseModel` | — |
-| [NativeTokenResponse](../entities/NativeTokenResponse.md) | Pydantic model | 90 | `BaseModel` | — |
-| [MembershipChange](../entities/MembershipChange.md) | Pydantic model | 136 | `BaseModel` | — |
-| [ProfileLinkRequest](../entities/ProfileLinkRequest.md) | Pydantic model | 142 | `BaseModel` | — |
-| [LocalProfileChoice](../entities/LocalProfileChoice.md) | Pydantic model | 147 | `BaseModel` | — |
-| [GuestTransferRequest](../entities/GuestTransferRequest.md) | Pydantic model | 152 | `BaseModel` | — |
-| [PrincipalRecoveryRequest](../entities/PrincipalRecoveryRequest.md) | Pydantic model | 447 | `BaseModel` | — |
+| [Database](../entities/routers_identity_Database.md) | Type alias | 28 | `Annotated[object, Depends(get_db, scope='function')]` | — |
+| [BootstrapOwner](../entities/BootstrapOwner.md) | Pydantic model | 31 | `BaseModel` | — |
+| [NativeConnectionStart](../entities/NativeConnectionStart.md) | Pydantic model | 35 | `BaseModel` | — |
+| [NativeConnectionExchange](../entities/NativeConnectionExchange.md) | Pydantic model | 53 | `BaseModel` | — |
+| [NativeConnectionApproval](../entities/NativeConnectionApproval.md) | Pydantic model | 59 | `BaseModel` | — |
+| [NativeConnectionResponse](../entities/NativeConnectionResponse.md) | Pydantic model | 64 | `BaseModel` | — |
+| [NativeConnectionDetails](../entities/NativeConnectionDetails.md) | Pydantic model | 72 | `BaseModel` | — |
+| [NativeApprovalResponse](../entities/NativeApprovalResponse.md) | Pydantic model | 80 | `BaseModel` | — |
+| [NativeDenialResponse](../entities/NativeDenialResponse.md) | Pydantic model | 84 | `BaseModel` | — |
+| [NativePendingResponse](../entities/NativePendingResponse.md) | Pydantic model | 88 | `BaseModel` | — |
+| [NativeTokenResponse](../entities/NativeTokenResponse.md) | Pydantic model | 92 | `BaseModel` | — |
+| [MembershipChange](../entities/MembershipChange.md) | Pydantic model | 138 | `BaseModel` | — |
+| [ProfileLinkRequest](../entities/ProfileLinkRequest.md) | Pydantic model | 144 | `BaseModel` | — |
+| [LocalProfileChoice](../entities/LocalProfileChoice.md) | Pydantic model | 149 | `BaseModel` | — |
+| [GuestTransferRequest](../entities/GuestTransferRequest.md) | Pydantic model | 154 | `BaseModel` | — |
+| [LocalAdminConfirmation](../entities/LocalAdminConfirmation.md) | Pydantic model | 286 | `BaseModel` | — |
+| [AdminClaim](../entities/AdminClaim.md) | Pydantic model | 349 | `BaseModel` | — |
+| [PrincipalRecoveryRequest](../entities/PrincipalRecoveryRequest.md) | Pydantic model | 655 | `BaseModel` | — |
 
 ## Functions
 
@@ -98,13 +104,21 @@ flowchart LR
 | `choose_local_profile` | *(async)* `(data: LocalProfileChoice, response: Response, db: Database, session: Annotated[UserSession, Depends(get_current_session)])` | `@router.put('/local-profile')` | Record which person profile a trusted-local session works as; local, not verified. |
 | `login` | *(async)* `(request: Request, db: Database, return_to: str = '/')` | `@router.get('/login')` | — |
 | `callback` | *(async)* `(request: Request, db: Database, code: str, state: str)` | `@router.get('/callback')` | — |
-| `bootstrap` | *(async)* `(data: BootstrapOwner, db: Database, _operator: Annotated[None, Depends(require_admin_api_key)])` | `@router.post('/bootstrap')` | — |
+| `elevate` | *(async)* `(request: Request, db: Database, return_to: str = '/')` | `@router.get('/elevate')` | Start a fresh sign-in that elevates this session for sensitive admin writes. |
+| `confirm_local_admin` | *(async)* `(data: LocalAdminConfirmation, response: Response, db: Database, session: Annotated[UserSession, Depends(get_current_session)])` | `@router.post('/local-admin/confirm')` | Confirm this trusted-local browser as workspace admin with a code minted on the server. |
+| `bootstrap` | *(async)* `(data: BootstrapOwner, request: Request, db: Database, _operator: Annotated[None, Depends(require_admin_api_key)])` | `@router.post('/bootstrap')` | Make a signed-in person the first owner, with the admin key; only while no person is an admin. |
+| `_enabled_human_admins` | *(async)* `(db)` | — | How many enabled people hold an admin role (owner or operator). |
+| `claim_admin` | *(async)* `(data: AdminClaim, request: Request, response: Response, db: Database)` | `@router.post('/admin-claim')` | Become the workspace owner by presenting the admin key from your own session. |
+| `get_admin_key_usage` | *(async)* `(response: Response, db: Database)` | `@router.get('/admin-key-usage')` | Whether the admin key is configured and when and from what kind of client it was last used. |
 | `list_principals` | *(async)* `(db: Database, limit: int = Query(100, ge=1, le=500))` | `@router.get('/principals')` | — |
-| `workspace_member` | *(async)* `(principal_id: int, data: MembershipChange, db: Database)` | `@router.put('/workspace-members/{principal_id}')` | — |
+| `_other_enabled_human_owners` | *(async)* `(db, principal_id)` | — | — |
+| `_owner_caller` | `(authority)` | — | A signed-in owner, or the admin key: the only callers that grant or end admin access. |
+| `workspace_member` | *(async)* `(principal_id: int, data: MembershipChange, db: Database)` | `@router.put('/workspace-members/{principal_id}')` | Grant, change or revoke a workspace role. |
 | `project_member` | *(async)* `(project_id: int, principal_id: int, data: MembershipChange, db: Database)` | `@router.put('/project-members/{project_id}/{principal_id}')` | — |
 | `link_profile` | *(async)* `(principal_id: int, data: ProfileLinkRequest, db: Database)` | `@router.put('/principals/{principal_id}/profile')` | — |
 | `transfer_guest` | *(async)* `(data: GuestTransferRequest, request: Request, response: Response, db: Database)` | `@router.post('/transfer-guest')` | — |
 | `native_token` | *(async)* `(request: Request, response: Response, db: Database)` | `@router.post('/native-token', response_model=NativeTokenResponse)` | Exchange a browser session for a native one, or renew a native or observer session. |
+| `agent_admin_session` | *(async)* `(request: Request, response: Response, db: Database)` | `@router.post('/agent-admin-session', status_code=201)` | Exchange an agent key holding admin:read for a short, read-only admin browser session. |
 | `_session_row` | `(row, authority)` | — | — |
 | `_local_observers` | `(authority)` | — | A trusted-local browser manages the observers paired without a signed-in person. |
 | `sessions` | *(async)* `(db: Database)` | `@router.get('/sessions')` | — |

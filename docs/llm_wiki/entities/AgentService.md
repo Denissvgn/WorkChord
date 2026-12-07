@@ -1,6 +1,6 @@
 # AgentService
 
-**Location:** `backend/app/services/agent_service.py:142`
+**Location:** `backend/app/services/agent_service.py:186`
 **Kind:** Class
 **Bases:** —
 **Module:** [agent_service](../modules/agent_service.md)
@@ -19,6 +19,7 @@ Service for agent authentication, task control, and run tracing.
 |--------|-----------|------------|-------------|
 | `__init__` | `(db: AsyncSession)` | — | — |
 | `authenticate` | *(async)* `(api_key: str, *, touch: bool = True) -> Optional[AgentActor]` | — | Authenticate an API key against stored enabled agent actors. |
+| `_runtime_instance_refused` | *(async)* `(actor_id: int) -> bool` | — | Whether the actor's team seat has a refused runtime instance on record. |
 | `authenticate_onboarding` | *(async)* `(api_key: str) -> Optional[AgentActor]` | — | Authenticate only a disabled onboarding identity for setup acknowledgement. |
 | `authenticate_bootstrap_key` | `(api_key: str) -> Optional[AgentActor]` | — | Return a transient provisioning actor for the bootstrap API key. |
 | `create_actor` | *(async)* `(data: AgentActorCreate, *, principal: AgentActor \| None = None) -> tuple[AgentActor, str, AgentModelBinding \| None]` | — | Create an actor and optional secret-free model binding atomically. |
@@ -101,7 +102,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [agent_service](../modules/agent_service.md) | 34 | — |
+| [agent_service](../modules/agent_service.md) | 35 | — |
 
 ### References
 
@@ -120,4 +121,4 @@ flowchart LR
 | `get_task_context` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `list_ready_tasks` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 
-> References: showing 12 of 70 logical references; 58 omitted by the 12-row generated summary limit.
+> References: showing 12 of 74 logical references; 62 omitted by the 12-row generated summary limit.

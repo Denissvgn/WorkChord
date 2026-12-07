@@ -17,22 +17,24 @@ sequenceDiagram
     participant p3 as AgentConnectResponse
     participant p4 as AgentConnectCredential
     participant p5 as _roles
-    participant p6 as Settings
-    participant p7 as service.catalog_payload
-    participant p8 as SkillBundleCatalogResponse.model_validate_json
-    participant p9 as AgentConnectRole
+    participant p6 as AgentConnectAdminRead
+    participant p7 as Settings
+    participant p8 as service.catalog_payload
+    participant p9 as SkillBundleCatalogResponse.model_validate_json
+    participant p10 as AgentConnectRole
     p0->>p1: get_settings
     p0-->>p2: settings.api_prefix.rstrip('/')
     p0->>p3: AgentConnectResponse
     p0->>p4: AgentConnectCredential
     p0->>p5: _roles
-    p1->>p6: Settings
-    p5-->>p7: service.catalog_payload
-    p5-->>p8: SkillBundleCatalogResponse.model_validate_json(payload.content)
-    p5->>p9: AgentConnectRole
+    p0->>p6: AgentConnectAdminRead
+    p1->>p7: Settings
+    p5-->>p8: service.catalog_payload
+    p5-->>p9: SkillBundleCatalogResponse.model_validate_json(payload.content)
+    p5->>p10: AgentConnectRole
 ```
 
-> Call sequence diagram shows 9 of 9 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 10 of 10 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
 > Captured boundary calls: external 0 of 0 (0 omitted); unresolved 3 of 3 (0 omitted). These counts cover the captured static trace.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
@@ -45,16 +47,16 @@ sequenceDiagram
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 7; effect analysis evaluated: 3, partial: 0, unavailable: 4. Counts include steps omitted from the displayed trace.
+Source steps: 8; effect analysis evaluated: 3, partial: 0, unavailable: 5. Counts include steps omitted from the displayed trace.
 
-Collector observations for 3 source steps with known totals: observed: 12, emitted: 12, omitted: 0. Unavailable totals are excluded.
+Collector observations for 3 source steps with known totals: observed: 14, emitted: 14, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
 
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
-| `get_agent_connect_hint` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
+| `get_agent_connect_hint` | `available` | `evaluated` | `available` | `8` | `8` | `0` |
 | `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `Settings` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `settings.api_prefix.rstrip` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -64,6 +66,7 @@ Collector observations for 3 source steps with known totals: observed: 12, emitt
 | `service.catalog_payload` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `SkillBundleCatalogResponse.model_validate_json` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `AgentConnectRole` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `AgentConnectAdminRead` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -77,6 +80,7 @@ flowchart LR
     s8["8. service.catalog_payload"]
     s9["9. SkillBundleCatalogResponse.model_validate_json"]
     s10["10. AgentConnectRole"]
+    s11["11. AgentConnectAdminRead"]
     s1 -->|"get_settings(data not statically known)"| s2
     s2 -->|"Settings(data not statically known)"| s3
     s1 -. "settings.api_prefix.rstrip('/')" .-> s4
@@ -86,6 +90,7 @@ flowchart LR
     s7 -. "service.catalog_payload(data not statically known)" .-> s8
     s7 -. "SkillBundleCatalogResponse.model_validate_json(payload.content)" .-> s9
     s7 -->|"AgentConnectRole(…)"| s10
+    s1 -->|"AgentConnectAdminRead(scope=ADMIN_READ_SCOPE, mcp_tools=ADMIN_READ_MCP_TOOLS)"| s11
     click s1 "../modules/routers_agent_connect.md"
     click s2 "../modules/config.md"
     click s3 "../modules/config.md"
@@ -93,13 +98,14 @@ flowchart LR
     click s6 "../modules/schemas_agent_connect.md"
     click s7 "../modules/routers_agent_connect.md"
     click s10 "../modules/schemas_agent_connect.md"
+    click s11 "../modules/schemas_agent_connect.md"
 ```
 
 ### Step data
 
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
-| `get_agent_connect_hint` | `service: Annotated[AgentSkillBundleService, Depends(get_agent_connect_bundle_service)]` | `KEY_SOURCES`, `MCP_STDIO_KEY_SOURCES`, `DEFAULT_KEY_FILE`, `PROVISIONING` | - | `AgentConnectResponse(...)` |
+| `get_agent_connect_hint` | `service: Annotated[AgentSkillBundleService, Depends(get_agent_connect_bundle_service)]` | `KEY_SOURCES`, `MCP_STDIO_KEY_SOURCES`, `DEFAULT_KEY_FILE`, `PROVISIONING`, `ADMIN_READ_SCOPE`, `ADMIN_READ_MCP_TOOLS` | - | `AgentConnectResponse(...)` |
 | `get_settings` | - | - | - | `Settings(...)` |
 | `Settings` | - | - | - | - |
 | `settings.api_prefix.rstrip` | - | - | - | - |
@@ -109,20 +115,22 @@ flowchart LR
 | `service.catalog_payload` | - | - | - | - |
 | `SkillBundleCatalogResponse.model_validate_json` | - | - | - | - |
 | `AgentConnectRole` | - | - | - | - |
+| `AgentConnectAdminRead` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_agent_connect_hint | get_settings | 71 | `get_settings(data not statically known)` |
-| get_settings | Settings | 528 | `Settings(data not statically known)` |
-| get_agent_connect_hint | settings.api_prefix.rstrip | 72 | `settings.api_prefix.rstrip('/')` |
-| get_agent_connect_hint | AgentConnectResponse | 73 | `AgentConnectResponse(auth_mode=settings.workchord_auth_mode, api_prefix=..., capabilities_path=..., mcp_http_path=..., skill_discovery_path='/.well-known/workchord-agent-skills.json', credential=AgentConnectCredential(...), roles=_roles(...), provisioning=PROVISIONING)` |
-| get_agent_connect_hint | AgentConnectCredential | 79 | `AgentConnectCredential(key_sources=KEY_SOURCES, mcp_stdio_key_sources=MCP_STDIO_KEY_SOURCES, default_key_file=DEFAULT_KEY_FILE)` |
-| get_agent_connect_hint | _roles | 84 | `_roles(service)` |
-| _roles | service.catalog_payload | 49 | `service.catalog_payload(data not statically known)` |
-| _roles | SkillBundleCatalogResponse.model_validate_json | 50 | `SkillBundleCatalogResponse.model_validate_json(payload.content)` |
-| _roles | AgentConnectRole | 55 | `AgentConnectRole(skill=entry.name, skill_version=entry.version, actor_role=entry.role, required_scopes=entry.required_scopes, optional_scopes=entry.optional_scopes)` |
+| get_agent_connect_hint | get_settings | 80 | `get_settings(data not statically known)` |
+| get_settings | Settings | 562 | `Settings(data not statically known)` |
+| get_agent_connect_hint | settings.api_prefix.rstrip | 81 | `settings.api_prefix.rstrip('/')` |
+| get_agent_connect_hint | AgentConnectResponse | 82 | `AgentConnectResponse(auth_mode=settings.workchord_auth_mode, api_prefix=..., capabilities_path=..., mcp_http_path=..., skill_discovery_path='/.well-known/workchord-agent-skills.json', credential=AgentConnectCredential(...), roles=_roles(...), provisioning=PROVISIONING, admin_read=AgentConnectAdminRead(...))` |
+| get_agent_connect_hint | AgentConnectCredential | 88 | `AgentConnectCredential(key_sources=KEY_SOURCES, mcp_stdio_key_sources=MCP_STDIO_KEY_SOURCES, default_key_file=DEFAULT_KEY_FILE)` |
+| get_agent_connect_hint | _roles | 93 | `_roles(service)` |
+| _roles | service.catalog_payload | 51 | `service.catalog_payload(data not statically known)` |
+| _roles | SkillBundleCatalogResponse.model_validate_json | 52 | `SkillBundleCatalogResponse.model_validate_json(payload.content)` |
+| _roles | AgentConnectRole | 57 | `AgentConnectRole(skill=entry.name, skill_version=entry.version, actor_role=entry.role, required_scopes=entry.required_scopes, optional_scopes=entry.optional_scopes)` |
+| get_agent_connect_hint | AgentConnectAdminRead | 95 | `AgentConnectAdminRead(scope=ADMIN_READ_SCOPE, mcp_tools=ADMIN_READ_MCP_TOOLS)` |
 
 ### Boundary effects
 
@@ -132,9 +140,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_agent_connect_hint` | `settings.api_prefix.rstrip` | 72 |
-| unresolved_call | `_roles` | `service.catalog_payload` | 49 |
-| unresolved_call | `_roles` | `SkillBundleCatalogResponse.model_validate_json` | 50 |
+| unresolved_call | `get_agent_connect_hint` | `settings.api_prefix.rstrip` | 81 |
+| unresolved_call | `_roles` | `service.catalog_payload` | 51 |
+| unresolved_call | `_roles` | `SkillBundleCatalogResponse.model_validate_json` | 52 |
 
 ## Behavior
 

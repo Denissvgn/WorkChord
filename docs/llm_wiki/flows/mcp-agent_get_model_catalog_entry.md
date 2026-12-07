@@ -2,10 +2,11 @@
 
 **Entry point:** `agent_get_model_catalog_entry` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_routing](../modules/agent_routing.md), [agent_service](../modules/agent_service.md), and 15 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_routing](../modules/agent_routing.md), and 16 more
 
 **Complete modules touched:**
 
+- [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [agent_model_catalog_service](../modules/agent_model_catalog_service.md)
 - [agent_routing](../modules/agent_routing.md)
 - [agent_service](../modules/agent_service.md)
@@ -51,16 +52,16 @@ sequenceDiagram
     participant p16 as require_identity_writes
     participant p17 as process_reactivation_checks
     participant p18 as DeliveryDependencyService.reconcile
-    participant p19 as DiscussionService.enqueue
-    participant p20 as actor_has_scope
-    participant p21 as ReactivationService.evaluate_waiting
-    participant p22 as commit_or_flush
-    participant p23 as DeliveryDependencyService.validate_cycles
-    participant p24 as DiscussionService.recipient_authorized
-    participant p25 as TaskService.reserve_task_version
-    participant p26 as clear_execution_evidence
-    participant p27 as AgentModelCatalogService
-    participant p28 as _structured_tool_error
+    participant p19 as check_pending_prerequisites
+    participant p20 as DiscussionService.enqueue
+    participant p21 as actor_has_scope
+    participant p22 as ReactivationService.evaluate_waiting
+    participant p23 as _refuse_open_prerequisites
+    participant p24 as AgentService._runtime_instance_refused
+    participant p25 as commit_or_flush
+    participant p26 as DeliveryDependencyService.validate_cycles
+    participant p27 as DiscussionService.recipient_authorized
+    participant p28 as TaskService.reserve_task_version
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -81,23 +82,23 @@ sequenceDiagram
     p13->>p16: require_identity_writes
     p9->>p17: process_reactivation_checks
     p9->>p18: DeliveryDependencyService.reconcile
-    p9->>p19: DiscussionService.enqueue
-    p14->>p20: actor_has_scope
-    p17->>p21: ReactivationService.evaluate_waiting
-    p15->>p22: commit_or_flush
-    p18->>p23: DeliveryDependencyService.validate_cycles
-    p19->>p24: DiscussionService.recipient_authorized
-    p18->>p25: TaskService.reserve_task_version
-    p18->>p26: clear_execution_evidence
-    p2->>p27: AgentModelCatalogService
-    p1->>p28: _structured_tool_error
+    p9->>p19: check_pending_prerequisites
+    p9->>p20: DiscussionService.enqueue
+    p14->>p21: actor_has_scope
+    p17->>p22: ReactivationService.evaluate_waiting
+    p19->>p23: _refuse_open_prerequisites
+    p15->>p24: AgentService._runtime_instance_refused
+    p15->>p25: commit_or_flush
+    p18->>p26: DeliveryDependencyService.validate_cycles
+    p20->>p27: DiscussionService.recipient_authorized
+    p18->>p28: TaskService.reserve_task_version
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 329 interactions; 299 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 352 interactions; 322 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 87 (86 omitted); unresolved 1 of 151 (150 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 92 (91 omitted); unresolved 1 of 163 (162 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -111,7 +112,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 90 groups; 82 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 102 groups; 94 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -124,9 +125,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 92; effect analysis evaluated: 62, partial: 2, unavailable: 28. Counts include steps omitted from the displayed trace.
+Source steps: 98; effect analysis evaluated: 67, partial: 2, unavailable: 29. Counts include steps omitted from the displayed trace.
 
-Collector observations for 64 source steps with known totals: observed: 287, emitted: 274, omitted: 13. Unavailable totals are excluded.
+Collector observations for 69 source steps with known totals: observed: 305, emitted: 292, omitted: 13. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -201,10 +202,10 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| agent_get_model_catalog_entry | _tool_call | 483 | `_tool_call((...), ...)` |
-| _tool_call | enforce_mcp_access | 361 | `enforce_mcp_access(required_scope)` |
+| agent_get_model_catalog_entry | _tool_call | 528 | `_tool_call((...), ...)` |
+| _tool_call | enforce_mcp_access | 406 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
-| get_settings | Settings | 528 | `Settings(data not statically known)` |
+| get_settings | Settings | 562 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |
 | scope_requirement_is_mutating | isinstance (backend/app/maintenance.p…e_requirement_is_mutating) | 100 | `isinstance(required_scope, str)` |
 | scope_requirement_is_mutating | tuple | 100 | `tuple(required_scope)` |

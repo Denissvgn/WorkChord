@@ -184,14 +184,14 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| move_release | service.move | 616 | `service.move(release_id, data)` |
-| move_release | _release_refusal | 618 | `_release_refusal(exc)` |
-| _release_refusal | HTTPException (backend/app/routers/projects.py:_release_refusal) | 567 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
-| _release_refusal | exc.detail | 567 | `exc.detail(data not statically known)` |
-| move_release | HTTPException (backend/app/routers/projects.py:move_release) | 620 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| move_release | _not_found_detail | 622 | `_not_found_detail(service, 'release', release_id)` |
-| _not_found_detail | resolve_runtime_ui_language | 82 | `resolve_runtime_ui_language(service.db)` |
-| resolve_runtime_ui_language | normalize_language | 407 | `normalize_language(default)` |
+| move_release | service.move | 618 | `service.move(release_id, data)` |
+| move_release | _release_refusal | 620 | `_release_refusal(exc)` |
+| _release_refusal | HTTPException (backend/app/routers/projects.py:_release_refusal) | 569 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
+| _release_refusal | exc.detail | 569 | `exc.detail(data not statically known)` |
+| move_release | HTTPException (backend/app/routers/projects.py:move_release) | 622 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| move_release | _not_found_detail | 624 | `_not_found_detail(service, 'release', release_id)` |
+| _not_found_detail | resolve_runtime_ui_language | 84 | `resolve_runtime_ui_language(service.db)` |
+| resolve_runtime_ui_language | normalize_language | 411 | `normalize_language(default)` |
 | normalize_language | str(…).strip().lower | 35 | `str(value or '').strip().lower(data not statically known)` |
 | normalize_language | str(…).strip (backend/app/services/lang…vice.py:normalize_language) | 35 | `str(value or '').strip(data not statically known)` |
 | normalize_language | str (backend/app/services/lang…vice.py:normalize_language) | 35 | `str(...)` |
@@ -204,10 +204,10 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `move_release` | `service.move` | 616 |
-| external_call | `_release_refusal` | `HTTPException` | 567 |
-| unresolved_call | `_release_refusal` | `exc.detail` | 567 |
-| external_call | `move_release` | `HTTPException` | 620 |
+| unresolved_call | `move_release` | `service.move` | 618 |
+| external_call | `_release_refusal` | `HTTPException` | 569 |
+| unresolved_call | `_release_refusal` | `exc.detail` | 569 |
+| external_call | `move_release` | `HTTPException` | 622 |
 | unresolved_call | `normalize_language` | `str(value or '').strip().lower` | 35 |
 | unresolved_call | `normalize_language` | `str(value or '').strip` | 35 |
 | step_limit | `move_release` | `first 12 steps` | 0 |

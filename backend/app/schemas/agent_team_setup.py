@@ -569,6 +569,19 @@ class AgentTeamPlanAction(AgentTeamSetupModel):
         return self
 
 
+class AgentTeamPlanWarning(AgentTeamSetupModel):
+    """A condition the plan leaves in place without being blocked by it.
+
+    A member whose key delivery is unconfirmed is named here when the plan
+    neither changes that member nor depends on its credential.
+    """
+
+    code: str = Field(pattern=FEATURE_PATTERN, max_length=128)
+    actor_key: str = Field(pattern=STABLE_KEY_PATTERN)
+    actor_name: str = Field(pattern=STABLE_KEY_PATTERN)
+    display_name: str = Field(min_length=1, max_length=255)
+
+
 class AgentTeamReconciliationPlan(AgentTeamSetupModel):
     """Digest-bound dry-run output applied only by exact action ID."""
 
@@ -584,6 +597,10 @@ class AgentTeamReconciliationPlan(AgentTeamSetupModel):
     blocker_codes: tuple[str, ...] = Field(
         default=(),
         max_length=MAX_AGENT_TEAM_BLOCKERS,
+    )
+    warnings: tuple[AgentTeamPlanWarning, ...] = Field(
+        default=(),
+        max_length=MAX_AGENT_TEAM_MEMBERS,
     )
     plan_digest: str = Field(pattern=SHA256_PATTERN)
 
@@ -1030,6 +1047,34 @@ class AgentTeamRuntimeIdentityStatus(AgentTeamSetupModel):
     changed_at: datetime | None = None
     refused_instance_id: str | None = Field(default=None, pattern=RUNTIME_INSTANCE_ID_PATTERN)
     refused_at: datetime | None = None
+
+
+class AgentTeamRuntimeIdentityChangeAcknowledgement(AgentTeamSetupModel):
+    """An operator's acknowledgement that a member's runtime identity changed, which settles the change.
+
+    Both identities are named as the member's status shows them: the one that
+    held the seat before (``previous_instance_id``) and the one that
+    acknowledged since (``acknowledged_instance_id``, null when the new
+    runtime sent no identity). The command is refused unless both still match,
+    so an operator never settles a change they have not seen.
+    """
+
+    topology_key: str | None = Field(default=None, pattern=STABLE_KEY_PATTERN)
+    previous_instance_id: str = Field(pattern=RUNTIME_INSTANCE_ID_PATTERN)
+    acknowledged_instance_id: str | None = Field(pattern=RUNTIME_INSTANCE_ID_PATTERN)
+
+
+class AgentTeamRuntimeIdentityChangeReceipt(AgentTeamSetupModel):
+    schema_version: Literal["agent-team-runtime-identity-change-receipt-v1"] = (
+        "agent-team-runtime-identity-change-receipt-v1"
+    )
+    topology_key: str = Field(pattern=STABLE_KEY_PATTERN)
+    actor_key: str = Field(pattern=STABLE_KEY_PATTERN)
+    actor_id: int | None = Field(default=None, ge=1)
+    previous_instance_id: str = Field(pattern=RUNTIME_INSTANCE_ID_PATTERN)
+    acknowledged_instance_id: str | None = Field(default=None, pattern=RUNTIME_INSTANCE_ID_PATTERN)
+    changed_at: datetime
+    settled_at: datetime
 
 
 class AgentTeamMemberStatus(AgentTeamSetupModel):

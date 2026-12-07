@@ -41,60 +41,67 @@ flowchart LR
     n0["backend/app/commands.py"]
     n1["backend/app/models/task_merge_approval.py"]
     n2["backend/app/schemas/agent.py"]
-    n3["backend/app/services/agent_work_service.py"]
-    n4["backend/app/services/delivery_merge_gate.py"]
-    n5["backend/app/services/execution_planning_window.py"]
-    n6["backend/app/services/github_reconciliation_service.py"]
-    n7["backend/app/services/identity_service.py"]
-    n8["backend/app/services/merge_approval_service.py"]
-    n9["backend/app/utils/github_links.py"]
-    n10["backend/app/utils/time.py"]
-    n0 --> n5
-    n1 --> n10
-    n2 --> n9
+    n3["backend/app/services/accepted_prerequisites.py"]
+    n4["backend/app/services/agent_work_service.py"]
+    n5["backend/app/services/delivery_merge_gate.py"]
+    n6["backend/app/services/execution_planning_window.py"]
+    n7["backend/app/services/github_reconciliation_service.py"]
+    n8["backend/app/services/identity_service.py"]
+    n9["backend/app/services/merge_approval_service.py"]
+    n10["backend/app/utils/github_links.py"]
+    n11["backend/app/utils/time.py"]
+    n0 --> n3
+    n0 --> n6
+    n1 --> n11
+    n2 --> n10
     n3 --> n0
     n3 --> n1
-    n3 --> n2
-    n3 --> n4
-    n3 --> n5
-    n3 --> n7
-    n3 --> n8
     n3 --> n9
-    n3 --> n10
     n4 --> n0
+    n4 --> n1
+    n4 --> n2
+    n4 --> n5
     n4 --> n6
+    n4 --> n8
     n4 --> n9
+    n4 --> n10
+    n4 --> n11
+    n5 --> n0
+    n5 --> n7
     n5 --> n10
-    n6 --> n4
-    n6 --> n8
-    n6 --> n9
-    n7 --> n0
+    n6 --> n11
+    n7 --> n5
+    n7 --> n9
     n7 --> n10
     n8 --> n0
-    n8 --> n1
-    n8 --> n2
-    n8 --> n4
-    n8 --> n5
-    n8 --> n7
-    n8 --> n9
-    n8 --> n10
+    n8 --> n11
+    n9 --> n0
+    n9 --> n1
+    n9 --> n2
+    n9 --> n5
+    n9 --> n6
+    n9 --> n8
+    n9 --> n10
+    n9 --> n11
     click n0 "../modules/commands.md"
     click n1 "../modules/task_merge_approval.md"
     click n2 "../modules/schemas_agent.md"
-    click n3 "../modules/agent_work_service.md"
-    click n4 "../modules/delivery_merge_gate.md"
-    click n5 "../modules/execution_planning_window.md"
-    click n6 "../modules/github_reconciliation_service.md"
-    click n7 "../modules/identity_service.md"
-    click n8 "../modules/merge_approval_service.md"
-    click n9 "../modules/github_links.md"
-    click n10 "../modules/time.md"
+    click n3 "../modules/accepted_prerequisites.md"
+    click n4 "../modules/agent_work_service.md"
+    click n5 "../modules/delivery_merge_gate.md"
+    click n6 "../modules/execution_planning_window.md"
+    click n7 "../modules/github_reconciliation_service.md"
+    click n8 "../modules/identity_service.md"
+    click n9 "../modules/merge_approval_service.md"
+    click n10 "../modules/github_links.md"
+    click n11 "../modules/time.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Inbound | [accepted_prerequisites](../modules/accepted_prerequisites.md) |
 | Inbound | [agent_work_service](../modules/agent_work_service.md) |
 | Inbound | [github_reconciliation_service](../modules/github_reconciliation_service.md) |
 | Outbound | [commands](../modules/commands.md) |

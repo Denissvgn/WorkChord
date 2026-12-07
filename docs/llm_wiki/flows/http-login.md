@@ -152,16 +152,16 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| login | IdentityService(…).begin_login | 215 | `IdentityService(db).begin_login(return_to)` |
-| login | IdentityService | 215 | `IdentityService(db)` |
-| login | RedirectResponse | 216 | `RedirectResponse(url, status_code=303, headers={...})` |
-| login | _cookie_options | 217 | `_cookie_options(data not statically known)` |
+| login | IdentityService(…).begin_login | 229 | `IdentityService(db).begin_login(return_to)` |
+| login | IdentityService | 229 | `IdentityService(db)` |
+| login | RedirectResponse | 230 | `RedirectResponse(url, status_code=303, headers={...})` |
+| login | _cookie_options | 231 | `_cookie_options(data not statically known)` |
 | _cookie_options | get_settings | 37 | `get_settings(data not statically known)` |
-| get_settings | Settings | 528 | `Settings(data not statically known)` |
-| login | response.set_cookie | 218 | `response.set_cookie('workchord_login', browser, max_age=600, httponly=True, secure=options[...], samesite='lax', path=options[...])` |
-| login | request.cookies.get | 219 | `request.cookies.get(...)` |
-| login | get_settings | 219 | `get_settings(data not statically known)` |
-| login | _get_session_by_token | 221 | `_get_session_by_token(db, guest)` |
+| get_settings | Settings | 562 | `Settings(data not statically known)` |
+| login | response.set_cookie | 232 | `response.set_cookie('workchord_login', browser, max_age=600, httponly=True, secure=options[...], samesite='lax', path=options[...])` |
+| login | request.cookies.get | 233 | `request.cookies.get(...)` |
+| login | get_settings | 233 | `get_settings(data not statically known)` |
+| login | _get_session_by_token | 235 | `_get_session_by_token(db, guest)` |
 | _get_session_by_token | _SESSION_TOKEN_PATTERN.fullmatch | 73 | `_SESSION_TOKEN_PATTERN.fullmatch(token)` |
 
 ### Boundary effects
@@ -172,10 +172,10 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `login` | `IdentityService(db).begin_login` | 215 |
-| external_call | `login` | `RedirectResponse` | 216 |
-| unresolved_call | `login` | `response.set_cookie` | 218 |
-| unresolved_call | `login` | `request.cookies.get` | 219 |
+| unresolved_call | `login` | `IdentityService(db).begin_login` | 229 |
+| external_call | `login` | `RedirectResponse` | 230 |
+| unresolved_call | `login` | `response.set_cookie` | 232 |
+| unresolved_call | `login` | `request.cookies.get` | 233 |
 | unresolved_call | `_get_session_by_token` | `_SESSION_TOKEN_PATTERN.fullmatch` | 73 |
 | step_limit | `login` | `first 12 steps` | 0 |
 

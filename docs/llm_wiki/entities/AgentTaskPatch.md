@@ -1,6 +1,6 @@
 # AgentTaskPatch
 
-**Location:** `backend/app/schemas/agent.py:298`
+**Location:** `backend/app/schemas/agent.py:299`
 **Kind:** Pydantic model
 **Bases:** `TaskUpdate`
 **Module:** [schemas_agent](../modules/schemas_agent.md)
@@ -33,12 +33,14 @@ flowchart LR
     n4["patch_planning_task (backend/app/routers/agent_planning.py)"]
     n5["AgentPlanningService.patch_task (backend/app/services/agent_planning_service.py)"]
     n6["AgentService.patch_task (backend/app/services/agent_service.py)"]
+    n7["test_a_worker_and_a_pm_agent_start_on_an_accepted_prerequisite (backend/tests/test_start_on_accepted_prerequisite.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
     n4 --> n0
     n5 --> n0
     n6 --> n0
+    n7 --> n0
     click n0 "../modules/schemas_agent.md"
     click n1 "../modules/schemas_task.md"
     click n2 "../modules/mcp_agent_tools.md"
@@ -46,6 +48,7 @@ flowchart LR
     click n4 "../modules/routers_agent_planning.md"
     click n5 "../modules/agent_planning_service.md"
     click n6 "../modules/agent_service.md"
+    click n7 "../modules/test_start_on_accepted_prerequisite.md"
 ```
 
 ### Summary
@@ -69,3 +72,4 @@ flowchart LR
 | `patch_planning_task` | type_reference | [routers_agent_planning](../modules/routers_agent_planning.md) | — |
 | `AgentPlanningService.patch_task` | type_reference | [agent_planning_service](../modules/agent_planning_service.md) | — |
 | `AgentService.patch_task` | type_reference | [agent_service](../modules/agent_service.md) | — |
+| `test_a_worker_and_a_pm_agent_start_on_an_accepted_prerequisite` | call | [test_start_on_accepted_prerequisite](../modules/test_start_on_accepted_prerequisite.md) | 1 |

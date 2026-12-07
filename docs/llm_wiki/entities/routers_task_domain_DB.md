@@ -86,4 +86,4 @@ flowchart LR
 | `member_planning_context` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
 | `metric_matches` | type_reference | [routers_task_domain](../modules/routers_task_domain.md) | — |
 
-> References: showing 12 of 38 logical references; 26 omitted by the 12-row generated summary limit.
+> References: showing 12 of 39 logical references; 27 omitted by the 12-row generated summary limit.

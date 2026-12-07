@@ -232,4 +232,17 @@ describe('agentService model-aware routing requests', () => {
             expectedCommandConfig,
         );
     });
+
+    it('settles a changed runtime identity with both identities and the command headers', async () => {
+        await agentService.acknowledgeRuntimeIdentityChange(
+            'backend-worker',
+            { topologyKey: 'delivery-team', previousInstanceId: 'rti-' + '1'.repeat(32), acknowledgedInstanceId: null },
+            metadata,
+        );
+        expect(mockedApi.post).toHaveBeenLastCalledWith(
+            '/agent/team-setup/members/backend-worker/runtime-identity/acknowledge-change',
+            { topology_key: 'delivery-team', previous_instance_id: 'rti-' + '1'.repeat(32), acknowledged_instance_id: null },
+            expectedCommandConfig,
+        );
+    });
 });

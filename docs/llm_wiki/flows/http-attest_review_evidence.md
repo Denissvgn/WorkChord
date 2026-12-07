@@ -2,10 +2,11 @@
 
 **Entry point:** `attest_review_evidence` (`http`)
 **Source:** [agent_catalog](../modules/agent_catalog.md)
-**Modules touched:** [agent_catalog](../modules/agent_catalog.md), [agent_routing_policy](../modules/agent_routing_policy.md), [agent_routing_service](../modules/agent_routing_service.md), and 25 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_catalog](../modules/agent_catalog.md), [agent_routing_policy](../modules/agent_routing_policy.md), and 27 more
 
 **Complete modules touched:**
 
+- [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [agent_catalog](../modules/agent_catalog.md)
 - [agent_routing_policy](../modules/agent_routing_policy.md)
 - [agent_routing_service](../modules/agent_routing_service.md)
@@ -16,6 +17,7 @@
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
 - [discussion_service](../modules/discussion_service.md)
 - [github_links](../modules/github_links.md)
+- [http_authority](../modules/http_authority.md)
 - [identity_service](../modules/identity_service.md)
 - [manual_provenance_service](../modules/manual_provenance_service.md)
 - [models_agent](../modules/models_agent.md)
@@ -46,82 +48,82 @@ sequenceDiagram
     participant p1 as record_review_evidence
     participant p2 as _handle_agent_error
     participant p3 as require_operator
-    participant p4 as actor_has_scope
-    participant p5 as digest
-    participant p6 as command_transaction
-    participant p7 as AgentRoutingService._lock_task
-    participant p8 as _conflict (backend/app/services/review_evidence.py)
-    participant p9 as select_reviewer
-    participant p10 as _conflict (backend/app/services/review_provenance.py)
-    participant p11 as AgentRoutingService.lock_selection_inputs
-    participant p12 as different_publisher_required
-    participant p13 as canonical_routing_json_bytes
-    participant p14 as review_history
-    participant p15 as process_reactivation_checks
-    participant p16 as actor_provenance
-    participant p17 as DeliveryDependencyService.reconcile
-    participant p18 as _carries_unattributed_run
-    participant p19 as DiscussionService.enqueue
-    participant p20 as _publisher_step
-    participant p21 as resolve
-    participant p22 as next_step_for
-    participant p23 as _attempt_history
-    participant p24 as _event
-    participant p25 as _validate_json_native
-    participant p26 as carried_contributors
-    participant p27 as ReactivationService.evaluate_waiting
-    participant p28 as history_digest
+    participant p4 as acts_as_authenticated_operator
+    participant p5 as actor_has_scope
+    participant p6 as digest
+    participant p7 as command_transaction
+    participant p8 as AgentRoutingService._lock_task
+    participant p9 as _conflict (backend/app/services/review_evidence.py)
+    participant p10 as select_reviewer
+    participant p11 as require_workspace_admin_authority
+    participant p12 as _conflict (backend/app/services/review_provenance.py)
+    participant p13 as AgentRoutingService.lock_selection_inputs
+    participant p14 as different_publisher_required
+    participant p15 as canonical_routing_json_bytes
+    participant p16 as review_history
+    participant p17 as process_reactivation_checks
+    participant p18 as actor_provenance
+    participant p19 as DeliveryDependencyService.reconcile
+    participant p20 as _carries_unattributed_run
+    participant p21 as check_pending_prerequisites
+    participant p22 as DiscussionService.enqueue
+    participant p23 as _publisher_step
+    participant p24 as resolve
+    participant p25 as next_step_for
+    participant p26 as _attempt_history
+    participant p27 as _event
+    participant p28 as _validate_json_native
     participant p29 as isinstance (backend/app/routers/agent…ng.py:_handle_agent_error)
     participant p30 as TypeAdapter(…).validate_python
     p0->>p1: record_review_evidence
     p0->>p2: _handle_agent_error
     p1->>p3: require_operator
-    p1->>p4: actor_has_scope
-    p1->>p5: digest
-    p1->>p6: command_transaction
-    p1->>p7: AgentRoutingService._lock_task
-    p1->>p8: _conflict (backend/app/services/review_evidence.py)
-    p1->>p9: select_reviewer
-    p9->>p10: _conflict (backend/app/services/review_provenance.py)
-    p7->>p11: AgentRoutingService.lock_selection_inputs
-    p9->>p12: different_publisher_required
-    p5->>p13: canonical_routing_json_bytes
-    p9->>p14: review_history
-    p6->>p15: process_reactivation_checks
-    p9->>p16: actor_provenance
-    p6->>p17: DeliveryDependencyService.reconcile
-    p9->>p18: _carries_unattributed_run
-    p6->>p19: DiscussionService.enqueue
-    p9->>p20: _publisher_step
-    p9->>p21: resolve
-    p10->>p22: next_step_for
-    p14->>p23: _attempt_history
-    p21->>p24: _event
-    p13->>p25: _validate_json_native
-    p14->>p26: carried_contributors
-    p15->>p27: ReactivationService.evaluate_waiting
-    p21->>p28: history_digest
+    p1->>p4: acts_as_authenticated_operator
+    p1->>p5: actor_has_scope
+    p1->>p6: digest
+    p1->>p7: command_transaction
+    p1->>p8: AgentRoutingService._lock_task
+    p1->>p9: _conflict (backend/app/services/review_evidence.py)
+    p1->>p10: select_reviewer
+    p3->>p11: require_workspace_admin_authority
+    p10->>p12: _conflict (backend/app/services/review_provenance.py)
+    p8->>p13: AgentRoutingService.lock_selection_inputs
+    p10->>p14: different_publisher_required
+    p6->>p15: canonical_routing_json_bytes
+    p10->>p16: review_history
+    p7->>p17: process_reactivation_checks
+    p10->>p18: actor_provenance
+    p7->>p19: DeliveryDependencyService.reconcile
+    p10->>p20: _carries_unattributed_run
+    p7->>p21: check_pending_prerequisites
+    p7->>p22: DiscussionService.enqueue
+    p10->>p23: _publisher_step
+    p10->>p24: resolve
+    p12->>p25: next_step_for
+    p16->>p26: _attempt_history
+    p24->>p27: _event
+    p15->>p28: _validate_json_native
     p2-->>p29: isinstance (backend/app/routers/agent…ng.py:_handle_agent_error)(exc, AgentPermissionError)
     p1-->>p30: TypeAdapter(…).validate_python(payload)
 ```
 
-> Call sequence diagram shows 30 of 804 interactions; 774 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 828 interactions; 798 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 207 (206 omitted); unresolved 1 of 365 (364 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 211 (210 omitted); unresolved 1 of 376 (375 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
+| `backend/app/http_authority.py:require_workspace_admin_authority` | 4 | [backend/app/http_authority.py](../modules/http_authority.md) | internal | 1 |
+| `backend/app/http_authority.py:require_workspace_admin_authority` | 4 | [backend/app/authority.py](../modules/authority.md) | internal | 2 |
 | `backend/app/authority.py:require_operator` | 3 | - | unresolved | 1 |
-| `backend/app/authority.py:require_operator` | 3 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
-| `backend/app/services/review_evidence.py:record_review_evidence` | 2 | [backend/app/services/agent_service.py](../modules/agent_service.md) | internal | 1 |
-| `backend/app/services/agent_service.py:actor_has_scope` | 7 | [backend/app/services/agent_service.py](../modules/agent_service.md) | internal | 1 |
-| `backend/app/services/agent_service.py:actor_scopes` | 8 | - | external | 2 |
+| `backend/app/services/agent_service.py:acts_as_authenticated_operator` | 9 | [backend/app/services/agent_service.py](../modules/agent_service.md) | internal | 2 |
+| `backend/app/services/agent_service.py:is_operator_principal` | 10 | - | unresolved | 1 |
+| `backend/app/services/agent_service.py:actor_has_scope` | 13 | [backend/app/services/agent_service.py](../modules/agent_service.md) | internal | 1 |
+| `backend/app/services/agent_service.py:actor_scopes` | 14 | - | external | 2 |
 | `backend/app/services/review_evidence.py:record_review_evidence` | 2 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
-| `backend/app/services/review_evidence.py:record_review_evidence` | 2 | - | external | 12 |
-| `backend/app/services/review_evidence.py:record_review_evidence` | 2 | [backend/app/schemas/agent_planning.py](../modules/schemas_agent_planning.md) | internal | 1 |
-> Omission summary shows 8 of 178 groups; 170 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 188 groups; 180 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -134,9 +136,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 233; effect analysis evaluated: 179, partial: 6, unavailable: 48. Counts include steps omitted from the displayed trace.
+Source steps: 242; effect analysis evaluated: 186, partial: 6, unavailable: 50. Counts include steps omitted from the displayed trace.
 
-Collector observations for 185 source steps with known totals: observed: 1040, emitted: 1007, omitted: 33. Unavailable totals are excluded.
+Collector observations for 192 source steps with known totals: observed: 1070, emitted: 1037, omitted: 33. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -146,52 +148,54 @@ Collector observations for 185 source steps with known totals: observed: 1040, e
 |---|---|---|---|---:|---:|---:|
 | `attest_review_evidence` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
 | `record_review_evidence` | `available` | `partial` | `available` | `23` | `18` | `5` |
-| `require_operator` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
+| `require_operator` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
+| `require_workspace_admin_authority` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
+| `is_workspace_admin` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
+| `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `db.info.get (backend/app/authority.py:require_operator)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `is_admin_key_principal` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `actor_has_scope` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `actor_scopes` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `json.loads (backend/app/services/agent_service.py:actor_scopes)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `isinstance (backend/app/services/agent_service.py:actor_scopes)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `TypeAdapter(…).validate_python` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `acts_as_authenticated_operator` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
+| `is_operator_principal` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
+| `actor.name.startswith` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `person_operator_name` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 
 ```mermaid
 flowchart LR
     s1["1. attest_review_evidence"]
     s2["2. record_review_evidence"]
     s3["3. require_operator"]
-    s4["4. db.info.get (backend/app/authority.py:require_operator)"]
-    s5["5. AuthorityError"]
-    s6["6. is_admin_key_principal"]
-    s7["7. actor_has_scope"]
-    s8["8. actor_scopes"]
-    s9["9. json.loads (backend/app/services/agent_service.py:actor_scopes)"]
-    s10["10. isinstance (backend/app/services/agent_service.py:actor_scopes)"]
-    s11["11. AuthorityError"]
-    s12["12. TypeAdapter(…).validate_python"]
+    s4["4. require_workspace_admin_authority"]
+    s5["5. is_workspace_admin"]
+    s6["6. AuthorityError"]
+    s7["7. AuthorityError"]
+    s8["8. db.info.get (backend/app/authority.py:require_operator)"]
+    s9["9. acts_as_authenticated_operator"]
+    s10["10. is_operator_principal"]
+    s11["11. actor.name.startswith"]
+    s12["12. person_operator_name"]
     s1 -->|"record_review_evidence(db, actor, task_id, data, idempotency_key=command.idempotency_key, rationale=command.rationale, correlation_id=command.correlation_id)"| s2
     s2 -->|"require_operator(db)"| s3
-    s3 -. "db.info.get (backend/app/authority.py:require_operator)('authority')" .-> s4
-    s3 -->|"AuthorityError('operator_required', 'Workspace operator permission is required.')"| s5
-    s2 -->|"is_admin_key_principal(actor)"| s6
-    s2 -->|"actor_has_scope(actor, 'admin')"| s7
-    s7 -->|"actor_scopes(actor)"| s8
-    s8 -. "json.loads (backend/app/services/agent_service.py:actor_scopes)(actor.scopes)" .-> s9
-    s8 -. "isinstance (backend/app/services/agent_service.py:actor_scopes)(scopes, list)" .-> s10
-    s2 -->|"AuthorityError('operator_required', 'The authenticated workspace operator must attest review evidence.')"| s11
-    s2 -. "TypeAdapter(…).validate_python(payload)" .-> s12
+    s3 -->|"require_workspace_admin_authority(db.info.get(...), write=False)"| s4
+    s4 -->|"is_workspace_admin(authority, write=write)"| s5
+    s4 -->|"AuthorityError('request_integrity_required', 'Reload your session before submitting this change.')"| s6
+    s4 -->|"AuthorityError('operator_required', 'Workspace operator permission is required.')"| s7
+    s3 -. "db.info.get (backend/app/authority.py:require_operator)('authority')" .-> s8
+    s2 -->|"acts_as_authenticated_operator(actor, authority)"| s9
+    s9 -->|"is_operator_principal(actor)"| s10
+    s10 -. "actor.name.startswith(PERSON_OPERATOR_NAME_PREFIX)" .-> s11
+    s9 -->|"person_operator_name(authority.principal_id)"| s12
     b0["mutation db.add"]
     s2 -. "mutation db.add" .-> b0
     click s1 "../modules/agent_catalog.md"
     click s2 "../modules/services_review_evidence.md"
     click s3 "../modules/authority.md"
-    click s5 "../modules/authority.md"
-    click s6 "../modules/agent_service.md"
-    click s7 "../modules/agent_service.md"
-    click s8 "../modules/agent_service.md"
-    click s11 "../modules/authority.md"
+    click s4 "../modules/http_authority.md"
+    click s5 "../modules/http_authority.md"
+    click s6 "../modules/authority.md"
+    click s7 "../modules/authority.md"
+    click s9 "../modules/agent_service.md"
+    click s10 "../modules/agent_service.md"
+    click s12 "../modules/agent_service.md"
     classDef boundary stroke:#b45309,stroke-dasharray: 4 2
     class b0 boundary
 ```
@@ -202,47 +206,45 @@ flowchart LR
 |---|---|---|---|---|
 | `attest_review_evidence` | `task_id: int`, `data: ReviewEvidenceCommand`, `actor: Annotated[AgentActor, Depends(get_model_catalog_principal)]`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]`, `command: Annotated[AgentPlanningCommandContext, Depends(get_agent_planning_command_context)]` | - | - | `...` |
 | `record_review_evidence` | `db`, `actor`, `task_id`, `payload`, `idempotency_key`, `rationale`, `correlation_id` | `ReviewEvidenceIssue`, `ISSUED`, `REVOKED`, `TaskEvent`, `TaskEvent`, `TaskEvent`, `TaskEvent`, `TaskEvent` | - | `{...}`, `{...}` |
-| `require_operator` | `db` | - | - | - |
+| `require_operator` | `db` | - | - | `require_workspace_admin_authority(...)` |
+| `require_workspace_admin_authority` | `authority`, `write` | - | - | `authority` |
+| `is_workspace_admin` | `authority`, `write` | - | - | `False`, `True`, `False`, `...` |
+| `AuthorityError` | - | - | - | - |
+| `AuthorityError` | - | - | - | - |
 | `db.info.get (backend/app/authority.py:require_operator)` | - | - | - | - |
-| `AuthorityError` | - | - | - | - |
-| `is_admin_key_principal` | `actor: AgentActor` | `ADMIN_KEY_PRINCIPAL_NAME` | - | `...` |
-| `actor_has_scope` | `actor: AgentActor`, `scope: str` | - | - | `...` |
-| `actor_scopes` | `actor: AgentActor` | `json` | - | `...` |
-| `json.loads (backend/app/services/agent_service.py:actor_scopes)` | - | - | - | - |
-| `isinstance (backend/app/services/agent_service.py:actor_scopes)` | - | - | - | - |
-| `AuthorityError` | - | - | - | - |
-| `TypeAdapter(…).validate_python` | - | - | - | - |
+| `acts_as_authenticated_operator` | `actor: AgentActor`, `authority` | `ADMIN_KEY_PRINCIPAL_NAME` | - | `False`, `...`, `...` |
+| `is_operator_principal` | `actor: AgentActor` | `ADMIN_KEY_PRINCIPAL_NAME`, `PERSON_OPERATOR_NAME_PREFIX` | - | `...` |
+| `actor.name.startswith` | - | - | - | - |
+| `person_operator_name` | `principal_id: int` | `PERSON_OPERATOR_NAME_PREFIX` | - | `...` |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| attest_review_evidence | record_review_evidence | 110 | `record_review_evidence(db, actor, task_id, data, idempotency_key=command.idempotency_key, rationale=command.rationale, correlation_id=command.correlation_id)` |
+| attest_review_evidence | record_review_evidence | 117 | `record_review_evidence(db, actor, task_id, data, idempotency_key=command.idempotency_key, rationale=command.rationale, correlation_id=command.correlation_id)` |
 | record_review_evidence | require_operator | 325 | `require_operator(db)` |
-| require_operator | db.info.get (backend/app/authority.py:require_operator) | 92 | `db.info.get('authority')` |
-| require_operator | AuthorityError | 94 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
-| record_review_evidence | is_admin_key_principal | 328 | `is_admin_key_principal(actor)` |
-| record_review_evidence | actor_has_scope | 332 | `actor_has_scope(actor, 'admin')` |
-| actor_has_scope | actor_scopes | 100 | `actor_scopes(actor)` |
-| actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 92 | `json.loads(actor.scopes)` |
-| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 95 | `isinstance(scopes, list)` |
-| record_review_evidence | AuthorityError | 334 | `AuthorityError('operator_required', 'The authenticated workspace operator must attest review evidence.')` |
-| record_review_evidence | TypeAdapter(…).validate_python | 338 | `TypeAdapter(ReviewEvidenceCommand).validate_python(payload)` |
+| require_operator | require_workspace_admin_authority | 114 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
+| require_workspace_admin_authority | is_workspace_admin | 121 | `is_workspace_admin(authority, write=write)` |
+| require_workspace_admin_authority | AuthorityError | 124 | `AuthorityError('request_integrity_required', 'Reload your session before submitting this change.')` |
+| require_workspace_admin_authority | AuthorityError | 125 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
+| require_operator | db.info.get (backend/app/authority.py:require_operator) | 114 | `db.info.get('authority')` |
+| record_review_evidence | acts_as_authenticated_operator | 328 | `acts_as_authenticated_operator(actor, authority)` |
+| acts_as_authenticated_operator | is_operator_principal | 149 | `is_operator_principal(actor)` |
+| is_operator_principal | actor.name.startswith | 134 | `actor.name.startswith(PERSON_OPERATOR_NAME_PREFIX)` |
+| acts_as_authenticated_operator | person_operator_name | 156 | `person_operator_name(authority.principal_id)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `db.add` | `record_review_evidence` | 457 |
+| mutation | `db.add` | `record_review_evidence` | 456 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `require_operator` | `db.info.get` | 92 |
-| external_call | `actor_scopes` | `json.loads` | 92 |
-| external_call | `actor_scopes` | `isinstance` | 95 |
-| unresolved_call | `record_review_evidence` | `TypeAdapter(ReviewEvidenceCommand).validate_python` | 338 |
+| unresolved_call | `require_operator` | `db.info.get` | 114 |
+| unresolved_call | `is_operator_principal` | `actor.name.startswith` | 134 |
 | step_limit | `attest_review_evidence` | `first 12 steps` | 0 |
 | truncated_flow | `attest_review_evidence` | `depth limit` | 0 |
 
