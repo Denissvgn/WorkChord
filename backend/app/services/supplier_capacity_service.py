@@ -26,7 +26,7 @@ from typing import Any, Optional
 
 from sqlalchemy import func, select
 
-from app.authority import internal_authority
+from app.authority import AuthorityError, internal_authority
 from app.commands import atomic_command
 from app.models.agent import AgentActor, AgentModelBinding, AgentModelCatalogEntry, AgentRun
 from app.models.supplier_quota import (
@@ -43,6 +43,7 @@ from app.services.supplier_quota_service import (
     API_WINDOW,
     FULL,
     PERCENT,
+    WORKER,
     ZERO,
     SupplierQuotaError,
     SupplierQuotaService,
@@ -295,6 +296,8 @@ class SupplierCapacityService:
                  actor: Optional[AgentActor], reason: Optional[str], now: datetime, access: str) -> dict[str, Any]:
         """One capacity from loaded rows; call ``_load`` for the account first."""
         result = {**EMPTY_CAPACITY, **self._calculate(account, entry, actor=actor, reason=reason, now=now)}
+        if access == WORKER:
+            return self._mask(self._own_allocation(result), own=True)
         return self._mask(result) if access == PERCENT else result
 
     def _calculate(self, account, entry, *, actor, reason, now) -> dict[str, Any]:
@@ -370,14 +373,35 @@ class SupplierCapacityService:
         return {**base, "status": "available", "reason": None, "available_hours": _amount(available / weight)}
 
     @staticmethod
-    def _mask(result: dict[str, Any]) -> dict[str, Any]:
-        """Planning readers see hours and percentages, never money or weights."""
+    def _own_allocation(result: dict[str, Any]) -> dict[str, Any]:
+        """A worker's available units and hours come from its own allocation only.
+
+        The account's remainder would reveal the account; ``limited_by`` says only that it is the tighter limit."""
+        allocation = result.get("allocation_remaining")
+        if result.get("account_kind") != "api" or allocation is None:
+            return result
+        units = max(allocation, ZERO)
+        remaining = result.get("account_remaining_units")
+        result = {**result, "available_units": _amount(units),
+                  "limited_by": "account" if remaining is not None and max(remaining, ZERO) < units else None}
+        weight = (result.get("weight") or {}).get("weight_per_hour")
+        if result.get("status") == "available" and weight:
+            result["available_hours"] = _amount(units / weight)
+        return result
+
+    @staticmethod
+    def _mask(result: dict[str, Any], own: bool = False) -> dict[str, Any]:
+        """Planning readers see hours and percentages, never money or weights.
+
+        A worker's own capacity (``own``) keeps its own allocation and available units."""
         result = dict(result)
         if result.get("weight") is not None:
             result["weight"] = {**result["weight"], "weight_per_hour": None, "person_weight": None,
                                 "suggested_weight_per_hour": None}
         if result.get("account_kind") == "api":
-            result["account_remaining_units"] = result["available_units"] = result["allocation_remaining"] = None
+            result["account_remaining_units"] = None
+            if not own:
+                result["available_units"] = result["allocation_remaining"] = None
             result["windows"] = [{**window, "limit": None, "used": None, "estimated": None, "reserved": None,
                                   "remaining": None} for window in result.get("windows", [])]
         return result
@@ -480,9 +504,17 @@ class SupplierCapacityService:
         return (await self.model_capacities([entry], access=access, now=now))[0]
 
     async def read(self, *, account_id: Optional[int] = None, catalog_key: Optional[str] = None,
-                   actor_id: Optional[int] = None, access: str = FULL) -> dict[str, Any]:
-        """Capacity per model and per agent, narrowed by account, catalog model or agent."""
+                   actor_id: Optional[int] = None, access: str = FULL,
+                   viewer_id: Optional[int] = None) -> dict[str, Any]:
+        """Capacity per model and per agent, narrowed by account, catalog model or agent.
+
+        A worker (``access`` worker) reads only its own agent: its available hours and own allocation."""
         now = as_utc(utc_now())
+        if access == WORKER:
+            if viewer_id is None or actor_id not in (None, viewer_id) or account_id is not None or catalog_key is not None:
+                raise AuthorityError("agent_scope_required",
+                                     "A worker reads only its own capacity; reading others needs planning:read or team:read.")
+            actor_id = viewer_id
         with internal_authority(self.db):
             account = None
             if account_id is not None:
@@ -506,7 +538,7 @@ class SupplierCapacityService:
             if model_entry is not None:
                 owner, reason = self._actor_account(actor)
                 models.append(self._compute(owner, model_entry, actor=None, reason=reason, now=now, access=access))
-            return {"computed_at": now, "models": models, "agents": [agent]}
+            return {"computed_at": now, "models": [] if access == WORKER else models, "agents": [agent]}
         if entry is not None:
             if account is not None:
                 models = [await self.capacity(account, entry, access=access, now=now)]
