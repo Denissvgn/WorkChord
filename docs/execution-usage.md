@@ -106,9 +106,22 @@ An API account's month limit is the cost total a person sets. Each API agent
 gets an allocation out of that total (`PUT /api/supplier-accounts/{id}/allocations/{actor_id}`),
 and the allocations never sum above the total (`cost_allocation_exceeds_total`
 names the total, what is already allocated and the amount requested). Only a
-person with admin authority sets or raises the total and the allocations, never
-an agent key; raising either needs a reason, and every change is a ledger entry
-naming the person, the old and new amounts and the reason.
+person with workspace admin access sets or raises the total and the allocations,
+never an agent key; raising either needs a reason, and every change is a ledger
+entry naming the person, the old and new amounts and the reason.
+
+Workspace admin access is the same as for every other admin change: a signed-in
+owner or operator, a trusted-local browser after its local admin code, or the
+admin key. Any other session, an unconfirmed trusted-local browser included, is
+refused the admin changes to supplier accounts (creating, renaming, merging,
+observed quota and corrections, linking agents, model weights, totals, quota
+windows and allocations) with `operator_required`. Changing a quota window or
+its total (`PATCH /api/supplier-accounts/{id}/windows/{key}`) and setting or
+removing an allocation are also sensitive admin changes: a browser session needs
+a confirmation from the last 15 minutes, and without one is refused with
+`step_up_required`, which in a trusted-local workspace asks for a local admin
+code (see [confirming sensitive admin changes](identity-and-recovery.md#confirm-sensitive-admin-changes)).
+The admin key is not asked.
 
 Work is handed to an API agent only while its allocation and the account total
 both have at least the account's minimum reservation left (`min_reservation`,

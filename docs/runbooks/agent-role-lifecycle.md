@@ -39,10 +39,12 @@ one verdict after WorkChord records the verified merge.
 ## Checking an interface change
 
 A worker or reviewer who changes or reviews an admin-only screen starts the
-[demo workspace](../demo-workspace.md) and opens the screen with its published
-admin key. It holds a team member in each connection state and the data behind
-Team, Models, Access and Settings. Never enter the key of a shared server in a
-page for this.
+[demo workspace](../demo-workspace.md) and turns the admin view on with the
+one-time local admin code the start command prints (**Settings → Access →
+Admin access**, **Admin code**, **Confirm**). It holds a team member in each
+connection state and the data behind Team, Models, Access and Settings. The
+published demo admin key is for scripts and API calls only. Never enter the key
+or a code of a shared server in a page for this.
 
 ## Walk the local example
 

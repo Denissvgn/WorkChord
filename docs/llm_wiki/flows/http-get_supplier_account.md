@@ -194,22 +194,22 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | get_supplier_account | SupplierQuotaService.get_account | 113 | `SupplierQuotaService(db).get_account(account_id, access=_access(...))` |
-| SupplierQuotaService.get_account | internal_authority | 409 | `internal_authority(self.db)` |
+| SupplierQuotaService.get_account | internal_authority | 414 | `internal_authority(self.db)` |
 | internal_authority | db.info.get | 134 | `db.info.get('authority_internal', False)` |
-| SupplierQuotaService.get_account | SupplierQuotaService.account_view | 410 | `self.account_view(..., access=access)` |
-| SupplierQuotaService.account_view | as_utc | 329 | `as_utc(...)` |
+| SupplierQuotaService.get_account | SupplierQuotaService.account_view | 415 | `self.account_view(..., access=access)` |
+| SupplierQuotaService.account_view | as_utc | 334 | `as_utc(...)` |
 | as_utc | value.replace | 24 | `value.replace(tzinfo=UTC)` |
 | as_utc | value.astimezone | 25 | `value.astimezone(UTC)` |
-| SupplierQuotaService.account_view | utc_now | 329 | `utc_now(data not statically known)` |
+| SupplierQuotaService.account_view | utc_now | 334 | `utc_now(data not statically known)` |
 | utc_now | datetime.now | 13 | `datetime.now(UTC)` |
-| SupplierQuotaService.account_view | SupplierQuotaService._windows | 335 | `self._windows(account.id)` |
-| SupplierQuotaService._windows | list (backend/app/services/supp…lierQuotaService._windows) | 230 | `list(...)` |
+| SupplierQuotaService.account_view | SupplierQuotaService._windows | 340 | `self._windows(account.id)` |
+| SupplierQuotaService._windows | list (backend/app/services/supp…lierQuotaService._windows) | 235 | `list(...)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `windows.append` | `SupplierQuotaService.account_view` | 337 |
+| mutation | `windows.append` | `SupplierQuotaService.account_view` | 342 |
 
 ### Static analysis gaps
 

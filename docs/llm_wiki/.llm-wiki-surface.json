@@ -14952,7 +14952,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 337,
+              "line": 342,
               "step": "SupplierQuotaService.account_view",
               "step_index": 5,
               "target": "windows.append"
@@ -20765,7 +20765,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 337,
+              "line": 342,
               "step": "SupplierQuotaService.account_view",
               "step_index": 9,
               "target": "windows.append"
@@ -20780,25 +20780,25 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 405,
+              "line": 410,
               "step": "SupplierQuotaService.list_accounts",
               "target": "(await self.db.scalars(select(SupplierAccount).order_by(SupplierAccount.key))).all"
             },
             {
               "kind": "unresolved_call",
-              "line": 405,
+              "line": 410,
               "step": "SupplierQuotaService.list_accounts",
               "target": "self.db.scalars"
             },
             {
               "kind": "unresolved_call",
-              "line": 405,
+              "line": 410,
               "step": "SupplierQuotaService.list_accounts",
               "target": "select(SupplierAccount).order_by"
             },
             {
               "kind": "external_call",
-              "line": 405,
+              "line": 410,
               "step": "SupplierQuotaService.list_accounts",
               "target": "select"
             },
@@ -20934,7 +20934,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 427,
+              "line": 432,
               "step": "SupplierQuotaService.ledger",
               "step_index": 2,
               "target": "items.append"
@@ -20949,37 +20949,37 @@
             },
             {
               "kind": "unresolved_call",
-              "line": 224,
+              "line": 229,
               "step": "SupplierQuotaService._account",
               "target": "self.db.get"
             },
             {
               "kind": "external_call",
-              "line": 226,
+              "line": 231,
               "step": "SupplierQuotaService._account",
               "target": "LookupError"
             },
             {
               "kind": "unresolved_call",
-              "line": 418,
+              "line": 423,
               "step": "SupplierQuotaService.ledger",
               "target": "select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin(SupplierQuotaWindowState, SupplierQuotaWindowState.id == SupplierQuotaLedgerEntry.window_state_id).outerjoin(SupplierQuotaWindow, SupplierQuotaWindow.id == SupplierQuotaWindowState.window_id).where"
             },
             {
               "kind": "unresolved_call",
-              "line": 418,
+              "line": 423,
               "step": "SupplierQuotaService.ledger",
               "target": "select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin(SupplierQuotaWindowState, SupplierQuotaWindowState.id == SupplierQuotaLedgerEntry.window_state_id).outerjoin"
             },
             {
               "kind": "unresolved_call",
-              "line": 418,
+              "line": 423,
               "step": "SupplierQuotaService.ledger",
               "target": "select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin"
             },
             {
               "kind": "external_call",
-              "line": 418,
+              "line": 423,
               "step": "SupplierQuotaService.ledger",
               "target": "select"
             },
@@ -22103,7 +22103,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 263,
+              "line": 267,
               "step": "resolve_http_identity",
               "step_index": 2,
               "target": "contexts.append"
@@ -22111,7 +22111,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 265,
+              "line": 269,
               "step": "resolve_http_identity",
               "step_index": 2,
               "target": "contexts.append"
@@ -22119,7 +22119,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 277,
+              "line": 281,
               "step": "resolve_http_identity",
               "step_index": 2,
               "target": "contexts.append"
@@ -22127,7 +22127,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 289,
+              "line": 293,
               "step": "resolve_http_identity",
               "step_index": 2,
               "target": "tokens.append"
@@ -22135,7 +22135,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 298,
+              "line": 302,
               "step": "resolve_http_identity",
               "step_index": 2,
               "target": "tokens.append"
@@ -22143,7 +22143,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 308,
+              "line": 312,
               "step": "resolve_http_identity",
               "step_index": 2,
               "target": "contexts.append"
@@ -22151,7 +22151,7 @@
             {
               "confidence": "unknown",
               "kind": "mutation",
-              "line": 313,
+              "line": 317,
               "step": "resolve_http_identity",
               "step_index": 2,
               "target": "contexts.append"
@@ -22160,19 +22160,19 @@
           "gaps": [
             {
               "kind": "unresolved_call",
-              "line": 246,
+              "line": 250,
               "step": "resolve_http_identity",
               "target": "request.headers.get"
             },
             {
               "kind": "unresolved_call",
-              "line": 247,
+              "line": 251,
               "step": "resolve_http_identity",
               "target": "request.headers.get"
             },
             {
               "kind": "unresolved_call",
-              "line": 248,
+              "line": 252,
               "step": "resolve_http_identity",
               "target": "request.headers.get"
             },
@@ -97655,6 +97655,7 @@
         "modules/models_identity.md",
         "modules/routers_identity.md",
         "modules/test_admin_step_up.md",
+        "modules/test_supplier_quota.md",
         "modules/time.md",
         "modules/user_session.md"
       ],
@@ -144745,5 +144746,5 @@
     }
   ],
   "schema_version": "llm-wiki-surface-index/v1",
-  "source_hash": "sha256:48f2f9eb1e3a207f2b4ff1fe3eb94d8414d7f791fa644ed02487e5ecced869cb"
+  "source_hash": "sha256:4d472a89d2b8963fc891a282515f625383bfc83bb7e15c6391e685cbde1f39e4"
 }

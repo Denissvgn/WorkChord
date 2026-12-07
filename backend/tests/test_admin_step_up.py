@@ -76,7 +76,7 @@ async def audits(factory, *actions):
 def concrete(path):
     return (path.replace("{principal_id}", "999999").replace("{target_id}", "999999").replace("{actor_id}", "999999")
             .replace("{iteration_id}", "999999").replace("{filename}", "missing.json").replace("{profile_id}", "999999")
-            .replace("{actor_key}", "missing-member"))
+            .replace("{actor_key}", "missing-member").replace("{account_id}", "999999").replace("{window_key}", "month"))
 
 
 def sensitive_writes():
@@ -99,6 +99,9 @@ def test_every_sensitive_write_names_a_real_route_and_matches_only_it():
     assert not needs_step_up("POST", "/agent/actors/1/drain")
     assert not needs_step_up("POST", "/agent/team-setup/onboarding/acknowledge")
     assert not needs_step_up("POST", "/agent/team-setup/members/worker/runtime-identity/acknowledge-change/extra")
+    assert not needs_step_up("PATCH", "/supplier-accounts/1")
+    assert not needs_step_up("POST", "/supplier-accounts/1/observations")
+    assert not needs_step_up("GET", "/supplier-accounts/1/allocations")
 
 
 @pytest.fixture

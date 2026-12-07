@@ -150,6 +150,10 @@ STEP_UP_ROUTES = (
     ("POST", "/iterations/{iteration_id}/snapshots/{filename}/restore"),
     ("POST", "/iterations/{iteration_id}/import"),
     ("POST", "/team-member-profiles/{profile_id}/seed-key"),
+    # Supplier cost limits, quota windows and per-agent allocations decide whether agents may start runs.
+    ("PATCH", "/supplier-accounts/{account_id}/windows/{window_key}"),
+    ("PUT", "/supplier-accounts/{account_id}/allocations/{actor_id}"),
+    ("DELETE", "/supplier-accounts/{account_id}/allocations/{actor_id}"),
 )
 _STEP_UP_PATTERNS = tuple((method, re.compile("^" + re.sub(r"\\\{[a-z_]+\\\}", "[^/]+", re.escape(path)) + "$"))
                           for method, path in STEP_UP_ROUTES)

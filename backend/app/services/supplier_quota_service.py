@@ -181,10 +181,15 @@ def read_access(authority, *, worker_ok: bool = False) -> str:
 
 
 def require_admin(authority) -> None:
+    """Supplier writes follow the shared workspace admin rule; an internal call (no authority) passes.
+
+    A trusted-local browser is admin only once its session is confirmed with a
+    local admin code and the write carries the session's CSRF token.
+    """
     if authority is None:
         return
-    if authority.read_only or not (authority.operator or authority.local and authority.kind == "local"):
-        raise AuthorityError("operator_required", "Workspace operator permission is required.")
+    from app.http_authority import require_workspace_admin_authority
+    require_workspace_admin_authority(authority)
 
 
 class SupplierQuotaService:

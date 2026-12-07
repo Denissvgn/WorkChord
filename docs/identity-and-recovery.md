@@ -18,27 +18,41 @@ A self-hosted server on a private network without an external provider can run a
 
 The development-only `OIDC_ALLOW_HTTP_LOOPBACK` option permits loopback and the isolated issuer hostname `oidc`; production ignores it. Do not enable it for a shared deployment. Compose passes the identity settings to the web process. Apply the normal migration service, then the dedicated repairs service, before starting web replicas; repairs initialize the operator control-plane identity. Schema-only transfer targets intentionally remain empty.
 
-## Account menu and Unlock editing
+## Account menu and the admin view
 
 The account menu, **Account and access**, sits in the top bar. It shows how
 this browser is signed in: your work profile, your workspace role, whether the
 workspace is managed or trusted-local, and whether editing is **locked** or
-**unlocked**.
+**unlocked**. The top bar also shows **Admin view on** or **Admin view off**.
 
-Reading the workspace needs no key. Protected changes do: until you unlock
-editing, addresses, logins, and URL paths stay hidden in the settings that show
-them. Editing follows the workspace role of your account, so a role that can
-edit needs no key. Otherwise:
+Reading the workspace needs no admin access. Admin changes do: while the admin
+view is off, admin-only sections say what is hidden and why, and addresses,
+logins, and URL paths stay hidden in the settings that show them. The browser
+never takes the admin key. How the admin view turns on depends on the
+workspace:
 
-1. Open the account menu and choose **Unlock**, or choose **Unlock editing** at
-   the top of Settings.
-2. Enter the admin key the operator gave you. It stays in this browser tab. One
-   key unlocks every protected settings section, agent team setup, and recovery.
-3. Choose **Lock** to remove it from this tab.
+- **Managed workspace.** The admin view follows the role of the account you
+  signed in with: a workspace owner or operator has it, anyone else does not.
+  A person without admin access asks a workspace owner to grant it in
+  **Settings → Access**. If your session has ended, **Sign in** restores it.
+- **Trusted-local workspace.** Confirm this browser with a one-time local admin
+  code. On the server machine, run `python -m app.cli.local_admin_code` in the
+  backend (for example `docker compose exec backend python -m app.cli.local_admin_code`).
+  Then open **Settings → Access**, enter the code under **Admin access** in the
+  **Admin code** field and choose **Confirm**. **Unlock** in the account menu,
+  or **Unlock admin view** on a hidden section, asks for the same code. A code
+  works once within five minutes, and the browser stays confirmed until its
+  session ends.
 
-The admin key is an operator credential. Unlocking does not grant project
-access and does not change your profile link. Ask the operator for the key
-rather than sharing one.
+[Sensitive changes](#confirm-sensitive-admin-changes) ask for a fresh confirmation once 15 minutes
+have passed since the last one: a new sign-in in a managed workspace, or a new
+local admin code in a trusted-local one. The page asks in place and sends the
+change once you confirm. **Settings → Access** shows until when sensitive
+changes are confirmed and offers **Confirm now**.
+
+The admin view does not grant project access and does not change your profile
+link. The static admin key is for the command-line tools, scripts, and API
+calls only; see [the admin key](#the-admin-key). Never type it into a browser.
 
 ## Establish ownership and grant access
 
@@ -54,7 +68,7 @@ The AI authoring helpers (formalize, improve description and suggest, for a draf
 
 ### Confirm sensitive admin changes
 
-A few admin changes can hand out access or send data elsewhere: changing workspace roles, enabling or disabling an account, linking an account to a profile, the AI, GitHub, web intake and email settings, adding or changing a webhook target, applying the agent team setup, accepting a changed agent runtime identity, creating or changing an agent actor, binding a profile's seed key, restoring a snapshot and importing over an iteration. From a browser or native session these need a recent confirmation; without one they are refused with `step_up_required` (403). In a managed workspace the response carries `elevate_url`: open GET `/api/auth/elevate?return_to=<page>`, sign in again at the identity provider, and the session may make these changes for 15 minutes (`AUTH_STEP_UP_SECONDS`, 60 to 3600). Using it does not extend it. The identity provider must report when the person signed in (`auth_time`); one that does not is refused with `step_up_unsupported_provider`. After five failed attempts in 15 minutes further attempts are refused with `elevation_rate_limited` (429) until the 15 minutes pass. The confirmation ends on sign-out, at its end time, and when the person's admin role is revoked; `/api/auth/me` reports `elevated_until` while it lasts. Every start, confirmation and refusal is recorded in the command audit (`admin_elevation_started`, `admin_elevation_granted`, `admin_elevation_refused` with the reason). The admin key and agent keys are not asked to confirm.
+A few admin changes can hand out access or send data elsewhere: changing workspace roles, enabling or disabling an account, linking an account to a profile, the AI, GitHub, web intake and email settings, adding or changing a webhook target, applying the agent team setup, accepting a changed agent runtime identity, creating or changing an agent actor, binding a profile's seed key, restoring a snapshot, importing over an iteration, and changing a supplier account's quota windows and cost total or an agent's cost allocation. From a browser or native session these need a recent confirmation; without one they are refused with `step_up_required` (403). In a managed workspace the response carries `elevate_url`: open GET `/api/auth/elevate?return_to=<page>`, sign in again at the identity provider, and the session may make these changes for 15 minutes (`AUTH_STEP_UP_SECONDS`, 60 to 3600). Using it does not extend it. The identity provider must report when the person signed in (`auth_time`); one that does not is refused with `step_up_unsupported_provider`. After five failed attempts in 15 minutes further attempts are refused with `elevation_rate_limited` (429) until the 15 minutes pass. The confirmation ends on sign-out, at its end time, and when the person's admin role is revoked; `/api/auth/me` reports `elevated_until` while it lasts. Every start, confirmation and refusal is recorded in the command audit (`admin_elevation_started`, `admin_elevation_granted`, `admin_elevation_refused` with the reason). The admin key and agent keys are not asked to confirm.
 
 In a trusted-local workspace a browser is not a workspace admin until its operator proves access to the server machine. Run `python -m app.cli.local_admin_code` in the backend on the server (for example `docker compose exec backend python -m app.cli.local_admin_code`); it prints an 8-character code that works once within five minutes. Enter it in the browser, which sends POST `/api/auth/local-admin/confirm` with `{"code":"..."}`. That browser session is then a workspace admin until it ends, and may make the sensitive changes above for the same 15 minutes; after that a new code confirms them again. The response and `/api/auth/me` carry the session's `csrf_token`; admin changes from that session must send it as `X-CSRF-Token`. Wrong codes are limited and recorded like failed sign-ins, per browser session. No HTTP route issues codes.
 
