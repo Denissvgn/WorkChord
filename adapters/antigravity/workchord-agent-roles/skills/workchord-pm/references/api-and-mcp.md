@@ -60,6 +60,7 @@ Begin invariant: send `assignment_id` and `queue_revision`, not `task_id`, `expe
 - [Find your agent key](#find-your-agent-key)
 - [When no key is present](#when-no-key-is-present)
 - [Connect without exposing secrets](#connect-without-exposing-secrets)
+- [Use the network access the server states](#use-the-network-access-the-server-states)
 - [Use model-aware routing conditionally](#use-model-aware-routing-conditionally)
 - [Use the current REST agent API](#use-the-current-rest-agent-api)
 - [Use the current MCP tools](#use-the-current-mcp-tools)
@@ -140,6 +141,19 @@ MCP_AGENT_API_KEY or MCP_AGENT_API_KEY_FILE
 For REST agent routes, send the real actor key in `X-Agent-API-Key`. For HTTP MCP at `/api/mcp`, send `Authorization: Bearer <actor-key>` or `X-Agent-API-Key` when the client supports it.
 
 Never put key values in this skill, a prompt, task description, event, project update, artifact, URL, command output, or source-controlled file. Never use the bootstrap key as a normal PM or MCP identity.
+
+## Use The Network Access The Server States
+
+The runtime handoff (`network_access`) and
+`/.well-known/workchord/agent-connect.json` state the origin to use. When `mode`
+is `loopback_only`, the server is reachable only from its own machine: do not use
+it from another host. When `mode` is `lan`, use `public_origin`, never
+`127.0.0.1` or `localhost`; resolve `host` with the `name_resolution_steps` for
+your operating system; and trust the certificate with `trust_steps` after you
+compare `certificate.sha256_fingerprint` with what the server presents. Node
+runtimes need `NODE_EXTRA_CA_CERTS`, Python runtimes `SSL_CERT_FILE` or
+`REQUESTS_CA_BUNDLE`. Never disable certificate verification, and never ask for a
+private key.
 
 ## Use Model-Aware Routing Conditionally
 
@@ -311,6 +325,8 @@ weak ETag with `If-None-Match`/`304`. `GET /api/agent/me/reviews` and
 | Delivery prerequisites | `agent_list_delivery_dependencies` (read), `agent_add_delivery_dependency` and `agent_retarget_delivery_dependency` (`PATCH /api/tasks/{task_id}/delivery-dependencies/{edge_id}` with `{expected_version, target_branch}`, `null` clears the branch). Same scopes; advertised by the `delivery-prerequisite-branches-v1` contract feature. Add and retarget are audited planning commands with idempotency key, rationale, and correlation ID. The PM agent sets the target branch through these tools; a person can do the same on the task page. See [plan-mapping-and-roadmap.md](plan-mapping-and-roadmap.md#map-a-prerequisite-that-needs-merged-code) |
 | Task actions and commands | `agent_get_task_actions` (`GET /api/tasks/{task_id}/actions`) lists each action with its blocker `code`s; the `dependencies_incomplete` blocker carries `root_blocker`. `agent_apply_task_command` (`{task_id, payload}`; `POST /api/tasks/{task_id}/commands`) sends one task command such as `reopen`, with `expected_version` and a `reason`. `reopen` needs project manage permission and, for an agent credential, `work:execute`. See [assignment-scheduling-and-delivery-control.md](assignment-scheduling-and-delivery-control.md#when-a-transition-is-refused) and [verification-rework-and-recovery.md](verification-rework-and-recovery.md#reopen-a-closed-prerequisite-whose-acceptance-is-stale) |
 | Routing advice | `recommendations_for_task`, `recommendations_for_triage` |
+| Admin reads | `system_get_admin_settings`, `system_get_admin_team_setup_status`, `system_get_admin_model_catalog`; need `admin:read` on your own key, read only and audited. See [system-map-and-authority.md](system-map-and-authority.md#admin-access-and-admin-reads) |
+| Quota, capacity and model cards | `agent_get_supplier_quota` (`account_id?`; `GET /api/supplier-accounts`), `agent_get_model_capacity` (`account_id?`, `catalog_key?`, `actor_id?`; `GET /api/supplier-capacity`), `agent_list_model_cards` and `agent_get_model_card` (`GET /api/agent/model-cards`), `agent_create_model_card` (`catalog:write`). Reads need `planning:read`, `team:read` or `admin`. See [assignment-scheduling-and-delivery-control.md](assignment-scheduling-and-delivery-control.md#check-quota-cost-and-model-choice-before-assigning) |
 | Runtime status | `system_get_runtime_config_status`, admin-only; do not use for normal PM work |
 
 Use MCP resources `workchord://tasks/{id}`, `workchord://tasks/{id}/timeline`, `workchord://projects/{id}`, `workchord://triage/{id}`, `workchord://iterations/{id}`, and `workchord://releases/{id}` for read context when supported.

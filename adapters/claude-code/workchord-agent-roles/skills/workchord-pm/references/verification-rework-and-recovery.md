@@ -10,8 +10,10 @@ Use this reference to route resolved work to an independent reviewer, follow its
 - [Close work with its delivery trace](#close-work-with-its-delivery-trace)
 - [Close out a release](#close-out-a-release)
 - [Move tasks through their statuses](#move-tasks-through-their-statuses)
+- [Record acceptance on closed work](#record-acceptance-on-closed-work)
 - [Gate every merge on the head's CI run](#gate-every-merge-on-the-heads-ci-run)
 - [Merge pull requests that share regenerated files](#merge-pull-requests-that-share-regenerated-files)
+- [Deliver several tasks as one batch](#deliver-several-tasks-as-one-batch)
 - [Return work for rework](#return-work-for-rework)
 - [Reconcile the pull request and replace unattributable work](#reconcile-the-pull-request-and-replace-unattributable-work)
 - [Supersede work another task already delivered](#supersede-work-another-task-already-delivered)
@@ -193,7 +195,7 @@ projection's current task version while preserving that verdict. Review history
 retains older decisions. Compare `accepted_tasks` and `acceptance_unknown_tasks`
 from `GET /api/releases/{release_id}` with the task IDs from
 `GET /api/tasks/metric-matches?release_id={release_id}&metric=accepted` or
-`metric=acceptance_unknown`. Direct closure leaves independent
+`metric=acceptance_unknown`. A task closed without a review record shows
 acceptance unknown, and a task whose pull request is not verified as merged is
 not counted accepted. Report `kind=owner_override` separately.
 
@@ -235,14 +237,15 @@ merge never closes a task by itself.
   When the queued verification is stale after the merge, see [Renew and read
   review through the iteration CLI](#renew-and-read-review-through-the-iteration-cli).
 - Every acceptance route is refused with `delivery_merge_pending` while the merge
-  is not verified: an agent verdict, a person's Accept, a direct status closure
-  and an owner acceptance. A rejection is never held for the merge. Work that has
+  is not verified: an agent verdict, a person's Accept (including a status close
+  that carries review evidence) and an owner acceptance. A rejection is never held for the merge. Work that has
   no pull request in its newest submission is not held.
 - Report acceptance only from the current review
   (`GET /api/tasks/{task_id}/reviews/current` with `kind=review` and
-  `verdict=accept`) on a task that is closed. A task closed by a direct status
-  change or an owner override is not independently accepted; the first leaves
-  acceptance unknown and the second is an owner override.
+  `verdict=accept`) on a task that is closed. A task closed before plain status
+  closes were refused can show acceptance unknown, and an owner override is not
+  independently accepted; see [Record acceptance on closed
+  work](#record-acceptance-on-closed-work).
 - Work that was closed before its pull request merged returns to Implemented with
   the task command `hold_for_merge`: `POST /api/tasks/{task_id}/commands` with
   `{"action": "hold_for_merge", "expected_version": <closed version>, "reason": ...}`.
@@ -405,11 +408,34 @@ A pass verdict moves `resolved` to `closed` in one step when the work has no
 pull request or WorkChord has verified its merge; otherwise the pass is kept as an
 approval, the task stays `resolved`, and the reviewer closes it after the merge
 (see [Wait for the merge before acceptance](#wait-for-the-merge-before-acceptance)).
-Owner acceptance closes it too. A direct status closure still needs review
-authority and the project's review checks, and it is refused with
-`delivery_merge_pending` while a pull request is not verified as merged. It leaves
-acceptance unknown. Closed is therefore not the same as accepted: the release's
+Owner acceptance closes it too. A plain status close (`PUT /api/tasks/{task_id}/status`
+with `closed`) is refused, and the refusal names `POST /api/tasks/{task_id}/review`.
+Close only through a review: a person's Review action (`POST /api/tasks/{task_id}/review`),
+owner acceptance, or the assigned reviewer's verdict. A status close that carries
+`brief_revision`, `artifact_revision`, `reason` and `evidence` is the same
+accepting review; sending only some of them is refused. Batch updates, bulk status
+changes and GitHub automation rules cannot close a task. In supervised mode the
+person or coordinator who closes work uses `POST /api/tasks/{task_id}/review`,
+never a status change. Closed is still not the same as accepted: the release's
 accepted count requires a current independent verdict.
+
+A dependent task cannot be accepted while a prerequisite is still open
+(`prerequisites_not_closed`). A dependent and its prerequisite can be accepted
+in one command, in either order: the closed-prerequisite check runs when the
+command finishes, against its final state.
+
+### Record acceptance on closed work
+
+A task that was closed without an acceptance record (acceptance unknown) is not
+reopened. A person with review authority who did not contribute to the work, or
+an owner under the different-publisher policy, records the acceptance that was
+really given with `POST /api/tasks/{task_id}/acceptance` (`expected_version`,
+`brief_revision`, `artifact_revision`, `verdict=accept`, `reason`, `evidence`).
+Agents are refused with `agent_protocol_required`, so hand each such task to that
+person; the owner decides each task, and there is no bulk record. A record made
+with an operator credential needs `X-Review-Override: true` and
+`X-Command-Reason`, and it is not an independent release verdict. A second record
+is refused with `acceptance_already_recorded`.
 
 A task whose prerequisites are still open cannot start, so work begun early on
 an unmerged branch stays `planned` until they are resolved or, for delivery prerequisites,
@@ -451,8 +477,9 @@ the predecessor's changes as out of scope.
 
 ## Merge Pull Requests That Share Regenerated Files
 
-Pull requests that regenerate shared files (generated documentation, contract
-fixtures) conflict with each other: every merge makes the remaining ones
+When the project keeps generated files in the repository, pull requests that
+regenerate shared files (generated documentation, contract fixtures) conflict
+with each other: every merge makes the remaining ones
 conflict, and a conflicting pull request gets no CI on GitHub. Merge them one at a time,
 or stacked so each one is prepared on top of the one below it and merges bottom
 first. Ask the worker to regenerate the shared files before opening the pull
@@ -462,6 +489,54 @@ did not close; it never writes task statuses.
 
 Put a small follow-up change into the next queued pull request instead of
 opening a new one; a new one joins the queue and conflicts again.
+
+## Deliver Several Tasks as One Batch
+
+Batch tasks that belong together, such as the subtasks of one parent or tasks
+that change the same files, when separate pull requests would conflict with
+each other or wait for CI one after another. Leave out a task whose review is
+still open, and a task risky enough that you may have to drop it.
+
+1. **Review the members first.** Each member task is implemented on its own
+   branch from the same base and passes its independent review before it joins
+   the batch. Until the merge, that pass is a held approval, not acceptance.
+2. **Hand out shared numbers.** When members add entries to a shared ordered
+   sequence, such as database migrations, give each worker its number in member
+   order when it asks, so the chain is already close to linear.
+3. **Order the members.** Put prerequisites first, and a member that others
+   build on before them. Keep the order of the chain entries you handed out.
+4. **Assign the integration as a task.** It is a worker task, not a new role:
+   name the base, the batch branch, the members in order, and where their
+   descriptions are. The worker follows the worker skill's integration
+   reference, which resolves conflicts by kind of file, resets any generated
+   directories to the base exactly, verifies the combined result, and splits a
+   description longer than the host's limit (GitHub: 65,536 characters) into
+   comments.
+5. **Review the merge resolution.** Route the batch to an independent reviewer,
+   on a different model from the ones that implemented and integrated it when
+   the team has one, otherwise an independent reviewer session or a person. A
+   reviewer on the same model tends to share their blind spots: a fix that
+   defers a check can also delay a read-only probe that must answer
+   immediately, and a reviewer reasoning the same way accepts it.
+6. **Merge on the gate.** Merge only when the batch head has a completed,
+   successful CI run for that exact SHA, as in [Gate every merge on the head's
+   CI run](#gate-every-merge-on-the-heads-ci-run), the independent review passed
+   for that head, and you re-read the review threads immediately before the
+   merge.
+7. **Merge one at a time when generated files conflict.** When the project
+   keeps generated files in the repository and open pull requests share them,
+   merge one, then bring each remaining one up to date with the base, reset its
+   generated files to the base, regenerate them with the project's own tool, and
+   wait for its new CI run before you merge it. Without shared generated files,
+   only the merge gate applies.
+8. **Close by review.** Link the merged pull request to every member task, as
+   in [One pull request, several tasks](#one-pull-request-several-tasks), run
+   GitHub catch-up, and let each task's reviewer close it from its approval.
+   Never close a member with a status change.
+9. **Delete only listed branches.** Write down the member and batch branches
+   you will delete, confirm each one is merged into the base and its head's CI
+   run has finished, and delete exactly those. Never delete branches by pattern
+   or by age.
 
 ## Return Work for Rework
 

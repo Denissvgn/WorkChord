@@ -6,11 +6,13 @@ Use this reference to route definition-ready work, create an ordered dispatch, s
 
 - [Route capacity ownership](#route-capacity-ownership)
 - [Route exact actor and model bindings](#route-exact-actor-and-model-bindings)
+- [Check quota, cost, and model choice before assigning](#check-quota-cost-and-model-choice-before-assigning)
 - [Dispatch exact actors](#dispatch-exact-actors)
 - [Order assigned work](#order-assigned-work)
 - [Schedule and re-read](#schedule-and-re-read)
 - [When a transition is refused](#when-a-transition-is-refused)
 - [Supervise delivery](#supervise-delivery)
+- [Restart session-limited agents](#restart-session-limited-agents)
 - [Stop work by postponing it](#stop-work-by-postponing-it)
 - [Coordinate a maintenance window](#coordinate-a-maintenance-window)
 - [Complete phase contracts](#complete-phase-contracts)
@@ -100,6 +102,55 @@ operation is absent, keep the assigned-work queue only when its base feature
 set is complete, use the existing supervised capability/capacity comparison,
 and label the actor/model choice as not model-aware. A shadow preview is
 comparison evidence, not assignment authority.
+
+## Check Quota, Cost, and Model Choice Before Assigning
+
+Agents measure their harness usage display and report it; read what they
+reported before you assign or schedule agent work.
+
+1. **Capacity.** Read `GET /api/supplier-capacity?actor_id=<id>` (or
+   `catalog_key=`), MCP `agent_get_model_capacity`. `available_hours` is how much
+   planned work the agent's model can still take; compare it with the task's
+   remaining effort. `status: learning` means the model has no weight yet (plan
+   by days); `unknown` means no account or no measurement, not zero. Catalog and
+   binding reads carry the same `capacity`.
+2. **Accounts.** Read `GET /api/supplier-accounts` (MCP `agent_get_supplier_quota`)
+   for remaining quota, reset times, `stale` measurements and each actor's
+   `session_limited_until`. `GET /api/supplier-accounts/resolve?catalog_key=` says
+   which account a model draws on. For an API agent, read
+   `GET /api/supplier-accounts/{account_id}` (`cost_limits`, `dispatch_holds`,
+   `limit_notices`) and check the agent's allocation; poll `limit_notices` for
+   new notices. `GET /api/supplier-accounts/{account_id}/runs?flag=unmeasured`
+   (or `unreported`, `unconvertible`, `partial`) lists runs needing attention, and
+   `flagged_runs` on the account counts them; ask the agent for the missing
+   measurement or usage report.
+3. **Iteration quota.** Before scheduling, read
+   `GET /api/iterations/{iteration_id}/model-targets` and the schedule preview's
+   `quota_utilization[]`, and set a model's share with
+   `PUT /api/iterations/{iteration_id}/model-targets/{catalog_key}`
+   (`planning:write`). `supplier_quota_overcommitted` and
+   `supplier_quota_shared_overcommit` are refusals to fix: give the model less
+   work, raise its target, or move work to another model or iteration.
+   `supplier_quota_drift` lists tasks at risk in the current window; nothing
+   re-plans by itself, so decide what to move. `supplier_quota_unknown` means the
+   agent must report a measurement. For quota rows, ignore the availability
+   percentage and the shared-profile day overlap.
+4. **Model choice.** Look the model up with `GET /api/agent/model-cards`
+   (`domain`, price caps, `catalog_key`; MCP `agent_list_model_cards`, then
+   `agent_get_model_card`) and read the verdict, domain strengths and price
+   cliffs. Cards are reference only and never change routing. Writing a card needs
+   `catalog:write` (`agent_create_model_card`).
+5. **Refusals and holds.** The dispatcher holds work with
+   `supplier_quota_exhausted` when the model has no quota left, and begin refuses
+   with `supplier_cost_limit_reached`, `agent_cost_allocation_reached` or
+   `agent_cost_allocation_missing` when a cost limit applies. Never retry the same
+   assignment in a loop: assign another agent or model with capacity, wait for
+   the hold's `resets_at`, or ask the owner to raise the total or the allocation
+   (only a person can). Tell the owner when no agent has capacity.
+
+An operator can set a model's weight by hand with
+`PUT /api/supplier-accounts/{account_id}/models/{catalog_key}` (`person_weight`,
+`null` clears it); `suggested_weight_per_hour` shows the learned value beside it.
 
 ## Dispatch Exact Actors
 
@@ -317,7 +368,13 @@ calculation needs and calculate again.
    plan with `POST /api/iterations/{iteration_id}/schedule`. Only that REST route
    commits a baseline, and only it answers 409 while an input of the iteration is
    broken.
-3. When that 409 has the code `shared_capacity_overallocated`, a profile is
+3. When that 409 has the code `shared_capacity_overallocated`, check
+   `iterations[].closable` first: a closable iteration has finished work and
+   still holds capacity rows. Close it with `POST /api/iterations/{iteration_id}/close`
+   and `X-Expected-Revisions: {id: revision}`, using the `revision` from the
+   issue, then preview the schedule again. `released_hours` on close counts only
+   the effective percentage on the remaining dates, so rows already lowered by
+   dated adjustments release `0.0`. Otherwise a profile is
    allocated beyond its available capacity on days that more than one iteration
    shares. `capacity_issues` lists every issue found, not only the first. For this
    code each issue carries `profile_id`, `profile_name`, `dates`, `date_ranges`
@@ -417,6 +474,28 @@ When an iteration requires merged prerequisites (see [Require merged prerequisit
 - When authorizing publication for such a run, copy the lane's `source.prerequisite_merges` into the authorization as `prerequisite_merges`, and run the supervisor with `WORKCHORD_ADMIN_API_KEY` available in the coordinator's process, so that publication holds if the prerequisites change. A PM agent does not hold that credential; hand the step to the coordinator.
 
 Never edit worker-produced artifacts, finish the worker run, or transition active work merely to make the board look consistent. Treat push notifications as hints and refetch authoritative state before acting.
+
+### Start on an accepted prerequisite
+
+A prerequisite that is accepted and awaiting its merge (a reviewer's non-closing
+approval of its current candidate) lets dependent work start, including through a
+delivery prerequisite without a target branch. The worker branches from the
+prerequisite's approved head; the start is recorded, and the dependent is accepted
+only after every prerequisite closed. "Prerequisite acceptance changed" on the
+board means that approval was withdrawn or replaced: the worker rebases on the
+prerequisite's current candidate before submitting. Iterations that require merged
+prerequisites still wait for the merge.
+
+## Restart Session-Limited Agents
+
+Short session limits of a harness (for example five-hour windows) are not planned
+as quota. When a harness stops an agent at such a limit, the agent reports
+`session_limited_until` with its measurement and stops. Read it on the actor
+entries of `GET /api/supplier-accounts` (`agent_get_supplier_quota`). At that time,
+restart the agent's runtime and resume its assignment; if its lease expired,
+release the work and assign it again. Do not reassign the work to another agent
+only because of a session limit, and do not count the wait as a blocker. The next
+measurement without the field clears it.
 
 ## Stop Work by Postponing It
 

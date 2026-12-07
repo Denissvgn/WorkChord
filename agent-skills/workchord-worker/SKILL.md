@@ -13,6 +13,8 @@ do not plan, assign, rank, reorder, or verify work yourself.
 People, the PM, workers, and reviewers follow one workflow. As a worker you:
 
 1. **Capture:** report out-of-scope findings as linked Triage items; never absorb them.
+   Send the fields in
+   [Handle Discoveries Without Scope Creep](references/task-context-and-scope.md#handle-discoveries-without-scope-creep).
 2. **Do:** read My Work, start only the task assigned to you, report progress or a
    blocker, then submit for review with evidence for every acceptance criterion.
    Submitting makes the task Implemented.
@@ -146,6 +148,14 @@ Read [claim-run-and-task-state.md](references/claim-run-and-task-state.md).
   `POST /api/agent/me/runs/{run_id}/harness-sessions`) when `GET /api/auth/me`
   lists `run-harness-sessions-v1`. See
   [claim-run-and-task-state.md](references/claim-run-and-task-state.md#record-the-harness-session).
+- When begin is refused with `supplier_quota_exhausted`,
+  `supplier_cost_limit_reached`, `agent_cost_allocation_reached` or
+  `agent_cost_allocation_missing`, stop and do not retry. Report the refusal
+  detail to the PM; a weekly hold ends at the `resets_at` in the refusal.
+- A prerequisite that is accepted and awaiting its merge lets your work start.
+  Branch from the prerequisite's approved head. When the board shows
+  "Prerequisite acceptance changed", rebase on the prerequisite's current
+  candidate before you submit.
 - Name the branch `wc-<task-id>-<short-slug>` and record it at begin, as in
   [Record Where The Code Went](references/claim-run-and-task-state.md#record-where-the-code-went).
 - Replace cached assignment, task version, claim/fence, expiry, and run values
@@ -181,6 +191,32 @@ Use [events-errors-and-recovery.md](references/events-errors-and-recovery.md)
 for event contents, retry rules, failures, cancellations, and inconsistent
 state.
 
+## Report Harness Usage And Quota
+
+Your harness usage display is the only source of your quota. Right after begin
+and again right after submit, read it (Claude Code `/usage`, Codex `/status`) and
+report every weekly window shown with `agent_report_supplier_quota` or
+`POST /api/agent/supplier-quota/measurements`: each window's `key`,
+`used_percent` and `resets_at`, plus `observed_at` and always `harness` (for
+example `claude-code` or `codex`). Report usage for the run itself with the
+canonical token names. When the harness stops you at a short session limit, send
+the measurement with `session_limited_until` set to the reset time it shows, say
+so in your hand-off, and stop: the PM restarts you at that time and you resume
+the same assignment. Follow
+[Report Harness Quota](references/events-errors-and-recovery.md#report-harness-quota).
+
+## Check Interface Changes And Admin Screens
+
+Run the frontend suite with the project's documented test command and rerun a
+failing file alone before you report a failure. Check an admin-only screen in a
+disposable seeded workspace when the project provides one, or through a
+read-only agent admin session, never with a real server's admin key. Never request, receive, or send the admin key;
+read admin facts only with your own key and the `admin:read` scope, through the
+reads and tools in
+[api-and-mcp.md](references/api-and-mcp.md#read-admin-facts-without-the-admin-key).
+Follow
+[Check Interface Changes](references/task-context-and-scope.md#check-interface-changes).
+
 ## Submit Or Stop
 
 1. Re-fetch the work decision and complete context.
@@ -197,9 +233,46 @@ state.
 5. In supervised v0, use the documented multi-call sequence and surface every
    partial result for reconciliation.
 6. Never transition `resolved -> closed`, verify your own high-risk work,
-   self-assign, reassign, reorder, or silently continue onto another task.
+   self-assign, reassign, reorder, or silently continue onto another task. A
+   task closes only through a review (the assigned reviewer's verdict, or a
+   person's `POST /api/tasks/{task_id}/review`); a status change to closed is
+   refused.
 7. Preserve the selected binding and reported-model evidence in the run and
    handoff. Never describe a matching self-report as independent attestation.
+
+## Work Under A Supervising Coordinator
+
+A PM or coordinator may hand you one task and keep the WorkChord state, the
+pull request, and the merge. In any server mode:
+
+- Change no WorkChord state the coordinator kept; it records start, submit,
+  review, and close. The task brief still binds you: confirm its code pointers
+  against the code.
+- Create your branch from the base the coordinator names, with the name it
+  gives. Push only that branch, with an explicit upstream on the first push.
+  Never push the base, force-push a branch you did not create, or open, merge,
+  or close a pull request.
+- For a stacked task, branch from the predecessor's head the coordinator names
+  and say what you are stacked on.
+- Ask the coordinator for your entry in a shared ordered sequence, such as a
+  database migration number, and name the number you used in your report.
+- Write the pull-request description where the coordinator asks: a summary,
+  each acceptance criterion with how it is met and its evidence, the checks you
+  ran with exact commands and results, a skill or documentation follow-up (or
+  "none") for guidance you were not allowed to change, and known gaps.
+- Keep task numbers, iteration or release names, and other planning provenance
+  out of code, comments, identifiers, test names, and fixtures.
+- Clean up what you started, as in
+  [Leave nothing behind](references/claim-run-and-task-state.md#leave-nothing-behind).
+- End with a short report: branch, head commit, where the description is, test
+  results, gaps, and each defect or friction you noticed in WorkChord itself
+  (server, interface, role skills, workflow) with what you observed, as
+  candidate Triage items.
+
+An integration task combines already-reviewed member branches into one batch
+branch. Follow [integration-tasks.md](references/integration-tasks.md) for the
+merge order, the conflict policy by kind of file, verification, and the batch
+description.
 
 ## Use The Shared Names
 

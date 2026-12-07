@@ -68,6 +68,15 @@ Require `start_ready` for normal autonomous work. Confirm that:
 - this actor has the queued execution assignment;
 - no foreign live claim/run exists.
 
+A prerequisite that is accepted and awaiting its merge (a reviewer's
+non-closing approval of its current candidate) satisfies a hard dependency for
+the start, including a delivery prerequisite without a target branch. Branch
+from the prerequisite's approved head. The start is recorded, and your task is
+accepted only after every prerequisite closed. When the board shows
+"Prerequisite acceptance changed", the approval you started on was withdrawn or
+replaced: rebase on the prerequisite's current candidate before you submit.
+Iterations that require merged prerequisites still wait for the merge.
+
 When the complete context reports `started: true`, your accepted assignment's run is already active. Its selection and claim gates were settled when you began, so `start_ready` is `false` and the blocker list shows only drift that stops the run (`task_deferred`, `assignment_task_version_stale`). Do not begin again. Continue the run: renew, record evidence, and submit. `started` changes only what the context displays; begin, renew, and submit gates are unchanged.
 
 For assigned rework or recovery, require an `active` task with rejection or
@@ -160,7 +169,12 @@ For a real out-of-scope issue:
    task version, running run, and live claim/fence in one attributable action.
 3. Include a concise problem statement, evidence, impact, proposed urgency,
    current task ID, assignment ID, and run/trace correlation in structured
-   metadata. Include no secrets or raw large logs.
+   metadata. Include no secrets or raw large logs. When you file through
+   `workspace_create_triage_item` or `POST /api/agent/planning/triage` instead,
+   always send `project_hint_id`, at least one `labels` entry from the existing
+   vocabulary (`workspace_list_labels` or `GET /api/labels`), `priority_hint` (1 to
+   10) and `source` (the run that produced it), plus `assignee_hint` and
+   `iteration_hint_id` when known. A refusal lists the valid projects and labels.
 4. Use a deterministic idempotency key for the logical discovery and preserve
    the returned Triage ID; link the discovery to the current task/source when
    the server supports it.
@@ -170,6 +184,29 @@ For a real out-of-scope issue:
 
 Do not convert the discovery to a task, assign it, reorder it, or absorb it into
 the current work. Those are PM decisions.
+
+## Check Interface Changes
+
+- Run the frontend suite with the project's documented test command. Rerun a
+  failing file alone before you report a failure, and report both runs.
+- To check an admin-only screen, use a disposable seeded workspace when the
+  project provides one (for the WorkChord repository see `AGENTS.md`) and open
+  its admin screens there. In the WorkChord demo workspace the browser turns
+  admin with the one-time local admin code its start script prints, not with a
+  published admin key; the published demo key serves scripts and API calls
+  only. Never enter a shared or production server's admin key or code in a
+  page.
+- To check or screenshot an admin screen of a real workspace, ask an owner to
+  grant your actor `admin:read`, then `POST /api/auth/agent-admin-session` with
+  your `X-Agent-API-Key` and load the returned `workchord_session` cookie (path
+  `/api`) into your browser, or call the route by a same-origin fetch from a page
+  of the workspace. Confirm the "Read-only admin view (agent)" banner before a
+  screenshot. The session lasts 30 minutes, is never renewed and can only read;
+  sign out with `POST /api/auth/logout` when done.
+- A surface hidden behind admin access renders `data-testid="admin-locked-surface"`
+  with a `data-surface` name and an "is hidden" heading. Report it as locked, not
+  as missing.
+- Record the states you looked at in the task evidence.
 
 ## Prepare Final Evidence
 
