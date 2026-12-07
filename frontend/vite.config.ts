@@ -23,6 +23,8 @@ export default defineConfig({
             { name: 'app-planning-i18n', test: /\/src\/i18n\/planningInputMessages\.ts$/, priority: 100 },
             { name: 'app-teamwork-i18n', test: /\/src\/i18n\/teamwork\.en\.ts$/, priority: 100 },
             { name: 'app-teamwork-i18n-ru', test: /\/src\/i18n\/teamwork\.ru\.ts$/, priority: 100 },
+            { name: 'app-quota-admin-i18n', test: /\/src\/i18n\/quotaAdmin\.en\.ts$/, priority: 100 },
+            { name: 'app-quota-admin-i18n-ru', test: /\/src\/i18n\/quotaAdmin\.ru\.ts$/, priority: 100 },
             { name: 'app-agent-team-i18n-ru', test: /\/src\/i18n\/agentTeamSetup\.ru\.ts$/, priority: 100 },
             { name: 'app-plan-i18n-ru', test: /\/src\/i18n\/plan\.ru\.ts$/, priority: 100 },
             { name: 'app-landing-i18n-ru', test: /\/src\/i18n\/landing\.ru\.ts$/, priority: 100 },

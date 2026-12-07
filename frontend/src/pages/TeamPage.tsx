@@ -9,8 +9,9 @@ import { PlanReturnBar } from '../components/planning/PlanReturnBar';
 import { AgentModelAdministration, type ModelHeaderActions } from '../components/team/AgentModelAdministration';
 import { TeamDirectory, type DrawerTarget } from '../components/team/TeamDirectory';
 import { ConnectAgentSteps } from '../components/team/ConnectAgentSteps';
+import { QuotaAdministration } from '../components/team/QuotaAdministration';
 
-const TEAM_TABS = ['members', 'models', 'connect'] as const;
+const TEAM_TABS = ['members', 'models', 'quotas', 'connect'] as const;
 type TeamTab = (typeof TEAM_TABS)[number];
 
 const parseTab = (value: string | null): TeamTab => (
@@ -109,6 +110,7 @@ const TeamPage = () => {
                 {activeTab === 'models' && (
                     <AgentModelAdministration onHeaderActionsChange={setModelActions} />
                 )}
+                {activeTab === 'quotas' && <QuotaAdministration />}
                 {activeTab === 'connect' && (
                     <ConnectAgentSteps selectedActor={searchParams.get('actor')} onSelectActor={selectActor} />
                 )}

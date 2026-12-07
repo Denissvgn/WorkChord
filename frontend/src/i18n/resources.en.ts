@@ -7,6 +7,7 @@ import { planningInputEnglish } from './planningInputMessages';
 import { paginationEN } from './pagination';
 import { timeEntriesEN } from './timeEntries';
 import { teamworkEnglish } from './teamwork.en';
+import { quotaAdminEnglish } from './quotaAdmin.en';
 import { landingEnglish } from './landing.en';
 export const englishResources = {
         translation: {
@@ -136,6 +137,7 @@ export const englishResources = {
             planningInput: planningInputEnglish,
 
             teamwork: teamworkEnglish,
+            quotaAdmin: quotaAdminEnglish,
             landing: landingEnglish,
             pagination: paginationEN,
             timeEntries: timeEntriesEN,
@@ -1317,7 +1319,7 @@ export const englishResources = {
                 addPerson: 'Add person or agent',
                 connectAgent: 'Connect an agent',
                 tabsLabel: 'Team sections',
-                tabs: { members: 'Members', models: 'Models', connect: 'Connect' },
+                tabs: { members: 'Members', models: 'Models', quotas: 'Quotas', connect: 'Connect' },
                 capacityNote: 'Capacity is set per iteration in Plan.',
                 columns: { name: 'Name', kind: 'Kind', role: 'Role', capabilities: 'Capabilities', model: 'Model', connection: 'Connection' },
                 kinds: { person: 'Person', agent: 'Agent', hybrid: 'Hybrid' },
