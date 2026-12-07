@@ -111,7 +111,7 @@ location /dex/ {
     proxy_http_version 1.1;
     proxy_set_header Host workchord.lan:8443;
     proxy_set_header X-Forwarded-Proto https;
-    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-For $remote_addr;
 }
 ```
 
@@ -182,7 +182,8 @@ Record these outcomes, with cookies, codes and secrets omitted:
 4. **Owner.** The owner signs in once at the canonical origin. From the host,
    with the admin key and no browser cookie, POST `/api/auth/bootstrap` with
    `{"principal_id":<the owner's id from /api/auth/me>}` on the host-local
-   maintenance address. This works only while no enabled person holds the
+   maintenance address (see the break-glass note under Recovery on keeping the
+   key on the host). This works only while no enabled person holds the
    owner or operator role, and it cannot replace an existing owner. The owner
    can instead claim the workspace from their own session (POST
    `/api/auth/admin-claim`, see
@@ -212,15 +213,19 @@ Record these outcomes, with cookies, codes and secrets omitted:
 | Agent API keys (REST `X-Agent-API-Key`, MCP `Authorization: Bearer`) | Keep working with the same key, but see only projects their principal is a member of. Grant each approved agent's principal a project role (the principal id is in `/api/auth/me` with the agent key). Remote agents use the canonical origin; MCP is under `/api/mcp`. |
 | Observers (dashboards) paired from a local browser | Stop working (`authentication_required`). Pair them again from a signed-in person; they then read what that person can read. |
 | A browser confirmed as a workspace admin with a local admin code | Local admin codes apply only in `trusted_local`. Admins are now the signed-in owner and operators, who confirm sensitive changes by signing in again at Dex. |
-| Admin key | Unchanged, as the break-glass and automation credential. Use it from the host-local maintenance address, not from a browser. |
+| Admin key | Unchanged, as the break-glass and automation credential. It works from any address that can reach the server, so it must never leave the host: send it only from the host itself, never from a browser or another machine. |
 
 ## Recovery
 
-- **Break-glass.** The admin key keeps operator access on the host-local
-  maintenance address when sign-in is broken or the provider is down: list
-  principals (GET `/api/auth/principals`), change memberships, disable or
-  enable accounts. Requests made with the key need no re-authentication. Keep
-  it in the host credential store. While Dex is down, signed-in admins cannot
+- **Break-glass.** The admin key keeps operator access when sign-in is broken
+  or the provider is down: list principals (GET `/api/auth/principals`),
+  change memberships, disable or enable accounts. Requests made with the key
+  need no re-authentication. The server does not restrict the key by source
+  address: it works from any address that can reach the server, including
+  through the gateway. Keep it in the host credential store and send it only
+  from the host itself, to the host-local maintenance address. The gateway's
+  network allowlist and the host firewall limit who can reach the server at
+  all; they do not make the key safe to use from another machine. While Dex is down, signed-in admins cannot
   confirm sensitive changes; use the key, or set
   `WORKCHORD_ADMIN_STEP_UP_ENABLED=false` only until Dex is back (the server
   logs a warning while it is off).

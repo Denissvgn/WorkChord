@@ -207,7 +207,10 @@ a signed-in person; agent keys keep working once their principal has a project
 role. In managed mode the owner and operators administer the workspace with
 their own accounts and confirm sensitive changes by signing in again at the
 provider; local admin codes apply only in trusted-local mode, and the admin key
-stays the break-glass credential on the host-local maintenance address.
+stays the break-glass credential. The server accepts the key from any address
+that can reach it, so the key must never leave the host: use it only from the
+host itself. The allowed network and the gateway limit who can reach the
+server; they do not restrict the key.
 
 ## Independent test host
 

@@ -182,6 +182,22 @@ PUBLIC_TLS_CERTIFICATE_PATH=<path-inside-the-container-to-the-public-cert>
 PUBLIC_TLS_FINGERPRINT_SHA256=<sha256-fingerprint>
 ```
 
+`PUBLIC_TLS_CERTIFICATE_PATH` is read by the backend, so it is a path inside
+the backend container, not on the host. Mount the public certificate (never the
+key) read-only with a Compose override file in `<instance-dir>` that you layer
+after the deployment's own Compose files, for example:
+
+```yaml
+services:
+  backend:
+    volumes:
+      - <host-path-to-public-cert>:/run/workchord/public-cert.pem:ro
+```
+
+and set `PUBLIC_TLS_CERTIFICATE_PATH=/run/workchord/public-cert.pem`. The file
+must be readable by the backend's user inside the container. If you would
+rather not add a mount, set `PUBLIC_TLS_FINGERPRINT_SHA256` instead.
+
 Print the fingerprint of the certificate clients will see (run on any client):
 
 ```bash

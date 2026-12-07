@@ -129,6 +129,11 @@ def test_template_admits_one_network_and_forwards_canonical_host_and_scheme() ->
     assert "proxy_set_header Host ${WORKCHORD_LAN_PUBLIC_HOST};" in template
     assert "proxy_set_header X-Forwarded-Host ${WORKCHORD_LAN_PUBLIC_HOST};" in template
     assert "proxy_set_header X-Forwarded-Proto https;" in template
+    # The gateway is the first hop: it overwrites a client-sent X-Forwarded-For
+    # instead of appending to it.
+    assert "proxy_set_header X-Forwarded-For $remote_addr;" in template
+    assert "proxy_set_header X-Real-IP $remote_addr;" in template
+    assert "$proxy_add_x_forwarded_for" not in template
     assert "$http_host" not in template.split("upstream workchord_loopback_gateway", 1)[1]
 
     for private_path in ("/health/live", "/health/ready", "/metrics"):
