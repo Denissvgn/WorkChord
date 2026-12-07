@@ -23,6 +23,7 @@ from app.models.supplier_quota import (
 )
 from app.schemas.supplier_quota import (
     SupplierAccountCreate,
+    SupplierActorLink,
     SupplierCorrectionCreate,
     SupplierQuotaMeasurement,
 )
@@ -30,7 +31,10 @@ from app.services import supplier_quota_service
 from app.services.agent_service import hash_api_key
 from app.services.supplier_quota_service import SupplierQuotaError, SupplierQuotaService, month_bounds
 from app.services.upgrade_service import alembic_config
+from tests.test_admin_step_up import LOCAL_TOKEN, elevate, key_client, local_store, mint, provider, set_role  # noqa: F401
+from tests.test_admin_step_up import client as session_client, step_up_refused
 from tests.test_delivery_scenarios import delivery_store  # noqa: F401
+from tests.test_managed_authority import managed_store  # noqa: F401
 
 NOW = datetime.fromisoformat("2026-12-07T09:00:00+00:00")
 RESETS = datetime.fromisoformat("2026-12-10T18:00:00+00:00")
@@ -571,3 +575,148 @@ async def test_window_keys_and_session_limits_are_bounded(delivery_store, clock)
         assert measured.value.code == "supplier_window_limit_reached"
     async with factory() as db:
         assert await db.scalar(select(func.count()).select_from(SupplierQuotaWindow)) == 10
+
+
+# ---------------------------------------------------------------- who may write supplier accounts
+
+def _supplier_writes(account_id, actor_id):
+    """Every supplier account write, with a body the route accepts; the refusals come before the body matters."""
+    url = f"/api/supplier-accounts/{account_id}"
+    return [
+        ("POST", "/api/supplier-accounts", {"json": {"name": "Second", "key": "openai-second", "provider": "openai",
+                                                     "kind": "api", "currency": "USD", "month_limit": "50",
+                                                     "default_run_charge": "5"}}),
+        ("PATCH", url, {"json": {"expected_revision": 1, "name": "Renamed"}}),
+        ("PATCH", f"{url}/windows/month", {"json": {"limit": "600", "reason": "Budget approved"}}),
+        ("POST", f"{url}/observations", {"json": {"window_key": "month", "remaining": "450", "reason": "Console"}}),
+        ("POST", f"{url}/corrections", {"json": {"window_key": "month", "amount": "1", "reason": "Late charge"}}),
+        ("PUT", f"{url}/actors/{actor_id}", {"json": {}}),
+        ("DELETE", f"{url}/actors/{actor_id}", {}),
+        ("PUT", f"{url}/allocations/{actor_id}", {"json": {"amount": "10", "reason": "Build share"}}),
+        ("DELETE", f"{url}/allocations/{actor_id}", {"params": {"reason": "Moved"}}),
+        ("POST", f"{url}/merge", {"json": {"source_account_id": account_id + 1000}}),
+        ("PUT", f"{url}/models/{CATALOG_KEY}", {"json": {"person_weight": "2"}}),
+    ]
+
+
+def _confirmed_write(method, path):
+    """Cost limit, quota window and allocation writes ask a session for a fresh confirmation."""
+    return method in {"PATCH", "PUT", "DELETE"} and ("/windows/" in path or "/allocations/" in path)
+
+
+async def _linked_api_account(factory, actor_id):
+    """An API account with a month total and one linked agent, made by an internal call."""
+    async with factory() as db:
+        created = await SupplierQuotaService(db).create_account(SupplierAccountCreate(
+            name="OpenAI team", provider="openai", kind="api", currency="USD", month_limit=Decimal("500"),
+            default_run_charge=Decimal("10")))
+    async with factory() as db:
+        await SupplierQuotaService(db).link_actor(created["id"], actor_id, SupplierActorLink())
+    return created["id"]
+
+
+def _code(response):
+    return response.status_code, response.json()["detail"]["code"] if response.status_code >= 400 else None
+
+
+async def test_a_trusted_local_browser_writes_supplier_accounts_only_after_a_local_admin_code(local_store, monkeypatch):
+    from app.services import admin_elevation
+
+    factory, scenario, _ = local_store
+    actor_id = scenario.actors[0]
+    account_id = await _linked_api_account(factory, actor_id)
+    elevation_now = {"now": datetime.now(NOW.tzinfo)}
+    monkeypatch.setattr(admin_elevation, "utc_now", lambda: elevation_now["now"])
+    url = f"/api/supplier-accounts/{account_id}"
+    async with session_client(LOCAL_TOKEN) as browser:
+        # Reading stays as it was.
+        assert (await browser.get(url)).status_code == 200
+        for method, path, kwargs in _supplier_writes(account_id, actor_id):
+            result = await browser.request(method, path, **kwargs)
+            if _confirmed_write(method, path):
+                assert step_up_refused(result), (method, path, result.text)
+                assert result.json()["detail"]["local_confirm_url"] == "/api/auth/local-admin/confirm"
+            else:
+                assert _code(result) == (403, "operator_required"), (method, path, result.text)
+        monkeypatch.setenv("WORKCHORD_ADMIN_STEP_UP_ENABLED", "false")
+        get_settings.cache_clear()
+        for method, path, kwargs in _supplier_writes(account_id, actor_id):
+            result = await browser.request(method, path, **kwargs)
+            assert _code(result) == (403, "operator_required"), (method, path, result.text)
+        monkeypatch.delenv("WORKCHORD_ADMIN_STEP_UP_ENABLED")
+        get_settings.cache_clear()
+
+        confirmed = await browser.post("/api/auth/local-admin/confirm", json={"code": await mint(factory)})
+        assert confirmed.status_code == 200, confirmed.text
+        signed = {"X-CSRF-Token": confirmed.json()["csrf_token"], "Origin": "https://test"}
+        # A confirmed session still sends its CSRF token with an admin write.
+        revision = (await browser.get(url)).json()["revision"]
+        unsigned = await browser.patch(url, json={"expected_revision": revision, "name": "Renamed"})
+        assert _code(unsigned) == (403, "request_integrity_required")
+        unsigned = await browser.put(f"{url}/allocations/{actor_id}", json={"amount": "10", "reason": "Build share"})
+        assert _code(unsigned) == (403, "request_integrity_required")
+
+        renamed = await browser.patch(url, headers=signed, json={"expected_revision": revision, "name": "Renamed"})
+        assert renamed.status_code == 200, renamed.text
+        raised = await browser.patch(f"{url}/windows/month", headers=signed,
+                                     json={"limit": "600", "reason": "Budget approved"})
+        assert raised.status_code == 200, raised.text
+        shared = await browser.put(f"{url}/allocations/{actor_id}", headers=signed,
+                                   json={"amount": "60", "reason": "Build share"})
+        assert shared.status_code == 200, shared.text
+        observed = await browser.post(f"{url}/observations", headers=signed,
+                                      json={"window_key": "month", "remaining": "450", "reason": "Console"})
+        assert observed.status_code == 200, observed.text
+
+        # After the confirmation lifetime the session stays admin, but limits and allocations need a new code.
+        elevation_now["now"] += timedelta(seconds=get_settings().auth_step_up_seconds + 1)
+        revision = (await browser.get(url)).json()["revision"]
+        assert (await browser.patch(url, headers=signed,
+                                    json={"expected_revision": revision, "name": "Renamed again"})).status_code == 200
+        for method, path, kwargs in ((m, p, k) for m, p, k in _supplier_writes(account_id, actor_id)
+                                     if _confirmed_write(m, p)):
+            assert step_up_refused(await browser.request(method, path, headers=signed, **kwargs)), (method, path)
+
+    async with key_client() as key:
+        # The admin key is not a session and is never asked to confirm.
+        assert (await key.put(f"{url}/allocations/{actor_id}", json={"amount": "40"})).status_code == 200
+        assert (await key.patch(f"{url}/windows/month", json={"limit": "700", "reason": "Budget approved"})).status_code == 200
+        assert (await key.delete(f"{url}/allocations/{actor_id}", params={"reason": "Moved"})).status_code == 200
+        created = await key.post("/api/supplier-accounts", json=_supplier_writes(account_id, actor_id)[0][2]["json"])
+        assert created.status_code == 201, created.text
+
+
+async def test_a_signed_in_admin_confirms_supplier_limit_and_allocation_changes(managed_store, provider, monkeypatch):
+    from app.services import admin_elevation
+
+    factory, scenario, tokens, ids = managed_store
+    actor_id = scenario.actors[0]
+    account_id = await _linked_api_account(factory, actor_id)
+    elevation_now = {"now": datetime.now(NOW.tzinfo)}
+    monkeypatch.setattr(admin_elevation, "utc_now", lambda: elevation_now["now"])
+    await set_role(factory, ids[0], "operator")
+    await set_role(factory, ids[1], "member")
+    url = f"/api/supplier-accounts/{account_id}"
+    confirmed_writes = [(m, p, k) for m, p, k in _supplier_writes(account_id, actor_id) if _confirmed_write(m, p)]
+    async with session_client(tokens[1], csrf="csrf-1") as member:
+        # A person without admin authority is refused as before, never asked to confirm.
+        for method, path, kwargs in _supplier_writes(account_id, actor_id):
+            result = await member.request(method, path, **kwargs)
+            assert _code(result) == (403, "operator_required"), (method, path, result.text)
+    async with session_client(tokens[0], csrf="csrf-0") as admin:
+        revision = (await admin.get(url)).json()["revision"]
+        # Account work that sets no limit needs no confirmation.
+        assert (await admin.patch(url, json={"expected_revision": revision, "name": "Renamed"})).status_code == 200
+        for method, path, kwargs in confirmed_writes:
+            result = await admin.request(method, path, **kwargs)
+            assert step_up_refused(result) and "elevate_url" in result.json()["detail"], (method, path, result.text)
+        assert (await elevate(admin, provider)).status_code == 303
+        raised = await admin.patch(f"{url}/windows/month", json={"limit": "600", "reason": "Budget approved"})
+        assert raised.status_code == 200, raised.text
+        assert (await admin.put(f"{url}/allocations/{actor_id}", json={"amount": "60", "reason": "Build share"})).status_code == 200
+        assert (await admin.delete(f"{url}/allocations/{actor_id}", params={"reason": "Moved"})).status_code == 200
+        elevation_now["now"] += timedelta(seconds=get_settings().auth_step_up_seconds + 1)
+        for method, path, kwargs in confirmed_writes:
+            assert step_up_refused(await admin.request(method, path, **kwargs)), (method, path)
+    async with key_client() as key:
+        assert (await key.put(f"{url}/allocations/{actor_id}", json={"amount": "40", "reason": "Build share"})).status_code == 200
