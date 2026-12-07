@@ -96,6 +96,7 @@ from app.schemas.agent_team_setup import (
 )
 from app.schemas.agent_planning import AgentPlanningCommandContext
 from app.schemas.task import TaskResponse
+from app.utils.public_origin import external_server_url
 from app.utils.time import utc_now
 from app.services.agent_service import (
     ADMIN_KEY_PRINCIPAL_NAME,
@@ -630,7 +631,7 @@ async def get_agent_team_starting_points(
 ):
     """The applied manifest and a catalog-filled template, so setup never starts from an empty object."""
     try:
-        result = await service.starting_points(actor, server_url=str(request.base_url).rstrip("/"))
+        result = await service.starting_points(actor, server_url=external_server_url(request))
     except Exception as exc:
         _handle_agent_error(exc, structured=True)
     response.headers["Cache-Control"] = "private, no-store"
