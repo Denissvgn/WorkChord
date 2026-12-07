@@ -17,7 +17,7 @@
     "scope_preset": "pm-v1",
     "skill_package": {
       "name": "workchord-pm",
-      "sha256": "ec4cb6cc4daa02e602517cc180598fa4da789f84ff648acf7655c3fb7a5aee63",
+      "sha256": "a8604551136a6df415c419269d363b794cc24628feef1ff025bba5d6fc7e4bfb",
       "version": "1.24.0"
     }
   },
@@ -55,7 +55,7 @@
       "scope_preset": "verifier-v1",
       "skill_package": {
         "name": "workchord-reviewer",
-        "sha256": "b3178096ae99f0d0eb8173c08ed65ccf9560cc05c3bf970c9fd46b800797331a",
+        "sha256": "ba21ff04a2c2736ae698db2072d83930e37c4cf73adbe8deda3c1d292d58747b",
         "version": "1.11.0"
       }
     }
@@ -79,7 +79,7 @@
       "scope_preset": "worker-v1",
       "skill_package": {
         "name": "workchord-worker",
-        "sha256": "345d6c958e29ce47fadd25aae51a8102f37181d2d2fb0c19f6420a182652973c",
+        "sha256": "e59ec1d8cb90198c108c36e62d24edd807e129c09abb28c19076bf6c48525f90",
         "version": "1.23.0"
       }
     }
