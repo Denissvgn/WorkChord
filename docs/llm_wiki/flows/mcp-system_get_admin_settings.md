@@ -237,4 +237,4 @@ flowchart LR
 
 ## Behavior
 
-This flow starts at `system_get_admin_settings` and is classified as `mcp`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.
+MCP read for an agent key holding the `admin:read` scope. It opens the admin-read context: the key is authenticated, the authority is marked admin-read and read-only, one `admin_read` audit row names the `/system-settings` route template, and the read runs as a transient admin reader rather than the stored actor. It returns the runtime settings exactly as `GET /system-settings` returns them to an admin reader, after the same redaction: provider and GitHub URLs reduced to their host, key-, token-, password- and credential-shaped fields removed, secrets shown only as set or unset. Errors map to structured tool errors; nothing is changed.

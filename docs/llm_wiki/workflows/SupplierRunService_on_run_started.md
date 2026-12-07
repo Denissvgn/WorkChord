@@ -32,4 +32,4 @@ the smallest reservation (API).
 
 ## Behavior
 
-This workflow starts at `supplier_run_service.SupplierRunService.on_run_started`. The generated sequence is a bounded static projection; runtime ordering, branching, and side effects require source-level confirmation.
+Called when an agent run starts. It locks the actor, then the actor's supplier account; agents without an account, or with an inactive one, are unaffected. If the run has no charge yet, finished runs that are due are swept first, then the expected charge is computed from the model's weight and the task's remaining effort (capped at eight hours, else the account default) and `SupplierLimitService.reserve` sizes it to what the allocation and total have left. The run is refused, rolling back its transaction, when a subscription account holds dispatch or an API allocation or total cannot take the minimum reservation. One charge row per run identity is created, so the run is counted once.

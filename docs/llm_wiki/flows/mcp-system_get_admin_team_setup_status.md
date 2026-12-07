@@ -238,4 +238,4 @@ flowchart LR
 
 ## Behavior
 
-This flow starts at `system_get_admin_team_setup_status` and is classified as `mcp`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.
+MCP read for an agent key holding `admin:read`. Inside the admin-read context (read-only authority, transient admin reader, one `admin_read` audit row for `/agent/team-setup/status`) it returns the desired, configured and runtime readiness of the agent team, optionally for one `topology_key`, as `GET /agent/team-setup/status` returns it to an admin reader. Fields holding keys, tokens, secrets, passwords or credential delivery are removed and credential-shaped text is replaced. The read never changes the team.

@@ -233,4 +233,4 @@ flowchart LR
 
 ## Behavior
 
-This flow starts at `agent_get_model_capacity` and is classified as `mcp`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.
+MCP read of model capacity with the same calculation and visibility as `GET /api/supplier-capacity`: optional account, catalog key and actor filters; `unknown` for a missing account or measurement and `learning` for a missing weight. An agent without a planning or team scope reads only its own capacity (leave the filters empty), and its view hides the account total. Nothing is written.

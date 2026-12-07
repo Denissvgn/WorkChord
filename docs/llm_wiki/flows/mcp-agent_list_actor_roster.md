@@ -238,4 +238,4 @@ flowchart LR
 
 ## Behavior
 
-This flow starts at `agent_list_actor_roster` and is classified as `mcp`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.
+Returns the actor roster visible to the calling agent with each actor's role, profile, state and model bindings. An enabled actor, and an actor still waiting to be connected (lifecycle `onboarding`), carry their selectable bindings, so a reader sees the model a waiting member will run without a second read; a plainly disabled actor carries none. Every reader gets the same secret-free binding projection: catalog key, provider, alias, tiers, tags and revisions, never a credential or provider secret. The read writes nothing.

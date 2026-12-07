@@ -12,6 +12,8 @@ Cookie, native bearer, actor, and operator credentials resolve to one principal;
 
 The restricted onboarding acknowledgement has a dedicated token-only boundary. Its existing exact handoff verifier validates the credential before binding integration authority; ambient cookies, bearer sessions, and operator headers cannot be mixed into that request.
 
+Workspace admin checks read the membership role on every request, so a revoked role ends admin access for every existing session at its next request. A GET from an agent key holding `admin:read` (without full `admin`) to a route in the admin-read list is admitted as a read-only admin read, audited, and its JSON response is redacted on the way out. An agent's read-only admin browser session may send only reads and its own sign-out. Sensitive admin writes listed in `STEP_UP_ROUTES` additionally need a live elevation of the admin's session (a fresh sign-in, or a local admin code in a trusted-local workspace) unless step-up is switched off; the admin key and agent keys are not asked. Supplier account and capacity routes need a planning, team or admin scope to read and the admin scope to write, except that a worker reads its own capacity.
+
 ## Imports
 
 | Source | Symbols |

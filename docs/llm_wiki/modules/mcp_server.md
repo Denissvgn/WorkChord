@@ -10,6 +10,8 @@ MCP uses the shared principal/project authority and command owner. Its establish
 
 A planning command rejected by the domain returns its scoped conflict code and public message over MCP. The PM can use the same reason reported by REST to refresh or reconcile the plan. An unexpected implementation exception retains the generic error response.
 
+Agents holding `admin:read` get three read-only admin tools (`system_get_admin_settings`, `system_get_admin_team_setup_status`, `system_get_admin_model_catalog`). Each runs in an admin-read context mirroring REST: read-only authority, a transient admin reader instead of the stored actor, one audit row per route template read, and the same redaction. Supplier quota and model card tools expose measurement reporting, account and capacity reads, and card reads and audited card writes.
+
 ## Imports
 
 | Source | Symbols |

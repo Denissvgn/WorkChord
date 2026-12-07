@@ -233,4 +233,4 @@ flowchart LR
 
 ## Behavior
 
-This flow starts at `agent_get_supplier_quota` and is classified as `mcp`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.
+MCP read of one supplier account, or every account, with its quota windows (used, remaining, reset time, source and age), using the REST read's visibility: agents with a planning, team or admin scope see amounts, and an agent without those scopes is refused. Window resets are shown lazily: a window past its reset reads as the next instance without writing.

@@ -13,6 +13,8 @@ _Auto-generated from `Authority` in `backend/app/authority.py`._
 
 Managed authority combines a durable principal, workspace/project roles, and actor scopes. ORM reads constrain related records and writes require the relevant action; review is distinct from execution. Trusted-local collaboration is an explicit deployment mode. A read-only authority (a paired observer) is allowed reads only: `allows` refuses every other action and ORM writes under it are refused with no personal-record exemption. Narrow internal identity resolution and verified system integrations are server-owned boundaries, not caller-provided identity claims.
 
+`operator` covers owner and operator workspace roles, the admin key, a trusted-local agent with `admin`, and a trusted-local session confirmed with a local admin code (`local_admin`). `admin_read` marks an agent's audited, read-only admin read; `elevated_until` carries a live step-up elevation.
+
 ## Attributes
 
 | Name | Type | Default | Description |

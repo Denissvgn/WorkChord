@@ -14,6 +14,8 @@ Direct lifecycle changes retain planned, active, resolved and closed values; sum
 
 For scheduled work, the forecast follows what happened: a start moves the task to the actual day and keeps its length, earlier or later, and a submit ends it on the actual day. A later end shifts planned dependents; the server makes that shift itself, so a caller without planning scope can still start late work.
 
+Closing records acceptance: a status change to `closed` without review evidence is refused, so work is closed only through a review, an assigned verifier's verdict or an owner override. Acceptance needs every prerequisite closed, judged when the accepting command finishes. A start may rely on a prerequisite that is accepted and awaiting its merge; the start records the prerequisites and approvals it relied on.
+
 ## Imports
 
 | Source | Symbols |

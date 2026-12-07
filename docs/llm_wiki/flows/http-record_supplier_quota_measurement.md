@@ -135,4 +135,6 @@ flowchart LR
 
 ## Behavior
 
-This flow starts at `record_supplier_quota_measurement` and is classified as `http`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.
+`POST /api/agent/supplier-quota/measurements` records what the agent's harness usage display shows: weekly windows (key, used percent, reset time), `observed_at`, an optional harness and an optional `session_limited_until`. It refuses an observation more than five minutes in the future, a reset not after `observed_at` or more than 31 days ahead, and a session limit more than seven days ahead.
+
+Locks are taken actor first, then account. The first measurement of an agent without an account creates and links its subscription account (`<provider>-<harness>-subscription`), which needs a bound catalog model and a known harness. Under the account lock it records nothing when the actor opted out, was relinked, or the account is disabled or not a subscription, and reports the reason. Each window is set from the measurement: the newest observation wins, an older one is recorded as superseded, a measured reset closes the old window instance, and a repeated measurement with different values is a conflict. Run estimates are then replaced by measured usage. A session limit is informational and cleared by the next measurement without one. The response shows the account at the caller's visibility (amounts for PM readers, the worker's own view otherwise).

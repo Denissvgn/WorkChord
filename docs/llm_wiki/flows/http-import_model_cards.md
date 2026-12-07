@@ -184,4 +184,4 @@ flowchart LR
 
 ## Behavior
 
-This flow starts at `import_model_cards` and is classified as `http`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.
+`POST /api/agent/model-cards/import` creates or replaces model cards from a batch and needs the `catalog:write` scope. Each card is validated and judged on its own, so one refusal does not stop the others: invalid cards, keys repeated in the batch, unknown catalog keys or keys already held by another card, an `expected_revision` for a missing card, retired cards and stale revisions are reported as refusals with their index, key and field. A card whose content already matches is reported unchanged and keeps its revision, so repeating a batch is safe. A dry run reports the same outcome and writes nothing; otherwise changed cards advance their revision and one `model_card.import` audit event lists the created and updated keys. Cards are reference material and never feed a routing decision.

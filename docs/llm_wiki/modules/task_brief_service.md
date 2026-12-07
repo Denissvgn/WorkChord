@@ -12,6 +12,8 @@ Actual dependency changes invalidate current progress and acceptance through gen
 
 Formal review on a project with the different-publisher policy requires the assigned verifier’s command to have checked the current task, brief and artifact revisions. A new artifact or changed task version requires a new candidate check before acceptance.
 
+An accepting review also requires closed prerequisites after the verified merge, deferred to the end of the command for real acceptances. Acceptance that was really given for work already closed can be recorded afterwards under the same independence, publisher-policy and override rules, without changing status, dates or progress.
+
 ## Imports
 
 | Source | Symbols |

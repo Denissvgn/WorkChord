@@ -76,4 +76,4 @@
 
 ## Behavior
 
-The worker presents the server-selected assignment and current queue revision. Begin rechecks task readiness and routing state, then creates the next claim generation and its run in one transaction. When the project requires different publishers for implementation and review, begin also requires a worker profile and an observed model that resolves to a publisher.
+The worker presents the server-selected assignment and current queue revision. Begin rechecks task readiness and routing state, and refuses early when the agent's supplier quota, cost total or allocation is used up or its subscription account holds dispatch. It then creates the next claim generation and its run in one transaction; starting the run reserves its expected supplier charge under the account lock and is refused if the limit no longer allows it. When the project requires different publishers for implementation and review, begin also requires a worker profile and an observed model that resolves to a publisher.

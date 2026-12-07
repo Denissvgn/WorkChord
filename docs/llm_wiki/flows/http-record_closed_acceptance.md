@@ -234,4 +234,6 @@ flowchart LR
 
 ## Behavior
 
-This flow starts at `record_closed_acceptance` and is classified as `http`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.
+Records an acceptance that was really given for work that is already closed, since closing is terminal and closed work without an acceptance record could otherwise never get one. It needs closed, uncanceled leaf work, the caller's expected version and matching brief and artifact revisions; agents are refused (an assigned verifier uses its verification command) and the admin key needs an explicit accountable override with a reason.
+
+The same reviewer independence, publisher policy and accountable-override rules as an accepting review apply; under a different-publisher policy only an owner may decide. The status, dates and progress stay as they are. The task version advances, the acceptance principal and version are set, and a review record (`review` or `owner_override`) and a `closed_acceptance_recorded` timeline event name the principal, reason and evidence.

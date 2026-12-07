@@ -18,6 +18,8 @@ Project removal requires management permission. Audit append checks live scope e
 
 A validated controller command grants one queue-revision update for a named actor. A worker’s live claim can grant one change to the blocked reason reported by its event. These grants are consumed during the write. Workspace operators control changes to the project’s review-publisher policy.
 
+Workspace admin authority (`operator`) is an owner or operator workspace role, the static admin key, a trusted-local agent with the `admin` scope, or a trusted-local browser session confirmed with a local admin code whose write carries its CSRF token. A confirmed local session also carries its elevation end. An agent request admitted under `admin:read` is marked `admin_read` and read-only: it passes only the read half of the workspace-admin check, on the listed admin reads.
+
 ## Imports
 
 | Source | Symbols |

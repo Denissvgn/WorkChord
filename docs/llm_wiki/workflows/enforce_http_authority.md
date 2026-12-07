@@ -35,4 +35,4 @@
 
 ## Behavior
 
-This workflow starts at `http_authority.enforce_http_authority`. The generated sequence is a bounded static projection; runtime ordering, branching, and side effects require source-level confirmation.
+Runs before every API route. Public paths, the onboarding acknowledgement and explicit public capabilities pass without identity. Otherwise the request must resolve to one principal; an agent's read-only admin session and other observers may send only their permitted reads and sign-out. An agent key holding `admin:read` (without full `admin`) that sends GET to a listed admin read is marked admin-read and read-only, and the read is audited. Other agent requests need a task, team or supplier scope matching the route, with a worker allowed to read its own supplier capacity. A bounded `X-Expected-Revisions` map is parsed into revision context, unclassified routes are refused, and sensitive admin writes from an admin session without a live elevation are refused with `step_up_required` before task writes check project permission.

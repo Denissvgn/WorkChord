@@ -72,6 +72,6 @@
 
 ## Behavior
 
-The assigned verifier reports its observed model with the verdict. Where publisher independence is required, a pass also identifies the exact candidate digest. Before acceptance, the service revalidates the reviewer binding, contributor history, artifact revisions and applicable GitHub head or commit range.
+The assigned verifier reports its observed model with the verdict. Where publisher independence is required, a pass also identifies the exact candidate digest. Before acceptance, the service revalidates the reviewer binding, contributor history, artifact revisions and applicable GitHub head or commit range. A pass on Implemented work whose delivery pull request is not yet verified as merged is kept as a pending approval of the exact candidate, which lets dependants start on the work as accepted, awaiting merge; acceptance itself needs every prerequisite closed, judged when the command finishes.
 
 Structured criterion findings must match the IDs and revisions in the reviewed submission. A rejection reopens the task and uses the saved submission receipt to identify the original worker. The response marks the handoff ready for that worker or held for the PM and includes reason codes and the rejection count. A mismatched worker hint or a count that reaches `escalate_after_failed_runs` (two by default) stops automatic assignment creation.

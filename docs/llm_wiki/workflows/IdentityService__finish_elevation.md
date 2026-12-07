@@ -40,4 +40,4 @@ not report it cannot elevate a session.
 
 ## Behavior
 
-This workflow starts at `identity_service.IdentityService._finish_elevation`. The generated sequence is a bounded static projection; runtime ordering, branching, and side effects require source-level confirmation.
+Completes a step-up started at `GET /api/auth/elevate`. It consumes the login attempt for this browser, applies the per-person failed-attempt limit, and requires that the attempt's session is still live and is the cookie session completing the callback. It verifies the provider's tokens, requires the identity subject to be the session's own principal (`step_up_identity_mismatch`), the principal to be an enabled human holding the owner or operator role, and the provider to report `auth_time` no older than the elevation request (`step_up_unsupported_provider`, `step_up_not_fresh`). Every refusal except the rate limit is audited and committed before the error. On success the session's `elevated_until` is set to now plus the step-up lifetime, an `admin_elevation_granted` row is written, and no new session is issued.

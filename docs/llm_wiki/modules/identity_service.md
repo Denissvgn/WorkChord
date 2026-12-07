@@ -10,6 +10,8 @@ OIDC authorization-code sign-in verifies PKCE, browser-bound state, nonce, RS256
 
 An agent principal retains the actor’s explicit profile binding. Principal account disablement is independent of actor runtime activation; a restricted acknowledgement cannot revive an explicitly disabled principal.
 
+A workspace admin's session can be elevated for sensitive admin writes by a fresh re-authentication: the login attempt is bound to that session and sent with `prompt=login` and `max_age=0`, and the callback elevates the same session only when the provider confirms the session's own subject, the person still holds the owner or operator role, and the reported `auth_time` is not older than the request. Elevation lasts a fixed step-up lifetime and issues no new session. An agent key holding `admin:read` can be exchanged for a short read-only admin browser session that is audited and never renewed.
+
 ## Imports
 
 | Source | Symbols |

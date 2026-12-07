@@ -234,4 +234,6 @@ flowchart LR
 
 ## Behavior
 
-This flow starts at `read_supplier_capacity` and is classified as `http`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.
+`GET /api/supplier-capacity` returns what each catalog model, and each agent bound to it, can still take, with every input of the calculation, optionally filtered by account, catalog key or actor. Available units are the smallest remainder of the windows that apply to the model, capped by the agent's allocation where one exists; available hours divide them by the model's consumption weight (measured median of recent samples, or a person-entered weight). No account or measurement reads `unknown` and no weight reads `learning`, never zero.
+
+Visibility follows `read_access`: operators see everything, PM agents amounts, people percentages, and an agent without a planning or team scope only its own capacity, with the account total hidden. The read writes nothing.

@@ -12,6 +12,8 @@ Personal calendar choices apply to each relevant year across that person's alloc
 
 An uncovered year in a saved commitment leaves its proportional daily effort uncertain, including when its allocation belongs to another project. The draft carries a warning for the visible capacity owner. Publishing a baseline requires that owner to reconcile the underlying annual rules.
 
+Agent rows that draw on a supplier account with a known model weight are planned by quota instead of days (`QuotaPlanner`): their available hours come from the account's projected quota, the iteration's model target and the target utilization, and quota findings are reported beside the day-based issues. Advisory quota findings (drift, unknown quota) never block a schedule.
+
 ## Imports
 
 | Source | Symbols |

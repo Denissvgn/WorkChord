@@ -11,6 +11,8 @@ _Auto-generated from `IdentityService` in `backend/app/services/identity_service
 
 OIDC authorization-code sign-in verifies PKCE, browser-bound state, nonce, RS256 signature, issuer, audience, expiry and token bindings before mapping the stable issuer/subject. Sessions are opaque and revocable. Renewal issues a successor at the same access level and original sign-in time, capped by the absolute renewal limit for that level, and can rotate the source. Guest ownership transfer requires token proof or reasoned operator recovery, preserves original attribution, and rotates share links. Bounded retention anonymizes expired metadata while retaining referenced identity rows.
 
+It also completes step-up re-authentication for a workspace admin's existing session (bound attempt, same subject, live admin role, fresh `auth_time`), and issues the short, never-renewed read-only admin session for an agent key holding `admin:read`.
+
 ## Attributes
 
 *No annotated attributes found.*

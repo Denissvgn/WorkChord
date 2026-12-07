@@ -26,6 +26,8 @@ A change to a queued verification's reviewer or binding requires fresh evidence 
 
 Work discovery, fencing and recovery read the same live assignment and run states used by planning-window and allocation checks. An unused allocation can be removed without advancing the versions of unrelated issued tasks.
 
+Supplier limits gate agent work: assignment creation and begin refuse an agent whose supplier quota, cost total or allocation is used up or whose subscription account holds dispatch, and the work queue reports such rows as blocked, reading the limits once per queue read. Starting a run reserves its expected charge under the account lock. Granting or revoking `admin:read` in an actor update is recorded in the command audit. The actor roster carries model bindings for enabled actors and for actors still waiting to be connected (`onboarding`).
+
 ## Imports
 
 | Source | Symbols |

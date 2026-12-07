@@ -238,4 +238,4 @@ flowchart LR
 
 ## Behavior
 
-This flow starts at `workspace_create_triage_item` and is classified as `mcp`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.
+The MCP tool files a triage item as the authenticated agent, with idempotent replay of the same command. Agent-filed items must carry a project hint, at least one label, a priority hint and a `source` naming the run or review that produced the item; a refusal names the missing fields and lists the valid projects and labels. The item and its command audit event are written in one transaction; the response reports any remaining `missing_details`.

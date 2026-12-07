@@ -135,4 +135,4 @@ flowchart LR
 
 ## Behavior
 
-This flow starts at `set_supplier_allocation` and is classified as `http`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.
+Sets an API agent's cost allocation out of its account's month total. Only a person with admin authority may set it (`person_admin_required` for agent keys). Locks are taken actor first, then account, and the account revision is checked. It refuses subscription accounts (`supplier_account_not_api`) and actors not linked to the account. An unchanged amount returns the account unchanged; a new or larger allocation needs a reason; the allocations of all agents may never sum above the total (the refusal names total, allocated and requested amounts). The change is recorded with the principal and reason in the quota ledger. Work is then handed to the agent only while its allocation and the total both keep the minimum reservation.

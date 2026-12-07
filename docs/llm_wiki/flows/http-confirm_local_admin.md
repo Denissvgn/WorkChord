@@ -218,4 +218,6 @@ flowchart LR
 
 ## Behavior
 
-This flow starts at `confirm_local_admin` and is classified as `http`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.
+`POST /api/auth/local-admin/confirm` confirms a trusted-local browser as workspace admin with a single-use code minted on the server machine by `python -m app.cli.local_admin_code`. It is available only in `trusted_local` mode, to a writable local session without a signed-in principal; anything else is refused with `local_admin_unavailable` (409).
+
+Wrong codes are limited to five per browser session and fifty across the workspace in 15 minutes; while a limit holds one rate-limit refusal is audited per scope. The code (normalized, hashed) must be unused and unexpired; it is consumed atomically. A wrong, used or expired code is refused with `local_admin_code_invalid` (403) and the refusal is committed to the audit before the error. On success the session keeps its local-admin confirmation until it ends, is elevated for the step-up lifetime, receives a CSRF token if it had none, and an `admin_elevation_granted` row is written. The response returns `elevated_until` and the CSRF token that admin writes from this session must carry.

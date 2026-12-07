@@ -155,4 +155,4 @@ flowchart LR
 
 ## Behavior
 
-This flow starts at `get_admin_key_usage` and is classified as `http`. The generated call and data-flow sections are bounded static projections; runtime conditions and side effects require source-level confirmation.
+`GET /api/auth/admin-key-usage` reports whether the static admin key is configured and when, and from what kind of client, it was last used. It needs workspace admin read authority (an owner or operator, the admin key itself, or an agent holding `admin:read`, for which the read is audited and redacted). The key value and the full User-Agent are never stored or returned; only a derived client kind is kept. The response is `no-store` and the read writes nothing.
