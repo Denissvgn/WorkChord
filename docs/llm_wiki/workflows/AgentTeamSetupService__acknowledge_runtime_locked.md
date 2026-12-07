@@ -8,13 +8,14 @@
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
 1. `agent_service.AgentPermissionError`
 2. `agent_team_setup.load_stored_agent_team_member`
-3. `commands.commit_or_flush`
-4. `agent_team_setup.AgentTeamRuntimeAcknowledgementResponse`
-5. `agent_team_setup.load_stored_agent_team_master`
-6. `time.utc_now`
+3. `time.utc_now`
+4. `commands.commit_or_flush`
+5. `agent_team_setup.AgentTeamRuntimeAcknowledgementResponse`
+6. `agent_team_setup.load_stored_agent_team_master`
 7. `time.utc_now`
-8. `commands.commit_or_flush`
-9. `agent_team_setup.AgentTeamRuntimeAcknowledgementResponse`
+8. `time.utc_now`
+9. `commands.commit_or_flush`
+10. `agent_team_setup.AgentTeamRuntimeAcknowledgementResponse`
 
 ## Touches
 

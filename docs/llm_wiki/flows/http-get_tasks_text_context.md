@@ -113,16 +113,16 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_tasks_text_context | db.scalar | 869 | `db.scalar(...)` |
-| get_tasks_text_context | select(…).where | 869 | `select(Iteration.revision).where(...)` |
-| get_tasks_text_context | select | 869 | `select(Iteration.revision)` |
-| get_tasks_text_context | HTTPException | 871 | `HTTPException(404, detail='Iteration not found or inaccessible')` |
-| get_tasks_text_context | service.get_tasks_as_text | 872 | `service.get_tasks_as_text(iteration_id)` |
-| get_tasks_text_context | db.scalar | 873 | `db.scalar(...)` |
-| get_tasks_text_context | select(…).where | 873 | `select(Iteration.revision).where(...)` |
-| get_tasks_text_context | select | 873 | `select(Iteration.revision)` |
-| get_tasks_text_context | AggregateVersionConflict | 875 | `AggregateVersionConflict(iteration_id, before, after)` |
-| get_tasks_text_context | TaskTextContext | 876 | `TaskTextContext(text=text, iteration_id=iteration_id, iteration_revision=before)` |
+| get_tasks_text_context | db.scalar | 848 | `db.scalar(...)` |
+| get_tasks_text_context | select(…).where | 848 | `select(Iteration.revision).where(...)` |
+| get_tasks_text_context | select | 848 | `select(Iteration.revision)` |
+| get_tasks_text_context | HTTPException | 850 | `HTTPException(404, detail='Iteration not found or inaccessible')` |
+| get_tasks_text_context | service.get_tasks_as_text | 851 | `service.get_tasks_as_text(iteration_id)` |
+| get_tasks_text_context | db.scalar | 852 | `db.scalar(...)` |
+| get_tasks_text_context | select(…).where | 852 | `select(Iteration.revision).where(...)` |
+| get_tasks_text_context | select | 852 | `select(Iteration.revision)` |
+| get_tasks_text_context | AggregateVersionConflict | 854 | `AggregateVersionConflict(iteration_id, before, after)` |
+| get_tasks_text_context | TaskTextContext | 855 | `TaskTextContext(text=text, iteration_id=iteration_id, iteration_revision=before)` |
 
 ### Boundary effects
 
@@ -132,14 +132,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_tasks_text_context` | `db.scalar` | 869 |
-| unresolved_call | `get_tasks_text_context` | `select(Iteration.revision).where` | 869 |
-| external_call | `get_tasks_text_context` | `select` | 869 |
-| external_call | `get_tasks_text_context` | `HTTPException` | 871 |
-| unresolved_call | `get_tasks_text_context` | `service.get_tasks_as_text` | 872 |
-| unresolved_call | `get_tasks_text_context` | `db.scalar` | 873 |
-| unresolved_call | `get_tasks_text_context` | `select(Iteration.revision).where` | 873 |
-| external_call | `get_tasks_text_context` | `select` | 873 |
+| unresolved_call | `get_tasks_text_context` | `db.scalar` | 848 |
+| unresolved_call | `get_tasks_text_context` | `select(Iteration.revision).where` | 848 |
+| external_call | `get_tasks_text_context` | `select` | 848 |
+| external_call | `get_tasks_text_context` | `HTTPException` | 850 |
+| unresolved_call | `get_tasks_text_context` | `service.get_tasks_as_text` | 851 |
+| unresolved_call | `get_tasks_text_context` | `db.scalar` | 852 |
+| unresolved_call | `get_tasks_text_context` | `select(Iteration.revision).where` | 852 |
+| external_call | `get_tasks_text_context` | `select` | 852 |
 
 ## Behavior
 

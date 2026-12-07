@@ -71,11 +71,11 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| refresh_github_external_link | github_service.refresh_pull_request_status | 523 | `github_service.refresh_pull_request_status(link_id)` |
-| refresh_github_external_link | HTTPException | 525 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
-| refresh_github_external_link | str | 527 | `str(e)` |
-| refresh_github_external_link | HTTPException | 531 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| refresh_github_external_link | link_service.link_to_response | 535 | `link_service.link_to_response(link)` |
+| refresh_github_external_link | github_service.refresh_pull_request_status | 509 | `github_service.refresh_pull_request_status(link_id)` |
+| refresh_github_external_link | HTTPException | 511 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
+| refresh_github_external_link | str | 513 | `str(e)` |
+| refresh_github_external_link | HTTPException | 517 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| refresh_github_external_link | link_service.link_to_response | 521 | `link_service.link_to_response(link)` |
 
 ### Boundary effects
 
@@ -85,10 +85,10 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `refresh_github_external_link` | `github_service.refresh_pull_request_status` | 523 |
-| external_call | `refresh_github_external_link` | `HTTPException` | 525 |
-| external_call | `refresh_github_external_link` | `HTTPException` | 531 |
-| unresolved_call | `refresh_github_external_link` | `link_service.link_to_response` | 535 |
+| unresolved_call | `refresh_github_external_link` | `github_service.refresh_pull_request_status` | 509 |
+| external_call | `refresh_github_external_link` | `HTTPException` | 511 |
+| external_call | `refresh_github_external_link` | `HTTPException` | 517 |
+| unresolved_call | `refresh_github_external_link` | `link_service.link_to_response` | 521 |
 
 ## Behavior
 

@@ -49,8 +49,9 @@ flowchart LR
     n6["backend/app/services/agent_team_setup_service.py"]
     n7["backend/app/services/identity_service.py"]
     n8["backend/tests/test_agent_team_runtime_identity.py"]
-    n9["backend/tests/test_agent_team_setup.py"]
-    n10["backend/tests/test_agent_team_setup_stored_contract.py"]
+    n9["backend/tests/test_agent_team_runtime_identity_settle.py"]
+    n10["backend/tests/test_agent_team_setup.py"]
+    n11["backend/tests/test_agent_team_setup_stored_contract.py"]
     n1 --> n0
     n2 --> n0
     n2 --> n1
@@ -66,16 +67,16 @@ flowchart LR
     n8 --> n3
     n8 --> n5
     n8 --> n6
-    n8 --> n9
     n8 --> n10
-    n9 --> n0
+    n8 --> n11
     n9 --> n1
-    n9 --> n2
     n9 --> n3
     n9 --> n4
     n9 --> n5
     n9 --> n6
-    n9 --> n7
+    n9 --> n8
+    n9 --> n10
+    n9 --> n11
     n10 --> n0
     n10 --> n1
     n10 --> n2
@@ -84,7 +85,15 @@ flowchart LR
     n10 --> n5
     n10 --> n6
     n10 --> n7
-    n10 --> n9
+    n11 --> n0
+    n11 --> n1
+    n11 --> n2
+    n11 --> n3
+    n11 --> n4
+    n11 --> n5
+    n11 --> n6
+    n11 --> n7
+    n11 --> n10
     click n0 "../modules/config.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/app_main.md"
@@ -94,8 +103,9 @@ flowchart LR
     click n6 "../modules/agent_team_setup_service.md"
     click n7 "../modules/identity_service.md"
     click n8 "../modules/test_agent_team_runtime_identity.md"
-    click n9 "../modules/test_agent_team_setup.md"
-    click n10 "../modules/test_agent_team_setup_stored_contract.md"
+    click n9 "../modules/test_agent_team_runtime_identity_settle.md"
+    click n10 "../modules/test_agent_team_setup.md"
+    click n11 "../modules/test_agent_team_setup_stored_contract.md"
 ```
 
 ### Internal neighbors
@@ -103,6 +113,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | [test_agent_team_runtime_identity](../modules/test_agent_team_runtime_identity.md) |
+| Inbound | [test_agent_team_runtime_identity_settle](../modules/test_agent_team_runtime_identity_settle.md) |
 | Outbound | [config](../modules/config.md) |
 | Outbound | [app_database](../modules/app_database.md) |
 | Outbound | [app_main](../modules/app_main.md) |

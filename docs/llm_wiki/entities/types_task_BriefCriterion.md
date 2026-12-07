@@ -1,6 +1,6 @@
 # BriefCriterion
 
-**Location:** `frontend/src/types/task.ts:473`
+**Location:** `frontend/src/types/task.ts:460`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

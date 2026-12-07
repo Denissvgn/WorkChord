@@ -34,14 +34,14 @@ flowchart LR
     n3["backend/app/models/delivery_dependency.py"]
     n4["_process_import (backend/app/routers/export.py)"]
     n5["backend/app/routers/iterations.py"]
-    n6["backend/app/services/accepted_prerequisites.py"]
-    n7["backend/app/services/agent_planning_service.py"]
-    n8["_dependency_task (backend/app/services/agent_readiness.py)"]
-    n9["evaluate_agent_readiness (backend/app/services/agent_readiness.py)"]
-    n10["backend/app/services/agent_service.py"]
-    n11["backend/app/services/agent_work_service.py"]
-    n12["BacklogSnapshotService.restore (backend/app/services/backlog_snapshot_service.py)"]
-    n13["backend/app/services/delivery_dependency_service.py"]
+    n6["backend/app/services/agent_planning_service.py"]
+    n7["_dependency_task (backend/app/services/agent_readiness.py)"]
+    n8["evaluate_agent_readiness (backend/app/services/agent_readiness.py)"]
+    n9["backend/app/services/agent_service.py"]
+    n10["backend/app/services/agent_work_service.py"]
+    n11["BacklogSnapshotService.restore (backend/app/services/backlog_snapshot_service.py)"]
+    n12["backend/app/services/delivery_dependency_service.py"]
+    n13["backend/app/services/dependency_order.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -61,14 +61,14 @@ flowchart LR
     click n3 "../modules/models_delivery_dependency.md"
     click n4 "../modules/export.md"
     click n5 "../modules/iterations.md"
-    click n6 "../modules/accepted_prerequisites.md"
-    click n7 "../modules/agent_planning_service.md"
+    click n6 "../modules/agent_planning_service.md"
+    click n7 "../modules/agent_readiness.md"
     click n8 "../modules/agent_readiness.md"
-    click n9 "../modules/agent_readiness.md"
-    click n10 "../modules/agent_service.md"
-    click n11 "../modules/agent_work_service.md"
-    click n12 "../modules/backlog_snapshot_service.md"
-    click n13 "../modules/delivery_dependency_service.md"
+    click n9 "../modules/agent_service.md"
+    click n10 "../modules/agent_work_service.md"
+    click n11 "../modules/backlog_snapshot_service.md"
+    click n12 "../modules/delivery_dependency_service.md"
+    click n13 "../modules/dependency_order.md"
 ```
 
 ### Summary
@@ -91,7 +91,6 @@ flowchart LR
 | `delivery_dependency` | import | [models_delivery_dependency](../modules/models_delivery_dependency.md) | — |
 | `_process_import` | call | [export](../modules/export.md) | 1 |
 | `iterations` | import | [iterations](../modules/iterations.md) | — |
-| `accepted_prerequisites` | import | [accepted_prerequisites](../modules/accepted_prerequisites.md) | — |
 | `agent_planning_service` | import | [agent_planning_service](../modules/agent_planning_service.md) | — |
 | `_dependency_task` | type_reference | [agent_readiness](../modules/agent_readiness.md) | — |
 | `evaluate_agent_readiness` | type_reference | [agent_readiness](../modules/agent_readiness.md) | — |
@@ -99,5 +98,6 @@ flowchart LR
 | `agent_work_service` | import | [agent_work_service](../modules/agent_work_service.md) | — |
 | `BacklogSnapshotService.restore` | call | [backlog_snapshot_service](../modules/backlog_snapshot_service.md) | 1 |
 | `delivery_dependency_service` | import | [delivery_dependency_service](../modules/delivery_dependency_service.md) | — |
+| `dependency_order` | import | [dependency_order](../modules/dependency_order.md) | — |
 
-> References: showing 12 of 62 logical references; 50 omitted by the 12-row generated summary limit.
+> References: showing 12 of 60 logical references; 48 omitted by the 12-row generated summary limit.

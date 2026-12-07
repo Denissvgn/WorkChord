@@ -7,6 +7,7 @@ from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.database_config import parse_database_configuration
+from app.demo_mode import is_demo_admin_key
 
 
 class Settings(BaseSettings):
@@ -116,6 +117,8 @@ class Settings(BaseSettings):
     mcp_http_host: str = "127.0.0.1"
     mcp_unsafe_allow_public_binding: bool = False
     workchord_admin_api_key: str = ""
+    # A throwaway demo server only: it accepts the published demo admin key (see app.demo_mode).
+    workchord_demo_mode: bool = False
     workchord_auth_mode: Literal["managed", "trusted_local"] = "managed"
     # A caller presenting this value in X-Readiness-Detail-Token receives the
     # detailed readiness payload in managed mode. Empty keeps it status-only.
@@ -300,6 +303,14 @@ class Settings(BaseSettings):
             raise ValueError(
                 "Production maintenance mode requires an explicit MAINTENANCE_REVISION"
             )
+
+        if is_demo_admin_key(self.workchord_admin_api_key) and not self.workchord_demo_mode:
+            raise ValueError(
+                "WORKCHORD_ADMIN_API_KEY is the published demo key; set WORKCHORD_DEMO_MODE=true "
+                "on a throwaway demo server or configure a private key"
+            )
+        if self.workchord_demo_mode and self.deployment_environment == "production":
+            raise ValueError("WORKCHORD_DEMO_MODE cannot be enabled in a production deployment")
 
         parse_database_configuration(self)
         return self

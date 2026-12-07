@@ -1,6 +1,6 @@
 # GroundedFact
 
-**Location:** `frontend/src/types/task.ts:275`
+**Location:** `frontend/src/types/task.ts:262`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

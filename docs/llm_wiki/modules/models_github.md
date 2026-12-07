@@ -29,7 +29,6 @@ flowchart LR
     n5["backend/app/services/project_github_repository_service.py"]
     n6["backend/app/utils/time.py"]
     n7["backend/tests/migrations/test_project_github_repositories_migration.py"]
-    n8["backend/tests/test_closed_acceptance_record.py"]
     n1 --> n2
     n2 --> n0
     n2 --> n6
@@ -38,8 +37,6 @@ flowchart LR
     n5 --> n2
     n7 --> n2
     n7 --> n6
-    n8 --> n2
-    n8 --> n4
     click n0 "../modules/app_database.md"
     click n1 "../modules/models___init__.md"
     click n2 "../modules/models_github.md"
@@ -48,7 +45,6 @@ flowchart LR
     click n5 "../modules/project_github_repository_service.md"
     click n6 "../modules/time.md"
     click n7 "../modules/test_project_github_repositories_migration.md"
-    click n8 "../modules/test_closed_acceptance_record.md"
 ```
 
 ### Internal neighbors
@@ -60,7 +56,6 @@ flowchart LR
 | Inbound | [github_status_automation_service](../modules/github_status_automation_service.md) |
 | Inbound | [project_github_repository_service](../modules/project_github_repository_service.md) |
 | Inbound | [test_project_github_repositories_migration](../modules/test_project_github_repositories_migration.md) |
-| Inbound | [test_closed_acceptance_record](../modules/test_closed_acceptance_record.md) |
 | Outbound | [app_database](../modules/app_database.md) |
 | Outbound | [time](../modules/time.md) |
 

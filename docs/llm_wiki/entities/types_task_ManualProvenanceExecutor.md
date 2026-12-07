@@ -1,6 +1,6 @@
 # ManualProvenanceExecutor
 
-**Location:** `frontend/src/types/task.ts:614`
+**Location:** `frontend/src/types/task.ts:601`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

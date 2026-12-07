@@ -18,23 +18,21 @@ Formal review on a project with the different-publisher policy requires the assi
 |--------|---------|
 | `app.authority` | `AuthorityError`, `require_owner_override`, `require_project` |
 | `app.autonomy.canonical` | `sha256_hex` |
-| `app.commands` | `atomic_command`, `command_transaction`, `command_transaction`, `current_command`, `current_command`, `PlanningConflict`, `current_command`, `PlanningConflict` |
+| `app.commands` | `atomic_command`, `command_transaction`, `command_transaction`, `current_command`, `current_command`, `PlanningConflict`, `current_command` |
 | `app.models.autonomy` | `AgentWorkPackage` |
 | `app.models.task` | `Task` |
 | `app.models.task_brief` | `TaskBriefRevision`, `TaskProgressRecord`, `TaskReviewRecord` |
-| `app.schemas.task_brief` | `ClosedAcceptanceWrite`, `TaskBrief`, `OwnerAcceptanceWrite`, `ProgressWrite`, `TaskReviewWrite`, `BriefCriterion` |
+| `app.schemas.task_brief` | `TaskBrief`, `OwnerAcceptanceWrite`, `ProgressWrite`, `TaskReviewWrite`, `BriefCriterion` |
 | `app.schemas.task_routing` | `DEFAULT_FAILED_RUN_LIMIT`, `TaskRouting` |
-| `app.services.accepted_prerequisites` | `require_closed_prerequisites` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
 | `app.services.delivery_merge_gate` | `require_merged_delivery` |
 | `app.services.identity_service` | `acting_principal_id` |
-| `app.services.review_provenance` | `different_publisher_required`, `different_publisher_required`, `different_publisher_required` |
+| `app.services.review_provenance` | `different_publisher_required`, `different_publisher_required` |
 | `app.services.snapshot_service` | `SnapshotService` |
-| `app.services.task_replacement_service` | `require_acceptable`, `require_acceptable` |
+| `app.services.task_replacement_service` | `require_acceptable` |
 | `app.services.task_review_projection` | `acting_reviewer_contributed` |
 | `app.services.task_routing_service` | `resolve_routing`, `enforce_routing`, `enforce_routing`, `check_routing`, `convert_text_routing` |
 | `app.services.task_service` | `TaskService` |
-| `app.utils.time` | `utc_now` |
 | `copy` | `copy` |
 | `dataclasses` | `replace` |
 | `re` | `re` |
@@ -59,8 +57,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (37) |
-| Outbound | `backend` (19) |
+| Inbound | `backend` (35) |
+| Outbound | `backend` (17) |
 
 ### External packages
 
@@ -68,13 +66,13 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 51 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 47 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [TaskBriefService](../entities/TaskBriefService.md) | 212 | — | — |
+| [TaskBriefService](../entities/TaskBriefService.md) | 211 | — | — |
 
 ## Functions
 

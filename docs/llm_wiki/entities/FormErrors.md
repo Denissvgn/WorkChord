@@ -1,6 +1,6 @@
 # FormErrors
 
-**Location:** `frontend/src/components/settings/GitHubSettingsPanel.tsx:52`
+**Location:** `frontend/src/components/settings/GitHubSettingsPanel.tsx:51`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [GitHubSettingsPanel](../modules/GitHubSettingsPanel.md)

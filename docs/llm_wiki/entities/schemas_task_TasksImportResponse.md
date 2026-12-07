@@ -1,6 +1,6 @@
 # TasksImportResponse
 
-**Location:** `backend/app/schemas/task.py:432`
+**Location:** `backend/app/schemas/task.py:413`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task](../modules/schemas_task.md)

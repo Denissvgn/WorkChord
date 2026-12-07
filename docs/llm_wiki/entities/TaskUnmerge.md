@@ -1,6 +1,6 @@
 # TaskUnmerge
 
-**Location:** `backend/app/schemas/task.py:319`
+**Location:** `backend/app/schemas/task.py:300`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task](../modules/schemas_task.md)

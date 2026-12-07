@@ -1,6 +1,6 @@
 # DefinitionField
 
-**Location:** `frontend/src/components/tasks/taskStateChip.ts:19`
+**Location:** `frontend/src/components/tasks/taskStateChip.ts:16`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [taskStateChip](../modules/taskStateChip.md)

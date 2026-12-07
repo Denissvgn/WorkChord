@@ -187,16 +187,16 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| check_release_move | service.check_move | 597 | `service.check_move(release_id, ReleaseMoveRequest(...))` |
-| check_release_move | ReleaseMoveRequest | 597 | `ReleaseMoveRequest(target_project_id=target_project_id, expected_project_id=expected_project_id, unlink_task_ids=unlink_task_ids)` |
-| check_release_move | HTTPException | 603 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| check_release_move | _not_found_detail | 605 | `_not_found_detail(service, 'release', release_id)` |
-| _not_found_detail | resolve_runtime_ui_language | 84 | `resolve_runtime_ui_language(service.db)` |
-| resolve_runtime_ui_language | normalize_language | 411 | `normalize_language(default)` |
+| check_release_move | service.check_move | 595 | `service.check_move(release_id, ReleaseMoveRequest(...))` |
+| check_release_move | ReleaseMoveRequest | 595 | `ReleaseMoveRequest(target_project_id=target_project_id, expected_project_id=expected_project_id, unlink_task_ids=unlink_task_ids)` |
+| check_release_move | HTTPException | 601 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| check_release_move | _not_found_detail | 603 | `_not_found_detail(service, 'release', release_id)` |
+| _not_found_detail | resolve_runtime_ui_language | 82 | `resolve_runtime_ui_language(service.db)` |
+| resolve_runtime_ui_language | normalize_language | 407 | `normalize_language(default)` |
 | normalize_language | str(…).strip().lower | 35 | `str(value or '').strip().lower(data not statically known)` |
 | normalize_language | str(…).strip (backend/app/services/lang…vice.py:normalize_language) | 35 | `str(value or '').strip(data not statically known)` |
 | normalize_language | str (backend/app/services/lang…vice.py:normalize_language) | 35 | `str(...)` |
-| resolve_runtime_ui_language | RuntimeSettingsService.get_app_settings | 416 | `RuntimeSettingsService(db).get_app_settings(data not statically known)` |
+| resolve_runtime_ui_language | RuntimeSettingsService.get_app_settings | 412 | `RuntimeSettingsService(db).get_app_settings(data not statically known)` |
 | RuntimeSettingsService.get_app_settings | RuntimeSettingsService.resolve | 337 | `self.resolve('app.ui_language')` |
 
 ### Boundary effects
@@ -207,8 +207,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `check_release_move` | `service.check_move` | 597 |
-| external_call | `check_release_move` | `HTTPException` | 603 |
+| unresolved_call | `check_release_move` | `service.check_move` | 595 |
+| external_call | `check_release_move` | `HTTPException` | 601 |
 | unresolved_call | `normalize_language` | `str(value or '').strip().lower` | 35 |
 | unresolved_call | `normalize_language` | `str(value or '').strip` | 35 |
 | step_limit | `check_release_move` | `first 12 steps` | 0 |

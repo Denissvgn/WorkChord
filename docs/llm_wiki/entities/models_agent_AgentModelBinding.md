@@ -112,4 +112,4 @@ flowchart LR
 | `AgentModelCatalogService.update_binding` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `agent_routing_service` | import | [agent_routing_service](../modules/agent_routing_service.md) | — |
 
-> References: showing 12 of 58 logical references; 46 omitted by the 12-row generated summary limit.
+> References: showing 12 of 60 logical references; 48 omitted by the 12-row generated summary limit.

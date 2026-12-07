@@ -49,9 +49,9 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [DefinitionReason](../entities/DefinitionReason.md) | Interface | 22 | — | One failed definition criterion, worded by the server as the task's own readiness states it. |
-| [TaskStateChip](../entities/TaskStateChip.md) | Type alias | 6 | <pre><code>&#124; &#123; kind&#58; &#39;blocked&#39; &#125;&#10;    &#124; &#123; kind&#58; &#39;needsDefinition&#39;&#59; taskId&#58; number&#59; reasons&#58; DefinitionReason&#91;&#93; &#125;&#10;    &#124; &#123; kind&#58; &#39;waits&#39;&#59; count&#58; number &#125;&#10;    &#124; &#123; kind&#58; &#39;ready&#39; &#125;&#10;    &#124; &#123; kind&#58; &#39;inReview&#39; &#125;&#10;    &#124; &#123; kind&#58; &#39;acceptedAwaitingMerge&#39; &#125;&#10;    &#124; &#123; kind&#58; &#39;prerequisiteAcceptanceChanged&#39;&#59; count&#58; number &#125;</code></pre> | The one state a row names, chosen by priority: Blocked, Prerequisite acceptance changed, Needs definition, Waits for n, |
-| [DefinitionField](../entities/DefinitionField.md) | Type alias | 19 | `'labels' \| 'brief' \| 'effort'` | The editor field a definition reason is fixed in; null when no single field fixes it. |
+| [DefinitionReason](../entities/DefinitionReason.md) | Interface | 19 | — | One failed definition criterion, worded by the server as the task's own readiness states it. |
+| [TaskStateChip](../entities/TaskStateChip.md) | Type alias | 5 | <pre><code>&#124; &#123; kind&#58; &#39;blocked&#39; &#125;&#10;    &#124; &#123; kind&#58; &#39;needsDefinition&#39;&#59; taskId&#58; number&#59; reasons&#58; DefinitionReason&#91;&#93; &#125;&#10;    &#124; &#123; kind&#58; &#39;waits&#39;&#59; count&#58; number &#125;&#10;    &#124; &#123; kind&#58; &#39;ready&#39; &#125;&#10;    &#124; &#123; kind&#58; &#39;inReview&#39; &#125;</code></pre> | The one state a row names, chosen by priority: Blocked, Needs definition, Waits for n, Ready to start, In review. |
+| [DefinitionField](../entities/DefinitionField.md) | Type alias | 16 | `'labels' \| 'brief' \| 'effort'` | The editor field a definition reason is fixed in; null when no single field fixes it. |
 
 ## Functions
 

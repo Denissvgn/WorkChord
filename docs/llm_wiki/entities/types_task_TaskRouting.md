@@ -1,6 +1,6 @@
 # TaskRouting
 
-**Location:** `frontend/src/types/task.ts:507`
+**Location:** `frontend/src/types/task.ts:494`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

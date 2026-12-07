@@ -234,8 +234,8 @@ flowchart LR
 | require_operator | AuthorityError | 94 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
 | reconcile_window | is_admin_key_principal | 328 | `is_admin_key_principal(actor)` |
 | reconcile_window | actor_has_scope | 332 | `actor_has_scope(actor, 'admin')` |
-| actor_has_scope | actor_scopes | 100 | `actor_scopes(actor)` |
-| actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 92 | `json.loads(actor.scopes)` |
+| actor_has_scope | actor_scopes | 101 | `actor_scopes(actor)` |
+| actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 93 | `json.loads(actor.scopes)` |
 
 ### Boundary effects
 
@@ -253,7 +253,7 @@ flowchart LR
 | unresolved_call | `reconcile_window` | `_EVIDENCE_DIGEST.fullmatch` | 319 |
 | external_call | `reconcile_window` | `ValueError` | 321 |
 | unresolved_call | `require_operator` | `db.info.get` | 92 |
-| external_call | `actor_scopes` | `json.loads` | 92 |
+| external_call | `actor_scopes` | `json.loads` | 93 |
 | step_limit | `reconcile_task_planning_window` | `first 12 steps` | 0 |
 | truncated_flow | `reconcile_task_planning_window` | `depth limit` | 0 |
 

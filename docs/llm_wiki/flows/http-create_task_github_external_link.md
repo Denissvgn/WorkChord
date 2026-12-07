@@ -92,16 +92,16 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| create_task_github_external_link | GitHubExternalLinkCreate.model_validate | 486 | `GitHubExternalLinkCreate.model_validate(raw_data)` |
-| create_task_github_external_link | link_service.create_task_github_link | 487 | `link_service.create_task_github_link(task_id, data.url)` |
-| create_task_github_external_link | HTTPException | 489 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
-| create_task_github_external_link | str | 491 | `str(e)` |
-| create_task_github_external_link | HTTPException | 494 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
-| create_task_github_external_link | str | 496 | `str(e)` |
-| create_task_github_external_link | HTTPException | 499 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(...))` |
-| create_task_github_external_link | str | 501 | `str(e)` |
-| create_task_github_external_link | HTTPException | 505 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| create_task_github_external_link | link_service.link_to_response | 509 | `link_service.link_to_response(link)` |
+| create_task_github_external_link | GitHubExternalLinkCreate.model_validate | 472 | `GitHubExternalLinkCreate.model_validate(raw_data)` |
+| create_task_github_external_link | link_service.create_task_github_link | 473 | `link_service.create_task_github_link(task_id, data.url)` |
+| create_task_github_external_link | HTTPException | 475 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
+| create_task_github_external_link | str | 477 | `str(e)` |
+| create_task_github_external_link | HTTPException | 480 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
+| create_task_github_external_link | str | 482 | `str(e)` |
+| create_task_github_external_link | HTTPException | 485 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=str(...))` |
+| create_task_github_external_link | str | 487 | `str(e)` |
+| create_task_github_external_link | HTTPException | 491 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| create_task_github_external_link | link_service.link_to_response | 495 | `link_service.link_to_response(link)` |
 
 ### Boundary effects
 
@@ -111,13 +111,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `create_task_github_external_link` | `GitHubExternalLinkCreate.model_validate` | 486 |
-| unresolved_call | `create_task_github_external_link` | `link_service.create_task_github_link` | 487 |
-| external_call | `create_task_github_external_link` | `HTTPException` | 489 |
-| external_call | `create_task_github_external_link` | `HTTPException` | 494 |
-| external_call | `create_task_github_external_link` | `HTTPException` | 499 |
-| external_call | `create_task_github_external_link` | `HTTPException` | 505 |
-| unresolved_call | `create_task_github_external_link` | `link_service.link_to_response` | 509 |
+| unresolved_call | `create_task_github_external_link` | `GitHubExternalLinkCreate.model_validate` | 472 |
+| unresolved_call | `create_task_github_external_link` | `link_service.create_task_github_link` | 473 |
+| external_call | `create_task_github_external_link` | `HTTPException` | 475 |
+| external_call | `create_task_github_external_link` | `HTTPException` | 480 |
+| external_call | `create_task_github_external_link` | `HTTPException` | 485 |
+| external_call | `create_task_github_external_link` | `HTTPException` | 491 |
+| unresolved_call | `create_task_github_external_link` | `link_service.link_to_response` | 495 |
 
 ## Behavior
 

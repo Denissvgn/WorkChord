@@ -68,10 +68,10 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_project_release_by_version | service.find_eligible_by_version | 583 | `service.find_eligible_by_version(project_id, version)` |
-| get_project_release_by_version | _release_refusal | 585 | `_release_refusal(exc)` |
-| _release_refusal | HTTPException | 569 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
-| _release_refusal | exc.detail | 569 | `exc.detail(data not statically known)` |
+| get_project_release_by_version | service.find_eligible_by_version | 581 | `service.find_eligible_by_version(project_id, version)` |
+| get_project_release_by_version | _release_refusal | 583 | `_release_refusal(exc)` |
+| _release_refusal | HTTPException | 567 | `HTTPException(status_code=exc.status, detail=exc.detail(...))` |
+| _release_refusal | exc.detail | 567 | `exc.detail(data not statically known)` |
 
 ### Boundary effects
 
@@ -81,9 +81,9 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_project_release_by_version` | `service.find_eligible_by_version` | 583 |
-| external_call | `_release_refusal` | `HTTPException` | 569 |
-| unresolved_call | `_release_refusal` | `exc.detail` | 569 |
+| unresolved_call | `get_project_release_by_version` | `service.find_eligible_by_version` | 581 |
+| external_call | `_release_refusal` | `HTTPException` | 567 |
+| unresolved_call | `_release_refusal` | `exc.detail` | 567 |
 
 ## Behavior
 

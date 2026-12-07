@@ -142,14 +142,14 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_runtime_observations | _refuse_agents | 1769 | `_refuse_agents(db, agent_api_key)` |
-| _refuse_agents | service_db.info.get | 1727 | `service_db.info.get('authority')` |
-| _refuse_agents | HTTPException (backend/app/routers/agent.py:_refuse_agents) | 1729 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Runtime observations are advisory and are not available to agents.')` |
-| list_runtime_observations | db.info.get | 1770 | `db.info.get('authority')` |
-| list_runtime_observations | _reads_work_as_person | 1771 | `_reads_work_as_person(authority)` |
+| list_runtime_observations | _refuse_agents | 1797 | `_refuse_agents(db, agent_api_key)` |
+| _refuse_agents | service_db.info.get | 1755 | `service_db.info.get('authority')` |
+| _refuse_agents | HTTPException (backend/app/routers/agent.py:_refuse_agents) | 1757 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Runtime observations are advisory and are not available to agents.')` |
+| list_runtime_observations | db.info.get | 1798 | `db.info.get('authority')` |
+| list_runtime_observations | _reads_work_as_person | 1799 | `_reads_work_as_person(authority)` |
 | _reads_work_as_person | bool | 281 | `bool(authority.projects)` |
-| list_runtime_observations | HTTPException (backend/app/routers/agent…:list_runtime_observations) | 1772 | `HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Sign in to read observations.')` |
-| list_runtime_observations | RuntimeObservationService.list | 1773 | `RuntimeObservationService(db).list(task_id=task_id, run_id=run_id, harness_kind=harness_kind, harness_session_id=harness_session_id, limit=limit)` |
+| list_runtime_observations | HTTPException (backend/app/routers/agent…:list_runtime_observations) | 1800 | `HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Sign in to read observations.')` |
+| list_runtime_observations | RuntimeObservationService.list | 1801 | `RuntimeObservationService(db).list(task_id=task_id, run_id=run_id, harness_kind=harness_kind, harness_session_id=harness_session_id, limit=limit)` |
 | RuntimeObservationService.list | select | 100 | `select(AgentRuntimeObservation)` |
 | RuntimeObservationService.list | query.where | 102 | `query.where(...)` |
 | RuntimeObservationService.list | query.where | 104 | `query.where(...)` |
@@ -162,10 +162,10 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `_refuse_agents` | `service_db.info.get` | 1727 |
-| external_call | `_refuse_agents` | `HTTPException` | 1729 |
-| unresolved_call | `list_runtime_observations` | `db.info.get` | 1770 |
-| external_call | `list_runtime_observations` | `HTTPException` | 1772 |
+| unresolved_call | `_refuse_agents` | `service_db.info.get` | 1755 |
+| external_call | `_refuse_agents` | `HTTPException` | 1757 |
+| unresolved_call | `list_runtime_observations` | `db.info.get` | 1798 |
+| external_call | `list_runtime_observations` | `HTTPException` | 1800 |
 | external_call | `RuntimeObservationService.list` | `select` | 100 |
 | unresolved_call | `RuntimeObservationService.list` | `query.where` | 102 |
 | unresolved_call | `RuntimeObservationService.list` | `query.where` | 104 |

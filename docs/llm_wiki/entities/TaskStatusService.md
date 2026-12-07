@@ -1,6 +1,6 @@
 # TaskStatusService
 
-**Location:** `backend/app/services/task_status_service.py:35`
+**Location:** `backend/app/services/task_status_service.py:31`
 **Kind:** Class
 **Bases:** —
 **Module:** [task_status_service](../modules/task_status_service.md)

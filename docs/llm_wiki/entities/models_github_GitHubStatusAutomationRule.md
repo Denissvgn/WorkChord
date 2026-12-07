@@ -48,7 +48,6 @@ flowchart LR
     n9["GitHubStatusAutomationService.list_rules (backend/app/services/github_status_automation_service.py)"]
     n10["GitHubStatusAutomationService.seed_default_rules (backend/app/services/github_status_automation_service.py)"]
     n11["GitHubStatusAutomationService.update_rule (backend/app/services/github_status_automation_service.py)"]
-    n12["test_a_stored_rule_targeting_closed_loads_and_reports_why_it_cannot_apply (backend/tests/test_closed_acceptance_record.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -60,7 +59,6 @@ flowchart LR
     n9 --> n0
     n10 --> n0
     n11 --> n0
-    n12 --> n0
     click n0 "../modules/models_github.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
@@ -73,7 +71,6 @@ flowchart LR
     click n9 "../modules/github_status_automation_service.md"
     click n10 "../modules/github_status_automation_service.md"
     click n11 "../modules/github_status_automation_service.md"
-    click n12 "../modules/test_closed_acceptance_record.md"
 ```
 
 ### Summary
@@ -103,4 +100,3 @@ flowchart LR
 | `GitHubStatusAutomationService.list_rules` | type_reference | [github_status_automation_service](../modules/github_status_automation_service.md) | — |
 | `GitHubStatusAutomationService.seed_default_rules` | call | [github_status_automation_service](../modules/github_status_automation_service.md) | 1 |
 | `GitHubStatusAutomationService.update_rule` | type_reference | [github_status_automation_service](../modules/github_status_automation_service.md) | — |
-| `test_a_stored_rule_targeting_closed_loads_and_reports_why_it_cannot_apply` | call | [test_closed_acceptance_record](../modules/test_closed_acceptance_record.md) | 1 |

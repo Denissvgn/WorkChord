@@ -118,7 +118,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| task_capabilities | domain_capabilities | 162 | `domain_capabilities(db)` |
+| task_capabilities | domain_capabilities | 157 | `domain_capabilities(db)` |
 | domain_capabilities | internal_authority | 57 | `internal_authority(db)` |
 | internal_authority | db.info.get | 114 | `db.info.get('authority_internal', False)` |
 | domain_capabilities | db.scalar | 58 | `db.scalar(...)` |
@@ -126,7 +126,7 @@ flowchart LR
 | domain_capabilities | select(…).where | 58 | `select(Task.id).where(...)` |
 | domain_capabilities | select | 58 | `select(Task.id)` |
 | domain_capabilities | get_settings | 62 | `get_settings(data not statically known)` |
-| get_settings | Settings | 528 | `Settings(data not statically known)` |
+| get_settings | Settings | 539 | `Settings(data not statically known)` |
 | domain_capabilities | get_settings | 63 | `get_settings(data not statically known)` |
 
 ### Boundary effects

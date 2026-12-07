@@ -103,14 +103,14 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| add_dependency | service.add_dependency | 645 | `service.add_dependency(task_id, data.depends_on_id, expected_version=data.expected_version)` |
-| add_dependency | _raise_task_version_conflict | 647 | `_raise_task_version_conflict(exc)` |
-| _raise_task_version_conflict | HTTPException (backend/app/routers/tasks…aise_task_version_conflict) | 61 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _raise_task_version_conflict | exc.detail | 63 | `exc.detail(data not statically known)` |
-| add_dependency | HTTPException (backend/app/routers/tasks.py:add_dependency) | 649 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
-| add_dependency | str | 651 | `str(e)` |
-| add_dependency | HTTPException (backend/app/routers/tasks.py:add_dependency) | 654 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='Could not add dependency. Check that both tasks exist and are different.')` |
-| add_dependency | MessageResponse | 658 | `MessageResponse(message=..., success=True)` |
+| add_dependency | service.add_dependency | 626 | `service.add_dependency(task_id, data.depends_on_id, expected_version=data.expected_version)` |
+| add_dependency | _raise_task_version_conflict | 628 | `_raise_task_version_conflict(exc)` |
+| _raise_task_version_conflict | HTTPException (backend/app/routers/tasks…aise_task_version_conflict) | 59 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _raise_task_version_conflict | exc.detail | 61 | `exc.detail(data not statically known)` |
+| add_dependency | HTTPException (backend/app/routers/tasks.py:add_dependency) | 630 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
+| add_dependency | str | 632 | `str(e)` |
+| add_dependency | HTTPException (backend/app/routers/tasks.py:add_dependency) | 635 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail='Could not add dependency. Check that both tasks exist and are different.')` |
+| add_dependency | MessageResponse | 639 | `MessageResponse(message=..., success=True)` |
 
 ### Boundary effects
 
@@ -120,11 +120,11 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `add_dependency` | `service.add_dependency` | 645 |
-| external_call | `_raise_task_version_conflict` | `HTTPException` | 61 |
-| unresolved_call | `_raise_task_version_conflict` | `exc.detail` | 63 |
-| external_call | `add_dependency` | `HTTPException` | 649 |
-| external_call | `add_dependency` | `HTTPException` | 654 |
+| unresolved_call | `add_dependency` | `service.add_dependency` | 626 |
+| external_call | `_raise_task_version_conflict` | `HTTPException` | 59 |
+| unresolved_call | `_raise_task_version_conflict` | `exc.detail` | 61 |
+| external_call | `add_dependency` | `HTTPException` | 630 |
+| external_call | `add_dependency` | `HTTPException` | 635 |
 
 ## Behavior
 

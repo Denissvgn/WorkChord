@@ -89,23 +89,22 @@ flowchart LR
 |-------|------|------|----------------|-------------|
 | [GitHubAutomationEventType](../entities/schemas_github_GitHubAutomationEventType.md) | Type alias | 9 | `Literal['github_pr_opened', 'github_pr_reopened', 'github_pr_ready_for_review', 'github_pr_synchronize', 'github_pr_closed', 'github_pr_merged']` | — |
 | [GitHubAutomationFromStatus](../entities/GitHubAutomationFromStatus.md) | Type alias | 17 | `Literal['planned', 'active', 'resolved', 'closed']` | — |
-| [GitHubAutomationTargetStatus](../entities/schemas_github_GitHubAutomationTargetStatus.md) | Type alias | 19 | `Literal['active', 'resolved']` | — |
-| [GitHubAutomationStoredTargetStatus](../entities/GitHubAutomationStoredTargetStatus.md) | Type alias | 21 | `Literal['active', 'resolved', 'closed']` | — |
-| [GitHubAutomationOutcome](../entities/schemas_github_GitHubAutomationOutcome.md) | Type alias | 22 | `Literal['applied', 'skipped', 'failed']` | — |
-| [TargetBranch](../entities/TargetBranch.md) | Type alias | 23 | `Annotated[str, AfterValidator(normalize_target_branch), Field(min_length=1, max_length=255)]` | — |
-| [GitHubStatusAutomationRuleBase](../entities/GitHubStatusAutomationRuleBase.md) | Pydantic model | 26 | `BaseModel` | Shared GitHub status automation rule fields. |
-| [GitHubStatusAutomationRuleCreate](../entities/schemas_github_GitHubStatusAutomationRuleCreate.md) | Pydantic model | 41 | `GitHubStatusAutomationRuleBase` | Create a GitHub status automation rule. |
-| [GitHubStatusAutomationRuleUpdate](../entities/schemas_github_GitHubStatusAutomationRuleUpdate.md) | Pydantic model | 45 | `BaseModel` | Update a GitHub status automation rule. |
-| [GitHubStatusAutomationRuleResponse](../entities/GitHubStatusAutomationRuleResponse.md) | Pydantic model | 60 | `GitHubStatusAutomationRuleBase` | Response for one GitHub status automation rule. |
-| [GitHubStatusAutomationResult](../entities/schemas_github_GitHubStatusAutomationResult.md) | Pydantic model | 72 | `BaseModel` | Result of applying one GitHub status automation rule. |
-| [GitHubWebhookResponse](../entities/GitHubWebhookResponse.md) | Pydantic model | 83 | `BaseModel` | Response returned after receiving a GitHub webhook delivery. |
-| [GitHubSubmissionReview](../entities/GitHubSubmissionReview.md) | Pydantic model | 103 | `BaseModel` | One review assignment bound to a submitted commit. |
-| [GitHubPullSubmission](../entities/schemas_github_GitHubPullSubmission.md) | Pydantic model | 111 | `BaseModel` | One run's submitted commit for a pull request, with the review that saw it. |
-| [GitHubPullChecks](../entities/GitHubPullChecks.md) | Pydantic model | 122 | `BaseModel` | Checks GitHub reported for the observed head commit. |
-| [GitHubPullReview](../entities/GitHubPullReview.md) | Pydantic model | 131 | `BaseModel` | The WorkChord review state of the task, decided only by the independent reviewer. |
-| [GitHubPullReconciliation](../entities/schemas_github_GitHubPullReconciliation.md) | Pydantic model | 138 | `BaseModel` | A linked pull request compared with what the task submitted. |
-| [GitHubReplacementRole](../entities/GitHubReplacementRole.md) | Pydantic model | 163 | `BaseModel` | The replacement disposition the task takes part in. |
-| [GitHubSuccessor](../entities/GitHubSuccessor.md) | Pydantic model | 171 | `BaseModel` | The task that replaced this one, with its own pull requests. |
-| [GitHubReconciliationResponse](../entities/GitHubReconciliationResponse.md) | Pydantic model | 179 | `BaseModel` | What a task submitted against what GitHub shows now, and who acts next. |
-| [ProjectGitHubRepositoriesUpdate](../entities/ProjectGitHubRepositoriesUpdate.md) | Pydantic model | 195 | `BaseModel` | The complete set of GitHub repositories whose published releases ship a project's releases. |
-| [ProjectGitHubRepositoryResponse](../entities/ProjectGitHubRepositoryResponse.md) | Pydantic model | 203 | `BaseModel` | One repository mapped to a project. |
+| [GitHubAutomationTargetStatus](../entities/schemas_github_GitHubAutomationTargetStatus.md) | Type alias | 18 | `Literal['active', 'resolved', 'closed']` | — |
+| [GitHubAutomationOutcome](../entities/schemas_github_GitHubAutomationOutcome.md) | Type alias | 19 | `Literal['applied', 'skipped', 'failed']` | — |
+| [TargetBranch](../entities/TargetBranch.md) | Type alias | 20 | `Annotated[str, AfterValidator(normalize_target_branch), Field(min_length=1, max_length=255)]` | — |
+| [GitHubStatusAutomationRuleBase](../entities/GitHubStatusAutomationRuleBase.md) | Pydantic model | 23 | `BaseModel` | Shared GitHub status automation rule fields. |
+| [GitHubStatusAutomationRuleCreate](../entities/schemas_github_GitHubStatusAutomationRuleCreate.md) | Pydantic model | 38 | `GitHubStatusAutomationRuleBase` | Create a GitHub status automation rule. |
+| [GitHubStatusAutomationRuleUpdate](../entities/schemas_github_GitHubStatusAutomationRuleUpdate.md) | Pydantic model | 42 | `BaseModel` | Update a GitHub status automation rule. |
+| [GitHubStatusAutomationRuleResponse](../entities/GitHubStatusAutomationRuleResponse.md) | Pydantic model | 57 | `GitHubStatusAutomationRuleBase` | Response for one GitHub status automation rule. |
+| [GitHubStatusAutomationResult](../entities/schemas_github_GitHubStatusAutomationResult.md) | Pydantic model | 68 | `BaseModel` | Result of applying one GitHub status automation rule. |
+| [GitHubWebhookResponse](../entities/GitHubWebhookResponse.md) | Pydantic model | 79 | `BaseModel` | Response returned after receiving a GitHub webhook delivery. |
+| [GitHubSubmissionReview](../entities/GitHubSubmissionReview.md) | Pydantic model | 99 | `BaseModel` | One review assignment bound to a submitted commit. |
+| [GitHubPullSubmission](../entities/schemas_github_GitHubPullSubmission.md) | Pydantic model | 107 | `BaseModel` | One run's submitted commit for a pull request, with the review that saw it. |
+| [GitHubPullChecks](../entities/GitHubPullChecks.md) | Pydantic model | 118 | `BaseModel` | Checks GitHub reported for the observed head commit. |
+| [GitHubPullReview](../entities/GitHubPullReview.md) | Pydantic model | 127 | `BaseModel` | The WorkChord review state of the task, decided only by the independent reviewer. |
+| [GitHubPullReconciliation](../entities/schemas_github_GitHubPullReconciliation.md) | Pydantic model | 134 | `BaseModel` | A linked pull request compared with what the task submitted. |
+| [GitHubReplacementRole](../entities/GitHubReplacementRole.md) | Pydantic model | 159 | `BaseModel` | The replacement disposition the task takes part in. |
+| [GitHubSuccessor](../entities/GitHubSuccessor.md) | Pydantic model | 167 | `BaseModel` | The task that replaced this one, with its own pull requests. |
+| [GitHubReconciliationResponse](../entities/GitHubReconciliationResponse.md) | Pydantic model | 175 | `BaseModel` | What a task submitted against what GitHub shows now, and who acts next. |
+| [ProjectGitHubRepositoriesUpdate](../entities/ProjectGitHubRepositoriesUpdate.md) | Pydantic model | 191 | `BaseModel` | The complete set of GitHub repositories whose published releases ship a project's releases. |
+| [ProjectGitHubRepositoryResponse](../entities/ProjectGitHubRepositoryResponse.md) | Pydantic model | 199 | `BaseModel` | One repository mapped to a project. |

@@ -13,22 +13,15 @@ Valid transitions:
 
 Cascade updates: When dates shift, dependent tasks are automatically updated.
 
-Closing records acceptance, so resolved -> closed is refused unless the request
-carries the review evidence fields; it then records the same acceptance as
-POST /api/tasks/{task_id}/review with an accept verdict.
-
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
-1. `iteration_service.IterationService.get_by_id`
-2. `iteration_service.IterationService`
-3. `schemas_task.TaskStatusChangeResponse`
-4. `language_service.resolve_runtime_ui_language`
-5. `language_service.invalid_status_transition_message`
-6. `iteration_service.IterationService`
-7. `iteration_service.IterationService.get_by_id`
-8. `schemas_task.TaskStatusChangeResponse`
-9. `schemas_task.CascadeUpdateInfo`
+1. `language_service.resolve_runtime_ui_language`
+2. `language_service.invalid_status_transition_message`
+3. `iteration_service.IterationService`
+4. `iteration_service.IterationService.get_by_id`
+5. `schemas_task.TaskStatusChangeResponse`
+6. `schemas_task.CascadeUpdateInfo`
 
 ## Touches
 

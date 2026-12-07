@@ -1,6 +1,6 @@
 # GitHubSubmissionReview
 
-**Location:** `backend/app/schemas/github.py:103`
+**Location:** `backend/app/schemas/github.py:99`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_github](../modules/schemas_github.md)

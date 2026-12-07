@@ -1,6 +1,6 @@
 # AgentReviewQueueResponse
 
-**Location:** `backend/app/schemas/agent.py:1057`
+**Location:** `backend/app/schemas/agent.py:1060`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)

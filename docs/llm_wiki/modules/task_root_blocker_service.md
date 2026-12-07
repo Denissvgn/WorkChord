@@ -31,8 +31,7 @@ flowchart LR
     n6["backend/app/services/task_postponement_service.py"]
     n7["backend/app/services/task_root_blocker_service.py"]
     n8["backend/app/services/task_status_service.py"]
-    n9["backend/tests/test_start_on_accepted_prerequisite.py"]
-    n10["backend/tests/test_task_root_blocker.py"]
+    n9["backend/tests/test_task_root_blocker.py"]
     n2 --> n0
     n4 --> n0
     n4 --> n3
@@ -55,15 +54,11 @@ flowchart LR
     n8 --> n3
     n8 --> n7
     n9 --> n0
+    n9 --> n1
     n9 --> n2
+    n9 --> n4
     n9 --> n5
     n9 --> n7
-    n10 --> n0
-    n10 --> n1
-    n10 --> n2
-    n10 --> n4
-    n10 --> n5
-    n10 --> n7
     click n0 "../modules/models_task.md"
     click n1 "../modules/models_task_postponement.md"
     click n2 "../modules/delivery_dependency_service.md"
@@ -73,8 +68,7 @@ flowchart LR
     click n6 "../modules/task_postponement_service.md"
     click n7 "../modules/task_root_blocker_service.md"
     click n8 "../modules/task_status_service.md"
-    click n9 "../modules/test_start_on_accepted_prerequisite.md"
-    click n10 "../modules/test_task_root_blocker.md"
+    click n9 "../modules/test_task_root_blocker.md"
 ```
 
 ### Internal neighbors
@@ -84,7 +78,6 @@ flowchart LR
 | Inbound | [task_bulk_operation_service](../modules/task_bulk_operation_service.md) |
 | Inbound | [task_domain_service](../modules/task_domain_service.md) |
 | Inbound | [task_status_service](../modules/task_status_service.md) |
-| Inbound | [test_start_on_accepted_prerequisite](../modules/test_start_on_accepted_prerequisite.md) |
 | Inbound | [test_task_root_blocker](../modules/test_task_root_blocker.md) |
 | Outbound | [models_task](../modules/models_task.md) |
 | Outbound | [models_task_postponement](../modules/models_task_postponement.md) |

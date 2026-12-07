@@ -2,18 +2,16 @@
 
 **Entry point:** `agent_list_delivery_dependencies` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), and 24 more
+**Modules touched:** [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [commands](../modules/commands.md), and 21 more
 
 **Complete modules touched:**
 
-- [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [agent_service](../modules/agent_service.md)
 - [app_maintenance](../modules/app_maintenance.md)
 - [authority](../modules/authority.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
 - [delivery_dependency_service](../modules/delivery_dependency_service.md)
-- [delivery_merge_gate](../modules/delivery_merge_gate.md)
 - [discussion_service](../modules/discussion_service.md)
 - [execution_planning_window](../modules/execution_planning_window.md)
 - [external_link_service](../modules/external_link_service.md)
@@ -22,7 +20,6 @@
 - [identity_service](../modules/identity_service.md)
 - [mcp_agent_tools](../modules/mcp_agent_tools.md)
 - [mcp_server](../modules/mcp_server.md)
-- [merge_approval_service](../modules/merge_approval_service.md)
 - [models_delivery_dependency](../modules/models_delivery_dependency.md)
 - [models_identity](../modules/models_identity.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
@@ -57,20 +54,20 @@ sequenceDiagram
     participant p12 as IdentityService.actor_context
     participant p13 as DeliveryDependencyService._accepted
     participant p14 as DeliveryDependencyService.strict_delivery_evidence
-    participant p15 as awaiting_merge_approval
-    participant p16 as DeliveryDependencyService._merge_evidence
-    participant p17 as DeliveryDependencyService._hold
-    participant p18 as has_current_acceptance
-    participant p19 as _current
-    participant p20 as require_scope
-    participant p21 as AgentService.authenticate
-    participant p22 as require_identity_writes
-    participant p23 as process_reactivation_checks
-    participant p24 as DeliveryDependencyService.reconcile
-    participant p25 as delivering_leaves
-    participant p26 as DiscussionService.enqueue
-    participant p27 as worker_submission_receipt
-    participant p28 as parse_github_url
+    participant p15 as DeliveryDependencyService._merge_evidence
+    participant p16 as DeliveryDependencyService._hold
+    participant p17 as has_current_acceptance
+    participant p18 as require_scope
+    participant p19 as AgentService.authenticate
+    participant p20 as require_identity_writes
+    participant p21 as process_reactivation_checks
+    participant p22 as DeliveryDependencyService.reconcile
+    participant p23 as delivering_leaves
+    participant p24 as DiscussionService.enqueue
+    participant p25 as worker_submission_receipt
+    participant p26 as parse_github_url
+    participant p27 as GitHubReconciliationService._pull_links
+    participant p28 as current_link_observation
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -87,27 +84,27 @@ sequenceDiagram
     p5->>p12: IdentityService.actor_context
     p6->>p13: DeliveryDependencyService._accepted
     p6->>p14: DeliveryDependencyService.strict_delivery_evidence
-    p6->>p15: awaiting_merge_approval
-    p6->>p16: DeliveryDependencyService._merge_evidence
-    p6->>p17: DeliveryDependencyService._hold
-    p13->>p18: has_current_acceptance
-    p15->>p19: _current
-    p11->>p20: require_scope
-    p9->>p21: AgentService.authenticate
-    p12->>p22: require_identity_writes
-    p8->>p23: process_reactivation_checks
-    p8->>p24: DeliveryDependencyService.reconcile
-    p13->>p25: delivering_leaves
-    p8->>p26: DiscussionService.enqueue
-    p14->>p27: worker_submission_receipt
-    p14->>p28: parse_github_url
+    p6->>p15: DeliveryDependencyService._merge_evidence
+    p6->>p16: DeliveryDependencyService._hold
+    p13->>p17: has_current_acceptance
+    p11->>p18: require_scope
+    p9->>p19: AgentService.authenticate
+    p12->>p20: require_identity_writes
+    p8->>p21: process_reactivation_checks
+    p8->>p22: DeliveryDependencyService.reconcile
+    p13->>p23: delivering_leaves
+    p8->>p24: DiscussionService.enqueue
+    p14->>p25: worker_submission_receipt
+    p14->>p26: parse_github_url
+    p14->>p27: GitHubReconciliationService._pull_links
+    p14->>p28: current_link_observation
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 599 interactions; 569 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 580 interactions; 550 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 146 (145 omitted); unresolved 1 of 302 (301 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 142 (141 omitted); unresolved 1 of 292 (291 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -121,7 +118,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 152 groups; 144 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 145 groups; 137 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -134,9 +131,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 152; effect analysis evaluated: 106, partial: 3, unavailable: 43. Counts include steps omitted from the displayed trace.
+Source steps: 147; effect analysis evaluated: 101, partial: 3, unavailable: 43. Counts include steps omitted from the displayed trace.
 
-Collector observations for 109 source steps with known totals: observed: 563, emitted: 544, omitted: 19. Unavailable totals are excluded.
+Collector observations for 104 source steps with known totals: observed: 534, emitted: 515, omitted: 19. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -214,7 +211,7 @@ flowchart LR
 | agent_list_delivery_dependencies | _tool_call | 1928 | `_tool_call(AGENT_TASK_READ_SCOPES, ...)` |
 | _tool_call | enforce_mcp_access | 361 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
-| get_settings | Settings | 528 | `Settings(data not statically known)` |
+| get_settings | Settings | 539 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |
 | scope_requirement_is_mutating | isinstance (backend/app/maintenance.p…e_requirement_is_mutating) | 100 | `isinstance(required_scope, str)` |
 | scope_requirement_is_mutating | tuple | 100 | `tuple(required_scope)` |

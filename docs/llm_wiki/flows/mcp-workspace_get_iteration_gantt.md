@@ -2,11 +2,10 @@
 
 **Entry point:** `workspace_get_iteration_gantt` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), and 27 more
+**Modules touched:** [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [calendar_rules](../modules/calendar_rules.md), and 25 more
 
 **Complete modules touched:**
 
-- [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [agent_service](../modules/agent_service.md)
 - [app_maintenance](../modules/app_maintenance.md)
 - [authority](../modules/authority.md)
@@ -21,7 +20,6 @@
 - [iteration_service](../modules/iteration_service.md)
 - [mcp_agent_tools](../modules/mcp_agent_tools.md)
 - [mcp_server](../modules/mcp_server.md)
-- [merge_approval_service](../modules/merge_approval_service.md)
 - [models_identity](../modules/models_identity.md)
 - [models_outbound_webhook](../modules/models_outbound_webhook.md)
 - [query_limits](../modules/query_limits.md)
@@ -63,17 +61,17 @@ sequenceDiagram
     participant p15 as AnnualCalendars.for_iteration
     participant p16 as _task_to_gantt
     participant p17 as inverted_saved_dependencies
-    participant p18 as annotate
-    participant p19 as included_work_ids
-    participant p20 as require_scope
-    participant p21 as AgentService.authenticate
-    participant p22 as TaskService._task_graph_query
-    participant p23 as require_identity_writes
-    participant p24 as process_reactivation_checks
-    participant p25 as task_signals
-    participant p26 as DeliveryDependencyService.reconcile
-    participant p27 as TaskService._load_iteration_tree
-    participant p28 as TeamService._attach_assignee_profiles
+    participant p18 as included_work_ids
+    participant p19 as require_scope
+    participant p20 as AgentService.authenticate
+    participant p21 as TaskService._task_graph_query
+    participant p22 as require_identity_writes
+    participant p23 as process_reactivation_checks
+    participant p24 as task_signals
+    participant p25 as DeliveryDependencyService.reconcile
+    participant p26 as TaskService._load_iteration_tree
+    participant p27 as TeamService._attach_assignee_profiles
+    participant p28 as DiscussionService.enqueue
     participant p29 as LookupError
     participant p30 as func
     p0->>p1: _tool_call
@@ -93,24 +91,24 @@ sequenceDiagram
     p6->>p15: AnnualCalendars.for_iteration
     p6->>p16: _task_to_gantt
     p6->>p17: inverted_saved_dependencies
-    p6->>p18: annotate
-    p17->>p19: included_work_ids
-    p11->>p20: require_scope
-    p9->>p21: AgentService.authenticate
-    p10->>p22: TaskService._task_graph_query
-    p13->>p23: require_identity_writes
-    p8->>p24: process_reactivation_checks
-    p16->>p25: task_signals
-    p8->>p26: DeliveryDependencyService.reconcile
-    p10->>p27: TaskService._load_iteration_tree
-    p12->>p28: TeamService._attach_assignee_profiles
+    p17->>p18: included_work_ids
+    p11->>p19: require_scope
+    p9->>p20: AgentService.authenticate
+    p10->>p21: TaskService._task_graph_query
+    p13->>p22: require_identity_writes
+    p8->>p23: process_reactivation_checks
+    p16->>p24: task_signals
+    p8->>p25: DeliveryDependencyService.reconcile
+    p10->>p26: TaskService._load_iteration_tree
+    p12->>p27: TeamService._attach_assignee_profiles
+    p8->>p28: DiscussionService.enqueue
     p2-->>p29: LookupError('Iteration not found')
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 612 interactions; 582 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 546 interactions; 516 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 183 (182 omitted); unresolved 1 of 289 (288 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 165 (164 omitted); unresolved 1 of 248 (247 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -124,7 +122,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 153 groups; 145 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 143 groups; 135 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -137,9 +135,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 141; effect analysis evaluated: 91, partial: 2, unavailable: 48. Counts include steps omitted from the displayed trace.
+Source steps: 134; effect analysis evaluated: 84, partial: 2, unavailable: 48. Counts include steps omitted from the displayed trace.
 
-Collector observations for 93 source steps with known totals: observed: 449, emitted: 436, omitted: 13. Unavailable totals are excluded.
+Collector observations for 86 source steps with known totals: observed: 403, emitted: 390, omitted: 13. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -217,7 +215,7 @@ flowchart LR
 | workspace_get_iteration_gantt | _tool_call | 2133 | `_tool_call((...), ...)` |
 | _tool_call | enforce_mcp_access | 361 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
-| get_settings | Settings | 528 | `Settings(data not statically known)` |
+| get_settings | Settings | 539 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |
 | scope_requirement_is_mutating | isinstance (backend/app/maintenance.p…e_requirement_is_mutating) | 100 | `isinstance(required_scope, str)` |
 | scope_requirement_is_mutating | tuple | 100 | `tuple(required_scope)` |

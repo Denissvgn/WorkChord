@@ -1311,6 +1311,7 @@ export const russianResources = {
                     recent_contact: 'Был на связи за последние 15 мин',
                     no_recent_contact: 'Не был на связи последние 15 мин',
                     never_seen: 'Ни разу не был на связи',
+                    waiting: 'Ожидает подключения',
                     disabled: 'Отключён',
                     no_actor: 'Агент не привязан',
                     unknown: 'Неизвестно',

@@ -12,10 +12,10 @@ The supervision pipeline places every open task in exactly one stage, in the ord
 
 | Source | Symbols |
 |--------|---------|
-| `app.authority` | `internal_authority`, `internal_authority` |
+| `app.authority` | `internal_authority`, `internal_authority`, `internal_authority` |
 | `app.commands` | `atomic_command`, `commit_or_flush`, `current_command` |
 | `app.config` | `get_settings` |
-| `app.models.agent` | `AgentActor`, `AgentHarnessSession`, `AgentIdempotencyRecord`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRun`, `AgentRunEvent`, `AgentTaskAssignment`, `TaskEvent` |
+| `app.models.agent` | `AgentActor`, `AgentHarnessSession`, `AgentIdempotencyRecord`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRun`, `AgentRunEvent`, `AgentTaskAssignment`, `AgentTeamTopologyMember`, `TaskEvent` |
 | `app.models.delivery_dependency` | `DeliveryDependency` |
 | `app.models.identity` | `Principal` |
 | `app.models.iteration` | `Iteration` |
@@ -79,9 +79,9 @@ flowchart LR
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [AgentConflictError](../entities/AgentConflictError.md) | 76 | `Exception` | Raised when an agent operation conflicts with current task state. |
-| [AgentPermissionError](../entities/AgentPermissionError.md) | 80 | `Exception` | Raised when an agent lacks a required scope. |
-| [AgentService](../entities/AgentService.md) | 142 | — | Service for agent authentication, task control, and run tracing. |
+| [AgentConflictError](../entities/AgentConflictError.md) | 77 | `Exception` | Raised when an agent operation conflicts with current task state. |
+| [AgentPermissionError](../entities/AgentPermissionError.md) | 81 | `Exception` | Raised when an agent lacks a required scope. |
+| [AgentService](../entities/AgentService.md) | 143 | — | Service for agent authentication, task control, and run tracing. |
 
 ## Functions
 

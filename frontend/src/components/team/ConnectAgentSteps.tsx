@@ -66,6 +66,8 @@ const serverReason = (error: unknown): { message: string | null; code: string | 
 const PREREQUISITES_URL = `${SETUP_GUIDE_URL}#prerequisites`;
 /** An unconfirmed key delivery as the apply receipt reports it, in the words the member's persisted state is shown with later. */
 const DELIVERY_UNCONFIRMED: MemberConnection = { state: 'delivery_unconfirmed', action: 'advanced', resumable: false, identity: null };
+/** A plan warning about another member's unconfirmed key delivery, with or without the validation prefix. */
+const DELIVERY_WARNING_CODE = /^(?:agent_team_)?credential_delivery_uncertain$/;
 
 /** Where Connect was opened from, shown apart from the team it would change. */
 export type ConnectOrigin = { project?: string | null; iteration?: string | null };
@@ -229,13 +231,18 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
             }
             const plan = await agentService.planAgentTeamMaster(built.manifest, freshStatus.data.topology_revision ?? 0);
             const action = plan.actions.find(item => item.actor_key === built.member.actor_key && item.operation === 'create_member');
-            const blockers = [...plan.blocker_codes, ...plan.actions.filter(item => item.actor_key === built.member.actor_key && item.blocker_code).map(item => item.blocker_code!)];
+            // The plan's codes include the new member's own, so each code is shown once.
+            const blockers = [...new Set([...plan.blocker_codes, ...plan.actions.filter(item => item.actor_key === built.member.actor_key && item.blocker_code).map(item => item.blocker_code!)])];
             if (blockers.length || !action) {
                 // A blocked plan names the member whose key delivery is unconfirmed when one of its actions carries that code.
+                // When only the new member's action carries it (it would reuse that member's references), the team's single
+                // member awaiting recovery is the one meant.
+                const awaiting = recoveryMembers(freshPoints.data.current, freshStatus.data);
                 const blockedMember = (code: string) => {
                     const key = plan.actions.find(item => item.blocker_code === code && item.actor_key !== built.member.actor_key)?.actor_key;
                     const declared = [built.manifest.controller, ...built.manifest.workers, ...built.manifest.verifiers].find(item => item.actor_key === key);
-                    return declared ? actorLabel(declared) : undefined;
+                    if (declared) return actorLabel(declared);
+                    return awaiting.length === 1 ? actorLabel(awaiting[0].member) : undefined;
                 };
                 showIssues((blockers.length ? blockers : ['create_action_unavailable']).map(code => {
                     const issue = connectIssue(code);
@@ -537,6 +544,14 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                             {role === 'pm' && replacesPendingPM(points.data.current, status.data!) && (
                                 <p className="text-sm text-content-secondary">{t(`${P}.pendingPmNote`, { name: points.data.current!.controller.display_name })}</p>
                             )}
+                            {/* Members the plan leaves as they are although their key delivery is unconfirmed: connecting proceeds, and each is named with its recovery. */}
+                            {(candidate.plan?.warnings ?? []).filter(warning => DELIVERY_WARNING_CODE.test(warning.code)).map(warning => {
+                                const name = actorIdentityLabel({ displayName: warning.display_name, actorName: warning.actor_name });
+                                return <div key={warning.actor_key} role="status" className="space-y-2 text-sm" data-testid="connect-delivery-warning">
+                                    <p>{t(`${P}.deliveryWarning`, { name })}</p>
+                                    <Button variant="secondary" onClick={() => setAdvanced(true)}>{t(`${P}.recoverMember`, { name })}</Button>
+                                </div>;
+                            })}
                             <p className="text-sm text-content-secondary">{t(`${P}.preserved`)}</p>
                         </>}
                         {step === STEP_INDEX.connect && candidate && <>
@@ -567,7 +582,13 @@ export const ConnectAgentSteps = ({ showTitle = true, origin, selectedActor, onS
                                     : <p>{t(`${P}.issues.${issue.reason}`)}</p>}
                             <details><summary className="cursor-pointer">{t(`${P}.serverCode`)}</summary><code>{issue.code}</code></details>
                             {issue.reason === 'sink' && <p><a href={PREREQUISITES_URL} target="_blank" rel="noreferrer" className="underline">{t(`${P}.issues.sinkGuide`)}</a></p>}
-                            {(issue.reason === 'deliveryUncertain' || issue.reason === 'otherDeliveryUnconfirmed') && (
+                            {issue.reason === 'otherDeliveryUnconfirmed' && <>
+                                <p>{issue.member ? t(`${P}.issues.recoverySteps`, { name: issue.member }) : t(`${P}.issues.recoveryStepsUnnamed`)}</p>
+                                <Button variant="secondary" onClick={() => setAdvanced(true)}>
+                                    {issue.member ? t(`${P}.recoverMember`, { name: issue.member }) : t(`${P}.openAdvanced`)}
+                                </Button>
+                            </>}
+                            {issue.reason === 'deliveryUncertain' && (
                                 <Button variant="secondary" onClick={() => setAdvanced(true)}>{t(`${P}.openAdvanced`)}</Button>
                             )}
                         </div>)}

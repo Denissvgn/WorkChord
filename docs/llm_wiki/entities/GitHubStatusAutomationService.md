@@ -1,6 +1,6 @@
 # GitHubStatusAutomationService
 
-**Location:** `backend/app/services/github_status_automation_service.py:87`
+**Location:** `backend/app/services/github_status_automation_service.py:84`
 **Kind:** Class
 **Bases:** —
 **Module:** [github_status_automation_service](../modules/github_status_automation_service.md)
@@ -48,8 +48,7 @@ flowchart LR
     n7["GitHubWebhookService.__init__ (backend/app/services/github_webhook_service.py)"]
     n8["run_post_migration_repairs (backend/app/services/upgrade_service.py)"]
     n9["_seed (backend/tests/database/test_github_closure_concurrency.py)"]
-    n10["test_a_stored_rule_targeting_closed_loads_and_reports_why_it_cannot_apply (backend/tests/test_closed_acceptance_record.py)"]
-    n11["_merge_rule (backend/tests/test_github_reconciliation.py)"]
+    n10["_merge_rule (backend/tests/test_github_reconciliation.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -60,7 +59,6 @@ flowchart LR
     n8 --> n0
     n9 --> n0
     n10 --> n0
-    n11 --> n0
     click n0 "../modules/github_status_automation_service.md"
     click n1 "../modules/routers_github.md"
     click n2 "../modules/routers_github.md"
@@ -71,8 +69,7 @@ flowchart LR
     click n7 "../modules/github_webhook_service.md"
     click n8 "../modules/upgrade_service.md"
     click n9 "../modules/test_github_closure_concurrency.md"
-    click n10 "../modules/test_closed_acceptance_record.md"
-    click n11 "../modules/test_github_reconciliation.md"
+    click n10 "../modules/test_github_reconciliation.md"
 ```
 
 ### Summary
@@ -95,5 +92,4 @@ flowchart LR
 | `GitHubWebhookService.__init__` | call | [github_webhook_service](../modules/github_webhook_service.md) | 1 |
 | `run_post_migration_repairs` | call | [upgrade_service](../modules/upgrade_service.md) | 1 |
 | `_seed` | call | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) | 1 |
-| `test_a_stored_rule_targeting_closed_loads_and_reports_why_it_cannot_apply` | call | [test_closed_acceptance_record](../modules/test_closed_acceptance_record.md) | 1 |
 | `_merge_rule` | call | [test_github_reconciliation](../modules/test_github_reconciliation.md) | 1 |

@@ -1,7 +1,7 @@
 # AgentTeamApplyRequest
 
-**Location:** `backend/app/schemas/agent_team_setup.py:832`
-**Kind:** Pydantic model
+**Location:** `backend/app/schemas/agent_team_setup.py:849`
+**Kind:** Class
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
 
@@ -40,18 +40,18 @@ _Auto-generated from `AgentTeamApplyRequest` in `backend/app/schemas/agent_team_
 flowchart LR
     n0["AgentTeamApplyRequest (backend/app/schemas/agent_team_setup.py)"]
     n1["AgentTeamSetupModel (backend/app/schemas/agent_team_setup.py)"]
-    n2["apply_agent_team_reconciliation (backend/app/routers/agent.py)"]
-    n3["AgentTeamApplyRequest.confirmations_are_approved (backend/app/schemas/agent_team_setup.py)"]
-    n4["AgentTeamSetupService._apply_request_digest (backend/app/services/agent_team_setup_service.py)"]
-    n5["AgentTeamSetupService.apply (backend/app/services/agent_team_setup_service.py)"]
-    n6["_apply_example (backend/tests/test_agent_team_setup.py)"]
-    n7["test_confirmed_identity_replacement_disables_old_actor (backend/tests/test_agent_team_setup.py)"]
-    n8["test_fresh_apply_replay_onboarding_and_runtime_readiness (backend/tests/test_agent_team_setup.py)"]
-    n9["test_uncertain_delivery_requires_explicit_new_reference_recovery (backend/tests/test_agent_team_setup.py)"]
-    n10["apply_manifest (backend/tests/test_agent_team_setup_qualification.py)"]
-    n11["test_partial_apply_keeps_unapproved_pin_and_handoff_effective (backend/tests/test_agent_team_setup_qualification.py)"]
-    n12["apply_every_action (backend/tests/test_agent_team_setup_stored_contract.py)"]
-    n13["test_bound_profile_is_connected_in_place_with_history_intact (backend/tests/test_profile_seed_key_binding.py)"]
+    n2["_seed_team (backend/app/cli/demo_workspace.py)"]
+    n3["apply_agent_team_reconciliation (backend/app/routers/agent.py)"]
+    n4["AgentTeamApplyRequest.confirmations_are_approved (backend/app/schemas/agent_team_setup.py)"]
+    n5["AgentTeamSetupService._apply_request_digest (backend/app/services/agent_team_setup_service.py)"]
+    n6["AgentTeamSetupService.apply (backend/app/services/agent_team_setup_service.py)"]
+    n7["_apply_example (backend/tests/test_agent_team_setup.py)"]
+    n8["team_with_unconfirmed_delivery (backend/tests/test_agent_team_setup.py)"]
+    n9["test_confirmed_identity_replacement_disables_old_actor (backend/tests/test_agent_team_setup.py)"]
+    n10["test_fresh_apply_replay_onboarding_and_runtime_readiness (backend/tests/test_agent_team_setup.py)"]
+    n11["test_uncertain_delivery_requires_explicit_new_reference_recovery (backend/tests/test_agent_team_setup.py)"]
+    n12["test_unrelated_unconfirmed_delivery_warns_without_blocking (backend/tests/test_agent_team_setup.py)"]
+    n13["apply_manifest (backend/tests/test_agent_team_setup_qualification.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -67,18 +67,18 @@ flowchart LR
     n13 --> n0
     click n0 "../modules/agent_team_setup.md"
     click n1 "../modules/agent_team_setup.md"
-    click n2 "../modules/routers_agent.md"
-    click n3 "../modules/agent_team_setup.md"
-    click n4 "../modules/agent_team_setup_service.md"
+    click n2 "../modules/demo_workspace.md"
+    click n3 "../modules/routers_agent.md"
+    click n4 "../modules/agent_team_setup.md"
     click n5 "../modules/agent_team_setup_service.md"
-    click n6 "../modules/test_agent_team_setup.md"
+    click n6 "../modules/agent_team_setup_service.md"
     click n7 "../modules/test_agent_team_setup.md"
     click n8 "../modules/test_agent_team_setup.md"
     click n9 "../modules/test_agent_team_setup.md"
-    click n10 "../modules/test_agent_team_setup_qualification.md"
-    click n11 "../modules/test_agent_team_setup_qualification.md"
-    click n12 "../modules/test_agent_team_setup_stored_contract.md"
-    click n13 "../modules/test_profile_seed_key_binding.md"
+    click n10 "../modules/test_agent_team_setup.md"
+    click n11 "../modules/test_agent_team_setup.md"
+    click n12 "../modules/test_agent_team_setup.md"
+    click n13 "../modules/test_agent_team_setup_qualification.md"
 ```
 
 ### Summary
@@ -97,15 +97,17 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `_seed_team` | call | [demo_workspace](../modules/demo_workspace.md) | 1 |
 | `apply_agent_team_reconciliation` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
 | `AgentTeamApplyRequest.confirmations_are_approved` | type_reference | [agent_team_setup](../modules/agent_team_setup.md) | — |
 | `AgentTeamSetupService._apply_request_digest` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService.apply` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `_apply_example` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
+| `team_with_unconfirmed_delivery` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 | `test_confirmed_identity_replacement_disables_old_actor` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 2 |
 | `test_fresh_apply_replay_onboarding_and_runtime_readiness` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 | `test_uncertain_delivery_requires_explicit_new_reference_recovery` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 2 |
+| `test_unrelated_unconfirmed_delivery_warns_without_blocking` | call | [test_agent_team_setup](../modules/test_agent_team_setup.md) | 1 |
 | `apply_manifest` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
-| `test_partial_apply_keeps_unapproved_pin_and_handoff_effective` | call | [test_agent_team_setup_qualification](../modules/test_agent_team_setup_qualification.md) | 1 |
-| `apply_every_action` | call | [test_agent_team_setup_stored_contract](../modules/test_agent_team_setup_stored_contract.md) | 1 |
-| `test_bound_profile_is_connected_in_place_with_history_intact` | call | [test_profile_seed_key_binding](../modules/test_profile_seed_key_binding.md) | 1 |
+
+> References: showing 12 of 15 logical references; 3 omitted by the 12-row generated summary limit.

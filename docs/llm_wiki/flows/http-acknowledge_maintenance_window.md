@@ -40,13 +40,14 @@ sequenceDiagram
     participant p17 as current_command
     participant p18 as isinstance (backend/app/routers/agent.py:_handle_agent_error)
     participant p19 as (…).one_or_none
-    participant p20 as str
-    participant p21 as HTTPException
+    participant p20 as getattr (backend/app/routers/agent.py:_handle_agent_error)
+    participant p21 as str
     participant p22 as self.db.execute (backend/app/services/main…eWindowService.acknowledge)
-    participant p23 as select(…).where (backend/app/services/main…eWindowService.acknowledge)
-    participant p24 as select (backend/app/services/main…eWindowService.acknowledge)
-    participant p25 as exc.detail
+    participant p23 as HTTPException
+    participant p24 as select(…).where (backend/app/services/main…eWindowService.acknowledge)
+    participant p25 as select (backend/app/services/main…eWindowService.acknowledge)
     participant p26 as secrets.compare_digest
+    participant p27 as exc.detail
     p0->>p1: MaintenanceWindowService.acknowledge
     p0->>p2: MaintenanceWindowService
     p0->>p3: _handle_agent_error
@@ -66,22 +67,22 @@ sequenceDiagram
     p8->>p17: current_command
     p3-->>p18: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentPermissionError)
     p1-->>p19: (…).one_or_none
-    p3-->>p20: str(exc)
-    p3-->>p20: str(exc)
-    p3-->>p21: HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
+    p3-->>p20: getattr (backend/app/routers/agent.py:_handle_agent_error)(exc, 'code', 'agent_permission_denied')
+    p3-->>p21: str(exc)
+    p3-->>p21: str(exc)
     p1-->>p22: self.db.execute (backend/app/services/main…eWindowService.acknowledge)(...)
+    p3-->>p23: HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
+    p1-->>p24: select(…).where (backend/app/services/main…eWindowService.acknowledge)(...)
     p3-->>p18: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentRoutingConflictError)
-    p1-->>p23: select(…).where (backend/app/services/main…eWindowService.acknowledge)(...)
-    p3-->>p21: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
-    p1-->>p24: select (backend/app/services/main…eWindowService.acknowledge)(Task.id, Task.claimed_by, Task.claim_id, Task.claim_generation, Task.claim_expires_at)
-    p3-->>p25: exc.detail
+    p1-->>p25: select (backend/app/services/main…eWindowService.acknowledge)(Task.id, Task.claimed_by, Task.claim_id, Task.claim_generation, Task.claim_expires_at)
+    p3-->>p23: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
     p1-->>p26: secrets.compare_digest(task.claim_id, data.claim_id)
-    p3-->>p18: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentTeamSetupConflictError)
+    p3-->>p27: exc.detail
 ```
 
-> Call sequence diagram shows 30 of 81 interactions; 51 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 82 interactions; 52 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 9 of 32 (23 omitted); unresolved 4 of 24 (20 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 9 of 33 (24 omitted); unresolved 4 of 24 (20 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -183,7 +184,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| acknowledge_maintenance_window | MaintenanceWindowService.acknowledge | 1109 | `MaintenanceWindowService(db).acknowledge(actor, window_id, data)` |
+| acknowledge_maintenance_window | MaintenanceWindowService.acknowledge | 1140 | `MaintenanceWindowService(db).acknowledge(actor, window_id, data)` |
 | MaintenanceWindowService.acknowledge | MaintenanceWindowService._window | 432 | `self._window(window_id, lock=True)` |
 | MaintenanceWindowService._window | select(…).where (backend/app/services/main…nanceWindowService._window) | 134 | `select(MaintenanceWindow).where(...)` |
 | MaintenanceWindowService._window | select (backend/app/services/main…nanceWindowService._window) | 134 | `select(MaintenanceWindow)` |

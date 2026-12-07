@@ -1,6 +1,6 @@
 # TaskImportDestination
 
-**Location:** `backend/app/schemas/task.py:382`
+**Location:** `backend/app/schemas/task.py:363`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [schemas_task](../modules/schemas_task.md)

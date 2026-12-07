@@ -10,7 +10,7 @@ _Auto-generated from `frontend/src/components/gantt/GanttChart.test.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
-| `../../i18n/i18n` | `i18n`, `ensureLanguageResources` | — | compiler-dependent |
+| `../../i18n/i18n` | `i18n` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../../types/gantt` | `GanttTask`, `SchedulePreviewResponse`, `ScheduleResult` | Declaration | erased |
 | `../../utils/formatDate` | `formatDate` | — | compiler-dependent |
@@ -23,7 +23,7 @@ _Auto-generated from `frontend/src/components/gantt/GanttChart.test.tsx`._
 | Signal | Values |
 |--------|--------|
 | Constants | `ganttServiceMock`, `teamServiceMock`, `taskFixture`, `scheduleResult`, `previewFixture` |
-| Module calls | `ganttServiceMock = hoisted`, `mock`, `mock`, `mock`, `teamServiceMock = hoisted`, `mock`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe` |
+| Module calls | `ganttServiceMock = hoisted`, `mock`, `mock`, `mock`, `teamServiceMock = hoisted`, `mock`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe`, `describe` |
 
 ## Local dependency map
 

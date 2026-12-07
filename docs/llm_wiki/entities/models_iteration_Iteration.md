@@ -47,18 +47,18 @@ Development iteration (sprint) model.
 flowchart LR
     n0["Iteration (backend/app/models/iteration.py)"]
     n1["Base (backend/app/database.py)"]
-    n2["backend/app/commands.py"]
-    n3["backend/app/models/__init__.py"]
-    n4["backend/app/models/calendar.py"]
-    n5["backend/app/models/plan_share.py"]
-    n6["backend/app/models/project.py"]
-    n7["backend/app/models/task.py"]
-    n8["backend/app/models/team_member.py"]
-    n9["backend/app/models/triage.py"]
-    n10["backend/app/routers/tasks.py"]
-    n11["AgentPlanningService._require_iteration_for_update (backend/app/services/agent_planning_service.py)"]
-    n12["AgentPlanningService.create_iteration (backend/app/services/agent_planning_service.py)"]
-    n13["AgentPlanningService.update_iteration (backend/app/services/agent_planning_service.py)"]
+    n2["_seed_planning (backend/app/cli/demo_workspace.py)"]
+    n3["backend/app/commands.py"]
+    n4["backend/app/models/__init__.py"]
+    n5["backend/app/models/calendar.py"]
+    n6["backend/app/models/plan_share.py"]
+    n7["backend/app/models/project.py"]
+    n8["backend/app/models/task.py"]
+    n9["backend/app/models/team_member.py"]
+    n10["backend/app/models/triage.py"]
+    n11["backend/app/routers/tasks.py"]
+    n12["AgentPlanningService._require_iteration_for_update (backend/app/services/agent_planning_service.py)"]
+    n13["AgentPlanningService.create_iteration (backend/app/services/agent_planning_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -74,16 +74,16 @@ flowchart LR
     n13 --> n0
     click n0 "../modules/models_iteration.md"
     click n1 "../modules/app_database.md"
-    click n2 "../modules/commands.md"
-    click n3 "../modules/models___init__.md"
-    click n4 "../modules/models_calendar.md"
-    click n5 "../modules/models_plan_share.md"
-    click n6 "../modules/models_project.md"
-    click n7 "../modules/models_task.md"
-    click n8 "../modules/team_member.md"
-    click n9 "../modules/models_triage.md"
-    click n10 "../modules/tasks.md"
-    click n11 "../modules/agent_planning_service.md"
+    click n2 "../modules/demo_workspace.md"
+    click n3 "../modules/commands.md"
+    click n4 "../modules/models___init__.md"
+    click n5 "../modules/models_calendar.md"
+    click n6 "../modules/models_plan_share.md"
+    click n7 "../modules/models_project.md"
+    click n8 "../modules/models_task.md"
+    click n9 "../modules/team_member.md"
+    click n10 "../modules/models_triage.md"
+    click n11 "../modules/tasks.md"
     click n12 "../modules/agent_planning_service.md"
     click n13 "../modules/agent_planning_service.md"
 ```
@@ -104,6 +104,7 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `_seed_planning` | call | [demo_workspace](../modules/demo_workspace.md) | 2 |
 | `commands` | import | [commands](../modules/commands.md) | — |
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `calendar` | import | [models_calendar](../modules/models_calendar.md) | — |
@@ -115,6 +116,5 @@ flowchart LR
 | `tasks` | import | [tasks](../modules/tasks.md) | — |
 | `AgentPlanningService._require_iteration_for_update` | type_reference | [agent_planning_service](../modules/agent_planning_service.md) | — |
 | `AgentPlanningService.create_iteration` | type_reference | [agent_planning_service](../modules/agent_planning_service.md) | — |
-| `AgentPlanningService.update_iteration` | type_reference | [agent_planning_service](../modules/agent_planning_service.md) | — |
 
-> References: showing 12 of 154 logical references; 142 omitted by the 12-row generated summary limit.
+> References: showing 12 of 153 logical references; 141 omitted by the 12-row generated summary limit.

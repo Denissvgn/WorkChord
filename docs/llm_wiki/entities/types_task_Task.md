@@ -85,8 +85,6 @@ _Auto-generated from `Task` in `frontend/src/types/task.ts`._
 | `request_count` | `number` | Yes | — | — |
 | `agent_readiness` | `TaskAgentReadiness` | Yes | — | — |
 | `merge_hold` | `TaskMergeHold \| null` | No | — | — |
-| `accepted_awaiting_merge` | `boolean` | No | — | — |
-| `prerequisite_acceptance_flags` | `PrerequisiteAcceptanceFlag[]` | No | — | — |
 | `version` | `number` | Yes | — | — |
 | `claimed_by` | `TaskClaimedBy \| null` | No | — | — |
 | `agent_working` | `boolean \| null` | No | — | — |
@@ -152,7 +150,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_task](../modules/types_task.md) | 0 | `acceptance_unknown`, `accepted_at`, `accepted_awaiting_merge`, `actual_end_date`, `actual_start_date`, `agent_readiness`, `agent_working`, `artifact_revision`, `assignee`, `baseline_end_date`, `baseline_provenance`, `baseline_revision` |
+| [types_task](../modules/types_task.md) | 0 | `acceptance_unknown`, `accepted_at`, `actual_end_date`, `actual_start_date`, `agent_readiness`, `agent_working`, `artifact_revision`, `assignee`, `baseline_end_date`, `baseline_provenance`, `baseline_revision`, `baseline_start_date` |
 
 ### Structure
 
@@ -177,4 +175,4 @@ flowchart LR
 | `assigneeDisplay.test` | import | [assigneeDisplay.test](../modules/assigneeDisplay.test.md) | — |
 | `AssigneePicker.test` | import | [AssigneePicker.test](../modules/AssigneePicker.test.md) | — |
 
-> References: showing 12 of 134 logical references; 122 omitted by the 12-row generated summary limit.
+> References: showing 12 of 132 logical references; 120 omitted by the 12-row generated summary limit.

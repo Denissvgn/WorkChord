@@ -158,17 +158,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| task_brief_history | brief_history_page | 355 | `brief_history_page(db, task_id, TaskBriefRevision, after_id, limit)` |
-| brief_history_page | db.get | 334 | `db.get(Task, task_id)` |
-| brief_history_page | HTTPException | 336 | `HTTPException(404, detail='Task not found or inaccessible')` |
-| brief_history_page | require_project | 337 | `require_project(db, task.project_id)` |
+| task_brief_history | brief_history_page | 331 | `brief_history_page(db, task_id, TaskBriefRevision, after_id, limit)` |
+| brief_history_page | db.get | 310 | `db.get(Task, task_id)` |
+| brief_history_page | HTTPException | 312 | `HTTPException(404, detail='Task not found or inaccessible')` |
+| brief_history_page | require_project | 313 | `require_project(db, task.project_id)` |
 | require_project | db.info.get | 82 | `db.info.get('authority')` |
 | require_project | get_settings | 84 | `get_settings(data not statically known)` |
-| get_settings | Settings | 528 | `Settings(data not statically known)` |
+| get_settings | Settings | 539 | `Settings(data not statically known)` |
 | require_project | AuthorityError | 86 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
 | require_project | authority.allows | 87 | `authority.allows(project_id, action)` |
 | require_project | AuthorityError | 88 | `AuthorityError(data not statically known)` |
-| brief_history_page | list | 338 | `list(...)` |
+| brief_history_page | list | 314 | `list(...)` |
 
 ### Boundary effects
 
@@ -178,8 +178,8 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `brief_history_page` | `db.get` | 334 |
-| external_call | `brief_history_page` | `HTTPException` | 336 |
+| unresolved_call | `brief_history_page` | `db.get` | 310 |
+| external_call | `brief_history_page` | `HTTPException` | 312 |
 | unresolved_call | `require_project` | `db.info.get` | 82 |
 | unresolved_call | `require_project` | `authority.allows` | 87 |
 | step_limit | `task_brief_history` | `first 12 steps` | 0 |

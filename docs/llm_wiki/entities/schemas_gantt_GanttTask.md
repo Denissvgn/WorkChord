@@ -41,8 +41,6 @@ Task representation for Gantt chart.
 | `is_optional` | `bool` | `is_optional` | No | No | `False` | — | — | — |
 | `is_outside_constraints` | `bool` | `is_outside_constraints` | No | No | `False` | — | — | — |
 | `has_inverted_dependency` | `bool` | `has_inverted_dependency` | No | No | `False` | — | — | — |
-| `accepted_awaiting_merge` | `bool` | `accepted_awaiting_merge` | No | No | `False` | — | — | — |
-| `prerequisite_acceptance_flags` | `list[PrerequisiteAcceptanceFlag]` | `prerequisite_acceptance_flags` | No | No | `[]` | — | — | — |
 | `children` | `list['GanttTask']` | `children` | No | No | `[]` | — | — | — |
 | `dependencies` | `list[int]` | `dependencies` | No | No | `[]` | — | — | — |
 
@@ -59,23 +57,20 @@ flowchart LR
     n1["TaskMetricSignals (backend/app/schemas/work_metrics.py)"]
     n2["_task_to_gantt (backend/app/routers/gantt.py)"]
     n3["backend/app/schemas/__init__.py"]
-    n4["backend/app/services/accepted_prerequisites.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
-    n4 --> n0
     click n0 "../modules/schemas_gantt.md"
     click n1 "../modules/schemas_work_metrics.md"
     click n2 "../modules/routers_gantt.md"
     click n3 "../modules/schemas___init__.md"
-    click n4 "../modules/accepted_prerequisites.md"
 ```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_gantt](../modules/schemas_gantt.md) | 0 | `accepted_awaiting_merge`, `actual_end_date`, `actual_start_date`, `assignee`, `assignees`, `calculated_effort_days`, `children`, `dependencies`, `displayed_state`, `effort_days`, `effort_hours`, `end_date` |
+| [schemas_gantt](../modules/schemas_gantt.md) | 0 | `actual_end_date`, `actual_start_date`, `assignee`, `assignees`, `calculated_effort_days`, `children`, `dependencies`, `displayed_state`, `effort_days`, `effort_hours`, `end_date`, `has_inverted_dependency` |
 
 ### Structure
 
@@ -90,4 +85,3 @@ flowchart LR
 | `_task_to_gantt` | call | [routers_gantt](../modules/routers_gantt.md) | 1 |
 | `_task_to_gantt` | type_reference | [routers_gantt](../modules/routers_gantt.md) | — |
 | `__init__` | import | [schemas___init__](../modules/schemas___init__.md) | — |
-| `accepted_prerequisites` | import | [accepted_prerequisites](../modules/accepted_prerequisites.md) | — |

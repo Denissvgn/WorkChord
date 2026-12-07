@@ -20,13 +20,13 @@ Shared delivery policy for authorized endpoint commands, global cycle checks, cu
 | `__init__` | `(db)` | — | — |
 | `graph` | *(async)* `()` | — | Only identifiers enter the internal graph; no hidden work is serialized. |
 | `validate_cycles` | *(async)* `()` | — | — |
-| `projection` | *(async)* `(task_id, *, proposed_policy = None, for_acceptance = False)` | — | Each delivery prerequisite of a task, whether it is ready, and why not. |
+| `projection` | *(async)* `(task_id, *, proposed_policy = None)` | — | — |
 | `holds` | *(async)* `(task_id)` | — | Prerequisites that keep a task from starting, each with its reason and next owner. |
 | `strict_delivery_evidence` | *(async)* `(target, branch, repository = None)` | — | Decide one visible leaf's delivery from its current submission and review. |
 | `_merge_evidence` | *(async)* `(target, branch)` | — | Read stored pull request observations only; this never calls GitHub. |
 | `_hold` | `(target, branch, accepted, merge, reason)` | `@staticmethod` | Name who acts next for a prerequisite that needs accepted code on a branch. |
 | `_accepted` | *(async)* `(kind, target)` | — | — |
-| `ready` | *(async)* `(task_id, *, for_acceptance = False)` | — | Whether every delivery prerequisite lets the task start, or with ``for_acceptance`` be accepted. |
+| `ready` | *(async)* `(task_id)` | — | — |
 | `add` | *(async)* `(task_id, kind, target_id, expected_version, target_branch = None)` | `@atomic_command` | — |
 | `retarget` | *(async)* `(task_id, edge_id, expected_version, target_branch)` | `@atomic_command` | Change or clear the branch on which a prerequisite's accepted code must be merged. |
 | `_change_branch` | *(async)* `(service, task, edge, kind, target_branch, expected_version)` | — | Retarget one existing prerequisite, record it on the task timeline and re-evaluate dependents. |
@@ -103,4 +103,4 @@ flowchart LR
 | `AgentService.get_pipeline` | call | [agent_service](../modules/agent_service.md) | 1 |
 | `AgentWorkService._start_blockers` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
 
-> References: showing 12 of 65 logical references; 53 omitted by the 12-row generated summary limit.
+> References: showing 12 of 62 logical references; 50 omitted by the 12-row generated summary limit.

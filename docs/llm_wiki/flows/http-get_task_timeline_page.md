@@ -36,12 +36,14 @@ sequenceDiagram
     participant p13 as ValueError (backend/app/services/task…:TaskTimelineService.page)
     participant p14 as self.db.scalar
     participant p15 as select(…).where (backend/app/services/task…skTimelineService.page, 1)
-    participant p16 as select (backend/app/services/task…:TaskTimelineService.page)
-    participant p17 as LookupError
-    participant p18 as str
+    participant p16 as str
+    participant p17 as select (backend/app/services/task…:TaskTimelineService.page)
+    participant p18 as LookupError
     participant p19 as select(…).where (backend/app/services/task…skTimelineService.page, 2)
     participant p20 as select(…).where (backend/app/services/task…skTimelineService.page, 3)
     participant p21 as select(…).where (backend/app/services/task…:TaskTimelineService.page)
+    participant p22 as select(…).options(…).join(…).where
+    participant p23 as select(…).options(…).join
     p0->>p1: TaskTimelineService.page
     p0->>p2: domain_result
     p0->>p3: TaskTimelineService
@@ -56,40 +58,40 @@ sequenceDiagram
     p2-->>p12: exc.detail
     p1-->>p13: ValueError (backend/app/services/task…:TaskTimelineService.page)('Use a timeline page limit from 1 to 500')
     p1-->>p14: self.db.scalar(...)
-    p2-->>p11: HTTPException(409, detail=exc.detail(...))
-    p1-->>p15: select(…).where (backend/app/services/task…skTimelineService.page, 1)(...)
-    p2-->>p12: exc.detail
-    p1-->>p16: select (backend/app/services/task…:TaskTimelineService.page)(Task.id)
     p2-->>p11: HTTPException(404, detail=str(...))
-    p1-->>p17: LookupError('Task not found or inaccessible')
-    p2-->>p18: str(exc)
+    p1-->>p15: select(…).where (backend/app/services/task…skTimelineService.page, 1)(...)
+    p2-->>p16: str(exc)
+    p1-->>p17: select (backend/app/services/task…:TaskTimelineService.page)(Task.id)
     p2-->>p11: HTTPException(422, detail=[...])
-    p1-->>p19: select(…).where (backend/app/services/task…skTimelineService.page, 2)(...)
-    p2-->>p18: str(exc)
-    p1-->>p16: select (backend/app/services/task…:TaskTimelineService.page)(TaskEvent)
+    p1-->>p18: LookupError('Task not found or inaccessible')
+    p2-->>p16: str(exc)
     p2-->>p11: HTTPException(404, detail='Task not found or inaccessible')
+    p1-->>p19: select(…).where (backend/app/services/task…skTimelineService.page, 2)(...)
+    p1-->>p17: select (backend/app/services/task…:TaskTimelineService.page)(TaskEvent)
     p1-->>p20: select(…).where (backend/app/services/task…skTimelineService.page, 3)(...)
-    p1-->>p16: select (backend/app/services/task…:TaskTimelineService.page)(TaskStatusLog)
+    p1-->>p17: select (backend/app/services/task…:TaskTimelineService.page)(TaskStatusLog)
     p1-->>p21: select(…).where (backend/app/services/task…:TaskTimelineService.page)(...)
-    p1-->>p16: select (backend/app/services/task…:TaskTimelineService.page)(AgentRun)
+    p1-->>p17: select (backend/app/services/task…:TaskTimelineService.page)(AgentRun)
+    p1-->>p22: select(…).options(…).join(…).where(...)
+    p1-->>p23: select(…).options(…).join(AgentRun)
 ```
 
-> Call sequence diagram shows 30 of 119 interactions; 89 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 117 interactions; 87 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 13 of 51 (38 omitted); unresolved 7 of 57 (50 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 12 of 50 (38 omitted); unresolved 8 of 56 (48 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/services/task_timeline_service.py:TaskTimelineService.decode` | 18 | - | external | 14 |
-| `backend/app/services/task_timeline_service.py:TaskTimelineService.decode` | 18 | [backend/app/utils/time.py](../modules/time.md) | internal | 1 |
-| `backend/app/utils/time.py:as_utc` | 32 | - | unresolved | 2 |
-| `backend/app/services/task_timeline_service.py:TaskTimelineService.page` | 12 | - | unresolved | 16 |
-| `backend/app/services/task_timeline_service.py:TaskTimelineService.page` | 12 | - | external | 10 |
-| `backend/app/services/task_timeline_service.py:TaskTimelineService.item` | 63 | - | external | 7 |
-| `backend/app/services/task_timeline_service.py:TaskTimelineService.item` | 63 | - | unresolved | 4 |
-| `backend/app/services/task_timeline_service.py:TaskTimelineService._attach_agent_names` | 75 | - | unresolved | 9 |
+| `backend/app/services/task_timeline_service.py:TaskTimelineService.decode` | 16 | - | external | 14 |
+| `backend/app/services/task_timeline_service.py:TaskTimelineService.decode` | 16 | [backend/app/utils/time.py](../modules/time.md) | internal | 1 |
+| `backend/app/utils/time.py:as_utc` | 30 | - | unresolved | 2 |
+| `backend/app/services/task_timeline_service.py:TaskTimelineService.page` | 10 | - | unresolved | 14 |
+| `backend/app/services/task_timeline_service.py:TaskTimelineService.page` | 10 | - | external | 10 |
+| `backend/app/services/task_timeline_service.py:TaskTimelineService.item` | 61 | - | external | 7 |
+| `backend/app/services/task_timeline_service.py:TaskTimelineService.item` | 61 | - | unresolved | 4 |
+| `backend/app/services/task_timeline_service.py:TaskTimelineService._attach_agent_names` | 73 | - | unresolved | 9 |
 > Omission summary shows 8 of 12 groups; 4 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
@@ -103,7 +105,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 12; effect analysis evaluated: 10, partial: 0, unavailable: 2. Counts include steps omitted from the displayed trace.
 
-Collector observations for 10 source steps with known totals: observed: 53, emitted: 53, omitted: 0. Unavailable totals are excluded.
+Collector observations for 10 source steps with known totals: observed: 52, emitted: 52, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -111,9 +113,7 @@ Collector observations for 10 source steps with known totals: observed: 53, emit
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `get_task_timeline_page` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
-| `domain_result` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
-| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `domain_result` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -122,6 +122,8 @@ Collector observations for 10 source steps with known totals: observed: 53, emit
 | `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `TaskTimelineService.page` | `available` | `evaluated` | `available` | `12` | `12` | `0` |
+| `ValueError (backend/app/services/task…:TaskTimelineService.page)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `self.db.scalar` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -130,31 +132,31 @@ flowchart LR
     s3["3. HTTPException"]
     s4["4. exc.detail"]
     s5["5. HTTPException"]
-    s6["6. exc.detail"]
+    s6["6. str"]
     s7["7. HTTPException"]
     s8["8. str"]
     s9["9. HTTPException"]
-    s10["10. str"]
-    s11["11. HTTPException"]
-    s12["12. TaskTimelineService.page"]
+    s10["10. TaskTimelineService.page"]
+    s11["11. ValueError (backend/app/services/task…:TaskTimelineService.page)"]
+    s12["12. self.db.scalar"]
     s1 -->|"domain_result(...)"| s2
     s2 -. "HTTPException(409, detail=exc.detail(...))" .-> s3
     s2 -. "exc.detail(data not statically known)" .-> s4
-    s2 -. "HTTPException(409, detail=exc.detail(...))" .-> s5
-    s2 -. "exc.detail(data not statically known)" .-> s6
-    s2 -. "HTTPException(404, detail=str(...))" .-> s7
+    s2 -. "HTTPException(404, detail=str(...))" .-> s5
+    s2 -. "str(exc)" .-> s6
+    s2 -. "HTTPException(422, detail=[...])" .-> s7
     s2 -. "str(exc)" .-> s8
-    s2 -. "HTTPException(422, detail=[...])" .-> s9
-    s2 -. "str(exc)" .-> s10
-    s2 -. "HTTPException(404, detail='Task not found or inaccessible')" .-> s11
-    s1 -->|"TaskTimelineService.page(task_id, limit=limit, cursor=cursor)"| s12
+    s2 -. "HTTPException(404, detail='Task not found or inaccessible')" .-> s9
+    s1 -->|"TaskTimelineService.page(task_id, limit=limit, cursor=cursor)"| s10
+    s10 -. "ValueError (backend/app/services/task…:TaskTimelineService.page)('Use a timeline page limit from 1 to 500')" .-> s11
+    s10 -. "self.db.scalar(...)" .-> s12
     b0["mutation selected.extend"]
-    s12 -. "mutation selected.extend" .-> b0
+    s10 -. "mutation selected.extend" .-> b0
     b1["mutation selected.sort"]
-    s12 -. "mutation selected.sort" .-> b1
+    s10 -. "mutation selected.sort" .-> b1
     click s1 "../modules/tasks.md"
     click s2 "../modules/routers_task_domain.md"
-    click s12 "../modules/task_timeline_service.md"
+    click s10 "../modules/task_timeline_service.md"
     classDef boundary stroke:#b45309,stroke-dasharray: 4 2
     class b0 boundary
     class b1 boundary
@@ -165,9 +167,7 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `get_task_timeline_page` | `task_id: int`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]`, `limit: int`, `cursor: str \| None` | - | - | `TaskTimelinePage(...)` |
-| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed` | - | `result` |
-| `HTTPException` | - | - | - | - |
-| `exc.detail` | - | - | - | - |
+| `domain_result` | `awaitable` | `TaskVersionConflictError` | - | `result` |
 | `HTTPException` | - | - | - | - |
 | `exc.detail` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
@@ -176,22 +176,24 @@ flowchart LR
 | `str` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
 | `TaskTimelineService.page` | `task_id`, `limit`, `cursor` | `Task`, `TaskEvent`, `TaskStatusLog`, `AgentRun`, `AgentRunEvent`, `AgentRun` | - | `dict(...)` |
+| `ValueError (backend/app/services/task…:TaskTimelineService.page)` | - | - | - | - |
+| `self.db.scalar` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_task_timeline_page | domain_result | 1091 | `domain_result(...)` |
-| domain_result | HTTPException | 59 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 59 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 61 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 61 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 63 | `HTTPException(404, detail=str(...))` |
-| domain_result | str | 63 | `str(exc)` |
-| domain_result | HTTPException | 65 | `HTTPException(422, detail=[...])` |
-| domain_result | str | 65 | `str(exc)` |
-| domain_result | HTTPException | 67 | `HTTPException(404, detail='Task not found or inaccessible')` |
-| get_task_timeline_page | TaskTimelineService.page | 1091 | `TaskTimelineService(db).page(task_id, limit=limit, cursor=cursor)` |
+| get_task_timeline_page | domain_result | 1032 | `domain_result(...)` |
+| domain_result | HTTPException | 56 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 56 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 58 | `HTTPException(404, detail=str(...))` |
+| domain_result | str | 58 | `str(exc)` |
+| domain_result | HTTPException | 60 | `HTTPException(422, detail=[...])` |
+| domain_result | str | 60 | `str(exc)` |
+| domain_result | HTTPException | 62 | `HTTPException(404, detail='Task not found or inaccessible')` |
+| get_task_timeline_page | TaskTimelineService.page | 1032 | `TaskTimelineService(db).page(task_id, limit=limit, cursor=cursor)` |
+| TaskTimelineService.page | ValueError (backend/app/services/task…:TaskTimelineService.page) | 45 | `ValueError('Use a timeline page limit from 1 to 500')` |
+| TaskTimelineService.page | self.db.scalar | 47 | `self.db.scalar(...)` |
 
 ### Boundary effects
 
@@ -204,13 +206,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `domain_result` | `HTTPException` | 59 |
-| unresolved_call | `domain_result` | `exc.detail` | 59 |
-| external_call | `domain_result` | `HTTPException` | 61 |
-| unresolved_call | `domain_result` | `exc.detail` | 61 |
-| external_call | `domain_result` | `HTTPException` | 63 |
-| external_call | `domain_result` | `HTTPException` | 65 |
-| external_call | `domain_result` | `HTTPException` | 67 |
+| external_call | `domain_result` | `HTTPException` | 56 |
+| unresolved_call | `domain_result` | `exc.detail` | 56 |
+| external_call | `domain_result` | `HTTPException` | 58 |
+| external_call | `domain_result` | `HTTPException` | 60 |
+| external_call | `domain_result` | `HTTPException` | 62 |
+| external_call | `TaskTimelineService.page` | `ValueError` | 45 |
+| unresolved_call | `TaskTimelineService.page` | `self.db.scalar` | 47 |
 | step_limit | `get_task_timeline_page` | `first 12 steps` | 0 |
 
 ## Behavior

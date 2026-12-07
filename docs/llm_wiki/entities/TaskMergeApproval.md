@@ -48,17 +48,15 @@ flowchart LR
     n0["TaskMergeApproval (backend/app/models/task_merge_approval.py)"]
     n1["Base (backend/app/database.py)"]
     n2["backend/app/models/__init__.py"]
-    n3["_current (backend/app/services/accepted_prerequisites.py)"]
-    n4["_latest_approvals (backend/app/services/accepted_prerequisites.py)"]
-    n5["acceptance_flags (backend/app/services/accepted_prerequisites.py)"]
-    n6["awaiting_merge_approval (backend/app/services/accepted_prerequisites.py)"]
-    n7["awaiting_merge_approvals (backend/app/services/accepted_prerequisites.py)"]
-    n8["backend/app/services/agent_work_service.py"]
-    n9["approval_event (backend/app/services/merge_approval_service.py)"]
-    n10["latest_for_assignment (backend/app/services/merge_approval_service.py)"]
-    n11["latest_for_task (backend/app/services/merge_approval_service.py)"]
-    n12["receipt (backend/app/services/merge_approval_service.py)"]
-    n13["record_approval (backend/app/services/merge_approval_service.py)"]
+    n3["backend/app/services/agent_work_service.py"]
+    n4["approval_event (backend/app/services/merge_approval_service.py)"]
+    n5["latest_for_assignment (backend/app/services/merge_approval_service.py)"]
+    n6["latest_for_task (backend/app/services/merge_approval_service.py)"]
+    n7["receipt (backend/app/services/merge_approval_service.py)"]
+    n8["record_approval (backend/app/services/merge_approval_service.py)"]
+    n9["require_redeemable (backend/app/services/merge_approval_service.py)"]
+    n10["stale_reasons (backend/app/services/merge_approval_service.py)"]
+    n11["backend/tests/test_delivery_merge_gate.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -70,22 +68,18 @@ flowchart LR
     n9 --> n0
     n10 --> n0
     n11 --> n0
-    n12 --> n0
-    n13 --> n0
     click n0 "../modules/task_merge_approval.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
-    click n3 "../modules/accepted_prerequisites.md"
-    click n4 "../modules/accepted_prerequisites.md"
-    click n5 "../modules/accepted_prerequisites.md"
-    click n6 "../modules/accepted_prerequisites.md"
-    click n7 "../modules/accepted_prerequisites.md"
-    click n8 "../modules/agent_work_service.md"
+    click n3 "../modules/agent_work_service.md"
+    click n4 "../modules/merge_approval_service.md"
+    click n5 "../modules/merge_approval_service.md"
+    click n6 "../modules/merge_approval_service.md"
+    click n7 "../modules/merge_approval_service.md"
+    click n8 "../modules/merge_approval_service.md"
     click n9 "../modules/merge_approval_service.md"
     click n10 "../modules/merge_approval_service.md"
-    click n11 "../modules/merge_approval_service.md"
-    click n12 "../modules/merge_approval_service.md"
-    click n13 "../modules/merge_approval_service.md"
+    click n11 "../modules/test_delivery_merge_gate.md"
 ```
 
 ### Summary
@@ -105,16 +99,13 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
-| `_current` | type_reference | [accepted_prerequisites](../modules/accepted_prerequisites.md) | — |
-| `_latest_approvals` | type_reference | [accepted_prerequisites](../modules/accepted_prerequisites.md) | — |
-| `acceptance_flags` | type_reference | [accepted_prerequisites](../modules/accepted_prerequisites.md) | — |
-| `awaiting_merge_approval` | type_reference | [accepted_prerequisites](../modules/accepted_prerequisites.md) | — |
-| `awaiting_merge_approvals` | type_reference | [accepted_prerequisites](../modules/accepted_prerequisites.md) | — |
 | `agent_work_service` | import | [agent_work_service](../modules/agent_work_service.md) | — |
 | `approval_event` | type_reference | [merge_approval_service](../modules/merge_approval_service.md) | — |
 | `latest_for_assignment` | type_reference | [merge_approval_service](../modules/merge_approval_service.md) | — |
 | `latest_for_task` | type_reference | [merge_approval_service](../modules/merge_approval_service.md) | — |
 | `receipt` | type_reference | [merge_approval_service](../modules/merge_approval_service.md) | — |
 | `record_approval` | call | [merge_approval_service](../modules/merge_approval_service.md) | 1 |
-
-> References: showing 12 of 17 logical references; 5 omitted by the 12-row generated summary limit.
+| `record_approval` | type_reference | [merge_approval_service](../modules/merge_approval_service.md) | — |
+| `require_redeemable` | type_reference | [merge_approval_service](../modules/merge_approval_service.md) | — |
+| `stale_reasons` | type_reference | [merge_approval_service](../modules/merge_approval_service.md) | — |
+| `test_delivery_merge_gate` | import | [test_delivery_merge_gate](../modules/test_delivery_merge_gate.md) | — |

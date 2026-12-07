@@ -63,18 +63,18 @@ Installation-local mapping from a portable actor key to one actor.
 flowchart LR
     n0["AgentTeamTopologyMember (backend/app/models/agent.py)"]
     n1["Base (backend/app/database.py)"]
-    n2["backend/app/models/__init__.py"]
-    n3["backend/app/services/agent_dispatchability.py"]
-    n4["_member_contract_outdated (backend/app/services/agent_team_setup_service.py)"]
-    n5["AgentTeamSetupService._apply_create_or_update (backend/app/services/agent_team_setup_service.py)"]
-    n6["AgentTeamSetupService._count_ack_attempt (backend/app/services/agent_team_setup_service.py)"]
-    n7["AgentTeamSetupService._handoff (backend/app/services/agent_team_setup_service.py)"]
-    n8["AgentTeamSetupService._member_record (backend/app/services/agent_team_setup_service.py)"]
-    n9["AgentTeamSetupService._runtime_identity_status (backend/app/services/agent_team_setup_service.py)"]
-    n10["AgentTeamSetupService._set_member_contract (backend/app/services/agent_team_setup_service.py)"]
-    n11["backend/app/services/execution_planning_window.py"]
-    n12["backend/app/services/execution_reconciliation.py"]
-    n13["backend/app/services/review_provenance.py"]
+    n2["backend/app/cli/demo_workspace.py"]
+    n3["backend/app/models/__init__.py"]
+    n4["backend/app/services/agent_dispatchability.py"]
+    n5["backend/app/services/agent_service.py"]
+    n6["_member_contract_outdated (backend/app/services/agent_team_setup_service.py)"]
+    n7["AgentTeamSetupService._apply_create_or_update (backend/app/services/agent_team_setup_service.py)"]
+    n8["AgentTeamSetupService._count_ack_attempt (backend/app/services/agent_team_setup_service.py)"]
+    n9["AgentTeamSetupService._handoff (backend/app/services/agent_team_setup_service.py)"]
+    n10["AgentTeamSetupService._member_record (backend/app/services/agent_team_setup_service.py)"]
+    n11["AgentTeamSetupService._runtime_identity_status (backend/app/services/agent_team_setup_service.py)"]
+    n12["AgentTeamSetupService._set_member_contract (backend/app/services/agent_team_setup_service.py)"]
+    n13["backend/app/services/execution_planning_window.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -90,18 +90,18 @@ flowchart LR
     n13 --> n0
     click n0 "../modules/models_agent.md"
     click n1 "../modules/app_database.md"
-    click n2 "../modules/models___init__.md"
-    click n3 "../modules/agent_dispatchability.md"
-    click n4 "../modules/agent_team_setup_service.md"
-    click n5 "../modules/agent_team_setup_service.md"
+    click n2 "../modules/demo_workspace.md"
+    click n3 "../modules/models___init__.md"
+    click n4 "../modules/agent_dispatchability.md"
+    click n5 "../modules/agent_service.md"
     click n6 "../modules/agent_team_setup_service.md"
     click n7 "../modules/agent_team_setup_service.md"
     click n8 "../modules/agent_team_setup_service.md"
     click n9 "../modules/agent_team_setup_service.md"
     click n10 "../modules/agent_team_setup_service.md"
-    click n11 "../modules/execution_planning_window.md"
-    click n12 "../modules/execution_reconciliation.md"
-    click n13 "../modules/review_provenance.md"
+    click n11 "../modules/agent_team_setup_service.md"
+    click n12 "../modules/agent_team_setup_service.md"
+    click n13 "../modules/execution_planning_window.md"
 ```
 
 ### Summary
@@ -120,8 +120,10 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `demo_workspace` | import | [demo_workspace](../modules/demo_workspace.md) | — |
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `agent_dispatchability` | import | [agent_dispatchability](../modules/agent_dispatchability.md) | — |
+| `agent_service` | import | [agent_service](../modules/agent_service.md) | — |
 | `_member_contract_outdated` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._apply_create_or_update` | call | [agent_team_setup_service](../modules/agent_team_setup_service.md) | 2 |
 | `AgentTeamSetupService._count_ack_attempt` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
@@ -130,7 +132,5 @@ flowchart LR
 | `AgentTeamSetupService._runtime_identity_status` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `AgentTeamSetupService._set_member_contract` | type_reference | [agent_team_setup_service](../modules/agent_team_setup_service.md) | — |
 | `execution_planning_window` | import | [execution_planning_window](../modules/execution_planning_window.md) | — |
-| `execution_reconciliation` | import | [execution_reconciliation](../modules/execution_reconciliation.md) | — |
-| `review_provenance` | import | [review_provenance](../modules/review_provenance.md) | — |
 
-> References: showing 12 of 25 logical references; 13 omitted by the 12-row generated summary limit.
+> References: showing 12 of 27 logical references; 15 omitted by the 12-row generated summary limit.

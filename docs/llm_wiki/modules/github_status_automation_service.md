@@ -50,7 +50,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (7) |
+| Inbound | `backend` (6) |
 | Outbound | `backend` (15) |
 
 ### External packages
@@ -59,11 +59,11 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 22 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 21 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [_SafeFormatDict](../entities/SafeFormatDict.md) | 80 | `defaultdict` | Leave unknown reason-template placeholders readable. |
-| [GitHubStatusAutomationService](../entities/GitHubStatusAutomationService.md) | 87 | — | Manage and apply GitHub status automation rules. |
+| [_SafeFormatDict](../entities/SafeFormatDict.md) | 77 | `defaultdict` | Leave unknown reason-template placeholders readable. |
+| [GitHubStatusAutomationService](../entities/GitHubStatusAutomationService.md) | 84 | — | Manage and apply GitHub status automation rules. |

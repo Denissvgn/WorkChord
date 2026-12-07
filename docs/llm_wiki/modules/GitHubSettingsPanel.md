@@ -74,7 +74,7 @@ flowchart LR
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [FormErrors](../entities/FormErrors.md) | Type alias | 52 | `Partial<Record<'name' \| 'sort_order' \| 'project_id' \| 'target_branch', string>>` | — |
+| [FormErrors](../entities/FormErrors.md) | Type alias | 51 | `Partial<Record<'name' \| 'sort_order' \| 'project_id' \| 'target_branch', string>>` | — |
 
 ## Functions
 

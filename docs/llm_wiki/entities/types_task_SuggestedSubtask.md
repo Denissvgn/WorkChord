@@ -1,6 +1,6 @@
 # SuggestedSubtask
 
-**Location:** `frontend/src/types/task.ts:256`
+**Location:** `frontend/src/types/task.ts:243`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_task](../modules/types_task.md)

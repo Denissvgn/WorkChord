@@ -2,17 +2,7 @@
 
 **Entry point:** `create_subtask` (`http`)
 **Source:** [tasks](../modules/tasks.md)
-**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [delivery_merge_gate](../modules/delivery_merge_gate.md), [execution_planning_window](../modules/execution_planning_window.md), and 4 more
-
-**Complete modules touched:**
-
-- [accepted_prerequisites](../modules/accepted_prerequisites.md)
-- [delivery_merge_gate](../modules/delivery_merge_gate.md)
-- [execution_planning_window](../modules/execution_planning_window.md)
-- [github_links](../modules/github_links.md)
-- [iteration_service](../modules/iteration_service.md)
-- [merge_approval_service](../modules/merge_approval_service.md)
-- [tasks](../modules/tasks.md)
+**Modules touched:** [iteration_service](../modules/iteration_service.md), [tasks](../modules/tasks.md)
 
 ## Call sequence
 
@@ -22,87 +12,40 @@
 ```mermaid
 sequenceDiagram
     participant p0 as create_subtask
-    participant p1 as annotate
-    participant p2 as IterationService
-    participant p3 as IterationService.get_by_id
-    participant p4 as awaiting_merge_approvals
-    participant p5 as acceptance_flags
-    participant p6 as _current
-    participant p7 as stale_reasons
-    participant p8 as task_context
-    participant p9 as current_submission
-    participant p10 as _latest_start_records
-    participant p11 as _latest_approvals
-    participant p12 as pull_request_key
-    participant p13 as digest
-    participant p14 as _sha
-    participant p15 as HTTPException
-    participant p16 as service.create_subtask
-    participant p17 as str
-    participant p18 as service.task_to_response
-    participant p19 as self.db.execute
-    participant p20 as set (backend/app/services/acce…prerequisites.py:annotate)
-    participant p21 as select(…).options(…).where(…).execution_options
-    participant p22 as list
-    participant p23 as select(…).options(…).where
-    participant p24 as pending.pop
-    participant p25 as select(…).options
-    participant p26 as id
-    participant p27 as select (backend/app/services/iter…terationService.get_by_id)
-    participant p28 as seen.add
-    participant p29 as selectinload
-    p0->>p1: annotate
-    p0->>p2: IterationService
-    p0->>p3: IterationService.get_by_id
-    p1->>p4: awaiting_merge_approvals
-    p1->>p5: acceptance_flags
-    p4->>p6: _current
-    p6->>p7: stale_reasons
-    p7->>p8: task_context
-    p7->>p9: current_submission
-    p1->>p10: _latest_start_records
-    p4->>p11: _latest_approvals
-    p7->>p12: pull_request_key
-    p8->>p13: digest
-    p9->>p14: _sha
-    p0-->>p15: HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))
-    p0-->>p16: service.create_subtask(task_id, data)
-    p0-->>p17: str(e)
-    p0-->>p15: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)
-    p0-->>p18: service.task_to_response(task, ...)
-    p3-->>p19: self.db.execute(...)
-    p1-->>p20: set (backend/app/services/acce…prerequisites.py:annotate)
-    p3-->>p21: select(…).options(…).where(…).execution_options(populate_existing=refresh)
-    p1-->>p22: list(responses)
-    p3-->>p23: select(…).options(…).where(...)
-    p1-->>p24: pending.pop
-    p3-->>p25: select(…).options(selectinload(...), selectinload(...))
-    p1-->>p26: id(node)
-    p3-->>p27: select (backend/app/services/iter…terationService.get_by_id)(Iteration)
-    p1-->>p28: seen.add(id(...))
-    p3-->>p29: selectinload(Iteration.calendar)
+    participant p1 as service.create_subtask
+    participant p2 as HTTPException
+    participant p3 as str
+    participant p4 as IterationService
+    participant p5 as IterationService.get_by_id
+    participant p6 as service.task_to_response
+    participant p7 as self.db.execute
+    participant p8 as select(…).options(…).where(…).execution_options
+    participant p9 as select(…).options(…).where
+    participant p10 as select(…).options
+    participant p11 as select
+    participant p12 as selectinload
+    participant p13 as result.scalar_one_or_none
+    p0-->>p1: service.create_subtask(task_id, data)
+    p0-->>p2: HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))
+    p0-->>p3: str(e)
+    p0-->>p2: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)
+    p0->>p4: IterationService
+    p0->>p5: IterationService.get_by_id
+    p0-->>p6: service.task_to_response(task, ...)
+    p5-->>p7: self.db.execute(...)
+    p5-->>p8: select(…).options(…).where(…).execution_options(populate_existing=refresh)
+    p5-->>p9: select(…).options(…).where(...)
+    p5-->>p10: select(…).options(selectinload(...), selectinload(...))
+    p5-->>p11: select(Iteration)
+    p5-->>p12: selectinload(Iteration.calendar)
+    p5-->>p12: selectinload(Iteration.project)
+    p5-->>p13: result.scalar_one_or_none
 ```
 
-> Call sequence diagram shows 30 of 108 interactions; 78 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 15 of 15 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 8 of 30 (22 omitted); unresolved 8 of 60 (52 omitted). These counts cover the captured static trace.
-
-Omitted captured detail, grouped by actual caller occurrence and target module:
-
-| Caller | Parent step | Target module | Kind | Omitted interactions |
-| --- | --- | --- | --- | --- |
-| `backend/app/services/iteration_service.py:IterationService.get_by_id` | 7 | - | external | 1 |
-| `backend/app/services/iteration_service.py:IterationService.get_by_id` | 7 | - | unresolved | 1 |
-| `backend/app/services/accepted_prerequisites.py:annotate` | 17 | - | external | 5 |
-| `backend/app/services/accepted_prerequisites.py:annotate` | 17 | - | unresolved | 12 |
-| `backend/app/services/accepted_prerequisites.py:_latest_start_records` | 32 | - | unresolved | 7 |
-| `backend/app/services/accepted_prerequisites.py:_latest_start_records` | 32 | - | external | 4 |
-| `backend/app/services/accepted_prerequisites.py:_latest_approvals` | 51 | - | external | 5 |
-| `backend/app/services/accepted_prerequisites.py:_latest_approvals` | 51 | - | unresolved | 7 |
-> Omission summary shows 8 of 18 groups; 10 further groups are not expanded here. Counts above include all omitted interactions.
+> Captured boundary calls: external 6 of 6 (0 omitted); unresolved 7 of 7 (0 omitted). These counts cover the captured static trace.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
-
-> Trace truncated at the depth limit; deeper calls are omitted.
 
 ## Data flow
 
@@ -112,9 +55,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 19; effect analysis evaluated: 18, partial: 0, unavailable: 1. Counts include steps omitted from the displayed trace.
+Source steps: 3; effect analysis evaluated: 2, partial: 0, unavailable: 1. Counts include steps omitted from the displayed trace.
 
-Collector observations for 18 source steps with known totals: observed: 84, emitted: 84, omitted: 0. Unavailable totals are excluded.
+Collector observations for 2 source steps with known totals: observed: 10, emitted: 10, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -132,7 +75,7 @@ Collector observations for 18 source steps with known totals: observed: 84, emit
 | `select(…).options(…).where(…).execution_options` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select(…).options(…).where` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select(…).options` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `select (backend/app/services/iter…terationService.get_by_id)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `select` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -147,7 +90,7 @@ flowchart LR
     s9["9. select(…).options(…).where(…).execution_options"]
     s10["10. select(…).options(…).where"]
     s11["11. select(…).options"]
-    s12["12. select (backend/app/services/iter…terationService.get_by_id)"]
+    s12["12. select"]
     s1 -. "service.create_subtask(task_id, data)" .-> s2
     s1 -. "HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))" .-> s3
     s1 -. "str(e)" .-> s4
@@ -158,7 +101,7 @@ flowchart LR
     s7 -. "select(…).options(…).where(…).execution_options(populate_existing=refresh)" .-> s9
     s7 -. "select(…).options(…).where(...)" .-> s10
     s7 -. "select(…).options(selectinload(...), selectinload(...))" .-> s11
-    s7 -. "select (backend/app/services/iter…terationService.get_by_id)(Iteration)" .-> s12
+    s7 -. "select(Iteration)" .-> s12
     click s1 "../modules/tasks.md"
     click s6 "../modules/iteration_service.md"
     click s7 "../modules/iteration_service.md"
@@ -168,7 +111,7 @@ flowchart LR
 
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
-| `create_subtask` | `task_id: int`, `data: TaskCreate`, `service: Annotated[TaskService, Depends(get_task_service)]`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]` | `status`, `status` | - | `response` |
+| `create_subtask` | `task_id: int`, `data: TaskCreate`, `service: Annotated[TaskService, Depends(get_task_service)]`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]` | `status`, `status` | - | `service.task_to_response(...)` |
 | `service.create_subtask` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
 | `str` | - | - | - | - |
@@ -179,23 +122,23 @@ flowchart LR
 | `select(…).options(…).where(…).execution_options` | - | - | - | - |
 | `select(…).options(…).where` | - | - | - | - |
 | `select(…).options` | - | - | - | - |
-| `select (backend/app/services/iter…terationService.get_by_id)` | - | - | - | - |
+| `select` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| create_subtask | service.create_subtask | 594 | `service.create_subtask(task_id, data)` |
-| create_subtask | HTTPException | 596 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
-| create_subtask | str | 598 | `str(e)` |
-| create_subtask | HTTPException | 601 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| create_subtask | IterationService | 606 | `IterationService(db)` |
-| create_subtask | IterationService.get_by_id | 607 | `iteration_service.get_by_id(task.iteration_id)` |
+| create_subtask | service.create_subtask | 579 | `service.create_subtask(task_id, data)` |
+| create_subtask | HTTPException | 581 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(...))` |
+| create_subtask | str | 583 | `str(e)` |
+| create_subtask | HTTPException | 586 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| create_subtask | IterationService | 591 | `IterationService(db)` |
+| create_subtask | IterationService.get_by_id | 592 | `iteration_service.get_by_id(task.iteration_id)` |
 | IterationService.get_by_id | self.db.execute | 343 | `self.db.execute(...)` |
 | IterationService.get_by_id | select(…).options(…).where(…).execution_options | 344 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options(populate_existing=refresh)` |
 | IterationService.get_by_id | select(…).options(…).where | 344 | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(...)` |
 | IterationService.get_by_id | select(…).options | 344 | `select(Iteration).options(selectinload(...), selectinload(...))` |
-| IterationService.get_by_id | select (backend/app/services/iter…terationService.get_by_id) | 344 | `select(Iteration)` |
+| IterationService.get_by_id | select | 344 | `select(Iteration)` |
 
 ### Boundary effects
 
@@ -205,16 +148,15 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `create_subtask` | `service.create_subtask` | 594 |
-| external_call | `create_subtask` | `HTTPException` | 596 |
-| external_call | `create_subtask` | `HTTPException` | 601 |
+| unresolved_call | `create_subtask` | `service.create_subtask` | 579 |
+| external_call | `create_subtask` | `HTTPException` | 581 |
+| external_call | `create_subtask` | `HTTPException` | 586 |
 | unresolved_call | `IterationService.get_by_id` | `self.db.execute` | 343 |
 | unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where(Iteration.id == iteration_id).execution_options` | 344 |
 | unresolved_call | `IterationService.get_by_id` | `select(Iteration).options(selectinload(Iteration.calendar), selectinload(Iteration.project)).where` | 344 |
 | unresolved_call | `IterationService.get_by_id` | `select(Iteration).options` | 344 |
 | external_call | `IterationService.get_by_id` | `select` | 344 |
 | step_limit | `create_subtask` | `first 12 steps` | 0 |
-| truncated_flow | `create_subtask` | `depth limit` | 0 |
 
 ## Behavior
 

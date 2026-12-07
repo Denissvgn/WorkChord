@@ -36,14 +36,16 @@ Secret settings store encrypted payloads in ``secret_ciphertext``.
 flowchart LR
     n0["SystemSetting (backend/app/models/system_settings.py)"]
     n1["Base (backend/app/database.py)"]
-    n2["backend/app/models/__init__.py"]
-    n3["RuntimeSettingsService._category_rows (backend/app/services/system_settings_service.py)"]
-    n4["RuntimeSettingsService._row (backend/app/services/system_settings_service.py)"]
-    n5["RuntimeSettingsService.set_secret (backend/app/services/system_settings_service.py)"]
-    n6["RuntimeSettingsService.set_value (backend/app/services/system_settings_service.py)"]
-    n7["RuntimeSettingsService.system_response (backend/app/services/system_settings_service.py)"]
-    n8["exercise_schema_behavior (backend/tests/database/test_schema_behavior.py)"]
-    n9["_source_artifacts (backend/tests/database_migration/test_postgresql_transfer.py)"]
+    n2["_record_marker (backend/app/cli/demo_workspace.py)"]
+    n3["backend/app/demo_mode.py"]
+    n4["backend/app/models/__init__.py"]
+    n5["RuntimeSettingsService._category_rows (backend/app/services/system_settings_service.py)"]
+    n6["RuntimeSettingsService._row (backend/app/services/system_settings_service.py)"]
+    n7["RuntimeSettingsService.set_secret (backend/app/services/system_settings_service.py)"]
+    n8["RuntimeSettingsService.set_value (backend/app/services/system_settings_service.py)"]
+    n9["RuntimeSettingsService.system_response (backend/app/services/system_settings_service.py)"]
+    n10["exercise_schema_behavior (backend/tests/database/test_schema_behavior.py)"]
+    n11["_source_artifacts (backend/tests/database_migration/test_postgresql_transfer.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -53,16 +55,20 @@ flowchart LR
     n7 --> n0
     n8 --> n0
     n9 --> n0
+    n10 --> n0
+    n11 --> n0
     click n0 "../modules/models_system_settings.md"
     click n1 "../modules/app_database.md"
-    click n2 "../modules/models___init__.md"
-    click n3 "../modules/system_settings_service.md"
-    click n4 "../modules/system_settings_service.md"
+    click n2 "../modules/demo_workspace.md"
+    click n3 "../modules/demo_mode.md"
+    click n4 "../modules/models___init__.md"
     click n5 "../modules/system_settings_service.md"
     click n6 "../modules/system_settings_service.md"
     click n7 "../modules/system_settings_service.md"
-    click n8 "../modules/test_schema_behavior.md"
-    click n9 "../modules/test_postgresql_transfer.md"
+    click n8 "../modules/system_settings_service.md"
+    click n9 "../modules/system_settings_service.md"
+    click n10 "../modules/test_schema_behavior.md"
+    click n11 "../modules/test_postgresql_transfer.md"
 ```
 
 ### Summary
@@ -81,6 +87,8 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `_record_marker` | call | [demo_workspace](../modules/demo_workspace.md) | 1 |
+| `demo_mode` | import | [demo_mode](../modules/demo_mode.md) | — |
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `RuntimeSettingsService._category_rows` | type_reference | [system_settings_service](../modules/system_settings_service.md) | — |
 | `RuntimeSettingsService._row` | type_reference | [system_settings_service](../modules/system_settings_service.md) | — |
@@ -91,3 +99,5 @@ flowchart LR
 | `RuntimeSettingsService.system_response` | type_reference | [system_settings_service](../modules/system_settings_service.md) | — |
 | `exercise_schema_behavior` | call | [test_schema_behavior](../modules/test_schema_behavior.md) | 2 |
 | `_source_artifacts` | call | [test_postgresql_transfer](../modules/test_postgresql_transfer.md) | 2 |
+
+> References: showing 12 of 13 logical references; 1 omitted by the 12-row generated summary limit.

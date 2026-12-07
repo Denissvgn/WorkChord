@@ -37,7 +37,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (29) |
+| Inbound | `backend` (28) |
 | Inbound | `scripts` (1) |
 | Outbound | `backend` (2) |
 
@@ -47,7 +47,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 32 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 31 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -61,6 +61,5 @@ flowchart LR
 | [ProgressWrite](../entities/ProgressWrite.md) | 68 | `BaseModel` | — |
 | [TaskReviewWrite](../entities/TaskReviewWrite.md) | 84 | `BaseModel` | — |
 | [OwnerAcceptanceWrite](../entities/OwnerAcceptanceWrite.md) | 94 | `BaseModel` | An owner's acceptance of one resolved task without a verified review publisher. |
-| [ClosedAcceptanceWrite](../entities/ClosedAcceptanceWrite.md) | 111 | `BaseModel` | An acceptance that was given for already closed work, recorded without changing its status. |
-| [TaskReviewResponse](../entities/TaskReviewResponse.md) | 129 | `BaseModel` | — |
-| [CurrentTaskReviewResponse](../entities/CurrentTaskReviewResponse.md) | 145 | `BaseModel` | — |
+| [TaskReviewResponse](../entities/TaskReviewResponse.md) | 111 | `BaseModel` | — |
+| [CurrentTaskReviewResponse](../entities/CurrentTaskReviewResponse.md) | 127 | `BaseModel` | — |

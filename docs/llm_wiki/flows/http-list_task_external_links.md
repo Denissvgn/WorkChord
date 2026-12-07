@@ -67,10 +67,10 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_task_external_links | task_service.get_by_id | 435 | `task_service.get_by_id(task_id)` |
-| list_task_external_links | HTTPException | 437 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
-| list_task_external_links | link_service.list_task_links | 442 | `link_service.list_task_links(task_id)` |
-| list_task_external_links | link_service.task_links_to_response | 443 | `link_service.task_links_to_response(task, ...)` |
+| list_task_external_links | task_service.get_by_id | 421 | `task_service.get_by_id(task_id)` |
+| list_task_external_links | HTTPException | 423 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)` |
+| list_task_external_links | link_service.list_task_links | 428 | `link_service.list_task_links(task_id)` |
+| list_task_external_links | link_service.task_links_to_response | 429 | `link_service.task_links_to_response(task, ...)` |
 
 ### Boundary effects
 
@@ -80,10 +80,10 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `list_task_external_links` | `task_service.get_by_id` | 435 |
-| external_call | `list_task_external_links` | `HTTPException` | 437 |
-| unresolved_call | `list_task_external_links` | `link_service.list_task_links` | 442 |
-| unresolved_call | `list_task_external_links` | `link_service.task_links_to_response` | 443 |
+| unresolved_call | `list_task_external_links` | `task_service.get_by_id` | 421 |
+| external_call | `list_task_external_links` | `HTTPException` | 423 |
+| unresolved_call | `list_task_external_links` | `link_service.list_task_links` | 428 |
+| unresolved_call | `list_task_external_links` | `link_service.task_links_to_response` | 429 |
 
 ## Behavior
 

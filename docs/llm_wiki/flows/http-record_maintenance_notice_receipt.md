@@ -39,8 +39,9 @@ sequenceDiagram
     participant p16 as current_command
     participant p17 as isinstance (backend/app/routers/agent.py:_handle_agent_error)
     participant p18 as exc.detail
-    participant p19 as str
-    participant p20 as HTTPException
+    participant p19 as getattr (backend/app/routers/agent.py:_handle_agent_error)
+    participant p20 as str
+    participant p21 as HTTPException
     p0->>p1: MaintenanceWindowService.record_own_notice
     p0->>p2: MaintenanceWindowService
     p0->>p3: _handle_agent_error
@@ -59,23 +60,23 @@ sequenceDiagram
     p8->>p16: current_command
     p3-->>p17: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentPermissionError)
     p3-->>p18: exc.detail
-    p3-->>p19: str(exc)
-    p3-->>p19: str(exc)
-    p3-->>p20: HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
+    p3-->>p19: getattr (backend/app/routers/agent.py:_handle_agent_error)(exc, 'code', 'agent_permission_denied')
+    p3-->>p20: str(exc)
+    p3-->>p20: str(exc)
+    p3-->>p21: HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)
     p3-->>p17: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentRoutingConflictError)
-    p3-->>p20: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p3-->>p21: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
     p3-->>p17: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentTeamSetupConflictError)
-    p3-->>p20: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p3-->>p21: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
     p3-->>p18: exc.detail
     p3-->>p17: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, TaskVersionConflictError)
-    p3-->>p20: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
+    p3-->>p21: HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))
     p3-->>p18: exc.detail
-    p3-->>p17: isinstance (backend/app/routers/agent.py:_handle_agent_error)(exc, AgentConflictError)
 ```
 
-> Call sequence diagram shows 30 of 66 interactions; 36 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 67 interactions; 37 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 11 of 28 (17 omitted); unresolved 3 of 15 (12 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 11 of 29 (18 omitted); unresolved 3 of 15 (12 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -182,7 +183,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| record_maintenance_notice_receipt | MaintenanceWindowService.record_own_notice | 1123 | `MaintenanceWindowService(db).record_own_notice(actor, window_id)` |
+| record_maintenance_notice_receipt | MaintenanceWindowService.record_own_notice | 1154 | `MaintenanceWindowService(db).record_own_notice(actor, window_id)` |
 | MaintenanceWindowService.record_own_notice | MaintenanceWindowService._window | 476 | `self._window(window_id, lock=True)` |
 | MaintenanceWindowService._window | select(…).where (backend/app/services/main…nanceWindowService._window) | 134 | `select(MaintenanceWindow).where(...)` |
 | MaintenanceWindowService._window | select (backend/app/services/main…nanceWindowService._window) | 134 | `select(MaintenanceWindow)` |

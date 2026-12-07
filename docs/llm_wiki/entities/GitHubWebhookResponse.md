@@ -1,6 +1,6 @@
 # GitHubWebhookResponse
 
-**Location:** `backend/app/schemas/github.py:83`
+**Location:** `backend/app/schemas/github.py:79`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_github](../modules/schemas_github.md)

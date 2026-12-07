@@ -36,15 +36,16 @@ sequenceDiagram
     participant p13 as exc.detail
     participant p14 as ValueError
     participant p15 as (…).all
-    participant p16 as self.db.scalars
-    participant p17 as select(…).where(…).order_by(…).limit
-    participant p18 as str
+    participant p16 as str
+    participant p17 as self.db.scalars
+    participant p18 as select(…).where(…).order_by(…).limit
     participant p19 as select(…).where(…).order_by
     participant p20 as select(…).where (backend/app/services/time…y:TimeEntryService.history)
     participant p21 as select (backend/app/services/time…y:TimeEntryService.history)
     participant p22 as TimeRevisionResponse(…).model_dump
     participant p23 as getattr
     participant p24 as len
+    participant p25 as self.db.scalar (backend/app/services/time…ce.py:TimeEntryService.get)
     p0->>p1: TimeEntryService.history
     p0->>p2: domain_result
     p0->>p3: TimeEntryService
@@ -59,41 +60,41 @@ sequenceDiagram
     p2-->>p12: HTTPException(409, detail=exc.detail(...))
     p2-->>p13: exc.detail
     p1-->>p14: ValueError('Use bounded correction history parameters')
-    p2-->>p12: HTTPException(409, detail=exc.detail(...))
-    p1-->>p15: (…).all
-    p2-->>p13: exc.detail
-    p1-->>p16: self.db.scalars(...)
     p2-->>p12: HTTPException(404, detail=str(...))
-    p1-->>p17: select(…).where(…).order_by(…).limit(...)
-    p2-->>p18: str(exc)
-    p1-->>p19: select(…).where(…).order_by(TimeEntryRevision.version)
+    p1-->>p15: (…).all
+    p2-->>p16: str(exc)
+    p1-->>p17: self.db.scalars(...)
     p2-->>p12: HTTPException(422, detail=[...])
-    p1-->>p20: select(…).where (backend/app/services/time…y:TimeEntryService.history)(..., ..., ...)
-    p2-->>p18: str(exc)
-    p1-->>p21: select (backend/app/services/time…y:TimeEntryService.history)(TimeEntryRevision)
+    p1-->>p18: select(…).where(…).order_by(…).limit(...)
+    p2-->>p16: str(exc)
+    p1-->>p19: select(…).where(…).order_by(TimeEntryRevision.version)
     p2-->>p12: HTTPException(404, detail='Task not found or inaccessible')
+    p1-->>p20: select(…).where (backend/app/services/time…y:TimeEntryService.history)(..., ..., ...)
+    p1-->>p21: select (backend/app/services/time…y:TimeEntryService.history)(TimeEntryRevision)
     p1-->>p22: TimeRevisionResponse(…).model_dump(mode='json')
     p1-->>p23: getattr(row, name)
     p1-->>p24: len(rows)
+    p1-->>p24: len(rows)
+    p4-->>p25: self.db.scalar (backend/app/services/time…ce.py:TimeEntryService.get)(...)
 ```
 
-> Call sequence diagram shows 30 of 50 interactions; 20 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 48 interactions; 18 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 11 of 17 (6 omitted); unresolved 8 of 17 (9 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 11 of 16 (5 omitted); unresolved 8 of 16 (8 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/services/time_entry_service.py:TimeEntryService.principal_id` | 14 | - | unresolved | 1 |
-| `backend/app/services/time_entry_service.py:TimeEntryService.principal_id` | 14 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
-| `backend/app/services/time_entry_service.py:TimeEntryService.get` | 13 | - | unresolved | 3 |
-| `backend/app/services/time_entry_service.py:TimeEntryService.get` | 13 | - | external | 2 |
-| `backend/app/authority.py:require_project` | 26 | - | unresolved | 2 |
-| `backend/app/authority.py:require_project` | 26 | [backend/app/config.py](../modules/config.md) | internal | 1 |
-| `backend/app/authority.py:require_project` | 26 | [backend/app/authority.py](../modules/authority.md) | internal | 2 |
-| `backend/app/services/time_entry_service.py:TimeEntryService.project` | 25 | - | unresolved | 3 |
-> Omission summary shows 8 of 11 groups; 3 further groups are not expanded here. Counts above include all omitted interactions.
+| `backend/app/services/time_entry_service.py:TimeEntryService.principal_id` | 12 | - | unresolved | 1 |
+| `backend/app/services/time_entry_service.py:TimeEntryService.principal_id` | 12 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
+| `backend/app/services/time_entry_service.py:TimeEntryService.get` | 11 | - | unresolved | 2 |
+| `backend/app/services/time_entry_service.py:TimeEntryService.get` | 11 | - | external | 2 |
+| `backend/app/authority.py:require_project` | 24 | - | unresolved | 2 |
+| `backend/app/authority.py:require_project` | 24 | [backend/app/config.py](../modules/config.md) | internal | 1 |
+| `backend/app/authority.py:require_project` | 24 | [backend/app/authority.py](../modules/authority.md) | internal | 2 |
+| `backend/app/services/time_entry_service.py:TimeEntryService.project` | 23 | - | unresolved | 3 |
+> Omission summary shows 8 of 10 groups; 2 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -106,7 +107,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 17; effect analysis evaluated: 9, partial: 0, unavailable: 8. Counts include steps omitted from the displayed trace.
 
-Collector observations for 9 source steps with known totals: observed: 28, emitted: 28, omitted: 0. Unavailable totals are excluded.
+Collector observations for 9 source steps with known totals: observed: 27, emitted: 27, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -114,9 +115,7 @@ Collector observations for 9 source steps with known totals: observed: 28, emitt
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `history` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
-| `domain_result` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
-| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `domain_result` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -125,6 +124,8 @@ Collector observations for 9 source steps with known totals: observed: 28, emitt
 | `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `TimeEntryService.history` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
+| `TimeEntryService.get` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
+| `TimeEntryService.principal_id` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 
 ```mermaid
 flowchart LR
@@ -133,26 +134,28 @@ flowchart LR
     s3["3. HTTPException"]
     s4["4. exc.detail"]
     s5["5. HTTPException"]
-    s6["6. exc.detail"]
+    s6["6. str"]
     s7["7. HTTPException"]
     s8["8. str"]
     s9["9. HTTPException"]
-    s10["10. str"]
-    s11["11. HTTPException"]
-    s12["12. TimeEntryService.history"]
+    s10["10. TimeEntryService.history"]
+    s11["11. TimeEntryService.get"]
+    s12["12. TimeEntryService.principal_id"]
     s1 -->|"domain_result(...)"| s2
     s2 -. "HTTPException(409, detail=exc.detail(...))" .-> s3
     s2 -. "exc.detail(data not statically known)" .-> s4
-    s2 -. "HTTPException(409, detail=exc.detail(...))" .-> s5
-    s2 -. "exc.detail(data not statically known)" .-> s6
-    s2 -. "HTTPException(404, detail=str(...))" .-> s7
+    s2 -. "HTTPException(404, detail=str(...))" .-> s5
+    s2 -. "str(exc)" .-> s6
+    s2 -. "HTTPException(422, detail=[...])" .-> s7
     s2 -. "str(exc)" .-> s8
-    s2 -. "HTTPException(422, detail=[...])" .-> s9
-    s2 -. "str(exc)" .-> s10
-    s2 -. "HTTPException(404, detail='Task not found or inaccessible')" .-> s11
-    s1 -->|"TimeEntryService.history(entry_id, after_version=after_version, limit=limit)"| s12
+    s2 -. "HTTPException(404, detail='Task not found or inaccessible')" .-> s9
+    s1 -->|"TimeEntryService.history(entry_id, after_version=after_version, limit=limit)"| s10
+    s10 -->|"TimeEntryService.get(entry_id)"| s11
+    s11 -->|"TimeEntryService.principal_id(data not statically known)"| s12
     click s1 "../modules/time_entries.md"
     click s2 "../modules/routers_task_domain.md"
+    click s10 "../modules/time_entry_service.md"
+    click s11 "../modules/time_entry_service.md"
     click s12 "../modules/time_entry_service.md"
 ```
 
@@ -161,9 +164,7 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `history` | `entry_id: int`, `db: DB`, `after_version: int`, `limit: int` | - | - | `...` |
-| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed` | - | `result` |
-| `HTTPException` | - | - | - | - |
-| `exc.detail` | - | - | - | - |
+| `domain_result` | `awaitable` | `TaskVersionConflictError` | - | `result` |
 | `HTTPException` | - | - | - | - |
 | `exc.detail` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
@@ -172,22 +173,24 @@ flowchart LR
 | `str` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
 | `TimeEntryService.history` | `entry_id`, `after_version`, `limit` | - | - | `{...}` |
+| `TimeEntryService.get` | `entry_id` | - | - | `entry` |
+| `TimeEntryService.principal_id` | - | - | - | `authority.principal_id` |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
 | history | domain_result | 83 | `domain_result(...)` |
-| domain_result | HTTPException | 59 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 59 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 61 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 61 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 63 | `HTTPException(404, detail=str(...))` |
-| domain_result | str | 63 | `str(exc)` |
-| domain_result | HTTPException | 65 | `HTTPException(422, detail=[...])` |
-| domain_result | str | 65 | `str(exc)` |
-| domain_result | HTTPException | 67 | `HTTPException(404, detail='Task not found or inaccessible')` |
+| domain_result | HTTPException | 56 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 56 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 58 | `HTTPException(404, detail=str(...))` |
+| domain_result | str | 58 | `str(exc)` |
+| domain_result | HTTPException | 60 | `HTTPException(422, detail=[...])` |
+| domain_result | str | 60 | `str(exc)` |
+| domain_result | HTTPException | 62 | `HTTPException(404, detail='Task not found or inaccessible')` |
 | history | TimeEntryService.history | 83 | `TimeEntryService(db).history(entry_id, after_version=after_version, limit=limit)` |
+| TimeEntryService.history | TimeEntryService.get | 193 | `self.get(entry_id)` |
+| TimeEntryService.get | TimeEntryService.principal_id | 70 | `self.principal_id(data not statically known)` |
 
 ### Boundary effects
 
@@ -197,13 +200,11 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `domain_result` | `HTTPException` | 59 |
-| unresolved_call | `domain_result` | `exc.detail` | 59 |
-| external_call | `domain_result` | `HTTPException` | 61 |
-| unresolved_call | `domain_result` | `exc.detail` | 61 |
-| external_call | `domain_result` | `HTTPException` | 63 |
-| external_call | `domain_result` | `HTTPException` | 65 |
-| external_call | `domain_result` | `HTTPException` | 67 |
+| external_call | `domain_result` | `HTTPException` | 56 |
+| unresolved_call | `domain_result` | `exc.detail` | 56 |
+| external_call | `domain_result` | `HTTPException` | 58 |
+| external_call | `domain_result` | `HTTPException` | 60 |
+| external_call | `domain_result` | `HTTPException` | 62 |
 | step_limit | `history` | `first 12 steps` | 0 |
 
 ## Behavior

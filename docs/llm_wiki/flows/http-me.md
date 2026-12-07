@@ -2,7 +2,7 @@
 
 **Entry point:** `me` (`http`)
 **Source:** [routers_identity](../modules/routers_identity.md)
-**Modules touched:** [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [commands](../modules/commands.md), and 8 more
+**Modules touched:** [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [commands](../modules/commands.md), and 9 more
 
 **Complete modules touched:**
 
@@ -11,6 +11,7 @@
 - [authority](../modules/authority.md)
 - [commands](../modules/commands.md)
 - [config](../modules/config.md)
+- [demo_mode](../modules/demo_mode.md)
 - [http_authority](../modules/http_authority.md)
 - [identity_service](../modules/identity_service.md)
 - [models_identity](../modules/models_identity.md)
@@ -38,24 +39,25 @@ sequenceDiagram
     participant p9 as _get_session_by_token
     participant p10 as require_identity_writes
     participant p11 as IdentityService.context
-    participant p12 as commit_or_flush
-    participant p13 as as_utc
-    participant p14 as internal_authority
-    participant p15 as IdentityService
-    participant p16 as AgentService
-    participant p17 as AuthorityError
-    participant p18 as Authority
-    participant p19 as digest
-    participant p20 as Settings
-    participant p21 as hash_api_key
-    participant p22 as _token_digest
-    participant p23 as Principal
-    participant p24 as utc_now
-    participant p25 as current_command
-    participant p26 as MaintenanceModeError
-    participant p27 as bool
-    participant p28 as db.get (backend/app/routers/identity.py:me)
-    participant p29 as list
+    participant p12 as AgentService._runtime_instance_refused
+    participant p13 as commit_or_flush
+    participant p14 as as_utc
+    participant p15 as internal_authority
+    participant p16 as IdentityService
+    participant p17 as AgentService
+    participant p18 as AuthorityError
+    participant p19 as Authority
+    participant p20 as digest
+    participant p21 as Settings
+    participant p22 as hash_api_key
+    participant p23 as is_demo_admin_key
+    participant p24 as _token_digest
+    participant p25 as Principal
+    participant p26 as utc_now
+    participant p27 as current_command
+    participant p28 as MaintenanceModeError
+    participant p29 as bool
+    participant p30 as db.get (backend/app/routers/identity.py:me)
     p0->>p1: resolve_http_identity
     p0->>p2: renewable_until
     p0->>p3: local_work_profile
@@ -67,30 +69,30 @@ sequenceDiagram
     p1->>p9: _get_session_by_token
     p7->>p10: require_identity_writes
     p7->>p11: IdentityService.context
-    p6->>p12: commit_or_flush
-    p2->>p13: as_utc
-    p3->>p14: internal_authority
-    p1->>p15: IdentityService
-    p1->>p16: AgentService
-    p1->>p17: AuthorityError
-    p1->>p18: Authority
-    p1->>p19: digest
-    p4->>p20: Settings
-    p6->>p21: hash_api_key
-    p9->>p22: _token_digest
-    p7->>p23: Principal
-    p6->>p24: utc_now
-    p12->>p25: current_command
-    p10->>p26: MaintenanceModeError
-    p0-->>p27: bool(...)
-    p0-->>p28: db.get (backend/app/routers/identity.py:me)(UserSession, authority.session_id)
-    p0-->>p29: list(SERVER_FEATURES)
-    p0-->>p28: db.get (backend/app/routers/identity.py:me)(Principal, authority.principal_id)
+    p6->>p12: AgentService._runtime_instance_refused
+    p6->>p13: commit_or_flush
+    p2->>p14: as_utc
+    p3->>p15: internal_authority
+    p1->>p16: IdentityService
+    p1->>p17: AgentService
+    p1->>p18: AuthorityError
+    p1->>p19: Authority
+    p1->>p20: digest
+    p4->>p21: Settings
+    p6->>p22: hash_api_key
+    p8->>p23: is_demo_admin_key
+    p9->>p24: _token_digest
+    p7->>p25: Principal
+    p6->>p26: utc_now
+    p13->>p27: current_command
+    p10->>p28: MaintenanceModeError
+    p0-->>p29: bool(...)
+    p0-->>p30: db.get (backend/app/routers/identity.py:me)(UserSession, authority.session_id)
 ```
 
-> Call sequence diagram shows 30 of 147 interactions; 117 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 153 interactions; 123 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 2 of 27 (25 omitted); unresolved 2 of 63 (61 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 28 (27 omitted); unresolved 1 of 65 (64 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -104,7 +106,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/agent_service.py:hash_api_key` | 12 | - | external | 1 |
 | `backend/app/services/agent_service.py:AgentService.authenticate` | 11 | - | unresolved | 5 |
 | `backend/app/services/agent_service.py:AgentService.authenticate` | 11 | - | external | 2 |
-> Omission summary shows 8 of 39 groups; 31 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 43 groups; 35 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -115,9 +117,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 58; effect analysis evaluated: 34, partial: 0, unavailable: 24. Counts include steps omitted from the displayed trace.
+Source steps: 61; effect analysis evaluated: 37, partial: 0, unavailable: 24. Counts include steps omitted from the displayed trace.
 
-Collector observations for 34 source steps with known totals: observed: 129, emitted: 129, omitted: 0. Unavailable totals are excluded.
+Collector observations for 37 source steps with known totals: observed: 141, emitted: 141, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -220,7 +222,7 @@ flowchart LR
 |---|---|---:|---|
 | me | resolve_http_identity | 164 | `resolve_http_identity(request, db)` |
 | resolve_http_identity | get_settings | 53 | `get_settings(data not statically known)` |
-| get_settings | Settings | 528 | `Settings(data not statically known)` |
+| get_settings | Settings | 539 | `Settings(data not statically known)` |
 | resolve_http_identity | IdentityService | 55 | `IdentityService(db)` |
 | resolve_http_identity | request.headers.get | 56 | `request.headers.get('X-Agent-API-Key')` |
 | resolve_http_identity | request.headers.get | 57 | `request.headers.get('X-Admin-API-Key')` |
@@ -228,7 +230,7 @@ flowchart LR
 | resolve_http_identity | internal_authority | 59 | `internal_authority(db)` |
 | internal_authority | db.info.get | 114 | `db.info.get('authority_internal', False)` |
 | resolve_http_identity | AgentService.authenticate | 62 | `AgentService(db).authenticate(agent_key, touch=False)` |
-| AgentService.authenticate | hash_api_key | 151 | `hash_api_key(api_key)` |
+| AgentService.authenticate | hash_api_key | 152 | `hash_api_key(api_key)` |
 
 ### Boundary effects
 
