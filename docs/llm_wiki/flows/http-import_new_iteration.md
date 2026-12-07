@@ -2,10 +2,11 @@
 
 **Entry point:** `import_new_iteration` (`http`)
 **Source:** [export](../modules/export.md)
-**Modules touched:** [allocation_removal](../modules/allocation_removal.md), [authority](../modules/authority.md), [calendar_rules](../modules/calendar_rules.md), [capacity_transfers](../modules/capacity_transfers.md), and 28 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [allocation_removal](../modules/allocation_removal.md), [authority](../modules/authority.md), [calendar_rules](../modules/calendar_rules.md), and 29 more
 
 **Complete modules touched:**
 
+- [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [allocation_removal](../modules/allocation_removal.md)
 - [authority](../modules/authority.md)
 - [calendar_rules](../modules/calendar_rules.md)
@@ -73,8 +74,8 @@ sequenceDiagram
     participant p24 as transfer_iteration_ids
     participant p25 as process_reactivation_checks
     participant p26 as DeliveryDependencyService.reconcile
-    participant p27 as parse_team_members_text
-    participant p28 as DiscussionService.enqueue
+    participant p27 as check_pending_prerequisites
+    participant p28 as parse_team_members_text
     participant p29 as len (backend/app/routers/export.py:_read_json_upload)
     participant p30 as file.read
     p0->>p1: _validate_import_data
@@ -103,15 +104,15 @@ sequenceDiagram
     p15->>p24: transfer_iteration_ids
     p14->>p25: process_reactivation_checks
     p14->>p26: DeliveryDependencyService.reconcile
-    p20->>p27: parse_team_members_text
-    p14->>p28: DiscussionService.enqueue
+    p14->>p27: check_pending_prerequisites
+    p20->>p28: parse_team_members_text
     p3-->>p29: len (backend/app/routers/export.py:_read_json_upload)(content)
     p3-->>p30: file.read(...)
 ```
 
-> Call sequence diagram shows 30 of 856 interactions; 826 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 862 interactions; 832 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 268 (267 omitted); unresolved 1 of 399 (398 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 269 (268 omitted); unresolved 1 of 402 (401 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -125,7 +126,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/routers/export.py:_validate_import_task_tree` | 16 | - | unresolved | 4 |
 | `backend/app/routers/export.py:_validate_import_task_tree` | 16 | - | external | 15 |
 | `backend/app/services/import_review_service.py:apply_reviewed_import` | 53 | [backend/app/services/import_review_service.py](../modules/import_review_service.md) | internal | 5 |
-> Omission summary shows 8 of 177 groups; 169 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 180 groups; 172 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -138,9 +139,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 190; effect analysis evaluated: 122, partial: 8, unavailable: 60. Counts include steps omitted from the displayed trace.
+Source steps: 192; effect analysis evaluated: 124, partial: 8, unavailable: 60. Counts include steps omitted from the displayed trace.
 
-Collector observations for 130 source steps with known totals: observed: 704, emitted: 671, omitted: 33. Unavailable totals are excluded.
+Collector observations for 132 source steps with known totals: observed: 711, emitted: 678, omitted: 33. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

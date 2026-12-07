@@ -409,7 +409,11 @@ async def test_people_cannot_close_or_accept_before_the_merge(
     monkeypatch.setattr(database, "async_session_maker", db_session_factory)
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://localhost") as browser:
         assert (await browser.put("/api/auth/local-profile", json={"profile_id": coordinator.id})).is_success
-        closed = await browser.put(f"/api/tasks/{task.id}/status", json={"status": "closed", "expected_version": task.version})
+        plain = await browser.put(f"/api/tasks/{task.id}/status", json={"status": "closed", "expected_version": task.version})
+        assert plain.status_code == 400 and "/review" in plain.json()["detail"], plain.text
+        closed = await browser.put(f"/api/tasks/{task.id}/status", json={
+            "status": "closed", "expected_version": task.version, "brief_revision": task.brief_revision,
+            "artifact_revision": task.artifact_revision, "reason": "Looks right", "evidence": "Checked the change"})
         assert closed.status_code == 409, closed.text
         detail = closed.json()["detail"]
         assert detail["code"] == "delivery_merge_pending" and detail["merge_hold"]["reason"] == "open"

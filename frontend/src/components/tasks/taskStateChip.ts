@@ -1,13 +1,16 @@
 import type { Task, TaskStatus } from '../../types/task';
 import { isStoppedState, stateOf } from '../../utils/taskState';
 
-/** The one state a row names, chosen by priority: Blocked, Needs definition, Waits for n, Ready to start, In review. */
+/** The one state a row names, chosen by priority: Blocked, Prerequisite acceptance changed, Needs definition, Waits for n,
+ * Ready to start, then In review or Accepted, awaiting merge. */
 export type TaskStateChip =
     | { kind: 'blocked' }
     | { kind: 'needsDefinition'; taskId: number; reasons: DefinitionReason[] }
     | { kind: 'waits'; count: number }
     | { kind: 'ready' }
-    | { kind: 'inReview' };
+    | { kind: 'inReview' }
+    | { kind: 'acceptedAwaitingMerge' }
+    | { kind: 'prerequisiteAcceptanceChanged'; count: number };
 
 /** The task link's parameter naming the editor field to open the full form at. */
 export const TASK_FIELD_PARAM = 'field';
@@ -33,6 +36,9 @@ export const taskStateChip = (task: Task, taskMap?: Map<number, Task>): TaskStat
     // Stopped work is not waiting on anything: it names its own state instead of a readiness chip.
     if (task.status === 'closed' || isStoppedState(stateOf(task))) return null;
     if (task.blocked_reason) return { kind: 'blocked' };
+    // Work started on a prerequisite whose acceptance was later withdrawn or replaced; nothing changed it.
+    const changed = task.prerequisite_acceptance_flags?.length ?? 0;
+    if (changed > 0 && (task.status === 'active' || task.status === 'resolved')) return { kind: 'prerequisiteAcceptanceChanged', count: changed };
     const startReady = task.agent_readiness.start_ready ?? task.agent_readiness.is_ready;
     if (task.status === 'planned' && !startReady && !task.agent_readiness.definition_ready) return { kind: 'needsDefinition', taskId: task.id, reasons: definitionReasons(task) };
     if (task.status === 'planned' || task.status === 'active') {
@@ -41,6 +47,6 @@ export const taskStateChip = (task: Task, taskMap?: Map<number, Task>): TaskStat
         if (waiting > 0) return { kind: 'waits', count: waiting };
     }
     if (task.status === 'planned' && startReady) return { kind: 'ready' };
-    if (task.status === 'resolved') return { kind: 'inReview' };
+    if (task.status === 'resolved') return { kind: task.accepted_awaiting_merge ? 'acceptedAwaitingMerge' : 'inReview' };
     return null;
 };

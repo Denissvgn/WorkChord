@@ -20,9 +20,9 @@ sequenceDiagram
     participant p6 as exc.detail
     participant p7 as ValueError
     participant p8 as (…).all
-    participant p9 as str
-    participant p10 as self.db.execute
-    participant p11 as select(…).join(…).where(…).order_by(…).limit
+    participant p9 as self.db.execute
+    participant p10 as select(…).join(…).where(…).order_by(…).limit
+    participant p11 as str
     participant p12 as select(…).join(…).where(…).order_by
     participant p13 as select(…).join(…).where
     participant p14 as select(…).join
@@ -37,17 +37,19 @@ sequenceDiagram
     p2->>p5: DiscussionService.principal_id
     p1-->>p6: exc.detail
     p2-->>p7: ValueError('Use a bounded inbox cursor')
-    p1-->>p4: HTTPException(404, detail=str(...))
+    p1-->>p4: HTTPException(409, detail=exc.detail(...))
     p2-->>p8: (…).all
-    p1-->>p9: str(exc)
-    p2-->>p10: self.db.execute(...)
-    p1-->>p4: HTTPException(422, detail=[...])
-    p2-->>p11: select(…).join(…).where(…).order_by(…).limit(...)
-    p1-->>p9: str(exc)
+    p1-->>p6: exc.detail
+    p2-->>p9: self.db.execute(...)
+    p1-->>p4: HTTPException(404, detail=str(...))
+    p2-->>p10: select(…).join(…).where(…).order_by(…).limit(...)
+    p1-->>p11: str(exc)
     p2-->>p12: select(…).join(…).where(…).order_by(InboxNotification.id)
-    p1-->>p4: HTTPException(404, detail='Task not found or inaccessible')
+    p1-->>p4: HTTPException(422, detail=[...])
     p2-->>p13: select(…).join(…).where(..., ...)
+    p1-->>p11: str(exc)
     p2-->>p14: select(…).join(Task, ...)
+    p1-->>p4: HTTPException(404, detail='Task not found or inaccessible')
     p2-->>p15: select(InboxNotification, Task.title)
     p2-->>p16: len(rows)
     p2-->>p16: len(rows)
@@ -55,9 +57,9 @@ sequenceDiagram
     p5->>p18: AuthorityError
 ```
 
-> Call sequence diagram shows 23 of 23 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 25 of 25 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 10 of 10 (0 omitted); unresolved 8 of 8 (0 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 11 of 11 (0 omitted); unresolved 9 of 9 (0 omitted). These counts cover the captured static trace.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -70,7 +72,7 @@ sequenceDiagram
 
 Source steps: 6; effect analysis evaluated: 4, partial: 0, unavailable: 2. Counts include steps omitted from the displayed trace.
 
-Collector observations for 4 source steps with known totals: observed: 11, emitted: 11, omitted: 0. Unavailable totals are excluded.
+Collector observations for 4 source steps with known totals: observed: 12, emitted: 12, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -78,7 +80,9 @@ Collector observations for 4 source steps with known totals: observed: 11, emitt
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `personal_inbox` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
-| `domain_result` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
+| `domain_result` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
+| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -87,8 +91,6 @@ Collector observations for 4 source steps with known totals: observed: 11, emitt
 | `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `DiscussionService.inbox` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `DiscussionService.principal_id` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
-| `self.db.info.get` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -97,28 +99,27 @@ flowchart LR
     s3["3. HTTPException"]
     s4["4. exc.detail"]
     s5["5. HTTPException"]
-    s6["6. str"]
+    s6["6. exc.detail"]
     s7["7. HTTPException"]
     s8["8. str"]
     s9["9. HTTPException"]
-    s10["10. DiscussionService.inbox"]
-    s11["11. DiscussionService.principal_id"]
-    s12["12. self.db.info.get"]
+    s10["10. str"]
+    s11["11. HTTPException"]
+    s12["12. DiscussionService.inbox"]
     s1 -->|"domain_result(...)"| s2
     s2 -. "HTTPException(409, detail=exc.detail(...))" .-> s3
     s2 -. "exc.detail(data not statically known)" .-> s4
-    s2 -. "HTTPException(404, detail=str(...))" .-> s5
-    s2 -. "str(exc)" .-> s6
-    s2 -. "HTTPException(422, detail=[...])" .-> s7
+    s2 -. "HTTPException(409, detail=exc.detail(...))" .-> s5
+    s2 -. "exc.detail(data not statically known)" .-> s6
+    s2 -. "HTTPException(404, detail=str(...))" .-> s7
     s2 -. "str(exc)" .-> s8
-    s2 -. "HTTPException(404, detail='Task not found or inaccessible')" .-> s9
-    s1 -->|"DiscussionService.inbox(after_id=after_id, limit=limit)"| s10
-    s10 -->|"DiscussionService.principal_id(data not statically known)"| s11
-    s11 -. "self.db.info.get('authority')" .-> s12
+    s2 -. "HTTPException(422, detail=[...])" .-> s9
+    s2 -. "str(exc)" .-> s10
+    s2 -. "HTTPException(404, detail='Task not found or inaccessible')" .-> s11
+    s1 -->|"DiscussionService.inbox(after_id=after_id, limit=limit)"| s12
     click s1 "../modules/routers_discussion.md"
     click s2 "../modules/routers_task_domain.md"
-    click s10 "../modules/discussion_service.md"
-    click s11 "../modules/discussion_service.md"
+    click s12 "../modules/discussion_service.md"
 ```
 
 ### Step data
@@ -126,7 +127,9 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `personal_inbox` | `db: DiscussionDatabase`, `after_id: int`, `limit: int` | - | - | `...` |
-| `domain_result` | `awaitable` | `TaskVersionConflictError` | - | `result` |
+| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed` | - | `result` |
+| `HTTPException` | - | - | - | - |
+| `exc.detail` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
 | `exc.detail` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
@@ -135,24 +138,22 @@ flowchart LR
 | `str` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
 | `DiscussionService.inbox` | `after_id`, `limit` | - | - | `{...}` |
-| `DiscussionService.principal_id` | - | - | - | `authority.principal_id` |
-| `self.db.info.get` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
 | personal_inbox | domain_result | 75 | `domain_result(...)` |
-| domain_result | HTTPException | 56 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 56 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 58 | `HTTPException(404, detail=str(...))` |
-| domain_result | str | 58 | `str(exc)` |
-| domain_result | HTTPException | 60 | `HTTPException(422, detail=[...])` |
-| domain_result | str | 60 | `str(exc)` |
-| domain_result | HTTPException | 62 | `HTTPException(404, detail='Task not found or inaccessible')` |
+| domain_result | HTTPException | 59 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 59 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 61 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 61 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 63 | `HTTPException(404, detail=str(...))` |
+| domain_result | str | 63 | `str(exc)` |
+| domain_result | HTTPException | 65 | `HTTPException(422, detail=[...])` |
+| domain_result | str | 65 | `str(exc)` |
+| domain_result | HTTPException | 67 | `HTTPException(404, detail='Task not found or inaccessible')` |
 | personal_inbox | DiscussionService.inbox | 75 | `DiscussionService(db).inbox(after_id=after_id, limit=limit)` |
-| DiscussionService.inbox | DiscussionService.principal_id | 236 | `self.principal_id(data not statically known)` |
-| DiscussionService.principal_id | self.db.info.get | 24 | `self.db.info.get('authority')` |
 
 ### Boundary effects
 
@@ -162,12 +163,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `domain_result` | `HTTPException` | 56 |
-| unresolved_call | `domain_result` | `exc.detail` | 56 |
-| external_call | `domain_result` | `HTTPException` | 58 |
-| external_call | `domain_result` | `HTTPException` | 60 |
-| external_call | `domain_result` | `HTTPException` | 62 |
-| unresolved_call | `DiscussionService.principal_id` | `self.db.info.get` | 24 |
+| external_call | `domain_result` | `HTTPException` | 59 |
+| unresolved_call | `domain_result` | `exc.detail` | 59 |
+| external_call | `domain_result` | `HTTPException` | 61 |
+| unresolved_call | `domain_result` | `exc.detail` | 61 |
+| external_call | `domain_result` | `HTTPException` | 63 |
+| external_call | `domain_result` | `HTTPException` | 65 |
+| external_call | `domain_result` | `HTTPException` | 67 |
 | step_limit | `personal_inbox` | `first 12 steps` | 0 |
 
 ## Behavior

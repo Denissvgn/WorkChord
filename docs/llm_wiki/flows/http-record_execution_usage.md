@@ -138,17 +138,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| record_execution_usage | ExecutionUsageService(…).write | 1749 | `ExecutionUsageService(db).write(actor, run_id, data)` |
-| record_execution_usage | ExecutionUsageService | 1749 | `ExecutionUsageService(db)` |
-| record_execution_usage | _handle_agent_error | 1751 | `_handle_agent_error(exc, structured=True)` |
-| _handle_agent_error | isinstance | 342 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | getattr | 344 | `getattr(exc, 'code', 'agent_permission_denied')` |
-| _handle_agent_error | str | 344 | `str(exc)` |
+| record_execution_usage | ExecutionUsageService(…).write | 1755 | `ExecutionUsageService(db).write(actor, run_id, data)` |
+| record_execution_usage | ExecutionUsageService | 1755 | `ExecutionUsageService(db)` |
+| record_execution_usage | _handle_agent_error | 1757 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance | 344 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | getattr | 346 | `getattr(exc, 'code', 'agent_permission_denied')` |
 | _handle_agent_error | str | 346 | `str(exc)` |
-| _handle_agent_error | HTTPException | 348 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
-| _handle_agent_error | isinstance | 349 | `isinstance(exc, AgentRoutingConflictError)` |
-| _handle_agent_error | HTTPException | 350 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_agent_error | exc.detail | 350 | `exc.detail(data not statically known)` |
+| _handle_agent_error | str | 348 | `str(exc)` |
+| _handle_agent_error | HTTPException | 350 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
+| _handle_agent_error | isinstance | 351 | `isinstance(exc, AgentRoutingConflictError)` |
+| _handle_agent_error | HTTPException | 352 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_agent_error | exc.detail | 352 | `exc.detail(data not statically known)` |
 
 ### Boundary effects
 
@@ -158,13 +158,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `record_execution_usage` | `ExecutionUsageService(db).write` | 1749 |
-| external_call | `_handle_agent_error` | `isinstance` | 342 |
-| external_call | `_handle_agent_error` | `getattr` | 344 |
-| external_call | `_handle_agent_error` | `HTTPException` | 348 |
-| external_call | `_handle_agent_error` | `isinstance` | 349 |
+| unresolved_call | `record_execution_usage` | `ExecutionUsageService(db).write` | 1755 |
+| external_call | `_handle_agent_error` | `isinstance` | 344 |
+| external_call | `_handle_agent_error` | `getattr` | 346 |
 | external_call | `_handle_agent_error` | `HTTPException` | 350 |
-| unresolved_call | `_handle_agent_error` | `exc.detail` | 350 |
+| external_call | `_handle_agent_error` | `isinstance` | 351 |
+| external_call | `_handle_agent_error` | `HTTPException` | 352 |
+| unresolved_call | `_handle_agent_error` | `exc.detail` | 352 |
 | step_limit | `record_execution_usage` | `first 12 steps` | 0 |
 
 ## Behavior

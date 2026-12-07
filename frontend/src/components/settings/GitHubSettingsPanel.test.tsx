@@ -230,4 +230,15 @@ describe('GitHubSettingsPanel', () => {
         expect(screen.getByRole('checkbox', { name: 'Enabled' })).toBeChecked();
         expect(description).toHaveValue('Keep this description');
     });
+
+    it('never offers closing as a rule target and explains a stored rule that targets it', async () => {
+        githubServiceMock.getStatusAutomationRules.mockResolvedValue([
+            ruleFixture(1, { name: 'Close on merge', from_status: 'resolved', target_status: 'closed' }),
+        ]);
+        const { user } = renderPanel();
+        expect(await screen.findByText(/This rule cannot apply: a rule cannot close work/)).toBeInTheDocument();
+        await user.click(screen.getByRole('button', { name: 'New rule' }));
+        const target = within(editor('New rule')).getByLabelText('Target status');
+        expect(within(target).getAllByRole('option').map(option => option.getAttribute('value'))).toEqual(['active', 'resolved']);
+    });
 });

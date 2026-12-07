@@ -137,17 +137,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_agent_team_starting_points | service.starting_points | 571 | `service.starting_points(actor, server_url=...)` |
-| get_agent_team_starting_points | str(…).rstrip | 571 | `str(request.base_url).rstrip('/')` |
-| get_agent_team_starting_points | str (backend/app/routers/agent…agent_team_starting_points) | 571 | `str(request.base_url)` |
-| get_agent_team_starting_points | _handle_agent_error | 573 | `_handle_agent_error(exc, structured=True)` |
-| _handle_agent_error | isinstance | 342 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | getattr | 344 | `getattr(exc, 'code', 'agent_permission_denied')` |
-| _handle_agent_error | str (backend/app/routers/agent.py:_handle_agent_error) | 344 | `str(exc)` |
+| get_agent_team_starting_points | service.starting_points | 573 | `service.starting_points(actor, server_url=...)` |
+| get_agent_team_starting_points | str(…).rstrip | 573 | `str(request.base_url).rstrip('/')` |
+| get_agent_team_starting_points | str (backend/app/routers/agent…agent_team_starting_points) | 573 | `str(request.base_url)` |
+| get_agent_team_starting_points | _handle_agent_error | 575 | `_handle_agent_error(exc, structured=True)` |
+| _handle_agent_error | isinstance | 344 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | getattr | 346 | `getattr(exc, 'code', 'agent_permission_denied')` |
 | _handle_agent_error | str (backend/app/routers/agent.py:_handle_agent_error) | 346 | `str(exc)` |
-| _handle_agent_error | HTTPException | 348 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
-| _handle_agent_error | isinstance | 349 | `isinstance(exc, AgentRoutingConflictError)` |
-| _handle_agent_error | HTTPException | 350 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_agent_error | str (backend/app/routers/agent.py:_handle_agent_error) | 348 | `str(exc)` |
+| _handle_agent_error | HTTPException | 350 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=detail)` |
+| _handle_agent_error | isinstance | 351 | `isinstance(exc, AgentRoutingConflictError)` |
+| _handle_agent_error | HTTPException | 352 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
 
 ### Boundary effects
 
@@ -157,13 +157,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_agent_team_starting_points` | `service.starting_points` | 571 |
-| unresolved_call | `get_agent_team_starting_points` | `str(request.base_url).rstrip` | 571 |
-| external_call | `_handle_agent_error` | `isinstance` | 342 |
-| external_call | `_handle_agent_error` | `getattr` | 344 |
-| external_call | `_handle_agent_error` | `HTTPException` | 348 |
-| external_call | `_handle_agent_error` | `isinstance` | 349 |
+| unresolved_call | `get_agent_team_starting_points` | `service.starting_points` | 573 |
+| unresolved_call | `get_agent_team_starting_points` | `str(request.base_url).rstrip` | 573 |
+| external_call | `_handle_agent_error` | `isinstance` | 344 |
+| external_call | `_handle_agent_error` | `getattr` | 346 |
 | external_call | `_handle_agent_error` | `HTTPException` | 350 |
+| external_call | `_handle_agent_error` | `isinstance` | 351 |
+| external_call | `_handle_agent_error` | `HTTPException` | 352 |
 | step_limit | `get_agent_team_starting_points` | `first 12 steps` | 0 |
 
 ## Behavior

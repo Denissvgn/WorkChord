@@ -416,7 +416,7 @@ async def enforce_http_authority(request: Request, db: Annotated[object, Depends
                 action = "execute" if authority.allows(task.project_id, "execute") else "review"
             if relative.endswith("/progress"):
                 action = "execute"
-            elif relative.endswith(("/review", "/owner-acceptance")):
+            elif relative.endswith(("/review", "/owner-acceptance", "/acceptance")):
                 action = "review"
             elif relative.endswith("/manual-provenance"):
                 action = "manage"

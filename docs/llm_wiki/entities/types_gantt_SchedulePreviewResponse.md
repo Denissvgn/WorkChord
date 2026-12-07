@@ -1,6 +1,6 @@
 # SchedulePreviewResponse
 
-**Location:** `frontend/src/types/gantt.ts:193`
+**Location:** `frontend/src/types/gantt.ts:197`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_gantt](../modules/types_gantt.md)

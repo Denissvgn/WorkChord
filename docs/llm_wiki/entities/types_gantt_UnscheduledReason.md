@@ -1,6 +1,6 @@
 # UnscheduledReason
 
-**Location:** `frontend/src/types/gantt.ts:80`
+**Location:** `frontend/src/types/gantt.ts:84`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [types_gantt](../modules/types_gantt.md)

@@ -2,10 +2,11 @@
 
 **Entry point:** `agent_list_actor_roster` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_routing](../modules/agent_routing.md), [agent_service](../modules/agent_service.md), and 20 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_routing](../modules/agent_routing.md), and 21 more
 
 **Complete modules touched:**
 
+- [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [agent_model_catalog_service](../modules/agent_model_catalog_service.md)
 - [agent_routing](../modules/agent_routing.md)
 - [agent_service](../modules/agent_service.md)
@@ -61,11 +62,11 @@ sequenceDiagram
     participant p21 as AgentTeamSetupService._status_for_topology
     participant p22 as DeliveryDependencyService.reconcile
     participant p23 as _iso_or_none
-    participant p24 as DiscussionService.enqueue
-    participant p25 as actor_has_scope
-    participant p26 as ReactivationService.evaluate_waiting
-    participant p27 as AgentService._runtime_instance_refused
-    participant p28 as commit_or_flush
+    participant p24 as check_pending_prerequisites
+    participant p25 as DiscussionService.enqueue
+    participant p26 as actor_has_scope
+    participant p27 as ReactivationService.evaluate_waiting
+    participant p28 as _refuse_open_prerequisites
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -91,18 +92,18 @@ sequenceDiagram
     p13->>p21: AgentTeamSetupService._status_for_topology
     p9->>p22: DeliveryDependencyService.reconcile
     p13->>p23: _iso_or_none
-    p9->>p24: DiscussionService.enqueue
-    p17->>p25: actor_has_scope
-    p20->>p26: ReactivationService.evaluate_waiting
-    p18->>p27: AgentService._runtime_instance_refused
-    p18->>p28: commit_or_flush
+    p9->>p24: check_pending_prerequisites
+    p9->>p25: DiscussionService.enqueue
+    p17->>p26: actor_has_scope
+    p20->>p27: ReactivationService.evaluate_waiting
+    p24->>p28: _refuse_open_prerequisites
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 561 interactions; 531 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 579 interactions; 549 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 165 (164 omitted); unresolved 1 of 252 (251 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 169 (168 omitted); unresolved 1 of 262 (261 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -116,7 +117,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 132 groups; 124 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 139 groups; 131 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -129,9 +130,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 145; effect analysis evaluated: 92, partial: 3, unavailable: 50. Counts include steps omitted from the displayed trace.
+Source steps: 149; effect analysis evaluated: 95, partial: 3, unavailable: 51. Counts include steps omitted from the displayed trace.
 
-Collector observations for 95 source steps with known totals: observed: 440, emitted: 413, omitted: 27. Unavailable totals are excluded.
+Collector observations for 98 source steps with known totals: observed: 450, emitted: 423, omitted: 27. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

@@ -37,9 +37,9 @@ flowchart LR
     n8["test_binding_and_preset_routes_preserve_credential_permissions (backend/tests/test_agent_model_catalog_api.py)"]
     n9["test_model_catalog_routes_accept_admin_key_agent_key_and_refuse_neither (backend/tests/test_agent_model_catalog_api.py)"]
     n10["backend/tests/test_allocation_recovery.py"]
-    n11["create_lanes (backend/tests/test_iteration_dispatch.py)"]
-    n12["test_normal_publish_path_uses_real_worker_scoped_workchord_app (backend/tests/test_iteration_publish.py)"]
-    n13["submitted_delivery (backend/tests/test_iteration_review.py)"]
+    n11["backend/tests/test_closed_acceptance_record.py"]
+    n12["create_lanes (backend/tests/test_iteration_dispatch.py)"]
+    n13["test_normal_publish_path_uses_real_worker_scoped_workchord_app (backend/tests/test_iteration_publish.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -64,9 +64,9 @@ flowchart LR
     click n8 "../modules/test_agent_model_catalog_api.md"
     click n9 "../modules/test_agent_model_catalog_api.md"
     click n10 "../modules/test_allocation_recovery.md"
-    click n11 "../modules/test_iteration_dispatch.md"
-    click n12 "../modules/test_iteration_publish.md"
-    click n13 "../modules/test_iteration_review.md"
+    click n11 "../modules/test_closed_acceptance_record.md"
+    click n12 "../modules/test_iteration_dispatch.md"
+    click n13 "../modules/test_iteration_publish.md"
 ```
 
 ### Summary
@@ -94,8 +94,8 @@ flowchart LR
 | `test_binding_and_preset_routes_preserve_credential_permissions` | call | [test_agent_model_catalog_api](../modules/test_agent_model_catalog_api.md) | 1 |
 | `test_model_catalog_routes_accept_admin_key_agent_key_and_refuse_neither` | call | [test_agent_model_catalog_api](../modules/test_agent_model_catalog_api.md) | 1 |
 | `test_allocation_recovery` | import | [test_allocation_recovery](../modules/test_allocation_recovery.md) | — |
+| `test_closed_acceptance_record` | import | [test_closed_acceptance_record](../modules/test_closed_acceptance_record.md) | — |
 | `create_lanes` | call | [test_iteration_dispatch](../modules/test_iteration_dispatch.md) | 1 |
 | `test_normal_publish_path_uses_real_worker_scoped_workchord_app` | call | [test_iteration_publish](../modules/test_iteration_publish.md) | 1 |
-| `submitted_delivery` | call | [test_iteration_review](../modules/test_iteration_review.md) | 1 |
 
-> References: showing 12 of 20 logical references; 8 omitted by the 12-row generated summary limit.
+> References: showing 12 of 21 logical references; 9 omitted by the 12-row generated summary limit.

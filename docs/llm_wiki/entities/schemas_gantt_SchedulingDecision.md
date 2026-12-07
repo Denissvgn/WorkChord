@@ -1,6 +1,6 @@
 # SchedulingDecision
 
-**Location:** `backend/app/schemas/gantt.py:68`
+**Location:** `backend/app/schemas/gantt.py:72`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_gantt](../modules/schemas_gantt.md)

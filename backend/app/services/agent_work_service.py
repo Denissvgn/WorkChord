@@ -3646,7 +3646,8 @@ class AgentWorkService:
         if data.verdict == "pass":
             from app.services.delivery_merge_gate import merge_hold
             merge_pending = await merge_hold(self.db, task)
-        await brief_service.require_review(task, accepting=data.verdict == "pass", merge_gate=merge_pending is None)
+        await brief_service.require_review(task, accepting=data.verdict == "pass", merge_gate=merge_pending is None,
+                                           defer_prerequisites=True)
         reviewed_submission = None
         if findings or data.verdict == "reject" or (not verified_review and candidate and candidate["pr_url"]):
             reviewed_submission = self._reviewed_submission(task, submitted_run, submission, candidate, submission_sha256)

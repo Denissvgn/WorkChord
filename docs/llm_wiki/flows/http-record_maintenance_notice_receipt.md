@@ -183,7 +183,7 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| record_maintenance_notice_receipt | MaintenanceWindowService.record_own_notice | 1154 | `MaintenanceWindowService(db).record_own_notice(actor, window_id)` |
+| record_maintenance_notice_receipt | MaintenanceWindowService.record_own_notice | 1157 | `MaintenanceWindowService(db).record_own_notice(actor, window_id)` |
 | MaintenanceWindowService.record_own_notice | MaintenanceWindowService._window | 476 | `self._window(window_id, lock=True)` |
 | MaintenanceWindowService._window | select(…).where (backend/app/services/main…nanceWindowService._window) | 134 | `select(MaintenanceWindow).where(...)` |
 | MaintenanceWindowService._window | select (backend/app/services/main…nanceWindowService._window) | 134 | `select(MaintenanceWindow)` |

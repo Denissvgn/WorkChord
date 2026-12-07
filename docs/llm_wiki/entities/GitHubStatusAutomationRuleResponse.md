@@ -1,6 +1,6 @@
 # GitHubStatusAutomationRuleResponse
 
-**Location:** `backend/app/schemas/github.py:57`
+**Location:** `backend/app/schemas/github.py:60`
 **Kind:** Pydantic model
 **Bases:** `GitHubStatusAutomationRuleBase`
 **Module:** [schemas_github](../modules/schemas_github.md)
@@ -20,6 +20,7 @@ Response for one GitHub status automation rule.
 | Name | Type | Wire name | Required | Nullable | Default | Constraints | Examples | Description |
 |------|------|-----------|----------|----------|---------|-------------|-------------|----------|
 | `id` | `int` | `id` | Yes | No | — | — | — | — |
+| `target_status` | `GitHubAutomationStoredTargetStatus` | `target_status` | Yes | No | — | — | — | — |
 | `created_at` | `datetime` | `created_at` | Yes | No | — | — | — | — |
 | `updated_at` | `datetime` | `updated_at` | Yes | No | — | — | — | — |
 
@@ -55,7 +56,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [schemas_github](../modules/schemas_github.md) | 0 | `created_at`, `id`, `updated_at` |
+| [schemas_github](../modules/schemas_github.md) | 0 | `created_at`, `id`, `target_status`, `updated_at` |
 
 ### Structure
 

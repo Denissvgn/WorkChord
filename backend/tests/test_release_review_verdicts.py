@@ -195,9 +195,16 @@ async def test_release_counts_independent_verdict(
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://localhost") as browser:
         profile = await browser.put("/api/auth/local-profile", json={"profile_id": coordinator.id})
         assert profile.is_success, profile.text
-        closed = await browser.put(f"/api/tasks/{manual.id}/status",
-                                   json={"status": "closed", "expected_version": manual.version})
-        assert closed.is_success, closed.text
+        # A plain close is refused; work closed that way before is closed without an acceptance record.
+        refused = await browser.put(f"/api/tasks/{manual.id}/status",
+                                    json={"status": "closed", "expected_version": manual.version})
+        assert refused.status_code == 400 and "/review" in refused.json()["detail"], refused.text
+        async with db_session_factory() as legacy:
+            from app.authority import internal_authority
+            from app.models.task import Task
+            with internal_authority(legacy):
+                (await legacy.get(Task, manual.id)).status = "closed"
+                await legacy.commit()
         for task, assignment, decision in ((accepted, assignments[0], "pass"), (rejected, assignments[1], "reject")):
             receipt = await submit(task, assignment, decision)
             assert await submit(task, assignment, decision) == receipt

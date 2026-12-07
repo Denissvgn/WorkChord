@@ -37,14 +37,12 @@ sequenceDiagram
     participant p14 as exc.detail
     participant p15 as len
     participant p16 as ValueError (backend/app/services/disc…ionService.mention_options)
-    participant p17 as str
-    participant p18 as select(…).where (backend/app/services/disc…Service.mention_options, 1)
+    participant p17 as select(…).where (backend/app/services/disc…Service.mention_options, 1)
+    participant p18 as str
     participant p19 as select (backend/app/services/disc…ionService.mention_options)
     participant p20 as select(…).where (backend/app/services/disc…Service.mention_options, 2)
     participant p21 as WorkspaceMembership.role.in_
     participant p22 as select(…).where (backend/app/services/disc…ionService.mention_options)
-    participant p23 as Principal.enabled.is_
-    participant p24 as or_
     p0->>p1: DiscussionService.mention_options
     p0->>p2: domain_result
     p0->>p3: DiscussionService
@@ -60,39 +58,39 @@ sequenceDiagram
     p2-->>p13: HTTPException(409, detail=exc.detail(...))
     p2-->>p14: exc.detail
     p1-->>p15: len(query)
-    p2-->>p13: HTTPException(404, detail=str(...))
+    p2-->>p13: HTTPException(409, detail=exc.detail(...))
     p1-->>p16: ValueError (backend/app/services/disc…ionService.mention_options)('Use a bounded mention query')
-    p2-->>p17: str(exc)
-    p2-->>p13: HTTPException(422, detail=[...])
-    p1-->>p18: select(…).where (backend/app/services/disc…Service.mention_options, 1)(...)
-    p2-->>p17: str(exc)
+    p2-->>p14: exc.detail
+    p2-->>p13: HTTPException(404, detail=str(...))
+    p1-->>p17: select(…).where (backend/app/services/disc…Service.mention_options, 1)(...)
+    p2-->>p18: str(exc)
     p1-->>p19: select (backend/app/services/disc…ionService.mention_options)(ProjectMembership.principal_id)
-    p2-->>p13: HTTPException(404, detail='Task not found or inaccessible')
+    p2-->>p13: HTTPException(422, detail=[...])
     p1-->>p20: select(…).where (backend/app/services/disc…Service.mention_options, 2)(WorkspaceMembership.role.in_(...))
+    p2-->>p18: str(exc)
     p1-->>p19: select (backend/app/services/disc…ionService.mention_options)(WorkspaceMembership.principal_id)
+    p2-->>p13: HTTPException(404, detail='Task not found or inaccessible')
     p1-->>p21: WorkspaceMembership.role.in_([...])
     p1-->>p22: select(…).where (backend/app/services/disc…ionService.mention_options)(..., Principal.enabled.is_(...), ..., or_(...))
     p1-->>p19: select (backend/app/services/disc…ionService.mention_options)(Principal.id, Principal.display_name)
-    p1-->>p23: Principal.enabled.is_(True)
-    p1-->>p24: or_(Principal.id.in_(...), Principal.id.in_(...))
 ```
 
-> Call sequence diagram shows 30 of 70 interactions; 40 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 72 interactions; 42 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 12 of 20 (8 omitted); unresolved 6 of 33 (27 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 12 of 21 (9 omitted); unresolved 6 of 34 (28 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/services/discussion_service.py:DiscussionService.task` | 11 | - | unresolved | 9 |
-| `backend/app/services/discussion_service.py:DiscussionService.task` | 11 | - | external | 4 |
-| `backend/app/authority.py:require_project` | 17 | - | unresolved | 2 |
-| `backend/app/authority.py:require_project` | 17 | [backend/app/authority.py](../modules/authority.md) | internal | 2 |
-| `backend/app/services/discussion_service.py:DiscussionService.task` | 11 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
-| `backend/app/authority.py:internal_authority` | 28 | - | unresolved | 1 |
-| `backend/app/services/discussion_service.py:DiscussionService.task` | 11 | [backend/app/services/discussion_service.py](../modules/discussion_service.md) | internal | 1 |
-| `backend/app/services/discussion_service.py:DiscussionService.mention_options` | 10 | - | unresolved | 7 |
+| `backend/app/services/discussion_service.py:DiscussionService.task` | 13 | - | unresolved | 9 |
+| `backend/app/services/discussion_service.py:DiscussionService.task` | 13 | - | external | 4 |
+| `backend/app/authority.py:require_project` | 19 | - | unresolved | 2 |
+| `backend/app/authority.py:require_project` | 19 | [backend/app/authority.py](../modules/authority.md) | internal | 2 |
+| `backend/app/services/discussion_service.py:DiscussionService.task` | 13 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
+| `backend/app/authority.py:internal_authority` | 30 | - | unresolved | 1 |
+| `backend/app/services/discussion_service.py:DiscussionService.task` | 13 | [backend/app/services/discussion_service.py](../modules/discussion_service.md) | internal | 1 |
+| `backend/app/services/discussion_service.py:DiscussionService.mention_options` | 12 | - | unresolved | 8 |
 > Omission summary shows 8 of 15 groups; 7 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
@@ -106,7 +104,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 18; effect analysis evaluated: 13, partial: 0, unavailable: 5. Counts include steps omitted from the displayed trace.
 
-Collector observations for 13 source steps with known totals: observed: 54, emitted: 54, omitted: 0. Unavailable totals are excluded.
+Collector observations for 13 source steps with known totals: observed: 55, emitted: 55, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -114,7 +112,9 @@ Collector observations for 13 source steps with known totals: observed: 54, emit
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `task_mention_options` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
-| `domain_result` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
+| `domain_result` | `available` | `evaluated` | `available` | `4` | `4` | `0` |
+| `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `exc.detail` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
@@ -123,8 +123,6 @@ Collector observations for 13 source steps with known totals: observed: 54, emit
 | `str` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `HTTPException` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `DiscussionService.mention_options` | `available` | `evaluated` | `available` | `10` | `10` | `0` |
-| `DiscussionService.task` | `available` | `evaluated` | `available` | `7` | `7` | `0` |
-| `self.db.scalar` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -133,28 +131,27 @@ flowchart LR
     s3["3. HTTPException"]
     s4["4. exc.detail"]
     s5["5. HTTPException"]
-    s6["6. str"]
+    s6["6. exc.detail"]
     s7["7. HTTPException"]
     s8["8. str"]
     s9["9. HTTPException"]
-    s10["10. DiscussionService.mention_options"]
-    s11["11. DiscussionService.task"]
-    s12["12. self.db.scalar"]
+    s10["10. str"]
+    s11["11. HTTPException"]
+    s12["12. DiscussionService.mention_options"]
     s1 -->|"domain_result(...)"| s2
     s2 -. "HTTPException(409, detail=exc.detail(...))" .-> s3
     s2 -. "exc.detail(data not statically known)" .-> s4
-    s2 -. "HTTPException(404, detail=str(...))" .-> s5
-    s2 -. "str(exc)" .-> s6
-    s2 -. "HTTPException(422, detail=[...])" .-> s7
+    s2 -. "HTTPException(409, detail=exc.detail(...))" .-> s5
+    s2 -. "exc.detail(data not statically known)" .-> s6
+    s2 -. "HTTPException(404, detail=str(...))" .-> s7
     s2 -. "str(exc)" .-> s8
-    s2 -. "HTTPException(404, detail='Task not found or inaccessible')" .-> s9
-    s1 -->|"DiscussionService.mention_options(task_id, query=q, limit=limit, after_id=after_id)"| s10
-    s10 -->|"DiscussionService.task(task_id)"| s11
-    s11 -. "self.db.scalar(...)" .-> s12
+    s2 -. "HTTPException(422, detail=[...])" .-> s9
+    s2 -. "str(exc)" .-> s10
+    s2 -. "HTTPException(404, detail='Task not found or inaccessible')" .-> s11
+    s1 -->|"DiscussionService.mention_options(task_id, query=q, limit=limit, after_id=after_id)"| s12
     click s1 "../modules/routers_discussion.md"
     click s2 "../modules/routers_task_domain.md"
-    click s10 "../modules/discussion_service.md"
-    click s11 "../modules/discussion_service.md"
+    click s12 "../modules/discussion_service.md"
 ```
 
 ### Step data
@@ -162,7 +159,9 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `task_mention_options` | `task_id: int`, `db: DiscussionDatabase`, `q: str`, `after_id: int`, `limit: int` | - | - | `...` |
-| `domain_result` | `awaitable` | `TaskVersionConflictError` | - | `result` |
+| `domain_result` | `awaitable` | `TaskVersionConflictError`, `PrerequisitesNotClosed` | - | `result` |
+| `HTTPException` | - | - | - | - |
+| `exc.detail` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
 | `exc.detail` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
@@ -171,24 +170,22 @@ flowchart LR
 | `str` | - | - | - | - |
 | `HTTPException` | - | - | - | - |
 | `DiscussionService.mention_options` | `task_id`, `query`, `limit`, `after_id` | `self.db`, `ProjectMembership`, `Principal`, `Principal`, `Principal` | - | `{...}` |
-| `DiscussionService.task` | `task_id`, `writing`, `lock` | `self.db`, `self.db` | - | `...`, `task` |
-| `self.db.scalar` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
 | task_mention_options | domain_result | 44 | `domain_result(...)` |
-| domain_result | HTTPException | 56 | `HTTPException(409, detail=exc.detail(...))` |
-| domain_result | exc.detail | 56 | `exc.detail(data not statically known)` |
-| domain_result | HTTPException | 58 | `HTTPException(404, detail=str(...))` |
-| domain_result | str | 58 | `str(exc)` |
-| domain_result | HTTPException | 60 | `HTTPException(422, detail=[...])` |
-| domain_result | str | 60 | `str(exc)` |
-| domain_result | HTTPException | 62 | `HTTPException(404, detail='Task not found or inaccessible')` |
+| domain_result | HTTPException | 59 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 59 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 61 | `HTTPException(409, detail=exc.detail(...))` |
+| domain_result | exc.detail | 61 | `exc.detail(data not statically known)` |
+| domain_result | HTTPException | 63 | `HTTPException(404, detail=str(...))` |
+| domain_result | str | 63 | `str(exc)` |
+| domain_result | HTTPException | 65 | `HTTPException(422, detail=[...])` |
+| domain_result | str | 65 | `str(exc)` |
+| domain_result | HTTPException | 67 | `HTTPException(404, detail='Task not found or inaccessible')` |
 | task_mention_options | DiscussionService.mention_options | 44 | `DiscussionService(db).mention_options(task_id, query=q, limit=limit, after_id=after_id)` |
-| DiscussionService.mention_options | DiscussionService.task | 71 | `self.task(task_id)` |
-| DiscussionService.task | self.db.scalar | 54 | `self.db.scalar(...)` |
 
 ### Boundary effects
 
@@ -198,12 +195,13 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `domain_result` | `HTTPException` | 56 |
-| unresolved_call | `domain_result` | `exc.detail` | 56 |
-| external_call | `domain_result` | `HTTPException` | 58 |
-| external_call | `domain_result` | `HTTPException` | 60 |
-| external_call | `domain_result` | `HTTPException` | 62 |
-| unresolved_call | `DiscussionService.task` | `self.db.scalar` | 54 |
+| external_call | `domain_result` | `HTTPException` | 59 |
+| unresolved_call | `domain_result` | `exc.detail` | 59 |
+| external_call | `domain_result` | `HTTPException` | 61 |
+| unresolved_call | `domain_result` | `exc.detail` | 61 |
+| external_call | `domain_result` | `HTTPException` | 63 |
+| external_call | `domain_result` | `HTTPException` | 65 |
+| external_call | `domain_result` | `HTTPException` | 67 |
 | step_limit | `task_mention_options` | `first 12 steps` | 0 |
 
 ## Behavior

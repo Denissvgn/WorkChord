@@ -2,16 +2,21 @@
 
 **Entry point:** `get_gantt_data` (`http`)
 **Source:** [routers_gantt](../modules/routers_gantt.md)
-**Modules touched:** [authority](../modules/authority.md), [calendar_rules](../modules/calendar_rules.md), [calendar_service](../modules/calendar_service.md), [commands](../modules/commands.md), and 13 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [authority](../modules/authority.md), [calendar_rules](../modules/calendar_rules.md), [calendar_service](../modules/calendar_service.md), and 18 more
 
 **Complete modules touched:**
 
+- [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [authority](../modules/authority.md)
 - [calendar_rules](../modules/calendar_rules.md)
 - [calendar_service](../modules/calendar_service.md)
 - [commands](../modules/commands.md)
+- [delivery_merge_gate](../modules/delivery_merge_gate.md)
 - [dependency_order](../modules/dependency_order.md)
+- [execution_planning_window](../modules/execution_planning_window.md)
+- [github_links](../modules/github_links.md)
 - [iteration_service](../modules/iteration_service.md)
+- [merge_approval_service](../modules/merge_approval_service.md)
 - [query_limits](../modules/query_limits.md)
 - [routers_gantt](../modules/routers_gantt.md)
 - [schemas_calendar](../modules/schemas_calendar.md)
@@ -38,28 +43,28 @@ sequenceDiagram
     participant p4 as AnnualCalendars.for_iteration
     participant p5 as _task_to_gantt
     participant p6 as inverted_saved_dependencies
-    participant p7 as IterationService
-    participant p8 as TaskService
-    participant p9 as TeamService
-    participant p10 as IterationService.get_by_id
-    participant p11 as CalendarService
-    participant p12 as _overdue_task_ids
-    participant p13 as GanttResponse
-    participant p14 as IterationResponse
-    participant p15 as included_work_ids
-    participant p16 as TaskService._task_graph_query
-    participant p17 as task_signals
-    participant p18 as TaskService._load_iteration_tree
-    participant p19 as TeamService._attach_assignee_profiles
-    participant p20 as TaskHierarchyService._load_iteration_tree
-    participant p21 as working_today
-    participant p22 as AnnualCalendars
-    participant p23 as TeamService._member_options
-    participant p24 as WorkingDaysResponse
-    participant p25 as CollectionLimitExceededError
-    participant p26 as GanttAssignee
-    participant p27 as GanttMilestone
-    participant p28 as InvertedDependency
+    participant p7 as annotate
+    participant p8 as IterationService
+    participant p9 as TaskService
+    participant p10 as TeamService
+    participant p11 as IterationService.get_by_id
+    participant p12 as CalendarService
+    participant p13 as _overdue_task_ids
+    participant p14 as GanttResponse
+    participant p15 as IterationResponse
+    participant p16 as included_work_ids
+    participant p17 as TaskService._task_graph_query
+    participant p18 as task_signals
+    participant p19 as TaskService._load_iteration_tree
+    participant p20 as TeamService._attach_assignee_profiles
+    participant p21 as awaiting_merge_approvals
+    participant p22 as acceptance_flags
+    participant p23 as TaskHierarchyService._load_iteration_tree
+    participant p24 as working_today
+    participant p25 as _current
+    participant p26 as stale_reasons
+    participant p27 as task_context
+    participant p28 as current_submission
     participant p29 as HTTPException
     participant p30 as IterationProjectSummary.model_validate
     p0->>p1: TaskService.get_by_iteration
@@ -68,35 +73,35 @@ sequenceDiagram
     p0->>p4: AnnualCalendars.for_iteration
     p0->>p5: _task_to_gantt
     p0->>p6: inverted_saved_dependencies
-    p0->>p7: IterationService
-    p0->>p8: TaskService
-    p0->>p9: TeamService
-    p0->>p10: IterationService.get_by_id
-    p0->>p11: CalendarService
-    p0->>p12: _overdue_task_ids
-    p0->>p13: GanttResponse
-    p0->>p14: IterationResponse
-    p6->>p15: included_work_ids
-    p1->>p16: TaskService._task_graph_query
-    p5->>p17: task_signals
-    p1->>p18: TaskService._load_iteration_tree
-    p2->>p19: TeamService._attach_assignee_profiles
-    p18->>p20: TaskHierarchyService._load_iteration_tree
-    p17->>p21: working_today
-    p4->>p22: AnnualCalendars
-    p2->>p23: TeamService._member_options
-    p3->>p24: WorkingDaysResponse
-    p1->>p25: CollectionLimitExceededError
-    p5->>p26: GanttAssignee
-    p5->>p27: GanttMilestone
-    p6->>p28: InvertedDependency
+    p0->>p7: annotate
+    p0->>p8: IterationService
+    p0->>p9: TaskService
+    p0->>p10: TeamService
+    p0->>p11: IterationService.get_by_id
+    p0->>p12: CalendarService
+    p0->>p13: _overdue_task_ids
+    p0->>p14: GanttResponse
+    p0->>p15: IterationResponse
+    p6->>p16: included_work_ids
+    p1->>p17: TaskService._task_graph_query
+    p5->>p18: task_signals
+    p1->>p19: TaskService._load_iteration_tree
+    p2->>p20: TeamService._attach_assignee_profiles
+    p7->>p21: awaiting_merge_approvals
+    p7->>p22: acceptance_flags
+    p19->>p23: TaskHierarchyService._load_iteration_tree
+    p18->>p24: working_today
+    p21->>p25: _current
+    p25->>p26: stale_reasons
+    p26->>p27: task_context
+    p26->>p28: current_submission
     p0-->>p29: HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=...)
     p0-->>p30: IterationProjectSummary.model_validate(iteration.project)
 ```
 
-> Call sequence diagram shows 30 of 249 interactions; 219 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 342 interactions; 312 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 84 (83 omitted); unresolved 1 of 119 (118 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 108 (107 omitted); unresolved 1 of 172 (171 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -109,9 +114,11 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/services/task_hierarchy_service.py:TaskHierarchyService._task_graph_query` | 19 | - | unresolved | 6 |
 | `backend/app/services/task_hierarchy_service.py:TaskHierarchyService._task_graph_query` | 19 | - | external | 8 |
 | `backend/app/services/task_service.py:TaskService.get_by_iteration` | 14 | - | external | 2 |
-| `backend/app/services/task_hierarchy_service.py:TaskHierarchyService._load_iteration_tree` | 42 | - | unresolved | 20 |
-> Omission summary shows 8 of 47 groups; 39 further groups are not expanded here. Counts above include all omitted interactions.
+| `backend/app/services/task_service.py:TaskService.get_by_iteration` | 14 | [backend/app/query_limits.py](../modules/query_limits.md) | internal | 1 |
+> Omission summary shows 8 of 72 groups; 64 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
+
+> Trace truncated at the depth limit; deeper calls are omitted.
 
 ## Data flow
 
@@ -121,9 +128,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 47; effect analysis evaluated: 25, partial: 0, unavailable: 22. Counts include steps omitted from the displayed trace.
+Source steps: 63; effect analysis evaluated: 41, partial: 0, unavailable: 22. Counts include steps omitted from the displayed trace.
 
-Collector observations for 25 source steps with known totals: observed: 126, emitted: 126, omitted: 0. Unavailable totals are excluded.
+Collector observations for 41 source steps with known totals: observed: 200, emitted: 200, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -228,7 +235,7 @@ flowchart LR
 | mutation | `gantt_tasks.append` | `get_gantt_data` | 179 |
 | mutation | `pending.pop` | `get_gantt_data` | 188 |
 | mutation | `pending.extend` | `get_gantt_data` | 190 |
-| mutation | `vacation_dates.update` | `get_gantt_data` | 209 |
+| mutation | `vacation_dates.update` | `get_gantt_data` | 211 |
 
 ### Static analysis gaps
 
@@ -242,6 +249,7 @@ flowchart LR
 | external_call | `IterationService.get_by_id` | `selectinload` | 346 |
 | external_call | `IterationService.get_by_id` | `selectinload` | 347 |
 | step_limit | `get_gantt_data` | `first 12 steps` | 0 |
+| truncated_flow | `get_gantt_data` | `depth limit` | 0 |
 
 ## Behavior
 

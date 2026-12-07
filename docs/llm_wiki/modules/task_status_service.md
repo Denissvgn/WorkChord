@@ -26,6 +26,7 @@ For scheduled work, the forecast follows what happened: a start moves the task t
 | `app.models.task` | `Task`, `TaskDependency`, `TaskStatus` |
 | `app.models.task_status_log` | `TaskStatusLog` |
 | `app.query_limits` | `CollectionLimitExceededError`, `MAX_BOUNDED_LIST_ITEMS` |
+| `app.services.accepted_prerequisites` | `accepted_unmerged`, `record_start` |
 | `app.services.capacity_service` | `CapacityService` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
 | `app.services.identity_service` | `acting_principal_id` |
@@ -68,8 +69,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (5) |
-| Outbound | `backend` (24) |
+| Inbound | `backend` (6) |
+| Outbound | `backend` (25) |
 
 ### External packages
 
@@ -77,13 +78,13 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 28 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 30 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [TaskStatusService](../entities/TaskStatusService.md) | 31 | — | Own status transitions, dependent cascades, and parent reconciliation. |
+| [TaskStatusService](../entities/TaskStatusService.md) | 35 | — | Own status transitions, dependent cascades, and parent reconciliation. |
 
 ## Functions
 

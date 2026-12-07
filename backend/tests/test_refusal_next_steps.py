@@ -22,7 +22,7 @@ CODE_SHAPE = re.compile(
     r"""["']((?:verification_[a-z_]+)|(?:[a-z_]+_review_required)|(?:[a-z_]+_unverifiable)|(?:[a-z_]*outside_topology)"""
     r"""|(?:caller_not_[a-z_]+)|(?:verifier_(?:not|outside)_[a-z_]+)|(?:model_aware_routing_preview_unavailable)"""
     r"""|(?:manual_provenance_[a-z_]+)|(?:provenance_recorder_required)|(?:reviewer_profile_[a-z_]+)"""
-    r"""|(?:replacement_contribution_[a-z_]+)|(?:owner_(?:acceptance|override)_[a-z_]+)|(?:override_reason_required))["']""")
+    r"""|(?:replacement_contribution_[a-z_]+)|(?:owner_(?:acceptance|override)_[a-z_]+)|(?:override_reason_required)|(?:prerequisites_not_closed))["']""")
 REQUIRED = {
     "verification_publisher_unverifiable", "verification_candidate_unverifiable", "verification_independence_unverifiable",
     "verified_publisher_review_required", "accountable_review_required", "independent_review_required",

@@ -2,10 +2,11 @@
 
 **Entry point:** `workspace_get_iteration_summary` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), [calendar_rules](../modules/calendar_rules.md), and 25 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_service](../modules/agent_service.md), [app_maintenance](../modules/app_maintenance.md), [authority](../modules/authority.md), and 26 more
 
 **Complete modules touched:**
 
+- [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [agent_service](../modules/agent_service.md)
 - [app_maintenance](../modules/app_maintenance.md)
 - [authority](../modules/authority.md)
@@ -67,11 +68,11 @@ sequenceDiagram
     participant p21 as CapacityService.calendar_for
     participant p22 as process_reactivation_checks
     participant p23 as DeliveryDependencyService.reconcile
-    participant p24 as DiscussionService.enqueue
-    participant p25 as working_today
-    participant p26 as state_clause
-    participant p27 as acceptance_exists
-    participant p28 as displayed_state_expression
+    participant p24 as check_pending_prerequisites
+    participant p25 as DiscussionService.enqueue
+    participant p26 as working_today
+    participant p27 as state_clause
+    participant p28 as acceptance_exists
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -97,18 +98,18 @@ sequenceDiagram
     p13->>p21: CapacityService.calendar_for
     p8->>p22: process_reactivation_checks
     p8->>p23: DeliveryDependencyService.reconcile
-    p8->>p24: DiscussionService.enqueue
-    p11->>p25: working_today
-    p11->>p26: state_clause
-    p11->>p27: acceptance_exists
-    p11->>p28: displayed_state_expression
+    p8->>p24: check_pending_prerequisites
+    p8->>p25: DiscussionService.enqueue
+    p11->>p26: working_today
+    p11->>p27: state_clause
+    p11->>p28: acceptance_exists
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 766 interactions; 736 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 784 interactions; 754 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 243 (242 omitted); unresolved 1 of 369 (368 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 247 (246 omitted); unresolved 1 of 379 (378 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -122,7 +123,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 171 groups; 163 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 179 groups; 171 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -135,9 +136,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 155; effect analysis evaluated: 108, partial: 3, unavailable: 44. Counts include steps omitted from the displayed trace.
+Source steps: 159; effect analysis evaluated: 111, partial: 3, unavailable: 45. Counts include steps omitted from the displayed trace.
 
-Collector observations for 111 source steps with known totals: observed: 483, emitted: 466, omitted: 17. Unavailable totals are excluded.
+Collector observations for 114 source steps with known totals: observed: 493, emitted: 476, omitted: 17. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

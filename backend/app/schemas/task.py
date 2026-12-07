@@ -192,6 +192,18 @@ class TaskAgentReadiness(BaseModel):
     criteria: list[TaskAgentReadinessCriterion] = Field(default_factory=list)
 
 
+class PrerequisiteAcceptanceFlag(BaseModel):
+    """A prerequisite this work started on while it was accepted, awaiting merge, whose acceptance later changed."""
+    task_id: int
+    title: str
+    reason: Literal["acceptance_withdrawn", "acceptance_superseded"] = Field(description=(
+        "acceptance_withdrawn: the prerequisite has no current approval any more (rejected, resubmitted, reopened "
+        "or canceled). acceptance_superseded: a newer approval of another candidate replaced the one this work "
+        "started on."))
+    approval_id: Optional[int] = Field(default=None, description="The approval the start relied on.")
+    current_approval_id: Optional[int] = None
+
+
 class TaskResponse(TaskMetricSignals):
     """Schema for task response."""
     iteration_revision: Optional[int] = None
@@ -273,6 +285,13 @@ class TaskResponse(TaskMetricSignals):
         description=("Why Implemented work cannot be accepted yet: its delivery pull request is not verified as merged into "
                      "the intended target. Filled on the agent pipeline, task detail and a pass recorded as a merge approval."),
     )
+    accepted_awaiting_merge: bool = Field(default=False, description=(
+        "Implemented work with a current independent approval that waits only for its delivery merge. Work that "
+        "depends on it may start; none of it can be accepted until this task closes. Filled on iteration task "
+        "lists, task reads and the Gantt."))
+    prerequisite_acceptance_flags: list[PrerequisiteAcceptanceFlag] = Field(default_factory=list, description=(
+        "Prerequisites this open work started on while they were accepted, awaiting merge, whose acceptance was "
+        "later withdrawn or superseded. The work is not changed; review whether it still builds on the right base."))
     version: int = 1
     claimed_by: Optional[TaskClaimedBy] = None
     claim_expires_at: Optional[datetime] = None
@@ -424,6 +443,11 @@ class TaskStatusChange(BaseModel):
     status: TaskStatus
     reason: Optional[str] = Field(default=None, max_length=500, description="Reason for status change")
     expected_version: Optional[int] = Field(default=None, ge=1)
+    brief_revision: Optional[int] = Field(default=None, ge=0, description=(
+        "With artifact_revision, evidence, reason and expected_version, closes as an accepting review "
+        "(the same as POST /api/tasks/{task_id}/review). Closing without them is refused."))
+    artifact_revision: Optional[int] = Field(default=None, ge=0)
+    evidence: Optional[str] = Field(default=None, max_length=8000, description="Review evidence for an accepting close.")
 
 
 class TaskStatusLogResponse(BaseModel):

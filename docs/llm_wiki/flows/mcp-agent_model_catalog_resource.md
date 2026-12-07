@@ -2,10 +2,11 @@
 
 **Entry point:** `agent_model_catalog_resource` (`mcp`)
 **Source:** [mcp_server](../modules/mcp_server.md)
-**Modules touched:** [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_routing](../modules/agent_routing.md), [agent_service](../modules/agent_service.md), and 16 more
+**Modules touched:** [accepted_prerequisites](../modules/accepted_prerequisites.md), [agent_model_catalog_service](../modules/agent_model_catalog_service.md), [agent_routing](../modules/agent_routing.md), and 17 more
 
 **Complete modules touched:**
 
+- [accepted_prerequisites](../modules/accepted_prerequisites.md)
 - [agent_model_catalog_service](../modules/agent_model_catalog_service.md)
 - [agent_routing](../modules/agent_routing.md)
 - [agent_service](../modules/agent_service.md)
@@ -54,14 +55,14 @@ sequenceDiagram
     participant p18 as process_reactivation_checks
     participant p19 as IdentityService.context
     participant p20 as DeliveryDependencyService.reconcile
-    participant p21 as DiscussionService.enqueue
-    participant p22 as AgentModelCatalogService
-    participant p23 as _structured_tool_error
-    participant p24 as CollectionLimitExceededError
-    participant p25 as AgentModelCatalogService._catalog_response
-    participant p26 as _current_agent_key
-    participant p27 as scope_requirement_is_mutating
-    participant p28 as MCPAuthError
+    participant p21 as check_pending_prerequisites
+    participant p22 as DiscussionService.enqueue
+    participant p23 as AgentModelCatalogService
+    participant p24 as _structured_tool_error
+    participant p25 as CollectionLimitExceededError
+    participant p26 as AgentModelCatalogService._catalog_response
+    participant p27 as _current_agent_key
+    participant p28 as scope_requirement_is_mutating
     participant p29 as json.dumps (backend/app/mcp_server.py:_json_resource)
     participant p30 as value.model_dump
     p0->>p1: _json_resource
@@ -84,21 +85,21 @@ sequenceDiagram
     p11->>p18: process_reactivation_checks
     p14->>p19: IdentityService.context
     p11->>p20: DeliveryDependencyService.reconcile
-    p11->>p21: DiscussionService.enqueue
-    p2->>p22: AgentModelCatalogService
-    p3->>p23: _structured_tool_error
-    p5->>p24: CollectionLimitExceededError
-    p5->>p25: AgentModelCatalogService._catalog_response
-    p8->>p26: _current_agent_key
-    p6->>p27: scope_requirement_is_mutating
-    p8->>p28: MCPAuthError
+    p11->>p21: check_pending_prerequisites
+    p11->>p22: DiscussionService.enqueue
+    p2->>p23: AgentModelCatalogService
+    p3->>p24: _structured_tool_error
+    p5->>p25: CollectionLimitExceededError
+    p5->>p26: AgentModelCatalogService._catalog_response
+    p8->>p27: _current_agent_key
+    p6->>p28: scope_requirement_is_mutating
     p1-->>p29: json.dumps (backend/app/mcp_server.py:_json_resource)(value, ensure_ascii=False, default=str)
     p4-->>p30: value.model_dump(mode='json')
 ```
 
-> Call sequence diagram shows 30 of 268 interactions; 238 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 274 interactions; 244 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 78 (77 omitted); unresolved 1 of 111 (110 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 79 (78 omitted); unresolved 1 of 114 (113 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -110,9 +111,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/maintenance.py:enforce_mcp_access` | 4 | [backend/app/maintenance.py](../modules/app_maintenance.md) | internal | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 17 | - | external | 1 |
-| `backend/app/mcp_server.py:_agent_context` | 16 | [backend/app/mcp_server.py](../modules/mcp_server.md) | internal | 1 |
+| `backend/app/mcp_server.py:_agent_context` | 16 | [backend/app/mcp_server.py](../modules/mcp_server.md) | internal | 2 |
 | `backend/app/mcp_server.py:_open_db_session` | 21 | - | unresolved | 1 |
-> Omission summary shows 8 of 70 groups; 62 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 73 groups; 65 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -125,9 +126,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 80; effect analysis evaluated: 52, partial: 2, unavailable: 26. Counts include steps omitted from the displayed trace.
+Source steps: 82; effect analysis evaluated: 54, partial: 2, unavailable: 26. Counts include steps omitted from the displayed trace.
 
-Collector observations for 54 source steps with known totals: observed: 246, emitted: 233, omitted: 13. Unavailable totals are excluded.
+Collector observations for 56 source steps with known totals: observed: 253, emitted: 240, omitted: 13. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.

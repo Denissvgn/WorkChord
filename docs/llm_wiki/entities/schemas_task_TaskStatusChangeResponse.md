@@ -1,6 +1,6 @@
 # TaskStatusChangeResponse
 
-**Location:** `backend/app/schemas/task.py:459`
+**Location:** `backend/app/schemas/task.py:483`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_task](../modules/schemas_task.md)
@@ -54,6 +54,6 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
-| `change_task_status` | call | [tasks](../modules/tasks.md) | 1 |
+| `change_task_status` | call | [tasks](../modules/tasks.md) | 2 |
 | `change_task_status` | type_reference | [tasks](../modules/tasks.md) | — |
 | `build_examples` | call | [generate_mobile_contract_fixtures](../modules/generate_mobile_contract_fixtures.md) | 1 |

@@ -14,6 +14,8 @@ const chipClassName: Record<TaskStateChip['kind'], string> = {
     waits: 'bg-surface-subtle text-content-secondary',
     ready: 'bg-action-muted text-action',
     inReview: 'bg-surface-subtle text-content-secondary',
+    acceptedAwaitingMerge: 'bg-feedback-success-muted text-feedback-success-foreground',
+    prerequisiteAcceptanceChanged: 'bg-feedback-warning-muted text-feedback-warning-foreground',
 };
 
 const chipLabelKey = {
@@ -21,6 +23,7 @@ const chipLabelKey = {
     needsDefinition: 'taskList.needsDefinition',
     ready: 'taskList.readyToStart',
     inReview: 'taskList.inReview',
+    acceptedAwaitingMerge: 'taskList.acceptedAwaitingMerge',
 } as const;
 
 /** The one state chip of a task; `className` adds visibility rules such as hiding it on narrow rows. */
@@ -31,7 +34,9 @@ export const TaskStateChipBadge = ({ chip, className }: { chip: TaskStateChip; c
     }
     return (
         <span className={clsx('shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-xs', chipClassName[chip.kind], className)}>
-            {chip.kind === 'waits' ? t('taskList.dependsOnCount', { count: chip.count }) : t(chipLabelKey[chip.kind])}
+            {chip.kind === 'waits' ? t('taskList.dependsOnCount', { count: chip.count })
+                : chip.kind === 'prerequisiteAcceptanceChanged' ? t('taskList.prerequisiteAcceptanceChanged', { count: chip.count })
+                : t(chipLabelKey[chip.kind])}
         </span>
     );
 };

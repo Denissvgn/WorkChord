@@ -56,6 +56,8 @@ from app.services.release_deployment_service import (
 from app.services.release_service import ReleaseRefusal, ReleaseService
 from app.services.task_service import TaskService
 
+from app.services.accepted_prerequisites import with_acceptance_state
+
 router = APIRouter()
 
 
@@ -667,6 +669,7 @@ async def delete_project(
 
 
 @router.get("/projects/{project_id}/tasks", response_model=list[TaskResponse])
+@with_acceptance_state
 async def get_project_tasks(
     project_id: int,
     service: Annotated[ProjectService, Depends(get_project_service)],
