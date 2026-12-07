@@ -1,6 +1,6 @@
 # SupplierMeasurementResponse
 
-**Location:** `backend/app/schemas/supplier_quota.py:308`
+**Location:** `backend/app/schemas/supplier_quota.py:310`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_supplier_quota](../modules/schemas_supplier_quota.md)
@@ -31,11 +31,14 @@ _Auto-generated from `SupplierMeasurementResponse` in `backend/app/schemas/suppl
 flowchart LR
     n0["SupplierMeasurementResponse (backend/app/schemas/supplier_quota.py)"]
     n1["BaseModel"]
-    n2["record_supplier_quota_measurement (backend/app/routers/supplier_accounts.py)"]
+    n2["backend/app/mcp_agent_tools.py"]
+    n3["record_supplier_quota_measurement (backend/app/routers/supplier_accounts.py)"]
     n0 --> n1
     n2 --> n0
+    n3 --> n0
     click n0 "../modules/schemas_supplier_quota.md"
-    click n2 "../modules/supplier_accounts.md"
+    click n2 "../modules/mcp_agent_tools.md"
+    click n3 "../modules/supplier_accounts.md"
 ```
 
 ### Summary
@@ -54,4 +57,5 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `mcp_agent_tools` | import | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `record_supplier_quota_measurement` | type_reference | [supplier_accounts](../modules/supplier_accounts.md) | — |

@@ -20,7 +20,7 @@ _Auto-generated from `SupplierAllocationResponse` in `backend/app/schemas/suppli
 | `spent` | `Optional[Decimal]` | `spent` | Yes | Yes | — | — | — | — |
 | `reserved` | `Optional[Decimal]` | `reserved` | Yes | Yes | — | — | — | — |
 | `remaining` | `Optional[Decimal]` | `remaining` | Yes | Yes | — | — | — | — |
-| `share_of_total_percent` | `Decimal` | `share_of_total_percent` | Yes | No | — | — | — | — |
+| `share_of_total_percent` | `Optional[Decimal]` | `share_of_total_percent` | Yes | Yes | — | — | — | — |
 | `spent_percent` | `Decimal` | `spent_percent` | Yes | No | — | — | — | — |
 | `limit_reached` | `bool` | `limit_reached` | Yes | No | — | — | — | — |
 | `updated_at` | `datetime` | `updated_at` | Yes | No | — | — | — | — |

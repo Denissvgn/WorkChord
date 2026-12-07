@@ -1,6 +1,6 @@
 # AgentTeamMemberStatus
 
-**Location:** `frontend/src/types/agent.ts:981`
+**Location:** `frontend/src/types/agent.ts:1057`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)
@@ -59,12 +59,13 @@ flowchart LR
     n3["ConnectionSteps (frontend/src/components/team/ConnectionSteps.tsx)"]
     n4["frontend/src/components/team/directoryModel.test.ts"]
     n5["frontend/src/components/team/directoryModel.ts"]
-    n6["frontend/src/components/team/TeamProfileManager.test.tsx"]
-    n7["frontend/src/features/agentTeamSetup/connectAgent.test.ts"]
-    n8["handoffModels (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n9["isConnected (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n10["memberConnection (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
-    n11["frontend/src/pages/TeamPage.test.tsx"]
+    n6["frontend/src/components/team/IdentityChangeRemedy.test.tsx"]
+    n7["frontend/src/components/team/TeamProfileManager.test.tsx"]
+    n8["frontend/src/features/agentTeamSetup/connectAgent.test.ts"]
+    n9["handoffModels (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n10["isConnected (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n11["memberConnection (frontend/src/features/agentTeamSetup/connectAgent.ts)"]
+    n12["frontend/src/pages/TeamPage.test.tsx"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -76,18 +77,20 @@ flowchart LR
     n9 --> n0
     n10 --> n0
     n11 --> n0
+    n12 --> n0
     click n0 "../modules/types_agent.md"
     click n1 "../modules/ConnectAgentSteps.test.md"
     click n2 "../modules/ConnectionSteps.test.md"
     click n3 "../modules/ConnectionSteps.md"
     click n4 "../modules/directoryModel.test.md"
     click n5 "../modules/directoryModel.md"
-    click n6 "../modules/TeamProfileManager.test.md"
-    click n7 "../modules/connectAgent.test.md"
-    click n8 "../modules/connectAgent.md"
+    click n6 "../modules/IdentityChangeRemedy.test.md"
+    click n7 "../modules/TeamProfileManager.test.md"
+    click n8 "../modules/connectAgent.test.md"
     click n9 "../modules/connectAgent.md"
     click n10 "../modules/connectAgent.md"
-    click n11 "../modules/TeamPage.test.md"
+    click n11 "../modules/connectAgent.md"
+    click n12 "../modules/TeamPage.test.md"
 ```
 
 ### Summary
@@ -105,6 +108,7 @@ flowchart LR
 | `ConnectionSteps` | type_reference | [ConnectionSteps](../modules/ConnectionSteps.md) | — |
 | `directoryModel.test` | import | [directoryModel.test](../modules/directoryModel.test.md) | — |
 | `directoryModel` | import | [directoryModel](../modules/directoryModel.md) | — |
+| `IdentityChangeRemedy.test` | import | [IdentityChangeRemedy.test](../modules/IdentityChangeRemedy.test.md) | — |
 | `TeamProfileManager.test` | import | [TeamProfileManager.test](../modules/TeamProfileManager.test.md) | — |
 | `connectAgent.test` | import | [connectAgent.test](../modules/connectAgent.test.md) | — |
 | `handoffModels` | type_reference | [connectAgent](../modules/connectAgent.md) | — |

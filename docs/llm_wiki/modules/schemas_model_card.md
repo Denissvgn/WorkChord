@@ -28,29 +28,35 @@ it describes by their catalog key.
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["backend/app/routers/agent_catalog.py"]
-    n1["backend/app/schemas/agent_routing.py"]
-    n2["backend/app/schemas/model_card.py"]
-    n3["backend/app/services/model_card_service.py"]
-    n4["backend/tests/test_model_card_explorer_converter.py"]
-    n0 --> n1
+    n0["backend/app/mcp_agent_tools.py"]
+    n1["backend/app/routers/agent_catalog.py"]
+    n2["backend/app/schemas/agent_routing.py"]
+    n3["backend/app/schemas/model_card.py"]
+    n4["backend/app/services/model_card_service.py"]
+    n5["backend/tests/test_model_card_explorer_converter.py"]
     n0 --> n2
     n0 --> n3
-    n2 --> n1
-    n3 --> n1
+    n0 --> n4
+    n1 --> n2
+    n1 --> n3
+    n1 --> n4
     n3 --> n2
     n4 --> n2
-    click n0 "../modules/agent_catalog.md"
-    click n1 "../modules/agent_routing.md"
-    click n2 "../modules/schemas_model_card.md"
-    click n3 "../modules/model_card_service.md"
-    click n4 "../modules/test_model_card_explorer_converter.md"
+    n4 --> n3
+    n5 --> n3
+    click n0 "../modules/mcp_agent_tools.md"
+    click n1 "../modules/agent_catalog.md"
+    click n2 "../modules/agent_routing.md"
+    click n3 "../modules/schemas_model_card.md"
+    click n4 "../modules/model_card_service.md"
+    click n5 "../modules/test_model_card_explorer_converter.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Inbound | [mcp_agent_tools](../modules/mcp_agent_tools.md) |
 | Inbound | [agent_catalog](../modules/agent_catalog.md) |
 | Inbound | [model_card_service](../modules/model_card_service.md) |
 | Inbound | [test_model_card_explorer_converter](../modules/test_model_card_explorer_converter.md) |

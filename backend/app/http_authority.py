@@ -144,6 +144,7 @@ STEP_UP_ROUTES = (
     ("POST", "/outbound-webhooks/targets"),
     ("PUT", "/outbound-webhooks/targets/{target_id}"),
     ("POST", "/agent/team-setup/apply"),
+    ("POST", "/agent/team-setup/members/{actor_key}/runtime-identity/acknowledge-change"),
     ("POST", "/agent/actors"),
     ("PATCH", "/agent/actors/{actor_id}"),
     ("POST", "/iterations/{iteration_id}/snapshots/{filename}/restore"),
@@ -380,7 +381,8 @@ async def enforce_http_authority(request: Request, db: Annotated[object, Depends
             required = {"team:read", "admin"} if read else {"team:write", "admin"}
         if relative.startswith(("/supplier-accounts", "/supplier-capacity")):
             required = {"planning:read", "team:read", "admin"} if read else {"admin"}
-        if not authority.scopes.intersection(required) and not relative.endswith("/status"):
+        own_capacity = read and relative == "/supplier-capacity"  # a worker reads its own; the service limits it
+        if not authority.scopes.intersection(required) and not relative.endswith("/status") and not own_capacity:
             raise AuthorityError("agent_scope_required", "The agent credential does not permit this operation.")
     if admin_read is not None:
         await record_admin_read(db, authority, admin_read, request.method)

@@ -28,17 +28,21 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 
 ```mermaid
 flowchart LR
-    n0["frontend/src/components/ui/Pill.tsx"]
-    n1["frontend/src/components/ui/tone.ts"]
+    n0["frontend/src/components/team/QuotaAccountPanel.tsx"]
+    n1["frontend/src/components/ui/Pill.tsx"]
+    n2["frontend/src/components/ui/tone.ts"]
     n0 --> n1
-    click n0 "../modules/Pill.md"
-    click n1 "../modules/tone.md"
+    n1 --> n2
+    click n0 "../modules/QuotaAccountPanel.md"
+    click n1 "../modules/Pill.md"
+    click n2 "../modules/tone.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
+| Inbound | [QuotaAccountPanel](../modules/QuotaAccountPanel.md) |
 | Outbound | [tone](../modules/tone.md) |
 
 ### External packages

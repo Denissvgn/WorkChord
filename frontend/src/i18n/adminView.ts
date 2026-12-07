@@ -42,6 +42,7 @@ export const adminViewEnglish = {
     },
     surfaces: {
         connect: { name: 'Connecting an agent', hidden: 'The steps for connecting an agent and editing its runtime.' },
+        quotas: { name: 'Supplier quotas and cost limits', hidden: 'The controls to add supplier accounts, set limits, agent shares and model weights, enter observed quota and read the ledger.' },
         models: { name: 'The model catalog and bindings', hidden: 'The catalog of models and the bindings that give each agent its models. An agent key with planning:read scope can view them but not change them.' },
         members: { name: 'Agent models and connection states', hidden: 'Each agent\'s model and connection state, and actors without a profile. Those columns show Unknown until then.' },
         memberConnection: { name: 'This agent\'s connection steps', hidden: 'The steps that finish connecting this agent, and its model and connection state.' },
@@ -168,7 +169,8 @@ export const adminViewRussian = {
     },
     surfaces: {
         connect: { name: 'Подключение агента', hidden: 'Шаги подключения агента и изменения его среды выполнения.' },
-        models: { name: 'Каталог моделей и привязки', hidden: 'Каталог моделей и привязки, которые дают каждому агенту его модели. Ключ агента со scope planning:read может их просматривать, но не менять.' },
+        quotas: { name: 'Квоты поставщиков и лимиты стоимости', hidden: 'Элементы для добавления аккаунтов поставщиков, задания лимитов, долей агентов и весов моделей, ввода наблюдаемой квоты и чтения журнала.' },
+        models: { name: 'Каталог моделей и привязки', hidden: 'Каталог моделей и привязки, которые дают каждому агенту его модели. Ключ агента с правом planning:read может их просматривать, но не менять.' },
         members: { name: 'Модели и состояние подключения агентов', hidden: 'Модель и состояние подключения каждого агента, а также участники без профиля. До включения эти столбцы показывают «Неизвестно».' },
         memberConnection: { name: 'Шаги подключения этого агента', hidden: 'Шаги, которые завершают подключение этого агента, его модель и состояние подключения.' },
         profileLink: { name: 'Привязка профиля', hidden: 'Выбор профиля для этого агента и создание нового профиля.' },

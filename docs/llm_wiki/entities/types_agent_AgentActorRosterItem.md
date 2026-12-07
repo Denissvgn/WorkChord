@@ -1,6 +1,6 @@
 # AgentActorRosterItem
 
-**Location:** `frontend/src/types/agent.ts:375`
+**Location:** `frontend/src/types/agent.ts:451`
 **Kind:** Interface
 **Bases:** `AgentActor`
 **Module:** [types_agent](../modules/types_agent.md)
@@ -34,16 +34,16 @@ flowchart LR
     n1["AgentActor (frontend/src/types/agent.ts)"]
     n2["frontend/src/components/agent/RoutingCandidateComparison.tsx"]
     n3["frontend/src/components/agent/TaskRoutingPanel.test.tsx"]
-    n4["frontend/src/components/team/AgentModelAdministration.test.tsx"]
-    n5["frontend/src/components/team/AgentModelAdministration.tsx"]
-    n6["frontend/src/components/team/directoryModel.test.ts"]
-    n7["actorName (frontend/src/components/team/directoryModel.ts)"]
-    n8["agentStatus (frontend/src/components/team/directoryModel.ts)"]
-    n9["buildDirectory (frontend/src/components/team/directoryModel.ts)"]
-    n10["rosterActorLabel (frontend/src/components/team/directoryModel.ts)"]
-    n11["frontend/src/components/team/TeamProfileManager.test.tsx"]
-    n12["frontend/src/components/team/TeamProfileManager.tsx"]
-    n13["frontend/src/pages/TeamPage.test.tsx"]
+    n4["frontend/src/components/tasks/TaskReassign.capability.test.tsx"]
+    n5["frontend/src/components/team/AgentModelAdministration.test.tsx"]
+    n6["frontend/src/components/team/AgentModelAdministration.tsx"]
+    n7["frontend/src/components/team/directoryModel.test.ts"]
+    n8["actorName (frontend/src/components/team/directoryModel.ts)"]
+    n9["agentStatus (frontend/src/components/team/directoryModel.ts)"]
+    n10["buildDirectory (frontend/src/components/team/directoryModel.ts)"]
+    n11["rosterActorLabel (frontend/src/components/team/directoryModel.ts)"]
+    n12["cardAgents (frontend/src/components/team/modelCardsModel.ts)"]
+    n13["frontend/src/components/team/ModelCardsView.test.tsx"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -61,16 +61,16 @@ flowchart LR
     click n1 "../modules/types_agent.md"
     click n2 "../modules/RoutingCandidateComparison.md"
     click n3 "../modules/TaskRoutingPanel.test.md"
-    click n4 "../modules/AgentModelAdministration.test.md"
-    click n5 "../modules/AgentModelAdministration.md"
-    click n6 "../modules/directoryModel.test.md"
-    click n7 "../modules/directoryModel.md"
+    click n4 "../modules/TaskReassign.capability.test.md"
+    click n5 "../modules/AgentModelAdministration.test.md"
+    click n6 "../modules/AgentModelAdministration.md"
+    click n7 "../modules/directoryModel.test.md"
     click n8 "../modules/directoryModel.md"
     click n9 "../modules/directoryModel.md"
     click n10 "../modules/directoryModel.md"
-    click n11 "../modules/TeamProfileManager.test.md"
-    click n12 "../modules/TeamProfileManager.md"
-    click n13 "../modules/TeamPage.test.md"
+    click n11 "../modules/directoryModel.md"
+    click n12 "../modules/modelCardsModel.md"
+    click n13 "../modules/ModelCardsView.test.md"
 ```
 
 ### Summary
@@ -91,6 +91,7 @@ flowchart LR
 |---|---|---|---:|
 | `RoutingCandidateComparison` | import | [RoutingCandidateComparison](../modules/RoutingCandidateComparison.md) | — |
 | `TaskRoutingPanel.test` | import | [TaskRoutingPanel.test](../modules/TaskRoutingPanel.test.md) | — |
+| `TaskReassign.capability.test` | import | [TaskReassign.capability.test](../modules/TaskReassign.capability.test.md) | — |
 | `AgentModelAdministration.test` | import | [AgentModelAdministration.test](../modules/AgentModelAdministration.test.md) | — |
 | `AgentModelAdministration` | import | [AgentModelAdministration](../modules/AgentModelAdministration.md) | — |
 | `directoryModel.test` | import | [directoryModel.test](../modules/directoryModel.test.md) | — |
@@ -98,8 +99,7 @@ flowchart LR
 | `agentStatus` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
 | `buildDirectory` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
 | `rosterActorLabel` | type_reference | [directoryModel](../modules/directoryModel.md) | — |
-| `TeamProfileManager.test` | import | [TeamProfileManager.test](../modules/TeamProfileManager.test.md) | — |
-| `TeamProfileManager` | import | [TeamProfileManager](../modules/TeamProfileManager.md) | — |
-| `TeamPage.test` | import | [TeamPage.test](../modules/TeamPage.test.md) | — |
+| `cardAgents` | type_reference | [modelCardsModel](../modules/modelCardsModel.md) | — |
+| `ModelCardsView.test` | import | [ModelCardsView.test](../modules/ModelCardsView.test.md) | — |
 
-> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.
+> References: showing 12 of 18 logical references; 6 omitted by the 12-row generated summary limit.

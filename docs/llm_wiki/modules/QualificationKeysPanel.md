@@ -72,7 +72,7 @@ flowchart LR
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
 | [InUseDetail](../entities/InUseDetail.md) | Interface | 28 | — | — |
-| [Dialog](../entities/Dialog.md) | Type alias | 22 | <pre><code>&#124; &#123; kind&#58; &#39;declare&#39;&#59; key&#58; string&#59; label&#58; string&#59; description&#58; string&#59; locked&#58; boolean &#125;&#10;    &#124; &#123; kind&#58; &#39;revise&#39;&#59; entry&#58; RoutingQualificationKey&#59; label&#58; string&#59; description&#58; string &#125;&#10;    &#124; &#123; kind&#58; &#39;retire&#39;&#59; entry&#58; RoutingQualificationKey &#125;&#10;    &#124; &#123; kind&#58; &#39;history&#39;&#59; entry&#58; RoutingQualificationKey &#125;</code></pre> | — |
+| [Dialog](../entities/QualificationKeysPanel_Dialog.md) | Type alias | 22 | <pre><code>&#124; &#123; kind&#58; &#39;declare&#39;&#59; key&#58; string&#59; label&#58; string&#59; description&#58; string&#59; locked&#58; boolean &#125;&#10;    &#124; &#123; kind&#58; &#39;revise&#39;&#59; entry&#58; RoutingQualificationKey&#59; label&#58; string&#59; description&#58; string &#125;&#10;    &#124; &#123; kind&#58; &#39;retire&#39;&#59; entry&#58; RoutingQualificationKey &#125;&#10;    &#124; &#123; kind&#58; &#39;history&#39;&#59; entry&#58; RoutingQualificationKey &#125;</code></pre> | — |
 
 ## Functions
 

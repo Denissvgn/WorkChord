@@ -32,10 +32,12 @@ the same audited command and read-model paths.
 | `app.schemas.iteration` | `IterationCreate`, `IterationPlanningReadinessSummary`, `IterationSummary`, `IterationUpdate`, `IterationDateMovePreview`, `IterationDateMoveRequest` |
 | `app.schemas.label` | `LabelGroupResponse`, `LabelResponse` |
 | `app.schemas.manual_provenance` | `ManualProvenanceWrite` |
+| `app.schemas.model_card` | `ModelCardCreate`, `ModelCardResponse` |
 | `app.schemas.project` | `ProjectCreate`, `ProjectMilestoneCreateRequest`, `ProjectMilestoneResponse`, `ProjectMilestoneUpdate`, `ProjectResponse`, `ProjectUpdate`, `ProjectUpdateEntryResponse` |
 | `app.schemas.release` | `ReleaseArchiveRequest`, `ReleaseMoveCheckResponse`, `ReleaseMoveRequest`, `ReleaseResponse`, `ReleaseDeploymentResponse`, `ReleaseDeploymentCreate`, `ReleaseDeploymentRecordResult`, `ReleaseDeploymentResponse` |
 | `app.schemas.request_source` | `RequestSourceLinkCreateRequest`, `RequestSourceLinkWithSourceResponse`, `RequestSourceResponse` |
 | `app.schemas.saved_view` | `SavedViewType` |
+| `app.schemas.supplier_quota` | `SupplierAccountResponse`, `SupplierCapacityRead`, `SupplierMeasurementResponse`, `SupplierQuotaMeasurement` |
 | `app.schemas.system_settings` | `SystemSettingsResponse` |
 | `app.schemas.task` | `TaskCreate` |
 | `app.schemas.task_brief` | `BriefWrite` |
@@ -68,11 +70,14 @@ the same audited command and read-model paths.
 | `app.services.iteration_date_move` | `IterationDateMoveService` |
 | `app.services.iteration_service` | `IterationService` |
 | `app.services.label_service` | `LabelService` |
+| `app.services.model_card_service` | `ModelCardService` |
 | `app.services.project_service` | `ProjectService` |
 | `app.services.release_deployment_service` | `ReleaseDeploymentService`, `ReleaseDeploymentConflictError`, `ReleaseDeploymentService` |
 | `app.services.release_service` | `ReleaseService` |
 | `app.services.request_source_service` | `RequestSourceConflictError`, `RequestSourceService` |
 | `app.services.saved_view_service` | `SavedViewService` |
+| `app.services.supplier_capacity_service` | `SupplierCapacityService` |
+| `app.services.supplier_quota_service` | `SupplierQuotaService`, `read_access` |
 | `app.services.system_settings_service` | `RuntimeSettingsService` |
 | `app.services.task_brief_service` | `TaskBriefService`, `TaskBriefService`, `TaskBriefService` |
 | `app.services.task_context_revision_service` | `TaskContextVersionConflictError`, `lock_task_context` |
@@ -88,7 +93,7 @@ the same audited command and read-model paths.
 | `app.services.triage_service` | `TriageConflictError`, `TriageService` |
 | `app.settings_read` | `redact_system_settings`, `withholds` |
 | `asyncio` | `asyncio` |
-| `decimal` | `Decimal` |
+| `decimal` | `Decimal`, `Decimal` |
 | `fastapi` | `HTTPException` |
 | `fastapi.encoders` | `jsonable_encoder`, `jsonable_encoder` |
 | `hashlib` | `hashlib` |
@@ -123,7 +128,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (29) |
-| Outbound | `backend` (74) |
+| Outbound | `backend` (79) |
 
 ### External packages
 
@@ -131,7 +136,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 0 |
 
-> All 103 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 108 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -221,6 +226,12 @@ flowchart LR
 | `get_agent_model_catalog_entry` | *(async)* `(db: AsyncSession, actor: AgentActor, catalog_key: str) -> dict[str, Any]` | — | MCP handler: read one stable model catalog entry. |
 | `list_agent_model_bindings` | *(async)* `(db: AsyncSession, actor: AgentActor, *, actor_id: int \| None = None, include_disabled: bool = False) -> list[dict[str, Any]]` | — | MCP handler: list secret-free actor model bindings. |
 | `get_agent_model_binding` | *(async)* `(db: AsyncSession, actor: AgentActor, binding_id: int) -> dict[str, Any]` | — | MCP handler: read one current or historical model binding. |
+| `report_supplier_quota` | *(async)* `(db: AsyncSession, actor: AgentActor, payload: dict[str, Any]) -> dict[str, Any]` | — | MCP handler: record the usage the agent's harness shows, as the REST measurement does. |
+| `get_supplier_quota` | *(async)* `(db: AsyncSession, actor: AgentActor, account_id: int \| None = None) -> Any` | — | MCP handler: one supplier account, or every account, with the REST read's visibility. |
+| `get_model_capacity` | *(async)* `(db: AsyncSession, actor: AgentActor, *, account_id: int \| None = None, catalog_key: str \| None = None, actor_id: int \| None = None) -> dict[str, Any]` | — | MCP handler: what each model and bound agent can still take, as GET /supplier-capacity. |
+| `list_model_cards` | *(async)* `(db: AsyncSession, actor: AgentActor, *, provider: str \| None = None, domain: str \| None = None, modality: str \| None = None, max_input_price: Decimal \| None = None, max_output_price: Decimal \| None = None, catalog_key: str \| None = None, include_retired: bool = False) -> list[dict[str, Any]]` | — | MCP handler: list model cards with the REST filters. |
+| `get_model_card` | *(async)* `(db: AsyncSession, actor: AgentActor, card_key: str) -> dict[str, Any]` | — | MCP handler: one model card by key, retired or not. |
+| `create_model_card` | *(async)* `(db: AsyncSession, actor: AgentActor, payload: dict[str, Any], *, idempotency_key: str, rationale: str, correlation_id: str) -> dict[str, Any]` | — | MCP handler: add a model card at revision 1 (catalog:write). |
 | `_model_command` | `(*, idempotency_key: str, rationale: str, correlation_id: str) -> AgentPlanningCommandContext` | — | — |
 | `get_task_routing_assessment` | *(async)* `(db: AsyncSession, actor: AgentActor, task_id: int) -> dict[str, Any]` | — | MCP handler: read the current task-version-bound routing assessment. |
 | `list_task_routing_assessments` | *(async)* `(db: AsyncSession, actor: AgentActor, task_id: int, *, limit: int = 100) -> dict[str, Any]` | — | MCP handler: list bounded append-only routing-assessment history. |

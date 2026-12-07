@@ -35,80 +35,29 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 
 ```mermaid
 flowchart LR
-    n0["frontend/src/components/team/ConnectAgentSteps.test.tsx"]
-    n1["frontend/src/components/team/ConnectAgentSteps.tsx"]
-    n2["frontend/src/components/team/ConnectionState.tsx"]
-    n3["frontend/src/components/team/ConnectionSteps.test.tsx"]
-    n4["frontend/src/components/team/ConnectionSteps.tsx"]
-    n5["frontend/src/components/team/directoryModel.ts"]
-    n6["frontend/src/features/agentTeamSetup/connectAgent.test.ts"]
-    n7["frontend/src/features/agentTeamSetup/connectAgent.ts"]
-    n8["frontend/src/features/agentTeamSetup/manifest.ts"]
-    n9["frontend/src/features/agentTeamSetup/runtimeOfMember.test.ts"]
-    n10["frontend/src/features/agentTeamSetup/useWaitingAgents.ts"]
-    n11["frontend/src/types/agent.ts"]
+    n0["frontend"]
+    n1["frontend/src/features/agentTeamSetup/connectAgent.ts"]
     n0 --> n1
-    n0 --> n7
-    n0 --> n11
-    n1 --> n2
-    n1 --> n4
-    n1 --> n5
-    n1 --> n7
-    n1 --> n8
-    n1 --> n11
-    n2 --> n7
-    n3 --> n4
-    n3 --> n7
-    n3 --> n11
-    n4 --> n2
-    n4 --> n5
-    n4 --> n7
-    n4 --> n11
-    n5 --> n7
-    n5 --> n11
-    n6 --> n7
-    n6 --> n11
-    n7 --> n8
-    n7 --> n11
-    n8 --> n11
-    n9 --> n7
-    n9 --> n11
-    n10 --> n7
-    click n0 "../modules/ConnectAgentSteps.test.md"
-    click n1 "../modules/ConnectAgentSteps.md"
-    click n2 "../modules/ConnectionState.md"
-    click n3 "../modules/ConnectionSteps.test.md"
-    click n4 "../modules/ConnectionSteps.md"
-    click n5 "../modules/directoryModel.md"
-    click n6 "../modules/connectAgent.test.md"
-    click n7 "../modules/connectAgent.md"
-    click n8 "../modules/agentTeamSetup_manifest.md"
-    click n9 "../modules/runtimeOfMember.test.md"
-    click n10 "../modules/useWaitingAgents.md"
-    click n11 "../modules/types_agent.md"
+    n1 --> n0
+    click n1 "../modules/connectAgent.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [ConnectAgentSteps.test](../modules/ConnectAgentSteps.test.md) |
-| Inbound | [ConnectAgentSteps](../modules/ConnectAgentSteps.md) |
-| Inbound | [ConnectionState](../modules/ConnectionState.md) |
-| Inbound | [ConnectionSteps.test](../modules/ConnectionSteps.test.md) |
-| Inbound | [ConnectionSteps](../modules/ConnectionSteps.md) |
-| Inbound | [directoryModel](../modules/directoryModel.md) |
-| Inbound | [connectAgent.test](../modules/connectAgent.test.md) |
-| Inbound | [runtimeOfMember.test](../modules/runtimeOfMember.test.md) |
-| Inbound | [useWaitingAgents](../modules/useWaitingAgents.md) |
-| Outbound | [agentTeamSetup_manifest](../modules/agentTeamSetup_manifest.md) |
-| Outbound | [types_agent](../modules/types_agent.md) |
+| Inbound | `frontend` (10) |
+| Outbound | `frontend` (2) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
 | typescript | 1 | 0 |
+
+> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

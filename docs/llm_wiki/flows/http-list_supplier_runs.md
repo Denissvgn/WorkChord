@@ -115,7 +115,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 51; effect analysis evaluated: 44, partial: 1, unavailable: 6. Counts include steps omitted from the displayed trace.
 
-Collector observations for 45 source steps with known totals: observed: 279, emitted: 269, omitted: 10. Unavailable totals are excluded.
+Collector observations for 45 source steps with known totals: observed: 282, emitted: 272, omitted: 10. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -204,8 +204,8 @@ flowchart LR
 | SupplierRunService.sweep | self.db.flush (backend/app/services/supp…:SupplierRunService.sweep) | 616 | `self.db.flush(data not statically known)` |
 | SupplierRunService.sweep | internal_authority | 617 | `internal_authority(self.db)` |
 | SupplierRunService.sweep | lock_supplier_account | 618 | `lock_supplier_account(self.db, account_id)` |
-| lock_supplier_account | db.flush | 126 | `db.flush(data not statically known)` |
-| lock_supplier_account | db.scalar | 128 | `db.scalar(...)` |
+| lock_supplier_account | db.flush | 127 | `db.flush(data not statically known)` |
+| lock_supplier_account | db.scalar | 129 | `db.scalar(...)` |
 
 ### Boundary effects
 
@@ -220,8 +220,8 @@ flowchart LR
 | unresolved_call | `internal_authority` | `db.info.get` | 134 |
 | unresolved_call | `SupplierRunService.list_runs` | `self.quota._account` | 640 |
 | unresolved_call | `SupplierRunService.sweep` | `self.db.flush` | 616 |
-| unresolved_call | `lock_supplier_account` | `db.flush` | 126 |
-| unresolved_call | `lock_supplier_account` | `db.scalar` | 128 |
+| unresolved_call | `lock_supplier_account` | `db.flush` | 127 |
+| unresolved_call | `lock_supplier_account` | `db.scalar` | 129 |
 | step_limit | `list_supplier_runs` | `first 12 steps` | 0 |
 | truncated_flow | `list_supplier_runs` | `depth limit` | 0 |
 

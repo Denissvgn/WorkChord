@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { useAdminAccess } from '../../hooks/useAdminAccess';
 import { agentService } from '../../services/agentService';
+import { stepUpRequestFrom } from '../../services/stepUp';
 import { getApiErrorMessage } from '../../utils/apiError';
 import { Button } from '../common/Button';
 
@@ -66,7 +67,10 @@ export const IdentityChangeRemedy = ({ actorId }: { actorId: number }) => {
                 </Button>
                 : <p className="text-content-secondary">{t(`${P}.operatorOnly`)}</p>}
             {settle.isError && <p role="alert" className="text-feedback-danger-foreground">
-                {t(`${P}.failed`, { message: getApiErrorMessage(settle.error, '') })}
+                {/* A confirmation the person set aside is not a mismatch: the identities need no second look. */}
+                {stepUpRequestFrom(settle.error)
+                    ? t(`${P}.notConfirmed`)
+                    : t(`${P}.failed`, { message: getApiErrorMessage(settle.error, '') })}
             </p>}
         </section>
     );

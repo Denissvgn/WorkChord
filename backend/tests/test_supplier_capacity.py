@@ -303,7 +303,12 @@ async def test_capacity_routes_and_catalog_and_binding_reads(delivery_store, clo
         assert missing.status_code == 404
         worker_read = await client.get("/api/supplier-capacity",
                                        headers={"X-Agent-API-Key": scenario.actor_keys[0]})
-        assert worker_read.status_code == 403
+        # A worker reads only its own agent: no models, no other accounts or agents.
+        assert worker_read.status_code == 200 and worker_read.json()["models"] == []
+        assert [agent["actor_id"] for agent in worker_read.json()["agents"]] == [worker]
+        worker_other = await client.get("/api/supplier-capacity", params={"account_id": account_id},
+                                        headers={"X-Agent-API-Key": scenario.actor_keys[0]})
+        assert worker_other.status_code == 403
 
         catalog = await client.get("/api/agent/model-catalog", headers=PM)
         assert catalog.status_code == 200, catalog.text

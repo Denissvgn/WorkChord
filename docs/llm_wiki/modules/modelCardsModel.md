@@ -1,0 +1,75 @@
+# modelCardsModel Module
+
+**Path:** `frontend/src/components/team/modelCardsModel.ts`
+
+## Description
+
+_Auto-generated from `frontend/src/components/team/modelCardsModel.ts`._
+
+## Imports
+
+| Source | Symbols | Type-only | Runtime emission |
+|--------|---------|-----------|------------------|
+| `../../types/agent` | `AgentActorRosterItem`, `AgentModelBinding`, `ModelCard`, `ModelCardPricing`, `SupplierCapacity` | Declaration | erased |
+| `../../types/task` | `Task` | Declaration | erased |
+
+## Module Signals
+
+| Signal | Values |
+|--------|--------|
+| Exports | `CardAgent`, `EMPTY_CARD_FILTERS`, `ModelCardFilters`, `capacityFigures`, `cardAgents`, `distinctCardValues`, `filterCards`, `formatPrice`, `taskCardDomain` |
+| Constants | `EMPTY_CARD_FILTERS`, `CAPABILITY_DOMAINS` |
+
+## Local dependency map
+
+<!-- Auto-generated local dependency summary. Do not edit by hand. -->
+This graph shows full source coupling. Type dependencies can be erased; compiler-dependent cycle groups are runtime candidates, not confirmed initialization cycles.
+
+```mermaid
+flowchart LR
+    n0["frontend/src/components/tasks/TaskReassign.tsx"]
+    n1["frontend/src/components/team/modelCardsModel.ts"]
+    n2["frontend/src/components/team/ModelCardsView.tsx"]
+    n3["frontend/src/types/agent.ts"]
+    n4["frontend/src/types/task.ts"]
+    n0 --> n1
+    n0 --> n2
+    n0 --> n4
+    n1 --> n3
+    n1 --> n4
+    n2 --> n1
+    n2 --> n3
+    n3 --> n4
+    click n0 "../modules/TaskReassign.md"
+    click n1 "../modules/modelCardsModel.md"
+    click n2 "../modules/ModelCardsView.md"
+    click n3 "../modules/types_agent.md"
+    click n4 "../modules/types_task.md"
+```
+
+### Internal neighbors
+
+| Direction | Module |
+|---|---|
+| Inbound | [TaskReassign](../modules/TaskReassign.md) |
+| Inbound | [ModelCardsView](../modules/ModelCardsView.md) |
+| Outbound | [types_agent](../modules/types_agent.md) |
+| Outbound | [types_task](../modules/types_task.md) |
+
+## Classes
+
+| Class | Kind | Line | Bases / Target | Description |
+|-------|------|------|----------------|-------------|
+| [ModelCardFilters](../entities/ModelCardFilters.md) | Interface | 10 | — | — |
+| [CardAgent](../entities/CardAgent.md) | Interface | 49 | — | — |
+
+## Functions
+
+| Function | Signature | Decorators | Description |
+|----------|-----------|------------|-------------|
+| `filterCards` | `(cards: ModelCard[], filters: ModelCardFilters) -> ModelCard[]` | — | A card with no price states none, so a price limit leaves it out rather than treating it as free. |
+| `distinctCardValues` | `(cards: ModelCard[], pick: (card: ModelCard) => string[])` | — | — |
+| `taskCardDomain` | `(task: Pick<Task, 'tags'>) -> string` | — | The domain a task asks for: an explicit `domain:` label, else the one its capability label implies. |
+| `cardAgents` | `(card: ModelCard, bindings: AgentModelBinding[], actors: AgentActorRosterItem[]) -> CardAgent[]` | — | The agents bound to the routing entries a card describes, with what each can still take. |
+| `capacityFigures` | `(capacity: SupplierCapacity \| null)` | — | Hours and percent are all a planning reader may see of capacity; money amounts are never read here. |
+| `formatPrice` | `(value: string, pricing: Pick<ModelCardPricing, 'currency'>, language?: string)` | — | — |

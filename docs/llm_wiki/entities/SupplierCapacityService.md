@@ -1,6 +1,6 @@
 # SupplierCapacityService
 
-**Location:** `backend/app/services/supplier_capacity_service.py:87`
+**Location:** `backend/app/services/supplier_capacity_service.py:88`
 **Kind:** Class
 **Bases:** —
 **Module:** [supplier_capacity_service](../modules/supplier_capacity_service.md)
@@ -32,7 +32,8 @@ _Auto-generated from `SupplierCapacityService` in `backend/app/services/supplier
 | `_unknown` | `(reason: str, **values: Any) -> dict[str, Any]` | `@staticmethod` | — |
 | `_compute` | `(account: Optional[SupplierAccount], entry: Optional[AgentModelCatalogEntry], *, actor: Optional[AgentActor], reason: Optional[str], now: datetime, access: str) -> dict[str, Any]` | — | One capacity from loaded rows; call ``_load`` for the account first. |
 | `_calculate` | `(account, entry, *, actor, reason, now) -> dict[str, Any]` | — | — |
-| `_mask` | `(result: dict[str, Any]) -> dict[str, Any]` | `@staticmethod` | Planning readers see hours and percentages, never money or weights. |
+| `_own_allocation` | `(result: dict[str, Any]) -> dict[str, Any]` | `@staticmethod` | A worker's available units and hours come from its own allocation only. |
+| `_mask` | `(result: dict[str, Any], own: bool = False) -> dict[str, Any]` | `@staticmethod` | Planning readers see hours and percentages, never money or weights. |
 | `capacity` | *(async)* `(account: Optional[SupplierAccount], entry: Optional[AgentModelCatalogEntry], *, actor: Optional[AgentActor] = None, reason: Optional[str] = None, access: str = FULL, now: Optional[datetime] = None) -> dict[str, Any]` | — | The capacity of one model on one account, for one agent when ``actor`` is given. |
 | `_actor_account` | `(actor: AgentActor) -> tuple[Optional[SupplierAccount], Optional[str]]` | — | — |
 | `agent_capacities` | *(async)* `(pairs: list[tuple[AgentActor, Optional[AgentModelCatalogEntry]]], *, access: str = FULL, now: Optional[datetime] = None) -> list[dict[str, Any]]` | — | Each agent's capacity on the given model, or on its default catalog model when none is given. |
@@ -41,7 +42,7 @@ _Auto-generated from `SupplierCapacityService` in `backend/app/services/supplier
 | `_resolve_entries` | *(async)* `(entries: list[AgentModelCatalogEntry]) -> dict[int, tuple[Optional[int], Optional[str]]]` | — | The one active account whose enabled agents are bound to each model, as ``resolve`` decides it. |
 | `model_capacities` | *(async)* `(entries: list[AgentModelCatalogEntry], *, access: str = FULL, now: Optional[datetime] = None) -> list[dict[str, Any]]` | — | Each catalog model's capacity on the one account its agents draw on, or why there is none. |
 | `model_capacity` | *(async)* `(entry: AgentModelCatalogEntry, *, access: str = FULL, now: Optional[datetime] = None) -> dict[str, Any]` | — | — |
-| `read` | *(async)* `(*, account_id: Optional[int] = None, catalog_key: Optional[str] = None, actor_id: Optional[int] = None, access: str = FULL) -> dict[str, Any]` | — | Capacity per model and per agent, narrowed by account, catalog model or agent. |
+| `read` | *(async)* `(*, account_id: Optional[int] = None, catalog_key: Optional[str] = None, actor_id: Optional[int] = None, access: str = FULL, viewer_id: Optional[int] = None) -> dict[str, Any]` | — | Capacity per model and per agent, narrowed by account, catalog model or agent. |
 
 ## Relationships
 
@@ -49,18 +50,18 @@ _Auto-generated from `SupplierCapacityService` in `backend/app/services/supplier
 ```mermaid
 flowchart LR
     n0["SupplierCapacityService (backend/app/services/supplier_capacity_service.py)"]
-    n1["read_supplier_capacity (backend/app/routers/supplier_accounts.py)"]
-    n2["set_supplier_model (backend/app/routers/supplier_accounts.py)"]
-    n3["AgentModelCatalogService._with_binding_capacity (backend/app/services/agent_model_catalog_service.py)"]
-    n4["AgentModelCatalogService._with_model_capacity (backend/app/services/agent_model_catalog_service.py)"]
-    n5["CapacityService.capacity_basis (backend/app/services/capacity_service.py)"]
-    n6["QuotaPlanner.__init__ (backend/app/services/quota_planning.py)"]
-    n7["SupplierRunService._book_report (backend/app/services/supplier_run_service.py)"]
-    n8["SupplierRunService._weight_sample (backend/app/services/supplier_run_service.py)"]
-    n9["SupplierRunService.expected_charge (backend/app/services/supplier_run_service.py)"]
-    n10["_read (backend/tests/test_supplier_capacity.py)"]
-    n11["_set (backend/tests/test_supplier_capacity.py)"]
-    n12["test_a_window_that_excludes_the_model_is_not_an_input (backend/tests/test_supplier_capacity.py)"]
+    n1["get_model_capacity (backend/app/mcp_agent_tools.py)"]
+    n2["read_supplier_capacity (backend/app/routers/supplier_accounts.py)"]
+    n3["set_supplier_model (backend/app/routers/supplier_accounts.py)"]
+    n4["AgentModelCatalogService._with_binding_capacity (backend/app/services/agent_model_catalog_service.py)"]
+    n5["AgentModelCatalogService._with_model_capacity (backend/app/services/agent_model_catalog_service.py)"]
+    n6["CapacityService.capacity_basis (backend/app/services/capacity_service.py)"]
+    n7["QuotaPlanner.__init__ (backend/app/services/quota_planning.py)"]
+    n8["SupplierRunService._book_report (backend/app/services/supplier_run_service.py)"]
+    n9["SupplierRunService._weight_sample (backend/app/services/supplier_run_service.py)"]
+    n10["SupplierRunService.expected_charge (backend/app/services/supplier_run_service.py)"]
+    n11["_read (backend/tests/test_supplier_capacity.py)"]
+    n12["_set (backend/tests/test_supplier_capacity.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -74,16 +75,16 @@ flowchart LR
     n11 --> n0
     n12 --> n0
     click n0 "../modules/supplier_capacity_service.md"
-    click n1 "../modules/supplier_accounts.md"
+    click n1 "../modules/mcp_agent_tools.md"
     click n2 "../modules/supplier_accounts.md"
-    click n3 "../modules/agent_model_catalog_service.md"
+    click n3 "../modules/supplier_accounts.md"
     click n4 "../modules/agent_model_catalog_service.md"
-    click n5 "../modules/capacity_service.md"
-    click n6 "../modules/quota_planning.md"
-    click n7 "../modules/supplier_run_service.md"
+    click n5 "../modules/agent_model_catalog_service.md"
+    click n6 "../modules/capacity_service.md"
+    click n7 "../modules/quota_planning.md"
     click n8 "../modules/supplier_run_service.md"
     click n9 "../modules/supplier_run_service.md"
-    click n10 "../modules/test_supplier_capacity.md"
+    click n10 "../modules/supplier_run_service.md"
     click n11 "../modules/test_supplier_capacity.md"
     click n12 "../modules/test_supplier_capacity.md"
 ```
@@ -92,12 +93,13 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [supplier_capacity_service](../modules/supplier_capacity_service.md) | 25 | — |
+| [supplier_capacity_service](../modules/supplier_capacity_service.md) | 26 | — |
 
 ### References
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `get_model_capacity` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `read_supplier_capacity` | call | [supplier_accounts](../modules/supplier_accounts.md) | 1 |
 | `set_supplier_model` | call | [supplier_accounts](../modules/supplier_accounts.md) | 1 |
 | `AgentModelCatalogService._with_binding_capacity` | call | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | 1 |
@@ -109,6 +111,5 @@ flowchart LR
 | `SupplierRunService.expected_charge` | call | [supplier_run_service](../modules/supplier_run_service.md) | 1 |
 | `_read` | call | [test_supplier_capacity](../modules/test_supplier_capacity.md) | 1 |
 | `_set` | call | [test_supplier_capacity](../modules/test_supplier_capacity.md) | 1 |
-| `test_a_window_that_excludes_the_model_is_not_an_input` | call | [test_supplier_capacity](../modules/test_supplier_capacity.md) | 1 |
 
-> References: showing 12 of 14 logical references; 2 omitted by the 12-row generated summary limit.
+> References: showing 12 of 15 logical references; 3 omitted by the 12-row generated summary limit.

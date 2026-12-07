@@ -98,9 +98,9 @@ sequenceDiagram
     p2-->>p30: service.task_service.get_by_id(task_id)
 ```
 
-> Call sequence diagram shows 30 of 400 interactions; 370 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 403 interactions; 373 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 100 (99 omitted); unresolved 1 of 186 (185 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 102 (101 omitted); unresolved 1 of 187 (186 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -129,7 +129,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 115; effect analysis evaluated: 75, partial: 3, unavailable: 37. Counts include steps omitted from the displayed trace.
 
-Collector observations for 78 source steps with known totals: observed: 380, emitted: 365, omitted: 15. Unavailable totals are excluded.
+Collector observations for 78 source steps with known totals: observed: 384, emitted: 365, omitted: 19. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -139,7 +139,7 @@ Collector observations for 78 source steps with known totals: observed: 380, emi
 |---|---|---|---|---:|---:|---:|
 | `task_resource` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `_json_resource` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `_tool_call` | `available` | `partial` | `available` | `19` | `12` | `7` |
+| `_tool_call` | `available` | `partial` | `available` | `21` | `12` | `9` |
 | `enforce_mcp_access` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
 | `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `Settings` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
@@ -205,9 +205,9 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| task_resource | _json_resource | 2948 | `_json_resource('tasks:read', ...)` |
-| _json_resource | _tool_call | 436 | `_tool_call(required_scope, func)` |
-| _tool_call | enforce_mcp_access | 406 | `enforce_mcp_access(required_scope)` |
+| task_resource | _json_resource | 3047 | `_json_resource('tasks:read', ...)` |
+| _json_resource | _tool_call | 448 | `_tool_call(required_scope, func)` |
+| _tool_call | enforce_mcp_access | 416 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |

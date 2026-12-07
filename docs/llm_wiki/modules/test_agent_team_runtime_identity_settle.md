@@ -12,17 +12,21 @@ A changed runtime identity settles on an operator's acknowledgement, and a refus
 |--------|---------|
 | `__future__` | `annotations` |
 | `app.database` | `Base` |
+| `app.main` | `app` |
 | `app.models.agent` | `AgentActor`, `TaskEvent` |
-| `app.models.identity` | `CommandAudit` |
+| `app.models.identity` | `CommandAudit`, `Principal`, `WorkspaceMembership` |
+| `app.models.user_session` | `UserSession` |
 | `app.routers.agent` | `_handle_agent_error` |
 | `app.schemas.agent_planning` | `AgentPlanningCommandContext` |
 | `app.schemas.agent_team_setup` | `AgentTeamRuntimeIdentityChangeAcknowledgement` |
-| `app.services.agent_service` | `AgentService`, `AgentPermissionError` |
+| `app.services.agent_service` | `AgentService`, `hash_api_key`, `AgentPermissionError` |
 | `app.services.agent_team_setup_service` | `AgentTeamSetupConflictError`, `AgentTeamSetupService`, `AgentTeamSetupPermissionError` |
+| `app.services.identity_service` | `digest` |
 | `app.utils.time` | `utc_now` |
 | `asyncio` | `asyncio` |
 | `datetime` | `timedelta` |
 | `fastapi` | `HTTPException` |
+| `httpx` | `httpx` |
 | `json` | `json` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `select` |
@@ -31,6 +35,7 @@ A changed runtime identity settles on an operator's acknowledgement, and a refus
 | `tests.test_agent_team_setup` | `operator` |
 | `tests.test_agent_team_setup_stored_contract` | `TOPOLOGY_KEY`, `operator_client` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
+| `tests.test_managed_authority` | `managed_store` |
 
 ## Local dependency map
 
@@ -49,15 +54,15 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Outbound | `backend` (13) |
+| Outbound | `backend` (17) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
-| python | 3 | 1 |
+| python | 4 | 1 |
 
-> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -77,4 +82,10 @@ flowchart LR
 | `test_after_a_refusal_the_accepted_instance_is_contact_again` | *(async)* `(db_session: AsyncSession) -> None` | — | — |
 | `test_a_refusal_before_the_first_acknowledgement_leaves_the_member_unobserved` | *(async)* `(db_session: AsyncSession) -> None` | — | — |
 | `test_settling_and_refused_contact_on_each_database` | *(async)* `(delivery_store) -> None` | — | — |
+| `settle_headers` | `(key: str) -> dict[str, str]` | — | — |
+| `settle_body` | `(previous: str) -> dict[str, str \| None]` | — | — |
+| `managed_client` | `(token: str \| None = None, **headers: str) -> httpx.AsyncClient` | — | — |
+| `changed_member_state` | *(async)* `(factory) -> str` | — | — |
+| `test_an_admin_session_confirms_admin_access_before_settling_a_change` | *(async)* `(managed_store) -> None` | — | — |
+| `test_the_admin_key_and_an_admin_agent_key_settle_without_confirming` | *(async)* `(managed_store, credential) -> None` | `@pytest.mark.parametrize('credential', ['admin_key', 'agent_key'])` | — |
 | `test_a_concurrent_duplicate_replays_the_receipt` | *(async)* `(postgres_database) -> None` | `@pytest.mark.postgresql`, `@pytest.mark.allow_network` | Two requests with one idempotency key: the second waits on the member lock and replays the first's receipt. |

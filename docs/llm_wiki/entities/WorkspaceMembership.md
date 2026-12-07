@@ -100,4 +100,4 @@ flowchart LR
 | `task_domain_service` | import | [task_domain_service](../modules/task_domain_service.md) | — |
 | `test_admin_key_break_glass` | import | [test_admin_key_break_glass](../modules/test_admin_key_break_glass.md) | — |
 
-> References: showing 12 of 53 logical references; 41 omitted by the 12-row generated summary limit.
+> References: showing 12 of 55 logical references; 43 omitted by the 12-row generated summary limit.

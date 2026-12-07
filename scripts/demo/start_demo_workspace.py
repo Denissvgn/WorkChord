@@ -1,24 +1,29 @@
 #!/usr/bin/env python3
-"""Start a throwaway WorkChord with seed data and the published demo admin key.
+"""Start a throwaway WorkChord with seed data and a local admin code for the browser.
 
     .venv/bin/python scripts/demo/start_demo_workspace.py
 
 It builds the role skill release, creates a new SQLite database in a new
 directory, upgrades and seeds it (``app.cli.demo_workspace``), then runs the
-backend and, when ``frontend/node_modules`` exists, the frontend dev server. It
-never reads ``backend/.env`` values for the database or the admin key: every
-setting that decides what the server is, is set here. Press Ctrl-C to stop both
-and remove the data.
+backend and, when ``frontend/node_modules`` exists, the frontend dev server. Once
+the backend is ready it issues a local admin code against the demo database
+(``app.cli.local_admin_code``) and prints it with the command that issues a fresh
+one. It never reads ``backend/.env`` values for the database or the admin key:
+every setting that decides what the server is, is set here. Press Ctrl-C to stop
+both and remove the data.
 """
 
 import argparse
+from datetime import datetime
 import os
 from pathlib import Path
+import shlex
 import shutil
 import subprocess
 import sys
 import tempfile
 import time
+from typing import Optional
 import urllib.error
 import urllib.request
 
@@ -47,6 +52,53 @@ def demo_environment(data_dir: Path, backend_port: int, frontend_port: int, skil
         "VITE_API_URL": f"http://localhost:{backend_port}",
     })
     return environment
+
+
+# The settings a fresh-code command carries: enough to reach this demo database as this demo server.
+LOCAL_ADMIN_CODE_SETTINGS = (
+    "PYTHONPATH", "DATABASE_URL", "DEPLOYMENT_ENVIRONMENT", "WORKCHORD_DEMO_MODE", "WORKCHORD_ADMIN_API_KEY",
+    "WORKCHORD_AUTH_MODE",
+)
+ADMIN_CODE_PLACE = "Settings, then Access: enter it under Admin access in the Admin code field and choose Confirm"
+
+
+def local_admin_code_command(environment: dict) -> list[str]:
+    """The command that issues a local admin code for this demo database, with nothing inherited from the caller's shell."""
+    return ["env", "-i", *(f"{key}={environment[key]}" for key in LOCAL_ADMIN_CODE_SETTINGS),
+            sys.executable, "-m", "app.cli.local_admin_code"]
+
+
+def local_admin_code_shell_command(environment: dict, cwd: Path) -> str:
+    """The same command as one line to copy into a terminal."""
+    return f"cd {shlex.quote(str(cwd))} && {shlex.join(local_admin_code_command(environment))}"
+
+
+def issue_local_admin_code(environment: dict, cwd: Path) -> tuple[str, datetime]:
+    """Issue a code with the server's own command and return it with its expiry."""
+    result = subprocess.run(local_admin_code_command(environment), cwd=cwd, capture_output=True, text=True)
+    if result.returncode != 0:
+        raise SystemExit(f"Could not issue a local admin code:\n{result.stderr.strip()}")
+    code = result.stdout.strip()
+    # The command reports the expiry as "Valid once until <ISO time> ...".
+    try:
+        expires = datetime.fromisoformat(result.stderr.split("until ", 1)[1].split()[0])
+    except (IndexError, ValueError):
+        raise SystemExit(f"The local admin code command did not report an expiry:\n{result.stderr.strip()}") from None
+    return code, expires
+
+
+def admin_code_instructions(code: str, expires: datetime, browser_address: Optional[str], environment: dict,
+                            cwd: Path) -> str:
+    """What the start command prints about the code: the code, its expiry, where it goes and how to get another."""
+    opening = f"open {browser_address}, then" if browser_address else "open the WorkChord frontend, then"
+    return "\n".join([
+        f"Local admin code: {code}",
+        f"It works once, until {expires.astimezone().strftime('%H:%M:%S')} (five minutes).",
+        f"To turn the admin view on in the browser, {opening} {ADMIN_CODE_PLACE}.",
+        "Unlock admin view on any hidden admin section opens the same field.",
+        "For a fresh code while the demo runs:",
+        f"  {local_admin_code_shell_command(environment, cwd)}",
+    ])
 
 
 def run_directory(data_dir: Path) -> Path:
@@ -119,8 +171,12 @@ def main() -> int:
                 cwd=frontend, env=environment,
             ))
             address = f"http://localhost:{args.frontend_port}"
+        code, expires = issue_local_admin_code(environment, cwd)
         print(f"\nWorkChord demo workspace: {address}", flush=True)
-        print(f"Admin key (published, valid only on this demo server): {DEMO_ADMIN_API_KEY}", flush=True)
+        print(f"Data directory: {data_dir}", flush=True)
+        print(admin_code_instructions(code, expires, None if args.no_frontend else address, environment, cwd), flush=True)
+        print(f"Demo admin key for scripts and API calls, not the browser (published, valid only on this demo server): "
+              f"{DEMO_ADMIN_API_KEY}", flush=True)
         print("Press Ctrl-C to stop and remove the demo data." if remove else f"Data kept in {data_dir}. Press Ctrl-C to stop.")
         while all(child.poll() is None for child in children):
             time.sleep(1)

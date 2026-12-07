@@ -96,7 +96,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 Source steps: 11; effect analysis evaluated: 7, partial: 0, unavailable: 4. Counts include steps omitted from the displayed trace.
 
-Collector observations for 7 source steps with known totals: observed: 38, emitted: 38, omitted: 0. Unavailable totals are excluded.
+Collector observations for 7 source steps with known totals: observed: 41, emitted: 41, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -174,34 +174,34 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | list_supplier_ledger | SupplierQuotaService.ledger | 233 | `SupplierQuotaService(db).ledger(account_id, access=_access(...), before_id=before_id, limit=limit)` |
-| SupplierQuotaService.ledger | AuthorityError | 381 | `AuthorityError('ledger_read_not_permitted', 'The quota ledger is visible to operators and PM agents.')` |
-| SupplierQuotaService.ledger | internal_authority | 382 | `internal_authority(self.db)` |
+| SupplierQuotaService.ledger | AuthorityError | 415 | `AuthorityError('ledger_read_not_permitted', 'The quota ledger is visible to operators and PM agents.')` |
+| SupplierQuotaService.ledger | internal_authority | 416 | `internal_authority(self.db)` |
 | internal_authority | db.info.get | 134 | `db.info.get('authority_internal', False)` |
-| SupplierQuotaService.ledger | SupplierQuotaService._account | 383 | `self._account(account_id)` |
-| SupplierQuotaService._account | self.db.get | 221 | `self.db.get(SupplierAccount, account_id)` |
-| SupplierQuotaService._account | LookupError | 223 | `LookupError('Supplier account not found')` |
-| SupplierQuotaService.ledger | select(…).outerjoin(…).outerjoin(…).where | 384 | `select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin(SupplierQuotaWindowState, SupplierQuotaWindowState.id == SupplierQuotaLedgerEntry.window_state_id).outerjoin(SupplierQuotaWindow, SupplierQuotaWindow.id == SupplierQuotaWindowState.window_id).where(...)` |
-| SupplierQuotaService.ledger | select(…).outerjoin(…).outerjoin | 384 | `select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin(SupplierQuotaWindowState, SupplierQuotaWindowState.id == SupplierQuotaLedgerEntry.window_state_id).outerjoin(SupplierQuotaWindow, ...)` |
-| SupplierQuotaService.ledger | select(…).outerjoin | 384 | `select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin(SupplierQuotaWindowState, ...)` |
-| SupplierQuotaService.ledger | select | 384 | `select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key)` |
+| SupplierQuotaService.ledger | SupplierQuotaService._account | 417 | `self._account(account_id)` |
+| SupplierQuotaService._account | self.db.get | 224 | `self.db.get(SupplierAccount, account_id)` |
+| SupplierQuotaService._account | LookupError | 226 | `LookupError('Supplier account not found')` |
+| SupplierQuotaService.ledger | select(…).outerjoin(…).outerjoin(…).where | 418 | `select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin(SupplierQuotaWindowState, SupplierQuotaWindowState.id == SupplierQuotaLedgerEntry.window_state_id).outerjoin(SupplierQuotaWindow, SupplierQuotaWindow.id == SupplierQuotaWindowState.window_id).where(...)` |
+| SupplierQuotaService.ledger | select(…).outerjoin(…).outerjoin | 418 | `select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin(SupplierQuotaWindowState, SupplierQuotaWindowState.id == SupplierQuotaLedgerEntry.window_state_id).outerjoin(SupplierQuotaWindow, ...)` |
+| SupplierQuotaService.ledger | select(…).outerjoin | 418 | `select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin(SupplierQuotaWindowState, ...)` |
+| SupplierQuotaService.ledger | select | 418 | `select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `items.append` | `SupplierQuotaService.ledger` | 393 |
+| mutation | `items.append` | `SupplierQuotaService.ledger` | 427 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | unresolved_call | `internal_authority` | `db.info.get` | 134 |
-| unresolved_call | `SupplierQuotaService._account` | `self.db.get` | 221 |
-| external_call | `SupplierQuotaService._account` | `LookupError` | 223 |
-| unresolved_call | `SupplierQuotaService.ledger` | `select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin(SupplierQuotaWindowState, SupplierQuotaWindowState.id == SupplierQuotaLedgerEntry.window_state_id).outerjoin(SupplierQuotaWindow, SupplierQuotaWindow.id == SupplierQuotaWindowState.window_id).where` | 384 |
-| unresolved_call | `SupplierQuotaService.ledger` | `select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin(SupplierQuotaWindowState, SupplierQuotaWindowState.id == SupplierQuotaLedgerEntry.window_state_id).outerjoin` | 384 |
-| unresolved_call | `SupplierQuotaService.ledger` | `select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin` | 384 |
-| external_call | `SupplierQuotaService.ledger` | `select` | 384 |
+| unresolved_call | `SupplierQuotaService._account` | `self.db.get` | 224 |
+| external_call | `SupplierQuotaService._account` | `LookupError` | 226 |
+| unresolved_call | `SupplierQuotaService.ledger` | `select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin(SupplierQuotaWindowState, SupplierQuotaWindowState.id == SupplierQuotaLedgerEntry.window_state_id).outerjoin(SupplierQuotaWindow, SupplierQuotaWindow.id == SupplierQuotaWindowState.window_id).where` | 418 |
+| unresolved_call | `SupplierQuotaService.ledger` | `select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin(SupplierQuotaWindowState, SupplierQuotaWindowState.id == SupplierQuotaLedgerEntry.window_state_id).outerjoin` | 418 |
+| unresolved_call | `SupplierQuotaService.ledger` | `select(SupplierQuotaLedgerEntry, SupplierQuotaWindow.key).outerjoin` | 418 |
+| external_call | `SupplierQuotaService.ledger` | `select` | 418 |
 | step_limit | `list_supplier_ledger` | `first 12 steps` | 0 |
 
 ## Behavior

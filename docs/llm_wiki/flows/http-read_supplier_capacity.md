@@ -21,27 +21,27 @@
 ```mermaid
 sequenceDiagram
     participant p0 as read_supplier_capacity
-    participant p1 as _access
+    participant p1 as read_access
     participant p2 as SupplierCapacityService.read
     participant p3 as SupplierCapacityService
     participant p4 as _refuse
-    participant p5 as read_access
-    participant p6 as SupplierCapacityService.agent_capacities
-    participant p7 as SupplierCapacityService.capacity
-    participant p8 as SupplierCapacityService.model_capacities
-    participant p9 as SupplierCapacityService._load
-    participant p10 as SupplierCapacityService._compute
-    participant p11 as SupplierCapacityService._calculate
+    participant p5 as SupplierCapacityService.agent_capacities
+    participant p6 as SupplierCapacityService.capacity
+    participant p7 as SupplierCapacityService.model_capacities
+    participant p8 as SupplierCapacityService._load
+    participant p9 as SupplierCapacityService._compute
+    participant p10 as SupplierCapacityService._calculate
+    participant p11 as SupplierCapacityService._own_allocation
     participant p12 as SupplierLimitService.agent_positions
     participant p13 as month_bounds
     participant p14 as default_min_reservation
     participant p15 as as_utc
-    participant p16 as utc_now
-    participant p17 as internal_authority
-    participant p18 as SupplierCapacityService._entry
-    participant p19 as SupplierQuotaError
-    participant p20 as SupplierCapacityService._actor_account
-    participant p21 as AuthorityError
+    participant p16 as AuthorityError
+    participant p17 as utc_now
+    participant p18 as internal_authority
+    participant p19 as SupplierCapacityService._entry
+    participant p20 as SupplierQuotaError
+    participant p21 as SupplierCapacityService._actor_account
     participant p22 as SupplierCapacityService._resolve_entries
     participant p23 as SupplierCapacityService._mask
     participant p24 as SupplierLimitService
@@ -49,57 +49,57 @@ sequenceDiagram
     participant p26 as _amount
     participant p27 as _applies
     participant p28 as SupplierCapacityService._window_view
-    participant p29 as isinstance
-    participant p30 as exc.detail
-    p0->>p1: _access
+    participant p29 as getattr
+    participant p30 as authority.scopes.intersection
+    p0->>p1: read_access
     p0->>p2: SupplierCapacityService.read
     p0->>p3: SupplierCapacityService
     p0->>p4: _refuse
-    p1->>p5: read_access
-    p2->>p6: SupplierCapacityService.agent_capacities
-    p2->>p7: SupplierCapacityService.capacity
-    p2->>p8: SupplierCapacityService.model_capacities
-    p6->>p9: SupplierCapacityService._load
-    p6->>p10: SupplierCapacityService._compute
-    p10->>p11: SupplierCapacityService._calculate
-    p9->>p12: SupplierLimitService.agent_positions
+    p2->>p5: SupplierCapacityService.agent_capacities
+    p2->>p6: SupplierCapacityService.capacity
+    p2->>p7: SupplierCapacityService.model_capacities
+    p5->>p8: SupplierCapacityService._load
+    p5->>p9: SupplierCapacityService._compute
+    p9->>p10: SupplierCapacityService._calculate
+    p9->>p11: SupplierCapacityService._own_allocation
+    p8->>p12: SupplierLimitService.agent_positions
     p12->>p13: month_bounds
     p12->>p14: default_min_reservation
     p2->>p15: as_utc
-    p2->>p16: utc_now
-    p2->>p17: internal_authority
-    p2->>p18: SupplierCapacityService._entry
-    p2->>p19: SupplierQuotaError
-    p2->>p20: SupplierCapacityService._actor_account
-    p5->>p21: AuthorityError
-    p8->>p22: SupplierCapacityService._resolve_entries
-    p10->>p23: SupplierCapacityService._mask
-    p9->>p24: SupplierLimitService
-    p11->>p25: SupplierCapacityService._unknown
-    p12->>p26: _amount
-    p11->>p27: _applies
-    p11->>p28: SupplierCapacityService._window_view
-    p4-->>p29: isinstance(exc, SupplierQuotaError)
-    p4-->>p30: exc.detail
+    p1->>p16: AuthorityError
+    p2->>p17: utc_now
+    p2->>p18: internal_authority
+    p2->>p19: SupplierCapacityService._entry
+    p2->>p20: SupplierQuotaError
+    p2->>p21: SupplierCapacityService._actor_account
+    p7->>p22: SupplierCapacityService._resolve_entries
+    p9->>p23: SupplierCapacityService._mask
+    p8->>p24: SupplierLimitService
+    p10->>p25: SupplierCapacityService._unknown
+    p11->>p26: _amount
+    p10->>p27: _applies
+    p10->>p28: SupplierCapacityService._window_view
+    p0-->>p29: getattr(request.state, 'authority', None)
+    p1-->>p30: authority.scopes.intersection({...})
 ```
 
-> Call sequence diagram shows 30 of 311 interactions; 281 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 324 interactions; 294 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 68 (67 omitted); unresolved 1 of 169 (168 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 71 (70 omitted); unresolved 1 of 175 (174 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
-| `backend/app/services/supplier_quota_service.py:read_access` | 3 | - | unresolved | 2 |
-| `backend/app/services/supplier_quota_service.py:read_access` | 3 | - | external | 1 |
-| `backend/app/services/supplier_quota_service.py:read_access` | 3 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
-| `backend/app/routers/supplier_accounts.py:_access` | 2 | - | external | 1 |
-| `backend/app/utils/time.py:as_utc` | 11 | - | unresolved | 2 |
-| `backend/app/utils/time.py:utc_now` | 14 | - | external | 1 |
+| `backend/app/services/supplier_quota_service.py:read_access` | 2 | - | external | 1 |
+| `backend/app/services/supplier_quota_service.py:read_access` | 2 | - | unresolved | 1 |
+| `backend/app/services/supplier_quota_service.py:read_access` | 2 | [backend/app/authority.py](../modules/authority.md) | internal | 1 |
+| `backend/app/utils/time.py:as_utc` | 10 | - | unresolved | 2 |
+| `backend/app/utils/time.py:utc_now` | 13 | - | external | 1 |
+| `backend/app/services/supplier_capacity_service.py:SupplierCapacityService.read` | 9 | [backend/app/authority.py](../modules/authority.md) | internal | 4 |
 | `backend/app/authority.py:internal_authority` | 16 | - | unresolved | 1 |
-| `backend/app/services/supplier_capacity_service.py:SupplierCapacityService.read` | 10 | - | unresolved | 41 |
-> Omission summary shows 8 of 51 groups; 43 further groups are not expanded here. Counts above include all omitted interactions.
+| `backend/app/services/supplier_capacity_service.py:SupplierCapacityService.read` | 9 | - | unresolved | 41 |
+> Omission summary shows 8 of 56 groups; 48 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -112,9 +112,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 75; effect analysis evaluated: 67, partial: 2, unavailable: 6. Counts include steps omitted from the displayed trace.
+Source steps: 79; effect analysis evaluated: 70, partial: 2, unavailable: 7. Counts include steps omitted from the displayed trace.
 
-Collector observations for 69 source steps with known totals: observed: 346, emitted: 344, omitted: 2. Unavailable totals are excluded.
+Collector observations for 72 source steps with known totals: observed: 381, emitted: 377, omitted: 4. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -123,56 +123,55 @@ Collector observations for 69 source steps with known totals: observed: 346, emi
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `read_supplier_capacity` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
-| `_access` | `available` | `evaluated` | `available` | `2` | `2` | `0` |
-| `read_access` | `available` | `evaluated` | `available` | `10` | `10` | `0` |
+| `read_access` | `available` | `evaluated` | `available` | `13` | `13` | `0` |
 | `authority.scopes.intersection` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `any` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `authority.allows` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `getattr` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `SupplierCapacityService.read` | `available` | `partial` | `available` | `19` | `18` | `1` |
+| `SupplierCapacityService.read` | `available` | `partial` | `available` | `22` | `19` | `3` |
 | `as_utc` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
 | `value.replace` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `value.astimezone` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
     s1["1. read_supplier_capacity"]
-    s2["2. _access"]
-    s3["3. read_access"]
-    s4["4. authority.scopes.intersection"]
-    s5["5. AuthorityError"]
-    s6["6. any"]
-    s7["7. authority.allows"]
-    s8["8. AuthorityError"]
-    s9["9. getattr"]
-    s10["10. SupplierCapacityService.read"]
-    s11["11. as_utc"]
-    s12["12. value.replace"]
-    s1 -->|"_access(request)"| s2
-    s2 -->|"read_access(getattr(...))"| s3
-    s3 -. "authority.scopes.intersection({...})" .-> s4
-    s3 -->|"AuthorityError('agent_scope_required', 'Reading supplier accounts needs planning:read or team:read.')"| s5
-    s3 -. "any(...)" .-> s6
-    s3 -. "authority.allows(project_id, 'read')" .-> s7
-    s3 -->|"AuthorityError(data not statically known)"| s8
-    s2 -. "getattr(request.state, 'authority', None)" .-> s9
-    s1 -->|"SupplierCapacityService.read(account_id=account_id, catalog_key=catalog_key, actor_id=actor_id, access=access)"| s10
-    s10 -->|"as_utc(utc_now(...))"| s11
-    s11 -. "value.replace(tzinfo=UTC)" .-> s12
+    s2["2. read_access"]
+    s3["3. authority.scopes.intersection"]
+    s4["4. AuthorityError"]
+    s5["5. any"]
+    s6["6. authority.allows"]
+    s7["7. AuthorityError"]
+    s8["8. getattr"]
+    s9["9. SupplierCapacityService.read"]
+    s10["10. as_utc"]
+    s11["11. value.replace"]
+    s12["12. value.astimezone"]
+    s1 -->|"read_access(getattr(...), worker_ok=True)"| s2
+    s2 -. "authority.scopes.intersection({...})" .-> s3
+    s2 -->|"AuthorityError('agent_scope_required', 'Reading supplier accounts needs planning:read or team:read.')"| s4
+    s2 -. "any(...)" .-> s5
+    s2 -. "authority.allows(project_id, 'read')" .-> s6
+    s2 -->|"AuthorityError(data not statically known)"| s7
+    s1 -. "getattr(request.state, 'authority', None)" .-> s8
+    s1 -->|"SupplierCapacityService.read(account_id=account_id, catalog_key=catalog_key, actor_id=actor_id, access=access, viewer_id=...)"| s9
+    s9 -->|"as_utc(utc_now(...))"| s10
+    s10 -. "value.replace(tzinfo=UTC)" .-> s11
+    s10 -. "value.astimezone(UTC)" .-> s12
     b0["mutation models.append"]
-    s10 -. "mutation models.append" .-> b0
+    s9 -. "mutation models.append" .-> b0
     b1["mutation pairs.update"]
-    s10 -. "mutation pairs.update" .-> b1
+    s9 -. "mutation pairs.update" .-> b1
     b2["mutation models.append"]
-    s10 -. "mutation models.append" .-> b2
+    s9 -. "mutation models.append" .-> b2
     click s1 "../modules/supplier_accounts.md"
-    click s2 "../modules/supplier_accounts.md"
-    click s3 "../modules/supplier_quota_service.md"
-    click s5 "../modules/authority.md"
-    click s8 "../modules/authority.md"
-    click s10 "../modules/supplier_capacity_service.md"
-    click s11 "../modules/time.md"
+    click s2 "../modules/supplier_quota_service.md"
+    click s4 "../modules/authority.md"
+    click s7 "../modules/authority.md"
+    click s9 "../modules/supplier_capacity_service.md"
+    click s10 "../modules/time.md"
     classDef boundary stroke:#b45309,stroke-dasharray: 4 2
     class b0 boundary
     class b1 boundary
@@ -184,51 +183,52 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `read_supplier_capacity` | `request: Request`, `db: Database`, `account_id: Optional[int]`, `catalog_key: Optional[str]`, `actor_id: Optional[int]` | - | - | `...` |
-| `_access` | `request: Request` | - | - | `read_access(...)` |
-| `read_access` | `authority` | `FULL`, `FULL`, `AGENT`, `FULL`, `PERCENT` | - | `FULL`, `...`, `FULL`, `PERCENT` |
+| `read_access` | `authority`, `worker_ok: bool` | `FULL`, `WORKER`, `FULL`, `AGENT`, `FULL`, `PERCENT` | - | `FULL`, `WORKER`, `...`, `FULL`, `PERCENT` |
 | `authority.scopes.intersection` | - | - | - | - |
 | `AuthorityError` | - | - | - | - |
 | `any` | - | - | - | - |
 | `authority.allows` | - | - | - | - |
 | `AuthorityError` | - | - | - | - |
 | `getattr` | - | - | - | - |
-| `SupplierCapacityService.read` | `account_id: Optional[int]`, `catalog_key: Optional[str]`, `actor_id: Optional[int]`, `access: str` | `self.db`, `SupplierAccount`, `AgentActor`, `self.db`, `AgentModelCatalogEntry`, `self.db`, `AgentModelBinding`, `AgentActor` | - | `{...}`, `{...}`, `{...}` |
+| `SupplierCapacityService.read` | `account_id: Optional[int]`, `catalog_key: Optional[str]`, `actor_id: Optional[int]`, `access: str`, `viewer_id: Optional[int]` | `WORKER`, `self.db`, `SupplierAccount`, `AgentActor`, `self.db`, `AgentModelCatalogEntry`, `WORKER`, `self.db` | - | `{...}`, `{...}`, `{...}` |
 | `as_utc` | `value: datetime` | `UTC`, `UTC` | - | `value.replace(...)`, `value.astimezone(...)` |
 | `value.replace` | - | - | - | - |
+| `value.astimezone` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| read_supplier_capacity | _access | 289 | `_access(request)` |
-| _access | read_access | 50 | `read_access(getattr(...))` |
-| read_access | authority.scopes.intersection | 167 | `authority.scopes.intersection({...})` |
-| read_access | AuthorityError | 168 | `AuthorityError('agent_scope_required', 'Reading supplier accounts needs planning:read or team:read.')` |
-| read_access | any | 174 | `any(...)` |
-| read_access | authority.allows | 174 | `authority.allows(project_id, 'read')` |
-| read_access | AuthorityError | 177 | `AuthorityError(data not statically known)` |
-| _access | getattr | 50 | `getattr(request.state, 'authority', None)` |
-| read_supplier_capacity | SupplierCapacityService.read | 291 | `SupplierCapacityService(db).read(account_id=account_id, catalog_key=catalog_key, actor_id=actor_id, access=access)` |
-| SupplierCapacityService.read | as_utc | 485 | `as_utc(utc_now(...))` |
+| read_supplier_capacity | read_access | 289 | `read_access(getattr(...), worker_ok=True)` |
+| read_access | authority.scopes.intersection | 168 | `authority.scopes.intersection({...})` |
+| read_access | AuthorityError | 171 | `AuthorityError('agent_scope_required', 'Reading supplier accounts needs planning:read or team:read.')` |
+| read_access | any | 177 | `any(...)` |
+| read_access | authority.allows | 177 | `authority.allows(project_id, 'read')` |
+| read_access | AuthorityError | 180 | `AuthorityError(data not statically known)` |
+| read_supplier_capacity | getattr | 289 | `getattr(request.state, 'authority', None)` |
+| read_supplier_capacity | SupplierCapacityService.read | 291 | `SupplierCapacityService(db).read(account_id=account_id, catalog_key=catalog_key, actor_id=actor_id, access=access, viewer_id=...)` |
+| SupplierCapacityService.read | as_utc | 512 | `as_utc(utc_now(...))` |
 | as_utc | value.replace | 24 | `value.replace(tzinfo=UTC)` |
+| as_utc | value.astimezone | 25 | `value.astimezone(UTC)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `models.append` | `SupplierCapacityService.read` | 508 |
-| mutation | `pairs.update` | `SupplierCapacityService.read` | 535 |
-| mutation | `models.append` | `SupplierCapacityService.read` | 547 |
+| mutation | `models.append` | `SupplierCapacityService.read` | 540 |
+| mutation | `pairs.update` | `SupplierCapacityService.read` | 567 |
+| mutation | `models.append` | `SupplierCapacityService.read` | 579 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `read_access` | `authority.scopes.intersection` | 167 |
-| external_call | `read_access` | `any` | 174 |
-| unresolved_call | `read_access` | `authority.allows` | 174 |
-| external_call | `_access` | `getattr` | 50 |
+| unresolved_call | `read_access` | `authority.scopes.intersection` | 168 |
+| external_call | `read_access` | `any` | 177 |
+| unresolved_call | `read_access` | `authority.allows` | 177 |
+| external_call | `read_supplier_capacity` | `getattr` | 289 |
 | unresolved_call | `as_utc` | `value.replace` | 24 |
+| unresolved_call | `as_utc` | `value.astimezone` | 25 |
 | step_limit | `read_supplier_capacity` | `first 12 steps` | 0 |
 | truncated_flow | `read_supplier_capacity` | `depth limit` | 0 |
 

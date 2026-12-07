@@ -6,11 +6,11 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2253 | [Open section](#entities) |
-| Modules | 1433 | [Open section](#modules) |
+| Entities | 2286 | [Open section](#entities) |
+| Modules | 1451 | [Open section](#modules) |
 | Workflows | 342 | [Open section](#workflows) |
 | Guides | 0 | No pages |
-| Entry-point flows | 733 | [Open section](#entry-point-flows) |
+| Entry-point flows | 739 | [Open section](#entry-point-flows) |
 | Infrastructure | 15 | [Open section](#infrastructure) |
 | HTTP API contracts | 0 | No pages |
 | Dependency architecture | 2 | [Open section](#dependency-architecture) |
@@ -42,6 +42,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [AdminUnlockPath](entities/AdminUnlockPath.md)
 - [AdminUnlockReason](entities/AdminUnlockReason.md)
 - [AdminUnlockState](entities/AdminUnlockState.md)
+- [AgeParts](entities/AgeParts.md)
 - [AgentActorCreate](entities/AgentActorCreate.md)
 - [AgentActorCreatedResponse](entities/AgentActorCreatedResponse.md)
 - [AgentActorDrain](entities/AgentActorDrain.md)
@@ -216,6 +217,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [AgentWorkTerminalResponse](entities/AgentWorkTerminalResponse.md)
 - [AggregateVersionConflict](entities/AggregateVersionConflict.md)
 - [AllIterationsDrawerProps](entities/AllIterationsDrawerProps.md)
+- [AllocationCheck](entities/AllocationCheck.md)
 - [AllocationHistory](entities/AllocationHistory.md)
 - [AnalyticsScope](entities/AnalyticsScope.md)
 - [AndroidArtifacts](entities/AndroidArtifacts.md)
@@ -332,6 +334,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [Capture](entities/Capture.md)
 - [CapturingCredentialSink](entities/CapturingCredentialSink.md)
 - [CardActor](entities/CardActor.md)
+- [CardAgent](entities/CardAgent.md)
 - [CardCommand](entities/CardCommand.md)
 - [CardFields](entities/CardFields.md)
 - [CardModel](entities/CardModel.md)
@@ -402,6 +405,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [CorrelatedProviderAction](entities/CorrelatedProviderAction.md)
 - [CostPosition](entities/CostPosition.md)
 - [CostTier](entities/CostTier.md)
+- [CreateForm](entities/CreateForm.md)
 - [CreateTriageDrawerProps](entities/CreateTriageDrawerProps.md)
 - [CredentialDeliveryError](entities/CredentialDeliveryError.md)
 - [Currency](entities/Currency.md)
@@ -465,7 +469,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [DestinationHelp](entities/DestinationHelp.md)
 - [DestinationId](entities/DestinationId.md)
 - [DetachedSignatureEnvelope](entities/DetachedSignatureEnvelope.md)
-- [Dialog](entities/Dialog.md)
 - [DialogLayerOptions](entities/DialogLayerOptions.md)
 - [DifficultyAxis](entities/DifficultyAxis.md)
 - [DifficultyBand](entities/DifficultyBand.md)
@@ -779,14 +782,20 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ModelAwareRoutingTopologyStatus](entities/ModelAwareRoutingTopologyStatus.md)
 - [ModelBenchmark](entities/ModelBenchmark.md)
 - [ModelBindingContract](entities/ModelBindingContract.md)
-- [ModelCard](entities/ModelCard.md)
+- [ModelCardBenchmark](entities/ModelCardBenchmark.md)
 - [ModelCardCatalogLink](entities/ModelCardCatalogLink.md)
+- [ModelCardChoice](entities/ModelCardChoice.md)
 - [ModelCardCreate](entities/ModelCardCreate.md)
+- [ModelCardDomainStrength](entities/ModelCardDomainStrength.md)
 - [ModelCardFieldError](entities/ModelCardFieldError.md)
+- [ModelCardFilters](entities/ModelCardFilters.md)
 - [ModelCardImportItem](entities/ModelCardImportItem.md)
 - [ModelCardImportRefusal](entities/ModelCardImportRefusal.md)
 - [ModelCardImportReport](entities/ModelCardImportReport.md)
 - [ModelCardImportRequest](entities/ModelCardImportRequest.md)
+- [ModelCardLifecycleState](entities/ModelCardLifecycleState.md)
+- [ModelCardPriceCliff](entities/ModelCardPriceCliff.md)
+- [ModelCardPricing](entities/ModelCardPricing.md)
 - [ModelCardRefusedError](entities/ModelCardRefusedError.md)
 - [ModelCardResponse](entities/ModelCardResponse.md)
 - [ModelCardRetire](entities/ModelCardRetire.md)
@@ -870,7 +879,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ParsedTeamMember](entities/ParsedTeamMember.md)
 - [PartialWorkScope](entities/PartialWorkScope.md)
 - [PathRules](entities/PathRules.md)
-- [Pending](entities/Pending.md)
 - [PendingTaskWrite](entities/PendingTaskWrite.md)
 - [Percent](entities/Percent.md)
 - [PeriodCommitments](entities/PeriodCommitments.md)
@@ -981,6 +989,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [QualificationKeyCalibrationReference](entities/QualificationKeyCalibrationReference.md)
 - [QualificationKeyCatalogReference](entities/QualificationKeyCatalogReference.md)
 - [QualificationKeyState](entities/QualificationKeyState.md)
+- [QualificationKeysPanel_Dialog](entities/QualificationKeysPanel_Dialog.md)
 - [Quantity](entities/Quantity.md)
 - [QueryEmptyStateProps](entities/QueryEmptyStateProps.md)
 - [QueryErrorStateProps](entities/QueryErrorStateProps.md)
@@ -990,7 +999,10 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [QueryStaleStateProps](entities/QueryStaleStateProps.md)
 - [Queue](entities/Queue.md)
 - [QuickCaptureTarget](entities/QuickCaptureTarget.md)
+- [QuotaAccountPanel_Dialog](entities/QuotaAccountPanel_Dialog.md)
 - [QuotaBasis](entities/QuotaBasis.md)
+- [QuotaChange](entities/QuotaChange.md)
+- [QuotaCostLimits_Pending](entities/QuotaCostLimits_Pending.md)
 - [QuotaDecimal](entities/QuotaDecimal.md)
 - [QuotaEffect](entities/QuotaEffect.md)
 - [QuotaPlan](entities/QuotaPlan.md)
@@ -1292,34 +1304,26 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [Subscription](entities/Subscription.md)
 - [SubscriptionInput](entities/SubscriptionInput.md)
 - [SupervisorNextAction](entities/SupervisorNextAction.md)
-- [SupplierAccount](entities/SupplierAccount.md)
-- [SupplierAccountCreate](entities/SupplierAccountCreate.md)
+- [SupplierAccountKind](entities/SupplierAccountKind.md)
 - [SupplierAccountMerge](entities/SupplierAccountMerge.md)
 - [SupplierAccountResponse](entities/SupplierAccountResponse.md)
 - [SupplierAccountUpdate](entities/SupplierAccountUpdate.md)
 - [SupplierActorLink](entities/SupplierActorLink.md)
-- [SupplierActorSummary](entities/SupplierActorSummary.md)
+- [SupplierAllocation](entities/SupplierAllocation.md)
 - [SupplierAllocationResponse](entities/SupplierAllocationResponse.md)
 - [SupplierAllocationSet](entities/SupplierAllocationSet.md)
-- [SupplierCapacity](entities/SupplierCapacity.md)
-- [SupplierCapacityRead](entities/SupplierCapacityRead.md)
 - [SupplierCapacityService](entities/SupplierCapacityService.md)
-- [SupplierCapacityWeight](entities/SupplierCapacityWeight.md)
-- [SupplierCapacityWindow](entities/SupplierCapacityWindow.md)
 - [SupplierCorrectionCreate](entities/SupplierCorrectionCreate.md)
 - [SupplierCostAllocation](entities/SupplierCostAllocation.md)
-- [SupplierCostLimits](entities/SupplierCostLimits.md)
-- [SupplierDispatchHold](entities/SupplierDispatchHold.md)
 - [SupplierDispatchHoldResponse](entities/SupplierDispatchHoldResponse.md)
+- [SupplierLedgerEntry](entities/SupplierLedgerEntry.md)
 - [SupplierLedgerEntryResponse](entities/SupplierLedgerEntryResponse.md)
-- [SupplierLedgerPage](entities/SupplierLedgerPage.md)
 - [SupplierLimitNotice](entities/SupplierLimitNotice.md)
 - [SupplierLimitNoticeResponse](entities/SupplierLimitNoticeResponse.md)
 - [SupplierLimitService](entities/SupplierLimitService.md)
 - [SupplierMeasurementResponse](entities/SupplierMeasurementResponse.md)
 - [SupplierModelSetting](entities/SupplierModelSetting.md)
 - [SupplierModelSettingUpdate](entities/SupplierModelSettingUpdate.md)
-- [SupplierObservationCreate](entities/SupplierObservationCreate.md)
 - [SupplierQuotaError](entities/SupplierQuotaError.md)
 - [SupplierQuotaIssue](entities/SupplierQuotaIssue.md)
 - [SupplierQuotaIssueCode](entities/SupplierQuotaIssueCode.md)
@@ -1336,7 +1340,10 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [SupplierRunService](entities/SupplierRunService.md)
 - [SupplierWeightSample](entities/SupplierWeightSample.md)
 - [SupplierWeightSampleResponse](entities/SupplierWeightSampleResponse.md)
+- [SupplierWindow](entities/SupplierWindow.md)
 - [SupplierWindowResponse](entities/SupplierWindowResponse.md)
+- [SupplierWindowSource](entities/SupplierWindowSource.md)
+- [SupplierWindowState](entities/SupplierWindowState.md)
 - [SupplierWindowStateResponse](entities/SupplierWindowStateResponse.md)
 - [SupplierWindowUpdate](entities/SupplierWindowUpdate.md)
 - [SupportedLanguage](entities/SupportedLanguage.md)
@@ -1696,6 +1703,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [models_iteration_Iteration](entities/models_iteration_Iteration.md)
 - [models_label_Label](entities/models_label_Label.md)
 - [models_label_LabelGroup](entities/models_label_LabelGroup.md)
+- [models_model_card_ModelCard](entities/models_model_card_ModelCard.md)
 - [models_outbound_webhook_OutboundWebhookDelivery](entities/models_outbound_webhook_OutboundWebhookDelivery.md)
 - [models_outbound_webhook_OutboundWebhookDeliveryStatus](entities/models_outbound_webhook_OutboundWebhookDeliveryStatus.md)
 - [models_outbound_webhook_OutboundWebhookEvent](entities/models_outbound_webhook_OutboundWebhookEvent.md)
@@ -1722,6 +1730,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [models_saved_view_SavedViewType](entities/models_saved_view_SavedViewType.md)
 - [models_supplier_quota_Amount](entities/models_supplier_quota_Amount.md)
 - [models_supplier_quota_IterationModelTarget](entities/models_supplier_quota_IterationModelTarget.md)
+- [models_supplier_quota_SupplierAccount](entities/models_supplier_quota_SupplierAccount.md)
+- [models_supplier_quota_SupplierDispatchHold](entities/models_supplier_quota_SupplierDispatchHold.md)
 - [models_task_Task](entities/models_task_Task.md)
 - [models_task_TaskStatus](entities/models_task_TaskStatus.md)
 - [models_task_brief_TaskReviewRecord](entities/models_task_brief_TaskReviewRecord.md)
@@ -1891,6 +1901,15 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [schemas_supplier_quota_IterationModelTarget](entities/schemas_supplier_quota_IterationModelTarget.md)
 - [schemas_supplier_quota_IterationModelTargetUpdate](entities/schemas_supplier_quota_IterationModelTargetUpdate.md)
 - [schemas_supplier_quota_QuotaUtilization](entities/schemas_supplier_quota_QuotaUtilization.md)
+- [schemas_supplier_quota_SupplierAccountCreate](entities/schemas_supplier_quota_SupplierAccountCreate.md)
+- [schemas_supplier_quota_SupplierActorSummary](entities/schemas_supplier_quota_SupplierActorSummary.md)
+- [schemas_supplier_quota_SupplierCapacity](entities/schemas_supplier_quota_SupplierCapacity.md)
+- [schemas_supplier_quota_SupplierCapacityRead](entities/schemas_supplier_quota_SupplierCapacityRead.md)
+- [schemas_supplier_quota_SupplierCapacityWeight](entities/schemas_supplier_quota_SupplierCapacityWeight.md)
+- [schemas_supplier_quota_SupplierCapacityWindow](entities/schemas_supplier_quota_SupplierCapacityWindow.md)
+- [schemas_supplier_quota_SupplierCostLimits](entities/schemas_supplier_quota_SupplierCostLimits.md)
+- [schemas_supplier_quota_SupplierLedgerPage](entities/schemas_supplier_quota_SupplierLedgerPage.md)
+- [schemas_supplier_quota_SupplierObservationCreate](entities/schemas_supplier_quota_SupplierObservationCreate.md)
 - [schemas_system_settings_AILanguageMode](entities/schemas_system_settings_AILanguageMode.md)
 - [schemas_system_settings_AppRuntimeSettingsUpdate](entities/schemas_system_settings_AppRuntimeSettingsUpdate.md)
 - [schemas_system_settings_GitHubRuntimeSettingsUpdate](entities/schemas_system_settings_GitHubRuntimeSettingsUpdate.md)
@@ -1970,6 +1989,17 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [sessionService_UserSession](entities/sessionService_UserSession.md)
 - [snapshotService_SnapshotRestoreResponse](entities/snapshotService_SnapshotRestoreResponse.md)
 - [snapshot_SnapshotRestoreResponse](entities/snapshot_SnapshotRestoreResponse.md)
+- [stepUp_Pending](entities/stepUp_Pending.md)
+- [supplierQuota_SupplierAccount](entities/supplierQuota_SupplierAccount.md)
+- [supplierQuota_SupplierAccountCreate](entities/supplierQuota_SupplierAccountCreate.md)
+- [supplierQuota_SupplierActorSummary](entities/supplierQuota_SupplierActorSummary.md)
+- [supplierQuota_SupplierCapacity](entities/supplierQuota_SupplierCapacity.md)
+- [supplierQuota_SupplierCapacityRead](entities/supplierQuota_SupplierCapacityRead.md)
+- [supplierQuota_SupplierCapacityWeight](entities/supplierQuota_SupplierCapacityWeight.md)
+- [supplierQuota_SupplierCostLimits](entities/supplierQuota_SupplierCostLimits.md)
+- [supplierQuota_SupplierDispatchHold](entities/supplierQuota_SupplierDispatchHold.md)
+- [supplierQuota_SupplierLedgerPage](entities/supplierQuota_SupplierLedgerPage.md)
+- [supplierQuota_SupplierObservationCreate](entities/supplierQuota_SupplierObservationCreate.md)
 - [supplier_accounts_Database](entities/supplier_accounts_Database.md)
 - [systemSettings_AILanguageMode](entities/systemSettings_AILanguageMode.md)
 - [systemSettings_AppRuntimeSettingsUpdate](entities/systemSettings_AppRuntimeSettingsUpdate.md)
@@ -2043,6 +2073,7 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [types_agent_AssessmentReasonCode](entities/types_agent_AssessmentReasonCode.md)
 - [types_agent_ModelAwareAgentTaskAssignmentCreate](entities/types_agent_ModelAwareAgentTaskAssignmentCreate.md)
 - [types_agent_ModelAwareAgentTaskAssignmentUpdate](entities/types_agent_ModelAwareAgentTaskAssignmentUpdate.md)
+- [types_agent_ModelCard](entities/types_agent_ModelCard.md)
 - [types_agent_ModelEffort](entities/types_agent_ModelEffort.md)
 - [types_agent_NetworkAccess](entities/types_agent_NetworkAccess.md)
 - [types_agent_NetworkAccessPlatformSteps](entities/types_agent_NetworkAccessPlatformSteps.md)
@@ -2054,6 +2085,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [types_agent_RoutingQualificationKeyRevise](entities/types_agent_RoutingQualificationKeyRevise.md)
 - [types_agent_RoutingQualificationKeyRevision](entities/types_agent_RoutingQualificationKeyRevision.md)
 - [types_agent_RoutingQualificationKeyUsage](entities/types_agent_RoutingQualificationKeyUsage.md)
+- [types_agent_SupplierCapacity](entities/types_agent_SupplierCapacity.md)
+- [types_agent_SupplierCapacityWindow](entities/types_agent_SupplierCapacityWindow.md)
 - [types_agent_TaskDifficultyAxes](entities/types_agent_TaskDifficultyAxes.md)
 - [types_agent_TaskRoutingAssessment](entities/types_agent_TaskRoutingAssessment.md)
 - [types_agent_TaskRoutingAssessmentCommand](entities/types_agent_TaskRoutingAssessmentCommand.md)
@@ -2450,6 +2483,7 @@ Retained history; these declarations are absent from the selected source invento
 - [GitHubSettingsPanel.test](modules/GitHubSettingsPanel.test.md) - `frontend/src/components/settings/GitHubSettingsPanel.test.tsx`
 - [GuardedTaskDrawer](modules/GuardedTaskDrawer.md) - `frontend/src/components/tasks/GuardedTaskDrawer.tsx`
 - [IdentityChangeRemedy](modules/IdentityChangeRemedy.md) - `frontend/src/components/team/IdentityChangeRemedy.tsx`
+- [IdentityChangeRemedy.test](modules/IdentityChangeRemedy.test.md) - `frontend/src/components/team/IdentityChangeRemedy.test.tsx`
 - [IdentityProvider](modules/IdentityProvider.md) - `frontend/src/features/identity/IdentityProvider.tsx`
 - [IdentityProvider.keepRoute.test](modules/IdentityProvider.keepRoute.test.md) - `frontend/src/features/identity/IdentityProvider.keepRoute.test.tsx`
 - [IdentityProvider.test](modules/IdentityProvider.test.md) - `frontend/src/features/identity/IdentityProvider.test.tsx`
@@ -2495,6 +2529,8 @@ Retained history; these declarations are absent from the selected source invento
 - [MilestonesSection](modules/MilestonesSection.md) - `frontend/src/components/projects/MilestonesSection.tsx`
 - [Modal](modules/Modal.md) - `frontend/src/components/common/Modal.tsx`
 - [ModelBindings](modules/ModelBindings.md) - `frontend/src/components/team/ModelBindings.tsx`
+- [ModelCardsView](modules/ModelCardsView.md) - `frontend/src/components/team/ModelCardsView.tsx`
+- [ModelCardsView.test](modules/ModelCardsView.test.md) - `frontend/src/components/team/ModelCardsView.test.tsx`
 - [ModelCatalog](modules/ModelCatalog.md) - `frontend/src/components/team/ModelCatalog.tsx`
 - [MutationSuccessFeedback](modules/MutationSuccessFeedback.md) - `frontend/src/features/MutationSuccessFeedback.tsx`
 - [MyWorkPage](modules/MyWorkPage.md) - `frontend/src/pages/MyWorkPage.tsx`
@@ -2574,7 +2610,14 @@ Retained history; these declarations are absent from the selected source invento
 - [QueryState](modules/QueryState.md) - `frontend/src/components/feedback/QueryState.tsx`
 - [QuickCapture](modules/QuickCapture.md) - `frontend/src/components/tasks/QuickCapture.tsx`
 - [QuickCapture.test](modules/QuickCapture.test.md) - `frontend/src/components/tasks/QuickCapture.test.tsx`
+- [QuotaAccountPanel](modules/QuotaAccountPanel.md) - `frontend/src/components/team/QuotaAccountPanel.tsx`
+- [QuotaAdministration](modules/QuotaAdministration.md) - `frontend/src/components/team/QuotaAdministration.tsx`
+- [QuotaAdministration.test](modules/QuotaAdministration.test.md) - `frontend/src/components/team/QuotaAdministration.test.tsx`
 - [QuotaCapacity.test](modules/QuotaCapacity.test.md) - `frontend/src/components/capacity/QuotaCapacity.test.tsx`
+- [QuotaChangeDialog](modules/QuotaChangeDialog.md) - `frontend/src/components/team/QuotaChangeDialog.tsx`
+- [QuotaCostLimits](modules/QuotaCostLimits.md) - `frontend/src/components/team/QuotaCostLimits.tsx`
+- [QuotaLedger](modules/QuotaLedger.md) - `frontend/src/components/team/QuotaLedger.tsx`
+- [QuotaModelWeights](modules/QuotaModelWeights.md) - `frontend/src/components/team/QuotaModelWeights.tsx`
 - [QuotaTargetEditor](modules/QuotaTargetEditor.md) - `frontend/src/components/capacity/QuotaTargetEditor.tsx`
 - [QuotaUtilizationPanel](modules/QuotaUtilizationPanel.md) - `frontend/src/components/capacity/QuotaUtilizationPanel.tsx`
 - [ReadOnlyFieldset](modules/ReadOnlyFieldset.md) - `frontend/src/components/settings/ReadOnlyFieldset.tsx`
@@ -2673,6 +2716,7 @@ Retained history; these declarations are absent from the selected source invento
 - [TaskReadView.drafts.test](modules/TaskReadView.drafts.test.md) - `frontend/src/components/tasks/TaskReadView.drafts.test.tsx`
 - [TaskReadView.test](modules/TaskReadView.test.md) - `frontend/src/components/tasks/TaskReadView.test.tsx`
 - [TaskReassign](modules/TaskReassign.md) - `frontend/src/components/tasks/TaskReassign.tsx`
+- [TaskReassign.capability.test](modules/TaskReassign.capability.test.md) - `frontend/src/components/tasks/TaskReassign.capability.test.tsx`
 - [TaskReassign.test](modules/TaskReassign.test.md) - `frontend/src/components/tasks/TaskReassign.test.tsx`
 - [TaskRecordAcceptance](modules/TaskRecordAcceptance.md) - `frontend/src/components/tasks/TaskRecordAcceptance.tsx`
 - [TaskRecordAcceptance.test](modules/TaskRecordAcceptance.test.md) - `frontend/src/components/tasks/TaskRecordAcceptance.test.tsx`
@@ -3015,6 +3059,7 @@ Retained history; these declarations are absent from the selected source invento
 - [merge_approval_service](modules/merge_approval_service.md) - Record, read and redeem an independent approval that waits for the delivery merge.
 - [migrations_env](modules/migrations_env.md) - Alembic environment configuration.
 - [modelAwareRouting](modules/modelAwareRouting.md) - `frontend/src/test/fixtures/modelAwareRouting.ts`
+- [modelCardsModel](modules/modelCardsModel.md) - `frontend/src/components/team/modelCardsModel.ts`
 - [modelRouting](modules/modelRouting.md) - `frontend/src/utils/modelRouting.ts`
 - [modelRouting.test](modules/modelRouting.test.md) - `frontend/src/utils/modelRouting.test.ts`
 - [model_card_service](modules/model_card_service.md) - Model cards: reads for planning readers, audited writes for catalog authors.
@@ -3124,6 +3169,9 @@ Retained history; these declarations are absent from the selected source invento
 - [qualify_iteration_job](modules/qualify_iteration_job.md) - Issue one selected workflow job receipt in a coordinator-owned disposable runner.
 - [query_limits](modules/query_limits.md) - Explicit response cardinality bounds for synchronous API surfaces.
 - [quota](modules/quota.md) - /** Amounts arrive as decimal strings (exact on every database); numbers are accepted too. */
+- [quotaAdmin.en](modules/quotaAdmin.en.md) - `frontend/src/i18n/quotaAdmin.en.ts`
+- [quotaAdmin.ru](modules/quotaAdmin.ru.md) - `frontend/src/i18n/quotaAdmin.ru.ts`
+- [quotaAdminModel](modules/quotaAdminModel.md) - `frontend/src/components/team/quotaAdminModel.ts`
 - [quotaPlanning](modules/quotaPlanning.md) - `frontend/src/components/capacity/quotaPlanning.ts`
 - [quota_planning](modules/quota_planning.md) - Planning agent work by supplier quota instead of days of availability.
 - [record_release_deployment](modules/record_release_deployment.md) - Record a verified self-hosted deployment on its WorkChord release.
@@ -3284,11 +3332,13 @@ Retained history; these declarations are absent from the selected source invento
 - [source_link_policy](modules/source_link_policy.md) - One policy for the source link carried by intakes and tasks.
 - [sql_semantics](modules/sql_semantics.md) - Cross-dialect SQL expressions for the supported SQLite/PostgreSQL window.
 - [src_main](modules/src_main.md) - `frontend/src/main.tsx`
-- [start_demo_workspace](modules/start_demo_workspace.md) - Start a throwaway WorkChord with seed data and the published demo admin key.
+- [start_demo_workspace](modules/start_demo_workspace.md) - Start a throwaway WorkChord with seed data and a local admin code for the browser.
 - [status](modules/status.md) - Deterministic DBM task/gate status amendment evaluation.
 - [statusScopes](modules/statusScopes.md) - `frontend/src/features/agentTeamSetup/statusScopes.ts`
 - [statusScopes.test](modules/statusScopes.test.md) - `frontend/src/features/agentTeamSetup/statusScopes.test.ts`
 - [stepUp](modules/stepUp.md) - /** * The one place that asks a person to confirm a sensitive admin change. The API client reports a * refused write here, the prompt component shows the question, and the write is sent again once the * person has confirmed, so the form that made it stays exactly as it was. */
+- [supplierQuota](modules/supplierQuota.md) - `frontend/src/types/supplierQuota.ts`
+- [supplierQuotaService](modules/supplierQuotaService.md) - `frontend/src/services/supplierQuotaService.ts`
 - [supplier_accounts](modules/supplier_accounts.md) - Supplier accounts: agent quota measurements, admin commands and reads for operators and PM agents.
 - [supplier_capacity_service](modules/supplier_capacity_service.md) - Model capacity: how much planned work a catalog model, and each agent bound to it, can still take.
 - [supplier_limit_service](modules/supplier_limit_service.md) - Limits on what agents may draw from their supplier account, and where work is refused because of them.
@@ -3471,6 +3521,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_manual_provenance_record](modules/test_manual_provenance_record.md) - Recorded provenance lets work resolved outside recorded runs receive an ordinary independent review.
 - [test_manual_review_provenance](modules/test_manual_review_provenance.md) - Authenticated human delivery still requires an assigned agent decision in a strict project.
 - [test_mcp_proxy_host_header](modules/test_mcp_proxy_host_header.md) - The stock frontend proxy must forward MCP requests with the client's Host port.
+- [test_mcp_quota_card_tools](modules/test_mcp_quota_card_tools.md) - MCP tools for supplier quota, model capacity and model cards: same content and authority as the HTTP reads.
 - [test_mcp_tool_annotations](modules/test_mcp_tool_annotations.md) - Every MCP tool tells clients whether it reads, writes, or removes.
 - [test_metric_matches](modules/test_metric_matches.md) - A work-metric count and the list it opens are chosen by the same predicate.
 - [test_mobile_contract](modules/test_mobile_contract.md) - Android's golden examples are derived from current canonical backend schemas.
@@ -4563,6 +4614,7 @@ Retained history; these declarations are absent from the selected source invento
 - [mcp-agent_create_backlog_task](flows/mcp-agent_create_backlog_task.md) - entry: `agent_create_backlog_task`
 - [mcp-agent_create_iteration](flows/mcp-agent_create_iteration.md) - entry: `agent_create_iteration`
 - [mcp-agent_create_model_binding](flows/mcp-agent_create_model_binding.md) - entry: `agent_create_model_binding`
+- [mcp-agent_create_model_card](flows/mcp-agent_create_model_card.md) - entry: `agent_create_model_card`
 - [mcp-agent_create_model_catalog_entry](flows/mcp-agent_create_model_catalog_entry.md) - entry: `agent_create_model_catalog_entry`
 - [mcp-agent_create_planning_task](flows/mcp-agent_create_planning_task.md) - entry: `agent_create_planning_task`
 - [mcp-agent_create_project](flows/mcp-agent_create_project.md) - entry: `agent_create_project`
@@ -4589,11 +4641,14 @@ Retained history; these declarations are absent from the selected source invento
 - [mcp-agent_get_iteration_plan_readiness](flows/mcp-agent_get_iteration_plan_readiness.md) - entry: `agent_get_iteration_plan_readiness`
 - [mcp-agent_get_merge_approval](flows/mcp-agent_get_merge_approval.md) - entry: `agent_get_merge_approval`
 - [mcp-agent_get_model_binding](flows/mcp-agent_get_model_binding.md) - entry: `agent_get_model_binding`
+- [mcp-agent_get_model_capacity](flows/mcp-agent_get_model_capacity.md) - entry: `agent_get_model_capacity`
+- [mcp-agent_get_model_card](flows/mcp-agent_get_model_card.md) - entry: `agent_get_model_card`
 - [mcp-agent_get_model_catalog_entry](flows/mcp-agent_get_model_catalog_entry.md) - entry: `agent_get_model_catalog_entry`
 - [mcp-agent_get_my_reviews](flows/mcp-agent_get_my_reviews.md) - entry: `agent_get_my_reviews`
 - [mcp-agent_get_my_work](flows/mcp-agent_get_my_work.md) - entry: `agent_get_my_work`
 - [mcp-agent_get_pipeline](flows/mcp-agent_get_pipeline.md) - entry: `agent_get_pipeline`
 - [mcp-agent_get_run_detail](flows/mcp-agent_get_run_detail.md) - entry: `agent_get_run_detail`
+- [mcp-agent_get_supplier_quota](flows/mcp-agent_get_supplier_quota.md) - entry: `agent_get_supplier_quota`
 - [mcp-agent_get_task_actions](flows/mcp-agent_get_task_actions.md) - entry: `agent_get_task_actions`
 - [mcp-agent_get_task_context](flows/mcp-agent_get_task_context.md) - entry: `agent_get_task_context`
 - [mcp-agent_get_task_detail](flows/mcp-agent_get_task_detail.md) - entry: `agent_get_task_detail`
@@ -4609,6 +4664,7 @@ Retained history; these declarations are absent from the selected source invento
 - [mcp-agent_list_assignments_page](flows/mcp-agent_list_assignments_page.md) - entry: `agent_list_assignments_page`
 - [mcp-agent_list_delivery_dependencies](flows/mcp-agent_list_delivery_dependencies.md) - entry: `agent_list_delivery_dependencies`
 - [mcp-agent_list_model_bindings](flows/mcp-agent_list_model_bindings.md) - entry: `agent_list_model_bindings`
+- [mcp-agent_list_model_cards](flows/mcp-agent_list_model_cards.md) - entry: `agent_list_model_cards`
 - [mcp-agent_list_model_catalog](flows/mcp-agent_list_model_catalog.md) - entry: `agent_list_model_catalog`
 - [mcp-agent_list_my_claims](flows/mcp-agent_list_my_claims.md) - entry: `agent_list_my_claims`
 - [mcp-agent_list_my_runs](flows/mcp-agent_list_my_runs.md) - entry: `agent_list_my_runs`
@@ -4639,6 +4695,7 @@ Retained history; these declarations are absent from the selected source invento
 - [mcp-agent_renew_claim](flows/mcp-agent_renew_claim.md) - entry: `agent_renew_claim`
 - [mcp-agent_renew_my_work](flows/mcp-agent_renew_my_work.md) - entry: `agent_renew_my_work`
 - [mcp-agent_report_discovery](flows/mcp-agent_report_discovery.md) - entry: `agent_report_discovery`
+- [mcp-agent_report_supplier_quota](flows/mcp-agent_report_supplier_quota.md) - entry: `agent_report_supplier_quota`
 - [mcp-agent_requeue_recovery](flows/mcp-agent_requeue_recovery.md) - entry: `agent_requeue_recovery`
 - [mcp-agent_retarget_delivery_dependency](flows/mcp-agent_retarget_delivery_dependency.md) - entry: `agent_retarget_delivery_dependency`
 - [mcp-agent_reviews_resource](flows/mcp-agent_reviews_resource.md) - entry: `agent_reviews_resource`

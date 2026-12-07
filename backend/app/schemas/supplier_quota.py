@@ -234,7 +234,8 @@ class SupplierAllocationResponse(BaseModel):
     spent: Optional[Decimal]
     reserved: Optional[Decimal]
     remaining: Optional[Decimal]
-    share_of_total_percent: Decimal
+    # Hidden from worker agents: with the amount it would reveal the account total.
+    share_of_total_percent: Optional[Decimal]
     spent_percent: Decimal
     limit_reached: bool
     updated_at: datetime
@@ -250,9 +251,10 @@ class SupplierCostLimits(BaseModel):
     min_reservation: Optional[Decimal]
     allocated: Optional[Decimal]
     unallocated: Optional[Decimal]
-    spent_percent: Decimal
-    reserved_percent: Decimal
-    allocated_percent: Decimal
+    # Hidden from worker agents, who see only their own allocation.
+    spent_percent: Optional[Decimal]
+    reserved_percent: Optional[Decimal]
+    allocated_percent: Optional[Decimal]
     # No work is handed to the account's agents: less than the smallest reservation is left.
     limit_reached: bool
     allocations: list[SupplierAllocationResponse]
@@ -451,6 +453,8 @@ class SupplierCapacity(BaseModel):
     account_remaining_units: Optional[Decimal] = None
     allocation_remaining: Optional[Decimal] = None
     available_units: Optional[Decimal] = None
+    # Worker reads only: "account" when the account's remainder, not the own allocation, is the tighter limit.
+    limited_by: Optional[Literal["account"]] = None
     weight: Optional[SupplierCapacityWeight] = None
     available_hours: Optional[Decimal] = None
     target_utilization_percent: Optional[Decimal] = None

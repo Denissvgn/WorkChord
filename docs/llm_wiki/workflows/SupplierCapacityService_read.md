@@ -5,16 +5,19 @@
 
 > Capacity per model and per agent, narrowed by account, catalog model or agent.
 
+A worker (``access`` worker) reads only its own agent: its available hours and own allocation.
+
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
 1. `time.as_utc`
 2. `time.utc_now`
-3. `authority.internal_authority`
-4. `supplier_quota_service.SupplierQuotaError`
-5. `authority.internal_authority`
+3. `authority.AuthorityError`
+4. `authority.internal_authority`
+5. `supplier_quota_service.SupplierQuotaError`
 6. `authority.internal_authority`
 7. `authority.internal_authority`
+8. `authority.internal_authority`
 
 ## Touches
 

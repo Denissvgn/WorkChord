@@ -43,14 +43,15 @@ What the connected agent read from its harness usage display.
 flowchart LR
     n0["SupplierQuotaMeasurement (backend/app/schemas/supplier_quota.py)"]
     n1["BaseModel"]
-    n2["record_supplier_quota_measurement (backend/app/routers/supplier_accounts.py)"]
-    n3["SupplierQuotaService.record_measurement (backend/app/services/supplier_quota_service.py)"]
-    n4["backend/tests/test_supplier_cost_limits.py"]
-    n5["test_a_measurement_in_flight_rechecks_the_link_and_state_under_the_lock (backend/tests/test_supplier_quota.py)"]
-    n6["test_a_passed_reset_reads_as_reset_and_the_next_write_materializes_it (backend/tests/test_supplier_quota.py)"]
-    n7["test_measurement_validation_and_refusals (backend/tests/test_supplier_quota.py)"]
-    n8["test_window_keys_and_session_limits_are_bounded (backend/tests/test_supplier_quota.py)"]
-    n9["_measure (backend/tests/test_supplier_run_charges.py)"]
+    n2["backend/app/mcp_agent_tools.py"]
+    n3["record_supplier_quota_measurement (backend/app/routers/supplier_accounts.py)"]
+    n4["SupplierQuotaService.record_measurement (backend/app/services/supplier_quota_service.py)"]
+    n5["backend/tests/test_supplier_cost_limits.py"]
+    n6["test_a_measurement_in_flight_rechecks_the_link_and_state_under_the_lock (backend/tests/test_supplier_quota.py)"]
+    n7["test_a_passed_reset_reads_as_reset_and_the_next_write_materializes_it (backend/tests/test_supplier_quota.py)"]
+    n8["test_measurement_validation_and_refusals (backend/tests/test_supplier_quota.py)"]
+    n9["test_window_keys_and_session_limits_are_bounded (backend/tests/test_supplier_quota.py)"]
+    n10["_measure (backend/tests/test_supplier_run_charges.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -60,15 +61,17 @@ flowchart LR
     n7 --> n0
     n8 --> n0
     n9 --> n0
+    n10 --> n0
     click n0 "../modules/schemas_supplier_quota.md"
-    click n2 "../modules/supplier_accounts.md"
-    click n3 "../modules/supplier_quota_service.md"
-    click n4 "../modules/test_supplier_cost_limits.md"
-    click n5 "../modules/test_supplier_quota.md"
+    click n2 "../modules/mcp_agent_tools.md"
+    click n3 "../modules/supplier_accounts.md"
+    click n4 "../modules/supplier_quota_service.md"
+    click n5 "../modules/test_supplier_cost_limits.md"
     click n6 "../modules/test_supplier_quota.md"
     click n7 "../modules/test_supplier_quota.md"
     click n8 "../modules/test_supplier_quota.md"
-    click n9 "../modules/test_supplier_run_charges.md"
+    click n9 "../modules/test_supplier_quota.md"
+    click n10 "../modules/test_supplier_run_charges.md"
 ```
 
 ### Summary
@@ -87,6 +90,7 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `mcp_agent_tools` | import | [mcp_agent_tools](../modules/mcp_agent_tools.md) | — |
 | `record_supplier_quota_measurement` | type_reference | [supplier_accounts](../modules/supplier_accounts.md) | — |
 | `SupplierQuotaService.record_measurement` | type_reference | [supplier_quota_service](../modules/supplier_quota_service.md) | — |
 | `test_supplier_cost_limits` | import | [test_supplier_cost_limits](../modules/test_supplier_cost_limits.md) | — |

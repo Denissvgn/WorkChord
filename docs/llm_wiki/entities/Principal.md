@@ -101,4 +101,4 @@ flowchart LR
 | `delivery_dependency_service` | import | [delivery_dependency_service](../modules/delivery_dependency_service.md) | — |
 | `discussion_service` | import | [discussion_service](../modules/discussion_service.md) | — |
 
-> References: showing 12 of 101 logical references; 89 omitted by the 12-row generated summary limit.
+> References: showing 12 of 102 logical references; 90 omitted by the 12-row generated summary limit.

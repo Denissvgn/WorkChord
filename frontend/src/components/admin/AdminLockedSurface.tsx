@@ -11,7 +11,7 @@ import { useAdminUnlock } from './useAdminUnlock';
 /** The admin-only surfaces that share the explanation. Each has a name and a line on what is hidden. */
 export type AdminSurface =
     | 'connect' | 'models' | 'members' | 'memberConnection' | 'profileLink'
-    | 'setup' | 'pipeline' | 'evidence' | 'snapshots' | 'settings';
+    | 'quotas' | 'setup' | 'pipeline' | 'evidence' | 'snapshots' | 'settings';
 
 /**
  * Stands where an admin-only surface would be while the admin view is off: it names the surface,

@@ -24,6 +24,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.authority import AuthorityError, internal_authority
 from app.commands import atomic_command
+from app.services.agent_service import actor_has_scope
 from app.models.agent import AgentActor, AgentModelBinding, AgentModelCatalogEntry, AgentRun
 from app.models.supplier_quota import (
     AMOUNT_SCALE,
@@ -58,7 +59,7 @@ SUBSCRIPTION_WINDOW = "weekly"
 API_WINDOW = "month"
 MEASUREMENT_AUTHORIZATION = "supplier_measurement_actor"
 
-FULL, AGENT, PERCENT = "full", "agent", "percent"
+FULL, AGENT, PERCENT, WORKER = "full", "agent", "percent", "worker"
 
 
 class SupplierQuotaError(RuntimeError):
@@ -159,12 +160,14 @@ async def lock_actors(db, actor_ids) -> dict[int, AgentActor]:
     return {actor.id: actor for actor in actors}
 
 
-def read_access(authority) -> str:
+def read_access(authority, *, worker_ok: bool = False) -> str:
     """full (operators, trusted local), agent (PM readers: amounts, ledger without principal), percent (people)."""
     if authority is None:
         return FULL
     if authority.kind == "agent":
         if not authority.scopes.intersection({"planning:read", "team:read", "admin"}):
+            if worker_ok:
+                return WORKER
             raise AuthorityError("agent_scope_required", "Reading supplier accounts needs planning:read or team:read.")
         return FULL if authority.operator else AGENT
     if authority.operator or authority.local and not authority.read_only:
@@ -322,8 +325,11 @@ class SupplierQuotaService:
         }
 
     async def account_view(self, account: SupplierAccount, *, access: str = FULL,
-                           now: Optional[datetime] = None) -> dict[str, Any]:
+                           now: Optional[datetime] = None, viewer: Optional[AgentActor] = None) -> dict[str, Any]:
         now = as_utc(now or utc_now())
+        worker = access == WORKER
+        if worker:
+            access = PERCENT
         amounts = access != PERCENT
         windows = []
         for window in await self._windows(account.id):
@@ -340,7 +346,7 @@ class SupplierQuotaService:
         flagged = None if not amounts else await SupplierRunService(self.db, self).flag_counts(account.id, now)
         from app.services.supplier_limit_service import SupplierLimitService
         limits = await SupplierLimitService(self.db, self).view(account, access=access, now=now)
-        return {
+        view = {
             **limits,
             "min_reservation": None if hidden_charge else account.min_reservation,
             "id": account.id, "key": account.key, "name": account.name, "provider": account.provider,
@@ -357,6 +363,34 @@ class SupplierQuotaService:
                         "enabled": actor.enabled, "session_limited_until": self.session_limit(actor, now)}
                        for actor in actors],
         }
+        return await self._worker_view(account, view, viewer, now) if worker else view
+
+    async def _worker_view(self, account: SupplierAccount, view: dict[str, Any], viewer: Optional[AgentActor],
+                           now: datetime) -> dict[str, Any]:
+        """What a worker sees of its account: itself, the windows for its models, its own allocation and refusals."""
+        if viewer is None:
+            raise AuthorityError("agent_scope_required", "A worker reads only its own supplier data.")
+        keys = set((await self.db.scalars(
+            select(AgentModelCatalogEntry.key).join(AgentModelBinding,
+                                                    AgentModelBinding.model_catalog_id == AgentModelCatalogEntry.id)
+            .where(AgentModelBinding.actor_id == viewer.id, AgentModelBinding.enabled.is_(True)))).all())
+        view["windows"] = [window for window in view["windows"]
+                           if not window["applies_to"] or keys.intersection(window["applies_to"])]
+        view["actors"] = [item for item in view["actors"] if item["id"] == viewer.id]
+        view.update(flagged_runs=None, min_reservation=None, default_run_charge=None)
+        from app.services.supplier_limit_service import SupplierLimitService
+        limits = await SupplierLimitService(self.db, self).view(account, access=AGENT, now=now)
+        view["limit_notices"] = [notice for notice in limits["limit_notices"] if notice["actor_id"] == viewer.id]
+        cost = limits["cost_limits"]
+        if cost is not None:
+            own = [{**item, "share_of_total_percent": None}
+                   for item in cost["allocations"] if item["actor_id"] == viewer.id]
+            cost = {**cost, "total": None, "spent": None, "reserved": None, "remaining": None,
+                    "min_reservation": None, "allocated": None, "unallocated": None,
+                    "spent_percent": None, "reserved_percent": None, "allocated_percent": None,
+                    "allocations": own}
+        view["cost_limits"] = cost
+        return view
 
     @staticmethod
     def session_limit(actor: AgentActor, now: Optional[datetime] = None) -> Optional[datetime]:
@@ -557,7 +591,8 @@ class SupplierQuotaService:
         view = None
         if account is not None:
             with internal_authority(self.db):
-                view = await self.account_view(account, access=AGENT)
+                pm = any(actor_has_scope(actor, scope) for scope in ("planning:read", "team:read", "admin"))
+                view = await self.account_view(account, access=AGENT if pm else WORKER, viewer=actor)
         return {"actor_id": actor.id, "quota_recorded": recorded, "reason": reason, "account_created": created,
                 "account": view, "session_limited_until": self.session_limit(actor)}
 

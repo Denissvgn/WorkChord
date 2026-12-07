@@ -209,6 +209,80 @@ export interface AgentModelCatalogEntry {
     last_verified_at: string | null;
     created_at: string;
     updated_at: string;
+    /** Cards that describe this entry; filled on catalog reads. */
+    model_cards?: { key: string; name: string; provider: string; state: ModelCardLifecycleState; revision: number }[];
+    /** What the model can still take from its supplier account; hours and percent only are read here. */
+    capacity?: SupplierCapacity | null;
+}
+
+export type ModelCardLifecycleState = 'active' | 'retired';
+
+export interface SupplierCapacityWindow {
+    key: string;
+    remaining_percent: string | number | null;
+    resets_at: string | null;
+    stale: boolean;
+}
+
+export interface SupplierCapacity {
+    status: 'available' | 'learning' | 'unknown';
+    reason: string | null;
+    binding_window?: string | null;
+    available_hours?: string | number | null;
+    windows?: SupplierCapacityWindow[];
+}
+
+export interface ModelCardPriceCliff {
+    threshold_tokens: number;
+    input_per_million: string;
+    output_per_million: string;
+    cached_input_per_million?: string | null;
+}
+
+export interface ModelCardPricing {
+    currency: string;
+    input_per_million: string;
+    output_per_million: string;
+    cached_input_per_million?: string | null;
+    effective_date?: string | null;
+    cliffs: ModelCardPriceCliff[];
+}
+
+export interface ModelCardBenchmark {
+    name: string;
+    score: number;
+    unit: string;
+    rank?: number | null;
+    source_kind: 'independent' | 'vendor';
+    as_of: string;
+}
+
+export interface ModelCardDomainStrength {
+    domain: string;
+    role: 'ceiling' | 'default' | 'subagent' | 'open_weights';
+    note?: string | null;
+}
+
+export interface ModelCard {
+    id: number;
+    key: string;
+    name: string;
+    provider: string;
+    tier_label: string | null;
+    weights: 'open' | 'closed';
+    pricing: ModelCardPricing | null;
+    context_window: number | null;
+    max_output_tokens: number | null;
+    modalities: string[];
+    speed: { output_tokens_per_second?: number | null; typical_task_seconds?: number | null } | null;
+    benchmarks: ModelCardBenchmark[];
+    domain_strengths: ModelCardDomainStrength[];
+    highlights: string[];
+    verdict: string | null;
+    verified_on: string | null;
+    catalog_keys: string[];
+    state: ModelCardLifecycleState;
+    revision: number;
 }
 
 export interface AgentModelCatalogCreate {
@@ -268,6 +342,8 @@ export interface AgentModelBinding {
     run_reference_count: number;
     created_at: string;
     updated_at: string;
+    /** What this agent can still take on the model from its supplier account. */
+    capacity?: SupplierCapacity | null;
 }
 
 export interface AgentModelBindingCreate {
