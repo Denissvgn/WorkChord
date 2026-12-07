@@ -98,17 +98,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| record_maintenance_notice | service.record_pm_notice | 71 | `service.record_pm_notice(window_id, data)` |
-| record_maintenance_notice | _refuse | 73 | `_refuse(exc)` |
-| _refuse | isinstance | 32 | `isinstance(exc, MaintenanceWindowConflict)` |
-| _refuse | HTTPException | 33 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _refuse | exc.detail | 33 | `exc.detail(data not statically known)` |
-| _refuse | isinstance | 34 | `isinstance(exc, LookupError)` |
-| _refuse | HTTPException | 35 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
-| _refuse | str | 36 | `str(exc)` |
-| _refuse | isinstance | 37 | `isinstance(exc, ValueError)` |
-| _refuse | HTTPException | 38 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail={...})` |
-| _refuse | str | 39 | `str(exc)` |
+| record_maintenance_notice | service.record_pm_notice | 77 | `service.record_pm_notice(window_id, data)` |
+| record_maintenance_notice | _refuse | 79 | `_refuse(exc)` |
+| _refuse | isinstance | 38 | `isinstance(exc, MaintenanceWindowConflict)` |
+| _refuse | HTTPException | 39 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _refuse | exc.detail | 39 | `exc.detail(data not statically known)` |
+| _refuse | isinstance | 40 | `isinstance(exc, LookupError)` |
+| _refuse | HTTPException | 41 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
+| _refuse | str | 42 | `str(exc)` |
+| _refuse | isinstance | 43 | `isinstance(exc, ValueError)` |
+| _refuse | HTTPException | 44 | `HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail={...})` |
+| _refuse | str | 45 | `str(exc)` |
 
 ### Boundary effects
 
@@ -118,14 +118,14 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `record_maintenance_notice` | `service.record_pm_notice` | 71 |
-| external_call | `_refuse` | `isinstance` | 32 |
-| external_call | `_refuse` | `HTTPException` | 33 |
-| unresolved_call | `_refuse` | `exc.detail` | 33 |
-| external_call | `_refuse` | `isinstance` | 34 |
-| external_call | `_refuse` | `HTTPException` | 35 |
-| external_call | `_refuse` | `isinstance` | 37 |
-| external_call | `_refuse` | `HTTPException` | 38 |
+| unresolved_call | `record_maintenance_notice` | `service.record_pm_notice` | 77 |
+| external_call | `_refuse` | `isinstance` | 38 |
+| external_call | `_refuse` | `HTTPException` | 39 |
+| unresolved_call | `_refuse` | `exc.detail` | 39 |
+| external_call | `_refuse` | `isinstance` | 40 |
+| external_call | `_refuse` | `HTTPException` | 41 |
+| external_call | `_refuse` | `isinstance` | 43 |
+| external_call | `_refuse` | `HTTPException` | 44 |
 
 ## Behavior
 

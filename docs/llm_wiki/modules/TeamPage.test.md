@@ -11,13 +11,11 @@ _Auto-generated from `frontend/src/pages/TeamPage.test.tsx`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../components/team/directoryModel` | `CONTACT_WINDOW_MS` | — | compiler-dependent |
-| `../features/identity/identityService` | `identityService` | — | compiler-dependent |
-| `../test/adminSession` | `grantTestAdmin`, `revokeTestAdmin`, `testAdminIdentity` | — | compiler-dependent |
-| `../test/identityFixtures` | `localIdentity` | — | compiler-dependent |
 | `../test/pageChrome` | `expectPageChrome` | — | compiler-dependent |
 | `../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../types/agent` | `AgentActorRosterItem`, `AgentModelBinding`, `AgentTeamMemberStatus`, `AgentTeamStatus` | Declaration | erased |
 | `../types/team` | `TeamMemberProfile`, `TeamMemberProfileSkill` | Declaration | erased |
+| `../utils/adminAccess` | `clearAdminApiKey`, `setAdminApiKey` | — | compiler-dependent |
 | `../utils/agentAccess` | `clearAgentApiKey`, `setAgentApiKey` | — | compiler-dependent |
 | `./TeamPage` | `TeamPage` | — | compiler-dependent |
 | `@testing-library/react` | `act`, `screen`, `waitFor`, `within` | — | compiler-dependent |
@@ -28,7 +26,7 @@ _Auto-generated from `frontend/src/pages/TeamPage.test.tsx`._
 | Signal | Values |
 |--------|--------|
 | Constants | `services`, `binding`, `PEOPLE`, `RECENT`, `NOT_RECENT`, `NEVER` |
-| Module calls | `services = hoisted`, `mock`, `mock`, `mock`, `describe` |
+| Module calls | `services = hoisted`, `mock`, `mock`, `mock`, `mock`, `describe` |
 
 ## Local dependency map
 
@@ -38,44 +36,33 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 ```mermaid
 flowchart LR
     n0["frontend/src/components/team/directoryModel.ts"]
-    n1["frontend/src/features/identity/identityService.ts"]
-    n2["frontend/src/pages/TeamPage.test.tsx"]
-    n3["frontend/src/pages/TeamPage.tsx"]
-    n4["frontend/src/test/adminSession.ts"]
-    n5["frontend/src/test/identityFixtures.ts"]
-    n6["frontend/src/test/pageChrome.ts"]
-    n7["frontend/src/test/renderWithProviders.tsx"]
-    n8["frontend/src/types/agent.ts"]
-    n9["frontend/src/types/team.ts"]
-    n10["frontend/src/utils/agentAccess.ts"]
-    n0 --> n8
-    n0 --> n9
-    n2 --> n0
-    n2 --> n1
-    n2 --> n3
-    n2 --> n4
-    n2 --> n5
-    n2 --> n6
-    n2 --> n7
-    n2 --> n8
-    n2 --> n9
-    n2 --> n10
-    n4 --> n1
-    n4 --> n5
-    n5 --> n1
-    n7 --> n1
-    n7 --> n4
+    n1["frontend/src/pages/TeamPage.test.tsx"]
+    n2["frontend/src/pages/TeamPage.tsx"]
+    n3["frontend/src/test/pageChrome.ts"]
+    n4["frontend/src/test/renderWithProviders.tsx"]
+    n5["frontend/src/types/agent.ts"]
+    n6["frontend/src/types/team.ts"]
+    n7["frontend/src/utils/adminAccess.ts"]
+    n8["frontend/src/utils/agentAccess.ts"]
+    n0 --> n5
+    n0 --> n6
+    n1 --> n0
+    n1 --> n2
+    n1 --> n3
+    n1 --> n4
+    n1 --> n5
+    n1 --> n6
+    n1 --> n7
+    n1 --> n8
     click n0 "../modules/directoryModel.md"
-    click n1 "../modules/identityService.md"
-    click n2 "../modules/TeamPage.test.md"
-    click n3 "../modules/TeamPage.md"
-    click n4 "../modules/adminSession.md"
-    click n5 "../modules/identityFixtures.md"
-    click n6 "../modules/pageChrome.md"
-    click n7 "../modules/renderWithProviders.md"
-    click n8 "../modules/types_agent.md"
-    click n9 "../modules/types_team.md"
-    click n10 "../modules/agentAccess.md"
+    click n1 "../modules/TeamPage.test.md"
+    click n2 "../modules/TeamPage.md"
+    click n3 "../modules/pageChrome.md"
+    click n4 "../modules/renderWithProviders.md"
+    click n5 "../modules/types_agent.md"
+    click n6 "../modules/types_team.md"
+    click n7 "../modules/adminAccess.md"
+    click n8 "../modules/agentAccess.md"
 ```
 
 ### Internal neighbors
@@ -83,14 +70,12 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Outbound | [directoryModel](../modules/directoryModel.md) |
-| Outbound | [identityService](../modules/identityService.md) |
 | Outbound | [TeamPage](../modules/TeamPage.md) |
-| Outbound | [adminSession](../modules/adminSession.md) |
-| Outbound | [identityFixtures](../modules/identityFixtures.md) |
 | Outbound | [pageChrome](../modules/pageChrome.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 | Outbound | [types_agent](../modules/types_agent.md) |
 | Outbound | [types_team](../modules/types_team.md) |
+| Outbound | [adminAccess](../modules/adminAccess.md) |
 | Outbound | [agentAccess](../modules/agentAccess.md) |
 
 ### External packages

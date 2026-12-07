@@ -12,7 +12,6 @@ Export/Import API router.
 |--------|---------|
 | `app.commands` | `commit_or_flush`, `command_transaction`, `planning_input_reservation`, `lock_iterations` |
 | `app.database` | `get_db` |
-| `app.http_authority` | `require_workspace_admin` |
 | `app.models.delivery_dependency` | `DeliveryDependency`, `DeliveryDependency` |
 | `app.models.task` | `Task`, `TaskDependency` |
 | `app.query_limits` | `MAX_SYNC_EXPORT_TASKS` |
@@ -20,6 +19,7 @@ Export/Import API router.
 | `app.schemas.iteration` | `IterationCreate` |
 | `app.schemas.task` | `TaskCreate` |
 | `app.schemas.team` | `TeamMemberCreate`, `VacationCreate` |
+| `app.security` | `require_admin_api_key` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
 | `app.services.import_planning_service` | `observe_import_planning` |
 | `app.services.import_review_service` | `apply_reviewed_import`, `apply_reviewed_import` |

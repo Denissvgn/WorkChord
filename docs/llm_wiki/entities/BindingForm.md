@@ -1,6 +1,6 @@
 # BindingForm
 
-**Location:** `frontend/src/components/team/AgentModelAdministration.tsx:91`
+**Location:** `frontend/src/components/team/AgentModelAdministration.tsx:90`
 **Kind:** Interface
 **Bases:** —
 **Module:** [AgentModelAdministration](../modules/AgentModelAdministration.md)

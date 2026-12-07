@@ -7,7 +7,7 @@
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
 1. `agent_service.require_scope`
-2. `agent_service.is_operator_principal`
+2. `agent_service.is_admin_key_principal`
 3. `agent_service.AgentPermissionError`
 4. `agent_service.validate_idempotency_key`
 5. `agent_routing.AgentModelMutationReceipt`

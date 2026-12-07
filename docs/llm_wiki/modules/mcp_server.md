@@ -15,7 +15,6 @@ A planning command rejected by the domain returns its scoped conflict code and p
 | Source | Symbols |
 |--------|---------|
 | `app` | `mcp_agent_tools` |
-| `app.admin_read` | `ADMIN_READ_SCOPE`, `record_admin_read` |
 | `app.agent_key_file` | `AgentKeyFileError`, `read_agent_key_file` |
 | `app.authority` | `AGENT_TASK_READ_SCOPES`, `AGENT_TASK_WRITE_SCOPES`, `AuthorityError` |
 | `app.commands` | `command_transaction`, `AggregateVersionConflict`, `HierarchyScopeError`, `PlanningConflict`, `AggregateVersionConflict`, `HierarchyScopeError` |
@@ -25,11 +24,10 @@ A planning command rejected by the domain returns its scoped conflict code and p
 | `app.maintenance` | `MaintenanceModeError`, `enforce_mcp_access` |
 | `app.models.agent` | `AgentActor` |
 | `app.mutation_versions` | `MissingMutationRevision` |
-| `app.routers.agent` | `admin_reader_actor` |
 | `app.schemas.agent` | `AgentRetainedOutputAttestation` |
 | `app.services.agent_model_catalog_service` | `AgentModelConflictError` |
 | `app.services.agent_routing_service` | `AgentRoutingConflictError` |
-| `app.services.agent_service` | `AgentConflictError`, `AgentPermissionError`, `AgentService`, `actor_has_scope`, `require_scope`, `actor_scopes` |
+| `app.services.agent_service` | `AgentConflictError`, `AgentPermissionError`, `AgentService`, `actor_has_scope`, `require_scope` |
 | `app.services.agent_team_setup_service` | `AgentTeamSetupConflictError` |
 | `app.services.execution_reconciliation` | `reconcile_execution_request` |
 | `app.services.identity_service` | `IdentityService` |
@@ -43,7 +41,6 @@ A planning command rejected by the domain returns its scoped conflict code and p
 | `asyncio` | `asyncio` |
 | `contextlib` | `asynccontextmanager`, `redirect_stdout` |
 | `contextvars` | `ContextVar` |
-| `dataclasses` | `replace` |
 | `json` | `json` |
 | `mcp.server.fastmcp` | `FastMCP` |
 | `mcp.server.fastmcp.exceptions` | `ToolError` |
@@ -76,8 +73,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (42) |
-| Outbound | `backend` (25) |
+| Inbound | `backend` (41) |
+| Outbound | `backend` (23) |
 
 ### External packages
 
@@ -85,7 +82,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 1 |
 
-> All 67 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 64 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -114,8 +111,6 @@ flowchart LR
 | `_require_scope_requirement` | `(actor: AgentActor, required: ScopeRequirement) -> None` | — | Require one scope or any scope from an explicit alternative set. |
 | `_agent_context` | *(async)* `(required_scope: ScopeRequirement = None, *, preview = False) -> AsyncIterator[tuple[Any, AgentActor]]` | `@asynccontextmanager` | Open an authenticated MCP agent DB context. |
 | `_structured_tool_error` | `(exc: Exception) -> str` | — | Return stable, machine-readable conflict and validation errors. |
-| `_admin_read_context` | *(async)* `(*routes: str) -> AsyncIterator[tuple[Any, AgentActor]]` | `@asynccontextmanager` | Open the context of an admin:read read: the agent's own key, read-only, audited per route. |
-| `_admin_read_call` | *(async)* `(routes: tuple[str, ...], func: Callable[[Any, AgentActor], Any]) -> Any` | — | Run an admin:read tool with the same error mapping as every service-backed tool. |
 | `_tool_call` | *(async)* `(required_scope: ScopeRequirement, func: Callable[[Any, AgentActor], Any], *, preview = False) -> Any` | — | Run a service-backed MCP tool and return MCP-safe errors. |
 | `_json_resource` | *(async)* `(required_scope: ScopeRequirement, func: Callable[[Any, AgentActor], Any]) -> str` | — | Return a JSON resource payload through the authenticated MCP context. |
 | `_skill_bundle_prompt` | *(async)* `(value: str) -> str` | — | Authenticate and authorize one role prompt under bundle delivery policy. |

@@ -23,7 +23,7 @@ An independent workspace operator attests the exact submitted candidate, current
 | `app.schemas.review_evidence` | `ReviewEvidenceCommand`, `ReviewEvidenceIssue` |
 | `app.services.agent_routing_policy` | `ROUTING_POLICY_VERSION`, `evaluate_model_envelope` |
 | `app.services.agent_routing_service` | `AgentRoutingConflictError`, `AgentRoutingService`, `AgentRoutingService` |
-| `app.services.agent_service` | `acts_as_authenticated_operator`, `actor_has_scope` |
+| `app.services.agent_service` | `actor_has_scope`, `is_admin_key_principal` |
 | `app.services.review_provenance` | `actor_provenance`, `digest`, `select_reviewer` |
 | `app.utils.time` | `as_utc`, `utc_now` |
 | `datetime` | `datetime`, `timedelta` |

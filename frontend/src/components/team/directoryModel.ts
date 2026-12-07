@@ -10,10 +10,10 @@ export type DirectoryKind = 'person' | 'agent' | 'hybrid';
 export type DirectoryRole = 'pm' | 'worker' | 'reviewer';
 /**
  * Where only the roster is readable, an agent's last contact within `CONTACT_WINDOW_MS`: seen within it,
- * not seen within it, never seen, or disabled. Last contact alone never says that an agent is connected
- * or can take work.
+ * not seen within it, never seen, waiting to be connected (created, not yet turned on), or disabled.
+ * Last contact alone never says that an agent is connected or can take work.
  */
-export type RosterContact = 'recent_contact' | 'no_recent_contact' | 'never_seen' | 'disabled';
+export type RosterContact = 'recent_contact' | 'no_recent_contact' | 'never_seen' | 'waiting' | 'disabled';
 
 /**
  * What a connection cell shows. `team`: the shared state from the server's team status, judged by the
@@ -96,6 +96,8 @@ const inRoleOrder = (roles: (DirectoryRole | null | undefined)[]) => ROLE_ORDER.
 const rolePosition = (role: DirectoryRole | null) => (role ? ROLE_ORDER.indexOf(role) : ROLE_ORDER.length);
 
 const rosterContact = (actor: AgentActorRosterItem, now: number): RosterContact => {
+    // An agent created and waiting to be connected is not enabled yet; without the team status it reads as waiting, not disabled.
+    if (!actor.enabled && actor.lifecycle_state === 'onboarding') return 'waiting';
     if (!actor.enabled || actor.lifecycle_state === 'disabled') return 'disabled';
     if (!actor.last_seen_at) return 'never_seen';
     const seen = Date.parse(actor.last_seen_at);
@@ -111,7 +113,7 @@ const connectionOf = (actor: AgentActorRosterItem, team: TeamStatusIndex, now: n
 /** For a row with several actors, the connection nearest to working: connected first, then ordered by how little remains. */
 const CONNECTION_RANK: string[] = [
     'connected', 'observation_stale', 'awaiting_observation', 'acknowledgement_stale', 'identity_stale', 'identity_refused', 'awaiting_acknowledgement',
-    'delivery_unconfirmed', 'disabled', 'not_configured', 'unknown', 'recent_contact', 'no_recent_contact', 'never_seen',
+    'delivery_unconfirmed', 'disabled', 'not_configured', 'unknown', 'recent_contact', 'no_recent_contact', 'never_seen', 'waiting',
 ];
 const connectionRank = (connection: DirectoryConnection) => {
     const key = connection.basis === 'team' ? connection.member.state : connection.basis === 'roster' ? connection.contact : connection.basis;
@@ -119,23 +121,13 @@ const connectionRank = (connection: DirectoryConnection) => {
     return index < 0 ? CONNECTION_RANK.length : index;
 };
 
-/** The enabled bindings of every actor as the model bindings read returns them; null when that read is not available. */
-export type ModelBindingIndex = AgentModelBinding[] | null;
-
-const defaultOf = (bindings: AgentModelBinding[]): AgentModelBinding | null => {
-    const usable = bindings.filter(binding => binding.enabled);
-    return usable.find(binding => binding.is_default) ?? usable[0] ?? null;
-};
-
 /**
- * The default model of an actor. The roster lists eligible bindings only for an enabled actor, so an agent that
- * is waiting to be connected has none there; its bound models come from the bindings read, the same one the
- * Models tab shows. Undefined (Unknown) when such an actor's bindings cannot be read.
+ * The default model of an actor, from the roster alone. The roster lists the bindings of an enabled actor and of
+ * one waiting to be connected, so a waiting agent shows the model it will run; a disabled actor has none.
  */
-const defaultBinding = (actor: AgentActorRosterItem, bindings: ModelBindingIndex): AgentModelBinding | null | undefined => {
-    const eligible = defaultOf(actor.eligible_model_bindings);
-    if (eligible || actor.enabled) return eligible;
-    return bindings ? defaultOf(bindings.filter(binding => binding.actor_id === actor.id)) : undefined;
+const defaultBinding = (actor: AgentActorRosterItem): AgentModelBinding | null => {
+    const usable = actor.eligible_model_bindings.filter(binding => binding.enabled);
+    return usable.find(binding => binding.is_default) ?? usable[0] ?? null;
 };
 
 /**
@@ -229,12 +221,12 @@ export const UNKNOWN_STATUS: AgentStatus = { model: undefined, connection: { bas
  * refresh fails.
  */
 export const agentStatus = (
-    actors: AgentActorRosterItem[], rosterState: RosterState, now: number, team: TeamStatusIndex = null, bindings: ModelBindingIndex = null,
+    actors: AgentActorRosterItem[], rosterState: RosterState, now: number, team: TeamStatusIndex = null,
 ): AgentStatus => {
     if (rosterState !== 'loaded') return UNKNOWN_STATUS;
     const connections = actors.map(actor => connectionOf(actor, team, now)).sort((a, b) => connectionRank(a) - connectionRank(b));
     return {
-        model: actors[0] ? defaultBinding(actors[0], bindings) : null,
+        model: actors[0] ? defaultBinding(actors[0]) : null,
         connection: connections[0] ?? { basis: 'none' },
         identity: connections.flatMap(connection => (connection.basis === 'team' && connection.member.identity ? [connection.member.identity] : []))[0] ?? null,
     };
@@ -261,11 +253,11 @@ const controllerState = (actor: AgentActorRosterItem, team: TeamStatusIndex): Co
     return id === undefined ? 'unknown' : id === actor.id ? 'current' : 'not_current';
 };
 
-const directoryActor = (actor: AgentActorRosterItem, rosterState: RosterState, now: number, team: TeamStatusIndex, bindings: ModelBindingIndex): DirectoryActor => ({
+const directoryActor = (actor: AgentActorRosterItem, rosterState: RosterState, now: number, team: TeamStatusIndex): DirectoryActor => ({
     actor,
     role: ACTOR_ROLES[actor.role] ?? null,
     controller: controllerState(actor, team),
-    status: agentStatus([actor], rosterState, now, team, bindings),
+    status: agentStatus([actor], rosterState, now, team),
 });
 
 /**
@@ -279,13 +271,12 @@ export const buildDirectory = (
     rosterState: RosterState,
     now: number = Date.now(),
     team: TeamStatusIndex = null,
-    bindings: ModelBindingIndex = null,
 ): DirectoryRow[] => {
     const profileIds = new Set(profiles.map(profile => profile.id));
     const actorsByProfile = new Map<number, DirectoryActor[]>();
     const unlinked: DirectoryActor[] = [];
     for (const actor of roster) {
-        const entry = directoryActor(actor, rosterState, now, team, bindings);
+        const entry = directoryActor(actor, rosterState, now, team);
         if (actor.profile_id != null && profileIds.has(actor.profile_id)) {
             actorsByProfile.set(actor.profile_id, [...(actorsByProfile.get(actor.profile_id) ?? []), entry]);
         } else {
@@ -308,7 +299,7 @@ export const buildDirectory = (
             actors,
             allowedRoles: profile ? profileRoles(profile) : [],
             skills: profile?.skills ?? [],
-            status: agentStatus(actors.map(entry => entry.actor), rosterState, now, team, bindings),
+            status: agentStatus(actors.map(entry => entry.actor), rosterState, now, team),
             rosterState,
         };
     };

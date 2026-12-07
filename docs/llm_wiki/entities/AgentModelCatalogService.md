@@ -56,18 +56,18 @@ Expose secret-free reads and replay-safe admin model mutations.
 ```mermaid
 flowchart LR
     n0["AgentModelCatalogService (backend/app/services/agent_model_catalog_service.py)"]
-    n1["admin_read_model_catalog (backend/app/mcp_agent_tools.py)"]
-    n2["create_agent_model_binding (backend/app/mcp_agent_tools.py)"]
-    n3["create_agent_model_catalog_entry (backend/app/mcp_agent_tools.py)"]
-    n4["disable_agent_model_binding (backend/app/mcp_agent_tools.py)"]
-    n5["disable_agent_model_catalog_entry (backend/app/mcp_agent_tools.py)"]
-    n6["get_agent_model_binding (backend/app/mcp_agent_tools.py)"]
-    n7["get_agent_model_catalog_entry (backend/app/mcp_agent_tools.py)"]
-    n8["list_agent_model_bindings (backend/app/mcp_agent_tools.py)"]
-    n9["list_agent_model_catalog (backend/app/mcp_agent_tools.py)"]
-    n10["update_agent_model_binding (backend/app/mcp_agent_tools.py)"]
-    n11["update_agent_model_catalog_entry (backend/app/mcp_agent_tools.py)"]
-    n12["create_agent_model_binding (backend/app/routers/agent_catalog.py)"]
+    n1["create_agent_model_binding (backend/app/mcp_agent_tools.py)"]
+    n2["create_agent_model_catalog_entry (backend/app/mcp_agent_tools.py)"]
+    n3["disable_agent_model_binding (backend/app/mcp_agent_tools.py)"]
+    n4["disable_agent_model_catalog_entry (backend/app/mcp_agent_tools.py)"]
+    n5["get_agent_model_binding (backend/app/mcp_agent_tools.py)"]
+    n6["get_agent_model_catalog_entry (backend/app/mcp_agent_tools.py)"]
+    n7["list_agent_model_bindings (backend/app/mcp_agent_tools.py)"]
+    n8["list_agent_model_catalog (backend/app/mcp_agent_tools.py)"]
+    n9["update_agent_model_binding (backend/app/mcp_agent_tools.py)"]
+    n10["update_agent_model_catalog_entry (backend/app/mcp_agent_tools.py)"]
+    n11["create_agent_model_binding (backend/app/routers/agent_catalog.py)"]
+    n12["create_agent_model_catalog_entry (backend/app/routers/agent_catalog.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -91,7 +91,7 @@ flowchart LR
     click n8 "../modules/mcp_agent_tools.md"
     click n9 "../modules/mcp_agent_tools.md"
     click n10 "../modules/mcp_agent_tools.md"
-    click n11 "../modules/mcp_agent_tools.md"
+    click n11 "../modules/agent_catalog.md"
     click n12 "../modules/agent_catalog.md"
 ```
 
@@ -105,7 +105,6 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
-| `admin_read_model_catalog` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `create_agent_model_binding` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `create_agent_model_catalog_entry` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `disable_agent_model_binding` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
@@ -117,5 +116,6 @@ flowchart LR
 | `update_agent_model_binding` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `update_agent_model_catalog_entry` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `create_agent_model_binding` | type_reference | [agent_catalog](../modules/agent_catalog.md) | — |
+| `create_agent_model_catalog_entry` | type_reference | [agent_catalog](../modules/agent_catalog.md) | — |
 
-> References: showing 12 of 30 logical references; 18 omitted by the 12-row generated summary limit.
+> References: showing 12 of 29 logical references; 17 omitted by the 12-row generated summary limit.

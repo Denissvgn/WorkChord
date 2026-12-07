@@ -11,19 +11,22 @@ _Auto-generated from `frontend/src/features/identity/AccountMenu.tsx`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../components/common/Button` | `Button` | — | compiler-dependent |
+| `../../components/common/Input` | `Input` | — | compiler-dependent |
 | `../../components/common/Select` | `Select` | — | compiler-dependent |
+| `../../components/settings/protectedQueryKeys` | `protectedQueryKeys` | — | compiler-dependent |
 | `../../hooks/useAdminAccess` | `useAdminAccess` | — | compiler-dependent |
+| `../../services/adminAccessService` | `verifyAdminApiKey` | — | compiler-dependent |
 | `../../services/api` | `api` | — | compiler-dependent |
-| `../../services/stepUp` | `requestStepUp` | — | compiler-dependent |
 | `../../services/teamService` | `teamService` | — | compiler-dependent |
-| `../../utils/apiError` | `getApiErrorMessage` | — | compiler-dependent |
+| `../../utils/adminAccess` | `ADMIN_API_KEY_CHANGED_EVENT`, `clearAdminApiKey`, `hasAdminApiKey`, `setAdminApiKey` | — | compiler-dependent |
+| `../../utils/apiError` | `getApiErrorMessage`, `getApiErrorStatus` | — | compiler-dependent |
 | `./LocalProfilePicker` | `LocalProfilePicker` | — | compiler-dependent |
 | `./accountMenuRow` | `AccountMenuRowContext` | — | compiler-dependent |
-| `./adminUnlockPath` | `signInAgainUrl`, `useAdminUnlockPath` | — | compiler-dependent |
 | `./identityContext` | `useIdentity` | — | compiler-dependent |
 | `./identityService` | `identityService` | — | compiler-dependent |
-| `@tanstack/react-query` | `useQuery` | — | compiler-dependent |
+| `@tanstack/react-query` | `useQuery`, `useQueryClient` | — | compiler-dependent |
 | `lucide-react` | `LogOut`, `User` | — | compiler-dependent |
+| `react` | `FormEvent` | Declaration | erased |
 | `react` | `useCallback`, `useContext`, `useEffect`, `useId`, `useRef`, `useState` | — | compiler-dependent |
 | `react-dom` | `createPortal` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
@@ -54,7 +57,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (3) |
-| Outbound | `frontend` (12) |
+| Outbound | `frontend` (14) |
 
 ### External packages
 
@@ -62,7 +65,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 6 | 0 |
 
-> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 17 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 

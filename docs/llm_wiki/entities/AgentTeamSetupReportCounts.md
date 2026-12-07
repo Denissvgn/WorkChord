@@ -1,7 +1,7 @@
 # AgentTeamSetupReportCounts
 
-**Location:** `backend/app/schemas/agent_team_setup.py:1131`
-**Kind:** Pydantic model
+**Location:** `backend/app/schemas/agent_team_setup.py:1176`
+**Kind:** Class
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
 

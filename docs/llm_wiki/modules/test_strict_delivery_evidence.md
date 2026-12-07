@@ -12,7 +12,6 @@ Delivery identity follows the current authenticated submission.
 |--------|---------|
 | `app.commands` | `commands` |
 | `app.config` | `get_settings` |
-| `app.http_authority` | `require_workspace_admin`, `require_workspace_admin` |
 | `app.main` | `app` |
 | `app.models.agent` | `AgentActor`, `AgentIdempotencyRecord`, `AgentRun`, `AgentTaskAssignment`, `AgentActor`, `AgentModelCatalogEntry` |
 | `app.models.delivery_dependency` | `DeliveryDependency` |
@@ -26,6 +25,7 @@ Delivery identity follows the current authenticated submission.
 | `app.schemas.task_brief` | `BriefCriterion`, `TaskBrief` |
 | `app.schemas.task_domain` | `TaskActionRequest`, `TaskActionRequest` |
 | `app.schemas.task_routing` | `RoutingRung`, `TaskRouting` |
+| `app.security` | `require_admin_api_key`, `require_admin_api_key` |
 | `app.services.agent_service` | `AgentService` |
 | `app.services.delivery_dependency_service` | `DeliveryDependencyService` |
 | `app.services.external_link_service` | `ExternalLinkService` |

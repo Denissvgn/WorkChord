@@ -35,8 +35,10 @@ Profile and skill writes send the original complete observed revisions. Deletion
 | `../ui` | `SlideOverDrawer` | — | compiler-dependent |
 | `./ConnectionState` | `MemberConnectionSummary` | — | compiler-dependent |
 | `./ConnectionSteps` | `ConnectionSteps` | — | compiler-dependent |
+| `./IdentityChangeRemedy` | `IdentityChangeRemedy` | — | compiler-dependent |
 | `./directoryModel` | `AgentStatus`, `DirectoryActor`, `DirectoryRow` | Specifier | compiler-dependent |
 | `./directoryModel` | `UNKNOWN_STATUS`, `actorIdentityLabel`, `actorName`, `connectionLabelKey`, `modelName`, `profileBeneath`, `rosterActorLabel`, `rowProfileName`, `statusKnown` | — | compiler-dependent |
+| `./roleAssignmentModes` | `ASSIGNMENT_MODES_FOR_ROLE` | — | compiler-dependent |
 | `@tanstack/react-query` | `useMutation`, `useQueryClient` | — | compiler-dependent |
 | `lucide-react` | `Plus`, `Trash2` | — | compiler-dependent |
 | `react` | `RefObject` | Specifier | compiler-dependent |
@@ -48,7 +50,7 @@ Profile and skill writes send the original complete observed revisions. Deletion
 | Signal | Values |
 |--------|--------|
 | Exports | `TeamProfileManager` |
-| Constants | `PROFILE_KINDS`, `ASSIGNMENT_MODES`, `emptyProfileForm`, `emptySkillForm`, `MODE_FOR_ROLE` |
+| Constants | `PROFILE_KINDS`, `ASSIGNMENT_MODES`, `emptyProfileForm`, `emptySkillForm` |
 
 ## Local dependency map
 
@@ -71,7 +73,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (2) |
-| Outbound | `frontend` (24) |
+| Outbound | `frontend` (26) |
 
 ### External packages
 
@@ -79,7 +81,7 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 26 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 28 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -87,12 +89,12 @@ flowchart LR
 |-------|------|------|----------------|-------------|
 | [LinkProfileError](../entities/LinkProfileError.md) | Class | 510 | `Error` | — |
 | [LinkStoppedError](../entities/LinkStoppedError.md) | Class | 515 | `Error` | Linking stopped before the agent was linked; the message says why and what, if anything, was left behind. |
-| [TeamProfileManagerProps](../entities/TeamProfileManagerProps.md) | Interface | 94 | — | — |
-| [FormBase](../entities/FormBase.md) | Interface | 110 | — | The profile as it was observed: the editable values and the revisions they were read at stay together. |
+| [TeamProfileManagerProps](../entities/TeamProfileManagerProps.md) | Interface | 96 | — | — |
+| [FormBase](../entities/FormBase.md) | Interface | 112 | — | The profile as it was observed: the editable values and the revisions they were read at stay together. |
 | [ProfileDrawerProps](../entities/ProfileDrawerProps.md) | Interface | 517 | — | — |
-| [ObservedProfile](../entities/ObservedProfile.md) | Type alias | 106 | `ObservedPlanningInput<TeamMemberProfile>` | — |
-| [ProfileContext](../entities/ProfileContext.md) | Type alias | 107 | `ReturnType<typeof usePlanningObservation<TeamMemberProfile>>` | — |
-| [ProfileChoice](../entities/ProfileChoice.md) | Type alias | 320 | `{ kind: 'existing'; profileId: number } \| { kind: 'new' }` | The choice for an agent without a profile: an existing profile by id, or a new profile created for it. |
+| [ObservedProfile](../entities/ObservedProfile.md) | Type alias | 108 | `ObservedPlanningInput<TeamMemberProfile>` | — |
+| [ProfileContext](../entities/ProfileContext.md) | Type alias | 109 | `ReturnType<typeof usePlanningObservation<TeamMemberProfile>>` | — |
+| [ProfileChoice](../entities/ProfileChoice.md) | Type alias | 321 | `{ kind: 'existing'; profileId: number } \| { kind: 'new' }` | The choice for an agent without a profile: an existing profile by id, or a new profile created for it. |
 
 ## Functions
 

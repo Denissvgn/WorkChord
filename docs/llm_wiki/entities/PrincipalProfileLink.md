@@ -1,6 +1,6 @@
 # PrincipalProfileLink
 
-**Location:** `backend/app/models/identity.py:70`
+**Location:** `backend/app/models/identity.py:61`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_identity](../modules/models_identity.md)

@@ -19,13 +19,17 @@
 ```mermaid
 flowchart LR
     n0["frontend/src/components/settings/AdminAccessPanel.test.tsx"]
-    n1["frontend/src/components/settings/protectedQueryKeys.ts"]
-    n2["frontend/src/features/identity/LocalAdminCodeForm.tsx"]
+    n1["frontend/src/components/settings/AdminAccessPanel.tsx"]
+    n2["frontend/src/components/settings/protectedQueryKeys.ts"]
+    n3["frontend/src/features/identity/AccountMenu.tsx"]
     n0 --> n1
-    n2 --> n1
+    n0 --> n2
+    n1 --> n2
+    n3 --> n2
     click n0 "../modules/AdminAccessPanel.test.md"
-    click n1 "../modules/protectedQueryKeys.md"
-    click n2 "../modules/LocalAdminCodeForm.md"
+    click n1 "../modules/AdminAccessPanel.md"
+    click n2 "../modules/protectedQueryKeys.md"
+    click n3 "../modules/AccountMenu.md"
 ```
 
 ### Internal neighbors
@@ -33,4 +37,5 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | [AdminAccessPanel.test](../modules/AdminAccessPanel.test.md) |
-| Inbound | [LocalAdminCodeForm](../modules/LocalAdminCodeForm.md) |
+| Inbound | [AdminAccessPanel](../modules/AdminAccessPanel.md) |
+| Inbound | [AccountMenu](../modules/AccountMenu.md) |

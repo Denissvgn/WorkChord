@@ -13,7 +13,6 @@ the same audited command and read-model paths.
 
 | Source | Symbols |
 |--------|---------|
-| `app.admin_read` | `redact_admin_read` |
 | `app.agent_contract` | `agent_contract_features` |
 | `app.commands` | `commit_or_flush` |
 | `app.config` | `get_settings` |
@@ -86,11 +85,10 @@ the same audited command and read-model paths.
 | `app.services.team_service` | `TeamService` |
 | `app.services.template_service` | `TemplateService` |
 | `app.services.triage_service` | `TriageConflictError`, `TriageService` |
-| `app.settings_read` | `redact_system_settings`, `withholds` |
 | `asyncio` | `asyncio` |
 | `decimal` | `Decimal` |
 | `fastapi` | `HTTPException` |
-| `fastapi.encoders` | `jsonable_encoder`, `jsonable_encoder` |
+| `fastapi.encoders` | `jsonable_encoder` |
 | `hashlib` | `hashlib` |
 | `importlib.metadata` | `PackageNotFoundError`, `version` |
 | `json` | `json` |
@@ -123,7 +121,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (29) |
-| Outbound | `backend` (74) |
+| Outbound | `backend` (72) |
 
 ### External packages
 
@@ -131,7 +129,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 0 |
 
-> All 103 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 101 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -314,10 +312,6 @@ flowchart LR
 | `recommend_assignees_for_task` | *(async)* `(db: AsyncSession, task_id: int) -> list[dict[str, Any]] \| None` | — | MCP handler: recommend assignees for a task. |
 | `recommend_assignees_for_triage` | *(async)* `(db: AsyncSession, triage_item_id: int, iteration_id: Optional[int] = None) -> list[dict[str, Any]] \| None` | — | MCP handler: recommend assignees for triage intake. |
 | `system_runtime_config_status` | *(async)* `(db: AsyncSession) -> dict[str, Any]` | — | MCP handler: return redacted runtime config status. |
-| `_admin_read_payload` | `(value: Any) -> Any` | — | The JSON a REST admin read sends, after the same redaction its middleware applies. |
-| `admin_read_settings` | *(async)* `(db, reader: AgentActor) -> dict[str, Any]` | — | MCP handler: the runtime settings as GET /system-settings returns them to an admin reader. |
-| `admin_read_team_setup_status` | *(async)* `(db, reader: AgentActor, topology_key: str \| None = None) -> dict[str, Any]` | — | MCP handler: team setup status as GET /agent/team-setup/status returns it to an admin reader. |
-| `admin_read_model_catalog` | *(async)* `(db, reader: AgentActor, include_disabled: bool = False) -> dict[str, Any]` | — | MCP handler: the model catalog with actor bindings, as the two model GET routes return them to an admin reader. |
 | `get_task_actions` | *(async)* `(db, actor, task_id)` | — | Return the shared principal-specific command availability. |
 | `get_task_detail` | *(async)* `(db, actor, task_id, limit = 50)` | — | Return bounded UI context, explicitly separate from execution context. |
 | `get_task_progress_history` | *(async)* `(db, actor, task_id, limit = 10, after_id = 0)` | — | Read the same bounded, oldest-first progress history as REST. |

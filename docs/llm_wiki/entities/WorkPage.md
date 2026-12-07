@@ -1,6 +1,6 @@
 # WorkPage
 
-**Location:** `frontend/src/pages/MyWorkPage.tsx:37`
+**Location:** `frontend/src/pages/MyWorkPage.tsx:39`
 **Kind:** Interface
 **Bases:** —
 **Module:** [MyWorkPage](../modules/MyWorkPage.md)

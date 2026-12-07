@@ -26,9 +26,6 @@ _Auto-generated from `WorkspaceIdentity` in `frontend/src/features/identity/iden
 | `observer` | `{ client_label: string \| null; expires_at: string; renewable_until: string } \| null` | No | — | — |
 | `features` | `string[]` | No | — | — |
 | `admin` | `boolean` | No | — | — |
-| `elevated_until` | `string \| null` | No | — | — |
-| `local_admin_confirmed` | `boolean` | No | — | — |
-| `agent_admin_session` | `{ actor_id: number; expires_at: string; renewable: false } \| null` | No | — | — |
 
 ## Methods
 
@@ -40,18 +37,18 @@ _Auto-generated from `WorkspaceIdentity` in `frontend/src/features/identity/iden
 ```mermaid
 flowchart LR
     n0["WorkspaceIdentity (frontend/src/features/identity/identityService.ts)"]
-    n1["frontend/src/components/admin/AgentAdminSession.test.tsx"]
-    n2["frontend/src/components/settings/AdminAccessGate.test.tsx"]
+    n1["frontend/src/components/settings/AdminAccessGate.test.tsx"]
+    n2["frontend/src/components/settings/AdminAccessPanel.test.tsx"]
     n3["frontend/src/components/settings/ConnectedReadersPanel.test.tsx"]
     n4["frontend/src/components/tasks/DeliveryDependencies.test.tsx"]
     n5["frontend/src/components/tasks/GitHubReconciliationPanel.test.tsx"]
     n6["frontend/src/components/tasks/StoppedWork.test.tsx"]
     n7["frontend/src/components/tasks/TaskOwnerAcceptance.test.tsx"]
     n8["frontend/src/components/tasks/TaskPostponement.test.tsx"]
-    n9["frontend/src/components/tasks/TaskRefusalNextSteps.test.tsx"]
-    n10["frontend/src/features/firstRun/GetStartedFlow.test.tsx"]
-    n11["frontend/src/features/firstRun/GetStartedPanel.test.tsx"]
-    n12["frontend/src/features/firstRun/sampleProject.test.tsx"]
+    n9["frontend/src/components/tasks/TaskReadView.operatorKey.test.tsx"]
+    n10["frontend/src/components/tasks/TaskRefusalNextSteps.test.tsx"]
+    n11["frontend/src/features/firstRun/GetStartedFlow.test.tsx"]
+    n12["frontend/src/features/firstRun/GetStartedPanel.test.tsx"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -65,41 +62,41 @@ flowchart LR
     n11 --> n0
     n12 --> n0
     click n0 "../modules/identityService.md"
-    click n1 "../modules/AgentAdminSession.test.md"
-    click n2 "../modules/AdminAccessGate.test.md"
+    click n1 "../modules/AdminAccessGate.test.md"
+    click n2 "../modules/AdminAccessPanel.test.md"
     click n3 "../modules/ConnectedReadersPanel.test.md"
     click n4 "../modules/DeliveryDependencies.test.md"
     click n5 "../modules/GitHubReconciliationPanel.test.md"
     click n6 "../modules/StoppedWork.test.md"
     click n7 "../modules/TaskOwnerAcceptance.test.md"
     click n8 "../modules/TaskPostponement.test.md"
-    click n9 "../modules/TaskRefusalNextSteps.test.md"
-    click n10 "../modules/GetStartedFlow.test.md"
-    click n11 "../modules/GetStartedPanel.test.md"
-    click n12 "../modules/sampleProject.test.md"
+    click n9 "../modules/TaskReadView.operatorKey.test.md"
+    click n10 "../modules/TaskRefusalNextSteps.test.md"
+    click n11 "../modules/GetStartedFlow.test.md"
+    click n12 "../modules/GetStartedPanel.test.md"
 ```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [identityService](../modules/identityService.md) | 0 | `access`, `admin`, `agent_admin_session`, `authenticated`, `authentication_error`, `configured`, `csrf_token`, `elevated_until`, `features`, `local_admin_confirmed`, `mode`, `observer` |
+| [identityService](../modules/identityService.md) | 0 | `access`, `admin`, `authenticated`, `authentication_error`, `configured`, `csrf_token`, `features`, `mode`, `observer`, `principal`, `profile`, `projects` |
 
 ### References
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
-| `AgentAdminSession.test` | import | [AgentAdminSession.test](../modules/AgentAdminSession.test.md) | — |
 | `AdminAccessGate.test` | import | [AdminAccessGate.test](../modules/AdminAccessGate.test.md) | — |
+| `AdminAccessPanel.test` | import | [AdminAccessPanel.test](../modules/AdminAccessPanel.test.md) | — |
 | `ConnectedReadersPanel.test` | import | [ConnectedReadersPanel.test](../modules/ConnectedReadersPanel.test.md) | — |
 | `DeliveryDependencies.test` | import | [DeliveryDependencies.test](../modules/DeliveryDependencies.test.md) | — |
 | `GitHubReconciliationPanel.test` | import | [GitHubReconciliationPanel.test](../modules/GitHubReconciliationPanel.test.md) | — |
 | `StoppedWork.test` | import | [StoppedWork.test](../modules/StoppedWork.test.md) | — |
 | `TaskOwnerAcceptance.test` | import | [TaskOwnerAcceptance.test](../modules/TaskOwnerAcceptance.test.md) | — |
 | `TaskPostponement.test` | import | [TaskPostponement.test](../modules/TaskPostponement.test.md) | — |
+| `TaskReadView.operatorKey.test` | import | [TaskReadView.operatorKey.test](../modules/TaskReadView.operatorKey.test.md) | — |
 | `TaskRefusalNextSteps.test` | import | [TaskRefusalNextSteps.test](../modules/TaskRefusalNextSteps.test.md) | — |
 | `GetStartedFlow.test` | import | [GetStartedFlow.test](../modules/GetStartedFlow.test.md) | — |
 | `GetStartedPanel.test` | import | [GetStartedPanel.test](../modules/GetStartedPanel.test.md) | — |
-| `sampleProject.test` | import | [sampleProject.test](../modules/sampleProject.test.md) | — |
 
-> References: showing 12 of 28 logical references; 16 omitted by the 12-row generated summary limit.
+> References: showing 12 of 20 logical references; 8 omitted by the 12-row generated summary limit.

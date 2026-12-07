@@ -11,7 +11,7 @@ _Auto-generated from `frontend/src/components/admin/AdminViewIndicator.tsx`._
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
 | `../../hooks/useAdminView` | `useAdminView` | — | compiler-dependent |
-| `lucide-react` | `Eye`, `LockKeyhole`, `ShieldCheck` | — | compiler-dependent |
+| `lucide-react` | `LockKeyhole`, `ShieldCheck` | — | compiler-dependent |
 | `react-i18next` | `useTranslation` | — | compiler-dependent |
 
 ## Module Signals
@@ -27,18 +27,15 @@ _Auto-generated from `frontend/src/components/admin/AdminViewIndicator.tsx`._
 flowchart LR
     n0["frontend/src/components/admin/AdminViewIndicator.test.tsx"]
     n1["frontend/src/components/admin/AdminViewIndicator.tsx"]
-    n2["frontend/src/components/admin/AgentAdminSession.test.tsx"]
-    n3["frontend/src/components/layout/AppTopNav.tsx"]
-    n4["frontend/src/hooks/useAdminView.ts"]
+    n2["frontend/src/components/layout/AppTopNav.tsx"]
+    n3["frontend/src/hooks/useAdminView.ts"]
     n0 --> n1
-    n1 --> n4
+    n1 --> n3
     n2 --> n1
-    n3 --> n1
     click n0 "../modules/AdminViewIndicator.test.md"
     click n1 "../modules/AdminViewIndicator.md"
-    click n2 "../modules/AgentAdminSession.test.md"
-    click n3 "../modules/AppTopNav.md"
-    click n4 "../modules/useAdminView.md"
+    click n2 "../modules/AppTopNav.md"
+    click n3 "../modules/useAdminView.md"
 ```
 
 ### Internal neighbors
@@ -46,7 +43,6 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | [AdminViewIndicator.test](../modules/AdminViewIndicator.test.md) |
-| Inbound | [AgentAdminSession.test](../modules/AgentAdminSession.test.md) |
 | Inbound | [AppTopNav](../modules/AppTopNav.md) |
 | Outbound | [useAdminView](../modules/useAdminView.md) |
 

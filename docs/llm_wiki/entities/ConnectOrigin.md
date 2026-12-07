@@ -1,6 +1,6 @@
 # ConnectOrigin
 
-**Location:** `frontend/src/components/team/ConnectAgentSteps.tsx:69`
+**Location:** `frontend/src/components/team/ConnectAgentSteps.tsx:73`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [ConnectAgentSteps](../modules/ConnectAgentSteps.md)

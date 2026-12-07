@@ -10,9 +10,8 @@ _Auto-generated from `frontend/src/services/api.ts`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
-| `../utils/adminAccess` | `removeLegacyAdminApiKey` | — | compiler-dependent |
+| `../utils/adminAccess` | `getAdminApiKey` | — | compiler-dependent |
 | `../utils/agentAccess` | `getAgentApiKey` | — | compiler-dependent |
-| `./stepUp` | `requestStepUp`, `stepUpRequestFrom` | — | compiler-dependent |
 | `axios` | `axios`, `AxiosHeaders` | — | compiler-dependent |
 
 ## Module Signals
@@ -21,7 +20,7 @@ _Auto-generated from `frontend/src/services/api.ts`._
 |--------|--------|
 | Exports | `IDENTITY_EXPIRED_EVENT`, `default`, `setSessionIntegrity` |
 | Constants | `IDENTITY_EXPIRED_EVENT`, `api` |
-| Module calls | `removeLegacyAdminApiKey`, `api = create`, `use`, `use` |
+| Module calls | `api = create`, `use`, `use` |
 
 ## Local dependency map
 
@@ -41,8 +40,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (49) |
-| Outbound | `frontend` (3) |
+| Inbound | `frontend` (48) |
+| Outbound | `frontend` (2) |
 
 ### External packages
 
@@ -50,10 +49,10 @@ flowchart LR
 |---|---:|---:|
 | typescript | 1 | 0 |
 
-> All 52 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 50 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `setSessionIntegrity` | `(token: string \| null, sessionOnly: boolean)` | — | `sessionOnly`: the session is the credential (a person's, or an agent's read-only admin session), |
+| `setSessionIntegrity` | `(token: string \| null, human: boolean)` | — | — |

@@ -1,6 +1,6 @@
 # RenderWithDataRouterOptions
 
-**Location:** `frontend/src/test/renderWithProviders.tsx:64`
+**Location:** `frontend/src/test/renderWithProviders.tsx:48`
 **Kind:** Interface
 **Bases:** —
 **Module:** [renderWithProviders](../modules/renderWithProviders.md)

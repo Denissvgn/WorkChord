@@ -10,7 +10,6 @@ _Auto-generated from `frontend/src/components/common/Modal.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
-| `../admin/ReadOnlySessionFieldset` | `ReadOnlySessionFieldset` | — | compiler-dependent |
 | `./dialogLayer` | `useDialogLayer` | — | compiler-dependent |
 | `clsx` | `clsx` | — | compiler-dependent |
 | `lucide-react` | `X` | — | compiler-dependent |
@@ -42,8 +41,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (25) |
-| Outbound | `frontend` (2) |
+| Inbound | `frontend` (22) |
+| Outbound | `frontend` (1) |
 
 ### External packages
 
@@ -51,16 +50,16 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 27 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 23 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ModalProps](../entities/ModalProps.md) | Interface | 9 | — | — |
+| [ModalProps](../entities/ModalProps.md) | Interface | 8 | — | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
-| `Modal` | <pre><code>&#40;&#123;&#10;    open&#44;&#10;    title&#44;&#10;    description&#44;&#10;    children&#44;&#10;    footer&#44;&#10;    onClose&#44;&#10;    closeLabel&#44;&#10;    initialFocusRef&#44;&#10;    closeOnBackdropClick &#61; false&#44;&#10;    closeDisabled &#61; false&#44;&#10;    fullScreen &#61; false&#44;&#10;    className&#44;&#10;    contentClassName&#44;&#10;    footerCommits &#61; true&#44;&#10;&#125;&#58; ModalProps&#41;</code></pre> | — | — |
+| `Modal` | <pre><code>&#40;&#123;&#10;    open&#44;&#10;    title&#44;&#10;    description&#44;&#10;    children&#44;&#10;    footer&#44;&#10;    onClose&#44;&#10;    closeLabel&#44;&#10;    initialFocusRef&#44;&#10;    closeOnBackdropClick &#61; false&#44;&#10;    closeDisabled &#61; false&#44;&#10;    fullScreen &#61; false&#44;&#10;    className&#44;&#10;    contentClassName&#44;&#10;&#125;&#58; ModalProps&#41;</code></pre> | — | — |

@@ -1,6 +1,6 @@
 # SettingsSection
 
-**Location:** `frontend/src/pages/SettingsPage.tsx:69`
+**Location:** `frontend/src/pages/SettingsPage.tsx:67`
 **Kind:** Interface
 **Bases:** —
 **Module:** [SettingsPage](../modules/SettingsPage.md)

@@ -12,11 +12,10 @@ The supervision pipeline places every open task in exactly one stage, in the ord
 
 | Source | Symbols |
 |--------|---------|
-| `app.admin_read` | `record_admin_read_grant` |
-| `app.authority` | `internal_authority`, `internal_authority` |
+| `app.authority` | `internal_authority`, `internal_authority`, `internal_authority` |
 | `app.commands` | `atomic_command`, `commit_or_flush`, `current_command` |
 | `app.config` | `get_settings` |
-| `app.models.agent` | `AgentActor`, `AgentHarnessSession`, `AgentIdempotencyRecord`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRun`, `AgentRunEvent`, `AgentTaskAssignment`, `TaskEvent` |
+| `app.models.agent` | `AgentActor`, `AgentHarnessSession`, `AgentIdempotencyRecord`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRun`, `AgentRunEvent`, `AgentTaskAssignment`, `AgentTeamTopologyMember`, `TaskEvent` |
 | `app.models.delivery_dependency` | `DeliveryDependency` |
 | `app.models.identity` | `Principal` |
 | `app.models.iteration` | `Iteration` |
@@ -66,7 +65,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (78) |
-| Outbound | `backend` (25) |
+| Outbound | `backend` (24) |
 
 ### External packages
 
@@ -74,15 +73,15 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 101 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 100 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [AgentConflictError](../entities/AgentConflictError.md) | 76 | `Exception` | Raised when an agent operation conflicts with current task state. |
-| [AgentPermissionError](../entities/AgentPermissionError.md) | 80 | `Exception` | Raised when an agent lacks a required scope. |
-| [AgentService](../entities/AgentService.md) | 185 | — | Service for agent authentication, task control, and run tracing. |
+| [AgentConflictError](../entities/AgentConflictError.md) | 77 | `Exception` | Raised when an agent operation conflicts with current task state. |
+| [AgentPermissionError](../entities/AgentPermissionError.md) | 81 | `Exception` | Raised when an agent lacks a required scope. |
+| [AgentService](../entities/AgentService.md) | 143 | — | Service for agent authentication, task control, and run tracing. |
 
 ## Functions
 
@@ -93,9 +92,5 @@ flowchart LR
 | `actor_scopes` | `(actor: AgentActor) -> list[str]` | — | Parse an actor scope list. |
 | `actor_has_scope` | `(actor: AgentActor, scope: str) -> bool` | — | Return whether an actor has the requested scope. |
 | `is_admin_key_principal` | `(actor: AgentActor) -> bool` | — | Return whether the actor is the transient operator behind the admin key. |
-| `person_operator_name` | `(principal_id: int) -> str` | — | The transient actor name of a signed-in workspace admin acting in person. |
-| `is_operator_principal` | `(actor: AgentActor) -> bool` | — | Return whether the actor is a transient workspace operator. |
-| `is_admin_reader` | `(actor: AgentActor) -> bool` | — | Whether the actor is the transient reader of an agent's admin:read request. |
-| `acts_as_authenticated_operator` | `(actor: AgentActor, authority) -> bool` | — | Whether a transient operator actor belongs to this request's own credential. |
 | `require_scope` | `(actor: AgentActor, scope: str) -> None` | — | Raise if actor does not have scope. |
 | `validate_idempotency_key` | `(value: Optional[str], *, required: bool = False) -> Optional[str]` | — | Validate one persistence-safe, log-safe idempotency key. |

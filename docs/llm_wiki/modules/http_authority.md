@@ -16,29 +16,23 @@ The restricted onboarding acknowledgement has a dedicated token-only boundary. I
 
 | Source | Symbols |
 |--------|---------|
-| `app.admin_read` | `ADMIN_READ_SCOPE`, `admin_read_route`, `record_admin_read` |
 | `app.authority` | `AGENT_TASK_READ_SCOPES`, `AGENT_TASK_WRITE_SCOPES`, `Authority`, `AuthorityError`, `internal_authority`, `require_project` |
 | `app.config` | `get_settings` |
 | `app.database` | `get_db` |
-| `app.models.agent` | `AgentActor` |
 | `app.models.identity` | `Principal`, `WorkspaceAuthorityState` |
 | `app.models.task` | `Task` |
 | `app.models.user_session` | `UserSession` |
-| `app.security` | `admin_api_key_is_valid`, `same_secret` |
-| `app.services` | `admin_elevation` |
-| `app.services.admin_key_usage` | `record_admin_key_use` |
+| `app.security` | `admin_api_key_is_valid` |
 | `app.services.agent_service` | `AgentService` |
-| `app.services.identity_service` | `IdentityService`, `safe_return_path`, `digest` |
+| `app.services.identity_service` | `IdentityService`, `digest` |
 | `app.services.session_service` | `_get_session_by_token` |
 | `app.settings_read` | `READABLE_SETTINGS_PATHS`, `settings_reader` |
 | `dataclasses` | `replace` |
 | `fastapi` | `Depends`, `Request` |
 | `json` | `json` |
-| `re` | `re` |
 | `secrets` | `secrets` |
 | `sqlalchemy` | `select` |
 | `typing` | `Annotated` |
-| `urllib.parse` | `quote`, `urlsplit`, `urlsplit` |
 
 ## Local dependency map
 
@@ -58,8 +52,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (14) |
-| Outbound | `backend` (15) |
+| Inbound | `backend` (5) |
+| Outbound | `backend` (11) |
 
 ### External packages
 
@@ -67,24 +61,13 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 27 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 16 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `observer_may_send` | `(method, relative)` | — | — |
-| `agent_session_may_send` | `(method, relative)` | — | — |
-| `is_agent_admin_session` | `(authority)` | — | Whether this credential is an agent's read-only admin browser session (not its key). |
-| `_agent_admin_session_context` | *(async)* `(identity, db, principal, session)` | — | The authority of an agent's read-only browser session, or a refusal. |
-| `refuse_agent_session_writes` | *(async)* `(request, db, relative)` | — | Refuse every request but a read and its own sign-out on an agent's admin session. |
-| `is_workspace_admin` | `(authority, *, write = True)` | — | Whether this credential may do workspace admin work. |
-| `require_workspace_admin_authority` | `(authority, *, write = True)` | — | Refuse a credential that is not a workspace admin for this read or write. |
-| `needs_step_up` | `(method, relative)` | — | — |
-| `step_up_refusal` | `(request, authority)` | — | The refusal for a sensitive write without a live elevation, naming how to get one. |
-| `require_step_up` | `(request, authority, relative)` | — | Refuse a sensitive admin write from a session without a live elevation. |
-| `require_workspace_admin` | *(async)* `(request: Request)` | — | Route dependency: admin reads for GET and HEAD, admin writes for every other method. |
 | `public_capability` | `(path, method)` | — | — |
-| `local_request_integrity` | `(request, session)` | — | Whether a write from a confirmed trusted-local session carries its CSRF token. |
 | `resolve_http_identity` | *(async)* `(request, db)` | — | — |
 | `enforce_http_authority` | *(async)* `(request: Request, db: Annotated[object, Depends(get_db, scope='function')])` | — | — |

@@ -24,7 +24,7 @@ An operator can recover existing ownership when the original PM command, authent
 | `app.services` | `execution_planning_window` |
 | `app.services.agent_model_catalog_service` | `AgentModelConflictError` |
 | `app.services.agent_planning_service` | `AgentPlanningService` |
-| `app.services.agent_service` | `acts_as_authenticated_operator`, `actor_has_scope`, `validate_idempotency_key` |
+| `app.services.agent_service` | `actor_has_scope`, `is_admin_key_principal`, `validate_idempotency_key` |
 | `app.services.execution_planning_window` | `digest`, `live_assignments`, `make_window`, `original_ownership` |
 | `app.services.snapshot_service` | `SnapshotService` |
 | `app.services.task_service` | `TaskService` |

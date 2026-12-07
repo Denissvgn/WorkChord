@@ -16,7 +16,7 @@ _Auto-generated from `frontend/src/features/identity/identityService.ts`._
 
 | Signal | Values |
 |--------|--------|
-| Exports | `AccountSession`, `AdminKeyUsage`, `WorkProfile`, `WorkspaceIdentity`, `WorkspacePrincipal`, `WorkspaceRole`, `identityService` |
+| Exports | `AccountSession`, `WorkProfile`, `WorkspaceIdentity`, `identityService` |
 | Constants | `identityService` |
 
 ## Local dependency map
@@ -39,10 +39,10 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (35) |
+| Inbound | `frontend` (24) |
 | Outbound | `frontend` (1) |
 
-> All 36 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 25 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -50,7 +50,4 @@ flowchart LR
 |-------|------|------|----------------|-------------|
 | [WorkProfile](../entities/WorkProfile.md) | Interface | 4 | — | A linked profile is verified; a trusted-local session's own choice is not. |
 | [WorkspaceIdentity](../entities/WorkspaceIdentity.md) | Interface | 6 | — | — |
-| [WorkspacePrincipal](../entities/WorkspacePrincipal.md) | Interface | 32 | — | A person known to the workspace, as an admin sees them. |
-| [AdminKeyUsage](../entities/AdminKeyUsage.md) | Interface | 41 | — | Whether the static admin key (kept for scripts) is set, and its last use. |
-| [AccountSession](../entities/AccountSession.md) | Interface | 46 | — | One session of this account, or on a trusted-local server, one paired reader. |
-| [WorkspaceRole](../entities/WorkspaceRole.md) | Type alias | 43 | `'owner' \| 'operator' \| 'member' \| null` | — |
+| [AccountSession](../entities/AccountSession.md) | Interface | 26 | — | One session of this account, or on a trusted-local server, one paired reader. |

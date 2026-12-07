@@ -1,39 +1,26 @@
 # workspace_member
 
 **Entry point:** `identity.workspace_member`
-**Modules involved:** [admin_elevation](../modules/admin_elevation.md), [authority](../modules/authority.md), [http_authority](../modules/http_authority.md), [identity_service](../modules/identity_service.md), [models_identity](../modules/models_identity.md), [routers_identity](../modules/routers_identity.md), [time](../modules/time.md)
-
-> Grant, change or revoke a workspace role.
-
-The admin roles (owner and operator) are granted and revoked only by a
-signed-in owner or the admin key. At least one enabled human owner remains
-unless the admin key makes the change.
+**Modules involved:** [authority](../modules/authority.md), [identity_service](../modules/identity_service.md), [models_identity](../modules/models_identity.md), [routers_identity](../modules/routers_identity.md)
 
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
-1. `http_authority.require_workspace_admin_authority`
+1. `authority.require_operator`
 2. `identity_service.require_identity_writes`
 3. `authority.AuthorityError`
-4. `authority.internal_authority`
-5. `authority.AuthorityError`
+4. `authority.AuthorityError`
+5. `authority.internal_authority`
 6. `authority.AuthorityError`
-7. `authority.AuthorityError`
-8. `time.utc_now`
-9. `models_identity.WorkspaceMembership`
-10. `time.utc_now`
-11. `models_identity.CommandAudit`
-12. `admin_elevation.end_elevation`
+7. `models_identity.WorkspaceMembership`
+8. `models_identity.CommandAudit`
 
 ## Touches
 
-- [admin_elevation](../modules/admin_elevation.md)
 - [authority](../modules/authority.md)
-- [http_authority](../modules/http_authority.md)
 - [identity_service](../modules/identity_service.md)
 - [models_identity](../modules/models_identity.md)
 - [routers_identity](../modules/routers_identity.md)
-- [time](../modules/time.md)
 
 ## Behavior
 

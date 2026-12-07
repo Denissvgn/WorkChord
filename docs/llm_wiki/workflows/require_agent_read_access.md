@@ -1,23 +1,21 @@
 # require_agent_read_access
 
 **Entry point:** `agent.require_agent_read_access`
-**Modules involved:** [agent_service](../modules/agent_service.md), [config](../modules/config.md), [http_authority](../modules/http_authority.md), [routers_agent](../modules/routers_agent.md), [security](../modules/security.md)
+**Modules involved:** [agent_service](../modules/agent_service.md), [config](../modules/config.md), [routers_agent](../modules/routers_agent.md), [security](../modules/security.md)
 
-> Allow pipeline reads from a workspace admin or a scoped agent key.
+> Allow pipeline reads from a configured admin key or scoped agent key.
 
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
 1. `security.admin_api_key_is_valid`
-2. `http_authority.is_workspace_admin`
-3. `config.get_settings`
-4. `agent_service.require_scope`
+2. `config.get_settings`
+3. `agent_service.require_scope`
 
 ## Touches
 
 - [agent_service](../modules/agent_service.md)
 - [config](../modules/config.md)
-- [http_authority](../modules/http_authority.md)
 - [routers_agent](../modules/routers_agent.md)
 - [security](../modules/security.md)
 

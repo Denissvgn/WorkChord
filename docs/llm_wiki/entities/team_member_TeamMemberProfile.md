@@ -43,17 +43,17 @@ Reusable person profile for durable capability and preference metadata.
 flowchart LR
     n0["TeamMemberProfile (backend/app/models/team_member.py)"]
     n1["Base (backend/app/database.py)"]
-    n2["backend/app/models/__init__.py"]
-    n3["backend/app/models/agent.py"]
-    n4["backend/app/models/project.py"]
-    n5["backend/app/models/task.py"]
-    n6["backend/app/routers/agent.py"]
-    n7["backend/app/routers/identity.py"]
-    n8["backend/app/routers/task_domain.py"]
-    n9["backend/app/services/agent_dispatchability.py"]
-    n10["AgentProfileCatalogService.apply_preset (backend/app/services/agent_profile_catalog_service.py)"]
-    n11["AgentRoutingService._profile_evidence (backend/app/services/agent_routing_service.py)"]
-    n12["AgentRoutingService._profile_revision (backend/app/services/agent_routing_service.py)"]
+    n2["_seed_planning (backend/app/cli/demo_workspace.py)"]
+    n3["backend/app/models/__init__.py"]
+    n4["backend/app/models/agent.py"]
+    n5["backend/app/models/project.py"]
+    n6["backend/app/models/task.py"]
+    n7["backend/app/routers/agent.py"]
+    n8["backend/app/routers/identity.py"]
+    n9["backend/app/routers/task_domain.py"]
+    n10["backend/app/services/agent_dispatchability.py"]
+    n11["AgentProfileCatalogService.apply_preset (backend/app/services/agent_profile_catalog_service.py)"]
+    n12["AgentRoutingService._profile_evidence (backend/app/services/agent_routing_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -68,16 +68,16 @@ flowchart LR
     n12 --> n0
     click n0 "../modules/team_member.md"
     click n1 "../modules/app_database.md"
-    click n2 "../modules/models___init__.md"
-    click n3 "../modules/models_agent.md"
-    click n4 "../modules/models_project.md"
-    click n5 "../modules/models_task.md"
-    click n6 "../modules/routers_agent.md"
-    click n7 "../modules/routers_identity.md"
-    click n8 "../modules/routers_task_domain.md"
-    click n9 "../modules/agent_dispatchability.md"
-    click n10 "../modules/agent_profile_catalog_service.md"
-    click n11 "../modules/agent_routing_service.md"
+    click n2 "../modules/demo_workspace.md"
+    click n3 "../modules/models___init__.md"
+    click n4 "../modules/models_agent.md"
+    click n5 "../modules/models_project.md"
+    click n6 "../modules/models_task.md"
+    click n7 "../modules/routers_agent.md"
+    click n8 "../modules/routers_identity.md"
+    click n9 "../modules/routers_task_domain.md"
+    click n10 "../modules/agent_dispatchability.md"
+    click n11 "../modules/agent_profile_catalog_service.md"
     click n12 "../modules/agent_routing_service.md"
 ```
 
@@ -97,6 +97,7 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `_seed_planning` | call | [demo_workspace](../modules/demo_workspace.md) | 3 |
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `agent` | import | [models_agent](../modules/models_agent.md) | — |
 | `project` | import | [models_project](../modules/models_project.md) | — |
@@ -108,6 +109,5 @@ flowchart LR
 | `AgentProfileCatalogService.apply_preset` | call | [agent_profile_catalog_service](../modules/agent_profile_catalog_service.md) | 1 |
 | `AgentProfileCatalogService.apply_preset` | type_reference | [agent_profile_catalog_service](../modules/agent_profile_catalog_service.md) | — |
 | `AgentRoutingService._profile_evidence` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
-| `AgentRoutingService._profile_revision` | type_reference | [agent_routing_service](../modules/agent_routing_service.md) | — |
 
-> References: showing 12 of 127 logical references; 115 omitted by the 12-row generated summary limit.
+> References: showing 12 of 128 logical references; 116 omitted by the 12-row generated summary limit.

@@ -56,8 +56,6 @@ flowchart LR
     n2 --> n3
     n2 --> n8
     n3 --> n4
-    n7 --> n3
-    n7 --> n4
     n7 --> n6
     click n0 "../modules/taskEditorContract.md"
     click n1 "../modules/TaskOwnerAcceptance.test.md"

@@ -1,6 +1,6 @@
 # NormalizedApiError
 
-**Location:** `frontend/src/utils/apiError.ts:13`
+**Location:** `frontend/src/utils/apiError.ts:12`
 **Kind:** Interface
 **Bases:** —
 **Module:** [apiError](../modules/apiError.md)

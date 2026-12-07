@@ -43,8 +43,6 @@ flowchart LR
     n1 --> n2
     n1 --> n3
     n2 --> n3
-    n4 --> n2
-    n4 --> n3
     click n0 "../modules/ConnectedReadersPanel.test.md"
     click n1 "../modules/ConnectedReadersPanel.md"
     click n2 "../modules/identityContext.md"

@@ -156,32 +156,32 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| project_member | authority.allows | 482 | `authority.allows(project_id, 'manage')` |
-| project_member | AuthorityError | 483 | `AuthorityError(data not statically known)` |
-| project_member | require_identity_writes | 484 | `require_identity_writes(data not statically known)` |
-| require_identity_writes | get_settings | 35 | `get_settings(data not statically known)` |
-| get_settings | Settings | 551 | `Settings(data not statically known)` |
-| require_identity_writes | MaintenanceModeError | 36 | `MaintenanceModeError(operation='identity lifecycle', mode=...)` |
-| require_identity_writes | get_settings | 36 | `get_settings(data not statically known)` |
-| project_member | AuthorityError | 486 | `AuthorityError('invalid_project_role', 'Choose a project role.', 422)` |
-| project_member | internal_authority | 488 | `internal_authority(db)` |
-| internal_authority | db.info.get | 134 | `db.info.get('authority_internal', False)` |
-| project_member | db.get | 489 | `db.get(Principal, principal_id)` |
+| project_member | authority.allows | 298 | `authority.allows(project_id, 'manage')` |
+| project_member | AuthorityError | 299 | `AuthorityError(data not statically known)` |
+| project_member | require_identity_writes | 300 | `require_identity_writes(data not statically known)` |
+| require_identity_writes | get_settings | 31 | `get_settings(data not statically known)` |
+| get_settings | Settings | 539 | `Settings(data not statically known)` |
+| require_identity_writes | MaintenanceModeError | 32 | `MaintenanceModeError(operation='identity lifecycle', mode=...)` |
+| require_identity_writes | get_settings | 32 | `get_settings(data not statically known)` |
+| project_member | AuthorityError | 302 | `AuthorityError('invalid_project_role', 'Choose a project role.', 422)` |
+| project_member | internal_authority | 304 | `internal_authority(db)` |
+| internal_authority | db.info.get | 114 | `db.info.get('authority_internal', False)` |
+| project_member | db.get | 305 | `db.get(Principal, principal_id)` |
 
 ### Boundary effects
 
 | Kind | Target | Step | Line |
 |---|---|---|---:|
-| mutation | `db.add` | `project_member` | 498 |
-| mutation | `db.add` | `project_member` | 499 |
+| mutation | `db.add` | `project_member` | 314 |
+| mutation | `db.add` | `project_member` | 315 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `project_member` | `authority.allows` | 482 |
-| unresolved_call | `internal_authority` | `db.info.get` | 134 |
-| unresolved_call | `project_member` | `db.get` | 489 |
+| unresolved_call | `project_member` | `authority.allows` | 298 |
+| unresolved_call | `internal_authority` | `db.info.get` | 114 |
+| unresolved_call | `project_member` | `db.get` | 305 |
 | step_limit | `project_member` | `first 12 steps` | 0 |
 
 ## Behavior

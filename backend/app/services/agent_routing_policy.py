@@ -603,6 +603,38 @@ VALID_ASSIGNMENT_INTENTS = MappingProxyType(
     }
 )
 
+# The assignment modes a profile linked to an actor of each role holds, so
+# that routing accepts the profile for the work that actor can be given.
+# Authority admits a pm actor to execution, rework and recovery as well as a
+# worker (evaluate_actor_authorization), and every one of those intents
+# requires the execution mode (required_assignment_mode), so a pm profile
+# holds execution next to the ownership mode of its role. Verification is
+# different: it is routed to the reviewer profile named for the task, and that
+# profile's own verification mode is what makes it a reviewer, so no role
+# other than verifier implies it. The Team page offers and creates profiles
+# for an agent from the same mapping.
+ROLE_PROFILE_ASSIGNMENT_MODES: Mapping[str, frozenset[str]] = MappingProxyType(
+    {
+        "pm": frozenset({"ownership", "execution"}),
+        "worker": frozenset({"execution"}),
+        "verifier": frozenset({"verification"}),
+    }
+)
+
+
+def required_assignment_mode(intent: str) -> str:
+    """Return the profile assignment mode routing requires for one intent."""
+
+    try:
+        normalized_intent = AssignmentIntent(str(intent))
+    except ValueError as exc:
+        raise ValueError("Unknown assignment intent") from exc
+    return (
+        "verification"
+        if normalized_intent == AssignmentIntent.VERIFICATION
+        else "execution"
+    )
+
 
 @dataclass(frozen=True)
 class RoutingProfileEvidence:
@@ -1400,11 +1432,7 @@ def evaluate_assignment_compatibility(
     if not actor_profile.automation_enabled:
         blockers.append(RoutingBlockerCode.PROFILE_AUTOMATION_DISABLED.value)
 
-    required_mode = (
-        "verification"
-        if normalized_intent == AssignmentIntent.VERIFICATION
-        else "execution"
-    )
+    required_mode = required_assignment_mode(normalized_intent)
     if required_mode not in actor_profile.assignment_modes:
         blockers.append(RoutingBlockerCode.PROFILE_ASSIGNMENT_MODE_MISSING.value)
 

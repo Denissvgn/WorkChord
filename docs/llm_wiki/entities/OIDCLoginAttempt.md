@@ -1,6 +1,6 @@
 # OIDCLoginAttempt
 
-**Location:** `backend/app/models/identity.py:78`
+**Location:** `backend/app/models/identity.py:69`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_identity](../modules/models_identity.md)
@@ -14,8 +14,6 @@ _Auto-generated from `OIDCLoginAttempt` in `backend/app/models/identity.py`._
 | Name | Type | Default | Description |
 |------|------|---------|-------------|
 | `state_hash` | `Mapped[str]` | `mapped_column(String(64), primary_key=True)` | — |
-| `purpose` | `Mapped[str]` | `mapped_column(String(16), nullable=False, default='login', server_default='login')` | — |
-| `session_id` | `Mapped[int \| None]` | `mapped_column(ForeignKey('user_sessions.id', ondelete='CASCADE', name='fk_oidc_login_attempts_session_id'))` | — |
 | `browser_hash` | `Mapped[str]` | `mapped_column(String(64), nullable=False)` | — |
 | `nonce` | `Mapped[str]` | `mapped_column(String(128), nullable=False)` | — |
 | `verifier` | `Mapped[str]` | `mapped_column(String(128), nullable=False)` | — |
@@ -49,7 +47,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [models_identity](../modules/models_identity.md) | 0 | `browser_hash`, `consumed_at`, `expires_at`, `nonce`, `purpose`, `return_path`, `session_id`, `state_hash`, `verifier` |
+| [models_identity](../modules/models_identity.md) | 0 | `browser_hash`, `consumed_at`, `expires_at`, `nonce`, `return_path`, `state_hash`, `verifier` |
 
 ### Structure
 

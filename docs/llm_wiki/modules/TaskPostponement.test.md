@@ -52,8 +52,6 @@ flowchart LR
     n1 --> n2
     n1 --> n7
     n2 --> n3
-    n6 --> n2
-    n6 --> n3
     n6 --> n5
     click n0 "../modules/TaskPostponement.test.md"
     click n1 "../modules/TaskWorkPanel.md"

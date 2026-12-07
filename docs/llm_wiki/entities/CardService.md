@@ -1,6 +1,6 @@
 # CardService
 
-**Location:** `backend/app/routers/agent_catalog.py:780`
+**Location:** `backend/app/routers/agent_catalog.py:773`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [agent_catalog](../modules/agent_catalog.md)

@@ -204,7 +204,7 @@ flowchart LR
 | domain_result | HTTPException | 62 | `HTTPException(404, detail='Task not found or inaccessible')` |
 | owner_accept_task | TaskBriefService.owner_accept | 290 | `TaskBriefService(db).owner_accept(task_id, data)` |
 | TaskBriefService.owner_accept | require_owner_override | 486 | `require_owner_override(self.db)` |
-| require_owner_override | db.info.get | 123 | `db.info.get('authority')` |
+| require_owner_override | db.info.get | 103 | `db.info.get('authority')` |
 
 ### Boundary effects
 
@@ -219,7 +219,7 @@ flowchart LR
 | external_call | `domain_result` | `HTTPException` | 58 |
 | external_call | `domain_result` | `HTTPException` | 60 |
 | external_call | `domain_result` | `HTTPException` | 62 |
-| unresolved_call | `require_owner_override` | `db.info.get` | 123 |
+| unresolved_call | `require_owner_override` | `db.info.get` | 103 |
 | step_limit | `owner_accept_task` | `first 12 steps` | 0 |
 | truncated_flow | `owner_accept_task` | `depth limit` | 0 |
 

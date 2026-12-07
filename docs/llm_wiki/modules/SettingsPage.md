@@ -17,8 +17,6 @@ _Auto-generated from `frontend/src/pages/SettingsPage.tsx`._
 | `../components/settings/AccessKeysSummary` | `AccessKeysSummary` | — | compiler-dependent |
 | `../components/settings/AdminAccessGate` | `AdminAccessGate` | — | compiler-dependent |
 | `../components/settings/AdminAccessPanel` | `AdminAccessPanel` | — | compiler-dependent |
-| `../components/settings/AdminKeyUsagePanel` | `AdminKeyUsagePanel` | — | compiler-dependent |
-| `../components/settings/AdminMembersPanel` | `AdminMembersPanel` | — | compiler-dependent |
 | `../components/settings/AgentAccessPanel` | `AgentAccessPanel` | — | compiler-dependent |
 | `../components/settings/ConnectedReadersPanel` | `ConnectedReadersPanel` | — | compiler-dependent |
 | `../components/settings/EmailSettingsPanel` | `EmailSettingsPanel` | — | compiler-dependent |
@@ -75,7 +73,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `frontend` (5) |
-| Outbound | `frontend` (28) |
+| Outbound | `frontend` (26) |
 
 ### External packages
 
@@ -83,14 +81,14 @@ flowchart LR
 |---|---:|---:|
 | typescript | 4 | 0 |
 
-> All 33 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 31 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [SavedInPart](../entities/SavedInPart.md) | Interface | 63 | — | One part of a section whose parts are kept in different places. |
-| [SettingsSection](../entities/SettingsSection.md) | Interface | 69 | — | — |
-| [SettingsGroup](../entities/SettingsGroup.md) | Interface | 81 | — | — |
-| [SettingsGroupId](../entities/SettingsGroupId.md) | Type alias | 59 | `'myPreferences' \| 'workspace' \| 'connections' \| 'accessSystem'` | — |
-| [SavedIn](../entities/SavedIn.md) | Type alias | 61 | `'browser' \| 'workspace'` | Where a section's values are kept: in this browser only, or on the server for everyone. |
+| [SavedInPart](../entities/SavedInPart.md) | Interface | 61 | — | One part of a section whose parts are kept in different places. |
+| [SettingsSection](../entities/SettingsSection.md) | Interface | 67 | — | — |
+| [SettingsGroup](../entities/SettingsGroup.md) | Interface | 79 | — | — |
+| [SettingsGroupId](../entities/SettingsGroupId.md) | Type alias | 57 | `'myPreferences' \| 'workspace' \| 'connections' \| 'accessSystem'` | — |
+| [SavedIn](../entities/SavedIn.md) | Type alias | 59 | `'browser' \| 'workspace'` | Where a section's values are kept: in this browser only, or on the server for everyone. |

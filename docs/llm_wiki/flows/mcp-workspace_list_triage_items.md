@@ -55,13 +55,13 @@ sequenceDiagram
     participant p19 as DiscussionService.enqueue
     participant p20 as actor_has_scope
     participant p21 as ReactivationService.evaluate_waiting
-    participant p22 as commit_or_flush
-    participant p23 as DeliveryDependencyService.validate_cycles
-    participant p24 as DiscussionService.recipient_authorized
-    participant p25 as TaskService.reserve_task_version
-    participant p26 as clear_execution_evidence
-    participant p27 as TriageItemStatus
-    participant p28 as TriageService
+    participant p22 as AgentService._runtime_instance_refused
+    participant p23 as commit_or_flush
+    participant p24 as DeliveryDependencyService.validate_cycles
+    participant p25 as DiscussionService.recipient_authorized
+    participant p26 as TaskService.reserve_task_version
+    participant p27 as clear_execution_evidence
+    participant p28 as TriageItemStatus
     participant p29 as ToolError
     participant p30 as func
     p0->>p1: _tool_call
@@ -85,20 +85,20 @@ sequenceDiagram
     p9->>p19: DiscussionService.enqueue
     p13->>p20: actor_has_scope
     p16->>p21: ReactivationService.evaluate_waiting
-    p14->>p22: commit_or_flush
-    p17->>p23: DeliveryDependencyService.validate_cycles
-    p19->>p24: DiscussionService.recipient_authorized
-    p17->>p25: TaskService.reserve_task_version
-    p17->>p26: clear_execution_evidence
-    p2->>p27: TriageItemStatus
-    p2->>p28: TriageService
+    p14->>p22: AgentService._runtime_instance_refused
+    p14->>p23: commit_or_flush
+    p17->>p24: DeliveryDependencyService.validate_cycles
+    p19->>p25: DiscussionService.recipient_authorized
+    p17->>p26: TaskService.reserve_task_version
+    p17->>p27: clear_execution_evidence
+    p2->>p28: TriageItemStatus
     p1-->>p29: ToolError(_structured_tool_error(...))
     p1-->>p30: func(db, actor)
 ```
 
-> Call sequence diagram shows 30 of 337 interactions; 307 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 342 interactions; 312 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 85 (84 omitted); unresolved 1 of 156 (155 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 86 (85 omitted); unresolved 1 of 158 (157 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -112,7 +112,7 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | unresolved | 1 |
 | `backend/app/mcp_server.py:_current_agent_key` | 16 | - | external | 1 |
 | `backend/app/mcp_server.py:_open_db_session` | 20 | - | unresolved | 1 |
-> Omission summary shows 8 of 96 groups; 88 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 100 groups; 92 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -125,9 +125,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 97; effect analysis evaluated: 67, partial: 3, unavailable: 27. Counts include steps omitted from the displayed trace.
+Source steps: 99; effect analysis evaluated: 69, partial: 3, unavailable: 27. Counts include steps omitted from the displayed trace.
 
-Collector observations for 70 source steps with known totals: observed: 320, emitted: 305, omitted: 15. Unavailable totals are excluded.
+Collector observations for 72 source steps with known totals: observed: 328, emitted: 313, omitted: 15. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector omitted observations before flow assembly; displayed effects are partial.
@@ -202,10 +202,10 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| workspace_list_triage_items | _tool_call | 2369 | `_tool_call('tasks:read', ...)` |
-| _tool_call | enforce_mcp_access | 406 | `enforce_mcp_access(required_scope)` |
+| workspace_list_triage_items | _tool_call | 2324 | `_tool_call('tasks:read', ...)` |
+| _tool_call | enforce_mcp_access | 361 | `enforce_mcp_access(required_scope)` |
 | enforce_mcp_access | get_settings | 112 | `get_settings(data not statically known)` |
-| get_settings | Settings | 551 | `Settings(data not statically known)` |
+| get_settings | Settings | 539 | `Settings(data not statically known)` |
 | enforce_mcp_access | scope_requirement_is_mutating | 113 | `scope_requirement_is_mutating(required_scope)` |
 | scope_requirement_is_mutating | isinstance (backend/app/maintenance.p…e_requirement_is_mutating) | 100 | `isinstance(required_scope, str)` |
 | scope_requirement_is_mutating | tuple | 100 | `tuple(required_scope)` |

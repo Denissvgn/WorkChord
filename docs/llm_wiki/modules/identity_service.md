@@ -23,7 +23,6 @@ An agent principal retains the actor’s explicit profile binding. Principal acc
 | `app.models.saved_view` | `SavedView` |
 | `app.models.team_member` | `TeamMemberProfile` |
 | `app.models.user_session` | `UserSession` |
-| `app.services` | `admin_elevation` |
 | `app.utils.time` | `utc_now`, `as_utc` |
 | `base64` | `base64` |
 | `dataclasses` | `replace` |
@@ -55,8 +54,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (62) |
-| Outbound | `backend` (11) |
+| Inbound | `backend` (59) |
+| Outbound | `backend` (10) |
 
 ### External packages
 
@@ -64,13 +63,13 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 0 |
 
-> All 73 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 69 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [IdentityService](../entities/IdentityService.md) | 204 | — | — |
+| [IdentityService](../entities/IdentityService.md) | 200 | — | — |
 
 ## Functions
 

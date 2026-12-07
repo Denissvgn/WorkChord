@@ -60,17 +60,17 @@ Read, update, and resolve catalogued runtime system settings.
 ```mermaid
 flowchart LR
     n0["RuntimeSettingsService (backend/app/services/system_settings_service.py)"]
-    n1["admin_read_settings (backend/app/mcp_agent_tools.py)"]
-    n2["system_runtime_config_status (backend/app/mcp_agent_tools.py)"]
-    n3["get_web_intake_service (backend/app/routers/intake.py)"]
-    n4["get_runtime_settings_service (backend/app/routers/system_settings.py)"]
-    n5["get_system_settings (backend/app/routers/system_settings.py)"]
-    n6["update_app_settings (backend/app/routers/system_settings.py)"]
-    n7["update_github_settings (backend/app/routers/system_settings.py)"]
-    n8["update_llm_settings (backend/app/routers/system_settings.py)"]
-    n9["update_web_intake_settings (backend/app/routers/system_settings.py)"]
-    n10["EmailSettingsService.get_settings (backend/app/services/email_settings_service.py)"]
-    n11["EmailSettingsService.update_settings (backend/app/services/email_settings_service.py)"]
+    n1["system_runtime_config_status (backend/app/mcp_agent_tools.py)"]
+    n2["get_web_intake_service (backend/app/routers/intake.py)"]
+    n3["get_runtime_settings_service (backend/app/routers/system_settings.py)"]
+    n4["get_system_settings (backend/app/routers/system_settings.py)"]
+    n5["update_app_settings (backend/app/routers/system_settings.py)"]
+    n6["update_github_settings (backend/app/routers/system_settings.py)"]
+    n7["update_llm_settings (backend/app/routers/system_settings.py)"]
+    n8["update_web_intake_settings (backend/app/routers/system_settings.py)"]
+    n9["EmailSettingsService.get_settings (backend/app/services/email_settings_service.py)"]
+    n10["EmailSettingsService.update_settings (backend/app/services/email_settings_service.py)"]
+    n11["GitHubStatusService.from_runtime (backend/app/services/github_status_service.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -84,16 +84,16 @@ flowchart LR
     n11 --> n0
     click n0 "../modules/system_settings_service.md"
     click n1 "../modules/mcp_agent_tools.md"
-    click n2 "../modules/mcp_agent_tools.md"
-    click n3 "../modules/routers_intake.md"
+    click n2 "../modules/routers_intake.md"
+    click n3 "../modules/routers_system_settings.md"
     click n4 "../modules/routers_system_settings.md"
     click n5 "../modules/routers_system_settings.md"
     click n6 "../modules/routers_system_settings.md"
     click n7 "../modules/routers_system_settings.md"
     click n8 "../modules/routers_system_settings.md"
-    click n9 "../modules/routers_system_settings.md"
+    click n9 "../modules/email_settings_service.md"
     click n10 "../modules/email_settings_service.md"
-    click n11 "../modules/email_settings_service.md"
+    click n11 "../modules/github_status_service.md"
 ```
 
 ### Summary
@@ -106,7 +106,6 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
-| `admin_read_settings` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `system_runtime_config_status` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `get_web_intake_service` | call | [routers_intake](../modules/routers_intake.md) | 1 |
 | `get_runtime_settings_service` | call | [routers_system_settings](../modules/routers_system_settings.md) | 1 |
@@ -118,5 +117,6 @@ flowchart LR
 | `update_web_intake_settings` | type_reference | [routers_system_settings](../modules/routers_system_settings.md) | — |
 | `EmailSettingsService.get_settings` | call | [email_settings_service](../modules/email_settings_service.md) | 1 |
 | `EmailSettingsService.update_settings` | call | [email_settings_service](../modules/email_settings_service.md) | 1 |
+| `GitHubStatusService.from_runtime` | call | [github_status_service](../modules/github_status_service.md) | 1 |
 
-> References: showing 12 of 17 logical references; 5 omitted by the 12-row generated summary limit.
+> References: showing 12 of 16 logical references; 4 omitted by the 12-row generated summary limit.

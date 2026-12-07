@@ -1,6 +1,6 @@
 # AgentActorCreate
 
-**Location:** `backend/app/schemas/agent.py:204`
+**Location:** `backend/app/schemas/agent.py:203`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)

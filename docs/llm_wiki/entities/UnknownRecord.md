@@ -1,6 +1,6 @@
 # UnknownRecord
 
-**Location:** `frontend/src/utils/apiError.ts:31`
+**Location:** `frontend/src/utils/apiError.ts:30`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [apiError](../modules/apiError.md)

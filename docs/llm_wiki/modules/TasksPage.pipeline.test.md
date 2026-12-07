@@ -14,7 +14,6 @@ _Auto-generated from `frontend/src/pages/TasksPage.pipeline.test.tsx`._
 | `../features/scope/scopeStore` | `useScopeStore` | — | compiler-dependent |
 | `../i18n/i18n` | `i18n` | — | compiler-dependent |
 | `../navigation/LegacyRedirect` | `LegacyRedirect` | — | compiler-dependent |
-| `../test/identityFixtures` | `localIdentity` | — | compiler-dependent |
 | `../test/pageChrome` | `expectPageChrome` | — | compiler-dependent |
 | `../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../types/agent` | `AgentPipeline` | Declaration | erased |
@@ -23,7 +22,7 @@ _Auto-generated from `frontend/src/pages/TasksPage.pipeline.test.tsx`._
 | `@testing-library/react` | `screen`, `waitFor`, `within` | — | compiler-dependent |
 | `react-router-dom` | `Route`, `Routes`, `useLocation` | — | compiler-dependent |
 | `vitest` | `beforeEach`, `describe`, `expect`, `it`, `vi` | — | compiler-dependent |
-| Unresolved `dynamic-import` | — (line 278; deferred) | — | unclassified |
+| Unresolved `dynamic-import` | — (line 279; deferred) | — | unclassified |
 
 ## Module Signals
 
@@ -45,11 +44,10 @@ flowchart LR
     n3["frontend/src/navigation/LegacyRedirect.tsx"]
     n4["frontend/src/pages/TasksPage.pipeline.test.tsx"]
     n5["frontend/src/pages/TasksPage.tsx"]
-    n6["frontend/src/test/identityFixtures.ts"]
-    n7["frontend/src/test/pageChrome.ts"]
-    n8["frontend/src/test/renderWithProviders.tsx"]
-    n9["frontend/src/types/agent.ts"]
-    n10["frontend/src/types/task.ts"]
+    n6["frontend/src/test/pageChrome.ts"]
+    n7["frontend/src/test/renderWithProviders.tsx"]
+    n8["frontend/src/types/agent.ts"]
+    n9["frontend/src/types/task.ts"]
     n4 --> n0
     n4 --> n1
     n4 --> n2
@@ -59,21 +57,19 @@ flowchart LR
     n4 --> n7
     n4 --> n8
     n4 --> n9
-    n4 --> n10
-    n5 --> n10
-    n8 --> n2
-    n9 --> n10
+    n5 --> n9
+    n7 --> n2
+    n8 --> n9
     click n0 "../modules/ScopeBar.md"
     click n1 "../modules/scopeStore.md"
     click n2 "../modules/i18n.md"
     click n3 "../modules/LegacyRedirect.md"
     click n4 "../modules/TasksPage.pipeline.test.md"
     click n5 "../modules/TasksPage.md"
-    click n6 "../modules/identityFixtures.md"
-    click n7 "../modules/pageChrome.md"
-    click n8 "../modules/renderWithProviders.md"
-    click n9 "../modules/types_agent.md"
-    click n10 "../modules/types_task.md"
+    click n6 "../modules/pageChrome.md"
+    click n7 "../modules/renderWithProviders.md"
+    click n8 "../modules/types_agent.md"
+    click n9 "../modules/types_task.md"
 ```
 
 ### Internal neighbors
@@ -85,7 +81,6 @@ flowchart LR
 | Outbound | [i18n](../modules/i18n.md) |
 | Outbound | [LegacyRedirect](../modules/LegacyRedirect.md) |
 | Outbound | [TasksPage](../modules/TasksPage.md) |
-| Outbound | [identityFixtures](../modules/identityFixtures.md) |
 | Outbound | [pageChrome](../modules/pageChrome.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 | Outbound | [types_agent](../modules/types_agent.md) |

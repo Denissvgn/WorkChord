@@ -1,7 +1,7 @@
 # native_token
 
 **Entry point:** `identity.native_token`
-**Modules involved:** [authority](../modules/authority.md), [http_authority](../modules/http_authority.md), [identity_service](../modules/identity_service.md), [routers_identity](../modules/routers_identity.md), [session_service](../modules/session_service.md)
+**Modules involved:** [authority](../modules/authority.md), [identity_service](../modules/identity_service.md), [routers_identity](../modules/routers_identity.md), [session_service](../modules/session_service.md)
 
 > Exchange a browser session for a native one, or renew a native or observer session.
 
@@ -12,20 +12,17 @@ so renewal stops at the absolute cap.
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
-1. `http_authority.is_agent_admin_session`
-2. `authority.AuthorityError`
-3. `authority.AuthorityError`
-4. `authority.internal_authority`
-5. `session_service._get_session_by_token`
-6. `authority.AuthorityError`
-7. `identity_service.IdentityService`
-8. `session_service.get_client_ip`
-9. `identity_service.session_grant`
+1. `authority.AuthorityError`
+2. `authority.internal_authority`
+3. `session_service._get_session_by_token`
+4. `authority.AuthorityError`
+5. `identity_service.IdentityService`
+6. `session_service.get_client_ip`
+7. `identity_service.session_grant`
 
 ## Touches
 
 - [authority](../modules/authority.md)
-- [http_authority](../modules/http_authority.md)
 - [identity_service](../modules/identity_service.md)
 - [routers_identity](../modules/routers_identity.md)
 - [session_service](../modules/session_service.md)

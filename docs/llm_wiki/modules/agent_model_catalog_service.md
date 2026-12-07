@@ -17,7 +17,7 @@ Operator-owned model catalog, binding administration, and audit receipts.
 | `app.query_limits` | `CollectionLimitExceededError`, `MAX_BOUNDED_LIST_ITEMS` |
 | `app.schemas.agent_planning` | `AgentPlanningCommandContext` |
 | `app.schemas.agent_routing` | `AgentModelCardReference`, `AgentModelBindingCreate`, `AgentModelBindingDisable`, `AgentModelBindingResponse`, `AgentModelBindingUpdate`, `AgentModelCatalogCreate`, `AgentModelCatalogDisable`, `AgentModelCatalogResponse`, `AgentModelCatalogUpdate`, `AgentModelMutationReceipt` |
-| `app.services.agent_service` | `AgentConflictError`, `AgentPermissionError`, `actor_has_scope`, `is_operator_principal`, `require_scope`, `validate_idempotency_key` |
+| `app.services.agent_service` | `AgentConflictError`, `AgentPermissionError`, `actor_has_scope`, `is_admin_key_principal`, `require_scope`, `validate_idempotency_key` |
 | `app.services.routing_qualification_key_service` | `require_known_qualification_keys` |
 | `collections.abc` | `Awaitable`, `Callable` |
 | `dataclasses` | `dataclass` |

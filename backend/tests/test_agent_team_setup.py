@@ -42,6 +42,7 @@ from app.services.agent_team_setup_service import (
     AgentTeamSetupConflictError,
     AgentTeamSetupService,
 )
+from app.services.agent_team_setup_service import _digest as agent_team_setup_digest
 from app.utils.time import utc_now
 from tests.test_delivery_scenarios import delivery_store
 
@@ -1263,3 +1264,254 @@ async def test_largest_declaration_keeps_apply_status_and_handoff_valid(db_sessi
     assert member.tool_capability_next_action.endswith(".")
     assert any(line == member.tool_capability_next_action for line in member.handoff.startup_instructions)
     assert len(status.next_action) <= 255 and status.next_action.endswith(".")
+
+
+async def team_with_unconfirmed_delivery(
+    db_session: AsyncSession,
+) -> tuple[AgentTeamSetupService, FailingOnceCredentialSink, int, str]:
+    """Apply the example team with one member's key delivery left uncertain."""
+
+    manifest = AgentTeamMaster.model_validate(example_payload())
+    for key in {
+        member.default_model_binding_key for member in manifest.all_members
+    }:
+        db_session.add(
+            AgentModelCatalogEntry(
+                key=key,
+                provider="configured-provider",
+                configured_model_alias=key,
+                reasoning_tier=2,
+                context_tier="medium",
+                modality_tags=["text"],
+                cost_tier="medium",
+                latency_tier="balanced",
+                enabled=True,
+                revision=1,
+            )
+        )
+    await db_session.commit()
+    sink = FailingOnceCredentialSink()
+    service = AgentTeamSetupService(db_session, credential_sink=sink)
+    plan = await service.plan(
+        operator(),
+        AgentTeamPlanRequest(manifest=manifest, expected_topology_revision=0),
+    )
+    applied = await service.apply(
+        operator(),
+        AgentTeamApplyRequest(
+            manifest=manifest,
+            expected_topology_revision=0,
+            plan_digest=plan.plan_digest,
+            approved_action_ids=tuple(
+                action.action_id for action in plan.actions
+            ),
+        ),
+        command=AgentPlanningCommandContext(
+            idempotency_key="agent-team-unconfirmed-delivery-seed",
+            rationale="Leave one member's key delivery unconfirmed",
+            correlation_id="agent-team-unconfirmed-delivery-seed",
+        ),
+    )
+    assert applied.status == "blocked"
+    assert sink.failed_actor_key is not None
+    return service, sink, applied.resulting_topology_revision, sink.failed_actor_key
+
+
+def payload_members(payload: dict[str, Any]) -> list[dict[str, Any]]:
+    return [payload["controller"], *payload["workers"], *payload["verifiers"]]
+
+
+def added_worker(payload: dict[str, Any], key: str) -> dict[str, Any]:
+    worker = deepcopy(payload["workers"][0])
+    worker.update(
+        actor_key=key,
+        actor_name=f"workchord-{key}",
+        display_name="Added Worker Runtime",
+        runtime_ref=f"runtime://{key}",
+        credential_ref=f"agent-team-secure-sink/{key}",
+    )
+    payload["workers"].append(worker)
+    return worker
+
+
+@both_databases
+@pytest.mark.asyncio
+async def test_unrelated_unconfirmed_delivery_warns_without_blocking(
+    db_session: AsyncSession,
+) -> None:
+    service, sink, revision, stuck_key = await team_with_unconfirmed_delivery(
+        db_session
+    )
+    payload = example_payload()
+    stuck = next(
+        member
+        for member in payload_members(payload)
+        if member["actor_key"] == stuck_key
+    )
+    added = added_worker(payload, "added-worker")
+    manifest = AgentTeamMaster.model_validate(payload)
+
+    plan = await service.plan(
+        operator(),
+        AgentTeamPlanRequest(
+            manifest=manifest,
+            expected_topology_revision=revision,
+        ),
+    )
+
+    assert "credential_delivery_uncertain" not in plan.blocker_codes
+    assert [warning.model_dump() for warning in plan.warnings] == [
+        {
+            "code": "credential_delivery_uncertain",
+            "actor_key": stuck_key,
+            "actor_name": stuck["actor_name"],
+            "display_name": stuck["display_name"],
+        }
+    ]
+    # The warning is covered by the plan digest.
+    assert plan.plan_digest == agent_team_setup_digest(
+        plan.model_dump(mode="json", exclude={"plan_digest"})
+    )
+    actions = {action.actor_key: action for action in plan.actions}
+    assert actions[stuck_key].operation == "no_change"
+    assert actions[stuck_key].blocker_code is None
+    create = actions[added["actor_key"]]
+    assert create.operation == "create_member"
+    assert create.blocker_code is None
+
+    applied = await service.apply(
+        operator(),
+        AgentTeamApplyRequest(
+            manifest=manifest,
+            expected_topology_revision=revision,
+            plan_digest=plan.plan_digest,
+            approved_action_ids=(create.action_id,),
+        ),
+        command=AgentPlanningCommandContext(
+            idempotency_key="agent-team-unrelated-unconfirmed-delivery",
+            rationale="Add a worker beside a member awaiting recovery",
+            correlation_id="agent-team-unrelated-unconfirmed-delivery",
+        ),
+    )
+    assert [receipt.status for receipt in applied.receipts] == ["applied"]
+    assert added["actor_key"] in sink.keys
+    stuck_record = (
+        await db_session.execute(
+            select(AgentTeamTopologyMember).where(
+                AgentTeamTopologyMember.actor_key == stuck_key
+            )
+        )
+    ).scalar_one()
+    assert stuck_record.credential_delivery_state == "uncertain"
+
+
+@both_databases
+@pytest.mark.asyncio
+async def test_plan_without_warnings_keeps_its_digest_without_the_warnings_key(
+    db_session: AsyncSession,
+) -> None:
+    service, _, revision, stuck_key = await team_with_unconfirmed_delivery(
+        db_session
+    )
+    payload = example_payload()
+    # Changing the stuck member blocks the plan instead of warning about it.
+    next(
+        member
+        for member in payload_members(payload)
+        if member["actor_key"] == stuck_key
+    )["display_name"] = "Renamed Runtime"
+    plan = await service.plan(
+        operator(),
+        AgentTeamPlanRequest(
+            manifest=AgentTeamMaster.model_validate(payload),
+            expected_topology_revision=revision,
+        ),
+    )
+
+    assert plan.warnings == ()
+    # The digest is computed exactly as it was before plans carried warnings,
+    # so a plan read before an upgrade still matches after it.
+    assert plan.plan_digest == agent_team_setup_digest(
+        plan.model_dump(mode="json", exclude={"plan_digest", "warnings"})
+    )
+    assert plan.plan_digest != agent_team_setup_digest(
+        plan.model_dump(mode="json", exclude={"plan_digest"})
+    )
+
+
+@both_databases
+@pytest.mark.asyncio
+async def test_plan_changing_unconfirmed_member_stays_blocked(
+    db_session: AsyncSession,
+) -> None:
+    service, _, revision, stuck_key = await team_with_unconfirmed_delivery(
+        db_session
+    )
+    payload = example_payload()
+    added_worker(payload, "added-worker")
+    next(
+        member
+        for member in payload_members(payload)
+        if member["actor_key"] == stuck_key
+    )["display_name"] = "Renamed Runtime"
+
+    plan = await service.plan(
+        operator(),
+        AgentTeamPlanRequest(
+            manifest=AgentTeamMaster.model_validate(payload),
+            expected_topology_revision=revision,
+        ),
+    )
+
+    assert "credential_delivery_uncertain" in plan.blocker_codes
+    assert plan.warnings == ()
+    stuck_action = next(
+        action for action in plan.actions if action.actor_key == stuck_key
+    )
+    assert stuck_action.operation == "replace_member"
+    assert stuck_action.blocker_code == "credential_delivery_uncertain"
+
+
+@both_databases
+@pytest.mark.asyncio
+@pytest.mark.parametrize("reference", ["credential_ref", "runtime_ref"])
+async def test_plan_depending_on_unconfirmed_member_reference_is_blocked(
+    db_session: AsyncSession,
+    reference: str,
+) -> None:
+    service, _, revision, stuck_key = await team_with_unconfirmed_delivery(
+        db_session
+    )
+    payload = example_payload()
+    stuck = next(
+        member
+        for member in payload_members(payload)
+        if member["actor_key"] == stuck_key
+    )
+    added = added_worker(payload, "added-worker")
+    # The added member takes over the stuck member's reference, which the
+    # stuck member gives up in the same draft.
+    added[reference] = stuck[reference]
+    stuck[reference] = (
+        f"agent-team-secure-sink/{stuck_key}-moved"
+        if reference == "credential_ref"
+        else f"runtime://{stuck_key}-moved"
+    )
+
+    plan = await service.plan(
+        operator(),
+        AgentTeamPlanRequest(
+            manifest=AgentTeamMaster.model_validate(payload),
+            expected_topology_revision=revision,
+        ),
+    )
+
+    assert "credential_delivery_uncertain" in plan.blocker_codes
+    assert plan.warnings == ()
+    dependent = next(
+        action
+        for action in plan.actions
+        if action.actor_key == added["actor_key"]
+    )
+    assert dependent.operation == "blocked"
+    assert dependent.blocker_code == "credential_delivery_uncertain"

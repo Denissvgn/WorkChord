@@ -1,6 +1,6 @@
 # WorkspaceAuthorityState
 
-**Location:** `backend/app/models/identity.py:48`
+**Location:** `backend/app/models/identity.py:44`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_identity](../modules/models_identity.md)
@@ -16,8 +16,6 @@ _Auto-generated from `WorkspaceAuthorityState` in `backend/app/models/identity.p
 | `id` | `Mapped[int]` | `mapped_column(Integer, primary_key=True)` | — |
 | `bootstrap_principal_id` | `Mapped[int \| None]` | `mapped_column(ForeignKey('principals.id', ondelete='RESTRICT'))` | — |
 | `operator_principal_id` | `Mapped[int \| None]` | `mapped_column(ForeignKey('principals.id', ondelete='RESTRICT'))` | — |
-| `admin_key_last_used_at` | `Mapped[datetime \| None]` | `mapped_column(UTCDateTime())` | — |
-| `admin_key_last_client` | `Mapped[str \| None]` | `mapped_column(String(16))` | — |
 
 ## Methods
 
@@ -32,16 +30,16 @@ flowchart LR
     n1["Base (backend/app/database.py)"]
     n2["backend/app/http_authority.py"]
     n3["backend/app/routers/identity.py"]
-    n4["backend/app/services/admin_elevation.py"]
-    n5["backend/app/services/admin_key_usage.py"]
-    n6["initialize_control_plane (backend/app/services/identity_service.py)"]
-    n7["backend/app/services/import_review_service.py"]
-    n8["backend/app/services/review_evidence.py"]
-    n9["_shared_pull (backend/tests/database/test_github_closure_concurrency.py)"]
-    n10["backend/tests/test_admin_key_break_glass.py"]
-    n11["local_store (backend/tests/test_admin_step_up.py)"]
-    n12["test_binding_and_preset_routes_preserve_credential_permissions (backend/tests/test_agent_model_catalog_api.py)"]
-    n13["test_model_catalog_routes_accept_admin_key_agent_key_and_refuse_neither (backend/tests/test_agent_model_catalog_api.py)"]
+    n4["initialize_control_plane (backend/app/services/identity_service.py)"]
+    n5["backend/app/services/import_review_service.py"]
+    n6["backend/app/services/review_evidence.py"]
+    n7["_shared_pull (backend/tests/database/test_github_closure_concurrency.py)"]
+    n8["test_binding_and_preset_routes_preserve_credential_permissions (backend/tests/test_agent_model_catalog_api.py)"]
+    n9["test_model_catalog_routes_accept_admin_key_agent_key_and_refuse_neither (backend/tests/test_agent_model_catalog_api.py)"]
+    n10["backend/tests/test_allocation_recovery.py"]
+    n11["create_lanes (backend/tests/test_iteration_dispatch.py)"]
+    n12["test_normal_publish_path_uses_real_worker_scoped_workchord_app (backend/tests/test_iteration_publish.py)"]
+    n13["submitted_delivery (backend/tests/test_iteration_review.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -59,23 +57,23 @@ flowchart LR
     click n1 "../modules/app_database.md"
     click n2 "../modules/http_authority.md"
     click n3 "../modules/routers_identity.md"
-    click n4 "../modules/admin_elevation.md"
-    click n5 "../modules/admin_key_usage.md"
-    click n6 "../modules/identity_service.md"
-    click n7 "../modules/import_review_service.md"
-    click n8 "../modules/services_review_evidence.md"
-    click n9 "../modules/test_github_closure_concurrency.md"
-    click n10 "../modules/test_admin_key_break_glass.md"
-    click n11 "../modules/test_admin_step_up.md"
-    click n12 "../modules/test_agent_model_catalog_api.md"
-    click n13 "../modules/test_agent_model_catalog_api.md"
+    click n4 "../modules/identity_service.md"
+    click n5 "../modules/import_review_service.md"
+    click n6 "../modules/services_review_evidence.md"
+    click n7 "../modules/test_github_closure_concurrency.md"
+    click n8 "../modules/test_agent_model_catalog_api.md"
+    click n9 "../modules/test_agent_model_catalog_api.md"
+    click n10 "../modules/test_allocation_recovery.md"
+    click n11 "../modules/test_iteration_dispatch.md"
+    click n12 "../modules/test_iteration_publish.md"
+    click n13 "../modules/test_iteration_review.md"
 ```
 
 ### Summary
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [models_identity](../modules/models_identity.md) | 0 | `admin_key_last_client`, `admin_key_last_used_at`, `bootstrap_principal_id`, `id`, `operator_principal_id` |
+| [models_identity](../modules/models_identity.md) | 0 | `bootstrap_principal_id`, `id`, `operator_principal_id` |
 
 ### Structure
 
@@ -89,15 +87,15 @@ flowchart LR
 |---|---|---|---:|
 | `http_authority` | import | [http_authority](../modules/http_authority.md) | — |
 | `identity` | import | [routers_identity](../modules/routers_identity.md) | — |
-| `admin_elevation` | import | [admin_elevation](../modules/admin_elevation.md) | — |
-| `admin_key_usage` | import | [admin_key_usage](../modules/admin_key_usage.md) | — |
 | `initialize_control_plane` | call | [identity_service](../modules/identity_service.md) | 1 |
 | `import_review_service` | import | [import_review_service](../modules/import_review_service.md) | — |
 | `review_evidence` | import | [services_review_evidence](../modules/services_review_evidence.md) | — |
 | `_shared_pull` | call | [test_github_closure_concurrency](../modules/test_github_closure_concurrency.md) | 1 |
-| `test_admin_key_break_glass` | import | [test_admin_key_break_glass](../modules/test_admin_key_break_glass.md) | — |
-| `local_store` | call | [test_admin_step_up](../modules/test_admin_step_up.md) | 1 |
 | `test_binding_and_preset_routes_preserve_credential_permissions` | call | [test_agent_model_catalog_api](../modules/test_agent_model_catalog_api.md) | 1 |
 | `test_model_catalog_routes_accept_admin_key_agent_key_and_refuse_neither` | call | [test_agent_model_catalog_api](../modules/test_agent_model_catalog_api.md) | 1 |
+| `test_allocation_recovery` | import | [test_allocation_recovery](../modules/test_allocation_recovery.md) | — |
+| `create_lanes` | call | [test_iteration_dispatch](../modules/test_iteration_dispatch.md) | 1 |
+| `test_normal_publish_path_uses_real_worker_scoped_workchord_app` | call | [test_iteration_publish](../modules/test_iteration_publish.md) | 1 |
+| `submitted_delivery` | call | [test_iteration_review](../modules/test_iteration_review.md) | 1 |
 
-> References: showing 12 of 25 logical references; 13 omitted by the 12-row generated summary limit.
+> References: showing 12 of 20 logical references; 8 omitted by the 12-row generated summary limit.

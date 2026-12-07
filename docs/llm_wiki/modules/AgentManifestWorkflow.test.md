@@ -12,7 +12,6 @@ _Auto-generated from `frontend/src/components/team/AgentManifestWorkflow.test.ts
 |--------|---------|-----------|------------------|
 | `../../i18n/i18n` | `i18n`, `ensureLanguageResources` | — | compiler-dependent |
 | `../../test/accessibilityInvariants` | `accessibleNameViolations`, `summaryNameViolations` | — | compiler-dependent |
-| `../../test/identityFixtures` | `localIdentity` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../../types/agent` | `AgentTeamStatus` | Declaration | erased |
 | `./AgentManifestWorkflow` | `AgentManifestWorkflow` | — | compiler-dependent |
@@ -39,24 +38,21 @@ flowchart LR
     n1["frontend/src/components/team/AgentManifestWorkflow.tsx"]
     n2["frontend/src/i18n/i18n.ts"]
     n3["frontend/src/test/accessibilityInvariants.ts"]
-    n4["frontend/src/test/identityFixtures.ts"]
-    n5["frontend/src/test/renderWithProviders.tsx"]
-    n6["frontend/src/types/agent.ts"]
+    n4["frontend/src/test/renderWithProviders.tsx"]
+    n5["frontend/src/types/agent.ts"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
     n0 --> n4
     n0 --> n5
-    n0 --> n6
-    n1 --> n6
-    n5 --> n2
+    n1 --> n5
+    n4 --> n2
     click n0 "../modules/AgentManifestWorkflow.test.md"
     click n1 "../modules/AgentManifestWorkflow.md"
     click n2 "../modules/i18n.md"
     click n3 "../modules/accessibilityInvariants.md"
-    click n4 "../modules/identityFixtures.md"
-    click n5 "../modules/renderWithProviders.md"
-    click n6 "../modules/types_agent.md"
+    click n4 "../modules/renderWithProviders.md"
+    click n5 "../modules/types_agent.md"
 ```
 
 ### Internal neighbors
@@ -66,7 +62,6 @@ flowchart LR
 | Outbound | [AgentManifestWorkflow](../modules/AgentManifestWorkflow.md) |
 | Outbound | [i18n](../modules/i18n.md) |
 | Outbound | [accessibilityInvariants](../modules/accessibilityInvariants.md) |
-| Outbound | [identityFixtures](../modules/identityFixtures.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 | Outbound | [types_agent](../modules/types_agent.md) |
 

@@ -24,20 +24,17 @@ Raised when MCP agent authentication fails.
 flowchart LR
     n0["MCPAuthError (backend/app/mcp_server.py)"]
     n1["PermissionError"]
-    n2["_admin_read_context (backend/app/mcp_server.py)"]
-    n3["_agent_context (backend/app/mcp_server.py)"]
-    n4["_authenticate_agent_key (backend/app/mcp_server.py)"]
-    n5["MCPAgentKeyMiddleware.__call__ (backend/app/mcp_server.py)"]
+    n2["_agent_context (backend/app/mcp_server.py)"]
+    n3["_authenticate_agent_key (backend/app/mcp_server.py)"]
+    n4["MCPAgentKeyMiddleware.__call__ (backend/app/mcp_server.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
     n4 --> n0
-    n5 --> n0
     click n0 "../modules/mcp_server.md"
     click n2 "../modules/mcp_server.md"
     click n3 "../modules/mcp_server.md"
     click n4 "../modules/mcp_server.md"
-    click n5 "../modules/mcp_server.md"
 ```
 
 ### Summary
@@ -56,7 +53,6 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
-| `_admin_read_context` | call | [mcp_server](../modules/mcp_server.md) | 1 |
 | `_agent_context` | call | [mcp_server](../modules/mcp_server.md) | 1 |
 | `_authenticate_agent_key` | call | [mcp_server](../modules/mcp_server.md) | 3 |
 | `MCPAgentKeyMiddleware.__call__` | call | [mcp_server](../modules/mcp_server.md) | 2 |

@@ -1,32 +1,25 @@
 # bootstrap
 
 **Entry point:** `identity.bootstrap`
-**Modules involved:** [admin_key_usage](../modules/admin_key_usage.md), [authority](../modules/authority.md), [identity_service](../modules/identity_service.md), [models_identity](../modules/models_identity.md), [routers_identity](../modules/routers_identity.md), [time](../modules/time.md)
-
-> Make a signed-in person the first owner, with the admin key; only while no person is an admin.
+**Modules involved:** [authority](../modules/authority.md), [identity_service](../modules/identity_service.md), [models_identity](../modules/models_identity.md), [routers_identity](../modules/routers_identity.md)
 
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
-1. `admin_key_usage.record_admin_key_use`
-2. `identity_service.require_identity_writes`
-3. `authority.internal_authority`
+1. `identity_service.require_identity_writes`
+2. `authority.internal_authority`
+3. `authority.AuthorityError`
 4. `authority.AuthorityError`
 5. `authority.AuthorityError`
-6. `authority.AuthorityError`
-7. `authority.AuthorityError`
-8. `models_identity.WorkspaceMembership`
-9. `time.utc_now`
-10. `models_identity.CommandAudit`
+6. `models_identity.WorkspaceMembership`
+7. `models_identity.CommandAudit`
 
 ## Touches
 
-- [admin_key_usage](../modules/admin_key_usage.md)
 - [authority](../modules/authority.md)
 - [identity_service](../modules/identity_service.md)
 - [models_identity](../modules/models_identity.md)
 - [routers_identity](../modules/routers_identity.md)
-- [time](../modules/time.md)
 
 ## Behavior
 

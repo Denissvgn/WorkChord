@@ -35,7 +35,8 @@ flowchart LR
     n5["AgentModelCatalogService._with_model_cards (backend/app/services/agent_model_catalog_service.py)"]
     n6["AgentModelCatalogService.get_catalog (backend/app/services/agent_model_catalog_service.py)"]
     n7["AgentModelCatalogService.list_catalog (backend/app/services/agent_model_catalog_service.py)"]
-    n8["backend/tests/test_agent_routing_data.py"]
+    n8["backend/tests/test_agent_model_catalog_api.py"]
+    n9["backend/tests/test_agent_routing_data.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -44,6 +45,7 @@ flowchart LR
     n6 --> n0
     n7 --> n0
     n8 --> n0
+    n9 --> n0
     click n0 "../modules/agent_routing.md"
     click n1 "../modules/agent_routing.md"
     click n2 "../modules/agent_catalog.md"
@@ -52,7 +54,8 @@ flowchart LR
     click n5 "../modules/agent_model_catalog_service.md"
     click n6 "../modules/agent_model_catalog_service.md"
     click n7 "../modules/agent_model_catalog_service.md"
-    click n8 "../modules/test_agent_routing_data.md"
+    click n8 "../modules/test_agent_model_catalog_api.md"
+    click n9 "../modules/test_agent_routing_data.md"
 ```
 
 ### Summary
@@ -77,4 +80,5 @@ flowchart LR
 | `AgentModelCatalogService._with_model_cards` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `AgentModelCatalogService.get_catalog` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
 | `AgentModelCatalogService.list_catalog` | type_reference | [agent_model_catalog_service](../modules/agent_model_catalog_service.md) | — |
+| `test_agent_model_catalog_api` | import | [test_agent_model_catalog_api](../modules/test_agent_model_catalog_api.md) | — |
 | `test_agent_routing_data` | import | [test_agent_routing_data](../modules/test_agent_routing_data.md) | — |

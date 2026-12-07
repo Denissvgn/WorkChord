@@ -4,6 +4,8 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import type { AgentActorRosterItem, AgentModelBinding, AgentTeamMaster, AgentTeamMemberSpec, AgentTeamMemberStatus, AgentTeamStatus } from '../../types/agent';
 import type {
     TeamMemberProfile,
@@ -13,9 +15,11 @@ import type {
 import { createTestQueryClient, renderWithProviders } from '../../test/renderWithProviders';
 import { ToastProvider } from '../feedback/ToastProvider';
 import { TeamProfileManager } from './TeamProfileManager';
+import { ASSIGNMENT_MODES_FOR_ROLE } from './roleAssignmentModes';
 import { buildDirectory, indexTeamStatus, type DirectoryRow } from './directoryModel';
 import { grantTestAdmin, revokeTestAdmin, testAdminIdentity } from '../../test/adminSession';
 import { localIdentity } from '../../test/identityFixtures';
+import i18n, { ensureLanguageResources } from '../../i18n/i18n';
 
 const teamServiceMock = vi.hoisted(() => ({
     createProfile: vi.fn(),
@@ -26,7 +30,9 @@ const teamServiceMock = vi.hoisted(() => ({
     deleteProfileSkill: vi.fn(),
 }));
 const planningMock = vi.hoisted(() => ({ readInitial: vi.fn() }));
-const agentServiceMock = vi.hoisted(() => ({ linkActorProfile: vi.fn(), getActorRoster: vi.fn(), getAgentTeamStatus: vi.fn(), getAgentTeamStartingPoints: vi.fn() }));
+const agentServiceMock = vi.hoisted(() => ({
+    linkActorProfile: vi.fn(), getActorRoster: vi.fn(), getAgentTeamStatus: vi.fn(), getAgentTeamStartingPoints: vi.fn(), acknowledgeRuntimeIdentityChange: vi.fn(),
+}));
 vi.mock('../../services/agentService', () => ({ agentService: agentServiceMock }));
 vi.mock('../../services/planningInputService', () => ({ planningInputService: planningMock }));
 vi.mock('../../services/teamService', () => ({ teamService: teamServiceMock }));
@@ -645,6 +651,42 @@ describe('agent without a profile', () => {
         expect(review).toHaveTextContent('has no profile now, so no existing link is removed');
     });
 
+    describe('for a PM agent', () => {
+        // The backend routing policy test reads the same file, so the page and routing cannot change apart.
+        const shared = JSON.parse(readFileSync(resolve(process.cwd(), '../config/role-profile-assignment-modes.json'), 'utf8')) as {
+            roles: Record<string, TeamMemberProfile['assignment_modes']>;
+        };
+        const pmModes = shared.roles.pm;
+        const pmActor = (): AgentActorRosterItem => ({ ...profilelessActor(), id: 13, name: 'planner-bot', display_name: 'Planner Bot', role: 'pm' });
+        const renderPm = () => {
+            const rows = buildDirectory([
+                profileFixture({ id: 51, seed_key: null, display_name: 'Owner Only', assignment_modes: ['ownership'] }),
+                profileFixture({ id: 52, seed_key: null, display_name: 'Planner Desk', assignment_modes: ['ownership', 'execution'] }),
+            ], [pmActor()], 'loaded', Date.parse('2026-07-28T10:05:00Z'));
+            const row = rows.find(entry => entry.key === 'actor-13')!;
+            return renderWithProviders(<TeamProfileManager row={row} directory={rows} onClose={vi.fn()} onCreated={vi.fn()} />);
+        };
+
+        it('uses the role to assignment mode mapping routing uses', () => {
+            expect(Object.fromEntries(Object.entries(ASSIGNMENT_MODES_FOR_ROLE).map(([role, modes]) => [role, [...modes].sort()])))
+                .toEqual(shared.roles);
+        });
+
+        it('offers only profiles with every mode routing needs for a PM, and gives a new PM profile those modes', async () => {
+            agentServiceMock.getActorRoster.mockImplementation(async () => [pmActor()]);
+            const { user } = renderPm();
+
+            expect(screen.getByRole('radio', { name: /^Planner Desk/ })).toBeVisible();
+            expect(screen.queryByRole('radio', { name: /^Owner Only/ })).not.toBeInTheDocument();
+            await user.click(screen.getByRole('radio', { name: /^Create a new profile/ }));
+            await user.click(screen.getByRole('button', { name: 'Create and link profile' }));
+
+            await waitFor(() => expect(agentServiceMock.linkActorProfile).toHaveBeenCalledWith(13, 101));
+            const created = teamServiceMock.createProfile.mock.calls[0][0] as TeamMemberProfileCreate;
+            expect([...created.assignment_modes].sort()).toEqual(pmModes);
+        });
+    });
+
     describe('with reusable profiles in the directory', () => {
         const now = Date.parse('2026-07-28T10:05:00Z');
         const routable = { seed_key: null, assignment_modes: ['verification'] as TeamMemberProfile['assignment_modes'] };
@@ -985,6 +1027,85 @@ describe('agent without a profile', () => {
             expect(result).toHaveFocus();
             expect(screen.getByRole('heading', { name: 'Resume connection: Codex Worker 1 (workchord-codex-worker-1)' })).toBeVisible();
             expect(screen.queryByRole('button', { name: 'Check connection' })).not.toBeInTheDocument();
+        });
+
+        describe('whose runtime identity changed', () => {
+            const previous = 'rti-00000000000000000000000000000001';
+            const current = 'rti-00000000000000000000000000000002';
+            const changedStatus = (): AgentTeamMemberStatus => ({
+                ...waitingStatus(), lifecycle_state: 'runtime_ready', package_acknowledged: true, acknowledgement_state: 'current',
+                connection_state: 'observed', runtime_ready: true,
+                runtime_identity: {
+                    state: 'changed', expected_instance_id: current, acknowledged_instance_id: current, previous_instance_id: previous,
+                    changed_at: '2026-12-01T10:00:00Z', refused_instance_id: null, refused_at: null,
+                },
+            });
+            const actor = (): AgentActorRosterItem => ({ ...actorFixture(), name: 'workchord-codex-worker-1', display_name: 'Codex Worker 1', profile_id: 77 });
+            afterEach(async () => { await i18n.changeLanguage('en'); });
+
+            it('names both identities and settles the change with exactly those', async () => {
+                agentServiceMock.getAgentTeamStatus.mockResolvedValue(teamStatus([changedStatus()]));
+                agentServiceMock.acknowledgeRuntimeIdentityChange.mockImplementation(async () => {
+                    agentServiceMock.getAgentTeamStatus.mockResolvedValue(teamStatus([{
+                        ...changedStatus(), runtime_identity: { ...changedStatus().runtime_identity!, state: 'current', previous_instance_id: null, changed_at: null },
+                    }]));
+                    return {};
+                });
+                const { user } = renderDrawer(rowFor(profileFixture({ id: 77, display_name: 'Codex Worker 1' }), [actor()]));
+
+                const remedy = (await screen.findByRole('heading', { name: 'Runtime identity changed' })).closest('section')!;
+                expect(remedy).toHaveTextContent(`Earlier instance: ${previous}`);
+                expect(remedy).toHaveTextContent(`Instance now: ${current}`);
+                expect(remedy).toHaveTextContent('stop that instance before you acknowledge anything');
+                await user.click(within(remedy as HTMLElement).getByRole('button', { name: 'Acknowledge the change' }));
+
+                expect(agentServiceMock.acknowledgeRuntimeIdentityChange).toHaveBeenCalledWith(
+                    'codex-worker-1', { topologyKey: 'team', previousInstanceId: previous, acknowledgedInstanceId: current },
+                    expect.objectContaining({ idempotencyKey: expect.stringMatching(/^identity-change-/) }),
+                );
+                expect(await screen.findByText(/^Change acknowledged\./, { selector: '[role="status"]' })).toBeVisible();
+                await waitFor(() => expect(screen.queryByRole('heading', { name: 'Runtime identity changed' })).not.toBeInTheDocument());
+            });
+
+            it('names a new runtime that sent no identity, and says a refusal leaves the change shown', async () => {
+                agentServiceMock.getAgentTeamStatus.mockResolvedValue(teamStatus([{
+                    ...changedStatus(), runtime_identity: { ...changedStatus().runtime_identity!, acknowledged_instance_id: null },
+                }]));
+                agentServiceMock.acknowledgeRuntimeIdentityChange.mockRejectedValue({
+                    response: { status: 409, data: { detail: { code: 'agent_team_runtime_identity_change_mismatch', message: 'The named identities are not the change on record.' } } },
+                });
+                const { user } = renderDrawer(rowFor(profileFixture({ id: 77, display_name: 'Codex Worker 1' }), [actor()]));
+
+                const remedy = (await screen.findByRole('heading', { name: 'Runtime identity changed' })).closest('section') as HTMLElement;
+                expect(remedy).toHaveTextContent('Instance now: a runtime that sent no identity');
+                await user.click(within(remedy).getByRole('button', { name: 'Acknowledge the change' }));
+                expect(agentServiceMock.acknowledgeRuntimeIdentityChange).toHaveBeenCalledWith(
+                    'codex-worker-1', { topologyKey: 'team', previousInstanceId: previous, acknowledgedInstanceId: null }, expect.anything(),
+                );
+                expect(await within(remedy).findByRole('alert')).toHaveTextContent('The change was not acknowledged');
+                expect(screen.getByRole('heading', { name: 'Runtime identity changed' })).toBeVisible();
+            });
+
+            it('offers no acknowledgement to a reader who cannot change the team', async () => {
+                agentServiceMock.getAgentTeamStatus.mockResolvedValue({ ...teamStatus([changedStatus()]), can_mutate: false });
+                renderDrawer(rowFor(profileFixture({ id: 77, display_name: 'Codex Worker 1' }), [actor()]));
+
+                const remedy = (await screen.findByRole('heading', { name: 'Runtime identity changed' })).closest('section') as HTMLElement;
+                expect(remedy).toHaveTextContent('Only an operator can acknowledge the change.');
+                expect(within(remedy).queryByRole('button')).not.toBeInTheDocument();
+            });
+
+            it('shows the remedy in Russian', async () => {
+                await ensureLanguageResources('ru');
+                await i18n.changeLanguage('ru');
+                agentServiceMock.getAgentTeamStatus.mockResolvedValue(teamStatus([changedStatus()]));
+                renderDrawer(rowFor(profileFixture({ id: 77, display_name: 'Codex Worker 1' }), [actor()]));
+
+                const remedy = (await screen.findByRole('heading', { name: 'Идентификатор рантайма изменился' })).closest('section') as HTMLElement;
+                expect(remedy).toHaveTextContent(`Прежний экземпляр: ${previous}`);
+                expect(remedy).toHaveTextContent(`Текущий экземпляр: ${current}`);
+                expect(within(remedy).getByRole('button', { name: 'Подтвердить изменение' })).toBeVisible();
+            });
         });
 
         it('shows an agent whose key delivery was not confirmed with its cause and recovery, without connection steps or a check', async () => {

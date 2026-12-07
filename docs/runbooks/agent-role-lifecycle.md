@@ -36,6 +36,14 @@ one verdict after WorkChord records the verified merge.
 [its runbook](iteration-review.md#choosing-the-review-path) describes it.
 `--require-server-approval` makes the runner hold instead of falling back.
 
+## Checking an interface change
+
+A worker or reviewer who changes or reviews an admin-only screen starts the
+[demo workspace](../demo-workspace.md) and opens the screen with its published
+admin key. It holds a team member in each connection state and the data behind
+Team, Models, Access and Settings. Never enter the key of a shared server in a
+page for this.
+
 ## Walk the local example
 
 The example reads the advertisements and prints, for one role, the state of every

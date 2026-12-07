@@ -1,6 +1,6 @@
 # AdminAccessErrorMessages
 
-**Location:** `frontend/src/utils/adminAccess.ts:9`
+**Location:** `frontend/src/utils/adminAccess.ts:6`
 **Kind:** Interface
 **Bases:** —
 **Module:** [adminAccess](../modules/adminAccess.md)

@@ -1,6 +1,6 @@
 # ConfirmDialogTone
 
-**Location:** `frontend/src/components/common/ConfirmDialog.tsx:10`
+**Location:** `frontend/src/components/common/ConfirmDialog.tsx:8`
 **Kind:** Type alias
 **Bases:** —
 **Module:** [ConfirmDialog](../modules/ConfirmDialog.md)

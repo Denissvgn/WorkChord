@@ -1,6 +1,6 @@
 # OwnershipTransfer
 
-**Location:** `backend/app/models/identity.py:109`
+**Location:** `backend/app/models/identity.py:80`
 **Kind:** Class
 **Bases:** `Base`
 **Module:** [models_identity](../modules/models_identity.md)

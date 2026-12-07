@@ -187,7 +187,7 @@ flowchart LR
 | CapacityService.detail | CapacityService.require_owner | 246 | `self.require_owner(profile_id)` |
 | CapacityService.require_owner | self.db.info.get (backend/app/services/capa…acityService.require_owner) | 132 | `self.db.info.get('authority')` |
 | CapacityService.require_owner | get_settings | 134 | `get_settings(data not statically known)` |
-| get_settings | Settings | 551 | `Settings(data not statically known)` |
+| get_settings | Settings | 539 | `Settings(data not statically known)` |
 | CapacityService.require_owner | AuthorityError | 135 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
 | CapacityService.require_owner | AuthorityError | 138 | `AuthorityError('profile_owner_required', 'Only this person or an operator can manage their availability.')` |
 | CapacityService.detail | CapacityService.require_visible | 247 | `self.require_visible(profile_id)` |

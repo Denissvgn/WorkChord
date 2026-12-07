@@ -1,7 +1,7 @@
 # enforce_http_authority
 
 **Entry point:** `http_authority.enforce_http_authority`
-**Modules involved:** [admin_read](../modules/admin_read.md), [authority](../modules/authority.md), [config](../modules/config.md), [http_authority](../modules/http_authority.md), [settings_read](../modules/settings_read.md)
+**Modules involved:** [authority](../modules/authority.md), [config](../modules/config.md), [http_authority](../modules/http_authority.md), [settings_read](../modules/settings_read.md)
 
 ## Sequence
 
@@ -12,22 +12,19 @@
 4. `authority.AuthorityError`
 5. `authority.AuthorityError`
 6. `authority.AuthorityError`
-7. `admin_read.admin_read_route`
+7. `authority.AuthorityError`
 8. `authority.AuthorityError`
-9. `admin_read.record_admin_read`
+9. `authority.AuthorityError`
 10. `authority.AuthorityError`
 11. `authority.AuthorityError`
-12. `authority.AuthorityError`
+12. `authority.require_project`
 13. `authority.AuthorityError`
-14. `authority.AuthorityError`
-15. `authority.require_project`
+14. `settings_read.settings_reader`
+15. `authority.AuthorityError`
 16. `authority.AuthorityError`
-17. `settings_read.settings_reader`
-18. `authority.AuthorityError`
 
 ## Touches
 
-- [admin_read](../modules/admin_read.md)
 - [authority](../modules/authority.md)
 - [config](../modules/config.md)
 - [http_authority](../modules/http_authority.md)

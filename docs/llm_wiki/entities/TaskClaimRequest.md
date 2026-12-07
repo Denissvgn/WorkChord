@@ -1,6 +1,6 @@
 # TaskClaimRequest
 
-**Location:** `backend/app/schemas/agent.py:306`
+**Location:** `backend/app/schemas/agent.py:305`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)

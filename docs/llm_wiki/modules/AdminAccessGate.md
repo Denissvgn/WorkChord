@@ -36,57 +36,51 @@ This graph shows full source coupling. Type dependencies can be erased; compiler
 flowchart LR
     n0["frontend/src/components/admin/AdminLockedSurface.tsx"]
     n1["frontend/src/components/admin/AdminUnlockButton.tsx"]
-    n2["frontend/src/components/admin/AgentAdminSession.test.tsx"]
-    n3["frontend/src/components/admin/useAdminUnlock.tsx"]
-    n4["frontend/src/components/settings/AdminAccessGate.test.tsx"]
-    n5["frontend/src/components/settings/AdminAccessGate.tsx"]
-    n6["frontend/src/components/settings/GitHubSettingsPanel.tsx"]
-    n7["frontend/src/components/settings/sharedUnlock.ts"]
-    n8["frontend/src/components/tasks/PipelineView.tsx"]
-    n9["frontend/src/components/team/AgentManifestWorkflow.tsx"]
-    n10["frontend/src/hooks/useAdminAccess.ts"]
-    n11["frontend/src/pages/SettingsPage.tsx"]
+    n2["frontend/src/components/admin/useAdminUnlock.tsx"]
+    n3["frontend/src/components/settings/AdminAccessGate.test.tsx"]
+    n4["frontend/src/components/settings/AdminAccessGate.tsx"]
+    n5["frontend/src/components/settings/GitHubSettingsPanel.tsx"]
+    n6["frontend/src/components/settings/sharedUnlock.ts"]
+    n7["frontend/src/components/tasks/PipelineView.tsx"]
+    n8["frontend/src/components/team/AgentManifestWorkflow.tsx"]
+    n9["frontend/src/hooks/useAdminAccess.ts"]
+    n10["frontend/src/pages/SettingsPage.tsx"]
     n0 --> n1
-    n0 --> n3
-    n1 --> n3
-    n2 --> n0
-    n2 --> n5
-    n2 --> n10
-    n4 --> n5
-    n5 --> n0
-    n5 --> n1
-    n5 --> n3
-    n5 --> n7
-    n5 --> n10
-    n6 --> n5
-    n6 --> n7
-    n8 --> n5
-    n9 --> n5
-    n11 --> n1
-    n11 --> n3
-    n11 --> n5
-    n11 --> n6
-    n11 --> n7
-    n11 --> n10
+    n0 --> n2
+    n1 --> n2
+    n3 --> n4
+    n4 --> n0
+    n4 --> n1
+    n4 --> n2
+    n4 --> n6
+    n4 --> n9
+    n5 --> n4
+    n5 --> n6
+    n7 --> n4
+    n8 --> n4
+    n10 --> n1
+    n10 --> n2
+    n10 --> n4
+    n10 --> n5
+    n10 --> n6
+    n10 --> n9
     click n0 "../modules/AdminLockedSurface.md"
     click n1 "../modules/AdminUnlockButton.md"
-    click n2 "../modules/AgentAdminSession.test.md"
-    click n3 "../modules/useAdminUnlock.md"
-    click n4 "../modules/AdminAccessGate.test.md"
-    click n5 "../modules/AdminAccessGate.md"
-    click n6 "../modules/GitHubSettingsPanel.md"
-    click n7 "../modules/sharedUnlock.md"
-    click n8 "../modules/PipelineView.md"
-    click n9 "../modules/AgentManifestWorkflow.md"
-    click n10 "../modules/useAdminAccess.md"
-    click n11 "../modules/SettingsPage.md"
+    click n2 "../modules/useAdminUnlock.md"
+    click n3 "../modules/AdminAccessGate.test.md"
+    click n4 "../modules/AdminAccessGate.md"
+    click n5 "../modules/GitHubSettingsPanel.md"
+    click n6 "../modules/sharedUnlock.md"
+    click n7 "../modules/PipelineView.md"
+    click n8 "../modules/AgentManifestWorkflow.md"
+    click n9 "../modules/useAdminAccess.md"
+    click n10 "../modules/SettingsPage.md"
 ```
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | [AgentAdminSession.test](../modules/AgentAdminSession.test.md) |
 | Inbound | [AdminAccessGate.test](../modules/AdminAccessGate.test.md) |
 | Inbound | [GitHubSettingsPanel](../modules/GitHubSettingsPanel.md) |
 | Inbound | [PipelineView](../modules/PipelineView.md) |

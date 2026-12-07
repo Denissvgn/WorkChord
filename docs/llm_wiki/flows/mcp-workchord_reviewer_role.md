@@ -46,18 +46,18 @@ sequenceDiagram
     participant p14 as DiscussionService.enqueue
     participant p15 as actor_has_scope
     participant p16 as ReactivationService.evaluate_waiting
-    participant p17 as commit_or_flush
-    participant p18 as DeliveryDependencyService.validate_cycles
-    participant p19 as DiscussionService.recipient_authorized
-    participant p20 as TaskService.reserve_task_version
-    participant p21 as clear_execution_evidence
-    participant p22 as _current_agent_key
-    participant p23 as MCPAuthError
-    participant p24 as _open_db_session
-    participant p25 as IdentityService
-    participant p26 as current_command
-    participant p27 as internal_authority
-    participant p28 as CommandState
+    participant p17 as AgentService._runtime_instance_refused
+    participant p18 as commit_or_flush
+    participant p19 as DeliveryDependencyService.validate_cycles
+    participant p20 as DiscussionService.recipient_authorized
+    participant p21 as TaskService.reserve_task_version
+    participant p22 as clear_execution_evidence
+    participant p23 as _current_agent_key
+    participant p24 as MCPAuthError
+    participant p25 as _open_db_session
+    participant p26 as IdentityService
+    participant p27 as current_command
+    participant p28 as internal_authority
     participant p29 as isinstance (backend/app/mcp_server.py…require_scope_requirement)
     participant p30 as _http_agent_key.get
     p0->>p1: _skill_bundle_prompt
@@ -76,25 +76,25 @@ sequenceDiagram
     p4->>p14: DiscussionService.enqueue
     p9->>p15: actor_has_scope
     p12->>p16: ReactivationService.evaluate_waiting
-    p10->>p17: commit_or_flush
-    p13->>p18: DeliveryDependencyService.validate_cycles
-    p14->>p19: DiscussionService.recipient_authorized
-    p13->>p20: TaskService.reserve_task_version
-    p13->>p21: clear_execution_evidence
-    p2->>p22: _current_agent_key
-    p2->>p23: MCPAuthError
-    p2->>p24: _open_db_session
-    p2->>p25: IdentityService
-    p4->>p26: current_command
-    p7->>p27: internal_authority
-    p4->>p28: CommandState
+    p10->>p17: AgentService._runtime_instance_refused
+    p10->>p18: commit_or_flush
+    p13->>p19: DeliveryDependencyService.validate_cycles
+    p14->>p20: DiscussionService.recipient_authorized
+    p13->>p21: TaskService.reserve_task_version
+    p13->>p22: clear_execution_evidence
+    p2->>p23: _current_agent_key
+    p2->>p24: MCPAuthError
+    p2->>p25: _open_db_session
+    p2->>p26: IdentityService
+    p4->>p27: current_command
+    p7->>p28: internal_authority
     p6-->>p29: isinstance (backend/app/mcp_server.py…require_scope_requirement)(required, str)
-    p22-->>p30: _http_agent_key.get
+    p23-->>p30: _http_agent_key.get
 ```
 
-> Call sequence diagram shows 30 of 236 interactions; 206 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 241 interactions; 211 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 48 (47 omitted); unresolved 1 of 113 (112 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 49 (48 omitted); unresolved 1 of 115 (114 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
@@ -106,9 +106,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 | `backend/app/commands.py:current_command` | 12 | - | external | 2 |
 | `backend/app/commands.py:current_command` | 12 | - | unresolved | 1 |
 | `backend/app/commands.py:command_transaction` | 11 | - | external | 4 |
+| `backend/app/commands.py:command_transaction` | 11 | [backend/app/commands.py](../modules/commands.md) | internal | 1 |
 | `backend/app/commands.py:command_transaction` | 11 | - | unresolved | 13 |
-| `backend/app/services/task_reactivation_service.py:process_reactivation_checks` | 21 | [backend/app/services/task_reactivation_service.py](../modules/task_reactivation_service.md) | internal | 1 |
-> Omission summary shows 8 of 66 groups; 58 further groups are not expanded here. Counts above include all omitted interactions.
+> Omission summary shows 8 of 70 groups; 62 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 > Trace truncated at the depth limit; deeper calls are omitted.
@@ -121,9 +121,9 @@ Omitted captured detail, grouped by actual caller occurrence and target module:
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 76; effect analysis evaluated: 52, partial: 0, unavailable: 24. Counts include steps omitted from the displayed trace.
+Source steps: 78; effect analysis evaluated: 54, partial: 0, unavailable: 24. Counts include steps omitted from the displayed trace.
 
-Collector observations for 52 source steps with known totals: observed: 203, emitted: 203, omitted: 0. Unavailable totals are excluded.
+Collector observations for 54 source steps with known totals: observed: 211, emitted: 211, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -215,8 +215,8 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| workchord_reviewer_role | _skill_bundle_prompt | 3173 | `_skill_bundle_prompt('Read workchord://agent/capabilities, resolve its recommended verifier skill version, then read workchord://skill-bundles/workchord-reviewer/{version}/SKILL.md. Follow that skill, read your review queue, and record a verdict only for the exact review assignment it returns.')` |
-| _skill_bundle_prompt | _agent_context | 442 | `_agent_context(_skill_bundle_scope_requirement(...))` |
+| workchord_reviewer_role | _skill_bundle_prompt | 3092 | `_skill_bundle_prompt('Read workchord://agent/capabilities, resolve its recommended verifier skill version, then read workchord://skill-bundles/workchord-reviewer/{version}/SKILL.md. Follow that skill, read your review queue, and record a verdict only for the exact review assignment it returns.')` |
+| _skill_bundle_prompt | _agent_context | 397 | `_agent_context(_skill_bundle_scope_requirement(...))` |
 | _agent_context | _current_agent_key | 303 | `_current_agent_key(data not statically known)` |
 | _current_agent_key | _http_agent_key.get | 206 | `_http_agent_key.get(data not statically known)` |
 | _current_agent_key | os.getenv | 206 | `os.getenv(MCP_AGENT_API_KEY_ENV)` |

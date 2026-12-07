@@ -10,14 +10,12 @@ _Auto-generated from `frontend/src/components/common/ConfirmDialog.tsx`._
 
 | Source | Symbols | Type-only | Runtime emission |
 |--------|---------|-----------|------------------|
-| `../../hooks/useAdminView` | `useAgentAdminSession` | — | compiler-dependent |
 | `./Button` | `Button` | — | compiler-dependent |
 | `./Modal` | `Modal` | — | compiler-dependent |
 | `clsx` | `clsx` | — | compiler-dependent |
 | `lucide-react` | `AlertTriangle` | — | compiler-dependent |
 | `react` | `ReactNode` | Declaration | erased |
-| `react` | `useId`, `useRef` | — | compiler-dependent |
-| `react-i18next` | `useTranslation` | — | compiler-dependent |
+| `react` | `useRef` | — | compiler-dependent |
 
 ## Module Signals
 
@@ -46,23 +44,23 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (12) |
-| Outbound | `frontend` (3) |
+| Inbound | `frontend` (11) |
+| Outbound | `frontend` (2) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
-| typescript | 4 | 0 |
+| typescript | 3 | 0 |
 
-> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 13 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [ConfirmDialogProps](../entities/ConfirmDialogProps.md) | Interface | 12 | — | — |
-| [ConfirmDialogTone](../entities/ConfirmDialogTone.md) | Type alias | 10 | `'danger' \| 'warning' \| 'neutral'` | — |
+| [ConfirmDialogProps](../entities/ConfirmDialogProps.md) | Interface | 10 | — | — |
+| [ConfirmDialogTone](../entities/ConfirmDialogTone.md) | Type alias | 8 | `'danger' \| 'warning' \| 'neutral'` | — |
 
 ## Functions
 

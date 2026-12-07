@@ -50,8 +50,9 @@ sequenceDiagram
     participant p24 as bool
     participant p25 as select (backend/app/services/agen…:AgentRunReadService.list)
     participant p26 as service.authenticate
-    participant p27 as str
+    participant p27 as getattr
     participant p28 as query.where
+    participant p29 as str
     p0->>p1: require_scope
     p0->>p2: AgentRunReadService.list
     p0->>p3: get_agent_actor
@@ -78,28 +79,28 @@ sequenceDiagram
     p5-->>p24: bool(authority.projects)
     p2-->>p25: select (backend/app/services/agen…:AgentRunReadService.list)(AgentRun)
     p3-->>p26: service.authenticate(api_key)
-    p4-->>p27: str(exc)
+    p4-->>p27: getattr(exc, 'code', 'agent_permission_denied')
     p2-->>p28: query.where(...)
     p3-->>p22: HTTPException (backend/app/routers/agent.py:get_agent_actor)(status_code=status.HTTP_401_UNAUTHORIZED, detail='Invalid or disabled agent API key')
-    p4-->>p27: str(exc)
+    p4-->>p29: str(exc)
 ```
 
-> Call sequence diagram shows 30 of 112 interactions; 82 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 113 interactions; 83 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 8 of 40 (32 omitted); unresolved 3 of 52 (49 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 8 of 41 (33 omitted); unresolved 3 of 52 (49 omitted). These counts cover the captured static trace.
 
 Omitted captured detail, grouped by actual caller occurrence and target module:
 
 | Caller | Parent step | Target module | Kind | Omitted interactions |
 | --- | --- | --- | --- | --- |
 | `backend/app/services/agent_service.py:actor_scopes` | 8 | - | external | 2 |
-| `backend/app/routers/agent.py:_handle_agent_error` | 12 | - | external | 19 |
+| `backend/app/routers/agent.py:_handle_agent_error` | 12 | - | external | 20 |
 | `backend/app/routers/agent.py:_handle_agent_error` | 12 | - | unresolved | 3 |
-| `backend/app/services/agent_run_read_service.py:AgentRunReadService.list` | 42 | - | unresolved | 25 |
-| `backend/app/services/agent_run_read_service.py:run_harness_filter` | 46 | - | unresolved | 7 |
-| `backend/app/services/agent_run_read_service.py:run_harness_filter` | 46 | - | external | 3 |
-| `backend/app/services/agent_run_read_service.py:AgentRunReadService.list` | 42 | - | external | 4 |
-| `backend/app/services/execution_usage_service.py:run_identity` | 67 | - | unresolved | 3 |
+| `backend/app/services/agent_run_read_service.py:AgentRunReadService.list` | 43 | - | unresolved | 25 |
+| `backend/app/services/agent_run_read_service.py:run_harness_filter` | 47 | - | unresolved | 7 |
+| `backend/app/services/agent_run_read_service.py:run_harness_filter` | 47 | - | external | 3 |
+| `backend/app/services/agent_run_read_service.py:AgentRunReadService.list` | 43 | - | external | 4 |
+| `backend/app/services/execution_usage_service.py:run_identity` | 68 | - | unresolved | 3 |
 > Omission summary shows 8 of 15 groups; 7 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
@@ -189,17 +190,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_agent_runs | get_agent_actor | 1734 | `get_agent_actor(service, agent_api_key)` |
-| get_agent_actor | HTTPException (backend/app/routers/agent.py:get_agent_actor) | 190 | `HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Missing X-Agent-API-Key header')` |
-| get_agent_actor | service.authenticate | 194 | `service.authenticate(api_key)` |
-| get_agent_actor | HTTPException (backend/app/routers/agent.py:get_agent_actor) | 196 | `HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Invalid or disabled agent API key')` |
-| list_agent_runs | require_scope | 1736 | `require_scope(actor, 'planning:read')` |
-| require_scope | actor_has_scope | 161 | `actor_has_scope(actor, scope)` |
-| actor_has_scope | actor_scopes | 100 | `actor_scopes(actor)` |
-| actor_scopes | json.loads | 92 | `json.loads(actor.scopes)` |
-| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 95 | `isinstance(scopes, list)` |
-| require_scope | AgentPermissionError | 162 | `AgentPermissionError(...)` |
-| list_agent_runs | _handle_agent_error | 1738 | `_handle_agent_error(exc)` |
+| list_agent_runs | get_agent_actor | 1708 | `get_agent_actor(service, agent_api_key)` |
+| get_agent_actor | HTTPException (backend/app/routers/agent.py:get_agent_actor) | 189 | `HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Missing X-Agent-API-Key header')` |
+| get_agent_actor | service.authenticate | 193 | `service.authenticate(api_key)` |
+| get_agent_actor | HTTPException (backend/app/routers/agent.py:get_agent_actor) | 195 | `HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail='Invalid or disabled agent API key')` |
+| list_agent_runs | require_scope | 1710 | `require_scope(actor, 'planning:read')` |
+| require_scope | actor_has_scope | 119 | `actor_has_scope(actor, scope)` |
+| actor_has_scope | actor_scopes | 101 | `actor_scopes(actor)` |
+| actor_scopes | json.loads | 93 | `json.loads(actor.scopes)` |
+| actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 96 | `isinstance(scopes, list)` |
+| require_scope | AgentPermissionError | 120 | `AgentPermissionError(...)` |
+| list_agent_runs | _handle_agent_error | 1712 | `_handle_agent_error(exc)` |
 
 ### Boundary effects
 
@@ -209,11 +210,11 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| external_call | `get_agent_actor` | `HTTPException` | 190 |
-| unresolved_call | `get_agent_actor` | `service.authenticate` | 194 |
-| external_call | `get_agent_actor` | `HTTPException` | 196 |
-| external_call | `actor_scopes` | `json.loads` | 92 |
-| external_call | `actor_scopes` | `isinstance` | 95 |
+| external_call | `get_agent_actor` | `HTTPException` | 189 |
+| unresolved_call | `get_agent_actor` | `service.authenticate` | 193 |
+| external_call | `get_agent_actor` | `HTTPException` | 195 |
+| external_call | `actor_scopes` | `json.loads` | 93 |
+| external_call | `actor_scopes` | `isinstance` | 96 |
 | step_limit | `list_agent_runs` | `first 12 steps` | 0 |
 
 ## Behavior

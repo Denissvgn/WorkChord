@@ -39,7 +39,6 @@ flowchart LR
     n1 --> n3
     n1 --> n4
     n2 --> n0
-    n4 --> n3
     click n0 "../modules/Button.md"
     click n1 "../modules/TimeEntriesPanel.test.md"
     click n2 "../modules/TimeEntriesPanel.md"

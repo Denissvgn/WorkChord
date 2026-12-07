@@ -38,17 +38,17 @@ Structured skill or weakness attached to a reusable team-member profile.
 flowchart LR
     n0["TeamMemberProfileSkill (backend/app/models/team_member.py)"]
     n1["Base (backend/app/database.py)"]
-    n2["backend/app/models/__init__.py"]
-    n3["AgentProfileCatalogService.apply_preset (backend/app/services/agent_profile_catalog_service.py)"]
-    n4["AssigneeRecommendationService._skill_matches (backend/app/services/assignee_recommendation_service.py)"]
-    n5["backend/app/services/planning_input_context.py"]
-    n6["TeamService.add_profile_skill (backend/app/services/team_service.py)"]
-    n7["TeamService.update_profile_skill (backend/app/services/team_service.py)"]
-    n8["_seed_roster_actors (backend/tests/test_agent_model_catalog_api.py)"]
-    n9["test_rest_and_mcp_rosters_are_identical_and_secret_free (backend/tests/test_agent_model_catalog_api.py)"]
-    n10["_routing_fixture (backend/tests/test_agent_routing_service.py)"]
-    n11["test_verification_independence_requires_authoritative_profile_history (backend/tests/test_agent_routing_service.py)"]
-    n12["_seed_base (backend/tests/test_agent_routing_wave6_qualification.py)"]
+    n2["_seed_planning (backend/app/cli/demo_workspace.py)"]
+    n3["backend/app/models/__init__.py"]
+    n4["AgentProfileCatalogService.apply_preset (backend/app/services/agent_profile_catalog_service.py)"]
+    n5["AssigneeRecommendationService._skill_matches (backend/app/services/assignee_recommendation_service.py)"]
+    n6["backend/app/services/planning_input_context.py"]
+    n7["TeamService.add_profile_skill (backend/app/services/team_service.py)"]
+    n8["TeamService.update_profile_skill (backend/app/services/team_service.py)"]
+    n9["_seed_roster_actors (backend/tests/test_agent_model_catalog_api.py)"]
+    n10["test_rest_and_mcp_rosters_are_identical_and_secret_free (backend/tests/test_agent_model_catalog_api.py)"]
+    n11["_routing_fixture (backend/tests/test_agent_routing_service.py)"]
+    n12["test_verification_independence_requires_authoritative_profile_history (backend/tests/test_agent_routing_service.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -63,17 +63,17 @@ flowchart LR
     n12 --> n0
     click n0 "../modules/team_member.md"
     click n1 "../modules/app_database.md"
-    click n2 "../modules/models___init__.md"
-    click n3 "../modules/agent_profile_catalog_service.md"
-    click n4 "../modules/assignee_recommendation_service.md"
-    click n5 "../modules/planning_input_context.md"
-    click n6 "../modules/team_service.md"
+    click n2 "../modules/demo_workspace.md"
+    click n3 "../modules/models___init__.md"
+    click n4 "../modules/agent_profile_catalog_service.md"
+    click n5 "../modules/assignee_recommendation_service.md"
+    click n6 "../modules/planning_input_context.md"
     click n7 "../modules/team_service.md"
-    click n8 "../modules/test_agent_model_catalog_api.md"
+    click n8 "../modules/team_service.md"
     click n9 "../modules/test_agent_model_catalog_api.md"
-    click n10 "../modules/test_agent_routing_service.md"
+    click n10 "../modules/test_agent_model_catalog_api.md"
     click n11 "../modules/test_agent_routing_service.md"
-    click n12 "../modules/test_agent_routing_wave6_qualification.md"
+    click n12 "../modules/test_agent_routing_service.md"
 ```
 
 ### Summary
@@ -92,6 +92,7 @@ flowchart LR
 
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
+| `_seed_planning` | call | [demo_workspace](../modules/demo_workspace.md) | 3 |
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `AgentProfileCatalogService.apply_preset` | call | [agent_profile_catalog_service](../modules/agent_profile_catalog_service.md) | 2 |
 | `AssigneeRecommendationService._skill_matches` | type_reference | [assignee_recommendation_service](../modules/assignee_recommendation_service.md) | — |
@@ -103,6 +104,5 @@ flowchart LR
 | `test_rest_and_mcp_rosters_are_identical_and_secret_free` | call | [test_agent_model_catalog_api](../modules/test_agent_model_catalog_api.md) | 1 |
 | `_routing_fixture` | call | [test_agent_routing_service](../modules/test_agent_routing_service.md) | 1 |
 | `test_verification_independence_requires_authoritative_profile_history` | call | [test_agent_routing_service](../modules/test_agent_routing_service.md) | 1 |
-| `_seed_base` | call | [test_agent_routing_wave6_qualification](../modules/test_agent_routing_wave6_qualification.md) | 1 |
 
-> References: showing 12 of 17 logical references; 5 omitted by the 12-row generated summary limit.
+> References: showing 12 of 18 logical references; 6 omitted by the 12-row generated summary limit.

@@ -1,12 +1,12 @@
 # link_profile
 
 **Entry point:** `identity.link_profile`
-**Modules involved:** [authority](../modules/authority.md), [http_authority](../modules/http_authority.md), [identity_service](../modules/identity_service.md), [models_identity](../modules/models_identity.md), [routers_identity](../modules/routers_identity.md)
+**Modules involved:** [authority](../modules/authority.md), [identity_service](../modules/identity_service.md), [models_identity](../modules/models_identity.md), [routers_identity](../modules/routers_identity.md)
 
 ## Sequence
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
-1. `http_authority.require_workspace_admin_authority`
+1. `authority.require_operator`
 2. `identity_service.require_identity_writes`
 3. `authority.internal_authority`
 4. `authority.AuthorityError`
@@ -17,7 +17,6 @@
 ## Touches
 
 - [authority](../modules/authority.md)
-- [http_authority](../modules/http_authority.md)
 - [identity_service](../modules/identity_service.md)
 - [models_identity](../modules/models_identity.md)
 - [routers_identity](../modules/routers_identity.md)

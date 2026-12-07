@@ -11,8 +11,9 @@ _Auto-generated from `backend/app/database.py`._
 | Source | Symbols |
 |--------|---------|
 | `app.commands` | `command_transaction` |
-| `app.config` | `get_settings` |
+| `app.config` | `get_settings`, `get_settings` |
 | `app.database_config` | `parse_database_configuration` |
+| `app.demo_mode` | `assert_demo_database` |
 | `app.observability` | `install_database_instrumentation` |
 | `app.services.upgrade_service` | `assert_database_current` |
 | `collections.abc` | `AsyncGenerator` |
@@ -42,9 +43,9 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (121) |
+| Inbound | `backend` (123) |
 | Inbound | `scripts` (3) |
-| Outbound | `backend` (5) |
+| Outbound | `backend` (6) |
 
 ### External packages
 
@@ -52,7 +53,7 @@ flowchart LR
 |---|---:|---:|
 | python | 3 | 0 |
 
-> All 127 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 130 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 

@@ -1,6 +1,6 @@
 # AuthorityError
 
-**Location:** `backend/app/authority.py:22`
+**Location:** `backend/app/authority.py:21`
 **Kind:** Class
 **Bases:** `RuntimeError`
 **Module:** [authority](../modules/authority.md)
@@ -17,7 +17,7 @@ _Auto-generated from `AuthorityError` in `backend/app/authority.py`._
 
 | Method | Signature | Decorators | Description |
 |--------|-----------|------------|-------------|
-| `__init__` | `(code = 'permission_denied', message = 'You do not have permission for this action.', status = 403, *, extra = None)` | — | — |
+| `__init__` | `(code = 'permission_denied', message = 'You do not have permission for this action.', status = 403)` | — | — |
 | `detail` | `()` | — | — |
 
 ## Relationships
@@ -30,15 +30,15 @@ flowchart LR
     n2["_check_bulk_write (backend/app/authority.py)"]
     n3["_guard_bulk_project_review_policy (backend/app/authority.py)"]
     n4["authorize_domain_writes (backend/app/authority.py)"]
-    n5["require_owner_override (backend/app/authority.py)"]
-    n6["require_project (backend/app/authority.py)"]
-    n7["scope_orm_operation (backend/app/authority.py)"]
-    n8["lock_iterations (backend/app/commands.py)"]
-    n9["_agent_admin_session_context (backend/app/http_authority.py)"]
+    n5["require_operator (backend/app/authority.py)"]
+    n6["require_owner_override (backend/app/authority.py)"]
+    n7["require_project (backend/app/authority.py)"]
+    n8["scope_orm_operation (backend/app/authority.py)"]
+    n9["lock_iterations (backend/app/commands.py)"]
     n10["enforce_http_authority (backend/app/http_authority.py)"]
-    n11["refuse_agent_session_writes (backend/app/http_authority.py)"]
-    n12["require_step_up (backend/app/http_authority.py)"]
-    n13["require_workspace_admin_authority (backend/app/http_authority.py)"]
+    n11["resolve_http_identity (backend/app/http_authority.py)"]
+    n12["authority_error (backend/app/main.py)"]
+    n13["backend/app/mcp_server.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -59,12 +59,12 @@ flowchart LR
     click n5 "../modules/authority.md"
     click n6 "../modules/authority.md"
     click n7 "../modules/authority.md"
-    click n8 "../modules/commands.md"
-    click n9 "../modules/http_authority.md"
+    click n8 "../modules/authority.md"
+    click n9 "../modules/commands.md"
     click n10 "../modules/http_authority.md"
     click n11 "../modules/http_authority.md"
-    click n12 "../modules/http_authority.md"
-    click n13 "../modules/http_authority.md"
+    click n12 "../modules/app_main.md"
+    click n13 "../modules/mcp_server.md"
 ```
 
 ### Summary
@@ -86,14 +86,14 @@ flowchart LR
 | `_check_bulk_write` | call | [authority](../modules/authority.md) | 4 |
 | `_guard_bulk_project_review_policy` | call | [authority](../modules/authority.md) | 2 |
 | `authorize_domain_writes` | call | [authority](../modules/authority.md) | 15 |
+| `require_operator` | call | [authority](../modules/authority.md) | 1 |
 | `require_owner_override` | call | [authority](../modules/authority.md) | 1 |
 | `require_project` | call | [authority](../modules/authority.md) | 2 |
 | `scope_orm_operation` | call | [authority](../modules/authority.md) | 3 |
 | `lock_iterations` | call | [commands](../modules/commands.md) | 1 |
-| `_agent_admin_session_context` | call | [http_authority](../modules/http_authority.md) | 1 |
 | `enforce_http_authority` | call | [http_authority](../modules/http_authority.md) | 12 |
-| `refuse_agent_session_writes` | call | [http_authority](../modules/http_authority.md) | 1 |
-| `require_step_up` | call | [http_authority](../modules/http_authority.md) | 2 |
-| `require_workspace_admin_authority` | call | [http_authority](../modules/http_authority.md) | 2 |
+| `resolve_http_identity` | call | [http_authority](../modules/http_authority.md) | 13 |
+| `authority_error` | type_reference | [app_main](../modules/app_main.md) | — |
+| `mcp_server` | import | [mcp_server](../modules/mcp_server.md) | — |
 
-> References: showing 12 of 128 logical references; 116 omitted by the 12-row generated summary limit.
+> References: showing 12 of 115 logical references; 103 omitted by the 12-row generated summary limit.

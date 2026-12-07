@@ -2,7 +2,7 @@
 
 **Entry point:** `list_principals` (`http`)
 **Source:** [routers_identity](../modules/routers_identity.md)
-**Modules touched:** [authority](../modules/authority.md), [http_authority](../modules/http_authority.md), [routers_identity](../modules/routers_identity.md)
+**Modules touched:** [authority](../modules/authority.md), [routers_identity](../modules/routers_identity.md)
 
 ## Call sequence
 
@@ -12,32 +12,27 @@
 ```mermaid
 sequenceDiagram
     participant p0 as list_principals
-    participant p1 as require_workspace_admin_authority
-    participant p2 as db.info.get
-    participant p3 as (…).all
-    participant p4 as db.execute
-    participant p5 as select(…).outerjoin(…).order_by(…).limit
-    participant p6 as select(…).outerjoin(…).order_by
-    participant p7 as select(…).outerjoin
-    participant p8 as select
-    participant p9 as is_workspace_admin
-    participant p10 as AuthorityError
-    p0->>p1: require_workspace_admin_authority
-    p0-->>p2: db.info.get('authority')
-    p0-->>p3: (…).all
-    p0-->>p4: db.execute(...)
-    p0-->>p5: select(…).outerjoin(…).order_by(…).limit(limit)
-    p0-->>p6: select(…).outerjoin(…).order_by(Principal.id)
-    p0-->>p7: select(…).outerjoin(WorkspaceMembership, ...)
-    p0-->>p8: select(Principal, WorkspaceMembership)
-    p1->>p9: is_workspace_admin
-    p1->>p10: AuthorityError
-    p1->>p10: AuthorityError
+    participant p1 as require_operator
+    participant p2 as (…).all
+    participant p3 as db.scalars
+    participant p4 as select(…).order_by(…).limit
+    participant p5 as select(…).order_by
+    participant p6 as select
+    participant p7 as db.info.get
+    participant p8 as AuthorityError
+    p0->>p1: require_operator
+    p0-->>p2: (…).all
+    p0-->>p3: db.scalars(...)
+    p0-->>p4: select(…).order_by(…).limit(limit)
+    p0-->>p5: select(…).order_by(Principal.id)
+    p0-->>p6: select(Principal)
+    p1-->>p7: db.info.get('authority')
+    p1->>p8: AuthorityError
 ```
 
-> Call sequence diagram shows 11 of 11 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 8 of 8 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 1 of 1 (0 omitted); unresolved 6 of 6 (0 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 1 of 1 (0 omitted); unresolved 5 of 5 (0 omitted). These counts cover the captured static trace.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -48,9 +43,9 @@ sequenceDiagram
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 5; effect analysis evaluated: 3, partial: 0, unavailable: 2. Counts include steps omitted from the displayed trace.
+Source steps: 3; effect analysis evaluated: 2, partial: 0, unavailable: 1. Counts include steps omitted from the displayed trace.
 
-Collector observations for 3 source steps with known totals: observed: 12, emitted: 12, omitted: 0. Unavailable totals are excluded.
+Collector observations for 2 source steps with known totals: observed: 4, emitted: 4, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -58,48 +53,37 @@ Collector observations for 3 source steps with known totals: observed: 12, emitt
 | Step | Callable record | Effect analysis | Collector totals | Observed | Emitted | Omitted |
 |---|---|---|---|---:|---:|---:|
 | `list_principals` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `require_workspace_admin_authority` | `available` | `evaluated` | `available` | `3` | `3` | `0` |
-| `is_workspace_admin` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
-| `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `require_operator` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
 | `db.info.get` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `AuthorityError` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `(…).all` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `db.execute` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `select(…).outerjoin(…).order_by(…).limit` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `select(…).outerjoin(…).order_by` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `select(…).outerjoin` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `db.scalars` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `select(…).order_by(…).limit` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `select(…).order_by` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `select` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
     s1["1. list_principals"]
-    s2["2. require_workspace_admin_authority"]
-    s3["3. is_workspace_admin"]
+    s2["2. require_operator"]
+    s3["3. db.info.get"]
     s4["4. AuthorityError"]
-    s5["5. AuthorityError"]
-    s6["6. db.info.get"]
-    s7["7. (…).all"]
-    s8["8. db.execute"]
-    s9["9. select(…).outerjoin(…).order_by(…).limit"]
-    s10["10. select(…).outerjoin(…).order_by"]
-    s11["11. select(…).outerjoin"]
-    s12["12. select"]
-    s1 -->|"require_workspace_admin_authority(db.info.get(...), write=False)"| s2
-    s2 -->|"is_workspace_admin(authority, write=write)"| s3
-    s2 -->|"AuthorityError('request_integrity_required', 'Reload your session before submitting this change.')"| s4
-    s2 -->|"AuthorityError('operator_required', 'Workspace operator permission is required.')"| s5
-    s1 -. "db.info.get('authority')" .-> s6
-    s1 -. "(…).all(data not statically known)" .-> s7
-    s1 -. "db.execute(...)" .-> s8
-    s1 -. "select(…).outerjoin(…).order_by(…).limit(limit)" .-> s9
-    s1 -. "select(…).outerjoin(…).order_by(Principal.id)" .-> s10
-    s1 -. "select(…).outerjoin(WorkspaceMembership, ...)" .-> s11
-    s1 -. "select(Principal, WorkspaceMembership)" .-> s12
+    s5["5. (…).all"]
+    s6["6. db.scalars"]
+    s7["7. select(…).order_by(…).limit"]
+    s8["8. select(…).order_by"]
+    s9["9. select"]
+    s1 -->|"require_operator(db)"| s2
+    s2 -. "db.info.get('authority')" .-> s3
+    s2 -->|"AuthorityError('operator_required', 'Workspace operator permission is required.')"| s4
+    s1 -. "(…).all(data not statically known)" .-> s5
+    s1 -. "db.scalars(...)" .-> s6
+    s1 -. "select(…).order_by(…).limit(limit)" .-> s7
+    s1 -. "select(…).order_by(Principal.id)" .-> s8
+    s1 -. "select(Principal)" .-> s9
     click s1 "../modules/routers_identity.md"
-    click s2 "../modules/http_authority.md"
-    click s3 "../modules/http_authority.md"
+    click s2 "../modules/authority.md"
     click s4 "../modules/authority.md"
-    click s5 "../modules/authority.md"
 ```
 
 ### Step data
@@ -107,33 +91,27 @@ flowchart LR
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
 | `list_principals` | `db: Database`, `limit: int` | - | - | `...` |
-| `require_workspace_admin_authority` | `authority`, `write` | - | - | `authority` |
-| `is_workspace_admin` | `authority`, `write` | - | - | `False`, `True`, `False`, `...` |
-| `AuthorityError` | - | - | - | - |
-| `AuthorityError` | - | - | - | - |
+| `require_operator` | `db` | - | - | - |
 | `db.info.get` | - | - | - | - |
+| `AuthorityError` | - | - | - | - |
 | `(…).all` | - | - | - | - |
-| `db.execute` | - | - | - | - |
-| `select(…).outerjoin(…).order_by(…).limit` | - | - | - | - |
-| `select(…).outerjoin(…).order_by` | - | - | - | - |
-| `select(…).outerjoin` | - | - | - | - |
+| `db.scalars` | - | - | - | - |
+| `select(…).order_by(…).limit` | - | - | - | - |
+| `select(…).order_by` | - | - | - | - |
 | `select` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| list_principals | require_workspace_admin_authority | 411 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
-| require_workspace_admin_authority | is_workspace_admin | 121 | `is_workspace_admin(authority, write=write)` |
-| require_workspace_admin_authority | AuthorityError | 124 | `AuthorityError('request_integrity_required', 'Reload your session before submitting this change.')` |
-| require_workspace_admin_authority | AuthorityError | 125 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
-| list_principals | db.info.get | 411 | `db.info.get('authority')` |
-| list_principals | (…).all | 412 | `(await db.execute(select(Principal, WorkspaceMembership).outerjoin(WorkspaceMembership, WorkspaceMembership.principal_id == Principal.id).order_by(Principal.id).limit(limit))).all(data not statically known)` |
-| list_principals | db.execute | 412 | `db.execute(...)` |
-| list_principals | select(…).outerjoin(…).order_by(…).limit | 413 | `select(Principal, WorkspaceMembership).outerjoin(WorkspaceMembership, WorkspaceMembership.principal_id == Principal.id).order_by(Principal.id).limit(limit)` |
-| list_principals | select(…).outerjoin(…).order_by | 413 | `select(Principal, WorkspaceMembership).outerjoin(WorkspaceMembership, WorkspaceMembership.principal_id == Principal.id).order_by(Principal.id)` |
-| list_principals | select(…).outerjoin | 413 | `select(Principal, WorkspaceMembership).outerjoin(WorkspaceMembership, ...)` |
-| list_principals | select | 413 | `select(Principal, WorkspaceMembership)` |
+| list_principals | require_operator | 264 | `require_operator(db)` |
+| require_operator | db.info.get | 92 | `db.info.get('authority')` |
+| require_operator | AuthorityError | 94 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
+| list_principals | (…).all | 265 | `(await db.scalars(select(Principal).order_by(Principal.id).limit(limit))).all(data not statically known)` |
+| list_principals | db.scalars | 265 | `db.scalars(...)` |
+| list_principals | select(…).order_by(…).limit | 265 | `select(Principal).order_by(Principal.id).limit(limit)` |
+| list_principals | select(…).order_by | 265 | `select(Principal).order_by(Principal.id)` |
+| list_principals | select | 265 | `select(Principal)` |
 
 ### Boundary effects
 
@@ -143,13 +121,12 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `list_principals` | `db.info.get` | 411 |
-| unresolved_call | `list_principals` | `(await db.execute(select(Principal, WorkspaceMembership).outerjoin(WorkspaceMembership, WorkspaceMembership.principal_id == Principal.id).order_by(Principal.id).limit(limit))).all` | 412 |
-| unresolved_call | `list_principals` | `db.execute` | 412 |
-| unresolved_call | `list_principals` | `select(Principal, WorkspaceMembership).outerjoin(WorkspaceMembership, WorkspaceMembership.principal_id == Principal.id).order_by(Principal.id).limit` | 413 |
-| unresolved_call | `list_principals` | `select(Principal, WorkspaceMembership).outerjoin(WorkspaceMembership, WorkspaceMembership.principal_id == Principal.id).order_by` | 413 |
-| unresolved_call | `list_principals` | `select(Principal, WorkspaceMembership).outerjoin` | 413 |
-| external_call | `list_principals` | `select` | 413 |
+| unresolved_call | `require_operator` | `db.info.get` | 92 |
+| unresolved_call | `list_principals` | `(await db.scalars(select(Principal).order_by(Principal.id).limit(limit))).all` | 265 |
+| unresolved_call | `list_principals` | `db.scalars` | 265 |
+| unresolved_call | `list_principals` | `select(Principal).order_by(Principal.id).limit` | 265 |
+| unresolved_call | `list_principals` | `select(Principal).order_by` | 265 |
+| external_call | `list_principals` | `select` | 265 |
 
 ## Behavior
 

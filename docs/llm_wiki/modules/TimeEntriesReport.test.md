@@ -35,7 +35,6 @@ flowchart LR
     n0 --> n1
     n0 --> n2
     n0 --> n3
-    n3 --> n2
     click n0 "../modules/TimeEntriesReport.test.md"
     click n1 "../modules/TimeEntriesReport.md"
     click n2 "../modules/identityContext.md"

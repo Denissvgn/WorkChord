@@ -7,7 +7,7 @@
 
 <!-- Auto-generated static call-chain projection. Reviewed runtime ordering, branching, and side effects belong in Behavior. -->
 1. `authority.require_operator`
-2. `agent_service.acts_as_authenticated_operator`
+2. `agent_service.is_admin_key_principal`
 3. `agent_service.actor_has_scope`
 4. `authority.AuthorityError`
 5. `schemas_agent_planning.AgentPlanningCommandContext`

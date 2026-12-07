@@ -146,15 +146,15 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| declare_routing_qualification_key | service.declare | 584 | `service.declare(actor, data, command=command)` |
-| declare_routing_qualification_key | _handle_model_error | 586 | `_handle_model_error(exc)` |
-| _handle_model_error | isinstance (backend/app/routers/agent…log.py:_handle_model_error) | 175 | `isinstance(exc, AgentModelConflictError)` |
-| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 176 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
-| _handle_model_error | exc.detail (backend/app/routers/agent…log.py:_handle_model_error) | 178 | `exc.detail(data not statically known)` |
-| _handle_model_error | isinstance (backend/app/routers/agent…log.py:_handle_model_error) | 180 | `isinstance(exc, LookupError)` |
-| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 181 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
-| _handle_model_error | str (backend/app/routers/agent…log.py:_handle_model_error) | 185 | `str(exc)` |
-| _handle_model_error | _handle_agent_error | 188 | `_handle_agent_error(exc)` |
+| declare_routing_qualification_key | service.declare | 577 | `service.declare(actor, data, command=command)` |
+| declare_routing_qualification_key | _handle_model_error | 579 | `_handle_model_error(exc)` |
+| _handle_model_error | isinstance (backend/app/routers/agent…log.py:_handle_model_error) | 168 | `isinstance(exc, AgentModelConflictError)` |
+| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 169 | `HTTPException(status_code=status.HTTP_409_CONFLICT, detail=exc.detail(...))` |
+| _handle_model_error | exc.detail (backend/app/routers/agent…log.py:_handle_model_error) | 171 | `exc.detail(data not statically known)` |
+| _handle_model_error | isinstance (backend/app/routers/agent…log.py:_handle_model_error) | 173 | `isinstance(exc, LookupError)` |
+| _handle_model_error | HTTPException (backend/app/routers/agent…log.py:_handle_model_error) | 174 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
+| _handle_model_error | str (backend/app/routers/agent…log.py:_handle_model_error) | 178 | `str(exc)` |
+| _handle_model_error | _handle_agent_error | 181 | `_handle_agent_error(exc)` |
 | _handle_agent_error | isinstance (backend/app/routers/agent…ing.py:_handle_agent_error) | 111 | `isinstance(exc, AgentPermissionError)` |
 | _handle_agent_error | HTTPException (backend/app/routers/agent…ing.py:_handle_agent_error) | 112 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(...))` |
 
@@ -166,12 +166,12 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `declare_routing_qualification_key` | `service.declare` | 584 |
-| external_call | `_handle_model_error` | `isinstance` | 175 |
-| external_call | `_handle_model_error` | `HTTPException` | 176 |
-| unresolved_call | `_handle_model_error` | `exc.detail` | 178 |
-| external_call | `_handle_model_error` | `isinstance` | 180 |
-| external_call | `_handle_model_error` | `HTTPException` | 181 |
+| unresolved_call | `declare_routing_qualification_key` | `service.declare` | 577 |
+| external_call | `_handle_model_error` | `isinstance` | 168 |
+| external_call | `_handle_model_error` | `HTTPException` | 169 |
+| unresolved_call | `_handle_model_error` | `exc.detail` | 171 |
+| external_call | `_handle_model_error` | `isinstance` | 173 |
+| external_call | `_handle_model_error` | `HTTPException` | 174 |
 | external_call | `_handle_agent_error` | `isinstance` | 111 |
 | external_call | `_handle_agent_error` | `HTTPException` | 112 |
 | step_limit | `declare_routing_qualification_key` | `first 12 steps` | 0 |

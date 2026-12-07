@@ -6,11 +6,11 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2154 | [Open section](#entities) |
-| Modules | 1389 | [Open section](#modules) |
-| Workflows | 314 | [Open section](#workflows) |
+| Entities | 2146 | [Open section](#entities) |
+| Modules | 1364 | [Open section](#modules) |
+| Workflows | 306 | [Open section](#workflows) |
 | Guides | 0 | No pages |
-| Entry-point flows | 705 | [Open section](#entry-point-flows) |
+| Entry-point flows | 700 | [Open section](#entry-point-flows) |
 | Infrastructure | 13 | [Open section](#infrastructure) |
 | HTTP API contracts | 0 | No pages |
 | Dependency architecture | 2 | [Open section](#dependency-architecture) |
@@ -32,13 +32,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ActorResponse](entities/ActorResponse.md)
 - [AdminAccessErrorMessages](entities/AdminAccessErrorMessages.md)
 - [AdminAccessGateProps](entities/AdminAccessGateProps.md)
-- [AdminClaim](entities/AdminClaim.md)
-- [AdminKeyUsage](entities/AdminKeyUsage.md)
-- [AdminReadRedactionMiddleware](entities/AdminReadRedactionMiddleware.md)
 - [AdminSurface](entities/AdminSurface.md)
 - [AdminUnlockOptions](entities/AdminUnlockOptions.md)
-- [AdminUnlockPath](entities/AdminUnlockPath.md)
-- [AdminUnlockReason](entities/AdminUnlockReason.md)
 - [AdminUnlockState](entities/AdminUnlockState.md)
 - [AgentActorCreate](entities/AgentActorCreate.md)
 - [AgentActorCreatedResponse](entities/AgentActorCreatedResponse.md)
@@ -59,7 +54,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [AgentCollectionPageMetadata](entities/AgentCollectionPageMetadata.md)
 - [AgentCommandMetadata](entities/AgentCommandMetadata.md)
 - [AgentConflictError](entities/AgentConflictError.md)
-- [AgentConnectAdminRead](entities/AgentConnectAdminRead.md)
 - [AgentConnectCredential](entities/AgentConnectCredential.md)
 - [AgentConnectModel](entities/AgentConnectModel.md)
 - [AgentConnectResponse](entities/AgentConnectResponse.md)
@@ -176,8 +170,10 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [AgentTeamRole](entities/AgentTeamRole.md)
 - [AgentTeamRuntimeAcknowledgement](entities/AgentTeamRuntimeAcknowledgement.md)
 - [AgentTeamRuntimeAcknowledgementResponse](entities/AgentTeamRuntimeAcknowledgementResponse.md)
+- [AgentTeamRuntimeIdentityChangeAcknowledgement](entities/AgentTeamRuntimeIdentityChangeAcknowledgement.md)
 - [AgentTeamSetupConflictError](entities/AgentTeamSetupConflictError.md)
 - [AgentTeamSetupModel](entities/AgentTeamSetupModel.md)
+- [AgentTeamSetupPermissionError](entities/AgentTeamSetupPermissionError.md)
 - [AgentTeamSetupReport](entities/AgentTeamSetupReport.md)
 - [AgentTeamSetupReportCounts](entities/AgentTeamSetupReportCounts.md)
 - [AgentTeamSetupReportEvidence](entities/AgentTeamSetupReportEvidence.md)
@@ -336,7 +332,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [CasAcceptance](entities/CasAcceptance.md)
 - [CatalogEntry](entities/CatalogEntry.md)
 - [CatalogForm](entities/CatalogForm.md)
-- [Change](entities/Change.md)
 - [ChangeType](entities/ChangeType.md)
 - [CharterVerificationError](entities/CharterVerificationError.md)
 - [CharterVerificationReceipt](entities/CharterVerificationReceipt.md)
@@ -444,6 +439,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [DeliveryPrerequisiteHoldCommand](entities/DeliveryPrerequisiteHoldCommand.md)
 - [DeliveryRisk](entities/DeliveryRisk.md)
 - [DeliveryScenario](entities/DeliveryScenario.md)
+- [DemoSink](entities/DemoSink.md)
+- [DemoWorkspaceRefusal](entities/DemoWorkspaceRefusal.md)
 - [Dependency](entities/Dependency.md)
 - [Destination](entities/Destination.md)
 - [DestinationCounterSource](entities/DestinationCounterSource.md)
@@ -599,7 +596,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [GitHubWebhookService](entities/GitHubWebhookService.md)
 - [GitHubWebhookSignatureError](entities/GitHubWebhookSignatureError.md)
 - [GlossaryTerm](entities/GlossaryTerm.md)
-- [GrantableRole](entities/GrantableRole.md)
 - [GuestTransferRequest](entities/GuestTransferRequest.md)
 - [GuideItem](entities/GuideItem.md)
 - [HandoffEvidenceReference](entities/HandoffEvidenceReference.md)
@@ -705,8 +701,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [LiveOwnership](entities/LiveOwnership.md)
 - [LiveStatus](entities/LiveStatus.md)
 - [LoadedRelease](entities/LoadedRelease.md)
-- [LocalAdminCode](entities/LocalAdminCode.md)
-- [LocalAdminConfirmation](entities/LocalAdminConfirmation.md)
 - [LocalGit](entities/LocalGit.md)
 - [LocalProfileChoice](entities/LocalProfileChoice.md)
 - [LockedAcceptanceObject](entities/LockedAcceptanceObject.md)
@@ -761,7 +755,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ModelAwareRoutingTopologyStatus](entities/ModelAwareRoutingTopologyStatus.md)
 - [ModelBenchmark](entities/ModelBenchmark.md)
 - [ModelBindingContract](entities/ModelBindingContract.md)
-- [ModelBindingIndex](entities/ModelBindingIndex.md)
 - [ModelCard](entities/ModelCard.md)
 - [ModelCardCatalogLink](entities/ModelCardCatalogLink.md)
 - [ModelCardCreate](entities/ModelCardCreate.md)
@@ -851,7 +844,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [ParsedTeamMember](entities/ParsedTeamMember.md)
 - [PartialWorkScope](entities/PartialWorkScope.md)
 - [PathRules](entities/PathRules.md)
-- [Pending](entities/Pending.md)
 - [PendingTaskWrite](entities/PendingTaskWrite.md)
 - [PeriodCommitments](entities/PeriodCommitments.md)
 - [PersistedState](entities/PersistedState.md)
@@ -1206,7 +1198,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [Sha256](entities/Sha256.md)
 - [SharedStateProps](entities/SharedStateProps.md)
 - [SharedUnlock](entities/SharedUnlock.md)
-- [SignInState](entities/SignInState.md)
 - [SignatureVerificationError](entities/SignatureVerificationError.md)
 - [SignedActionLease](entities/SignedActionLease.md)
 - [SignedAgentPreflightReport](entities/SignedAgentPreflightReport.md)
@@ -1252,8 +1243,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [StatusRulesContract](entities/StatusRulesContract.md)
 - [StatusSegment](entities/StatusSegment.md)
 - [StatusTone](entities/StatusTone.md)
-- [StepUpKind](entities/StepUpKind.md)
-- [StepUpRequest](entities/StepUpRequest.md)
 - [StopMode](entities/StopMode.md)
 - [StoppedState](entities/StoppedState.md)
 - [StrictBundleModel](entities/StrictBundleModel.md)
@@ -1538,8 +1527,6 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [WorkspaceKey](entities/WorkspaceKey.md)
 - [WorkspaceMembership](entities/WorkspaceMembership.md)
 - [WorkspaceMetadata](entities/WorkspaceMetadata.md)
-- [WorkspacePrincipal](entities/WorkspacePrincipal.md)
-- [WorkspaceRole](entities/WorkspaceRole.md)
 - [World](entities/World.md)
 - [WormObjectStore](entities/WormObjectStore.md)
 - [YearRules](entities/YearRules.md)
@@ -1569,9 +1556,11 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [agent_team_setup_AgentTeamMemberSpec](entities/agent_team_setup_AgentTeamMemberSpec.md)
 - [agent_team_setup_AgentTeamMemberStatus](entities/agent_team_setup_AgentTeamMemberStatus.md)
 - [agent_team_setup_AgentTeamPlanAction](entities/agent_team_setup_AgentTeamPlanAction.md)
+- [agent_team_setup_AgentTeamPlanWarning](entities/agent_team_setup_AgentTeamPlanWarning.md)
 - [agent_team_setup_AgentTeamReconciliationClass](entities/agent_team_setup_AgentTeamReconciliationClass.md)
 - [agent_team_setup_AgentTeamReconciliationPlan](entities/agent_team_setup_AgentTeamReconciliationPlan.md)
 - [agent_team_setup_AgentTeamRuntimeHandoff](entities/agent_team_setup_AgentTeamRuntimeHandoff.md)
+- [agent_team_setup_AgentTeamRuntimeIdentityChangeReceipt](entities/agent_team_setup_AgentTeamRuntimeIdentityChangeReceipt.md)
 - [agent_team_setup_AgentTeamRuntimeIdentityStatus](entities/agent_team_setup_AgentTeamRuntimeIdentityStatus.md)
 - [agent_team_setup_AgentTeamSetupStep](entities/agent_team_setup_AgentTeamSetupStep.md)
 - [agent_team_setup_AgentTeamSkillPackage](entities/agent_team_setup_AgentTeamSkillPackage.md)
@@ -1940,8 +1929,10 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [types_agent_AgentTeamMemberSpec](entities/types_agent_AgentTeamMemberSpec.md)
 - [types_agent_AgentTeamMemberStatus](entities/types_agent_AgentTeamMemberStatus.md)
 - [types_agent_AgentTeamPlanAction](entities/types_agent_AgentTeamPlanAction.md)
+- [types_agent_AgentTeamPlanWarning](entities/types_agent_AgentTeamPlanWarning.md)
 - [types_agent_AgentTeamReconciliationClass](entities/types_agent_AgentTeamReconciliationClass.md)
 - [types_agent_AgentTeamRuntimeHandoff](entities/types_agent_AgentTeamRuntimeHandoff.md)
+- [types_agent_AgentTeamRuntimeIdentityChangeReceipt](entities/types_agent_AgentTeamRuntimeIdentityChangeReceipt.md)
 - [types_agent_AgentTeamRuntimeIdentityStatus](entities/types_agent_AgentTeamRuntimeIdentityStatus.md)
 - [types_agent_AgentTeamSetupStep](entities/types_agent_AgentTeamSetupStep.md)
 - [types_agent_AgentTeamSkillPackage](entities/types_agent_AgentTeamSkillPackage.md)
@@ -2158,6 +2149,7 @@ Retained history; these declarations are absent from the selected source invento
 - [LocalizedStepStatus](entities/LocalizedStepStatus.md)
 - [MasterStepDef](entities/MasterStepDef.md)
 - [ModalFrameProps](entities/ModalFrameProps.md)
+- [ModelBindingIndex](entities/ModelBindingIndex.md)
 - [OverviewDataSource](entities/OverviewDataSource.md)
 - [OverviewDeliverySnapshotProps](entities/OverviewDeliverySnapshotProps.md)
 - [OverviewFocusPanelProps](entities/OverviewFocusPanelProps.md)
@@ -2225,9 +2217,6 @@ Retained history; these declarations are absent from the selected source invento
 - [20261202_0046_task_merge_approvals](modules/20261202_0046_task_merge_approvals.md) - Keep an independent approval while the delivery pull request waits to merge.
 - [20261202_0047_iteration_merge_policy](modules/20261202_0047_iteration_merge_policy.md) - Persist the optional iteration prerequisite delivery policy.
 - [20261206_0048_model_cards](modules/20261206_0048_model_cards.md) - Keep model cards and the routing catalog entries they describe.
-- [20261206_0049_workspace_admin_grants](modules/20261206_0049_workspace_admin_grants.md) - Record who granted a workspace role and when.
-- [20261206_0050_admin_step_up](modules/20261206_0050_admin_step_up.md) - Hold a short admin elevation on a session and confirm a trusted-local admin.
-- [20261206_0051_admin_key_usage](modules/20261206_0051_admin_key_usage.md) - Record when the static admin key was last used and by what kind of client.
 - [AccessKeysSummary](modules/AccessKeysSummary.md) - `frontend/src/components/settings/AccessKeysSummary.tsx`
 - [AccountMenu](modules/AccountMenu.md) - `frontend/src/features/identity/AccountMenu.tsx`
 - [AccountMenu.test](modules/AccountMenu.test.md) - `frontend/src/features/identity/AccountMenu.test.tsx`
@@ -2236,19 +2225,13 @@ Retained history; these declarations are absent from the selected source invento
 - [AdminAccessGate.test](modules/AdminAccessGate.test.md) - `frontend/src/components/settings/AdminAccessGate.test.tsx`
 - [AdminAccessPanel](modules/AdminAccessPanel.md) - `frontend/src/components/settings/AdminAccessPanel.tsx`
 - [AdminAccessPanel.test](modules/AdminAccessPanel.test.md) - `frontend/src/components/settings/AdminAccessPanel.test.tsx`
-- [AdminKeyUsagePanel](modules/AdminKeyUsagePanel.md) - `frontend/src/components/settings/AdminKeyUsagePanel.tsx`
-- [AdminKeyUsagePanel.test](modules/AdminKeyUsagePanel.test.md) - `frontend/src/components/settings/AdminKeyUsagePanel.test.tsx`
 - [AdminLockedSurface](modules/AdminLockedSurface.md) - `frontend/src/components/admin/AdminLockedSurface.tsx`
 - [AdminLockedSurface.test](modules/AdminLockedSurface.test.md) - `frontend/src/components/admin/AdminLockedSurface.test.tsx`
-- [AdminMembersPanel](modules/AdminMembersPanel.md) - `frontend/src/components/settings/AdminMembersPanel.tsx`
-- [AdminMembersPanel.test](modules/AdminMembersPanel.test.md) - `frontend/src/components/settings/AdminMembersPanel.test.tsx`
 - [AdminUnlockButton](modules/AdminUnlockButton.md) - `frontend/src/components/admin/AdminUnlockButton.tsx`
 - [AdminViewIndicator](modules/AdminViewIndicator.md) - `frontend/src/components/admin/AdminViewIndicator.tsx`
 - [AdminViewIndicator.test](modules/AdminViewIndicator.test.md) - `frontend/src/components/admin/AdminViewIndicator.test.tsx`
 - [AgentAccessPanel](modules/AgentAccessPanel.md) - `frontend/src/components/settings/AgentAccessPanel.tsx`
 - [AgentAccessPanel.test](modules/AgentAccessPanel.test.md) - `frontend/src/components/settings/AgentAccessPanel.test.tsx`
-- [AgentAdminSession.test](modules/AgentAdminSession.test.md) - `frontend/src/components/admin/AgentAdminSession.test.tsx`
-- [AgentAdminSessionBanner](modules/AgentAdminSessionBanner.md) - `frontend/src/components/admin/AgentAdminSessionBanner.tsx`
 - [AgentManifestWorkflow](modules/AgentManifestWorkflow.md) - `frontend/src/components/team/AgentManifestWorkflow.tsx`
 - [AgentManifestWorkflow.test](modules/AgentManifestWorkflow.test.md) - `frontend/src/components/team/AgentManifestWorkflow.test.tsx`
 - [AgentModelAdministration](modules/AgentModelAdministration.md) - `frontend/src/components/team/AgentModelAdministration.tsx`
@@ -2323,7 +2306,6 @@ Retained history; these declarations are absent from the selected source invento
 - [DraftDismissalDialog](modules/DraftDismissalDialog.md) - `frontend/src/components/tasks/DraftDismissalDialog.tsx`
 - [EffortModifierCard](modules/EffortModifierCard.md) - `frontend/src/components/settings/EffortModifierCard.tsx`
 - [EffortModifierCard.test](modules/EffortModifierCard.test.md) - `frontend/src/components/settings/EffortModifierCard.test.tsx`
-- [ElevationComplete](modules/ElevationComplete.md) - `frontend/src/features/identity/ElevationComplete.tsx`
 - [EmailSettingsPanel](modules/EmailSettingsPanel.md) - `frontend/src/components/settings/EmailSettingsPanel.tsx`
 - [EmailSettingsPanel.test](modules/EmailSettingsPanel.test.md) - `frontend/src/components/settings/EmailSettingsPanel.test.tsx`
 - [ExecutionUsagePanel](modules/ExecutionUsagePanel.md) - `frontend/src/components/analytics/ExecutionUsagePanel.tsx`
@@ -2345,6 +2327,7 @@ Retained history; these declarations are absent from the selected source invento
 - [GitHubSettingsPanel](modules/GitHubSettingsPanel.md) - `frontend/src/components/settings/GitHubSettingsPanel.tsx`
 - [GitHubSettingsPanel.test](modules/GitHubSettingsPanel.test.md) - `frontend/src/components/settings/GitHubSettingsPanel.test.tsx`
 - [GuardedTaskDrawer](modules/GuardedTaskDrawer.md) - `frontend/src/components/tasks/GuardedTaskDrawer.tsx`
+- [IdentityChangeRemedy](modules/IdentityChangeRemedy.md) - `frontend/src/components/team/IdentityChangeRemedy.tsx`
 - [IdentityProvider](modules/IdentityProvider.md) - `frontend/src/features/identity/IdentityProvider.tsx`
 - [IdentityProvider.keepRoute.test](modules/IdentityProvider.keepRoute.test.md) - `frontend/src/features/identity/IdentityProvider.keepRoute.test.tsx`
 - [IdentityProvider.test](modules/IdentityProvider.test.md) - `frontend/src/features/identity/IdentityProvider.test.tsx`
@@ -2380,7 +2363,6 @@ Retained history; these declarations are absent from the selected source invento
 - [LegacyRedirect](modules/LegacyRedirect.md) - `frontend/src/navigation/LegacyRedirect.tsx`
 - [LegacyRedirect.test](modules/LegacyRedirect.test.md) - `frontend/src/navigation/LegacyRedirect.test.tsx`
 - [LiveWindowStatus](modules/LiveWindowStatus.md) - `frontend/src/components/feedback/LiveWindowStatus.tsx`
-- [LocalAdminCodeForm](modules/LocalAdminCodeForm.md) - `frontend/src/features/identity/LocalAdminCodeForm.tsx`
 - [LocalProfilePicker](modules/LocalProfilePicker.md) - `frontend/src/features/identity/LocalProfilePicker.tsx`
 - [MasterProgress](modules/MasterProgress.md) - `frontend/src/components/ui/MasterProgress.tsx`
 - [MasterProgress.test](modules/MasterProgress.test.md) - `frontend/src/components/ui/MasterProgress.test.tsx`
@@ -2401,6 +2383,7 @@ Retained history; these declarations are absent from the selected source invento
 - [NotFoundPage](modules/NotFoundPage.md) - `frontend/src/pages/NotFoundPage.tsx`
 - [NotificationsPanel](modules/NotificationsPanel.md) - `frontend/src/components/notifications/NotificationsPanel.tsx`
 - [OnTrackSummary](modules/OnTrackSummary.md) - `frontend/src/components/analytics/OnTrackSummary.tsx`
+- [OperatorIdentityNotice](modules/OperatorIdentityNotice.md) - `frontend/src/features/identity/OperatorIdentityNotice.tsx`
 - [OutboundWebhooksPanel](modules/OutboundWebhooksPanel.md) - `frontend/src/components/settings/OutboundWebhooksPanel.tsx`
 - [OutboundWebhooksPanel.test](modules/OutboundWebhooksPanel.test.md) - `frontend/src/components/settings/OutboundWebhooksPanel.test.tsx`
 - [OverflowMenu](modules/OverflowMenu.md) - `frontend/src/components/ui/OverflowMenu.tsx`
@@ -2470,7 +2453,6 @@ Retained history; these declarations are absent from the selected source invento
 - [QuickCapture](modules/QuickCapture.md) - `frontend/src/components/tasks/QuickCapture.tsx`
 - [QuickCapture.test](modules/QuickCapture.test.md) - `frontend/src/components/tasks/QuickCapture.test.tsx`
 - [ReadOnlyFieldset](modules/ReadOnlyFieldset.md) - `frontend/src/components/settings/ReadOnlyFieldset.tsx`
-- [ReadOnlySessionFieldset](modules/ReadOnlySessionFieldset.md) - `frontend/src/components/admin/ReadOnlySessionFieldset.tsx`
 - [RefusalNextStepNote](modules/RefusalNextStepNote.md) - `frontend/src/components/tasks/RefusalNextStepNote.tsx`
 - [ReleaseArchiveForm](modules/ReleaseArchiveForm.md) - `frontend/src/components/releases/ReleaseArchiveForm.tsx`
 - [ReleaseDeploymentHistory](modules/ReleaseDeploymentHistory.md) - `frontend/src/components/releases/ReleaseDeploymentHistory.tsx`
@@ -2518,8 +2500,6 @@ Retained history; these declarations are absent from the selected source invento
 - [StatusDistribution](modules/StatusDistribution.md) - `frontend/src/components/analytics/StatusDistribution.tsx`
 - [StatusPill](modules/StatusPill.md) - `frontend/src/components/triage/StatusPill.tsx`
 - [StatusSegmentStrip](modules/StatusSegmentStrip.md) - `frontend/src/components/ui/StatusSegmentStrip.tsx`
-- [StepUpPrompt](modules/StepUpPrompt.md) - `frontend/src/features/identity/StepUpPrompt.tsx`
-- [StepUpPrompt.test](modules/StepUpPrompt.test.md) - `frontend/src/features/identity/StepUpPrompt.test.tsx`
 - [StickyRail](modules/StickyRail.md) - `frontend/src/components/ui/StickyRail.tsx`
 - [StoppedWork.test](modules/StoppedWork.test.md) - `frontend/src/components/tasks/StoppedWork.test.tsx`
 - [StoppedWorkCounts.test](modules/StoppedWorkCounts.test.md) - `frontend/src/components/analytics/StoppedWorkCounts.test.tsx`
@@ -2563,6 +2543,7 @@ Retained history; these declarations are absent from the selected source invento
 - [TaskReadView.brief.test](modules/TaskReadView.brief.test.md) - `frontend/src/components/tasks/TaskReadView.brief.test.tsx`
 - [TaskReadView.dispatch.test](modules/TaskReadView.dispatch.test.md) - `frontend/src/components/tasks/TaskReadView.dispatch.test.tsx`
 - [TaskReadView.drafts.test](modules/TaskReadView.drafts.test.md) - `frontend/src/components/tasks/TaskReadView.drafts.test.tsx`
+- [TaskReadView.operatorKey.test](modules/TaskReadView.operatorKey.test.md) - `frontend/src/components/tasks/TaskReadView.operatorKey.test.tsx`
 - [TaskReadView.test](modules/TaskReadView.test.md) - `frontend/src/components/tasks/TaskReadView.test.tsx`
 - [TaskReassign](modules/TaskReassign.md) - `frontend/src/components/tasks/TaskReassign.tsx`
 - [TaskReassign.test](modules/TaskReassign.test.md) - `frontend/src/components/tasks/TaskReassign.test.tsx`
@@ -2643,14 +2624,9 @@ Retained history; these declarations are absent from the selected source invento
 - [accessibilityInvariants.test](modules/accessibilityInvariants.test.md) - `frontend/src/test/accessibilityInvariants.test.tsx`
 - [accountMenuRow](modules/accountMenuRow.md) - `frontend/src/features/identity/accountMenuRow.ts`
 - [adminAccess](modules/adminAccess.md) - `frontend/src/utils/adminAccess.ts`
-- [adminSession](modules/adminSession.md) - `frontend/src/test/adminSession.ts`
-- [adminState](modules/adminState.md) - `frontend/src/features/identity/adminState.ts`
+- [adminAccessService](modules/adminAccessService.md) - `frontend/src/services/adminAccessService.ts`
 - [adminUnlockOwnership.test](modules/adminUnlockOwnership.test.md) - `frontend/src/components/admin/adminUnlockOwnership.test.ts`
-- [adminUnlockPath](modules/adminUnlockPath.md) - `frontend/src/features/identity/adminUnlockPath.ts`
-- [adminView](modules/adminView.md) - /** * Copy for the admin view: the indicator in the page chrome, the explanation shown in place of * anything that needs it, the confirmation prompt for sensitive changes, and the admin pages in * Settings → Access. How the view is unlocked is worded in `unlockHow`, `unlockAction`, `signInAction` * and `unlocked`, so a change of method touches those strings and the unlock component. */
-- [admin_elevation](modules/admin_elevation.md) - Short admin elevation for sensitive writes, and local admin confirmation.
-- [admin_key_usage](modules/admin_key_usage.md) - Record when the static admin key is used and what kind of client used it.
-- [admin_read](modules/admin_read.md) - The admin-read agent scope: admin reads with an agent's own key, redacted, never writes.
+- [adminView](modules/adminView.md) - /** * Copy for the admin view: the indicator in the page chrome and the explanation shown in place of * anything that needs it. How the view is unlocked is worded only in `unlockHow`, `unlockAction` * and `unlocked`, so a change of method touches those three strings and the unlock component. */
 - [agentAccess](modules/agentAccess.md) - `frontend/src/utils/agentAccess.ts`
 - [agentDispatch](modules/agentDispatch.md) - `frontend/src/features/agentDispatch.ts`
 - [agentDispatch.test](modules/agentDispatch.test.md) - `frontend/src/features/agentDispatch.test.ts`
@@ -2692,7 +2668,6 @@ Retained history; these declarations are absent from the selected source invento
 - [android_qualification](modules/android_qualification.md) - Release-behavior qualification confined to an explicitly owned ARM64 emulator.
 - [android_web_peer](modules/android_web_peer.md) - `scripts/ci/android_web_peer.mjs`
 - [api](modules/api.md) - `frontend/src/services/api.ts`
-- [api.stepUp.test](modules/api.stepUp.test.md) - `frontend/src/services/api.stepUp.test.ts`
 - [apiError](modules/apiError.md) - `frontend/src/utils/apiError.ts`
 - [apiError.routing.test](modules/apiError.routing.test.md) - `frontend/src/utils/apiError.routing.test.ts`
 - [app_database](modules/app_database.md) - `backend/app/database.py`
@@ -2778,6 +2753,8 @@ Retained history; these declarations are absent from the selected source invento
 - [delivery_metrics](modules/delivery_metrics.md) - Delivery duration samples and queues with explicit observation coverage.
 - [delivery_metrics_service](modules/delivery_metrics_service.md) - Event-based scoped delivery metrics; status dates never supply missing instants.
 - [delivery_observation](modules/delivery_observation.md) - Immutable workflow observations with scope captured at the event boundary.
+- [demo_mode](modules/demo_mode.md) - The demo workspace: a throwaway server whose admin credential is published on purpose.
+- [demo_workspace](modules/demo_workspace.md) - Seed a throwaway demo workspace so every admin state can be rendered.
 - [dependency_order](modules/dependency_order.md) - Saved dependency order: dependents whose persisted dates start before their prerequisite ends.
 - [destinationEmptyStates.test](modules/destinationEmptyStates.test.md) - `frontend/src/pages/destinationEmptyStates.test.tsx`
 - [destinations](modules/destinations.md) - `frontend/src/navigation/destinations.ts`
@@ -2843,7 +2820,6 @@ Retained history; these declarations are absent from the selected source invento
 - [i18n.test](modules/i18n.test.md) - `frontend/src/i18n/i18n.test.ts`
 - [iconButtonTooltips.test](modules/iconButtonTooltips.test.md) - `frontend/src/components/common/iconButtonTooltips.test.ts`
 - [identityContext](modules/identityContext.md) - `frontend/src/features/identity/identityContext.ts`
-- [identityFixtures](modules/identityFixtures.md) - `frontend/src/test/identityFixtures.ts`
 - [identityService](modules/identityService.md) - `frontend/src/features/identity/identityService.ts`
 - [identity_service](modules/identity_service.md) - Trusted OIDC sign-in and durable principal/session lifecycle.
 - [import_parser](modules/import_parser.md) - Parser utilities for importing tasks and team members from text files.
@@ -2887,7 +2863,6 @@ Retained history; these declarations are absent from the selected source invento
 - [llm_service](modules/llm_service.md) - LLM service for task formalization and schedule explanation.
 - [load_common](modules/load_common.md) - Shared, fail-closed contracts for the WorkChord load and qualification tools.
 - [loader](modules/loader.md) - Installed-resource loader for the PostgreSQL machine contract bundle.
-- [local_admin_code](modules/local_admin_code.md) - Print a single-use code that confirms a trusted-local browser as workspace admin.
 - [local_baseline](modules/local_baseline.md) - Summarize declared local observations without issuing capacity certification.
 - [maintenance_window_service](modules/maintenance_window_service.md) - Admit, begin, and close one coordinated control-plane maintenance window.
 - [maintenance_windows](modules/maintenance_windows.md) - Operator commands for a coordinated control-plane maintenance window.
@@ -3025,6 +3000,7 @@ Retained history; these declarations are absent from the selected source invento
 - [result](modules/result.md) - Build, validate, and evaluate machine-readable load result documents.
 - [retained_planning_output](modules/retained_planning_output.md) - Attribute an interrupted, checkpointed output without altering its historical lease or terminal result.
 - [review_provenance](modules/review_provenance.md) - Attribute task execution and bind independent review to its submitted candidate.
+- [roleAssignmentModes](modules/roleAssignmentModes.md) - `frontend/src/components/team/roleAssignmentModes.ts`
 - [role_lifecycle_example](modules/role_lifecycle_example.md) - Show which runner lifecycle operations a role may use on one WorkChord server.
 - [routeModules](modules/routeModules.md) - `frontend/src/navigation/routeModules.ts`
 - [routeRegistry](modules/routeRegistry.md) - `frontend/src/test/routeRegistry.ts`
@@ -3136,7 +3112,6 @@ Retained history; these declarations are absent from the selected source invento
 - [service_worksets](modules/service_worksets.md) - Owned cross-dialect service measurements, separate from HTTP and certification.
 - [services_review_evidence](modules/services_review_evidence.md) - Operator-attested review material. The receipt never grants access to a host or runs a command.
 - [services_work_metrics](modules/services_work_metrics.md) - Canonical leaf work, acceptance and distinct calendar-based schedule signals.
-- [sessionMode](modules/sessionMode.md) - /** * Whether this tab runs on an agent's read-only admin session. Set by the identity provider from * `/auth/me`; read where no React context reaches, such as the wording of a refused request. */
 - [sessionService](modules/sessionService.md) - `frontend/src/services/sessionService.ts`
 - [session_service](modules/session_service.md) - Opaque browser-session resolution and trusted request audit metadata.
 - [settingsFieldLabels](modules/settingsFieldLabels.md) - `frontend/src/components/settings/settingsFieldLabels.ts`
@@ -3161,10 +3136,10 @@ Retained history; these declarations are absent from the selected source invento
 - [source_link_policy](modules/source_link_policy.md) - One policy for the source link carried by intakes and tasks.
 - [sql_semantics](modules/sql_semantics.md) - Cross-dialect SQL expressions for the supported SQLite/PostgreSQL window.
 - [src_main](modules/src_main.md) - `frontend/src/main.tsx`
+- [start_demo_workspace](modules/start_demo_workspace.md) - Start a throwaway WorkChord with seed data and the published demo admin key.
 - [status](modules/status.md) - Deterministic DBM task/gate status amendment evaluation.
 - [statusScopes](modules/statusScopes.md) - `frontend/src/features/agentTeamSetup/statusScopes.ts`
 - [statusScopes.test](modules/statusScopes.test.md) - `frontend/src/features/agentTeamSetup/statusScopes.test.ts`
-- [stepUp](modules/stepUp.md) - /** * The one place that asks a person to confirm a sensitive admin change. The API client reports a * refused write here, the prompt component shows the question, and the write is sent again once the * person has confirmed, so the form that made it stays exactly as it was. */
 - [support___init__](modules/support___init__.md) - Reusable test infrastructure for database and concurrency qualification.
 - [support_database](modules/support_database.md) - Safety-fenced lifecycle management for disposable test databases.
 - [surfaces.ru](modules/surfaces.ru.md) - /** Russian copy for per-surface UI strings; its own chunk keeps the main Russian catalog under the route budget. */
@@ -3228,14 +3203,7 @@ Retained history; these declarations are absent from the selected source invento
 - [templates](modules/templates.md) - Template API router.
 - [test_acceptance_artifacts](modules/test_acceptance_artifacts.md) - Public exports retain exact signed bytes and reject secret or failed evidence.
 - [test_acceptance_attribution](modules/test_acceptance_attribution.md) - Every acceptance records who accepted it, so the work reads as accepted everywhere.
-- [test_admin_key_break_glass](modules/test_admin_key_break_glass.md) - The static admin key as a break-glass credential: its use is visible, and it lets the first signed-in person claim the workspace once while nobody administers it.
-- [test_admin_key_usage_migration](modules/test_admin_key_usage_migration.md) - The workspace state gains the last use of the static admin key; existing state is kept.
-- [test_admin_step_up](modules/test_admin_step_up.md) - Sensitive admin writes need a short elevation; a trusted-local browser needs a local admin code.
-- [test_admin_step_up_migration](modules/test_admin_step_up_migration.md) - Sessions gain elevation columns, sign-in attempts a purpose, and local admin codes a table; all reversible.
 - [test_agdash_link_provider](modules/test_agdash_link_provider.md) - agdash session links: a named provider, loopback display URLs for it alone, and no duplicates.
-- [test_agent_admin_read](modules/test_agent_admin_read.md) - The admin:read agent scope: listed admin reads with an agent's own key, redacted, audited, never writes.
-- [test_agent_admin_read_mcp](modules/test_agent_admin_read_mcp.md) - The admin:read MCP tools: the same authority, redaction and audit as the REST admin reads.
-- [test_agent_admin_session](modules/test_agent_admin_session.md) - An agent's read-only admin browser session: issued for admin:read only, reads, never writes, never renewed.
 - [test_agent_blocker_reason](modules/test_agent_blocker_reason.md) - An agent-reported blocker becomes the task's human-readable Blocked reason.
 - [test_agent_definition_gaps](modules/test_agent_definition_gaps.md) - Plan reports planned agent work that fails the agent definition check, from the task's own readiness rules.
 - [test_agent_discovery_report](modules/test_agent_discovery_report.md) - A worker with an accepted assignment can report out-of-scope work to triage, and nothing more.
@@ -3257,6 +3225,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_agent_skill_routing_guidance](modules/test_agent_skill_routing_guidance.md) - Contract coverage for MAR-SKILL-001, MAR-SKILL-002, and MAR-PKG-001.
 - [test_agent_team_catalog](modules/test_agent_team_catalog.md) - Team setup shares deployed bundle identities and integrity failures.
 - [test_agent_team_runtime_identity](modules/test_agent_team_runtime_identity.md) - The onboarding handoff names a runtime instance and the acknowledgement must return it.
+- [test_agent_team_runtime_identity_settle](modules/test_agent_team_runtime_identity_settle.md) - A changed runtime identity settles on an operator's acknowledgement, and a refused instance is not contact.
 - [test_agent_team_setup](modules/test_agent_team_setup.md) - Contract and service coverage for portable agent-team setup.
 - [test_agent_team_setup_cli](modules/test_agent_team_setup_cli.md) - No-network contract coverage for the agent-team setup CLI.
 - [test_agent_team_setup_qualification](modules/test_agent_team_setup_qualification.md) - Live topology, recovery, redaction, and compatibility qualification.
@@ -3297,6 +3266,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_delivery_prerequisite_tools](modules/test_delivery_prerequisite_tools.md) - Agents read GitHub reconciliation, run catch-up and retarget delivery prerequisites with the REST authority.
 - [test_delivery_scenarios](modules/test_delivery_scenarios.md) - Delivery contracts and strict reproductions of unresolved behavior.
 - [test_delivery_target_branch_migration](modules/test_delivery_target_branch_migration.md) - A delivery prerequisite's target branch migrates reversibly and is never dropped silently.
+- [test_demo_workspace](modules/test_demo_workspace.md) - The demo workspace: a seed with every admin state, and a published credential that only a demo server honours.
 - [test_dependency_date_cascade](modules/test_dependency_date_cascade.md) - A late start moves each planned dependent once, however many paths reach it.
 - [test_deployment_configuration](modules/test_deployment_configuration.md) - Deployment policy propagation and bounded acceptance artifact retention.
 - [test_deployment_record](modules/test_deployment_record.md) - The deployment record names every image, the source and the deployment it replaces.
@@ -3370,7 +3340,6 @@ Retained history; these declarations are absent from the selected source invento
 - [test_postgresql_transfer](modules/test_postgresql_transfer.md) - Real PostgreSQL loader and fail-closed reconciliation tests.
 - [test_postponed_out_of_scheduling](modules/test_postponed_out_of_scheduling.md) - Postponed work keeps its last dates as history: it is never scheduled, counted, ready, dispatched or verified.
 - [test_postponement_agent_tools](modules/test_postponement_agent_tools.md) - A PM agent postpones, reactivates and reads postponed work with exactly the REST authority.
-- [test_principal_roles_listing](modules/test_principal_roles_listing.md) - The principal list tells an admin each person's workspace role, so an admin screen offers only changes that mean something.
 - [test_process_roles](modules/test_process_roles.md) - DBM-WORK-001 command ownership and process-role tests.
 - [test_profile_capacity](modules/test_profile_capacity.md) - Shared person capacity, calendar arithmetic and private availability boundaries.
 - [test_profile_capacity_migrations](modules/test_profile_capacity_migrations.md) - Preserve legacy absence identities and report conflicting person calendars.
@@ -3473,8 +3442,6 @@ Retained history; these declarations are absent from the selected source invento
 - [test_work_delivery_links](modules/test_work_delivery_links.md) - A task records where its code went: branch, commits and pull request, and a release its merge PR or tag.
 - [test_work_package_service](modules/test_work_package_service.md) - Focused fenced verifier lifecycle integration tests.
 - [test_workflow_vocabulary](modules/test_workflow_vocabulary.md) - The shared workflow vocabulary is rendered identically into every role skill.
-- [test_workspace_admin_authority](modules/test_workspace_admin_authority.md) - The workspace admin capability: one authority check for every admin route.
-- [test_workspace_admin_grant_migration](modules/test_workspace_admin_grant_migration.md) - Workspace roles gain grant tracking; existing roles keep their holders and stay untracked.
 - [text_similarity](modules/text_similarity.md) - Lightweight text similarity helpers for advisory search.
 - [themeStore](modules/themeStore.md) - `frontend/src/store/themeStore.ts`
 - [time](modules/time.md) - Timezone-safe UTC helpers and SQLAlchemy datetime normalization.
@@ -3600,7 +3567,9 @@ Retained history; these declarations are absent from the selected source invento
 - [AgentTeamSetupService__apply_disable](workflows/AgentTeamSetupService__apply_disable.md) - entry: `agent_team_setup_service.AgentTeamSetupService._apply_disable`
 - [AgentTeamSetupService__apply_identity_replacement](workflows/AgentTeamSetupService__apply_identity_replacement.md) - entry: `agent_team_setup_service.AgentTeamSetupService._apply_identity_replacement`
 - [AgentTeamSetupService__apply_replace_recovery](workflows/AgentTeamSetupService__apply_replace_recovery.md) - entry: `agent_team_setup_service.AgentTeamSetupService._apply_replace_recovery`
+- [AgentTeamSetupService__status_for_topology](workflows/AgentTeamSetupService__status_for_topology.md) - entry: `agent_team_setup_service.AgentTeamSetupService._status_for_topology`
 - [AgentTeamSetupService_acknowledge_runtime](workflows/AgentTeamSetupService_acknowledge_runtime.md) - entry: `agent_team_setup_service.AgentTeamSetupService.acknowledge_runtime`
+- [AgentTeamSetupService_acknowledge_runtime_identity_change](workflows/AgentTeamSetupService_acknowledge_runtime_identity_change.md) - entry: `agent_team_setup_service.AgentTeamSetupService.acknowledge_runtime_identity_change`
 - [AgentTeamSetupService_apply](workflows/AgentTeamSetupService_apply.md) - entry: `agent_team_setup_service.AgentTeamSetupService.apply`
 - [AgentWorkService__record_merge_approval](workflows/AgentWorkService__record_merge_approval.md) - entry: `agent_work_service.AgentWorkService._record_merge_approval`
 - [AgentWorkService__release_actor_holdings](workflows/AgentWorkService__release_actor_holdings.md) - entry: `agent_work_service.AgentWorkService._release_actor_holdings`
@@ -3625,7 +3594,6 @@ Retained history; these declarations are absent from the selected source invento
 - [AgentWorkService_report_discovery](workflows/AgentWorkService_report_discovery.md) - entry: `agent_work_service.AgentWorkService.report_discovery`
 - [AgentWorkService_requeue_recovery](workflows/AgentWorkService_requeue_recovery.md) - entry: `agent_work_service.AgentWorkService.requeue_recovery`
 - [AgentWorkService_review](workflows/AgentWorkService_review.md) - entry: `agent_work_service.AgentWorkService.review`
-- [AgentWorkService_update_actor](workflows/AgentWorkService_update_actor.md) - entry: `agent_work_service.AgentWorkService.update_actor`
 - [AgentWorkService_update_assignment](workflows/AgentWorkService_update_assignment.md) - entry: `agent_work_service.AgentWorkService.update_assignment`
 - [AutonomyWorkPackageService__append_event](workflows/AutonomyWorkPackageService__append_event.md) - entry: `autonomy_work_package_service.AutonomyWorkPackageService._append_event`
 - [AutonomyWorkPackageService__lease_transition](workflows/AutonomyWorkPackageService__lease_transition.md) - entry: `autonomy_work_package_service.AutonomyWorkPackageService._lease_transition`
@@ -3671,10 +3639,9 @@ Retained history; these declarations are absent from the selected source invento
 - [GitHubWebhookService_process](workflows/GitHubWebhookService_process.md) - entry: `github_webhook_service.GitHubWebhookService.process`
 - [HierarchyRepairService_audit](workflows/HierarchyRepairService_audit.md) - entry: `hierarchy_repair_service.HierarchyRepairService.audit`
 - [HierarchyRepairService_repair](workflows/HierarchyRepairService_repair.md) - entry: `hierarchy_repair_service.HierarchyRepairService.repair`
-- [IdentityService__finish_elevation](workflows/IdentityService__finish_elevation.md) - entry: `identity_service.IdentityService._finish_elevation`
 - [IdentityService_begin_login](workflows/IdentityService_begin_login.md) - entry: `identity_service.IdentityService.begin_login`
 - [IdentityService_cleanup_sessions](workflows/IdentityService_cleanup_sessions.md) - entry: `identity_service.IdentityService.cleanup_sessions`
-- [IdentityService_issue_agent_admin_session](workflows/IdentityService_issue_agent_admin_session.md) - entry: `identity_service.IdentityService.issue_agent_admin_session`
+- [IdentityService_finish_login](workflows/IdentityService_finish_login.md) - entry: `identity_service.IdentityService.finish_login`
 - [IdentityService_issue_session](workflows/IdentityService_issue_session.md) - entry: `identity_service.IdentityService.issue_session`
 - [IdentityService_transfer_guest](workflows/IdentityService_transfer_guest.md) - entry: `identity_service.IdentityService.transfer_guest`
 - [IncrementalScheduler__reschedule_subset](workflows/IncrementalScheduler__reschedule_subset.md) - entry: `scheduler_service.IncrementalScheduler._reschedule_subset`
@@ -3775,9 +3742,7 @@ Retained history; these declarations are absent from the selected source invento
 - [TriageService_mark_duplicate](workflows/TriageService_mark_duplicate.md) - entry: `triage_service.TriageService.mark_duplicate`
 - [TriageService_snooze](workflows/TriageService_snooze.md) - entry: `triage_service.TriageService.snooze`
 - [TriageService_update](workflows/TriageService_update.md) - entry: `triage_service.TriageService.update`
-- [admin_read_context](workflows/admin_read_context.md) - entry: `mcp_server._admin_read_context`
 - [affected_iteration_ids](workflows/affected_iteration_ids.md) - entry: `planning_input_context.affected_iteration_ids`
-- [agent_admin_session](workflows/agent_admin_session.md) - entry: `identity.agent_admin_session`
 - [aggregate_metrics](workflows/aggregate_metrics.md) - entry: `work_metrics.aggregate_metrics`
 - [assert_postgresql_contract](workflows/assert_postgresql_contract.md) - entry: `transfer._assert_postgresql_contract`
 - [attest_retained_output](workflows/attest_retained_output.md) - entry: `retained_planning_output.attest_retained_output`
@@ -3790,9 +3755,7 @@ Retained history; these declarations are absent from the selected source invento
 - [change_task_status](workflows/change_task_status.md) - entry: `tasks.change_task_status`
 - [check_supervised_selection](workflows/check_supervised_selection.md) - entry: `review_evidence.check_supervised_selection`
 - [choose_local_profile](workflows/choose_local_profile.md) - entry: `identity.choose_local_profile`
-- [claim_admin](workflows/claim_admin.md) - entry: `identity.claim_admin`
 - [command_transaction](workflows/command_transaction.md) - entry: `commands.command_transaction`
-- [confirm_local_admin](workflows/confirm_local_admin.md) - entry: `identity.confirm_local_admin`
 - [convert_triage_item_to_backlog](workflows/convert_triage_item_to_backlog.md) - entry: `triage.convert_triage_item_to_backlog`
 - [convert_triage_to_backlog](workflows/convert_triage_to_backlog.md) - entry: `mcp_agent_tools.convert_triage_to_backlog`
 - [convert_triage_to_task](workflows/convert_triage_to_task.md) - entry: `mcp_agent_tools.convert_triage_to_task`
@@ -3801,11 +3764,9 @@ Retained history; these declarations are absent from the selected source invento
 - [create_task_github_link](workflows/create_task_github_link.md) - entry: `mcp_agent_tools.create_task_github_link`
 - [dispatch](workflows/dispatch.md) - entry: `iteration_dispatch.dispatch`
 - [dry_run_iteration_import](workflows/dry_run_iteration_import.md) - entry: `agent_planning.dry_run_iteration_import`
-- [elevate](workflows/elevate.md) - entry: `identity.elevate`
 - [enforce_http_authority](workflows/enforce_http_authority.md) - entry: `http_authority.enforce_http_authority`
 - [evaluate_agent_readiness](workflows/evaluate_agent_readiness.md) - entry: `agent_readiness.evaluate_agent_readiness`
 - [execute](workflows/execute.md) - entry: `iteration_supervisor.execute`
-- [explain_schedule](workflows/explain_schedule.md) - entry: `llm.explain_schedule`
 - [export_iteration](workflows/export_iteration.md) - entry: `export.export_iteration`
 - [final_table_results](workflows/final_table_results.md) - entry: `transfer._final_table_results`
 - [get_agent_capabilities](workflows/get_agent_capabilities.md) - entry: `agent.get_agent_capabilities`
@@ -3813,6 +3774,7 @@ Retained history; these declarations are absent from the selected source invento
 - [get_gantt_data](workflows/get_gantt_data.md) - entry: `gantt.get_gantt_data`
 - [get_or_create_session](workflows/get_or_create_session.md) - entry: `session_service.get_or_create_session`
 - [get_task_timeline_page](workflows/get_task_timeline_page.md) - entry: `tasks.get_task_timeline_page`
+- [init_db](workflows/init_db.md) - entry: `database.init_db`
 - [initialize_gate](workflows/initialize_gate.md) - entry: `transfer._initialize_gate`
 - [issuer_identity](workflows/issuer_identity.md) - entry: `review_evidence._issuer_identity`
 - [link_profile](workflows/link_profile.md) - entry: `identity.link_profile`
@@ -3828,7 +3790,6 @@ Retained history; these declarations are absent from the selected source invento
 - [metric_matches](workflows/metric_matches.md) - entry: `task_domain.metric_matches`
 - [native_token](workflows/native_token.md) - entry: `identity.native_token`
 - [observation](workflows/observation.md) - entry: `iteration_review._observation`
-- [person_admin_actor](workflows/person_admin_actor.md) - entry: `agent._person_admin_actor`
 - [planning_input_reservation](workflows/planning_input_reservation.md) - entry: `commands.planning_input_reservation`
 - [planning_proof](workflows/planning_proof.md) - entry: `planning_window_reconciliation._planning_proof`
 - [preflight_source](workflows/preflight_source.md) - entry: `source.preflight_source`
@@ -3845,15 +3806,12 @@ Retained history; these declarations are absent from the selected source invento
 - [reconcile_execution_request](workflows/reconcile_execution_request.md) - entry: `execution_reconciliation.reconcile_execution_request`
 - [reconcile_snapshot](workflows/reconcile_snapshot.md) - entry: `transfer.reconcile_snapshot`
 - [reconcile_window](workflows/reconcile_window.md) - entry: `planning_window_reconciliation.reconcile_window`
-- [record_admin_key_use](workflows/record_admin_key_use.md) - entry: `admin_key_usage.record_admin_key_use`
 - [record_approval](workflows/record_approval.md) - entry: `merge_approval_service.record_approval`
-- [record_authoring_call](workflows/record_authoring_call.md) - entry: `llm._record_authoring_call`
 - [record_post_copy_repairs](workflows/record_post_copy_repairs.md) - entry: `transfer.record_post_copy_repairs`
 - [record_release_deployment](workflows/record_release_deployment.md) - entry: `mcp_agent_tools.record_release_deployment`
 - [record_review_evidence](workflows/record_review_evidence.md) - entry: `review_evidence.record_review_evidence`
 - [record_routing_operational_event](workflows/record_routing_operational_event.md) - entry: `agent_routing_observability.record_routing_operational_event`
 - [recover_principal](workflows/recover_principal.md) - entry: `identity.recover_principal`
-- [refuse_agent_session_writes](workflows/refuse_agent_session_writes.md) - entry: `http_authority.refuse_agent_session_writes`
 - [refuse_removing_transfer_row](workflows/refuse_removing_transfer_row.md) - entry: `capacity_transfers.refuse_removing_transfer_row`
 - [release](workflows/release.md) - entry: `iteration_release.release`
 - [release_execution](workflows/release_execution.md) - entry: `task_domain_service.release_execution`
@@ -3871,12 +3829,13 @@ Retained history; these declarations are absent from the selected source invento
 - [run_hooks](workflows/run_hooks.md) - entry: `iteration_hooks.run_hooks`
 - [run_post_migration_repairs](workflows/run_post_migration_repairs.md) - entry: `upgrade_service.run_post_migration_repairs`
 - [run_server_acceptance](workflows/run_server_acceptance.md) - entry: `server_acceptance.run_server_acceptance`
+- [seed_planning](workflows/seed_planning.md) - entry: `demo_workspace._seed_planning`
+- [seed_team](workflows/seed_team.md) - entry: `demo_workspace._seed_team`
 - [select_reviewer](workflows/select_reviewer.md) - entry: `review_provenance.select_reviewer`
 - [sequence_facts](workflows/sequence_facts.md) - entry: `transfer._sequence_facts`
 - [service_worksets_flow](workflows/service_worksets_flow.md) - entry: `service_worksets.run`
 - [source_phase](workflows/source_phase.md) - entry: `installed_wheel_postgresql_qualification._source_phase`
 - [stale_reasons](workflows/stale_reasons.md) - entry: `merge_approval_service.stale_reasons`
-- [step_up_refusal](workflows/step_up_refusal.md) - entry: `http_authority.step_up_refusal`
 - [summarize](workflows/summarize.md) - entry: `local_baseline.summarize`
 - [supervised_rework_evidence](workflows/supervised_rework_evidence.md) - entry: `review_provenance.supervised_rework_evidence`
 - [task_review_queue](workflows/task_review_queue.md) - entry: `task_domain.task_review_queue`
@@ -3896,11 +3855,12 @@ Retained history; these declarations are absent from the selected source invento
 - [http-accept_planning_triage_item](flows/http-accept_planning_triage_item.md) - entry: `accept_planning_triage_item`
 - [http-accept_triage_item](flows/http-accept_triage_item.md) - entry: `accept_triage_item`
 - [http-acknowledge_agent_team_runtime](flows/http-acknowledge_agent_team_runtime.md) - entry: `acknowledge_agent_team_runtime`
+- [http-acknowledge_agent_team_runtime_identity_change](flows/http-acknowledge_agent_team_runtime_identity_change.md) - entry: `acknowledge_agent_team_runtime_identity_change`
 - [http-acknowledge_maintenance_window](flows/http-acknowledge_maintenance_window.md) - entry: `acknowledge_maintenance_window`
 - [http-add_delivery_dependency](flows/http-add_delivery_dependency.md) - entry: `add_delivery_dependency`
 - [http-add_dependency](flows/http-add_dependency.md) - entry: `add_dependency`
 - [http-add_vacation](flows/http-add_vacation.md) - entry: `add_vacation`
-- [http-agent_admin_session](flows/http-agent_admin_session.md) - entry: `agent_admin_session`
+- [http-admin_only](flows/http-admin_only.md) - entry: `admin_only`
 - [http-announce_maintenance_window](flows/http-announce_maintenance_window.md) - entry: `announce_maintenance_window`
 - [http-append_agent_run_event](flows/http-append_agent_run_event.md) - entry: `append_agent_run_event`
 - [http-append_task_event](flows/http-append_task_event.md) - entry: `append_task_event`
@@ -3931,7 +3891,6 @@ Retained history; these declarations are absent from the selected source invento
 - [http-check_release_move](flows/http-check_release_move.md) - entry: `check_release_move`
 - [http-check_task_routing](flows/http-check_task_routing.md) - entry: `check_task_routing`
 - [http-choose_local_profile](flows/http-choose_local_profile.md) - entry: `choose_local_profile`
-- [http-claim_admin](flows/http-claim_admin.md) - entry: `claim_admin`
 - [http-claim_task](flows/http-claim_task.md) - entry: `claim_task`
 - [http-classify_planning_triage_item](flows/http-classify_planning_triage_item.md) - entry: `classify_planning_triage_item`
 - [http-classify_triage_item](flows/http-classify_triage_item.md) - entry: `classify_triage_item`
@@ -3941,7 +3900,6 @@ Retained history; these declarations are absent from the selected source invento
 - [http-close_my_review_after_merge](flows/http-close_my_review_after_merge.md) - entry: `close_my_review_after_merge`
 - [http-complete_maintenance_window](flows/http-complete_maintenance_window.md) - entry: `complete_maintenance_window`
 - [http-configuration](flows/http-configuration.md) - entry: `configuration`
-- [http-confirm_local_admin](flows/http-confirm_local_admin.md) - entry: `confirm_local_admin`
 - [http-convert_planning_triage_item_to_task](flows/http-convert_planning_triage_item_to_task.md) - entry: `convert_planning_triage_item_to_task`
 - [http-convert_task_brief](flows/http-convert_task_brief.md) - entry: `convert_task_brief`
 - [http-convert_task_routing](flows/http-convert_task_routing.md) - entry: `convert_task_routing`
@@ -4027,7 +3985,6 @@ Retained history; these declarations are absent from the selected source invento
 - [http-drain_agent_actor](flows/http-drain_agent_actor.md) - entry: `drain_agent_actor`
 - [http-dry_run_iteration_import](flows/http-dry_run_iteration_import.md) - entry: `dry_run_iteration_import`
 - [http-duplicate_saved_view](flows/http-duplicate_saved_view.md) - entry: `duplicate_saved_view`
-- [http-elevate](flows/http-elevate.md) - entry: `elevate`
 - [http-exchange_native_connection](flows/http-exchange_native_connection.md) - entry: `exchange_native_connection`
 - [http-execution_usage_summary](flows/http-execution_usage_summary.md) - entry: `execution_usage_summary`
 - [http-expire](flows/http-expire.md) - entry: `expire`
@@ -4038,7 +3995,6 @@ Retained history; these declarations are absent from the selected source invento
 - [http-finish_agent_run](flows/http-finish_agent_run.md) - entry: `finish_agent_run`
 - [http-formalize_task](flows/http-formalize_task.md) - entry: `formalize_task`
 - [http-formalize_task_draft](flows/http-formalize_task_draft.md) - entry: `formalize_task_draft`
-- [http-get_admin_key_usage](flows/http-get_admin_key_usage.md) - entry: `get_admin_key_usage`
 - [http-get_agent_capabilities](flows/http-get_agent_capabilities.md) - entry: `get_agent_capabilities`
 - [http-get_agent_connect_hint](flows/http-get_agent_connect_hint.md) - entry: `get_agent_connect_hint`
 - [http-get_agent_model_binding](flows/http-get_agent_model_binding.md) - entry: `get_agent_model_binding`
@@ -4476,9 +4432,6 @@ Retained history; these declarations are absent from the selected source invento
 - [mcp-recommendations_for_triage](flows/mcp-recommendations_for_triage.md) - entry: `recommendations_for_triage`
 - [mcp-release_resource](flows/mcp-release_resource.md) - entry: `release_resource`
 - [mcp-status_update_draft](flows/mcp-status_update_draft.md) - entry: `status_update_draft`
-- [mcp-system_get_admin_model_catalog](flows/mcp-system_get_admin_model_catalog.md) - entry: `system_get_admin_model_catalog`
-- [mcp-system_get_admin_settings](flows/mcp-system_get_admin_settings.md) - entry: `system_get_admin_settings`
-- [mcp-system_get_admin_team_setup_status](flows/mcp-system_get_admin_team_setup_status.md) - entry: `system_get_admin_team_setup_status`
 - [mcp-system_get_runtime_config_status](flows/mcp-system_get_runtime_config_status.md) - entry: `system_get_runtime_config_status`
 - [mcp-task_implementation_brief](flows/mcp-task_implementation_brief.md) - entry: `task_implementation_brief`
 - [mcp-task_progress_event](flows/mcp-task_progress_event.md) - entry: `task_progress_event`
@@ -4559,6 +4512,7 @@ Retained history; these declarations are absent from the selected source invento
 - [process-create_agent_actor](flows/process-create_agent_actor.md) - entry: `main`
 - [process-cutover](flows/process-cutover.md) - entry: `main`
 - [process-database_migration](flows/process-database_migration.md) - entry: `main`
+- [process-demo_workspace](flows/process-demo_workspace.md) - entry: `main`
 - [process-export_acceptance_artifacts](flows/process-export_acceptance_artifacts.md) - entry: `main`
 - [process-finalize](flows/process-finalize.md) - entry: `main`
 - [process-generate_agent_team_contract](flows/process-generate_agent_team_contract.md) - entry: `main`
@@ -4572,7 +4526,6 @@ Retained history; these declarations are absent from the selected source invento
 - [process-iteration_hook_process](flows/process-iteration_hook_process.md) - entry: `__main__`
 - [process-iteration_profiles](flows/process-iteration_profiles.md) - entry: `main`
 - [process-iteration_publish](flows/process-iteration_publish.md) - entry: `main`
-- [process-local_admin_code](flows/process-local_admin_code.md) - entry: `main`
 - [process-local_baseline](flows/process-local_baseline.md) - entry: `main`
 - [process-mcp_server](flows/process-mcp_server.md) - entry: `main`
 - [process-postgres_runtime](flows/process-postgres_runtime.md) - entry: `main`
@@ -4594,6 +4547,7 @@ Retained history; these declarations are absent from the selected source invento
 - [process-server_acceptance](flows/process-server_acceptance.md) - entry: `main`
 - [process-service_worksets](flows/process-service_worksets.md) - entry: `main`
 - [process-setup_agent_team](flows/process-setup_agent_team.md) - entry: `main`
+- [process-start_demo_workspace](flows/process-start_demo_workspace.md) - entry: `main`
 - [process-test_check_markdown_links](flows/process-test_check_markdown_links.md) - entry: `__main__`
 - [process-test_ci_runtime](flows/process-test_ci_runtime.md) - entry: `__main__`
 - [process-test_classify_change_scope](flows/process-test_classify_change_scope.md) - entry: `__main__`

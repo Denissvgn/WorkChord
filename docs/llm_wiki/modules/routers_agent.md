@@ -10,14 +10,10 @@ Agent integration API router.
 
 | Source | Symbols |
 |--------|---------|
-| `app.admin_read` | `ADMIN_READ_SCOPE`, `ADMIN_READ_SERVICE_SCOPES` |
 | `app.agent_contract` | `agent_contract_features` |
-| `app.authority` | `internal_authority` |
 | `app.config` | `get_settings` |
 | `app.database` | `get_db` |
-| `app.http_authority` | `is_workspace_admin` |
 | `app.models.agent` | `AgentActor` |
-| `app.models.identity` | `Principal` |
 | `app.models.team_member` | `TeamMemberProfile` |
 | `app.routers.agent_skill_bundles` | `get_agent_skill_bundle_service` |
 | `app.schemas.agent` | `AgentAssignmentPage`, `AgentActorCreate`, `AgentActorCreatedResponse`, `AgentActorDrain`, `AgentActorDrainResponse`, `AgentActorRosterItem`, `AgentActorResponse`, `AgentActorUpdate`, `AgentDiscoveryTriageCreate`, `AgentDiscoveryTriageResponse`, `AgentCapabilitiesResponse`, `AgentHarnessSession`, `AgentReviewHarnessSessionResponse`, `AgentRunHarnessSessionResponse`, `AgentReviewVerdict`, `AgentReviewVerdictResponse`, `AgentMergeApprovalReceipt`, `AgentMergeClose`, `AgentMergeCloseResponse`, `AgentReviewQueueResponse`, `AgentRecoveryListResponse`, `AgentRecoveryRelease`, `AgentRecoveryReleaseResponse`, `AgentRecoveryRequeue`, `AgentRecoveryRequeueResponse`, `AgentRunCreate`, `AgentRunEventCreate`, `AgentRunEventResponse`, `AgentRunFinish`, `AgentRunResponse`, `AgentTaskAssignmentCreate`, `AgentAssignmentReadItem`, `AgentTaskAssignmentResponse`, `AgentTaskAssignmentUpdate`, `AgentTaskContextResponse`, `AgentTaskCreate`, `AgentTaskPatch`, `AgentWorkBegin`, `AgentWorkBeginResponse`, `AgentWorkDecisionResponse`, `AgentWorkRenew`, `AgentWorkSubmit`, `AgentRetainedOutputAttestation`, `AgentWorkTerminal`, `AgentWorkTerminalResponse`, `ModelAwareAgentTaskAssignmentCreate`, `ModelAwareAgentTaskAssignmentUpdate`, `ModelAwareAgentWorkBegin`, `TaskClaimRequest`, `TaskClaimResponse`, `TaskEventCreate`, `TaskEventResponse`, `AgentPipelineResponse`, `AgentProjectUpdateCreate`, `AgentProjectUpdateResponse`, `AgentRunDetailResponse` |
@@ -25,7 +21,7 @@ Agent integration API router.
 | `app.schemas.agent_routing` | `AgentRoutingPreviewCreate`, `AgentRoutingPreviewResponse` |
 | `app.schemas.agent_run_read` | `AgentRunReadItem` |
 | `app.schemas.agent_skill_bundle` | `SkillBundleCatalogResponse` |
-| `app.schemas.agent_team_setup` | `AgentTeamApplyRequest`, `AgentTeamApplyResponse`, `AgentTeamManifestRequest`, `AgentTeamPlanRequest`, `AgentTeamReconciliationPlan`, `AgentTeamRuntimeAcknowledgement`, `AgentTeamRuntimeAcknowledgementResponse`, `AgentTeamSetupReport`, `AgentTeamStatusResponse`, `AgentTeamTopologyResponse`, `AgentTeamValidateResponse` |
+| `app.schemas.agent_team_setup` | `AgentTeamApplyRequest`, `AgentTeamApplyResponse`, `AgentTeamManifestRequest`, `AgentTeamPlanRequest`, `AgentTeamReconciliationPlan`, `AgentTeamRuntimeAcknowledgement`, `AgentTeamRuntimeAcknowledgementResponse`, `AgentTeamRuntimeIdentityChangeAcknowledgement`, `AgentTeamRuntimeIdentityChangeReceipt`, `AgentTeamSetupReport`, `AgentTeamStatusResponse`, `AgentTeamTopologyResponse`, `AgentTeamValidateResponse` |
 | `app.schemas.common` | `MessageResponse` |
 | `app.schemas.execution_usage` | `ExecutionUsageResponse`, `ExecutionUsageWrite` |
 | `app.schemas.maintenance` | `MaintenanceOwnerAcknowledgement` |
@@ -35,7 +31,7 @@ Agent integration API router.
 | `app.services.agent_routing_rollout` | `AgentRoutingRolloutService`, `AgentRoutingTopologyReadinessStatus` |
 | `app.services.agent_routing_service` | `AgentRoutingConflictError`, `AgentRoutingService` |
 | `app.services.agent_run_read_service` | `AgentRunReadService`, `run_harness_sessions` |
-| `app.services.agent_service` | `ADMIN_KEY_PRINCIPAL_NAME`, `person_operator_name`, `AgentConflictError`, `AgentPermissionError`, `AgentService`, `actor_has_scope`, `actor_scopes`, `require_scope` |
+| `app.services.agent_service` | `ADMIN_KEY_PRINCIPAL_NAME`, `AgentConflictError`, `AgentPermissionError`, `AgentService`, `actor_has_scope`, `actor_scopes`, `require_scope` |
 | `app.services.agent_skill_bundle_service` | `AgentSkillBundleService`, `SkillBundleArtifactError` |
 | `app.services.agent_team_setup_service` | `AgentTeamSetupConflictError`, `AgentTeamSetupService` |
 | `app.services.agent_work_service` | `AgentWorkService` |
@@ -70,8 +66,8 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (13) |
-| Outbound | `backend` (36) |
+| Inbound | `backend` (12) |
+| Outbound | `backend` (32) |
 
 ### External packages
 
@@ -79,7 +75,7 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 0 |
 
-> All 49 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 44 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -92,11 +88,8 @@ flowchart LR
 | `get_agent_team_setup_service` | *(async)* `(db: Annotated[AsyncSession, Depends(get_db, scope='function')]) -> AgentTeamSetupService` | — | Dependency for manifest-driven agent-team setup operations. |
 | `get_agent_actor` | *(async)* `(service: Annotated[AgentService, Depends(get_agent_service)], api_key: Annotated[Optional[str], Header(alias='X-Agent-API-Key')] = None) -> AgentActor` | — | Authenticate an agent API key. |
 | `_admin_header_actor` | `() -> AgentActor` | — | Build a transient actor for authenticated human control-plane access. |
-| `_person_admin_actor` | `(principal_id: int, display_name: str) -> AgentActor` | — | Build a transient actor for a signed-in workspace admin acting in person. |
-| `admin_reader_actor` | `(stored: AgentActor) -> AgentActor` | — | Build the transient actor an agent reads as on one admin:read request. |
-| `workspace_admin_actor` | *(async)* `(db, authority) -> AgentActor \| None` | — | The actor agent-service code acts as for a workspace admin, or None. |
-| `get_agent_admin_actor` | *(async)* `(service: Annotated[AgentService, Depends(get_agent_service)], agent_api_key: Annotated[Optional[str], Header(alias='X-Agent-API-Key')] = None, admin_api_key: Annotated[Optional[str], Header(alias=ADMIN_API_KEY_HEADER)] = None) -> AgentActor` | — | Authenticate a workspace admin, a stored admin actor, or the bootstrap provisioning key. |
-| `require_agent_read_access` | *(async)* `(service: Annotated[AgentService, Depends(get_agent_service)], agent_api_key: Annotated[Optional[str], Header(alias='X-Agent-API-Key')] = None, admin_api_key: Annotated[Optional[str], Header(alias=ADMIN_API_KEY_HEADER)] = None) -> None` | — | Allow pipeline reads from a workspace admin or a scoped agent key. |
+| `get_agent_admin_actor` | *(async)* `(service: Annotated[AgentService, Depends(get_agent_service)], agent_api_key: Annotated[Optional[str], Header(alias='X-Agent-API-Key')] = None, admin_api_key: Annotated[Optional[str], Header(alias=ADMIN_API_KEY_HEADER)] = None) -> AgentActor` | — | Authenticate a stored admin actor, bootstrap provisioning key, or admin API key. |
+| `require_agent_read_access` | *(async)* `(service: Annotated[AgentService, Depends(get_agent_service)], agent_api_key: Annotated[Optional[str], Header(alias='X-Agent-API-Key')] = None, admin_api_key: Annotated[Optional[str], Header(alias=ADMIN_API_KEY_HEADER)] = None) -> None` | — | Allow pipeline reads from a configured admin key or scoped agent key. |
 | `_reads_work_as_person` | `(authority) -> bool` | — | A person, a trusted-local browser or a paired observer that can read some work. |
 | `require_pipeline_read_access` | *(async)* `(service: Annotated[AgentService, Depends(get_agent_service)], agent_api_key: Annotated[Optional[str], Header(alias='X-Agent-API-Key')] = None, admin_api_key: Annotated[Optional[str], Header(alias=ADMIN_API_KEY_HEADER)] = None) -> None` | — | The pipeline is a view of work: people read it on the same rule as Tasks. |
 | `get_assignment_reader` | *(async)* `(service: Annotated[AgentService, Depends(get_agent_service)], api_key: Annotated[Optional[str], Header(alias='X-Agent-API-Key')] = None) -> AgentActor \| None` | — | An agent key reads assignments as its actor; None means a person reads them. |
@@ -112,6 +105,7 @@ flowchart LR
 | `get_agent_team_topology` | *(async)* `(response: Response, reader: Annotated[AgentActor \| None, Depends(get_topology_reader)], service: Annotated[AgentTeamSetupService, Depends(get_agent_team_setup_service)], topology_key: Annotated[Optional[str], Query()] = None)` | `@router.get('/agent/team-setup/topology', response_model=AgentTeamTopologyResponse)` | Return team members, roles, model binding keys and runtime references; never credentials. |
 | `get_agent_team_setup_status` | *(async)* `(response: Response, actor: Annotated[AgentActor, Depends(get_agent_admin_actor)], service: Annotated[AgentTeamSetupService, Depends(get_agent_team_setup_service)], topology_key: Annotated[Optional[str], Query()] = None)` | `@router.get('/agent/team-setup/status', response_model=AgentTeamStatusResponse)` | Return backend-derived desired, configured, and runtime readiness. |
 | `get_agent_team_setup_report` | *(async)* `(response: Response, actor: Annotated[AgentActor, Depends(get_agent_admin_actor)], service: Annotated[AgentTeamSetupService, Depends(get_agent_team_setup_service)], topology_key: Annotated[Optional[str], Query()] = None)` | `@router.get('/agent/team-setup/report', response_model=AgentTeamSetupReport)` | Export a bounded report derived from redacted authoritative status. |
+| `acknowledge_agent_team_runtime_identity_change` | *(async)* `(actor_key: str, data: AgentTeamRuntimeIdentityChangeAcknowledgement, response: Response, actor: Annotated[AgentActor, Depends(get_agent_admin_actor)], service: Annotated[AgentTeamSetupService, Depends(get_agent_team_setup_service)], idempotency_key: Annotated[str, Header(alias='Idempotency-Key')], rationale: Annotated[str, Header(alias='X-Agent-Rationale')], correlation_id: Annotated[str, Header(alias='X-Correlation-ID')])` | `@router.post('/agent/team-setup/members/{actor_key}/runtime-identity/acknowledge-change', response_model=AgentTeamRuntimeIdentityChangeReceipt)` | Settle a member's changed runtime identity: an operator names the member and both identities. |
 | `acknowledge_agent_team_runtime` | *(async)* `(data: AgentTeamRuntimeAcknowledgement, response: Response, service: Annotated[AgentTeamSetupService, Depends(get_agent_team_setup_service)], api_key: Annotated[Optional[str], Header(alias='X-Agent-API-Key')] = None)` | `@router.post('/agent/team-setup/onboarding/acknowledge', response_model=AgentTeamRuntimeAcknowledgementResponse)` | Accept the restricted exact handoff acknowledgement during onboarding. |
 | `create_agent_actor` | *(async)* `(data: AgentActorCreate, response: Response, actor: Annotated[AgentActor, Depends(get_agent_admin_actor)], service: Annotated[AgentService, Depends(get_agent_service)])` | `@router.post('/agent/actors', response_model=AgentActorCreatedResponse, status_code=status.HTTP_201_CREATED)` | Create an agent actor. Requires admin scope. |
 | `list_agent_actors` | *(async)* `(actor: Annotated[AgentActor, Depends(get_agent_admin_actor)], service: Annotated[AgentWorkService, Depends(get_agent_work_service)], include_disabled: Annotated[bool, Query()] = False)` | `@router.get('/agent/actors', response_model=list[AgentActorRosterItem])` | Return the secret-free actor roster for scoped PM planning. |

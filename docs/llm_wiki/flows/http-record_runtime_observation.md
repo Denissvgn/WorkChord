@@ -189,16 +189,16 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| record_runtime_observation | _refuse_agents | 1801 | `_refuse_agents(db, agent_api_key)` |
-| _refuse_agents | service_db.info.get | 1781 | `service_db.info.get('authority')` |
-| _refuse_agents | HTTPException | 1783 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Runtime observations are advisory and are not available to agents.')` |
-| record_runtime_observation | RuntimeObservationService.record | 1802 | `RuntimeObservationService(db).record(data)` |
+| record_runtime_observation | _refuse_agents | 1775 | `_refuse_agents(db, agent_api_key)` |
+| _refuse_agents | service_db.info.get | 1755 | `service_db.info.get('authority')` |
+| _refuse_agents | HTTPException | 1757 | `HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail='Runtime observations are advisory and are not available to agents.')` |
+| record_runtime_observation | RuntimeObservationService.record | 1776 | `RuntimeObservationService(db).record(data)` |
 | RuntimeObservationService.record | RuntimeObservationService._writer | 66 | `self._writer(data not statically known)` |
 | RuntimeObservationService._writer | self.db.info.get | 31 | `self.db.info.get('authority')` |
 | RuntimeObservationService._writer | AuthorityError | 33 | `AuthorityError('observer_required', 'Only a paired observer or an operator records runtime observations.')` |
 | RuntimeObservationService.record | RuntimeObservationService._references | 67 | `self._references(authority, data)` |
 | RuntimeObservationService._references | internal_authority | 39 | `internal_authority(self.db)` |
-| internal_authority | db.info.get | 134 | `db.info.get('authority_internal', False)` |
+| internal_authority | db.info.get | 114 | `db.info.get('authority_internal', False)` |
 | RuntimeObservationService._references | self.db.get (backend/app/services/runt…rvationService._references) | 40 | `self.db.get(Task, data.task_id)` |
 
 ### Boundary effects
@@ -211,10 +211,10 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `_refuse_agents` | `service_db.info.get` | 1781 |
-| external_call | `_refuse_agents` | `HTTPException` | 1783 |
+| unresolved_call | `_refuse_agents` | `service_db.info.get` | 1755 |
+| external_call | `_refuse_agents` | `HTTPException` | 1757 |
 | unresolved_call | `RuntimeObservationService._writer` | `self.db.info.get` | 31 |
-| unresolved_call | `internal_authority` | `db.info.get` | 134 |
+| unresolved_call | `internal_authority` | `db.info.get` | 114 |
 | unresolved_call | `RuntimeObservationService._references` | `self.db.get` | 40 |
 | step_limit | `record_runtime_observation` | `first 12 steps` | 0 |
 

@@ -232,9 +232,9 @@ flowchart LR
 | human_my_work | TaskDetailService.my_work | 164 | `TaskDetailService(db).my_work(limit=limit, after_id=after_id, project_id=project_id, iteration_id=iteration_id, backlog_only=backlog_only)` |
 | TaskDetailService.my_work | self.db.info.get (backend/app/services/task…TaskDetailService.my_work) | 118 | `self.db.info.get('authority')` |
 | TaskDetailService.my_work | local_work_profile | 126 | `local_work_profile(self.db, authority.profile_id)` |
-| local_work_profile | internal_authority | 63 | `internal_authority(db)` |
-| internal_authority | db.info.get (backend/app/authority.py:internal_authority) | 134 | `db.info.get('authority_internal', False)` |
-| local_work_profile | db.get (backend/app/services/iden…ice.py:local_work_profile) | 64 | `db.get(TeamMemberProfile, profile_id)` |
+| local_work_profile | internal_authority | 59 | `internal_authority(db)` |
+| internal_authority | db.info.get (backend/app/authority.py:internal_authority) | 114 | `db.info.get('authority_internal', False)` |
+| local_work_profile | db.get (backend/app/services/iden…ice.py:local_work_profile) | 60 | `db.get(TeamMemberProfile, profile_id)` |
 | TaskDetailService.my_work | select(…).where (backend/app/services/task…TaskDetailService.my_work) | 132 | `select(TeamMember.id).where(...)` |
 | TaskDetailService.my_work | select (backend/app/services/task…TaskDetailService.my_work) | 132 | `select(TeamMember.id)` |
 | TaskDetailService.my_work | or_ (backend/app/services/task…TaskDetailService.my_work) | 133 | `or_(..., Task.assignee_id.in_(...))` |
@@ -252,8 +252,8 @@ flowchart LR
 | Kind | Step | Target | Line |
 |---|---|---|---:|
 | unresolved_call | `TaskDetailService.my_work` | `self.db.info.get` | 118 |
-| unresolved_call | `internal_authority` | `db.info.get` | 134 |
-| unresolved_call | `local_work_profile` | `db.get` | 64 |
+| unresolved_call | `internal_authority` | `db.info.get` | 114 |
+| unresolved_call | `local_work_profile` | `db.get` | 60 |
 | unresolved_call | `TaskDetailService.my_work` | `select(TeamMember.id).where` | 132 |
 | external_call | `TaskDetailService.my_work` | `select` | 132 |
 | external_call | `TaskDetailService.my_work` | `or_` | 133 |

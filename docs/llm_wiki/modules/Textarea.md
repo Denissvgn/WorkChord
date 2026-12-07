@@ -28,29 +28,70 @@ _Auto-generated from `frontend/src/components/common/Textarea.tsx`._
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["frontend"]
-    n1["frontend/src/components/common/Textarea.tsx"]
-    n0 --> n1
-    n1 --> n0
-    click n1 "../modules/Textarea.md"
+    n0["frontend/src/components/common/Input.tsx"]
+    n1["frontend/src/components/common/Select.test.tsx"]
+    n2["frontend/src/components/common/Textarea.tsx"]
+    n3["frontend/src/components/projects/InitiativeForm.tsx"]
+    n4["frontend/src/components/projects/ProjectForm.tsx"]
+    n5["frontend/src/components/settings/QualificationKeysPanel.tsx"]
+    n6["frontend/src/components/tasks/TaskPostponeForm.tsx"]
+    n7["frontend/src/components/tasks/TaskPostponementPanel.tsx"]
+    n8["frontend/src/components/tasks/TaskRecordProvenance.tsx"]
+    n9["frontend/src/components/tasks/TaskSupersedeForm.tsx"]
+    n10["frontend/src/components/tasks/useSavedViewManager.tsx"]
+    n11["frontend/src/components/triage/CreateTriageDrawer.tsx"]
+    n1 --> n2
+    n2 --> n0
+    n3 --> n0
+    n3 --> n2
+    n4 --> n0
+    n4 --> n2
+    n5 --> n0
+    n5 --> n2
+    n6 --> n2
+    n7 --> n2
+    n8 --> n0
+    n8 --> n2
+    n9 --> n2
+    n10 --> n0
+    n10 --> n2
+    n11 --> n0
+    n11 --> n2
+    click n0 "../modules/Input.md"
+    click n1 "../modules/Select.test.md"
+    click n2 "../modules/Textarea.md"
+    click n3 "../modules/InitiativeForm.md"
+    click n4 "../modules/ProjectForm.md"
+    click n5 "../modules/QualificationKeysPanel.md"
+    click n6 "../modules/TaskPostponeForm.md"
+    click n7 "../modules/TaskPostponementPanel.md"
+    click n8 "../modules/TaskRecordProvenance.md"
+    click n9 "../modules/TaskSupersedeForm.md"
+    click n10 "../modules/useSavedViewManager.md"
+    click n11 "../modules/CreateTriageDrawer.md"
 ```
-
-> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Inbound | `frontend` (11) |
-| Outbound | `frontend` (1) |
+| Inbound | [Select.test](../modules/Select.test.md) |
+| Inbound | [InitiativeForm](../modules/InitiativeForm.md) |
+| Inbound | [ProjectForm](../modules/ProjectForm.md) |
+| Inbound | [QualificationKeysPanel](../modules/QualificationKeysPanel.md) |
+| Inbound | [TaskPostponeForm](../modules/TaskPostponeForm.md) |
+| Inbound | [TaskPostponementPanel](../modules/TaskPostponementPanel.md) |
+| Inbound | [TaskRecordProvenance](../modules/TaskRecordProvenance.md) |
+| Inbound | [TaskSupersedeForm](../modules/TaskSupersedeForm.md) |
+| Inbound | [useSavedViewManager](../modules/useSavedViewManager.md) |
+| Inbound | [CreateTriageDrawer](../modules/CreateTriageDrawer.md) |
+| Outbound | [Input](../modules/Input.md) |
 
 ### External packages
 
 | Language | Used packages | Undeclared packages |
 |---|---:|---:|
 | typescript | 2 | 0 |
-
-> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
