@@ -17,8 +17,8 @@ Supplier accounts: agent measurements, admin commands, lazy window resets, resol
 | `app.models.agent` | `AgentActor`, `AgentModelBinding`, `AgentModelCatalogEntry` |
 | `app.models.identity` | `Principal`, `WorkspaceAuthorityState` |
 | `app.models.supplier_quota` | `SupplierAccount`, `SupplierQuotaLedgerEntry`, `SupplierQuotaWindow`, `SupplierQuotaWindowState` |
-| `app.schemas.supplier_quota` | `SupplierAccountCreate`, `SupplierCorrectionCreate`, `SupplierQuotaMeasurement`, `SupplierAccountUpdate`, `SupplierActorLink`, `SupplierWindowUpdate` |
-| `app.services` | `supplier_quota_service` |
+| `app.schemas.supplier_quota` | `SupplierAccountCreate`, `SupplierActorLink`, `SupplierCorrectionCreate`, `SupplierQuotaMeasurement`, `SupplierAccountUpdate`, `SupplierActorLink`, `SupplierWindowUpdate` |
+| `app.services` | `supplier_quota_service`, `admin_elevation`, `admin_elevation` |
 | `app.services.agent_service` | `hash_api_key` |
 | `app.services.supplier_quota_service` | `SupplierQuotaError`, `SupplierQuotaService`, `month_bounds`, `read_access` |
 | `app.services.upgrade_service` | `alembic_config` |
@@ -29,7 +29,9 @@ Supplier accounts: agent measurements, admin commands, lazy window resets, resol
 | `importlib` | `importlib` |
 | `pytest` | `pytest` |
 | `sqlalchemy` | `sa`, `create_engine`, `func`, `inspect`, `select` |
+| `tests.test_admin_step_up` | `LOCAL_TOKEN`, `elevate`, `key_client`, `local_store`, `mint`, `provider`, `set_role`, `client`, `step_up_refused` |
 | `tests.test_delivery_scenarios` | `delivery_store` |
+| `tests.test_managed_authority` | `managed_store` |
 
 ## Local dependency map
 
@@ -50,7 +52,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (4) |
-| Outbound | `backend` (11) |
+| Outbound | `backend` (14) |
 
 ### External packages
 
@@ -58,7 +60,7 @@ flowchart LR
 |---|---:|---:|
 | python | 4 | 1 |
 
-> All 15 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 18 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Functions
 
@@ -82,3 +84,9 @@ flowchart LR
 | `test_planning_readers_see_percentages_only` | *(async)* `(delivery_store, clock)` | — | — |
 | `test_a_measurement_in_flight_rechecks_the_link_and_state_under_the_lock` | *(async)* `(delivery_store, clock)` | — | — |
 | `test_window_keys_and_session_limits_are_bounded` | *(async)* `(delivery_store, clock)` | — | — |
+| `_supplier_writes` | `(account_id, actor_id)` | — | Every supplier account write, with a body the route accepts; the refusals come before the body matters. |
+| `_confirmed_write` | `(method, path)` | — | Cost limit, quota window and allocation writes ask a session for a fresh confirmation. |
+| `_linked_api_account` | *(async)* `(factory, actor_id)` | — | An API account with a month total and one linked agent, made by an internal call. |
+| `_code` | `(response)` | — | — |
+| `test_a_trusted_local_browser_writes_supplier_accounts_only_after_a_local_admin_code` | *(async)* `(local_store, monkeypatch)` | — | — |
+| `test_a_signed_in_admin_confirms_supplier_limit_and_allocation_changes` | *(async)* `(managed_store, provider, monkeypatch)` | — | — |

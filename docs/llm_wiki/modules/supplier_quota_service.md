@@ -23,6 +23,7 @@ closes the old one.
 | `__future__` | `annotations` |
 | `app.authority` | `AuthorityError`, `internal_authority` |
 | `app.commands` | `atomic_command` |
+| `app.http_authority` | `require_workspace_admin_authority` |
 | `app.models.agent` | `AgentActor`, `AgentModelBinding`, `AgentModelCatalogEntry`, `AgentRun` |
 | `app.models.supplier_quota` | `AMOUNT_SCALE`, `SupplierAccount`, `SupplierQuotaLedgerEntry`, `SupplierQuotaWindow`, `SupplierQuotaWindowState` |
 | `app.schemas.supplier_quota` | `SupplierAccountCreate`, `SupplierAccountMerge`, `SupplierAccountUpdate`, `SupplierActorLink`, `SupplierCorrectionCreate`, `SupplierObservationCreate`, `SupplierQuotaMeasurement`, `SupplierWindowUpdate` |
@@ -57,7 +58,7 @@ flowchart LR
 | Direction | Module |
 |---|---|
 | Inbound | `backend` (12) |
-| Outbound | `backend` (9) |
+| Outbound | `backend` (10) |
 
 ### External packages
 
@@ -65,14 +66,14 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 19 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 20 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
 | [SupplierQuotaError](../entities/SupplierQuotaError.md) | 65 | `RuntimeError` | A refusal with a stable code, an HTTP status and the context needed to act on it. |
-| [SupplierQuotaService](../entities/SupplierQuotaService.md) | 190 | — | — |
+| [SupplierQuotaService](../entities/SupplierQuotaService.md) | 195 | — | — |
 
 ## Functions
 
@@ -87,4 +88,4 @@ flowchart LR
 | `lock_supplier_account` | *(async)* `(db, account_id: int) -> SupplierAccount` | — | Lock the account row for the rest of the transaction and return it freshly read. |
 | `lock_actors` | *(async)* `(db, actor_ids) -> dict[int, AgentActor]` | — | Lock agent actor rows, in id order, for the rest of the transaction and return them freshly read. |
 | `read_access` | `(authority, *, worker_ok: bool = False) -> str` | — | full (operators, trusted local), agent (PM readers: amounts, ledger without principal), percent (people). |
-| `require_admin` | `(authority) -> None` | — | — |
+| `require_admin` | `(authority) -> None` | — | Supplier writes follow the shared workspace admin rule; an internal call (no authority) passes. |

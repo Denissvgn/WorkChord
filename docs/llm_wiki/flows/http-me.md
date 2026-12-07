@@ -224,15 +224,15 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | me | resolve_http_identity | 166 | `resolve_http_identity(request, db)` |
-| resolve_http_identity | get_settings | 243 | `get_settings(data not statically known)` |
+| resolve_http_identity | get_settings | 247 | `get_settings(data not statically known)` |
 | get_settings | Settings | 566 | `Settings(data not statically known)` |
-| resolve_http_identity | IdentityService | 245 | `IdentityService(db)` |
-| resolve_http_identity | request.headers.get (backend/app/http_authority.py:resolve_http_identity) | 246 | `request.headers.get('X-Agent-API-Key')` |
-| resolve_http_identity | request.headers.get (backend/app/http_authority.py:resolve_http_identity) | 247 | `request.headers.get('X-Admin-API-Key')` |
-| resolve_http_identity | request.headers.get (backend/app/http_authority.py:resolve_http_identity) | 248 | `request.headers.get('Authorization')` |
-| resolve_http_identity | internal_authority | 249 | `internal_authority(db)` |
+| resolve_http_identity | IdentityService | 249 | `IdentityService(db)` |
+| resolve_http_identity | request.headers.get (backend/app/http_authority.py:resolve_http_identity) | 250 | `request.headers.get('X-Agent-API-Key')` |
+| resolve_http_identity | request.headers.get (backend/app/http_authority.py:resolve_http_identity) | 251 | `request.headers.get('X-Admin-API-Key')` |
+| resolve_http_identity | request.headers.get (backend/app/http_authority.py:resolve_http_identity) | 252 | `request.headers.get('Authorization')` |
+| resolve_http_identity | internal_authority | 253 | `internal_authority(db)` |
 | internal_authority | db.info.get | 134 | `db.info.get('authority_internal', False)` |
-| resolve_http_identity | AgentService.authenticate | 252 | `AgentService(db).authenticate(agent_key, touch=False)` |
+| resolve_http_identity | AgentService.authenticate | 256 | `AgentService(db).authenticate(agent_key, touch=False)` |
 | AgentService.authenticate | hash_api_key | 195 | `hash_api_key(api_key)` |
 
 ### Boundary effects
@@ -240,21 +240,21 @@ flowchart LR
 | Kind | Target | Step | Line |
 |---|---|---|---:|
 | mutation | `result.update` | `me` | 197 |
-| mutation | `contexts.append` | `resolve_http_identity` | 263 |
-| mutation | `contexts.append` | `resolve_http_identity` | 265 |
-| mutation | `contexts.append` | `resolve_http_identity` | 277 |
-| mutation | `tokens.append` | `resolve_http_identity` | 289 |
-| mutation | `tokens.append` | `resolve_http_identity` | 298 |
-| mutation | `contexts.append` | `resolve_http_identity` | 308 |
-| mutation | `contexts.append` | `resolve_http_identity` | 313 |
+| mutation | `contexts.append` | `resolve_http_identity` | 267 |
+| mutation | `contexts.append` | `resolve_http_identity` | 269 |
+| mutation | `contexts.append` | `resolve_http_identity` | 281 |
+| mutation | `tokens.append` | `resolve_http_identity` | 293 |
+| mutation | `tokens.append` | `resolve_http_identity` | 302 |
+| mutation | `contexts.append` | `resolve_http_identity` | 312 |
+| mutation | `contexts.append` | `resolve_http_identity` | 317 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `resolve_http_identity` | `request.headers.get` | 246 |
-| unresolved_call | `resolve_http_identity` | `request.headers.get` | 247 |
-| unresolved_call | `resolve_http_identity` | `request.headers.get` | 248 |
+| unresolved_call | `resolve_http_identity` | `request.headers.get` | 250 |
+| unresolved_call | `resolve_http_identity` | `request.headers.get` | 251 |
+| unresolved_call | `resolve_http_identity` | `request.headers.get` | 252 |
 | unresolved_call | `internal_authority` | `db.info.get` | 134 |
 | step_limit | `me` | `first 12 steps` | 0 |
 

@@ -39,7 +39,7 @@ flowchart LR
     n5["SupplierQuotaService.unlink_actor (backend/app/services/supplier_quota_service.py)"]
     n6["_api_account (backend/tests/test_supplier_cost_limits.py)"]
     n7["test_an_agent_leaving_an_account_gives_its_allocation_back (backend/tests/test_supplier_cost_limits.py)"]
-    n8["backend/tests/test_supplier_quota.py"]
+    n8["_linked_api_account (backend/tests/test_supplier_quota.py)"]
     n9["_api_account (backend/tests/test_supplier_run_charges.py)"]
     n0 --> n1
     n2 --> n0
@@ -84,5 +84,5 @@ flowchart LR
 | `SupplierQuotaService.unlink_actor` | type_reference | [supplier_quota_service](../modules/supplier_quota_service.md) | — |
 | `_api_account` | call | [test_supplier_cost_limits](../modules/test_supplier_cost_limits.md) | 1 |
 | `test_an_agent_leaving_an_account_gives_its_allocation_back` | call | [test_supplier_cost_limits](../modules/test_supplier_cost_limits.md) | 2 |
-| `test_supplier_quota` | import | [test_supplier_quota](../modules/test_supplier_quota.md) | — |
+| `_linked_api_account` | call | [test_supplier_quota](../modules/test_supplier_quota.md) | 1 |
 | `_api_account` | call | [test_supplier_run_charges](../modules/test_supplier_run_charges.md) | 1 |

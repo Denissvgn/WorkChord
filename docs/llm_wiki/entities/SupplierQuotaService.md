@@ -1,6 +1,6 @@
 # SupplierQuotaService
 
-**Location:** `backend/app/services/supplier_quota_service.py:190`
+**Location:** `backend/app/services/supplier_quota_service.py:195`
 **Kind:** Class
 **Bases:** —
 **Module:** [supplier_quota_service](../modules/supplier_quota_service.md)
@@ -125,4 +125,4 @@ flowchart LR
 | `record_supplier_quota_measurement` | call | [supplier_accounts](../modules/supplier_accounts.md) | 1 |
 | `resolve_supplier_account` | call | [supplier_accounts](../modules/supplier_accounts.md) | 1 |
 
-> References: showing 12 of 39 logical references; 27 omitted by the 12-row generated summary limit.
+> References: showing 12 of 40 logical references; 28 omitted by the 12-row generated summary limit.

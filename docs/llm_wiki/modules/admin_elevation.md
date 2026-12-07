@@ -42,6 +42,7 @@ flowchart LR
     n8["backend/app/services/identity_service.py"]
     n9["backend/app/utils/time.py"]
     n10["backend/tests/test_admin_step_up.py"]
+    n11["backend/tests/test_supplier_quota.py"]
     n0 --> n2
     n0 --> n3
     n0 --> n4
@@ -83,6 +84,11 @@ flowchart LR
     n10 --> n7
     n10 --> n8
     n10 --> n9
+    n11 --> n0
+    n11 --> n2
+    n11 --> n4
+    n11 --> n7
+    n11 --> n10
     click n0 "../modules/authority.md"
     click n1 "../modules/local_admin_code.md"
     click n2 "../modules/config.md"
@@ -94,6 +100,7 @@ flowchart LR
     click n8 "../modules/identity_service.md"
     click n9 "../modules/time.md"
     click n10 "../modules/test_admin_step_up.md"
+    click n11 "../modules/test_supplier_quota.md"
 ```
 
 ### Internal neighbors
@@ -105,6 +112,7 @@ flowchart LR
 | Inbound | [routers_identity](../modules/routers_identity.md) |
 | Inbound | [identity_service](../modules/identity_service.md) |
 | Inbound | [test_admin_step_up](../modules/test_admin_step_up.md) |
+| Inbound | [test_supplier_quota](../modules/test_supplier_quota.md) |
 | Outbound | [authority](../modules/authority.md) |
 | Outbound | [config](../modules/config.md) |
 | Outbound | [models_identity](../modules/models_identity.md) |

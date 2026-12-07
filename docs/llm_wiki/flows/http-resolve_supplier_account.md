@@ -184,8 +184,8 @@ flowchart LR
 | read_access | AuthorityError | 180 | `AuthorityError(data not statically known)` |
 | _access | getattr | 50 | `getattr(request.state, 'authority', None)` |
 | resolve_supplier_account | SupplierQuotaService.resolve | 95 | `SupplierQuotaService(db).resolve(actor_id=actor_id, catalog_key=catalog_key)` |
-| SupplierQuotaService.resolve | SupplierQuotaError | 443 | `SupplierQuotaError('supplier_resolution_target', 'Name exactly one actor or catalog key.', 422)` |
-| SupplierQuotaService.resolve | internal_authority | 444 | `internal_authority(self.db)` |
+| SupplierQuotaService.resolve | SupplierQuotaError | 448 | `SupplierQuotaError('supplier_resolution_target', 'Name exactly one actor or catalog key.', 422)` |
+| SupplierQuotaService.resolve | internal_authority | 449 | `internal_authority(self.db)` |
 
 ### Boundary effects
 
