@@ -59,7 +59,7 @@ flowchart LR
 
 | Step | Inputs | Reads | Writes | Returns |
 |---|---|---|---|---|
-| `import_legacy_snapshots` | `iteration_id: int`, `data: LegacySnapshotImportRequest`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]`, `_operator: Annotated[None, Depends(require_admin_api_key)]` | - | - | `...` |
+| `import_legacy_snapshots` | `iteration_id: int`, `data: LegacySnapshotImportRequest`, `db: Annotated[AsyncSession, Depends(get_db, scope='function')]`, `_operator: Annotated[object, Depends(require_workspace_admin)]` | - | - | `...` |
 | `SnapshotService(…).import_legacy` | - | - | - | - |
 | `SnapshotService` | - | - | - | - |
 

@@ -95,7 +95,10 @@ refused.
 An agent without a key can read `GET /.well-known/workchord/agent-connect.json`.
 It needs no credentials and returns the auth mode, the capabilities and MCP
 paths, where keys are read from, and the actor role and scopes for each role
-skill. It never contains a key.
+skill. It never contains a key. Its `admin_read` field names the read-only
+admin scope (`admin:read`) and the MCP tools an agent holding it can call to
+read admin settings, team setup status and the model catalog, redacted and
+audited.
 A server built before this route may answer `200` with the web app's HTML page;
 only a JSON body with `schema_version` `workchord-agent-connect/v1` is the hint.
 

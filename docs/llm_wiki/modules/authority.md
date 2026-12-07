@@ -24,6 +24,7 @@ A validated controller command grants one queue-revision update for a named acto
 |--------|---------|
 | `app.config` | `get_settings` |
 | `app.database` | `Base`, `Base`, `Base` |
+| `app.http_authority` | `require_workspace_admin_authority` |
 | `app.models.agent` | `AgentTaskAssignment` |
 | `app.models.identity` | `CommandAudit`, `CommandAudit` |
 | `app.models.project` | `Project` |
@@ -31,6 +32,7 @@ A validated controller command grants one queue-revision update for a named acto
 | `app.refusal_next_steps` | `with_next_step` |
 | `contextlib` | `contextmanager` |
 | `dataclasses` | `dataclass`, `field` |
+| `datetime` | `datetime` |
 | `json` | `json` |
 | `sqlalchemy` | `and_`, `event`, `false`, `func`, `inspect`, `or_`, `select`, `true` |
 | `sqlalchemy.orm` | `Session`, `with_loader_criteria` |
@@ -57,9 +59,9 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (130) |
+| Inbound | `backend` (137) |
 | Inbound | `scripts` (1) |
-| Outbound | `backend` (7) |
+| Outbound | `backend` (8) |
 
 ### External packages
 
@@ -67,21 +69,21 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 138 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 145 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [AuthorityError](../entities/AuthorityError.md) | 21 | `RuntimeError` | — |
-| [Authority](../entities/Authority.md) | 32 | — | — |
+| [AuthorityError](../entities/AuthorityError.md) | 22 | `RuntimeError` | — |
+| [Authority](../entities/Authority.md) | 35 | — | — |
 
 ## Functions
 
 | Function | Signature | Decorators | Description |
 |----------|-----------|------------|-------------|
 | `require_project` | `(db, project_id, action = 'read')` | — | — |
-| `require_operator` | `(db)` | — | — |
+| `require_operator` | `(db)` | — | Require a workspace admin for a command on this session. |
 | `require_owner_override` | `(db)` | — | Only a signed-in workspace owner or operator may set aside publisher independence. |
 | `internal_authority` | `(db)` | `@contextmanager` | Allow identity resolution or verified automation inside a trusted server boundary. |
 | `_scope_conditions` | `(authority)` | — | — |

@@ -1,4 +1,5 @@
 import hmac
+import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request, status, Depends
@@ -19,6 +20,7 @@ from app.observability import collect_metrics, readiness_snapshot
 from app.query_limits import CollectionLimitExceededError
 from app.commands import AggregateVersionConflict, HierarchyScopeError, PlanningConflict
 from app.authority import AuthorityError
+from app.admin_read import AdminReadRedactionMiddleware
 from app.http_authority import enforce_http_authority
 from app.routers import identity, task_domain, capacity, delivery_dependencies, discussion, time_entries
 from app.runtime_telemetry import metrics
@@ -40,6 +42,9 @@ async def lifespan(app: FastAPI):
             if settings.database_process_role != "web":
                 raise RuntimeError("app.main may run only with DATABASE_PROCESS_ROLE=web")
             await init_db()
+            if not settings.workchord_admin_step_up_enabled:
+                logging.getLogger(__name__).warning(
+                    "WORKCHORD_ADMIN_STEP_UP_ENABLED is false: sensitive admin writes do not need a fresh re-authentication.")
             yield
     finally:
         await close_database()
@@ -205,6 +210,9 @@ async def database_pool_timeout_error(
         headers={"Cache-Control": "no-store", "Retry-After": "1"},
     )
 
+
+# Admin reads by an agent's admin:read scope leave only through the redaction layer.
+app.add_middleware(AdminReadRedactionMiddleware)
 
 # CORS
 app.add_middleware(

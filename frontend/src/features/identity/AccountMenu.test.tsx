@@ -1,32 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { screen, waitFor, within } from '@testing-library/react';
-import { AxiosError } from 'axios';
-import type { AxiosAdapter, AxiosResponse, InternalAxiosRequestConfig } from 'axios';
 import { renderWithProviders } from '../../test/renderWithProviders';
 import { IdentityProvider } from './IdentityProvider';
 import { IdentityBadge } from './AccountMenu';
 import { AppTopNav } from '../../components/layout/AppTopNav';
-import api, { IDENTITY_EXPIRED_EVENT } from '../../services/api';
-import { clearAdminApiKey, hasAdminApiKey } from '../../utils/adminAccess';
 
-const originalAdapter = api.defaults.adapter;
-
-/**
- * Answers requests at the transport level, so the real request and response interceptors of the API client run.
- * Each reply is an HTTP status; a status of 400 or above is raised the way axios raises it.
- */
-const answerFromServer = (...statuses: number[]) => {
-    const adapter = vi.fn<AxiosAdapter>(async (config: InternalAxiosRequestConfig): Promise<AxiosResponse> => {
-        const status = statuses.shift() ?? 200;
-        const response: AxiosResponse = { data: {}, status, statusText: String(status), headers: {}, config };
-        if (status >= 400) throw new AxiosError(`Request failed with status ${status}`, 'ERR_BAD_REQUEST', config, null, response);
-        return response;
-    });
-    api.defaults.adapter = adapter;
-    return adapter;
-};
-
-const service = vi.hoisted(() => ({ get: vi.fn(), logout: vi.fn(), transferGuest: vi.fn(), chooseLocalProfile: vi.fn() }));
+const service = vi.hoisted(() => ({ get: vi.fn(), logout: vi.fn(), transferGuest: vi.fn(), chooseLocalProfile: vi.fn(), confirmLocalAdmin: vi.fn() }));
 vi.mock('./identityService', () => ({ identityService: service }));
 
 const team = vi.hoisted(() => ({ getProfiles: vi.fn() }));
@@ -74,7 +53,6 @@ describe('account menu', () => {
     beforeEach(() => {
         vi.resetAllMocks();
         sessionStorage.clear();
-        clearAdminApiKey();
         service.get.mockResolvedValue(localWorkspace);
         team.getProfiles.mockResolvedValue([
             { id: 3, display_name: 'Ada', profile_kind: 'human' },
@@ -83,7 +61,6 @@ describe('account menu', () => {
     });
 
     afterEach(() => {
-        api.defaults.adapter = originalAdapter;
         vi.restoreAllMocks();
     });
 
@@ -118,51 +95,54 @@ describe('account menu', () => {
         expect(within(reopened).getByText('Working as: Grace')).toBeInTheDocument();
     });
 
-    it('unlocks editing from the menu, keeps a rejected key out of storage, and locks again', async () => {
-        const server = answerFromServer(401, 200);
-        const sessionEnded = vi.fn();
-        window.addEventListener(IDENTITY_EXPIRED_EVENT, sessionEnded);
+    it('asks for a one-time code from the menu, keeps the menu free of any key field, and shows the unlocked state once the server confirms', async () => {
+        const confirmed = { ...localWorkspace, admin: true, local_admin_confirmed: true, csrf_token: 'fresh' };
+        service.confirmLocalAdmin
+            .mockRejectedValueOnce({ response: { status: 403, data: { detail: { code: 'local_admin_code_invalid', message: 'wrong' } } } })
+            .mockImplementationOnce(async () => {
+                service.get.mockResolvedValue(confirmed);
+                return { local_admin_confirmed: true, elevated_until: null, csrf_token: 'fresh' };
+            });
         const { user } = renderLocalMenu();
-        let menu = await openMenu(user);
+        const menu = await openMenu(user);
+        expect(within(menu).queryByLabelText('Admin key')).not.toBeInTheDocument();
 
         await user.click(within(menu).getByRole('button', { name: 'Unlock' }));
-        await user.type(within(menu).getByLabelText('Admin key'), 'wrong-key');
-        await user.click(within(menu).getByRole('button', { name: 'Unlock' }));
-
-        // The rejection shows in place: the menu stays open and nothing is stored.
-        expect(await within(menu).findByText('The server rejected this key. Nothing was saved.')).toBeInTheDocument();
-        expect(hasAdminApiKey()).toBe(false);
-        // A rejected key is not an expired session: the real interceptor does not report one, so no banner follows.
-        expect(sessionEnded).not.toHaveBeenCalled();
+        const prompt = await screen.findByRole('dialog', { name: 'Confirm this change' });
+        expect(within(prompt).queryByLabelText('Admin key')).not.toBeInTheDocument();
+        await user.type(within(prompt).getByLabelText('Admin code'), 'WRONG123');
+        await user.click(within(prompt).getByRole('button', { name: 'Confirm' }));
+        // The refusal shows in place and nothing changes.
+        expect(await within(prompt).findByRole('alert')).toHaveTextContent('The code was not accepted');
         expect(screen.queryByText('Your session expired. Sign in again to continue.')).not.toBeInTheDocument();
-        window.removeEventListener(IDENTITY_EXPIRED_EVENT, sessionEnded);
-        const [checked] = server.mock.calls[0];
-        expect(checked.url).toBe('/scheduling-rules');
-        expect(checked.headers.get('X-Admin-API-Key')).toBe('wrong-key');
 
-        await user.clear(within(menu).getByLabelText('Admin key'));
-        await user.type(within(menu).getByLabelText('Admin key'), 'right-key');
-        await user.click(within(menu).getByRole('button', { name: 'Unlock' }));
-        await waitFor(() => expect(hasAdminApiKey()).toBe(true));
-        expect(screen.getByRole('button', { name: 'Account and access' })).toHaveTextContent('Operator (editing unlocked)');
-        expect(server.mock.calls[1][0].headers.get('X-Admin-API-Key')).toBe('right-key');
-
-        // The accepted key remounts the app, so the menu opens again to show the unlocked state.
-        await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Account and access' })).not.toBeInTheDocument());
-        menu = await openMenu(user);
-        expect(within(menu).getByText('Editing: unlocked')).toBeInTheDocument();
-        expect(within(menu).getByText('The admin key in this tab replaces the chosen person. You are acting as the operator. Lock editing to use your person profile.')).toBeInTheDocument();
-        expect(within(menu).queryByLabelText('Person profile')).not.toBeInTheDocument();
-        expect(within(menu).queryByText('Working as: Ada')).not.toBeInTheDocument();
-
-        await user.click(within(menu).getByRole('button', { name: 'Lock' }));
-        expect(hasAdminApiKey()).toBe(false);
-        expect(screen.getByRole('button', { name: 'Account and access' })).toHaveTextContent('Working as: Ada');
-        menu = await openMenu(user);
-        expect(within(menu).getByText('Editing: locked')).toBeInTheDocument();
+        await user.clear(within(prompt).getByLabelText('Admin code'));
+        await user.type(within(prompt).getByLabelText('Admin code'), 'GOODCODE1');
+        await user.click(within(prompt).getByRole('button', { name: 'Confirm' }));
+        await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Confirm this change' })).not.toBeInTheDocument());
+        expect(service.confirmLocalAdmin).toHaveBeenLastCalledWith('GOODCODE1');
+        // The person the browser works as is kept; the admin view does not replace them.
+        expect(await screen.findByRole('button', { name: 'Account and access' })).toHaveTextContent('Working as: Ada');
+        const reopened = await openMenu(user);
+        expect(within(reopened).getByText('Editing: unlocked')).toBeInTheDocument();
+        expect(within(reopened).getByText('Your workspace role lets you edit.')).toBeInTheDocument();
+        expect(within(reopened).queryByRole('button', { name: 'Unlock' })).not.toBeInTheDocument();
+        expect(within(reopened).getByLabelText('Person profile')).toBeInTheDocument();
     });
 
-    it('leaves editing to the workspace role for a signed-in person, with no key to unlock or lock', async () => {
+    it('offers nothing to press for a signed-in member who cannot be an admin', async () => {
+        service.get.mockResolvedValue({
+            mode: 'managed', authenticated: true, configured: true, admin: false,
+            principal: { id: 7, kind: 'human', display_name: 'Ada' }, profile: null,
+            workspace_role: 'member', projects: {}, csrf_token: 'csrf',
+        });
+        const { user } = renderLocalMenu();
+        const menu = await openMenu(user);
+        expect(within(menu).getByText('Editing: locked')).toBeInTheDocument();
+        expect(within(menu).queryByRole('button', { name: 'Unlock' })).not.toBeInTheDocument();
+    });
+
+    it('leaves editing to the workspace role for a signed-in person, with nothing to unlock', async () => {
         service.get.mockResolvedValue({
             mode: 'managed', authenticated: true, configured: true,
             principal: { id: 7, kind: 'human', display_name: 'Ada' }, profile: null,
@@ -190,7 +170,7 @@ describe('account menu', () => {
         const menu = await openMenu(user);
 
         expect(within(menu).getByText('Editing: unlocked')).toBeInTheDocument();
-        expect(within(menu).getByText('Your workspace role lets you edit without the admin key.')).toBeInTheDocument();
+        expect(within(menu).getByText('Your workspace role lets you edit.')).toBeInTheDocument();
         expect(within(menu).queryByRole('button', { name: 'Lock' })).not.toBeInTheDocument();
     });
 

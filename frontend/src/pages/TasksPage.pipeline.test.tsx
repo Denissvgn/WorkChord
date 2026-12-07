@@ -10,9 +10,10 @@ import type { Task } from '../types/task';
 import type { AgentPipeline } from '../types/agent';
 import TasksPage from './TasksPage';
 import i18n from '../i18n/i18n';
+import { localIdentity } from '../test/identityFixtures';
 
 const api = vi.hoisted(() => ({ pipeline: vi.fn(), iterations: vi.fn(), task: vi.fn(), snapshot: vi.fn() }));
-const access = vi.hoisted(() => ({ hasAdminKey: true, hasAdminAccess: true, workViews: true }));
+const access = vi.hoisted(() => ({ hasAdminAccess: true, workViews: true }));
 vi.mock('../hooks/useAdminAccess', () => ({ useAdminAccess: () => access, useKeylessReader: () => ({ workViews: access.workViews }) }));
 vi.mock('../hooks/useAgentAccess', () => ({ useAgentAccess: () => ({ hasAgentKey: false }) }));
 vi.mock('../services/agentService', () => ({ agentService: { getPipeline: api.pipeline, getTaskTimeline: vi.fn().mockResolvedValue({ items: [] }) } }));
@@ -51,7 +52,7 @@ const renderTasks = (url = '/tasks?layout=pipeline&project=all&iteration=1') => 
         <Route path="/agent-pipeline" element={<LegacyRedirect><p>Old pipeline page</p></LegacyRedirect>} />
     </Routes>
     <LocationProbe />
-</>, { initialEntries: [url] });
+</>, { initialEntries: [url], identity: localIdentity() });
 const strip = () => screen.findByRole('navigation', { name: i18n.t('agentPipeline.stagesLabel') });
 
 const backlogTasks = [
@@ -64,7 +65,7 @@ const backlogTasks = [
 describe('Tasks pipeline view', () => {
     beforeEach(() => {
         vi.clearAllMocks();
-        access.hasAdminKey = true;
+        access.hasAdminAccess = true;
         access.hasAdminAccess = true;
         access.workViews = true;
         useScopeStore.setState({ project: null, iteration: null });
@@ -255,7 +256,6 @@ describe('Tasks pipeline view', () => {
     });
 
     it('shows pipeline work to a keyless reader and leaves the key note beneath the toolbar', async () => {
-        access.hasAdminKey = false;
         access.hasAdminAccess = false;
         renderTasks();
         await strip();
@@ -265,7 +265,6 @@ describe('Tasks pipeline view', () => {
     });
 
     it('offers one unlock, not two, when the pipeline itself cannot be read', async () => {
-        access.hasAdminKey = false;
         access.hasAdminAccess = false;
         access.workViews = false;
         renderTasks();

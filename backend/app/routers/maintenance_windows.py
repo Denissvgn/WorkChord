@@ -2,11 +2,11 @@
 
 from typing import Annotated, Any, NoReturn
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.authority import AuthorityError
 from app.database import get_db
+from app.http_authority import require_workspace_admin
 from app.schemas.maintenance import (
     MaintenanceWindowCancel,
     MaintenanceWindowClose,
@@ -16,13 +16,7 @@ from app.schemas.maintenance import (
 from app.services.maintenance_window_service import MaintenanceWindowConflict, MaintenanceWindowService
 
 
-def require_operator(request: Request) -> None:
-    authority = getattr(request.state, "authority", None)
-    if authority is None or not authority.operator:
-        raise AuthorityError("operator_required", "Workspace operator permission is required.")
-
-
-router = APIRouter(dependencies=[Depends(require_operator)])
+router = APIRouter(dependencies=[Depends(require_workspace_admin)])
 
 
 async def get_maintenance_window_service(

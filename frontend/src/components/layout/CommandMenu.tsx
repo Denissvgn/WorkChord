@@ -567,6 +567,7 @@ export const CommandMenu = () => {
             initialFocusRef={searchInputRef}
             className="command-menu-dialog"
             contentClassName="command-menu-content"
+            footerCommits={false}
             footer={(
                 <div className="command-menu-shortcut-setting">
                     <Checkbox

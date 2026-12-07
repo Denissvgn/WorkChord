@@ -48,7 +48,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (50) |
+| Inbound | `backend` (51) |
 | Outbound | `backend` (10) |
 
 ### External packages
@@ -57,92 +57,92 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 60 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 61 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
 | Class | Kind | Line | Bases / Target | Description |
 |-------|------|------|----------------|-------------|
-| [AgentActorModelBindingCreate](../entities/AgentActorModelBindingCreate.md) | Pydantic model | 165 | `BaseModel` | Secret-free model binding optionally created with a new actor. |
-| [AgentActorCreate](../entities/AgentActorCreate.md) | Pydantic model | 203 | `BaseModel` | Request for creating an agent actor. |
-| [AgentActorUpdate](../entities/AgentActorUpdate.md) | Pydantic model | 226 | `BaseModel` | Administrative update for a provisioned actor. |
-| [AgentActorResponse](../entities/AgentActorResponse.md) | Pydantic model | 267 | `BaseModel` | Agent actor response. |
-| [AgentActorCreatedResponse](../entities/AgentActorCreatedResponse.md) | Pydantic model | 284 | `AgentActorResponse` | Agent actor creation response including the one-time API key. |
-| [AgentTaskCreate](../entities/AgentTaskCreate.md) | Pydantic model | 293 | `TaskCreate` | Agent task creation request. |
-| [AgentTaskPatch](../entities/AgentTaskPatch.md) | Pydantic model | 298 | `TaskUpdate` | Agent task patch request with optimistic concurrency. |
-| [TaskClaimRequest](../entities/TaskClaimRequest.md) | Pydantic model | 305 | `BaseModel` | Request to claim or renew a task lease. |
-| [TaskClaimResponse](../entities/TaskClaimResponse.md) | Pydantic model | 315 | `BaseModel` | Response for task lease operations. |
-| [TaskEventCreate](../entities/TaskEventCreate.md) | Pydantic model | 323 | `BaseModel` | Request to append a task event. |
-| [TaskEventResponse](../entities/TaskEventResponse.md) | Pydantic model | 354 | `BaseModel` | Task event response. |
-| [AgentRunCreate](../entities/AgentRunCreate.md) | Pydantic model | 369 | `BaseModel` | Request to start an agent run. |
-| [AgentRunEventCreate](../entities/AgentRunEventCreate.md) | Pydantic model | 402 | `BaseModel` | Request to append an agent run event. |
-| [AgentRunFinish](../entities/AgentRunFinish.md) | Pydantic model | 426 | `BaseModel` | Request to finish an agent run. |
-| [AgentRunEventResponse](../entities/AgentRunEventResponse.md) | Pydantic model | 448 | `BaseModel` | Agent run event response. |
-| [AgentHarnessSession](../entities/schemas_agent_AgentHarnessSession.md) | Pydantic model | 466 | `BaseModel` | A runtime's own session identifier, as the runtime supplied it: ``{kind, session_id}``. |
-| [_DeclaredHarnessSessions](../entities/DeclaredHarnessSessions.md) | Pydantic model | 483 | `BaseModel` | ``harness`` is the first declared session and ``harness_sessions`` all of them, in order. |
-| [AgentRunResponse](../entities/AgentRunResponse.md) | Pydantic model | 503 | `_DeclaredHarnessSessions` | Agent run response. |
-| [TaskTimelineItem](../entities/schemas_agent_TaskTimelineItem.md) | Pydantic model | 545 | `BaseModel` | Merged timeline item for a task. |
-| [TaskTimelineResponse](../entities/schemas_agent_TaskTimelineResponse.md) | Pydantic model | 557 | `BaseModel` | Merged task timeline response. |
-| [TaskTimelinePageItem](../entities/TaskTimelinePageItem.md) | Pydantic model | 563 | `TaskTimelineItem` | — |
-| [TaskTimelinePage](../entities/TaskTimelinePage.md) | Pydantic model | 567 | `BaseModel` | — |
-| [AgentReworkHandoff](../entities/AgentReworkHandoff.md) | Pydantic model | 576 | `BaseModel` | Current disposition of work returned by a verifier. |
-| [AgentPipelineRecoveryTask](../entities/AgentPipelineRecoveryTask.md) | Pydantic model | 589 | `TaskResponse` | Recovery stage task with the outstanding rework hold, when present. |
-| [AgentPipelineResponse](../entities/AgentPipelineResponse.md) | Pydantic model | 595 | `BaseModel` | Agent supervision pipeline; every open, non-deferred task appears in exactly one stage. |
-| [AgentRunDetailResponse](../entities/AgentRunDetailResponse.md) | Pydantic model | 613 | `AgentRunResponse` | Full detail of an agent run including its list of chronological trace events. |
-| [AgentAssignmentPurpose](../entities/schemas_agent_AgentAssignmentPurpose.md) | Type alias | 620 | `Literal['execution', 'verification']` | — |
-| [AgentAssignmentQueueClass](../entities/schemas_agent_AgentAssignmentQueueClass.md) | Type alias | 621 | `Literal['normal', 'rework', 'recovery']` | — |
-| [AgentAssignmentState](../entities/schemas_agent_AgentAssignmentState.md) | Type alias | 622 | `Literal['queued', 'accepted', 'fulfilled', 'cancelled']` | — |
-| [AgentTaskAssignmentCreate](../entities/AgentTaskAssignmentCreate.md) | Pydantic model | 625 | `BaseModel` | PM command to dispatch a task to an exact actor. |
-| [ModelAwareAgentTaskAssignmentCreate](../entities/schemas_agent_ModelAwareAgentTaskAssignmentCreate.md) | Pydantic model | 678 | `BaseModel` | PM command to dispatch one preview-selected actor/model binding. |
-| [AgentTaskAssignmentUpdate](../entities/AgentTaskAssignmentUpdate.md) | Pydantic model | 724 | `BaseModel` | PM command to reorder, reassign, or cancel a queued assignment. |
-| [ModelAwareAgentTaskAssignmentUpdate](../entities/schemas_agent_ModelAwareAgentTaskAssignmentUpdate.md) | Pydantic model | 740 | `BaseModel` | PM command to reroute queued work through a fresh routing preview. |
-| [AgentTaskAssignmentResponse](../entities/AgentTaskAssignmentResponse.md) | Pydantic model | 776 | `_DeclaredHarnessSessions` | Durable agent task assignment response. |
-| [AgentAssignmentActorSummary](../entities/AgentAssignmentActorSummary.md) | Pydantic model | 807 | `BaseModel` | The actor an assignment names, so a person can tell who holds the work. |
-| [AgentAssignmentModelSummary](../entities/AgentAssignmentModelSummary.md) | Pydantic model | 816 | `BaseModel` | The model an assignment's binding declares; a declaration, not an attestation. |
-| [AgentAssignmentReadItem](../entities/schemas_agent_AgentAssignmentReadItem.md) | Pydantic model | 824 | `_DeclaredHarnessSessions` | An assignment as a person reads it: who holds which task, for what, and on which model. |
-| [AgentAssignmentPage](../entities/AgentAssignmentPage.md) | Pydantic model | 856 | `BaseModel` | One page of assignments; pass next_cursor back as cursor to read on. |
-| [AgentRoutingTopologyReadinessResponse](../entities/AgentRoutingTopologyReadinessResponse.md) | Pydantic model | 864 | `BaseModel` | Bounded server-owned topology readiness exposed to agent clients. |
-| [AgentRoutingRolloutStatusResponse](../entities/AgentRoutingRolloutStatusResponse.md) | Pydantic model | 882 | `BaseModel` | Explicit configured and effective model-aware routing rollout state. |
-| [AgentCapabilitiesResponse](../entities/AgentCapabilitiesResponse.md) | Pydantic model | 894 | `BaseModel` | Authenticated compatibility and actor capability handshake. |
-| [AgentActorRosterProfileSkill](../entities/schemas_agent_AgentActorRosterProfileSkill.md) | Pydantic model | 918 | `BaseModel` | Bounded capability evidence attached to one roster profile. |
-| [AgentActorRosterProfile](../entities/schemas_agent_AgentActorRosterProfile.md) | Pydantic model | 931 | `BaseModel` | Secret-free profile projection used for exact-actor routing. |
-| [AgentActorRosterItem](../entities/schemas_agent_AgentActorRosterItem.md) | Pydantic model | 944 | `AgentActorResponse` | Secret-free actor dispatch roster item. |
-| [AgentDependencyContext](../entities/AgentDependencyContext.md) | Pydantic model | 966 | `BaseModel` | Dependency state returned in complete worker context. |
-| [AgentTaskContextResponse](../entities/AgentTaskContextResponse.md) | Pydantic model | 975 | `BaseModel` | Complete task context for an assigned worker. |
-| [AgentWorkItem](../entities/AgentWorkItem.md) | Pydantic model | 1005 | `BaseModel` | One ordered assigned-work item. |
-| [AgentPaginationMetadata](../entities/AgentPaginationMetadata.md) | Pydantic model | 1018 | `BaseModel` | Opaque snapshot-bound pagination metadata shared by REST and MCP. |
-| [AgentCollectionPageMetadata](../entities/AgentCollectionPageMetadata.md) | Pydantic model | 1028 | `BaseModel` | Per-collection counts for compound assigned-work pages. |
-| [AgentWorkPaginationMetadata](../entities/AgentWorkPaginationMetadata.md) | Pydantic model | 1035 | `AgentPaginationMetadata` | Pagination metadata for ready and blocked assigned-work collections. |
-| [AgentWorkDecisionResponse](../entities/AgentWorkDecisionResponse.md) | Pydantic model | 1042 | `BaseModel` | Server-authoritative current/next work decision. |
-| [AgentReviewQueueResponse](../entities/AgentReviewQueueResponse.md) | Pydantic model | 1060 | `BaseModel` | Paginated verifier queue projection. |
-| [AgentWorkBegin](../entities/AgentWorkBegin.md) | Pydantic model | 1067 | `BaseModel` | Atomically accept and start a server-selected work assignment. |
-| [ModelAwareAgentWorkBegin](../entities/ModelAwareAgentWorkBegin.md) | Pydantic model | 1099 | `BaseModel` | Atomically begin only the model binding selected by routing. |
-| [AgentWorkBeginResponse](../entities/AgentWorkBeginResponse.md) | Pydantic model | 1141 | `BaseModel` | Atomic begin result containing all new authoritative state. |
-| [AgentInterruptionCheckpoint](../entities/AgentInterruptionCheckpoint.md) | Pydantic model | 1153 | `BaseModel` | The worker has stopped producing output under this fence. |
-| [AgentWorkRenew](../entities/AgentWorkRenew.md) | Pydantic model | 1173 | `BaseModel` | Renew the live fence for one accepted assignment and running run. |
-| [AgentWorkSubmit](../entities/AgentWorkSubmit.md) | Pydantic model | 1190 | `BaseModel` | Atomically submit an active assignment for verification. |
-| [AgentWorkTerminal](../entities/AgentWorkTerminal.md) | Pydantic model | 1254 | `BaseModel` | Atomically fail or cancel an active assignment. |
-| [AgentWorkTerminalResponse](../entities/AgentWorkTerminalResponse.md) | Pydantic model | 1285 | `BaseModel` | Atomic submit/fail result. |
-| [AgentReviewVerdict](../entities/AgentReviewVerdict.md) | Pydantic model | 1294 | `BaseModel` | Verifier-scoped pass or rejection command. |
-| [AgentReviewHarnessSessionResponse](../entities/AgentReviewHarnessSessionResponse.md) | Pydantic model | 1319 | `BaseModel` | The sessions declared for one verification assignment, after a declaration. |
-| [AgentRunHarnessSessionResponse](../entities/AgentRunHarnessSessionResponse.md) | Pydantic model | 1332 | `BaseModel` | The sessions declared for one run, after a declaration. |
-| [AgentMergeApprovalReceipt](../entities/AgentMergeApprovalReceipt.md) | Pydantic model | 1347 | `BaseModel` | A non-closing independent approval of one exact submitted candidate, waiting for its merge. |
-| [AgentReviewVerdictResponse](../entities/AgentReviewVerdictResponse.md) | Pydantic model | 1374 | `BaseModel` | Verification result plus optional rework assignment. |
-| [AgentMergeClose](../entities/AgentMergeClose.md) | Pydantic model | 1386 | `BaseModel` | Close a task from the reviewer's own pending merge approval once its merge is verified. |
-| [AgentMergeCloseResponse](../entities/AgentMergeCloseResponse.md) | Pydantic model | 1394 | `BaseModel` | — |
-| [AgentRecoveryRequeue](../entities/AgentRecoveryRequeue.md) | Pydantic model | 1400 | `BaseModel` | PM command to replace stale execution ownership with recovery work. |
-| [AgentRecoveryItem](../entities/AgentRecoveryItem.md) | Pydantic model | 1415 | `BaseModel` | Typed PM recovery diagnosis and optimistic ownership tuple. |
-| [AgentRecoveryListResponse](../entities/AgentRecoveryListResponse.md) | Pydantic model | 1431 | `BaseModel` | Paginated PM recovery projection. |
-| [AgentRetainedOutputAttestation](../entities/AgentRetainedOutputAttestation.md) | Pydantic model | 1438 | `BaseModel` | A fresh statement from the original worker after a genuine expiry and PM recovery. |
-| [AgentRecoveryRequeueResponse](../entities/AgentRecoveryRequeueResponse.md) | Pydantic model | 1459 | `BaseModel` | Authoritative result of stale-work reconciliation and requeue. |
-| [AgentRecoveryRelease](../entities/AgentRecoveryRelease.md) | Pydantic model | 1468 | `BaseModel` | PM command to end stale execution ownership without giving the work to anyone. |
-| [AgentRecoveryReleaseResponse](../entities/AgentRecoveryReleaseResponse.md) | Pydantic model | 1479 | `BaseModel` | Authoritative result of a release: the task stays active and unowned. |
-| [AgentActorDrain](../entities/AgentActorDrain.md) | Pydantic model | 1489 | `BaseModel` | PM command to take every queued assignment and stale run away from one actor. |
-| [AgentActorDrainResponse](../entities/AgentActorDrainResponse.md) | Pydantic model | 1497 | `BaseModel` | Every ownership a drain ended, by kind. |
-| [AgentProjectUpdateCreate](../entities/AgentProjectUpdateCreate.md) | Pydantic model | 1508 | `BaseModel` | Agent-authored append-only project status report. |
-| [AgentProjectUpdateResponse](../entities/AgentProjectUpdateResponse.md) | Pydantic model | 1532 | `ProjectUpdateEntryResponse` | Agent project-update response with attribution and evidence. |
-| [AgentDiscoveryTriageCreate](../entities/AgentDiscoveryTriageCreate.md) | Pydantic model | 1536 | `BaseModel` | Claim-bound report of work discovered outside the assigned scope. |
-| [AgentDiscoveryTriageResponse](../entities/AgentDiscoveryTriageResponse.md) | Pydantic model | 1561 | `TriageItemResponse` | Created discovery Triage item with source linkage metadata. |
+| [AgentActorModelBindingCreate](../entities/AgentActorModelBindingCreate.md) | Pydantic model | 166 | `BaseModel` | Secret-free model binding optionally created with a new actor. |
+| [AgentActorCreate](../entities/AgentActorCreate.md) | Pydantic model | 204 | `BaseModel` | Request for creating an agent actor. |
+| [AgentActorUpdate](../entities/AgentActorUpdate.md) | Pydantic model | 227 | `BaseModel` | Administrative update for a provisioned actor. |
+| [AgentActorResponse](../entities/AgentActorResponse.md) | Pydantic model | 268 | `BaseModel` | Agent actor response. |
+| [AgentActorCreatedResponse](../entities/AgentActorCreatedResponse.md) | Pydantic model | 285 | `AgentActorResponse` | Agent actor creation response including the one-time API key. |
+| [AgentTaskCreate](../entities/AgentTaskCreate.md) | Pydantic model | 294 | `TaskCreate` | Agent task creation request. |
+| [AgentTaskPatch](../entities/AgentTaskPatch.md) | Pydantic model | 299 | `TaskUpdate` | Agent task patch request with optimistic concurrency. |
+| [TaskClaimRequest](../entities/TaskClaimRequest.md) | Pydantic model | 306 | `BaseModel` | Request to claim or renew a task lease. |
+| [TaskClaimResponse](../entities/TaskClaimResponse.md) | Pydantic model | 316 | `BaseModel` | Response for task lease operations. |
+| [TaskEventCreate](../entities/TaskEventCreate.md) | Pydantic model | 324 | `BaseModel` | Request to append a task event. |
+| [TaskEventResponse](../entities/TaskEventResponse.md) | Pydantic model | 355 | `BaseModel` | Task event response. |
+| [AgentRunCreate](../entities/AgentRunCreate.md) | Pydantic model | 370 | `BaseModel` | Request to start an agent run. |
+| [AgentRunEventCreate](../entities/AgentRunEventCreate.md) | Pydantic model | 403 | `BaseModel` | Request to append an agent run event. |
+| [AgentRunFinish](../entities/AgentRunFinish.md) | Pydantic model | 427 | `BaseModel` | Request to finish an agent run. |
+| [AgentRunEventResponse](../entities/AgentRunEventResponse.md) | Pydantic model | 449 | `BaseModel` | Agent run event response. |
+| [AgentHarnessSession](../entities/schemas_agent_AgentHarnessSession.md) | Pydantic model | 467 | `BaseModel` | A runtime's own session identifier, as the runtime supplied it: ``{kind, session_id}``. |
+| [_DeclaredHarnessSessions](../entities/DeclaredHarnessSessions.md) | Pydantic model | 484 | `BaseModel` | ``harness`` is the first declared session and ``harness_sessions`` all of them, in order. |
+| [AgentRunResponse](../entities/AgentRunResponse.md) | Pydantic model | 504 | `_DeclaredHarnessSessions` | Agent run response. |
+| [TaskTimelineItem](../entities/schemas_agent_TaskTimelineItem.md) | Pydantic model | 546 | `BaseModel` | Merged timeline item for a task. |
+| [TaskTimelineResponse](../entities/schemas_agent_TaskTimelineResponse.md) | Pydantic model | 558 | `BaseModel` | Merged task timeline response. |
+| [TaskTimelinePageItem](../entities/TaskTimelinePageItem.md) | Pydantic model | 564 | `TaskTimelineItem` | — |
+| [TaskTimelinePage](../entities/TaskTimelinePage.md) | Pydantic model | 568 | `BaseModel` | — |
+| [AgentReworkHandoff](../entities/AgentReworkHandoff.md) | Pydantic model | 577 | `BaseModel` | Current disposition of work returned by a verifier. |
+| [AgentPipelineRecoveryTask](../entities/AgentPipelineRecoveryTask.md) | Pydantic model | 590 | `TaskResponse` | Recovery stage task with the outstanding rework hold, when present. |
+| [AgentPipelineResponse](../entities/AgentPipelineResponse.md) | Pydantic model | 596 | `BaseModel` | Agent supervision pipeline; every open, non-deferred task appears in exactly one stage. |
+| [AgentRunDetailResponse](../entities/AgentRunDetailResponse.md) | Pydantic model | 614 | `AgentRunResponse` | Full detail of an agent run including its list of chronological trace events. |
+| [AgentAssignmentPurpose](../entities/schemas_agent_AgentAssignmentPurpose.md) | Type alias | 621 | `Literal['execution', 'verification']` | — |
+| [AgentAssignmentQueueClass](../entities/schemas_agent_AgentAssignmentQueueClass.md) | Type alias | 622 | `Literal['normal', 'rework', 'recovery']` | — |
+| [AgentAssignmentState](../entities/schemas_agent_AgentAssignmentState.md) | Type alias | 623 | `Literal['queued', 'accepted', 'fulfilled', 'cancelled']` | — |
+| [AgentTaskAssignmentCreate](../entities/AgentTaskAssignmentCreate.md) | Pydantic model | 626 | `BaseModel` | PM command to dispatch a task to an exact actor. |
+| [ModelAwareAgentTaskAssignmentCreate](../entities/schemas_agent_ModelAwareAgentTaskAssignmentCreate.md) | Pydantic model | 679 | `BaseModel` | PM command to dispatch one preview-selected actor/model binding. |
+| [AgentTaskAssignmentUpdate](../entities/AgentTaskAssignmentUpdate.md) | Pydantic model | 725 | `BaseModel` | PM command to reorder, reassign, or cancel a queued assignment. |
+| [ModelAwareAgentTaskAssignmentUpdate](../entities/schemas_agent_ModelAwareAgentTaskAssignmentUpdate.md) | Pydantic model | 741 | `BaseModel` | PM command to reroute queued work through a fresh routing preview. |
+| [AgentTaskAssignmentResponse](../entities/AgentTaskAssignmentResponse.md) | Pydantic model | 777 | `_DeclaredHarnessSessions` | Durable agent task assignment response. |
+| [AgentAssignmentActorSummary](../entities/AgentAssignmentActorSummary.md) | Pydantic model | 808 | `BaseModel` | The actor an assignment names, so a person can tell who holds the work. |
+| [AgentAssignmentModelSummary](../entities/AgentAssignmentModelSummary.md) | Pydantic model | 817 | `BaseModel` | The model an assignment's binding declares; a declaration, not an attestation. |
+| [AgentAssignmentReadItem](../entities/schemas_agent_AgentAssignmentReadItem.md) | Pydantic model | 825 | `_DeclaredHarnessSessions` | An assignment as a person reads it: who holds which task, for what, and on which model. |
+| [AgentAssignmentPage](../entities/AgentAssignmentPage.md) | Pydantic model | 857 | `BaseModel` | One page of assignments; pass next_cursor back as cursor to read on. |
+| [AgentRoutingTopologyReadinessResponse](../entities/AgentRoutingTopologyReadinessResponse.md) | Pydantic model | 865 | `BaseModel` | Bounded server-owned topology readiness exposed to agent clients. |
+| [AgentRoutingRolloutStatusResponse](../entities/AgentRoutingRolloutStatusResponse.md) | Pydantic model | 883 | `BaseModel` | Explicit configured and effective model-aware routing rollout state. |
+| [AgentCapabilitiesResponse](../entities/AgentCapabilitiesResponse.md) | Pydantic model | 895 | `BaseModel` | Authenticated compatibility and actor capability handshake. |
+| [AgentActorRosterProfileSkill](../entities/schemas_agent_AgentActorRosterProfileSkill.md) | Pydantic model | 919 | `BaseModel` | Bounded capability evidence attached to one roster profile. |
+| [AgentActorRosterProfile](../entities/schemas_agent_AgentActorRosterProfile.md) | Pydantic model | 932 | `BaseModel` | Secret-free profile projection used for exact-actor routing. |
+| [AgentActorRosterItem](../entities/schemas_agent_AgentActorRosterItem.md) | Pydantic model | 945 | `AgentActorResponse` | Secret-free actor dispatch roster item. |
+| [AgentDependencyContext](../entities/AgentDependencyContext.md) | Pydantic model | 967 | `BaseModel` | Dependency state returned in complete worker context. |
+| [AgentTaskContextResponse](../entities/AgentTaskContextResponse.md) | Pydantic model | 976 | `BaseModel` | Complete task context for an assigned worker. |
+| [AgentWorkItem](../entities/AgentWorkItem.md) | Pydantic model | 1006 | `BaseModel` | One ordered assigned-work item. |
+| [AgentPaginationMetadata](../entities/AgentPaginationMetadata.md) | Pydantic model | 1019 | `BaseModel` | Opaque snapshot-bound pagination metadata shared by REST and MCP. |
+| [AgentCollectionPageMetadata](../entities/AgentCollectionPageMetadata.md) | Pydantic model | 1029 | `BaseModel` | Per-collection counts for compound assigned-work pages. |
+| [AgentWorkPaginationMetadata](../entities/AgentWorkPaginationMetadata.md) | Pydantic model | 1036 | `AgentPaginationMetadata` | Pagination metadata for ready and blocked assigned-work collections. |
+| [AgentWorkDecisionResponse](../entities/AgentWorkDecisionResponse.md) | Pydantic model | 1043 | `BaseModel` | Server-authoritative current/next work decision. |
+| [AgentReviewQueueResponse](../entities/AgentReviewQueueResponse.md) | Pydantic model | 1061 | `BaseModel` | Paginated verifier queue projection. |
+| [AgentWorkBegin](../entities/AgentWorkBegin.md) | Pydantic model | 1068 | `BaseModel` | Atomically accept and start a server-selected work assignment. |
+| [ModelAwareAgentWorkBegin](../entities/ModelAwareAgentWorkBegin.md) | Pydantic model | 1100 | `BaseModel` | Atomically begin only the model binding selected by routing. |
+| [AgentWorkBeginResponse](../entities/AgentWorkBeginResponse.md) | Pydantic model | 1142 | `BaseModel` | Atomic begin result containing all new authoritative state. |
+| [AgentInterruptionCheckpoint](../entities/AgentInterruptionCheckpoint.md) | Pydantic model | 1154 | `BaseModel` | The worker has stopped producing output under this fence. |
+| [AgentWorkRenew](../entities/AgentWorkRenew.md) | Pydantic model | 1174 | `BaseModel` | Renew the live fence for one accepted assignment and running run. |
+| [AgentWorkSubmit](../entities/AgentWorkSubmit.md) | Pydantic model | 1191 | `BaseModel` | Atomically submit an active assignment for verification. |
+| [AgentWorkTerminal](../entities/AgentWorkTerminal.md) | Pydantic model | 1255 | `BaseModel` | Atomically fail or cancel an active assignment. |
+| [AgentWorkTerminalResponse](../entities/AgentWorkTerminalResponse.md) | Pydantic model | 1286 | `BaseModel` | Atomic submit/fail result. |
+| [AgentReviewVerdict](../entities/AgentReviewVerdict.md) | Pydantic model | 1295 | `BaseModel` | Verifier-scoped pass or rejection command. |
+| [AgentReviewHarnessSessionResponse](../entities/AgentReviewHarnessSessionResponse.md) | Pydantic model | 1320 | `BaseModel` | The sessions declared for one verification assignment, after a declaration. |
+| [AgentRunHarnessSessionResponse](../entities/AgentRunHarnessSessionResponse.md) | Pydantic model | 1333 | `BaseModel` | The sessions declared for one run, after a declaration. |
+| [AgentMergeApprovalReceipt](../entities/AgentMergeApprovalReceipt.md) | Pydantic model | 1348 | `BaseModel` | A non-closing independent approval of one exact submitted candidate, waiting for its merge. |
+| [AgentReviewVerdictResponse](../entities/AgentReviewVerdictResponse.md) | Pydantic model | 1375 | `BaseModel` | Verification result plus optional rework assignment. |
+| [AgentMergeClose](../entities/AgentMergeClose.md) | Pydantic model | 1387 | `BaseModel` | Close a task from the reviewer's own pending merge approval once its merge is verified. |
+| [AgentMergeCloseResponse](../entities/AgentMergeCloseResponse.md) | Pydantic model | 1395 | `BaseModel` | — |
+| [AgentRecoveryRequeue](../entities/AgentRecoveryRequeue.md) | Pydantic model | 1401 | `BaseModel` | PM command to replace stale execution ownership with recovery work. |
+| [AgentRecoveryItem](../entities/AgentRecoveryItem.md) | Pydantic model | 1416 | `BaseModel` | Typed PM recovery diagnosis and optimistic ownership tuple. |
+| [AgentRecoveryListResponse](../entities/AgentRecoveryListResponse.md) | Pydantic model | 1432 | `BaseModel` | Paginated PM recovery projection. |
+| [AgentRetainedOutputAttestation](../entities/AgentRetainedOutputAttestation.md) | Pydantic model | 1439 | `BaseModel` | A fresh statement from the original worker after a genuine expiry and PM recovery. |
+| [AgentRecoveryRequeueResponse](../entities/AgentRecoveryRequeueResponse.md) | Pydantic model | 1460 | `BaseModel` | Authoritative result of stale-work reconciliation and requeue. |
+| [AgentRecoveryRelease](../entities/AgentRecoveryRelease.md) | Pydantic model | 1469 | `BaseModel` | PM command to end stale execution ownership without giving the work to anyone. |
+| [AgentRecoveryReleaseResponse](../entities/AgentRecoveryReleaseResponse.md) | Pydantic model | 1480 | `BaseModel` | Authoritative result of a release: the task stays active and unowned. |
+| [AgentActorDrain](../entities/AgentActorDrain.md) | Pydantic model | 1490 | `BaseModel` | PM command to take every queued assignment and stale run away from one actor. |
+| [AgentActorDrainResponse](../entities/AgentActorDrainResponse.md) | Pydantic model | 1498 | `BaseModel` | Every ownership a drain ended, by kind. |
+| [AgentProjectUpdateCreate](../entities/AgentProjectUpdateCreate.md) | Pydantic model | 1509 | `BaseModel` | Agent-authored append-only project status report. |
+| [AgentProjectUpdateResponse](../entities/AgentProjectUpdateResponse.md) | Pydantic model | 1533 | `ProjectUpdateEntryResponse` | Agent project-update response with attribution and evidence. |
+| [AgentDiscoveryTriageCreate](../entities/AgentDiscoveryTriageCreate.md) | Pydantic model | 1537 | `BaseModel` | Claim-bound report of work discovered outside the assigned scope. |
+| [AgentDiscoveryTriageResponse](../entities/AgentDiscoveryTriageResponse.md) | Pydantic model | 1562 | `TriageItemResponse` | Created discovery Triage item with source linkage metadata. |
 
 ## Functions
 

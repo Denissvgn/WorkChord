@@ -12388,24 +12388,6 @@
         "post": {
           "description": "Import a new iteration from JSON export file.\n\nWith ``review_digest`` from a plan-import dry run, the write applies only the\nreviewed change set and is refused when the file or its target changed.",
           "operationId": "import_new_iteration_api_iterations_import_post",
-          "parameters": [
-            {
-              "in": "header",
-              "name": "X-Admin-API-Key",
-              "required": false,
-              "schema": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "title": "X-Admin-Api-Key"
-              }
-            }
-          ],
           "requestBody": {
             "content": {
               "multipart/form-data": {
@@ -12461,22 +12443,6 @@
                   }
                 ],
                 "title": "Iteration Id"
-              }
-            },
-            {
-              "in": "header",
-              "name": "X-Admin-API-Key",
-              "required": false,
-              "schema": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "title": "X-Admin-Api-Key"
               }
             }
           ],
@@ -12645,22 +12611,6 @@
                 "title": "Iteration Id",
                 "type": "integer"
               }
-            },
-            {
-              "in": "header",
-              "name": "X-Admin-API-Key",
-              "required": false,
-              "schema": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "title": "X-Admin-Api-Key"
-              }
             }
           ],
           "requestBody": {
@@ -12718,22 +12668,6 @@
                   }
                 ],
                 "title": "Iteration Id"
-              }
-            },
-            {
-              "in": "header",
-              "name": "X-Admin-API-Key",
-              "required": false,
-              "schema": {
-                "anyOf": [
-                  {
-                    "type": "string"
-                  },
-                  {
-                    "type": "null"
-                  }
-                ],
-                "title": "X-Admin-Api-Key"
               }
             }
           ],

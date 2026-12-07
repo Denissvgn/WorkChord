@@ -23,6 +23,10 @@ from app.models.user_session import UserSession
 from app.utils.time import utc_now, as_utc
 
 
+LOGIN_ATTEMPT_LIFETIME = timedelta(minutes=10)
+AGENT_ADMIN_SESSION_AUDIT_ACTION = "agent_admin_session_created"
+
+
 def digest(value: str) -> str:
     return hashlib.sha256(value.encode()).hexdigest()
 
@@ -210,7 +214,8 @@ class IdentityService:
             actor_role=actor.role if actor else None, session_id=session.id if session else None,
             profile_id=link.profile_id if link else getattr(actor, "profile_id", None), source=source,
             local=get_settings().workchord_auth_mode == "trusted_local",
-            scopes=frozenset(json.loads(actor.scopes)) if actor else frozenset())
+            scopes=frozenset(json.loads(actor.scopes)) if actor else frozenset(),
+            elevated_until=session.elevated_until if session else None)
 
     async def actor_context(self, actor, *, source="rest"):
         with internal_authority(self.db):
@@ -225,42 +230,44 @@ class IdentityService:
             return await self.context(principal, actor=actor, source=source)
 
     @atomic_command
-    async def begin_login(self, return_path="/"):
+    async def begin_login(self, return_path="/", *, elevate_session_id=None):
+        """Start sign-in, or, with a session, a fresh re-authentication that elevates it.
+
+        Re-authentication asks the provider to sign the person in again now
+        (prompt=login, max_age=0) whatever its own session says.
+        """
         require_identity_writes()
         async with httpx.AsyncClient(timeout=10, follow_redirects=False) as client:
             provider = await provider_configuration(client)
         state, browser, nonce, verifier = [secrets.token_urlsafe(32) for _ in range(4)]
         with internal_authority(self.db):
             self.db.add(OIDCLoginAttempt(state_hash=digest(state), browser_hash=digest(browser), nonce=nonce,
-                verifier=verifier, return_path=safe_return_path(return_path), expires_at=utc_now() + timedelta(minutes=10)))
+                verifier=verifier, return_path=safe_return_path(return_path), expires_at=utc_now() + LOGIN_ATTEMPT_LIFETIME,
+                purpose="elevate" if elevate_session_id is not None else "login", session_id=elevate_session_id))
             await self.db.flush()
         query = {"client_id": get_settings().oidc_client_id, "redirect_uri": get_settings().oidc_redirect_uri,
                  "response_type": "code", "scope": "openid profile", "state": state, "nonce": nonce,
                  "code_challenge": base64.urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode(),
                  "code_challenge_method": "S256"}
+        if elevate_session_id is not None:
+            query.update(prompt="login", max_age="0")
         return provider["authorization_endpoint"] + ("&" if "?" in provider["authorization_endpoint"] else "?") + urlencode(query), browser
 
     @atomic_command
-    async def finish_login(self, code, state, browser, *, ip_address, user_agent):
+    async def finish_login(self, code, state, browser, *, ip_address, user_agent, session_token=None):
+        """Complete sign-in and issue a session; or complete an elevation and return no session.
+
+        An elevation attempt's every failure is recorded and counts toward the
+        failed-attempt limit for that person.
+        """
         require_identity_writes()
         with internal_authority(self.db):
             attempt = await self.db.get(OIDCLoginAttempt, digest(state))
-            if attempt is None or attempt.consumed_at is not None or as_utc(attempt.expires_at) <= utc_now() or not browser or not secrets.compare_digest(attempt.browser_hash, digest(browser)):
-                raise AuthorityError("invalid_login_state", "Sign-in expired or belongs to another browser. Start again.", 401)
-            used = await self.db.execute(update(OIDCLoginAttempt).where(OIDCLoginAttempt.state_hash == attempt.state_hash,
-                OIDCLoginAttempt.consumed_at.is_(None)).values(consumed_at=utc_now()).execution_options(synchronize_session=False))
-            if used.rowcount != 1:
-                raise AuthorityError("invalid_login_state", "This sign-in attempt has already been used.", 401)
-            async with httpx.AsyncClient(timeout=10, follow_redirects=False) as client:
-                provider = await provider_configuration(client)
-                payload = {"grant_type": "authorization_code", "code": code, "client_id": get_settings().oidc_client_id,
-                           "redirect_uri": get_settings().oidc_redirect_uri, "code_verifier": attempt.verifier}
-                if get_settings().oidc_client_secret:
-                    payload["client_secret"] = get_settings().oidc_client_secret
-                tokens = await provider_json(client, "POST", provider["token_endpoint"], data=payload)
-                jwks = await provider_json(client, "GET", provider["jwks_uri"])
-            claims = validate_id_token(tokens.get("id_token", ""), jwks, attempt.nonce,
-                                       access_token=tokens.get("access_token"), code=code)
+        if attempt is not None and attempt.purpose == "elevate":
+            return await self._finish_elevation(attempt, code, browser, session_token)
+        with internal_authority(self.db):
+            await self._consume_attempt(attempt, browser)
+            claims = await self._verified_claims(attempt, code)
             subject = await self.db.scalar(select(IdentitySubject).where(IdentitySubject.issuer == claims["iss"], IdentitySubject.subject == claims["sub"]))
             if subject is None:
                 try:
@@ -281,6 +288,76 @@ class IdentityService:
             session, raw = await self.issue_session(principal.id, ip_address, user_agent)
             attempt.verifier = attempt.nonce = "consumed"
             return session, raw, attempt.return_path
+
+    async def _consume_attempt(self, attempt, browser):
+        if attempt is None or attempt.consumed_at is not None or as_utc(attempt.expires_at) <= utc_now() or not browser or not secrets.compare_digest(attempt.browser_hash, digest(browser)):
+            raise AuthorityError("invalid_login_state", "Sign-in expired or belongs to another browser. Start again.", 401)
+        used = await self.db.execute(update(OIDCLoginAttempt).where(OIDCLoginAttempt.state_hash == attempt.state_hash,
+            OIDCLoginAttempt.consumed_at.is_(None)).values(consumed_at=utc_now()).execution_options(synchronize_session=False))
+        if used.rowcount != 1:
+            raise AuthorityError("invalid_login_state", "This sign-in attempt has already been used.", 401)
+
+    async def _verified_claims(self, attempt, code):
+        async with httpx.AsyncClient(timeout=10, follow_redirects=False) as client:
+            provider = await provider_configuration(client)
+            payload = {"grant_type": "authorization_code", "code": code, "client_id": get_settings().oidc_client_id,
+                       "redirect_uri": get_settings().oidc_redirect_uri, "code_verifier": attempt.verifier}
+            if get_settings().oidc_client_secret:
+                payload["client_secret"] = get_settings().oidc_client_secret
+            tokens = await provider_json(client, "POST", provider["token_endpoint"], data=payload)
+            jwks = await provider_json(client, "GET", provider["jwks_uri"])
+        return validate_id_token(tokens.get("id_token", ""), jwks, attempt.nonce,
+                                 access_token=tokens.get("access_token"), code=code)
+
+    async def _finish_elevation(self, attempt, code, browser, session_token):
+        """Elevate the session that started this attempt after a fresh sign-in as its person.
+
+        The provider must report when the person signed in (auth_time), and that
+        time must not be older than the request to elevate; a provider that does
+        not report it cannot elevate a session.
+        """
+        from app.services import admin_elevation
+        with internal_authority(self.db):
+            session = await self.db.get(UserSession, attempt.session_id) if attempt.session_id else None
+        principal_id = session.principal_id if session is not None else None
+        audit = {"principal_id": principal_id, "session_id": attempt.session_id, "method": "oidc",
+                 "correlation_id": secrets.token_hex(16)}
+        try:
+            with internal_authority(self.db):
+                await self._consume_attempt(attempt, browser)
+            await admin_elevation.refuse_if_rate_limited(self.db, **audit)
+            if (session is None or principal_id is None or session.revoked_at is not None or session.expires_at is None
+                    or as_utc(session.expires_at) <= utc_now()):
+                raise AuthorityError("session_expired", "Sign in again to continue.", 401)
+            if not session_token or session.session_token_hash != digest(session_token):
+                raise AuthorityError("invalid_login_state", "Re-authenticate from the browser session that asked for it.", 401)
+            with internal_authority(self.db):
+                claims = await self._verified_claims(attempt, code)
+                subject = await self.db.scalar(select(IdentitySubject).where(IdentitySubject.issuer == claims["iss"],
+                                                                             IdentitySubject.subject == claims["sub"]))
+                principal = await self.db.get(Principal, principal_id)
+            if subject is None or subject.principal_id != principal_id:
+                raise AuthorityError("step_up_identity_mismatch", "Sign in again as the person signed in to this session.", 403)
+            if principal is None or not principal.enabled or principal.kind != "human" or not await admin_elevation.holds_admin_role(self.db, principal_id):
+                raise AuthorityError("operator_required", "Workspace operator permission is required.")
+            auth_time = claims.get("auth_time")
+            if isinstance(auth_time, bool) or not isinstance(auth_time, (int, float)):
+                raise AuthorityError("step_up_unsupported_provider",
+                                     "The identity provider does not report when you signed in, so it cannot confirm a fresh sign-in.", 403)
+            requested = as_utc(attempt.expires_at) - LOGIN_ATTEMPT_LIFETIME
+            if auth_time < requested.timestamp() - 60:
+                raise AuthorityError("step_up_not_fresh", "The identity provider did not ask you to sign in again. Try again.", 403)
+        except AuthorityError as error:
+            if error.code != admin_elevation.RATE_LIMITED:
+                await admin_elevation.refuse(self.db, error, **audit)
+            raise
+        with internal_authority(self.db):
+            session.elevated_until = admin_elevation.elevation_ends()
+            attempt.verifier = attempt.nonce = "consumed"
+            await self.db.flush()
+        await admin_elevation.record(self.db, admin_elevation.ELEVATION_GRANTED, **audit,
+                                     elevated_until=session.elevated_until.isoformat())
+        return None, None, attempt.return_path
 
     async def issue_session(self, principal_id, ip_address, user_agent, *, access="full", client_label=None,
                             authenticated_at=None):
@@ -305,6 +382,33 @@ class IdentityService:
         return session, raw
 
     @atomic_command
+    async def issue_agent_admin_session(self, authority, ip_address, user_agent):
+        """Exchange an agent key holding admin:read for a short read-only browser session.
+
+        The session reads as the agent, never writes, lives for
+        ``auth_agent_admin_session_seconds`` from now and is never renewed. Its
+        creation is audited; the token is not recorded anywhere but its hash.
+        """
+        require_identity_writes()
+        lifetime = get_settings().auth_agent_admin_session_seconds
+        raw = secrets.token_urlsafe(32)
+        now = utc_now()
+        with internal_authority(self.db):
+            # The CSRF token lets the browser sign this session out; nothing else it sends may write.
+            session = UserSession(principal_id=authority.principal_id, session_token_hash=digest(raw),
+                csrf_token=secrets.token_urlsafe(32), authenticated_at=now, access="observe",
+                client_label="agent admin view", ip_address=ip_address[:128], user_agent=(user_agent or "")[:512],
+                expires_at=now + timedelta(seconds=lifetime))
+            self.db.add(session)
+            await self.db.flush()
+            self.db.add(CommandAudit(principal_id=authority.principal_id, action=AGENT_ADMIN_SESSION_AUDIT_ACTION,
+                source=authority.source, correlation_id=authority.correlation_id, reason=authority.reason,
+                details={"actor_id": authority.actor_id, "session": session.public_id, "access": "observe",
+                         "lifetime_seconds": lifetime, "expires_at": session.expires_at.isoformat()}))
+            await self.db.flush()
+        return session, raw
+
+    @atomic_command
     async def renew_session(self, source_id, ip_address, user_agent, *, rotate):
         """Issue a successor at the same access level and sign-in time; optionally end the source.
 
@@ -318,6 +422,8 @@ class IdentityService:
             if (source is None or source.revoked_at is not None or source.expires_at is None
                     or as_utc(source.expires_at) <= utc_now()):
                 raise AuthorityError("session_expired", "Sign in again to continue.", 401)
+            if source.principal_id is not None and (await self.db.get(Principal, source.principal_id)).kind == "agent":
+                raise AuthorityError("session_renewal_unavailable", "An agent admin session is never renewed. Ask for a new one.", 401)
             session, raw = await self.issue_session(source.principal_id, ip_address, user_agent,
                 access=source.access, client_label=source.client_label,
                 authenticated_at=source.authenticated_at or source.created_at)

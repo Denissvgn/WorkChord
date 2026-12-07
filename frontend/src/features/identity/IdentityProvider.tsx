@@ -6,12 +6,11 @@ import { useTranslation } from 'react-i18next';
 import { LogIn } from 'lucide-react';
 import { Button } from '../../components/common/Button';
 import { getApiErrorMessage } from '../../utils/apiError';
-import { clearAdminApiKey } from '../../utils/adminAccess';
 import { clearAgentApiKey } from '../../utils/agentAccess';
-import { ADMIN_API_KEY_CHANGED_EVENT } from '../../utils/adminAccess';
 import { AGENT_API_KEY_CHANGED_EVENT } from '../../utils/agentAccess';
 import { createWorkspaceQueryClient, installWorkspaceQueryPolicy } from '../workspaceQueryPolicy';
 import { setSessionIntegrity, IDENTITY_EXPIRED_EVENT } from '../../services/api';
+import { setAgentAdminSessionMode } from '../../utils/sessionMode';
 import { markCredentialRemount } from './credentialRemount';
 import { identityService } from './identityService';
 import { useScopeStore } from '../scope/scopeStore';
@@ -19,6 +18,9 @@ import type { WorkspaceIdentity } from './identityService';
 
 import { IdentityContext } from './identityContext';
 import { MutationSuccessFeedback } from '../MutationSuccessFeedback';
+import { StepUpPrompt } from './StepUpPrompt';
+import { ElevationComplete } from './ElevationComplete';
+import { ELEVATION_COMPLETE_PATH } from '../../services/stepUp';
 
 const clearDrafts = (scope?: string) => {
     for (const key of Object.keys(sessionStorage)) {
@@ -67,20 +69,19 @@ export const IdentityProvider = ({ children, navigateAfterSignOut = target => wi
     }, [workClient]);
     useEffect(() => {
         const changed = () => { markCredentialRemount(); setCredentialEpoch(value => value + 1); };
-        window.addEventListener(ADMIN_API_KEY_CHANGED_EVENT, changed);
         window.addEventListener(AGENT_API_KEY_CHANGED_EVENT, changed);
         return () => {
-            window.removeEventListener(ADMIN_API_KEY_CHANGED_EVENT, changed);
             window.removeEventListener(AGENT_API_KEY_CHANGED_EVENT, changed);
         };
     }, []);
     useEffect(() => {
         if (!identity) return;
-        setSessionIntegrity(identity.csrf_token, identity.principal?.kind === 'human');
+        // An agent's read-only admin session, like a person's session, never sends a key stored in this tab.
+        setSessionIntegrity(identity.csrf_token, identity.principal?.kind === 'human' || Boolean(identity.agent_admin_session));
+        setAgentAdminSessionMode(identity.principal?.kind === 'agent' && Boolean(identity.agent_admin_session));
         if (scope && previous.current && scope !== previous.current) {
             queryClient.removeQueries({ predicate: query => query.queryKey[0] !== 'workspaceIdentity' });
             clearDrafts(previous.current);
-            clearAdminApiKey();
             clearAgentApiKey();
             // The remembered project and iteration belong to the previous person.
             useScopeStore.getState().remember({ project: null, iteration: null });
@@ -93,19 +94,18 @@ export const IdentityProvider = ({ children, navigateAfterSignOut = target => wi
     useEffect(() => {
         const handleExpiry = () => {
             setExpired(true);
-            setSessionIntegrity(null, identity?.principal?.kind === 'human');
+            setSessionIntegrity(null, identity?.principal?.kind === 'human' || Boolean(identity?.agent_admin_session));
             queryClient.removeQueries({ predicate: query => query.queryKey[0] !== 'workspaceIdentity' && query.getObserversCount() === 0 });
             void refreshIdentity();
         };
         window.addEventListener(IDENTITY_EXPIRED_EVENT, handleExpiry);
         return () => window.removeEventListener(IDENTITY_EXPIRED_EVENT, handleExpiry);
-    }, [queryClient, refreshIdentity, identity?.principal?.kind]);
+    }, [queryClient, refreshIdentity, identity?.principal?.kind, identity?.agent_admin_session]);
     const performSignOut = async () => {
         try {
             await identityService.logout();
             setSessionIntegrity(null, false);
             clearDrafts();
-            clearAdminApiKey();
             clearAgentApiKey();
             useScopeStore.getState().remember({ project: null, iteration: null });
             sessionStorage.removeItem('workchord-principal-scope');
@@ -125,6 +125,8 @@ export const IdentityProvider = ({ children, navigateAfterSignOut = target => wi
     const login = `/api/auth/login?return_to=${encodeURIComponent(location.pathname + location.search)}`;
     const publicRoute = location.pathname === '/welcome' || location.pathname.startsWith('/plan/share/');
     const mayEnter = identity?.mode === 'trusted_local' || identity?.authenticated || expiredSession && lastAuthenticated !== null;
+    // The second window of a confirmation sign-in lands here, says it is done and closes.
+    if (location.pathname === ELEVATION_COMPLETE_PATH) return <ElevationComplete />;
     if (!publicRoute && !mayEnter) {
         return <main className="wc min-h-screen bg-surface-canvas px-6 py-16 text-content-primary">
             <section className="mx-auto max-w-lg space-y-5">
@@ -145,8 +147,8 @@ export const IdentityProvider = ({ children, navigateAfterSignOut = target => wi
             {t('identity.expired')} <a className="font-semibold underline" href={login}>{t('identity.signIn')}</a>
         </div>}
         {error && <p role="alert" className="wc p-3 text-feedback-danger">{error}</p>}
-        {identity?.authenticated && !identity.workspace_role && Object.keys(identity.projects).length === 0 &&
+        {identity?.authenticated && !identity.workspace_role && Object.keys(identity.projects).length === 0 && !identity.agent_admin_session &&
             <p role="status" className="wc border-b border-border bg-surface-muted px-4 py-3 text-sm text-content-secondary">{t('identity.membershipMissing')}</p>}
-        <QueryClientProvider client={workClient}><MutationSuccessFeedback /><div key={accessKey}>{children}</div></QueryClientProvider>
+        <QueryClientProvider client={workClient}><MutationSuccessFeedback /><StepUpPrompt /><div key={accessKey}>{children}</div></QueryClientProvider>
     </IdentityContext.Provider>;
 };

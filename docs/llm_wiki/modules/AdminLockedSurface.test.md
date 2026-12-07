@@ -12,6 +12,7 @@ _Auto-generated from `frontend/src/components/admin/AdminLockedSurface.test.tsx`
 |--------|---------|-----------|------------------|
 | `../../i18n/adminView` | `adminViewEnglish`, `adminViewRussian` | — | compiler-dependent |
 | `../../i18n/i18n` | `i18n`, `changeAppLanguage` | — | compiler-dependent |
+| `../../test/identityFixtures` | `adminIdentity`, `localIdentity`, `memberIdentity` | — | compiler-dependent |
 | `../../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `./AdminLockedSurface` | `AdminSurface` | Specifier | compiler-dependent |
 | `./AdminLockedSurface` | `AdminLockedSurface` | — | compiler-dependent |
@@ -22,8 +23,8 @@ _Auto-generated from `frontend/src/components/admin/AdminLockedSurface.test.tsx`
 
 | Signal | Values |
 |--------|--------|
-| Constants | `adminAccess`, `SURFACES` |
-| Module calls | `adminAccess = hoisted`, `mock`, `mock`, `describe` |
+| Constants | `SURFACES` |
+| Module calls | `mock`, `describe` |
 
 ## Local dependency map
 
@@ -36,17 +37,20 @@ flowchart LR
     n1["frontend/src/components/admin/AdminLockedSurface.tsx"]
     n2["frontend/src/i18n/adminView.ts"]
     n3["frontend/src/i18n/i18n.ts"]
-    n4["frontend/src/test/renderWithProviders.tsx"]
+    n4["frontend/src/test/identityFixtures.ts"]
+    n5["frontend/src/test/renderWithProviders.tsx"]
     n0 --> n1
     n0 --> n2
     n0 --> n3
     n0 --> n4
-    n4 --> n3
+    n0 --> n5
+    n5 --> n3
     click n0 "../modules/AdminLockedSurface.test.md"
     click n1 "../modules/AdminLockedSurface.md"
     click n2 "../modules/adminView.md"
     click n3 "../modules/i18n.md"
-    click n4 "../modules/renderWithProviders.md"
+    click n4 "../modules/identityFixtures.md"
+    click n5 "../modules/renderWithProviders.md"
 ```
 
 ### Internal neighbors
@@ -56,6 +60,7 @@ flowchart LR
 | Outbound | [AdminLockedSurface](../modules/AdminLockedSurface.md) |
 | Outbound | [adminView](../modules/adminView.md) |
 | Outbound | [i18n](../modules/i18n.md) |
+| Outbound | [identityFixtures](../modules/identityFixtures.md) |
 | Outbound | [renderWithProviders](../modules/renderWithProviders.md) |
 
 ### External packages

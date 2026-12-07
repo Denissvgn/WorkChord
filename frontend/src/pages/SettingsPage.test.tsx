@@ -109,7 +109,7 @@ describe('SettingsPage', () => {
                 if (name === 'Access') {
                     // The keys stay in this browser tab; revoking a connected reader changes the server.
                     expect(within(header).getAllByRole('listitem').map(item => item.textContent)).toEqual([
-                        'Admin and agent keys: saved in this browser',
+                        'Agent key: saved in this browser',
                         'Connected readers: saved for the whole workspace',
                     ]);
                     expect(within(header).queryByText(/^Saved /)).toBeNull();

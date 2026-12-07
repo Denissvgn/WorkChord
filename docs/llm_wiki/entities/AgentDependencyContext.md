@@ -1,6 +1,6 @@
 # AgentDependencyContext
 
-**Location:** `backend/app/schemas/agent.py:966`
+**Location:** `backend/app/schemas/agent.py:967`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)

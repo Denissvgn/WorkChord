@@ -23,7 +23,7 @@ An operator can preview which historical run facts are supported by contemporane
 | `app.schemas.agent_team_setup` | `AgentTeamRuntimeAcknowledgement` |
 | `app.services.agent_model_catalog_service` | `AgentModelConflictError` |
 | `app.services.agent_routing_policy` | `ROUTING_DECISION_AUTHORITY` |
-| `app.services.agent_service` | `actor_has_scope`, `is_admin_key_principal` |
+| `app.services.agent_service` | `acts_as_authenticated_operator`, `actor_has_scope` |
 | `app.services.agent_team_setup_service` | `_digest` |
 | `app.services.review_provenance` | `recover_terminal_observation` |
 | `app.sql_semantics` | `json_text_field` |

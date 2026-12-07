@@ -1,7 +1,10 @@
 import { getApiErrorMessage, getApiErrorStatus } from './apiError';
 
-export const ADMIN_API_KEY_STORAGE_KEY = 'workchord_admin_api_key';
-export const ADMIN_API_KEY_CHANGED_EVENT = 'workchord-admin-api-key-changed';
+/**
+ * Earlier versions kept a pasted admin key in this tab's session storage. The browser no longer
+ * stores or sends the key; this is the name that stored copy used, kept only to remove it.
+ */
+const LEGACY_ADMIN_API_KEY_STORAGE_KEY = 'workchord_admin_api_key';
 
 export interface AdminAccessErrorMessages {
     missingOrInvalid: string;
@@ -9,35 +12,12 @@ export interface AdminAccessErrorMessages {
     fallback: string;
 }
 
-const browserSessionStorage = () => {
-    if (typeof window === 'undefined') return null;
-    return window.sessionStorage;
-};
-
-const notifyAdminApiKeyChanged = () => {
-    if (typeof window !== 'undefined') {
-        window.dispatchEvent(new Event(ADMIN_API_KEY_CHANGED_EVENT));
+/** Remove a key stored by an earlier version, from this tab and from any local storage. */
+export const removeLegacyAdminApiKey = () => {
+    if (typeof window === 'undefined') return;
+    for (const storage of [() => window.sessionStorage, () => window.localStorage]) {
+        try { storage().removeItem(LEGACY_ADMIN_API_KEY_STORAGE_KEY); } catch { /* storage unavailable */ }
     }
-};
-
-export const getAdminApiKey = () => {
-    try {
-        return browserSessionStorage()?.getItem(ADMIN_API_KEY_STORAGE_KEY) ?? '';
-    } catch {
-        return '';
-    }
-};
-
-export const hasAdminApiKey = () => getAdminApiKey().trim().length > 0;
-
-export const setAdminApiKey = (apiKey: string) => {
-    browserSessionStorage()?.setItem(ADMIN_API_KEY_STORAGE_KEY, apiKey);
-    notifyAdminApiKeyChanged();
-};
-
-export const clearAdminApiKey = () => {
-    browserSessionStorage()?.removeItem(ADMIN_API_KEY_STORAGE_KEY);
-    notifyAdminApiKeyChanged();
 };
 
 export const getAdminAccessErrorMessage = (

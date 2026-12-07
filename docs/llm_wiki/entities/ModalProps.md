@@ -1,6 +1,6 @@
 # ModalProps
 
-**Location:** `frontend/src/components/common/Modal.tsx:8`
+**Location:** `frontend/src/components/common/Modal.tsx:9`
 **Kind:** Interface
 **Bases:** —
 **Module:** [Modal](../modules/Modal.md)
@@ -26,6 +26,7 @@ _Auto-generated from `ModalProps` in `frontend/src/components/common/Modal.tsx`.
 | `fullScreen` | `boolean` | No | — | — |
 | `className` | `string` | No | — | — |
 | `contentClassName` | `string` | No | — | — |
+| `footerCommits` | `boolean` | No | — | — |
 
 ## Methods
 
@@ -47,7 +48,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [Modal](../modules/Modal.md) | 0 | `children`, `className`, `closeDisabled`, `closeLabel`, `closeOnBackdropClick`, `contentClassName`, `description`, `footer`, `fullScreen`, `initialFocusRef`, `onClose`, `open` |
+| [Modal](../modules/Modal.md) | 0 | `children`, `className`, `closeDisabled`, `closeLabel`, `closeOnBackdropClick`, `contentClassName`, `description`, `footer`, `footerCommits`, `fullScreen`, `initialFocusRef`, `onClose` |
 
 ### References
 

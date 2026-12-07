@@ -140,7 +140,7 @@ flowchart LR
 |---|---|---:|---|
 | discover_agent_skill_bundles | get_settings().api_prefix.rstrip | 133 | `get_settings().api_prefix.rstrip('/')` |
 | discover_agent_skill_bundles | get_settings | 133 | `get_settings(data not statically known)` |
-| get_settings | Settings | 539 | `Settings(data not statically known)` |
+| get_settings | Settings | 562 | `Settings(data not statically known)` |
 | discover_agent_skill_bundles | _resolve_payload | 134 | `_resolve_payload(...)` |
 | _resolve_payload | action | 67 | `action(data not statically known)` |
 | _resolve_payload | HTTPException | 69 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |

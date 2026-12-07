@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { X } from 'lucide-react';
 import { twMerge } from 'tailwind-merge';
 import { useDialogLayer } from '../common/dialogLayer';
+import { ReadOnlySessionFieldset } from '../admin/ReadOnlySessionFieldset';
 
 export const SlideOverDrawer = ({
     open,
@@ -23,6 +24,7 @@ export const SlideOverDrawer = ({
     closeOnBackdropClick = true,
     closeDisabled = false,
     closeLabel: closeLabelProp,
+    footerCommits = true,
 }: {
     open: boolean;
     title: ReactNode;
@@ -42,6 +44,8 @@ export const SlideOverDrawer = ({
     closeOnBackdropClick?: boolean;
     closeDisabled?: boolean;
     closeLabel?: string;
+    /** The footer commits a change (the default), so a read-only agent session disables it. */
+    footerCommits?: boolean;
 }) => {
     const { t } = useTranslation();
     const titleId = useId();
@@ -128,7 +132,9 @@ export const SlideOverDrawer = ({
                     <div className="flex-1 overflow-y-auto">
                         {children}
                     </div>
-                    {footer && <footer className="p-4" style={{ borderTop: '1px solid var(--border)' }}>{footer}</footer>}
+                    {footer && <footer className="p-4" style={{ borderTop: '1px solid var(--border)' }}>
+                        {footerCommits ? <ReadOnlySessionFieldset>{footer}</ReadOnlySessionFieldset> : footer}
+                    </footer>}
                 </aside>
             </div>
         </div>,

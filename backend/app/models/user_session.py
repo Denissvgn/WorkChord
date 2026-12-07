@@ -40,6 +40,12 @@ class UserSession(Base):
     # A trusted-local session's self-chosen person profile: a label for its own
     # queue, never a verified identity. Validated when chosen and when read.
     local_profile_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    # Sensitive admin writes are allowed from this session until this time: set by a
+    # fresh re-authentication or a local admin code, never extended by use.
+    elevated_until: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
+    # A trusted-local session whose operator proved access to the server machine
+    # with a local admin code; it is a workspace admin for the rest of the session.
+    local_admin_confirmed_at: Mapped[datetime | None] = mapped_column(UTCDateTime(), nullable=True)
     session_token_hash: Mapped[str | None] = mapped_column(
         String(64),
         unique=True,

@@ -16,8 +16,9 @@
 8. `models_agent.new_runtime_instance_id`
 9. `models_agent.AgentTeamTopologyMember`
 10. `agent_team_setup.load_stored_agent_team_member`
-11. `commands.commit_or_flush`
-12. `agent_team_setup.AgentTeamActionReceipt`
+11. `agent_service.actor_scopes`
+12. `commands.commit_or_flush`
+13. `agent_team_setup.AgentTeamActionReceipt`
 
 ## Touches
 

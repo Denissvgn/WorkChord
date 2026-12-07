@@ -1,13 +1,14 @@
 """LLM API router."""
 from typing import Annotated
 
-from fastapi import APIRouter, Body, Depends, HTTPException, status
+from fastapi import APIRouter, Body, Depends, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.authority import AuthorityError, internal_authority, require_project
 from app.database import get_db
-from app.security import require_admin_api_key
-from app.models import Project, ProjectMilestone, Task, WorkTemplate
+from app.models import Iteration, Project, ProjectMilestone, Task, WorkTemplate
+from app.models.identity import CommandAudit
 from app.schemas.llm import (
     FormalizeDraftRequest, FormalizeRequest, FormalizeResponse,
     ImproveDescriptionRequest, ImproveDescriptionResponse,
@@ -18,7 +19,50 @@ from app.services.llm_service import LLMService
 from app.services.task_service import TaskService
 from app.services.scheduler_service import SchedulerService
 
-router = APIRouter(dependencies=[Depends(require_admin_api_key)])
+
+def _writes_some_project(authority) -> bool:
+    """Whether the caller may edit work in at least one project: the floor for the authoring helpers.
+
+    A workspace member without a project role edits only unscoped work, so it
+    does not qualify; a workspace admin and a trusted-local session edit every
+    project.
+    """
+    if authority is None or authority.read_only:
+        return False
+    if authority.operator or authority.local:
+        return authority.allows(None, "edit")
+    return any(authority.allows(project_id, "edit") for project_id in authority.projects)
+
+
+async def require_authoring_access(request: Request) -> None:
+    """The AI authoring helpers are open to people who can edit project work.
+
+    Each route then checks edit on the project it reads: an existing task's project
+    is checked before the route runs; a draft or an iteration names its own.
+    """
+    if not _writes_some_project(getattr(request.state, "authority", None)):
+        raise AuthorityError("project_write_required", "Editing work in a project is required to use the authoring helpers.")
+
+
+async def _record_authoring_call(db: AsyncSession, operation: str, *, project_id=None, task_id=None, iteration_id=None) -> None:
+    """Audit one authoring call under the caller, then end the transaction before the slow provider call.
+
+    Whatever the route computed in its transaction (explain-schedule runs the
+    scheduler) is rolled back first; only the audit row is kept.
+    """
+    from app.services.identity_service import acting_principal_id
+    await db.rollback()
+    authority = db.info.get("authority")
+    principal_id = await acting_principal_id(db)
+    with internal_authority(db):
+        db.add(CommandAudit(principal_id=principal_id, project_id=project_id, action="ai_authoring_requested",
+            source=authority.source if authority else "rest",
+            correlation_id=authority.correlation_id if authority else "ai-authoring",
+            details={"operation": operation, "task_id": task_id, "iteration_id": iteration_id}))
+        await db.commit()
+
+
+router = APIRouter(dependencies=[Depends(require_authoring_access)])
 
 
 async def get_llm_service(
@@ -121,6 +165,7 @@ async def _task_ai_context_pack(
 @router.post("/tasks/draft/formalize", response_model=FormalizeResponse)
 async def formalize_task_draft(
     data: FormalizeDraftRequest,
+    db: Annotated[AsyncSession, Depends(get_db, scope="function")],
     llm_service: Annotated[LLMService, Depends(get_llm_service)]
 ):
     """Formalize unsaved task form data using LLM/fallback behavior."""
@@ -131,6 +176,7 @@ async def formalize_task_draft(
             detail="Task title is required",
         )
 
+    await _record_authoring_call(db, "formalize_draft")
     return await llm_service.formalize_task(
         title=title,
         description=data.description,
@@ -141,9 +187,11 @@ async def formalize_task_draft(
 @router.post("/tasks/draft/improve-description", response_model=ImproveDescriptionResponse)
 async def improve_task_description_draft(
     data: ImproveDescriptionRequest,
+    db: Annotated[AsyncSession, Depends(get_db, scope="function")],
     llm_service: Annotated[LLMService, Depends(get_llm_service)]
 ):
     """Improve an unsaved task description using LLM/fallback behavior."""
+    await _record_authoring_call(db, "improve_description_draft")
     return await llm_service.improve_description(
         current_description=data.current_description,
         context=data.context,
@@ -162,8 +210,10 @@ async def suggest_task_draft(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Task title or description is required",
         )
+    if data.project_id is not None:
+        require_project(db, data.project_id, "edit")
     context_pack = await _task_ai_context_pack(db, data)
-    await db.rollback()
+    await _record_authoring_call(db, "suggest_draft", project_id=data.project_id)
     return await llm_service.suggest_task(context_pack)
 
 
@@ -186,7 +236,7 @@ async def formalize_task(
 
     title = task.title
     description = task.description
-    await db.rollback()
+    await _record_authoring_call(db, "formalize_task", project_id=task.project_id, task_id=task.id)
     return await llm_service.formalize_task(
         title=title,
         description=description,
@@ -212,7 +262,7 @@ async def improve_task_description(
         )
 
     current_description = data.current_description or task.description or ""
-    await db.rollback()
+    await _record_authoring_call(db, "improve_description", project_id=task.project_id, task_id=task.id)
     return await llm_service.improve_description(
         current_description=current_description,
         context=data.context
@@ -235,7 +285,7 @@ async def suggest_existing_task(
             detail=f"Task with id {task_id} not found",
         )
     context_pack = await _task_ai_context_pack(db, data, task=task)
-    await db.rollback()
+    await _record_authoring_call(db, "suggest_task", project_id=task.project_id, task_id=task.id)
     return await llm_service.suggest_task(context_pack)
 
 
@@ -247,6 +297,14 @@ async def explain_schedule(
     data: Annotated[ExplainScheduleRequest | None, Body()] = None,
 ):
     """Generate human-readable explanation for iteration schedule."""
+    iteration = await db.get(Iteration, iteration_id)
+    if iteration is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Could not schedule iteration {iteration_id}"
+        )
+    project_id = iteration.project_id
+    require_project(db, project_id, "edit")
     # First, run scheduling to get decisions
     scheduler_service = SchedulerService(db)
     schedule_result = await scheduler_service.schedule_iteration(iteration_id)
@@ -258,7 +316,7 @@ async def explain_schedule(
         )
 
     request = data or ExplainScheduleRequest()
-    await db.rollback()
+    await _record_authoring_call(db, "explain_schedule", project_id=project_id, iteration_id=iteration_id)
     return await llm_service.explain_schedule(
         decisions=schedule_result.decisions,
         workload_issues=schedule_result.workload_issues,

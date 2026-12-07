@@ -1,6 +1,6 @@
 # AgentMergeApprovalReceipt
 
-**Location:** `backend/app/schemas/agent.py:1347`
+**Location:** `backend/app/schemas/agent.py:1348`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [schemas_agent](../modules/schemas_agent.md)

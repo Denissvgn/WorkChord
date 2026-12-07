@@ -21,7 +21,7 @@ from app.models.identity import Principal, PrincipalProfileLink, WorkspaceAuthor
 from app.query_limits import MAX_BOUNDED_LIST_ITEMS, CollectionLimitExceededError
 from app.schemas.agent_planning import AgentPlanningCommandContext
 from app.schemas.review_evidence import ReviewEvidenceCommand, ReviewEvidenceIssue
-from app.services.agent_service import actor_has_scope, is_admin_key_principal
+from app.services.agent_service import acts_as_authenticated_operator, actor_has_scope
 from app.services.review_provenance import actor_provenance, digest
 from app.utils.time import as_utc, utc_now
 
@@ -325,8 +325,7 @@ async def record_review_evidence(db, actor, task_id, payload, *, idempotency_key
     require_operator(db)
     authority = db.info["authority"]
     if authority.read_only or not (
-        is_admin_key_principal(actor)
-        and authority.kind == "system"
+        acts_as_authenticated_operator(actor, authority)
         or actor.id > 0
         and authority.actor_id == actor.id
         and actor_has_scope(actor, "admin")

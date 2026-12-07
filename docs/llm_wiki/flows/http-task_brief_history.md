@@ -162,12 +162,12 @@ flowchart LR
 | brief_history_page | db.get | 334 | `db.get(Task, task_id)` |
 | brief_history_page | HTTPException | 336 | `HTTPException(404, detail='Task not found or inaccessible')` |
 | brief_history_page | require_project | 337 | `require_project(db, task.project_id)` |
-| require_project | db.info.get | 82 | `db.info.get('authority')` |
-| require_project | get_settings | 84 | `get_settings(data not statically known)` |
-| get_settings | Settings | 539 | `Settings(data not statically known)` |
-| require_project | AuthorityError | 86 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
-| require_project | authority.allows | 87 | `authority.allows(project_id, action)` |
-| require_project | AuthorityError | 88 | `AuthorityError(data not statically known)` |
+| require_project | db.info.get | 98 | `db.info.get('authority')` |
+| require_project | get_settings | 100 | `get_settings(data not statically known)` |
+| get_settings | Settings | 562 | `Settings(data not statically known)` |
+| require_project | AuthorityError | 102 | `AuthorityError('authentication_required', 'Sign in to continue.', 401)` |
+| require_project | authority.allows | 103 | `authority.allows(project_id, action)` |
+| require_project | AuthorityError | 104 | `AuthorityError(data not statically known)` |
 | brief_history_page | list | 338 | `list(...)` |
 
 ### Boundary effects
@@ -180,8 +180,8 @@ flowchart LR
 |---|---|---|---:|
 | unresolved_call | `brief_history_page` | `db.get` | 334 |
 | external_call | `brief_history_page` | `HTTPException` | 336 |
-| unresolved_call | `require_project` | `db.info.get` | 82 |
-| unresolved_call | `require_project` | `authority.allows` | 87 |
+| unresolved_call | `require_project` | `db.info.get` | 98 |
+| unresolved_call | `require_project` | `authority.allows` | 103 |
 | step_limit | `task_brief_history` | `first 12 steps` | 0 |
 
 ## Behavior

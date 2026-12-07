@@ -2,6 +2,7 @@
 
 from contextlib import contextmanager
 from dataclasses import dataclass, field
+from datetime import datetime
 from uuid import uuid4
 
 from sqlalchemy import and_, event, false, func, inspect, or_, select, true
@@ -19,13 +20,15 @@ AGENT_TASK_WRITE_SCOPES = ("tasks:write", "planning:write", "admin")
 
 
 class AuthorityError(RuntimeError):
-    def __init__(self, code="permission_denied", message="You do not have permission for this action.", status=403):
+    def __init__(self, code="permission_denied", message="You do not have permission for this action.", status=403, *, extra=None):
         self.code, self.status = code, status
+        # Fields the caller can act on, such as where to re-authenticate.
+        self.extra = dict(extra or {})
         super().__init__(message)
 
     def detail(self):
         from app.refusal_next_steps import with_next_step
-        return with_next_step({"code": self.code, "message": str(self)})
+        return with_next_step({"code": self.code, "message": str(self), **self.extra})
 
 
 @dataclass(frozen=True)
@@ -47,11 +50,24 @@ class Authority:
     # A paired observer: it reads what its principal (or the local workspace) can
     # read and is denied every other action, operator or not.
     read_only: bool = False
+    # Until when this session may make sensitive admin writes: set by a fresh
+    # re-authentication or a local admin code, never extended by use.
+    elevated_until: datetime | None = None
+    # A trusted-local session whose operator confirmed admin access with a code
+    # minted on the server machine.
+    local_admin_confirmed: bool = False
+    # Whether that confirmed admin access applies to this request: a write must
+    # also carry the session's CSRF token.
+    local_admin: bool = False
+    # An agent's admin:read on one of the listed admin reads, for this request
+    # only: it reads like an admin and changes nothing (app.admin_read).
+    admin_read: bool = False
 
     @property
     def operator(self):
         return (self.workspace_role in {"owner", "operator"} or self.kind == "system"
-                or self.local and self.kind == "agent" and "admin" in self.scopes)
+                or self.local and self.kind == "agent" and "admin" in self.scopes
+                or self.local and self.local_admin)
 
     def allows(self, project_id, action="read"):
         if self.read_only and action != "read":
@@ -89,9 +105,13 @@ def require_project(db, project_id, action="read"):
 
 
 def require_operator(db):
-    authority = db.info.get("authority")
-    if authority is None or not authority.operator:
-        raise AuthorityError("operator_required", "Workspace operator permission is required.")
+    """Require a workspace admin for a command on this session.
+
+    The same predicate as the HTTP admin check. A read-only credential passes
+    here only to read: the transport and the ORM write guard refuse its writes.
+    """
+    from app.http_authority import require_workspace_admin_authority
+    return require_workspace_admin_authority(db.info.get("authority"), write=False)
 
 
 def require_owner_override(db):
@@ -215,6 +235,8 @@ def scope_orm_operation(state):
         return
     if authority.read_only and (state.is_insert or state.is_update or state.is_delete):
         raise AuthorityError("read_only_credential", "This credential can only read.")
+    if authority.admin_read and state.is_select:
+        return
     if (not authority.operator and (state.is_insert or state.is_update)
             and getattr(getattr(state.statement, "table", None), "name", None) == "projects"):
         _guard_bulk_project_review_policy(state)

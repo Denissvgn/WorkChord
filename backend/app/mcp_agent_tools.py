@@ -3936,6 +3936,36 @@ async def system_runtime_config_status(db: AsyncSession) -> dict[str, Any]:
     return SystemSettingsResponse.model_validate(response).model_dump(mode="json")
 
 
+def _admin_read_payload(value: Any) -> Any:
+    """The JSON a REST admin read sends, after the same redaction its middleware applies."""
+    from fastapi.encoders import jsonable_encoder
+    from app.admin_read import redact_admin_read
+    return redact_admin_read(jsonable_encoder(value))
+
+
+async def admin_read_settings(db, reader: AgentActor) -> dict[str, Any]:
+    """MCP handler: the runtime settings as GET /system-settings returns them to an admin reader."""
+    from app.settings_read import redact_system_settings, withholds
+    response = await RuntimeSettingsService(db).system_response()
+    if withholds(db.info.get("authority")):
+        response = redact_system_settings(response)
+    return _admin_read_payload(SystemSettingsResponse.model_validate(response))
+
+
+async def admin_read_team_setup_status(db, reader: AgentActor, topology_key: str | None = None) -> dict[str, Any]:
+    """MCP handler: team setup status as GET /agent/team-setup/status returns it to an admin reader."""
+    return _admin_read_payload(await AgentTeamSetupService(db).status(reader, topology_key=topology_key))
+
+
+async def admin_read_model_catalog(db, reader: AgentActor, include_disabled: bool = False) -> dict[str, Any]:
+    """MCP handler: the model catalog with actor bindings, as the two model GET routes return them to an admin reader."""
+    service = AgentModelCatalogService(db)
+    return {
+        "catalog": _admin_read_payload(await service.list_catalog(reader, include_disabled=include_disabled)),
+        "bindings": _admin_read_payload(await service.list_bindings(reader, include_disabled=include_disabled)),
+    }
+
+
 async def get_task_actions(db, actor, task_id):
     """Return the shared principal-specific command availability."""
     from app.services.task_domain_service import TaskDomainService

@@ -1,6 +1,6 @@
 # GuestTransferRequest
 
-**Location:** `backend/app/routers/identity.py:152`
+**Location:** `backend/app/routers/identity.py:154`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [routers_identity](../modules/routers_identity.md)

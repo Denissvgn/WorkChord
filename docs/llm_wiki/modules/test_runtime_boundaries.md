@@ -12,6 +12,7 @@ DBM-PERF-002 and DBM-MAINT-001 runtime-boundary tests.
 |--------|---------|
 | `__future__` | `annotations` |
 | `app` | `authority`, `mcp_server` |
+| `app.admin_read` | `ADMIN_READ_SCOPE` |
 | `app.config` | `get_settings` |
 | `app.main` | `app` |
 | `app.maintenance` | `MaintenanceModeError`, `RuntimeBoundaryMiddleware`, `enforce_mcp_access`, `scope_requirement_is_mutating` |
@@ -35,79 +36,19 @@ DBM-PERF-002 and DBM-MAINT-001 runtime-boundary tests.
 <!-- Auto-generated local dependency summary. Do not edit by hand. -->
 ```mermaid
 flowchart LR
-    n0["backend/app/authority.py"]
-    n1["backend/app/config.py"]
-    n2["backend/app/main.py"]
-    n3["backend/app/maintenance.py"]
-    n4["backend/app/mcp_server.py"]
-    n5["backend/app/models/agent.py"]
-    n6["backend/app/models/user_session.py"]
-    n7["backend/app/services/agent_service.py"]
-    n8["backend/app/services/email_settings_service.py"]
-    n9["backend/app/services/notification_service.py"]
-    n10["backend/app/services/session_service.py"]
-    n11["backend/tests/test_runtime_boundaries.py"]
-    n0 --> n1
-    n0 --> n5
-    n2 --> n0
-    n2 --> n1
-    n2 --> n3
-    n2 --> n4
-    n3 --> n1
-    n4 --> n0
-    n4 --> n1
-    n4 --> n3
-    n4 --> n5
-    n4 --> n7
-    n7 --> n0
-    n7 --> n1
-    n7 --> n5
-    n8 --> n1
-    n9 --> n8
-    n10 --> n0
-    n10 --> n1
-    n10 --> n3
-    n10 --> n6
-    n11 --> n0
-    n11 --> n1
-    n11 --> n2
-    n11 --> n3
-    n11 --> n4
-    n11 --> n5
-    n11 --> n6
-    n11 --> n7
-    n11 --> n8
-    n11 --> n9
-    n11 --> n10
-    click n0 "../modules/authority.md"
-    click n1 "../modules/config.md"
-    click n2 "../modules/app_main.md"
-    click n3 "../modules/app_maintenance.md"
-    click n4 "../modules/mcp_server.md"
-    click n5 "../modules/models_agent.md"
-    click n6 "../modules/user_session.md"
-    click n7 "../modules/agent_service.md"
-    click n8 "../modules/email_settings_service.md"
-    click n9 "../modules/notification_service.md"
-    click n10 "../modules/session_service.md"
-    click n11 "../modules/test_runtime_boundaries.md"
+    n0["backend"]
+    n1["backend/tests/test_runtime_boundaries.py"]
+    n1 --> n0
+    click n1 "../modules/test_runtime_boundaries.md"
 ```
+
+> Module-level dependencies exceed the generated-diagram limits, so the diagram and table below group them by top-level package. Counts report the number of module neighbors in each package.
 
 ### Internal neighbors
 
 | Direction | Module |
 |---|---|
-| Outbound | [authority](../modules/authority.md) |
-| Outbound | [config](../modules/config.md) |
-| Outbound | [app_main](../modules/app_main.md) |
-| Outbound | [app_maintenance](../modules/app_maintenance.md) |
-| Outbound | [mcp_server](../modules/mcp_server.md) |
-| Outbound | [models_agent](../modules/models_agent.md) |
-| Outbound | [user_session](../modules/user_session.md) |
-| Outbound | [agent_service](../modules/agent_service.md) |
-| Outbound | [email_settings_service](../modules/email_settings_service.md) |
-| Outbound | [notification_service](../modules/notification_service.md) |
-| Outbound | [session_service](../modules/session_service.md) |
+| Outbound | `backend` (12) |
 
 ### External packages
 
@@ -115,13 +56,15 @@ flowchart LR
 |---|---:|---:|
 | python | 2 | 1 |
 
+> All 12 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+
 ## Classes
 
 | Class | Line | Bases | Description |
 |-------|------|-------|-------------|
-| [ScalarResult](../entities/ScalarResult.md) | 36 | — | — |
-| [SessionDouble](../entities/SessionDouble.md) | 44 | — | — |
-| [ProviderSessionDouble](../entities/ProviderSessionDouble.md) | 388 | — | — |
+| [ScalarResult](../entities/ScalarResult.md) | 37 | — | — |
+| [SessionDouble](../entities/SessionDouble.md) | 45 | — | — |
+| [ProviderSessionDouble](../entities/ProviderSessionDouble.md) | 404 | — | — |
 
 ## Functions
 

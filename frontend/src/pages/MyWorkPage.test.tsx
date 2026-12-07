@@ -8,6 +8,7 @@ import { writeTaskDraft } from '../components/tasks/taskDraftStorage';
 import type { Task } from '../types/task';
 import { useLocation } from 'react-router-dom';
 import { expectPageChrome } from '../test/pageChrome';
+import { confirmedLocalIdentity } from '../test/identityFixtures';
 import { taskDetailResponse } from '../test/fixtures/taskDetail';
 import i18n, { ensureLanguageResources } from '../i18n/i18n';
 
@@ -140,20 +141,14 @@ it('keeps a task the chosen local person accepted out of Blocked, and still flag
     expect(screen.queryByText(/acceptance needs reconciliation/)).toBeNull();
 });
 
-it.each(['active', 'review', 'inbox'])('explains the operator identity and offers Lock before loading the %s person queue', async queue => {
-    sessionStorage.setItem('workchord_admin_api_key', 'operator-key');
+it('keeps the chosen person for a trusted-local browser confirmed as admin, and loads that person\'s queue', async () => {
     api.get.mockImplementation(async (path: string) => {
-        if (path === '/tasks/my-work') return { data: { state: 'profile_unlinked', queues: {}, has_more: false, next_after_id: null } };
+        if (path === '/tasks/my-work') return { data: { state: 'ready', queues: { active: [], queued: [], blocked: [], awaiting_review: [] }, has_more: false, next_after_id: null } };
         return { data: [] };
     });
-    const view = renderWithProviders(<IdentityContext.Provider value={{ identity: { mode: 'trusted_local', principal: null, profile: { id: 4, display_name: 'Sam Ortiz', verified: false } } as never, refresh: vi.fn(), signOut: vi.fn() }}>
-        <MyWorkPage /></IdentityContext.Provider>, { initialEntries: [`/my-work?queue=${queue}`] });
-    expect(await screen.findByText('The admin key in this tab replaces the chosen person. You are acting as the operator. Lock editing to use your person profile.')).toBeInTheDocument();
-    expect(screen.queryByText('Ask a workspace operator to link your account to your human work profile.')).not.toBeInTheDocument();
-    expect(api.get.mock.calls.some(([path]) => ['/tasks/my-work', '/tasks/review-queue', '/notifications'].includes(path))).toBe(false);
-    expect(screen.queryByTestId('capacity')).not.toBeInTheDocument();
-    await view.user.click(screen.getByRole('button', { name: 'Lock' }));
-    expect(sessionStorage.getItem('workchord_admin_api_key')).toBeNull();
+    renderWithProviders(<MyWorkPage />, { initialEntries: ['/my-work'], identity: confirmedLocalIdentity({ profile: { id: 4, display_name: 'Sam Ortiz', verified: false } }) });
+    await waitFor(() => expect(api.get.mock.calls.some(([path]) => path === '/tasks/my-work')).toBe(true));
+    expect(screen.queryByText(/replaces the chosen person/)).not.toBeInTheDocument();
 });
 
 describe('My Work opening queue', () => {

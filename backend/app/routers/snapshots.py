@@ -14,7 +14,7 @@ from app.schemas.snapshot import SnapshotRestoreRequest, SnapshotRestoreResponse
 from app.models.task import TaskStatus
 from app.schemas.task import TaskCreate
 from app.schemas.team import TeamMemberCreate, VacationCreate
-from app.security import require_admin_api_key
+from app.http_authority import require_workspace_admin
 from app.services.iteration_service import IterationService
 from app.services.snapshot_service import SnapshotPathError, SnapshotService
 from app.services.task_service import TaskService
@@ -214,7 +214,7 @@ async def restore_snapshot(
     filename: str,
     data: SnapshotRestoreRequest,
     db: Annotated[AsyncSession, Depends(get_db, scope="function")],
-    _admin: Annotated[None, Depends(require_admin_api_key)],
+    _admin: Annotated[object, Depends(require_workspace_admin)],
 ):
     """Restore iteration state from a snapshot."""
     if not data.confirm:
@@ -251,7 +251,7 @@ class HierarchyRepairRequest(BaseModel):
 
 @router.get("/iterations/{iteration_id}/hierarchy-audit")
 async def audit_hierarchy(iteration_id: int, db: Annotated[AsyncSession, Depends(get_db, scope="function")],
-                          _operator: Annotated[None, Depends(require_admin_api_key)]):
+                          _operator: Annotated[object, Depends(require_workspace_admin)]):
     from app.services.hierarchy_repair_service import HierarchyRepairService
     return await HierarchyRepairService(db).audit(iteration_id)
 
@@ -259,7 +259,7 @@ async def audit_hierarchy(iteration_id: int, db: Annotated[AsyncSession, Depends
 @router.post("/iterations/{iteration_id}/hierarchy-repair")
 async def repair_hierarchy(iteration_id: int, data: HierarchyRepairRequest,
                            db: Annotated[AsyncSession, Depends(get_db, scope="function")],
-                           _operator: Annotated[None, Depends(require_admin_api_key)]):
+                           _operator: Annotated[object, Depends(require_workspace_admin)]):
     from app.services.hierarchy_repair_service import HierarchyRepairService
     service = HierarchyRepairService(db)
     if not data.apply:
@@ -276,7 +276,7 @@ class LegacySnapshotImportRequest(BaseModel):
 @router.post("/iterations/{iteration_id}/snapshots/import-legacy")
 async def import_legacy_snapshots(iteration_id: int, data: LegacySnapshotImportRequest,
                                  db: Annotated[AsyncSession, Depends(get_db, scope="function")],
-                                 _operator: Annotated[None, Depends(require_admin_api_key)]):
+                                 _operator: Annotated[object, Depends(require_workspace_admin)]):
     return await SnapshotService(db).import_legacy(iteration_id, dry_run=data.dry_run, limit=data.limit)
 
 

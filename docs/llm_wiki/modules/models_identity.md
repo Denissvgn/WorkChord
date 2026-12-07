@@ -38,7 +38,7 @@ flowchart LR
 
 | Direction | Module |
 |---|---|
-| Inbound | `backend` (101) |
+| Inbound | `backend` (113) |
 | Inbound | `scripts` (2) |
 | Outbound | `backend` (2) |
 
@@ -48,7 +48,7 @@ flowchart LR
 |---|---:|---:|
 | python | 1 | 0 |
 
-> All 105 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
+> All 117 module neighbor(s) are summarized by package because the module-level view exceeds the 12-node limit.
 
 ## Classes
 
@@ -57,12 +57,13 @@ flowchart LR
 | [Principal](../entities/Principal.md) | 15 | `Base` | — |
 | [IdentitySubject](../entities/IdentitySubject.md) | 26 | `Base` | — |
 | [WorkspaceMembership](../entities/WorkspaceMembership.md) | 36 | `Base` | — |
-| [WorkspaceAuthorityState](../entities/WorkspaceAuthorityState.md) | 44 | `Base` | — |
-| [ProjectMembership](../entities/ProjectMembership.md) | 52 | `Base` | — |
-| [PrincipalProfileLink](../entities/PrincipalProfileLink.md) | 61 | `Base` | — |
-| [OIDCLoginAttempt](../entities/OIDCLoginAttempt.md) | 69 | `Base` | — |
-| [OwnershipTransfer](../entities/OwnershipTransfer.md) | 80 | `Base` | — |
-| [CommandAudit](../entities/CommandAudit.md) | 89 | `Base` | — |
+| [WorkspaceAuthorityState](../entities/WorkspaceAuthorityState.md) | 48 | `Base` | — |
+| [ProjectMembership](../entities/ProjectMembership.md) | 61 | `Base` | — |
+| [PrincipalProfileLink](../entities/PrincipalProfileLink.md) | 70 | `Base` | — |
+| [OIDCLoginAttempt](../entities/OIDCLoginAttempt.md) | 78 | `Base` | — |
+| [LocalAdminCode](../entities/LocalAdminCode.md) | 95 | `Base` | A single-use code minted on the server machine to confirm a trusted-local admin. |
+| [OwnershipTransfer](../entities/OwnershipTransfer.md) | 109 | `Base` | — |
+| [CommandAudit](../entities/CommandAudit.md) | 118 | `Base` | — |
 
 ## Functions
 

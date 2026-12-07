@@ -17,10 +17,10 @@ _Auto-generated from `frontend/src/pages/destinationEmptyStates.test.tsx`._
 | `../i18n/i18n` | `i18n` | — | compiler-dependent |
 | `../navigation/legacyPaths` | `mapLegacyPath` | — | compiler-dependent |
 | `../services/api` | `api` | — | compiler-dependent |
+| `../test/adminSession` | `grantTestAdmin`, `revokeTestAdmin` | — | compiler-dependent |
 | `../test/renderWithProviders` | `renderWithProviders` | — | compiler-dependent |
 | `../test/workspaceApi` | `installWorkspaceApi` | — | compiler-dependent |
 | `../types/project` | `Project` | Declaration | erased |
-| `../utils/adminAccess` | `clearAdminApiKey`, `setAdminApiKey` | — | compiler-dependent |
 | `../utils/agentAccess` | `clearAgentApiKey`, `setAgentApiKey` | — | compiler-dependent |
 | `./AnalyticsPage` | `AnalyticsPage` | — | compiler-dependent |
 | `./GanttPage` | `GanttPage` | — | compiler-dependent |

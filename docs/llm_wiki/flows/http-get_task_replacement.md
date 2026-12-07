@@ -196,11 +196,11 @@ flowchart LR
 |---|---|---:|---|
 | get_task_replacement (backend/app/routers/agent_planning.py) | get_task_replacement (backend/app/mcp_agent_tools.py) | 423 | `mcp_agent_tools.get_task_replacement(db, actor, task_id)` |
 | get_task_replacement (backend/app/mcp_agent_tools.py) | require_scope | 1266 | `require_scope(actor, 'planning:read')` |
-| require_scope | actor_has_scope | 119 | `actor_has_scope(actor, scope)` |
+| require_scope | actor_has_scope | 162 | `actor_has_scope(actor, scope)` |
 | actor_has_scope | actor_scopes | 101 | `actor_scopes(actor)` |
 | actor_scopes | json.loads | 93 | `json.loads(actor.scopes)` |
 | actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 96 | `isinstance(scopes, list)` |
-| require_scope | AgentPermissionError | 120 | `AgentPermissionError(...)` |
+| require_scope | AgentPermissionError | 163 | `AgentPermissionError(...)` |
 | get_task_replacement (backend/app/mcp_agent_tools.py) | TaskReplacementService.get | 1267 | `TaskReplacementService(db).get(task_id)` |
 | TaskReplacementService.get | self.db.scalar (backend/app/services/task…askReplacementService.get) | 240 | `self.db.scalar(...)` |
 | TaskReplacementService.get | select(…).where (backend/app/services/task…askReplacementService.get) | 240 | `select(Task).where(...)` |

@@ -13,7 +13,6 @@ import type {
 import { ConnectAgentSteps } from './ConnectAgentSteps';
 import i18n, { ensureLanguageResources } from '../../i18n/i18n';
 import { IdentityContext } from '../../features/identity/identityContext';
-import { clearAdminApiKey, setAdminApiKey } from '../../utils/adminAccess';
 import { AGENT_TEAM_STEP_DEFINITIONS } from '../../features/agentTeamSetup/masters';
 import { currentPM, hasPM, runtimeSnippet } from '../../features/agentTeamSetup/connectAgent';
 
@@ -22,7 +21,7 @@ vi.mock('../../services/agentService', () => ({ agentService: {
     getProfilePresets: vi.fn(), validateAgentTeamMaster: vi.fn(), planAgentTeamMaster: vi.fn(), applyAgentTeamAction: vi.fn(), applyAgentTeamActions: vi.fn(),
 } }));
 vi.mock('../../services/teamService', () => ({ teamService: { getProfiles: vi.fn() } }));
-vi.mock('../../hooks/useAdminAccess', () => ({ useAdminAccess: () => ({ hasAdminKey: true }), useKeylessReader: () => ({ settings: false }) }));
+vi.mock('../../hooks/useAdminAccess', () => ({ useAdminAccess: () => ({ hasAdminAccess: true }), useKeylessReader: () => ({ settings: false }) }));
 const service = vi.mocked(agentService);
 const teams = vi.mocked(teamService);
 
@@ -101,7 +100,7 @@ async function connect() {
 }
 
 beforeEach(() => {
-    vi.clearAllMocks(); localStorage.clear(); sessionStorage.clear(); clearAdminApiKey();
+    vi.clearAllMocks(); localStorage.clear(); sessionStorage.clear();
     service.getAgentTeamStatus.mockResolvedValue(structuredClone(status));
     service.getAgentTeamStartingPoints.mockResolvedValue({ current: structuredClone(current), template: structuredClone(current) });
     service.getModelCatalog.mockResolvedValue([model]);
@@ -655,24 +654,10 @@ describe('Connect agent steps', () => {
         expect(alert).toHaveTextContent('agent_team_skill_catalog_unavailable (409)');
     });
 
-    it('shows the locked state, not a load failure, when the admin key is refused', async () => {
-        service.getAgentTeamStatus.mockRejectedValue(new AxiosError('Unauthorized', 'ERR_BAD_REQUEST', undefined, undefined, {
-            status: 401, statusText: 'Unauthorized', headers: {}, config: {} as never, data: { detail: 'The operator credential is invalid.' },
-        }));
-        setAdminApiKey('refused-admin-key');
-        renderWithProviders(<ConnectAgentSteps />);
-        expect(await screen.findByTestId('admin-locked-surface')).toHaveAttribute('data-surface', 'connect');
-        expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-        expect(screen.queryByText(/Could not load the team/)).not.toBeInTheDocument();
-        expect(screen.getAllByRole('button', { name: /unlock/i })).toHaveLength(1);
-        expect(service.getAgentTeamStartingPoints).not.toHaveBeenCalled();
-    });
-
     it('reports a refused read as a load failure, not a locked state, for an owner signed in as a person', async () => {
         service.getAgentTeamStatus.mockRejectedValue(new AxiosError('Unauthorized', 'ERR_BAD_REQUEST', undefined, undefined, {
             status: 401, statusText: 'Unauthorized', headers: {}, config: {} as never, data: { detail: 'Sign in to read runs.' },
         }));
-        setAdminApiKey('stored-admin-key');
         const identity = { mode: 'managed', authenticated: true, principal: { kind: 'human' }, workspace_role: 'owner' } as never;
         renderWithProviders(<IdentityContext.Provider value={{ identity, refresh: vi.fn(), signOut: vi.fn() }}><ConnectAgentSteps /></IdentityContext.Provider>);
         expect(await screen.findByText(/Could not load the team/)).toBeInTheDocument();
@@ -1339,8 +1324,8 @@ describe('Connect agent steps', () => {
     });
 
     it.each([
-        [401, 'The server refused the key in this browser tab, so the model was not added. Unlock editing with the admin key, then add it again.'],
-        [403, 'The server refused the key in this browser tab, so the model was not added. Unlock editing with the admin key, then add it again.'],
+        [401, 'The server refused this change for the current session, so the model was not added. Turn on the admin view, then add it again.'],
+        [403, 'The server refused this change for the current session, so the model was not added. Turn on the admin view, then add it again.'],
         [409, 'Could not add this model. Use a unique lowercase catalog key and check the provider and model alias.'],
         [422, 'Could not add this model. Use a unique lowercase catalog key and check the provider and model alias.'],
         [503, 'The server could not add this model right now. Try again.'],

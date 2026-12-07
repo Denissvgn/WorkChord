@@ -11,6 +11,8 @@ from app.config import get_settings
 from app.database import get_db
 from app.models.agent import AgentActor
 from app.models.team_member import TeamMemberProfile
+from app.admin_read import ADMIN_READ_SCOPE, ADMIN_READ_SERVICE_SCOPES
+from app.http_authority import is_workspace_admin
 from app.security import ADMIN_API_KEY_HEADER, admin_api_key_is_valid
 from app.schemas.agent import (
     AgentAssignmentPage,
@@ -97,6 +99,7 @@ from app.schemas.task import TaskResponse
 from app.utils.time import utc_now
 from app.services.agent_service import (
     ADMIN_KEY_PRINCIPAL_NAME,
+    person_operator_name,
     AgentConflictError,
     AgentPermissionError,
     AgentService,
@@ -214,17 +217,75 @@ def _admin_header_actor() -> AgentActor:
     )
 
 
+def _person_admin_actor(principal_id: int, display_name: str) -> AgentActor:
+    """Build a transient actor for a signed-in workspace admin acting in person.
+
+    It names the person's principal, so agent-service records keyed by the actor
+    (team-setup apply runs, for one) are attributed to that person, not the key.
+    """
+    return AgentActor(
+        id=0,
+        name=person_operator_name(principal_id),
+        display_name=display_name,
+        api_key_hash="admin",
+        scopes=json.dumps(["admin"]),
+        enabled=True,
+        created_at=utc_now(),
+    )
+
+
+def admin_reader_actor(stored: AgentActor) -> AgentActor:
+    """Build the transient actor an agent reads as on one admin:read request.
+
+    It carries the stored actor's identity and only the read scopes the admin
+    read services check, never admin; it is not added to the session.
+    """
+    reader = AgentActor(
+        id=stored.id,
+        name=stored.name,
+        display_name=stored.display_name,
+        api_key_hash="admin-read",
+        scopes=json.dumps([ADMIN_READ_SCOPE, *ADMIN_READ_SERVICE_SCOPES]),
+        enabled=True,
+        role=stored.role,
+        created_at=stored.created_at,
+    )
+    reader.admin_reader = True
+    return reader
+
+
+async def workspace_admin_actor(db, authority) -> AgentActor | None:
+    """The actor agent-service code acts as for a workspace admin, or None.
+
+    A stored agent actor acts as itself, a signed-in person as their own
+    transient actor, and the admin key as the key's transient actor. A
+    read-only credential gets one here only to read: the transport and the
+    write guard refuse its writes.
+    """
+    if not is_workspace_admin(authority, write=False):
+        return None
+    if authority.admin_read:
+        return admin_reader_actor(await db.get(AgentActor, authority.actor_id))
+    if authority.actor_id is not None:
+        return await db.get(AgentActor, authority.actor_id)
+    if authority.kind == "human" and authority.principal_id is not None:
+        from app.authority import internal_authority
+        from app.models.identity import Principal
+        with internal_authority(db):
+            principal = await db.get(Principal, authority.principal_id)
+        return _person_admin_actor(authority.principal_id, principal.display_name if principal else "Workspace admin")
+    return _admin_header_actor()
+
+
 async def get_agent_admin_actor(
     service: Annotated[AgentService, Depends(get_agent_service)],
     agent_api_key: Annotated[Optional[str], Header(alias="X-Agent-API-Key")] = None,
     admin_api_key: Annotated[Optional[str], Header(alias=ADMIN_API_KEY_HEADER)] = None,
 ) -> AgentActor:
-    """Authenticate a stored admin actor, bootstrap provisioning key, or admin API key."""
-    authority = service.db.info.get("authority")
-    if authority is not None and authority.operator:
-        if authority.actor_id is not None:
-            return await service.db.get(AgentActor, authority.actor_id)
-        return _admin_header_actor()
+    """Authenticate a workspace admin, a stored admin actor, or the bootstrap provisioning key."""
+    actor = await workspace_admin_actor(service.db, service.db.info.get("authority"))
+    if actor is not None:
+        return actor
     if admin_api_key_is_valid(admin_api_key):
         return _admin_header_actor()
     if agent_api_key:
@@ -249,11 +310,10 @@ async def require_agent_read_access(
     agent_api_key: Annotated[Optional[str], Header(alias="X-Agent-API-Key")] = None,
     admin_api_key: Annotated[Optional[str], Header(alias=ADMIN_API_KEY_HEADER)] = None,
 ) -> None:
-    """Allow pipeline reads from a configured admin key or scoped agent key."""
+    """Allow pipeline reads from a workspace admin or a scoped agent key."""
     if admin_api_key_is_valid(admin_api_key):
         return
-    authority = service.db.info.get("authority")
-    if authority is not None and authority.operator:
+    if is_workspace_admin(service.db.info.get("authority"), write=False):
         return
     if not agent_api_key:
         if not get_settings().workchord_admin_api_key:

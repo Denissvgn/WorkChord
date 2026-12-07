@@ -1,6 +1,6 @@
 # AgentTeamSetupService
 
-**Location:** `backend/app/services/agent_team_setup_service.py:245`
+**Location:** `backend/app/services/agent_team_setup_service.py:256`
 **Kind:** Class
 **Bases:** —
 **Module:** [agent_team_setup_service](../modules/agent_team_setup_service.md)
@@ -10,6 +10,8 @@
 Reconcile one portable topology without making the UI a control plane.
 
 Uses the bundle service's deployed, integrity-validated catalog for role-package compatibility. An unavailable or invalid release fails closed with the existing setup conflict code, including when the application is installed as a wheel without a source checkout.
+
+Team status for a topology (`_status_for_topology`): The stored manifest is read with the stored-contract loader. Each member's contract is judged from its member row, the same contract acknowledgement checks; a member with no row falls back to its manifest entry, and an unreadable row counts as outdated. Outdated members carry `stored_contract_outdated`, are not runtime ready and get no handoff; the topology and the `master` step then carry the same code.
 
 ## Attributes
 
@@ -87,16 +89,16 @@ Uses the bundle service's deployed, integrity-validated catalog for role-package
 flowchart LR
     n0["AgentTeamSetupService (backend/app/services/agent_team_setup_service.py)"]
     n1["_seed_team (backend/app/cli/demo_workspace.py)"]
-    n2["get_agent_capabilities (backend/app/mcp_agent_tools.py)"]
-    n3["get_agent_team_setup_status (backend/app/mcp_agent_tools.py)"]
-    n4["get_agent_team_topology (backend/app/mcp_agent_tools.py)"]
-    n5["acknowledge_agent_team_runtime (backend/app/routers/agent.py)"]
-    n6["acknowledge_agent_team_runtime_identity_change (backend/app/routers/agent.py)"]
-    n7["apply_agent_team_reconciliation (backend/app/routers/agent.py)"]
-    n8["get_agent_capabilities (backend/app/routers/agent.py)"]
-    n9["get_agent_team_setup_report (backend/app/routers/agent.py)"]
-    n10["get_agent_team_setup_service (backend/app/routers/agent.py)"]
-    n11["get_agent_team_setup_status (backend/app/routers/agent.py)"]
+    n2["admin_read_team_setup_status (backend/app/mcp_agent_tools.py)"]
+    n3["get_agent_capabilities (backend/app/mcp_agent_tools.py)"]
+    n4["get_agent_team_setup_status (backend/app/mcp_agent_tools.py)"]
+    n5["get_agent_team_topology (backend/app/mcp_agent_tools.py)"]
+    n6["acknowledge_agent_team_runtime (backend/app/routers/agent.py)"]
+    n7["acknowledge_agent_team_runtime_identity_change (backend/app/routers/agent.py)"]
+    n8["apply_agent_team_reconciliation (backend/app/routers/agent.py)"]
+    n9["get_agent_capabilities (backend/app/routers/agent.py)"]
+    n10["get_agent_team_setup_report (backend/app/routers/agent.py)"]
+    n11["get_agent_team_setup_service (backend/app/routers/agent.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -113,7 +115,7 @@ flowchart LR
     click n2 "../modules/mcp_agent_tools.md"
     click n3 "../modules/mcp_agent_tools.md"
     click n4 "../modules/mcp_agent_tools.md"
-    click n5 "../modules/routers_agent.md"
+    click n5 "../modules/mcp_agent_tools.md"
     click n6 "../modules/routers_agent.md"
     click n7 "../modules/routers_agent.md"
     click n8 "../modules/routers_agent.md"
@@ -133,6 +135,7 @@ flowchart LR
 | Reference | Kind | Source | Call sites |
 |---|---|---|---:|
 | `_seed_team` | call | [demo_workspace](../modules/demo_workspace.md) | 1 |
+| `admin_read_team_setup_status` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `get_agent_capabilities` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `get_agent_team_setup_status` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
 | `get_agent_team_topology` | call | [mcp_agent_tools](../modules/mcp_agent_tools.md) | 1 |
@@ -143,6 +146,5 @@ flowchart LR
 | `get_agent_team_setup_report` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
 | `get_agent_team_setup_service` | call | [routers_agent](../modules/routers_agent.md) | 1 |
 | `get_agent_team_setup_service` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
-| `get_agent_team_setup_status` | type_reference | [routers_agent](../modules/routers_agent.md) | — |
 
-> References: showing 12 of 75 logical references; 63 omitted by the 12-row generated summary limit.
+> References: showing 12 of 76 logical references; 64 omitted by the 12-row generated summary limit.

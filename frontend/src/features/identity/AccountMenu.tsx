@@ -1,24 +1,21 @@
 import { useCallback, useContext, useEffect, useId, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
 import { createPortal } from 'react-dom';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { LogOut, User } from 'lucide-react';
 import { Button } from '../../components/common/Button';
 import { Select } from '../../components/common/Select';
-import { Input } from '../../components/common/Input';
-import { protectedQueryKeys } from '../../components/settings/protectedQueryKeys';
 import { teamService } from '../../services/teamService';
-import { getApiErrorMessage, getApiErrorStatus } from '../../utils/apiError';
-import { ADMIN_API_KEY_CHANGED_EVENT, clearAdminApiKey, hasAdminApiKey, setAdminApiKey } from '../../utils/adminAccess';
+import { getApiErrorMessage } from '../../utils/apiError';
 import { useAdminAccess } from '../../hooks/useAdminAccess';
 import api from '../../services/api';
-import { verifyAdminApiKey } from '../../services/adminAccessService';
+import { requestStepUp } from '../../services/stepUp';
 import { useIdentity } from './identityContext';
 import { identityService } from './identityService';
 import { LocalProfilePicker } from './LocalProfilePicker';
 import { AccountMenuRowContext } from './accountMenuRow';
+import { signInAgainUrl, useAdminUnlockPath } from './adminUnlockPath';
 
 /**
  * The top-bar account menu: who the work is done as, how the sign-in is established,
@@ -29,18 +26,13 @@ import { AccountMenuRowContext } from './accountMenuRow';
 export const IdentityBadge = () => {
     const context = useIdentity();
     const { t } = useTranslation();
-    const queryClient = useQueryClient();
-    const { hasAdminKey, actingAsOperator } = useAdminAccess();
+    const { hasAdminAccess } = useAdminAccess();
+    const unlockPath = useAdminUnlockPath().path;
     const accountMenuRow = useContext(AccountMenuRowContext);
     const panelId = useId();
     const [open, setOpen] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [profileId, setProfileId] = useState('');
-    const [keyStored, setKeyStored] = useState(hasAdminApiKey);
-    const [unlockOpen, setUnlockOpen] = useState(false);
-    const [draftKey, setDraftKey] = useState('');
-    const [keyMessage, setKeyMessage] = useState<string | null>(null);
-    const [verifying, setVerifying] = useState(false);
     const wrapper = useRef<HTMLDivElement>(null);
     const panelRef = useRef<HTMLDivElement>(null);
     const trigger = useRef<HTMLButtonElement>(null);
@@ -81,69 +73,18 @@ export const IdentityBadge = () => {
         };
     }, [open, close]);
 
-    useEffect(() => {
-        const sync = () => setKeyStored(hasAdminApiKey());
-        window.addEventListener(ADMIN_API_KEY_CHANGED_EVENT, sync);
-        return () => window.removeEventListener(ADMIN_API_KEY_CHANGED_EVENT, sync);
-    }, []);
-
     if (!context?.identity) return null;
     const { identity } = context;
     const local = identity.mode === 'trusted_local' && !identity.principal;
-    const name = actingAsOperator ? t('identity.operatorEditingUnlocked') : identity.principal?.display_name
+    const name = identity.principal?.display_name
         ?? (local && identity.profile ? t('identity.workingAs', { name: identity.profile.display_name }) : t('identity.localMode'));
     const signedIn = identity.mode === 'managed' && identity.authenticated;
-    // The browser sends the admin key only outside a person's own session (see services/api.ts), so a signed-in person unlocks by role.
     const signedInPerson = identity.principal?.kind === 'human';
-    const roleEditing = identity.workspace_role === 'owner' || identity.workspace_role === 'operator';
-    // Lock clears the key in this tab; it can end the editing only when no role grants it.
-    const lockable = keyStored && !roleEditing;
-    const editingNote = hasAdminKey
-        ? (lockable ? t('identity.editingNote') : t('identity.editingByRole'))
+    // An agent's read-only admin session has no admin view and nothing here turns it on.
+    const agentReadOnly = identity.principal?.kind === 'agent' && Boolean(identity.agent_admin_session);
+    const editingNote = agentReadOnly ? t('adminView.agentSession.accessUnavailable') : hasAdminAccess
+        ? t('identity.editingByRole')
         : (signedInPerson ? t('identity.editingFollowsRole') : t('identity.editingNote'));
-
-    const refreshProtectedQueries = () => {
-        protectedQueryKeys.forEach(queryKey => { void queryClient.invalidateQueries({ queryKey: [...queryKey] }); });
-    };
-    const removeProtectedQueries = () => {
-        protectedQueryKeys.forEach(queryKey => { queryClient.removeQueries({ queryKey: [...queryKey] }); });
-    };
-
-    const unlock = async (event: FormEvent) => {
-        event.preventDefault();
-        const key = draftKey.trim();
-        if (!key) {
-            setKeyMessage(t('settings.adminAccessEnterKey'));
-            return;
-        }
-        setVerifying(true);
-        setKeyMessage(null);
-        try {
-            // One protected read tells whether the server accepts the key. The key is sent with this request
-            // only and stored after the server accepts it: storing it remounts the app under IdentityProvider,
-            // which would drop this menu and any message it shows.
-            await verifyAdminApiKey(key);
-            setAdminApiKey(key);
-            removeProtectedQueries();
-            setDraftKey('');
-            setUnlockOpen(false);
-            refreshProtectedQueries();
-        } catch (cause) {
-            const status = getApiErrorStatus(cause);
-            setKeyMessage(status === 401 || status === 403 || status === 503
-                ? t(status === 503 ? 'settings.adminAccessBackendNotConfigured' : 'settings.adminAccessRejected')
-                : t('identity.keyNotChecked'));
-        } finally {
-            setVerifying(false);
-        }
-    };
-
-    const lock = () => {
-        clearAdminApiKey();
-        removeProtectedQueries();
-        setUnlockOpen(false);
-        setKeyMessage(null);
-    };
 
     const performSignOut = () => { void context.signOut(); };
 
@@ -158,7 +99,7 @@ export const IdentityBadge = () => {
             <section className="space-y-2" aria-labelledby={`${panelId}-working`}>
                 <h3 id={`${panelId}-working`} className="font-semibold">{t('identity.workingAsHeading')}</h3>
                 {local ? <>
-                    <p className="font-medium">{actingAsOperator ? name : identity.profile ? t('identity.workingAs', { name: identity.profile.display_name }) : t('identity.notWorkingAs')}</p>
+                    <p className="font-medium">{identity.profile ? t('identity.workingAs', { name: identity.profile.display_name }) : t('identity.notWorkingAs')}</p>
                     <LocalProfilePicker current={identity.profile} onChosen={context.refresh} />
                 </> : <>
                     <p>{identity.profile ? t('identity.linkedProfile', { name: identity.profile.display_name }) : t('identity.profileUnlinked')}</p>
@@ -200,30 +141,16 @@ export const IdentityBadge = () => {
             <section className="space-y-2" aria-labelledby={`${panelId}-editing`}>
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 id={`${panelId}-editing`} className="font-semibold">
-                        {t('identity.editing', { state: hasAdminKey ? t('identity.editingUnlocked') : t('identity.editingLocked') })}
+                        {t('identity.editing', { state: hasAdminAccess ? t('identity.editingUnlocked') : t('identity.editingLocked') })}
                     </h3>
-                    {hasAdminKey
-                        ? lockable && !actingAsOperator && <Button size="sm" variant="secondary" onClick={lock}>{t('identity.lock')}</Button>
-                        : !signedInPerson && !unlockOpen && <Button size="sm" variant="secondary" aria-expanded={unlockOpen} aria-controls={`${panelId}-unlock`}
-                            onClick={() => setUnlockOpen(true)}>{t('identity.unlock')}</Button>}
+                    {unlockPath === 'local_code' && <Button size="sm" variant="secondary"
+                        onClick={() => { close(false); void requestStepUp({ kind: 'local_code' }); }}>{t('identity.unlock')}</Button>}
+                    {unlockPath === 'sign_in' && <a className="underline" href={signInAgainUrl()}>{t('adminView.signInAction')}</a>}
                 </div>
                 <p className="text-xs text-content-secondary">{editingNote}</p>
                 {signedInPerson && <Link className="text-xs underline" to="/team" onClick={() => close(false)}>
                     {t('identity.manageInTeam', { team: t('nav.team') })}
                 </Link>}
-                {!hasAdminKey && !signedInPerson && unlockOpen && <form id={`${panelId}-unlock`} className="space-y-2" onSubmit={unlock}>
-                    <p className="text-xs text-content-secondary">{t('identity.unlockHelp')}</p>
-                    <Input
-                        label={t('settings.adminAccessField')}
-                        type="password"
-                        autoComplete="off"
-                        spellCheck={false}
-                        value={draftKey}
-                        onChange={event => setDraftKey(event.target.value)}
-                    />
-                    <Button type="submit" size="sm" isLoading={verifying} disabled={verifying}>{t('identity.unlock')}</Button>
-                </form>}
-                {keyMessage && <p role="alert" className="text-feedback-danger-foreground">{keyMessage}</p>}
             </section>
         </div>
 

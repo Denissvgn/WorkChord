@@ -201,16 +201,16 @@ flowchart LR
 | From | To | Line | Call |
 |---|---|---:|---|
 | create_planning_triage_item | require_scope | 714 | `require_scope(actor, 'planning:write')` |
-| require_scope | actor_has_scope | 119 | `actor_has_scope(actor, scope)` |
+| require_scope | actor_has_scope | 162 | `actor_has_scope(actor, scope)` |
 | actor_has_scope | actor_scopes | 101 | `actor_scopes(actor)` |
 | actor_scopes | json.loads (backend/app/services/agent_service.py:actor_scopes) | 93 | `json.loads(actor.scopes)` |
 | actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 96 | `isinstance(scopes, list)` |
-| require_scope | AgentPermissionError | 120 | `AgentPermissionError(...)` |
+| require_scope | AgentPermissionError | 163 | `AgentPermissionError(...)` |
 | create_planning_triage_item | create_triage_item | 715 | `mcp_agent_tools.create_triage_item(db, actor, data.model_dump(...), idempotency_key=command.idempotency_key, rationale=command.rationale, correlation_id=command.correlation_id)` |
 | create_triage_item | _triage_command_context | 2797 | `_triage_command_context(idempotency_key=idempotency_key, rationale=rationale, correlation_id=correlation_id)` |
 | _triage_command_context | validate_idempotency_key | 224 | `validate_idempotency_key(idempotency_key, required=True)` |
-| validate_idempotency_key | ValueError (backend/app/services/agen…:validate_idempotency_key) | 129 | `ValueError('Idempotency-Key is required')` |
-| validate_idempotency_key | value.strip | 133 | `value.strip(data not statically known)` |
+| validate_idempotency_key | ValueError (backend/app/services/agen…:validate_idempotency_key) | 172 | `ValueError('Idempotency-Key is required')` |
+| validate_idempotency_key | value.strip | 176 | `value.strip(data not statically known)` |
 
 ### Boundary effects
 
@@ -222,8 +222,8 @@ flowchart LR
 |---|---|---|---:|
 | external_call | `actor_scopes` | `json.loads` | 93 |
 | external_call | `actor_scopes` | `isinstance` | 96 |
-| external_call | `validate_idempotency_key` | `ValueError` | 129 |
-| unresolved_call | `validate_idempotency_key` | `value.strip` | 133 |
+| external_call | `validate_idempotency_key` | `ValueError` | 172 |
+| unresolved_call | `validate_idempotency_key` | `value.strip` | 176 |
 | step_limit | `create_planning_triage_item` | `first 12 steps` | 0 |
 | truncated_flow | `create_planning_triage_item` | `depth limit` | 0 |
 

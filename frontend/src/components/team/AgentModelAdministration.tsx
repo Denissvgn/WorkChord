@@ -14,6 +14,7 @@ import { AdminUnlockButton } from '../admin/AdminUnlockButton';
 import { useAdminUnlock } from '../admin/useAdminUnlock';
 import { useAgentAccess } from '../../hooks/useAgentAccess';
 import { useAdminAccess } from '../../hooks/useAdminAccess';
+import { useAgentAdminSession } from '../../hooks/useAdminView';
 import { agentService } from '../../services/agentService';
 import type {
     AgentActorRosterItem,
@@ -174,8 +175,10 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
 }) => {
     const { t } = useTranslation();
     const { hasAgentKey } = useAgentAccess();
-    const { hasAdminKey } = useAdminAccess();
-    const hasModelKey = hasAgentKey || hasAdminKey;
+    const { hasAdminAccess } = useAdminAccess();
+    // An agent's read-only admin session reads the catalog and bindings as a reader and changes nothing.
+    const agentReadOnly = useAgentAdminSession() !== null;
+    const hasModelKey = hasAgentKey || hasAdminAccess || agentReadOnly;
     const queryClient = useQueryClient();
     const toast = useToast();
     const { requestConfirmation, confirmationDialog } = useConfirmDialog();
@@ -211,9 +214,9 @@ export const AgentModelAdministration = ({ onHeaderActionsChange }: {
     const scopes = capabilitiesCurrent
         ? capabilitiesQuery.data?.scopes ?? []
         : [];
-    const usesAdminAccess = hasAdminKey && !hasAgentKey;
-    const canRead = usesAdminAccess || scopes.includes('admin') || scopes.includes('planning:read');
-    const canAdminister = usesAdminAccess || scopes.includes('admin');
+    const usesAdminAccess = hasAdminAccess && !hasAgentKey;
+    const canRead = agentReadOnly || usesAdminAccess || scopes.includes('admin') || scopes.includes('planning:read');
+    const canAdminister = !agentReadOnly && (usesAdminAccess || scopes.includes('admin'));
 
     // feedback-policy: query loading,error,retry,empty
     const rosterQuery = useQuery({

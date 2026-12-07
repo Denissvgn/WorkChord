@@ -35,14 +35,14 @@ flowchart LR
     n3["backend/app/models/__init__.py"]
     n4["backend/app/models/task_acceptance.py"]
     n5["backend/app/models/user_session.py"]
-    n6["recover_principal (backend/app/routers/identity.py)"]
-    n7["backend/app/routers/task_domain.py"]
-    n8["AgentService.create_actor (backend/app/services/agent_service.py)"]
-    n9["AgentTeamSetupService._account_ack_attempt (backend/app/services/agent_team_setup_service.py)"]
-    n10["backend/app/services/agent_work_service.py"]
-    n11["backend/app/services/delivery_dependency_service.py"]
-    n12["backend/app/services/discussion_service.py"]
-    n13["backend/app/services/execution_planning_window.py"]
+    n6["backend/app/routers/agent.py"]
+    n7["recover_principal (backend/app/routers/identity.py)"]
+    n8["backend/app/routers/task_domain.py"]
+    n9["AgentService.create_actor (backend/app/services/agent_service.py)"]
+    n10["AgentTeamSetupService._account_ack_attempt (backend/app/services/agent_team_setup_service.py)"]
+    n11["backend/app/services/agent_work_service.py"]
+    n12["backend/app/services/delivery_dependency_service.py"]
+    n13["backend/app/services/discussion_service.py"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -62,14 +62,14 @@ flowchart LR
     click n3 "../modules/models___init__.md"
     click n4 "../modules/task_acceptance.md"
     click n5 "../modules/user_session.md"
-    click n6 "../modules/routers_identity.md"
-    click n7 "../modules/routers_task_domain.md"
-    click n8 "../modules/agent_service.md"
-    click n9 "../modules/agent_team_setup_service.md"
-    click n10 "../modules/agent_work_service.md"
-    click n11 "../modules/delivery_dependency_service.md"
-    click n12 "../modules/discussion_service.md"
-    click n13 "../modules/execution_planning_window.md"
+    click n6 "../modules/routers_agent.md"
+    click n7 "../modules/routers_identity.md"
+    click n8 "../modules/routers_task_domain.md"
+    click n9 "../modules/agent_service.md"
+    click n10 "../modules/agent_team_setup_service.md"
+    click n11 "../modules/agent_work_service.md"
+    click n12 "../modules/delivery_dependency_service.md"
+    click n13 "../modules/discussion_service.md"
 ```
 
 ### Summary
@@ -92,6 +92,7 @@ flowchart LR
 | `__init__` | import | [models___init__](../modules/models___init__.md) | — |
 | `task_acceptance` | import | [task_acceptance](../modules/task_acceptance.md) | — |
 | `user_session` | import | [user_session](../modules/user_session.md) | — |
+| `agent` | import | [routers_agent](../modules/routers_agent.md) | — |
 | `recover_principal` | type_reference | [routers_identity](../modules/routers_identity.md) | — |
 | `task_domain` | import | [routers_task_domain](../modules/routers_task_domain.md) | — |
 | `AgentService.create_actor` | call | [agent_service](../modules/agent_service.md) | 1 |
@@ -99,6 +100,5 @@ flowchart LR
 | `agent_work_service` | import | [agent_work_service](../modules/agent_work_service.md) | — |
 | `delivery_dependency_service` | import | [delivery_dependency_service](../modules/delivery_dependency_service.md) | — |
 | `discussion_service` | import | [discussion_service](../modules/discussion_service.md) | — |
-| `execution_planning_window` | import | [execution_planning_window](../modules/execution_planning_window.md) | — |
 
-> References: showing 12 of 93 logical references; 81 omitted by the 12-row generated summary limit.
+> References: showing 12 of 99 logical references; 87 omitted by the 12-row generated summary limit.

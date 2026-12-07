@@ -211,7 +211,9 @@ async def rotate_session(
     else:
         expires = now + timedelta(seconds=get_settings().session_max_age_seconds)
     raw_token = _new_token()
-    session.csrf_token = secrets.token_urlsafe(32) if session.principal_id is not None else None
+    # A confirmed trusted-local admin keeps sending a token with its admin writes.
+    confirmed_local = session.principal_id is None and session.local_admin_confirmed_at is not None
+    session.csrf_token = secrets.token_urlsafe(32) if session.principal_id is not None or confirmed_local else None
     session.session_token_hash = _token_digest(raw_token)
     session.expires_at = expires
     await commit_or_flush(db)

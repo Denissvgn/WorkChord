@@ -1,6 +1,6 @@
 # NativeConnectionApproval
 
-**Location:** `backend/app/routers/identity.py:57`
+**Location:** `backend/app/routers/identity.py:59`
 **Kind:** Pydantic model
 **Bases:** `BaseModel`
 **Module:** [routers_identity](../modules/routers_identity.md)

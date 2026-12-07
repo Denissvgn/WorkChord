@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import clsx from 'clsx';
 import { useDialogLayer } from './dialogLayer';
+import { ReadOnlySessionFieldset } from '../admin/ReadOnlySessionFieldset';
 
 export interface ModalProps {
     open: boolean;
@@ -19,6 +20,8 @@ export interface ModalProps {
     fullScreen?: boolean;
     className?: string;
     contentClassName?: string;
+    /** The footer commits a change (the default), so a read-only agent session disables it. */
+    footerCommits?: boolean;
 }
 
 export const Modal = ({
@@ -35,6 +38,7 @@ export const Modal = ({
     fullScreen = false,
     className,
     contentClassName,
+    footerCommits = true,
 }: ModalProps) => {
     const titleId = useId();
     const descriptionId = useId();
@@ -106,7 +110,9 @@ export const Modal = ({
                             {children}
                         </div>
                     )}
-                    {footer && <footer className="border-t border-border px-5 py-4">{footer}</footer>}
+                    {footer && <footer className="border-t border-border px-5 py-4">
+                        {footerCommits ? <ReadOnlySessionFieldset>{footer}</ReadOnlySessionFieldset> : footer}
+                    </footer>}
                 </div>
             </div>
         </div>,

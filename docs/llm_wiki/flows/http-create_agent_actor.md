@@ -157,17 +157,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| create_agent_actor | require_scope | 715 | `require_scope(actor, 'admin')` |
-| require_scope | actor_has_scope | 119 | `actor_has_scope(actor, scope)` |
+| create_agent_actor | require_scope | 775 | `require_scope(actor, 'admin')` |
+| require_scope | actor_has_scope | 162 | `actor_has_scope(actor, scope)` |
 | actor_has_scope | actor_scopes | 101 | `actor_scopes(actor)` |
 | actor_scopes | json.loads | 93 | `json.loads(actor.scopes)` |
 | actor_scopes | isinstance (backend/app/services/agent_service.py:actor_scopes) | 96 | `isinstance(scopes, list)` |
-| require_scope | AgentPermissionError | 120 | `AgentPermissionError(...)` |
-| create_agent_actor | service.create_actor | 716 | `service.create_actor(data, principal=actor)` |
-| create_agent_actor | _handle_agent_error | 721 | `_handle_agent_error(exc)` |
-| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 344 | `isinstance(exc, AgentPermissionError)` |
-| _handle_agent_error | getattr | 346 | `getattr(exc, 'code', 'agent_permission_denied')` |
-| _handle_agent_error | str | 346 | `str(exc)` |
+| require_scope | AgentPermissionError | 163 | `AgentPermissionError(...)` |
+| create_agent_actor | service.create_actor | 776 | `service.create_actor(data, principal=actor)` |
+| create_agent_actor | _handle_agent_error | 781 | `_handle_agent_error(exc)` |
+| _handle_agent_error | isinstance (backend/app/routers/agent.py:_handle_agent_error) | 404 | `isinstance(exc, AgentPermissionError)` |
+| _handle_agent_error | getattr | 406 | `getattr(exc, 'code', 'agent_permission_denied')` |
+| _handle_agent_error | str | 406 | `str(exc)` |
 
 ### Boundary effects
 
@@ -179,9 +179,9 @@ flowchart LR
 |---|---|---|---:|
 | external_call | `actor_scopes` | `json.loads` | 93 |
 | external_call | `actor_scopes` | `isinstance` | 96 |
-| unresolved_call | `create_agent_actor` | `service.create_actor` | 716 |
-| external_call | `_handle_agent_error` | `isinstance` | 344 |
-| external_call | `_handle_agent_error` | `getattr` | 346 |
+| unresolved_call | `create_agent_actor` | `service.create_actor` | 776 |
+| external_call | `_handle_agent_error` | `isinstance` | 404 |
+| external_call | `_handle_agent_error` | `getattr` | 406 |
 | step_limit | `create_agent_actor` | `first 12 steps` | 0 |
 
 ## Behavior

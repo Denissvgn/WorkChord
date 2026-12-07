@@ -10,6 +10,15 @@ from app.demo_mode import is_demo_admin_key
 ADMIN_API_KEY_HEADER = "X-Admin-API-Key"
 
 
+def same_secret(supplied: str, expected: str) -> bool:
+    """Compare a header value with a secret in constant time.
+
+    Header values may hold any character; comparing their UTF-8 bytes keeps a
+    non-ASCII value an ordinary mismatch instead of an error.
+    """
+    return secrets.compare_digest(supplied.encode("utf-8"), expected.encode("utf-8"))
+
+
 def admin_api_key_is_valid(api_key: Optional[str]) -> bool:
     """Return whether a provided admin API key matches configured settings."""
     settings = get_settings()
@@ -18,7 +27,7 @@ def admin_api_key_is_valid(api_key: Optional[str]) -> bool:
         return False
     if is_demo_admin_key(configured) and not settings.workchord_demo_mode:
         return False
-    return secrets.compare_digest(api_key, configured)
+    return same_secret(api_key, configured)
 
 
 async def require_admin_api_key(

@@ -43,7 +43,7 @@ from app.services.agent_service import (
     AgentConflictError,
     AgentPermissionError,
     actor_has_scope,
-    is_admin_key_principal,
+    is_operator_principal,
     require_scope,
     validate_idempotency_key,
 )
@@ -101,7 +101,7 @@ class AgentModelCatalogService:
 
     @staticmethod
     def _audit_actor(principal: AgentActor) -> dict[str, Any]:
-        if is_admin_key_principal(principal):
+        if is_operator_principal(principal):
             return {"actor_type": "operator", "actor_id": None}
         return {"actor_type": "agent", "actor_id": principal.id}
 
@@ -184,7 +184,7 @@ class AgentModelCatalogService:
         required_scope: str = "admin",
     ) -> AgentModelMutationReceipt:
         require_scope(actor, required_scope)
-        operator = is_admin_key_principal(actor)
+        operator = is_operator_principal(actor)
         actor_id = actor.id
         if actor_id <= 0 and not operator:
             raise AgentPermissionError(

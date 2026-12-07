@@ -42,7 +42,8 @@ flowchart LR
     n5["backend/app/services/retained_planning_output.py"]
     n6["backend/app/services/review_provenance.py"]
     n7["backend/app/services/task_timeline_service.py"]
-    n8["test_mixed_timeline_sources_have_stable_ties_and_actor_provenance (backend/tests/test_task_pagination.py)"]
+    n8["seed_reads (backend/tests/test_agent_admin_read.py)"]
+    n9["test_mixed_timeline_sources_have_stable_ties_and_actor_provenance (backend/tests/test_task_pagination.py)"]
     n0 --> n1
     n2 --> n0
     n3 --> n0
@@ -51,6 +52,7 @@ flowchart LR
     n6 --> n0
     n7 --> n0
     n8 --> n0
+    n9 --> n0
     click n0 "../modules/models_agent.md"
     click n1 "../modules/app_database.md"
     click n2 "../modules/models___init__.md"
@@ -59,7 +61,8 @@ flowchart LR
     click n5 "../modules/retained_planning_output.md"
     click n6 "../modules/review_provenance.md"
     click n7 "../modules/task_timeline_service.md"
-    click n8 "../modules/test_task_pagination.md"
+    click n8 "../modules/test_agent_admin_read.md"
+    click n9 "../modules/test_task_pagination.md"
 ```
 
 ### Summary
@@ -85,4 +88,5 @@ flowchart LR
 | `retained_planning_output` | import | [retained_planning_output](../modules/retained_planning_output.md) | — |
 | `review_provenance` | import | [review_provenance](../modules/review_provenance.md) | — |
 | `task_timeline_service` | import | [task_timeline_service](../modules/task_timeline_service.md) | — |
+| `seed_reads` | call | [test_agent_admin_read](../modules/test_agent_admin_read.md) | 1 |
 | `test_mixed_timeline_sources_have_stable_ties_and_actor_provenance` | call | [test_task_pagination](../modules/test_task_pagination.md) | 1 |

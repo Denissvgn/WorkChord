@@ -4,6 +4,7 @@ import clsx from 'clsx';
 import { LockKeyhole } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useAdminView } from '../../hooks/useAdminView';
+import { useAdminUnlockPath } from '../../features/identity/adminUnlockPath';
 import { AdminUnlockButton } from './AdminUnlockButton';
 import { useAdminUnlock } from './useAdminUnlock';
 
@@ -46,9 +47,10 @@ export const AdminLockedSurface = ({
 }) => {
     const { t } = useTranslation();
     const id = useId();
-    const { on } = useAdminView();
+    const { on, agentReadOnly } = useAdminView();
     const titleId = `${id}-title`;
     const copyId = `${id}-copy`;
+    const { path, reason } = useAdminUnlockPath();
     const unlock = useAdminUnlock({ returnFocusTo, defaultOpen, headingLevel: headingLevel === 2 ? 2 : 3, saveVariant });
     const Heading = (`h${headingLevel}`) as 'h2' | 'h3' | 'h4';
     return (
@@ -63,10 +65,12 @@ export const AdminLockedSurface = ({
                 <div className="admin-locked-copy" id={copyId}>
                     <Heading id={titleId}>{t('adminView.locked.title', { surface: t(`adminView.surfaces.${surface}.name`) })}</Heading>
                     <p>{t(`adminView.surfaces.${surface}.hidden`)}</p>
-                    <p>{t(on ? 'adminView.locked.whyRefused' : 'adminView.locked.why')}</p>
-                    <p>{t(unlockElsewhere ? 'adminView.unlockAbove' : 'adminView.unlockHow')}</p>
+                    <p>{t(agentReadOnly ? 'adminView.agentSession.lockedWhy' : on ? 'adminView.locked.whyRefused' : 'adminView.locked.why')}</p>
+                    {!agentReadOnly && <p>{t(path === 'none'
+                        ? `adminView.unlockHow.${reason === 'on' ? 'refused' : reason === 'observer' ? 'observer' : 'request'}`
+                        : unlockElsewhere ? 'adminView.unlockAbove' : `adminView.unlockHow.${path === 'sign_in' ? 'signIn' : 'local'}`)}</p>}
                     {extra}
-                    {!unlockElsewhere && <div className="admin-locked-actions">
+                    {!unlockElsewhere && (path !== 'none' || agentReadOnly) && <div className="admin-locked-actions">
                         <AdminUnlockButton controls={unlock.controls} describedBy={copyId} variant={unlockVariant} />
                     </div>}
                 </div>
