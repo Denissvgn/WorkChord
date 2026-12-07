@@ -122,6 +122,32 @@ MCP HTTP normally uses `/api/mcp` and either a bearer token or
 `X-Agent-API-Key`; stdio uses `MCP_AGENT_API_KEY`. Use a real enabled actor key,
 not `AGENT_BOOTSTRAP_API_KEY`. Keep all values in the runtime secret store.
 
+## Use The Network Access The Server States
+
+The runtime handoff (`network_access`) and
+`/.well-known/workchord/agent-connect.json` state the origin to use. When `mode`
+is `loopback_only`, the server is reachable only from its own machine: do not use
+it from another host. When `mode` is `lan`, use `public_origin`, never
+`127.0.0.1` or `localhost`; resolve `host` with the `name_resolution_steps` for
+your operating system; and trust the certificate with `trust_steps` after you
+compare `certificate.sha256_fingerprint` with what the server presents. Node
+runtimes need `NODE_EXTRA_CA_CERTS`, Python runtimes `SSL_CERT_FILE` or
+`REQUESTS_CA_BUNDLE`. Never disable certificate verification, and never ask for a
+private key.
+
+## Read Admin Facts Without The Admin Key
+
+Never request, receive, store, or send the workspace admin key, and never type a
+shared or production server's admin key into a page. An owner or workspace admin
+can grant your actor the read-only `admin:read` scope. With it, your own agent key
+reads admin facts: over MCP `system_get_admin_settings`,
+`system_get_admin_team_setup_status` and `system_get_admin_model_catalog`, over
+REST the same GET reads that Team, Models, Access and Settings use. The
+`admin_read` entry of the agent-connect document lists the scope and tools.
+Responses leave out secrets, every read is audited under your identity, and the
+scope never permits a write. A `step_up_required` refusal means a person must
+confirm in the browser; report it and do not retry.
+
 ## Prefer Stable V1 Operations
 
 Confirm these exact stable-v1 operations in the live capability contract before
@@ -140,6 +166,8 @@ autonomous work:
 | Submit | `POST /api/agent/me/work/submit`; `agent_submit_my_work` |
 | Fail/cancel | `POST /api/agent/me/work/fail`; `agent_fail_my_work` |
 | Declare run session | `POST /api/agent/me/runs/{run_id}/harness-sessions` body `{kind, session_id}`; `agent_declare_run_harness_session(run_id, kind, session_id)`; needs `runs:write` and the `run-harness-sessions-v1` feature that `GET /api/auth/me` lists |
+| Report quota | `POST /api/agent/supplier-quota/measurements` body `{windows, observed_at, harness, session_limited_until?}`; `agent_report_supplier_quota(payload)` with the same body; any authenticated agent. The answer shows only your own actor entry, your windows and your allocation |
+| Own capacity | `GET /api/supplier-capacity?actor_id={your actor id}`; `agent_get_model_capacity(actor_id)`; a worker reads only its own agent |
 
 Do not invent endpoint names for actions the capability response does not
 advertise. Do not simulate atomic begin/submit with a client-side wrapper and

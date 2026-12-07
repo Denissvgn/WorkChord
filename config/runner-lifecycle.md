@@ -90,10 +90,11 @@ Rules for both paths:
 - `merge-close` is refused with `merge_approval_not_found`, `merge_approval_closed`,
   `merge_approval_stale` or `delivery_merge_pending`. Re-read the receipt and act
   on its `stale_reasons` or `merge_hold`; do not retry unchanged.
-- Accepted means the independent pass and the verified merge. A task closed by
-  another route is not accepted. A direct status closure, a person's Accept and an
-  owner override are refused with `delivery_merge_pending` while the pull request
-  is not verified as merged, and a direct closure records no independent review. Report
+- Accepted means the independent pass and the verified merge. A plain status close
+  is refused and names `POST /api/tasks/{task_id}/review`, the closing route for a
+  person. A person's Accept and an owner override are refused with
+  `delivery_merge_pending` while the pull request is not verified as merged, and an
+  owner override records no independent review. Report
   acceptance only from the current review (`GET /api/tasks/{task_id}/reviews/current`
   with `kind` `review` and `verdict` `accept`). Work that was closed before its merge
   returns to Implemented with the task command `hold_for_merge`, which needs project

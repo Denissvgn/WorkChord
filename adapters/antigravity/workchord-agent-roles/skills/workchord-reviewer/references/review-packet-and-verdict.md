@@ -9,7 +9,9 @@ changes, and hand rework to an explicit owner.
 - [Build the review packet](#build-the-review-packet)
 - [Check the delivery trace](#check-the-delivery-trace)
 - [Check model evidence](#check-model-evidence)
+- [Review a merge resolution](#review-a-merge-resolution)
 - [Probe beyond the diff](#probe-beyond-the-diff)
+- [Check interface changes](#check-interface-changes)
 - [Accept](#accept)
 - [Close after the merge](#close-after-the-merge)
 - [Request changes](#request-changes)
@@ -50,7 +52,9 @@ Read the complete context with the review assignment ID, then record:
    `completed` and non-empty evidence for the current revisions.
 4. The timeline: the submission summary, artifact, commit, and pull request
    links, and the latest run's terminal result. No run may still be active.
-5. Dependencies: every delivery prerequisite must already be Accepted.
+5. Dependencies: every delivery prerequisite must already be Accepted. A
+   dependent and its prerequisite accepted in one command count in either
+   order: the closed-prerequisite check runs when the command finishes.
 6. For each criterion, check the evidence yourself. Re-run or inspect the
    stated verification when authorized and safe. Record the check, environment,
    result, and limitations.
@@ -190,17 +194,75 @@ binding and the run's observed model and trust state:
 A queued model-aware review cannot be recorded while enforcement is inactive;
 report that to the PM.
 
+## Review A Merge Resolution
+
+A batch or integration task combines branches that were already reviewed, and
+a branch brought up to date with its base carries a merge of its own. Review
+what the merge decided, not the members again:
+
+1. **Read the remerge diff.** For each merge commit, compare the recorded
+   resolution with the result an automatic merge would give, for example
+   `git show --remerge-diff <merge-commit>` (Git 2.36 or later), or redo the
+   merge on a throwaway branch and diff it with the recorded commit. A clean
+   merge shows nothing; every hunk is a decision to check.
+2. **Check that nothing was silently reverted.** For each member, compare what
+   it changed (`git diff <base>...<member-head>`) with what the batch changes
+   over the base for the same files (`git diff <base> <batch-head> -- <files>`).
+   Every change the member made is still there, and every base change survives.
+   A missing change is a Request changes finding unless the description names
+   and justifies it.
+3. **Check ordered chains.** Database migrations and other entries that name a
+   parent form one linear chain with exactly one head and unique identifiers.
+   The tests that assert the head, or list the tables and columns, name the
+   combined result.
+4. **Check regenerated files,** when the project keeps any in the repository.
+   Generated documentation matches the base or a fresh run of the project's
+   generator, never a hand merge or a mix of both sides. Generated fixtures
+   match a fresh run of their generator in its check mode.
+5. **Check the scope of fixes.** Commits after the merges fix only breakage that
+   appears because members meet. New features or rewrites of a member belong in
+   that member's own task.
+6. **Check the description.** It names every member, every conflict and how it
+   was resolved, and the combined test results. When it is split into comments
+   because of the host's size limit, every member's section is present.
+
 ## Probe Beyond The Diff
 
 Confirm each finding with a throwaway probe test before you report it, and do
 not commit the probe. Check the skill or documentation text against the code it
 describes. Always look for:
 
+- a fix that defers a check and also delays a read-only probe that must answer
+  immediately;
 - UI gating that differs from the backend's authority rule;
 - caches keyed by a version that goes stale;
 - a next step that points at an action the server would refuse;
 - pagination swamped by permanent history;
 - work done before the authority check.
+
+## Check Interface Changes
+
+- Run the frontend suite with the project's documented test command. Rerun a
+  failing file alone before you treat it as a failure, and name both runs in
+  your evidence.
+- To check an admin-only screen, use a disposable seeded workspace when the
+  project provides one (for the WorkChord repository see `AGENTS.md`) and open
+  its admin screens there. In the WorkChord demo workspace the browser turns
+  admin with the one-time local admin code its start script prints, not with a
+  published admin key; the published demo key serves scripts and API calls
+  only. Never enter a shared or production server's admin key or code in a
+  page.
+- To check or screenshot an admin screen of a real workspace, ask an owner to
+  grant your actor `admin:read`, then `POST /api/auth/agent-admin-session` with
+  your `X-Agent-API-Key` and load the returned `workchord_session` cookie (path
+  `/api`) into your browser, or call the route by a same-origin fetch from a page
+  of the workspace. Confirm the "Read-only admin view (agent)" banner before a
+  screenshot. The session lasts 30 minutes, is never renewed and can only read;
+  sign out with `POST /api/auth/logout` when done.
+- A surface hidden behind admin access renders `data-testid="admin-locked-surface"`
+  with a `data-surface` name and an "is hidden" heading: it is locked, not
+  missing.
+- Record the states you looked at in your criterion evidence.
 
 ## Accept
 
@@ -292,7 +354,9 @@ should take it, and let the PM decide.
 
 Report out-of-scope findings and plan gaps to the PM in your final message so
 they can be captured in Triage or fixed in the plan; do not fold them into the
-failed criteria.
+failed criteria. Give each finding a project, labels from the existing
+vocabulary, a priority from 1 to 10 and its source (your review), the fields a
+Triage item requires.
 
 ## Review Through The Iteration CLI
 

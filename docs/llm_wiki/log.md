@@ -6671,3 +6671,19 @@ Members, the member drawer and Connect read one shared connection state from `co
 - Pages deprecated: 0
 - Semantic fields preserved: 1
 - Moved entities: none
+
+## 2026-12-07
+
+### Wiki sync
+- Source: `.`
+- Generator version: `6.1.1`
+- Source selection profile: none (default discovery)
+- Source selection fingerprint: none
+- Source snapshot digest: `sha256:39723fc6693313feec42b032046910e2d1191ae1785a200a27c7a1c9b259c0ed`
+- Pages created: 0
+- Pages updated: 0
+- Pages metadata-only: 0
+- Pages skipped (unchanged): 4790
+- Pages deprecated: 0
+- Semantic fields preserved: 1
+- Moved entities: none

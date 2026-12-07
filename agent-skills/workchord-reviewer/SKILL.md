@@ -97,6 +97,11 @@ other secret in evidence, reasons, or rationale.
 6. Note where the plan around the task is incomplete: no assignee, no
    calculated dates, or no milestone while sibling tasks have one. A plan gap
    never changes your verdict; name it for the PM in your result.
+7. When the work is a batch or integration task, or a branch brought up to
+   date with its base by a merge, review the merge resolution: read the remerge
+   diff, check that no change from either side was silently reverted, and that
+   ordered chains such as migrations stay linear with one head. Follow
+   [Review A Merge Resolution](references/review-packet-and-verdict.md#review-a-merge-resolution).
 
 ## Accept Or Request Changes
 
@@ -135,8 +140,34 @@ in the receipt before reporting the verdict to the PM.
   Rework stays on the task's assignee; moving it to another capacity row is the
   PM's decision.
 - Never accept part of a task, close work by another route, or change scope,
-  priority, assignee, schedule, or queue order. Another route to Closed, such
-  as a direct status change, is not your acceptance.
+  priority, assignee, schedule, or queue order. A task closes only through a
+  review: your verdict or merge-close, or a person's
+  `POST /api/tasks/{task_id}/review`. A plain status close is refused and is
+  never your acceptance. A task already closed with acceptance unknown is not
+  reopened; an agent cannot record its acceptance, so name it for the PM, who
+  hands it to a person who did not contribute.
+
+## Check Interfaces, Admin Screens And Usage
+
+- Run the frontend suite with the project's documented test command and rerun
+  a failing file alone before you report a failure.
+- Check an admin-only screen in a disposable seeded workspace when the project
+  provides one, or through a read-only agent admin session, as in
+  [Check Interface Changes](references/review-packet-and-verdict.md#check-interface-changes).
+  Never request, receive, or send the workspace admin key; read admin facts only
+  with your own key and the `admin:read` scope, as in
+  [api-and-mcp.md](references/api-and-mcp.md#read-admin-facts-without-the-admin-key).
+- When your run shows a harness usage display, measure and report it as a
+  worker does: every weekly window with `agent_report_supplier_quota`, always
+  with `harness`, right after you take the review and right after the verdict.
+  When the harness stops you at a short session limit, send
+  `session_limited_until` with the reset time, stop, and say so to the PM, who
+  restarts you then.
+- To file a finding as Triage when you hold `triage:write`, send
+  `project_hint_id`, at least one `labels` entry from the existing vocabulary
+  (`workspace_list_labels`), `priority_hint` (1 to 10) and `source` (the review
+  that produced it). Without that scope, give the PM the same fields in your
+  result.
 
 ## Handle Failures Conservatively
 
