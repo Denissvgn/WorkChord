@@ -2,7 +2,15 @@
 
 **Entry point:** `get_agent_connect_hint` (`http`)
 **Source:** [routers_agent_connect](../modules/routers_agent_connect.md)
-**Modules touched:** [config](../modules/config.md), [routers_agent_connect](../modules/routers_agent_connect.md), [schemas_agent_connect](../modules/schemas_agent_connect.md)
+**Modules touched:** [config](../modules/config.md), [routers_agent_connect](../modules/routers_agent_connect.md), [schemas_agent_connect](../modules/schemas_agent_connect.md), and 2 more
+
+**Complete modules touched:**
+
+- [config](../modules/config.md)
+- [routers_agent_connect](../modules/routers_agent_connect.md)
+- [schemas_agent_connect](../modules/schemas_agent_connect.md)
+- [schemas_network_access](../modules/schemas_network_access.md)
+- [services_network_access](../modules/services_network_access.md)
 
 ## Call sequence
 
@@ -13,30 +21,82 @@
 sequenceDiagram
     participant p0 as get_agent_connect_hint
     participant p1 as get_settings
-    participant p2 as settings.api_prefix.rstrip
-    participant p3 as AgentConnectResponse
-    participant p4 as AgentConnectCredential
-    participant p5 as _roles
+    participant p2 as build_network_access
+    participant p3 as _roles
+    participant p4 as AgentConnectResponse
+    participant p5 as AgentConnectCredential
     participant p6 as AgentConnectAdminRead
-    participant p7 as Settings
-    participant p8 as service.catalog_payload
-    participant p9 as SkillBundleCatalogResponse.model_validate_json
-    participant p10 as AgentConnectRole
+    participant p7 as _is_loopback_host
+    participant p8 as _is_private_host
+    participant p9 as _configured_certificate
+    participant p10 as _trust_steps
+    participant p11 as _is_ip_literal
+    participant p12 as _name_resolution_steps
+    participant p13 as read_public_certificate
+    participant p14 as Settings
+    participant p15 as AgentConnectRole
+    participant p16 as NetworkAccess
+    participant p17 as NetworkAccessPlatformSteps
+    participant p18 as _parse_ip
+    participant p19 as NetworkAccessCertificate
+    participant p20 as _name_text
+    participant p21 as urlsplit
+    participant p22 as settings.api_prefix.rstrip
+    participant p23 as service.catalog_payload
+    participant p24 as (…).strip
+    participant p25 as SkillBundleCatalogResponse.model_validate_json
+    participant p26 as notes.append
+    participant p27 as host.strip(…).lower().rstrip (backend/app/services/netw…ccess.py:_is_loopback_host)
+    participant p28 as host.strip(…).lower().rstrip (backend/app/services/netw…access.py:_is_private_host)
     p0->>p1: get_settings
-    p0-->>p2: settings.api_prefix.rstrip('/')
-    p0->>p3: AgentConnectResponse
-    p0->>p4: AgentConnectCredential
-    p0->>p5: _roles
+    p0->>p2: build_network_access
+    p0->>p3: _roles
+    p0->>p4: AgentConnectResponse
+    p0->>p5: AgentConnectCredential
     p0->>p6: AgentConnectAdminRead
-    p1->>p7: Settings
-    p5-->>p8: service.catalog_payload
-    p5-->>p9: SkillBundleCatalogResponse.model_validate_json(payload.content)
-    p5->>p10: AgentConnectRole
+    p2->>p7: _is_loopback_host
+    p2->>p8: _is_private_host
+    p2->>p9: _configured_certificate
+    p2->>p10: _trust_steps
+    p2->>p11: _is_ip_literal
+    p2->>p12: _name_resolution_steps
+    p9->>p13: read_public_certificate
+    p1->>p14: Settings
+    p3->>p15: AgentConnectRole
+    p2->>p16: NetworkAccess
+    p10->>p17: NetworkAccessPlatformSteps
+    p11->>p18: _parse_ip
+    p9->>p19: NetworkAccessCertificate
+    p13->>p20: _name_text
+    p2-->>p21: urlsplit(raw)
+    p0-->>p22: settings.api_prefix.rstrip('/')
+    p3-->>p23: service.catalog_payload
+    p2-->>p24: (…).strip
+    p3-->>p25: SkillBundleCatalogResponse.model_validate_json(payload.content)
+    p2-->>p21: urlsplit('')
+    p2-->>p26: notes.append('The server does not know its certificate ask the operator for the issuer and SHA-256 fingerprint.')
+    p2-->>p26: notes.append('This origin is plain HTTP. Do not send an agent key over it outside a network you fully control.')
+    p7-->>p27: host.strip(…).lower().rstrip (backend/app/services/netw…ccess.py:_is_loopback_host)('.')
+    p8-->>p28: host.strip(…).lower().rstrip (backend/app/services/netw…access.py:_is_private_host)('.')
 ```
 
-> Call sequence diagram shows 10 of 10 interactions; 0 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
+> Call sequence diagram shows 30 of 78 interactions; 48 omitted to keep the visualization within the 30-interaction and generated-diagram limits, with uncertain identities omitted rather than inferred.
 
-> Captured boundary calls: external 0 of 0 (0 omitted); unresolved 3 of 3 (0 omitted). These counts cover the captured static trace.
+> Captured boundary calls: external 2 of 11 (9 omitted); unresolved 8 of 34 (26 omitted). These counts cover the captured static trace.
+
+Omitted captured detail, grouped by actual caller occurrence and target module:
+
+| Caller | Parent step | Target module | Kind | Omitted interactions |
+| --- | --- | --- | --- | --- |
+| `backend/app/services/network_access.py:build_network_access` | 6 | [backend/app/config.py](../modules/config.md) | internal | 1 |
+| `backend/app/services/network_access.py:_is_loopback_host` | 11 | - | unresolved | 3 |
+| `backend/app/services/network_access.py:_is_loopback_host` | 11 | [backend/app/services/network_access.py](../modules/services_network_access.md) | internal | 1 |
+| `backend/app/services/network_access.py:_parse_ip` | 16 | - | unresolved | 1 |
+| `backend/app/services/network_access.py:_parse_ip` | 16 | - | external | 3 |
+| `backend/app/services/network_access.py:_is_loopback_host` | 11 | - | external | 1 |
+| `backend/app/services/network_access.py:_is_private_host` | 23 | - | unresolved | 3 |
+| `backend/app/services/network_access.py:_is_private_host` | 23 | [backend/app/services/network_access.py](../modules/services_network_access.md) | internal | 1 |
+> Omission summary shows 8 of 20 groups; 12 further groups are not expanded here. Counts above include all omitted interactions.
 > Detailed flow queries retain their own coverage and limits; omitted paths may execute at runtime.
 
 ## Data flow
@@ -47,9 +107,9 @@ sequenceDiagram
 
 **Effect analysis partially available.** Flow assembly and source effect analysis are separate; empty observations do not prove an empty handler body.
 
-Source steps: 8; effect analysis evaluated: 3, partial: 0, unavailable: 5. Counts include steps omitted from the displayed trace.
+Source steps: 34; effect analysis evaluated: 17, partial: 0, unavailable: 17. Counts include steps omitted from the displayed trace.
 
-Collector observations for 3 source steps with known totals: observed: 14, emitted: 14, omitted: 0. Unavailable totals are excluded.
+Collector observations for 17 source steps with known totals: observed: 82, emitted: 82, omitted: 0. Unavailable totals are excluded.
 
 - Callable record unavailable for one or more source steps; those steps have no represented callable body.
 - Effect collector totals unavailable; observed counts cover captured records only.
@@ -61,12 +121,13 @@ Collector observations for 3 source steps with known totals: observed: 14, emitt
 | `Settings` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
 | `settings.api_prefix.rstrip` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 | `AgentConnectResponse` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `AgentConnectCredential` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `_roles` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
-| `service.catalog_payload` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `SkillBundleCatalogResponse.model_validate_json` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
-| `AgentConnectRole` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
-| `AgentConnectAdminRead` | `unavailable` | `unavailable` | `unavailable` | — | — | — |
+| `build_network_access` | `available` | `evaluated` | `available` | `5` | `5` | `0` |
+| `get_settings` | `available` | `evaluated` | `available` | `1` | `1` | `0` |
+| `(…).strip` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `urlsplit` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `urlsplit` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
+| `_is_loopback_host` | `available` | `evaluated` | `available` | `6` | `6` | `0` |
+| `host.strip(…).lower().rstrip (backend/app/services/netw…ccess.py:_is_loopback_host)` | `not_applicable` | `not_applicable` | `not_applicable` | — | — | — |
 
 ```mermaid
 flowchart LR
@@ -75,30 +136,38 @@ flowchart LR
     s3["3. Settings"]
     s4["4. settings.api_prefix.rstrip"]
     s5["5. AgentConnectResponse"]
-    s6["6. AgentConnectCredential"]
-    s7["7. _roles"]
-    s8["8. service.catalog_payload"]
-    s9["9. SkillBundleCatalogResponse.model_validate_json"]
-    s10["10. AgentConnectRole"]
-    s11["11. AgentConnectAdminRead"]
+    s6["6. build_network_access"]
+    s7["7. get_settings"]
+    s8["8. (…).strip"]
+    s9["9. urlsplit"]
+    s10["10. urlsplit"]
+    s11["11. _is_loopback_host"]
+    s12["12. host.strip(…).lower().rstrip (backend/app/services/netw…ccess.py:_is_loopback_host)"]
     s1 -->|"get_settings(data not statically known)"| s2
     s2 -->|"Settings(data not statically known)"| s3
     s1 -. "settings.api_prefix.rstrip('/')" .-> s4
     s1 -->|"AgentConnectResponse(…)"| s5
-    s1 -->|"AgentConnectCredential(key_sources=KEY_SOURCES, mcp_stdio_key_sources=MCP_STDIO_KEY_SOURCES, default_key_file=DEFAULT_KEY_FILE)"| s6
-    s1 -->|"_roles(service)"| s7
-    s7 -. "service.catalog_payload(data not statically known)" .-> s8
-    s7 -. "SkillBundleCatalogResponse.model_validate_json(payload.content)" .-> s9
-    s7 -->|"AgentConnectRole(…)"| s10
-    s1 -->|"AgentConnectAdminRead(scope=ADMIN_READ_SCOPE, mcp_tools=ADMIN_READ_MCP_TOOLS)"| s11
+    s1 -->|"build_network_access(data not statically known)"| s6
+    s6 -->|"get_settings(data not statically known)"| s7
+    s6 -. "(…).strip(data not statically known)" .-> s8
+    s6 -. "urlsplit(raw)" .-> s9
+    s6 -. "urlsplit('')" .-> s10
+    s6 -->|"_is_loopback_host(host)"| s11
+    s11 -. "host.strip(…).lower().rstrip (backend/app/services/netw…ccess.py:_is_loopback_host)('.')" .-> s12
+    b0["mutation notes.append"]
+    s6 -. "mutation notes.append" .-> b0
+    b1["mutation notes.append"]
+    s6 -. "mutation notes.append" .-> b1
     click s1 "../modules/routers_agent_connect.md"
     click s2 "../modules/config.md"
     click s3 "../modules/config.md"
     click s5 "../modules/schemas_agent_connect.md"
-    click s6 "../modules/schemas_agent_connect.md"
-    click s7 "../modules/routers_agent_connect.md"
-    click s10 "../modules/schemas_agent_connect.md"
-    click s11 "../modules/schemas_agent_connect.md"
+    click s6 "../modules/services_network_access.md"
+    click s7 "../modules/config.md"
+    click s11 "../modules/services_network_access.md"
+    classDef boundary stroke:#b45309,stroke-dasharray: 4 2
+    class b0 boundary
+    class b1 boundary
 ```
 
 ### Step data
@@ -110,39 +179,47 @@ flowchart LR
 | `Settings` | - | - | - | - |
 | `settings.api_prefix.rstrip` | - | - | - | - |
 | `AgentConnectResponse` | - | - | - | - |
-| `AgentConnectCredential` | - | - | - | - |
-| `_roles` | `service: AgentSkillBundleService` | `SkillBundleArtifactError`, `SkillBundleNotFoundError` | - | `[...]`, `...` |
-| `service.catalog_payload` | - | - | - | - |
-| `SkillBundleCatalogResponse.model_validate_json` | - | - | - | - |
-| `AgentConnectRole` | - | - | - | - |
-| `AgentConnectAdminRead` | - | - | - | - |
+| `build_network_access` | - | `LOOPBACK_SUMMARY` | - | `NetworkAccess(...)`, `NetworkAccess(...)` |
+| `get_settings` | - | - | - | `Settings(...)` |
+| `(…).strip` | - | - | - | - |
+| `urlsplit` | - | - | - | - |
+| `urlsplit` | - | - | - | - |
+| `_is_loopback_host` | `host: str` | `_LOOPBACK_NAMES`, `ipaddress` | - | `True`, `False`, `...` |
+| `host.strip(…).lower().rstrip (backend/app/services/netw…ccess.py:_is_loopback_host)` | - | - | - | - |
 
 ### Call data
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| get_agent_connect_hint | get_settings | 80 | `get_settings(data not statically known)` |
-| get_settings | Settings | 562 | `Settings(data not statically known)` |
-| get_agent_connect_hint | settings.api_prefix.rstrip | 81 | `settings.api_prefix.rstrip('/')` |
-| get_agent_connect_hint | AgentConnectResponse | 82 | `AgentConnectResponse(auth_mode=settings.workchord_auth_mode, api_prefix=..., capabilities_path=..., mcp_http_path=..., skill_discovery_path='/.well-known/workchord-agent-skills.json', credential=AgentConnectCredential(...), roles=_roles(...), provisioning=PROVISIONING, admin_read=AgentConnectAdminRead(...))` |
-| get_agent_connect_hint | AgentConnectCredential | 88 | `AgentConnectCredential(key_sources=KEY_SOURCES, mcp_stdio_key_sources=MCP_STDIO_KEY_SOURCES, default_key_file=DEFAULT_KEY_FILE)` |
-| get_agent_connect_hint | _roles | 93 | `_roles(service)` |
-| _roles | service.catalog_payload | 51 | `service.catalog_payload(data not statically known)` |
-| _roles | SkillBundleCatalogResponse.model_validate_json | 52 | `SkillBundleCatalogResponse.model_validate_json(payload.content)` |
-| _roles | AgentConnectRole | 57 | `AgentConnectRole(skill=entry.name, skill_version=entry.version, actor_role=entry.role, required_scopes=entry.required_scopes, optional_scopes=entry.optional_scopes)` |
-| get_agent_connect_hint | AgentConnectAdminRead | 95 | `AgentConnectAdminRead(scope=ADMIN_READ_SCOPE, mcp_tools=ADMIN_READ_MCP_TOOLS)` |
+| get_agent_connect_hint | get_settings | 81 | `get_settings(data not statically known)` |
+| get_settings | Settings | 566 | `Settings(data not statically known)` |
+| get_agent_connect_hint | settings.api_prefix.rstrip | 82 | `settings.api_prefix.rstrip('/')` |
+| get_agent_connect_hint | AgentConnectResponse | 83 | `AgentConnectResponse(auth_mode=settings.workchord_auth_mode, api_prefix=..., capabilities_path=..., mcp_http_path=..., skill_discovery_path='/.well-known/workchord-agent-skills.json', network_access=build_network_access(...), credential=AgentConnectCredential(...), roles=_roles(...), provisioning=PROVISIONING, admin_read=AgentConnectAdminRead(...))` |
+| get_agent_connect_hint | build_network_access | 89 | `build_network_access(data not statically known)` |
+| build_network_access | get_settings | 249 | `get_settings(data not statically known)` |
+| build_network_access | (…).strip | 250 | `(settings.public_base_url or '').strip(data not statically known)` |
+| build_network_access | urlsplit | 252 | `urlsplit(raw)` |
+| build_network_access | urlsplit | 256 | `urlsplit('')` |
+| build_network_access | _is_loopback_host | 257 | `_is_loopback_host(host)` |
+| _is_loopback_host | host.strip(…).lower().rstrip (backend/app/services/netw…ccess.py:_is_loopback_host) | 54 | `host.strip('[]').lower().rstrip('.')` |
 
 ### Boundary effects
 
-*No boundary-effect observations were captured in this static trace.*
+| Kind | Target | Step | Line |
+|---|---|---|---:|
+| mutation | `notes.append` | `build_network_access` | 274 |
+| mutation | `notes.append` | `build_network_access` | 278 |
 
 ### Static analysis gaps
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `get_agent_connect_hint` | `settings.api_prefix.rstrip` | 81 |
-| unresolved_call | `_roles` | `service.catalog_payload` | 51 |
-| unresolved_call | `_roles` | `SkillBundleCatalogResponse.model_validate_json` | 52 |
+| unresolved_call | `get_agent_connect_hint` | `settings.api_prefix.rstrip` | 82 |
+| unresolved_call | `build_network_access` | `(settings.public_base_url or '').strip` | 250 |
+| external_call | `build_network_access` | `urlsplit` | 252 |
+| external_call | `build_network_access` | `urlsplit` | 256 |
+| unresolved_call | `_is_loopback_host` | `host.strip('[]').lower().rstrip` | 54 |
+| step_limit | `get_agent_connect_hint` | `first 12 steps` | 0 |
 
 ## Behavior
 

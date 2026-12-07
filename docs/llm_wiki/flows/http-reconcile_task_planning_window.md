@@ -234,9 +234,9 @@ flowchart LR
 | reconcile_window | ValueError (backend/app/services/plan…ation.py:reconcile_window) | 321 | `ValueError(INVALID_EVIDENCE_DIGEST_MESSAGE)` |
 | reconcile_window | require_operator | 322 | `require_operator(db)` |
 | require_operator | require_workspace_admin_authority | 114 | `require_workspace_admin_authority(db.info.get(...), write=False)` |
-| require_workspace_admin_authority | is_workspace_admin | 121 | `is_workspace_admin(authority, write=write)` |
-| require_workspace_admin_authority | AuthorityError | 124 | `AuthorityError('request_integrity_required', 'Reload your session before submitting this change.')` |
-| require_workspace_admin_authority | AuthorityError | 125 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
+| require_workspace_admin_authority | is_workspace_admin | 124 | `is_workspace_admin(authority, write=write)` |
+| require_workspace_admin_authority | AuthorityError | 127 | `AuthorityError('request_integrity_required', 'Reload your session before submitting this change.')` |
+| require_workspace_admin_authority | AuthorityError | 128 | `AuthorityError('operator_required', 'Workspace operator permission is required.')` |
 | require_operator | db.info.get (backend/app/authority.py:require_operator) | 114 | `db.info.get('authority')` |
 | reconcile_window | acts_as_authenticated_operator | 328 | `acts_as_authenticated_operator(actor, principal)` |
 

@@ -241,7 +241,7 @@ flowchart LR
 | _main | parser.add_argument | 343 | `parser.add_argument('command', choices=[...])` |
 | _main | parser.parse_args | 344 | `parser.parse_args(argv)` |
 | _main | get_settings | 348 | `get_settings(data not statically known)` |
-| get_settings | Settings | 562 | `Settings(data not statically known)` |
+| get_settings | Settings | 566 | `Settings(data not statically known)` |
 | _main | print | 350 | `print('Refused: set WORKCHORD_DEMO_MODE=true to seed a demo workspace.', file=sys.stderr)` |
 | _main | async_session_maker | 353 | `async_session_maker(data not statically known)` |
 

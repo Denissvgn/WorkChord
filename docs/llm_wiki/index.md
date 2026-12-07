@@ -6,12 +6,12 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 
 | Surface | Count | Start here |
 |---|---:|---|
-| Entities | 2168 | [Open section](#entities) |
-| Modules | 1403 | [Open section](#modules) |
-| Workflows | 321 | [Open section](#workflows) |
+| Entities | 2174 | [Open section](#entities) |
+| Modules | 1410 | [Open section](#modules) |
+| Workflows | 323 | [Open section](#workflows) |
 | Guides | 0 | No pages |
 | Entry-point flows | 711 | [Open section](#entry-point-flows) |
-| Infrastructure | 13 | [Open section](#infrastructure) |
+| Infrastructure | 15 | [Open section](#infrastructure) |
 | HTTP API contracts | 0 | No pages |
 | Dependency architecture | 2 | [Open section](#dependency-architecture) |
 | Log | 1 | [Open log](log.md) |
@@ -811,6 +811,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [NativeSessionService](entities/NativeSessionService.md)
 - [NativeTokenResponse](entities/NativeTokenResponse.md)
 - [NavItem](entities/NavItem.md)
+- [NetworkAccessCertificate](entities/NetworkAccessCertificate.md)
+- [NetworkAccessModel](entities/NetworkAccessModel.md)
 - [NextAction](entities/NextAction.md)
 - [NextStep](entities/NextStep.md)
 - [NoRedirect](entities/NoRedirect.md)
@@ -1767,6 +1769,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [schemas_llm_SuggestedSubtask](entities/schemas_llm_SuggestedSubtask.md)
 - [schemas_llm_TaskAISuggestRequest](entities/schemas_llm_TaskAISuggestRequest.md)
 - [schemas_llm_WorkloadAnalysis](entities/schemas_llm_WorkloadAnalysis.md)
+- [schemas_network_access_NetworkAccess](entities/schemas_network_access_NetworkAccess.md)
+- [schemas_network_access_NetworkAccessPlatformSteps](entities/schemas_network_access_NetworkAccessPlatformSteps.md)
 - [schemas_outbound_webhook_OutboundWebhookDeliveryStatus](entities/schemas_outbound_webhook_OutboundWebhookDeliveryStatus.md)
 - [schemas_outbound_webhook_OutboundWebhookRetryResponse](entities/schemas_outbound_webhook_OutboundWebhookRetryResponse.md)
 - [schemas_outbound_webhook_OutboundWebhookTargetCreate](entities/schemas_outbound_webhook_OutboundWebhookTargetCreate.md)
@@ -1961,6 +1965,8 @@ This page is an exhaustive reference inventory of the selected source. Task-orie
 - [types_agent_ModelAwareAgentTaskAssignmentCreate](entities/types_agent_ModelAwareAgentTaskAssignmentCreate.md)
 - [types_agent_ModelAwareAgentTaskAssignmentUpdate](entities/types_agent_ModelAwareAgentTaskAssignmentUpdate.md)
 - [types_agent_ModelEffort](entities/types_agent_ModelEffort.md)
+- [types_agent_NetworkAccess](entities/types_agent_NetworkAccess.md)
+- [types_agent_NetworkAccessPlatformSteps](entities/types_agent_NetworkAccessPlatformSteps.md)
 - [types_agent_RequiredModelEnvelope](entities/types_agent_RequiredModelEnvelope.md)
 - [types_agent_RoutingBlockerCode](entities/types_agent_RoutingBlockerCode.md)
 - [types_agent_RoutingQualificationKey](entities/types_agent_RoutingQualificationKey.md)
@@ -3025,6 +3031,7 @@ Retained history; these declarations are absent from the selected source invento
 - [protectedQueries](modules/protectedQueries.md) - `frontend/src/utils/protectedQueries.ts`
 - [protectedQueryKeys](modules/protectedQueryKeys.md) - /** Query keys whose data needs the admin key: they are dropped on unlock and lock, and refetched after an unlock. */
 - [providers](modules/providers.md) - Provider mutation/source-collection boundaries and correlation rules.
+- [public_origin](modules/public_origin.md) - The external origin that client-facing links are generated against.
 - [qualify](modules/qualify.md) - Freeze, assemble, sign, and verify PostgreSQL capacity qualification.
 - [qualify_iteration_job](modules/qualify_iteration_job.md) - Issue one selected workflow job receipt in a coordinator-owned disposable runner.
 - [query_limits](modules/query_limits.md) - Explicit response cardinality bounds for synchronous API surfaces.
@@ -3117,6 +3124,7 @@ Retained history; these declarations are absent from the selected source invento
 - [schemas_llm](modules/schemas_llm.md) - LLM integration schemas.
 - [schemas_maintenance](modules/schemas_maintenance.md) - Requests for coordinated control-plane maintenance windows.
 - [schemas_model_card](modules/schemas_model_card.md) - Contracts for model cards: what a model is good at, what it costs and how fast it is.
+- [schemas_network_access](modules/schemas_network_access.md) - Secret-free description of how a remote host reaches this server.
 - [schemas_outbound_webhook](modules/schemas_outbound_webhook.md) - Outbound webhook API schemas.
 - [schemas_plan_share](modules/schemas_plan_share.md) - Schemas for immutable read-only plan shares.
 - [schemas_project](modules/schemas_project.md) - Project schemas.
@@ -3156,6 +3164,7 @@ Retained history; these declarations are absent from the selected source invento
 - [serve_disposable_oidc](modules/serve_disposable_oidc.md) - Synthetic OIDC issuer confined to the disposable browser network and database.
 - [server_features](modules/server_features.md) - Server features a client can detect before it holds a credential.
 - [service_worksets](modules/service_worksets.md) - Owned cross-dialect service measurements, separate from HTTP and certification.
+- [services_network_access](modules/services_network_access.md) - Build the generated "Network access" section from the configured public origin.
 - [services_review_evidence](modules/services_review_evidence.md) - Operator-attested review material. The receipt never grants access to a host or runs a command.
 - [services_work_metrics](modules/services_work_metrics.md) - Canonical leaf work, acceptance and distinct calendar-based schedule signals.
 - [sessionMode](modules/sessionMode.md) - /** * Whether this tab runs on an agent's read-only admin session. Set by the identity provider from * `/auth/me`; read where no React context reaches, such as the wording of a refused request. */
@@ -3327,6 +3336,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_deployment_configuration](modules/test_deployment_configuration.md) - Deployment policy propagation and bounded acceptance artifact retention.
 - [test_deployment_record](modules/test_deployment_record.md) - The deployment record names every image, the source and the deployment it replaces.
 - [test_deployment_topology](modules/test_deployment_topology.md) - Wave 3 deployment, security, backup, and reset contracts.
+- [test_discovery_routes](modules/test_discovery_routes.md) - Both well-known discovery documents answer in managed mode with their documented access rules.
 - [test_documentation_boundary](modules/test_documentation_boundary.md) - A concise entrypoint still binds release evidence to authoritative operator policy.
 - [test_effective_deferral](modules/test_effective_deferral.md) - Complete ancestry policy, working lifecycle parity and rejected-write atomicity.
 - [test_execution_planning_window](modules/test_execution_planning_window.md) - Date-only planning reservations retain verifiable work without weakening task writes.
@@ -3354,6 +3364,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_iteration_supervisor](modules/test_iteration_supervisor.md) - Process-loss coverage against a disposable WorkChord and provider.
 - [test_iteration_supervisor_prerequisites](modules/test_iteration_supervisor_prerequisites.md) - Supervised publication rechecks the verified prerequisite merges its lane started from.
 - [test_iteration_watch](modules/test_iteration_watch.md) - Compact WorkChord reads and blocking waits through scripted server, provider and host state.
+- [test_lan_gateway_configuration](modules/test_lan_gateway_configuration.md) - Contracts for the optional private-network HTTPS gateway.
 - [test_load_seed_postgresql](modules/test_load_seed_postgresql.md) - Real-PostgreSQL small seed and resumability qualification.
 - [test_load_tooling](modules/test_load_tooling.md) - Unit contracts for deterministic, sealed, fail-closed load tooling.
 - [test_local_baseline](modules/test_local_baseline.md) - Local measurements retain limits and cannot become formal certification.
@@ -3373,6 +3384,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_mutation_versions](modules/test_mutation_versions.md) - Version rollout rejects missing inputs without weakening identity or rollback.
 - [test_native_connections](modules/test_native_connections.md) - Browser-approved native sessions preserve proof, identity and revocation.
 - [test_native_runtimes](modules/test_native_runtimes.md) - Native orchestration preserves isolation, real result requirements and cleanup.
+- [test_network_access](modules/test_network_access.md) - The generated network-access section follows the configured public origin only.
 - [test_observability](modules/test_observability.md) - DBM-OBS-001 readiness, drain, and safe-metrics tests.
 - [test_observer_sessions](modules/test_observer_sessions.md) - Paired observer sessions read like their principal, change nothing, and renew within a cap.
 - [test_owner_override_acceptance](modules/test_owner_override_acceptance.md) - An owner may accept one resolved task while the different-publisher policy stays on.
@@ -3409,6 +3421,7 @@ Retained history; these declarations are absent from the selected source invento
 - [test_project_review_policy](modules/test_project_review_policy.md) - Project editors can round-trip the current policy. Changes need an operator.
 - [test_project_routing_conflict_mode_migration](modules/test_project_routing_conflict_mode_migration.md) - Existing projects start refusing inconsistent routing, and the setting round-trips a downgrade.
 - [test_project_working_timezone](modules/test_project_working_timezone.md) - Declared project working zones survive transport and drive local work dates.
+- [test_public_origin](modules/test_public_origin.md) - Client-facing links use the configured external origin.
 - [test_query_boundaries](modules/test_query_boundaries.md) - DBM-PERF-001 bounded graph and aggregate-summary tests.
 - [test_readiness_detail](modules/test_readiness_detail.md) - Managed readiness stays status-only unless the readiness-detail token matches.
 - [test_record_release_deployment](modules/test_record_release_deployment.md) - The self-hosted acceptance flow records only safe facts of an accepted deployment on its release.
@@ -3840,6 +3853,7 @@ Retained history; these declarations are absent from the selected source invento
 - [export_iteration](workflows/export_iteration.md) - entry: `export.export_iteration`
 - [final_table_results](workflows/final_table_results.md) - entry: `transfer._final_table_results`
 - [get_agent_capabilities](workflows/get_agent_capabilities.md) - entry: `agent.get_agent_capabilities`
+- [get_agent_connect_hint](workflows/get_agent_connect_hint.md) - entry: `agent_connect.get_agent_connect_hint`
 - [get_agent_run_detail](workflows/get_agent_run_detail.md) - entry: `mcp_agent_tools.get_agent_run_detail`
 - [get_gantt_data](workflows/get_gantt_data.md) - entry: `gantt.get_gantt_data`
 - [get_or_create_session](workflows/get_or_create_session.md) - entry: `session_service.get_or_create_session`
@@ -3892,6 +3906,7 @@ Retained history; these declarations are absent from the selected source invento
 - [release_execution](workflows/release_execution.md) - entry: `task_domain_service.release_execution`
 - [repair_sequences](workflows/repair_sequences.md) - entry: `transfer._repair_sequences`
 - [require_agent_read_access](workflows/require_agent_read_access.md) - entry: `agent.require_agent_read_access`
+- [require_agent_skill_bundle_access](workflows/require_agent_skill_bundle_access.md) - entry: `agent_skill_bundles.require_agent_skill_bundle_access`
 - [reserve_iteration_annuals](workflows/reserve_iteration_annuals.md) - entry: `calendar_rules.reserve_iteration_annuals`
 - [reserve_restored_task_version](workflows/reserve_restored_task_version.md) - entry: `task_recovery_service.reserve_restored_task_version`
 - [reserve_task_context_revision](workflows/reserve_task_context_revision.md) - entry: `task_context_revision_service.reserve_task_context_revision`
@@ -4655,6 +4670,8 @@ Retained history; these declarations are absent from the selected source invento
 - [GitHub Actions: Client and scenario baseline](infrastructure/_github_workflows_client-baseline_yml.md) - github_actions
 - [GitHub Actions: Deployment acceptance](infrastructure/_github_workflows_deployment-acceptance_yml.md) - github_actions
 - [docker-compose_credential-sink_yml](infrastructure/docker-compose_credential-sink_yml.md) - compose
+- [docker-compose_dex_yml](infrastructure/docker-compose_dex_yml.md) - compose
+- [docker-compose_lan-gateway_yml](infrastructure/docker-compose_lan-gateway_yml.md) - compose
 - [docker-compose_prod_yml](infrastructure/docker-compose_prod_yml.md) - compose
 - [docker-compose_rehearsal_yml](infrastructure/docker-compose_rehearsal_yml.md) - compose
 - [docker-compose_server_yml](infrastructure/docker-compose_server_yml.md) - compose

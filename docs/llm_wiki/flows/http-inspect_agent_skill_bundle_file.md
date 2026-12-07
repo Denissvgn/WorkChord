@@ -135,17 +135,17 @@ flowchart LR
 
 | From | To | Line | Call |
 |---|---|---:|---|
-| inspect_agent_skill_bundle_file | _resolve_payload | 212 | `_resolve_payload(...)` |
-| _resolve_payload | action | 67 | `action(data not statically known)` |
-| _resolve_payload | HTTPException | 69 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
-| _resolve_payload | str | 73 | `str(exc)` |
-| _resolve_payload | HTTPException | 82 | `HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail={...})` |
-| _resolve_payload | str | 86 | `str(exc)` |
-| inspect_agent_skill_bundle_file | service.file_payload | 213 | `service.file_payload(skill_name, version, file_path)` |
-| inspect_agent_skill_bundle_file | _response | 215 | `_response(payload, request)` |
-| _response | get_settings | 108 | `get_settings(data not statically known)` |
-| get_settings | Settings | 562 | `Settings(data not statically known)` |
-| _response | cache_control.replace | 109 | `cache_control.replace('public,', 'private,', 1)` |
+| inspect_agent_skill_bundle_file | _resolve_payload | 218 | `_resolve_payload(...)` |
+| _resolve_payload | action | 73 | `action(data not statically known)` |
+| _resolve_payload | HTTPException | 75 | `HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail={...})` |
+| _resolve_payload | str | 79 | `str(exc)` |
+| _resolve_payload | HTTPException | 88 | `HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail={...})` |
+| _resolve_payload | str | 92 | `str(exc)` |
+| inspect_agent_skill_bundle_file | service.file_payload | 219 | `service.file_payload(skill_name, version, file_path)` |
+| inspect_agent_skill_bundle_file | _response | 221 | `_response(payload, request)` |
+| _response | get_settings | 114 | `get_settings(data not statically known)` |
+| get_settings | Settings | 566 | `Settings(data not statically known)` |
+| _response | cache_control.replace | 115 | `cache_control.replace('public,', 'private,', 1)` |
 
 ### Boundary effects
 
@@ -155,11 +155,11 @@ flowchart LR
 
 | Kind | Step | Target | Line |
 |---|---|---|---:|
-| unresolved_call | `_resolve_payload` | `action` | 67 |
-| external_call | `_resolve_payload` | `HTTPException` | 69 |
-| external_call | `_resolve_payload` | `HTTPException` | 82 |
-| unresolved_call | `inspect_agent_skill_bundle_file` | `service.file_payload` | 213 |
-| unresolved_call | `_response` | `cache_control.replace` | 109 |
+| unresolved_call | `_resolve_payload` | `action` | 73 |
+| external_call | `_resolve_payload` | `HTTPException` | 75 |
+| external_call | `_resolve_payload` | `HTTPException` | 88 |
+| unresolved_call | `inspect_agent_skill_bundle_file` | `service.file_payload` | 219 |
+| unresolved_call | `_response` | `cache_control.replace` | 115 |
 | step_limit | `inspect_agent_skill_bundle_file` | `first 12 steps` | 0 |
 
 ## Behavior

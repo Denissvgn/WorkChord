@@ -195,7 +195,7 @@ flowchart LR
 |---|---|---:|---|
 | bootstrap | record_admin_key_use | 314 | `record_admin_key_use(db, request.headers.get(...))` |
 | record_admin_key_use | get_settings | 48 | `get_settings(data not statically known)` |
-| get_settings | Settings | 562 | `Settings(data not statically known)` |
+| get_settings | Settings | 566 | `Settings(data not statically known)` |
 | record_admin_key_use | admin_key_client_kind | 50 | `admin_key_client_kind(user_agent)` |
 | admin_key_client_kind | (…).strip().lower | 24 | `(user_agent or '').strip().lower(data not statically known)` |
 | admin_key_client_kind | (…).strip | 24 | `(user_agent or '').strip(data not statically known)` |

@@ -1,7 +1,7 @@
 # AgentTeamMaster
 
-**Location:** `backend/app/schemas/agent_team_setup.py:333`
-**Kind:** Class
+**Location:** `backend/app/schemas/agent_team_setup.py:334`
+**Kind:** Pydantic model
 **Bases:** `AgentTeamSetupModel`
 **Module:** [agent_team_setup](../modules/agent_team_setup.md)
 

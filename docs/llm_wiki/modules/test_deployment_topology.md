@@ -14,6 +14,7 @@ Wave 3 deployment, security, backup, and reset contracts.
 | `json` | `json` |
 | `pathlib` | `Path` |
 | `pytest` | `pytest` |
+| `re` | `re` |
 | `shutil` | `shutil` |
 | `subprocess` | `subprocess` |
 | `yaml` | `yaml` |
@@ -39,6 +40,7 @@ Wave 3 deployment, security, backup, and reset contracts.
 | `test_local_compose_makes_postgresql_the_integration_database` | `() -> None` | — | — |
 | `test_rehearsal_and_production_topologies_have_multiple_bounded_replicas` | `() -> None` | — | — |
 | `test_self_hosted_server_acceptance_uses_internal_pinned_analogues` | `() -> None` | — | — |
+| `test_optional_dex_overlay_is_pinned_loopback_and_secret_free` | `() -> None` | — | — |
 | `test_public_proxy_keeps_detailed_readiness_and_metrics_internal` | `() -> None` | — | — |
 | `test_public_proxy_routes_well_known_discovery_documents_to_backend` | `() -> None` | — | — |
 | `test_security_and_recovery_scripts_are_fail_closed` | `() -> None` | — | — |

@@ -1,6 +1,6 @@
 # AgentTeamRuntimeHandoff
 
-**Location:** `frontend/src/types/agent.ts:911`
+**Location:** `frontend/src/types/agent.ts:937`
 **Kind:** Interface
 **Bases:** —
 **Module:** [types_agent](../modules/types_agent.md)
@@ -21,6 +21,7 @@ _Auto-generated from `AgentTeamRuntimeHandoff` in `frontend/src/types/agent.ts`.
 | `actor_id` | `number` | Yes | — | — |
 | `role` | `AgentTeamRole` | Yes | — | — |
 | `server_url` | `string` | Yes | — | — |
+| `network_access` | `NetworkAccess` | No | — | — |
 | `required_server_features` | `string[]` | Yes | — | — |
 | `skill_package` | `AgentTeamSkillPackage` | Yes | — | — |
 | `profile_key` | `string` | Yes | — | — |
@@ -51,7 +52,7 @@ flowchart LR
 
 | Module | Methods | Attributes |
 |---|---:|---|
-| [types_agent](../modules/types_agent.md) | 0 | `actor_id`, `actor_key`, `credential_ref`, `model_binding_revisions`, `previous_acknowledgement_digest`, `profile_key`, `profile_revision`, `required_server_features`, `role`, `runtime_instance_id`, `schema_version`, `server_url` |
+| [types_agent](../modules/types_agent.md) | 0 | `actor_id`, `actor_key`, `credential_ref`, `model_binding_revisions`, `network_access`, `previous_acknowledgement_digest`, `profile_key`, `profile_revision`, `required_server_features`, `role`, `runtime_instance_id`, `schema_version` |
 
 ### References
 

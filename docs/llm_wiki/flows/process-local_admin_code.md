@@ -219,7 +219,7 @@ flowchart LR
 | main | asyncio.run | 58 | `asyncio.run(_run(...))` |
 | main | _run | 58 | `_run(data not statically known)` |
 | _run | get_settings | 37 | `get_settings(data not statically known)` |
-| get_settings | Settings | 562 | `Settings(data not statically known)` |
+| get_settings | Settings | 566 | `Settings(data not statically known)` |
 | _run | print | 39 | `print('Local admin codes apply only with WORKCHORD_AUTH_MODE=trusted_local. In a managed workspace an owner grants admin access to a signed-in person.', file=sys.stderr)` |
 | _run | print | 43 | `print(..., file=sys.stderr)` |
 | _run | issue | 47 | `issue(data not statically known)` |

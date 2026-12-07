@@ -42,15 +42,15 @@ flowchart LR
     n1["resolve_http_identity (backend/app/http_authority.py)"]
     n2["_admin_read_context (backend/app/mcp_server.py)"]
     n3["_agent_context (backend/app/mcp_server.py)"]
-    n4["agent_admin_session (backend/app/routers/identity.py)"]
-    n5["callback (backend/app/routers/identity.py)"]
-    n6["cleanup (backend/app/routers/identity.py)"]
-    n7["elevate (backend/app/routers/identity.py)"]
-    n8["login (backend/app/routers/identity.py)"]
-    n9["native_token (backend/app/routers/identity.py)"]
-    n10["transfer_guest (backend/app/routers/identity.py)"]
-    n11["AgentWorkService._rework_worker_blocker (backend/app/services/agent_work_service.py)"]
-    n12["DiscussionService.recipient_authorized (backend/app/services/discussion_service.py)"]
+    n4["require_agent_skill_bundle_access (backend/app/routers/agent_skill_bundles.py)"]
+    n5["agent_admin_session (backend/app/routers/identity.py)"]
+    n6["callback (backend/app/routers/identity.py)"]
+    n7["cleanup (backend/app/routers/identity.py)"]
+    n8["elevate (backend/app/routers/identity.py)"]
+    n9["login (backend/app/routers/identity.py)"]
+    n10["native_token (backend/app/routers/identity.py)"]
+    n11["transfer_guest (backend/app/routers/identity.py)"]
+    n12["AgentWorkService._rework_worker_blocker (backend/app/services/agent_work_service.py)"]
     n1 --> n0
     n2 --> n0
     n3 --> n0
@@ -67,15 +67,15 @@ flowchart LR
     click n1 "../modules/http_authority.md"
     click n2 "../modules/mcp_server.md"
     click n3 "../modules/mcp_server.md"
-    click n4 "../modules/routers_identity.md"
+    click n4 "../modules/agent_skill_bundles.md"
     click n5 "../modules/routers_identity.md"
     click n6 "../modules/routers_identity.md"
     click n7 "../modules/routers_identity.md"
     click n8 "../modules/routers_identity.md"
     click n9 "../modules/routers_identity.md"
     click n10 "../modules/routers_identity.md"
-    click n11 "../modules/agent_work_service.md"
-    click n12 "../modules/discussion_service.md"
+    click n11 "../modules/routers_identity.md"
+    click n12 "../modules/agent_work_service.md"
 ```
 
 ### Summary
@@ -91,6 +91,7 @@ flowchart LR
 | `resolve_http_identity` | call | [http_authority](../modules/http_authority.md) | 1 |
 | `_admin_read_context` | call | [mcp_server](../modules/mcp_server.md) | 1 |
 | `_agent_context` | call | [mcp_server](../modules/mcp_server.md) | 1 |
+| `require_agent_skill_bundle_access` | call | [agent_skill_bundles](../modules/agent_skill_bundles.md) | 1 |
 | `agent_admin_session` | call | [routers_identity](../modules/routers_identity.md) | 1 |
 | `callback` | call | [routers_identity](../modules/routers_identity.md) | 1 |
 | `cleanup` | call | [routers_identity](../modules/routers_identity.md) | 1 |
@@ -99,6 +100,5 @@ flowchart LR
 | `native_token` | call | [routers_identity](../modules/routers_identity.md) | 1 |
 | `transfer_guest` | call | [routers_identity](../modules/routers_identity.md) | 1 |
 | `AgentWorkService._rework_worker_blocker` | call | [agent_work_service](../modules/agent_work_service.md) | 1 |
-| `DiscussionService.recipient_authorized` | call | [discussion_service](../modules/discussion_service.md) | 1 |
 
-> References: showing 12 of 46 logical references; 34 omitted by the 12-row generated summary limit.
+> References: showing 12 of 47 logical references; 35 omitted by the 12-row generated summary limit.

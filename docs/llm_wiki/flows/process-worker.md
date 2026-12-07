@@ -217,7 +217,7 @@ flowchart LR
 | main | asyncio.run | 82 | `asyncio.run(_run(...))` |
 | main | _run | 82 | `_run(once=args.once)` |
 | _run | get_settings | 33 | `get_settings(data not statically known)` |
-| get_settings | Settings | 562 | `Settings(data not statically known)` |
+| get_settings | Settings | 566 | `Settings(data not statically known)` |
 | _run | print | 35 | `print('DATABASE_PROCESS_ROLE=delivery_worker is required', file=sys.stderr)` |
 | _run | print | 41 | `print('Outbound delivery worker is disabled', file=sys.stderr)` |
 | _run | print | 44 | `print(..., file=sys.stderr)` |
